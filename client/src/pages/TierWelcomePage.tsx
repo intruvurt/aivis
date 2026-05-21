@@ -82,14 +82,14 @@ const TIER_WELCOME: Record<string, TierWelcomeConfig> = {
     firstSteps: [
       { number: '01', label: 'Set up competitor tracking', href: '/app/competitors' },
       { number: '02', label: 'Review analytics dashboard', href: '/app/analytics' },
-      { number: '03', label: 'Explore brand mentions', href: '/app/evidence' },
+      { number: '03', label: 'Review brand mentions', href: '/app/evidence' },
     ],
     primaryCta: { label: 'Set up competitors', href: '/app/competitors' },
   },
   signal: {
     badge: 'Signal',
     badgeColor: 'border-violet-400/30 bg-violet-400/10 text-violet-300',
-    headline: "You've unlocked infrastructure access.",
+    headline: "You've unlocked advanced integrations.",
     subline:
       'The ledger is now an API. Real-time observability, automation hooks, and team workflows are active.',
     unlocks: [
@@ -113,7 +113,7 @@ const TIER_WELCOME: Record<string, TierWelcomeConfig> = {
     firstSteps: [
       { number: '01', label: 'Run a triple-check scan', href: '/app/scan' },
       { number: '02', label: 'Explore API documentation', href: '/app/api-docs' },
-      { number: '03', label: 'Connect MCP integration', href: '/app/mcp' },
+      { number: '03', label: 'Connect assistant tools', href: '/app/mcp' },
     ],
     primaryCta: { label: 'Run a triple-check scan', href: '/app/scan' },
   },

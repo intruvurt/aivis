@@ -14,7 +14,8 @@ export default function CompareSemrushPage() {
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: 'AiVIS Cite Ledger vs Semrush: AI Citation Observability Infrastructure vs SEO Rankings',
+        headline:
+          'AiVIS Cite Ledger vs Semrush: AI Citation Observability Infrastructure vs SEO Rankings',
         description:
           'Semrush tracks search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure—it detects extraction blockers, verifies with consensus checks, and remediates evidence-backed fixes. Different layers entirely.',
         author: { '@id': 'https://aivis.biz/#author' },
@@ -85,7 +86,8 @@ export default function CompareSemrushPage() {
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
             <strong className="text-white">Semrush measures search engine rankings.</strong>{' '}
             <strong className="text-white">
-              AiVIS Cite Ledger measures whether AI answer engines can read, trust, and cite your website.
+              AiVIS Cite Ledger measures whether AI answer engines can read, trust, and cite your
+              website.
             </strong>{' '}
             These are different problems requiring different measurement layers. This page explains
             exactly where each tool excels and where the gap between them matters.
@@ -103,10 +105,10 @@ export default function CompareSemrushPage() {
             </p>
             <p className="text-white/70 mb-4 leading-relaxed">
               AI models don't rank documents like Google does. They interpret, rewrite, and choose
-              who to cite based on extractability, entity clarity, and trust signals. If you can't
-              measure it in that layer, you can't control it. Traditional tools measure downstream
-              signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
-              begins.
+              who to cite based on extractability, entity clarity, and brand integrity signals. If
+              you can't measure it in that layer, you can't control it. Traditional tools measure
+              downstream signals. AiVIS Cite Ledger measures the upstream extraction layer where
+              semantic control begins.
             </p>
             <p className="text-white/70 leading-relaxed">
               This comparison explains what each platform measures — and where they operate on
@@ -136,18 +138,18 @@ export default function CompareSemrushPage() {
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">What AiVIS Cite Ledger Measures</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
-              AiVIS Cite Ledger is not an SEO tool. CITE LEDGER is a structured attribution system developed
-              by AiVIS Cite Ledger that tracks how AI models interpret, reference, and cite web content across
-              answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude. It audits
-              five structural dimensions: crawlability, extractability, trust signals, scoring
-              consistency via multi-model validation, and operational follow-through with automated
-              code fixes.
+              AiVIS Cite Ledger is not an SEO tool. CITE LEDGER is a structured attribution system
+              developed by AiVIS Cite Ledger that tracks how AI models interpret, reference, and
+              cite web content across answer engines like ChatGPT, Perplexity, Google AI Overviews,
+              and Claude. It audits five structural dimensions: crawlability, extractability, brand
+              integrity signals, scoring consistency via multi-model validation, and operational
+              follow-through with automated code fixes.
             </p>
             <p className="text-white/70 leading-relaxed">
-              Where Semrush tells you how you rank in Google, AiVIS Cite Ledger tells you whether AI systems
-              can understand your content well enough to include it in generated answers. The output
-              is a visibility score with evidence-linked recommendations and, on the Score Fix tier,
-              automated GitHub pull requests that implement the fixes.
+              Where Semrush tells you how you rank in Google, AiVIS Cite Ledger tells you whether AI
+              systems can understand your content well enough to include it in generated answers.
+              The output is a visibility score with evidence-linked recommendations and, on the
+              Score Fix tier, automated GitHub pull requests that implement the fixes.
             </p>
           </section>
 
@@ -299,7 +301,9 @@ export default function CompareSemrushPage() {
 
           {/* ── When to Use Each ── */}
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3 text-white">When to Use Semrush vs AiVIS Cite Ledger</h2>
+            <h2 className="text-2xl font-bold mb-3 text-white">
+              When to Use Semrush vs AiVIS Cite Ledger
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-blue-400/20 bg-blue-500/[0.06] p-5">
                 <h3 className="text-lg font-bold text-blue-300 mb-2">Use Semrush When</h3>
@@ -318,14 +322,16 @@ export default function CompareSemrushPage() {
                   <li>You want validated audit findings across multiple AI models</li>
                   <li>You need live citation verification across real search engines</li>
                   <li>You want automated code fixes pushed to your repository</li>
-                  <li>You need to measure extractability, entity clarity, and trust signals</li>
+                  <li>
+                    You need to measure extractability, entity clarity, and brand integrity signals
+                  </li>
                 </ul>
               </div>
             </div>
             <p className="text-sm text-white/55 mt-4">
-              The practical recommendation: keep Semrush for search rankings. Add AiVIS Cite Ledger for AI
-              citation readiness. Both layers matter. One without the other leaves you blind to half
-              the discovery landscape.
+              The practical recommendation: keep Semrush for search rankings. Add AiVIS Cite Ledger
+              for AI citation readiness. Both layers matter. One without the other leaves you blind
+              to half the discovery landscape.
             </p>
           </section>
 
@@ -440,4 +446,3 @@ export default function CompareSemrushPage() {
     </div>
   );
 }
-

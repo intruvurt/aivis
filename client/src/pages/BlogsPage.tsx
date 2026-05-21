@@ -40,7 +40,7 @@ const BLOG_FAQ: Array<{ question: string; answer: string }> = [
   {
     question: 'How is this different from a typical SEO blog?',
     answer:
-      'Posts are structured around extraction reliability, entity resolution, trust signals, and corrective action paths tied to evidence, instead of generic keyword tactics.',
+      'Posts are structured around extraction reliability, entity resolution, brand integrity signals, and corrective action paths tied to evidence, instead of generic keyword tactics.',
   },
   {
     question: 'How do I use blog insights in practice?',

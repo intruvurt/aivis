@@ -6,7 +6,8 @@ import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchem
 
 export default function CompareRankScalePage() {
   usePageMeta({
-    title: 'AiVIS Cite Ledger vs RankScale: AI Visibility Audit vs AI-Enhanced SEO (2026 Comparison)',
+    title:
+      'AiVIS Cite Ledger vs RankScale: AI Visibility Audit vs AI-Enhanced SEO (2026 Comparison)',
     description:
       'RankScale uses AI for content optimization within search rankings. AiVIS Cite Ledger audits whether AI answer engines can extract, trust, and cite your content. 2026 comparison.',
     path: '/compare/aivis-vs-rankscale',
@@ -72,7 +73,8 @@ export default function CompareRankScalePage() {
               RankScale uses AI to optimize content for search engine rankings.
             </strong>{' '}
             <strong className="text-white">
-              AiVIS Cite Ledger audits whether AI answer engines can read, trust, and cite your website.
+              AiVIS Cite Ledger audits whether AI answer engines can read, trust, and cite your
+              website.
             </strong>{' '}
             Both platforms involve AI. One uses AI as a tool to improve ranking signals. The other
             measures whether AI systems can consume your content as a source. These are
@@ -92,10 +94,10 @@ export default function CompareRankScalePage() {
             </p>
             <p className="text-white/70 mb-4 leading-relaxed">
               AI models don't rank documents like Google does. They interpret, rewrite, and choose
-              who to cite based on extractability, entity clarity, and trust signals. If you can't
-              measure it in that layer, you can't control it. Traditional tools measure downstream
-              signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
-              begins.
+              who to cite based on extractability, entity clarity, and brand integrity signals. If
+              you can't measure it in that layer, you can't control it. Traditional tools measure
+              downstream signals. AiVIS Cite Ledger measures the upstream extraction layer where
+              semantic control begins.
             </p>
             <p className="text-white/70 leading-relaxed">
               This comparison explains what each platform measures — and where they operate on
@@ -125,11 +127,12 @@ export default function CompareRankScalePage() {
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">What AiVIS Cite Ledger Does</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
-              AiVIS Cite Ledger is not an SEO tool. It is a purpose-built platform to measure and improve
-              whether AI answer engines can read, trust, and cite your website. Rather than using AI
-              to write content that ranks in search engines, AiVIS Cite Ledger uses AI to audit content for
-              structural readiness across five dimensions: crawlability, extractability, trust
-              signals, cross-model scoring consistency, and automated remediation.
+              AiVIS Cite Ledger is not an SEO tool. It is a purpose-built platform to measure and
+              improve whether AI answer engines can read, trust, and cite your website. Rather than
+              using AI to write content that ranks in search engines, AiVIS Cite Ledger uses AI to
+              audit content for structural readiness across five dimensions: crawlability,
+              extractability, trust signals, cross-model scoring consistency, and automated
+              remediation.
             </p>
             <p className="text-white/70 leading-relaxed">
               The distinction matters because the signals AI answer engines evaluate are different
@@ -307,7 +310,9 @@ export default function CompareRankScalePage() {
                   <li>You want validated audit findings across multiple AI models</li>
                   <li>You need live citation verification across real search engines</li>
                   <li>You want automated code fixes pushed to your repository</li>
-                  <li>You need to measure extractability, entity clarity, and trust signals</li>
+                  <li>
+                    You need to measure extractability, entity clarity, and brand integrity signals
+                  </li>
                 </ul>
               </div>
             </div>
@@ -317,16 +322,16 @@ export default function CompareRankScalePage() {
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">The Core Distinction</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
-              RankScale uses AI to help you create content. AiVIS Cite Ledger uses AI to evaluate whether
-              your content is ready to be used by AI. One is an AI-powered writing assistant focused
-              on search rankings. The other is an AI-powered diagnostic engine focused on citation
-              readiness.
+              RankScale uses AI to help you create content. AiVIS Cite Ledger uses AI to evaluate
+              whether your content is ready to be used by AI. One is an AI-powered writing assistant
+              focused on search rankings. The other is an AI-powered diagnostic engine focused on
+              citation readiness.
             </p>
             <p className="text-white/70 leading-relaxed">
               As AI answer engines become a primary discovery channel, optimizing content for search
               rankings alone is no longer sufficient. Content also needs to be structurally
-              extractable, entity-coherent, and verifiable. That is the measurement layer AiVIS Cite Ledger
-              provides.
+              extractable, entity-coherent, and verifiable. That is the measurement layer AiVIS Cite
+              Ledger provides.
             </p>
           </section>
 
@@ -421,4 +426,3 @@ export default function CompareRankScalePage() {
     </div>
   );
 }
-

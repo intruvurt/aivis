@@ -9,6 +9,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Activity, Database, Zap, Shield, TrendingUp } from 'lucide-react';
+import { secureRandomBoolean } from '../../lib/secureRandom';
 
 interface LiveAuditTheaterProps {
   url: string;
@@ -141,7 +142,7 @@ const LiveAuditTheater: React.FC<LiveAuditTheaterProps> = ({ url, progress, curr
                 <div className={`w-2 h-2 rounded-full ${model.color}`} />
                 <span className="text-sm font-medium">{model.name}</span>
                 <span className="ml-auto text-xs text-slate-500">
-                  {Math.random() > 0.5 ? 'cited' : 'uncited'}
+                  {secureRandomBoolean(0.5) ? 'cited' : 'uncited'}
                 </span>
               </div>
             ))}

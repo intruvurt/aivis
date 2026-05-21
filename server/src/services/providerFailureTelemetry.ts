@@ -6,6 +6,8 @@ export type ProviderFailureEvent = {
   model: string;
   reason: string;
   requestId?: string;
+  route?: string;
+  workspaceId?: string;
 };
 
 type ProviderFailureAggregate = {
@@ -16,6 +18,8 @@ type ProviderFailureAggregate = {
   count: number;
   last_failure_at: string;
   last_request_id?: string;
+  last_route?: string;
+  last_workspace_id?: string;
 };
 
 const providerFailureCounters = new Map<string, ProviderFailureAggregate>();
@@ -36,6 +40,8 @@ export function recordProviderFailure(event: ProviderFailureEvent): void {
     existing.count += 1;
     existing.last_failure_at = now;
     if (event.requestId) existing.last_request_id = event.requestId;
+    if (event.route) existing.last_route = event.route;
+    if (event.workspaceId) existing.last_workspace_id = event.workspaceId;
     return;
   }
 
@@ -47,6 +53,8 @@ export function recordProviderFailure(event: ProviderFailureEvent): void {
     count: 1,
     last_failure_at: now,
     ...(event.requestId ? { last_request_id: event.requestId } : {}),
+    ...(event.route ? { last_route: event.route } : {}),
+    ...(event.workspaceId ? { last_workspace_id: event.workspaceId } : {}),
   });
 }
 

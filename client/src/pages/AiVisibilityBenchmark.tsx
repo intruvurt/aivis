@@ -480,7 +480,7 @@ export default function AiVisibilityBenchmark() {
                 icon: <Target className="w-5 h-5 text-orange-400" />,
                 border: 'border-orange-500/20',
                 bg: 'bg-orange-500/10',
-                title: 'Technical Trust',
+                title: 'Technical Brand Integrity',
                 desc: 'Robots.txt access, llms.txt governance, sitemap consistency, and reliable delivery paths',
                 weight: '15%',
               },
@@ -638,4 +638,3 @@ export default function AiVisibilityBenchmark() {
     </div>
   );
 }
-

@@ -631,9 +631,9 @@ const categories: FAQCategory[] = [
       {
         question: 'Does AiVIS Cite Ledger monitor brand mentions across the web?',
         answer: [
-          'Yes. Brand mention monitoring (Alignment and above) scans supported public web source categories and search operators for brand name appearances.',
+          'Yes. Brand mention monitoring (Alignment and above) scans supported public web source categories and search operators for brand name appearances as external brand integrity signals.',
           'This monitoring requires no API keys for any of the 19 sources — it uses publicly accessible scraping methods with appropriate rate limiting and politeness headers. Mentions are stored in the brand_mentions table with source, URL, context, and timestamp.',
-          'The mention monitoring is not social listening for sentiment analysis. Its primary purpose is entity visibility tracking: is your brand appearing in the sources AI systems are most likely to use when training or retrieving information about your category?',
+          'This is not sentiment-focused social listening. Its primary purpose is entity visibility and brand integrity tracking: is your brand appearing in the sources AI systems are most likely to use when training or retrieving information about your category?',
         ],
       },
       {
@@ -833,7 +833,9 @@ function AccordionItem({
         aria-expanded={isOpen}
         aria-controls={panelId}
       >
-        <span className="text-base font-semibold text-slate-900 dark:text-white">{item.question}</span>
+        <span className="text-base font-semibold text-slate-900 dark:text-white">
+          {item.question}
+        </span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-slate-500 transition dark:text-white/45 ${isOpen ? 'rotate-180' : ''}`}
         />
@@ -945,7 +947,9 @@ export default function FAQ() {
         <div className="mt-8 space-y-10">
           {filteredCategories.map((category) => (
             <section key={category.id}>
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">{category.label}</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                {category.label}
+              </h2>
               <div className="mt-4 space-y-3">
                 {category.items.map((item) => {
                   const key = `${category.id}:${item.question}`;

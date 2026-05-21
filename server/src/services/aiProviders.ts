@@ -1,6 +1,7 @@
 // server/src/services/aiProviders.ts
 import { openrouterPrompt, deepseekPrompt, ollamaPrompt } from '../config/aiProviders.js';
 import { assessLlmOutputQuality, recordLlmVisibilityObservation } from './llmVisibilitySupervisor.js';
+import { reportAsyncError } from '../lib/asyncRuntime.js';
 
 const SYSTEM_PROMPT_RAILS = [
   'You must follow the platform evidence rails exactly.',
@@ -272,6 +273,9 @@ interface CallAIProviderArgs {
       queryId?: string;
       workflow?: string;
       userAgent?: string;
+      route?: string;
+      requestId?: string;
+      workspaceId?: string;
     };
     /**
      * Hard wall-clock timeout for this AI call (ms).
@@ -532,6 +536,22 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
     } catch {
       // ignore backoff set failures
     }
+
+    reportAsyncError(error, {
+      source: 'ai_provider',
+      route: args.opts?.monitorContext?.route,
+      requestId: args.opts?.monitorContext?.requestId,
+      workspaceId: args.opts?.monitorContext?.workspaceId,
+      userId: args.opts?.monitorContext?.userId,
+      provider: args.provider,
+      model: args.model,
+      timeoutMs,
+      extra: {
+        workflow: args.opts?.monitorContext?.workflow,
+        runId: args.opts?.monitorContext?.runId,
+        queryId: args.opts?.monitorContext?.queryId,
+      },
+    });
 
     const compact = String(errorMsg || '')
       .replace(/\s+/g, ' ')

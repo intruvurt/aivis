@@ -39,6 +39,7 @@
         { "label": "About", "to": "/about" },
         { "label": "Press", "to": "/press" },
         { "label": "White Paper", "to": "/white-paper" },
+        { "label": "Trust Anchor", "to": "/trust" },
         { "label": "Privacy", "to": "/privacy" },
         { "label": "Terms", "to": "/terms" },
         { "label": "Disclosures", "to": "/disclosures" }
@@ -50,6 +51,7 @@
     { "label": "Terms of Service", "to": "https://aivis.biz/terms" },
     { "label": "About AiVIS Cite Ledger", "to": "https://aivis.biz/about-aivis" },
     { "label": "Methodology", "to": "https://aivis.biz/methodology" },
+    { "label": "Trust Anchor", "to": "https://aivis.biz/trust" },
     { "label": "Disclosures", "to": "https://aivis.biz/disclosures" }
   ]
 }

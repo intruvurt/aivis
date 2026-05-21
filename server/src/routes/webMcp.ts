@@ -1602,7 +1602,7 @@ router.post('/create-pr', webMcpAuth, async (req: Request, res: Response) => {
       repoOwner,
       repoName,
       repoBranch,
-      encryptedToken: encryptedToken?.encrypted || 'github-app-managed',
+      encryptedToken: encryptedToken?.encrypted || '',
       auditEvidence: {
         visibility_score: Number(audit.visibility_score || 0),
         recommendations: Array.isArray(auditResult.recommendations) ? auditResult.recommendations : [],

@@ -48,10 +48,10 @@ export default function CompareOtterlyPage() {
         AiVIS Cite Ledger vs. Otterly
       </h1>
       <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
-        Otterly helped popularize mention tracking in AI search. However, <strong>AiVIS Cite Ledger</strong>{' '}
-        is infrastructure-grade: it detects extraction blockers, verifies citation readiness with
-        triple-check consensus, and automates remediation workflows. You don't just see mentions—you
-        control extraction and measure impact.
+        Otterly helped popularize mention tracking in AI search. However,{' '}
+        <strong>AiVIS Cite Ledger</strong> is infrastructure-grade: it detects extraction blockers,
+        verifies citation readiness with triple-check consensus, and automates remediation
+        workflows. You don't just see mentions—you control extraction and measure impact.
       </p>
 
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
@@ -66,9 +66,10 @@ export default function CompareOtterlyPage() {
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed mb-3">
           AI models don't rank documents like Google does. They interpret, rewrite, and choose who
-          to cite based on extractability, entity clarity, and trust signals. If you can't measure
-          it in that layer, you can't control it. Traditional tools measure downstream signals.
-          AiVIS Cite Ledger measures the upstream extraction layer where semantic control begins.
+          to cite based on extractability, entity clarity, and brand integrity signals. If you can't
+          measure it in that layer, you can't control it. Traditional tools measure downstream
+          signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
+          begins.
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
           This comparison explains what each platform measures — and where they operate on entirely
@@ -80,9 +81,9 @@ export default function CompareOtterlyPage() {
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
         <h2 className="text-xl font-bold text-indigo-700 dark:text-white mb-2">Quick answer</h2>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          Otterly reports on mentions. AiVIS Cite Ledger is Infrastructure that Detects → Verifies → Remediates.
-          You see not just whether AI cites you, but why extraction fails, what consensus models
-          agree on, and how to fix it measurably.
+          Otterly reports on mentions. AiVIS Cite Ledger is Infrastructure that Detects → Verifies →
+          Remediates. You see not just whether AI cites you, but why extraction fails, what
+          consensus models agree on, and how to fix it measurably.
         </p>
       </section>
 
@@ -214,4 +215,3 @@ export default function CompareOtterlyPage() {
     </div>
   );
 }
-

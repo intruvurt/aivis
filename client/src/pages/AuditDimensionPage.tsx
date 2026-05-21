@@ -10,7 +10,12 @@ import { Link, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, BookOpen, CheckCircle2, HelpCircle, Layers } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
-import { buildTechArticleSchema, buildFaqSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
+import {
+  buildTechArticleSchema,
+  buildFaqSchema,
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+} from '../lib/seoSchema';
 import { AUDIT_DIMENSIONS } from '../data/sitemapExpansions';
 
 const DIM_COLOR: Record<string, string> = {
@@ -84,6 +89,16 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
             datePublished: dim.schemaDate,
             dateModified: dim.schemaDate,
             proficiencyLevel: dim.proficiencyLevel,
+          }),
+          buildWebPageSchema({
+            path: dim.path,
+            name: dim.title,
+            description: dim.directAnswer,
+            significantLinks: [
+              '/audit-methodology',
+              '/what-is-cite-ledger',
+              '/methodology/brag-evidence-trails',
+            ],
           }),
           buildFaqSchema(
             dim.faq.map((f) => ({ question: f.q, answer: f.a })),
@@ -197,6 +212,15 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="mb-10" id="schema-proof">
+        <h2 className="text-xl font-bold text-white mb-4">Schema Emitted on This Page</h2>
+        <p className="text-slate-300 leading-relaxed">
+          This page publishes machine-readable JSON-LD for WebPage, TechArticle, FAQPage, and
+          BreadcrumbList. The graph is emitted through page metadata so extraction systems can
+          verify structure, intent, and question-answer coverage directly from rendered output.
+        </p>
       </section>
 
       {/* ─── Related dimensions ─── */}

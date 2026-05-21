@@ -114,8 +114,8 @@ const platformTools = [
   },
   {
     icon: MessageSquare,
-    title: 'Brand Mention Tracking',
-    desc: 'Scan supported public source categories and search operators for live brand mentions.',
+    title: 'Brand Mentions',
+    desc: 'Scan supported public source categories and search operators for live brand mentions as external brand integrity signals.',
     to: '/citations',
     tier: 'Alignment+',
   },
@@ -157,7 +157,7 @@ const platformTools = [
   {
     icon: Bot,
     title: 'MCP Console',
-    desc: 'Connect AI coding agents directly to AiVIS Cite Ledger. 10 tools available via Model Context Protocol for automated workflows.',
+    desc: 'Connect supported AI assistants directly to AiVIS Cite Ledger. 10 tools are available through Model Context Protocol for automation.',
     to: '/mcp',
     tier: 'Alignment+',
   },
@@ -181,7 +181,7 @@ const integrations = [
   {
     icon: Bot,
     title: 'MCP Protocol',
-    desc: 'Connect AI coding agents directly to AiVIS Cite Ledger. 10 tools available via Model Context Protocol for automated workflows.',
+    desc: 'Connect supported AI assistants directly to AiVIS Cite Ledger using Model Context Protocol for automated workflows.',
     to: '/mcp',
   },
   {
@@ -233,7 +233,7 @@ const executionTracks = [
     schedule: [
       {
         day: 'Week 1',
-        action: 'Baseline all key URLs + competitor benchmarks + brand mention scan',
+        action: 'Baseline all key URLs + competitor benchmarks + brand integrity mention scan',
       },
       {
         day: 'Week 2–3',
@@ -247,7 +247,7 @@ const executionTracks = [
     tools: [
       { to: '/competitors', label: 'Competitor Gaps' },
       { to: '/competitive-landscape', label: 'Landscape' },
-      { to: '/citations', label: 'Citations & Mentions' },
+      { to: '/citations', label: 'Citations & Brand Mentions' },
       { to: '/reverse-engineer', label: 'Reverse Engineer' },
       { to: '/reports', label: 'Client Reports' },
       { to: '/integrations', label: 'Webhook Alerts' },
@@ -274,7 +274,7 @@ const executionTracks = [
       },
       {
         day: 'Continuous',
-        action: 'Scheduled rescans + webhook alerts + MCP-automated fix cycles',
+        action: 'Scheduled rescans + webhook alerts + MCP-connected fix cycles',
       },
     ],
     tools: [
@@ -298,7 +298,7 @@ const faqs = [
   },
   {
     q: 'Can I connect AiVIS Cite Ledger to my existing tools?',
-    a: 'Yes. Use the REST API with scoped API keys, wire webhooks to Slack/Discord/Zapier/Teams/Notion, or connect AI agents via MCP.',
+    a: 'Yes. Use the REST API with scoped API keys, wire webhooks to Slack/Discord/Zapier/Teams/Notion, or connect compatible AI assistants through MCP.',
   },
   {
     q: 'How do scheduled rescans work?',
@@ -314,15 +314,15 @@ const faqs = [
   },
   {
     q: 'How does brand mention tracking work?',
-    a: 'AiVIS Cite Ledger scans supported public source categories and search operators for live brand mentions. No API keys required.',
+    a: 'AiVIS Cite Ledger scans supported public source categories and search operators for live brand mentions as measurable brand integrity signals. No API keys required.',
   },
   {
     q: 'What is MCP and how do I use it?',
-    a: 'Model Context Protocol lets AI coding agents (Cursor, Windsurf, etc.) connect directly to AiVIS Cite Ledger. Your agent can trigger audits, read results, and fix issues programmatically using 10 available MCP tools.',
+    a: 'Model Context Protocol lets compatible AI assistants (Cursor, Windsurf, and similar tools) connect directly to AiVIS Cite Ledger. After setup, they can trigger audits, read results, and run fixes using 10 available MCP tools.',
   },
   {
     q: 'Can other platforms do what AiVIS Cite Ledger does?',
-    a: 'Most AI visibility tools only offer basic auditing or citation tracking. AiVIS Cite Ledger uniquely combines multi-model AI pipelines, reverse engineering, brand mention scanning, niche discovery, MCP integration, and automated PR generation in one platform.',
+    a: 'Most AI visibility tools only offer basic auditing or citation tracking. AiVIS Cite Ledger combines multi-model analysis, reverse engineering, brand mention scanning, niche discovery, MCP integrations, and automated PR generation in one platform.',
   },
 ];
 
@@ -794,7 +794,7 @@ export default function PlatformWorkflowPage() {
               </div>
             </motion.div>
 
-            {/* Chain 5: MCP Automation Pipeline */}
+            {/* Chain 5: MCP Automation Flow */}
             <motion.div
               custom={4}
               initial="hidden"
@@ -805,20 +805,21 @@ export default function PlatformWorkflowPage() {
             >
               <div className="flex items-center gap-2 mb-3">
                 <Workflow className="w-4 h-4 text-rose-400" />
-                <h3 className="text-sm font-semibold text-white">MCP Automation Pipeline</h3>
+                <h3 className="text-sm font-semibold text-white">MCP Automation Flow</h3>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 ml-auto">
                   Alignment+
                 </span>
               </div>
               <p className="text-xs text-white/50 mb-4">
-                Wire AI coding agents into AiVIS Cite Ledger for fully automated audit-and-fix cycles.
+                Connect your AI assistant tools to AiVIS Cite Ledger for automated audit-and-fix
+                cycles.
               </p>
               <div className="space-y-2">
                 {[
                   {
                     tool: 'MCP Console',
                     path: '/mcp',
-                    desc: 'Connect your AI agent (Cursor, Windsurf, etc.) via MCP protocol',
+                    desc: 'Connect your AI assistant tool (Cursor, Windsurf, etc.) via MCP',
                   },
                   {
                     tool: 'API Key Setup',
@@ -887,7 +888,7 @@ export default function PlatformWorkflowPage() {
                   {
                     tool: 'Brand Mention Tracking',
                     path: '/citations',
-                    desc: 'Scan supported public sources for existing brand mentions',
+                    desc: 'Scan supported public sources for existing brand mentions and brand integrity signals',
                   },
                   {
                     tool: 'Citation Testing',
@@ -1017,8 +1018,8 @@ export default function PlatformWorkflowPage() {
           <div className="text-center mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold mb-3">Automate everything</h2>
             <p className="text-white/55 max-w-lg mx-auto">
-              Connect AiVIS Cite Ledger to your stack. Trigger audits programmatically, pipe results to
-              dashboards, and get alerted on regressions.
+              Connect AiVIS Cite Ledger to your stack. Trigger audits programmatically, pipe results
+              to dashboards, and get alerted on regressions.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1144,4 +1145,3 @@ export default function PlatformWorkflowPage() {
     </div>
   );
 }
-

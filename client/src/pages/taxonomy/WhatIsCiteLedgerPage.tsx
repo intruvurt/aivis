@@ -92,6 +92,61 @@ export default function WhatIsCiteLedgerPage() {
         <p className="text-slate-400 mt-3 leading-relaxed">{TECHNICAL_DEFINITION}</p>
       </section>
 
+      <section className="mb-10">
+        <h2 className="text-2xl font-bold text-white mb-4">Brand Integrity Hub Architecture</h2>
+        <p className="text-slate-300 leading-relaxed mb-5">
+          CITE LEDGER is the immutable core inside the AiVIS Trust Hub: ingestion and telemetry feed
+          BRAG verification, verified events append into the ledger, authority and drift models read
+          from committed records, and ScoreFix closes the loop with re-validation.
+        </p>
+        <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4 sm:p-5 overflow-x-auto">
+          <div className="min-w-[760px] grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-2 items-center">
+            <div className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 p-3">
+              <p className="text-xs uppercase tracking-[0.12em] text-cyan-200/80 mb-1">Layer 1</p>
+              <p className="text-sm font-semibold text-cyan-100">Ingestion + Telemetry</p>
+              <p className="text-xs text-slate-300 mt-1">
+                LLM probes, crawls, schema extraction, public mentions
+              </p>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-500" />
+            <div className="rounded-lg border border-violet-400/30 bg-violet-400/10 p-3">
+              <p className="text-xs uppercase tracking-[0.12em] text-violet-200/80 mb-1">Layer 2</p>
+              <p className="text-sm font-semibold text-violet-100">CITE LEDGER</p>
+              <p className="text-xs text-slate-300 mt-1">
+                Append-only evidence chain with hash-linked integrity
+              </p>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-500" />
+            <div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3">
+              <p className="text-xs uppercase tracking-[0.12em] text-emerald-200/80 mb-1">
+                Layers 3-5
+              </p>
+              <p className="text-sm font-semibold text-emerald-100">Verification + Graph + Drift</p>
+              <p className="text-xs text-slate-300 mt-1">
+                BRAG gate, entity relationships, mutation monitoring
+              </p>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-500" />
+            <div className="rounded-lg border border-orange-400/30 bg-orange-400/10 p-3">
+              <p className="text-xs uppercase tracking-[0.12em] text-orange-200/80 mb-1">
+                Layers 6-7
+              </p>
+              <p className="text-sm font-semibold text-orange-100">Remediation + Replay</p>
+              <p className="text-xs text-slate-300 mt-1">
+                ScoreFix PRs, post-merge audits, public ledger views
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 rounded-lg border border-white/10 bg-black/30 p-3">
+            <p className="text-xs uppercase tracking-[0.12em] text-slate-400 mb-2">Closed Loop</p>
+            <p className="text-sm text-slate-200">
+              Gap detection -&gt; evidence verification -&gt; immutable ledger commit -&gt; fix
+              generation -&gt; re-audit with before/after proof.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ─── Why CITE LEDGER exists ──────────────────────────── */}
       <section className="mb-10">
         <h2 className="text-2xl font-bold text-white mb-4">Why CITE LEDGER Exists</h2>
@@ -209,4 +264,3 @@ export default function WhatIsCiteLedgerPage() {
     </PublicPageFrame>
   );
 }
-

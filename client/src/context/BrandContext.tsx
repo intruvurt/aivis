@@ -17,7 +17,7 @@ type BrandContextValue = {
 };
 
 const DEFAULT_BRAND: BrandState = {
-  brandName: "AiVis",
+  brandName: "AiVIS Cite Ledger",
   tier: 1,
   logoUrl: null,
   primaryColor: "#4F46E5",

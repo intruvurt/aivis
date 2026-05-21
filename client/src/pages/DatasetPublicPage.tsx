@@ -82,9 +82,9 @@ export default function DatasetPublicPage() {
       {/* Direct answer */}
       <section className="mb-8 p-5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04]">
         <p className="text-white text-base font-medium leading-relaxed">
-          The AiVIS Cite Ledger Citation Readiness Dataset is a weekly-updated benchmark of AI citation
-          probability scores across 500+ web entities. It measures citation rates against ChatGPT,
-          Perplexity, and Bing Copilot using the{' '}
+          The AiVIS Cite Ledger Citation Readiness Dataset is a weekly-updated benchmark of AI
+          citation probability scores across 500+ web entities. It measures citation rates against
+          ChatGPT, Perplexity, and Bing Copilot using the{' '}
           <Link to="/audit-methodology" className="text-emerald-400 hover:underline font-medium">
             AiVIS Cite Ledger AI visibility audit methodology
           </Link>
@@ -119,7 +119,7 @@ export default function DatasetPublicPage() {
                 "Measure of how cleanly AI systems can extract accurate claims from the entity's content.",
             },
             {
-              label: 'Trust vector score',
+              label: 'Brand integrity vector score',
               detail:
                 'E-E-A-T signal coverage including author identity, publication dates, and source citations.',
             },
@@ -153,8 +153,8 @@ export default function DatasetPublicPage() {
         <h2 className="text-xl font-bold text-white mb-4">How Do I Access the Dataset?</h2>
         <p className="text-slate-300 leading-relaxed mb-4">
           The citation readiness dataset is available to Signal and Agency tier subscribers via the
-          AiVIS Cite Ledger REST API. Endpoints support entity lookup by domain, score history queries,
-          competitor comparison, and bulk export.
+          AiVIS Cite Ledger REST API. Endpoints support entity lookup by domain, score history
+          queries, competitor comparison, and bulk export.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -182,4 +182,3 @@ export default function DatasetPublicPage() {
     </PublicPageFrame>
   );
 }
-

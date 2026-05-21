@@ -12,38 +12,56 @@
 import { Router } from "express";
 import {
   getCiteLedgerForRun,
+  getCiteLedgerRunEntryCount,
   getEvidenceLedgerProjectionForAudit,
+  getPublicLedgerViewForAudit,
   getEntityCiteLedgerSummary,
   runCiteLedgerPipeline,
 } from "../services/citeLedgerService.js";
 import { authRequired } from "../middleware/authRequired.js";
 import { getPool } from "../services/postgresql.js";
+import { parseBoundedPagination } from "../lib/pagination.js";
 
 export const citeLedgerRoutes = Router();
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const ROUTE_SLOW_MS = 250;
+
+function logRouteTiming(
+  route: string,
+  startedMs: number,
+  context: Record<string, unknown>,
+) {
+  const elapsedMs = Date.now() - startedMs;
+  const payload = { route, elapsed_ms: elapsedMs, ...context };
+  if (elapsedMs >= ROUTE_SLOW_MS) {
+    console.warn("[RouteTiming] Slow route", payload);
+    return;
+  }
+  console.info("[RouteTiming]", payload);
+}
+
 async function userCanAccessAudit(auditId: string, userId: string): Promise<boolean> {
   const pool = getPool();
-
-  // Owner access
   const { rows } = await pool.query(
-    "SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
-    [auditId, userId],
-  );
-  if (rows.length > 0) return true;
-
-  // Workspace-member access for shared audits
-  const workspaceAccess = await pool.query(
-    `SELECT a.id
+    `SELECT 1
        FROM audits a
-       JOIN workspace_members wm ON wm.workspace_id = a.workspace_id
-      WHERE a.id = $1 AND wm.user_id = $2
+      WHERE a.id = $1
+        AND (
+          a.user_id = $2
+          OR EXISTS (
+            SELECT 1
+              FROM workspace_members wm
+             WHERE wm.workspace_id = a.workspace_id
+               AND wm.user_id = $2
+          )
+        )
       LIMIT 1`,
     [auditId, userId],
   );
-  return workspaceAccess.rows.length > 0;
+  return rows.length > 0;
 }
 
 // ── GET /api/cite-ledger/audit/:auditRunId ────────────────────────────────────
@@ -51,6 +69,7 @@ citeLedgerRoutes.get(
   "/audit/:auditId/projection",
   authRequired,
   async (req, res) => {
+    const startedMs = Date.now();
     try {
       const userId = String((req as any).user?.id || "").trim();
       const auditId = String(req.params.auditId || "").trim();
@@ -66,13 +85,24 @@ citeLedgerRoutes.get(
 
       const projection = await getEvidenceLedgerProjectionForAudit(auditId);
       if (!projection) {
-        return res.json({
+        const response = {
           success: true,
           projection: null,
           message: "No ledger projection available for audit yet",
+        };
+        logRouteTiming("/api/cite-ledger/audit/:auditId/projection", startedMs, {
+          user_id: userId,
+          audit_id: auditId,
+          projection_found: false,
         });
+        return res.json(response);
       }
 
+      logRouteTiming("/api/cite-ledger/audit/:auditId/projection", startedMs, {
+        user_id: userId,
+        audit_id: auditId,
+        projection_found: true,
+      });
       return res.json({ success: true, projection });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to fetch evidence ledger projection";
@@ -82,9 +112,62 @@ citeLedgerRoutes.get(
 );
 
 citeLedgerRoutes.get(
+  "/audit/:auditId/public-view",
+  authRequired,
+  async (req, res) => {
+    const startedMs = Date.now();
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const auditId = String(req.params.auditId || "").trim();
+      const redactionLevel = String(req.query.redaction || "balanced").trim().toLowerCase();
+
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      if (!auditId) {
+        return res.status(400).json({ error: "auditId is required" });
+      }
+      if (!(await userCanAccessAudit(auditId, userId))) {
+        return res.status(404).json({ error: "Audit not found" });
+      }
+
+      const level = redactionLevel === "strict" ? "strict" : "balanced";
+      const ledgerView = await getPublicLedgerViewForAudit(auditId, level);
+
+      if (!ledgerView) {
+        const response = {
+          success: true,
+          public_view: null,
+          message: "No public ledger entries available for this audit yet",
+        };
+        logRouteTiming("/api/cite-ledger/audit/:auditId/public-view", startedMs, {
+          user_id: userId,
+          audit_id: auditId,
+          redaction: level,
+          public_view_found: false,
+        });
+        return res.json(response);
+      }
+
+      logRouteTiming("/api/cite-ledger/audit/:auditId/public-view", startedMs, {
+        user_id: userId,
+        audit_id: auditId,
+        redaction: level,
+        public_view_found: true,
+      });
+      return res.json({ success: true, public_view: ledgerView });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to fetch public ledger view";
+      return res.status(500).json({ error: msg });
+    }
+  },
+);
+
+citeLedgerRoutes.get(
   "/audit/:auditRunId",
   authRequired,
   async (req, res) => {
+    const startedMs = Date.now();
     try {
       const userId = String((req as any).user?.id || "").trim();
       if (!userId) {
@@ -100,8 +183,32 @@ citeLedgerRoutes.get(
       if (!(await userCanAccessAudit(auditRunId.trim(), userId))) {
         return res.status(404).json({ error: "Audit not found" });
       }
-      const entries = await getCiteLedgerForRun(auditRunId);
-      return res.json({ auditRunId, entries, count: entries.length });
+      const { limit, offset } = parseBoundedPagination(req.query as any, {
+        defaultLimit: 100,
+        maxLimit: 200,
+      });
+      const [entries, total] = await Promise.all([
+        getCiteLedgerForRun(auditRunId, { limit, offset }),
+        getCiteLedgerRunEntryCount(auditRunId),
+      ]);
+      const hasMore = offset + entries.length < total;
+      logRouteTiming("/api/cite-ledger/audit/:auditRunId", startedMs, {
+        user_id: userId,
+        audit_id: auditRunId,
+        total,
+        returned: entries.length,
+        limit,
+        offset,
+      });
+      return res.json({
+        auditRunId,
+        entries,
+        count: entries.length,
+        total,
+        limit,
+        offset,
+        hasMore,
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to fetch cite ledger";
       return res.status(500).json({ error: msg });
@@ -114,12 +221,17 @@ citeLedgerRoutes.get(
   "/entity/:entityId/summary",
   authRequired,
   async (req, res) => {
+    const startedMs = Date.now();
     try {
       const { entityId } = req.params;
       if (!entityId || typeof entityId !== "string") {
         return res.status(400).json({ error: "entityId is required" });
       }
       const summary = await getEntityCiteLedgerSummary(entityId);
+      logRouteTiming("/api/cite-ledger/entity/:entityId/summary", startedMs, {
+        entity_id: entityId,
+        rows: Array.isArray(summary) ? summary.length : 0,
+      });
       return res.json({ entityId, summary });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to fetch entity summary";

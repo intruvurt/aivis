@@ -48,9 +48,9 @@ export default function CompareReauditPage() {
       </h1>
       <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
         Reaudit provides GEO scoring.{' '}
-        <strong>AiVIS Cite Ledger is AI Citation Observability Infrastructure</strong>—it detects extraction
-        blockers, verifies with consensus checks, and routes evidence-backed remediation. Not
-        inspection-only; infrastructure-grade.
+        <strong>AiVIS Cite Ledger is AI Citation Observability Infrastructure</strong>—it detects
+        extraction blockers, verifies with consensus checks, and routes evidence-backed remediation.
+        Not inspection-only; infrastructure-grade.
       </p>
 
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
@@ -65,9 +65,10 @@ export default function CompareReauditPage() {
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed mb-3">
           AI models don't rank documents like Google does. They interpret, rewrite, and choose who
-          to cite based on extractability, entity clarity, and trust signals. If you can't measure
-          it in that layer, you can't control it. Traditional tools measure downstream signals.
-          AiVIS Cite Ledger measures the upstream extraction layer where semantic control begins.
+          to cite based on extractability, entity clarity, and brand integrity signals. If you can't
+          measure it in that layer, you can't control it. Traditional tools measure downstream
+          signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
+          begins.
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
           This comparison explains what each platform measures — and where they operate on entirely
@@ -79,9 +80,9 @@ export default function CompareReauditPage() {
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
         <h2 className="text-xl font-bold text-indigo-700 dark:text-white mb-2">Quick answer</h2>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          Reaudit gives directional visibility scoring. AiVIS Cite Ledger is built for evidence-backed citation
-          recovery: it identifies structural blockers, maps them to deterministic reason codes, and
-          outputs remediation actions tied to traceable evidence.
+          Reaudit gives directional visibility scoring. AiVIS Cite Ledger is built for
+          evidence-backed citation recovery: it identifies structural blockers, maps them to
+          deterministic reason codes, and outputs remediation actions tied to traceable evidence.
         </p>
       </section>
 
@@ -193,4 +194,3 @@ export default function CompareReauditPage() {
     </div>
   );
 }
-

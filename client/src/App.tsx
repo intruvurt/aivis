@@ -145,6 +145,7 @@ const EvidencePageTemplate = React.lazy(() => import('./pages/EvidencePageTempla
 const EvidenceClusterIndex = React.lazy(() => import('./pages/EvidenceClusterIndex'));
 const BadgeEmbedPage = React.lazy(() => import('./pages/BadgeEmbedPage'));
 const SecurityPage = React.lazy(() => import('./pages/SecurityPage'));
+const TrustPage = React.lazy(() => import('./pages/TrustPage'));
 const AcknowledgementsPage = React.lazy(() => import('./pages/AcknowledgementsPage'));
 const LegacyBlogPostRedirectPage = React.lazy(() => import('./pages/LegacyBlogPostRedirectPage'));
 
@@ -323,6 +324,7 @@ export default function App() {
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/disclosures" element={<DisclosuresPage />} />
+            <Route path="/trust" element={<TrustPage />} />
             <Route path="/methodology" element={<MethodologyPage />} />
             <Route path="/determinism" element={<DeterminismExplainerPage />} />
             <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />
@@ -407,6 +409,7 @@ export default function App() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/compliance" element={<CompliancePage />} />
             <Route path="/disclosures" element={<DisclosuresPage />} />
+            <Route path="/trust" element={<TrustPage />} />
             <Route path="/security" element={<SecurityPage />} />
             <Route path="/acknowledgements" element={<AcknowledgementsPage />} />
             <Route path="/share/audits" element={<PublicAuditShareFeedPage />} />

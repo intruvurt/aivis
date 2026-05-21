@@ -234,7 +234,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the MCP Server Console?',
-        a: 'The MCP (Model Context Protocol) Console lets you connect AI coding agents like Claude, Cursor, or Windsurf directly to your AiVIS Cite Ledger account. Agents can run audits, pull reports, query analytics, and access all platform tools through their native tool interface. Requires Alignment or higher.',
+        a: 'The MCP (Model Context Protocol) Console connects supported AI assistants like Claude Desktop, Cursor, or Windsurf directly to your AiVIS Cite Ledger workspace. In plain terms: you can run audits and fetch results without leaving your assistant. Technically, it exposes authenticated tool calls for citation tracking, competitor checks, brand integrity workflows, and monitoring endpoints. Requires Alignment or higher.',
         tags: ['mcp', 'server', 'console', 'agent', 'cursor', 'claude', 'protocol'],
       },
       {
@@ -244,7 +244,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How does brand mention tracking work?',
-        a: 'AiVIS Cite Ledger scans supported public source categories to find mentions of a brand. Each mention is timestamped and linked. View mention history and timeline on the Mentions page. Requires Alignment or higher.',
+        a: 'AiVIS Cite Ledger scans supported public sources for verified mentions of your brand and stores each observation with a timestamp and source link. In practice, this gives you a brand integrity monitoring timeline you can review by page, source, and trend direction. Use the Mentions page to validate whether trust signals are improving over time. Requires Alignment or higher.',
         tags: ['mentions', 'brand', 'tracking', 'reddit', 'hacker news', 'mastodon'],
       },
       {
@@ -369,7 +369,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Which MCP and WebMCP endpoints are live for agent integrations?',
-        a: 'The discovery manifests are published at /.well-known/mcp.json and /.well-known/webmcp.json. Tool execution surfaces are exposed on the API host and require valid bearer credentials according to your tier. Start from /api-docs and /integrations to confirm endpoint contract versions before wiring an external agent.',
+        a: 'Start with discovery manifests at /.well-known/mcp.json and /.well-known/webmcp.json, then call tool endpoints on the API host with valid bearer credentials for your tier. In plain terms, these are the entry points for assistant-based automation. Technically, they expose tool contracts used for citation tracking, competitor workflows, brand integrity checks, and monitoring actions. Use /api-docs and /integrations to confirm current endpoint versions before production setup.',
         tags: ['mcp', 'webmcp', 'manifest', 'agent integration', 'api docs'],
       },
       {
@@ -568,7 +568,7 @@ const CATEGORIES: HelpCategory[] = [
   },
   {
     id: 'citation-brand',
-    label: 'Citation Testing & Brand Visibility',
+    label: 'Citation Testing & Brand Integrity',
     icon: Eye,
     description:
       'How citation tests work, mention rates, false positives, and brand citation strategy.',
@@ -801,7 +801,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the MCP Server Console and who should use it?',
-        a: "The MCP Console exposes 15+ AiVIS Cite Ledger tools to AI coding agents including Claude Desktop, Cursor, and Windsurf through the Model Context Protocol standard. Use it if you work inside an AI-assisted coding or research environment and want to run audits, pull reports, and query analytics directly inside your agent's tool interface. Requires Alignment+ tier.",
+        a: 'The MCP Console exposes 15+ AiVIS Cite Ledger tools to supported AI assistants, including Claude Desktop, Cursor, and Windsurf, through the Model Context Protocol standard. Use it when you want citation tracking, competitor analysis, brand integrity diagnostics, and monitoring actions to run directly inside your assistant workflow. Requires Alignment+ tier and valid workspace credentials.',
         tags: [
           'mcp',
           'model context protocol',
@@ -2064,7 +2064,10 @@ export default function HelpCenter() {
                           pages that win usually explain more clearly, answer faster, show proof,
                           show examples, or cover the topic more completely.
                         </GuideBlock>
-                        <GuideBlock number={5} heading="Make sure the site looks trustworthy">
+                        <GuideBlock
+                          number={5}
+                          heading="Make sure the site demonstrates brand integrity"
+                        >
                           Even a strong page struggles when the overall site feels weak, thin, or
                           confusing. People and search engines both look for signals like who is
                           behind the site, whether the site seems maintained, whether pages are
@@ -2777,7 +2780,7 @@ export default function HelpCenter() {
                           data, real examples, specific numbers, unique methodology, or first-party
                           evidence.
                         </GuideBlock>
-                        <GuideBlock number={5} heading="Credible trust signals">
+                        <GuideBlock number={5} heading="Credible brand integrity signals">
                           Author bios, company information, About pages, external references &mdash;
                           these are the signals AI systems use to decide whether a source is safe to
                           cite. The research that introduced GEO found that effectiveness varied by

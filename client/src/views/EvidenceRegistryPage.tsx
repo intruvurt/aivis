@@ -73,7 +73,7 @@ const SEVEN_DIMENSIONS = [
     width: 'w-[90%]',
   },
   {
-    label: 'Technical Trust',
+    label: 'Technical Brand Integrity',
     weight: 15,
     color: 'text-sky-300',
     bar: 'bg-sky-400',
@@ -101,7 +101,7 @@ const SEVEN_DIMENSIONS = [
     width: 'w-[50%]',
   },
   {
-    label: 'Security & Trust',
+    label: 'Security & Brand Integrity',
     weight: 10,
     color: 'text-rose-300',
     bar: 'bg-rose-400',
@@ -909,4 +909,3 @@ export default function EvidenceRegistryPage() {
     </AppPageFrame>
   );
 }
-

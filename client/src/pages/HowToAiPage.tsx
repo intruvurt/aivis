@@ -46,7 +46,7 @@ const HOWTO_CAPABILITY_SURFACES = [
   {
     label: 'MCP/WebMCP discovery',
     path: '/mcp',
-    detail: 'Maps tool discovery and agent execution surfaces for integrations.',
+    detail: 'Maps tool discovery and integration endpoints for assistant-based workflows.',
   },
 ] as const;
 
@@ -184,4 +184,3 @@ export default function HowToAiPage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
-

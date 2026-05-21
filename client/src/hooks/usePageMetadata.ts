@@ -9,8 +9,12 @@
  */
 
 import { useEffect } from 'react';
-import type { FullPageMetadata } from './metadataBuilder';
-import type { CiteLedgerMeta } from './citeLedgerMeta';
+import {
+    buildHomepageMetadata,
+    buildQueryPageMetadata,
+    type FullPageMetadata,
+} from '../lib/metadataBuilder';
+import type { CiteLedgerMeta } from '../lib/citeLedgerMeta';
 
 export interface UsePageMetadataOptions {
     metadata: FullPageMetadata;
@@ -117,7 +121,6 @@ export function usePageMetadata({ metadata, citeLedger }: UsePageMetadataOptions
  * Convenience hook for homepage
  */
 export function useHomepageMetadata(citeLedger?: CiteLedgerMeta) {
-    const { buildHomepageMetadata } = require('./metadataBuilder');
     usePageMetadata({
         metadata: buildHomepageMetadata(),
         citeLedger,
@@ -134,7 +137,6 @@ export function useQueryPageMetadata(
     image?: string,
     citeLedger?: CiteLedgerMeta
 ) {
-    const { buildQueryPageMetadata } = require('./metadataBuilder');
     usePageMetadata({
         metadata: buildQueryPageMetadata({ slug, title, description, image }),
         citeLedger,

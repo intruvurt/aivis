@@ -10,7 +10,7 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { randomUUID } from 'crypto';
+import { randomInt, randomUUID } from 'crypto';
 import { authRequired } from '../middleware/authRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
 import { incrementUsage } from '../middleware/incrementUsage.js';
@@ -231,7 +231,7 @@ function simulateAuditStages(scanId: string) {
         }
 
         stageIdx++;
-        setTimeout(runStage, 1500 + Math.random() * 1500);
+        setTimeout(runStage, 1500 + randomInt(0, 1501));
     };
 
     runStage();

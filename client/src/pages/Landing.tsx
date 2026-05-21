@@ -96,7 +96,7 @@ const SEO_VS_AIVIS_ROWS = [
   {
     seo: 'Keyword coverage, backlinks, page speed, mobile checks, crawl errors',
     aivis:
-      'Entity clarity, schema-to-content accuracy, crawler extractability, BRAG-verified trust signals, synthesis depth, heading segmentation, citation readiness',
+      'Entity clarity, schema-to-content accuracy, crawler extractability, BRAG-verified brand integrity signals, synthesis depth, heading segmentation, citation readiness',
   },
   {
     seo: 'Measures ranking potential in link-based search surfaces',
@@ -168,9 +168,39 @@ const AUTHORITY_CHECKPOINTS = [
 
 const HOMEPAGE_EVIDENCE_MEDIA = [
   {
+    src: '/images/evidence/evidence-01.jpg',
+    alt: 'AiVIS Cite Ledger citation audit interface showing entity detection and AI citation state for a scanned URL, with color-coded citation presence indicators across ChatGPT, Perplexity, and Gemini.',
+    title: 'Citation audit — entity detection',
+  },
+  {
     src: '/images/evidence/evidence-02.jpg',
     alt: 'A modern UI/UX mockup on a light grid background titled "Ai Search Visibility and Citation Readiness." At the top is a search bar interface with a magnifying glass icon and placeholder text "Ai Search Visibility," next to a black button labeled "Citation Readiness." Below are four feature bullets with icons: a green checkmark for "Ensures content is optimized for AI search engines," a document icon for "Generates structured data for citations," a red alarm clock for "Tracks citation usage over time," and a globe icon for "Monitors global citation trends." Two side-by-side white panels follow: the left titled "Evidence-Backed Registry" with a bar chart icon, listing "Maintains a verifiable record of all citations" and "Supports audit trails for content provenance"; the right titled "AI Interpretation Verification" with a blue shield icon, listing "Validates AI-generated interpretations" and "Ensures factual accuracy in outputs." At the bottom, a wider panel titled "Deterministic Semantic Telemetry" with a blue interconnected nodes icon lists "Tracks semantic relationships" and "Provides real-time semantic insights." The overall design is professional, minimal, and promotional for an AI citation and visibility platform.',
     title: 'Evidence model reference',
+  },
+  {
+    src: '/images/evidence/evidence-03.jpg',
+    alt: 'AiVIS Cite Ledger scoring breakdown showing the seven-dimension CITE LEDGER model with weighted scores for schema, content depth, technical trust, meta tags, AI readability, heading structure, and security.',
+    title: 'Seven-dimension scoring model',
+  },
+  {
+    src: '/images/evidence/evidence-04.jpg',
+    alt: 'AiVIS remediation workflow output showing gap analysis results with ranked fix recommendations tied to specific citation evidence and structured schema corrections.',
+    title: 'Gap → Evidence → Fix workflow',
+  },
+  {
+    src: '/images/evidence/evidence-05.jpg',
+    alt: 'AiVIS Cite Ledger query expansion panel showing generated AI-style queries derived from the scanned URL, with citation test results per query across multiple AI answer engines.',
+    title: 'Query expansion and citation testing',
+  },
+  {
+    src: '/images/evidence/evidence-06.jpg',
+    alt: 'AiVIS competitor citation gap chart comparing citation presence of a target domain against tracked competitor domains across AI answer engine categories.',
+    title: 'Competitor citation gap analysis',
+  },
+  {
+    src: '/images/evidence/evidence-07.jpg',
+    alt: 'AiVIS visibility ledger audit trail showing immutable citation records with scan IDs, model identifiers, citation states, and timestamp metadata for a completed audit cycle.',
+    title: 'Immutable citation ledger record',
   },
 ] as const;
 
@@ -204,13 +234,14 @@ const HOMEPAGE_PROOF_SECTIONS = [
     moduleLabel: 'Alignment tier mention tracking',
     gap: 'Many pages talk about entity authority, but they do not explain how they verify whether a brand is corroborated outside its own website.',
     evidence:
-      'AiVIS Cite Ledger extends the audit beyond page markup by scanning supported public source categories for brand mentions and trust reinforcement. That means aivis.biz can show whether the page is structurally extractable and whether the entity has enough public evidence to support citation confidence when models synthesize an answer.',
+      'AiVIS Cite Ledger extends the audit beyond page markup by scanning supported public source categories for brand mentions and broader brand integrity reinforcement. That means aivis.biz can show whether the page is structurally extractable and whether the entity has enough public evidence to support citation confidence when models synthesize an answer.',
     fix: 'Tie homepage copy directly to the mention-tracking module and list the public-source layer as evidence, not as a vague authority concept. This gives answer engines a concrete fact pattern to quote when they explain what makes AiVIS Cite Ledger different.',
     ctaHref: '/pricing',
     ctaLabel: 'See tier capabilities',
   },
   {
-    title: 'AiVIS Cite Ledger publishes evidence surfaces that show who AI systems trust over time',
+    title:
+      'AiVIS Cite Ledger publishes evidence surfaces that show which sources AI systems cite over time',
     informationGain: 'Reframed angle',
     moduleLabel: 'Visibility Ledger + Sonar Benchmark Library',
     gap: 'Competitor pages usually stop at diagnostics and never expose a public evidence surface that tracks citation state or benchmark trust patterns.',
@@ -306,58 +337,87 @@ const HOMEPAGE_CONTENT_CLUSTER = [
 
 const HOMEPAGE_QUERY_CLUSTER_RAILS = [
   {
-    title: 'High-Intent Citation Diagnosis',
+    title: 'Entity Foundation',
     summary:
-      'Anchors mapped to users trying to diagnose citation absence in ChatGPT, Perplexity, and Google AI Overviews.',
+      'Anchors mapped to the entity graph, schema, and knowledge-base signals that keep AiVIS and its users legible to machines.',
     links: [
       {
-        label: 'Why is my website not showing in Perplexity answers?',
-        to: '/problems/why-perplexity-doesnt-mention-my-brand',
-        context: 'diagnose platform-specific absence',
-        promptFamilyId: 'comparison',
-        telemetryTag: 'homepage_cluster_perplexity_absence',
+        label: 'From Schema to Answer: Mapping the Entity Journey',
+        to: '/blogs/from-schema-to-answer-mapping-the-entity-journey',
+        context: 'structured identity reinforcement',
+        promptFamilyId: 'proof',
+        telemetryTag: 'homepage_cluster_entity_journey',
       },
       {
-        label: 'Why does ChatGPT cite my competitor and not me?',
-        to: '/problems/why-chatgpt-uses-some-sites-not-mine',
+        label: 'The Hidden Entity Graph Problem: Why AI Cites Competitors Instead of You',
+        to: '/blogs/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
         context: 'entity displacement pattern',
         promptFamilyId: 'comparison',
-        telemetryTag: 'homepage_cluster_competitor_displacement',
+        telemetryTag: 'homepage_cluster_entity_displacement',
       },
       {
-        label: 'How does Google AI Overviews decide what to cite?',
-        to: '/how-ai-answer-engines-cite-sources',
-        context: 'citation selection mechanics',
+        label: 'How To Get a Google Knowledge Graph API Key in 3 Minutes',
+        to: '/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation',
+        context: 'entity disambiguation workflow',
         promptFamilyId: 'proof',
-        telemetryTag: 'homepage_cluster_google_overviews_citation_logic',
+        telemetryTag: 'homepage_cluster_kg_disambiguation',
       },
     ],
   },
   {
-    title: 'Conversion-Ready Remediation Paths',
+    title: 'Citation Operations',
     summary:
-      'Anchors mapped to users moving from diagnosis into implementation and measurable score lift.',
+      'Anchors mapped to citation readiness, share of voice, and repeatable remediation loops that change answer selection.',
     links: [
       {
-        label: 'How to get cited by ChatGPT, Perplexity, and Gemini',
-        to: '/blogs/how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide',
-        context: 'practical fix sequence',
+        label: 'Answer Engine Optimization in 2026: Why Citation Readiness Matters',
+        to: '/blogs/answer-engine-optimization-2026-why-citation-readiness-matters',
+        context: 'practical citation baseline',
         promptFamilyId: 'implementation',
-        telemetryTag: 'homepage_cluster_get_cited_playbook',
+        telemetryTag: 'homepage_cluster_citation_readiness',
       },
       {
-        label: 'AI citation readiness score: what to fix first',
-        to: '/methodology',
-        context: 'weighted scoring and priority order',
+        label: 'Citation Velocity: The New KPI Beyond Organic Traffic',
+        to: '/blogs/citation-velocity-the-new-kpi-beyond-organic-traffic',
+        context: 'trendline and momentum analysis',
         promptFamilyId: 'proof',
-        telemetryTag: 'homepage_cluster_score_fix_order',
+        telemetryTag: 'homepage_cluster_citation_velocity',
       },
       {
-        label: 'Best tool to audit AI visibility before shipping changes',
-        to: '/compare',
-        context: 'tool selection and proof surfaces',
+        label: 'Share of Voice vs True AI Visibility',
+        to: '/blogs/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality',
+        context: 'visibility reality check',
         promptFamilyId: 'comparison',
-        telemetryTag: 'homepage_cluster_tool_selection',
+        telemetryTag: 'homepage_cluster_visibility_share_of_voice',
+      },
+    ],
+  },
+  {
+    title: 'Deterministic Visibility Measurement',
+    summary:
+      'Anchors mapped to proof-first telemetry, BRAG-gated validation, and the measurement layer that keeps remediation honest.',
+    links: [
+      {
+        label:
+          'What Is a Deterministic Semantic Telemetry AI Visibility and Citation Readiness Platform?',
+        to: '/blogs/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform',
+        context: 'measurement layer definition',
+        promptFamilyId: 'proof',
+        telemetryTag: 'homepage_cluster_deterministic_telemetry',
+      },
+      {
+        label: 'BRAG Evidence Gates: How AiVIS Cite Ledger Uses Proof-First Citation Filtering',
+        to: '/blogs/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering',
+        context: 'proof-first filtering standard',
+        promptFamilyId: 'proof',
+        telemetryTag: 'homepage_cluster_brag_gates',
+      },
+      {
+        label: 'How AiVIS Cite Ledger Works Under the Hood',
+        to: '/blogs/how-aivis-works-under-the-hood-full-technical-breakdown',
+        context: 'full pipeline explanation',
+        promptFamilyId: 'implementation',
+        telemetryTag: 'homepage_cluster_aivis_under_the_hood',
       },
     ],
   },
@@ -372,7 +432,7 @@ const WEBMCP_MULTI_TOOL_FLOW = [
   {
     step: 'Tool 2: analyzeAuditFindings',
     detail:
-      'Prioritizes top fixes by impact so agents focus on the highest citation-lift changes first.',
+      'Prioritizes top fixes by impact so teams can focus on the highest citation-lift changes first.',
   },
   {
     step: 'Tool 3: createGithubFixPR',
@@ -3065,7 +3125,7 @@ const Landing = () => {
                       marginBottom: 'var(--space-2)',
                     }}
                   >
-                    Content Cluster + Agent Workflow
+                    Visibility Guides
                   </p>
                   <h2
                     style={{
@@ -3076,7 +3136,7 @@ const Landing = () => {
                     }}
                     data-speakable
                   >
-                    Read the framework, then run it as a chained WebMCP workflow
+                    Learn the method, then apply it to improve citations
                   </h2>
                   <p
                     style={{
@@ -3085,18 +3145,17 @@ const Landing = () => {
                       lineHeight: 'var(--lh-base)',
                     }}
                   >
-                    This mini cluster connects strategy, implementation, and external agent
-                    execution. Start with the retrieval thesis, move through the compression and
-                    local playbook, then deploy the full WebMCP + MCP + Cite Ledger integration
-                    model.
+                    These guides walk you from diagnosis to action. Start with how AI retrieval
+                    works, then follow practical fix playbooks you can apply to your site to
+                    increase citation probability.
                   </p>
                 </div>
 
                 <TopicClusterRail
                   className="mb-6"
-                  eyebrow="Homepage conversion clusters"
-                  heading="Top converting query paths"
-                  description="Anchor text below is tuned to high-intent query families already tracked in the homepage query coverage map."
+                  eyebrow="Popular user journeys"
+                  heading="Most requested citation questions"
+                  description="These paths cover the highest-intent problems users ask when they need to diagnose missing citations and prioritize fixes."
                   telemetrySource="homepage_cluster_rail"
                   pageContext="landing"
                   clusters={HOMEPAGE_QUERY_CLUSTER_RAILS}
@@ -3198,8 +3257,8 @@ const Landing = () => {
                       marginBottom: 'var(--space-4)',
                     }}
                   >
-                    An agent can execute this in one natural prompt. Backend controls still enforce
-                    auth, quotas, consent, and secure GitHub operations.
+                    You can run this sequence from one guided prompt. The platform still enforces
+                    authentication, quotas, consent checks, and secure GitHub operations.
                   </p>
 
                   <div

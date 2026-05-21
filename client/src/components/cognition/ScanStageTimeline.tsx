@@ -20,7 +20,7 @@ export const SCAN_STAGES = [
   { key: 'fetch', label: 'fetch' },
   { key: 'extract', label: 'extract' },
   { key: 'schema', label: 'schema' },
-  { key: 'trust', label: 'trust' },
+  { key: 'trust', label: 'brand integrity' },
   { key: 'competitor', label: 'competitor' },
   { key: 'conflict', label: 'conflict' },
   { key: 'score', label: 'score' },

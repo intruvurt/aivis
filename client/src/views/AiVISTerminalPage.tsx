@@ -15,6 +15,7 @@ import {
   Terminal,
   Workflow,
 } from 'lucide-react';
+import { secureRandomChoice, secureRandomInRange } from '../lib/secureRandom';
 
 type Tick = {
   id: number;
@@ -91,7 +92,7 @@ type StageItem = {
 const pipelineStages: StageItem[] = [
   { label: 'Ingest', Icon: Globe },
   { label: 'Semantic', Icon: Layers },
-  { label: 'Trust', Icon: ShieldCheck },
+  { label: 'Brand Integrity', Icon: ShieldCheck },
   { label: 'Retrieval', Icon: Search },
   { label: 'Simulation', Icon: Radar },
   { label: 'Feedback', Icon: Workflow },
@@ -106,20 +107,21 @@ export default function AiVISTerminalPage() {
   useEffect(() => {
     const interval = window.setInterval(() => {
       const statuses: Tick['status'][] = ['CITED', 'PARAPHRASED', 'IGNORED'];
-      const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+      const randomStatus = secureRandomChoice(statuses);
+      const models = ['GPT-5.5', 'Claude', 'Gemini', 'Perplexity'] as const;
 
       const newTick: Tick = {
         id: Date.now(),
-        query: liveQueries[Math.floor(Math.random() * liveQueries.length)],
+        query: secureRandomChoice(liveQueries),
         status: randomStatus,
         score:
           randomStatus === 'CITED'
-            ? Math.floor(Math.random() * 20) + 80
+            ? secureRandomInRange(80, 99)
             : randomStatus === 'PARAPHRASED'
-              ? Math.floor(Math.random() * 25) + 50
-              : Math.floor(Math.random() * 45) + 10,
-        model: ['GPT-5.5', 'Claude', 'Gemini', 'Perplexity'][Math.floor(Math.random() * 4)],
-        latency: Math.floor(Math.random() * 400) + 250,
+              ? secureRandomInRange(50, 74)
+              : secureRandomInRange(10, 54),
+        model: secureRandomChoice(models),
+        latency: secureRandomInRange(250, 649),
       };
 
       setTicks((prev) => [newTick, ...prev.slice(0, 9)]);

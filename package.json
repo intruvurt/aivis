@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "22.x"
+    "node": "22.22.3",
+    "npm": ">=10"
   },
   "scripts": {
     "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
@@ -33,6 +34,8 @@
     "queue:replay": "node ./tools/replay-queue.mjs",
     "queue:inspect": "node ./tools/inspect-queue.mjs",
     "smoke:features": "node ./tools/verify-feature-status-smoke.mjs",
+    "deps:integrity": "node ./tools/verify-dependency-integrity.mjs",
+    "deps:peer-audit": "node ./tools/audit-peer-dependencies.mjs",
     "smoke:analyze": "node ./tools/verify-analyze-integrity-smoke.mjs",
     "smoke:analyze:tiers": "node ./tools/verify-analyze-integrity-by-tier.mjs",
     "smoke:seed:tiers": "node ./tools/seed-tier-smoke-users.mjs",

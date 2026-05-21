@@ -5,7 +5,8 @@
   "type": "module",
   "main": "dist/server/src/server.js",
   "engines": {
-    "node": ">=22.22.2"
+    "node": "22.22.3",
+    "npm": ">=10"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -29,6 +30,7 @@
     "verify:runtime-contracts": "tsx tools/runtimeVerificationHarness.ts",
     "verify:runtime-contracts:readonly": "tsx tools/runtimeVerificationHarness.ts --mode=read-only",
     "verify:platform-contracts": "tsx tools/auditPlatformContracts.ts",
+    "env:drift": "tsx tools/validateEnvDrift.ts",
     "db:migrate:canonical": "tsx tools/runCanonicalSqlMigrations.ts",
     "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run",
     "db:migrate:canonical:policy": "tsx tools/validateCanonicalMigrationPolicy.ts",

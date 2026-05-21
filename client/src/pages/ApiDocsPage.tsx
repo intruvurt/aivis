@@ -353,12 +353,12 @@ const interfaces: InterfaceSpec[] = [
   },
   {
     id: 'mcp-interface',
-    title: 'MCP and WebMCP API',
+    title: 'MCP and WebMCP Integrations API',
     icon: Cpu,
     description:
-      'The MCP interfaces expose AiVIS Cite Ledger audit and analytics capabilities to AI agents over JSON-RPC style HTTP endpoints, with support for API keys, OAuth tokens, and session JWTs.',
+      'Connect AI assistant tools to AiVIS Cite Ledger over JSON-RPC style HTTP endpoints. These interfaces support citation tracking, competitor checks, brand integrity diagnostics, and monitoring workflows using API keys, OAuth tokens, or session JWTs.',
     usage:
-      'Use MCP for agent-native tool discovery and invocation. Use WebMCP for browser-oriented agent integrations with explicit tool endpoints.',
+      'Use MCP for desktop or IDE assistant connections, and WebMCP for browser-oriented clients. Both surfaces expose the same core tools with scope, tier, and auth enforcement.',
     methods: [
       {
         method: 'GET',
@@ -565,10 +565,10 @@ const API_DOCS_COPY = {
   en: {
     title: 'API Documentation',
     subtitle:
-      'MDN-style reference for AiVIS Cite Ledger REST, OAuth, MCP, GitHub App, and compliance surfaces',
+      'Practical reference for AiVIS Cite Ledger REST, OAuth, MCP, GitHub App, and compliance endpoints',
     h1: 'AiVIS Cite Ledger API',
     intro:
-      'The AiVIS Cite Ledger API audits whether a site is machine-readable, structurally extractable, and citation-ready inside AI-generated answers. This reference documents the public REST API, delegated OAuth flow, agent-facing MCP interfaces, GitHub App lifecycle, and compliance endpoints.',
+      'The AiVIS Cite Ledger API helps teams measure and improve AI answer visibility with verifiable evidence. Use it to run audits, track citations, monitor competitor movement, validate brand integrity signals, and automate monitoring loops. This reference documents the public REST API, delegated OAuth flow, MCP/WebMCP integrations, GitHub App lifecycle, and compliance endpoints.',
     conceptsTitle: 'AiVIS Cite Ledger API concepts and usage',
     interfacesTitle: 'Interfaces',
     authTitle: 'Authentication',

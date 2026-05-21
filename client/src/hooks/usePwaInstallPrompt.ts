@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { secureRandomBoolean } from "../lib/secureRandom";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -16,7 +17,7 @@ function getVariant(): "a" | "b" {
     if (typeof window === "undefined") return "a";
     const existing = window.localStorage.getItem(VARIANT_KEY);
     if (existing === "a" || existing === "b") return existing;
-    const assigned: "a" | "b" = Math.random() < 0.5 ? "a" : "b";
+    const assigned: "a" | "b" = secureRandomBoolean(0.5) ? "a" : "b";
     window.localStorage.setItem(VARIANT_KEY, assigned);
     return assigned;
   } catch {

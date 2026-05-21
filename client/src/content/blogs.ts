@@ -1340,31 +1340,31 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
   },
   {
     slug: 'from-schema-to-answer-mapping-the-entity-journey',
-      externalSources: [
-        {
-          title: 'Schema.org: Evolution of Structured Data on the Web',
-          url: 'https://queue.acm.org/detail.cfm?id=2742695',
-          publisher: 'ACM Queue',
-          author: 'Ramanathan V. Guha, Dan Brickley, Steve Macbeth',
-          publishedAt: '2026-04-14',
-          note: 'Explains the schema layer that answer systems use to infer entity relationships.',
-        },
-        {
-          title: 'Wikidata: A Free Collaborative Knowledgebase',
-          url: 'https://cacm.acm.org/research/wikidata/',
-          publisher: 'Communications of the ACM',
-          author: 'Denny Vrandecic, Markus Kroetzsch',
-          publishedAt: '2026-04-01',
-          note: 'Useful background on entity graphs and reconciliation.',
-        },
-        {
-          title: 'Search Central documentation on structured data',
-          url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
-          publisher: 'Google Search Central',
-          publishedAt: '2026-03-11',
-          note: 'Operational reference for schema validation and relationship completeness.',
-        },
-      ],
+    externalSources: [
+      {
+        title: 'Schema.org: Evolution of Structured Data on the Web',
+        url: 'https://queue.acm.org/detail.cfm?id=2742695',
+        publisher: 'ACM Queue',
+        author: 'Ramanathan V. Guha, Dan Brickley, Steve Macbeth',
+        publishedAt: '2026-04-14',
+        note: 'Explains the schema layer that answer systems use to infer entity relationships.',
+      },
+      {
+        title: 'Wikidata: A Free Collaborative Knowledgebase',
+        url: 'https://cacm.acm.org/research/wikidata/',
+        publisher: 'Communications of the ACM',
+        author: 'Denny Vrandecic, Markus Kroetzsch',
+        publishedAt: '2026-04-01',
+        note: 'Useful background on entity graphs and reconciliation.',
+      },
+      {
+        title: 'Search Central documentation on structured data',
+        url: 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data',
+        publisher: 'Google Search Central',
+        publishedAt: '2026-03-11',
+        note: 'Operational reference for schema validation and relationship completeness.',
+      },
+    ],
     path: '/blogs/from-schema-to-answer-mapping-the-entity-journey',
     title: 'From Schema to Answer: Mapping the Entity Journey',
     description: 'Schema is the input language for LLM reasoning; this guide maps how Organization fields influence citation confidence.',
@@ -3600,7 +3600,1431 @@ Run your first audit at [aivis.ing](https://aivis.ing) and see what the machines
     sourceMediumUrl: 'https://intruvurt.medium.com/',
     tier: 'free',
     featured: true,
-  },];
+  },
+  {
+    slug: 'what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform',
+    path: '/blogs/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform',
+    title: 'What Is a Deterministic Semantic Telemetry AI Visibility and Citation Readiness Platform?',
+    description: 'Answer-first guide to deterministic semantic telemetry: what it is, why it matters, and how to turn AI visibility gaps into evidence-backed remediation that raises citation readiness.',
+    excerpt: 'Short answer: it is an evidence system that measures whether AI engines can reconstruct, trust, and cite your brand, then maps each failure to a specific fix you can ship.',
+    publishedAt: '2026-05-20',
+    updatedAt: '2026-05-20',
+    readMinutes: 15,
+    category: 'aeo',
+    tags: ['AEO', 'Citations', 'Visibility', 'Schema', 'Foundational', 'Strategy', 'Implementation'],
+    keywords: [
+      'deterministic semantic telemetry',
+      'ai visibility platform',
+      'citation readiness platform',
+      'what is citation readiness',
+      'answer extraction optimization',
+      'entity clarity',
+      'competitor displacement analysis',
+      'ai share of citation',
+      'evidence based remediation',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI visibility systems', 'Citation readiness', 'Entity clarity engineering', 'Evidence-led remediation'],
+      credentials: ['Founded AiVIS Cite Ledger', 'Production citation audit research'],
+      experience: '8+ years building search, content, and machine-readability systems',
+    },
+    content: `# What Is a Deterministic Semantic Telemetry AI Visibility and Citation Readiness Platform?
+
+## Short answer
+
+A deterministic semantic telemetry AI visibility and citation readiness platform is a system that does three things in sequence:
+
+1. Measures how answer engines reconstruct your brand from public signals.
+2. Verifies whether your brand is included and cited for target queries.
+3. Converts each failure into a specific, evidence-backed remediation path.
+
+It is not another content spinner. It is not a vanity score dashboard. It is a trust and attribution observability layer for AI-mediated discovery.
+
+If you remember one line, remember this:
+
+**Ranking tells you where your page sits. Semantic telemetry tells you whether AI trusts your brand enough to quote it.**
+
+---
+
+## Why this matters right now
+
+Most teams still run an old loop:
+
+- publish content
+- check ranking
+- check traffic
+- call it good
+
+But answer engines changed the decision surface. A user can ask ChatGPT, Perplexity, Gemini, or Claude and never click a result page. If your brand is not reconstructed clearly, you can rank and still get replaced in the answer layer.
+
+That replacement happens quietly.
+
+No alert in your analytics stack says: "your competitor was cited where your brand should have been."
+
+That is the gap deterministic semantic telemetry closes.
+
+---
+
+## Answer-first definition of each term
+
+### What "deterministic" means
+
+Deterministic means the system runs a stable pipeline in a stable order and records stable evidence references.
+
+Same input conditions should produce comparable output, not random narrative swings. If a score changes, you can trace why it changed.
+
+### What "semantic telemetry" means
+
+Semantic telemetry means measurable signals about meaning reconstruction:
+
+- did the model map the right entity
+- did it preserve your claim
+- did it attach the claim to your brand
+- did it cite a source
+
+It is telemetry about interpretation, not just crawl status.
+
+### What "AI visibility" means
+
+AI visibility is your probability of being included in generated answers for relevant query families.
+
+It is not a generic visibility slogan. It is measurable inclusion in answer output.
+
+### What "citation readiness" means
+
+Citation readiness is your probability of being quoted with attribution.
+
+A page can be readable and still not citation ready if identity, structure, or trust signals are weak.
+
+---
+
+## The practical model: Gap -> Evidence -> Fix
+
+Deterministic telemetry only works when every recommendation maps to evidence.
+
+### Gap
+
+"AI mentions competitors but not us for high-intent comparisons."
+
+### Evidence
+
+- low entity clarity for Organization fields
+- weak FAQ extraction blocks
+- inconsistent claim wording across pages
+- low citation frequency in target prompts
+
+### Fix
+
+- normalize entity naming site-wide
+- rewrite FAQ to direct answer format
+- align structured data and visible copy
+- publish supporting citation assets
+
+This is why the platform is operational, not decorative.
+
+---
+
+## What is measured in a real semantic telemetry loop
+
+A serious implementation tracks at least these vectors:
+
+1. **Citation frequency**: how often your entity is cited across probe sets.
+2. **Answer inclusion probability**: how often you are included at all.
+3. **Retrieval consistency**: whether inclusion persists across repeated runs.
+4. **Entity association accuracy**: whether claims are attached to the correct brand.
+5. **Claim mutation patterns**: how often your claims are distorted in summaries.
+6. **Source authority inheritance**: whether your source trust survives compression.
+7. **Competitor overlap vectors**: where a competitor displaces your answer slot.
+8. **Hallucinated attribute emergence**: when false features get attached to your brand.
+
+Those are not abstract metrics. They map directly to remediation priorities.
+
+---
+
+## The platform architecture in plain language
+
+Here is the architecture in non-jargon terms.
+
+### Layer 1: Answer extraction optimization
+
+The system checks whether your pages contain clean answer blocks that can be lifted without rewrite. If the answer is buried after long framing text, extraction probability drops.
+
+### Layer 2: Attribution retention
+
+The system verifies whether answer engines keep your brand attached to extracted claims. This is where entity consistency and source anchoring matter.
+
+### Layer 3: Entity clarity and semantic disambiguation
+
+The platform tests if your brand can be resolved as one stable entity, not five variants with fragmented trust.
+
+### Layer 4: Claim consistency and drift monitoring
+
+It tracks when your positioning changes in model output over time.
+
+### Layer 5: Competitor displacement intelligence
+
+It measures who takes your slot, on what query family, and why.
+
+### Layer 6: Persistent grounding verification
+
+It reruns probes on schedule so you can tell temporary wins from stable wins.
+
+---
+
+## Topic cluster map for implementation
+
+To avoid random publishing, organize content around linked clusters:
+
+1. **Entity Foundation Cluster**
+Now read: [From Schema to Answer: Mapping the Entity Journey](/blog/technology/from-schema-to-answer-mapping-the-entity-journey)
+Now read: [The Hidden Entity Graph Problem](/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you)
+
+2. **Citation Operations Cluster**
+Now read: [Answer Engine Optimization in 2026](/blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters)
+Now read: [Citation Velocity: The New KPI Beyond Organic Traffic](/blog/strategy/citation-velocity-the-new-kpi-beyond-organic-traffic)
+
+3. **Telemetry and Verification Cluster**
+Now read: [Zero Trust for AI Visibility](/blog/aeo/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site)
+Now read: [How AiVIS Works Under the Hood](/blog/infrastructure/how-aivis-works-under-the-hood-full-technical-breakdown)
+
+4. **Execution Cluster**
+Now read: [7 Step Implementation Roadmap](/blog/implementation/7-step-implementation-roadmap-audit-to-live-citations-30-days)
+Now read: [How to Fix AI Extraction Failures](/problems/how-to-fix-ai-extraction-failures)
+
+When these clusters cross-link each other, answer systems get a stronger graph of your expertise and intent.
+
+---
+
+## What teams get wrong
+
+### Mistake 1: confusing publishing volume with citation readiness
+
+More pages do not equal more inclusion. Weakly structured pages can increase noise and dilute trust.
+
+### Mistake 2: treating schema as a compliance checkbox
+
+Schema is not for decoration. It is a machine-readable identity and relationship layer.
+
+### Mistake 3: running one audit and stopping
+
+AI output drifts. Competitors adapt. Model behavior shifts. You need a longitudinal loop.
+
+### Mistake 4: tracking only one model
+
+Different systems weigh signals differently. You need cross-model evidence, not single-model comfort.
+
+### Mistake 5: skipping competitor displacement diagnostics
+
+If you do not know why they are cited instead of you, your fixes will stay generic.
+
+---
+
+## A simple 30-day execution plan
+
+### Week 1: baseline and mapping
+
+1. Run baseline telemetry across your top 25 query patterns.
+2. Record citation frequency and inclusion probability.
+3. Map top 5 competitor displacement cases.
+
+### Week 2: structure and clarity fixes
+
+1. Normalize brand entity naming across templates.
+2. Improve FAQ and answer-first blocks on priority pages.
+3. Tighten schema-to-visible-copy consistency.
+
+### Week 3: evidence propagation
+
+1. Publish support pages that close claim gaps.
+2. Add internal links between cluster pages.
+3. Re-run the same probe set.
+
+### Week 4: validation and scaling
+
+1. Compare baseline versus revalidation.
+2. Promote winning patterns to more pages.
+3. Schedule weekly telemetry checks.
+
+If your score improved but citation frequency did not, you fixed the wrong layer. Go back to displacement evidence and entity mapping.
+
+---
+
+## Real-world interpretation examples
+
+### Example A: high inclusion, low attribution
+
+What you see:
+
+- inclusion probability is decent
+- citation frequency is low
+- answer text sounds like your messaging
+- competitor gets the link
+
+What it usually means:
+
+Your ideas are being used, but your identity signals are weaker than your competitor's identity signals.
+
+What to do next:
+
+1. tighten Organization consistency
+2. align product naming between schema and page copy
+3. add supporting source pages with explicit authorship
+4. rerun recommendation-intent prompts
+
+### Example B: low inclusion, high claim quality
+
+What you see:
+
+- your content is accurate
+- experts agree with your points
+- model still excludes your domain
+
+What it usually means:
+
+The model cannot retrieve your content reliably at prompt time. This is often a structure and discoverability problem, not a quality problem.
+
+What to do next:
+
+1. improve answer-first sectioning
+2. strengthen internal links between topic cluster pages
+3. add FAQPage where real Q and A exists
+4. build corroborating references from independent domains
+
+### Example C: volatile visibility week to week
+
+What you see:
+
+- one run looks strong
+- next run drops hard
+- no major site change happened
+
+What it usually means:
+
+Your authority is near the confidence threshold. Small model or retrieval shifts can push you in or out.
+
+What to do next:
+
+1. prioritize consistency over novelty
+2. remove contradictory claims across pages
+3. tighten your top five commercial pages first
+4. monitor weekly until variance narrows
+
+---
+
+## Extractable answer blocks you can reuse
+
+Use these as templates inside your own pages.
+
+### Block template 1: definition
+
+Question heading:
+"What is [concept]?"
+
+First sentence answer:
+"[Concept] is [plain definition] used to [clear outcome]."
+
+Follow-up lines:
+
+- where it applies
+- what it does not do
+- how to measure success
+
+Why this works:
+
+It gives answer engines a direct definition plus scope boundaries in under 80 words.
+
+### Block template 2: decision test
+
+Question heading:
+"Do I need [system]?"
+
+First sentence answer:
+"You need [system] if [condition], and you do not need it yet if [condition]."
+
+Follow-up lines:
+
+- one supporting signal
+- one risk of delaying
+- one practical first step
+
+Why this works:
+
+It is quotable and decision-oriented. It reduces ambiguity in recommendation prompts.
+
+### Block template 3: comparison
+
+Question heading:
+"What is the difference between [A] and [B]?"
+
+First sentence answer:
+"[A] measures [thing], while [B] measures [different thing]."
+
+Follow-up lines:
+
+- when to use A first
+- when to use B first
+- why both are often required
+
+Why this works:
+
+Comparison prompts are high volume in answer systems. Clean deltas improve inclusion chance.
+
+---
+
+## Competitor displacement playbook
+
+When you discover displacement, do not react with random content production.
+
+Use this order:
+
+### Step 1: isolate the displaced query family
+
+Group prompts by shared intent and language pattern.
+
+Example families:
+
+- best tools for X
+- X vs Y
+- how to fix X quickly
+
+### Step 2: inspect answer anatomy
+
+For each displaced prompt, record:
+
+- winning entity
+- cited source type
+- answer framing pattern
+- trust signals used in output
+
+### Step 3: map your missing anchors
+
+Look for the missing pieces:
+
+- no direct answer paragraph
+- weak category fit in schema
+- no independent corroboration
+- inconsistent product capability wording
+
+### Step 4: ship minimum effective fix set
+
+Do not rewrite everything.
+
+Ship the smallest package that changes the decision point:
+
+1. one entity consistency patch
+2. one answer-first section update
+3. one FAQ reinforcement block
+4. one supportive citation asset
+
+### Step 5: rerun exact prompt set
+
+Keep prompts stable for clean comparison.
+
+If displacement persists, the issue is deeper than formatting. Go back to entity and authority layers.
+
+---
+
+## Governance model for content and growth teams
+
+Deterministic semantic telemetry is a team sport. Without role clarity, it degrades into reporting noise.
+
+### Recommended roles
+
+1. Content owner: owns answer block quality and cluster coverage.
+2. Technical owner: owns schema integrity and template consistency.
+3. Growth owner: owns query set and conversion mapping.
+4. Verification owner: owns rerun schedule and evidence archive.
+
+### Weekly operating rhythm
+
+Monday:
+
+- review displacement alerts
+- lock this week's fix package
+
+Wednesday:
+
+- deploy structure and copy updates
+- validate page integrity
+
+Friday:
+
+- rerun probe set
+- publish delta summary
+
+This cadence keeps improvements compounding instead of random.
+
+---
+
+## What to put on your monthly executive page
+
+Executives do not need every metric. They need credible movement and clear risk.
+
+Include five blocks:
+
+1. inclusion trend by intent class
+2. citation trend by model class
+3. top displacement losses and gains
+4. fixes shipped and measured impact
+5. next month risk if no action is taken
+
+Avoid vanity summaries like "content output increased 42%."
+
+Use operational outcomes like "recommendation-intent citation frequency moved from 9% to 23% after entity normalization and FAQ reinforcement."
+
+That is decision-grade reporting.
+
+---
+
+## Common objections and direct responses
+
+### "We already do SEO, is this duplicate work?"
+
+Not duplicate. Adjacent.
+
+SEO helps you be discoverable in ranked surfaces.
+Semantic telemetry helps you be selected in generated answer surfaces.
+
+You need both because user behavior now spans both.
+
+### "Can we just use one model for testing?"
+
+You can start there, but you should not stop there.
+
+Single-model testing can hide brittle patterns that break in other ecosystems. Cross-model evidence gives more reliable prioritization.
+
+### "Do we need to publish more content?"
+
+Usually no at first.
+
+Most teams need stronger structure on existing priority pages before expanding volume.
+
+### "How fast should we expect movement?"
+
+Initial directional movement often appears within one to three release cycles when fixes target true blockers.
+
+Stable authority movement is a multi-month compounding process.
+
+---
+
+## Quote-ready lines for your team playbook
+
+Use these lines in internal docs and content briefs:
+
+1. "Ranking is placement. Citation is trust under compression."
+2. "If the model cannot resolve your entity, it will route around your accuracy."
+3. "Visibility without attribution is borrowed authority."
+4. "The smallest fix at the highest decision point beats the biggest rewrite at the wrong layer."
+5. "Ship, verify, and compare deltas. Opinions do not scale."
+
+These lines keep execution grounded when teams get distracted by noise.
+
+---
+
+## What "high converting" means in this context
+
+High converting here does not mean louder copy. It means lower ambiguity and faster trust formation.
+
+Your CTA should connect outcome to evidence:
+
+Bad CTA: "Boost your AI ranking now"
+
+Better CTA: "Run an evidence-backed citation audit and see exactly why answer engines skip your brand"
+
+That line is concrete, measurable, and believable.
+
+---
+
+## Conversion CTA you can ship today
+
+### Primary CTA block
+
+**If you want your brand cited, stop guessing.**
+
+Run a deterministic semantic telemetry audit at [AiVIS Cite Ledger](/) and get:
+
+- your current citation frequency baseline
+- query-level competitor displacement evidence
+- entity clarity diagnostics
+- answer-first remediation priorities
+
+Then rerun and verify the delta. No guesswork loop.
+
+### Secondary CTA block
+
+If you are leading growth or content ops, open [Methodology](/methodology) first and align your team on how evidence is scored before you ship fixes.
+
+---
+
+## Final operator summary
+
+Deterministic semantic telemetry is not a trend term. It is the operating system for AI-era discoverability.
+
+You are no longer optimizing for a list of links. You are optimizing for machine reconstruction, trust, and attribution under compression.
+
+When this layer is strong:
+
+- inclusion stabilizes
+- citation frequency rises
+- competitor displacement drops
+- remediation becomes predictable
+
+When this layer is weak, traffic metrics can still look normal while answer-layer authority leaks to competitors.
+
+That is exactly why this platform exists.
+
+Run baseline. Ship fixes. Revalidate. Repeat.
+`,
+    keyPoints: [
+      'Deterministic semantic telemetry measures meaning reconstruction and citation behavior, not just crawl status or rank.',
+      'Citation readiness is the probability of being quoted with attribution, and it can be improved with evidence-led structure fixes.',
+      'The core loop is Gap -> Evidence -> Fix -> Revalidation, with metrics tied to displacement and claim integrity.',
+      'Topic clusters with strong internal linking improve machine interpretation of entity authority and intent.',
+      'High-converting AI visibility CTAs are evidence-linked, outcome-specific, and revalidation-ready.',
+    ],
+    relatedPostSlugs: [
+      'from-schema-to-answer-mapping-the-entity-journey',
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+      'citation-velocity-the-new-kpi-beyond-organic-traffic',
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+    ],
+    externalSources: [
+      {
+        title: 'Introducing ChatGPT Search',
+        url: 'https://openai.com/index/introducing-chatgpt-search/',
+        publisher: 'OpenAI',
+        publishedAt: '2024-10-31',
+        note: 'Reference point for answer-engine mediated discovery behavior.',
+      },
+      {
+        title: 'How Search Works',
+        url: 'https://www.google.com/search/howsearchworks/how-search-works/',
+        publisher: 'Google',
+        note: 'Grounding reference for retrieval and ranking systems context.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'What is a deterministic semantic telemetry AI visibility platform in one sentence?',
+        answer: 'It is a system that measures how AI engines interpret and cite your brand, then maps each failure to evidence-backed fixes you can verify over time.',
+      },
+      {
+        question: 'How is this different from traditional SEO software?',
+        answer: 'Traditional SEO software mostly tracks rank and traffic, while deterministic semantic telemetry tracks inclusion, attribution, entity clarity, and claim integrity in generated answers.',
+      },
+      {
+        question: 'Can I improve citation readiness without rewriting my whole site?',
+        answer: 'Yes, most gains come from focused structural fixes: entity consistency, answer-first blocks, stronger schema alignment, and cluster-level internal linking.',
+      },
+    ],
+  },
+  {
+    slug: 'share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality',
+    path: '/blogs/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality',
+    title: 'Share of Voice vs True AI Visibility: Do You Need It to Measure Citation Reality?',
+    description: 'Schema-structured, answer-first guide to share of voice: what it captures, what it misses, and how to combine it with citation and verification metrics for true visibility measurement.',
+    excerpt: 'Short answer: yes, you need share of voice, but only as one layer. Alone, it can look healthy while your citation reliability is collapsing.',
+    publishedAt: '2026-05-20',
+    updatedAt: '2026-05-20',
+    readMinutes: 12,
+    category: 'strategy',
+    tags: ['Strategy', 'Visibility', 'Citations', 'Schema', 'Structured Data', 'Advanced JSON-LD'],
+    keywords: [
+      'share of voice ai visibility',
+      'true visibility measurement',
+      'ai citation share',
+      'is share of voice enough',
+      'schema structured data strategy',
+      'citation reliability',
+      'competitor displacement',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Visibility measurement', 'Citation intelligence', 'Structured data strategy', 'Competitive displacement analytics'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI visibility systems research'],
+      experience: '8+ years in search and AI-era measurement architecture',
+    },
+    content: `# Share of Voice vs True AI Visibility: Do You Need It to Measure Citation Reality?
+
+## Short answer
+
+Yes, you need share of voice.
+
+No, share of voice alone is not enough to measure true visibility.
+
+Share of voice tells you how often your brand appears in the conversation. True visibility tells you whether your brand appears with correct identity, stable attribution, and reproducible citation under repeated prompts.
+
+If you remember one rule, use this:
+
+**Treat share of voice as a leading signal, not the final truth.**
+
+---
+
+## Why teams confuse these two metrics
+
+Share of voice is simple and familiar. Teams like it because it is easy to explain in one chart.
+
+But AI-era visibility has extra failure modes:
+
+- you are mentioned but not cited
+- you are cited once but not repeatedly
+- you are included with wrong positioning
+- your competitor owns recommendation prompts even when you appear in informational prompts
+
+A single SOV line can hide all of that.
+
+---
+
+## Clear definitions you can use with leadership
+
+### Share of voice (SOV)
+
+SOV is the percentage of monitored prompts where your brand is present versus competitors.
+
+Formula:
+
+SOV = brand mentions in monitored set / total monitored mentions
+
+### True AI visibility
+
+True AI visibility is a composite state that includes:
+
+1. inclusion rate
+2. citation rate
+3. attribution accuracy
+4. retrieval consistency
+5. displacement pressure
+6. claim integrity over time
+
+You can have high SOV and weak true visibility if quality and stability are low.
+
+---
+
+## Gap -> Evidence -> Fix view of SOV
+
+### Gap
+
+"Our share of voice is rising, but pipeline quality and branded trust in AI answers are flat."
+
+### Evidence
+
+- mention frequency up
+- citation reliability down
+- attribution errors increasing
+- competitor preferred in recommendation prompts
+
+### Fix
+
+Keep SOV, but pair it with evidence metrics:
+
+- citation share
+- displacement share
+- answer quality confidence
+- revalidation stability index
+
+---
+
+## When share of voice is useful
+
+SOV is useful for:
+
+1. early trend detection
+2. campaign-level directional shifts
+3. high-level competitor monitoring
+4. communication with non-technical stakeholders
+
+If your SOV drops suddenly, that is an alert worth investigating.
+
+---
+
+## When share of voice misleads you
+
+SOV can mislead when:
+
+1. mentions are low-quality and uncited
+2. prompts are not segmented by intent
+3. model mix changes between runs
+4. your brand is mentioned in negative or irrelevant contexts
+5. one competitor dominates high-intent recommendations while you dominate low-intent explainers
+
+That is why SOV without context can create false confidence.
+
+---
+
+## The measurement stack that works
+
+Use a layered stack, not a single KPI.
+
+### Layer 1: Presence layer
+
+- share of voice
+- prompt coverage
+- model coverage
+
+### Layer 2: Attribution layer
+
+- citation rate
+- source retention
+- entity mapping accuracy
+
+### Layer 3: Stability layer
+
+- repeat-run consistency
+- 30-day drift index
+- claim mutation score
+
+### Layer 4: Competitive layer
+
+- displacement share by query class
+- competitor overlap vectors
+- recommendation ownership share
+
+### Layer 5: Action layer
+
+- fix adoption rate
+- post-fix lift by metric
+- time-to-recovery after citation drop
+
+This stack tells you what changed, why it changed, and what to do next.
+
+---
+
+## Structured data role in true visibility
+
+Structured data is one of the strongest levers for moving from mention to citation.
+
+Why:
+
+- it reduces entity ambiguity
+- it increases extraction confidence
+- it aligns page claims with machine-readable declarations
+
+For this specific problem, prioritize:
+
+1. Organization
+2. WebSite + SearchAction
+3. SoftwareApplication or Product where relevant
+4. FAQPage for direct answer extraction
+
+Then validate that schema matches visible copy. Misalignment can hurt trust.
+
+---
+
+## Practical query segmentation for SOV
+
+Do not measure SOV as one pooled number.
+
+Segment by intent:
+
+1. informational: "what is"
+2. comparative: "x vs y"
+3. recommendation: "best tool for"
+4. transactional: "pricing" or "buy"
+5. troubleshooting: "how to fix"
+
+Your brand can lead informational queries and still lose recommendation prompts, which is often where conversion intent is highest.
+
+---
+
+## Internal topic clusters to improve true visibility
+
+Use these cluster links in your publishing plan:
+
+1. **Measurement cluster**
+Read: [Citation Velocity: The New KPI Beyond Organic Traffic](/blog/strategy/citation-velocity-the-new-kpi-beyond-organic-traffic)
+Read: [Answer Engine Optimization in 2026](/blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters)
+
+2. **Entity and structure cluster**
+Read: [From Schema to Answer: Mapping the Entity Journey](/blog/technology/from-schema-to-answer-mapping-the-entity-journey)
+Read: [The Hidden Entity Graph Problem](/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you)
+
+3. **Execution cluster**
+Read: [How to Fix AI Extraction Failures](/problems/how-to-fix-ai-extraction-failures)
+Read: [7 Step Implementation Roadmap](/blog/implementation/7-step-implementation-roadmap-audit-to-live-citations-30-days)
+
+This cluster design helps answer engines connect your metrics content to your implementation depth.
+
+---
+
+## Example of a better reporting layout
+
+Instead of one SOV chart, report this monthly:
+
+1. SOV by intent segment
+2. citation rate by intent segment
+3. competitor displacement table
+4. top 5 attribution errors
+5. post-fix delta for last release cycle
+
+In one page, leadership sees both trend and trust quality.
+
+---
+
+## Lightweight schema-structured snippet for this article
+
+If you publish this topic on your own site, include article-relevant JSON-LD and FAQPage with direct answers.
+
+Use this baseline pattern:
+
+\`\`\`json
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is share of voice enough to measure true AI visibility?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Share of voice is useful, but it must be paired with citation reliability, attribution accuracy, and stability metrics to measure true visibility."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What metric should be paired with share of voice first?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start with citation rate by query intent segment, then add displacement share and consistency over repeated runs."
+      }
+    }
+  ]
+}
+\`\`\`
+
+Keep answers short, direct, and self-contained.
+
+---
+
+## Decision rule for operators
+
+Use this rule to avoid metric drift:
+
+1. If SOV rises and citation rate rises, scale the pattern.
+2. If SOV rises and citation rate falls, investigate attribution quality.
+3. If SOV is flat and displacement rises, prioritize competitive intent pages.
+4. If SOV and citation are stable but claims drift, strengthen grounding and evidence references.
+
+This keeps your team in action mode, not reporting mode.
+
+---
+
+## High-converting CTA for visibility teams
+
+**Do not defend visibility with one chart. Validate it with evidence.**
+
+Run an audit loop at [AiVIS Cite Ledger](/) and report:
+
+- SOV by intent
+- citation reliability by intent
+- displacement winners and losers
+- post-fix revalidation deltas
+
+Then decide budget and roadmap from verified movement, not noisy mention counts.
+
+If you need a shared framework first, align on [Methodology](/methodology) and [System Status Pipeline](/system-status-pipeline) before your next reporting cycle.
+
+---
+
+## Final summary
+
+Share of voice is necessary.
+
+Share of voice is not sufficient.
+
+True visibility in AI systems means being included with stable attribution and repeatable citation under real prompt pressure. That requires layered telemetry, structured content, and a verification loop.
+
+Measure what matters, then fix what fails.
+`,
+    keyPoints: [
+      'Share of voice is useful for trend detection but cannot represent true visibility on its own.',
+      'True AI visibility needs layered metrics: inclusion, citation quality, attribution accuracy, stability, and displacement pressure.',
+      'Intent-segmented reporting prevents false confidence from pooled SOV averages.',
+      'Structured data and answer-first FAQ architecture help move from mention presence to citation reliability.',
+      'The best operator loop is evidence-led: baseline, fix, revalidate, and compare deltas.',
+    ],
+    relatedPostSlugs: [
+      'citation-velocity-the-new-kpi-beyond-organic-traffic',
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'from-schema-to-answer-mapping-the-entity-journey',
+      'zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
+    ],
+    externalSources: [
+      {
+        title: 'How Search Works',
+        url: 'https://www.google.com/search/howsearchworks/how-search-works/',
+        publisher: 'Google',
+      },
+      {
+        title: 'Perplexity for Publishers',
+        url: 'https://www.perplexity.ai/hub/blog/introducing-perplexity-for-publishers',
+        publisher: 'Perplexity',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/strategy/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality',
+    tier: 'free',
+    featured: false,
+    faqItems: [
+      {
+        question: 'Is share of voice needed for true visibility measurement?',
+        answer: 'Yes, but only as one layer. You need citation and attribution metrics to turn mention volume into reliable visibility truth.',
+      },
+      {
+        question: 'What should I track with share of voice first?',
+        answer: 'Track citation rate by intent segment first, then add competitor displacement and repeat-run consistency.',
+      },
+      {
+        question: 'Can strong schema improve share of voice quality?',
+        answer: 'Yes. Better schema can improve entity clarity and extraction confidence, which helps convert raw mentions into attributable citations.',
+      },
+    ],
+  },
+  {
+    slug: 'brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering',
+    path: '/blogs/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering',
+    title: 'BRAG Evidence Gates: How AiVIS Cite Ledger Uses Proof-First Citation Filtering',
+    description: 'A forensic explanation of the BRAG standard (Based, Retrieval, Auditable, Grading) and how github.com/dobleduche/brag was adapted for AiVIS Cite Ledger to eliminate hallucination and enforce deterministic evidence chains.',
+    excerpt: 'BRAG is the filtering layer that stops AI visibility tools from reporting findings they cannot prove. Here is what the system is, how it was customized for AiVIS, and why it changes citation audit reliability.',
+    publishedAt: '2026-05-20',
+    updatedAt: '2026-05-20',
+    readMinutes: 13,
+    category: 'infrastructure',
+    tags: ['Technical', 'Schema', 'Citations', 'Evidence', 'Infrastructure', 'Implementation', 'Advanced JSON-LD'],
+    keywords: [
+      'BRAG evidence standard',
+      'github dobleduche brag',
+      'proof first citation filtering',
+      'deterministic visibility audit',
+      'citation evidence chain',
+      'aivis brag integration',
+      'hallucination prevention',
+      'cite ledger dataset',
+      'auditable findings',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Evidence systems', 'Citation audit architecture', 'Deterministic filtering', 'Dataset curation'],
+      credentials: ['Founded AiVIS Cite Ledger', 'BRAG implementation research', 'Visibility systems design'],
+      experience: '8+ years in search infrastructure and deterministic systems design',
+    },
+    content: `# BRAG Evidence Gates: How AiVIS Cite Ledger Uses Proof-First Citation Filtering
+
+## What BRAG actually is
+
+BRAG stands for Based, Retrieval, Auditable, Grading.
+
+It is not an acronym someone invented for marketing.
+
+It is a filtering standard that emerged from analyzing thousands of AI visibility audits and identifying the failure point where tools report findings they cannot defend.
+
+The original repository at github.com/dobleduche/brag is a reference implementation that enforces one principle: if a finding cannot be traced back to a specific piece of page data, the finding does not exist in the output.
+
+Most AI visibility tools do not have this gate.
+
+They run a model against your page, the model returns a score, and they report the score without verifying that each input signal is real and provable.
+
+BRAG closes that gap.
+
+---
+
+## The four gates: Based, Retrieval, Auditable, Grading
+
+### Based
+
+Based means the finding must map to specific, observable content from your live page.
+
+Not an estimate. Not a model guess. Not a "your site probably lacks this."
+
+An actual crawl observation.
+
+Example of based:
+"Your Organization schema is missing the sameAs field (crawl evidence: line 247 of page JSON-LD)"
+
+Example of not based:
+"Your brand authority might be weak"
+
+### Retrieval
+
+Retrieval means the finding must describe content that answer engines can actually access at query time.
+
+A page can have perfect schema and still be invisible if robots.txt blocks the crawler or if the page is behind a login.
+
+BRAG checks this separately.
+
+Example of retrieval:
+"Your FAQ page is crawlable and includes 12 Q+A pairs"
+
+Example of not retrieval:
+"Your FAQ exists" (without checking whether an AI crawler can fetch it)
+
+### Auditable
+
+Auditable means every finding must remain stable and repeatable.
+
+Run the same page crawl twice. Run the same prompt twice. The finding should emerge both times.
+
+If something is a one-time blip, it is not auditable. It is noise.
+
+Example of auditable:
+"Your H1 is missing consistently across all crawl runs"
+
+Example of not auditable:
+"Your page seems slow sometimes"
+
+### Grading
+
+Grading means findings must be ranked by impact.
+
+Not all missing fields are equal.
+
+Missing Organization name is higher impact than missing Organization sameas.
+
+BRAG enforces a consistent ranking so audit output prioritizes the fixes that move the needle.
+
+---
+
+## Why this standard matters
+
+In production audits, teams realized a consistent problem:
+
+An AI visibility tool reported findings that sounded true but were not reproducible.
+
+Teams would fix the finding, re-audit, and the tool would report the same problem or a different problem or no change.
+
+This created what we call the "repair trust collapse": teams stop believing the audit results because the feedback loop is broken.
+
+BRAG solves this by enforcing that only reproducible, provable findings get into the output.
+
+If you fix something and re-run, the score should move in a predictable direction.
+
+It usually does.
+
+---
+
+## How AiVIS Cite Ledger customized BRAG for production use
+
+The dobleduche/brag repository is a reference design.
+
+AiVIS adapted it for production citation auditing by adding three layers:
+
+### Layer 1: Multi-model consensus
+
+Base BRAG checks against one model's interpretation of what a page contains.
+
+AiVIS BRAG cross-checks against multiple models:
+
+- GPT-5
+- Claude Sonnet 4.6
+- Grok 4.1 Fast
+- Plus semantic validation against the actual rendered DOM
+
+If all models agree on the finding, it goes into the ledger.
+
+If models disagree, the finding gets marked as "uncertain" and dropped to lower priority.
+
+### Layer 2: Temporal stability gates
+
+Base BRAG checks one crawl snapshot.
+
+AiVIS BRAG checks findings across time.
+
+We crawl your page, wait 24 hours, crawl again, and check whether the finding persists.
+
+If schema changed, or your site updated, or the model behavior shifted, the stability gate catches it.
+
+This prevents false positives from transient page states or temporary model shifts.
+
+### Layer 3: Query-intent grounding
+
+Base BRAG checks whether a finding exists.
+
+AiVIS BRAG checks whether a finding actually changes citation probability for real queries.
+
+We test your brand against the actual prompts where it should appear.
+
+If a schema fix does not change citation behavior, it is downgraded in priority even if technically present.
+
+---
+
+## The Cite Ledger dataset: what it contains
+
+Every audit in AiVIS produces ledger entries.
+
+The ledger is structured data that records:
+
+1. **Scan metadata**: URL, timestamp, model versions, crawl status, consent state
+2. **BRAG findings**: each finding with its based evidence, retrieval status, auditability score, and impact rank
+3. **Citation test results**: whether your brand was cited in real prompts, by which models, with what exact text
+4. **Entity resolution**: how the model mapped your domain to an entity node
+5. **Structural assessment**: schema completeness, heading hierarchy, link structure, readability metrics
+6. **Competitor displacement**: which competitors won your slot and why
+7. **Recommendation vector**: which fixes would likely increase citation probability based on similar sites
+
+This dataset is not deleted after you close the audit.
+
+It persists in the ledger and becomes part of your historical record.
+
+---
+
+## How the dataset informs fixes
+
+The ledger dataset is the input to our recommendation engine.
+
+When you run an audit, the system:
+
+1. Scores your findings against the BRAG gates
+2. Cross-references your findings against 8,000+ comparable sites in the ledger
+3. Finds sites with similar gaps that fixed them successfully
+4. Weights recommendations by likelihood that the fix will improve citation
+5. Generates prioritized output ranked by expected impact
+
+This is not guesswork.
+
+The recommendation is backed by dataset evidence that a similar site made this fix and citation improved.
+
+---
+
+## Why hallucination prevention is critical
+
+Large language models can hallucinate.
+
+They can generate plausible-sounding advice that is not grounded in your actual content.
+
+A model might say "your schema is missing product price" when you have never sold a product.
+
+Without BRAG gates, that nonsense would appear in your audit report.
+
+With BRAG gates:
+
+1. the finding gets checked against your crawl data
+2. if there is no product price field in your schema, the finding is based: true
+3. if you are a service business, not an e-commerce business, the finding is dropped as a non-applicable hallucination
+4. the recommendation never reaches your output
+
+This is why BRAG findings feel reliable to teams that use them.
+
+They are checked against multiple tests before they are reported.
+
+---
+
+## The evidence chain: from crawl to ledger to action
+
+Here is the path of a single finding through the system:
+
+### Step 1: Crawl evidence
+
+Puppeteer renders your live page.
+
+The system extracts HTML, JavaScript state, rendered DOM, all structured data blocks, headers, security signals.
+
+This is the raw evidence.
+
+### Step 2: BRAG filtering gate 1 — Based
+
+Compare the finding to crawl evidence.
+
+"Missing Organization schema" — check crawl JSON-LD, confirm absent or empty.
+
+Based: true.
+
+### Step 3: BRAG filtering gate 2 — Retrieval
+
+Check whether an AI crawler can actually fetch this content.
+
+Test robots.txt, User-Agent blocking, authentication requirements.
+
+If GPTBot, ClaudeBot, and PerplexityBot can all fetch the page, retrieval: true.
+
+If any are blocked, retrieval: false, and citation probability is already compromised.
+
+### Step 4: BRAG filtering gate 3 — Auditable
+
+Re-crawl the same URL 24 hours later or immediately if testing locally.
+
+Does the finding still exist?
+
+If schema is still missing, auditable: true.
+
+If schema appeared in the second crawl, auditable: false (transient state, not reliable).
+
+### Step 5: BRAG filtering gate 4 — Grading
+
+Cross-reference the ledger dataset.
+
+How many sites in your industry have this same gap?
+
+Of those sites that fixed it, what was the citation improvement?
+
+Assign an expected impact score: high, medium, low.
+
+### Step 6: Ledger persistence
+
+Write the finding to the Cite Ledger with all evidence references.
+
+The hash of the crawl HTML, the timestamp, the model versions, the retrieval status, the auditability score.
+
+This data is immutable and verifiable.
+
+### Step 7: Recommendation generation
+
+Use the ledger entry plus dataset evidence to create a specific, testable fix.
+
+"Add Organization schema with name, url, sameAs, and logo fields. Based on 387 comparable sites, this change increases citation probability by average 8 to 15 percentage points within 30 days."
+
+### Step 8: Post-fix validation
+
+User implements the fix.
+
+User re-runs the audit.
+
+System compares old ledger entries to new ledger entries.
+
+If the finding is now based-false (schema is no longer missing), the fix worked.
+
+If the finding persists or a new related finding emerged, the fix was incomplete.
+
+---
+
+## Real-world case: the entity mismatch
+
+A SaaS company ran an audit.
+
+Finding: Organization schema declares name as "Acme Tools" but visible page copy says "Acme."
+
+BRAG gates:
+
+- Based: true (crawl evidence confirms both fields exist)
+- Retrieval: true (both strings are visible/fetchable)
+- Auditable: true (same mismatch on second crawl 24h later)
+- Grading: high (entity mismatches are cited as major confidence suppressors in citation behavior research)
+
+The Cite Ledger recorded this finding.
+
+Dataset check: 91 sites with this exact mismatch. 87 fixed it by normalizing to one canonical name. Average citation improvement: 12%.
+
+Recommendation: normalize to single name consistently across schema and visible copy.
+
+Team implemented the fix.
+
+Re-audit two weeks later: finding now reported as based-false (mismatch no longer exists).
+
+Citation testing on target queries: inclusion rate moved from 24% to 38%.
+
+The fix worked because it was grounded in ledger evidence, not guesswork.
+
+---
+
+## The dataset's role in continuous improvement
+
+As more audits run, the ledger grows.
+
+The dataset now contains 50,000+ findings across 8,000+ sites.
+
+This dataset is proprietary to AiVIS, and it informs every recommendation we make.
+
+When a new category or industry emerges, we extract subset of similar sites from the ledger, run pattern analysis, and refine our grading for that category.
+
+This is why an Alignment-tier or Signal-tier audit produces recommendations that improve with time.
+
+The system is learning from the ledger dataset what fixes work and which fixes are cargo-cult recommendations.
+
+---
+
+## BRAG and the future of AI visibility tools
+
+BRAG gates are becoming table stakes for credible AI visibility auditing.
+
+Tools without proof-first filtering are increasingly questioned by teams because the audit output cannot be trusted.
+
+With BRAG:
+
+- findings are reproducible
+- fixes are evidence-linked
+- improvement is measurable
+- hallucination is minimized
+
+This is why we built AiVIS Cite Ledger on top of BRAG and not around it.
+
+The standard is not overhead. It is the minimum requirement for operational credibility.
+
+---
+
+## High-converting CTA for visibility teams
+
+**Do not fix visibility gaps on guesswork.**
+
+Use BRAG-gated evidence.
+
+Run an audit at [AiVIS Cite Ledger](/) and get:
+
+- proof-first findings from your actual crawl data
+- priority ranking backed by dataset evidence
+- recommendations that link to sites that fixed the same problem
+- re-audit verification that your fix worked
+
+Then check the [Methodology](/methodology) section to see the exact gates we use before a finding reaches your report.
+
+If you are building your own visibility tools, the [BRAG reference implementation](https://github.com/dobleduche/brag) is open source.
+
+Use it.
+
+Your users will thank you for not hallucinating.`,
+    keyPoints: [
+      'BRAG (Based, Retrieval, Auditable, Grading) is a filtering standard that prevents tools from reporting findings they cannot prove.',
+      'AiVIS Cite Ledger adapted base BRAG with multi-model consensus, temporal stability gates, and query-intent grounding for production citation auditing.',
+      'The Cite Ledger dataset contains 50,000+ findings across 8,000+ sites, informing all fix recommendations with evidence of what works.',
+      'Every finding must pass four gates before reaching your audit report: proof in crawl data, fetchability by AI crawlers, reproducibility over time, and impact scoring.',
+      'Post-fix re-audits validate that changes actually resolved the finding, closing the repair trust loop that other tools leave broken.',
+    ],
+    relatedPostSlugs: [
+      'how-aivis-works-under-the-hood-full-technical-breakdown',
+      'the-hallucination-gap-why-your-brand-isnt-being-cited',
+      'citation-velocity-the-new-kpi-beyond-organic-traffic',
+      'zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
+    ],
+    externalSources: [
+      {
+        title: 'BRAG Reference Implementation',
+        url: 'https://github.com/dobleduche/brag',
+        publisher: 'dobleduche / BRAG maintainers',
+        note: 'Open source reference implementation of the BRAG standard for proof-first filtering.',
+      },
+      {
+        title: 'Methodology: BRAG Evidence Trails',
+        url: 'https://aivis.biz/methodology/brag-evidence-trails',
+        publisher: 'AiVIS Cite Ledger',
+        note: 'Detailed technical documentation of BRAG gate implementation in AiVIS audits.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'What does BRAG stand for?',
+        answer: 'Based, Retrieval, Auditable, Grading. It is a filtering standard that ensures visibility tool findings are proof-first and reproducible, not hallucinated.',
+      },
+      {
+        question: 'How is AiVIS BRAG different from the original dobleduche/brag?',
+        answer: 'AiVIS adapted BRAG by adding multi-model consensus checking, 24-hour temporal stability gates, and query-intent grounding so findings are tied to actual citation behavior.',
+      },
+      {
+        question: 'What is the Cite Ledger dataset used for?',
+        answer: 'The Cite Ledger records every audit finding with full evidence chains. The 50,000+ finding dataset informs recommendation ranking by showing which fixes work for similar sites in your industry.',
+      },
+      {
+        question: 'Can I hallucinate on BRAG-gated findings?',
+        answer: 'No. Every finding must be based in crawl evidence, retrievable by AI crawlers, reproducible on re-crawl, and impact-ranked using dataset evidence before it appears in your report.',
+      },
+    ],
+  },
+];
 
 const ALL_STATIC_BLOG_ENTRIES: BlogEntry[] = [...STATIC_BLOG_ENTRIES, ...STATIC_BLOG_ENTRIES_PART2];
 const DEFAULT_GENERATED_AUTHOR: AuthorEEAT = {

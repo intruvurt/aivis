@@ -26,8 +26,41 @@ import type {
   EvidenceLedgerEntry,
   EvidenceLedgerProjection,
   EvidenceRef,
+  PublicLedgerEntry,
+  PublicLedgerRedactionLevel,
+  PublicLedgerView,
 } from '../../../shared/types.js';
 import type { PoolClient } from 'pg';
+
+const CITE_LEDGER_SCHEMA_CACHE_TTL_MS = 5 * 60 * 1000;
+
+let cachedCiteLedgerColumns:
+  | {
+    expiresAtMs: number;
+    columns: Set<string>;
+  }
+  | null = null;
+
+async function getCiteLedgerColumns(): Promise<Set<string>> {
+  const now = Date.now();
+  if (cachedCiteLedgerColumns && cachedCiteLedgerColumns.expiresAtMs > now) {
+    return cachedCiteLedgerColumns.columns;
+  }
+
+  const pool = getPool();
+  const { rows } = await pool.query<{ column_name: string }>(
+    `SELECT column_name
+       FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'cite_ledger'`,
+  );
+
+  const columns = new Set(rows.map((r) => String(r.column_name || '').trim()));
+  cachedCiteLedgerColumns = {
+    expiresAtMs: now + CITE_LEDGER_SCHEMA_CACHE_TTL_MS,
+    columns,
+  };
+  return columns;
+}
 
 async function updateAuditPipelineStatus(
   auditRunId: string,
@@ -113,16 +146,16 @@ async function appendDriftWarningToAudit(
  * Get cite ledger entries for a specific audit run.
  * Each entry has a cryptographic chain hash linking it to the previous.
  */
-export async function getCiteLedgerForRun(auditRunId: string) {
+export async function getCiteLedgerForRun(
+  auditRunId: string,
+  options?: {
+    limit?: number;
+    offset?: number;
+  },
+) {
   const pool = getPool();
   try {
-    const { rows: schemaRows } = await pool.query<{ column_name: string }>(
-      `SELECT column_name
-         FROM information_schema.columns
-        WHERE table_schema = 'public' AND table_name = 'cite_ledger'`,
-    );
-
-    const available = new Set(schemaRows.map((r) => String(r.column_name || '').trim()));
+    const available = await getCiteLedgerColumns();
     if (available.size === 0) {
       return [];
     }
@@ -141,13 +174,16 @@ export async function getCiteLedgerForRun(auditRunId: string) {
 
     const selected = orderedColumns.filter((column) => available.has(column));
     const safeColumns = selected.length > 0 ? selected : ['id'];
+    const limit = Math.max(1, Math.min(Number(options?.limit) || 100, 200));
+    const offset = Math.max(Number(options?.offset) || 0, 0);
 
     const { rows } = await pool.query(
       `SELECT ${safeColumns.join(', ')}
          FROM cite_ledger
         WHERE audit_run_id = $1
-        ORDER BY sequence ASC`,
-      [auditRunId],
+        ORDER BY sequence ASC
+        LIMIT $2 OFFSET $3`,
+      [auditRunId, limit, offset],
     );
     return rows;
   } catch (err: any) {
@@ -157,6 +193,28 @@ export async function getCiteLedgerForRun(auditRunId: string) {
         `[cite-ledger] getCiteLedgerForRun schema mismatch for audit_run_id=${auditRunId}: ${err?.message || 'unknown error'}`,
       );
       return [];
+    }
+    throw err;
+  }
+}
+
+export async function getCiteLedgerRunEntryCount(auditRunId: string): Promise<number> {
+  const pool = getPool();
+  try {
+    const { rows } = await pool.query<{ total: string }>(
+      `SELECT COUNT(*)::text AS total
+         FROM cite_ledger
+        WHERE audit_run_id = $1`,
+      [auditRunId],
+    );
+    return Number(rows[0]?.total || 0);
+  } catch (err: any) {
+    const code = String(err?.code || '');
+    if (code === '42P01') {
+      console.warn(
+        `[cite-ledger] getCiteLedgerRunEntryCount schema mismatch for audit_run_id=${auditRunId}: ${err?.message || 'unknown error'}`,
+      );
+      return 0;
     }
     throw err;
   }
@@ -499,6 +557,28 @@ function roundImpact(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+function hashChain(prevHash: string, rawEvidenceHash: string): string {
+  return createHash('sha256').update(`${prevHash}${rawEvidenceHash}`).digest('hex');
+}
+
+function toPublicLocation(entry: AuditEvidenceEntry): string {
+  const heading = typeof entry.source_metadata?.section_heading === 'string'
+    ? String(entry.source_metadata.section_heading)
+    : '';
+  const page = typeof entry.source_metadata?.page === 'string'
+    ? String(entry.source_metadata.page)
+    : '';
+  const location = [entry.source_type, heading, page].filter(Boolean).join(' / ');
+  return location || entry.source_type;
+}
+
+function redactEvidence(entry: AuditEvidenceEntry, redactionLevel: PublicLedgerRedactionLevel): string {
+  const sourceText = String(entry.raw_evidence || entry.extracted_signal || '').replace(/\s+/g, ' ').trim();
+  if (!sourceText) return '';
+  const maxLength = redactionLevel === 'strict' ? 96 : 180;
+  return sourceText.length > maxLength ? `${sourceText.slice(0, maxLength)}...` : sourceText;
+}
+
 function normalizeEntityId(name: string): string {
   return String(name || '')
     .trim()
@@ -592,8 +672,8 @@ export async function getEvidenceLedgerProjectionForAudit(
   const evidenceEntries = await getAuditEvidenceEntries(auditId);
   const claimRows = audit.scan_id
     ? (
-        await pool.query<ClaimProjectionRow>(
-          `SELECT c.id,
+      await pool.query<ClaimProjectionRow>(
+        `SELECT c.id,
                   e.canonical_name,
                   c.subject_id,
                   c.predicate,
@@ -607,9 +687,9 @@ export async function getEvidenceLedgerProjectionForAudit(
            WHERE c.scan_id = $1
            ORDER BY c.created_at ASC
            LIMIT 200`,
-          [audit.scan_id],
-        )
-      ).rows
+        [audit.scan_id],
+      )
+    ).rows
     : [];
 
   const entries: EvidenceLedgerEntry[] = [];
@@ -631,7 +711,7 @@ export async function getEvidenceLedgerProjectionForAudit(
   for (const [entityName, sourceEntries] of detectedEntityMap.entries()) {
     const avgConfidence = clampUnit(
       sourceEntries.reduce((sum, entry) => sum + Number(entry.confidence_score || 0), 0) /
-        Math.max(1, sourceEntries.length),
+      Math.max(1, sourceEntries.length),
     );
     const entryId = `ledger:${auditId}:entity-detected:${normalizeEntityId(entityName)}`;
     if (!seenIds.has(entryId)) {
@@ -758,7 +838,7 @@ export async function getEvidenceLedgerProjectionForAudit(
   if (parsedStructureSignals.length > 0) {
     const avgStructureConfidence = clampUnit(
       parsedStructureSignals.reduce((sum, entry) => sum + Number(entry.confidence_score || 0), 0) /
-        parsedStructureSignals.length,
+      parsedStructureSignals.length,
     );
     entries.push({
       id: `ledger:${auditId}:structure-parsed`,
@@ -866,5 +946,74 @@ export async function getEvidenceLedgerProjectionForAudit(
       netImpact: roundImpact(positiveImpact + negativeImpact),
       claimTypeCounts,
     },
+  };
+}
+
+export async function getPublicLedgerViewForAudit(
+  auditId: string,
+  redactionLevel: PublicLedgerRedactionLevel = 'balanced',
+): Promise<PublicLedgerView | null> {
+  const entries = await getAuditEvidenceEntries(auditId);
+  if (!entries.length) return null;
+
+  const sourceTypeCounts: Partial<Record<AuditEvidenceEntry['source_type'], number>> = {};
+  let confidenceAccumulator = 0;
+  let chainValid = true;
+
+  const publicEntries: PublicLedgerEntry[] = entries.map((entry, index) => {
+    const previousLedgerHash = index > 0 ? entries[index - 1]?.ledger_hash || null : null;
+    const derivedLedgerHash = hashChain(previousLedgerHash || '0'.repeat(64), entry.raw_evidence_hash);
+    const entryChainValid = derivedLedgerHash === entry.ledger_hash;
+    if (!entryChainValid) chainValid = false;
+
+    sourceTypeCounts[entry.source_type] = Number(sourceTypeCounts[entry.source_type] || 0) + 1;
+    confidenceAccumulator += Number(entry.confidence_score || 0);
+
+    return {
+      id: entry.id,
+      auditId: entry.audit_id,
+      sourceType: entry.source_type,
+      extractedSignal: entry.extracted_signal,
+      confidenceScore: Number(entry.confidence_score || 0),
+      tags: Array.isArray(entry.tags) ? entry.tags : [],
+      createdAt: entry.created_at,
+      redactedEvidence: {
+        excerpt: redactEvidence(entry, redactionLevel),
+        sourceLocation: toPublicLocation(entry),
+        entityRefs: Array.isArray(entry.entity_refs)
+          ? entry.entity_refs.map((entity) => ({
+            name: String(entity?.name || '').slice(0, 120),
+            type: String(entity?.type || '').slice(0, 60),
+          }))
+          : [],
+      },
+      proof: {
+        rawEvidenceHash: entry.raw_evidence_hash,
+        ledgerHash: entry.ledger_hash,
+        previousLedgerHash,
+        derivedLedgerHash,
+        chainValid: entryChainValid,
+        algorithm: 'sha256',
+      },
+    };
+  });
+
+  return {
+    auditId,
+    generatedAt: new Date().toISOString(),
+    redactionLevel,
+    verification: {
+      algorithm: 'sha256',
+      chainValid,
+      entriesVerified: publicEntries.length,
+      latestLedgerHash: publicEntries[publicEntries.length - 1]?.proof.ledgerHash || null,
+    },
+    totals: {
+      entries: publicEntries.length,
+      sourceTypeCounts,
+      averageConfidence:
+        publicEntries.length > 0 ? Number((confidenceAccumulator / publicEntries.length).toFixed(4)) : 0,
+    },
+    entries: publicEntries,
   };
 }

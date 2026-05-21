@@ -1,3 +1,5 @@
+import { secureRandomChoice } from './secureRandom';
+
 export type LongTailQueryCategory =
   | 'pain'
   | 'future'
@@ -87,7 +89,7 @@ export function getLongTailKeywordString(limit = 12): string {
 }
 
 export function getRandomQuery(): LongTailQuery {
-  return longTailQueries[Math.floor(Math.random() * longTailQueries.length)];
+  return secureRandomChoice(longTailQueries);
 }
 
 export default longTailQueries;

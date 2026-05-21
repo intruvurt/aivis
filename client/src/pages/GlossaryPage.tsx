@@ -14,7 +14,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'AI Visibility Score',
     definition:
-      "A quantified metric (0–100) indicating how effectively a website's content can be discovered, extracted, and cited by AI answer engines like ChatGPT, Perplexity, Claude, and Gemini. AiVIS Cite Ledger calculates this by auditing content extractability, entity clarity, schema completeness, trust signals, and answer block density.",
+      "A quantified metric (0–100) indicating how effectively a website's content can be discovered, extracted, and cited by AI answer engines like ChatGPT, Perplexity, Claude, and Gemini. AiVIS Cite Ledger calculates this by auditing content extractability, entity clarity, schema completeness, trust signals as part of brand integrity, and answer block density.",
     related: ['Content Extractability', 'Entity Clarity', 'Trust Signals'],
   },
   {
@@ -142,15 +142,15 @@ const GLOSSARY_TERMS: Term[] = [
     related: ['Multi-Model Validation', 'AI Visibility Score', 'Evidence Layer'],
   },
   {
-    term: 'Trust Signals',
+    term: 'Brand Integrity Signals (Trust Signals)',
     definition:
-      'Structural indicators that help AI systems assess whether content is credible enough to cite. Trust signals include: named authors with verifiable credentials, organization schema with contact information, privacy policy and terms of service pages, HTTPS enforcement, consistent entity references, and transparent sourcing. AiVIS Cite Ledger evaluates trust signals as one of five core audit dimensions.',
-    related: ['E-E-A-T', 'Entity Clarity', 'Schema Completeness'],
+      'Structural credibility indicators that support brand integrity and help AI systems assess whether content is credible enough to cite. Trust signals include: named authors with verifiable credentials, organization schema with contact information, privacy policy and terms of service pages, HTTPS enforcement, consistent entity references, and transparent sourcing. AiVIS Cite Ledger evaluates trust signals as one of five core audit dimensions.',
+    related: ['Brand Mention Tracking', 'E-E-A-T', 'Entity Clarity', 'Schema Completeness'],
   },
   {
     term: 'Visibility Audit',
     definition:
-      "A comprehensive analysis of a website's readiness for AI answer engine discovery and citation. A visibility audit evaluates crawlability, content extractability, entity clarity, trust signals, and answer block structure. AiVIS Cite Ledger produces visibility audits with quantified scores, evidence-linked recommendations, and (on paid tiers) multi-model validation and automated fixes.",
+      "A comprehensive analysis of a website's readiness for AI answer engine discovery and citation. A visibility audit evaluates crawlability, content extractability, entity clarity, trust signals within the broader brand integrity model, and answer block structure. AiVIS Cite Ledger produces visibility audits with quantified scores, evidence-linked recommendations, and (on paid tiers) multi-model validation and automated fixes.",
     related: ['AI Visibility Score', 'Content Extractability', 'Triple-Check Validation'],
   },
   {
@@ -174,8 +174,8 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Brand Mention Tracking',
     definition:
-      'Monitoring where a brand appears across supported public source categories. Brand mentions in community discussions, forums, and knowledge bases contribute to the entity presence that AI answer engines evaluate when selecting citation sources. AiVIS Cite Ledger tracks public mentions without requiring customer-supplied API keys.',
-    related: ['Citation Surface', 'Entity Clarity', 'Mention Velocity'],
+      'Monitoring where a brand appears across supported public source categories. Brand mentions in community discussions, forums, and knowledge bases act as external brand integrity signals that contribute to the entity presence AI answer engines evaluate when selecting citation sources. AiVIS Cite Ledger tracks public mentions without requiring customer-supplied API keys.',
+    related: ['Citation Surface', 'Entity Clarity', 'Mention Velocity', 'Trust Signals'],
   },
   {
     term: 'AI Answer Assembly',
@@ -216,7 +216,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Citation Readiness',
     definition:
-      'An estimated likelihood that a page can be accurately cited by an AI answer engine. Citation readiness combines content extractability, entity clarity, schema completeness, and trust signal strength into a single predictive metric. A page with high citation readiness has clear answer blocks, unambiguous entity references, and machine-readable structure that minimises the chance of distortion during answer assembly.',
+      'An estimated likelihood that a page can be accurately cited by an AI answer engine. Citation readiness combines content extractability, entity clarity, schema completeness, and brand integrity signal strength into a single predictive metric. A page with high citation readiness has clear answer blocks, unambiguous entity references, and machine-readable structure that minimises the chance of distortion during answer assembly.',
     related: ['Citation Surface', 'Content Extractability', 'Answer Block Density'],
   },
   {
@@ -348,7 +348,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Publisher Entity',
     definition:
-      'A structured representation of the organisation responsible for publishing content, expressed through Organization schema, consistent branding, and verifiable contact information. Publisher entities anchor trust signals for AI answer engines. A strong publisher entity — with logo, address, founding date, sameAs social links, and linked author entities — signals to AI systems that content originates from a credible, identifiable source.',
+      'A structured representation of the organisation responsible for publishing content, expressed through Organization schema, consistent branding, and verifiable contact information. Publisher entities anchor brand integrity and trust signals for AI answer engines. A strong publisher entity — with logo, address, founding date, sameAs social links, and linked author entities — signals to AI systems that content originates from a credible, identifiable source.',
     related: ['Author Entity', 'Entity Clarity', 'Trust Signals'],
   },
   {
@@ -601,4 +601,3 @@ export default function GlossaryPage() {
     </div>
   );
 }
-

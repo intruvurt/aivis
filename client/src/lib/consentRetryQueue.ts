@@ -1,5 +1,6 @@
 import { upsertConsentRecord } from '../api';
 import { useAuthStore } from '../stores/authStore';
+import { secureRandomToken } from './secureRandom';
 
 type AnalyticsConsentStatus = 'accepted' | 'declined' | 'revoked';
 type AnalyticsConsentSurface = 'cookie_banner' | 'settings_privacy';
@@ -36,7 +37,7 @@ function canUseStorage(): boolean {
 }
 
 function randomId(): string {
-  return `${Math.random().toString(36).slice(2)}-${nowMs()}`;
+  return `${secureRandomToken(10)}-${nowMs()}`;
 }
 
 function readQueue(): QueueItem[] {

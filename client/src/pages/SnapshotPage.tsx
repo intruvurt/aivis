@@ -1,5 +1,5 @@
-import React, { useMemo } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import React, { useMemo } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
@@ -8,21 +8,23 @@ import {
   Eye,
   XCircle,
   AlertTriangle,
-} from "lucide-react";
-import type { AnalysisResponse } from "@shared/types";
-import ShareButtons from "../components/ShareButtons";
+} from 'lucide-react';
+import type { AnalysisResponse } from '@shared/types';
+import ShareButtons from '../components/ShareButtons';
 
 function scoreColor(score: number) {
-  if (score >= 80) return { ring: "border-emerald-400", text: "text-emerald-300", bg: "bg-emerald-400/10" };
-  if (score >= 50) return { ring: "border-amber-400", text: "text-amber-300", bg: "bg-amber-400/10" };
-  return { ring: "border-rose-400", text: "text-rose-300", bg: "bg-rose-400/10" };
+  if (score >= 80)
+    return { ring: 'border-emerald-400', text: 'text-emerald-300', bg: 'bg-emerald-400/10' };
+  if (score >= 50)
+    return { ring: 'border-amber-400', text: 'text-amber-300', bg: 'bg-amber-400/10' };
+  return { ring: 'border-rose-400', text: 'text-rose-300', bg: 'bg-rose-400/10' };
 }
 
 function scoreVerdict(score: number): string {
-  if (score >= 80) return "Citation-ready with minor gaps";
-  if (score >= 65) return "Readable, but still missing trust signals";
-  if (score >= 40) return "Not citation-ready yet";
-  return "Critical visibility blockers detected";
+  if (score >= 80) return 'Citation-ready with minor gaps';
+  if (score >= 65) return 'Readable, but still missing trust signals';
+  if (score >= 40) return 'Not citation-ready yet';
+  return 'Critical visibility blockers detected';
 }
 
 export default function SnapshotPage() {
@@ -51,7 +53,7 @@ export default function SnapshotPage() {
     // If we still need more, pull from high-priority recommendations
     if (issues.length < 3 && Array.isArray(result.recommendations)) {
       const critical = result.recommendations
-        .filter((r) => r.priority === "high")
+        .filter((r) => r.priority === 'high')
         .slice(0, 3 - issues.length);
       critical.forEach((r) => issues.push(r.impact || r.title));
     }
@@ -100,11 +102,15 @@ export default function SnapshotPage() {
 
   // Highlight the target URL inside the summary text
   const targetHost = (() => {
-    try { return new URL(result.url).hostname.replace(/^www\./, ""); } catch { return ""; }
+    try {
+      return new URL(result.url).hostname.replace(/^www\./, '');
+    } catch {
+      return '';
+    }
   })();
 
   const summaryNode = useMemo(() => {
-    const raw = result.summary || "";
+    const raw = result.summary || '';
     if (!targetHost || !raw.includes(targetHost)) return raw;
     const idx = raw.indexOf(targetHost);
     return (
@@ -126,15 +132,15 @@ export default function SnapshotPage() {
           Visibility snapshot
         </p>
 
-        <div className={`flex h-32 w-32 items-center justify-center rounded-full border-4 ${colors.ring} ${colors.bg}`}>
+        <div
+          className={`flex h-32 w-32 items-center justify-center rounded-full border-4 ${colors.ring} ${colors.bg}`}
+        >
           <span className={`text-5xl font-bold tracking-tight ${colors.text}`}>{score}</span>
         </div>
 
         <p className="text-center text-sm text-white/70">{scoreVerdict(score)}</p>
 
-        <p className="max-w-xl text-center text-sm leading-relaxed text-white/60">
-          {summaryNode}
-        </p>
+        <p className="max-w-xl text-center text-sm leading-relaxed text-white/60">{summaryNode}</p>
       </section>
 
       {/* ── What AI understands ──────────────────────────────────── */}
@@ -146,7 +152,10 @@ export default function SnapshotPage() {
           </div>
           <ul className="mt-4 space-y-2">
             {strengths.map((item, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-white/75">
+              <li
+                key={i}
+                className="flex items-start gap-2.5 text-sm leading-relaxed text-white/75"
+              >
                 <Eye className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400/70" />
                 <span>{item}</span>
               </li>
@@ -160,11 +169,16 @@ export default function SnapshotPage() {
         <section className="rounded-3xl border border-rose-400/20 bg-rose-400/[0.06] p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-rose-400" />
-            <h2 className="text-base font-semibold text-rose-200">What AI doesn&apos;t trust</h2>
+            <h2 className="text-base font-semibold text-rose-200">
+              What AI flags as low-integrity
+            </h2>
           </div>
           <ul className="mt-4 space-y-2">
             {trustIssues.map((item, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-white/75">
+              <li
+                key={i}
+                className="flex items-start gap-2.5 text-sm leading-relaxed text-white/75"
+              >
                 <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400/70" />
                 <span>{item}</span>
               </li>
@@ -207,7 +221,7 @@ export default function SnapshotPage() {
       {/* ── CTAs ─────────────────────────────────────────────────── */}
       <section className="flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Link
-          to={auditId ? `/app/audits/${auditId}` : "/app/analyze"}
+          to={auditId ? `/app/audits/${auditId}` : '/app/analyze'}
           state={{ result }}
           className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.1]"
         >
@@ -225,10 +239,7 @@ export default function SnapshotPage() {
 
       {/* ── Back link ────────────────────────────────────────────── */}
       <div className="text-center">
-        <Link
-          to="/app/analyze"
-          className="text-sm text-white/40 transition hover:text-white/70"
-        >
+        <Link to="/app/analyze" className="text-sm text-white/40 transition hover:text-white/70">
           ← Run another audit
         </Link>
       </div>

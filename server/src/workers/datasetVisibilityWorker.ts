@@ -18,6 +18,12 @@ import {
 } from '../services/datasetPipeline.js';
 import type { DatasetVertical } from '../../../shared/types.js';
 import { supervisorIntercept } from '../services/executionContract.js';
+import {
+    markQueueHeartbeat,
+    observeQueueJobCompleted,
+    observeQueueJobFailed,
+    observeQueueJobStart,
+} from '../services/queueObservability.js';
 
 let workerInstance: Worker<DatasetVisibilityJobData> | null = null;
 
@@ -83,7 +89,14 @@ export function startDatasetVisibilityWorker(): void {
     workerInstance = new Worker<DatasetVisibilityJobData>(
         'dataset-visibility',
         async (job) => {
-            await processVisibilityJob(job.data);
+            observeQueueJobStart('dataset-visibility', 'dataset-visibility-worker', job);
+            try {
+                await processVisibilityJob(job.data);
+                observeQueueJobCompleted('dataset-visibility', 'dataset-visibility-worker', job);
+            } catch (error) {
+                observeQueueJobFailed('dataset-visibility', 'dataset-visibility-worker', error, job);
+                throw error;
+            }
         },
         {
             connection,
@@ -92,9 +105,14 @@ export function startDatasetVisibilityWorker(): void {
     );
 
     workerInstance.on('failed', (job, err) => {
+        observeQueueJobFailed('dataset-visibility', 'dataset-visibility-worker', err, job as any);
         console.error(
             `[DatasetVisibilityWorker] Job ${job?.id ?? 'unknown'} failed: ${(err as Error)?.message ?? String(err)}`,
         );
+    });
+
+    workerInstance.on('active', () => {
+        markQueueHeartbeat('dataset-visibility', 'dataset-visibility-worker');
     });
 
     console.log('[DatasetVisibilityWorker] started (queue: dataset-visibility)');

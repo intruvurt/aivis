@@ -370,7 +370,7 @@ const PIPELINE_STEPS = [
   { key: 'crawl', label: 'Reading your page' },
   { key: 'extract', label: 'Understanding your message' },
   { key: 'schema', label: 'Checking brand clarity' },
-  { key: 'technical', label: 'Checking trust signals' },
+  { key: 'technical', label: 'Checking brand integrity signals' },
   { key: 'security', label: 'Checking risk signals' },
   { key: 'ai1', label: 'Finding where AI sees you' },
   { key: 'ai2', label: 'Checking who appears instead' },

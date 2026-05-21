@@ -3583,6 +3583,51 @@ export interface EvidenceLedgerProjection {
   };
 }
 
+// ── Public ledger view (redacted + verifiable) ─────────────────────────────
+
+export type PublicLedgerRedactionLevel = 'strict' | 'balanced';
+
+export interface PublicLedgerEntry {
+  id: string;
+  auditId: string;
+  sourceType: AuditEvidenceEntry['source_type'];
+  extractedSignal: string;
+  confidenceScore: number;
+  tags: string[];
+  createdAt: string;
+  redactedEvidence: {
+    excerpt: string;
+    sourceLocation: string;
+    entityRefs: Array<{ name: string; type: string }>;
+  };
+  proof: {
+    rawEvidenceHash: string;
+    ledgerHash: string;
+    previousLedgerHash: string | null;
+    derivedLedgerHash: string;
+    chainValid: boolean;
+    algorithm: 'sha256';
+  };
+}
+
+export interface PublicLedgerView {
+  auditId: string;
+  generatedAt: string;
+  redactionLevel: PublicLedgerRedactionLevel;
+  verification: {
+    algorithm: 'sha256';
+    chainValid: boolean;
+    entriesVerified: number;
+    latestLedgerHash: string | null;
+  };
+  totals: {
+    entries: number;
+    sourceTypeCounts: Partial<Record<AuditEvidenceEntry['source_type'], number>>;
+    averageConfidence: number;
+  };
+  entries: PublicLedgerEntry[];
+}
+
 // ── Streaming scan event types ──────────────────────────────────────────────
 
 /**

@@ -27,10 +27,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
 
       - name: Validate schema integrity
         run: node ./tools/validate-schema-integrity.mjs
@@ -41,10 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
 
       - name: Validate evidence invariants
         run: node ./tools/validate-evidence-invariants.mjs
@@ -55,13 +55,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
 
       - name: Validate generated route floor
         run: node ./tools/validate-generated-routes.mjs
+
+  dependency-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install client dependencies
+        run: npm --prefix client ci --no-audit --fund false
+
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
+
+      - name: Verify dependency integrity
+        run: npm run deps:integrity
+
+      - name: Audit peer dependencies
+        run: npm run deps:peer-audit
 
   scoring-contract-consistency:
     runs-on: ubuntu-latest
@@ -69,10 +96,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
 
       - name: Validate scoring contract consistency
         run: npm run scoring:contract:validate
@@ -85,10 +112,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: server/package-lock.json
 
@@ -121,16 +148,35 @@ jobs:
           CANONICAL_MIGRATION_OFFLINE: "true"
         run: npm --prefix server run db:migrate:canonical:dry
 
+  env-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
+
+      - name: Validate environment drift
+        run: npm --prefix server run env:drift
+
   format:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: client/package-lock.json
 
@@ -146,10 +192,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
@@ -170,10 +216,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
@@ -194,10 +240,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: client/package-lock.json
 
@@ -213,10 +259,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: server/package-lock.json
 
@@ -232,10 +278,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
 
       - name: Scan repository for secrets
         run: node tools/secret-scan.mjs --all
@@ -248,10 +294,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
 
       - name: Determine changed telemetry fixtures
         id: telemetry_changes
@@ -415,10 +461,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
@@ -445,10 +491,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 22.22.3
           cache: npm
           cache-dependency-path: |
             client/package-lock.json

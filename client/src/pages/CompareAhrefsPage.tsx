@@ -6,7 +6,8 @@ import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchem
 
 export default function CompareAhrefsPage() {
   usePageMeta({
-    title: 'AiVIS Cite Ledger vs Ahrefs: AI Visibility Audit vs Backlink Intelligence (2026 Comparison)',
+    title:
+      'AiVIS Cite Ledger vs Ahrefs: AI Visibility Audit vs Backlink Intelligence (2026 Comparison)',
     description:
       'Ahrefs maps backlinks and keyword rankings. AiVIS Cite Ledger audits whether AI answer engines can extract, trust, and cite your content. Full 2026 feature comparison.',
     path: '/compare/aivis-vs-ahrefs',
@@ -14,9 +15,10 @@ export default function CompareAhrefsPage() {
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: 'AiVIS Cite Ledger vs Ahrefs: AI Citation Observability Infrastructure vs Backlink Intelligence',
+        headline:
+          'AiVIS Cite Ledger vs Ahrefs: AI Citation Observability Infrastructure vs Backlink Intelligence',
         description:
-          "Ahrefs tracks backlinks and keyword rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure that detects extraction readiness, verifies with consensus checks, and routes evidence-backed remediation. Different layers entirely.",
+          'Ahrefs tracks backlinks and keyword rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure that detects extraction readiness, verifies with consensus checks, and routes evidence-backed remediation. Different layers entirely.',
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
         datePublished: '2026-03-24',
@@ -76,9 +78,13 @@ export default function CompareAhrefsPage() {
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
             <strong className="text-white">
-              Ahrefs maps backlinks and keyword rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure.
+              Ahrefs maps backlinks and keyword rankings. AiVIS Cite Ledger is AI Citation
+              Observability Infrastructure.
             </strong>{' '}
-            Ahrefs answers: "How does competitor X rank?" AiVIS Cite Ledger answers: "Why doesn't AI cite us, and what code fixes that?" Infrastructure-grade Detect-Verify-Remediate, not inspection-only dashboards.\n          </p>
+            Ahrefs answers: "How does competitor X rank?" AiVIS Cite Ledger answers: "Why doesn't AI
+            cite us, and what code fixes that?" Infrastructure-grade Detect-Verify-Remediate, not
+            inspection-only dashboards.\n{' '}
+          </p>
           {/* ── Why Traditional Tools Miss Invisible AI Losses ── */}
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">
@@ -92,10 +98,10 @@ export default function CompareAhrefsPage() {
             </p>
             <p className="text-white/70 mb-4 leading-relaxed">
               AI models don't rank documents like Google does. They interpret, rewrite, and choose
-              who to cite based on extractability, entity clarity, and trust signals. If you can't
-              measure it in that layer, you can't control it. Traditional tools measure downstream
-              signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
-              begins.
+              who to cite based on extractability, entity clarity, and brand integrity signals. If
+              you can't measure it in that layer, you can't control it. Traditional tools measure
+              downstream signals. AiVIS Cite Ledger measures the upstream extraction layer where
+              semantic control begins.
             </p>
             <p className="text-white/70 leading-relaxed">
               This comparison explains what each platform measures — and where they operate on
@@ -124,13 +130,13 @@ export default function CompareAhrefsPage() {
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">What AiVIS Cite Ledger Measures</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
-              AiVIS Cite Ledger is not an SEO tool. It is a purpose-built platform to measure and improve
-              whether AI answer engines can read, trust, and cite your website. It audits content
-              extractability (can an AI model parse your page into usable knowledge?), entity
-              clarity (does your brand, author, and organization schema form a coherent graph?),
-              answer block density (is your content structured in citable answer fragments?), and
-              cross-platform citation presence (are you actually showing up in AI-generated
-              answers?).
+              AiVIS Cite Ledger is not an SEO tool. It is a purpose-built platform to measure and
+              improve whether AI answer engines can read, trust, and cite your website. It audits
+              content extractability (can an AI model parse your page into usable knowledge?),
+              entity clarity (does your brand, author, and organization schema form a coherent
+              graph?), answer block density (is your content structured in citable answer
+              fragments?), and cross-platform citation presence (are you actually showing up in
+              AI-generated answers?).
             </p>
             <p className="text-white/70 leading-relaxed">
               The output is a quantified visibility score validated across multiple AI models using
@@ -288,7 +294,9 @@ export default function CompareAhrefsPage() {
 
           {/* ── When to Use Each ── */}
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3 text-white">When to Use Ahrefs vs AiVIS Cite Ledger</h2>
+            <h2 className="text-2xl font-bold mb-3 text-white">
+              When to Use Ahrefs vs AiVIS Cite Ledger
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-orange-400/20 bg-orange-500/[0.06] p-5">
                 <h3 className="text-lg font-bold text-orange-300 mb-2">Use Ahrefs When</h3>
@@ -307,14 +315,16 @@ export default function CompareAhrefsPage() {
                   <li>You want validated audit findings across multiple AI models</li>
                   <li>You need live citation verification across real search engines</li>
                   <li>You want automated code fixes pushed to your repository</li>
-                  <li>You need to measure extractability, entity clarity, and trust signals</li>
+                  <li>
+                    You need to measure extractability, entity clarity, and brand integrity signals
+                  </li>
                 </ul>
               </div>
             </div>
             <p className="text-sm text-white/55 mt-4">
-              Ahrefs sees links. AiVIS Cite Ledger sees structure. Both matter. One tells you how Google
-              values your pages. The other tells you whether AI answer engines can use them as
-              source material.
+              Ahrefs sees links. AiVIS Cite Ledger sees structure. Both matter. One tells you how
+              Google values your pages. The other tells you whether AI answer engines can use them
+              as source material.
             </p>
           </section>
 
@@ -427,4 +437,3 @@ export default function CompareAhrefsPage() {
     </div>
   );
 }
-

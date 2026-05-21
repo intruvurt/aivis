@@ -2,6 +2,7 @@ import { ADWIN } from '../src/services/drift/ADWIN.js';
 import { pool } from '../src/services/postgresql.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { randomInt } from 'node:crypto';
 
 type DetectionResult = {
   driftDetected: boolean;
@@ -116,7 +117,7 @@ function firstDetectionDelay(
 }
 
 function randomNoise(scale: number): number {
-  return (Math.random() * 2 - 1) * scale;
+  return (randomInt(0, 2_000_001) / 1_000_000 - 1) * scale;
 }
 
 function generateStable(length: number, baseline: number, noise: number): number[] {

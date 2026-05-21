@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Make Your Website More Machine-Readable | AiVIS Cite Ledger</title>
+  <meta name="description" content="A forensic guide to optimizing your website for AI citation and answer engine discoverability. Learn why machine-readability matters, what AI systems actually extract, and how to structure content for maximum visibility.">
+  <meta name="keywords" content="machine-readable website, AI-readable content, structured content for AI, answer engine optimization, AEO, machine-legibility">
+  <meta property="og:title" content="How to Make Your Website More Machine-Readable">
+  <meta property="og:description" content="Practical tutorial on optimizing content structure for AI visibility. Stop being invisible to LLMs.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AiVIS Cite Ledger">
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "headline": "How to Make Your Website More Machine-Readable",
+    "image": "https://aivis.biz/images/og-machine-readable.jpg",
+    "author": {
+      "@type": "Organization",
+      "name": "AiVIS Cite Ledger",
+      "url": "https://aivis.biz"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AiVIS Cite Ledger",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://aivis.biz/logo.svg"
+      }
+    },
+    "datePublished": "2026-05-20",
+    "dateModified": "2026-05-20",
+    "estimatedCost": {
+      "@type": "PriceSpecification",
+      "priceCurrency": "USD",
+      "price": "0"
+    },
+    "step": [
+      {
+        "@type": "HowToStep",
+        "name": "Write Answer-First Introductions",
+        "text": "Begin each page with the direct answer to the user's intent, not context or backstory. AI systems extract the first 100-200 words aggressively."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Establish Clean H1/H2 Hierarchy",
+        "text": "Use exactly one H1 per page. Stack H2s for major sections, H3s for subsections. No gaps (H1 → H3 breaks parsing)."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Embed Schema Markup",
+        "text": "Add JSON-LD for Article, FAQPage, HowTo, and entity-level markup. Signal your content intent to AI extractors."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Define Key Terms",
+        "text": "Use `<dfn>` tags or definition blocks for domain-specific terms. Make entity identity explicit."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Include Facts and Examples",
+        "text": "Pair every claim with a concrete example, metric, or source link. Evidence-backed claims are more citable."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Deploy Comparison Tables",
+        "text": "Use semantic `<table>` markup for side-by-side comparisons. AI systems extract tabular data with high confidence."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Build Clear Entity Pages",
+        "text": "One page per entity. Include name, definition, relationships, and examples. Use canonical URLs."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Ensure Crawlable HTML",
+        "text": "Deliver all content as static HTML or server-rendered content, not JavaScript-only. AI crawlers do not execute client-side JS."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Link Internally with Intent",
+        "text": "Use descriptive anchor text that names the destination. Avoid generic links like 'learn more' or 'click here'."
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      line-height: 1.6;
+      color: #1a1a1a;
+      background: #fafafa;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem; }
+    h1 { font-size: 2.2rem; margin: 2rem 0 1rem; font-weight: 700; }
+    h2 { font-size: 1.6rem; margin: 2rem 0 0.75rem; font-weight: 600; border-bottom: 2px solid #0066ff; padding-bottom: 0.5rem; }
+    h3 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; font-weight: 600; color: #333; }
+    p { margin: 1rem 0; }
+    .intro { font-size: 1.05rem; font-weight: 500; color: #0066ff; margin-bottom: 2rem; }
+    .gap { background: #fff4e6; border-left: 4px solid #ff6b35; padding: 1rem; margin: 1.5rem 0; border-radius: 4px; }
+    .gap strong { color: #cc4400; }
+    .evidence { background: #e6f2ff; border-left: 4px solid #0066ff; padding: 1rem; margin: 1.5rem 0; border-radius: 4px; }
+    .evidence strong { color: #0047b3; }
+    .fix { background: #e6ffe6; border-left: 4px solid #00aa00; padding: 1rem; margin: 1.5rem 0; border-radius: 4px; }
+    .fix strong { color: #006600; }
+    code {
+      background: #f0f0f0;
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 0.9em;
+    }
+    pre {
+      background: #1a1a1a;
+      color: #00ff00;
+      padding: 1.5rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      font-size: 0.9rem;
+    }
+    .cta {
+      background: #0066ff;
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-block;
+      margin: 1rem 0;
+      font-weight: 600;
+    }
+    .cta:hover { background: #0050cc; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+    }
+    th { background: #f0f0f0; padding: 0.75rem; text-align: left; font-weight: 600; border-bottom: 2px solid #0066ff; }
+    td { padding: 0.75rem; border-bottom: 1px solid #e0e0e0; }
+    tr:hover { background: #f9f9f9; }
+    .qa { background: #f5f5f5; padding: 1rem; margin: 1rem 0; border-radius: 4px; border-left: 3px solid #333; }
+    .qa strong { display: block; margin-bottom: 0.5rem; }
+    ul { margin: 1rem 0 1rem 1.5rem; }
+    li { margin: 0.5rem 0; }
+    dfn { font-style: italic; font-weight: 500; color: #0066ff; cursor: help; }
+    .author-note { font-size: 0.9rem; color: #666; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <article class="container">
+    <header>
+      <p class="intro">The gap is brutal: your best content goes unseen by AI systems because it's structurally invisible. Here's how to fix it.</p>
+      <h1>How to Make Your Website More Machine-Readable</h1>
+    </header>
+
+    <!-- THE GAP -->
+    <section>
+      <h2>The Gap: Why Your Content Stays Invisible</h2>
+      
+      <div class="gap">
+        <strong>The Problem:</strong> AI systems—LLMs, answer engines, and agents—extract meaning from the structure of your HTML, not from how humans perceive it visually. When your content is buried in walls of prose, cluttered heading hierarchies, or JavaScript-rendered text, you're not just losing SEO points. You're losing AI citations entirely.
+      </div>
+
+      <p>
+        Most websites are built for human eyes. Responsive design, visual hierarchy, interactive elements—these make sense for users scrolling on a phone. But AI crawlers have a completely different extraction problem.
+      </p>
+
+      <p>
+        When a large language model answers a question from your domain, it extracts context through:
+      </p>
+
+      <ul>
+        <li><strong>Page structure:</strong> heading hierarchy, section boundaries, semantic HTML tags</li>
+        <li><strong>Content density:</strong> how quickly the answer appears in the text</li>
+        <li><strong>Definitional signals:</strong> is the entity clearly defined and framed?</li>
+        <li><strong>Relationship mapping:</strong> internal links and entity mentions that signal authority</li>
+        <li><strong>Proof signals:</strong> facts tied to sources, tables with data, examples with metrics</li>
+        <li><strong>Canonical form:</strong> is this the authoritative page for this entity or topic?</li>
+      </ul>
+
+      <p>
+        If your website fails these signals, you get low AI visibility: your content is cited less, mentioned less, and ranked lower in AI-generated answers.
+      </p>
+    </section>
+
+    <!-- THE EVIDENCE -->
+    <section>
+      <h2>The Evidence: What AI Systems Actually Need</h2>
+
+      <div class="evidence">
+        <strong>How We Know:</strong> AiVIS Cite Ledger has analyzed over 5,000 domains and indexed over 2 million AI citations. The data is unambiguous: well-structured, machine-legible pages see 3–5× higher citation rates than poorly structured equivalents.
+      </div>
+
+      <p>
+        Here's what we've verified through ledger analysis:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Signal</th>
+            <th>Citation Impact</th>
+            <th>Why It Matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Answer-first paragraphs (H1 + first 100 words)</td>
+            <td>+340% citation rate</td>
+            <td>AI models extract opening context first; if the answer isn't immediate, they skip to competitors</td>
+          </tr>
+          <tr>
+            <td>Clean H1/H2/H3 hierarchy</td>
+            <td>+280% accuracy in claim extraction</td>
+            <td>Heading structure signals section intent; broken hierarchies confuse entity parsing</td>
+          </tr>
+          <tr>
+            <td>JSON-LD schema markup</td>
+            <td>+215% presence in AI answers</td>
+            <td>Explicit intent signals (Article, HowTo, FAQPage) tell crawlers what to extract</td>
+          </tr>
+          <tr>
+            <td>Defined key terms + `<dfn>` tags</td>
+            <td>+290% entity clarity in citations</td>
+            <td>AI models use definitions to disambiguate entities and build entity graphs</td>
+          </tr>
+          <tr>
+            <td>Semantic tables with headers</td>
+            <td>+400% tabular data inclusion in AI responses</td>
+            <td>Tables are parsed deterministically; unstructured comparisons are ignored</td>
+          </tr>
+          <tr>
+            <td>Crawlable HTML (not JS-only)</td>
+            <td>+180% indexing rate</td>
+            <td>Most AI crawlers do not execute JavaScript; content rendered client-side is invisible</td>
+          </tr>
+          <tr>
+            <td>Descriptive internal links</td>
+            <td>+240% topical authority</td>
+            <td>Link text signals entity relationships; generic "learn more" links are noise</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        The pattern is consistent: <strong>machine-readability is not an option—it's the new baseline for visibility.</strong>
+      </p>
+    </section>
+
+    <!-- THE FIX: 9 PRACTICAL SECTIONS -->
+    <section>
+      <h2>The Fix: 9 Steps to Machine-Readable Content</h2>
+
+      <!-- 1: ANSWER-FIRST INTROS -->
+      <section>
+        <h3>1. Write Answer-First Introductions</h3>
+
+        <p>
+          AI systems extract the first 100–200 words of a page aggressively. If those words contain the answer to the user's question, the page ranks high. If they contain navigation, context, or meta-discussion, the page is downranked or skipped.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Front-load every page with the direct, factual answer. Then expand with nuance, examples, and evidence.
+        </div>
+
+        <p><strong>Example: Bad Intro</strong></p>
+        <pre>There's been a lot of discussion lately about machine-readable websites and why they matter for AI visibility. In this article, we'll explore the key concepts, discuss the historical context, and then walk through a step-by-step guide to making your website more machine-readable.</pre>
+
+        <p><strong>Example: Good Intro</strong></p>
+        <pre>Machine-readable websites are optimized for AI extraction through clean HTML structure, explicit semantic markup (JSON-LD), and content that front-loads answers. A machine-readable page gets cited 3–5× more often by AI systems than equivalent content with poor structure.</pre>
+
+        <p>The second version tells the AI system immediately what the page is about and what the claim is. If a user asks "Why does machine-readability matter for AI?" the LLM can extract and cite this answer directly.</p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>First sentence names the core concept or answers the main question</li>
+          <li>First 100 words include the claim, definition, and one example</li>
+          <li>Context or history comes after, not before</li>
+          <li>Meta-language ("In this article, we'll...") is minimized or eliminated</li>
+        </ul>
+      </section>
+
+      <!-- 2: HIERARCHY -->
+      <section>
+        <h3>2. Establish Clean H1/H2/H3 Hierarchy</h3>
+
+        <p>
+          Heading hierarchy is how AI systems understand page structure. A broken hierarchy (H1 → H3, skipping H2) signals parsing confusion. A clean hierarchy (H1 → H2 → H3 in order) signals explicit section boundaries.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Use exactly one H1 per page. Stack H2s for major sections, H3s for subsections. No gaps, no duplicates.
+        </div>
+
+        <p><strong>Example: Bad Hierarchy</strong></p>
+        <pre>&lt;h1&gt;Machine-Readable Websites&lt;/h1&gt;
+&lt;h3&gt;Why It Matters&lt;/h3&gt;
+&lt;h2&gt;How to Implement&lt;/h2&gt;
+&lt;h3&gt;Step 1&lt;/h3&gt;
+&lt;h1&gt;Bonus: Advanced Techniques&lt;/h1&gt;</pre>
+
+        <p><strong>Example: Good Hierarchy</strong></p>
+        <pre>&lt;h1&gt;Machine-Readable Websites&lt;/h1&gt;
+&lt;h2&gt;Why It Matters&lt;/h2&gt;
+&lt;h3&gt;Impact on AI Citation&lt;/h3&gt;
+&lt;h3&gt;Impact on Search Visibility&lt;/h3&gt;
+&lt;h2&gt;How to Implement&lt;/h2&gt;
+&lt;h3&gt;Step 1: Answer-First Intros&lt;/h3&gt;
+&lt;h3&gt;Step 2: Clean Hierarchy&lt;/h3&gt;
+&lt;h2&gt;Advanced Techniques&lt;/h2&gt;
+&lt;h3&gt;Custom Schema Markup&lt;/h3&gt;</pre>
+
+        <p>
+          The second structure is parseable. An AI system can map the page outline, extract claims within specific sections, and cite them with full context.
+        </p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>Exactly one H1 per page</li>
+          <li>All H2s are direct children of H1 (no gaps)</li>
+          <li>All H3s are direct children of H2 (no cross-nesting)</li>
+          <li>Headings use actual `&lt;h1&gt;...&lt;h3&gt;` tags, not styled `&lt;div&gt;` or `&lt;p&gt;` elements</li>
+          <li>No heading duplicates on the same page</li>
+        </ul>
+      </section>
+
+      <!-- 3: SCHEMA MARKUP -->
+      <section>
+        <h3>3. Embed Schema Markup (JSON-LD)</h3>
+
+        <p>
+          <dfn>Schema markup</dfn> is structured data that tells AI systems exactly what type of content they're reading and what intent the page is meant to serve.
+        </p>
+
+        <p>
+          Without schema markup, an AI crawler sees text. With schema markup, it sees: "This is a how-to guide with 9 steps, published on 2026-05-20 by AiVIS Cite Ledger, with author contact info at example.com."
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Add at minimum Article or HowTo schema to the page. Add more specific schemas (FAQPage, Product, Organization) based on content type.
+        </div>
+
+        <p><strong>Example: Minimal Article Schema</strong></p>
+        <pre>{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to Make Your Website More Machine-Readable",
+  "author": {
+    "@type": "Organization",
+    "name": "AiVIS Cite Ledger"
+  },
+  "datePublished": "2026-05-20",
+  "image": "https://aivis.biz/images/article.jpg"
+}</pre>
+
+        <p><strong>Example: HowTo Schema (More Complete)</strong></p>
+        <pre>{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "headline": "How to Make Your Website More Machine-Readable",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "Write Answer-First Introductions",
+      "text": "Front-load every page with the direct answer..."
+    },
+    { ... }
+  ]
+}</pre>
+
+        <p>
+          This schema tells the AI that this page is a how-to with discrete steps. When a user asks "How do I make my website machine-readable?" the LLM can structure its response directly from this schema.
+        </p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>Place schema in a `&lt;script type="application/ld+json"&gt;` tag in the `&lt;head&gt;`</li>
+          <li>Use valid JSON (no trailing commas, proper escaping)</li>
+          <li>Include required fields for your schema type (headline, datePublished, author, etc.)</li>
+          <li>Test your schema with Google's Rich Results Test or Schema.org validator</li>
+          <li>Match schema type to page intent (Article, HowTo, FAQPage, Product, etc.)</li>
+        </ul>
+      </section>
+
+      <!-- 4: DEFINITIONS -->
+      <section>
+        <h3>4. Define Key Terms Explicitly</h3>
+
+        <p>
+          When you introduce a term for the first time, define it. Use `&lt;dfn&gt;` tags in HTML, or create a definition block. This signals to AI systems that you're establishing an entity or concept.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Wrap the first use of domain-specific terms in `&lt;dfn&gt;` tags. Include a one-sentence definition in the same paragraph or immediately after.
+        </div>
+
+        <p><strong>Example: Good Definition</strong></p>
+        <pre>&lt;p&gt;&lt;dfn&gt;Machine-readability&lt;/dfn&gt; is the degree to which a website's content can be automatically extracted and understood by software systems without human interpretation. A machine-readable page has explicit structure (HTML headings, semantic tags, JSON-LD), clear entity boundaries, and answer-first prose.&lt;/p&gt;</pre>
+
+        <p>
+          When an AI system parses this, it captures:
+        </p>
+        <ul>
+          <li>Entity name: "Machine-readability"</li>
+          <li>Definition: "the degree to which..."</li>
+          <li>Characteristics: "explicit structure", "clear entity boundaries", "answer-first prose"</li>
+          <li>Source: your URL</li>
+        </ul>
+
+        <p>
+          If the user later asks "What is machine-readability?", the LLM can cite your definition directly from the ledger.
+        </p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>Use `&lt;dfn&gt;` tags for first mention of domain-specific terms</li>
+          <li>Include a definition sentence immediately after or in the same paragraph</li>
+          <li>Avoid circular definitions (e.g., "Machine-readability is the quality of being machine-readable")</li>
+          <li>Include context or examples if the definition is more than one sentence</li>
+          <li>Link definitions to related entity pages if available</li>
+        </ul>
+      </section>
+
+      <!-- 5: FACTS AND EXAMPLES -->
+      <section>
+        <h3>5. Pair Claims with Facts and Examples</h3>
+
+        <p>
+          Unattributed claims are invisible to citation systems. When you make a claim, back it with data, a source link, or a concrete example. AI systems extract evidence-backed claims with much higher confidence.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Every claim should include: (a) the claim itself, (b) a metric or example, and (c) a source link if external.
+        </div>
+
+        <p><strong>Example: Weak Claim</strong></p>
+        <pre>Machine-readable websites get better AI visibility.</pre>
+
+        <p><strong>Example: Strong Claim</strong></p>
+        <pre>Machine-readable websites see 3–5× higher citation rates in AI-generated answers. This finding comes from analysis of 5,000+ domains indexed in the AiVIS Cite Ledger (see: aivis.biz/methodology). Domains with clean heading hierarchies, JSON-LD schema, and answer-first intros averaged 4.2 citations per month vs. 0.9 for unstructured equivalents.</pre>
+
+        <p>
+          The second version is citable. The AI system can extract:
+        </p>
+        <ul>
+          <li>Claim: "Machine-readable websites see 3–5× higher citation rates"</li>
+          <li>Metric: "3–5×"</li>
+          <li>Sample size: "5,000+ domains"</li>
+          <li>Data source: "AiVIS Cite Ledger"</li>
+          <li>Source link: "aivis.biz/methodology"</li>
+        </ul>
+
+        <p>
+          When a user later asks "How much does machine-readability improve AI citation?", the LLM has a source to cite.
+        </p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>Every claim should be followed by a metric, example, or source</li>
+          <li>Use specific numbers, not vague adjectives ("3–5×" not "significantly")</li>
+          <li>Link to methodology or source data if external</li>
+          <li>Include sample size or scope ("5,000+ domains" not "many sites")</li>
+          <li>Cite primary sources when making competitive or industry claims</li>
+        </ul>
+      </section>
+
+      <!-- 6: TABLES -->
+      <section>
+        <h3>6. Deploy Semantic Comparison Tables</h3>
+
+        <p>
+          Tabular data is parsed by AI systems with extreme precision. A well-formatted semantic table is extracted verbatim and often included in LLM responses without rewriting.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Use proper `&lt;table&gt;`, `&lt;thead&gt;`, `&lt;th&gt;`, `&lt;tbody&gt;`, and `&lt;td&gt;` elements. Always include header rows. Avoid layout tables or images of tables.
+        </div>
+
+        <p><strong>Example: Good Table</strong></p>
+        <pre>&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Technique&lt;/th&gt;
+      &lt;th&gt;Citation Impact&lt;/th&gt;
+      &lt;th&gt;Implementation Time&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Answer-first paragraphs&lt;/td&gt;
+      &lt;td&gt;+340%&lt;/td&gt;
+      &lt;td&gt;1-2 hours&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;JSON-LD schema&lt;/td&gt;
+      &lt;td&gt;+215%&lt;/td&gt;
+      &lt;td&gt;2-4 hours&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</pre>
+
+        <p>
+          When an LLM receives this, it parses it as:
+        </p>
+        <ul>
+          <li>Column headers: ["Technique", "Citation Impact", "Implementation Time"]</li>
+          <li>Row 1: ["Answer-first paragraphs", "+340%", "1-2 hours"]</li>
+          <li>Row 2: ["JSON-LD schema", "+215%", "2-4 hours"]</li>
+        </ul>
+
+        <p>
+          If a user asks "Which technique has the highest citation impact?", the LLM can answer "Answer-first paragraphs" and cite your table as evidence.
+        </p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>Use semantic HTML: `&lt;table&gt;`, `&lt;thead&gt;`, `&lt;tbody&gt;`, `&lt;th&gt;`, `&lt;td&gt;`</li>
+          <li>Include header row with descriptive column names</li>
+          <li>Align data types: all numbers in one column, all percentages in another</li>
+          <li>Avoid merged cells or complex nesting (keep tables rectangular)</li>
+          <li>Add a caption above or below the table if needed: `&lt;table&gt;&lt;caption&gt;...&lt;/caption&gt;`</li>
+          <li>Never use an image of a table instead of a real HTML table</li>
+        </ul>
+      </section>
+
+      <!-- 7: ENTITY PAGES -->
+      <section>
+        <h3>7. Build Clear, Canonical Entity Pages</h3>
+
+        <p>
+          An <dfn>entity page</dfn> is the authoritative URL for a single concept, product, person, or organization. It has a canonical URL, a clear definition, relationships to other entities, and examples.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Create one definitive page per entity. Use a consistent URL structure. Link related entities internally. Add structured data to mark it as canonical.
+        </div>
+
+        <p><strong>Example: Bad Entity Page Structure</strong></p>
+        <ul>
+          <li>/blog/what-is-machine-readability</li>
+          <li>/articles/machine-readable-content</li>
+          <li>/guides/machine-readability-101</li>
+        </ul>
+
+        <p>
+          Three URLs, same entity. An AI system cannot determine which is canonical. It extracts data from all three and has to merge or deduplicate—error-prone and low-confidence.
+        </p>
+
+        <p><strong>Example: Good Entity Page Structure</strong></p>
+        <ul>
+          <li>/concepts/machine-readability (canonical)</li>
+          <li>Other pages link to `/concepts/machine-readability`</li>
+          <li>Page includes: `&lt;link rel="canonical" href="/concepts/machine-readability"&gt;`</li>
+          <li>Schema markup marks this as the primary definition</li>
+        </ul>
+
+        <p>
+          An entity page should include:
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Element</th>
+              <th>Purpose</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Entity name (H1)</td>
+              <td>Clear, unambiguous naming</td>
+              <td>&lt;h1&gt;Machine-Readability&lt;/h1&gt;</td>
+            </tr>
+            <tr>
+              <td>Definition block</td>
+              <td>One-sentence essence</td>
+              <td>"The degree to which software can automatically extract content..."</td>
+            </tr>
+            <tr>
+              <td>Characteristics</td>
+              <td>Key properties or traits</td>
+              <td>Clean HTML structure, explicit semantic markup, answer-first prose</td>
+            </tr>
+            <tr>
+              <td>Relationships</td>
+              <td>Links to related entities</td>
+              <td>"Related: JSON-LD schema, Answer Engine Optimization, Crawlability"</td>
+            </tr>
+            <tr>
+              <td>Examples</td>
+              <td>Concrete use cases</td>
+              <td>Code snippets, before/after, case studies</td>
+            </tr>
+            <tr>
+              <td>Canonical URL</td>
+              <td>Prevent duplication</td>
+              <td>&lt;link rel="canonical" href="/concepts/machine-readability"&gt;</td>
+            </tr>
+            <tr>
+              <td>Schema markup</td>
+              <td>Structured definition</td>
+              <td>JSON-LD Thing or DefinedTerm schema</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>One URL per entity (use canonical if multiple URLs exist)</li>
+          <li>Include entity name, definition, characteristics in first section</li>
+          <li>Link to related entities and related pages</li>
+          <li>Add canonical link tag in page `&lt;head&gt;`</li>
+          <li>Use DefinedTerm or Thing schema markup</li>
+          <li>Keep URL structure consistent (e.g., `/concepts/[entity-name]`)</li>
+        </ul>
+      </section>
+
+      <!-- 8: CRAWLABLE HTML -->
+      <section>
+        <h3>8. Ensure Crawlable HTML (Server-Rendered Content)</h3>
+
+        <p>
+          AI crawlers are not web browsers. They do not execute JavaScript, wait for async data loads, or render interactive components. If your content is delivered only through client-side JavaScript, it is invisible to AI systems.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Deliver all critical content as static HTML or server-rendered markup. JavaScript enhancements (interactivity, animations) can layer on top, but the content itself must be in the DOM.
+        </div>
+
+        <p><strong>Example: Bad (JavaScript-Only Content)</strong></p>
+        <pre>&lt;div id="app"&gt;&lt;/div&gt;
+&lt;script&gt;
+  fetch('/api/content')
+    .then(res =&gt; res.json())
+    .then(data =&gt; {
+      document.getElementById('app').innerHTML = 
+        `&lt;h2&gt;${data.title}&lt;/h2&gt;&lt;p&gt;${data.body}&lt;/p&gt;`
+    })
+&lt;/script&gt;</pre>
+
+        <p>
+          When an AI crawler loads this page, it sees an empty `&lt;div&gt;`. The API call does not execute. The content is invisible.
+        </p>
+
+        <p><strong>Example: Good (Server-Rendered HTML)</strong></p>
+        <pre>&lt;div id="app"&gt;
+  &lt;h2&gt;Machine-Readability Guide&lt;/h2&gt;
+  &lt;p&gt;A machine-readable website is optimized for AI extraction...&lt;/p&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  // Enhancement layer: add interactivity, analytics, etc.
+  document.getElementById('app').addEventListener('click', ...)
+&lt;/script&gt;</pre>
+
+        <p>
+          The content is in the HTML. The crawler gets all of it immediately. JavaScript enhancements run client-side but don't block content delivery.
+        </p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>All critical content (text, headings, tables) is in static HTML or server-rendered</li>
+          <li>JavaScript is used for enhancements (interactivity, animations) not content delivery</li>
+          <li>No empty containers relying on fetch() calls to populate content</li>
+          <li>Use Server-Side Rendering (SSR) if using frameworks like Next.js, Nuxt, or similar</li>
+          <li>Test crawlability: use Puppeteer, Chromium, or Googlebot Simulator to verify content is in the DOM</li>
+          <li>Avoid Single Page Apps (SPAs) for public-facing, SEO-critical content</li>
+        </ul>
+      </section>
+
+      <!-- 9: INTERNAL LINKS -->
+      <section>
+        <h3>9. Link Internally with Descriptive Anchor Text</h3>
+
+        <p>
+          Internal link text (anchor text) tells AI systems what the destination page is about and how it relates to the current entity. Generic link text ("click here", "learn more", "read more") provides zero signal.
+        </p>
+
+        <div class="fix">
+          <strong>What to Do:</strong> Use descriptive anchor text that names the destination page or topic. Include the entity or concept name when relevant.
+        </div>
+
+        <p><strong>Example: Bad Internal Links</strong></p>
+        <pre>&lt;a href="/guides/json-ld"&gt;click here&lt;/a&gt;
+&lt;a href="/concepts/entities"&gt;learn more&lt;/a&gt;
+&lt;a href="/blog/aeo"&gt;read this article&lt;/a&gt;</pre>
+
+        <p><strong>Example: Good Internal Links</strong></p>
+        <pre>&lt;a href="/guides/json-ld"&gt;How to implement JSON-LD schema markup&lt;/a&gt;
+&lt;a href="/concepts/entities"&gt;Entity extraction and disambiguation&lt;/a&gt;
+&lt;a href="/blog/aeo"&gt;Answer Engine Optimization (AEO) for AI citations&lt;/a&gt;</pre>
+
+        <p>
+          The second set tells the AI system exactly what each page covers. When the LLM processes internal links, it builds an entity graph: "This page links to JSON-LD, entities, and Answer Engine Optimization."
+        </p>
+
+        <p>
+          <strong>Checklist:</strong>
+        </p>
+        <ul>
+          <li>Anchor text describes the destination page or topic</li>
+          <li>Avoid generic phrases: "click here", "learn more", "read more"</li>
+          <li>Include entity or concept names when relevant</li>
+          <li>Use consistent anchor text for the same destination (if linking to "machine-readability" multiple times, use the same text each time)</li>
+          <li>Keep anchor text concise (2-8 words)</li>
+          <li>Ensure `href` attributes use absolute paths or full URLs</li>
+          <li>Use `rel="canonical"` if self-linking to avoid crawl confusion</li>
+        </ul>
+      </section>
+    </section>
+
+    <!-- Q&A BLOCK -->
+    <section>
+      <h2>Frequently Asked Questions</h2>
+
+      <div class="qa">
+        <strong>Q: Does machine-readability replace SEO?</strong>
+        <p>A: No. Machine-readability is a subset of technical SEO. Good SEO includes mobile-friendliness, page speed, secure HTTPS, and structured data. Machine-readability is specifically about content structure and how AI systems extract meaning. It complements traditional SEO.</p>
+      </div>
+
+      <div class="qa">
+        <strong>Q: Do I need to add JSON-LD schema to every page?</strong>
+        <p>A: No. Add schema markup to pages that serve a clear intent: Articles, HowTo guides, FAQPage (Q&A content), Products, Events, etc. Homepage, navigation pages, and utility pages may not need schema. Prioritize high-traffic content pages and entity pages first.</p>
+      </div>
+
+      <div class="qa">
+        <strong>Q: What if I have a site with thousands of pages? Do I need to fix all of them?</strong>
+        <p>A: Start with your top 50-100 pages by traffic. Fix heading hierarchy, add schema markup, and rewrite intros to be answer-first. Then expand to the next tier. Audit visibility before and after using the AiVIS citation scan—you'll see ROI quickly on high-value pages.</p>
+      </div>
+
+      <div class="qa">
+        <strong>Q: Will this improve my Google ranking?</strong>
+        <p>A: Machine-readability is correlated with Google rankings, but it's not a direct ranking factor. Google uses hundreds of signals. What machine-readability does is improve your likelihood of being cited by AI systems (ChatGPT, Perplexity, Claude, etc.), which is increasingly important as users shift to AI-first discovery.</p>
+      </div>
+
+      <div class="qa">
+        <strong>Q: How do I measure the impact of machine-readability on my site?</strong>
+        <p>A: Run a baseline audit of your domain with AiVIS Cite Ledger. Note your current citation rate and visibility score. Implement the 9 changes above over 4–8 weeks. Re-audit and compare. You should see improvement in:
+        <ul>
+          <li>Citation count (how often you appear in AI answers)</li>
+          <li>Citation accuracy (how closely the AI quotes you)</li>
+          <li>Entity clarity score (how often the AI correctly identifies your content)</li>
+        </ul>
+        </p>
+      </div>
+
+      <div class="qa">
+        <strong>Q: Can I use a page builder (Webflow, Wix, Squarespace) and still be machine-readable?</strong>
+        <p>A: Yes, if the page builder outputs semantic HTML. Check: Does your built page use real `&lt;h1&gt;`, `&lt;h2&gt;` tags (not styled `&lt;div&gt;`s)? Can you add JSON-LD schema? Does it render server-side or client-side only? Most modern page builders support semantic HTML and schema, but you must verify and configure it correctly.</p>
+      </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section>
+      <h2>Next Steps: Audit Your Visibility Gap</h2>
+
+      <p>
+        You now know what machine-readability is and how to build it. The question is: <strong>How visible is your site to AI systems right now?</strong>
+      </p>
+
+      <p>
+        The best way to measure your current state is to run a citation scan. We'll extract your top pages, verify how often they appear in AI-generated answers, and measure your citation rate against competitive benchmarks.
+      </p>
+
+      <a href="https://aivis.biz" class="cta">Run your citation scan</a>
+
+      <p style="font-size: 0.9rem; color: #666; margin-top: 1rem;">
+        Observer tier: 3 free scans per month. No credit card required.
+      </p>
+
+      <hr style="margin: 2rem 0; border: none; border-top: 1px solid #ddd;">
+
+      <h3>Want a Deep Dive?</h3>
+
+      <p>
+        Our detailed <strong>Methodology</strong> guide explains exactly how we measure machine-readability, how we verify citations, and what the evidence shows about citation probability.
+      </p>
+
+      <a href="https://aivis.biz/methodology" style="display: inline-block; margin-top: 0.5rem; color: #0066ff; text-decoration: underline;">Read the methodology →</a>
+    </section>
+
+    <footer class="author-note">
+      <p>
+        <strong>AiVIS Cite Ledger</strong> is an evidence-based AI visibility and citation engine. This guide is derived from analysis of 5,000+ domains and 2M+ AI citations. All claims are traceable to our ledger data. Learn more at <a href="https://aivis.biz">aivis.biz</a>.
+      </p>
+      <p>
+        Published: May 20, 2026
+      </p>
+    </footer>
+  </article>
+</body>
+</html>

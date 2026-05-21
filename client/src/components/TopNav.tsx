@@ -29,6 +29,7 @@ import {
   Sun,
   Moon,
   Activity,
+  BadgeCheck,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
@@ -316,6 +317,12 @@ const DOCS_LINKS: DocsLink[] = [
     color: 'text-amber-300',
   },
   {
+    to: '/trust',
+    label: 'Brand Integrity Signals',
+    icon: BadgeCheck,
+    color: 'text-cyan-300',
+  },
+  {
     to: '/help',
     label: 'Help Center',
     labelKey: 'navItems.helpCenter',
@@ -391,6 +398,7 @@ type UserMenuLink = {
 /** Extra links moved into the user menu for discoverability */
 const USER_EXTRA_LINKS: UserMenuLink[] = [
   { to: '/about', label: 'About', labelKey: 'nav.about', icon: BookOpen, color: 'text-[#c8ffd8]' },
+  { to: '/trust', label: 'Brand Integrity Signals', icon: ShieldCheck, color: 'text-cyan-300' },
   {
     to: '/support',
     label: 'Support',
@@ -1642,6 +1650,16 @@ export default function TopNav() {
             >
               {t('nav.pricing')}
             </Link>
+
+            {!hasSession && (
+              <Link
+                to="/auth?mode=signin"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 text-sm text-white/60 hover:text-white rounded-lg transition-colors font-medium"
+              >
+                {t('nav.logIn')}
+              </Link>
+            )}
           </div>
         </div>
       )}

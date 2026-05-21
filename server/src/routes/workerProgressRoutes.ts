@@ -12,6 +12,10 @@ import {
   getAllWorkerProgress,
 } from '../services/workerProgressSSE.js';
 import { getPool } from '../services/postgresql.js';
+import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
+import { getAnalyzeCompilerQueue } from '../infra/queues/analyzeCompilerQueue.js';
+import { getCiteLedgerQueue } from '../infra/queues/citeLedgerQueue.js';
+import { getDatasetVisibilityQueue } from '../infra/queues/datasetVisibilityQueue.js';
 
 const router = Router();
 
@@ -62,6 +66,48 @@ router.get('/:workerId/trace', async (req: Request, res: Response) => {
  */
 router.get('/all', (_req: Request, res: Response) => {
   getAllWorkerProgress(_req, res);
+});
+
+router.get('/queues/health', (_req: Request, res: Response) => {
+  const snapshot = getQueueObservabilitySnapshot();
+  const queuePairs = [
+    { name: 'analyze-compiler', queue: getAnalyzeCompilerQueue() },
+    { name: 'cite-ledger', queue: getCiteLedgerQueue() },
+    { name: 'dataset-visibility', queue: getDatasetVisibilityQueue() },
+  ];
+
+  Promise.all(
+    queuePairs.map(async (item) => {
+      if (!item.queue) {
+        return {
+          queueName: item.name,
+          configured: false,
+          counts: null,
+        };
+      }
+      const counts = await item.queue.getJobCounts('waiting', 'active', 'delayed', 'failed', 'completed');
+      return {
+        queueName: item.name,
+        configured: true,
+        counts,
+      };
+    })
+  )
+    .then((depth) => {
+      res.json({
+        success: true,
+        capturedAt: snapshot.capturedAt,
+        queues: snapshot.queues,
+        count: snapshot.queues.length,
+        depth,
+      });
+    })
+    .catch((error) => {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    });
 });
 
 /**

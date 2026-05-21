@@ -874,6 +874,12 @@ const routes = [
       'AI Visibility consumer disclosures covering AI accuracy limitations, competitive intelligence boundaries, threat detection scope, third-party dependencies, and platform disclaimers.',
   },
   {
+    path: '/trust',
+    title: 'AiVIS Trust Anchor | Validation Policy, BRAG Integrity, and Evidence Transparency',
+    description:
+      'Public trust anchor for AiVIS Cite Ledger showing how BRAG filters hallucinated output, how evidence is validated, and how deterministic remediation is mapped for founders and developers.',
+  },
+  {
     path: '/integrations',
     title: 'Integrations Hub | AI Visibility Platform',
     description:
@@ -2277,6 +2283,7 @@ const SPA_ONLY_PATTERNS = [
   '/terms',
   '/privacy',
   '/disclosures',
+  '/trust',
 ];
 
 function isSpaRoute(pathname) {
@@ -2338,6 +2345,7 @@ const INDEX_ALLOWLIST_PATTERNS = [
   '/terms',
   '/disclosures',
   '/security',
+  '/trust',
 ];
 
 function normalizeRoutePath(pathname) {
@@ -4557,7 +4565,7 @@ function sitemapMeta(p) {
     return { priority: '0.7', changefreq: 'weekly' };
   if (p.startsWith('/blog/') || p.startsWith('/blogs/'))
     return { priority: '0.8', changefreq: 'monthly' };
-  if (['/privacy', '/terms', '/disclosures'].includes(p))
+  if (['/privacy', '/terms', '/disclosures', '/trust'].includes(p))
     return { priority: '0.3', changefreq: 'monthly' };
   if (['/compliance', '/server-headers', '/verify-license', '/badge'].includes(p))
     return { priority: '0.6', changefreq: 'monthly' };

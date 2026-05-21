@@ -370,7 +370,7 @@ export default function CitationsPage() {
       },
       {
         id: 'comparison-intent',
-        label: 'Comparison and trust queries',
+        label: 'Comparison and brand integrity queries',
         detail: 'Decision-stage prompts where citation share usually shifts to competitors.',
         queries: [
           `How does ${primaryBrandSignal} compare to other ${queryTopic} tools on pricing and outcomes?`,

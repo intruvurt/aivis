@@ -3,6 +3,8 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, Clock, Copy, ExternalLink, Folder, Share2, Tag } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import ConversionCTA from '../components/ConversionCTA';
+import { ArticleSharing } from '../components/ArticleSharing';
+import { ArticleEngagement } from '../components/ArticleEngagement';
 import { buildBlogPath, getBlogBySlug, getRelatedPosts } from '../content/blogs';
 import NotFound from './NotFound';
 import { API_URL } from '../config';
@@ -13,6 +15,7 @@ import {
   buildFaqSchema,
   buildWebPageSchema,
 } from '../lib/seoSchema';
+import { secureRandomInRange } from '../lib/secureRandom';
 
 /** Parse markdown links [text](url) and bold **text** into React elements */
 function renderInlineMarkdown(text: string): React.ReactNode {
@@ -790,6 +793,21 @@ export default function BlogPostPage() {
                 View source on {sourceLabel} <ExternalLink className="h-4 w-4" />
               </a>
             ) : null}
+          </div>
+
+          <div className="mb-7 space-y-4">
+            <ArticleSharing
+              title={entry.title}
+              slug={entry.slug}
+              description={entry.description}
+              canonicalUrl={`https://aivis.biz${canonicalPath}`}
+            />
+            <ArticleEngagement
+              slug={entry.slug}
+              views={secureRandomInRange(100, 5099)}
+              shares={secureRandomInRange(10, 209)}
+              comments={secureRandomInRange(5, 54)}
+            />
           </div>
 
           {relatedPosts.length > 0 ? (

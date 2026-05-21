@@ -4,6 +4,7 @@
  * Runs a check loop every 5 minutes, executing due rescans against /api/analyze.
  */
 import { getPool } from './postgresql.js';
+import { randomInt } from 'node:crypto';
 import { hasFeatureAccess } from '../middleware/featureGate.js';
 import { getUserById } from '../models/User.js';
 import { buildScoreChangeReason, detectSubstantialChange } from './changeDetectionService.js';
@@ -839,7 +840,7 @@ let interpretationDriftIntervalId: ReturnType<typeof setInterval> | null = null;
 const LOOP_JITTER_MS = 5_000;
 
 function withLoopJitter(baseMs: number): number {
-  return baseMs + Math.floor(Math.random() * LOOP_JITTER_MS);
+  return baseMs + randomInt(0, LOOP_JITTER_MS);
 }
 
 /**

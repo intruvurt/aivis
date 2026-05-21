@@ -249,3 +249,36 @@ it will not be mentioned.
 AiVIS Cite Ledger exists to fix that before it spreads.
 ```
 
+## Production Hardening Additions (May 2026)
+
+### Route protection matrix
+
+- Global API protection middleware now runs on all `/api/*` requests.
+- Public allowlist routes are explicitly declared in `src/middleware/apiProtection.ts`.
+- Strict rate limits are enforced for sensitive surfaces (`/api/analyze`, `/api/payment`, `/api/auth`, `/api/queue`, `/api/scan`).
+- Route coverage is tested by `src/tests/routeProtectionMatrix.test.ts`.
+
+### AI fallback behavior
+
+- Provider fallback is deterministic and preserves provider order.
+- JSON contract parsing and validation is centralized in `src/services/aiContractGuard.ts`.
+- Primary analyze/upload paths validate provider output before normalization.
+- Provider failures are logged with contextual metadata (route/request/workspace/provider/model).
+
+### Worker and DLQ observability
+
+- Worker lifecycle events (start/completed/failed/retry/dead-letter) are tracked by `src/services/queueObservability.ts`.
+- Queue health endpoint exposes counters and queue depth: `GET /api/workers/queues/health`.
+- Worker routes continue to expose live worker telemetry and trace logs.
+
+### Environment configuration validation
+
+- Runtime fail-fast validation is in `src/config/envValidation.ts`.
+- Production boot fails when critical keys are missing.
+- Optional observability keys emit warnings only.
+- CI drift check script: `npm --prefix server run env:drift`.
+
+### Deployment smoke test expectations
+
+- Post-deploy verification should include: health, pricing, sitemap, OpenAPI, and auth-gated checks.
+- Existing smoke scripts remain available from root `tools/` and can be chained in deploy workflows.

@@ -72,8 +72,8 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    title: 'AI Visibility Audit: Why ChatGPT & Perplexity Don\'t Cite',
-    description: 'AiVIS Cite Ledger ties every score to stable on-page evidence; BRAG (Based-Retrieval-Auditable-Grading) reveals citation gaps and the highest-impact fixes fast.',
+    title: 'AiVIS Cite Ledger — Find Out AI Actually Cites Your Site',
+    description: 'Paste any URL. AiVIS.biz checks if ChatGPT, Perplexity, Claude, and Google AI can cite your site, then shows exact files and schema blocks to fix fast today.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
@@ -89,8 +89,8 @@ export const META = {
 export const OG = {
     type: 'website',
     siteName: BRAND.name,
-    title: META.title,
-    description: 'AiVIS Cite Ledger and BRAG (Based-Retrieval-Auditable-Grading) show why ChatGPT, Perplexity, Google AI Overviews, and Claude cite or ignore your site.',
+    title: 'Your site is probably invisible to AI. AiVIS Cite Ledger tells you exactly why.',
+    description: 'Most AI citation tools guess. AiVIS Cite Ledger pulls evidence directly from your live page — the actual JSON-LD blocks, heading structure, schema gaps, and trust signals — and maps them to fixes you can ship today. Free to start.',
     url: BRAND.domain,
     locale: 'en_US',
     image: {
@@ -98,7 +98,7 @@ export const OG = {
         type: 'image/png',
         width: 1200,
         height: 630,
-        alt: META.title,
+        alt: 'AiVIS.biz citation audit showing a 0-to-100 visibility score, six category grades, and evidence-linked fixes for ChatGPT, Perplexity, Claude, and Google AI based on your actual live page',
     },
 } as const;
 
@@ -108,10 +108,10 @@ export const TWITTER = {
     card: 'summary_large_image',
     site: BRAND.author.twitter,
     creator: BRAND.author.twitter,
-    title: META.title,
-    description: OG.description,
+    title: 'Your site ranks on Google. AI has never heard of it.',
+    description: 'AiVIS Cite Ledger shows you which files to fix so ChatGPT, Perplexity, and Google AI actually cite your site. Evidence from your real pages, not simulations. Free audit — no card.',
     image: OG.image.url,
-    imageAlt: `${BRAND.name} | Diagnostic AI Citation Analysis`,
+    imageAlt: OG.image.alt,
 } as const;
 
 /* ── Hero copy ──────────────────────────────────────────────────────────── */

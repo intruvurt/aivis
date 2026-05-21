@@ -33,9 +33,85 @@ export interface SocialMetadata {
     twitter_image?: string;
 }
 
+export type SemanticTelemetryVector =
+    | 'citation_frequency'
+    | 'answer_inclusion_probability'
+    | 'retrieval_consistency'
+    | 'entity_association_accuracy'
+    | 'claim_mutation_patterns'
+    | 'source_authority_inheritance'
+    | 'competitor_overlap_vectors'
+    | 'hallucinated_attribute_emergence';
+
+export interface SemanticTelemetryProfile {
+    layer: 'deterministic-semantic-telemetry';
+    monitoringWindowDays: number;
+    evidenceMode: 'ledger-backed';
+    vectors: SemanticTelemetryVector[];
+    extractionFocus: string[];
+    remediationPaths: string[];
+}
+
 export interface FullPageMetadata extends MetadataBase, SocialMetadata {
     type: 'homepage' | 'query' | 'article' | 'page';
     route: string;
+    semanticTelemetry?: SemanticTelemetryProfile;
+}
+
+function buildSemanticTelemetryProfile(type: FullPageMetadata['type']): SemanticTelemetryProfile {
+    const sharedVectors: SemanticTelemetryVector[] = [
+        'citation_frequency',
+        'answer_inclusion_probability',
+        'retrieval_consistency',
+        'entity_association_accuracy',
+        'claim_mutation_patterns',
+        'source_authority_inheritance',
+        'competitor_overlap_vectors',
+        'hallucinated_attribute_emergence',
+    ];
+
+    const extractionFocusByType: Record<FullPageMetadata['type'], string[]> = {
+        homepage: [
+            'answer_extraction_optimization',
+            'attribution_retention',
+            'semantic_disambiguation',
+            'structured_evidence_propagation',
+        ],
+        query: [
+            'conversational_query_mapping',
+            'direct_answer_extraction',
+            'claim_consistency',
+            'competitor_displacement_analysis',
+        ],
+        article: [
+            'topic_authority_grounding',
+            'semantic_compression',
+            'claim_drift_monitoring',
+            'persistent_grounding_verification',
+        ],
+        page: [
+            'entity_clarity',
+            'retrieval_stability',
+            'evidence_lineage',
+            'structured_correction_paths',
+        ],
+    };
+
+    return {
+        layer: 'deterministic-semantic-telemetry',
+        monitoringWindowDays: 366,
+        evidenceMode: 'ledger-backed',
+        vectors: sharedVectors,
+        extractionFocus: extractionFocusByType[type],
+        remediationPaths: [
+            'schema_reinforcement',
+            'faq_vector_rewrites',
+            'edge_jsonld_injection',
+            'supporting_citation_propagation',
+            'entity_relationship_reinforcement',
+            'structured_clarification_pathways',
+        ],
+    };
 }
 
 /**
@@ -59,7 +135,7 @@ export function validateCanonical(canonical: string): boolean {
  */
 export function buildHomepageMetadata(): FullPageMetadata {
     const base: MetadataBase = {
-        title: 'AiVIS Cite Ledger | BRAG Evidence-Linked AI Content Audit & Optimization',
+        title: 'AiVIS Cite Ledger — Find Out AI Actually Cites Your Site',
         description: 'Audit whether ChatGPT, Perplexity, Google AI Overviews, and Claude extract, trust, and cite your website. Evidence-linked fixes across content depth, schema, metadata and AI readability.',
         image: `${BASE_URL}/og-image.png`,
         canonical: BASE_URL + '/',
@@ -73,6 +149,7 @@ export function buildHomepageMetadata(): FullPageMetadata {
         ...base,
         type: 'homepage',
         route: '/',
+        semanticTelemetry: buildSemanticTelemetryProfile('homepage'),
         og_title: base.title,
         og_description: base.description,
         og_image: base.image,
@@ -107,6 +184,7 @@ export function buildQueryPageMetadata(input: {
         canonical,
         type: 'query',
         route: `/query/${input.slug}`,
+        semanticTelemetry: buildSemanticTelemetryProfile('query'),
 
         og_title: input.title,
         og_description: input.description,
@@ -147,6 +225,7 @@ export function buildArticlePageMetadata(input: {
         canonical,
         type: 'article',
         route: `/blog/${category}/${input.slug}`,
+        semanticTelemetry: buildSemanticTelemetryProfile('article'),
 
         og_title: input.title,
         og_description: input.description,
@@ -190,7 +269,27 @@ export function generateMetaTagsHtml(meta: FullPageMetadata): string {
         `<meta name="robots" content="index, follow">`,
     ];
 
+    if (meta.semanticTelemetry) {
+        tags.push(
+            ...serializeSemanticTelemetryTags(meta.semanticTelemetry).map(
+                ({ name, content }) =>
+                    `<meta name="${escapeHtml(name)}" content="${escapeHtml(content)}">`
+            )
+        );
+    }
+
     return tags.join('\n');
+}
+
+function serializeSemanticTelemetryTags(profile: SemanticTelemetryProfile): Array<{ name: string; content: string }> {
+    return [
+        { name: 'aivis:telemetry-layer', content: profile.layer },
+        { name: 'aivis:evidence-mode', content: profile.evidenceMode },
+        { name: 'aivis:monitoring-window-days', content: String(profile.monitoringWindowDays) },
+        { name: 'aivis:telemetry-vectors', content: profile.vectors.join(',') },
+        { name: 'aivis:extraction-focus', content: profile.extractionFocus.join(',') },
+        { name: 'aivis:remediation-paths', content: profile.remediationPaths.join(',') },
+    ];
 }
 
 /**

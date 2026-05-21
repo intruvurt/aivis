@@ -199,7 +199,8 @@ const ABOUT_LONGFORM_SECTIONS = [
   },
   {
     eyebrow: 'What trust looks like',
-    title: 'Trust on this page means clear ownership, constrained claims, and usable contact paths',
+    title:
+      'Brand integrity on this page means clear ownership, constrained claims, and usable contact paths',
     paragraphs: [
       'About pages often fail the same trust test they are supposed to satisfy. They hide ownership behind vague team language, make security claims without evidence, or scatter contact routes until the entity behind the product is harder to verify than the product itself. AiVIS Cite Ledger should do the opposite. This page should explain who operates the platform, which principles shape the product, and how a user can route support or feedback through a clear contact path without pretending to expose infrastructure that does not exist. Clarity is part of the trust signal.',
       'That also means being careful with what is not claimed. If a compliance program is live, it can be referenced. If it is not, the page should say so or omit it. If security controls are implemented, the wording should describe the control rather than imply a certification that has not been earned. This kind of restraint matters because answer engines and human evaluators increasingly converge on the same question: is this source precise, accountable, and internally consistent. Overstated About pages are not just a brand problem; they are a machine trust problem.',
@@ -1000,7 +1001,8 @@ export default function AboutPage() {
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-white/58">
                   These sections explain why AiVIS Cite Ledger exists, how the product team keeps
-                  claims tied to evidence, and what trust signals matter on a public entity page.
+                  claims tied to evidence, and which brand integrity signals matter on a public
+                  entity page.
                 </p>
               </div>
 

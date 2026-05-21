@@ -95,6 +95,7 @@ const GUIDE_FLOW_STAGES: GuideFlowStage[] = [
     summary: 'Prioritize trust and extraction blockers before cosmetic changes.',
     eta: '8 min',
     anchorId: 'read-results-correctly',
+    ctaLabel: 'Read section',
   },
   {
     id: 'flow-fix',
@@ -246,10 +247,8 @@ export default function GuidePage() {
         name: 'AiVIS Cite Ledger AI Visibility Execution Guide',
         description:
           'Practical playbook to audit, fix, and prove measurable AI citation improvement.',
-        totalTime: 'PT30M',
-        step: HOW_TO_STEPS.map((step, index) => ({
-          '@type': 'HowToStep',
-          position: index + 1,
+        url: 'https://aivis.biz/guide',
+        steps: HOW_TO_STEPS.map((step) => ({
           name: step.name,
           text: step.text,
         })),
@@ -330,9 +329,9 @@ export default function GuidePage() {
           <h2 className="text-3xl font-semibold tracking-tight">What this system actually is</h2>
           <div className="prose prose-invert mt-6 max-w-none text-white/80">
             <p>
-              AiVIS Cite Ledger is a <strong>citation intelligence engine</strong>. It measures whether AI
-              answer engines (ChatGPT, Perplexity, Google AI Overviews, Claude) can currently find,
-              extract, trust, and cite your content.
+              AiVIS Cite Ledger is a <strong>citation intelligence engine</strong>. It measures
+              whether AI answer engines (ChatGPT, Perplexity, Google AI Overviews, Claude) can
+              currently find, extract, trust, and cite your content.
             </p>
             <p>
               Every audit produces a <strong>CITE LEDGER</strong> record and applies the{' '}
@@ -411,4 +410,3 @@ export default function GuidePage() {
     </div>
   );
 }
-

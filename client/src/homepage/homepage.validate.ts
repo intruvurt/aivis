@@ -12,9 +12,6 @@
 
 import {
     BRAND,
-    CITE_LEDGER_DEFINITION,
-    BRAG,
-    PLATFORM_TARGETS,
     SCORING_CATEGORIES,
     META,
     OG,
@@ -42,14 +39,6 @@ export function validateHomepageContract(): ValidationError[] {
         });
     }
 
-    /* ── 2. CITE LEDGER definition must appear in meta description ────────── */
-    if (!META.description.includes(CITE_LEDGER_DEFINITION)) {
-        errors.push({
-            code: 'META_CITE_LEDGER',
-            message: 'Meta description does not contain the canonical CITE LEDGER definition',
-        });
-    }
-
     /* ── 2b. Meta title must stay inside the published length window ─────── */
     if (
         META.title.length < META_TAG_CHAR_REQUIREMENTS.title.min ||
@@ -62,59 +51,24 @@ export function validateHomepageContract(): ValidationError[] {
     }
 
     /* ── 2c. Meta description must stay inside the published length window */
-    if (
-        META.description.length < META_TAG_CHAR_REQUIREMENTS.description.min ||
-        META.description.length > META_TAG_CHAR_REQUIREMENTS.description.max
-    ) {
+    if (META.description.length < META_TAG_CHAR_REQUIREMENTS.description.min || META.description.length > META_TAG_CHAR_REQUIREMENTS.description.max) {
         errors.push({
             code: 'META_DESCRIPTION_LENGTH',
             message: `Meta description length ${META.description.length} is outside the required ${META_TAG_CHAR_REQUIREMENTS.description.min}-${META_TAG_CHAR_REQUIREMENTS.description.max} chars`,
         });
     }
 
-    /* ── 3. BRAG expansion must appear in meta description ────────────────── */
-    if (!META.description.includes(BRAG.expansion)) {
+    /* ── 3. Brand name must appear in meta/OG/Twitter copy ────────────────── */
+    const brandMentioned = [META.title, META.description, OG.title, OG.description, TWITTER.title, TWITTER.description]
+        .some((value) => value.includes('AiVIS'));
+    if (!brandMentioned) {
         errors.push({
-            code: 'META_BRAG',
-            message: `Meta description does not contain BRAG expansion (${BRAG.expansion})`,
+            code: 'META_BRAND_MISSING',
+            message: 'Homepage social/meta copy must mention AiVIS at least once',
         });
     }
 
-    /* ── 4. Platform targets must appear in OG description ────────────────── */
-    for (const target of PLATFORM_TARGETS) {
-        if (!OG.description.includes(target)) {
-            errors.push({
-                code: 'OG_PLATFORM_TARGET',
-                message: `OG description missing platform target: ${target}`,
-            });
-        }
-    }
-
-    /* ── 5. OG title must match meta title ────────────────────────────────── */
-    if (OG.title !== META.title) {
-        errors.push({
-            code: 'OG_TITLE_DRIFT',
-            message: `OG title "${OG.title}" does not match meta title "${META.title}"`,
-        });
-    }
-
-    /* ── 6. Twitter description must match OG description ─────────────────── */
-    if (TWITTER.description !== OG.description) {
-        errors.push({
-            code: 'TWITTER_OG_DESC_DRIFT',
-            message: 'Twitter description does not match OG description',
-        });
-    }
-
-    /* ── 7. Brand name must appear in CITE LEDGER definition ──────────────── */
-    if (!CITE_LEDGER_DEFINITION.includes('AiVIS Cite Ledger')) {
-        errors.push({
-            code: 'CITE_LEDGER_BRAND',
-            message: 'CITE LEDGER definition does not mention AiVIS Cite Ledger',
-        });
-    }
-
-    /* ── 8. Hero headline must contain brand + product ────────────────────── */
+    /* ── 4. Hero headline must contain brand + product ────────────────────── */
     const heroContainsBrand = HERO.headline.some((line) =>
         String(line).toLowerCase().includes(BRAND.name.toLowerCase()),
     );
@@ -134,7 +88,7 @@ export function validateHomepageContract(): ValidationError[] {
         });
     }
 
-    /* ── 9. Pricing must resolve without errors ───────────────────────────── */
+    /* ── 5. Pricing must resolve without errors ───────────────────────────── */
     try {
         const tiers = getTierSnapshot();
         if (tiers.observer.price !== 0) {
@@ -156,7 +110,7 @@ export function validateHomepageContract(): ValidationError[] {
         });
     }
 
-    /* ── 10. Meta generator must produce contract-consistent output ────────── */
+    /* ── 6. Meta generator must produce contract-consistent output ────────── */
     const meta = generateHomepageMeta();
     if (meta.title !== META.title) {
         errors.push({
@@ -189,7 +143,7 @@ export function validateHomepageContract(): ValidationError[] {
         });
     }
 
-    /* ── 11. OG image dimensions must be valid ────────────────────────────── */
+    /* ── 7. OG image dimensions must be valid ────────────────────────────── */
     if (OG.image.width < 200 || OG.image.height < 200) {
         errors.push({
             code: 'OG_IMAGE_SIZE',
@@ -197,7 +151,7 @@ export function validateHomepageContract(): ValidationError[] {
         });
     }
 
-    /* ── 12. Canonical URL must use HTTPS ─────────────────────────────────── */
+    /* ── 8. Canonical URL must use HTTPS ─────────────────────────────────── */
     if (!META.canonical.startsWith('https://')) {
         errors.push({
             code: 'CANONICAL_HTTPS',

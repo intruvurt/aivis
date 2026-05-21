@@ -10,7 +10,12 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, BarChart2, CheckCircle2 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
-import { buildArticleSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildWebPageSchema,
+} from '../lib/seoSchema';
 import { AUDIT_DIMENSIONS, AUDIT_USE_CASES } from '../data/sitemapExpansions';
 
 interface Props {
@@ -32,6 +37,24 @@ export default function AuditForPage({ dimension, useCase }: Props) {
       ? `This page explains how the AiVIS Cite Ledger ${dim.headline} applies specifically to ${uc.label}. ${dim.directAnswer}`
       : '';
 
+  const faqItems =
+    dim && uc
+      ? [
+          {
+            question: `Why does ${dim.headline} matter for ${uc.label}?`,
+            answer: dim.why,
+          },
+          {
+            question: `What signals are used in this ${dim.headline} audit?`,
+            answer: dim.signals.map((signal) => `${signal.label}: ${signal.detail}`).join(' '),
+          },
+          {
+            question: `How does AiVIS Cite Ledger measure ${dim.headline} for ${uc.label}?`,
+            answer: dim.howAiVISCiteLedgerMeasures,
+          },
+        ]
+      : [];
+
   usePageMeta({
     title,
     description: directAnswer.slice(0, 160),
@@ -46,6 +69,13 @@ export default function AuditForPage({ dimension, useCase }: Props) {
               datePublished: '2026-04-28',
               dateModified: '2026-04-28',
             }),
+            buildWebPageSchema({
+              path,
+              name: title,
+              description: directAnswer,
+              significantLinks: [dim.path, '/audit-methodology', '/what-is-cite-ledger'],
+            }),
+            buildFaqSchema(faqItems, { path }),
             buildBreadcrumbSchema([
               { name: 'Home', path: '/' },
               { name: dim.headline, path: dim.path },
@@ -127,6 +157,15 @@ export default function AuditForPage({ dimension, useCase }: Props) {
           How Does AiVIS Cite Ledger Run This Audit for {uc.label}?
         </h2>
         <p className="text-slate-300 leading-relaxed">{dim.howAiVISCiteLedgerMeasures}</p>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-bold text-white mb-4">Schema Emitted on This Page</h2>
+        <p className="text-slate-300 leading-relaxed">
+          This audit guide emits JSON-LD for WebPage, Article, FAQPage, and BreadcrumbList so
+          crawlers can validate both topical framing and evidence-oriented Q&A structure from
+          rendered metadata.
+        </p>
       </section>
 
       {/* Related */}

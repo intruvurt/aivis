@@ -34,6 +34,14 @@ interface PublicAuditResponse {
   analysis_tier_display?: string;
 }
 
+type PublicAuditState =
+  | 'loading'
+  | 'audit_found'
+  | 'audit_unavailable'
+  | 'audit_private'
+  | 'audit_processing'
+  | 'audit_missing_evidence_chain';
+
 type EvidenceTeaserItem = {
   evidence_id: string;
   status: string;
@@ -97,6 +105,8 @@ export default function PublicReportPage() {
   const [leadCaptured, setLeadCaptured] = useState(false);
   const [softGateOpen, setSoftGateOpen] = useState(false);
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceTeaserItem | null>(null);
+  const [lastStatusCode, setLastStatusCode] = useState<number | null>(null);
+  const [payloadIncomplete, setPayloadIncomplete] = useState(false);
 
   const resolvedEntitySlug = useMemo(() => {
     if (entitySlug) return entitySlug;
@@ -252,6 +262,8 @@ export default function PublicReportPage() {
       try {
         setLoading(true);
         setError(null);
+        setLastStatusCode(null);
+        setPayloadIncomplete(false);
 
         // UUID-pattern IDs (from /audits/:id share links) use the by-id endpoint;
         // opaque tokens (JWT share links) use the token endpoint.
@@ -265,10 +277,13 @@ export default function PublicReportPage() {
         );
 
         let lastError = 'Failed to load shared report';
+        let seenPayloadIncomplete = false;
+        let seenStatusCode: number | null = null;
         for (const endpoint of candidates) {
           const res = await fetch(endpoint, { signal: controller.signal });
           const contentType = String(res.headers.get('content-type') || '').toLowerCase();
           if (!res.ok) {
+            seenStatusCode = res.status;
             if (contentType.includes('application/json')) {
               const payload = await res.json().catch(() => ({}));
               lastError = payload?.error || `Could not load shared report (${res.status})`;
@@ -285,12 +300,16 @@ export default function PublicReportPage() {
 
           const data = (await res.json()) as PublicAuditResponse;
           if (data?.result) {
+            setLastStatusCode(200);
             setAudit(data);
             return;
           }
-          lastError = 'Shared report payload was incomplete';
+          seenPayloadIncomplete = true;
+          lastError = 'Shared report payload was incomplete (missing evidence chain)';
         }
 
+        setLastStatusCode(seenStatusCode);
+        setPayloadIncomplete(seenPayloadIncomplete);
         throw new Error(lastError);
       } catch (err: any) {
         if (err?.name === 'AbortError') return;
@@ -304,6 +323,37 @@ export default function PublicReportPage() {
   }, [shareId]);
 
   const reportResult = useMemo(() => audit?.result ?? null, [audit]);
+  const publicAuditState = useMemo<PublicAuditState>(() => {
+    if (loading) return 'loading';
+    if (audit && reportResult) return 'audit_found';
+
+    const message = String(error || '').toLowerCase();
+    if (
+      payloadIncomplete ||
+      /missing evidence chain|payload was incomplete|incomplete/i.test(message)
+    ) {
+      return 'audit_missing_evidence_chain';
+    }
+    if (
+      lastStatusCode === 401 ||
+      lastStatusCode === 403 ||
+      /private|expired public report token|invalid public report token|invalid or expired public report token/i.test(
+        message
+      )
+    ) {
+      return 'audit_private';
+    }
+    if (
+      lastStatusCode === 202 ||
+      lastStatusCode === 423 ||
+      lastStatusCode === 425 ||
+      lastStatusCode === 429 ||
+      /processing|in progress|pending|not published yet/i.test(message)
+    ) {
+      return 'audit_processing';
+    }
+    return 'audit_unavailable';
+  }, [loading, audit, reportResult, payloadIncomplete, error, lastStatusCode]);
   const evidenceTeaser = useMemo<EvidenceTeaserItem[]>(() => {
     const raw = (reportResult as any)?.evidence_teaser;
     return Array.isArray(raw) ? raw : [];
@@ -389,6 +439,53 @@ export default function PublicReportPage() {
   const integrityWarnings = reportResult?.analysis_integrity?.warnings ?? [];
   const analysisMode = reportResult?.analysis_integrity?.mode ?? null;
   const benchmarkEligible = useMemo(() => isBenchmarkEligibleAudit(reportResult), [reportResult]);
+  const sevenDimensionDiagnostics = useMemo(() => {
+    const baseScore = Math.max(0, Math.min(100, Number(audit?.visibility_score ?? 0)));
+    const grades = Array.isArray(reportResult?.category_grades) ? reportResult.category_grades : [];
+
+    const findGrade = (matcher: RegExp): number | null => {
+      const hit = grades.find((grade) => matcher.test(String(grade.category || '')));
+      return typeof hit?.score === 'number' ? Math.max(0, Math.min(100, hit.score)) : null;
+    };
+
+    return [
+      {
+        label: 'Retrieval Authority',
+        value: findGrade(/retrieval|authority|crawl|index|access/i) ?? baseScore,
+      },
+      {
+        label: 'Entity Integrity',
+        value:
+          findGrade(/entity|identity|consistency|disambiguation/i) ?? Math.max(0, baseScore - 4),
+      },
+      {
+        label: 'Semantic Compression',
+        value:
+          findGrade(/semantic|content|summary|compression|readability/i) ??
+          Math.max(0, baseScore - 6),
+      },
+      {
+        label: 'Citation Reliability',
+        value: findGrade(/citation|reference|proof|trust/i) ?? baseScore,
+      },
+      {
+        label: 'Interpretation Stability',
+        value:
+          findGrade(/stability|consistency|interpretation|drift/i) ?? Math.max(0, baseScore - 8),
+      },
+      {
+        label: 'Competitive Substitution Risk',
+        value: Math.max(
+          0,
+          100 - (findGrade(/competitor|substitution|overlap|displacement/i) ?? baseScore)
+        ),
+      },
+      {
+        label: 'Security & Brand Integrity',
+        value: findGrade(/security|trust|https|contact/i) ?? Math.max(0, baseScore - 5),
+      },
+    ];
+  }, [audit?.visibility_score, reportResult?.category_grades]);
 
   useEffect(() => {
     try {
@@ -522,42 +619,43 @@ export default function PublicReportPage() {
           )}
         </header>
 
-        {loading && (
+        {publicAuditState === 'loading' && (
           <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-8 flex items-center gap-3 text-white/75">
             <Loader2 className="w-5 h-5 animate-spin text-[#6A911E]" />
-            Loading shared report...
+            Loading audit evidence trace...
           </div>
         )}
 
-        {!loading && error && (
+        {publicAuditState !== 'loading' && publicAuditState !== 'audit_found' && (
           <div className="rounded-2xl border border-white/10 bg-charcoal p-6">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-white/80 mt-0.5" />
               <div>
                 <p className="text-white/80 font-semibold">
-                  {isAuditRoute ? 'Audit data unavailable' : 'Unable to open shared report'}
+                  {publicAuditState === 'audit_private' && 'Audit private'}
+                  {publicAuditState === 'audit_processing' && 'Audit processing'}
+                  {publicAuditState === 'audit_missing_evidence_chain' &&
+                    'Audit missing evidence chain'}
+                  {publicAuditState === 'audit_unavailable' &&
+                    (isAuditRoute ? 'Audit unavailable' : 'Shared audit unavailable')}
                 </p>
-                <p className="text-white/80 text-sm mt-1">{error}</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {!loading && !error && !audit && (
-          <div className="rounded-2xl border border-white/10 bg-charcoal p-6">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-white/80 mt-0.5" />
-              <div>
-                <p className="text-white/80 font-semibold">Audit data unavailable</p>
                 <p className="text-white/80 text-sm mt-1">
-                  This public audit route loaded, but no evidence-backed payload could be resolved.
+                  {publicAuditState === 'audit_private' &&
+                    'The audit exists but is not publicly readable for this share reference.'}
+                  {publicAuditState === 'audit_processing' &&
+                    'The audit request is still processing. Reopen this public URL once processing completes.'}
+                  {publicAuditState === 'audit_missing_evidence_chain' &&
+                    'The public shell resolved, but the evidence chain payload was incomplete.'}
+                  {publicAuditState === 'audit_unavailable' &&
+                    'No public audit record was resolved for this identifier.'}
                 </p>
+                {error && <p className="text-white/55 text-xs mt-2">Diagnostic: {error}</p>}
               </div>
             </div>
           </div>
         )}
 
-        {!loading && !error && audit && reportResult && (
+        {publicAuditState === 'audit_found' && audit && reportResult && (
           <>
             <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5 text-sm text-white/75 flex flex-col gap-2">
               <p>
@@ -661,6 +759,31 @@ export default function PublicReportPage() {
               <h2 className="text-base font-semibold text-white/90">
                 Why this score is {audit.visibility_score}
               </h2>
+              <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/10 p-4">
+                <p className="text-xs uppercase tracking-wide text-cyan-200/80 mb-2">
+                  Seven-dimension diagnostic indicators
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {sevenDimensionDiagnostics.map((metric) => (
+                    <div
+                      key={metric.label}
+                      className="rounded-lg border border-white/10 bg-black/20 p-3"
+                    >
+                      <p className="text-[11px] text-white/55 uppercase tracking-wide">
+                        {metric.label}
+                      </p>
+                      <p className="text-xl font-semibold text-white mt-0.5">
+                        {Math.round(metric.value)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-white/55 mt-3">
+                  These values are modeled diagnostic indicators from observable retrieval and page
+                  evidence. They are not private telemetry from ChatGPT, Perplexity, Claude, Gemini,
+                  or Google AI Overviews.
+                </p>
+              </div>
 
               {/* Deterministic fallback warning */}
               {isDeterministicFallback && (

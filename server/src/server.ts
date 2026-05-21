@@ -103,6 +103,7 @@ import type { LLMReadabilityScore } from "./services/llmReadabilityValidator.js"
 import { scoreSchema, deriveContentSignals } from "./services/schemaScorer.js";
 import type { CitationStrength } from "../../shared/types.js";
 import { safeJsonParse } from "./lib/jsonUtils.js";
+import { parseBoundedPagination } from "./lib/pagination.js";
 import { AnalysisCacheService } from "./services/cacheService.js";
 import { getPublicBenchmarkPayload } from "./services/publicBenchmarkService.js";
 import { renderPrompt } from "./services/promptRegistry.js";
@@ -137,6 +138,7 @@ import {
   isProviderInBackoff,
   clearProviderBackoff,
 } from "./services/aiProviders.js";
+import { runDeterministicProviderFallback } from "./services/aiContractGuard.js";
 import { runCryptoScan } from "./services/cryptoScanner.js";
 import { runPrivateExposureScan } from "./services/privateExposureScanService.js";
 import { assessUrlRisk } from "./services/threatIntel.js";
@@ -278,6 +280,7 @@ import {
   sendMeasurementEvent,
 } from "./services/googleMeasurement.js";
 import { IS_PRODUCTION, NODE_ENV } from "./config/runtime.js";
+import { validateRuntimeEnvironment } from "./config/envValidation.js";
 import {
   normalizeAndResolvePublicHttpUrl,
   normalizePublicHttpUrl,
@@ -300,6 +303,7 @@ import {
   analyzeRequestSchema,
   sendHtmlWithNonce,
 } from "./middleware/securityMiddleware.js";
+import { enforceApiProtection } from "./middleware/apiProtection.js";
 import {
   createOrRefreshPublicReportLink,
   resolvePublicReportReference,
@@ -2549,6 +2553,10 @@ app.use(
     },
   }),
 );
+
+validateRuntimeEnvironment({ failFast: IS_PRODUCTION });
+
+app.use('/api', enforceApiProtection);
 
 // Apply API rate limiter in production
 if (IS_PRODUCTION) app.use("/api", apiLimiter);
@@ -11269,6 +11277,7 @@ app.get(
 
 // Audit history endpoints
 app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
+  const routeStartedMs = Date.now();
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -11286,8 +11295,10 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       });
     }
 
-    const limit = Math.min(Number(req.query.limit) || 50, 100);
-    const offset = Math.max(Number(req.query.offset) || 0, 0);
+    const { limit, offset } = parseBoundedPagination(req.query as any, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
     const checklistStatus = String(req.query.checklistStatus || "").trim().toLowerCase();
     const minChecklistScore = Number(req.query.minChecklistScore);
     const maxChecklistScore = Number(req.query.maxChecklistScore);
@@ -11303,6 +11314,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
     const teamView = req.query.team === "true" && workspaceId;
 
     const pool = getPool();
+    const slowQueryThresholdMs = 250;
 
     let rows: any[];
     let total: number;
@@ -11355,6 +11367,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
 
     if (teamView) {
       // Team view: show all audits from workspace members
+      const queryStartedMs = Date.now();
       const result = await pool.query(
         `SELECT a.id, a.url, a.visibility_score, a.user_id,
                 a.result->>'summary' AS summary,
@@ -11364,7 +11377,8 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
         ${hasChecklistColumn ? 'a.google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
                 a.created_at,
                 u.email AS author_email,
-                u.name AS author_name
+                u.name AS author_name,
+                COUNT(*) OVER()::int AS total_count
          FROM audits a
          JOIN users u ON u.id = a.user_id
          WHERE a.workspace_id = $1${checklistWhereSql}
@@ -11372,16 +11386,19 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
          LIMIT $${2 + checklistParams.length} OFFSET $${3 + checklistParams.length}`,
         [workspaceId, ...checklistParams, limit, offset],
       );
-      rows = result.rows;
-
-      const countResult = await pool.query(
-        `SELECT COUNT(*) AS total
-         FROM audits a
-         WHERE a.workspace_id = $1${checklistWhereSql}`,
-        [workspaceId, ...checklistParams],
-      );
-      total = Number(countResult.rows[0]?.total || 0);
+      const queryElapsedMs = Date.now() - queryStartedMs;
+      if (queryElapsedMs >= slowQueryThresholdMs) {
+        console.warn("[Audits] Slow workspace history query", {
+          elapsed_ms: queryElapsedMs,
+          workspace_id: workspaceId,
+          limit,
+          offset,
+        });
+      }
+      total = Number(result.rows[0]?.total_count || 0);
+      rows = result.rows.map(({ total_count, ...rest }: any) => rest);
     } else {
+      const queryStartedMs = Date.now();
       const result = await pool.query(
         `SELECT id, url, visibility_score,
                 result->>'summary' AS summary,
@@ -11389,22 +11406,40 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
                 result->'seo_diagnostics' AS seo_diagnostics,
                 result->'recommendations' AS recommendations,
         ${hasChecklistColumn ? 'google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
-                created_at
+                created_at,
+                COUNT(*) OVER()::int AS total_count
          FROM audits a
          WHERE a.user_id = $1${checklistWhereSql}
          ORDER BY created_at DESC
          LIMIT $${2 + checklistParams.length} OFFSET $${3 + checklistParams.length}`,
         [userId, ...checklistParams, limit, offset],
       );
-      rows = result.rows;
+      const queryElapsedMs = Date.now() - queryStartedMs;
+      if (queryElapsedMs >= slowQueryThresholdMs) {
+        console.warn("[Audits] Slow personal history query", {
+          elapsed_ms: queryElapsedMs,
+          user_id: userId,
+          limit,
+          offset,
+        });
+      }
+      total = Number(result.rows[0]?.total_count || 0);
+      rows = result.rows.map(({ total_count, ...rest }: any) => rest);
+    }
 
-      const countResult = await pool.query(
-        `SELECT COUNT(*) AS total
-         FROM audits a
-         WHERE a.user_id = $1${checklistWhereSql}`,
-        [userId, ...checklistParams],
-      );
-      total = Number(countResult.rows[0]?.total || 0);
+    const elapsedMs = Date.now() - routeStartedMs;
+    if (elapsedMs >= slowQueryThresholdMs) {
+      console.warn("[RouteTiming] Slow route", {
+        route: "/api/audits",
+        elapsed_ms: elapsedMs,
+        user_id: userId,
+        workspace_id: workspaceId,
+        team_view: !!teamView,
+        limit,
+        offset,
+        returned: rows.length,
+        total,
+      });
     }
 
     return res.json({
@@ -11412,6 +11447,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       total,
       limit,
       offset,
+      hasMore: offset + rows.length < total,
       teamView: !!teamView,
     });
   } catch (err: any) {
@@ -15845,6 +15881,12 @@ For each recommendation:
                   ),
                   temperature: 0.1,
                   timeoutMs: effectiveBudgetMs,
+                  monitorContext: {
+                    route: '/api/analyze',
+                    requestId,
+                    workspaceId: (req as any).workspaceId,
+                    userId: (req as any).user?.id,
+                  },
                 },
               }),
               makeDeadlinePromise("primary", effectiveBudgetMs),
@@ -18588,35 +18630,36 @@ Return ONLY valid JSON:
       }
 
       emitProgress(requestId, "ai1", 55);
-      let aiRaw: string | null = null;
-      let aiErr: Error | null = null;
-
-      for (const provider of providers) {
-        if (isProviderInBackoff(provider.provider, provider.model)) continue;
-        try {
-          aiRaw = await callAIProvider({
-            provider: provider.provider,
-            model: provider.model,
+      const providerCandidates = providers.filter(
+        (provider) => !isProviderInBackoff(provider.provider, provider.model),
+      );
+      const fallback = await runDeterministicProviderFallback({
+        providers: providerCandidates,
+        execute: (provider, model) =>
+          callAIProvider({
+            provider,
+            model,
             prompt,
             apiKey,
-            endpoint: provider.endpoint,
-            opts: { max_tokens: 3000, timeoutMs: 30_000 },
-          });
-          if (aiRaw) break;
-        } catch (err: any) {
-          aiErr = err instanceof Error ? err : new Error(String(err));
-        }
-      }
+            endpoint: providers.find((p) => p.provider === provider && p.model === model)?.endpoint,
+            opts: {
+              max_tokens: 3000,
+              timeoutMs: 30_000,
+              monitorContext: {
+                route: '/api/analyze/upload',
+                requestId,
+                workspaceId: (req as any).workspaceId,
+                userId: (req as any).user?.id,
+              },
+            },
+          }),
+        validate: (value) => validateAuditResponseStrict(value),
+        createDegraded: (failures) => {
+          throw new Error(`No AI response from providers: ${failures.map((f) => `${f.provider}:${f.model}`).join(', ')}`);
+        },
+      });
 
-      if (!aiRaw) {
-        throw aiErr || new Error("No AI response from providers");
-      }
-
-      const parsed = safeJsonParse<any>(aiRaw);
-      if (!parsed.ok)
-        throw new Error((parsed as any).error || "AI JSON parse failed");
-
-      const aiAnalysis = normalizeAnalysis(parsed.value, evidenceBounds);
+      const aiAnalysis = normalizeAnalysis(fallback.value, evidenceBounds);
       const normalizedRecommendations = (
         Array.isArray(aiAnalysis.recommendations)
           ? aiAnalysis.recommendations

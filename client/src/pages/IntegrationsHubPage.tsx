@@ -50,14 +50,14 @@ export default function IntegrationsHubPage() {
   usePageMeta({
     title: 'Integrations Hub',
     description:
-      'Explore AiVIS Cite Ledger integrations, automation endpoints, and connected workflows for analytics and operations.',
+      'Explore integrations and automation endpoints for citation tracking, competitor monitoring, brand integrity checks, and continuous operations.',
     path: '/integrations',
     structuredData: [
       buildWebPageSchema({
         path: '/integrations',
         name: 'AiVIS Cite Ledger Integrations Hub',
         description:
-          'API access, webhook automation, scheduled rescans, OAuth 2.0, and MCP Server for AI visibility and citation readiness workflows.',
+          'API access, webhook automation, scheduled rescans, OAuth 2.0, and MCP Server for citation tracking, competitor analysis, brand integrity, and monitoring workflows.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
@@ -85,7 +85,7 @@ export default function IntegrationsHubPage() {
             <h1 className="text-xl font-bold text-white mb-2">Integrations &amp; Automation</h1>
             <p className="text-sm text-white/55 max-w-md mx-auto mb-2">
               API access, webhooks, and scheduled rescans start on Alignment. OAuth 2.0 and MCP
-              Server require Signal or higher.
+              Server require Signal or higher for deeper automation.
             </p>
             <p className="text-xs text-white/35 mb-7">
               Observer [Free] includes manual audits only.
@@ -364,10 +364,9 @@ export default function IntegrationsHubPage() {
               Retrieval confidence architecture
             </div>
             <p className="mt-2 text-xs leading-6 text-cyan-50/80">
-              Content -&gt; Entity Extraction -&gt; Knowledge Graph Resolution -&gt; Canonical Entity
-              Fingerprint -&gt; Embeddings + JSON-LD + Citation Graph -&gt; LLM Retrieval and
-              Answer
-              Inclusion.
+              Content -&gt; Entity Extraction -&gt; Knowledge Graph Resolution -&gt; Canonical
+              Entity Fingerprint -&gt; Embeddings + JSON-LD + Citation Graph -&gt; LLM Retrieval and
+              Answer Inclusion.
             </p>
             <ul className="mt-3 space-y-1.5 text-xs text-cyan-50/75">
               <li>Deterministic identity beats keyword-only optimization.</li>
@@ -449,9 +448,9 @@ export default function IntegrationsHubPage() {
               <div>
                 <h2 className="text-lg font-bold text-white">MCP Console</h2>
                 <p className="text-sm text-white/50 max-w-lg">
-                  Connect AI agents like Claude Desktop and Cursor to your AiVIS Cite Ledger account. 8
-                  tools for auditing, analytics, and competitor tracking - all via Model Context
-                  Protocol.
+                  Connect AI agents like Claude Desktop and Cursor to your AiVIS Cite Ledger
+                  account. 8 tools for auditing, analytics, and competitor tracking - all via Model
+                  Context Protocol.
                 </p>
               </div>
             </div>
@@ -512,8 +511,8 @@ export default function IntegrationsHubPage() {
                 <PlugZap className="h-4 w-4" /> Auto Score Fix
               </div>
               <p className="mt-2 text-xs leading-6 text-white/60">
-                Convert findings into evidence-linked PR changes with the AiVIS Cite Ledger Auto Score Fix PR
-                GitHub App or token-backed Git provider connections.
+                Convert findings into evidence-linked PR changes with the AiVIS Cite Ledger Auto
+                Score Fix PR GitHub App or token-backed Git provider connections.
               </p>
               <span className="mt-2 inline-block rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300 uppercase tracking-wide">
                 Active
@@ -549,8 +548,8 @@ export default function IntegrationsHubPage() {
                 <Bot className="h-4 w-4" /> MCP Server
               </div>
               <p className="mt-2 text-xs leading-6 text-white/60">
-                Expose AiVIS Cite Ledger tools to AI agents via Model Context Protocol. 8 tools including
-                audit execution, history retrieval, and analytics queries.
+                Expose AiVIS Cite Ledger tools to AI agents via Model Context Protocol. 8 tools
+                including audit execution, history retrieval, and analytics queries.
               </p>
               <div className="mt-2 flex items-center gap-2">
                 <span className="inline-block rounded-full border border-violet-400/30 bg-violet-500/10 px-2 py-0.5 text-[10px] text-violet-300 uppercase tracking-wide">
@@ -580,4 +579,3 @@ export default function IntegrationsHubPage() {
     </div>
   );
 }
-

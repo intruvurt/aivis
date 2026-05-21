@@ -110,7 +110,7 @@ const proofCards = [
     text: 'Representative score movement after structural edits, schema alignment, entity clarity repairs, and internal reinforcement.',
   },
   {
-    label: 'Trust moat',
+    label: 'Brand integrity moat',
     title: 'Rollback on regression',
     text: 'If a merged PR lowers your visibility score, Score Fix flags it for rollback automatically.',
   },

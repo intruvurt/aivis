@@ -65,7 +65,7 @@ export function applySecurityMiddleware(app: Express): void {
       "frame-ancestors 'none'",
       "img-src 'self' data: https:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com",
-      "connect-src 'self' https: wss: https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://api.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://cloudflareinsights.com https://*.cloudflare.com https://app.posthog.com",
+      "connect-src 'self' https: wss: https://aivis.biz https://www.aivis.biz https://api.aivis.biz https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://api.stripe.com https://checkout.stripe.com https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://tagmanager.google.com https://challenges.cloudflare.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.cloudflare.com https://*.clarity.ms https://c.bing.com https://app.posthog.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.posthog.com",
       "worker-src 'self'",
       "font-src 'self' data: https: https://fonts.gstatic.com",
       "form-action 'self'",

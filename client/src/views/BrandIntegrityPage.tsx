@@ -38,6 +38,7 @@ import type {
   FactCategory,
 } from '../../../shared/types';
 import PageQASection from '../components/PageQASection';
+import { secureRandomToken } from '../lib/secureRandom';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 
 /* ── FAQ data ────────────────────────────────────────── */
@@ -165,7 +166,7 @@ const WORKFLOW_STEPS = [
 const TIER_PATH = [
   {
     tier: 'Alignment',
-    title: 'Brand Integrity monitoring',
+    title: 'Brand Integrity Monitoring',
     detail:
       'Run brand mention scans across supported public source categories. See mention history, source breakdown, and integrity timeline.',
   },
@@ -210,7 +211,7 @@ type EditableCanonicalFact = {
 
 function makeEditableFact(fact?: Partial<CanonicalFact>): EditableCanonicalFact {
   return {
-    id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+    id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${secureRandomToken(8)}`,
     claim: String(fact?.claim || ''),
     category: (fact?.category as FactCategory) || 'company_identity',
     sourceUrl: String(fact?.sourceUrl || ''),
@@ -241,14 +242,14 @@ export default function BrandIntegrityPage() {
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
-    title: 'Brand Integrity Monitor - User Evidence Workspace',
+    title: 'Brand Integrity Monitoring Workspace',
     description:
       'Monitor what AI platforms and public sources say about your brand, verify citation-critical facts, and run corrective actions from one workspace.',
     path: '/brand-integrity',
     structuredData: [
       buildWebPageSchema({
         path: '/brand-integrity',
-        name: 'Brand Integrity Monitor | Workspace',
+        name: 'Brand Integrity Monitoring | Workspace',
         description:
           'Brand integrity workspace for monitoring mention accuracy across supported public source categories, verifying canonical facts, and executing corrective actions.',
       }),
@@ -582,14 +583,14 @@ export default function BrandIntegrityPage() {
     return (
       <div className={`brand-integrity-page ${isLightTheme ? 'brand-integrity-page--light' : ''}`}>
         <div className="py-16">
-          <h1 className="text-2xl font-semibold text-white mb-4">Brand Integrity Monitor</h1>
+          <h1 className="text-2xl font-semibold text-white mb-4">Brand Integrity Monitoring</h1>
           <p className="text-white/60 text-lg mb-8 max-w-2xl">
             Monitor what AI platforms and public sources say about your business. Detect
             misrepresentations, track accuracy, and protect your brand narrative across 19 free
             sources.
           </p>
           <UpgradeWall
-            feature="Brand Integrity Monitor"
+            feature="Brand Integrity Monitoring"
             description="Monitor brand accuracy across public sources."
             requiredTier="alignment"
           />
@@ -672,7 +673,7 @@ export default function BrandIntegrityPage() {
       <div>
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-xl font-semibold text-white">Brand Integrity Monitor</h1>
+          <h1 className="text-xl font-semibold text-white">Brand Integrity Monitoring</h1>
           <span className="ml-auto px-2 py-0.5 rounded-full ui-accent-bg-strong border ui-accent-border-soft ui-accent-text text-[10px] font-bold uppercase tracking-widest">
             Alignment+
           </span>
@@ -757,7 +758,7 @@ export default function BrandIntegrityPage() {
               <p className="text-[10px] uppercase tracking-widest text-white/40 mb-2">
                 Monitoring Configuration
               </p>
-              <h2 className="text-white font-semibold">Configure Brand Integrity monitoring</h2>
+              <h2 className="text-white font-semibold">Configure Brand Integrity Monitoring</h2>
               <p className="text-white/45 text-sm mt-1 max-w-2xl">
                 Save monitoring cadence and canonical facts to define what accuracy means for this
                 brand. These facts power misrepresentation detection and corrective evidence checks.
@@ -1348,7 +1349,7 @@ export default function BrandIntegrityPage() {
 
       <PageQASection
         items={BRAND_INTEGRITY_FAQ}
-        heading="Understanding brand integrity monitoring for AI"
+        heading="Understanding Brand Integrity Monitoring for AI"
         className="mt-6"
       />
     </div>

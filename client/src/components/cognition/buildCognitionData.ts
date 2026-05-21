@@ -54,7 +54,7 @@ const PIPELINE_COMMITS: Array<{ type: CommitType; label: string; agent: string }
     { type: 'extract', label: 'fetch: reading page content', agent: 'fetcher' },
     { type: 'extract', label: 'extract: parsing visible signals', agent: 'parser' },
     { type: 'add', label: 'schema: validating JSON-LD', agent: 'schema-parser' },
-    { type: 'add', label: 'tech: checking trust signals', agent: 'tech-check' },
+    { type: 'add', label: 'tech: checking brand integrity signals', agent: 'tech-check' },
     { type: 'scan', label: 'security: scanning indicators', agent: 'security-check' },
     { type: 'score', label: 'ai-1: primary analysis', agent: 'semantic-parser' },
     { type: 'score', label: 'ai-2: peer critique', agent: 'critic' },
@@ -441,7 +441,7 @@ const SCAN_PHASE_NODES: Array<{
         { id: 'sp-5', label: 'entity?', type: 'entity', confidence: 0.45, status: 'uncertain', radius: 5, revealedAtStep: 3 },
         { id: 'sp-6', label: 'schema', type: 'category', confidence: 0.5, status: 'uncertain', radius: 7, revealedAtStep: 3 },
         // technical phase (step 4)
-        { id: 'sp-7', label: 'trust', type: 'category', confidence: 0.6, status: 'uncertain', radius: 6, revealedAtStep: 4 },
+        { id: 'sp-7', label: 'brand integrity', type: 'category', confidence: 0.6, status: 'uncertain', radius: 6, revealedAtStep: 4 },
         // security phase (step 5)
         { id: 'sp-8', label: 'risk?', type: 'issue', confidence: 0.4, status: 'conflict', radius: 5, revealedAtStep: 5 },
         // ai1 phase (step 6)

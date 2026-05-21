@@ -26,7 +26,7 @@ import {
 } from './executionExchange.js';
 import { callAIProvider, SIGNAL_AI1 } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
-import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorkspace, createPRViaApp } from './githubAppService.js';
+import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorkspace, getInstallationToken, createPRViaApp } from './githubAppService.js';
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
 import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
@@ -921,6 +921,40 @@ async function loadJobExecutionRow(jobId: string): Promise<JobExecutionRow | nul
   };
 }
 
+async function resolveGitHubJobAccess(row: Pick<JobExecutionRow, 'user_id' | 'workspace_id' | 'vcs_provider' | 'encrypted_token'>): Promise<{
+  token: string;
+  installationId: number | null;
+  source: 'vcs_token' | 'github_app' | null;
+}> {
+  if (row.vcs_provider !== 'github') {
+    return { token: '', installationId: null, source: null };
+  }
+
+  if (row.encrypted_token) {
+    return {
+      token: decryptVcsToken(row.encrypted_token),
+      installationId: null,
+      source: 'vcs_token',
+    };
+  }
+
+  if (isGitHubAppConfigured()) {
+    const installation =
+      (row.workspace_id ? await getInstallationForWorkspace(String(row.workspace_id)) : null)
+      || await getInstallationForUser(row.user_id);
+
+    if (installation) {
+      return {
+        token: await getInstallationToken(installation.installation_id),
+        installationId: installation.installation_id,
+        source: 'github_app',
+      };
+    }
+  }
+
+  return { token: '', installationId: null, source: null };
+}
+
 /**
  * Fetch before-content for each file change from GitHub and populate diffs.
  * This gives reviewers a real before/after view of what the PR will change.
@@ -1022,6 +1056,7 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
 
   try {
     const screenshotEnabled = shouldCaptureScoreFixScreenshots(row.screenshot_mode, row.user_tier);
+    const githubAccess = await resolveGitHubJobAccess(row);
     if (screenshotEnabled && !row.before_screenshot_url) {
       try {
         const beforeScreenshotUrl = await captureScoreFixScreenshotArtifact({
@@ -1066,10 +1101,9 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
 
       // Fetch actual repo file tree so the AI knows the real structure
       let repoTree: string[] = [];
-      if (row.encrypted_token && row.vcs_provider === 'github') {
+      if (githubAccess.token && row.vcs_provider === 'github') {
         try {
-          const plainToken = decryptVcsToken(row.encrypted_token);
-          repoTree = await fetchRepoTreePaths(plainToken, row.repo_owner, row.repo_name, row.repo_branch);
+          repoTree = await fetchRepoTreePaths(githubAccess.token, row.repo_owner, row.repo_name, row.repo_branch);
         } catch (err: any) {
           console.warn(`[AutoScoreFix] Failed to fetch repo tree for ${jobId}:`, err?.message);
         }
@@ -1162,11 +1196,10 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
       });
 
       // Populate real before/after diffs from the GitHub repo (best-effort)
-      if (row.vcs_provider === 'github' && row.encrypted_token && plan) {
+      if (row.vcs_provider === 'github' && githubAccess.token && plan) {
         try {
-          const plainToken = decryptVcsToken(row.encrypted_token);
           plan = await populateDiffsFromGitHub(
-            plan, plainToken, row.repo_owner, row.repo_name, row.repo_branch,
+            plan, githubAccess.token, row.repo_owner, row.repo_name, row.repo_branch,
           );
         } catch (err: unknown) {
           console.warn(`[AutoScoreFix] Diff population failed for ${jobId}:`, (err as Error).message);
@@ -1189,67 +1222,35 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
     }
 
     let prResult: { pr_number: number; pr_url: string };
-    if (!row.encrypted_token) {
-      // For GitHub: try GitHub App installation before failing
-      if (row.vcs_provider === 'github' && isGitHubAppConfigured()) {
-        const installation = await getInstallationForWorkspace(String(row.workspace_id || '')) || await getInstallationForUser(row.user_id);
-        if (installation) {
-          // Use GitHub App to create PR
-          const appResult = await createPRViaApp({
-            installationId: installation.installation_id,
-            owner: row.repo_owner,
-            repo: row.repo_name,
-            baseBranch: row.repo_branch,
-            title: plan!.pr_title,
-            body: plan!.pr_body,
-            files: plan!.file_changes.map(f => ({
-              path: f.path,
-              content: f.content,
-              operation: f.operation as 'create' | 'update',
-              justification: f.justification,
-            })),
-          });
-          prResult = { pr_number: appResult.pr_number, pr_url: appResult.pr_url };
-        } else {
-          throw new Error(`No ${row.vcs_provider} token or GitHub App installation found for this job owner.`);
-        }
+    if (row.vcs_provider === 'github') {
+      if (githubAccess.source === 'github_app' && githubAccess.installationId) {
+        const appResult = await createPRViaApp({
+          installationId: githubAccess.installationId,
+          owner: row.repo_owner,
+          repo: row.repo_name,
+          baseBranch: row.repo_branch,
+          title: plan!.pr_title,
+          body: plan!.pr_body,
+          files: plan!.file_changes.map(f => ({
+            path: f.path,
+            content: f.content,
+            operation: f.operation as 'create' | 'update',
+            justification: f.justification,
+          })),
+        });
+        prResult = { pr_number: appResult.pr_number, pr_url: appResult.pr_url };
+      } else if (githubAccess.source === 'vcs_token') {
+        prResult = await createGitHubPR(githubAccess.token, row.repo_owner, row.repo_name, row.repo_branch, plan!);
       } else {
-        throw new Error(`No ${row.vcs_provider} token found for this job owner.`);
+        throw new Error('No GitHub token or GitHub App installation found for this job owner.');
       }
-    } else {
-      const plainToken = decryptVcsToken(row.encrypted_token);
-      if (row.vcs_provider === 'github') {
-        // Prefer GitHub App installation if available
-        if (isGitHubAppConfigured()) {
-          const installation = await getInstallationForWorkspace(String(row.workspace_id || '')) || await getInstallationForUser(row.user_id);
-          if (installation) {
-            const appResult = await createPRViaApp({
-              installationId: installation.installation_id,
-              owner: row.repo_owner,
-              repo: row.repo_name,
-              baseBranch: row.repo_branch,
-              title: plan!.pr_title,
-              body: plan!.pr_body,
-              files: plan!.file_changes.map(f => ({
-                path: f.path,
-                content: f.content,
-                operation: f.operation as 'create' | 'update',
-                justification: f.justification,
-              })),
-            });
-            prResult = { pr_number: appResult.pr_number, pr_url: appResult.pr_url };
-          } else {
-            prResult = await createGitHubPR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
-          }
-        } else {
-          prResult = await createGitHubPR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
-        }
-      } else if (row.vcs_provider === 'gitlab') {
+    } else if (row.vcs_provider === 'gitlab') {
+      const plainToken = decryptVcsToken(row.encrypted_token || '');
         prResult = await createGitLabMR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
-      } else {
+    } else {
+      const plainToken = decryptVcsToken(row.encrypted_token || '');
         prResult = await createBitbucketPR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
       }
-    }
 
     await pool.query(
       `UPDATE auto_score_fix_jobs
@@ -1679,14 +1680,18 @@ export function startAutoScoreFixPostMergeLoop(
         const workspaceId = String(row.workspace_id || '');
         const targetUrl = String(row.target_url || '');
         const prNumber = Number(row.pr_number || 0);
-        const encrypted = row.encrypted_token ? String(row.encrypted_token) : '';
+        const githubAccess = await resolveGitHubJobAccess({
+          user_id: userId,
+          workspace_id: row.workspace_id,
+          vcs_provider: 'github',
+          encrypted_token: row.encrypted_token ? String(row.encrypted_token) : null,
+        });
 
-        if (!workspaceId || !targetUrl || !prNumber || !encrypted) continue;
+        if (!workspaceId || !targetUrl || !prNumber || !githubAccess.token) continue;
 
         if (!row.github_pr_merged_at) {
           try {
-            const plain = decryptVcsToken(encrypted);
-            const prState = await fetchGitHubPrState(String(row.repo_owner), String(row.repo_name), prNumber, plain);
+            const prState = await fetchGitHubPrState(String(row.repo_owner), String(row.repo_name), prNumber, githubAccess.token);
 
             if (!prState.mergedAt) {
               await pool.query(

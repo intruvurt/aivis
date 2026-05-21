@@ -52,7 +52,7 @@ function toTitleCase(input: string): string {
 function fallbackInsights(intent: string): string[] {
   return [
     `This page targets the intent: "${intent}".`,
-    'AI citation visibility depends on crawl access, extraction clarity, and trust signals.',
+    'AI citation visibility depends on crawl access, extraction clarity, and brand integrity signals.',
     'Most missing citations come from structure and entity clarity issues, not content quality alone.',
     'A focused scan shows the exact blockers reducing your citation probability.',
   ];
@@ -102,7 +102,7 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
         'Crawler access and robots directives',
         'Entity clarity and structured data coverage',
         'Heading and answer-block extractability',
-        'Citation and trust signal readiness',
+        'Citation and brand integrity readiness',
       ],
       expectedScore: { min: 25, typical: 64, max: 95 },
     };

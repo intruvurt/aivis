@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { API_URL } from "../config";
 import { buildBearerHeader, normalizeAuthToken } from "../utils/authToken";
+import { secureRandomToken } from "../lib/secureRandom";
 
 export type AuthTier = "observer" | "starter" | "alignment" | "signal" | "scorefix";
 
@@ -168,7 +169,7 @@ const REFRESH_LOCK_KEY = "aivis_auth_refresh_lock";
 const REFRESH_DONE_KEY = "aivis_auth_refresh_done";
 const REFRESH_MIN_FAILURE_COOLDOWN_MS = 5000;
 const REFRESH_LOCK_TTL_MS = 15000;
-const TAB_ID = Math.random().toString(36).slice(2);
+const TAB_ID = secureRandomToken(12);
 let lastRefreshFailureAt = 0;
 let refreshBlockedAfter401 = false;
 

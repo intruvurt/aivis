@@ -48,9 +48,9 @@ export default function CompareProfoundPage() {
       </h1>
       <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
         Profound is consultative narrative analysis.{' '}
-        <strong>AiVIS Cite Ledger is AI Citation Observability Infrastructure</strong>—a self-service
-        Detect-Verify-Remediate engine for developers who want immediate, evidence-backed fixes
-        without consulting overhead.
+        <strong>AiVIS Cite Ledger is AI Citation Observability Infrastructure</strong>—a
+        self-service Detect-Verify-Remediate engine for developers who want immediate,
+        evidence-backed fixes without consulting overhead.
       </p>
 
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
@@ -65,9 +65,10 @@ export default function CompareProfoundPage() {
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed mb-3">
           AI models don't rank documents like Google does. They interpret, rewrite, and choose who
-          to cite based on extractability, entity clarity, and trust signals. If you can't measure
-          it in that layer, you can't control it. Traditional tools measure downstream signals.
-          AiVIS Cite Ledger measures the upstream extraction layer where semantic control begins.
+          to cite based on extractability, entity clarity, and brand integrity signals. If you can't
+          measure it in that layer, you can't control it. Traditional tools measure downstream
+          signals. AiVIS Cite Ledger measures the upstream extraction layer where semantic control
+          begins.
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
           This comparison explains what each platform measures — and where they operate on entirely
@@ -79,9 +80,9 @@ export default function CompareProfoundPage() {
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
         <h2 className="text-xl font-bold text-indigo-700 dark:text-white mb-2">Quick answer</h2>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          Choose Profound for enterprise narrative intelligence. Choose AiVIS Cite Ledger when your primary
-          objective is to increase citation probability through deterministic structural fixes,
-          evidence-linked scoring, and repeatable remediation loops.
+          Choose Profound for enterprise narrative intelligence. Choose AiVIS Cite Ledger when your
+          primary objective is to increase citation probability through deterministic structural
+          fixes, evidence-linked scoring, and repeatable remediation loops.
         </p>
       </section>
 
@@ -141,8 +142,9 @@ export default function CompareProfoundPage() {
       <section className="bg-blue-50 dark:bg-blue-900/20 p-8 rounded-2xl border border-blue-100 dark:border-blue-800">
         <h3 className="text-2xl font-bold mb-3">The Speed of Execution</h3>
         <p className="mb-4 text-gray-700 dark:text-gray-300">
-          AiVIS Cite Ledger is built to be embedded directly into agency tools and technical workflows via
-          API, or used seamlessly via the dashboard to audit a page in under 60 seconds.
+          AiVIS Cite Ledger is built to be embedded directly into agency tools and technical
+          workflows via API, or used seamlessly via the dashboard to audit a page in under 60
+          seconds.
         </p>
         <Link
           to="/"
@@ -192,4 +194,3 @@ export default function CompareProfoundPage() {
     </div>
   );
 }
-

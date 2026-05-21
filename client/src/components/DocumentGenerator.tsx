@@ -848,7 +848,7 @@ function generateHTMLReport(
   }
 
   <div class="section">
-    <h2 class="section-title">Technical Trust Checklist</h2>
+    <h2 class="section-title">Technical Brand Integrity Checklist</h2>
     <table class="technical-table">
       <thead>
         <tr>
@@ -1179,4 +1179,3 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
 };
 
 export default DocumentGenerator;
-

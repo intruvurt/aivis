@@ -474,7 +474,7 @@ function summarizeResult(
         icon: Link2,
       },
       {
-        label: 'Trust',
+        label: 'Brand Integrity',
         value: result.trustSignals
           ? `${collectStrings(result.trustSignals, 8).length} layers`
           : '-',
@@ -1378,7 +1378,7 @@ function GhostRichResults({ data }: { data: any }) {
           <div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-white/80" />
-              <h4 className="text-sm font-semibold text-white">Trust layers</h4>
+              <h4 className="text-sm font-semibold text-white">Brand integrity layers</h4>
             </div>
             <div className="mt-3 space-y-2">
               {trust.length ? (
@@ -2129,12 +2129,12 @@ function GhostResult({ data }: { data: any }) {
         </div>
       )}
 
-      {/* ── Trust Signals ── */}
+      {/* ── Brand Integrity Signals ── */}
       {trust.length > 0 && (
         <div className="rounded-2xl border border-white/10 bg-charcoal p-5">
           <div className="flex items-center gap-2 mb-1">
             <ShieldCheck className="h-4 w-4 text-white/80" />
-            <h4 className="text-sm font-semibold text-white">Trust Signals</h4>
+            <h4 className="text-sm font-semibold text-white">Brand Integrity Signals</h4>
           </div>
           <p className="text-xs text-white/50 mb-4">
             Proof elements that increase AI confidence in your content.

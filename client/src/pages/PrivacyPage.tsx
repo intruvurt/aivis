@@ -124,9 +124,9 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-semibold text-white mb-3">Summary</h2>
             <p>
               AiVIS Cite Ledger is operated by{' '}
-              <strong className="text-white">AiVIS Cite Ledger</strong> (a product of Intruvurt
-              Labs, LLC), a company based in Georgia, USA. We are the data controller for personal
-              information collected through this Service.
+              <strong className="text-white">AiVIS Cite Ledger</strong>, a company based in Georgia,
+              USA. We are the data controller for personal information collected through this
+              Service.
             </p>
             <p className="mt-2">
               We collect data required to operate a deterministic visibility pipeline: audit
@@ -463,7 +463,8 @@ export default function PrivacyPage() {
           <section id="privacy-contact" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-white mb-3">5. Brand Mention Scanning</h2>
             <p>
-              The brand mention feature scans publicly available content across supported external source categories to find references to a brand, domain, or configured keywords.
+              The brand mention feature scans publicly available content across supported external
+              source categories to find references to a brand, domain, or configured keywords.
             </p>
             <p className="mt-2">
               Mention scanning queries public APIs and public web pages. We do not create accounts

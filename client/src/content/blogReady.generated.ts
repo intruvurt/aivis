@@ -55,7 +55,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "The reality is far more nuanced: Answer Engine Optimization is not the \"new SEO.\" It is SEO’s big brother.",
       "It’s older, stricter, and it holds you to a higher standard. If you couldn't handle the basics of SEO, you're going to fail spectacularly at AEO."
     ],
-    "sourceMediumUrl": "https://intruvurt.medium.com/",
+    "sourceMediumUrl": "https://aivis.biz/blogs/",
     "tier": "free",
     "featured": true
   },
@@ -163,7 +163,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "The search landscape has fractured. It’s no longer just about Google’s \"10 blue links.\" It’s about AI Overviews, ChatGPT citations, Perplexity summaries, and voice assistant rec...",
       "On one hand, these changes level the playing field, rewarding clarity and authority over domain age and backlink profiles. On the other, they require a strategic pivot that many..."
     ],
-    "sourceMediumUrl": "https://intruvurt.medium.com/",
+    "sourceMediumUrl": "https://aivis.biz/blogs/",
     "tier": "free",
     "featured": true
   },
@@ -212,7 +212,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "A user logs in, performs an action, and the software responds. Accounting tools calculate expenses. Marketing platforms schedule campaigns. CRM systems track deals.",
       "AI-integrated SaaS flips the direction of interaction. The software doesn’t just wait. It observes patterns, interprets data, and initiates actions."
     ],
-    "sourceMediumUrl": "https://intruvurt.medium.com/",
+    "sourceMediumUrl": "https://aivis.biz/blogs/",
     "tier": "free",
     "featured": true
   },
@@ -263,7 +263,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "But throughout this series, a terrifying reality has emerged for development teams and security officers.",
       "**Your AI secrets are sitting in plain sight.**"
     ],
-    "sourceMediumUrl": "https://intruvurt.medium.com/",
+    "sourceMediumUrl": "https://aivis.biz/blogs/",
     "tier": "free",
     "featured": true
   },
@@ -314,7 +314,7 @@ export const BLOG_READY_GENERATED_ENTRIES = [
       "but they’re not seeing the full picture either",
       "### the new layer has a name now"
     ],
-    "sourceMediumUrl": "https://intruvurt.medium.com/",
+    "sourceMediumUrl": "https://aivis.biz/blogs/",
     "tier": "free",
     "featured": true
   }

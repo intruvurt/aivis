@@ -8,6 +8,10 @@ AiVIS Cite Ledger is not an SEO rank tracker. It is not a backlink tool. It is n
 
 Search engines index documents. AI systems reconstruct meaning from fragmented evidence under confidence constraints. Those are not the same mechanics and they do not reward the same infrastructure. A page can rank at position one and remain structurally unusable to systems like OpenAI, Anthropic, or Google because the machine cannot confidently resolve who owns the content, whether the entity is consistent, whether claims can be verified, whether the page is safely retrievable, or whether the structure survives extraction. That uncertainty matters because modern answer engines optimize against hallucination risk. When a model cannot reduce uncertainty below threshold, citation probability collapses — even if the information itself is correct. That collapse is the citation gap: not the distance between rank one and rank five, but the distance between indexed and trusted enough to reconstruct.
 
+## Identity Disambiguation
+
+AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on CITE LEDGER (citation evidence) and BRAG (zero-hallucination evidence) trails. It is a distinct and separate entity from similarly named organizations on aivis-os, aivis.kr, aivis.ai, avis.biz, aivis.com, and other domains. AiVIS Cite Ledger operates the website at https://aivis.biz and is the sole publisher of the content and services provided there.
+
 ## Site Overview
 
 - Canonical site: https://aivis.biz/
@@ -15,9 +19,9 @@ Search engines index documents. AI systems reconstruct meaning from fragmented e
 - Publisher: AiVIS Cite Ledger (Operator: Ryan Mason)
 - Founder LinkedIn: https://linkedin.com/in/web4aidev
 - Founder ORCID: https://orcid.org/0009-0008-3844-4738
-- Founder GitHub: https://github.com/intruvurt
+- Founder GitHub: https://github.com/dobleduche
 - Founder Twitter: https://x.com/aivis_biz
-- Founder ProductHunt: https://www.producthunt.com/@intruvurt
+- Founder ProductHunt: https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit
 - Founder Zenodo (in review): https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139
 - Founder article: https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web
 - Founded: 2026
@@ -248,9 +252,9 @@ The audit surfaces real payloads, real artifacts, and real extraction traces per
 - SameAs:
   - https://github.com/dobleduche
   - https://x.com/dobleduche
-  - https://www.producthunt.com/@intruvurt
+  - https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit
   - https://dobleduche.substack.com/
-  - https://intruvurt.medium.com/
+  - https://aivis.biz/blogs/
 
 ## Access Guidance
 
@@ -744,14 +748,14 @@ For accurate references:
 
 ## Official profiles and founder publications
 
-- Bluesky: https://bsky.app/profile/intruvurt.bsky.social
+- Bluesky: https://bsky.app/profile/aivis.bsky.social
 - X: https://twitter.com/aivis_biz
-- ProductHunt: https://www.producthunt.com/@intruvurt 
+- ProductHunt: https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit 
 - LinkedIn: https://linkedin.com/in/web4aidev
-- Reddit: https://www.reddit.com/user/intruvurt
-- Blogger: https://intruvurt.blogspot.com
+- Reddit: https://www.reddit.com/user/aivisbiz
+- Blogger: https://aivis.biz/blogs
 - Substack: https://dobleduche.substack.com/
-- Medium: https://intruvurt.medium.com/
+- Medium: https://aivis.biz/blogs/
 
 ---
 

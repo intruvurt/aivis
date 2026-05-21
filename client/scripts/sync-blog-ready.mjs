@@ -198,7 +198,7 @@ for (const chunk of chunks) {
     },
     content,
     keyPoints: buildKeyPoints(content),
-    sourceMediumUrl: 'https://intruvurt.medium.com/',
+    sourceMediumUrl: 'https://aivis.biz/blogs/',
     tier: 'free',
     featured: true,
   });

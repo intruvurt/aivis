@@ -298,11 +298,11 @@ Homepage baseline example:
     "applicationCategory": "SEOApplication",
     "description": "AI visibility and citation intelligence platform",
     "sameAs": [
-      "https://github.com/intruvurt/aivis",
+      "https://github.com/dobleduche/aivis",
       "https://x.com/dobleduche",
       "https://x.com/aivis_biz",
       "https://dev.to/aivisbiz",
-      "https://producthunt.com/@intruvurt"
+      "https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit"
     ]
   }
 </script>

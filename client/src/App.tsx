@@ -138,6 +138,7 @@ const BrandingLinkedDataPage = React.lazy(() => import('./pages/BrandingLinkedDa
 const TripleCheckMethodologyPage = React.lazy(() => import('./pages/TripleCheckMethodologyPage'));
 const InviteAcceptPage = React.lazy(() => import('./pages/InviteAcceptPage'));
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
+const DriftAgentPage = React.lazy(() => import('./pages/DriftAgentPage'));
 const SnapshotPage = React.lazy(() => import('./pages/SnapshotPage'));
 const KeywordPageTemplate = React.lazy(() => import('./pages/KeywordPageTemplate'));
 const KeywordClusterIndex = React.lazy(() => import('./pages/KeywordClusterIndex'));
@@ -405,6 +406,7 @@ export default function App() {
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/app/agent-crew" element={<AgentCrewPage />} />
             <Route path="/support" element={<Navigate to="/help" replace />} />
+            <Route path="/drift-agent" element={<DriftAgentPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/compliance" element={<CompliancePage />} />
@@ -776,6 +778,7 @@ export default function App() {
             <Route path="admin" element={<Admin />} />
             <Route path="team" element={<TeamPage />} />
             <Route path="agency" element={<AgencyPage />} />
+            <Route path="drift-agent" element={<DriftAgentPage />} />
             <Route path="badge" element={<BadgeEmbedPage />} />
             <Route path="api-docs" element={<ApiDocsPage />} />
             <Route path="docs" element={<Navigate to="/api-docs" replace />} />

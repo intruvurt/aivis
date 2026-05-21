@@ -2,6 +2,9 @@ export const CRITICAL_ENV_KEYS = [
     'DATABASE_URL',
     'JWT_SECRET',
     'SESSION_SECRET',
+] as const;
+
+export const STRICT_OPTIONAL_ENV_KEYS = [
     'INTERNAL_API_SECRET',
 ] as const;
 
@@ -13,12 +16,17 @@ export const OPTIONAL_OBSERVABILITY_ENV_KEYS = [
     'ANALYTICS_API_KEY',
 ] as const;
 
-export function validateRuntimeEnvironment(opts?: { failFast?: boolean }): {
+export function validateRuntimeEnvironment(opts?: {
+    failFast?: boolean;
+    requireInternalSecret?: boolean;
+}): {
     missingCritical: string[];
     missingOptional: string[];
+    missingStrictOptional: string[];
 } {
     const missingCritical = CRITICAL_ENV_KEYS.filter((key) => !String(process.env[key] || '').trim());
     const missingOptional = OPTIONAL_OBSERVABILITY_ENV_KEYS.filter((key) => !String(process.env[key] || '').trim());
+    const missingStrictOptional = STRICT_OPTIONAL_ENV_KEYS.filter((key) => !String(process.env[key] || '').trim());
 
     const groupSummary = {
         database: Boolean(process.env.DATABASE_URL),
@@ -39,12 +47,26 @@ export function validateRuntimeEnvironment(opts?: { failFast?: boolean }): {
     }
 
     const failFast = opts?.failFast ?? true;
-    if (failFast && missingCritical.length > 0) {
-        throw new Error(`Missing critical environment keys: ${missingCritical.join(', ')}`);
+    const requireInternalSecret = opts?.requireInternalSecret ?? false;
+
+    if (missingStrictOptional.length > 0) {
+        console.warn('[ConfigValidation] Optional internal keys missing', {
+            keys: missingStrictOptional,
+            mode: requireInternalSecret ? 'strict' : 'degraded',
+        });
+    }
+
+    const effectiveCritical = requireInternalSecret
+        ? [...missingCritical, ...missingStrictOptional]
+        : missingCritical;
+
+    if (failFast && effectiveCritical.length > 0) {
+        throw new Error(`Missing critical environment keys: ${effectiveCritical.join(', ')}`);
     }
 
     return {
         missingCritical,
         missingOptional,
+        missingStrictOptional,
     };
 }

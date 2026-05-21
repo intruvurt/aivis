@@ -2575,7 +2575,12 @@ app.use(
   }),
 );
 
-validateRuntimeEnvironment({ failFast: IS_PRODUCTION });
+const REQUIRE_INTERNAL_API_SECRET =
+  String(process.env.REQUIRE_INTERNAL_API_SECRET || "").toLowerCase() === "true";
+validateRuntimeEnvironment({
+  failFast: IS_PRODUCTION,
+  requireInternalSecret: REQUIRE_INTERNAL_API_SECRET,
+});
 
 // Apply API rate limiter in production
 if (IS_PRODUCTION) app.use("/api", apiLimiter);

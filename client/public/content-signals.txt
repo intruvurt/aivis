@@ -1,6 +1,14 @@
 # AiVIS Cite Ledger content signals
 # Canonical location: https://aivis.biz/content-signals.txt
 # lastUpdated: 2026-05-11
+#
+# Identity disambiguation:
+# AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on
+# CITE LEDGER (citation evidence) and BRAG (zero-hallucination evidence) trails.
+# It is a distinct and separate entity from similarly named organizations on aivis-os,
+# aivis.kr, aivis.ai, avis.biz, aivis.com, and other domains.
+# AiVIS Cite Ledger operates the website at https://aivis.biz and is the sole publisher
+# of the content and services provided there.
 
 # As a condition of accessing this website, you agree to abide by the
 # following content signals:

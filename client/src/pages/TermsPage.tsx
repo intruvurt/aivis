@@ -92,8 +92,8 @@ export default function TermsPage() {
             <p>
               By creating an account on or otherwise accessing AiVIS Cite Ledger ("the Service"),
               you agree to be bound by these Terms of Service ("Terms"). The Service is operated by{' '}
-              <strong className="text-white">AiVIS Cite Ledger</strong> (a product of Intruvurt
-              Labs, LLC), a company incorporated in the State of Georgia, United States.
+              <strong className="text-white">AiVIS Cite Ledger</strong>, a company incorporated in
+              the State of Georgia, United States.
             </p>
             <p className="mt-2">
               If you do not agree, you must stop using the Service immediately. These Terms form a

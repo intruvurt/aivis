@@ -74,7 +74,7 @@ const FEATURED_POSTS = [
     title: 'The 10 Platforms That Still Move Builders in the TechCrunch Lane',
     description:
       'Full deep-dive into the media and community surfaces that still shape startup perception in the age of AI answers.',
-    url: 'https://intruvurt.blogspot.com/2026/04/platforms-that-move-builders-ai-visibility.html',
+    url: 'https://aivis.biz/blogs/2026/04/platforms-that-move-builders-ai-visibility.html',
   },
   {
     date: 'Apr 2026',
@@ -83,7 +83,7 @@ const FEATURED_POSTS = [
       'I Tracked 9 Free Sources for Brand Mentions and Found Where AI Models Actually Pull From',
     description:
       'Public community, developer, search, product, and news surfaces that feed AI training data and how to monitor them.',
-    url: 'https://intruvurt.blogspot.com/2026/04/ai-brand-mentions-9-sources-citation.html',
+    url: 'https://aivis.biz/blogs/2026/04/ai-brand-mentions-9-sources-citation.html',
   },
   {
     date: 'Apr 2026',

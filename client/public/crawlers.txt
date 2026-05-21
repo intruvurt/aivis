@@ -4,6 +4,14 @@
 # Publisher: AiVIS Cite Ledger
 # Contact: support@aivis.biz
 #
+# Identity disambiguation:
+# AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on
+# CITE LEDGER (citation evidence) and BRAG (zero-hallucination evidence) trails.
+# It is a distinct and separate entity from similarly named organizations on aivis-os,
+# aivis.kr, aivis.ai, avis.biz, aivis.com, and other domains.
+# AiVIS Cite Ledger operates the website at https://aivis.biz and is the sole publisher
+# of the content and services provided there.
+#
 # This file declares per-agent crawler access policy for AiVIS Cite Ledger.
 # It is a machine-readable supplement to robots.txt and content-signals.txt.
 #

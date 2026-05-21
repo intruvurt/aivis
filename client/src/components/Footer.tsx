@@ -92,7 +92,7 @@ export default function Footer() {
                   EEAT article
                 </a>
                 <a
-                  href="https://github.com/intruvurt"
+                  href="https://github.com/dobleduche"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] px-2.5 py-1 transition-colors hover:border-[#22ff6e]/40 hover:text-[#22ff6e]"
@@ -100,7 +100,7 @@ export default function Footer() {
                   GitHub
                 </a>
                 <a
-                  href="https://www.producthunt.com/@intruvurt"
+                  href="https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] px-2.5 py-1 transition-colors hover:border-[#22ff6e]/40 hover:text-[#22ff6e]"

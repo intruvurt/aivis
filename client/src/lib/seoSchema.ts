@@ -8,14 +8,12 @@ export const MARKETING_MANAGER_ID = `${BASE_URL}/#marketing-kayla-richardson`;
 export const FOUNDER_SAME_AS = [
   'https://linkedin.com/in/web4aidev',
   'https://orcid.org/0009-0008-3844-4738',
-  'https://twitter.com/aivis_biz',
+  'https://twitter.com/dobleduche',
   'https://www.tiktok.com/@aivis_citeledger',
   'https://www.reddit.com/user/intruvurt',
   'https://bluesky.com/intruvurt',
   'https://www.youtube.com/@mediatechmele',
-  'https://www.reddit.com/user/renomase',
   'https://intruvurt.blogspot.com',
-  'https://www.reddit.com/r/AiVISCiteLedger/',
   'https://stackoverflow.com/users/29677022/intruvurt',
   'https://intruvurt.medium.com',
   'https://dobleduche.substack.com',
@@ -29,11 +27,12 @@ export const ORGANIZATION_SAME_AS = [
   BASE_URL,
   'https://twitter.com/aivis_biz',
   'https://linkedin.com/company/aivis-cite-ledger',
-  'https://github.com/intruvurt',
+  'https://github.com/dobleduche',
   'https://www.tiktok.com/@aivis_citeledger',
-  'https://www.reddit.com/r/AiVISCiteLedger/',
+  'https://www.reddit.com/u/intruvurt/',
   'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
   'https://dev.to/aivisbiz',
+  'https://indiehackers.com/aivis-cite-ledger',
 ] as const;
 const DEFAULT_SCHEMA_TIMEZONE = '-05:00';
 const DEFAULT_OFFER_AVAILABILITY = 'https://schema.org/InStock';
@@ -82,8 +81,8 @@ export function buildOrganizationSchema(): Record<string, unknown> {
           'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BvPqagzI3T%2Bud3TpUGVZrNQ%3D%3D',
         ],
         description:
-          'Focuses on how brands are discovered inside AI-driven environments, leading visibility strategy across content distribution, positioning and AI-platform search presence.',
-      },
+          'Focuses on how brands are discovered inside AI-driven environments, leading visibility strategy across content distribution, positioning and AI-platform search presence. Leads AI search visibility strategy across AEO + SEO integration, structured content extraction, citation-oriented positioning, and data-driven growth operations.',
+      }
     ],
     logo: {
       '@type': 'ImageObject',

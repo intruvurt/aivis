@@ -501,6 +501,25 @@ function backgroundWithTimeout<T>(
 const app = express();
 app.disable("x-powered-by");
 
+// Keep platform liveness probes independent from downstream middleware/runtime state.
+app.get("/api/health", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    status: "alive",
+    ready: true,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get("/health", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    status: "alive",
+    ready: true,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 function setAgentDiscoveryLinkHeaders(res: Response) {
   // RFC 8288 Link headers for agent/tool discovery.
   res.append("Link", '</.well-known/api-catalog>; rel="api-catalog"');

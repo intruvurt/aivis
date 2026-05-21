@@ -3,21 +3,24 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROUTES_DIR = path.resolve(process.cwd(), 'src/routes');
+const SERVER_ENTRY = path.resolve(process.cwd(), 'src/server.ts');
 
-const EXPLICIT_PUBLIC_ALLOWLIST = new Set([
-    'auditTraceSessionRoutes.ts',
-    'freeToolsRoutes.ts',
-    'ogRoutes.ts',
-    'reverseEngineerRoutes.ts',
-    'sonarBenchmarkRoutes.ts',
-    'openApiSpec.ts',
-    'webhooks.ts',
-    'webhookStagingRoutes.ts',
-    'v1WebhookRoutes.ts',
-    'badgeRoutes.ts',
-    'workerProgressRoutes.ts',
-    'internalCompilerRoutes.ts',
-]);
+const EXPLICIT_PUBLIC_ALLOWLIST_REASON: Record<string, string> = {
+    'auditTraceSessionRoutes.ts': 'public immutable trace artifacts are intentionally shareable',
+    'freeToolsRoutes.ts': 'public utility tools used before signup',
+    'ogRoutes.ts': 'open graph metadata endpoint for crawlers',
+    'reverseEngineerRoutes.ts': 'public diagnostics utility for non-auth onboarding',
+    'sonarBenchmarkRoutes.ts': 'public benchmark datasets and aggregates',
+    'openApiSpec.ts': 'public API discovery document',
+    'webhooks.ts': 'provider webhooks use signature auth, not user auth',
+    'webhookStagingRoutes.ts': 'staging webhook receiver validated by service key/signature',
+    'v1WebhookRoutes.ts': 'legacy provider webhook receiver with signature checks',
+    'badgeRoutes.ts': 'public embeddable badge surface',
+    'workerProgressRoutes.ts': 'mounted behind authRequired+requireAdminKey at server route registration',
+    'internalCompilerRoutes.ts': 'internal service key checks outside user auth boundary',
+};
+
+const EXPLICIT_PUBLIC_ALLOWLIST = new Set(Object.keys(EXPLICIT_PUBLIC_ALLOWLIST_REASON));
 
 const PROTECTION_MARKERS = [
     'authRequired',
@@ -30,9 +33,15 @@ const PROTECTION_MARKERS = [
     'isOtpRateLimited',
     'verifyUserToken',
     'validateApiKey',
+    'requireAdminKey',
 ];
 
 describe('route protection matrix', () => {
+    it('enforces global /api protection middleware at server entrypoint', () => {
+        const serverContent = fs.readFileSync(SERVER_ENTRY, 'utf8');
+        expect(serverContent).toContain('app.use("/api", enforceApiProtection);');
+    });
+
     it('requires protection markers or explicit public allowlist per route module', () => {
         const files = fs
             .readdirSync(ROUTES_DIR)
@@ -46,6 +55,10 @@ describe('route protection matrix', () => {
 
             if (!hasMarker && !allowlisted) {
                 violations.push(file);
+            }
+
+            if (allowlisted && !EXPLICIT_PUBLIC_ALLOWLIST_REASON[file]) {
+                violations.push(`${file}:missing-allowlist-reason`);
             }
         }
 

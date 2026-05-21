@@ -12,10 +12,17 @@ import {
   getAllWorkerProgress,
 } from '../services/workerProgressSSE.js';
 import { getPool } from '../services/postgresql.js';
-import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
+import { getQueueObservabilitySnapshot, observeQueueDepth } from '../services/queueObservability.js';
 import { getAnalyzeCompilerQueue } from '../infra/queues/analyzeCompilerQueue.js';
 import { getCiteLedgerQueue } from '../infra/queues/citeLedgerQueue.js';
 import { getDatasetVisibilityQueue } from '../infra/queues/datasetVisibilityQueue.js';
+import { getTrackingQueue } from '../infra/queues/trackingQueue.js';
+import { getRescanQueue } from '../infra/queues/rescanQueue.js';
+import { getRawDocumentQueue } from '../infra/queues/rawDocumentQueue.js';
+import { getFixQueue } from '../infra/queues/fixQueue.js';
+import { getPRQueue } from '../infra/queues/prQueue.js';
+import { getCompetitorFixQueue } from '../infra/queues/competitorFixQueue.js';
+import { getFrontierQueue } from '../infra/queues/frontierQueue.js';
 
 const router = Router();
 
@@ -69,16 +76,22 @@ router.get('/all', (_req: Request, res: Response) => {
 });
 
 router.get('/queues/health', (_req: Request, res: Response) => {
-  const snapshot = getQueueObservabilitySnapshot();
-  const queuePairs = [
+  const queuePairs: Array<{ name: string; queue: { getJobCounts: (...states: string[]) => Promise<Record<string, number>> } | null }> = [
     { name: 'analyze-compiler', queue: getAnalyzeCompilerQueue() },
     { name: 'cite-ledger', queue: getCiteLedgerQueue() },
     { name: 'dataset-visibility', queue: getDatasetVisibilityQueue() },
+    { name: 'tracking', queue: getTrackingQueue() },
+    { name: 'rescan', queue: getRescanQueue() },
+    { name: 'raw-document', queue: getRawDocumentQueue() },
+    { name: 'fix', queue: getFixQueue() },
+    { name: 'pr', queue: getPRQueue() },
+    { name: 'competitor-fix', queue: getCompetitorFixQueue() },
   ];
 
   Promise.all(
     queuePairs.map(async (item) => {
       if (!item.queue) {
+        observeQueueDepth(item.name, null, false);
         return {
           queueName: item.name,
           configured: false,
@@ -86,6 +99,7 @@ router.get('/queues/health', (_req: Request, res: Response) => {
         };
       }
       const counts = await item.queue.getJobCounts('waiting', 'active', 'delayed', 'failed', 'completed');
+      observeQueueDepth(item.name, counts, true);
       return {
         queueName: item.name,
         configured: true,
@@ -93,13 +107,30 @@ router.get('/queues/health', (_req: Request, res: Response) => {
       };
     })
   )
-    .then((depth) => {
+    .then(async (depth) => {
+      const frontierStats = await getFrontierQueue().getStats().catch(() => ({ queueSize: 0, inflight: 0, seen: 0 }));
+      observeQueueDepth(
+        'frontier',
+        {
+          waiting: Number(frontierStats.queueSize || 0),
+          active: Number(frontierStats.inflight || 0),
+          delayed: 0,
+          failed: 0,
+          completed: Number(frontierStats.seen || 0),
+        },
+        true,
+      );
+
+      const latestSnapshot = getQueueObservabilitySnapshot();
       res.json({
         success: true,
-        capturedAt: snapshot.capturedAt,
-        queues: snapshot.queues,
-        count: snapshot.queues.length,
+        capturedAt: latestSnapshot.capturedAt,
+        queues: latestSnapshot.queues,
+        count: latestSnapshot.queues.length,
         depth,
+        depthSnapshot: latestSnapshot.depth,
+        retryStormQueues: latestSnapshot.retryStormQueues,
+        frontier: frontierStats,
       });
     })
     .catch((error) => {

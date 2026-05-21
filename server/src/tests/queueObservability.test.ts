@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import {
     getQueueObservabilitySnapshot,
     markQueueHeartbeat,
+    observeQueueDepth,
     observeQueueJobCompleted,
     observeQueueJobFailed,
     observeQueueJobStart,
@@ -47,6 +48,7 @@ describe('queueObservability', () => {
         expect(snapshot.queues[0]?.retried).toBe(1);
         expect(snapshot.queues[0]?.deadLettered).toBe(1);
         expect(snapshot.queues[0]?.failed).toBe(2);
+        expect(snapshot.retryStormQueues).toEqual([]);
     });
 
     it('updates heartbeat without changing counters', () => {
@@ -55,5 +57,34 @@ describe('queueObservability', () => {
         expect(snapshot.queues[0]?.queueName).toBe('dataset-visibility');
         expect(snapshot.queues[0]?.started).toBe(0);
         expect(snapshot.queues[0]?.completed).toBe(0);
+    });
+
+    it('captures queue depth snapshots and retry storm queues', () => {
+        observeQueueDepth(
+            'analyze-compiler',
+            { waiting: 12, active: 3, delayed: 1, failed: 5, completed: 22 },
+            true,
+        );
+
+        for (let index = 0; index < 10; index += 1) {
+            observeQueueJobFailed(
+                'analyze-compiler',
+                'analyze-compiler-worker',
+                new Error('retry loop'),
+                { id: `job-${index}`, attemptsMade: 1, opts: { attempts: 3 } } as any,
+            );
+        }
+
+        const snapshot = getQueueObservabilitySnapshot();
+        expect(snapshot.depth).toHaveLength(1);
+        expect(snapshot.depth[0]).toMatchObject({
+            queueName: 'analyze-compiler',
+            waiting: 12,
+            active: 3,
+            delayed: 1,
+            failed: 5,
+            completed: 22,
+        });
+        expect(snapshot.retryStormQueues).toContain('analyze-compiler');
     });
 });

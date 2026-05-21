@@ -149,6 +149,7 @@ import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
+import { enforceApiProtection } from "./middleware/apiProtection.js";
 import { csrfSessionGuard } from "./middleware/csrfGuard.js";
 import { executionSupervisorGuard } from "./middleware/executionSupervisorGuard.js";
 import { handleAssistantMessage } from "./controllers/assistantController.js";
@@ -233,6 +234,7 @@ import {
   getProviderFailureSnapshot,
   recordProviderFailure,
 } from "./services/providerFailureTelemetry.js";
+import { toClientSafeProviderFailures } from "./services/providerFailureSanitizer.js";
 import { settleReferralCreditsIfEligible } from "./services/referralCredits.js";
 import {
   startNewsletterLoop,
@@ -2601,6 +2603,12 @@ if (IS_PRODUCTION) {
 }
 
 // Routes
+
+// Global API protection matrix:
+// - default rate limit for all /api routes
+// - stricter limits for hot endpoints
+// - explicit allowlist for safe public metadata endpoints
+app.use("/api", enforceApiProtection);
 
 await configureX402Middleware(app);
 
@@ -15808,6 +15816,20 @@ For each recommendation:
           .trim()
           .slice(0, 220);
         aiProviderFailureTrace.push(`${stage}:${provider}:${model}:${compact}`);
+        reportAsyncError(new Error(compact), {
+          source: 'ai_provider',
+          route: '/api/analyze',
+          requestId,
+          workspaceId: (req as any).workspaceId,
+          userId: (req as any).user?.id,
+          provider,
+          model,
+          tags: { stage },
+          extra: {
+            stage,
+            trace_count: aiProviderFailureTrace.length,
+          },
+        });
       };
 
       try {
@@ -16076,7 +16098,7 @@ For each recommendation:
               "Strict live mode rejected provider-incomplete scoring output. Retry when AI providers are healthy for full live pipeline execution.",
             code: "LIVE_AI_PIPELINE_REQUIRED",
             request_id: requestId,
-            provider_failures: aiProviderFailureTrace.slice(-8),
+            provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
           });
         }
         scrapeWarning = aiFallbackWarning;
@@ -16093,7 +16115,7 @@ For each recommendation:
           request_id: requestId,
           provider_phase: "ai_analysis",
           details: aiFallbackWarning,
-          provider_failures: aiProviderFailureTrace.slice(-8),
+          provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
         });
       }
 
@@ -20996,6 +21018,11 @@ app.use((req, res) => {
 // Module-level ref so shutdown() can close the HTTP server before draining the pool.
 let _httpServer: ReturnType<typeof app.listen> | null = null;
 
+function ensureHttpServerStarted() {
+  if (_httpServer) return _httpServer;
+  return startHttpServer();
+}
+
 function startHttpServer() {
   const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://0.0.0.0:${PORT} (${NODE_ENV})`);
@@ -21336,9 +21363,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     }
   }
 
-  // ── Initialize database BEFORE binding HTTP server ─────────────────────────
-  // This ensures the pool is ready for authRequired and other DB-dependent 
-  // middleware before early health checks arrive.
+  // Bind HTTP early so platform health checks can pass while startup
+  // migrations/gates continue in degraded mode.
+  await measureStartupPhase("http_bind", async () => {
+    ensureHttpServerStarted();
+  });
+
+  // ── Initialize database during startup bootstrap ───────────────────────────
+  // API routes continue to operate in degraded mode while bootstrap progresses.
   let databaseReady = false;
   databaseReady = await measureStartupPhase(
     "database_init",
@@ -21510,11 +21542,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       );
     }
   }
-
-  // Bind HTTP server only after startup gates have had a chance to hard-fail.
-  await measureStartupPhase("http_bind", async () => {
-    startHttpServer();
-  });
 
   // Seed validated citation-remediation fix patterns into the dataset evidence
   // registry. Idempotent — uses ON CONFLICT DO NOTHING so safe on every deploy.

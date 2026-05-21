@@ -336,12 +336,26 @@ function AuditLogTab() {
 /* ─── Consent Tracking Tab ───────────────────────── */
 
 function ConsentTrackingTab() {
+  const isHydrated = useAuthStore((s) => s.isHydrated);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
   const [records, setRecords] = useState<ConsentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updating, setUpdating] = useState<string | null>(null);
 
+  const hasAuthSignal = Boolean(token || (isAuthenticated && user));
+
   const load = useCallback(async () => {
+    if (!isHydrated) return;
+    if (!hasAuthSignal) {
+      setRecords([]);
+      setLoading(false);
+      setError('Sign in required to view consent records.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
@@ -354,7 +368,7 @@ function ConsentTrackingTab() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [hasAuthSignal, isHydrated]);
 
   useEffect(() => {
     void load();
@@ -372,6 +386,11 @@ function ConsentTrackingTab() {
     consentType: ConsentRecord['consent_type'],
     newStatus: 'accepted' | 'declined' | 'revoked'
   ) => {
+    if (!hasAuthSignal) {
+      toast.error('Sign in required to update consent settings.');
+      return;
+    }
+
     setUpdating(consentType);
     try {
       const res = await apiFetch(`${API_URL}/api/compliance/consent`, {
@@ -670,7 +689,8 @@ function ExportTab() {
 export default function ComplianceDashboardPage() {
   usePageMeta({
     title: 'Compliance Dashboard',
-    description: 'Audit logs, consent tracking, and GDPR data export for your AiVIS Cite Ledger account.',
+    description:
+      'Audit logs, consent tracking, and GDPR data export for your AiVIS Cite Ledger account.',
     path: '/app/compliance-dashboard',
   });
 
@@ -728,4 +748,3 @@ export default function ComplianceDashboardPage() {
     </div>
   );
 }
-

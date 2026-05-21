@@ -167,14 +167,71 @@ function normalizeAuthUser(raw: unknown): AuthUser | null {
 let refreshUserInFlight: Promise<boolean> | null = null;
 const REFRESH_LOCK_KEY = "aivis_auth_refresh_lock";
 const REFRESH_DONE_KEY = "aivis_auth_refresh_done";
+const REFRESH_RATE_LIMIT_UNTIL_KEY = "aivis_auth_refresh_rate_limit_until";
 const REFRESH_MIN_FAILURE_COOLDOWN_MS = 5000;
 const REFRESH_LOCK_TTL_MS = 15000;
+const REFRESH_DEFAULT_RATE_LIMIT_BACKOFF_MS = 30_000;
+const REFRESH_MAX_RATE_LIMIT_BACKOFF_MS = 5 * 60_000;
 const TAB_ID = secureRandomToken(12);
 let lastRefreshFailureAt = 0;
 let refreshBlockedAfter401 = false;
+let refreshRateLimitedUntilAt = 0;
 
 function nowMs() {
     return Date.now();
+}
+
+function readSharedRefreshRateLimitUntil(): number {
+    if (typeof window === "undefined" || !window.localStorage) return 0;
+    try {
+        const raw = window.localStorage.getItem(REFRESH_RATE_LIMIT_UNTIL_KEY);
+        const parsed = Number(raw || 0);
+        return Number.isFinite(parsed) ? parsed : 0;
+    } catch {
+        return 0;
+    }
+}
+
+function writeSharedRefreshRateLimitUntil(untilMs: number): void {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    try {
+        if (untilMs > 0) {
+            window.localStorage.setItem(REFRESH_RATE_LIMIT_UNTIL_KEY, String(untilMs));
+        } else {
+            window.localStorage.removeItem(REFRESH_RATE_LIMIT_UNTIL_KEY);
+        }
+    } catch {
+        // ignore storage failures
+    }
+}
+
+function parseRetryAfterMs(value: string | null): number {
+    if (!value) return REFRESH_DEFAULT_RATE_LIMIT_BACKOFF_MS;
+
+    const seconds = Number(value);
+    if (Number.isFinite(seconds) && seconds > 0) {
+        return Math.min(seconds * 1000, REFRESH_MAX_RATE_LIMIT_BACKOFF_MS);
+    }
+
+    const retryAt = Date.parse(value);
+    if (Number.isFinite(retryAt)) {
+        const delta = Math.max(0, retryAt - nowMs());
+        if (delta > 0) return Math.min(delta, REFRESH_MAX_RATE_LIMIT_BACKOFF_MS);
+    }
+
+    return REFRESH_DEFAULT_RATE_LIMIT_BACKOFF_MS;
+}
+
+function setRefreshRateLimitedFor(durationMs: number): void {
+    const bounded = Math.max(1000, Math.min(durationMs, REFRESH_MAX_RATE_LIMIT_BACKOFF_MS));
+    const untilMs = nowMs() + bounded;
+    refreshRateLimitedUntilAt = untilMs;
+    writeSharedRefreshRateLimitUntil(untilMs);
+}
+
+function clearRefreshRateLimit(): void {
+    refreshRateLimitedUntilAt = 0;
+    writeSharedRefreshRateLimitUntil(0);
 }
 
 function tryAcquireCrossTabRefreshLock(): boolean {
@@ -278,6 +335,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (normalizedToken) {
             writeRefreshHint(true);
             refreshBlockedAfter401 = false;
+            clearRefreshRateLimit();
         } else {
             writeRefreshHint(false);
         }
@@ -290,6 +348,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         writePersistedToken(normalizedToken);
         writeRefreshHint(true);
         refreshBlockedAfter401 = false;
+        clearRefreshRateLimit();
         set({
             user,
             token: normalizedToken,
@@ -302,6 +361,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         writePersistedToken(null);
         writeRefreshHint(false);
         refreshBlockedAfter401 = false;
+        clearRefreshRateLimit();
         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
         clearLegacyAuthStorage();
 
@@ -330,6 +390,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         // After a hard 401, do not retry refresh until a new login/token event resets the flag.
         // This applies even to force refresh attempts to prevent repeated 401 loops.
         if (refreshBlockedAfter401 && !hasTokenSignal) {
+            set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
+            return false;
+        }
+
+        const sharedRateLimitUntil = readSharedRefreshRateLimitUntil();
+        refreshRateLimitedUntilAt = Math.max(refreshRateLimitedUntilAt, sharedRateLimitUntil);
+        if (refreshRateLimitedUntilAt > nowMs()) {
             set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
             return false;
         }
@@ -401,7 +468,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                         writePersistedToken(null);
                         writeRefreshHint(false);
                         refreshBlockedAfter401 = true;
+                        clearRefreshRateLimit();
                         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
+                        lastRefreshFailureAt = nowMs();
+                        return false;
+                    }
+
+                    if (response.status === 429) {
+                        const retryAfterMs = parseRetryAfterMs(response.headers.get("Retry-After"));
+                        setRefreshRateLimitedFor(retryAfterMs);
+                        const snapshot = get();
+                        set({
+                            isHydrated: true,
+                            isAuthenticated: !!snapshot.user || !!snapshot.token,
+                        });
                         lastRefreshFailureAt = nowMs();
                         return false;
                     }
@@ -453,6 +533,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 if (nextUser || nextToken) {
                     writeRefreshHint(true);
                     refreshBlockedAfter401 = false;
+                    clearRefreshRateLimit();
                 }
 
                 lastRefreshFailureAt = 0;

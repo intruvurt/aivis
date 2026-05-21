@@ -26,6 +26,25 @@ import { isPythonServiceAvailable } from './deepAnalysisClient.js';
 const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 60_000 });
 const ENTITY_SIMILARITY_THRESHOLD = 0.88; // cosine similarity cutoff for entity merge
 const INGEST_TIMEOUT_MS = 60_000;
+const GRAPH_INGEST_ROUTE_MISSING_BACKOFF_MS = 30 * 60_000;
+const GRAPH_INGEST_DISABLED_LOG_INTERVAL_MS = 5 * 60_000;
+
+let graphIngestDisabledUntilMs = 0;
+let graphIngestDisableReason: string | null = null;
+let lastGraphIngestDisabledLogAt = 0;
+
+function nowMs(): number {
+  return Date.now();
+}
+
+function shouldSkipGraphIngestion(): boolean {
+  return graphIngestDisabledUntilMs > nowMs();
+}
+
+function disableGraphIngestionTemporarily(reason: string, backoffMs: number): void {
+  graphIngestDisabledUntilMs = nowMs() + Math.max(1_000, backoffMs);
+  graphIngestDisableReason = reason;
+}
 
 function isMissingRelationError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
@@ -125,6 +144,9 @@ async function callPythonIngest(
     });
     if (!resp.ok) {
       const msg = await resp.text().catch(() => '');
+      if (resp.status === 404) {
+        disableGraphIngestionTemporarily('python_ingest_route_missing', GRAPH_INGEST_ROUTE_MISSING_BACKOFF_MS);
+      }
       console.warn(`[graphIngest] Python /ingest returned ${resp.status}: ${msg.slice(0, 200)}`);
       return null;
     }
@@ -219,6 +241,21 @@ export async function runGraphIngestion(
   input: GraphIngestionInput,
 ): Promise<GraphIngestionResult> {
   const startMs = new Date().getTime();
+
+  if (shouldSkipGraphIngestion()) {
+    if (graphIngestDisableReason && nowMs() - lastGraphIngestDisabledLogAt >= GRAPH_INGEST_DISABLED_LOG_INTERVAL_MS) {
+      lastGraphIngestDisabledLogAt = nowMs();
+      console.warn(`[graphIngest] skipped (${graphIngestDisableReason}) until ${new Date(graphIngestDisabledUntilMs).toISOString()}`);
+    }
+    return {
+      scanId: input.scanId || 'graph-ingestion-disabled',
+      entityCount: 0,
+      claimCount: 0,
+      edgesGenerated: 0,
+      durationMs: new Date().getTime() - startMs,
+    };
+  }
+
   const pool = getPool();
   const client = await pool.connect();
 

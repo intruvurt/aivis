@@ -1,4 +1,10 @@
 import apiFetch from '../utils/api';
+import { useAuthStore } from '../stores/authStore';
+
+function hasAuthenticatedSessionSignal(): boolean {
+  const auth = useAuthStore.getState();
+  return Boolean(auth.token || (auth.isAuthenticated && auth.user));
+}
 
 export type GrowthBrainEventType =
   | 'page_land'
@@ -45,6 +51,8 @@ export async function emitGrowthBrainEvent(params: {
   metadata?: Record<string, unknown>;
   dedupeSessionKey?: string;
 }): Promise<void> {
+  if (!hasAuthenticatedSessionSignal()) return;
+
   const dedupeKey = params.dedupeSessionKey?.trim();
   if (dedupeKey && typeof window !== 'undefined') {
     try {

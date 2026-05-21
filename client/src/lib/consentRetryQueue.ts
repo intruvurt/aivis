@@ -69,7 +69,7 @@ function scheduleNextAttemptMs(attempts: number): number {
 
 function hasAuthSignal(): boolean {
   const auth = useAuthStore.getState();
-  return Boolean(auth.isAuthenticated || auth.token || auth.user);
+  return Boolean(auth.token || (auth.isAuthenticated && auth.user));
 }
 
 function enqueue(payload: QueueItem['payload']): void {
@@ -96,6 +96,9 @@ function enqueue(payload: QueueItem['payload']): void {
 }
 
 async function postConsent(payload: QueueItem['payload']): Promise<void> {
+  if (!hasAuthSignal()) {
+    throw new Error('AUTH_REQUIRED');
+  }
   await upsertConsentRecord(payload);
 }
 

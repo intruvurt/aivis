@@ -39,7 +39,10 @@ const PROTECTION_MARKERS = [
 describe('route protection matrix', () => {
     it('enforces global /api protection middleware at server entrypoint', () => {
         const serverContent = fs.readFileSync(SERVER_ENTRY, 'utf8');
-        expect(serverContent).toContain('app.use("/api", enforceApiProtection);');
+        const globalApiProtectionMounts =
+            serverContent.match(/app\.use\(["']\/api["'],\s*enforceApiProtection\);/g) || [];
+
+        expect(globalApiProtectionMounts).toHaveLength(1);
     });
 
     it('requires protection markers or explicit public allowlist per route module', () => {

@@ -305,7 +305,6 @@ import {
   analyzeRequestSchema,
   sendHtmlWithNonce,
 } from "./middleware/securityMiddleware.js";
-import { enforceApiProtection } from "./middleware/apiProtection.js";
 import {
   createOrRefreshPublicReportLink,
   resolvePublicReportReference,
@@ -2557,8 +2556,6 @@ app.use(
 );
 
 validateRuntimeEnvironment({ failFast: IS_PRODUCTION });
-
-app.use('/api', enforceApiProtection);
 
 // Apply API rate limiter in production
 if (IS_PRODUCTION) app.use("/api", apiLimiter);

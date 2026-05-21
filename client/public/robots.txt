@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-05-20 — 429 public routes
+# Auto-generated 2026-05-21 — 433 public routes
 
 User-agent: *
 Allow: /
@@ -126,6 +126,7 @@ Allow: /system-status-pipeline
 Allow: /team
 Allow: /terms
 Allow: /triple-check-methodology
+Allow: /trust
 Allow: /trust-vectors-audit
 Allow: /verify-license
 Allow: /visibility-ledger
@@ -173,6 +174,7 @@ Allow: /blog/aeo/mention-juice-score-source-credibility-ai-visibility-2026
 Allow: /blog/aeo/sonar-benchmark-2026-citation-velocity-across-industries
 Allow: /blog/aeo/ten-ways-to-get-cited-by-ai-systems
 Allow: /blog/aeo/the-quiet-shift-why-websites-now-need-to-be-read-by-ai
+Allow: /blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform
 Allow: /blog/aeo/why-ai-doesnt-cite-websites
 Allow: /blog/aeo/your-website-can-rank-and-still-disappear
 Allow: /blog/aeo/your-website-is-not-competing-for-clicks-anymore
@@ -204,6 +206,7 @@ Allow: /blog/implementation/scheduled-rescans-and-autopilot-monitoring-set-it-an
 Allow: /blog/implementation/stop-optimizing-for-keywords-start-engineering-for-entities
 Allow: /blog/implementation/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing
 Allow: /blog/implementation/team-workspaces-how-aivis-handles-multi-client-agency-operations
+Allow: /blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering
 Allow: /blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved
 Allow: /blog/playbook/authority-first-social-operating-set-for-ai-citation-teams
 Allow: /blog/seo/why-traditional-seo-tactics-fail-for-ai-visibility
@@ -224,6 +227,7 @@ Allow: /blog/strategy/google-search-console-2026-what-actually-matters-now
 Allow: /blog/strategy/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer
 Allow: /blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage
 Allow: /blog/strategy/reverse-engineering-competitors-decompile-ghost-audit-simulate
+Allow: /blog/strategy/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality
 Allow: /blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era
 Allow: /blog/strategy/the-old-saas-model-was-simple
 Allow: /blog/strategy/when-ai-speaks-are-you-inside-the-answer
@@ -474,7 +478,6 @@ Disallow: /settings
 Disallow: /verify-email
 
 # Sub-sitemaps (for large-scale URL discovery):
-Sitemap: https://aivis.biz/sitemap.xml
 Sitemap: https://aivis.biz/sitemap-index.xml
 Sitemap: https://aivis.biz/sitemap-core.xml
 Sitemap: https://aivis.biz/sitemap-blogs.xml

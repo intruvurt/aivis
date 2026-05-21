@@ -166,44 +166,6 @@ const AUTHORITY_CHECKPOINTS = [
   'External trust references to schema and model-provider documentation used by content teams.',
 ] as const;
 
-const HOMEPAGE_EVIDENCE_MEDIA = [
-  {
-    src: '/images/evidence/evidence-01.jpg',
-    alt: 'AiVIS Cite Ledger citation audit interface showing entity detection and AI citation state for a scanned URL, with color-coded citation presence indicators across ChatGPT, Perplexity, and Gemini.',
-    title: 'Citation audit — entity detection',
-  },
-  {
-    src: '/images/evidence/evidence-02.jpg',
-    alt: 'A modern UI/UX mockup on a light grid background titled "Ai Search Visibility and Citation Readiness." At the top is a search bar interface with a magnifying glass icon and placeholder text "Ai Search Visibility," next to a black button labeled "Citation Readiness." Below are four feature bullets with icons: a green checkmark for "Ensures content is optimized for AI search engines," a document icon for "Generates structured data for citations," a red alarm clock for "Tracks citation usage over time," and a globe icon for "Monitors global citation trends." Two side-by-side white panels follow: the left titled "Evidence-Backed Registry" with a bar chart icon, listing "Maintains a verifiable record of all citations" and "Supports audit trails for content provenance"; the right titled "AI Interpretation Verification" with a blue shield icon, listing "Validates AI-generated interpretations" and "Ensures factual accuracy in outputs." At the bottom, a wider panel titled "Deterministic Semantic Telemetry" with a blue interconnected nodes icon lists "Tracks semantic relationships" and "Provides real-time semantic insights." The overall design is professional, minimal, and promotional for an AI citation and visibility platform.',
-    title: 'Evidence model reference',
-  },
-  {
-    src: '/images/evidence/evidence-03.jpg',
-    alt: 'AiVIS Cite Ledger scoring breakdown showing the seven-dimension CITE LEDGER model with weighted scores for schema, content depth, technical trust, meta tags, AI readability, heading structure, and security.',
-    title: 'Seven-dimension scoring model',
-  },
-  {
-    src: '/images/evidence/evidence-04.jpg',
-    alt: 'AiVIS remediation workflow output showing gap analysis results with ranked fix recommendations tied to specific citation evidence and structured schema corrections.',
-    title: 'Gap → Evidence → Fix workflow',
-  },
-  {
-    src: '/images/evidence/evidence-05.jpg',
-    alt: 'AiVIS Cite Ledger query expansion panel showing generated AI-style queries derived from the scanned URL, with citation test results per query across multiple AI answer engines.',
-    title: 'Query expansion and citation testing',
-  },
-  {
-    src: '/images/evidence/evidence-06.jpg',
-    alt: 'AiVIS competitor citation gap chart comparing citation presence of a target domain against tracked competitor domains across AI answer engine categories.',
-    title: 'Competitor citation gap analysis',
-  },
-  {
-    src: '/images/evidence/evidence-07.jpg',
-    alt: 'AiVIS visibility ledger audit trail showing immutable citation records with scan IDs, model identifiers, citation states, and timestamp metadata for a completed audit cycle.',
-    title: 'Immutable citation ledger record',
-  },
-] as const;
-
 const HOMEPAGE_PROOF_SECTIONS = [
   {
     title:
@@ -1633,64 +1595,6 @@ const Landing = () => {
                       <span className="forensic-chip">Diagnose: Why AI skips your content</span>
                       <span className="forensic-chip">Evidence: What we found</span>
                       <span className="forensic-chip">Fix: Exactly what to change</span>
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      maxWidth: 1080,
-                      margin: '0 auto var(--space-6)',
-                      padding: '0 var(--space-2)',
-                    }}
-                  >
-                    <h3
-                      style={{
-                        fontSize: 'var(--text-lg)',
-                        fontWeight: 'var(--fw-medium)',
-                        color: 'var(--text-primary)',
-                        marginBottom: 'var(--space-2)',
-                        textAlign: 'center',
-                      }}
-                    >
-                      Evidence model reference
-                    </h3>
-                    <p
-                      style={{
-                        fontSize: 'var(--text-sm)',
-                        color: 'var(--text-secondary)',
-                        marginBottom: 'var(--space-4)',
-                        textAlign: 'center',
-                      }}
-                    >
-                      Flow chart reference used in the audit narrative and remediation workflow.
-                    </p>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                        gap: 'var(--space-3)',
-                      }}
-                    >
-                      {HOMEPAGE_EVIDENCE_MEDIA.map((item) => (
-                        <figure
-                          key={item.src}
-                          className="dt-card"
-                          style={{ padding: 'var(--space-2)' }}
-                        >
-                          <img
-                            src={item.src}
-                            alt={item.alt}
-                            loading="lazy"
-                            decoding="async"
-                            style={{ width: '100%', borderRadius: 10, display: 'block' }}
-                          />
-                          <figcaption
-                            className="dt-caption"
-                            style={{ marginTop: 'var(--space-2)', textAlign: 'center' }}
-                          >
-                            {item.title}
-                          </figcaption>
-                        </figure>
-                      ))}
                     </div>
                   </div>
                   <div

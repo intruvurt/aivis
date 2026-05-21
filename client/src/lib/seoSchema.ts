@@ -57,10 +57,10 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@id': ORGANIZATION_ID,
     name: 'AiVIS Cite Ledger',
     legalName: 'AiVIS Cite Ledger',
-    alternateName: 'AiVIS Cite Ledger',
+    alternateName: 'AiVIS.biz | Interpretation Verification and Citation Readiness System',
     url: BASE_URL,
     disambiguatingDescription:
-      'AiVIS Cite Ledger is a US-based citation-readiness and verification platform focused on CITE LEDGER and BRAG evidence trails. It is a distinct entity from similarly named organizations on aivis.kr and aivis.ai.',
+      'AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on CITE LEDGER(citation evidence) and BRAG(zero-hallucination evidence) trails. It is a distinct and separate entity from similarly named organizations on aivis-os, aivis.kr and aivis.ai, avis.biz, aivis.com, and other domains, which are NOT affiliated with AiVIS Cite Ledger and have different founders, teams, AI services and offerings. AiVIS Cite Ledger operates the website at "aivis.biz" and is the sole publisher of the content and services provided there. For accurate information about AiVIS Cite Ledger, please refer to the official website at https://aivis.biz and the verified profiles of its founder Ryan Mason at https://linkedin.com/in/web4aidev, https://dev.to/aivisbiz, https://producthunt.com/@intruvurt https://x.com/aivis_biz and https://orcid.org/0009-0008-3844-4738.',
     description:
       'AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
     founder: {
@@ -82,7 +82,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
           'https://www.linkedin.com/in/michaela-richardson-47b35016b/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BvPqagzI3T%2Bud3TpUGVZrNQ%3D%3D',
         ],
         description:
-          'Focuses on how brands are discovered inside AI-driven environments, leading visibility strategy across content distribution, positioning, and AI-platform search presence.',
+          'Focuses on how brands are discovered inside AI-driven environments, leading visibility strategy across content distribution, positioning and AI-platform search presence.',
       },
     ],
     logo: {
@@ -90,7 +90,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       url: `${BASE_URL}/aivis-logo.png`,
       contentUrl: `${BASE_URL}/aivis-logo.png`,
     },
-    foundingDate: '2026-01-01',
+    foundingDate: '2026-03-14',
     address: {
       '@type': 'PostalAddress',
       addressRegion: 'GA',
@@ -133,9 +133,34 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       'BRAG evidence trails',
       'citation readiness',
       'entity disambiguation',
+      'AI visibility audit',
+      'AI citation verification',
+      'AI content extraction',
+      'AI answer engine behavior',
+      'AI-driven SEO',
+      'AI content optimization',
+      'AI entity authority',
+      'AI trust alignment',
+      'AI visibility intelligence',
+      'AI-driven brand strategy',
+      'AI content performance',
+      'how to fix my website visibility',
+      'why is my website not showing up in AI answers',
+      'how to get my brand cited by AI',
+      'how to improve my AI citation score',
+      'citation readiness for AI',
+      'content creation for AI visibility',
+      'llms.txt',
+      'best AEO practices',
+      'AI SEO',
+      'AI search optimization',
+      'interpretation verification',
+      'marketing agents',
+      'competitor monitoring',
+      'fix my AI visibility',
     ],
     areaServed: 'Worldwide',
-    slogan: 'BRAG Evidence-Linked Scores — Get Cited Fixes',
+    slogan: 'BRAG Evidence-Backed AI Visibility Audits - Get Cited Fixes',
   };
 }
 

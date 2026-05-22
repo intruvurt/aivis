@@ -116,7 +116,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
   // Category grades (max 6)
   const categories = (result.category_grades || []).slice(0, 6);
 
-  // Build issue rows - prefer evidence_fix_plan, fall back to recommendations
+  // Build issue rows from evidence-backed issues only.
   const issueRows: Array<{
     id: string;
     severity: string;
@@ -126,28 +126,22 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
     lift?: string;
     evidenceIds: string[];
     evidenceExcerpt?: string;
-  }> =
-    result.evidence_fix_plan?.issues.length
-      ? result.evidence_fix_plan.issues.map((iss) => ({
-          id: iss.id,
-          severity: iss.severity as string,
-          title: iss.finding,
-          description: iss.finding,
-          fix: iss.actual_fix,
-          lift: undefined,
-          evidenceIds: Array.isArray(iss.evidence_ids) ? iss.evidence_ids : [],
-          evidenceExcerpt: iss.evidence_excerpt,
-        }))
-      : (result.recommendations || []).map((rec, i) => ({
-          id: `rec-${i}`,
-          severity: rec.priority || "medium",
-          title: rec.title || `Issue ${i + 1}`,
-          description: rec.description || rec.impact || "",
-          fix: rec.implementation || "",
-          lift: undefined,
-          evidenceIds: Array.isArray(rec.evidence_ids) ? rec.evidence_ids : [],
-          evidenceExcerpt: undefined,
-        }));
+  }> = (result.evidence_fix_plan?.issues || [])
+    .map((iss) => ({
+      id: iss.id,
+      severity: iss.severity as string,
+      title: iss.finding,
+      description: iss.finding,
+      fix: iss.actual_fix,
+      lift: undefined,
+      evidenceIds: Array.isArray(iss.evidence_ids) ? iss.evidence_ids : [],
+      evidenceExcerpt: iss.evidence_excerpt,
+    }))
+    .filter((issue) => issue.evidenceIds.length > 0);
+
+  const evidenceBackedRecommendations = (result.recommendations || []).filter(
+    (rec) => Array.isArray(rec.evidence_ids) && rec.evidence_ids.length > 0,
+  );
 
   const visibleIssues = showAllIssues ? issueRows : issueRows.slice(0, 8);
 
@@ -451,7 +445,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold tracking-tight text-white">Evidence-Backed Fixes</h2>
-                <p className="mt-1 text-sm text-white/52">Each recommendation is tied to BRAG evidence or marked advisory when evidence links are absent.</p>
+                <p className="mt-1 text-sm text-white/52">Only recommendations with linked BRAG evidence are shown.</p>
               </div>
               {hasAlignment && (
                 <button
@@ -463,7 +457,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
                 </button>
               )}
             </div>
-            <RecommendationList recommendations={result.recommendations} tier={normalizedTier} />
+            <RecommendationList recommendations={evidenceBackedRecommendations} tier={normalizedTier} />
           </section>
         )}
 

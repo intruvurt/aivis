@@ -614,6 +614,20 @@ export async function runScan(
     const startMs = new Date().getTime();
     const runtimeScanId = String(options?.scanId || '').trim();
 
+    const rawEmit = emit;
+    emit = (event: ScanEvent) => {
+        rawEmit(event);
+        if (event.type === 'PIPELINE_STAGE') {
+            rawEmit({
+                type: 'scan:progress',
+                step: String(event.stage),
+                percent: Math.round(Math.max(0, Math.min(1, Number(event.progress || 0))) * 100),
+                stage: event.stage,
+                timestamp: Number(event.timestamp || new Date().getTime()),
+            });
+        }
+    };
+
     const emitIssueAdd = (issue: {
         id: string;
         fingerprint: string;
@@ -647,7 +661,7 @@ export async function runScan(
     };
 
     const emitScoreUpdate = (
-        layer: 'crawl' | 'semantic' | 'authority',
+        layer: 'crawl' | 'semantic' | 'authority' | 'interpretation',
         value: number,
         citeRefs: string[],
     ) => {
@@ -661,6 +675,7 @@ export async function runScan(
                 crawl: enforcedRefs,
                 semantic: enforcedRefs,
                 authority: enforcedRefs,
+                interpretation: enforcedRefs,
             },
         });
     };
@@ -1136,10 +1151,12 @@ export async function runScan(
         crawl: avgScore(CRAWL_CATEGORIES, catMap),
         semantic: avgScore(SEMANTIC_CATEGORIES, catMap),
         authority: avgScore(AUTHORITY_CATEGORIES, catMap),
+        interpretation: Math.round((avgScore(SEMANTIC_CATEGORIES, catMap) + avgScore(AUTHORITY_CATEGORIES, catMap)) / 2),
     };
     emitScoreUpdate('crawl', layerScores.crawl, scoreRefs);
     emitScoreUpdate('semantic', layerScores.semantic, scoreRefs);
     emitScoreUpdate('authority', layerScores.authority, scoreRefs);
+    emitScoreUpdate('interpretation', layerScores.interpretation, scoreRefs);
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'scoring',

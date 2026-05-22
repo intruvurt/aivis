@@ -24,6 +24,7 @@ const REQUIRED_ENV_VARS_FULL = [
 type HarnessMode = 'full' | 'read-only';
 
 const requiredLowercaseEvents = ['cite:add', 'score:update', 'issue:add', 'fix:add'];
+const phaseRecords: Array<{ phase: string; status: 'PASS' | 'FAIL'; detail?: string }> = [];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,6 +38,12 @@ function assertOrThrow(condition: unknown, message: string): asserts condition {
   if (!condition) {
     fail(message);
   }
+}
+
+function emitPhase(phase: string, status: 'PASS' | 'FAIL', detail?: string): void {
+  const record = { phase, status, ...(detail ? { detail } : {}) };
+  phaseRecords.push(record);
+  process.stdout.write(`HARNESS_PHASE ${JSON.stringify(record)}\n`);
 }
 
 async function sleep(ms: number): Promise<void> {
@@ -223,11 +230,11 @@ async function assertGraphAndRegistryContracts(auditId: string): Promise<void> {
 function assertStreamContracts(events: ScanEvent[]): void {
   const hasCiteAdd = events.some((event) => event.type === 'cite:add');
   const hasScoreUpdate = events.some((event) => event.type === 'score:update');
-  const hasProgress = events.some((event) => event.type === 'PIPELINE_STAGE');
+  const hasProgress = events.some((event) => event.type === 'scan:progress');
 
   assertOrThrow(hasCiteAdd, 'stream contract violation: cite:add event missing');
   assertOrThrow(hasScoreUpdate, 'stream contract violation: score:update event missing');
-  assertOrThrow(hasProgress, 'stream contract violation: pipeline progress events missing');
+  assertOrThrow(hasProgress, 'stream contract violation: scan:progress event missing');
 
   for (const event of events) {
     if (event.type === 'score:update') {
@@ -277,8 +284,10 @@ async function assertReadOnlySchemaContracts(): Promise<void> {
 }
 
 async function runReadOnlyHarness(): Promise<void> {
+  emitPhase('readonly:init', 'PASS', 'started read-only verification mode');
   console.log('[runtime-harness] read-only mode: validating stream and contract schema...');
   await assertReadOnlySchemaContracts();
+  emitPhase('readonly:static-contracts', 'PASS', 'stream and schema contracts present in source');
 
   const runLiveScan = String(process.env.HARNESS_READONLY_LIVE_SCAN || '0').trim() === '1';
   if (runLiveScan) {
@@ -289,15 +298,19 @@ async function runReadOnlyHarness(): Promise<void> {
       streamEvents.push(event);
     }, { scanId: `runtime_harness_readonly_stream_${randomUUID()}` });
     assertStreamContracts(streamEvents);
+    emitPhase('readonly:live-stream', 'PASS', `validated ${streamEvents.length} stream events`);
   }
 
+  emitPhase('readonly:complete', 'PASS', 'read-only verification completed');
   console.log('[runtime-harness] PASS — read-only stream/contract checks validated');
 }
 
 async function runFullHarness(): Promise<void> {
+  emitPhase('full:init', 'PASS', 'started full runtime verification mode');
   for (const envName of REQUIRED_ENV_VARS_FULL) {
     getRequiredEnv(envName);
   }
+  emitPhase('full:env', 'PASS', 'required environment variables detected');
 
   const targetUrl = String(process.env.HARNESS_TARGET_URL || 'https://example.com').trim();
   const targetTier = String(process.env.HARNESS_TIER || 'signal').trim().toLowerCase();
@@ -305,12 +318,15 @@ async function runFullHarness(): Promise<void> {
 
   console.log('[runtime-harness] running migrations...');
   await runMigrations();
+  emitPhase('full:migrations', 'PASS', 'migrations executed');
 
   console.log('[runtime-harness] seeding harness user/workspace...');
   const { userId, workspaceId } = await seedHarnessIdentity(targetTier);
+  emitPhase('full:identity', 'PASS', 'harness identity seeded');
 
   console.log('[runtime-harness] starting in-process audit worker loop...');
   startAuditWorkerLoop();
+  emitPhase('full:worker', 'PASS', 'worker loop started');
 
   console.log('[runtime-harness] enqueueing audit queue job...');
   const jobId = await enqueueAuditJob({
@@ -328,6 +344,7 @@ async function runFullHarness(): Promise<void> {
 
   const completedJob = await waitForAuditJobCompletion(jobId, timeoutMs);
   assertOrThrow(completedJob.state === 'completed', `queue job failed: ${completedJob.error || 'unknown error'}`);
+  emitPhase('full:queue-job', 'PASS', `queue job ${jobId} completed`);
 
   const pool = getPool();
   const normalizedUrl = normalizeTrackedUrl(targetUrl);
@@ -344,12 +361,17 @@ async function runFullHarness(): Promise<void> {
 
   const auditId = String(auditRow.rows[0]?.id || '');
   assertOrThrow(auditId, 'completed queue job did not persist an audit row');
+  emitPhase('full:audit-persist', 'PASS', `audit row ${auditId} persisted`);
 
   console.log(`[runtime-harness] validating persisted contracts for audit ${auditId}...`);
   await assertNoFallbackOrSimulated(auditId);
+  emitPhase('full:no-fallback', 'PASS', 'no fallback/simulated output detected');
   await assertScoreLineage(auditId);
+  emitPhase('full:score-lineage', 'PASS', 'score lineage refs validated');
   await assertLedgerImmutability(auditId);
+  emitPhase('full:ledger-immutability', 'PASS', 'ledger immutability enforced');
   await assertGraphAndRegistryContracts(auditId);
+  emitPhase('full:graph-registry', 'PASS', 'graph and registry contracts validated');
 
   console.log('[runtime-harness] validating streaming event schema with live runScan...');
   const streamEvents: ScanEvent[] = [];
@@ -357,7 +379,9 @@ async function runFullHarness(): Promise<void> {
     streamEvents.push(event);
   }, { scanId: `runtime_harness_stream_${randomUUID()}` });
   assertStreamContracts(streamEvents);
+  emitPhase('full:stream-contracts', 'PASS', `validated ${streamEvents.length} stream events`);
 
+  emitPhase('full:complete', 'PASS', 'full runtime verification completed');
   console.log('[runtime-harness] PASS — runtime contracts validated end-to-end');
 }
 
@@ -372,9 +396,18 @@ async function main(): Promise<void> {
 
 main()
   .then(() => {
+    if (phaseRecords.length === 0) {
+      process.stderr.write('HARNESS_FAIL {"reason":"missing_phase_output"}\n');
+      process.exit(1);
+      return;
+    }
+    process.stdout.write(`HARNESS_SUMMARY ${JSON.stringify({ status: 'PASS', phaseCount: phaseRecords.length })}\n`);
     process.exit(0);
   })
   .catch((err) => {
+    const detail = err instanceof Error ? err.message : String(err);
+    emitPhase('harness:error', 'FAIL', detail);
+    process.stderr.write(`HARNESS_SUMMARY ${JSON.stringify({ status: 'FAIL', phaseCount: phaseRecords.length, error: detail })}\n`);
     console.error('[runtime-harness] FAIL:', err instanceof Error ? err.message : err);
     process.exit(1);
   });

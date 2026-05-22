@@ -11,7 +11,7 @@ import { API_URL } from '../config';
 import type { CiteEntry } from '@shared/types';
 
 interface StreamMessage {
-  type: 'cite:add' | 'score:update' | 'issue:add' | 'fix:add' | 'error' | 'complete';
+  type: 'cite:add' | 'score:update' | 'issue:add' | 'fix:add' | 'scan:progress' | 'error' | 'complete';
   payload?: unknown;
 }
 
@@ -179,6 +179,10 @@ export function useCiteLedgerStream(auditId: string | null) {
 
       case 'complete': {
         setStreaming(false);
+        break;
+      }
+
+      case 'scan:progress': {
         break;
       }
 

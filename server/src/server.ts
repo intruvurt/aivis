@@ -173,6 +173,7 @@ import {
 import {
   appendAuditEvent,
   createAuditSession,
+  getAuditSessionById,
 } from "./services/auditTraceSessionService.js";
 import { enqueueAuditJob } from "./infra/queues/auditQueue.js";
 import {
@@ -11091,6 +11092,81 @@ function appendTimelineEvent(requestId: string, event: ScanEvent): void {
   void appendScanEvent(requestId, entry.timeline_seq, event);
 }
 
+function timelineOwnerRedisKey(scanId: string): string {
+  return `timeline:owner:${scanId}`;
+}
+
+async function bindTimelineOwner(scanId: string, ownerUserId: string): Promise<void> {
+  const redis = getRedis();
+  if (!redis || !scanId || !ownerUserId) return;
+  const key = timelineOwnerRedisKey(scanId);
+  await redis.hset(key, "owner_user_id", ownerUserId, "bound_at", new Date().toISOString());
+  await redis.expire(key, 60 * 60 * 24 * 14);
+}
+
+async function resolveTimelineOwner(scanId: string): Promise<string | null> {
+  const live = auditProgress.get(scanId);
+  if (live?.owner_user_id) {
+    return String(live.owner_user_id);
+  }
+
+  const redis = getRedis();
+  if (redis) {
+    try {
+      const timelineMeta = await redis.hgetall(timelineOwnerRedisKey(scanId));
+      if (timelineMeta?.owner_user_id) {
+        return String(timelineMeta.owner_user_id);
+      }
+
+      const progressMeta = await redis.hgetall(`audit:progress:meta:${scanId}`);
+      if (progressMeta?.owner_user_id) {
+        return String(progressMeta.owner_user_id);
+      }
+    } catch {
+      // Non-fatal: fall through to DB/session lookup.
+    }
+  }
+
+  try {
+    const session = await getAuditSessionById(scanId);
+    if (session?.events?.length) {
+      const queuedPayload =
+        session.events.find((event) => event.event_type === "scan:queued")
+          ?.event_payload || null;
+      const ownerCandidate =
+        queuedPayload && typeof (queuedPayload as any).owner_user_id === "string"
+          ? String((queuedPayload as any).owner_user_id).trim()
+          : "";
+      if (ownerCandidate) {
+        await bindTimelineOwner(scanId, ownerCandidate).catch(() => undefined);
+        return ownerCandidate;
+      }
+    }
+  } catch {
+    // Keep ownership closed when identity cannot be resolved.
+  }
+
+  return null;
+}
+
+async function resolveAuthenticatedTimelineViewer(req: Request): Promise<string | null> {
+  const queryAuthToken =
+    typeof req.query.authToken === "string" ? req.query.authToken.trim() : "";
+  const token = getRequestAuthToken(req) || queryAuthToken;
+  if (!token) return null;
+
+  try {
+    const decoded = verifyUserToken(token);
+    const user = await getUserById(decoded.userId);
+    if (!user?.id || !user.is_verified) {
+      return null;
+    }
+    return String(user.id);
+  } catch {
+    return null;
+  }
+}
+
 function emitProgress(requestId: string, step: string, percent: number) {
   const entry = auditProgress.get(requestId);
   if (!entry) return;
@@ -11110,6 +11186,14 @@ function emitProgress(requestId: string, step: string, percent: number) {
   if (redisForPub) {
     redisForPub.publish(`audit:progress:channel:${requestId}`, data).catch(() => { });
   }
+
+  appendTimelineEvent(requestId, {
+    type: "scan:progress",
+    step,
+    percent: Math.max(0, Math.min(100, Number(percent))),
+    stage: mapProgressStepToTimelineStage(step),
+    timestamp: new Date().getTime(),
+  });
 
   appendTimelineEvent(requestId, {
     type: "PIPELINE_STAGE",
@@ -13749,9 +13833,28 @@ app.get(
   "/api/analyze/timeline/:scanId",
   ipRateLimit({ maxRequests: 90, windowMs: 3_600_000 }),
   async (req: Request, res: Response) => {
+    const viewerUserId = await resolveAuthenticatedTimelineViewer(req);
+    if (!viewerUserId) {
+      return res
+        .status(401)
+        .json({ error: "Authentication required", code: "NO_TOKEN" });
+    }
+
     const rawScanId = String(req.params.scanId || "").trim();
     if (!rawScanId) {
       return res.status(400).json({ error: "scanId is required" });
+    }
+
+    const ownerUserId = await resolveTimelineOwner(rawScanId);
+    if (!ownerUserId) {
+      return res
+        .status(404)
+        .json({ error: "scan timeline not found", code: "TIMELINE_NOT_FOUND" });
+    }
+    if (ownerUserId !== viewerUserId) {
+      return res
+        .status(403)
+        .json({ error: "Forbidden", code: "TIMELINE_FORBIDDEN" });
     }
 
     const limit = Math.max(
@@ -13773,9 +13876,28 @@ app.get(
   "/api/analyze/timeline/:scanId/stream",
   ipRateLimit({ maxRequests: 90, windowMs: 3_600_000 }),
   async (req: Request, res: Response) => {
+    const viewerUserId = await resolveAuthenticatedTimelineViewer(req);
+    if (!viewerUserId) {
+      return res
+        .status(401)
+        .json({ error: "Authentication required", code: "NO_TOKEN" });
+    }
+
     const rawScanId = String(req.params.scanId || "").trim();
     if (!rawScanId) {
       return res.status(400).json({ error: "scanId is required" });
+    }
+
+    const ownerUserId = await resolveTimelineOwner(rawScanId);
+    if (!ownerUserId) {
+      return res
+        .status(404)
+        .json({ error: "scan timeline not found", code: "TIMELINE_NOT_FOUND" });
+    }
+    if (ownerUserId !== viewerUserId) {
+      return res
+        .status(403)
+        .json({ error: "Forbidden", code: "TIMELINE_FORBIDDEN" });
     }
 
     const limit = Math.max(
@@ -13889,7 +14011,22 @@ app.get(
 
     const emit = (event: ScanEvent) => {
       if (streamClosed) return;
-      seq += 1;
+      const emitEnriched = (eventPayload: ScanEvent) => {
+        seq += 1;
+        const enriched = {
+          ...eventPayload,
+          scanId,
+          seq,
+        };
+
+        try {
+          res.write(`data: ${JSON.stringify(enriched)}\n\n`);
+        } catch {
+          streamClosed = true;
+          return;
+        }
+        void appendScanEvent(scanId, seq, eventPayload);
+      };
 
       if (event.type === "score:update" && event.layer === "semantic") {
         latestVisibilityScore = Number(event.value) || latestVisibilityScore;
@@ -13898,20 +14035,18 @@ app.get(
         citeCount += 1;
       }
 
-      const enriched = {
-        ...event,
-        scanId,
-        seq,
-      };
-
-      try {
-        res.write(`data: ${JSON.stringify(enriched)}\n\n`);
-      } catch {
-        // Socket was destroyed after streamClosed check — mark closed and bail.
-        streamClosed = true;
-        return;
+      if (event.type === "PIPELINE_STAGE") {
+        emitEnriched({
+          type: "scan:progress",
+          step: String(event.stage),
+          percent: Math.round(Math.max(0, Math.min(1, Number(event.progress || 0))) * 100),
+          stage: event.stage,
+          timestamp: Number(event.timestamp || new Date().getTime()),
+        });
+        if (streamClosed) return;
       }
-      void appendScanEvent(scanId, seq, event);
+
+      emitEnriched(event);
     };
 
     // Keep-alive heartbeat — prevents Cloudflare/Railway proxy from closing
@@ -14150,6 +14285,7 @@ app.post(
         _analyzeMetaRedis.hset(_analyzeMetaKey, 'owner_user_id', ownerUserId).catch(() => { });
         _analyzeMetaRedis.expire(_analyzeMetaKey, 1800).catch(() => { });
       }
+      await bindTimelineOwner(requestId, ownerUserId).catch(() => undefined);
       res.setHeader("X-Audit-Request-Id", requestId);
 
       // Deterministic ledger context — serialises all writes for this trace.
@@ -14224,8 +14360,10 @@ app.post(
             request_id: requestId,
             mode: "async",
             target_url: targetUrl,
+            owner_user_id: ownerUserId,
           },
         });
+        await bindTimelineOwner(queuedSession.id, ownerUserId).catch(() => undefined);
 
         const jobId = await enqueueAuditJob({
           url: targetUrl,
@@ -14287,6 +14425,9 @@ app.post(
       const normalizedRequestTier = uiTierFromCanonical(
         (userTier || "observer") as CanonicalTier | LegacyTier,
       );
+      const strictNoDegradedOutput =
+        process.env.NODE_ENV === "production" ||
+        parseBooleanFlag((req.body as any)?.strictNoDegradedOutput);
       const forceRefreshRequested =
         parseBooleanFlag((req.body as any)?.forceRefresh) ||
         parseBooleanFlag(req.query.force);
@@ -14398,7 +14539,7 @@ app.post(
       const cacheKey = `${targetUrl}::tier:${normalizedRequestTier}`;
       const cacheStart = new Date().getTime();
       const cached =
-        forceRefresh || hasFindabilityGoals || requireLiveAi
+        forceRefresh || hasFindabilityGoals || requireLiveAi || strictNoDegradedOutput
           ? null
           : await AnalysisCacheService.get(cacheKey);
       console.log(
@@ -14592,12 +14733,20 @@ app.post(
           wordCount: Number((scraped?.data as any)?.wordCount ?? 0) || undefined,
         }));
       } catch (scrapeErr: any) {
-        if (requireLiveAi) {
+        if (strictNoDegradedOutput || requireLiveAi) {
           if (!STRICT_LIVE_SOFT_FAIL_ENABLED) {
             return res.status(503).json({
               error:
                 "Live crawl failed. Demo strict mode requires successful live crawl + AI analysis. Retry on a crawlable URL.",
               code: "LIVE_CRAWL_REQUIRED",
+              request_id: requestId,
+            });
+          }
+          if (strictNoDegradedOutput) {
+            return res.status(503).json({
+              error:
+                "Strict production mode rejected degraded crawl output. Retry with a crawlable URL or resolve source-site blocking.",
+              code: "STRICT_CRAWL_REQUIRED",
               request_id: requestId,
             });
           }
@@ -16118,12 +16267,21 @@ For each recommendation:
         scrapeWarning = aiFallbackWarning;
       }
 
-      if (requireLiveAi && aiFallbackWarning) {
+      if ((strictNoDegradedOutput || requireLiveAi) && aiFallbackWarning) {
         if (!STRICT_LIVE_SOFT_FAIL_ENABLED) {
           return res.status(503).json({
             error:
               "Strict live mode rejected provider-incomplete scoring output. Retry when AI providers are healthy for full live pipeline execution.",
             code: "LIVE_AI_PIPELINE_REQUIRED",
+            request_id: requestId,
+            provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
+          });
+        }
+        if (strictNoDegradedOutput) {
+          return res.status(503).json({
+            error:
+              "Strict production mode rejected provider-incomplete deterministic output. Retry when provider-backed scoring is healthy.",
+            code: "STRICT_PROVIDER_PIPELINE_REQUIRED",
             request_id: requestId,
             provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
           });

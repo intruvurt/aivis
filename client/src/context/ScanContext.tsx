@@ -190,6 +190,28 @@ export function ScanProvider({ children }: { children: ReactNode }) {
           const tap = useDebugStore.getState();
           const currentSeq = ++sseSeq;
 
+          if (raw.type === 'scan:progress') {
+            const mapped = PIPELINE_STAGE_MAP[raw.stage];
+            if (mapped) {
+              accumulatedRef.current.timeline.push({
+                stage: mapped,
+                timestamp: new Date().getTime(),
+                progress: Math.max(0, Math.min(1, Number(raw.percent || 0) / 100)),
+                sourceType: raw.type,
+              });
+              engine.ingest(sid, {
+                type: 'STAGE_UPDATE',
+                stage: mapped,
+                progress: Math.max(0, Math.min(1, Number(raw.percent || 0) / 100)),
+                data: { step: raw.step, percent: raw.percent },
+                sourceType: raw.type,
+              });
+              tap.tapEvent(raw, sid, currentSeq);
+              scheduleFlush(sid);
+            }
+            return;
+          }
+
           if (raw.type === 'PIPELINE_STAGE') {
             const mapped = PIPELINE_STAGE_MAP[raw.stage];
             if (mapped) {

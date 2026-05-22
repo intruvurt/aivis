@@ -3759,6 +3759,7 @@ export interface ScanSummary {
     crawl: number;
     semantic: number;
     authority: number;
+    interpretation: number;
   };
   cite_count: number;
   entity_count: number;
@@ -3857,6 +3858,13 @@ export type PipelineScanStage =
 export type ScanEvent =
   | { type: 'SCAN_STARTED'; url: string; ts: number }
   | {
+    type: 'scan:progress';
+    step: string;
+    percent: number;
+    stage: PipelineScanStage;
+    timestamp: number;
+  }
+  | {
     type: 'PIPELINE_STAGE';
     stage: PipelineScanStage;
     progress?: number;
@@ -3871,13 +3879,13 @@ export type ScanEvent =
   | { type: 'INTERPRETATION'; message: string; cite_ids: string[] }
   | { type: 'issue:add'; issue: { id: string; fingerprint: string; citeRefs: string[]; severity: 'critical' | 'high' | 'medium' | 'low'; category: string } }
   | { type: 'fix:add'; fix: { id: string; citeRefs: string[]; patch: string; targetPath: string; prUrl?: string } }
-  | { type: 'SCORE_UPDATED'; layer: 'crawl' | 'semantic' | 'authority'; value: number }
+  | { type: 'SCORE_UPDATED'; layer: 'crawl' | 'semantic' | 'authority' | 'interpretation'; value: number }
   | {
     type: 'score:update';
-    layer: 'crawl' | 'semantic' | 'authority';
+    layer: 'crawl' | 'semantic' | 'authority' | 'interpretation';
     value: number;
     citeRefs: string[];
-    refs: { crawl: string[]; semantic: string[]; authority: string[] };
+    refs: { crawl: string[]; semantic: string[]; authority: string[]; interpretation: string[] };
   }
   | { type: 'ERROR'; stage: string; message: string }
   | { type: 'SCAN_COMPLETED'; summary: ScanSummary };

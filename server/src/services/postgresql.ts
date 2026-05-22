@@ -6559,6 +6559,32 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_aee_url ON audit_evidence_entries(url, created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_aee_source ON audit_evidence_entries(source_type)`);
       _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_aee_ledger_hash ON audit_evidence_entries(ledger_hash)`);
+      _q(`
+      CREATE OR REPLACE FUNCTION block_audit_evidence_entries_mutation()
+      RETURNS trigger AS $$
+      BEGIN
+        IF COALESCE(current_setting('app.allow_ledger_mutation', true), 'off') = 'on' THEN
+          IF TG_OP = 'DELETE' THEN
+            RETURN OLD;
+          END IF;
+          RETURN NEW;
+        END IF;
+        RAISE EXCEPTION 'immutable audit evidence ledger: % is not allowed on %.%', TG_OP, TG_TABLE_SCHEMA, TG_TABLE_NAME;
+      END;
+      $$ LANGUAGE plpgsql
+      `);
+      _q(`DROP TRIGGER IF EXISTS trg_block_audit_evidence_entries_update ON audit_evidence_entries`);
+      _q(`DROP TRIGGER IF EXISTS trg_block_audit_evidence_entries_delete ON audit_evidence_entries`);
+      _q(`
+      CREATE TRIGGER trg_block_audit_evidence_entries_update
+      BEFORE UPDATE ON audit_evidence_entries
+      FOR EACH ROW EXECUTE FUNCTION block_audit_evidence_entries_mutation()
+      `);
+      _q(`
+      CREATE TRIGGER trg_block_audit_evidence_entries_delete
+      BEFORE DELETE ON audit_evidence_entries
+      FOR EACH ROW EXECUTE FUNCTION block_audit_evidence_entries_mutation()
+      `);
 
       // ── INGESTION PIPELINE LEDGER (migration 012) ───────────────────────
       _q(`

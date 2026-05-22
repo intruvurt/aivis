@@ -320,6 +320,30 @@ function resolvePublicShareUrl(sharePath?: string, token?: string): string {
   return `${baseOrigin}${normalizedPath}`;
 }
 
+function extractShareSlug(pathOrUrl?: string): string {
+  const raw = String(pathOrUrl || '').trim();
+  if (!raw) return '';
+  try {
+    const path = /^https?:\/\//i.test(raw) ? new URL(raw).pathname : raw;
+    const parts = path.split('/').filter(Boolean);
+    if (parts[0] === 'audits') return parts[1] || '';
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function buildCanonicalShareUrl(slug: string): string {
+  const baseOrigin = (
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : PUBLIC_APP_ORIGIN
+  ).replace(/\/$/, '');
+  const quarter = Math.floor(new Date().getMonth() / 3) + 1;
+  const period = `q${quarter}-${new Date().getFullYear()}`;
+  return `${baseOrigin}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(period)}`;
+}
+
 async function writeClipboardWithFallback(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     try {
@@ -2294,6 +2318,7 @@ export default function ReportsPage() {
 
       let payload: {
         token?: string;
+        slug?: string;
         share_path?: string;
         expires_at?: string;
         scan_label?: string;
@@ -2334,6 +2359,7 @@ export default function ReportsPage() {
 
         const parsedPayload = (await response.json().catch(() => null)) as {
           token?: string;
+          slug?: string;
           share_path?: string;
           expires_at?: string;
           scan_label?: string;
@@ -2354,8 +2380,11 @@ export default function ReportsPage() {
         throw new Error(lastError);
       }
 
+      const shareSlug = String(payload.slug || '').trim() || extractShareSlug(payload.share_path);
       const shareLink = attachEntityShareContext(
-        resolvePublicShareUrl(payload.share_path, payload.token),
+        shareSlug
+          ? buildCanonicalShareUrl(shareSlug)
+          : resolvePublicShareUrl(payload.share_path, payload.token),
         report
       );
 
@@ -2438,8 +2467,12 @@ export default function ReportsPage() {
         }
 
         if (freshPayload) {
+          const shareSlug =
+            String(freshPayload.slug || '').trim() || extractShareSlug(freshPayload.share_path);
           freshLink = attachEntityShareContext(
-            resolvePublicShareUrl(freshPayload.share_path, freshPayload.token),
+            shareSlug
+              ? buildCanonicalShareUrl(shareSlug)
+              : resolvePublicShareUrl(freshPayload.share_path, freshPayload.token),
             report
           );
           freshExpiresAt = freshPayload.expires_at;

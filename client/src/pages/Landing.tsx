@@ -28,7 +28,6 @@ import {
 } from '../homepage';
 import TopicClusterRail, { type TopicCluster } from '../components/TopicClusterRail';
 import ShareButtons from '../components/ShareButtons';
-import { HOMEPAGE_HERO_QUERY_ROTATION } from '../lib/longTailQueries';
 import {
   CITE_LEDGER_DIMENSIONS,
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
@@ -1605,7 +1604,7 @@ const Landing = () => {
                     <aside>
                       <div className="dt-card" style={{ padding: 'var(--space-4)' }}>
                         <p className="dt-section-label" style={{ marginBottom: 'var(--space-3)' }}>
-                          Live product view
+                          Real audit results snapshot
                         </p>
                         <img
                           src="/images/audit-intelligence-dashboard.svg"
@@ -1642,110 +1641,8 @@ const Landing = () => {
                       Get Free AI Visibility Audit
                     </a>
                     <Link to="/sample-report" className="dt-link hero-secondary-cta cta-border-highlight">
-                      View sample evidence packet
+                      View real sample audit report
                     </Link>
-                    <Link to="/methodology" className="dt-link hero-secondary-cta cta-border-highlight">
-                      See scoring methodology
-                    </Link>
-                  </div>
-                  <div
-                    className="dt-card"
-                    style={{
-                      maxWidth: 860,
-                      margin: '0 auto var(--space-6)',
-                      padding: 'var(--space-4)',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                      Explore the full citation stack
-                    </p>
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: '0.6rem',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Link
-                        to="/pricing"
-                        className="dt-link cta-border-highlight"
-                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
-                      >
-                        Compare tiers
-                      </Link>
-                      <Link
-                        to="/guide"
-                        className="dt-link cta-border-highlight"
-                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
-                      >
-                        Implementation guide
-                      </Link>
-                      <Link
-                        to="/faq"
-                        className="dt-link cta-border-highlight"
-                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
-                      >
-                        FAQ
-                      </Link>
-                      <Link
-                        to="/methodology"
-                        className="dt-link cta-border-highlight"
-                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
-                      >
-                        Scoring logic
-                      </Link>
-                      <Link
-                        to="/tools"
-                        className="dt-link cta-border-highlight"
-                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
-                      >
-                        Free tools
-                      </Link>
-                      <Link
-                        to="/blogs"
-                        className="dt-link cta-border-highlight"
-                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
-                      >
-                        Evidence blog
-                      </Link>
-                    </div>
-                  </div>
-                  <p
-                    style={{
-                      margin: '0 auto var(--space-6)',
-                      fontSize: 'var(--text-xs)',
-                      color: 'var(--text-secondary)',
-                      letterSpacing: '0.01em',
-                    }}
-                  >
-                    Trusted by indie founders shipping on Product Hunt and Indie Hackers.
-                  </p>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      justifyContent: 'center',
-                      gap: '0.5rem',
-                      maxWidth: 760,
-                      margin: '0 auto var(--space-7)',
-                    }}
-                  >
-                    {HOMEPAGE_HERO_QUERY_ROTATION.map((query) => (
-                      <span
-                        key={query}
-                        className="forensic-chip"
-                        style={{
-                          maxWidth: '100%',
-                          textTransform: 'none',
-                          letterSpacing: '0.01em',
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        "{query}"
-                      </span>
-                    ))}
                   </div>
                 </>
               )}
@@ -1884,138 +1781,6 @@ const Landing = () => {
                       <Link to="/sample-report" className="dt-link">
                         See a full sample report →
                       </Link>
-                    </div>
-                  </div>
-                  <div
-                    className="dt-card"
-                    style={{
-                      maxWidth: 760,
-                      width: '100%',
-                      textAlign: 'left',
-                      padding: 'var(--space-4)',
-                    }}
-                  >
-                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                      Founder note
-                    </p>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gap: 'var(--space-3)',
-                        gridTemplateColumns: '92px 1fr',
-                        alignItems: 'start',
-                      }}
-                    >
-                      <img
-                        src="/founder-preview.jpg"
-                        alt="Ryan Mason, founder of AiVIS Cite Ledger"
-                        loading="lazy"
-                        decoding="async"
-                        style={{
-                          width: 92,
-                          height: 92,
-                          borderRadius: '50%',
-                          objectFit: 'cover',
-                          border: '1px solid var(--border-default)',
-                        }}
-                      />
-                      <div>
-                        <p
-                          style={{
-                            marginBottom: 'var(--space-2)',
-                            color: 'var(--text-secondary)',
-                            fontSize: 'var(--text-sm)',
-                            lineHeight: 'var(--lh-sm)',
-                          }}
-                        >
-                          "I built AiVIS after watching solid content get ignored in AI answers.
-                          This 20-second clip explains the exact problem and what this product
-                          fixes."
-                        </p>
-                        <video
-                          controls
-                          preload="metadata"
-                          playsInline
-                          style={{
-                            width: '100%',
-                            borderRadius: 'var(--radius-md)',
-                            border: '1px solid var(--border-default)',
-                            background: 'var(--bg-subtle)',
-                          }}
-                        >
-                          <source
-                            src="/AiVIS-Visibility--Audits-Cite-Ledger.mp4"
-                            type="video/mp4"
-                          />
-                        </video>
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    className="dt-card"
-                    style={{
-                      maxWidth: 760,
-                      width: '100%',
-                      textAlign: 'left',
-                      padding: 'var(--space-4)',
-                    }}
-                  >
-                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                      Proof tile: before vs after
-                    </p>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                        gap: 'var(--space-3)',
-                      }}
-                    >
-                      <div
-                        style={{
-                          border: '1px solid var(--border-default)',
-                          borderRadius: 'var(--radius-md)',
-                          padding: 'var(--space-3)',
-                        }}
-                      >
-                        <p
-                          style={{
-                            marginBottom: 6,
-                            color: 'var(--text-tertiary)',
-                            fontSize: 'var(--text-xs)',
-                          }}
-                        >
-                          Before
-                        </p>
-                        <p style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
-                          Visibility score: 22/100
-                        </p>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>
-                          Citation share: 1 mention in 20 tracked prompts
-                        </p>
-                      </div>
-                      <div
-                        style={{
-                          border: '1px solid var(--border-default)',
-                          borderRadius: 'var(--radius-md)',
-                          padding: 'var(--space-3)',
-                        }}
-                      >
-                        <p
-                          style={{
-                            marginBottom: 6,
-                            color: 'var(--text-tertiary)',
-                            fontSize: 'var(--text-xs)',
-                          }}
-                        >
-                          After applying top fixes
-                        </p>
-                        <p style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
-                          Visibility score: 68/100 (+46)
-                        </p>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>
-                          Citation share: 9 mentions in 20 tracked prompts (+8)
-                        </p>
-                      </div>
                     </div>
                   </div>
                   <div

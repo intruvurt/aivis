@@ -618,7 +618,7 @@ export default function AboutPage() {
                       },
                       { label: 'X', href: 'https://twitter.com/aivis_biz' },
                       { label: 'TikTok', href: 'https://www.tiktok.com/@aivis_citeledger' },
-                      { label: 'Bluesky', href: 'https://bsky.app/profile/aivis.bsky.social' },
+                      { label: 'Bluesky', href: 'https://bsky.app/profile/intruvurt.bsky.social' },
                       { label: 'Medium', href: 'https://medium.com/@dobleduche' },
                       { label: 'Dev.to', href: 'https://dev.to/aivisbiz' },
                       { label: 'YouTube', href: 'https://www.youtube.com/@mediatechmele' },

@@ -748,7 +748,7 @@ For accurate references:
 
 ## Official profiles and founder publications
 
-- Bluesky: https://bsky.app/profile/aivis.bsky.social
+- Bluesky: https://bsky.app/profile/intruvurt.bsky.social
 - X: https://twitter.com/aivis_biz
 - ProductHunt: https://www.producthunt.com/@intruvurt
 - LinkedIn: https://linkedin.com/in/web4aidev

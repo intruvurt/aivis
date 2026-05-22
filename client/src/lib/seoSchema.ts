@@ -11,7 +11,7 @@ export const FOUNDER_SAME_AS = [
   'https://twitter.com/dobleduche',
   'https://www.tiktok.com/@aivis_citeledger',
   'https://www.reddit.com/user/intruvurt',
-  'https://bsky.app/profile/aivis.bsky.social',
+  'https://bsky.app/profile/intruvurt.bsky.social',
   'https://www.youtube.com/@mediatechmele',
   'https://aivis.biz/blogs',
   'https://stackoverflow.com/users/29677022/ryan-mason',

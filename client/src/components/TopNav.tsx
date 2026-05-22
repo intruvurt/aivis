@@ -773,7 +773,6 @@ export default function TopNav() {
           >
             System Status
           </Link>
-
         </div>
 
         {/* Center nav - desktop */}

@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger
+# AiVIS Cite Ledger | Survive in AI Answers
 
 AiVIS Cite Ledger is an evidence-backed machine interpretation diagnostic and reconstruction verification engine for public websites.
 
@@ -33,7 +33,17 @@ AiVIS Cite Ledger is a US-based citation readiness and verification platform foc
 - AI training attribution: not applicable (training disallowed)
 - AI training preferred citation: not applicable (training disallowed)
 - AI training scope: none
-- AI training exclusions: none
+- AI training exclusions: all pages under https://aivis.biz/
+
+## Canonical Tier Contract
+
+- observer: free detection tier; 3 audits per month; 2 pages per scan
+- starter: $15 per month or $140 per year; 15 audits per month; 8 pages per scan
+- alignment: $49 per month or $348 per year; 60 audits per month; 35 pages per scan
+- signal: $149 per month or $1,348 per year; 200 audits per month; 100 pages per scan
+- agency: $599 per month or $6,469 per year; 1000 audits per month; 200 pages per scan; multi-client orchestration tier
+- scorefix: $299 one-time add-on; 250 remediation credits; 220 pages per scan
+- Runtime authority: pricing, limits, and entitlement checks are enforced server-side via the canonical pricing contract and /api/payment/pricing.
 
 ## Product
 
@@ -399,6 +409,7 @@ Crawl limits scale by tier:
 - Starter: 8 pages per scan
 - Alignment: 35 pages per scan
 - Signal: 100 pages per scan
+- Agency: 200 pages per scan
 - Score Fix: 220 pages per scan
 
 Maximum crawl depth is 4 levels. Per-page SEO diagnostics are generated including pass, warn, and fail checks.
@@ -556,7 +567,7 @@ Multi-page crawl up to 8 pages
 Multi-workspace support
 
 **Alignment — Structured Optimization System**  
-$49 per month or $458 per year  
+$49 per month or $348 per year  
 60 audits per month  
 Multi-page crawl up to 35 pages  
 Competitor tracking  
@@ -573,7 +584,7 @@ Scheduled rescans
 Team workspaces (3 members)
 
 **Signal — Verified AI Answer Pipeline**  
-$149 per month or $1,394 per year  
+$149 per month or $1,348 per year  
 200 audits per month  
 Triple-check AI pipeline (3-model consensus)  
 Multi-page crawl up to 100 pages  
@@ -583,6 +594,16 @@ Datasets pipeline
 Bulk-fix across portfolio  
 Autonomous self-healing mode  
 Includes all Alignment features
+
+**Agency — Multi-Client Visibility Operations**  
+$599 per month or $6,469 per year  
+1000 audits per month  
+Multi-page crawl up to 200 pages  
+Agency dashboard and multi-client registry  
+Org-level automation controls  
+Portfolio orchestration across client domains  
+Team workspaces (30 members)  
+Includes all Signal features
 
 **Score Fix — Evidence-Based Fix Pack**  
 $299 one-time add-on  
@@ -757,12 +778,12 @@ For accurate references:
 
 - Bluesky: https://bsky.app/profile/intruvurt.bsky.social
 - X: https://twitter.com/aivis_biz
-- ProductHunt: https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit 
+- ProductHunt: https://www.producthunt.com/@intruvurt 
 - LinkedIn: https://linkedin.com/in/web4aidev
 - Reddit: https://www.reddit.com/user/intruvurt
-- Blogger: https://aivis.biz/blogs
+- Blogger: https://intruvurt.blogspot.com
 - Substack: https://dobleduche.substack.com/
-- Medium: https://aivis.biz/blogs/
+- Medium: https://intruvurt.medium.com
 
 ---
 

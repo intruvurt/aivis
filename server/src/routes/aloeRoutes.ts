@@ -343,11 +343,11 @@ router.get('/prompts/:id', async (req: Request, res: Response) => {
       },
       ai_response_snapshot: aiResponse
         ? {
-            text: aiResponse,
-            entity_highlighted: false,
-            competitor_mentions: competitors,
-            sources_extracted: safeParseArray(row.sources),
-          }
+          text: aiResponse,
+          entity_highlighted: false,
+          competitor_mentions: competitors,
+          sources_extracted: safeParseArray(row.sources),
+        }
         : null,
       competitor_content: competitors.map((name) => ({
         entity: name,

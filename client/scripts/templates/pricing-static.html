@@ -38,7 +38,7 @@
             "@id": "https://aivis.biz/pricing#webpage",
             "name": "AiVIS Cite Ledger Pricing | AI Visibility Audit Plans",
             "url": "https://aivis.biz/pricing",
-            "description": "AiVIS Cite Ledger plans: Observer free tier, Starter at $15/mo, Alignment at $49/mo, Signal at $149/mo, and Score Fix at $299 one-time. Multi-model AI validation and team reporting.",
+            "description": "AiVIS Cite Ledger plans: Observer free tier, Starter at $15/mo, Alignment at $49/mo, Signal at $149/mo, Agency at $599/mo, and Score Fix at $299 one-time. Multi-model AI validation and team reporting.",
             "isPartOf": { "@id": "https://aivis.biz/#website" },
             "about": { "@id": "https://aivis.biz/#software-application" },
             "publisher": { "@id": "https://aivis.biz/#organization" }
@@ -89,6 +89,15 @@
               },
               {
                 "@type": "Offer",
+                "name": "Agency",
+                "price": "599",
+                "priceCurrency": "USD",
+                "url": "https://aivis.biz/pricing",
+                "availability": "https://schema.org/InStock",
+                "priceValidUntil": "2027-12-31"
+              },
+              {
+                "@type": "Offer",
                 "name": "Score Fix",
                 "price": "299",
                 "priceCurrency": "USD",
@@ -112,10 +121,10 @@
               },
               {
                 "@type": "Question",
-                "name": "What is the difference between Observer, Starter, Alignment, and Signal?",
+                "name": "What is the difference between Observer, Starter, Alignment, Signal, and Agency?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Observer provides baseline scoring and findings. Starter adds implementation-ready recommendations, PDF export, and share links. Alignment adds multi-model validation, competitor context, and citation behavior testing. Signal adds API access, automation hooks, advanced entity tracing, and team-scale operations."
+                  "text": "Observer provides baseline scoring and findings. Starter adds implementation-ready recommendations, PDF export, and share links. Alignment adds multi-model validation, competitor context, and citation behavior testing. Signal adds API access, automation hooks, advanced entity tracing, and team-scale operations. Agency adds multi-client orchestration, agency dashboard controls, and higher execution limits."
                 }
               },
               {
@@ -342,8 +351,8 @@
     <main class="wrap">
       <h1>AiVIS Cite Ledger Pricing</h1>
       <p class="lead">
-        AiVIS Cite Ledger pricing is a feature-licensed visibility system. Every tier maps to executable
-        capabilities enforced server-side.
+        AiVIS Cite Ledger pricing is a feature-licensed visibility system. Every tier maps to
+        executable capabilities enforced server-side.
       </p>
 
       <p class="notice">
@@ -404,6 +413,16 @@
             </td>
           </tr>
           <tr>
+            <td class="plan">Agency</td>
+            <td class="scan">1000</td>
+            <td class="price">$599/mo</td>
+            <td>1000 queries · 300 entities · portfolio orchestration · multi-client execution.</td>
+            <td>
+              Agency dashboard, org-level automation controls, and client-portfolio visibility
+              operations.
+            </td>
+          </tr>
+          <tr>
             <td class="plan">Score Fix [AutoFix PR]</td>
             <td class="scan">250 credits</td>
             <td class="price">$299 one-time</td>
@@ -441,14 +460,15 @@
 
         <article class="faq-item">
           <h3 class="faq-q">
-            What is the difference between Observer, Starter, Alignment, and Signal?
+            What is the difference between Observer, Starter, Alignment, Signal, and Agency?
           </h3>
           <p class="faq-a">
             Observer provides 25-query snapshot diagnostics with no verification loop. Starter
             expands coverage to 60 queries with targeted verification and implementation-ready
             recommendations. Alignment runs 100 queries with verified gap detection and partial
             remediation guidance. Signal adds continuous monitoring, drift detection, and automation
-            hooks for full-sweep operations.
+            hooks for full-sweep operations. Agency adds multi-client orchestration, agency
+            dashboard controls, and larger execution limits for portfolio operations.
           </p>
         </article>
 
@@ -498,4 +518,3 @@
     </main>
   </body>
 </html>
-

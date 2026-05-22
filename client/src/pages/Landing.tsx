@@ -1636,17 +1636,81 @@ const Landing = () => {
                   >
                     <a
                       href="#hero-scanner"
-                      className="dt-btn-primary"
+                      className="dt-btn-primary cta-border-highlight"
                       style={{ textDecoration: 'none' }}
                     >
                       Get Free AI Visibility Audit
                     </a>
-                    <Link to="/sample-report" className="dt-link hero-secondary-cta">
+                    <Link to="/sample-report" className="dt-link hero-secondary-cta cta-border-highlight">
                       View sample evidence packet
                     </Link>
-                    <Link to="/methodology" className="dt-link hero-secondary-cta">
+                    <Link to="/methodology" className="dt-link hero-secondary-cta cta-border-highlight">
                       See scoring methodology
                     </Link>
+                  </div>
+                  <div
+                    className="dt-card"
+                    style={{
+                      maxWidth: 860,
+                      margin: '0 auto var(--space-6)',
+                      padding: 'var(--space-4)',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                      Explore the full citation stack
+                    </p>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '0.6rem',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Link
+                        to="/pricing"
+                        className="dt-link cta-border-highlight"
+                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
+                      >
+                        Compare tiers
+                      </Link>
+                      <Link
+                        to="/guide"
+                        className="dt-link cta-border-highlight"
+                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
+                      >
+                        Implementation guide
+                      </Link>
+                      <Link
+                        to="/faq"
+                        className="dt-link cta-border-highlight"
+                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
+                      >
+                        FAQ
+                      </Link>
+                      <Link
+                        to="/methodology"
+                        className="dt-link cta-border-highlight"
+                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
+                      >
+                        Scoring logic
+                      </Link>
+                      <Link
+                        to="/tools"
+                        className="dt-link cta-border-highlight"
+                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
+                      >
+                        Free tools
+                      </Link>
+                      <Link
+                        to="/blogs"
+                        className="dt-link cta-border-highlight"
+                        style={{ padding: '0.35rem 0.6rem', borderRadius: '0.5rem' }}
+                      >
+                        Evidence blog
+                      </Link>
+                    </div>
                   </div>
                   <p
                     style={{
@@ -3546,7 +3610,7 @@ const Landing = () => {
                     setPreviewResult(null);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="dt-btn-primary"
+                  className="dt-btn-primary cta-border-highlight"
                   style={{
                     display: 'inline-block',
                     textDecoration: 'none',
@@ -3778,7 +3842,7 @@ function MismatchConversionEngine({
                 First scan complete. Create your free Observer account to save this result and
                 unlock additional monthly scans.
               </p>
-              <button className="dt-btn-primary" onClick={onSignInToUnlock}>
+              <button className="dt-btn-primary cta-border-highlight" onClick={onSignInToUnlock}>
                 Unlock full audit
               </button>
             </div>

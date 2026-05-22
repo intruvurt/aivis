@@ -45,7 +45,6 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 
 const LOGO_URL = '/full-logo-stripe.png';
-const LOCKED_FEATURE_IMAGE_URL = '/feature-locked.png';
 
 type ToolTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'scorefix';
 type ToolLink = {
@@ -854,12 +853,9 @@ export default function TopNav() {
                                     {link.label}
                                   </span>
                                   {isGated && (
-                                    <img
-                                      src={LOCKED_FEATURE_IMAGE_URL}
-                                      alt="Locked feature"
-                                      className="w-8 h-8 rounded-sm object-cover opacity-95"
-                                      loading="lazy"
-                                    />
+                                    <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                      Locked
+                                    </span>
                                   )}
                                 </div>
                                 <p className="text-[11px] text-white/50 leading-tight">
@@ -930,12 +926,9 @@ export default function TopNav() {
                                     {link.label}
                                   </span>
                                   {isGated && (
-                                    <img
-                                      src={LOCKED_FEATURE_IMAGE_URL}
-                                      alt="Locked feature"
-                                      className="w-8 h-8 rounded-sm object-cover opacity-95"
-                                      loading="lazy"
-                                    />
+                                    <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                      Locked
+                                    </span>
                                   )}
                                 </div>
                                 <p className="text-[11px] text-white/50 leading-tight">
@@ -1393,7 +1386,7 @@ export default function TopNav() {
               </span>
               <Link
                 to="/auth?mode=signup"
-                className="text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition whitespace-nowrap max-[390px]:px-2.5 max-[390px]:text-[11px]"
+                className="cta-border-highlight text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition whitespace-nowrap max-[390px]:px-2.5 max-[390px]:text-[11px]"
               >
                 {t('nav.checkAiPresence', 'Check AI Presence')}
               </Link>
@@ -1532,12 +1525,9 @@ export default function TopNav() {
                             <Icon className={`w-8 h-8 ${isGated ? 'text-white/45' : link.color}`} />
                             {link.label}
                             {isGated && (
-                              <img
-                                src={LOCKED_FEATURE_IMAGE_URL}
-                                alt="Locked feature"
-                                className="w-8 h-8 rounded-sm object-cover opacity-95"
-                                loading="lazy"
-                              />
+                              <span className="ml-auto inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                Locked
+                              </span>
                             )}
                           </Link>
                         );
@@ -1596,12 +1586,9 @@ export default function TopNav() {
                             <Icon className={`w-8 h-8 ${isGated ? 'text-white/45' : link.color}`} />
                             {link.label}
                             {isGated && (
-                              <img
-                                src={LOCKED_FEATURE_IMAGE_URL}
-                                alt="Locked feature"
-                                className="w-8 h-8 rounded-sm object-cover opacity-95"
-                                loading="lazy"
-                              />
+                              <span className="ml-auto inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                Locked
+                              </span>
                             )}
                           </Link>
                         );

@@ -293,7 +293,7 @@
 .dt-btn-primary {
   background: var(--accent-primary);
   color: #fff;
-  border: none;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 62%, #ffffff 10%);
   border-radius: var(--radius-md);
   height: 48px;
   font-size: var(--text-base);
@@ -301,16 +301,52 @@
   padding: 0 var(--space-6);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 150ms ease;
+  position: relative;
+  isolation: isolate;
+  transition: background 150ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  animation: ctaBorderPulse 2.8s ease-in-out infinite;
 }
 
 .dt-btn-primary:hover {
   background: var(--accent-primary-hover);
+  border-color: color-mix(in srgb, var(--accent-primary) 78%, #ffffff 22%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent-primary) 36%, transparent),
+    0 0 22px color-mix(in srgb, var(--accent-primary) 34%, transparent);
 }
 
 .dt-btn-primary:focus-visible {
   outline: 3px solid var(--accent-primary);
   outline-offset: 2px;
+}
+
+.cta-border-highlight {
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 56%, #ffffff 12%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent-primary) 24%, transparent),
+    0 0 16px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  animation: ctaBorderPulse 2.8s ease-in-out infinite;
+}
+
+.cta-border-highlight:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 82%, #ffffff 20%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent-primary) 42%, transparent),
+    0 0 24px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+}
+
+@keyframes ctaBorderPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent-primary) 20%, transparent),
+      0 0 12px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent-primary) 45%, transparent),
+      0 0 26px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  }
 }
 
 /* ── Progress bar ─────────────────────────────────────────────────────────── */

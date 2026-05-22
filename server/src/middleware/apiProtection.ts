@@ -9,6 +9,7 @@ const PUBLIC_ALLOWLIST: RegExp[] = [
     /^\/api\/health(?:\/|$)/i,
     /^\/api\/pricing(?:\/|$)/i,
     /^\/api\/agent\/pricing(?:\/|$)/i,
+    /^\/api\/public\/(?:benchmarks|insights)(?:\/|$)/i,
     /^\/api\/feed\.xml$/i,
     /^\/api\/openapi(?:\/|$)/i,
     /^\/api\/mcp\/tools(?:\/|$)/i,
@@ -26,6 +27,26 @@ const STRICT_PATHS: RegExp[] = [
     /^\/api\/queue(?:\/|$)/i,
     /^\/api\/scan(?:\/|$)/i,
 ];
+
+const ABUSE_LOG_DEDUPE_WINDOW_MS = 5 * 60_000;
+const abuseLogWindows = new Map<string, number>();
+
+function shouldEmitAbuseLog(signature: string): boolean {
+    const now = new Date().getTime();
+    const expiresAt = abuseLogWindows.get(signature) ?? 0;
+    if (expiresAt > now) return false;
+
+    abuseLogWindows.set(signature, now + ABUSE_LOG_DEDUPE_WINDOW_MS);
+
+    // Opportunistic cleanup to keep the map bounded.
+    if (abuseLogWindows.size > 2000) {
+        for (const [key, expiry] of abuseLogWindows) {
+            if (expiry <= now) abuseLogWindows.delete(key);
+        }
+    }
+
+    return true;
+}
 
 function hasAuthSignal(req: Request): boolean {
     const auth = String(req.headers.authorization || '').trim();
@@ -57,16 +78,20 @@ export function enforceApiProtection(req: Request, res: Response, next: NextFunc
         if (!allowlisted && !hasAuthSignal(req)) {
             const method = String(req.method || 'GET').toUpperCase();
             const isMutating = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS';
-            logAbusePattern(
-                req,
-                undefined,
-                'anonymous_unprotected_api_access_attempt',
-                {
-                    path: pathname,
-                    method,
-                    userAgent: String(req.headers['user-agent'] || '').slice(0, 140),
-                }
-            );
+            const userAgent = String(req.headers['user-agent'] || '').slice(0, 140);
+            const abuseSignature = `${method}:${pathname}:${userAgent}`;
+            if (shouldEmitAbuseLog(abuseSignature)) {
+                logAbusePattern(
+                    req,
+                    undefined,
+                    'anonymous_unprotected_api_access_attempt',
+                    {
+                        path: pathname,
+                        method,
+                        userAgent,
+                    }
+                );
+            }
             if (!isMutating) {
                 next();
                 return;

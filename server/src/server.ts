@@ -5456,7 +5456,7 @@ let publicBenchmarkCache:
 
 app.get(
   "/api/public/benchmarks",
-  ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
+  ipRateLimit({ maxRequests: 12, windowMs: 60_000 }),
   async (_req: Request, res: Response) => {
     const now = Date.now();
     if (publicBenchmarkCache && publicBenchmarkCache.expiresAt > now) {

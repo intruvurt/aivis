@@ -2783,8 +2783,11 @@ export default function ReportsPage() {
               </p>
               {share.redacted && (
                 <p className="text-xs ui-accent-text">
-                  Public view link is redacted on Observer to reduce signup friction while keeping
-                  sensitive implementation details private.
+                  This is a view-only snapshot. Source evidence IDs and implementation details are
+                  redacted.{' '}
+                  <Link to="/methodology" className="underline hover:no-underline">
+                    View full methodology ->
+                  </Link>
                 </p>
               )}
 

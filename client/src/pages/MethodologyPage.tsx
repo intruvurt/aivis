@@ -267,11 +267,11 @@ const METHODOLOGY_COPY = {
     failures: 'The 7 most common extraction failures',
     weights: 'Dimension weights',
     introDefinition:
-      'AiVIS Cite Ledger is AI Citation Observability Infrastructure. The score measures whether an AI answer engine can Detect your page, Verify extractability with consensus checks, and move forward into remediation. It is not an SEO score. It does not measure rankings or backlinks. It measures extraction readiness: can an AI model extract and cite you accurately?',
+      'AIVIS scores are not model opinions. They are the output of a multi-stage retrieval and validation pipeline designed so you can trace every finding back to its source.',
     introP1:
-      'AI answer engines do not rank pages - they extract fragments, compress them into internal representations, and reconstruct answers. A page that ranks #1 in Google may score below 30 in AiVIS Cite Ledger if the extraction pipeline fails silently.',
+      'Retrieve -> Align -> Critique -> Validate. That is BRAG.',
     introP2:
-      'Every AiVIS Cite Ledger finding traces back to a crawl-observable signal: an HTML element, JSON-LD block, meta tag, or server header. The audit score is a weighted composite across seven weighted dimensions, each targeting a distinct failure point in the AI extraction pipeline.',
+      'The methodology page is the source of record for every claim made across this site.',
     faqHeading: 'Methodology FAQ',
   },
   es: {

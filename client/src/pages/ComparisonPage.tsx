@@ -257,9 +257,10 @@ export default function ComparisonPage() {
           </div>
 
           <p className="text-xs text-white/50 mt-4">
-            This is not an independent benchmark study. Competitor rows are directional and inferred
-            from publicly marketed capabilities; re-validate before publishing hard comparative
-            claims. For public claim boundaries, see{' '}
+            Compare surfaces a positioning snapshot: where your brand appears in AI-generated
+            answers relative to category competitors. This is not an independent benchmark. It is a
+            retrieval-grounded view of the current citation landscape. For public claim boundaries,
+            see{' '}
             <Link to="/methodology" className="text-white/80 hover:text-white">
               Claims & Methodology
             </Link>

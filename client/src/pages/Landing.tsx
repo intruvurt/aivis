@@ -1508,7 +1508,7 @@ const Landing = () => {
                       >
                         {t(
                           'landing.hero.title',
-                          'Your Content Ranks On Google. But AI Ignores It.'
+                          "Your brand is being cited -- or it isn't."
                         )}
                       </h1>
                       <p
@@ -1521,7 +1521,7 @@ const Landing = () => {
                           fontWeight: 700,
                         }}
                       >
-                        Survive the answer.
+                        Scored by BRAG: Based Retrieval Auditable Grading
                       </p>
                       <p
                         className="forensic-subtitle"
@@ -1535,7 +1535,7 @@ const Landing = () => {
                       >
                         {t(
                           'landing.hero.subtitle',
-                          "AiVIS shows exactly why ChatGPT, Perplexity, and Claude aren't citing you, then gives you the exact fixes so your brand can survive the answer."
+                          'AIVIS tells you exactly which AI engines are referencing you, which sources they trust over yours, and what it takes to close the gap. Every result is evidence-linked.'
                         )}
                       </p>
                       <div
@@ -2065,6 +2065,31 @@ const Landing = () => {
               }}
             >
               <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 var(--space-5)' }}>
+                <div style={{ textAlign: 'center', marginBottom: 'var(--space-5)' }}>
+                  <h2
+                    style={{
+                      fontSize: 'var(--text-xl)',
+                      fontWeight: 'var(--fw-medium)',
+                      color: 'var(--text-primary)',
+                      marginBottom: 'var(--space-2)',
+                    }}
+                  >
+                    Triple-checked before it reaches you
+                  </h2>
+                  <p
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      color: 'var(--text-secondary)',
+                      lineHeight: 'var(--lh-sm)',
+                      maxWidth: 760,
+                      margin: '0 auto',
+                    }}
+                  >
+                    Signal runs on GPT-5 Mini. Claude Sonnet 4.6 critiques it. Grok 4.1 Fast
+                    validates the result. One model making claims isn't a methodology -- three
+                    models checking each other is.
+                  </p>
+                </div>
                 <div
                   style={{
                     display: 'grid',

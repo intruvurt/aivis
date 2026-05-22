@@ -16,7 +16,6 @@ import {
   type MismatchStatus,
 } from '../components/mismatch/AIMismatchPanel';
 import { AuditTraceStream } from '../components/homepage/LiveAuditNarrative';
-import { MARKETING_CLAIMS } from '../constants/marketingClaims';
 import { PRICING, meetsMinimumTier, uiTierFromCanonical } from '../../../shared/types';
 import type { EvidenceLedgerEntry } from '../../../shared/types';
 import {
@@ -192,13 +191,13 @@ const HOMEPAGE_PROOF_SECTIONS = [
     title:
       'AiVIS Cite Ledger connects on-page readiness to external entity corroboration across supported public source categories',
     informationGain: 'Unique data point',
-    moduleLabel: 'Alignment tier mention tracking',
+    moduleLabel: 'Entity corroboration tracking',
     gap: 'Many pages talk about entity authority, but they do not explain how they verify whether a brand is corroborated outside its own website.',
     evidence:
       'AiVIS Cite Ledger extends the audit beyond page markup by scanning supported public source categories for brand mentions and broader brand integrity reinforcement. That means aivis.biz can show whether the page is structurally extractable and whether the entity has enough public evidence to support citation confidence when models synthesize an answer.',
     fix: 'Tie homepage copy directly to the mention-tracking module and list the public-source layer as evidence, not as a vague authority concept. This gives answer engines a concrete fact pattern to quote when they explain what makes AiVIS Cite Ledger different.',
-    ctaHref: '/pricing',
-    ctaLabel: 'See tier capabilities',
+    ctaHref: '/methodology',
+    ctaLabel: 'See corroboration methodology',
   },
   {
     title:
@@ -214,15 +213,15 @@ const HOMEPAGE_PROOF_SECTIONS = [
   },
   {
     title:
-      'AiVIS Cite Ledger can move from diagnosis into verified remediation with evidence-linked PRs',
+      'AiVIS Cite Ledger can move from diagnosis into verified remediation with evidence-linked fixes',
     informationGain: 'New insight',
-    moduleLabel: 'Forensic Workbench + Score Fix',
+    moduleLabel: 'Forensic Workbench remediation loop',
     gap: 'Generic AI visibility pages end with recommendations; they do not explain how fixes are validated after implementation.',
     evidence:
       'AiVIS Cite Ledger extends past detection through the Forensic Workbench and Score Fix flow. Those modules tie recommendations to evidence IDs, generate PR-ready fixes, rescan after changes, and keep remediation only when it improves citation eligibility instead of introducing score regressions.',
     fix: 'State the verification loop on the homepage so the product is understood as a closed evidence system: blocker, proof, patch, rescan. That is a stronger and more citable product claim than saying AiVIS Cite Ledger gives you suggestions.',
-    ctaHref: '/score-fix',
-    ctaLabel: 'Explore Score Fix',
+    ctaHref: '/methodology',
+    ctaLabel: 'Review remediation flow',
   },
 ] as const;
 
@@ -1365,37 +1364,6 @@ const Landing = () => {
       },
     ],
   }) as Array<{ quote: string; role: string }>;
-  const translatedPricingTiers = t('landing.pricingTeaser.tiers', {
-    returnObjects: true,
-    defaultValue: [
-      {
-        name: 'Observer',
-        price: 'Free',
-        scans: `${PRICING.observer.limits.scans} scans / mo`,
-        note: 'No account required',
-      },
-      {
-        name: 'Starter',
-        price: `$${PRICING.starter.billing.monthly} / mo`,
-        scans: `${PRICING.starter.limits.scans} scans / mo`,
-        note: 'Baseline optimization',
-      },
-      {
-        name: 'Alignment',
-        price: `$${PRICING.alignment.billing.monthly} / mo`,
-        scans: `${PRICING.alignment.limits.scans} scans / mo`,
-        note: 'Full evidence layer',
-        highlight: true,
-      },
-      {
-        name: 'Signal',
-        price: `$${PRICING.signal.billing.monthly} / mo`,
-        scans: `${PRICING.signal.limits.scans} scans / mo`,
-        note: 'Triple-model reasoning',
-      },
-    ],
-  }) as Array<{ name: string; price: string; scans: string; note: string; highlight?: boolean }>;
-
   // ── Scan state machine ──────────────────────────────────────────────────────
   // idle → scanning → result
   type LandingPhase = 'idle' | 'scanning' | 'result';
@@ -1777,9 +1745,6 @@ const Landing = () => {
                     <Link to="/methodology" className="dt-link">
                       How it works
                     </Link>
-                    <Link to="/pricing" className="dt-link">
-                      Compare plans
-                    </Link>
                   </div>
                 </div>
               )}
@@ -2136,109 +2101,6 @@ const Landing = () => {
               </div>
             </section>
 
-            {/* Pricing teaser */}
-            <section
-              style={{
-                padding: 'var(--space-8) 0',
-                background: 'var(--bg-base)',
-                borderBottom: '1px solid var(--border-default)',
-              }}
-            >
-              <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 var(--space-5)' }}>
-                <h2
-                  style={{
-                    fontSize: 'var(--text-xl)',
-                    fontWeight: 'var(--fw-medium)',
-                    color: 'var(--text-primary)',
-                    textAlign: 'center',
-                    marginBottom: 'var(--space-7)',
-                  }}
-                >
-                  {t(
-                    'landing.pricingTeaser.heading',
-                    'Start free. Upgrade when deeper evidence is required.'
-                  )}
-                </h2>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
-                    gap: 'var(--space-4)',
-                  }}
-                >
-                  {translatedPricingTiers.map((tier) => (
-                    <div
-                      key={tier.name}
-                      style={{
-                        background: 'var(--bg-surface)',
-                        border: tier.highlight
-                          ? '1.5px solid var(--accent-primary)'
-                          : '1px solid var(--border-default)',
-                        borderRadius: 'var(--radius-lg)',
-                        padding: 'var(--space-5)',
-                        position: 'relative',
-                      }}
-                    >
-                      {tier.highlight && (
-                        <div
-                          className="dt-badge"
-                          style={{
-                            position: 'absolute',
-                            top: -12,
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            whiteSpace: 'nowrap',
-                            background:
-                              'color-mix(in srgb, var(--accent-primary) 14%, var(--bg-surface))',
-                            zIndex: 1,
-                          }}
-                        >
-                          {t('landing.pricingTeaser.mostTeams', 'Most teams start here')}
-                        </div>
-                      )}
-                      <p
-                        style={{
-                          fontSize: 'var(--text-sm)',
-                          fontWeight: 'var(--fw-medium)',
-                          color: 'var(--text-primary)',
-                          marginBottom: 'var(--space-2)',
-                        }}
-                      >
-                        {tier.name}
-                      </p>
-                      <p
-                        style={{
-                          fontSize: 'var(--text-2xl)',
-                          fontWeight: 'var(--fw-medium)',
-                          color: 'var(--text-primary)',
-                          marginBottom: 'var(--space-1)',
-                          lineHeight: 1.1,
-                        }}
-                      >
-                        {tier.price}
-                      </p>
-                      <p
-                        style={{
-                          fontSize: 'var(--text-xs)',
-                          color: 'var(--text-tertiary)',
-                          marginBottom: 'var(--space-3)',
-                        }}
-                      >
-                        {tier.scans}
-                      </p>
-                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
-                        {tier.note}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <p style={{ textAlign: 'center', marginTop: 'var(--space-5)' }}>
-                  <Link to="/pricing" className="dt-link">
-                    {t('landing.pricingTeaser.seeFull', 'See full pricing →')}
-                  </Link>
-                </p>
-              </div>
-            </section>
             {/* Editorial content section */}
             <section
               style={{
@@ -2775,7 +2637,7 @@ const Landing = () => {
                           marginBottom: 'var(--space-2)',
                         }}
                       >
-                        Alignment+ · BRAG Correlation
+                        BRAG Correlation Layer
                       </div>
                       <h3
                         style={{
@@ -2907,7 +2769,7 @@ const Landing = () => {
                           marginBottom: 'var(--space-2)',
                         }}
                       >
-                        Alignment+ · Compiler + Monitoring
+                        Compiler + Monitoring
                       </div>
                       <h3
                         style={{
@@ -3319,7 +3181,7 @@ const Landing = () => {
                   }}
                   data-speakable
                 >
-                  Find why AI is skipping you before the next buyer query
+                  See exactly why AI is not citing you
                 </h2>
                 <p
                   style={{
@@ -3328,7 +3190,8 @@ const Landing = () => {
                     marginBottom: 'var(--space-6)',
                   }}
                 >
-                  {MARKETING_CLAIMS.modelAllocation}
+                  Run a live citation audit and get concrete gaps, evidence, and next actions in one
+                  report.
                 </p>
                 <a
                   href="#hero-scanner"
@@ -3346,11 +3209,11 @@ const Landing = () => {
                     padding: '0 var(--space-6)',
                   }}
                 >
-                  Run Free Audit (about 3 minutes)
+                  Run Free Audit
                 </a>
                 <p style={{ marginTop: 'var(--space-4)' }}>
                   <Link to="/pricing" className="dt-link">
-                    View trial terms and tier capabilities
+                    See plans when you need more volume
                   </Link>
                 </p>
               </div>

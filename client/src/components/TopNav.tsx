@@ -774,16 +774,6 @@ export default function TopNav() {
             System Status
           </Link>
 
-          <span
-            className="hidden min-[1500px]:inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[color:var(--border)] bg-[rgba(17,24,20,0.82)] text-[10px] xl:text-[11px] text-[color:var(--text-dim)] tracking-[0.08em] uppercase whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-            title="Survive the Answer"
-          >
-            <span className="relative flex h-1.5 w-1.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-55" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            </span>
-            Survive the Answer
-          </span>
         </div>
 
         {/* Center nav - desktop */}

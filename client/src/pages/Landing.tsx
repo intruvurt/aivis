@@ -1640,7 +1640,10 @@ const Landing = () => {
                     >
                       Get Free AI Visibility Audit
                     </a>
-                    <Link to="/sample-report" className="dt-link hero-secondary-cta cta-border-highlight">
+                    <Link
+                      to="/sample-report"
+                      className="dt-link hero-secondary-cta cta-border-highlight"
+                    >
                       View real sample audit report
                     </Link>
                   </div>

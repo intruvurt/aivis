@@ -68,6 +68,42 @@ export default function AuditForPage({ dimension, useCase }: Props) {
               path,
               datePublished: '2026-04-28',
               dateModified: '2026-04-28',
+              keywords: [
+                dim.headline,
+                `${dim.slug} audit`,
+                `${uc.label} AI visibility audit`,
+                'AiVIS Cite Ledger',
+                'citation readiness',
+              ],
+              mentions: [
+                { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+                { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
+                { name: 'BRAG', url: 'https://aivis.biz/methodology/cite-ledger' },
+                { name: dim.headline, url: `https://aivis.biz${dim.path}` },
+              ],
+              isBasedOn: [
+                `https://aivis.biz${dim.path}`,
+                'https://aivis.biz/audit-methodology',
+                'https://aivis.biz/methodology/cite-ledger',
+                'https://aivis.biz/evidence/ledger-index',
+              ],
+              citation: [
+                {
+                  '@type': 'CreativeWork',
+                  name: 'AiVIS Audit Methodology',
+                  url: 'https://aivis.biz/audit-methodology',
+                },
+                {
+                  '@type': 'CreativeWork',
+                  name: 'AiVIS Cite Ledger Methodology',
+                  url: 'https://aivis.biz/methodology/cite-ledger',
+                },
+                {
+                  '@type': 'CreativeWork',
+                  name: `${dim.headline} Dimension Guide`,
+                  url: `https://aivis.biz${dim.path}`,
+                },
+              ],
             }),
             buildWebPageSchema({
               path,

@@ -88,6 +88,38 @@ export default function AICitationStandards2026() {
         description: ARTICLE.description,
         path: ARTICLE.path,
         datePublished: ARTICLE.publishedAt,
+        keywords: ARTICLE.keywords,
+        mentions: [
+          { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+          { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
+          { name: 'BRAG', url: 'https://aivis.biz/methodology/cite-ledger' },
+          { name: 'ChatGPT' },
+          { name: 'Perplexity' },
+          { name: 'Claude' },
+          { name: 'Google AI Overviews' },
+        ],
+        isBasedOn: [
+          'https://aivis.biz/methodology/cite-ledger',
+          'https://aivis.biz/evidence/ledger-index',
+          'https://aivis.biz/audit-methodology',
+        ],
+        citation: [
+          {
+            '@type': 'CreativeWork',
+            name: 'AiVIS Cite Ledger Methodology',
+            url: 'https://aivis.biz/methodology/cite-ledger',
+          },
+          {
+            '@type': 'CreativeWork',
+            name: 'AiVIS Evidence Ledger Index',
+            url: 'https://aivis.biz/evidence/ledger-index',
+          },
+          {
+            '@type': 'CreativeWork',
+            name: 'AiVIS Audit Methodology',
+            url: 'https://aivis.biz/audit-methodology',
+          },
+        ],
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },

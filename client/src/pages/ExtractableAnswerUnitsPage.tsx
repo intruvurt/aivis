@@ -350,6 +350,41 @@ export default function ExtractableAnswerUnitsPage() {
             path: page.path,
             datePublished: '2026-05-04',
             dateModified: '2026-05-04',
+            keywords: [
+              page.title,
+              'extractable answer units',
+              'AI citation readiness',
+              'AiVIS Cite Ledger',
+              'structured answer blocks',
+            ],
+            mentions: [
+              { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+              { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
+              { name: 'BRAG', url: 'https://aivis.biz/methodology/cite-ledger' },
+              { name: page.h1 },
+            ],
+            isBasedOn: [
+              'https://aivis.biz/how-to-optimize-for-ai-answers',
+              'https://aivis.biz/ai-citation-readiness-explained',
+              'https://aivis.biz/methodology/cite-ledger',
+            ],
+            citation: [
+              {
+                '@type': 'CreativeWork',
+                name: 'How to Optimize for AI Answers',
+                url: 'https://aivis.biz/how-to-optimize-for-ai-answers',
+              },
+              {
+                '@type': 'CreativeWork',
+                name: 'AI Citation Readiness Explained',
+                url: 'https://aivis.biz/ai-citation-readiness-explained',
+              },
+              {
+                '@type': 'CreativeWork',
+                name: 'AiVIS Cite Ledger Methodology',
+                url: 'https://aivis.biz/methodology/cite-ledger',
+              },
+            ],
           }),
           buildFaqSchema(
             page.faq.map((item) => ({ question: item.q, answer: item.a })),
@@ -460,4 +495,3 @@ export default function ExtractableAnswerUnitsPage() {
     </PublicPageFrame>
   );
 }
-

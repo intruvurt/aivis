@@ -80,6 +80,32 @@ export default function ConversationalQueryPlaybook2026() {
         description: ARTICLE.description,
         path: ARTICLE.path,
         datePublished: ARTICLE.publishedAt,
+        keywords: ARTICLE.keywords,
+        mentions: [
+          { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+          { name: 'Conversational query optimization' },
+          { name: 'Answer Engine Optimization' },
+          { name: 'ChatGPT' },
+          { name: 'Claude' },
+          { name: 'Perplexity' },
+        ],
+        isBasedOn: [
+          'https://aivis.biz/aeo-playbook-2026',
+          'https://aivis.biz/ai-search-visibility-2026',
+          'https://aivis.biz/methodology/cite-ledger',
+        ],
+        citation: [
+          {
+            '@type': 'CreativeWork',
+            name: 'AEO Playbook for 2026',
+            url: 'https://aivis.biz/aeo-playbook-2026',
+          },
+          {
+            '@type': 'CreativeWork',
+            name: 'AI Visibility Auditing in 2026',
+            url: 'https://aivis.biz/ai-search-visibility-2026',
+          },
+        ],
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },

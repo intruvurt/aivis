@@ -66,22 +66,50 @@ export default function AISearchVisibility2026() {
     path: '/ai-search-visibility-2026',
     ogTitle: 'AI Visibility Auditing in 2026: Why Traditional SEO Is Collapsing',
     structuredData: [
-      {
-        ...buildArticleSchema({
-          title:
-            'AI Visibility Auditing in 2026: Why Traditional SEO Is Collapsing and What Replaces It',
-          description:
-            'Search has shifted from page ranking to AI answer synthesis. Learn how to structure content for extractability, citations, and authority.',
-          path: '/ai-search-visibility-2026',
-          datePublished: '2026-03-02',
-        }),
-        about: [
-          { '@type': 'Thing', name: 'AI Visibility Audit' },
-          { '@type': 'Thing', name: 'Answer Engine Optimization' },
-          { '@type': 'Thing', name: 'Geo Ranking' },
-          { '@type': 'Thing', name: 'Content Infrastructure' },
+      buildArticleSchema({
+        title:
+          'AI Visibility Auditing in 2026: Why Traditional SEO Is Collapsing and What Replaces It',
+        description:
+          'Search has shifted from page ranking to AI answer synthesis. Learn how to structure content for extractability, citations, and authority.',
+        path: '/ai-search-visibility-2026',
+        datePublished: '2026-03-02',
+        keywords: [
+          'AI visibility audit',
+          'answer engine optimization',
+          'AI citations',
+          'geo ranking',
+          'content infrastructure',
         ],
-      },
+        mentions: [
+          { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+          { name: 'Answer Engine Optimization' },
+          { name: 'AI Visibility Audit' },
+          { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
+        ],
+        isBasedOn: [
+          'https://aivis.biz/aeo-playbook-2026',
+          'https://aivis.biz/geo-ai-ranking-2026',
+          'https://aivis.biz/conversational-query-playbook-2026',
+          'https://aivis.biz/methodology/cite-ledger',
+        ],
+        citation: [
+          {
+            '@type': 'CreativeWork',
+            name: 'AEO Playbook for 2026',
+            url: 'https://aivis.biz/aeo-playbook-2026',
+          },
+          {
+            '@type': 'CreativeWork',
+            name: 'Geo AI Ranking 2026',
+            url: 'https://aivis.biz/geo-ai-ranking-2026',
+          },
+          {
+            '@type': 'CreativeWork',
+            name: 'Conversational Query Playbook 2026',
+            url: 'https://aivis.biz/conversational-query-playbook-2026',
+          },
+        ],
+      }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Insights', path: '/insights' },
@@ -165,8 +193,8 @@ export default function AISearchVisibility2026() {
         <section className="rounded-2xl border border-white/12/20 bg-charcoal/5 p-6">
           <h2 className="text-xl brand-title mb-3">Run This Strategy in AiVIS Cite Ledger</h2>
           <p className="text-white/75 mb-5">
-            Use AiVIS Cite Ledger to measure AI overview inclusion, citation frequency, and recommendation
-            gaps so your content infrastructure improves with every iteration.
+            Use AiVIS Cite Ledger to measure AI overview inclusion, citation frequency, and
+            recommendation gaps so your content infrastructure improves with every iteration.
           </p>
           <div className="mb-5 text-sm text-white/75">
             Continue with focused playbooks:{' '}
@@ -207,4 +235,3 @@ export default function AISearchVisibility2026() {
     </div>
   );
 }
-

@@ -174,7 +174,7 @@ export const landingSchema = {
     {
       '@type': 'ItemList',
       '@id': SHARED_IDS.org + '#pricing-list',
-      numberOfItems: 4,
+      numberOfItems: 6,
       itemListElement: [
         {
           '@type': 'ListItem',
@@ -199,6 +199,18 @@ export const landingSchema = {
           position: 4,
           url: 'https://aivis.biz/pricing#signal',
           name: 'Signal (Pro) – 200 audits/month',
+        },
+        {
+          '@type': 'ListItem',
+          position: 5,
+          url: 'https://aivis.biz/pricing#agency',
+          name: 'Agency (VaaS) – 1000 audits/month',
+        },
+        {
+          '@type': 'ListItem',
+          position: 6,
+          url: 'https://aivis.biz/pricing#scorefix',
+          name: 'Score Fix (One-time) – 250 remediation credits',
         },
       ],
     },
@@ -244,6 +256,22 @@ export const landingSchema = {
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: '200 audits/month with triple-check AI and citation testing',
+        },
+        {
+          '@type': 'Offer',
+          name: 'Agency (VaaS)',
+          price: '599',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+          description: '1000 audits/month with multi-client workspace operations and org-level controls',
+        },
+        {
+          '@type': 'Offer',
+          name: 'Score Fix (One-time)',
+          price: '299',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+          description: 'One-time remediation add-on with 250 repair credits and evidence-linked auto-fix workflows',
         },
       ],
       aggregateRating: {

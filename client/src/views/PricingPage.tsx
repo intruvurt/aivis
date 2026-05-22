@@ -615,6 +615,7 @@ function normalizePricingTiers(input: unknown): TierPricing[] {
                   .toLowerCase() === 'subscription'
               ? 'subscription'
               : 'free',
+        stripeReady: Boolean(tier.stripeReady),
         pricing: {
           monthly: normalizeTierPrice(pricing.monthly),
           yearly: normalizeTierPrice(pricing.yearly),
@@ -1266,7 +1267,7 @@ export default function PricingPage() {
         path: '/pricing',
         name: 'AI Visibility Audit Pricing Plans',
         description:
-          'Compare Observer, Starter, Alignment, Signal, and Score Fix plans for AI visibility audits, competitive intelligence, and automated remediation.',
+          'Compare Observer, Starter, Alignment, Signal, Agency, and Score Fix plans for AI visibility audits, competitive intelligence, and automated remediation.',
         mainEntityId: SOFTWARE_APPLICATION_ID,
       }),
       {

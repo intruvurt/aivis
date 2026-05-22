@@ -372,6 +372,35 @@ export default function BlogPostPage() {
         datePublished: entry.publishedAt,
         dateModified: entry.updatedAt,
         coverImageUrl: entry.featuredImage?.url,
+        keywords: entry.keywords,
+        mentions: [
+          { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+          { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
+          { name: 'BRAG', url: 'https://aivis.biz/methodology/cite-ledger' },
+        ],
+        isBasedOn: [
+          entry.sourceMediumUrl,
+          ...(entry.externalSources?.map((source) => source.url) ?? []),
+        ],
+        citation:
+          entry.externalSources?.map((source) => ({
+            '@type': 'CreativeWork',
+            name: source.title,
+            url: source.url,
+            publisher: {
+              '@type': 'Organization',
+              name: source.publisher,
+            },
+            ...(source.author
+              ? {
+                  author: {
+                    '@type': 'Person',
+                    name: source.author,
+                  },
+                }
+              : {}),
+            ...(source.publishedAt ? { datePublished: source.publishedAt } : {}),
+          })) ?? [],
       }),
       buildWebPageSchema({
         path: canonicalPath,

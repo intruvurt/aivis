@@ -164,14 +164,168 @@ function isValidStructuredDataItem(item: Record<string, unknown>): boolean {
   return true;
 }
 
-function setStructuredData(data: Record<string, unknown> | Record<string, unknown>[] | undefined): void {
+function flattenStructuredData(
+  data: Record<string, unknown> | Record<string, unknown>[] | undefined
+): Record<string, unknown>[] {
+  if (!data) return [];
+
+  const queue = Array.isArray(data) ? [...data] : [data];
+  const output: Record<string, unknown>[] = [];
+
+  while (queue.length > 0) {
+    const next = queue.shift();
+    if (!next || typeof next !== 'object') continue;
+
+    const graph = (next as Record<string, unknown>)['@graph'];
+    if (Array.isArray(graph)) {
+      graph.forEach((entry) => {
+        if (entry && typeof entry === 'object') {
+          queue.push(entry as Record<string, unknown>);
+        }
+      });
+      const shallow = { ...(next as Record<string, unknown>) };
+      delete shallow['@graph'];
+      if (Object.keys(shallow).length > 0 && shallow['@type']) {
+        output.push(shallow);
+      }
+      continue;
+    }
+
+    output.push(next as Record<string, unknown>);
+  }
+
+  return output;
+}
+
+function stripContext(item: Record<string, unknown>): Record<string, unknown> {
+  const clone = { ...item };
+  delete clone['@context'];
+  return clone;
+}
+
+function getNodeId(item: Record<string, unknown>): string | null {
+  const id = item['@id'];
+  return id ? String(id) : null;
+}
+
+function hasSchemaType(item: Record<string, unknown>, schemaType: string): boolean {
+  const normalized = schemaType.toLowerCase();
+  return readSchemaTypes(item).includes(normalized);
+}
+
+function getBaseGraphNodes(params: {
+  canonicalUrl: string;
+  title: string;
+  description: string;
+}): Record<string, unknown>[] {
+  const organizationId = `${BASE_URL}/#organization`;
+  const websiteId = `${BASE_URL}/#website`;
+  const webPageId = `${params.canonicalUrl}#webpage`;
+
+  return [
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: 'AiVIS Cite Ledger',
+      url: BASE_URL,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      name: 'AiVIS Cite Ledger',
+      url: BASE_URL,
+      publisher: {
+        '@id': organizationId,
+      },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${BASE_URL}/?target={url}`,
+        'query-input': 'required name=url',
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': webPageId,
+      url: params.canonicalUrl,
+      name: params.title,
+      description: params.description,
+      isPartOf: {
+        '@id': websiteId,
+      },
+      about: {
+        '@id': organizationId,
+      },
+    },
+  ];
+}
+
+function setStructuredData(
+  data: Record<string, unknown> | Record<string, unknown>[] | undefined,
+  defaults: { canonicalUrl: string; title: string; description: string },
+  options?: { includeBaseGraph?: boolean }
+): void {
   // Remove previous page-level structured data
   document.querySelectorAll(`script[data-page-schema]`).forEach((el) => el.remove());
 
-  if (!data) return;
+  const rawItems = flattenStructuredData(data);
+  const normalizedItems = rawItems
+    .filter(isValidStructuredDataItem)
+    .map((item) => stripContext(item));
 
-  const rawItems = Array.isArray(data) ? data : [data];
-  const items = rawItems.filter(isValidStructuredDataItem);
+  const includeBaseGraph = options?.includeBaseGraph !== false;
+  const baseNodes = includeBaseGraph ? getBaseGraphNodes(defaults) : [];
+  const itemsById = new Map<string, Record<string, unknown>>();
+  const typelessItems: Record<string, unknown>[] = [];
+
+  [...baseNodes, ...normalizedItems].forEach((item) => {
+    const id = getNodeId(item);
+    if (id) {
+      itemsById.set(id, item);
+      return;
+    }
+    typelessItems.push(item);
+  });
+
+  const items = [...itemsById.values(), ...typelessItems];
+
+  const hasWebPage = items.some((item) => hasSchemaType(item, 'WebPage'));
+  const hasWebsite = items.some((item) => hasSchemaType(item, 'WebSite'));
+  const hasOrganization = items.some((item) => hasSchemaType(item, 'Organization'));
+
+  if (includeBaseGraph && !hasOrganization) {
+    items.push(baseNodes[0]);
+  }
+  if (includeBaseGraph && !hasWebsite) {
+    items.push(baseNodes[1]);
+  }
+
+  const mainEntityCandidate = items.find((item) => {
+    const types = readSchemaTypes(item);
+    if (types.length === 0) return false;
+    const excluded = new Set(['organization', 'website', 'webpage', 'breadcrumblist']);
+    return !types.every((type) => excluded.has(type));
+  });
+
+  if (includeBaseGraph && !hasWebPage) {
+    const webPageNode = { ...baseNodes[2] };
+    if (mainEntityCandidate && getNodeId(mainEntityCandidate)) {
+      webPageNode.mainEntity = {
+        '@id': getNodeId(mainEntityCandidate),
+      };
+    }
+    items.push(webPageNode);
+  } else if (mainEntityCandidate) {
+    const mainEntityId = getNodeId(mainEntityCandidate);
+    if (mainEntityId) {
+      const webPage = items.find((item) => hasSchemaType(item, 'WebPage'));
+      if (webPage && !webPage.mainEntity) {
+        webPage.mainEntity = {
+          '@id': mainEntityId,
+        };
+      }
+    }
+  }
+
   if (items.length === 0) return;
 
   const incomingTypes = new Set(items.flatMap((item) => readSchemaTypes(item)));
@@ -192,13 +346,14 @@ function setStructuredData(data: Record<string, unknown> | Record<string, unknow
       });
   }
 
-  items.forEach((item) => {
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.setAttribute('data-page-schema', 'true');
-    script.textContent = JSON.stringify(item).replace(/</g, '\\u003c');
-    document.head.appendChild(script);
-  });
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.setAttribute('data-page-schema', 'true');
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': items,
+  }).replace(/</g, '\\u003c');
+  document.head.appendChild(script);
 
   // Defensive guard for stale prerender or injected scripts: keep exactly one FAQPage block.
   dedupeSchemaTypeScripts('FAQPage');
@@ -308,13 +463,21 @@ export function usePageMeta({
     setMeta('tiktok:image', shareImage);
 
     // Per-page structured data
-    setStructuredData(structuredData);
+    setStructuredData(structuredData, {
+      canonicalUrl,
+      title: ogTitle || title,
+      description: ogDescription || description,
+    });
 
     // Cleanup on unmount - restore defaults
     return () => {
       document.title = buildDocumentTitle(title, fullTitle);
       setMeta('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
-      setStructuredData(undefined);
+      setStructuredData(undefined, {
+        canonicalUrl,
+        title: ogTitle || title,
+        description: ogDescription || description,
+      }, { includeBaseGraph: false });
     };
   }, [
     title,

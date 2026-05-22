@@ -31,6 +31,7 @@ export const ORGANIZATION_SAME_AS = [
   'https://www.reddit.com/user/intruvurt',
   'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
   'https://dev.to/aivisbiz',
+  'https://www.indiehackers.com/AiVIS_biz',
   'https://www.youtube.com/@mediatechmele',
 ] as const;
 const DEFAULT_SCHEMA_TIMEZONE = '-05:00';
@@ -216,6 +217,19 @@ export function buildAuthorRef(): Record<string, unknown> {
   };
 }
 
+export function buildAuthorPersonSchema(): Record<string, unknown> {
+  return {
+    '@type': 'Person',
+    '@id': AUTHOR_ID,
+    name: 'Ryan Mason',
+    jobTitle: 'Founder, AiVIS Cite Ledger',
+    worksFor: buildOrganizationRef(),
+    sameAs: [...FOUNDER_SAME_AS],
+    description:
+      'Founder of AiVIS Cite Ledger and creator of the CITE LEDGER and BRAG evidence frameworks.',
+  };
+}
+
 export function buildWebSiteSchema(name = 'AiVIS Cite Ledger | CITE LEDGER — BRAG Evidence-Linked Scores'): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
@@ -285,6 +299,15 @@ export interface ArticleSchemaInput {
   datePublished: string;
   dateModified?: string;
   coverImageUrl?: string;
+  keywords?: string[];
+  mentions?: Array<{
+    '@type'?: 'Thing';
+    name: string;
+    url?: string;
+  }>;
+  isBasedOn?: string[];
+  citation?: Array<Record<string, unknown>>;
+  speakableCssSelectors?: string[];
 }
 
 export interface FaqItem {
@@ -319,15 +342,69 @@ export function buildArticleSchema(input: ArticleSchemaInput): Record<string, un
     headline: input.title,
     description: input.description,
     image: [coverImageUrl],
-    author: buildAuthorRef(),
+    author: buildAuthorPersonSchema(),
     publisher: buildOrganizationRef(),
+    about: buildOrganizationRef(),
+    genre: 'AI Visibility | Citation Readiness | Evidence Engineering',
     datePublished: publishedAt,
     dateModified: modifiedAt,
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': canonicalUrl,
     },
+    ...(input.keywords?.length ? { keywords: input.keywords } : {}),
+    ...(input.mentions?.length
+      ? {
+        mentions: input.mentions.map((mention) => ({
+          '@type': mention['@type'] ?? 'Thing',
+          name: mention.name,
+          ...(mention.url ? { url: mention.url } : {}),
+        })),
+      }
+      : {}),
+    ...(input.isBasedOn?.length ? { isBasedOn: input.isBasedOn } : {}),
+    ...(input.citation?.length ? { citation: input.citation } : {}),
+    ...(input.speakableCssSelectors?.length
+      ? {
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: input.speakableCssSelectors,
+        },
+      }
+      : {}),
     inLanguage: 'en-US',
+  };
+}
+
+export function buildClaimReviewSchema(claim: {
+  claimText: string;
+  ratingValue: number;
+  itemReviewedUrl?: string;
+  author?: string;
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ClaimReview',
+    claimReviewed: claim.claimText,
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: claim.ratingValue,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    ...(claim.itemReviewedUrl
+      ? {
+        itemReviewed: {
+          '@id': claim.itemReviewedUrl,
+        },
+      }
+      : {}),
+    author: claim.author
+      ? {
+        '@type': 'Person',
+        name: claim.author,
+      }
+      : buildFounderPersonRef(),
   };
 }
 
@@ -720,12 +797,12 @@ export function buildSharedProductSchema(): Record<string, unknown> {
       },
       {
         name: 'Starter — Growth Layer',
-        price: '29',
+        price: '15',
         description: '15 scans per month. Evidence-linked findings and optimization reports.',
       },
       {
         name: 'Alignment — Core System',
-        price: '79',
+        price: '49',
         description: '60 scans per month. Full citation engineering with SERP enrichment.',
       },
       {
@@ -733,13 +810,23 @@ export function buildSharedProductSchema(): Record<string, unknown> {
         price: '149',
         description: '200 scans per month. Triple-model reasoning chain and competitive intelligence.',
       },
+      {
+        name: 'Agency — Multi-Client Operations',
+        price: '599',
+        description: '1000 scans per month. Agency workspace, portfolio automation, and org-level operations.',
+      },
+      {
+        name: 'Score Fix — Remediation Engine',
+        price: '299',
+        description: 'One-time remediation package with 250 credits and evidence-linked auto-fix workflows.',
+      },
     ],
     aggregateRating: buildAggregateRatingSchema({
-      ratingValue: '4.8',
+      ratingValue: '4.6',
       bestRating: '5',
       worstRating: '1',
-      ratingCount: '47',
-      reviewCount: '47',
+      ratingCount: '51',
+      reviewCount: '51',
     }),
   });
 }

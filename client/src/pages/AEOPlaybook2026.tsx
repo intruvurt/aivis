@@ -32,6 +32,29 @@ export default function AEOPlaybook2026() {
         description: ARTICLE.description,
         path: ARTICLE.path,
         datePublished: ARTICLE.publishedAt,
+        keywords: ARTICLE.keywords,
+        mentions: [
+          { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+          { name: 'Answer Engine Optimization' },
+          { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
+        ],
+        isBasedOn: [
+          'https://aivis.biz/audit-methodology',
+          'https://aivis.biz/methodology/cite-ledger',
+          'https://aivis.biz/evidence/ledger-index',
+        ],
+        citation: [
+          {
+            '@type': 'CreativeWork',
+            name: 'AiVIS Cite Ledger Methodology',
+            url: 'https://aivis.biz/methodology/cite-ledger',
+          },
+          {
+            '@type': 'CreativeWork',
+            name: 'AiVIS Audit Methodology',
+            url: 'https://aivis.biz/audit-methodology',
+          },
+        ],
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },

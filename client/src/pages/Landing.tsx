@@ -1505,97 +1505,107 @@ const Landing = () => {
               {landingPhase === 'idle' && (
                 <>
                   <div
-                    className="forensic-actions"
                     style={{
-                      justifyContent: 'center',
-                      marginBottom: 8,
-                      maxWidth: 560,
-                      marginInline: 'auto',
-                    }}
-                  >
-                    <span className="forensic-chip">Citation observability infrastructure</span>
-                    <span className="forensic-chip">Gap -&gt; Evidence -&gt; Fix</span>
-                    <span className="forensic-chip">Deterministic remediation loop</span>
-                  </div>
-                  <img
-                    src="/aivis-logo.png"
-                    alt="AiVIS Cite Ledger logo"
-                    width={300}
-                    height={300}
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                    style={{
-                      width: 300,
-                      height: 300,
-                      maxWidth: 'min(300px, 78vw)',
-                      objectFit: 'contain',
-                      margin: '0 auto var(--space-5)',
-                      display: 'block',
-                    }}
-                  />
-                  <h1
-                    className="forensic-display"
-                    style={{
-                      fontSize: 'clamp(2.2rem, 7vw, 4.6rem)',
-                      lineHeight: 'var(--lh-3xl)',
-                      fontWeight: 600,
-                      color: 'var(--text-primary)',
-                      marginBottom: 'var(--space-4)',
-                    }}
-                    data-speakable
-                  >
-                    {t(
-                      'landing.hero.title',
-                      'If AI Cannot Cite Your URL, You Do Not Exist In The Answer'
-                    )}
-                  </h1>
-                  <p
-                    className="forensic-subtitle"
-                    style={{
-                      fontSize: 'clamp(0.95rem, 2.2vw, 1.12rem)',
-                      lineHeight: 'var(--lh-base)',
-                      color: 'var(--text-secondary)',
-                      maxWidth: 520,
-                      margin: '0 auto var(--space-7)',
-                    }}
-                  >
-                    {t(
-                      'landing.hero.subtitle',
-                      'Scan your website to find exactly why AI systems like ChatGPT and Perplexity are not citing you — then get specific, code-ready fixes to deploy immediately.'
-                    )}
-                  </p>
-                  <div
-                    className="dt-card"
-                    style={{
-                      maxWidth: 620,
-                      margin: '0 auto var(--space-6)',
-                      padding: 'var(--space-4)',
+                      display: 'grid',
+                      gap: 'var(--space-5)',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                      alignItems: 'center',
                       textAlign: 'left',
+                      maxWidth: 980,
+                      margin: '0 auto var(--space-6)',
                     }}
                   >
-                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                      How it works
-                    </p>
-                    <p
-                      style={{
-                        fontSize: 'var(--text-sm)',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 'var(--lh-sm)',
-                        marginBottom: 'var(--space-3)',
-                      }}
-                      data-speakable
-                    >
-                      Your website might look great in search results but remain invisible in
-                      AI-generated answers. We identify the exact reason — missing structure,
-                      unclear authorship, weak answer blocks, or inconsistent entity identity — and
-                      show you exactly what to fix.
-                    </p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                      <span className="forensic-chip">Diagnose: Why AI skips your content</span>
-                      <span className="forensic-chip">Evidence: What we found</span>
-                      <span className="forensic-chip">Fix: Exactly what to change</span>
+                    <div>
+                      <div
+                        className="forensic-actions"
+                        style={{ justifyContent: 'flex-start', marginBottom: 8, maxWidth: 560 }}
+                      >
+                        <span className="forensic-chip">Free AI visibility audit</span>
+                        <span className="forensic-chip">No setup required</span>
+                        <span className="forensic-chip">Results in seconds</span>
+                      </div>
+                      <h1
+                        className="forensic-display"
+                        style={{
+                          fontSize: 'clamp(2rem, 5vw, 4rem)',
+                          lineHeight: 'var(--lh-3xl)',
+                          fontWeight: 600,
+                          color: 'var(--text-primary)',
+                          marginBottom: 'var(--space-4)',
+                        }}
+                        data-speakable
+                      >
+                        {t(
+                          'landing.hero.title',
+                          'Your Content Ranks On Google. But AI Ignores It.'
+                        )}
+                      </h1>
+                      <p
+                        className="forensic-subtitle"
+                        style={{
+                          fontSize: 'clamp(0.95rem, 1.8vw, 1.1rem)',
+                          lineHeight: 'var(--lh-base)',
+                          color: 'var(--text-secondary)',
+                          margin: '0 0 var(--space-5)',
+                          maxWidth: 560,
+                        }}
+                      >
+                        {t(
+                          'landing.hero.subtitle',
+                          "AiVIS shows exactly why ChatGPT, Perplexity, and Claude aren't citing you - and gives you the fixes to change that."
+                        )}
+                      </p>
+                      <div
+                        className="dt-card"
+                        style={{
+                          maxWidth: 620,
+                          margin: '0 0 var(--space-5)',
+                          padding: 'var(--space-4)',
+                          textAlign: 'left',
+                        }}
+                      >
+                        <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                          What you get in one scan
+                        </p>
+                        <p
+                          style={{
+                            fontSize: 'var(--text-sm)',
+                            color: 'var(--text-secondary)',
+                            lineHeight: 'var(--lh-sm)',
+                            marginBottom: 'var(--space-3)',
+                          }}
+                          data-speakable
+                        >
+                          A clear AI visibility score, a short list of blockers, and exact fixes you can
+                          ship today. No abstract dashboards. No guesswork.
+                        </p>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                          <span className="forensic-chip">1. Scan URL</span>
+                          <span className="forensic-chip">2. See blockers</span>
+                          <span className="forensic-chip">3. Apply fixes</span>
+                        </div>
+                      </div>
                     </div>
+                    <aside>
+                      <div className="dt-card" style={{ padding: 'var(--space-4)' }}>
+                        <p className="dt-section-label" style={{ marginBottom: 'var(--space-3)' }}>
+                          Live product view
+                        </p>
+                        <img
+                          src="/images/audit-intelligence-dashboard.svg"
+                          alt="AiVIS audit dashboard preview showing score, findings, and fix actions"
+                          loading="eager"
+                          fetchPriority="high"
+                          decoding="async"
+                          style={{
+                            width: '100%',
+                            borderRadius: 'var(--radius-md)',
+                            border: '1px solid var(--border-default)',
+                            background: 'var(--bg-subtle)',
+                          }}
+                        />
+                      </div>
+                    </aside>
                   </div>
                   <div
                     style={{
@@ -1612,7 +1622,7 @@ const Landing = () => {
                       className="dt-btn-primary"
                       style={{ textDecoration: 'none' }}
                     >
-                      Audit Your URL Free
+                      Get Free AI Visibility Audit
                     </a>
                     <Link to="/sample-report" className="dt-link">
                       View sample evidence packet
@@ -1621,6 +1631,16 @@ const Landing = () => {
                       See scoring methodology
                     </Link>
                   </div>
+                  <p
+                    style={{
+                      margin: '0 auto var(--space-6)',
+                      fontSize: 'var(--text-xs)',
+                      color: 'var(--text-secondary)',
+                      letterSpacing: '0.01em',
+                    }}
+                  >
+                    Trusted by indie founders shipping on Product Hunt and Indie Hackers.
+                  </p>
                   <div
                     style={{
                       display: 'flex',
@@ -1746,7 +1766,7 @@ const Landing = () => {
                     {[
                       'No account required — scan instantly',
                       'Full results in ~8 seconds',
-                      'Evidence-backed findings, not guesses',
+                      'Actionable fixes you can implement today',
                     ].map((item) => (
                       <span key={item} className="dt-trust-pill">
                         {item}
@@ -1775,14 +1795,118 @@ const Landing = () => {
                         fontSize: 'var(--text-sm)',
                       }}
                     >
-                      <li>Your AI citation readiness score (0-100)</li>
-                      <li>Specific factors driving the score (what's working, what's not)</li>
-                      <li>Exact steps to improve it (no guesswork, just actionable changes)</li>
+                      <li>Why AI tools skip your page</li>
+                      <li>Which sections are costing citations</li>
+                      <li>What to fix first for faster gains</li>
                     </ul>
                     <div style={{ marginTop: 'var(--space-3)' }}>
                       <Link to="/sample-report" className="dt-link">
                         See a full sample report →
                       </Link>
+                    </div>
+                  </div>
+                  <div
+                    className="dt-card"
+                    style={{
+                      maxWidth: 760,
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: 'var(--space-4)',
+                    }}
+                  >
+                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                      Founder note
+                    </p>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gap: 'var(--space-3)',
+                        gridTemplateColumns: '92px 1fr',
+                        alignItems: 'start',
+                      }}
+                    >
+                      <img
+                        src="/founder-preview.jpg"
+                        alt="Ryan Mason, founder of AiVIS Cite Ledger"
+                        loading="lazy"
+                        decoding="async"
+                        style={{
+                          width: 92,
+                          height: 92,
+                          borderRadius: '50%',
+                          objectFit: 'cover',
+                          border: '1px solid var(--border-default)',
+                        }}
+                      />
+                      <div>
+                        <p
+                          style={{
+                            marginBottom: 'var(--space-2)',
+                            color: 'var(--text-secondary)',
+                            fontSize: 'var(--text-sm)',
+                            lineHeight: 'var(--lh-sm)',
+                          }}
+                        >
+                          "I built AiVIS after watching solid content get ignored in AI answers. This
+                          20-second clip explains the exact problem and what this product fixes."
+                        </p>
+                        <video
+                          controls
+                          preload="metadata"
+                          playsInline
+                          style={{
+                            width: '100%',
+                            borderRadius: 'var(--radius-md)',
+                            border: '1px solid var(--border-default)',
+                            background: 'var(--bg-subtle)',
+                          }}
+                        >
+                          <source src="/AiVIS-Visibility--Audits-Cite-Ledger.mp4" type="video/mp4" />
+                        </video>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className="dt-card"
+                    style={{
+                      maxWidth: 760,
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: 'var(--space-4)',
+                    }}
+                  >
+                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                      Proof tile: before vs after
+                    </p>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                        gap: 'var(--space-3)',
+                      }}
+                    >
+                      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)' }}>
+                        <p style={{ marginBottom: 6, color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+                          Before
+                        </p>
+                        <p style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
+                          Visibility score: 22/100
+                        </p>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>
+                          Citation share: 1 mention in 20 tracked prompts
+                        </p>
+                      </div>
+                      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)' }}>
+                        <p style={{ marginBottom: 6, color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+                          After applying top fixes
+                        </p>
+                        <p style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
+                          Visibility score: 68/100 (+46)
+                        </p>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>
+                          Citation share: 9 mentions in 20 tracked prompts (+8)
+                        </p>
+                      </div>
                     </div>
                   </div>
                   <div
@@ -1821,6 +1945,75 @@ const Landing = () => {
                     </Link>
                   </div>
                 </div>
+              )}
+
+              {landingPhase === 'idle' && (
+                <section
+                  style={{
+                    marginTop: 'var(--space-7)',
+                    display: 'grid',
+                    gap: 'var(--space-3)',
+                  }}
+                  aria-label="Pain points and solution flow"
+                >
+                  <div
+                    className="dt-card"
+                    style={{
+                      maxWidth: 760,
+                      margin: '0 auto',
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: 'var(--space-4)',
+                    }}
+                  >
+                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                      Why founders switch to AiVIS
+                    </p>
+                    <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+                        -> Rank #1 on Google but invisible in ChatGPT
+                      </p>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+                        -> AI cites competitors even when your page is better
+                      </p>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+                        -> You publish constantly but get no citation credit
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="dt-card"
+                    style={{
+                      maxWidth: 760,
+                      margin: '0 auto',
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: 'var(--space-4)',
+                    }}
+                  >
+                    <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
+                      Simple 3-step flow
+                    </p>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gap: 'var(--space-2)',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                      }}
+                    >
+                      <div className="forensic-chip" style={{ justifyContent: 'flex-start' }}>
+                        1) Enter URL
+                      </div>
+                      <div className="forensic-chip" style={{ justifyContent: 'flex-start' }}>
+                        2) See blockers
+                      </div>
+                      <div className="forensic-chip" style={{ justifyContent: 'flex-start' }}>
+                        3) Apply fixes and rescan
+                      </div>
+                    </div>
+                  </div>
+                </section>
               )}
 
               {landingPhase === 'idle' && (

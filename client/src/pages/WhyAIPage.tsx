@@ -36,6 +36,35 @@ export default function WhyAIPage({ slug }: Props) {
             path: page.path,
             datePublished: '2026-04-28',
             dateModified: '2026-04-28',
+            keywords: [
+              page.topic,
+              slug,
+              'AI citation readiness',
+              'CITE LEDGER',
+              'BRAG evidence framework',
+            ],
+            mentions: [
+              { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+              { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
+              { name: 'BRAG', url: 'https://aivis.biz/methodology/cite-ledger' },
+            ],
+            isBasedOn: [
+              'https://aivis.biz/audit-methodology',
+              'https://aivis.biz/methodology/cite-ledger',
+              'https://aivis.biz/evidence/ledger-index',
+            ],
+            citation: [
+              {
+                '@type': 'CreativeWork',
+                name: 'AiVIS Cite Ledger Methodology',
+                url: 'https://aivis.biz/methodology/cite-ledger',
+              },
+              {
+                '@type': 'CreativeWork',
+                name: 'AiVIS Evidence Ledger Index',
+                url: 'https://aivis.biz/evidence/ledger-index',
+              },
+            ],
           }),
           buildBreadcrumbSchema([
             { name: 'Home', path: '/' },
@@ -136,4 +165,3 @@ export default function WhyAIPage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
-

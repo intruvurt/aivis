@@ -33,6 +33,30 @@ export default function VoiceSearchAIAnswerOptimization2026() {
         description: ARTICLE.description,
         path: ARTICLE.path,
         datePublished: ARTICLE.publishedAt,
+        keywords: ARTICLE.keywords,
+        mentions: [
+          { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
+          { name: 'Voice search optimization' },
+          { name: 'SpeakableSpecification' },
+          { name: 'Answer Engine Optimization' },
+        ],
+        isBasedOn: [
+          'https://aivis.biz/conversational-query-playbook-2026',
+          'https://aivis.biz/aeo-playbook-2026',
+          'https://aivis.biz/methodology/cite-ledger',
+        ],
+        citation: [
+          {
+            '@type': 'CreativeWork',
+            name: 'Conversational Query Playbook 2026',
+            url: 'https://aivis.biz/conversational-query-playbook-2026',
+          },
+          {
+            '@type': 'CreativeWork',
+            name: 'AEO Playbook for 2026',
+            url: 'https://aivis.biz/aeo-playbook-2026',
+          },
+        ],
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },

@@ -38,9 +38,9 @@ export default function CompetitiveLandscapePage() {
           <h1 className="text-3xl md:text-4xl brand-title-lg mb-4">{TITLE}</h1>
           <p className="text-white/75 leading-relaxed max-w-3xl">
             AI visibility is no longer a side project. It is a dedicated category with its own
-            tools, tradeoffs, and gaps. This article maps where AiVIS Cite Ledger sits in that landscape so
-            you can decide when to use it, when to pair it with other platforms, and where it is
-            deliberately opinionated.
+            tools, tradeoffs, and gaps. This article maps where AiVIS Cite Ledger sits in that
+            landscape so you can decide when to use it, when to pair it with other platforms, and
+            where it is deliberately opinionated.
           </p>
         </header>
 
@@ -75,9 +75,9 @@ export default function CompetitiveLandscapePage() {
               </li>
             </ol>
             <p className="text-white/75 leading-relaxed">
-              AiVIS Cite Ledger lives almost entirely in the second and third buckets. It does not try to be
-              an all-in-one SEO platform, and it does not run live sentiment monitoring on what AI
-              models say about your brand. Instead, it is{' '}
+              AiVIS Cite Ledger lives almost entirely in the second and third buckets. It does not
+              try to be an all-in-one SEO platform, and it does not run live sentiment monitoring on
+              what AI models say about your brand. Instead, it is{' '}
               <strong>AI Citation Observability Infrastructure</strong> that operates in a
               three-stage stack: <strong>Detect</strong> extraction readiness,{' '}
               <strong>Verify</strong> citation probability with consensus checks, and{' '}
@@ -114,16 +114,40 @@ export default function CompetitiveLandscapePage() {
             the structural differences are durable: what they measure, who they target, and what
             kind of evidence they give you back.
           </p>
+          <p className="text-xs sm:text-sm text-cyan-200/90 leading-relaxed mb-4">
+            Clarifier: values in the Price Entry column are competitor starting prices, not AiVIS
+            tier prices. AiVIS plans are Observer ($0), Starter ($15), Alignment ($49), Signal
+            ($149), Agency ($599), and Score Fix ($299 one-time).
+          </p>
 
           <div className="rounded-xl border border-white/10 bg-charcoal-deep/60">
-            <table className="min-w-full text-sm text-white/90">
+            <table
+              className="min-w-full text-sm text-white/90"
+              aria-describedby="competitive-pricing-clarifier"
+            >
+              <caption id="competitive-pricing-clarifier" className="sr-only">
+                Competitive comparison table for external tools versus AiVIS Cite Ledger. Price
+                entries represent competitor public starting prices and are not AiVIS plan prices.
+                AiVIS comparative columns describe citation-readiness advantage and known feature
+                gaps for entity-authority workflows.
+              </caption>
               <thead className="bg-white/5">
                 <tr className="text-left">
-                  <th className="px-4 py-3 font-semibold">Tool</th>
-                  <th className="px-4 py-3 font-semibold">Focus</th>
-                  <th className="px-4 py-3 font-semibold whitespace-nowrap">Price Entry</th>
-                  <th className="px-4 py-3 font-semibold">AiVIS Cite Ledger Advantage</th>
-                  <th className="px-4 py-3 font-semibold">AiVIS Cite Ledger Gap</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Tool
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Focus
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">
+                    Competitor Entry Price
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    AiVIS Cite Ledger Advantage
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    AiVIS Cite Ledger Gap
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
@@ -132,8 +156,9 @@ export default function CompetitiveLandscapePage() {
                   <td className="px-4 py-3">Brand mention monitoring across AI engines</td>
                   <td className="px-4 py-3 whitespace-nowrap">$149/mo</td>
                   <td className="px-4 py-3">
-                    AiVIS Cite Ledger does page-level structural auditing, not just mention tracking. It
-                    tells you <span className="font-semibold">why</span> you are not being cited.
+                    AiVIS Cite Ledger does page-level structural auditing, not just mention
+                    tracking. It tells you <span className="font-semibold">why</span> you are not
+                    being cited.
                   </td>
                   <td className="px-4 py-3">
                     No live LLM monitoring. No brand mention tracking at all.
@@ -144,9 +169,10 @@ export default function CompetitiveLandscapePage() {
                   <td className="px-4 py-3">GEO scoring + 11-engine tracking</td>
                   <td className="px-4 py-3 whitespace-nowrap">$149/mo</td>
                   <td className="px-4 py-3">
-                    AiVIS Cite Ledger has deeper per-page, evidence-backed findings instead of a score-only
-                    output. You get <span className="font-semibold">specific blocks to fix</span>,
-                    not just a geo score.
+                    AiVIS Cite Ledger has deeper per-page, evidence-backed findings instead of a
+                    score-only output. You get{' '}
+                    <span className="font-semibold">specific blocks to fix</span>, not just a geo
+                    score.
                   </td>
                   <td className="px-4 py-3">
                     Reaudit tracks 11 engines. AiVIS Cite Ledger has no multi-engine tracking yet.
@@ -157,8 +183,8 @@ export default function CompetitiveLandscapePage() {
                   <td className="px-4 py-3">Enterprise LLM monitoring + prompt volumes</td>
                   <td className="px-4 py-3 whitespace-nowrap">$599/mo</td>
                   <td className="px-4 py-3">
-                    AiVIS Cite Ledger is accessible to SMBs and agencies. Profound is enterprise-first with
-                    complex deployment, while AiVIS Cite Ledger is{' '}
+                    AiVIS Cite Ledger is accessible to SMBs and agencies. Profound is
+                    enterprise-first with complex deployment, while AiVIS Cite Ledger is{' '}
                     <span className="font-semibold">self-serve</span>
                     with page-level audits you can run immediately.
                   </td>
@@ -171,12 +197,16 @@ export default function CompetitiveLandscapePage() {
                   <td className="px-4 py-3">AI monitoring inside a full SEO platform</td>
                   <td className="px-4 py-3 whitespace-nowrap">$189/mo</td>
                   <td className="px-4 py-3">
-                    AiVIS Cite Ledger is purpose-built for AI visibility. SE Visible bolts AI features onto
-                    a broader SEO suite, while AiVIS Cite Ledger stays focused on{' '}
-                    <span className="font-semibold">citation-ready structure</span> and extraction.
+                    AiVIS Cite Ledger is an entity-authority and citation-readiness system first. SE
+                    Visible layers AI features into a broad SEO platform, while AiVIS stays focused
+                    on{' '}
+                    <span className="font-semibold">
+                      extractability, citation evidence, and structural trust signals
+                    </span>
+                    at URL level.
                   </td>
                   <td className="px-4 py-3">
-                    No direct integration with broader SEO keyword/backlink workflows.
+                    No direct integration with full-suite SEO keyword and backlink workflow tooling.
                   </td>
                 </tr>
                 <tr>
@@ -184,13 +214,15 @@ export default function CompetitiveLandscapePage() {
                   <td className="px-4 py-3">Hallucination detection + accuracy validation</td>
                   <td className="px-4 py-3 whitespace-nowrap">$49/mo</td>
                   <td className="px-4 py-3">
-                    AiVIS Cite Ledger focuses on why pages do not get cited in the first place. LLMClicks
-                    looks at <span className="font-semibold">what</span> AI says; AiVIS Cite Ledger looks at
+                    AiVIS Cite Ledger focuses on why pages do not get cited in the first place.
+                    LLMClicks looks at <span className="font-semibold">what</span> AI says; AiVIS
+                    Cite Ledger looks at
                     <span className="font-semibold">why</span> the model does not trust your page as
                     a source.
                   </td>
                   <td className="px-4 py-3">
-                    No hallucination or accuracy monitoring for what AI says about AiVIS Cite Ledger users.
+                    No hallucination or accuracy monitoring for what AI says about AiVIS Cite Ledger
+                    users.
                   </td>
                 </tr>
               </tbody>
@@ -247,8 +279,8 @@ export default function CompetitiveLandscapePage() {
           <h2 className="text-2xl brand-title">Where AiVIS Cite Ledger is intentionally narrow</h2>
           <p className="text-white/75 leading-relaxed">
             The easiest mistake in this category is to chase breadth: add yet another keyword
-            explorer, half-finished rank tracker, or generic content brief generator. AiVIS Cite Ledger
-            takes the opposite path. It narrows in on{' '}
+            explorer, half-finished rank tracker, or generic content brief generator. AiVIS Cite
+            Ledger takes the opposite path. It narrows in on{' '}
             <span className="font-semibold">structural readiness</span> - the combination of
             crawlability, extractability, and trust cues that cause an AI system to either surface
             your URL or quietly skip you.
@@ -283,38 +315,39 @@ export default function CompetitiveLandscapePage() {
         <section className="mb-10 space-y-6 rounded-2xl border border-white/10 bg-charcoal p-6">
           <h2 className="text-2xl brand-title">When to pair AiVIS Cite Ledger with other tools</h2>
           <p className="text-white/75 leading-relaxed">
-            Many teams run AiVIS Cite Ledger alongside at least one of the competitors above. The pattern
-            usually looks like this:
+            Many teams run AiVIS Cite Ledger alongside at least one of the competitors above. The
+            pattern usually looks like this:
           </p>
           <ul className="list-disc list-inside space-y-2 text-white/75">
             <li>
-              <strong className="text-white">Otterly.ai + AiVIS Cite Ledger:</strong> Otterly alerts you
-              when your brand appears in AI answers; AiVIS Cite Ledger shows which pages need structural
-              work so that mentions turn into{' '}
+              <strong className="text-white">Otterly.ai + AiVIS Cite Ledger:</strong> Otterly alerts
+              you when your brand appears in AI answers; AiVIS Cite Ledger shows which pages need
+              structural work so that mentions turn into{' '}
               <span className="font-semibold">defensible citations</span> instead of throwaway
               references.
             </li>
             <li>
-              <strong className="text-white">Reaudit + AiVIS Cite Ledger:</strong> Reaudit gives you a
-              multi-engine surface-level view; AiVIS Cite Ledger is the{' '}
+              <strong className="text-white">Reaudit + AiVIS Cite Ledger:</strong> Reaudit gives you
+              a multi-engine surface-level view; AiVIS Cite Ledger is the{' '}
               <span className="font-semibold">forensics layer</span> that explains why your scores
               plateau.
             </li>
             <li>
-              <strong className="text-white">Profound / SE Visible + AiVIS Cite Ledger:</strong> enterprise
-              teams keep their existing monitoring and reporting stack, then plug AiVIS Cite Ledger in as a
-              <span className="font-semibold">specialist diagnostic tool</span> for high-value
-              landing pages.
+              <strong className="text-white">Profound / SE Visible + AiVIS Cite Ledger:</strong>{' '}
+              enterprise teams keep their existing monitoring and reporting stack, then plug AiVIS
+              Cite Ledger in as a<span className="font-semibold">specialist diagnostic tool</span>{' '}
+              for high-value landing pages.
             </li>
             <li>
               <strong className="text-white">LLMClicks + AiVIS Cite Ledger:</strong> LLMClicks flags
-              hallucinations and misstatements; AiVIS Cite Ledger helps you upgrade the underlying evidence
-              so that models have
+              hallucinations and misstatements; AiVIS Cite Ledger helps you upgrade the underlying
+              evidence so that models have
               <span className="font-semibold">better material</span> to learn from.
             </li>
           </ul>
           <p className="text-white/75 leading-relaxed">
-            In other words: AiVIS Cite Ledger is rarely the only tool in the stack, but it often becomes the
+            In other words: AiVIS Cite Ledger is rarely the only tool in the stack, but it often
+            becomes the
             <span className="font-semibold">most concrete</span>. It is the place where vague
             complaints like "AI never cites us" turn into a prioritized list of fixes on specific
             URLs.
@@ -324,9 +357,9 @@ export default function CompetitiveLandscapePage() {
         <section className="mb-12 space-y-4 rounded-2xl border border-emerald-400/50 bg-emerald-500/10 p-6">
           <h2 className="text-2xl brand-title text-emerald-200">Positioning summary</h2>
           <p className="text-white/80 leading-relaxed">
-            AiVIS Cite Ledger's clearest positioning: the only tool that audits why your page fails at the
-            structural level - not just whether you appear, but exactly what structural and content
-            failures prevent AI systems from trusting and citing you. That is the anchor for
+            AiVIS Cite Ledger's clearest positioning: the only tool that audits why your page fails
+            at the structural level - not just whether you appear, but exactly what structural and
+            content failures prevent AI systems from trusting and citing you. That is the anchor for
             everything else: pricing, features, and roadmap.
           </p>
           <p className="text-white/80 leading-relaxed">

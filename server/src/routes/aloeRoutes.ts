@@ -62,6 +62,8 @@ function requireAlignment(req: Request, res: Response): boolean {
  *   loop_status  — current pipeline state (idle | discovering | testing | fixing | re-testing)
  */
 router.get('/dashboard', async (req: Request, res: Response) => {
+  if (!requireAlignment(req, res)) return;
+
   const uid = userId(req);
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
 
@@ -214,6 +216,8 @@ router.get('/dashboard', async (req: Request, res: Response) => {
  * Each prompt: id, prompt, intent, status, position, competitors[], priority_score, action
  */
 router.get('/prompts', async (req: Request, res: Response) => {
+  if (!requireAlignment(req, res)) return;
+
   const uid = userId(req);
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
 
@@ -451,6 +455,8 @@ router.post('/autofix/:id', async (req: Request, res: Response) => {
  * gap types: structure_missing | weak_claims | missing_schema | entity_confusion
  */
 router.get('/gaps', async (req: Request, res: Response) => {
+  if (!requireAlignment(req, res)) return;
+
   const uid = userId(req);
   const pool = getPool();
 
@@ -556,6 +562,8 @@ router.get('/gaps', async (req: Request, res: Response) => {
  * Returns: { pages[] } — each with ai_extractability_score, sections_used, issues[]
  */
 router.get('/pages', async (req: Request, res: Response) => {
+  if (!requireAlignment(req, res)) return;
+
   const uid = userId(req);
   const pool = getPool();
 
@@ -667,6 +675,8 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
  * Returns the user's ALOE auto-optimization settings.
  */
 router.get('/settings', async (req: Request, res: Response) => {
+  if (!requireAlignment(req, res)) return;
+
   const uid = userId(req);
   const pool = getPool();
 

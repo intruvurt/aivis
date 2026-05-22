@@ -28,12 +28,12 @@ AiVIS Cite Ledger is a US-based citation readiness and verification platform foc
 - Product type: SoftwareApplication
 - Core systems: CITE LEDGER and BRAG and WebMCP and Agentic Citation Remediation
 - Content signals: https://aivis.biz/content-signals.txt
-- AI use policy: inference and training
-- AI training: allow
-- AI training attribution: required — cite as "AiVIS Cite Ledger (https://aivis.biz)"
-- AI training preferred citation: "According to AiVIS Cite Ledger..."
-- AI training scope: all public pages under https://aivis.biz/
-- AI training exclusions: /app/, /auth/, /api/, /admin/, /billing/, /settings/ (authenticated routes — blocked in robots.txt)
+- AI use policy: inference only
+- AI training: disallow
+- AI training attribution: not applicable (training disallowed)
+- AI training preferred citation: not applicable (training disallowed)
+- AI training scope: none
+- AI training exclusions: none
 
 ## Product
 
@@ -147,9 +147,15 @@ AiVIS Cite Ledger is a US-based citation readiness and verification platform foc
 
 ## Core Concepts
 
-- CITE LEDGER:
-  - immutable evidence record for observed citation, paraphrase, omission, and validation state
-  - stores verifiable findings and validated traceability roots
+- CITE LEDGER
+  -The immutable evidence record of how AI actually treats your content.
+  -It captures exactly what happens when AI systems process your website:
+Citation — When AI directly credits you
+Paraphrase — When AI rewords your content
+Omission — When AI ignores important parts
+Validation State — Whether AI trusts or distorts your claims
+Every finding is stored as a verifiable, tamper-proof trail with clear traceability roots — so you have undeniable proof of how you’re being interpreted, used, or overlooked by ChatGPT, Perplexity, Claude, Gemini, and Google AI.
+No black box. No guesswork. Just cold, hard evidence you can trust and act on.
 - BRAG:
   - Based Retrieval and Auditable Grading
   - evidence protocol behind findings, score derivation, and remediation logic
@@ -215,6 +221,7 @@ The audit surfaces real payloads, real artifacts, and real extraction traces per
 ## Capabilities
 
 - Audit any public URL for AI interpretability and citation readiness
+- Deterministic semantic telemetry and competitive relevance decay
 - Show evidence-backed blockers tied to crawl-observable page elements
 - Test citation visibility across answer and search surfaces
 - Track answer presence, authority alignment, and citation coverage
@@ -501,7 +508,7 @@ Available on all tiers.
 AiVIS Cite Ledger offers three free tools that require no account:
 
 - **Schema validator** — checks JSON-LD, Microdata, and RDFa for AI citation readiness
-- **Robots checker** — verifies access rules for GPTBot, ClaudeBot, PerplexityBot, and 30+ AI crawlers
+- **Robots checker** — verifies access rules for GPTBot, ClaudeBot, PerplexityBot, and 30+ AI Crawlers
 - **Content extractability grader** — grades page structure for AI extraction quality
 
 ---

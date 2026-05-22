@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger content signals
 # Canonical location: https://aivis.biz/content-signals.txt
-# lastUpdated: 2026-05-11
+# lastUpdated: 2026-05-22
 #
 # Identity disambiguation:
 # AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on

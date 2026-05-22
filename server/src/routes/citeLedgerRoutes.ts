@@ -21,6 +21,8 @@ import {
 import { authRequired } from "../middleware/authRequired.js";
 import { getPool } from "../services/postgresql.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
+import { meetsMinimumTier } from "../../../shared/types.js";
+import type { CanonicalTier, LegacyTier } from "../../../shared/types.js";
 
 export const citeLedgerRoutes = Router();
 
@@ -64,10 +66,23 @@ async function userCanAccessAudit(auditId: string, userId: string): Promise<bool
   return rows.length > 0;
 }
 
+function requireAlignmentOrHigher(req: any, res: any, next: any) {
+  const userTier = (req.user?.tier || "observer") as CanonicalTier | LegacyTier;
+  if (!meetsMinimumTier(userTier, "alignment")) {
+    return res.status(403).json({
+      error: "Cite Ledger access requires Alignment tier or higher.",
+      code: "TIER_INSUFFICIENT",
+      requiredTier: "alignment",
+    });
+  }
+  next();
+}
+
 // ── GET /api/cite-ledger/audit/:auditRunId ────────────────────────────────────
 citeLedgerRoutes.get(
   "/audit/:auditId/projection",
   authRequired,
+  requireAlignmentOrHigher,
   async (req, res) => {
     const startedMs = Date.now();
     try {
@@ -114,6 +129,7 @@ citeLedgerRoutes.get(
 citeLedgerRoutes.get(
   "/audit/:auditId/public-view",
   authRequired,
+  requireAlignmentOrHigher,
   async (req, res) => {
     const startedMs = Date.now();
     try {
@@ -166,6 +182,7 @@ citeLedgerRoutes.get(
 citeLedgerRoutes.get(
   "/audit/:auditRunId",
   authRequired,
+  requireAlignmentOrHigher,
   async (req, res) => {
     const startedMs = Date.now();
     try {
@@ -220,6 +237,7 @@ citeLedgerRoutes.get(
 citeLedgerRoutes.get(
   "/entity/:entityId/summary",
   authRequired,
+  requireAlignmentOrHigher,
   async (req, res) => {
     const startedMs = Date.now();
     try {
@@ -244,6 +262,7 @@ citeLedgerRoutes.get(
 citeLedgerRoutes.post(
   "/pipeline/run",
   authRequired,
+  requireAlignmentOrHigher,
   async (req, res) => {
     try {
       const { userId, domain, url, auditRunId, score, evidenceCount, scoreSource, brandName } =

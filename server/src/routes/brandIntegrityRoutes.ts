@@ -29,7 +29,7 @@ type BrandIntegrityConfigResponse = {
 };
 
 function isAllowedBrandIntegrityTier(tier: unknown): boolean {
-  return typeof tier === 'string' && ['signal', 'agency', 'scorefix'].includes(tier);
+  return typeof tier === 'string' && ['alignment', 'signal', 'agency', 'scorefix'].includes(tier);
 }
 
 function normalizeAlertChannels(value: unknown): string[] {
@@ -97,7 +97,7 @@ brandIntegrityRoutes.get('/config', async (req, res) => {
 
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {
@@ -117,7 +117,7 @@ brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
 
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {
@@ -204,10 +204,10 @@ brandIntegrityRoutes.get('/threats', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // Tier gate: Signal+ only
+  // Tier gate: Alignment+ only
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {
@@ -231,10 +231,10 @@ brandIntegrityRoutes.get('/score', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // Tier gate: Signal+ only
+  // Tier gate: Alignment+ only
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {
@@ -257,10 +257,10 @@ brandIntegrityRoutes.get('/facts', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // Tier gate: Signal+ only
+  // Tier gate: Alignment+ only
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {
@@ -289,10 +289,10 @@ brandIntegrityRoutes.post('/facts', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // Tier gate: Signal+ only
+  // Tier gate: Alignment+ only
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {
@@ -336,10 +336,10 @@ brandIntegrityRoutes.post('/remediate/:threatId', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // Tier gate: Signal+ only (ScoreFix)
+  // Tier gate: Alignment+ only (ScoreFix escalation remains internal)
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {
@@ -409,7 +409,7 @@ brandIntegrityRoutes.post('/resolve/:threatId', async (req, res) => {
 
   const userTier = req.user?.tier;
   if (!isAllowedBrandIntegrityTier(userTier)) {
-    return res.status(403).json({ error: 'Feature requires Signal tier or above' });
+    return res.status(403).json({ error: 'Feature requires Alignment tier or above' });
   }
 
   try {

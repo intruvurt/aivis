@@ -8,7 +8,7 @@ const mockPoolQuery = vi.fn();
 
 vi.mock('../middleware/authRequired.js', () => ({
     authRequired: (req: any, _res: any, next: any) => {
-        req.user = { id: 'user_1' };
+        req.user = { id: 'user_1', tier: 'alignment' };
         next();
     },
 }));

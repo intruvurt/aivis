@@ -4614,19 +4614,11 @@ const assetSitemapEntries = INDEXED_PUBLIC_ASSETS.map((asset) => {
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${asset.changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 });
 
-const sitemapXml = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...sitemapEntries,
-  ...assetSitemapEntries,
-  '</urlset>',
-].join('\n');
-
-const publicSitemapPath = path.resolve(process.cwd(), 'public', 'sitemap.xml');
-const distSitemapPath = path.join(distDir, 'sitemap.xml');
-fs.writeFileSync(publicSitemapPath, sitemapXml, 'utf8');
-fs.writeFileSync(distSitemapPath, sitemapXml, 'utf8');
-console.log(`[prerender] generated sitemap.xml (${sitemapEntries.length} URLs, lastmod ${today})`);
+// Keep a flat sitemap payload available in memory for internal diagnostics,
+// but publish sitemap.xml as an alias of sitemap-index.xml below.
+console.log(
+  `[prerender] prepared flat sitemap payload (${sitemapEntries.length} URLs, lastmod ${today})`
+);
 
 // ── Split sitemaps + sitemap-index.xml ────────────────────────────────────────
 // For 100-1000 page scale Google requires a sitemap index that references
@@ -4693,7 +4685,12 @@ const sitemapIndexXml = buildSitemapIndex([
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod></sitemap>`,
 ]);
 
+// Compatibility alias: many crawlers probe /sitemap.xml first.
+// Serving the index here keeps discovery modern while remaining compatible.
+const sitemapAliasXml = sitemapIndexXml;
+
 const _splitFiles = [
+  ['sitemap.xml', sitemapAliasXml],
   ['sitemap-core.xml', coreSitemapXml],
   ['sitemap-blogs.xml', blogSitemapXml],
   ['sitemap-keywords.xml', keywordSitemapXml],
@@ -4811,9 +4808,6 @@ const robotsLines = [
   '',
   '# Sub-sitemaps (for large-scale URL discovery):',
   'Sitemap: https://aivis.biz/sitemap-index.xml',
-  'Sitemap: https://aivis.biz/sitemap-core.xml',
-  'Sitemap: https://aivis.biz/sitemap-blogs.xml',
-  'Sitemap: https://aivis.biz/sitemap-keywords.xml',
   '',
   '# AI crawlers — allow full access',
   'User-agent: GPTBot',

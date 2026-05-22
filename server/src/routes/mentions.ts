@@ -23,58 +23,58 @@ const router = Router();
 // All mention routes require authentication
 router.use(authRequired);
 
-// Tier gate: Starter or higher
-const requireStarterOrHigher = (req: Request, res: Response, next: NextFunction) => {
+// Tier gate: Alignment or higher
+const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunction) => {
   const user = (req as any).user;
   const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-  if (!meetsMinimumTier(userTier, 'starter')) {
+  if (!meetsMinimumTier(userTier, 'alignment')) {
     return res.status(403).json({
-      error: 'Brand mention tracking requires Starter tier or higher.',
+      error: 'Brand mention tracking requires Alignment tier or higher.',
       code: 'TIER_INSUFFICIENT',
-      requiredTier: 'starter',
+      requiredTier: 'alignment',
     });
   }
   next();
 };
 
 // POST /api/mentions/scan - run a live mention scan
-router.post('/scan', requireStarterOrHigher, runMentionScan);
+router.post('/scan', requireAlignmentOrHigher, runMentionScan);
 
 // POST /api/mentions/ingest/rss - push one RSS document into ingestion queue
-router.post('/ingest/rss', requireStarterOrHigher, enqueueRssIngestionHandler);
+router.post('/ingest/rss', requireAlignmentOrHigher, enqueueRssIngestionHandler);
 
 // POST /api/mentions/ingest/url - fetch URL content, enqueue, and return persisted IDs
-router.post('/ingest/url', requireStarterOrHigher, ingestUrlReplayHandler);
+router.post('/ingest/url', requireAlignmentOrHigher, ingestUrlReplayHandler);
 
 // GET /api/mentions/history - get stored mentions for current user
-router.get('/history', requireStarterOrHigher, getMentionHistoryHandler);
+router.get('/history', requireAlignmentOrHigher, getMentionHistoryHandler);
 
 // GET /api/mentions/timeline - daily mention counts over past N days
-router.get('/timeline', requireStarterOrHigher, getMentionTimelineHandler);
+router.get('/timeline', requireAlignmentOrHigher, getMentionTimelineHandler);
 
 // GET /api/mentions/kpi - compute live KPI dashboard metrics
-router.get('/kpi', requireStarterOrHigher, getMentionKPIHandler);
+router.get('/kpi', requireAlignmentOrHigher, getMentionKPIHandler);
 
 // GET /api/mentions/kpi/history - historical KPI snapshots for trend charts
-router.get('/kpi/history', requireStarterOrHigher, getMentionKPIHistoryHandler);
+router.get('/kpi/history', requireAlignmentOrHigher, getMentionKPIHistoryHandler);
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MentionJuice Score (Starter+)
+// MentionJuice Score (Alignment+)
 // ─────────────────────────────────────────────────────────────────────────────
 
 // POST /api/mentions/juice - compute live credibility-weighted MentionJuice Score
-router.post('/juice', requireStarterOrHigher, computeMentionJuiceHandler);
+router.post('/juice', requireAlignmentOrHigher, computeMentionJuiceHandler);
 
 // GET /api/mentions/juice/snapshot?brand=XYZ - fetch latest snapshot
-router.get('/juice/snapshot', requireStarterOrHigher, getMentionJuiceSnapshotHandler);
+router.get('/juice/snapshot', requireAlignmentOrHigher, getMentionJuiceSnapshotHandler);
 
 // GET /api/mentions/juice/history?brand=XYZ - score trend history
-router.get('/juice/history', requireStarterOrHigher, getMentionJuiceHistoryHandler);
+router.get('/juice/history', requireAlignmentOrHigher, getMentionJuiceHistoryHandler);
 
 // GET /api/mentions/influence/summary - persisted graph-backed influence leaderboard
-router.get('/influence/summary', requireStarterOrHigher, getInfluenceSummaryHandler);
+router.get('/influence/summary', requireAlignmentOrHigher, getInfluenceSummaryHandler);
 
 // GET /api/mentions/influence/entity/:entityId - persisted graph topology for one entity
-router.get('/influence/entity/:entityId', requireStarterOrHigher, getInfluenceEntityHandler);
+router.get('/influence/entity/:entityId', requireAlignmentOrHigher, getInfluenceEntityHandler);
 
 export default router;

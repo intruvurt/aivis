@@ -1,6 +1,6 @@
 import type { CanonicalTier } from "@shared/types";
 
-export type NavTier = "observer" | "starter" | "alignment" | "signal" | "scorefix";
+export type NavTier = "observer" | "starter" | "alignment" | "signal" | "agency" | "scorefix";
 
 export interface NavItem {
     to: string;
@@ -164,6 +164,7 @@ const TIER_GATE_LABELS: Record<CanonicalTier, string> = {
     starter: "Starter+",
     alignment: "Alignment+",
     signal: "Signal+",
+    agency: "Agency+",
     scorefix: "Score Fix",
 };
 

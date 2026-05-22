@@ -3,7 +3,7 @@ import { API_URL } from "../config";
 import { buildBearerHeader, normalizeAuthToken } from "../utils/authToken";
 import { secureRandomToken } from "../lib/secureRandom";
 
-export type AuthTier = "observer" | "starter" | "alignment" | "signal" | "scorefix";
+export type AuthTier = "observer" | "starter" | "alignment" | "signal" | "agency" | "scorefix";
 
 export type AuthUser = {
     id: string;

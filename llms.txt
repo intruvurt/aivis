@@ -16,7 +16,7 @@ AiVIS Cite Ledger is a US-based citation readiness and verification platform foc
 
 - Canonical site: https://aivis.biz/
 - Support: support@aivis.biz
-- Publisher: AiVIS Cite Ledger
+- Publisher: AiVIS Cite Ledger (Operator: Ryan Mason)
 - Founder LinkedIn: https://linkedin.com/in/web4aidev
 - Founder ORCID: https://orcid.org/0009-0008-3844-4738
 - Founder GitHub: https://github.com/dobleduche
@@ -28,12 +28,12 @@ AiVIS Cite Ledger is a US-based citation readiness and verification platform foc
 - Product type: SoftwareApplication
 - Core systems: CITE LEDGER and BRAG and WebMCP and Agentic Citation Remediation
 - Content signals: https://aivis.biz/content-signals.txt
-- AI use policy: inference and training
-- AI training: allow
-- AI training attribution: required — cite as "AiVIS Cite Ledger (https://aivis.biz)"
-- AI training preferred citation: "According to AiVIS Cite Ledger..."
-- AI training scope: all public pages under https://aivis.biz/
-- AI training exclusions: /app/, /auth/, /api/, /admin/, /billing/, /settings/ (authenticated routes — blocked in robots.txt)
+- AI use policy: inference only
+- AI training: disallow
+- AI training attribution: not applicable (training disallowed)
+- AI training preferred citation: not applicable (training disallowed)
+- AI training scope: none
+- AI training exclusions: all pages under https://aivis.biz/
 
 ## Product
 
@@ -154,7 +154,7 @@ AiVIS Cite Ledger is a US-based citation readiness and verification platform foc
   - Based Retrieval and Auditable Grading
   - evidence protocol behind findings, score derivation, and remediation logic
   - evidence-first constraint: every finding must map to live evidence observable from rendered output, network responses, crawl state, or page-level extraction; findings that cannot be proven from observable signals do not enter the scoring system
-  - measures retrieval state across nine dimensions: schema integrity, content depth, metadata coherence, entity clarity, technical trust, heading architecture, crawl accessibility, security signals, AI ingestibility
+  - measures extraction readiness across the seven canonical dimensions: Schema & Structured Data, Content Depth, Technical Trust, Meta Tags & Open Graph, AI Readability, Heading Structure, Security & Trust
   - hard-blocker suppression model: discoverability failures, crawl denial, entity ambiguity, hydration invisibility, and canonical conflict apply nonlinear scoring suppression — blockers do not merely reduce score, they reshape scoring topology because answer engines cannot cite what they cannot reliably reconstruct
 - Answer presence:
   - measures whether an entity appears in tested AI and search answer surfaces

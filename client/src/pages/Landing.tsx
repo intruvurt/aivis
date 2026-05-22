@@ -1732,25 +1732,6 @@ const Landing = () => {
                     gap: 'var(--space-3)',
                   }}
                 >
-                  {/* Trust signals */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      justifyContent: 'center',
-                      gap: 'var(--space-4)',
-                    }}
-                  >
-                    {[
-                      'No account required — scan instantly',
-                      'Full results in ~8 seconds',
-                      'Actionable fixes you can implement today',
-                    ].map((item) => (
-                      <span key={item} className="dt-trust-pill">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
                   <div
                     className="dt-card"
                     style={{
@@ -1761,27 +1742,22 @@ const Landing = () => {
                     }}
                   >
                     <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                      You'll get a report showing
+                      TLDR: one scan gives you
                     </p>
                     <ul
                       style={{
                         margin: 0,
                         paddingLeft: '1rem',
                         display: 'grid',
-                        gap: 'var(--space-2)',
+                        gap: '0.35rem',
                         color: 'var(--text-secondary)',
                         fontSize: 'var(--text-sm)',
                       }}
                     >
-                      <li>Why AI tools skip your page</li>
-                      <li>Which sections are costing citations</li>
-                      <li>What to fix first for faster gains</li>
+                      <li>Your citation visibility score</li>
+                      <li>The top blockers hurting citations</li>
+                      <li>The first fixes to ship today</li>
                     </ul>
-                    <div style={{ marginTop: 'var(--space-3)' }}>
-                      <Link to="/sample-report" className="dt-link">
-                        See a full sample report →
-                      </Link>
-                    </div>
                   </div>
                   <div
                     style={{
@@ -1789,33 +1765,17 @@ const Landing = () => {
                       flexWrap: 'wrap',
                       justifyContent: 'center',
                       gap: 'var(--space-3)',
-                      marginTop: 'var(--space-2)',
-                    }}
-                  >
-                    <Link to="/pricing?intent=alignment-trial" className="dt-badge">
-                      Alignment: 14-day trial
-                    </Link>
-                    <Link to="/pricing?intent=signal" className="dt-badge">
-                      Signal: priority access
-                    </Link>
-                  </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: 'var(--space-5)',
-                      marginTop: 'var(--space-3)',
-                      flexWrap: 'wrap',
-                      justifyContent: 'center',
+                      marginTop: 'var(--space-1)',
                     }}
                   >
                     <Link to="/sample-report" className="dt-link">
-                      → View sample report
+                      View sample report
                     </Link>
                     <Link to="/methodology" className="dt-link">
-                      → How it works
+                      How it works
                     </Link>
                     <Link to="/pricing" className="dt-link">
-                      → Compare plans
+                      Compare plans
                     </Link>
                   </div>
                 </div>

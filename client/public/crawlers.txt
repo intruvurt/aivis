@@ -43,7 +43,7 @@ anthropic-ai = Allow
 AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
 ai-input = yes
-ai-train = no
+ai-train = yes
 Reason = "Citation-eligible inference surface. Public content may be summarized and cited."
 
 [Google]
@@ -101,7 +101,7 @@ Reason = "Social sharing preview access permitted."
 [CommonCrawl]
 CCBot = Deny
 AllPaths = Deny
-ai-train = no
+ai-train = yes
 Reason = "Training-only harvester. Not a citation-eligible inference surface."
 
 [Amazon]

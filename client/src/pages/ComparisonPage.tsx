@@ -183,19 +183,21 @@ export default function ComparisonPage() {
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-12">
         <div className="card-charcoal rounded-2xl p-6 border border-white/10">
           <div className="mb-5">
-            <h1 className="text-2xl font-semibold text-white">AiVIS Cite Ledger vs Top Alternatives</h1>
+            <h1 className="text-2xl font-semibold text-white">
+              AiVIS Cite Ledger vs Top Alternatives
+            </h1>
             <p className="text-white/60 text-sm mt-1">
-              See the exact boundary: what AiVIS Cite Ledger audits that traditional SEO suites and lighter
-              AI tools usually miss.
+              See the exact boundary: what AiVIS Cite Ledger audits that traditional SEO suites and
+              lighter AI tools usually miss.
             </p>
           </div>
 
           <section className="mb-6 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.08] p-4">
             <h2 className="text-lg font-semibold text-white mb-2">Quick answer</h2>
             <p className="text-sm text-white/75 leading-relaxed">
-              Traditional SEO platforms optimize rank and backlinks. AiVIS Cite Ledger focuses on answer-engine
-              citation readiness: whether AI systems can extract, trust, and cite your content with
-              evidence-linked corrective actions.
+              Traditional SEO platforms optimize rank and backlinks. AiVIS Cite Ledger focuses on
+              answer-engine citation readiness: whether AI systems can extract, trust, and cite your
+              content with evidence-linked corrective actions.
             </p>
           </section>
 
@@ -317,4 +319,3 @@ export default function ComparisonPage() {
     </div>
   );
 }
-

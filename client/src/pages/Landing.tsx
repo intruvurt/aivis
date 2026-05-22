@@ -1506,10 +1506,7 @@ const Landing = () => {
                         }}
                         data-speakable
                       >
-                        {t(
-                          'landing.hero.title',
-                          "Your brand is being cited -- or it isn't."
-                        )}
+                        {t('landing.hero.title', "Your brand is being cited -- or it isn't.")}
                       </h1>
                       <p
                         style={{

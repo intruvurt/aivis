@@ -2786,7 +2786,7 @@ export default function ReportsPage() {
                   This is a view-only snapshot. Source evidence IDs and implementation details are
                   redacted.{' '}
                   <Link to="/methodology" className="underline hover:no-underline">
-                    View full methodology ->
+                    View full methodology -&gt;
                   </Link>
                 </p>
               )}

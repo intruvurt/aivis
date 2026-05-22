@@ -2267,6 +2267,26 @@ export interface AuditWithCiteLedger {
   analysis?: AnalysisResponse;
 }
 
+export type AuditEvidenceFidelity = 'full' | 'partial' | 'historical';
+
+export interface LegacyAuditMetadata {
+  isLegacy: boolean;
+  legacySource: string;
+  importedAt: string;
+  originalAuditDate?: string;
+  originalSystemVersion?: string;
+  evidenceFidelity: AuditEvidenceFidelity;
+  validationState?: 'imported' | 'validated';
+  benchmarkEligible?: boolean;
+}
+
+export interface BenchmarkEligibilityEnvelope {
+  benchmarkEligible: boolean;
+  category?: string;
+  vertical?: string;
+  commonIssues?: string[];
+}
+
 /** Result shape returned by the /api/tools/server-headers-check endpoint */
 export interface ServerHeadersCheckResult {
   url: string;

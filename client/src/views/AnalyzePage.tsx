@@ -64,6 +64,32 @@ const normalizeUrl = normalizePublicUrlInput;
 const PROGRESS_SSE_RETRY_LIMIT = 6;
 const PROGRESS_SSE_RETRY_BASE_MS = 400;
 
+const SCORE_SOURCE_LABELS: Record<string, string> = {
+  preview: 'Preview Score',
+  cache_hit: 'Cached Score',
+  evidence: 'Live Evidence Score',
+  ai_fallback: 'AI Fallback Score',
+  deterministic: 'Deterministic Score',
+  deterministic_fallback: 'Deterministic Fallback',
+  hard_guard_zero: 'Hard Guard Score',
+};
+
+function resolveScoreSource(result: AnalysisResponse): string {
+  const direct = (result as any)?.score_source;
+  if (typeof direct === 'string' && direct.trim().length > 0) return direct;
+
+  const integrityMode = (result as any)?.analysis_integrity?.mode;
+  if (integrityMode === 'deterministic-fallback') return 'deterministic_fallback';
+  if (integrityMode === 'scrape-only') return 'deterministic';
+
+  return 'evidence';
+}
+
+function scoreSourceLabel(result: AnalysisResponse): string {
+  const source = resolveScoreSource(result);
+  return SCORE_SOURCE_LABELS[source] || 'Live Evidence Score';
+}
+
 function createRequestId(): string {
   return `req_${new Date().getTime()}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
 }
@@ -2545,15 +2571,26 @@ function _LegacyRender_UNUSED(props: {
           <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6 space-y-5">
             {/* Badge + share strip */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div
-                className={[
-                  'inline-flex items-center gap-2 rounded-full px-3 py-1',
-                  'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
-                  'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
-                ].join(' ')}
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Audit Complete
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  className={[
+                    'inline-flex items-center gap-2 rounded-full px-3 py-1',
+                    'border border-[#c8a96e]/20 bg-[#c8a96e]/08',
+                    'text-[11px] uppercase tracking-wide text-[#f0e4c8]',
+                  ].join(' ')}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Audit Complete
+                </div>
+                <div
+                  className={[
+                    'inline-flex items-center gap-2 rounded-full px-3 py-1',
+                    'border border-[color:var(--border)] bg-[var(--bg-elevated)]',
+                    'text-[11px] uppercase tracking-wide text-[color:var(--text-muted)]',
+                  ].join(' ')}
+                >
+                  {scoreSourceLabel(result)}
+                </div>
               </div>
               <ShareButtons
                 url={result.url}

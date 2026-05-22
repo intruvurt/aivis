@@ -13726,7 +13726,10 @@ app.post(
 
       return res.json({
         success: true,
-        preview,
+        preview: {
+          ...preview,
+          score_source: "preview" as const,
+        },
         processing_time_ms: new Date().getTime() - startTime,
       });
     } catch (err: any) {
@@ -14480,6 +14483,7 @@ app.post(
           );
           const cachedPayload = {
             ...cachedWithIntegrity,
+            score_source: "cache_hit" as const,
             cached: true,
             processing_time_ms: new Date().getTime() - startTime,
             request_id: requestId,
@@ -15316,6 +15320,7 @@ app.post(
 
         const thinResult = attachTruthSignals({
           visibility_score: thinFinalScore,
+          score_source: "deterministic" as const,
           ai_platform_scores: derivePlatformScores(
             thinFinalScore,
             sd,
@@ -16719,6 +16724,7 @@ For each recommendation:
         });
         const partial = attachTruthSignals({
           visibility_score: deterministicFinalScore,
+          score_source: "deterministic_fallback" as const,
           ai_platform_scores: derivePlatformScores(
             deterministicFinalScore,
             sd,
@@ -17209,6 +17215,7 @@ For each recommendation:
 
       const result = attachTruthSignals({
         visibility_score: finalVisibilityScore,
+        score_source: pipelineScoreSource,
         ai_platform_scores: normalizedPlatformScores,
         strategic_breakdown: strategicBreakdown,
         ai_model_scores: modelScores,
@@ -18889,6 +18896,7 @@ Return ONLY valid JSON:
 
       const result = attachTruthSignals({
         visibility_score: uploadVisibilityScore,
+        score_source: "evidence" as const,
         source_type: "upload" as const,
         upload_analysis_mode: uploadRouting.mode,
         upload_content_type: uploadRouting.contentType,

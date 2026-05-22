@@ -53,6 +53,24 @@ function canUseStorage() {
     return typeof window !== "undefined" && !!window.sessionStorage;
 }
 
+function canUseSessionStorage() {
+    if (typeof window === "undefined") return false;
+    try {
+        return !!window.sessionStorage;
+    } catch {
+        return false;
+    }
+}
+
+function canUseLocalStorage() {
+    if (typeof window === "undefined") return false;
+    try {
+        return !!window.localStorage;
+    } catch {
+        return false;
+    }
+}
+
 function clearLegacyAuthStorage() {
     if (!canUseStorage()) return;
     try {
@@ -68,7 +86,7 @@ function clearLegacyAuthStorage() {
 }
 
 function readPersistedToken() {
-    if (!canUseStorage()) return null;
+    if (!canUseSessionStorage()) return null;
     try {
         return normalizeAuthToken(window.sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY));
     } catch {
@@ -77,7 +95,7 @@ function readPersistedToken() {
 }
 
 function writePersistedToken(token: string | null) {
-    if (!canUseStorage()) return;
+    if (!canUseSessionStorage()) return;
     try {
         const normalized = normalizeAuthToken(token);
         if (normalized) {
@@ -91,7 +109,7 @@ function writePersistedToken(token: string | null) {
 }
 
 function readRefreshHint() {
-    if (!canUseStorage()) return false;
+    if (!canUseLocalStorage()) return false;
     try {
         return window.localStorage.getItem(AUTH_REFRESH_HINT_KEY) === "1";
     } catch {
@@ -104,7 +122,7 @@ export function readAuthRefreshHintSafe(): boolean {
 }
 
 function writeRefreshHint(enabled: boolean) {
-    if (!canUseStorage()) return;
+    if (!canUseLocalStorage()) return;
     try {
         if (enabled) {
             window.localStorage.setItem(AUTH_REFRESH_HINT_KEY, "1");
@@ -175,7 +193,9 @@ const REFRESH_MAX_RATE_LIMIT_BACKOFF_MS = 5 * 60_000;
 const TAB_ID = secureRandomToken(12);
 let lastRefreshFailureAt = 0;
 let refreshBlockedAfter401 = false;
+let refreshBlockedAfter401Until = 0;
 let refreshRateLimitedUntilAt = 0;
+const REFRESH_401_BLOCK_MS = 45_000;
 
 function nowMs() {
     return Date.now();
@@ -335,6 +355,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (normalizedToken) {
             writeRefreshHint(true);
             refreshBlockedAfter401 = false;
+            refreshBlockedAfter401Until = 0;
             clearRefreshRateLimit();
         } else {
             writeRefreshHint(false);
@@ -348,6 +369,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         writePersistedToken(normalizedToken);
         writeRefreshHint(true);
         refreshBlockedAfter401 = false;
+        refreshBlockedAfter401Until = 0;
         clearRefreshRateLimit();
         set({
             user,
@@ -361,6 +383,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         writePersistedToken(null);
         writeRefreshHint(false);
         refreshBlockedAfter401 = false;
+        refreshBlockedAfter401Until = 0;
         clearRefreshRateLimit();
         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
         clearLegacyAuthStorage();
@@ -389,9 +412,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
         // After a hard 401, do not retry refresh until a new login/token event resets the flag.
         // This applies even to force refresh attempts to prevent repeated 401 loops.
-        if (refreshBlockedAfter401 && !hasTokenSignal) {
+        if (
+            refreshBlockedAfter401 &&
+            !hasTokenSignal &&
+            !forceRefresh &&
+            refreshBlockedAfter401Until > nowMs()
+        ) {
             set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
             return false;
+        }
+
+        if (refreshBlockedAfter401 && refreshBlockedAfter401Until <= nowMs()) {
+            refreshBlockedAfter401 = false;
+            refreshBlockedAfter401Until = 0;
         }
 
         const sharedRateLimitUntil = readSharedRefreshRateLimitUntil();
@@ -468,6 +501,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                         writePersistedToken(null);
                         writeRefreshHint(false);
                         refreshBlockedAfter401 = true;
+                        refreshBlockedAfter401Until = nowMs() + REFRESH_401_BLOCK_MS;
                         clearRefreshRateLimit();
                         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
                         lastRefreshFailureAt = nowMs();
@@ -533,6 +567,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 if (nextUser || nextToken) {
                     writeRefreshHint(true);
                     refreshBlockedAfter401 = false;
+                    refreshBlockedAfter401Until = 0;
                     clearRefreshRateLimit();
                 }
 

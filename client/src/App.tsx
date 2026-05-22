@@ -252,6 +252,25 @@ function LegacyAuditRedirect() {
   return <Navigate to={`/app/audits/${id}`} replace />;
 }
 
+function LegacyAnalyzeRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/app/scan${search}${hash}`} replace />;
+}
+
+function AnalyzeEntryRedirect() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { search, hash } = useLocation();
+
+  if (isAuthenticated) {
+    return <Navigate to={`/app/scan${search}${hash}`} replace />;
+  }
+
+  const redirectTarget = `/app/scan${search}${hash}`;
+  return (
+    <Navigate to={`/auth?mode=signin&redirect=${encodeURIComponent(redirectTarget)}`} replace />
+  );
+}
+
 export default function App() {
   useInitializeSettings();
   const isHydrated = useAuthStore((s) => s.isHydrated);
@@ -729,7 +748,7 @@ export default function App() {
             <Route path="instant-audit" element={<InstantAuditFlow />} />
             <Route path="audits/:id" element={<AuditDetails />} />
             {/* Legacy analyze path — redirect to canonical scan route */}
-            <Route path="analyze" element={<Navigate to="/app/scan" replace />} />
+            <Route path="analyze" element={<LegacyAnalyzeRedirect />} />
             {/* Legacy overview — Dashboard preserved for users with audit history */}
             <Route path="overview" element={<Dashboard />} />
             <Route path="snapshot" element={<SnapshotPage />} />
@@ -792,16 +811,7 @@ export default function App() {
           <Route path="/audit/:id" element={<LegacyAuditRedirect />} />
 
           {/* ═══ Legacy redirects: old paths → /app/* ═══ */}
-          <Route
-            path="/analyze"
-            element={
-              isAuthenticated ? (
-                <Navigate to="/app/scan" replace />
-              ) : (
-                <Navigate to="/auth?mode=signin" replace />
-              )
-            }
-          />
+          <Route path="/analyze" element={<AnalyzeEntryRedirect />} />
           <Route
             path="/dashboard"
             element={

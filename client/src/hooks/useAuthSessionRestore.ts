@@ -7,8 +7,10 @@ type UseAuthSessionRestoreOptions = {
 };
 
 // React StrictMode and repeated hook usage can mount this hook many times.
-// Keep auto-restore to a single probe per tab to avoid refresh request storms.
+// Keep auto-restore to one probe per cooldown window to avoid refresh request storms.
 let hasTabAutoRestoreAttempted = false;
+let hasTabAutoRestoreAttemptedAt = 0;
+const AUTO_RESTORE_RETRY_COOLDOWN_MS = 30_000;
 
 export function useAuthSessionRestore(options: UseAuthSessionRestoreOptions = {}) {
   const { enabled = true, autoRun = true } = options;
@@ -29,20 +31,31 @@ export function useAuthSessionRestore(options: UseAuthSessionRestoreOptions = {}
   }, [refreshUser]);
 
   useEffect(() => {
+    const now = Date.now();
+    const stillInCooldown =
+      hasTabAutoRestoreAttempted &&
+      now - hasTabAutoRestoreAttemptedAt < AUTO_RESTORE_RETRY_COOLDOWN_MS;
+
     if (
       !enabled ||
       !autoRun ||
       !isHydrated ||
       isAuthenticated ||
       hasAutoAttemptedRef.current ||
-      hasTabAutoRestoreAttempted
+      stillInCooldown
     ) {
       return;
     }
 
     hasAutoAttemptedRef.current = true;
     hasTabAutoRestoreAttempted = true;
-    void restoreSession();
+    hasTabAutoRestoreAttemptedAt = now;
+    void (async () => {
+      const ok = await restoreSession();
+      if (!ok) {
+        hasAutoAttemptedRef.current = false;
+      }
+    })();
   }, [enabled, autoRun, isHydrated, isAuthenticated, restoreSession]);
 
   return {

@@ -330,17 +330,17 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
   starter: {
     scansPerMonth: PRICING.starter.limits.scans, pagesPerScan: 8, competitors: PRICING.starter.limits.competitors, cacheDays: 14,
     hasExports: true, hasForceRefresh: true, hasApiAccess: false, hasWhiteLabel: false,
-    hasScheduledRescans: false, hasReportHistory: true, hasShareableLink: true,
-    hasMentionDigests: false, hasNicheDiscovery: false, hasTripleCheck: false,
+    hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
+    hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
     hasAlertIntegrations: false, hasAutomationWorkflows: false, hasPriorityQueue: false,
     hasAutoFixPR: false, hasBatchRemediation: false, hasEvidenceLinkedPRs: false,
     hasContinuousLedgerRepair: false, hasLedgerWatchMode: false, hasEvidenceDeltaTracking: false,
-    hasTeamWorkspaces: false,
-    maxScheduledRescans: 0, allowedRescanFrequencies: [] as readonly string[],
-    maxApiKeys: 0, maxWebhooks: 0, maxReportDeliveries: 2, maxTeamMembers: 0, maxStoredAudits: 25,
+    hasTeamWorkspaces: true,
+    maxScheduledRescans: 1, allowedRescanFrequencies: ['monthly'] as readonly string[],
+    maxApiKeys: 0, maxWebhooks: 0, maxReportDeliveries: 2, maxTeamMembers: 2, maxStoredAudits: 25,
     maxApiRequestsPerMonth: 0,
     hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
-    hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 1,
+    hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 2,
   },
   alignment: {
     scansPerMonth: PRICING.alignment.limits.scans, pagesPerScan: 35, competitors: PRICING.alignment.limits.competitors, cacheDays: 30,
@@ -1055,6 +1055,15 @@ export interface StrategicBreakdown {
 
 export interface AnalysisResponse {
   visibility_score: number;
+  /** Top-level score derivation source for UI transparency across preview/cache/live paths. */
+  score_source?:
+  | 'preview'
+  | 'cache_hit'
+  | 'evidence'
+  | 'ai_fallback'
+  | 'deterministic'
+  | 'deterministic_fallback'
+  | 'hard_guard_zero';
   avs?: AVSScoreSummary;
 
   /**

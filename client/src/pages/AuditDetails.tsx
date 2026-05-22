@@ -20,6 +20,28 @@ import type { AnalysisResponse } from '@shared/types';
 import Spinner from '../components/Spinner';
 import { getScoreColor as scoreColor } from '../utils/scoreUtils';
 
+const SCORE_SOURCE_LABELS: Record<string, string> = {
+  preview: 'Preview score',
+  cache_hit: 'Cached score',
+  evidence: 'Live evidence score',
+  ai_fallback: 'AI fallback score',
+  deterministic: 'Deterministic score',
+  deterministic_fallback: 'Deterministic fallback',
+  hard_guard_zero: 'Hard guard score',
+};
+
+function resolveScoreSourceLabel(audit: Record<string, any>): string {
+  const direct = typeof audit?.score_source === 'string' ? audit.score_source.trim() : '';
+  if (direct) return SCORE_SOURCE_LABELS[direct] || direct;
+
+  const mode =
+    typeof audit?.analysis_integrity?.mode === 'string' ? audit.analysis_integrity.mode : '';
+  if (mode === 'deterministic-fallback') return SCORE_SOURCE_LABELS.deterministic_fallback;
+  if (mode === 'scrape-only') return SCORE_SOURCE_LABELS.deterministic;
+
+  return SCORE_SOURCE_LABELS.evidence;
+}
+
 /** Normalise both "passed via location.state" and "fetched from GET /audits/:id" into a usable AnalysisResponse-shaped object. */
 function normaliseAudit(raw: Record<string, any>): Record<string, any> {
   // If the API row wraps the real payload inside `result` JSONB, unwrap it
@@ -128,10 +150,14 @@ export default function AuditDetails() {
 
   const getRecommendationEvidenceId = (item: any): string | null => {
     if (!item || typeof item !== 'object') return null;
-    if (typeof item.evidence_id === 'string' && item.evidence_id.trim()) return item.evidence_id.trim();
-    if (typeof item.evidenceId === 'string' && item.evidenceId.trim()) return item.evidenceId.trim();
-    if (Array.isArray(item.evidence_ids) && typeof item.evidence_ids[0] === 'string') return item.evidence_ids[0];
-    if (Array.isArray(item.evidenceIds) && typeof item.evidenceIds[0] === 'string') return item.evidenceIds[0];
+    if (typeof item.evidence_id === 'string' && item.evidence_id.trim())
+      return item.evidence_id.trim();
+    if (typeof item.evidenceId === 'string' && item.evidenceId.trim())
+      return item.evidenceId.trim();
+    if (Array.isArray(item.evidence_ids) && typeof item.evidence_ids[0] === 'string')
+      return item.evidence_ids[0];
+    if (Array.isArray(item.evidenceIds) && typeof item.evidenceIds[0] === 'string')
+      return item.evidenceIds[0];
     return null;
   };
 
@@ -166,6 +192,7 @@ export default function AuditDetails() {
   }
 
   const score = typeof audit.visibility_score === 'number' ? audit.visibility_score : 0;
+  const scoreSource = resolveScoreSourceLabel(audit);
 
   return (
     <AppPageFrame
@@ -191,7 +218,7 @@ export default function AuditDetails() {
             </Link>
           ) : null}
           <Link
-            to="/app/analyze"
+            to="/app/scan"
             className="inline-flex items-center gap-2 rounded-2xl bg-orange-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-orange-300"
           >
             Re-run audit
@@ -204,13 +231,17 @@ export default function AuditDetails() {
       <section className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
         <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/44">Summary</p>
-          <div className="mt-4 grid gap-4 md:grid-cols-4">
+          <div className="mt-4 grid gap-4 md:grid-cols-5">
             <div>
               <p className="text-xs text-white/44">Score</p>
               <p className={`mt-1 text-3xl font-bold ${scoreColor(score)}`}>
                 {score}
                 <span className="text-lg text-white/40">/100</span>
               </p>
+            </div>
+            <div>
+              <p className="text-xs text-white/44">Score source</p>
+              <p className="mt-1 text-sm font-semibold text-white">{scoreSource}</p>
             </div>
             <div>
               <p className="text-xs text-white/44">Categories</p>
@@ -254,8 +285,7 @@ export default function AuditDetails() {
                       <span className="font-semibold text-cyan-200">{entry.brag_id || '-'}</span>
                     </p>
                     <p className="mt-1 break-all text-white/60">
-                      <span className="text-white/50">chain_hash:</span>{' '}
-                      {entry.chain_hash || '-'}
+                      <span className="text-white/50">chain_hash:</span> {entry.chain_hash || '-'}
                     </p>
                   </div>
                 ))
@@ -447,8 +477,6 @@ export default function AuditDetails() {
           </div>
         </article>
       </section>
-
     </AppPageFrame>
   );
 }
-

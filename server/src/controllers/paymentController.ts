@@ -412,7 +412,7 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     const errorMsg = error?.message || String(error);
-    
+
     // Detect inactive price error (Stripe returns this when a price_id is archived)
     if (errorMsg.includes('inactive')) {
       console.error(
@@ -425,7 +425,7 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
         statusCode: 503,
       });
     }
-    
+
     console.error('Stripe checkout error:', error);
     res.status(500).json({
       success: false,
@@ -1330,15 +1330,15 @@ async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebh
   }
 
   // Update payment record
-    await upsertPaymentBySubscriptionIdTransactional(_client, {
-      userId,
-      tier: newTierKey || 'observer',
-      subscriptionId: String(subscription.id),
-      customerId: stripeCustomerId,
-      subscriptionStatus: mapSubscriptionStatus(subscription.status),
-      currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
-    });
+  await upsertPaymentBySubscriptionIdTransactional(_client, {
+    userId,
+    tier: newTierKey || 'observer',
+    subscriptionId: String(subscription.id),
+    customerId: stripeCustomerId,
+    subscriptionStatus: mapSubscriptionStatus(subscription.status),
+    currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+    cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+  });
 
   // Handle status-based tier changes
   if (subscription.status === 'active' && userId && newTierKey) {
@@ -2218,6 +2218,10 @@ export const getPricingInfo = async (req: Request, res: Response) => {
         features.push('Shareable report links');
         features.push('Force-refresh (bypass cache)');
         features.push('14-day report history');
+        features.push('Scheduled rescans (monthly, 1 active job)');
+        features.push('Mention tracker + mention digests');
+        features.push('Niche URL discovery');
+        features.push('Team collaboration (up to 2 seats)');
         features.push(`${uploadFilesByTier[tier]} document upload audits`);
         return features;
       }

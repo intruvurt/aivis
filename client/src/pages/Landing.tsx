@@ -1456,15 +1456,15 @@ const Landing = () => {
     async (tier: string) => {
       if (tier === 'observer') {
         if (!isAuthenticated) {
-          navigate('/auth?mode=signup&redirect=/app/analyze');
+          navigate('/auth?mode=signup&redirect=/app/scan');
           return;
         }
-        navigate('/app/analyze');
+        navigate('/app/scan');
         return;
       }
 
       if (!isAuthenticated) {
-        navigate('/auth?mode=signin&redirect=/landing');
+        navigate('/auth?mode=signin&redirect=/app/scan');
         return;
       }
       if (!tier || loadingTier) return;
@@ -1713,7 +1713,7 @@ const Landing = () => {
               {landingPhase === 'idle' && (
                 <div style={{ marginBottom: 'var(--space-4)', textAlign: 'center' }}>
                   <Link
-                    to="/app/analyze?mode=upload"
+                    to="/app/scan?mode=upload"
                     className="dt-link"
                     style={{ fontSize: 'var(--text-xs)', color: 'var(--text-link)' }}
                   >
@@ -3567,7 +3567,7 @@ function MismatchConversionEngine({
               <div className="flex flex-col sm:items-end gap-2">
                 <button
                   type="button"
-                  onClick={() => navigate(`/app/analyze?url=${encodeURIComponent(scanResult.url)}`)}
+                  onClick={() => navigate(`/app/scan?url=${encodeURIComponent(scanResult.url)}`)}
                   className="inline-flex items-center justify-center rounded-lg border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-300/15 transition"
                 >
                   Verify canonical score
@@ -3882,7 +3882,7 @@ function PricingConsequence({
             </button>
             <button
               type="button"
-              onClick={() => navigate('/app/analyze')}
+              onClick={() => navigate('/app/scan')}
               className="px-5 py-2.5 rounded-xl text-xs font-semibold border border-white/12 text-white/70 hover:text-white hover:border-white/25 transition"
             >
               Run another scan

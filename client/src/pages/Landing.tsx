@@ -1521,8 +1521,12 @@ const Landing = () => {
                         style={{ justifyContent: 'flex-start', marginBottom: 8, maxWidth: 560 }}
                       >
                         <span className="forensic-chip">Free AI visibility audit</span>
-                        <span className="forensic-chip">No setup required</span>
-                        <span className="forensic-chip">Results in seconds</span>
+                        <span className="forensic-chip forensic-chip--mobile-hide">
+                          No setup required
+                        </span>
+                        <span className="forensic-chip forensic-chip--mobile-hide">
+                          Results in seconds
+                        </span>
                       </div>
                       <h1
                         className="forensic-display"
@@ -1541,6 +1545,18 @@ const Landing = () => {
                         )}
                       </h1>
                       <p
+                        style={{
+                          marginBottom: 'var(--space-3)',
+                          color: '#22ff6e',
+                          letterSpacing: '0.08em',
+                          textTransform: 'uppercase',
+                          fontSize: 'var(--text-xs)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        Survive the answer.
+                      </p>
+                      <p
                         className="forensic-subtitle"
                         style={{
                           fontSize: 'clamp(0.95rem, 1.8vw, 1.1rem)',
@@ -1552,7 +1568,7 @@ const Landing = () => {
                       >
                         {t(
                           'landing.hero.subtitle',
-                          "AiVIS shows exactly why ChatGPT, Perplexity, and Claude aren't citing you - and gives you the fixes to change that."
+                          "AiVIS shows exactly why ChatGPT, Perplexity, and Claude aren't citing you, then gives you the exact fixes so your brand can survive the answer."
                         )}
                       </p>
                       <div
@@ -1576,8 +1592,8 @@ const Landing = () => {
                           }}
                           data-speakable
                         >
-                          A clear AI visibility score, a short list of blockers, and exact fixes you can
-                          ship today. No abstract dashboards. No guesswork.
+                          A clear AI visibility score, a short list of blockers, and exact fixes you
+                          can ship today. No abstract dashboards. No guesswork.
                         </p>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
                           <span className="forensic-chip">1. Scan URL</span>
@@ -1608,6 +1624,7 @@ const Landing = () => {
                     </aside>
                   </div>
                   <div
+                    className="hero-cta-cluster"
                     style={{
                       display: 'flex',
                       flexWrap: 'wrap',
@@ -1624,10 +1641,10 @@ const Landing = () => {
                     >
                       Get Free AI Visibility Audit
                     </a>
-                    <Link to="/sample-report" className="dt-link">
+                    <Link to="/sample-report" className="dt-link hero-secondary-cta">
                       View sample evidence packet
                     </Link>
-                    <Link to="/methodology" className="dt-link">
+                    <Link to="/methodology" className="dt-link hero-secondary-cta">
                       See scoring methodology
                     </Link>
                   </div>
@@ -1847,8 +1864,9 @@ const Landing = () => {
                             lineHeight: 'var(--lh-sm)',
                           }}
                         >
-                          "I built AiVIS after watching solid content get ignored in AI answers. This
-                          20-second clip explains the exact problem and what this product fixes."
+                          "I built AiVIS after watching solid content get ignored in AI answers.
+                          This 20-second clip explains the exact problem and what this product
+                          fixes."
                         </p>
                         <video
                           controls
@@ -1861,7 +1879,10 @@ const Landing = () => {
                             background: 'var(--bg-subtle)',
                           }}
                         >
-                          <source src="/AiVIS-Visibility--Audits-Cite-Ledger.mp4" type="video/mp4" />
+                          <source
+                            src="/AiVIS-Visibility--Audits-Cite-Ledger.mp4"
+                            type="video/mp4"
+                          />
                         </video>
                       </div>
                     </div>
@@ -1885,8 +1906,20 @@ const Landing = () => {
                         gap: 'var(--space-3)',
                       }}
                     >
-                      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)' }}>
-                        <p style={{ marginBottom: 6, color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+                      <div
+                        style={{
+                          border: '1px solid var(--border-default)',
+                          borderRadius: 'var(--radius-md)',
+                          padding: 'var(--space-3)',
+                        }}
+                      >
+                        <p
+                          style={{
+                            marginBottom: 6,
+                            color: 'var(--text-tertiary)',
+                            fontSize: 'var(--text-xs)',
+                          }}
+                        >
                           Before
                         </p>
                         <p style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
@@ -1896,8 +1929,20 @@ const Landing = () => {
                           Citation share: 1 mention in 20 tracked prompts
                         </p>
                       </div>
-                      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)' }}>
-                        <p style={{ marginBottom: 6, color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+                      <div
+                        style={{
+                          border: '1px solid var(--border-default)',
+                          borderRadius: 'var(--radius-md)',
+                          padding: 'var(--space-3)',
+                        }}
+                      >
+                        <p
+                          style={{
+                            marginBottom: 6,
+                            color: 'var(--text-tertiary)',
+                            fontSize: 'var(--text-xs)',
+                          }}
+                        >
                           After applying top fixes
                         </p>
                         <p style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
@@ -1971,13 +2016,13 @@ const Landing = () => {
                     </p>
                     <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
                       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
-                        -> Rank #1 on Google but invisible in ChatGPT
+                        {'-> Rank #1 on Google but invisible in ChatGPT'}
                       </p>
                       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
-                        -> AI cites competitors even when your page is better
+                        {'-> AI cites competitors even when your page is better'}
                       </p>
                       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
-                        -> You publish constantly but get no citation credit
+                        {'-> You publish constantly but get no citation credit'}
                       </p>
                     </div>
                   </div>

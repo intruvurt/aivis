@@ -552,6 +552,19 @@ export default function TopNav() {
     setNotificationsOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) {
+      document.body.style.overflow = '';
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileOpen]);
+
   const avatarUrl = getDisplayAvatarUrl(user);
   const initials = getIdentityInitials(user);
   const hasSession = isAuthenticated || !!token;
@@ -763,14 +776,14 @@ export default function TopNav() {
           </Link>
 
           <span
-            className="hidden min-[1700px]:inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[color:var(--border)] bg-[rgba(17,24,20,0.82)] text-[10px] xl:text-[11px] text-[color:var(--text-dim)] tracking-[0.08em] uppercase whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-            title="CITE LEDGER — BRAG Evidence-Linked Scores"
+            className="hidden min-[1500px]:inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[color:var(--border)] bg-[rgba(17,24,20,0.82)] text-[10px] xl:text-[11px] text-[color:var(--text-dim)] tracking-[0.08em] uppercase whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            title="Survive the Answer"
           >
             <span className="relative flex h-1.5 w-1.5 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-55" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
             </span>
-            CITE LEDGER — BRAG Evidence-Linked Scores
+            Survive the Answer
           </span>
         </div>
 
@@ -1393,7 +1406,7 @@ export default function TopNav() {
       {mobileOpen && (
         <div
           id="mobile-nav-menu"
-          className="xl:hidden border-t border-white/12 dark:border-white/10 bg-charcoal-deep dark:bg-charcoal-solid"
+          className="xl:hidden border-t border-white/12 dark:border-white/10 bg-charcoal-deep dark:bg-charcoal-solid max-h-[calc(100vh-4.25rem)] overflow-y-auto overscroll-contain pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         >
           <div className="px-4 py-3 space-y-1">
             {hasSession && tierTheme && (

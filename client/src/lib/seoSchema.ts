@@ -480,7 +480,7 @@ export function buildNewsArticleSchema(input: {
     publisher: buildOrganizationRef(),
     mainEntityOfPage: `${BASE_URL}${input.path}`,
     url: `${BASE_URL}${input.path}`,
-    image: `${BASE_URL}/og/og-default.jpg`,
+    image: `${BASE_URL}/.jpg`,
   };
 }
 
@@ -782,9 +782,9 @@ export function buildTaxonomySchema(): Record<string, unknown> {
  * ─────────────────────────────────────────────────────────*/
 export function buildSharedProductSchema(): Record<string, unknown> {
   return buildProductSchema({
-    name: 'AiVIS Cite Ledger AI Visibility & Citation Audit Platform',
+    name: 'AiVIS Cite Ledger | Survive in AI Answers',
     description:
-      'AiVIS Cite Ledger measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
+      'AiVIS Cite Ledger measures how AI answer engines interpret, extract, trust and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions and per platform visibility scores for ChatGPT, Perplexity, Google AI and Claude. Get a verifiable record of how your brand is cited in AI-generated answers, with evidence-linked fixes to improve your AI search presence and trust alignment. Survive the answer.',
     url: `${BASE_URL}/`,
     image: `${BASE_URL}/aivis-logo.png`,
     brand: 'AiVIS Cite Ledger',

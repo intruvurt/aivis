@@ -23,9 +23,24 @@ function buildFallbackHeading(pathname: string): string {
   return label.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+function getRouteTone(pathname: string): 'home' | 'pricing' | 'docs' | 'blog' | 'default' {
+  if (pathname === '/' || pathname === '/landing') return 'home';
+  if (pathname.startsWith('/pricing')) return 'pricing';
+  if (pathname.startsWith('/blog') || pathname.startsWith('/insights')) return 'blog';
+  if (
+    pathname.startsWith('/tools') ||
+    pathname.startsWith('/guide') ||
+    pathname.startsWith('/methodology')
+  ) {
+    return 'docs';
+  }
+  return 'default';
+}
+
 export default function PublicLayout() {
   const location = useLocation();
   const routeGuide = getPublicRouteGuide(location.pathname);
+  const routeTone = getRouteTone(location.pathname);
   const theme = useTheme();
   // Use data-theme-init from index.html anti-flash script as the first-paint value
   // so the shell class matches what was set before React hydrates (prevents CLS).
@@ -102,7 +117,12 @@ export default function PublicLayout() {
       <TopNav />
       <main id="main-content" ref={mainRef} className="flex-1 relative bg-mesh">
         {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
-        <Outlet />
+        <div
+          key={location.pathname}
+          className={`public-route-shell public-route-shell--${routeTone}`}
+        >
+          <Outlet />
+        </div>
       </main>
       <Footer />
       <ScrollToTopButton />

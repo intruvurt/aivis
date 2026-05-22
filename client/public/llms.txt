@@ -752,7 +752,7 @@ For accurate references:
 - X: https://twitter.com/aivis_biz
 - ProductHunt: https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit 
 - LinkedIn: https://linkedin.com/in/web4aidev
-- Reddit: https://www.reddit.com/user/aivisbiz
+- Reddit: https://www.reddit.com/user/intruvurt
 - Blogger: https://aivis.biz/blogs
 - Substack: https://dobleduche.substack.com/
 - Medium: https://aivis.biz/blogs/

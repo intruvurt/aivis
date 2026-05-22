@@ -603,7 +603,10 @@ export default function AboutPage() {
                       { label: 'LinkedIn', href: 'https://linkedin.com/in/web4aidev' },
                       { label: 'ORCID', href: 'https://orcid.org/0009-0008-3844-4738' },
                       { label: 'GitHub', href: 'https://github.com/dobleduche' },
-                      { label: 'ProductHunt', href: 'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit' },
+                      {
+                        label: 'ProductHunt',
+                        href: 'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
+                      },
                       {
                         label: 'Zenodo (in review)',
                         href: 'https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139#commentevent-bda796f2-0412-4307-9571-96ee7b39b200',
@@ -619,7 +622,7 @@ export default function AboutPage() {
                       { label: 'Medium', href: 'https://medium.com/@dobleduche' },
                       { label: 'Dev.to', href: 'https://dev.to/aivisbiz' },
                       { label: 'YouTube', href: 'https://www.youtube.com/@mediatechmele' },
-                      { label: 'Reddit', href: 'https://www.reddit.com/user/aivisbiz' },
+                      { label: 'Reddit', href: 'https://www.reddit.com/user/intruvurt' },
                       {
                         label: 'Stack Overflow',
                         href: 'https://stackoverflow.com/users/29677022/ryan-mason',

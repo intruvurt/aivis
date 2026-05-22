@@ -10,7 +10,7 @@ export const FOUNDER_SAME_AS = [
   'https://orcid.org/0009-0008-3844-4738',
   'https://twitter.com/dobleduche',
   'https://www.tiktok.com/@aivis_citeledger',
-  'https://www.reddit.com/user/aivisbiz',
+  'https://www.reddit.com/user/intruvurt',
   'https://bsky.app/profile/aivis.bsky.social',
   'https://www.youtube.com/@mediatechmele',
   'https://aivis.biz/blogs',

@@ -1129,21 +1129,17 @@ export async function runScan(
     }
 
     const scoreRefs = cappedCites.map(({ cite }) => cite.id);
+    if (scoreRefs.length === 0) {
+        throw new Error('Contract violation: score:update requires immutable citation references');
+    }
     const layerScores = {
         crawl: avgScore(CRAWL_CATEGORIES, catMap),
         semantic: avgScore(SEMANTIC_CATEGORIES, catMap),
         authority: avgScore(AUTHORITY_CATEGORIES, catMap),
     };
-    // Always emit the three layer scores so the client never falls back to the
-    // overall-score-for-all-layers path.  When the citation filter rejects every
-    // chunk (reliability < 0.98) cappedCites is empty and scoreRefs would be [],
-    // which previously silenced these events entirely.  Fall back to a synthetic
-    // scan-anchor derived from the HTML hash so requireCiteRefsOrThrow is
-    // satisfied and each layer gets its own correctly-computed value.
-    const effectiveScoreRefs = scoreRefs.length > 0 ? scoreRefs : [`scan:${htmlHash.slice(0, 12)}`];
-    emitScoreUpdate('crawl', layerScores.crawl, effectiveScoreRefs);
-    emitScoreUpdate('semantic', layerScores.semantic, effectiveScoreRefs);
-    emitScoreUpdate('authority', layerScores.authority, effectiveScoreRefs);
+    emitScoreUpdate('crawl', layerScores.crawl, scoreRefs);
+    emitScoreUpdate('semantic', layerScores.semantic, scoreRefs);
+    emitScoreUpdate('authority', layerScores.authority, scoreRefs);
     emit({
         type: 'PIPELINE_STAGE',
         stage: 'scoring',

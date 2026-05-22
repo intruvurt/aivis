@@ -798,7 +798,7 @@ async function testSinglePlatform(
     model_used: usedModel || undefined,
     model_short: usedModel ? modelShortName(usedModel) : undefined,
     model_role: usedModel ? usedModelRole : undefined,
-    source_type: 'simulated',
+    source_type: 'direct',
   };
 }
 

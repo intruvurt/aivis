@@ -3,6 +3,7 @@ import { getRedis } from '../infra/redis.js';
 
 const SCAN_STREAM_MAXLEN = 2000;
 const SCAN_STREAM_TTL_SECONDS = 60 * 60 * 6; // 6 hours
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 const memoryScanEvents = new Map<string, ScanTimelineEvent[]>();
 const memoryScanExpiry = new Map<string, number>();
@@ -49,6 +50,10 @@ export async function appendScanEvent(
   const key = buildScanStreamKey(scanId);
 
   if (!redis) {
+    if (IS_PRODUCTION) {
+      throw new Error('scanEventStream append requires Redis in production');
+    }
+
     const current = memoryScanEvents.get(key) ?? [];
     current.push({
       id: `mem-${scanId}-${seq}-${now}`,
@@ -96,6 +101,10 @@ export async function readScanEvents(
   const key = buildScanStreamKey(scanId);
 
   if (!redis) {
+    if (IS_PRODUCTION) {
+      throw new Error('scanEventStream read requires Redis in production');
+    }
+
     const rows = memoryScanEvents.get(key) ?? [];
     const bounded = rows.slice(-Math.max(1, Math.min(1000, limit)));
     return [...bounded].sort((a, b) => a.seq - b.seq);

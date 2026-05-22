@@ -2230,6 +2230,7 @@ const NOINDEX_EXACT_PATHS = new Set([
 ]);
 
 const NOINDEX_VARIANT_PREFIXES = ['/blogs/'];
+const GENERATED_ROUTE_FLOOR = 100;
 
 // SPA routes that render client-side only — skip schema validation but still prerender shell
 const SPA_ONLY_PATTERNS = [
@@ -2285,6 +2286,28 @@ const SPA_ONLY_PATTERNS = [
   '/disclosures',
   '/trust',
 ];
+
+function isGeneratedRoutePath(pathname) {
+  const normalizedPath = normalizeRoutePath(pathname);
+  return (
+    normalizedPath.startsWith('/platforms/') ||
+    normalizedPath.startsWith('/problems/') ||
+    normalizedPath.startsWith('/signals/') ||
+    normalizedPath.startsWith('/industries/') ||
+    normalizedPath.startsWith('/compare/') ||
+    normalizedPath.startsWith('/citation-readiness/') ||
+    normalizedPath.startsWith('/authority-signals/') ||
+    normalizedPath.startsWith('/ai-visibility-engineering/') ||
+    /-audit-for-/.test(normalizedPath)
+  );
+}
+
+const generatedRouteCount = routes.filter((route) => isGeneratedRoutePath(route.path)).length;
+if (generatedRouteCount < GENERATED_ROUTE_FLOOR) {
+  throw new Error(
+    `[prerender] CRITICAL: generated route count ${generatedRouteCount} is below required floor ${GENERATED_ROUTE_FLOOR}`
+  );
+}
 
 function isSpaRoute(pathname) {
   const normalizedPath = normalizeRoutePath(pathname);

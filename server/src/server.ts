@@ -21358,6 +21358,12 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       console.error("[Startup] FATAL: mock scan mode flags are not allowed in production.");
       process.exit(1);
     }
+
+    const redisUrl = String(process.env.REDIS_URL || "").trim();
+    if (!redisUrl) {
+      console.error("[Startup] FATAL: REDIS_URL is required in production for queue workers and streaming integrity.");
+      process.exit(1);
+    }
   }
 
   // ── Fail-fast: reject startup if critical env vars are missing ──────────

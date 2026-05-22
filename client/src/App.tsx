@@ -8,6 +8,7 @@ import { useAuthStore } from './stores/authStore';
 import { useWorkspaceStore } from './stores/workspaceStore';
 import AppBootLoader from './components/AppBootLoader';
 import { AUDIT_DIMENSIONS, AUDIT_USE_CASES } from './data/sitemapExpansions';
+import { assertGeneratedRouteManifestFloor } from './config/generatedRouteManifest';
 
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
@@ -18,6 +19,8 @@ import EvidenceWidgetsHub from './components/EvidenceWidgetsHub';
 import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';
 import Landing from './pages/Landing';
+
+assertGeneratedRouteManifestFloor();
 
 /* ── Lazy-loaded pages (code-split for fast initial load) ── */
 const Dashboard = React.lazy(() => import('./views/Dashboard'));

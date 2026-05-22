@@ -45,6 +45,25 @@ function buildComposedSharePayload(
   return `${shareLabel}: ${scoreMessage}\n${shareUrl}`;
 }
 
+function getCurrentQuarterSlug(date = new Date()): string {
+  const quarter = Math.floor(date.getMonth() / 3) + 1;
+  return `q${quarter}-${date.getFullYear()}`;
+}
+
+function extractShareSlug(pathOrUrl?: string): string {
+  const raw = String(pathOrUrl || '').trim();
+  if (!raw) return '';
+  const path = /^https?:\/\//i.test(raw) ? new URL(raw).pathname : raw;
+  const parts = path.split('/').filter(Boolean);
+  if (parts[0] === 'audits') return parts[1] || '';
+  return '';
+}
+
+function buildCanonicalShareUrl(baseOrigin: string, slug: string): string {
+  const safeOrigin = baseOrigin.replace(/\/$/, '');
+  return `${safeOrigin}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(getCurrentQuarterSlug())}`;
+}
+
 /**
  * Branded social share strip - Twitter / LinkedIn / Facebook / Copy Link.
  * Generates a share URL that opens the app with the audited URL pre-filled.
@@ -228,7 +247,9 @@ export default function AuditShareButtons({
       }
 
       const publicPath = payload.share_path || `/reports/public/${payload.slug || payload.token}`;
-      const publicUrl = `${PUBLIC_APP_ORIGIN}${publicPath}`;
+      const derivedUrl = `${PUBLIC_APP_ORIGIN}${publicPath}`;
+      const slug = String(payload.slug || '').trim() || extractShareSlug(payload.share_path);
+      const publicUrl = slug ? buildCanonicalShareUrl(PUBLIC_APP_ORIGIN, slug) : derivedUrl;
       setResolvedShareUrl(publicUrl);
       setResolvedExpiresAt(payload.expires_at);
       setResolvedScanLabel(

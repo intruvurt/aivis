@@ -26,5 +26,5 @@ export const MARKETING_CLAIMS = {
   bragPitch:
     `${BRAG_ACRONYM} means your score isn't a guess -- it's a chain of evidence. Retrieved sources, alignment checks, and a three-model critique loop before any result ships.`,
   differentiator:
-    `Most AI visibility tools tell you if your brand appeared. AIVIS tells you why -- and what to fix.`,
+    `Most AI visibility tools tell you if your brand appeared. AiVIS Cite Ledger tells you why -- and what to fix, or explore the ScoreFix add-on tier for actionable automated pull requests.`,
 } as const;

@@ -14,6 +14,7 @@ const PUBLIC_ALLOWLIST: RegExp[] = [
     /^\/api\/openapi(?:\/|$)/i,
     /^\/api\/mcp\/tools(?:\/|$)/i,
     /^\/api\/auth\/(?:login|register|refresh|resend-verification|verify-email|forgot-password|reset-password|google|github)/i,
+    /^\/api\/user\/refresh(?:\/|$)/i,
     /^\/api\/webhooks?(?:\/|$)/i,
     /^\/api\/v1\/webhooks?(?:\/|$)/i,
 ];

@@ -724,6 +724,13 @@ export function checkLanguage(payload: { url: string }) {
   });
 }
 
+export function generateAIFiles(payload: { url: string }) {
+  return apiFetch<{ success: boolean; result: Record<string, string> }>("/api/tools/ai-files-generator", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 // ────────────────────────────────────────────────────────────────────────────
 // Knowledge Graph API
 // ────────────────────────────────────────────────────────────────────────────

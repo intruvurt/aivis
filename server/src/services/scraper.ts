@@ -726,11 +726,15 @@ function evaluateAgentAllowed(
 }
 
 let browserInstance: Browser | null = null;
+let playwrightBinaryMissing = false;
 
 // Launch mutex to prevent concurrent browser launches
 let browserLaunchPromise: Promise<Browser> | null = null;
 
 async function getBrowser(): Promise<Browser> {
+  if (playwrightBinaryMissing) {
+    throw new Error('Playwright browser binary unavailable (cached)');
+  }
   if (browserInstance && browserInstance.isConnected()) return browserInstance;
 
   // If another launch is already in flight, wait for it
@@ -783,6 +787,15 @@ export async function closeBrowser(): Promise<void> {
     browserInstance = null;
     console.log('[Scraper] Browser closed');
   }
+}
+
+function isPlaywrightBinaryMissingError(error: unknown): boolean {
+  const message = (error as { message?: string })?.message || String(error || '');
+  return (
+    message.includes("Executable doesn't exist") ||
+    message.includes('download new browsers') ||
+    message.includes('playwright install')
+  );
 }
 
 /** Extract structured data from raw HTML string (used by the fetch fallback) */
@@ -1502,6 +1515,13 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   };
 
   const runPlaywrightScrape = async (): Promise<void> => {
+    if (playwrightBinaryMissing) {
+      pipelineSteps.push({
+        method: 'playwright', attempted: false, success: false, duration_ms: 0, word_count: 0,
+        note: 'binary_missing_cached',
+      });
+      return;
+    }
     attemptedMethods.add('playwright');
     const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
     if (remaining <= 4500) {
@@ -1825,6 +1845,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         pushCandidate('playwright', result);
       }
     } catch (error: any) {
+      if (isPlaywrightBinaryMissingError(error)) {
+        playwrightBinaryMissing = true;
+        console.error('[Scraper] Playwright unavailable: missing browser binary. Run "npx playwright install".');
+      }
       console.error('[Scraper] Playwright error:', error?.message || error);
       pipelineSteps.push({
         method: 'playwright', attempted: true, success: false,

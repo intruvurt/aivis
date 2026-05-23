@@ -97,7 +97,8 @@ router.get('/dashboard', async (req: Request, res: Response) => {
            AND created_at > NOW() - INTERVAL '30 days'`,
         [uid],
       )
-      .then((r: any) => r.rows[0] || { cited_count: '0', total_count: '0' });
+      .then((r: any) => r.rows[0] || { cited_count: '0', total_count: '0' })
+      .catch(() => ({ cited_count: '0', total_count: '0' }));
 
     const citedCount = Number(ledgerRow.cited_count || 0);
     const totalCount = Number(ledgerRow.total_count || 0);

@@ -13831,7 +13831,7 @@ app.post(
 // ─────────────────────────────────────────────────────────────────────────────
 app.get(
   "/api/analyze/timeline/:scanId",
-  ipRateLimit({ maxRequests: 90, windowMs: 3_600_000 }),
+  ipRateLimit({ maxRequests: 3_600, windowMs: 3_600_000 }),
   async (req: Request, res: Response) => {
     const viewerUserId = await resolveAuthenticatedTimelineViewer(req);
     if (!viewerUserId) {
@@ -13874,7 +13874,7 @@ app.get(
 
 app.get(
   "/api/analyze/timeline/:scanId/stream",
-  ipRateLimit({ maxRequests: 90, windowMs: 3_600_000 }),
+  ipRateLimit({ maxRequests: 3_600, windowMs: 3_600_000 }),
   async (req: Request, res: Response) => {
     const viewerUserId = await resolveAuthenticatedTimelineViewer(req);
     if (!viewerUserId) {

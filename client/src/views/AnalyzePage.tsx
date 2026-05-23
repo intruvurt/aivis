@@ -727,29 +727,34 @@ const AnalyzePage: React.FC = () => {
     if (!loading && !result) return;
     let cancelled = false;
     let timeoutId: number | null = null;
-    const syncTimeline = async () => {
+    const syncTimeline = async (): Promise<number> => {
       try {
-        if (timelinePollInFlightRef.current) return;
+        if (timelinePollInFlightRef.current) return 1800;
         timelinePollInFlightRef.current = true;
-        if (loading && timelineStreamAliveRef.current) return;
+        if (loading && timelineStreamAliveRef.current) return 1800;
         const response = await apiFetch(
           `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`
         );
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (response.status === 429) return document.hidden ? 10000 : 6000;
+          if (response.status === 401 || response.status === 403) return 12000;
+          return document.hidden ? 5000 : 3000;
+        }
         const payload = await sanitizeResponseJson<TimelineResponse>(response);
-        if (cancelled || !Array.isArray(payload.events)) return;
+        if (cancelled || !Array.isArray(payload.events)) return 1800;
         applyTimelineEvents(payload.events, payload.scanId || scanId);
+        return document.hidden ? 4000 : 1800;
       } catch {
-        /* best-effort */
+        return document.hidden ? 5000 : 3000;
       } finally {
         timelinePollInFlightRef.current = false;
       }
+      return 1800;
     };
     const schedulePoll = (delayMs: number) => {
       if (cancelled) return;
       timeoutId = window.setTimeout(async () => {
-        await syncTimeline();
-        const nextDelay = document.hidden ? 4000 : 1800;
+        const nextDelay = await syncTimeline();
         schedulePoll(nextDelay);
       }, delayMs);
     };
@@ -956,6 +961,7 @@ const AnalyzePage: React.FC = () => {
     );
     timelineUrl.searchParams.set('limit', '300');
     timelineUrl.searchParams.set('fromSeq', String(Math.max(-1, latestTimelineSeqRef.current)));
+    if (token) timelineUrl.searchParams.set('authToken', token);
 
     const es = new EventSource(timelineUrl.toString());
     timelineSourceRef.current = es;

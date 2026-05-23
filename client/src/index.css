@@ -674,17 +674,26 @@ html.light .aurora-sidebar-heading--utilities {
 
   /* ── Industrial Scrollbar — warm amber thumb ── */
   ::-webkit-scrollbar {
-    width: 4px;
+    width: 10px;
   }
   ::-webkit-scrollbar-track {
     background: var(--bg);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(46, 36, 21, 0.9);
-    transition: background 0.2s;
+    background: linear-gradient(180deg, rgba(255, 190, 46, 0.95), rgba(196, 126, 6, 0.92));
+    border-radius: 999px;
+    border: 1px solid rgba(255, 225, 139, 0.5);
+    box-shadow: 0 0 14px rgba(255, 179, 0, 0.46);
+    transition: background 0.2s, box-shadow 0.2s;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--signal-dim);
+    background: linear-gradient(180deg, rgba(255, 214, 82, 1), rgba(245, 146, 18, 0.98));
+    box-shadow: 0 0 18px rgba(255, 200, 71, 0.7);
+  }
+
+  html {
+    scrollbar-color: rgba(255, 190, 46, 0.95) #090d0c;
+    scrollbar-width: thin;
   }
 }
 
@@ -991,4 +1000,12 @@ body.aivis-scroll-compact-recaptcha .grecaptcha-badge {
     transform: none !important;
     opacity: 1 !important;
   }
+}
+
+
+.unlock-audit-btn {
+  min-width: 12rem;
+  text-align: center;
+  white-space: nowrap;
+  padding-inline: 1.25rem;
 }

@@ -1569,21 +1569,57 @@ const Landing = () => {
                     <aside>
                       <div className="dt-card" style={{ padding: 'var(--space-4)' }}>
                         <p className="dt-section-label" style={{ marginBottom: 'var(--space-3)' }}>
-                          Real audit results snapshot
+                          Live SSE audit frame (evidence stream)
                         </p>
-                        <img
-                          src="/images/audit-intelligence-dashboard.svg"
-                          alt="AiVIS audit dashboard preview showing score, findings, and fix actions"
-                          loading="eager"
-                          fetchPriority="high"
-                          decoding="async"
+                        <div
                           style={{
+                            position: 'relative',
                             width: '100%',
-                            borderRadius: 'var(--radius-md)',
-                            border: '1px solid var(--border-default)',
-                            background: 'var(--bg-subtle)',
+                            minHeight: 360,
+                            overflow: 'visible',
                           }}
-                        />
+                        >
+                          <motion.img
+                            src="/images/audit-intelligence-dashboard.svg"
+                            alt="AiVIS live execution frame showing staged extraction progress"
+                            loading="eager"
+                            fetchPriority="high"
+                            decoding="async"
+                            initial={{ opacity: 0, x: 36, y: 22, scale: 1.65 }}
+                            whileInView={{ opacity: 0.98, x: 0, y: 0, scale: 1.95 }}
+                            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.08 }}
+                            viewport={{ once: true, amount: 0.4 }}
+                            style={{
+                              width: '100%',
+                              borderRadius: 'var(--radius-md)',
+                              border: '1px solid rgba(34, 255, 110, 0.35)',
+                              background: 'var(--bg-subtle)',
+                              boxShadow: '0 0 0 1px rgba(8,203,255,0.25), 0 24px 80px rgba(0,0,0,0.45)',
+                              transformOrigin: 'top right',
+                            }}
+                          />
+                          <motion.img
+                            src="/images/audit-intelligence-dashboard.svg"
+                            alt="AiVIS audit SSE secondary frame offset for comparison"
+                            loading="eager"
+                            decoding="async"
+                            initial={{ opacity: 0, x: -30, y: -18, scale: 1.65 }}
+                            whileInView={{ opacity: 0.66, x: -18, y: -16, scale: 1.95 }}
+                            transition={{ duration: 0.85, ease: 'easeOut', delay: 0.2 }}
+                            viewport={{ once: true, amount: 0.35 }}
+                            style={{
+                              width: '100%',
+                              borderRadius: 'var(--radius-md)',
+                              border: '1px solid rgba(255, 182, 37, 0.28)',
+                              background: 'var(--bg-subtle)',
+                              position: 'absolute',
+                              inset: 0,
+                              zIndex: -1,
+                              filter: 'brightness(0.85) saturate(1.15)',
+                              transformOrigin: 'top left',
+                            }}
+                          />
+                        </div>
                       </div>
                     </aside>
                   </div>
@@ -3455,7 +3491,7 @@ function MismatchConversionEngine({
                 First scan complete. Create your free Observer account to save this result and
                 unlock additional monthly scans.
               </p>
-              <button className="dt-btn-primary cta-border-highlight" onClick={onSignInToUnlock}>
+              <button className="dt-btn-primary cta-border-highlight unlock-audit-btn" onClick={onSignInToUnlock}>
                 Unlock full audit
               </button>
             </div>

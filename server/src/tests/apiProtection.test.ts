@@ -1,6 +1,7 @@
 import express from 'express';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as securityEventLogger from '../lib/securityEventLogger.js';
 import { enforceApiProtection } from '../middleware/apiProtection.js';
 
 function appWithProtection() {
@@ -20,9 +21,11 @@ describe('apiProtection middleware', () => {
     });
 
     it('allows non-allowlisted GET without auth (read-only)', async () => {
+        const logAbuseSpy = vi.spyOn(securityEventLogger, 'logAbusePattern');
         const app = appWithProtection();
         const res = await request(app).get('/api/private-surface');
         expect(res.status).toBe(200);
+        expect(logAbuseSpy).not.toHaveBeenCalled();
     });
 
     it('blocks non-allowlisted mutating route without auth', async () => {

@@ -80,26 +80,26 @@ export function enforceApiProtection(req: Request, res: Response, next: NextFunc
             const isMutating = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS';
             const userAgent = String(req.headers['user-agent'] || '').slice(0, 140);
             const abuseSignature = `${method}:${pathname}:${userAgent}`;
-            if (shouldEmitAbuseLog(abuseSignature)) {
-                logAbusePattern(
-                    req,
-                    undefined,
-                    'anonymous_unprotected_api_access_attempt',
-                    {
-                        path: pathname,
-                        method,
-                        userAgent,
-                    }
-                );
-            }
-            if (!isMutating) {
-                next();
+            if (isMutating) {
+                if (shouldEmitAbuseLog(abuseSignature)) {
+                    logAbusePattern(
+                        req,
+                        undefined,
+                        'anonymous_unprotected_api_access_attempt',
+                        {
+                            path: pathname,
+                            method,
+                            userAgent,
+                        }
+                    );
+                }
+                res.status(401).json({
+                    error: 'Authentication required for this API route',
+                    code: 'API_AUTH_REQUIRED',
+                });
                 return;
             }
-            res.status(401).json({
-                error: 'Authentication required for this API route',
-                code: 'API_AUTH_REQUIRED',
-            });
+            next();
             return;
         }
 

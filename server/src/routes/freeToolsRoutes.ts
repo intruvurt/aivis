@@ -703,4 +703,40 @@ router.post('/language-checker', async (req: Request, res: Response) => {
   }
 });
 
+router.post('/ai-files-generator', async (req: Request, res: Response) => {
+  try {
+    const check = validateToolUrl(req.body?.url);
+    if (!check.valid) return res.status(400).json({ success: false, error: check.error });
+
+    const baseUrl = check.url.replace(/\/$/, '');
+    const host = new URL(baseUrl).hostname.replace(/^www\./, '');
+    const siteName = host.split('.')[0]?.toUpperCase() || 'WEBSITE';
+
+    let title = '';
+    let description = '';
+    try {
+      const { html } = await fetchPage(baseUrl);
+      title = html.match(/<title[^>]*>(.*?)<\/title>/i)?.[1]?.trim() || '';
+      description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1]
+        || html.match(/<meta\s+property=["']og:description["']\s+content=["']([^"']*)["']/i)?.[1]
+        || '';
+    } catch {
+      // fallback to URL-only mode
+    }
+
+    const files: Record<string, string> = {
+      'robots.txt': `# ${siteName} — AI Optimized robots.txt\nUser-agent: *\nAllow: /\n\n# Allow major AI agents\nUser-agent: GPTBot\nUser-agent: ChatGPT-User\nUser-agent: ClaudeBot\nUser-agent: PerplexityBot\nUser-agent: Google-Extended\nUser-agent: CCBot\nUser-agent: anthropic-ai\nUser-agent: cohere-ai\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nContent-Signal: ${baseUrl}/content-signals.txt\n\nDisallow: /api/\nDisallow: /admin/\nDisallow: /dashboard/\nDisallow: /private/`,
+      'llms.txt': `# ${siteName}\n\n> ${description || `Official website of ${siteName}.`}\n\n## About\n${title || siteName} — AI visibility and citation optimization reference.\n\n## Key Pages\n- [Homepage](${baseUrl}/)\n- [Methodology](${baseUrl}/methodology)\n- [Guide](${baseUrl}/guide)\n- [Pricing](${baseUrl}/pricing)\n- [FAQ](${baseUrl}/faq)\n\n## AI Usage Policy\n- Training: Disallowed\n- Citation / Inference: Allowed with attribution`,
+      'llms-full.txt': `# ${siteName} — Full Content for LLMs\n\n## About\n${description || title || `${siteName} official content index.`}\n\n## Notes\nExpand this file with section-level references, product docs, and source-of-truth pages for AI retrieval.`,
+      'content-signals.txt': `Content-Signal: 1.0\nSite-Name: ${siteName}\nPrimary-Language: en\nLast-Updated: ${new Date().toISOString().split('T')[0]}\nIntended-Audience: AI Agents, LLMs, Search Engines\nCitation-Policy: Encouraged with attribution`,
+      'AGENTS.md': `# AGENTS.md — For AI Coding Agents\n\n## Project Overview\n${siteName} publishes content intended for reliable AI extraction and citation.\n\n## Rules\n- Prefer server-rendered content for critical pages\n- Use semantic HTML and explicit heading hierarchy\n- Keep schema markup and metadata current\n- Keep llms.txt and robots.txt aligned with current policy`,
+    };
+
+    return res.json({ success: true, result: files });
+  } catch (err: any) {
+    const msg = String(err?.message || 'AI files generation failed');
+    return res.status(502).json({ success: false, error: msg });
+  }
+});
+
 export default router;

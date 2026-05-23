@@ -82,6 +82,7 @@ const RobotsCheckerPage = React.lazy(() => import('./pages/RobotsCheckerPage'));
 const ContentExtractabilityPage = React.lazy(() => import('./pages/ContentExtractabilityPage'));
 const LanguageCheckerPage = React.lazy(() => import('./pages/LanguageCheckerPage'));
 const ToolsHubPage = React.lazy(() => import('./pages/ToolsHubPage'));
+const AIFilesGeneratorPage = React.lazy(() => import('./pages/AIFilesGeneratorPage'));
 const DomainRatingPage = React.lazy(() => import('./pages/DomainRatingPage'));
 const ComparisonPage = React.lazy(() => import('./pages/ComparisonPage'));
 const PlatformWorkflowPage = React.lazy(() => import('./pages/PlatformWorkflowPage'));
@@ -372,6 +373,7 @@ export default function App() {
             <Route path="/tools/content-extractability" element={<ContentExtractabilityPage />} />
             <Route path="/tools/server-headers" element={<ServerHeadersPage />} />
             <Route path="/tools/language-checker" element={<LanguageCheckerPage />} />
+            <Route path="/tools/ai-files-generator" element={<AIFilesGeneratorPage />} />
           </Route>
 
           {/* ═══ Gold Page Shell — authenticated utility pages ═══ */}

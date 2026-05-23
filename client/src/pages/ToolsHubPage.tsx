@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Binary,
+  FileCode2,
   FileSearch,
   Globe,
   Languages,
@@ -59,6 +60,14 @@ const PUBLIC_TOOLS: ToolCard[] = [
       'Find clarity and language issues that might make AI systems less confident citing you.',
     to: '/tools/language-checker',
     icon: Languages,
+    access: 'Public',
+  },
+  {
+    title: 'AI Files Generator',
+    description:
+      'Generate foundational AI files for a public domain, including robots.txt, llms.txt, and AGENTS.md.',
+    to: '/tools/ai-files-generator',
+    icon: FileCode2,
     access: 'Public',
   },
 ];

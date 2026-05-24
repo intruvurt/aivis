@@ -1536,6 +1536,39 @@ const Landing = () => {
                         )}
                       </p>
                       <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                          gap: 'var(--space-2)',
+                          maxWidth: 620,
+                          margin: '0 0 var(--space-4)',
+                        }}
+                      >
+                        {[
+                          ['Coverage', '4 answer engines'],
+                          ['Evidence status', 'Ledger-traceable'],
+                          ['Fix velocity', 'First actions in <10 min'],
+                        ].map(([label, value]) => (
+                          <div
+                            key={label}
+                            className="dt-card"
+                            style={{
+                              padding: '0.7rem 0.8rem',
+                              border: '1px solid rgba(8,203,255,0.28)',
+                              background:
+                                'linear-gradient(145deg, rgba(5,11,31,0.88), rgba(6,25,35,0.75))',
+                            }}
+                          >
+                            <p className="dt-section-label" style={{ marginBottom: '0.2rem' }}>
+                              {label}
+                            </p>
+                            <p style={{ margin: 0, color: 'var(--text-primary)', fontWeight: 500 }}>
+                              {value}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                      <div
                         className="dt-card"
                         style={{
                           maxWidth: 620,
@@ -1579,6 +1612,28 @@ const Landing = () => {
                             overflow: 'visible',
                           }}
                         >
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.6, delay: 0.25 }}
+                            viewport={{ once: true, amount: 0.45 }}
+                            style={{
+                              position: 'absolute',
+                              top: -24,
+                              right: 12,
+                              zIndex: 2,
+                              borderRadius: 999,
+                              padding: '0.35rem 0.75rem',
+                              border: '1px solid rgba(34,255,110,0.5)',
+                              background:
+                                'linear-gradient(120deg, rgba(6,36,27,0.95), rgba(6,31,28,0.74))',
+                              color: '#a6ffca',
+                              fontSize: '0.72rem',
+                              letterSpacing: '0.04em',
+                            }}
+                          >
+                            LIVE EXECUTION STREAM
+                          </motion.div>
                           <motion.img
                             src="/images/audit-intelligence-dashboard.svg"
                             alt="AiVIS live execution frame showing staged extraction progress"

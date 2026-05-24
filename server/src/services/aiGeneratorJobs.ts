@@ -14,6 +14,13 @@ export type AIFilesJobStatus = {
   errors?: string[];
   files?: Record<string, string>;
   siteName?: string;
+  crawl?: {
+    urls_discovered: number;
+    pages_sampled: number;
+    pages_fully_audited: number;
+    sampling_strategy: string;
+    warnings: string[];
+  };
 };
 
 const jobs = new Map<string, AIFilesJobStatus>();

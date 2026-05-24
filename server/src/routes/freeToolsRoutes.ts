@@ -810,10 +810,12 @@ async function runAIFilesGenerationJob(jobId: string, validatedUrl: string): Pro
       'AGENTS.md': `# AGENTS.md — For AI Coding Agents\n\n## Project Overview\n${siteName} publishes content intended for reliable AI extraction and citation.\n\n## Rules\n- Prefer server-rendered content for critical pages\n- Use semantic HTML and explicit heading hierarchy\n- Keep schema markup and metadata current\n- Keep llms.txt and robots.txt aligned with current policy`,
     };
 
-    updateAIFilesJob(jobId, { status: 'completed', progress: 100, message: 'Done!', files, siteName });
-    return res.json({
-      success: true,
-      result: files,
+    updateAIFilesJob(jobId, {
+      status: 'completed',
+      progress: 100,
+      message: 'Done!',
+      files,
+      siteName,
       crawl: {
         urls_discovered: discoveredUrls.length,
         pages_sampled: pagesToCrawl.length,
@@ -822,6 +824,7 @@ async function runAIFilesGenerationJob(jobId: string, validatedUrl: string): Pro
         warnings: crawlWarnings,
       },
     });
+    return;
   } catch (err: any) {
     updateAIFilesJob(jobId, { status: 'error', message: String(err?.message || 'AI files generation failed') });
   } finally {

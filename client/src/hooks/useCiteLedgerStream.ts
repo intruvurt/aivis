@@ -8,12 +8,12 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useCiteLedgerStore } from '../store/citeLedgerStore';
 import { API_URL } from '../config';
-import type { CiteEntry } from '@shared/types';
+import type { CiteEntry, ScanEvent } from '@shared/types';
 
-interface StreamMessage {
+type StreamMessage = ScanEvent | {
   type: 'cite:add' | 'score:update' | 'issue:add' | 'fix:add' | 'scan:progress' | 'error' | 'complete';
   payload?: unknown;
-}
+};
 
 interface TimelineEventFrame {
   seq: number;
@@ -49,16 +49,19 @@ export function useCiteLedgerStream(auditId: string | null) {
    */
   const validateCite = useCallback((cite: unknown): cite is CiteEntry => {
     const value = cite as Partial<CiteEntry> | null;
+    const confidence = typeof value?.confidence_score === 'number'
+      ? value.confidence_score
+      : value?.reliability_score;
     return (
       !!value &&
       typeof value.id === 'string' &&
-      typeof value.url === 'string' &&
-      typeof value.source_type === 'string' &&
       typeof value.raw_evidence === 'string' &&
       typeof value.extracted_signal === 'string' &&
-      typeof value.confidence_score === 'number' &&
-      value.confidence_score >= 0 &&
-      value.confidence_score <= 1
+      typeof value.evidence_key === 'string' &&
+      typeof value.source_html_hash === 'string' &&
+      typeof confidence === 'number' &&
+      confidence >= 0 &&
+      confidence <= 1
     );
   }, []);
 
@@ -73,22 +76,28 @@ export function useCiteLedgerStream(auditId: string | null) {
 
     switch (message.type) {
       case 'cite:add': {
-        const payload = message.payload as unknown;
+        const payload = 'cite' in message ? message.cite : message.payload;
         if (!validateCite(payload)) {
           console.warn('[CiteLedgerStream] Invalid cite entry', payload);
           return;
         }
-        addCite(payload);
+        const normalizedCite: CiteEntry = {
+          ...payload,
+          source_type: payload.source_type || 'semantic',
+          confidence_score: payload.confidence_score ?? payload.reliability_score,
+          confidence: payload.confidence ?? payload.confidence_score ?? payload.reliability_score,
+        };
+        addCite(normalizedCite);
         recordTimelineEvent({
           timestamp: new Date().getTime(),
           event: 'cite:add',
-          citeHash: payload.id,
+          citeHash: normalizedCite.id,
         });
         break;
       }
 
       case 'score:update': {
-        const scorePayload = (message.payload || {}) as {
+        const scorePayload = ('payload' in message && message.payload ? message.payload : message) as {
           layer?: 'crawl' | 'semantic' | 'authority';
           value?: number;
           refs?: { crawl?: string[]; semantic?: string[]; authority?: string[] };
@@ -134,7 +143,7 @@ export function useCiteLedgerStream(auditId: string | null) {
       }
 
       case 'issue:add': {
-        const issue = message.payload as any;
+        const issue = ('issue' in message ? message.issue : message.payload) as any;
         if (!Array.isArray(issue?.citeRefs) || issue.citeRefs.length === 0) {
           console.warn('[CiteLedgerStream] Rejected issue without cite refs', issue?.id);
           return;
@@ -156,7 +165,7 @@ export function useCiteLedgerStream(auditId: string | null) {
       }
 
       case 'fix:add': {
-        const fix = message.payload as any;
+        const fix = ('fix' in message ? message.fix : message.payload) as any;
         if (!Array.isArray(fix?.citeRefs) || fix.citeRefs.length === 0) {
           console.warn('[CiteLedgerStream] Rejected fix without cite refs', fix?.id);
           return;

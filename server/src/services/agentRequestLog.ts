@@ -222,3 +222,79 @@ export async function getAgentRequestUsageSummary(userId: string): Promise<
     quota_consumed: Number(r.quota_consumed),
   }));
 }
+
+export async function getPlatformAgentRequestUsageSummary(opts: {
+  daysBack?: number;
+  source?: AgentRequestSource;
+  status?: AgentRequestStatus;
+} = {}): Promise<{
+  totals: { requests: number; quota_consumed: number; unique_users: number };
+  by_tool: Array<{ tool_name: string | null; source: string; calls: number; quota_consumed: number; unique_users: number }>;
+  by_status: Array<{ status: string; calls: number }>;
+}> {
+  const pool = getPool();
+  const daysBack = Math.min(Math.max(Number(opts.daysBack || 30), 1), 365);
+  const conditions: string[] = [`created_at >= NOW() - INTERVAL '${daysBack} days'`];
+  const params: unknown[] = [];
+
+  if (opts.source) {
+    params.push(opts.source);
+    conditions.push(`source = $${params.length}`);
+  }
+  if (opts.status) {
+    params.push(opts.status);
+    conditions.push(`status = $${params.length}`);
+  }
+
+  const where = conditions.join(' AND ');
+  const [totalsRes, toolRes, statusRes] = await Promise.all([
+    pool.query(
+      `SELECT COUNT(*)::int AS requests,
+              COALESCE(SUM(quota_consumed), 0)::numeric AS quota_consumed,
+              COUNT(DISTINCT user_id)::int AS unique_users
+         FROM agent_request_log
+        WHERE ${where}`,
+      params,
+    ),
+    pool.query(
+      `SELECT tool_name, source,
+              COUNT(*)::int AS calls,
+              COALESCE(SUM(quota_consumed), 0)::numeric AS quota_consumed,
+              COUNT(DISTINCT user_id)::int AS unique_users
+         FROM agent_request_log
+        WHERE ${where}
+        GROUP BY tool_name, source
+        ORDER BY calls DESC
+        LIMIT 100`,
+      params,
+    ),
+    pool.query(
+      `SELECT status, COUNT(*)::int AS calls
+         FROM agent_request_log
+        WHERE ${where}
+        GROUP BY status
+        ORDER BY calls DESC`,
+      params,
+    ),
+  ]);
+
+  const totals = totalsRes.rows[0] || {};
+  return {
+    totals: {
+      requests: Number(totals.requests || 0),
+      quota_consumed: Number(totals.quota_consumed || 0),
+      unique_users: Number(totals.unique_users || 0),
+    },
+    by_tool: toolRes.rows.map((r) => ({
+      tool_name: r.tool_name,
+      source: r.source,
+      calls: Number(r.calls || 0),
+      quota_consumed: Number(r.quota_consumed || 0),
+      unique_users: Number(r.unique_users || 0),
+    })),
+    by_status: statusRes.rows.map((r) => ({
+      status: String(r.status || ''),
+      calls: Number(r.calls || 0),
+    })),
+  };
+}

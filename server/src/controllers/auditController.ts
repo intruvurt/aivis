@@ -1,14 +1,18 @@
-// @ts-nocheck -- legacy controller typing debt tracked in backend migration backlog
-import Audit from "../models/Audit.js";
-import Website from "../models/Website.js";
-import User from "../models/User.js";
+import * as AuditModel from "../models/Audit.js";
+import * as WebsiteModel from "../models/Website.js";
+import * as UserModel from "../models/User.js";
+import type { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { runForensicPipeline } from "../utils/forensicPipeline.js";
 import { TIER_LIMITS, uiTierFromCanonical } from "../../../shared/types.js";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
 
-const toValidDate = (value) => {
+const Audit = AuditModel as any;
+const Website = WebsiteModel as any;
+const User = UserModel as any;
+
+const toValidDate = (value: unknown) => {
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
   if (typeof value === "string" || typeof value === "number") {
     const parsed = new Date(value);
@@ -17,11 +21,11 @@ const toValidDate = (value) => {
   return null;
 };
 
-const monthsBetween = (a, b) =>
+const monthsBetween = (a: Date, b: Date) =>
   (a.getFullYear() - b.getFullYear()) * 12 + (a.getMonth() - b.getMonth());
 
-const checkCanonicalUsageLimit = (user, action) => {
-  const tier = uiTierFromCanonical(String(user?.tier || "observer"));
+const checkCanonicalUsageLimit = (user: any, action: string) => {
+  const tier = uiTierFromCanonical(String(user?.tier || "observer") as any);
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.observer;
   const now = new Date();
   const lastReset = toValidDate(user?.lastResetDate);
@@ -56,7 +60,7 @@ const checkCanonicalUsageLimit = (user, action) => {
   };
 };
 
-export const createAudit = async (req, res) => {
+export const createAudit = async (req: Request, res: Response) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -68,7 +72,7 @@ export const createAudit = async (req, res) => {
     }
 
     const { url } = req.body;
-    const userId = req.user.id;
+    const userId = (req as any).user?.id;
 
     // SSRF guard — block private/internal IPs before any downstream fetch
     const urlCheck = normalizePublicHttpUrl(url);
@@ -181,7 +185,7 @@ export const createAudit = async (req, res) => {
       } catch (error) {
         console.error("Pipeline execution error:", error);
         audit.status = "failed";
-        audit.errorMessage = error.message;
+        audit.errorMessage = error instanceof Error ? error.message : String(error);
         await audit.save();
       }
     });
@@ -199,21 +203,23 @@ export const createAudit = async (req, res) => {
   }
 };
 
-export const getAudits = async (req, res) => {
+export const getAudits = async (req: Request, res: Response) => {
   try {
-    const userId = req.user.id;
+    const userId = (req as any).user?.id;
     const { status, limit = 10, page = 1 } = req.query;
 
-    const query = { userId };
+    const query: Record<string, unknown> = { userId };
     if (status) {
       query.status = status;
     }
+    const limitValue = Number.parseInt(String(limit), 10) || 10;
+    const pageValue = Number.parseInt(String(page), 10) || 1;
 
     const audits = await Audit.find(query)
       .populate("websiteId", "url domain")
       .sort({ createdAt: -1 })
-      .limit(parseInt(limit))
-      .skip((parseInt(page) - 1) * parseInt(limit));
+      .limit(limitValue)
+      .skip((pageValue - 1) * limitValue);
 
     const total = await Audit.countDocuments(query);
 
@@ -223,8 +229,8 @@ export const getAudits = async (req, res) => {
         audits,
         pagination: {
           total,
-          page: parseInt(page),
-          pages: Math.ceil(total / parseInt(limit))
+          page: pageValue,
+          pages: Math.ceil(total / limitValue)
         }
       }
     });
@@ -237,10 +243,10 @@ export const getAudits = async (req, res) => {
   }
 };
 
-export const getAuditById = async (req, res) => {
+export const getAuditById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const userId = req.user.id;
+    const userId = (req as any).user?.id;
 
     const audit = await Audit.findOne({ _id: id, userId })
       .populate("websiteId", "url domain");
@@ -266,7 +272,7 @@ export const getAuditById = async (req, res) => {
   }
 };
 
-export const updateAuditStatus = async (req, res) => {
+export const updateAuditStatus = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { status, overallScore, visibilityStatus, evidence, summary, aiProvider, processingTime, errorMessage } = req.body;

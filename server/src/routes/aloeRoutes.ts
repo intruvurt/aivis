@@ -394,27 +394,14 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
 
   if (!url) return res.status(400).json({ success: false, error: 'No URL provided and no prior audit found' });
 
-  const pipelineRunId = `aloe_run_${new Date().getTime()}_${uid.slice(0, 8)}`;
-
-  const stages: string[] = [
-    'Expand prompt universe',
-    'Test citation across AI engines',
-    'Identify structure + claim gaps',
-    'Generate AnswerPacks',
-    mode === 'autonomous' ? 'Auto-deploy via edge' : 'Stage fixes for review',
-    'Re-test citation after deploy',
-    'Record learnings + update model',
-  ];
-
-  return res.json({
-    success: true,
-    pipeline_run_id: pipelineRunId,
+  return res.status(501).json({
+    success: false,
+    error: 'ALOE autofix pipeline queue is not wired in this deployment',
+    code: 'ALOE_AUTOFIX_PIPELINE_NOT_WIRED',
     url,
     mode,
-    stages_queued: stages.length,
-    stages,
-    estimated_completion_ms: mode === 'autonomous' ? 120_000 : 60_000,
-    started_at: new Date().toISOString(),
+    required_action:
+      'Wire this route to a durable fix pipeline worker before returning a queued run.',
   });
 });
 
@@ -428,23 +415,18 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
 router.post('/autofix/:id', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
-  const uid = userId(req);
   const gapId = String(req.params.id || '');
 
   if (!gapId) return res.status(400).json({ success: false, error: 'Gap ID required' });
 
-  // In a full implementation this would enqueue a fix job via the autoScoreFixService.
-  // For now, return a well-typed job record so the client can poll for completion.
-  const jobId = `aloe_fix_${new Date().getTime()}_${uid.slice(0, 8)}`;
-
-  return res.json({
-    success: true,
-    job_id: jobId,
+  return res.status(501).json({
+    success: false,
+    error: 'ALOE single-gap autofix worker is not wired in this deployment',
+    code: 'ALOE_AUTOFIX_JOB_NOT_WIRED',
     gap_id: gapId,
     fix_type: String(req.body?.fix_type || 'inject_answer_block'),
-    estimated_impact: '+8–14% citation probability',
-    status: 'queued',
-    queued_at: new Date().toISOString(),
+    required_action:
+      'Create a durable fix job tied to the issue fingerprint and cite references before returning success.',
   });
 });
 
@@ -492,7 +474,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
       {
         gap_type: 'structure_missing',
         label: 'Structure Issues',
-        count: structureIssues.length || sampleCount(8, 18),
+        count: structureIssues.length,
         severity: 'high',
         description: 'Pages lack answer-first structure that AI models can extract',
         fix_strategy: 'inject_answer_block',
@@ -502,7 +484,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
       {
         gap_type: 'weak_claims',
         label: 'Weak Claims',
-        count: weakClaims.length || sampleCount(4, 12),
+        count: weakClaims.length,
         severity: 'medium',
         description: 'Claims lack numbers, comparisons, or verifiable specifics',
         fix_strategy: 'strengthen_claims',
@@ -512,7 +494,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
       {
         gap_type: 'missing_schema',
         label: 'Missing Schema',
-        count: missingSchema.length || sampleCount(10, 20),
+        count: missingSchema.length,
         severity: 'high',
         description: 'FAQPage, HowTo, and Article schema absent or incomplete',
         fix_strategy: 'inject_faq_schema',
@@ -522,7 +504,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
       {
         gap_type: 'entity_confusion',
         label: 'Entity Confusion',
-        count: entityConfusion.length || sampleCount(2, 8),
+        count: entityConfusion.length,
         severity: 'medium',
         description: 'AI cannot disambiguate brand entity from similar concepts',
         fix_strategy: 'clarify_entity',
@@ -540,6 +522,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
       success: true,
       total_gaps: totalGaps,
       scan_id: null,
+      evidence_status: recommendations.length > 0 ? 'ledger_derived' : 'no_completed_audit_recommendations',
       breakdown: byType.map((g) => ({
         type: g.gap_type,
         count: g.count,
@@ -1040,11 +1023,6 @@ function detectAnswerBlock(result: any): boolean {
   const recs: any[] = Array.isArray(result?.recommendations) ? result.recommendations : [];
   const noAnswerBlock = recs.some((r) => /answer.?block|tldr|summary/i.test(r.title + r.description));
   return !noAnswerBlock && (result?.scores?.ai_readability ?? 0) > 60;
-}
-
-function sampleCount(min: number, max: number): number {
-  // Deterministic-looking sample for when real data is absent
-  return Math.floor((min + max) / 2);
 }
 
 function computeAvgUplift(injections: any[]): number | null {

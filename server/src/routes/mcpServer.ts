@@ -41,6 +41,7 @@ import {
   closeAgentRequest,
   listAgentRequests,
   getAgentRequestUsageSummary,
+  getPlatformAgentRequestUsageSummary,
   type AgentRequestSource,
 } from '../services/agentRequestLog.js';
 import {
@@ -1174,6 +1175,11 @@ async function handleMcpCall(req: Request, res: Response) {
     // tier is already declared above (used for canAccessTool gate)
     const quota = TIER_LIMITS[tier]?.maxApiRequestsPerMonth ?? 0;
     if (quota <= 0) {
+      await closeAgentRequest(agentLogId, {
+        status: 'rejected',
+        errorCode: 'FEATURE_LOCKED',
+        errorMessage: 'MCP tool access is not available for the current plan tier',
+      });
       return res.status(403).json(mcpErrorPayload(req, 'MCP tool access is not available for the current plan tier', {
         code: 'FEATURE_LOCKED',
         toolName: requestedName,
@@ -1196,6 +1202,11 @@ async function handleMcpCall(req: Request, res: Response) {
         monthEnd,
       });
       if (!verified.ok) {
+        await closeAgentRequest(agentLogId, {
+          status: 'rejected',
+          errorCode: verified.code,
+          errorMessage: verified.error,
+        });
         return res.status(403).json(mcpErrorPayload(req, verified.error, {
           code: verified.code,
           toolName: requestedName,
@@ -1210,6 +1221,11 @@ async function handleMcpCall(req: Request, res: Response) {
       idempotencyKey = `compat-${crypto.randomUUID()}`;
     }
     if (!idempotencyKey) {
+      await closeAgentRequest(agentLogId, {
+        status: 'rejected',
+        errorCode: 'MCP_IDEMPOTENCY_REQUIRED',
+        errorMessage: 'idempotency_key is required',
+      });
       return res.status(400).json(mcpErrorPayload(req, 'idempotency_key is required', {
         code: 'MCP_IDEMPOTENCY_REQUIRED',
         toolName: requestedName,
@@ -1241,6 +1257,11 @@ async function handleMcpCall(req: Request, res: Response) {
       payloadHash,
     });
     if (claim.status === 'completed') {
+      await closeAgentRequest(agentLogId, {
+        status: 'success',
+        elapsedMs: 0,
+        quotaConsumed: 0,
+      });
       const completedPayload = claim.responseJson && typeof claim.responseJson === 'object' && !Array.isArray(claim.responseJson)
         ? claim.responseJson
         : { content: [{ type: 'text', text: JSON.stringify(claim.responseJson, null, 2) }] };
@@ -1256,6 +1277,11 @@ async function handleMcpCall(req: Request, res: Response) {
       );
     }
     if (claim.status === 'in_progress') {
+      await closeAgentRequest(agentLogId, {
+        status: 'rejected',
+        errorCode: 'MCP_DUPLICATE_IN_PROGRESS',
+        errorMessage: 'Duplicate idempotency key is still in progress',
+      });
       return res.status(409).json(mcpErrorPayload(req, 'Duplicate idempotency key is still in progress', {
         code: 'MCP_DUPLICATE_IN_PROGRESS',
         toolName: requestedName,
@@ -1266,6 +1292,11 @@ async function handleMcpCall(req: Request, res: Response) {
     try {
       const used = await getMonthlyMcpUsage(userId, workspaceId, monthStart, monthEnd);
       if (used >= quota) {
+        await closeAgentRequest(agentLogId, {
+          status: 'quota_exceeded',
+          errorCode: 'QUOTA_EXCEEDED',
+          errorMessage: `Monthly MCP quota exceeded (${used}/${quota})`,
+        });
         return res.status(429).json(mcpErrorPayload(req, `Monthly MCP quota exceeded (${used}/${quota}). Upgrade your plan for increased limits.`, {
           code: 'QUOTA_EXCEEDED',
           toolName: requestedName,
@@ -1276,6 +1307,11 @@ async function handleMcpCall(req: Request, res: Response) {
       }
     } catch (quotaErr) {
       console.error('[mcp/quota] quota check failed — failing closed:', quotaErr);
+      await closeAgentRequest(agentLogId, {
+        status: 'failed',
+        errorCode: 'QUOTA_CHECK_FAILED',
+        errorMessage: 'Service temporarily unavailable',
+      });
       return res.status(503).json(mcpErrorPayload(req, 'Service temporarily unavailable', {
         code: 'QUOTA_CHECK_FAILED',
         toolName: requestedName,
@@ -1301,6 +1337,11 @@ async function handleMcpCall(req: Request, res: Response) {
     if (!creditGate.allowed) {
       await cancelMcpQuotaSlot(reservationId);
       reservationId = '';
+      await closeAgentRequest(agentLogId, {
+        status: 'quota_exceeded',
+        errorCode: String((creditGate.payload as any)?.code || 'MCP_CREDITS_REQUIRED'),
+        errorMessage: 'Insufficient credits for this tool call',
+      });
       return res.status(402).json(withMcpExecutionContext(req, {
         ...creditGate.payload,
         isError: true,
@@ -1332,6 +1373,13 @@ async function handleMcpCall(req: Request, res: Response) {
     });
 
     if (!supervisorDecision.approved) {
+      await cancelMcpQuotaSlot(reservationId).catch(() => undefined);
+      reservationId = '';
+      await closeAgentRequest(agentLogId, {
+        status: 'rejected',
+        errorCode: 'SUPERVISOR_REJECTED',
+        errorMessage: 'MCP execution rejected by supervisor policy',
+      });
       return res.status(403).json(mcpErrorPayload(req, 'MCP execution rejected by supervisor policy', {
         code: 'SUPERVISOR_REJECTED',
         toolName: requestedName,
@@ -1378,6 +1426,12 @@ async function handleMcpCall(req: Request, res: Response) {
       responseJson: responsePayload,
     });
 
+    await closeAgentRequest(agentLogId, {
+      status: 'success',
+      elapsedMs: Date.now() - execStartMs,
+      quotaConsumed: TOOL_QUOTA_COST[tool.name] || 0,
+    });
+
     return res.json(responsePayload);
   } catch (err: any) {
     if (reservationId) {
@@ -1392,6 +1446,12 @@ async function handleMcpCall(req: Request, res: Response) {
     console.error('[mcp] /call error:', err?.message, err?.stack);
     const status =
       String(err?.message || '').toLowerCase().includes('not found') ? 404 : 500;
+    await closeAgentRequest(agentLogId, {
+      status: 'failed',
+      elapsedMs: execStartMs ? Date.now() - execStartMs : undefined,
+      errorCode: status === 404 ? 'MCP_NOT_FOUND' : 'MCP_EXECUTION_FAILED',
+      errorMessage: err?.message || 'Request failed',
+    });
     return res.status(status).json(mcpErrorPayload(req, 'Request failed. Please try again.', {
       code: status === 404 ? 'MCP_NOT_FOUND' : 'MCP_EXECUTION_FAILED',
       idempotencyKey,
@@ -2074,6 +2134,26 @@ router.get('/requests/summary', async (req: Request, res: Response) => {
     if (!userId) return res.status(401).json(envFail('Auth required'));
     const rows = await getAgentRequestUsageSummary(String(userId));
     return res.json(envOk(rows));
+  } catch (err: any) {
+    return res.status(500).json(envFail(err.message));
+  }
+});
+
+router.get('/admin/requests/summary', async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).mcpUserId;
+    if (!userId) return res.status(401).json(envFail('Auth required'));
+
+    const actor = await getUserById(String(userId));
+    if (String(actor?.role || '').toLowerCase() !== 'admin') {
+      return res.status(403).json(envFail('Platform owner admin role required'));
+    }
+
+    const source = req.query.source as AgentRequestSource | undefined;
+    const status = req.query.status as any;
+    const daysBack = Number(req.query.days_back) || 30;
+    const summary = await getPlatformAgentRequestUsageSummary({ daysBack, source, status });
+    return res.json(envOk(summary, { days_back: Math.min(Math.max(daysBack, 1), 365) }));
   } catch (err: any) {
     return res.status(500).json(envFail(err.message));
   }

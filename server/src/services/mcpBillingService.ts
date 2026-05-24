@@ -31,15 +31,24 @@ import { getPool } from './postgresql.js';
  */
 export const TOOL_CREDIT_COST: Record<string, number> = {
   run_audit: 5,
+  scan_url: 5,
   run_citation_test: 3,
+  reanalyze_url: 5,
+  compare_competitors: 5,
+  create_remediation_plan: 4,
   validate_queries_evidence: 2,
   run_page_validation: 1,
   list_audits: 0,
+  get_audit_report: 0,
+  export_report: 0,
+  get_visibility_history: 0,
   get_audit: 0,
   get_analytics: 0,
   get_evidence: 0,
   get_usage: 0,
   list_competitors: 0,
+  get_methodology: 0,
+  list_projects: 0,
 };
 
 /** Credits consumed by a tool; defaults to 2 for unknown/future tools. */
@@ -413,6 +422,7 @@ export async function deductToolCredits(args: {
   creditCost: number;
   traceId: string;
   requestId?: string;
+  source?: 'mcp' | 'webmcp';
 }): Promise<number | null> {
   if (args.creditCost <= 0) return null;
 
@@ -420,12 +430,12 @@ export async function deductToolCredits(args: {
 
   try {
     const inserted = await appendCreditLedgerEvent({
-      userId: args.userId,
-      type: 'usage',
-      delta: -args.creditCost,
-      source: 'mcp',
-      requestId,
-      metadata: {
+        userId: args.userId,
+        type: 'usage',
+        delta: -args.creditCost,
+        source: args.source || 'mcp',
+        requestId,
+        metadata: {
         tool: args.toolName,
         trace_id: args.traceId,
       },

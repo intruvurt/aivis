@@ -1,10 +1,11 @@
-// @ts-nocheck -- legacy controller typing debt tracked in backend migration backlog
-import { Audit } from "../models/Audit.js";
+import * as AuditModel from "../models/Audit.js";
 import type { Request, Response } from "express";
 import { analyzeWithFailover } from "../config/aiProviders.js";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { sendAiError } from "../utils/aiErrorResponse.js";
 import { validateAuditResponseStrict } from "../services/auditResponseValidator.js";
+
+const Audit = AuditModel as any;
 
 function extractAiJsonPayload(rawData: unknown) {
   const responseText = typeof rawData === 'string' ? rawData.trim() : '';
@@ -66,7 +67,7 @@ function mapValidatedAuditToLegacyShape(validatedResponse: any) {
 export const analyzeWebsite = async (req: Request, res: Response) => {
   try {
     const { auditId } = req.body;
-    const userId = req.user.id;
+    const userId = (req as any).user?.id;
 
     const audit = await Audit.findOne({ _id: auditId, userId });
 
@@ -200,7 +201,7 @@ Do NOT change canonical weights.`;
     const audit = await Audit.findById(req.body.auditId);
     if (audit) {
       audit.status = "failed";
-      audit.errorMessage = error.message;
+      audit.errorMessage = error instanceof Error ? error.message : String(error);
       await audit.save();
     }
 

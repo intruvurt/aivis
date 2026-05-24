@@ -2387,6 +2387,33 @@ export async function runMigrations(): Promise<void> {
             `CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`,
             `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`,
             `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`,
+            `CREATE TABLE IF NOT EXISTS agent_request_log (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              trace_id VARCHAR(120) NOT NULL,
+              user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+              workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
+              source VARCHAR(30) NOT NULL,
+              tool_name VARCHAR(160),
+              canonical_tool VARCHAR(160),
+              auth_type VARCHAR(40),
+              api_key_id UUID,
+              tier VARCHAR(40) NOT NULL,
+              client_ip TEXT,
+              user_agent TEXT,
+              request_hash CHAR(64),
+              idempotency_key TEXT,
+              status VARCHAR(30) NOT NULL DEFAULT 'pending',
+              elapsed_ms INTEGER,
+              quota_consumed NUMERIC(12,2) NOT NULL DEFAULT 0,
+              error_code VARCHAR(120),
+              error_message TEXT,
+              created_at TIMESTAMPTZ DEFAULT NOW(),
+              completed_at TIMESTAMPTZ
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_user_created ON agent_request_log(user_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_source_created ON agent_request_log(source, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_tool_created ON agent_request_log(canonical_tool, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_status_created ON agent_request_log(status, created_at DESC)`,
           ];
           await ensurePatchVersionTable(client);
           const inc029Hash = computePatchHash(inc029);
@@ -2695,6 +2722,35 @@ export async function runMigrations(): Promise<void> {
       )
     `);
       _q(`CREATE INDEX IF NOT EXISTS idx_agent_usage_date ON agent_usage(date)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_request_log (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        trace_id VARCHAR(120) NOT NULL,
+        user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
+        source VARCHAR(30) NOT NULL,
+        tool_name VARCHAR(160),
+        canonical_tool VARCHAR(160),
+        auth_type VARCHAR(40),
+        api_key_id UUID,
+        tier VARCHAR(40) NOT NULL,
+        client_ip TEXT,
+        user_agent TEXT,
+        request_hash CHAR(64),
+        idempotency_key TEXT,
+        status VARCHAR(30) NOT NULL DEFAULT 'pending',
+        elapsed_ms INTEGER,
+        quota_consumed NUMERIC(12,2) NOT NULL DEFAULT 0,
+        error_code VARCHAR(120),
+        error_message TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        completed_at TIMESTAMPTZ
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_user_created ON agent_request_log(user_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_source_created ON agent_request_log(source, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_tool_created ON agent_request_log(canonical_tool, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_status_created ON agent_request_log(status, created_at DESC)`);
       _q(`
       CREATE TABLE IF NOT EXISTS stripe_events (
         id TEXT PRIMARY KEY,

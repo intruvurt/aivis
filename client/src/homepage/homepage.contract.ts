@@ -18,25 +18,26 @@ export const BRAND = {
     product: 'CITE LEDGER',
     domain: 'https://aivis.biz',
     tagline: 'Know If AI Can Actually Cite Your Website',
-    secondaryTagline: 'evidence-backed AI citation readiness auditing',
+    secondaryTagline: 'Survive the answers, evidence-backed AI citation readiness auditing',
     slogan: 'AiVIS Cite Ledger audits whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract, trust, and cite your website using CITE LEDGER evidence trails.',
     author: {
         name: 'Ryan Mason',
         email: 'founder@aivis.biz',
-        twitter: '@aivis_biz',
+        twitter: 'https://twitter.com/aivis_biz',
         tiktok: 'https://www.tiktok.com/@aivis_citeledger',
         linkedin: 'https://www.linkedin.com/in/web4aidev/',
         github: 'https://github.com/dobleduche',
         medium: 'https://aivis.biz/blogs/',
-        reddit: 'https://www.reddit.com/user/renomase/',
+        reddit: 'https://www.reddit.com/user/intruvurt/',
         substack: 'https://dobleduche.substack.com/',
+        producthunt: 'https://www.producthunt.com/@intruvurt'
     },
 } as const;
 
 /* ── CITE LEDGER canonical definition ───────────────────────────────────── */
 
 export const CITE_LEDGER_DEFINITION =
-    'AiVIS Cite Ledger ties every score to stable on-page evidence' as const;
+    'AiVIS.biz runs a premium core built Citation Ledger(evidence-backed record of what helps with being cited/sourced and what doesnt, and all locked in evidence registry for continued platform-to-user remediation use for fixes) and is only a part of the quad-pipeline infra, it\'s the source that feeds a valuable real life raw casestudies and AI visibility benchmarking audits results or issues that are stamped with BRAG real evidence IDs, validated and stored in a locked, unique dataset that ties every successful audit findings to stable on-page evidence. This deterministic and intentionally raw ecosystem, ensures transparency and accountability in AI citation readiness. Real evidence and repo connection, we now have the automated confidence to remediate the exact areas need to be touched and pull request submitted. Closed loop.' as const;
 
 /* ── BRAG (re-exported from shared for colocation) ──────────────────────── */
 
@@ -72,8 +73,8 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    title: 'AiVIS Cite Ledger — Find Out AI Actually Cites Your Site',
-    description: 'Paste any URL. AiVIS.biz checks if ChatGPT, Perplexity, Claude, and Google AI can cite your site, then shows exact files and schema blocks to fix fast today.',
+    title: 'AiVIS Cite Ledger — Find Out Your Competitors\' Displacement',
+    description: 'Paste any URL. AiVIS Cite Ledger checks if ChatGPT, Perplexity, Claude and Google AI can cite your site, then shows exact files and schema blocks to fix fast today, we take care of your SEO too. CITE_LEDGER_DEFINITION.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
@@ -109,7 +110,7 @@ export const TWITTER = {
     site: BRAND.author.twitter,
     creator: BRAND.author.twitter,
     title: 'Your site ranks on Google. AI has never heard of it.',
-    description: 'AiVIS Cite Ledger shows you which files to fix so ChatGPT, Perplexity, and Google AI actually cite your site. Evidence from your real pages, not simulations. Free audit — no card.',
+    description: 'AiVIS Cite Ledger shows you which files to fix so ChatGPT, Perplexity, and Google AI actually cite your site. Evidence from your real pages, not simulations. Free sample audit — no card.',
     image: OG.image.url,
     imageAlt: OG.image.alt,
 } as const;

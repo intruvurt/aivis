@@ -1,8 +1,10 @@
-// @ts-nocheck -- legacy controller typing debt tracked in backend migration backlog
-import Brand from "../models/Brand.js";
+import * as BrandModel from "../models/Brand.js";
+import type { Request, Response } from "express";
 import { validationResult } from "express-validator";
 
-export const getBrand = async (req, res) => {
+const Brand = BrandModel as any;
+
+export const getBrand = async (req: Request, res: Response) => {
   try {
     const { tenant_id } = req.params;
     
@@ -38,7 +40,7 @@ export const getBrand = async (req, res) => {
   }
 };
 
-export const createBrand = async (req, res) => {
+export const createBrand = async (req: Request, res: Response) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -56,7 +58,8 @@ export const createBrand = async (req, res) => {
       data: brand
     });
   } catch (error) {
-    if (error.code === 11000) {
+    const code = typeof error === 'object' && error && 'code' in error ? (error as { code?: unknown }).code : undefined;
+    if (code === 11000) {
       return res.status(400).json({
         success: false,
         error: "Brand with this tenant_id already exists",
@@ -72,7 +75,7 @@ export const createBrand = async (req, res) => {
   }
 };
 
-export const updateBrand = async (req, res) => {
+export const updateBrand = async (req: Request, res: Response) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -112,7 +115,7 @@ export const updateBrand = async (req, res) => {
   }
 };
 
-export const deleteBrand = async (req, res) => {
+export const deleteBrand = async (req: Request, res: Response) => {
   try {
     const { tenant_id } = req.params;
     
@@ -139,13 +142,16 @@ export const deleteBrand = async (req, res) => {
   }
 };
 
-export const getAllBrands = async (req, res) => {
+export const getAllBrands = async (req: Request, res: Response) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     
+    const limitValue = Number.parseInt(String(limit), 10) || 10;
+    const pageValue = Number.parseInt(String(page), 10) || 1;
+
     const brands = await Brand.find()
-      .limit(limit * 1)
-      .skip((page - 1) * limit)
+      .limit(limitValue)
+      .skip((pageValue - 1) * limitValue)
       .sort({ createdAt: -1 });
     
     const count = await Brand.countDocuments();
@@ -154,8 +160,8 @@ export const getAllBrands = async (req, res) => {
       success: true,
       data: {
         brands,
-        totalPages: Math.ceil(count / limit),
-        currentPage: page,
+        totalPages: Math.ceil(count / limitValue),
+        currentPage: pageValue,
         total: count
       }
     });

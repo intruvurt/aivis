@@ -51,7 +51,7 @@ import { trackEvent } from '../lib/analytics.js';
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0].trim();
 
-type AgentSuitePlanKey = 'starter' | 'builder' | 'pro';
+type AgentSuitePlanKey = 'starter' | 'growth' | 'builder' | 'pro';
 
 const AGENT_SUITE_PLANS: Record<
   AgentSuitePlanKey,
@@ -71,6 +71,14 @@ const AGENT_SUITE_PLANS: Record<
     bestFor: 'Testing agents',
     priceEnvKey: 'MCP_AGENT_TOOL_500',
     priceId: String(process.env.MCP_AGENT_TOOL_500 || '').trim(),
+  },
+  growth: {
+    displayName: 'Growth',
+    monthlyCredits: 1000,
+    toolsAccess: 10,
+    bestFor: 'Growing agent workflows',
+    priceEnvKey: 'MCP_AGENT_TOOL_1000',
+    priceId: String(process.env.MCP_AGENT_TOOL_1000 || '').trim(),
   },
   builder: {
     displayName: 'Builder',

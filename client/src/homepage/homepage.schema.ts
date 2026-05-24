@@ -204,7 +204,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         },
         hasOfferCatalog: {
             '@type': 'OfferCatalog',
-            name: 'AI Visibility Audit Services',
+            name: 'AI Observability Audits and Fixes Services',
             itemListElement: [
                 {
                     '@type': 'Offer',
@@ -212,7 +212,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
                         '@type': 'Service',
                         name: 'Free AI Visibility Audit',
                         description:
-                            'Enter any URL to receive a 0 to 100 CITE LEDGER score with BRAG evidence-linked findings, category grades, and prioritized fixes.',
+                            'Enter any URL to receive a  LEDGER score with BRAG evidence-linked findings, category grades, and prioritized fixes.',
                     },
                     price: '0',
                     priceCurrency: 'USD',

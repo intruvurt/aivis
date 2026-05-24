@@ -16,7 +16,7 @@ export default defineConfig({
     // All Lighthouse audits run on Chromium (only engine that supports CDP)
     projects: [
         {
-            name: 'lighthouse',
+            name: 'Afarsite',
             use: { browserName: 'chromium' },
             testMatch: '**/*.lh.ts',
         },

@@ -3181,6 +3181,8 @@ export async function runMigrations(): Promise<void> {
       )
     `);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_id ON audits(user_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_created_desc ON audits(user_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_workspace_created_desc ON audits(workspace_id, created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`);
@@ -5415,6 +5417,8 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_created_desc ON audits(user_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_workspace_created_desc ON audits(workspace_id, created_at DESC)`);
       _q(
         `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status IN ('queued', 'scanning', 'analyzing')`,
       );

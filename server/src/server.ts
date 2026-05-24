@@ -11545,6 +11545,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
           user_id: userId,
           limit,
           offset,
+          optimization_hint: "add idx_audits_user_created_desc and run EXPLAIN ANALYZE on this query path",
         });
       }
       total = Number(countResult.rows[0]?.total_count || 0);

@@ -45,23 +45,19 @@ function buildComposedSharePayload(
   return `${shareLabel}: ${scoreMessage}\n${shareUrl}`;
 }
 
-function getCurrentQuarterSlug(date = new Date()): string {
-  const quarter = Math.floor(date.getMonth() / 3) + 1;
-  return `q${quarter}-${date.getFullYear()}`;
-}
-
 function extractShareSlug(pathOrUrl?: string): string {
   const raw = String(pathOrUrl || '').trim();
   if (!raw) return '';
   const path = /^https?:\/\//i.test(raw) ? new URL(raw).pathname : raw;
   const parts = path.split('/').filter(Boolean);
+  if (parts[0] === 'r') return parts[1] || '';
   if (parts[0] === 'audits') return parts[1] || '';
   return '';
 }
 
 function buildCanonicalShareUrl(baseOrigin: string, slug: string): string {
   const safeOrigin = baseOrigin.replace(/\/$/, '');
-  return `${safeOrigin}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(getCurrentQuarterSlug())}`;
+  return `${safeOrigin}/r/${encodeURIComponent(slug)}`;
 }
 
 /**

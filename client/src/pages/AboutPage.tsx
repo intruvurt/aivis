@@ -134,13 +134,8 @@ import {
 } from '../lib/seoSchema';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
-import { PRICING, getClientTierLimits } from '../../../shared/types';
-
-
-const observerLimits = getClientTierLimits('observer');
-const starterLimits = getClientTierLimits('starter');
-const alignmentLimits = getClientTierLimits('alignment');
-const signalLimits = getClientTierLimits('signal');
+import { PRICING } from '../../../shared/types';
+import { formatTierLimit, getClientTierLimits } from '../lib/clientTierLimits';
 
 const ABOUT_FAQ_ITEMS = [
   {
@@ -300,7 +295,7 @@ const ABOUT_STRUCTURED_DATA = [
   }),
   buildWebPageSchema({
     path: '/about',
-    name: 'About AiVIS Cite Ledger - AI Citation Audit & Remediation Platform',
+    name: 'About AiVIS Cite Ledger - AI Visibility Audit & Remediation Platform',
     description:
       'AiVIS Cite Ledger is an evidence-backed visibility engine that measures whether answer systems can extract, trust, and cite web content, then ties every claim to verifiable crawl evidence.',
   }),
@@ -340,14 +335,14 @@ export default function AboutPage() {
   };
 
   usePageMeta({
-    title: 'About AiVIS Cite Ledger | AI Visibility Audit & Fix Platform',
+    title: 'AiVIS | AI Visibility Audits for Citation Readiness and Entity Clarity',
     description:
-      'AiVIS Cite Ledger is an evidence-backed visibility engine that detects citation presence, explains absence, and maps corrective actions to traceable crawl evidence across answer engines.',
+      'Audit how AI systems understand, cite, and confuse your brand. AiVIS helps teams find citation gaps, entity clarity issues, source confidence problems, and content structure weaknesses.',
     path: '/about',
     ogType: 'website',
-    ogTitle: 'About AiVIS Cite Ledger - AI Visibility Audit & Fix Platform',
+    ogTitle: 'See what AI systems understand about your brand',
     ogDescription:
-      'AiVIS Cite Ledger measures citation readiness with evidence-linked diagnostics and remediation paths so teams can improve citation probability with traceable fixes.',
+      'AiVIS turns website, source, and entity signals into evidence-backed visibility reports built for AI search, citation readiness, and trust.',
     structuredData: ABOUT_STRUCTURED_DATA,
   });
   return (
@@ -469,7 +464,7 @@ export default function AboutPage() {
             <AnimatedCounter end={9} label="Audit dimensions" delay={0} />
             <AnimatedCounter end={3} label="AI model pipeline" delay={0.1} />
             <AnimatedCounter end={15} suffix="+" label="Free data sources" delay={0.2} />
-            <AnimatedCounter end={100} label="Page SEO coverage" delay={0.3} />
+            <AnimatedCounter end={100} label="Citation readiness focus" delay={0.3} />
           </div>
         </section>
 
@@ -499,8 +494,7 @@ export default function AboutPage() {
               To show what AI can actually read, trust and cite from your site.
             </p>
             <p className="text-sm text-white/45 leading-relaxed">
-              Not what you think it says. Not what your SEO tool says. What the machine actually
-              uses.
+              Not what legacy dashboards imply. What answer engines can actually extract and reference.
             </p>
           </section>
         </SlideIn>

@@ -137,6 +137,11 @@ import PlatformShiftBanner from '../components/PlatformShiftBanner';
 import { PRICING } from '../../../shared/types';
 import { formatTierLimit, getClientTierLimits } from '../lib/clientTierLimits';
 
+const observerLimits = getClientTierLimits('observer');
+const starterLimits = getClientTierLimits('starter');
+const alignmentLimits = getClientTierLimits('alignment');
+const signalLimits = getClientTierLimits('signal');
+
 const ABOUT_FAQ_ITEMS = [
   {
     question: 'What does AiVIS Cite Ledger actually measure?',

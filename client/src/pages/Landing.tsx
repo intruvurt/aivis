@@ -1499,81 +1499,74 @@ const Landing = () => {
                       <h1
                         className="forensic-display"
                         style={{
-                          fontSize: 'clamp(2rem, 5vw, 4rem)',
+                          fontSize: 'clamp(2.4rem, 5vw, 4.4rem)',
                           lineHeight: 'var(--lh-3xl)',
-                          fontWeight: 600,
+                          fontWeight: 700,
                           color: 'var(--text-primary)',
                           marginBottom: 'var(--space-4)',
                         }}
                         data-speakable
                       >
-                        {t('landing.hero.title', "See what AI systems can understand, cite, and confuse about your brand.")}
+                        {t(
+                          'landing.hero.title',
+                          'Fix the AI citation gap your website cannot see.'
+                        )}
                       </h1>
-                      <p
-                        style={{
-                          marginBottom: 'var(--space-3)',
-                          color: '#22ff6e',
-                          letterSpacing: '0.08em',
-                          textTransform: 'uppercase',
-                          fontSize: 'var(--text-xs)',
-                          fontWeight: 700,
-                        }}
-                      >
-                        Scored by BRAG: Based Retrieval Auditable Grading
-                      </p>
                       <p
                         className="forensic-subtitle"
                         style={{
-                          fontSize: 'clamp(0.95rem, 1.8vw, 1.1rem)',
+                          fontSize: 'clamp(1rem, 1.8vw, 1.15rem)',
                           lineHeight: 'var(--lh-base)',
                           color: 'var(--text-secondary)',
                           margin: '0 0 var(--space-5)',
-                          maxWidth: 560,
+                          maxWidth: 640,
                         }}
                       >
                         {t(
                           'landing.hero.subtitle',
-                          'AiVIS audits your site, sources, and entity signals so you can find visibility gaps, strengthen citation readiness, and share evidence-backed reports with a clean canonical link.'
+                          'AiVIS Cite Ledger reveals whether ChatGPT, Perplexity, Google AI, and Claude can actually cite your live pages, then shows the exact evidence and page-level fix that changes that outcome.'
                         )}
                       </p>
                       <p
                         style={{
-                          marginBottom: 'var(--space-4)',
+                          marginBottom: 'var(--space-5)',
                           color: 'var(--text-muted)',
                           fontSize: 'var(--text-sm)',
+                          maxWidth: 640,
                         }}
                       >
-                        Built for brands, agencies, founders, and teams that need AI search clarity
-                        without guessing.
+                        {t(
+                          'landing.hero.lead',
+                          'One free audit. One ledger-backed evidence trail. One clear path from ignored to citable.'
+                        )}
                       </p>
                       <div
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-                          gap: 'var(--space-2)',
-                          maxWidth: 620,
-                          margin: '0 0 var(--space-4)',
+                          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                          gap: 'var(--space-3)',
+                          maxWidth: 680,
+                          margin: '0 0 var(--space-5)',
                         }}
                       >
                         {[
-                          ['Coverage', '4 answer engines'],
-                          ['Evidence status', 'Ledger-traceable'],
-                          ['Fix velocity', 'First actions in <10 min'],
+                          ['4 answer engines', 'ChatGPT, Claude, Perplexity, Google AI'],
+                          ['Ledger-backed proof', 'Every finding traces to source evidence'],
+                          ['First action', 'Exact citation fix in under 10 minutes'],
                         ].map(([label, value]) => (
                           <div
                             key={label}
                             className="dt-card"
                             style={{
-                              padding: '0.7rem 0.8rem',
-                              border: '1px solid rgba(8,203,255,0.28)',
-                              background:
-                                'linear-gradient(145deg, rgba(5,11,31,0.88), rgba(6,25,35,0.75))',
+                              padding: '1rem',
+                              border: '1px solid rgba(8,203,255,0.18)',
+                              background: 'rgba(7, 11, 26, 0.76)',
                             }}
                           >
-                            <p className="dt-section-label" style={{ marginBottom: '0.2rem' }}>
+                            <p className="dt-section-label" style={{ marginBottom: '0.35rem' }}>
                               {label}
                             </p>
-                            <p style={{ margin: 0, color: 'var(--text-primary)', fontWeight: 500 }}>
+                            <p style={{ margin: 0, color: 'var(--text-primary)', fontWeight: 600 }}>
                               {value}
                             </p>
                           </div>
@@ -1582,36 +1575,37 @@ const Landing = () => {
                       <div
                         className="dt-card"
                         style={{
-                          maxWidth: 620,
+                          maxWidth: 640,
                           margin: '0 0 var(--space-5)',
                           padding: 'var(--space-4)',
                           textAlign: 'left',
+                          background: 'rgba(5, 9, 20, 0.9)',
+                          border: '1px solid rgba(34,255,110,0.14)',
                         }}
                       >
                         <p className="dt-section-label" style={{ marginBottom: 'var(--space-2)' }}>
-                          What you get in one scan
+                          What a scan actually delivers
                         </p>
-                        <p
+                        <ul
                           style={{
-                            fontSize: 'var(--text-sm)',
+                            margin: 0,
+                            paddingLeft: '1.15rem',
                             color: 'var(--text-secondary)',
-                            lineHeight: 'var(--lh-sm)',
-                            marginBottom: 'var(--space-3)',
+                            lineHeight: '1.85',
+                            fontSize: 'var(--text-sm)',
                           }}
-                          data-speakable
                         >
-                          A clear AI visibility score, a short list of blockers, and exact fixes you
-                          can ship today. No abstract dashboards. No guesswork.
-                        </p>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                          <span className="forensic-chip">1. Scan URL</span>
-                          <span className="forensic-chip">2. See blockers</span>
-                          <span className="forensic-chip">3. Apply fixes</span>
-                        </div>
+                          <li>Verified AI citation state for the URL, not guesswork.</li>
+                          <li>Exact evidence path for each missing reference.</li>
+                          <li>Actionable page and entity fixes to improve citation probability.</li>
+                        </ul>
                       </div>
                     </div>
                     <aside>
-                      <div className="dt-card" style={{ padding: 'var(--space-4)' }}>
+                      <div
+                        className="dt-card"
+                        style={{ padding: 'var(--space-4)', minHeight: 420 }}
+                      >
                         <p className="dt-section-label" style={{ marginBottom: 'var(--space-3)' }}>
                           Audit evidence preview
                         </p>
@@ -1661,7 +1655,8 @@ const Landing = () => {
                               borderRadius: 'var(--radius-md)',
                               border: '1px solid rgba(34, 255, 110, 0.35)',
                               background: 'var(--bg-subtle)',
-                              boxShadow: '0 0 0 1px rgba(8,203,255,0.25), 0 24px 80px rgba(0,0,0,0.45)',
+                              boxShadow:
+                                '0 0 0 1px rgba(8,203,255,0.25), 0 24px 80px rgba(0,0,0,0.45)',
                             }}
                           />
                         </div>
@@ -3536,7 +3531,10 @@ function MismatchConversionEngine({
                 First scan complete. Create your free Observer account to save this result and
                 unlock additional monthly scans.
               </p>
-              <button className="dt-btn-primary cta-border-highlight unlock-audit-btn" onClick={onSignInToUnlock}>
+              <button
+                className="dt-btn-primary cta-border-highlight unlock-audit-btn"
+                onClick={onSignInToUnlock}
+              >
                 Unlock full audit
               </button>
             </div>

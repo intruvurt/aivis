@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "name": "aivis-cite-ledger-agent",
+  "display_name": "AiVIS Cite Ledger Agent",
+  "description": "AI visibility and citation intelligence agent that exposes deterministic audit tools over MCP.",
+  "url": "https://aivis.biz",
+  "icon_url": "https://aivis.biz/favicon.ico",
+  "provider": {
+    "organization": "AiVIS",
+    "url": "https://aivis.biz"
+  },
+  "endpoints": {
+    "mcp_manifest": "https://aivis.biz/.well-known/mcp.json",
+    "mcp_server": "https://api.aivis.biz/api/mcp"
+  },
+  "auth": {
+    "type": "bearer",
+    "instructions": "Provision an avis_* API key in AiVIS Settings and pass it as Authorization: Bearer <key>."
+  },
+  "tags": [
+    "ai-visibility",
+    "citation-ledger",
+    "mcp",
+    "audit"
+  ]
+}

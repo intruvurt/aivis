@@ -32,6 +32,7 @@ import {
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
   CITE_LEDGER_WEIGHT_SUMMARY,
 } from '../config/citeLedgerDimensions';
+import { routes } from '../lib/routes';
 
 interface PublicBenchmarksPayload {
   total_audits?: number;
@@ -1506,7 +1507,7 @@ const Landing = () => {
                         }}
                         data-speakable
                       >
-                        {t('landing.hero.title', "Your brand is being cited -- or it isn't.")}
+                        {t('landing.hero.title', "See what AI systems can understand, cite, and confuse about your brand.")}
                       </h1>
                       <p
                         style={{
@@ -1532,8 +1533,18 @@ const Landing = () => {
                       >
                         {t(
                           'landing.hero.subtitle',
-                          'AIVIS tells you exactly which AI engines are referencing you, which sources they trust over yours, and what it takes to close the gap. Every result is evidence-linked.'
+                          'AiVIS audits your site, sources, and entity signals so you can find visibility gaps, strengthen citation readiness, and share evidence-backed reports with a clean canonical link.'
                         )}
+                      </p>
+                      <p
+                        style={{
+                          marginBottom: 'var(--space-4)',
+                          color: 'var(--text-muted)',
+                          fontSize: 'var(--text-sm)',
+                        }}
+                      >
+                        Built for brands, agencies, founders, and teams that need AI search clarity
+                        without guessing.
                       </p>
                       <div
                         style={{
@@ -1602,14 +1613,15 @@ const Landing = () => {
                     <aside>
                       <div className="dt-card" style={{ padding: 'var(--space-4)' }}>
                         <p className="dt-section-label" style={{ marginBottom: 'var(--space-3)' }}>
-                          Live SSE audit frame (evidence stream)
+                          Audit evidence preview
                         </p>
                         <div
                           style={{
                             position: 'relative',
                             width: '100%',
-                            minHeight: 360,
-                            overflow: 'visible',
+                            minHeight: 320,
+                            overflow: 'hidden',
+                            borderRadius: 'var(--radius-md)',
                           }}
                         >
                           <motion.div
@@ -1634,44 +1646,22 @@ const Landing = () => {
                           >
                             LIVE EXECUTION STREAM
                           </motion.div>
-                          <motion.img
+                          <img
                             src="/images/audit-intelligence-dashboard.svg"
-                            alt="AiVIS live execution frame showing staged extraction progress"
+                            alt="AiVIS audit evidence view showing citation readiness, entity clarity, and source confidence signals"
                             loading="eager"
                             fetchPriority="high"
                             decoding="async"
-                            initial={{ opacity: 0, x: 36, y: 22, scale: 1.65 }}
-                            whileInView={{ opacity: 0.98, x: 0, y: 0, scale: 1.95 }}
-                            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.08 }}
-                            viewport={{ once: true, amount: 0.4 }}
                             style={{
                               width: '100%',
+                              height: 'auto',
+                              aspectRatio: '16 / 10',
+                              objectFit: 'contain',
+                              display: 'block',
                               borderRadius: 'var(--radius-md)',
                               border: '1px solid rgba(34, 255, 110, 0.35)',
                               background: 'var(--bg-subtle)',
                               boxShadow: '0 0 0 1px rgba(8,203,255,0.25), 0 24px 80px rgba(0,0,0,0.45)',
-                              transformOrigin: 'top right',
-                            }}
-                          />
-                          <motion.img
-                            src="/images/audit-intelligence-dashboard.svg"
-                            alt="AiVIS audit SSE secondary frame offset for comparison"
-                            loading="eager"
-                            decoding="async"
-                            initial={{ opacity: 0, x: -30, y: -18, scale: 1.65 }}
-                            whileInView={{ opacity: 0.66, x: -18, y: -16, scale: 1.95 }}
-                            transition={{ duration: 0.85, ease: 'easeOut', delay: 0.2 }}
-                            viewport={{ once: true, amount: 0.35 }}
-                            style={{
-                              width: '100%',
-                              borderRadius: 'var(--radius-md)',
-                              border: '1px solid rgba(255, 182, 37, 0.28)',
-                              background: 'var(--bg-subtle)',
-                              position: 'absolute',
-                              inset: 0,
-                              zIndex: -1,
-                              filter: 'brightness(0.85) saturate(1.15)',
-                              transformOrigin: 'top left',
                             }}
                           />
                         </div>
@@ -1694,13 +1684,13 @@ const Landing = () => {
                       className="dt-btn-primary cta-border-highlight"
                       style={{ textDecoration: 'none' }}
                     >
-                      Get Free AI Visibility Audit
+                      Run a visibility audit
                     </a>
                     <Link
-                      to="/sample-report"
+                      to={routes.sampleReport}
                       className="dt-link hero-secondary-cta cta-border-highlight"
                     >
-                      View real sample audit report
+                      View how AiVIS scores evidence
                     </Link>
                   </div>
                 </>
@@ -1827,7 +1817,7 @@ const Landing = () => {
                       marginTop: 'var(--space-1)',
                     }}
                   >
-                    <Link to="/sample-report" className="dt-link">
+                    <Link to={routes.sampleReport} className="dt-link">
                       View sample report
                     </Link>
                     <Link to="/methodology" className="dt-link">

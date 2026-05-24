@@ -1,45 +1,26 @@
 {
   "schema_version": "1.0.0",
-  "name": "AiVIS Cite Ledger",
-  "display_name": "AiVIS Cite Ledger - Cite Ledger | AI Visibility Audits & Remediation",
-  "description": "Audit, measure, and improve how AI answer engines see your website. Tools for visibility scoring, citation testing, competitor comparison, and remediation planning.",
+  "name": "aivis_cite_ledger",
+  "display_name": "AiVIS Cite Ledger",
+  "description": "Evidence-backed AI visibility audit and citation ledger tools for analyzing entity presence, citations, and remediation opportunities.",
   "url": "https://api.aivis.biz/api/mcp",
   "transport": "http",
+  "documentation_url": "https://aivis.biz/api-docs",
   "auth": {
     "type": "bearer",
-    "instructions": "Use an API key (avis_*) from your AiVIS Cite Ledger dashboard under Settings → API Keys."
+    "instructions": "Use an AiVIS API key (avis_*) from Settings → API Keys.",
+    "header": "Authorization",
+    "format": "Bearer {api_key}"
   },
   "tools_endpoint": "https://api.aivis.biz/api/mcp/tools",
   "invoke_endpoint": "https://api.aivis.biz/api/mcp/call",
-  "documentation": "https://aivis.biz/api-docs",
-  "install_instructions": {
-    "cursor": {
-      "description": "Add to Cursor MCP settings (Settings → MCP → Add Server)",
-      "config": {
-        "mcpServers": {
-          "aivis": {
-            "url": "https://api.aivis.biz/api/mcp",
-            "headers": {
-              "Authorization": "Bearer avis_YOUR_KEY"
-            }
-          }
-        }
-      }
-    },
-    "claude_desktop": {
-      "description": "Add to claude_desktop_config.json (File → Settings → Developer → Edit Config)",
-      "config": {
-        "mcpServers": {
-          "aivis": {
-            "url": "https://api.aivis.biz/api/mcp",
-            "headers": {
-              "Authorization": "Bearer avis_YOUR_KEY"
-            }
-          }
-        }
-      }
-    },
-    "api_key_source": "https://aivis.biz/pricing"
+  "capabilities": {
+    "read": true,
+    "write": false,
+    "streaming": false
+  },
+  "vendor": {
+    "name": "AiVIS",
+    "url": "https://aivis.biz"
   }
 }
-

@@ -74,7 +74,14 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (!response || response.status >= 400) return response;
+          if (!(response instanceof Response)) {
+            return new Response('Invalid service worker response', {
+              status: 502,
+              headers: { 'Content-Type': 'text/plain' },
+            });
+          }
+
+          if (response.status >= 400) return response;
           const clone = response.clone();
           caches
             .open(RUNTIME_CACHE)
@@ -84,18 +91,18 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => {
           const cachedPage = await caches.match(request);
-          if (cachedPage) return cachedPage;
+          if (cachedPage instanceof Response) return cachedPage;
 
           // ── SAFE HARDENING ──
           // Public report links often include query parameters; ignoreSearch improves offline hit rate.
           const cachedIgnoringSearch = await caches.match(request, { ignoreSearch: true });
-          if (cachedIgnoringSearch) return cachedIgnoringSearch;
+          if (cachedIgnoringSearch instanceof Response) return cachedIgnoringSearch;
 
           const cachedHome = await caches.match('/');
-          if (cachedHome) return cachedHome;
+          if (cachedHome instanceof Response) return cachedHome;
 
           const offline = await caches.match('/offline.html');
-          if (offline) return offline;
+          if (offline instanceof Response) return offline;
 
           return new Response('Offline', {
             status: 503,
@@ -109,10 +116,47 @@ self.addEventListener('fetch', (event) => {
 
   // Static/runtime assets: stale-while-revalidate for speed.
   event.respondWith(
-    caches.match(request).then((cached) => {
+    (async () => {
+      const cached = await caches.match(request);
+
       const fetchPromise = fetch(request)
         .then((response) => {
-          if (!response || response.status >= 400) return response;
+          if (response instanceof Response && response.status < 400) {
+            const clone = response.clone();
+            caches
+              .open(RUNTIME_CACHE)
+              .then((cache) => cache.put(request, clone))
+              .catch(() => undefined);
+          }
+
+          if (response instanceof Response) return response;
+          return new Response('Invalid service worker response', {
+            status: 502,
+            headers: { 'Content-Type': 'text/plain' },
+          });
+        })
+        .catch(async () => {
+          if (cached instanceof Response) return cached;
+
+          const offline = await caches.match('/offline.html');
+          if (offline instanceof Response) return offline;
+
+          return new Response('Offline or unavailable', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain' },
+          });
+        });
+
+      return cached instanceof Response ? cached : fetchPromise;
+    })()
+          if (!(response instanceof Response)) {
+            return new Response('Invalid service worker response', {
+              status: 502,
+              headers: { 'Content-Type': 'text/plain' },
+            });
+          }
+
+          if (response.status >= 400) return response;
           const clone = response.clone();
           caches
             .open(RUNTIME_CACHE)
@@ -120,9 +164,16 @@ self.addEventListener('fetch', (event) => {
             .catch(() => undefined);
           return response;
         })
-        .catch(() => cached);
+        .catch(() => {
+          if (cached instanceof Response) return cached;
+          return new Response('Offline or unavailable', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain' },
+          });
+        });
 
-      return cached || fetchPromise;
+      if (cached instanceof Response) return cached;
+      return fetchPromise;
     })
   );
 });

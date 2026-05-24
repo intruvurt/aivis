@@ -11482,6 +11482,12 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
     if (teamView) {
       // Team view: show all audits from workspace members
       const queryStartedMs = Date.now();
+      const countResult = await pool.query(
+        `SELECT COUNT(*)::int AS total_count
+         FROM audits a
+         WHERE a.workspace_id = $1${checklistWhereSql}`,
+        [workspaceId, ...checklistParams],
+      );
       const result = await pool.query(
         `SELECT a.id, a.url, a.visibility_score, a.user_id,
                 a.result->>'summary' AS summary,
@@ -11491,8 +11497,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
         ${hasChecklistColumn ? 'a.google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
                 a.created_at,
                 u.email AS author_email,
-                u.name AS author_name,
-                COUNT(*) OVER()::int AS total_count
+                u.name AS author_name
          FROM audits a
          JOIN users u ON u.id = a.user_id
          WHERE a.workspace_id = $1${checklistWhereSql}
@@ -11509,10 +11514,16 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
           offset,
         });
       }
-      total = Number(result.rows[0]?.total_count || 0);
-      rows = result.rows.map(({ total_count, ...rest }: any) => rest);
+      total = Number(countResult.rows[0]?.total_count || 0);
+      rows = result.rows;
     } else {
       const queryStartedMs = Date.now();
+      const countResult = await pool.query(
+        `SELECT COUNT(*)::int AS total_count
+         FROM audits a
+         WHERE a.user_id = $1${checklistWhereSql}`,
+        [userId, ...checklistParams],
+      );
       const result = await pool.query(
         `SELECT id, url, visibility_score,
                 result->>'summary' AS summary,
@@ -11520,8 +11531,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
                 result->'seo_diagnostics' AS seo_diagnostics,
                 result->'recommendations' AS recommendations,
         ${hasChecklistColumn ? 'google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
-                created_at,
-                COUNT(*) OVER()::int AS total_count
+                created_at
          FROM audits a
          WHERE a.user_id = $1${checklistWhereSql}
          ORDER BY created_at DESC
@@ -11537,8 +11547,8 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
           offset,
         });
       }
-      total = Number(result.rows[0]?.total_count || 0);
-      rows = result.rows.map(({ total_count, ...rest }: any) => rest);
+      total = Number(countResult.rows[0]?.total_count || 0);
+      rows = result.rows;
     }
 
     const elapsedMs = Date.now() - routeStartedMs;

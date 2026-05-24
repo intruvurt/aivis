@@ -1,24 +1,57 @@
-import { useState } from 'react';
-import { generateAIFiles } from '../api';
+import { useRef, useState } from 'react';
+import { generateAIFiles, getAIFilesGenerationJob } from '../api';
 
 export default function AIFilesGeneratorPage() {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [files, setFiles] = useState<Record<string, string> | null>(null);
+  const [progress, setProgress] = useState('');
+  const pollRef = useRef<number | null>(null);
+
+  const clearPoll = () => {
+    if (pollRef.current !== null) {
+      window.clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  };
 
   const onGenerate = async () => {
     if (!url.trim()) return;
+    clearPoll();
     setLoading(true);
     setError('');
+    setProgress('Starting...');
+    setFiles(null);
     try {
       const data = await generateAIFiles({ url: url.trim() });
-      if (!data?.success || !data?.result) throw new Error('Failed to generate files');
-      setFiles(data.result);
+      if (!data?.success || !data?.jobId) throw new Error('Failed to start generation job');
+
+      pollRef.current = window.setInterval(async () => {
+        try {
+          const jobData = await getAIFilesGenerationJob(data.jobId);
+          const job = jobData?.job;
+          if (!job) throw new Error('Job response missing');
+
+          setProgress(job.message || `Progress ${job.progress}%`);
+
+          if (job.status === 'completed') {
+            setFiles(job.files || null);
+            setLoading(false);
+            clearPoll();
+          } else if (job.status === 'error') {
+            setError(job.message || 'Generation failed');
+            setLoading(false);
+            clearPoll();
+          }
+        } catch (jobErr: any) {
+          setError(String(jobErr?.message || 'Failed to poll generation status'));
+          setLoading(false);
+          clearPoll();
+        }
+      }, 800);
     } catch (err: any) {
       setError(String(err?.message || 'Failed to generate files'));
-      setFiles(null);
-    } finally {
       setLoading(false);
     }
   };
@@ -51,6 +84,7 @@ export default function AIFilesGeneratorPage() {
             {loading ? 'Generating…' : 'Generate Files'}
           </button>
         </div>
+        {loading && progress ? <p className="mt-3 text-sm text-[#22ff6e]">{progress}</p> : null}
         {error ? <p className="mt-3 text-sm text-red-400">{error}</p> : null}
       </div>
 

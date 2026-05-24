@@ -43,6 +43,7 @@ RUN groupadd --system aivis && useradd --system --gid aivis --create-home aivis
 
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 COPY --from=builder /app/server/dist /app/server/dist
 COPY --from=builder /app/client/dist /app/client/dist
@@ -50,8 +51,9 @@ COPY --from=builder /app/server/package.json /app/server/package.json
 COPY --from=builder /app/server/package-lock.json /app/server/package-lock.json
 
 RUN npm --prefix server ci --omit=dev
+RUN npx --prefix server playwright install --with-deps chromium
 
-RUN chown -R aivis:aivis /app/server/dist /app/client/dist /app/server/node_modules
+RUN chown -R aivis:aivis /app/server/dist /app/client/dist /app/server/node_modules /ms-playwright
 
 EXPOSE 3000
 

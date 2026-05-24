@@ -1847,7 +1847,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     } catch (error: any) {
       if (isPlaywrightBinaryMissingError(error)) {
         playwrightBinaryMissing = true;
-        console.error('[Scraper] Playwright unavailable: missing browser binary. Run "npx playwright install".');
+        console.error('[Scraper][CRITICAL] Playwright unavailable: missing browser binary. Run "npx playwright install --with-deps chromium" (or install at image build time).');
       }
       console.error('[Scraper] Playwright error:', error?.message || error);
       pipelineSteps.push({
@@ -2165,7 +2165,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   if (profile.allowThinHttpFallback && thinHttpResult) {
     const pageLoadMs = new Date().getTime() - startTime;
     const thinResult = thinHttpResult as ScrapeResult;
-    console.warn(`[Scraper] Falling back to thin HTTP evidence for ${tier}`);
+    console.warn(`[Scraper][FALLBACK_MODE] Falling back to thin HTTP evidence for ${tier}. Playwright/crawl render was unavailable or insufficient.`);
     appendStepNote('http_fetch', 'thin_http_fallback');
     const javascriptDetection = buildJavaScriptDetection({
       initialHtml: thinResult.data.html || '',

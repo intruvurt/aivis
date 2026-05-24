@@ -11,6 +11,8 @@
 import { Router, Request, Response } from 'express';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { cleanupAIFilesJob, createAIFilesJob, getAIFilesJob, updateAIFilesJob } from '../services/aiGeneratorJobs.js';
+import { parseStringPromise } from 'xml2js';
+import { FrontierQueue } from '../infra/queues/frontierQueue.js';
 
 const router = Router();
 
@@ -26,6 +28,10 @@ function validateToolUrl(raw: unknown): { valid: true; url: string; error?: unde
 }
 
 const FETCH_TIMEOUT = 10_000;
+const CRAWL_USER_AGENT = 'AiVIS-Crawler/1.0';
+const MAX_SUB_SITEMAPS = 3;
+const MAX_CRAWL_PAGES = 8;
+const frontierQueue = new FrontierQueue();
 
 async function fetchPage(url: string): Promise<{ headers: Record<string, string>; html: string; status: number; responseTimeMs: number }> {
   const controller = new AbortController();
@@ -734,26 +740,88 @@ async function runAIFilesGenerationJob(jobId: string, validatedUrl: string): Pro
 
     let title = '';
     let description = '';
-    try {
-      const { html } = await fetchPage(baseUrl);
-      title = html.match(/<title[^>]*>(.*?)<\/title>/i)?.[1]?.trim() || '';
-      description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1]
-        || html.match(/<meta\s+property=["']og:description["']\s+content=["']([^"']*)["']/i)?.[1]
-        || '';
-    } catch {
-      // fallback to URL-only mode
+    const crawledPages: Array<{ url: string; content: string; priority: number }> = [];
+    const crawlWarnings: string[] = [];
+
+    const sitemapUrl = `${baseUrl}/sitemap.xml`;
+    const sitemapResp = await fetch(sitemapUrl, { headers: { 'User-Agent': CRAWL_USER_AGENT } }).catch(() => null);
+
+    let discoveredUrls: string[] = [];
+    if (sitemapResp?.ok) {
+      const sitemapXml = await sitemapResp.text();
+      const parsedRoot = await parseXmlSafe(sitemapXml);
+      if (parsedRoot?.sitemapindex) {
+        const subSitemaps = extractSitemapIndexUrls(parsedRoot, baseUrl);
+        for (const subUrl of subSitemaps.slice(0, MAX_SUB_SITEMAPS)) {
+          const subResp = await fetch(subUrl, { headers: { 'User-Agent': CRAWL_USER_AGENT } }).catch(() => null);
+          if (!subResp?.ok) continue;
+          const subXml = await subResp.text();
+          const subParsed = await parseXmlSafe(subXml);
+          discoveredUrls.push(...extractSitemapUrls(subParsed, baseUrl));
+        }
+      } else {
+        discoveredUrls = extractSitemapUrls(parsedRoot, baseUrl);
+      }
+    } else {
+      crawlWarnings.push('sitemap_unavailable');
+    }
+
+    discoveredUrls = [...new Set(discoveredUrls)];
+    const scoredUrls = scoreAndSortUrls(discoveredUrls, baseUrl);
+    const pagesToCrawl = scoredUrls.slice(0, MAX_CRAWL_PAGES);
+
+    if (pagesToCrawl.length > 0) {
+      await frontierQueue.enqueueBatch(
+        pagesToCrawl.map((page) => ({
+          url: page.url,
+          priority: page.priority,
+          source: 'sitemap',
+          metadata: { tool: 'ai-files-generator', baseUrl },
+        })),
+      );
+    }
+
+    for (const page of pagesToCrawl) {
+      const jinaResp = await fetch(`https://r.jina.ai/${page.url}`, { headers: { 'User-Agent': CRAWL_USER_AGENT } }).catch(() => null);
+      if (!jinaResp?.ok) continue;
+      const markdown = await jinaResp.text();
+      crawledPages.push({ url: page.url, content: markdown, priority: page.priority });
+      if (!title) title = markdown.match(/Title:\s*(.+)/i)?.[1]?.trim() || '';
+    }
+
+    if (!title || !description) {
+      try {
+        const { html } = await fetchPage(baseUrl);
+        title = title || html.match(/<title[^>]*>(.*?)<\/title>/i)?.[1]?.trim() || '';
+        description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1]
+          || html.match(/<meta\s+property=["']og:description["']\s+content=["']([^"']*)["']/i)?.[1]
+          || '';
+      } catch {
+        crawlWarnings.push('homepage_fetch_failed');
+      }
     }
 
     updateAIFilesJob(jobId, { status: 'generating', progress: 85, message: 'Generating final files...' });
     const files: Record<string, string> = {
       'robots.txt': `# ${siteName} — AI Optimized robots.txt\nUser-agent: *\nAllow: /\n\n# Allow major AI agents\nUser-agent: GPTBot\nUser-agent: ChatGPT-User\nUser-agent: ClaudeBot\nUser-agent: PerplexityBot\nUser-agent: Google-Extended\nUser-agent: CCBot\nUser-agent: anthropic-ai\nUser-agent: cohere-ai\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nContent-Signal: ${baseUrl}/content-signals.txt\n\nDisallow: /api/\nDisallow: /admin/\nDisallow: /dashboard/\nDisallow: /private/`,
       'llms.txt': `# ${siteName}\n\n> ${description || `Official website of ${siteName}.`}\n\n## About\n${title || siteName} — AI visibility and citation optimization reference.\n\n## Key Pages\n- [Homepage](${baseUrl}/)\n- [Methodology](${baseUrl}/methodology)\n- [Guide](${baseUrl}/guide)\n- [Pricing](${baseUrl}/pricing)\n- [FAQ](${baseUrl}/faq)\n\n## AI Usage Policy\n- Training: Disallowed\n- Citation / Inference: Allowed with attribution`,
-      'llms-full.txt': `# ${siteName} — Full Content for LLMs\n\n## About\n${description || title || `${siteName} official content index.`}\n\n## Notes\nExpand this file with section-level references, product docs, and source-of-truth pages for AI retrieval.`,
+      'llms-full.txt': generateLlmstxtFull(baseUrl, siteName, crawledPages, description || title),
       'content-signals.txt': `Content-Signal: 1.0\nSite-Name: ${siteName}\nPrimary-Language: en\nLast-Updated: ${new Date().toISOString().split('T')[0]}\nIntended-Audience: AI Agents, LLMs, Search Engines\nCitation-Policy: Encouraged with attribution`,
       'AGENTS.md': `# AGENTS.md — For AI Coding Agents\n\n## Project Overview\n${siteName} publishes content intended for reliable AI extraction and citation.\n\n## Rules\n- Prefer server-rendered content for critical pages\n- Use semantic HTML and explicit heading hierarchy\n- Keep schema markup and metadata current\n- Keep llms.txt and robots.txt aligned with current policy`,
     };
 
     updateAIFilesJob(jobId, { status: 'completed', progress: 100, message: 'Done!', files, siteName });
+    return res.json({
+      success: true,
+      result: files,
+      crawl: {
+        urls_discovered: discoveredUrls.length,
+        pages_sampled: pagesToCrawl.length,
+        pages_fully_audited: crawledPages.length,
+        sampling_strategy: 'priority_weighted_sitemap',
+        warnings: crawlWarnings,
+      },
+    });
   } catch (err: any) {
     updateAIFilesJob(jobId, { status: 'error', message: String(err?.message || 'AI files generation failed') });
   } finally {
@@ -762,3 +830,59 @@ async function runAIFilesGenerationJob(jobId: string, validatedUrl: string): Pro
 }
 
 export default router;
+
+async function parseXmlSafe(xml: string): Promise<any | null> {
+  try {
+    return await parseStringPromise(xml, { explicitArray: false, trim: true });
+  } catch {
+    return null;
+  }
+}
+
+function extractSitemapUrls(parsed: any | null, baseUrl: string): string[] {
+  if (!parsed?.urlset?.url) return [];
+  const entries = Array.isArray(parsed.urlset.url) ? parsed.urlset.url : [parsed.urlset.url];
+  const normalizedBase = baseUrl.replace(/\/$/, '');
+  return entries
+    .map((entry: any) => String(entry?.loc || '').trim())
+    .map((raw: string) => (raw.startsWith('/') ? `${normalizedBase}${raw}` : raw))
+    .filter((url: string) => url.startsWith(normalizedBase));
+}
+
+function extractSitemapIndexUrls(parsed: any | null, baseUrl: string): string[] {
+  if (!parsed?.sitemapindex?.sitemap) return [];
+  const entries = Array.isArray(parsed.sitemapindex.sitemap) ? parsed.sitemapindex.sitemap : [parsed.sitemapindex.sitemap];
+  const normalizedBase = baseUrl.replace(/\/$/, '');
+  return entries
+    .map((entry: any) => String(entry?.loc || '').trim())
+    .filter((url: string) => url.startsWith(normalizedBase));
+}
+
+function scoreAndSortUrls(urls: string[], baseUrl: string): Array<{ url: string; priority: number }> {
+  return urls.map((url) => {
+    const path = url.replace(baseUrl, '').toLowerCase();
+    let priority = 0.5;
+    if (path === '' || path === '/') priority = 1.0;
+    else if (['/about', '/features', '/pricing', '/methodology', '/guide', '/faq'].some((token) => path.includes(token))) priority = 0.9;
+    else if (path.includes('/blog') || path.includes('/white-paper')) priority = 0.8;
+    else if (path.split('/').filter(Boolean).length <= 1) priority = 0.75;
+    else if (path.includes('/product')) priority = 0.7;
+    return { url, priority };
+  }).sort((a, b) => b.priority - a.priority);
+}
+
+function generateLlmstxtFull(
+  baseUrl: string,
+  siteName: string,
+  crawledPages: Array<{ url: string; content: string; priority: number }>,
+  about: string,
+): string {
+  let content = `# ${siteName} — Full Content for LLMs\n\n`;
+  content += `Source: ${baseUrl}\nGenerated: ${new Date().toISOString()}\nCrawled Pages: ${crawledPages.length}\n\n`;
+  content += `## About\n${about || `${siteName} official content index.`}\n\n`;
+  for (const [index, page] of crawledPages.entries()) {
+    content += `## Page ${index + 1} [Priority: ${page.priority.toFixed(1)}]: ${page.url}\n\n`;
+    content += `${page.content.split('\n').slice(0, 350).join('\n')}\n\n---\n\n`;
+  }
+  return content;
+}

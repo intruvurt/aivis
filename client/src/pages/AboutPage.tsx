@@ -134,6 +134,8 @@ import {
 } from '../lib/seoSchema';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
+import { PRICING } from '../../../shared/types';
+import { formatTierLimit, getClientTierLimits } from '../lib/clientTierLimits';
 
 const ABOUT_FAQ_ITEMS = [
   {
@@ -173,7 +175,7 @@ const ABOUT_FAQ_ITEMS = [
   },
   {
     question: 'What pricing tiers are available?',
-    answer: `AiVIS Cite Ledger offers five tiers: Observer (free, ${TIER_LIMITS.observer.scansPerMonth} scans/month for baseline detection), Starter ($${PRICING.starter.billing.monthly}/mo, ${TIER_LIMITS.starter.scansPerMonth} scans/month for growth optimization), Alignment ($${PRICING.alignment.billing.monthly}/mo, ${TIER_LIMITS.alignment.scansPerMonth} scans/month for structured visibility engineering), Signal ($${PRICING.signal.billing.monthly}/mo, ${TIER_LIMITS.signal.scansPerMonth} scans/month with triple-model reasoning and SERP enrichment), and ScoreFix ($${PRICING.scorefix.billing.monthly} one-time, ${PRICING.scorefix.credits} remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.`,
+    answer: `AiVIS Cite Ledger offers five tiers: Observer (free, ${formatTierLimit(getClientTierLimits('observer').auditsPerMonth)} scans/month for baseline detection), Starter ($${PRICING.starter.billing.monthly}/mo, ${formatTierLimit(getClientTierLimits('starter').auditsPerMonth)} scans/month for growth optimization), Alignment ($${PRICING.alignment.billing.monthly}/mo, ${formatTierLimit(getClientTierLimits('alignment').auditsPerMonth)} scans/month for structured visibility engineering), Signal ($${PRICING.signal.billing.monthly}/mo, ${formatTierLimit(getClientTierLimits('signal').auditsPerMonth)} scans/month with triple-model reasoning and SERP enrichment), and ScoreFix ($${PRICING.scorefix.billing.monthly} one-time, ${PRICING.scorefix.credits} remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.`,
   },
 ];
 
@@ -245,22 +247,22 @@ const ABOUT_STRUCTURED_DATA = [
         name: 'Observer — Free AI Visibility Probe',
         price: '0',
         availability: 'https://schema.org/InStock',
-        description: `${TIER_LIMITS.observer.scansPerMonth} scans per month. Baseline citation detection and BRAG score.`,
+        description: `${formatTierLimit(getClientTierLimits('observer').auditsPerMonth)} scans per month. Baseline citation detection and BRAG score.`,
       },
       {
         name: 'Starter — Growth Layer',
         price: String(PRICING.starter.billing.monthly),
-        description: `${TIER_LIMITS.starter.scansPerMonth} scans per month. Structured visibility optimization and evidence reports.`,
+        description: `${formatTierLimit(getClientTierLimits('starter').auditsPerMonth)} scans per month. Structured visibility optimization and evidence reports.`,
       },
       {
         name: 'Alignment — Core System',
         price: String(PRICING.alignment.billing.monthly),
-        description: `${TIER_LIMITS.alignment.scansPerMonth} scans per month. Full citation engineering with SERP enrichment.`,
+        description: `${formatTierLimit(getClientTierLimits('alignment').auditsPerMonth)} scans per month. Full citation engineering with SERP enrichment.`,
       },
       {
         name: 'Signal — Advanced Inference',
         price: String(PRICING.signal.billing.monthly),
-        description: `${TIER_LIMITS.signal.scansPerMonth} scans per month. Triple-model reasoning chain and competitive intelligence.`,
+        description: `${formatTierLimit(getClientTierLimits('signal').auditsPerMonth)} scans per month. Triple-model reasoning chain and competitive intelligence.`,
       },
     ],
     aggregateRating: buildAggregateRatingSchema({
@@ -293,7 +295,7 @@ const ABOUT_STRUCTURED_DATA = [
   }),
   buildWebPageSchema({
     path: '/about',
-    name: 'About AiVIS Cite Ledger - AI Citation Audit & Remediation Platform',
+    name: 'About AiVIS Cite Ledger - AI Visibility Audit & Remediation Platform',
     description:
       'AiVIS Cite Ledger is an evidence-backed visibility engine that measures whether answer systems can extract, trust, and cite web content, then ties every claim to verifiable crawl evidence.',
   }),
@@ -333,14 +335,14 @@ export default function AboutPage() {
   };
 
   usePageMeta({
-    title: 'About AiVIS Cite Ledger | AI Visibility Audit & Fix Platform',
+    title: 'AiVIS | AI Visibility Audits for Citation Readiness and Entity Clarity',
     description:
-      'AiVIS Cite Ledger is an evidence-backed visibility engine that detects citation presence, explains absence, and maps corrective actions to traceable crawl evidence across answer engines.',
+      'Audit how AI systems understand, cite, and confuse your brand. AiVIS helps teams find citation gaps, entity clarity issues, source confidence problems, and content structure weaknesses.',
     path: '/about',
     ogType: 'website',
-    ogTitle: 'About AiVIS Cite Ledger - AI Visibility Audit & Fix Platform',
+    ogTitle: 'See what AI systems understand about your brand',
     ogDescription:
-      'AiVIS Cite Ledger measures citation readiness with evidence-linked diagnostics and remediation paths so teams can improve citation probability with traceable fixes.',
+      'AiVIS turns website, source, and entity signals into evidence-backed visibility reports built for AI search, citation readiness, and trust.',
     structuredData: ABOUT_STRUCTURED_DATA,
   });
   return (
@@ -462,7 +464,7 @@ export default function AboutPage() {
             <AnimatedCounter end={9} label="Audit dimensions" delay={0} />
             <AnimatedCounter end={3} label="AI model pipeline" delay={0.1} />
             <AnimatedCounter end={15} suffix="+" label="Free data sources" delay={0.2} />
-            <AnimatedCounter end={100} label="Page SEO coverage" delay={0.3} />
+            <AnimatedCounter end={100} label="Citation readiness focus" delay={0.3} />
           </div>
         </section>
 
@@ -492,8 +494,7 @@ export default function AboutPage() {
               To show what AI can actually read, trust and cite from your site.
             </p>
             <p className="text-sm text-white/45 leading-relaxed">
-              Not what you think it says. Not what your SEO tool says. What the machine actually
-              uses.
+              Not what legacy dashboards imply. What answer engines can actually extract and reference.
             </p>
           </section>
         </SlideIn>
@@ -1267,13 +1268,13 @@ export default function AboutPage() {
               </h3>
               <p>
                 The Observer tier is permanently free and provides $
-                {TIER_LIMITS.observer.scansPerMonth} AI visibility scans per month. It is designed
+                {formatTierLimit(getClientTierLimits('observer').auditsPerMonth)} AI visibility scans per month. It is designed
                 for baseline detection: run a scan, see the score, identify the top deductions. The
-                Starter tier increases scan capacity to ${TIER_LIMITS.starter.scansPerMonth} per
+                Starter tier increases scan capacity to ${formatTierLimit(getClientTierLimits('starter').auditsPerMonth)} per
                 month and unlocks evidence-linked finding details. The Alignment tier at $
-                {TIER_LIMITS.alignment.scansPerMonth} scans per month adds SERP enrichment through
+                {formatTierLimit(getClientTierLimits('alignment').auditsPerMonth)} scans per month adds SERP enrichment through
                 the SerpAPI integration, which increases entity clarity and authority score
-                accuracy. The Signal tier provides ${TIER_LIMITS.signal.scansPerMonth} scans per
+                accuracy. The Signal tier provides ${formatTierLimit(getClientTierLimits('signal').auditsPerMonth)} scans per
                 month with a triple-model reasoning pipeline that cross-validates findings using
                 GPT-5 Mini, Claude Sonnet 4.6, and Grok. The ScoreFix add-on provides $
                 {PRICING.scorefix.credits}

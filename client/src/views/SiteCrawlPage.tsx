@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 import type { CanonicalTier } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import UpgradeWall from '../components/UpgradeWall';
@@ -191,7 +192,7 @@ export default function SiteCrawlPage() {
   const userTier = (user?.tier || 'observer') as CanonicalTier;
   const uiTier = uiTierFromCanonical(userTier);
   const hasAccess = meetsMinimumTier(uiTier, 'alignment');
-  const limits = TIER_LIMITS[uiTier] || TIER_LIMITS.observer;
+  const limits = getClientTierLimits(uiTier);
 
   usePageMeta({
     title: 'Site Crawl',

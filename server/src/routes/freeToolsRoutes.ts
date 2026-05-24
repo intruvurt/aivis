@@ -10,6 +10,7 @@
  */
 import { Router, Request, Response } from 'express';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
+import { cleanupAIFilesJob, createAIFilesJob, getAIFilesJob, updateAIFilesJob } from '../services/aiGeneratorJobs.js';
 import { parseStringPromise } from 'xml2js';
 import { FrontierQueue } from '../infra/queues/frontierQueue.js';
 
@@ -710,13 +711,32 @@ router.post('/language-checker', async (req: Request, res: Response) => {
 });
 
 router.post('/ai-files-generator', async (req: Request, res: Response) => {
-  try {
-    const check = validateToolUrl(req.body?.url);
-    if (!check.valid) return res.status(400).json({ success: false, error: check.error });
+  const check = validateToolUrl(req.body?.url);
+  if (!check.valid) return res.status(400).json({ success: false, error: check.error });
 
-    const baseUrl = check.url.replace(/\/$/, '');
+  const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  createAIFilesJob(jobId);
+
+  void runAIFilesGenerationJob(jobId, check.url);
+  return res.json({ success: true, jobId });
+});
+
+router.get('/ai-files-generator', (req: Request, res: Response) => {
+  const jobId = String(req.query.jobId || '').trim();
+  if (!jobId) return res.status(400).json({ success: false, error: 'Job ID required' });
+
+  const job = getAIFilesJob(jobId);
+  if (!job) return res.status(404).json({ success: false, error: 'Job not found' });
+
+  return res.json({ success: true, job });
+});
+
+async function runAIFilesGenerationJob(jobId: string, validatedUrl: string): Promise<void> {
+  try {
+    const baseUrl = validatedUrl.replace(/\/$/, '');
     const host = new URL(baseUrl).hostname.replace(/^www\./, '');
     const siteName = host.split('.')[0]?.toUpperCase() || 'WEBSITE';
+    updateAIFilesJob(jobId, { status: 'crawling_sitemap', progress: 30, message: 'Fetching site metadata...' });
 
     let title = '';
     let description = '';
@@ -781,6 +801,7 @@ router.post('/ai-files-generator', async (req: Request, res: Response) => {
       }
     }
 
+    updateAIFilesJob(jobId, { status: 'generating', progress: 85, message: 'Generating final files...' });
     const files: Record<string, string> = {
       'robots.txt': `# ${siteName} — AI Optimized robots.txt\nUser-agent: *\nAllow: /\n\n# Allow major AI agents\nUser-agent: GPTBot\nUser-agent: ChatGPT-User\nUser-agent: ClaudeBot\nUser-agent: PerplexityBot\nUser-agent: Google-Extended\nUser-agent: CCBot\nUser-agent: anthropic-ai\nUser-agent: cohere-ai\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nContent-Signal: ${baseUrl}/content-signals.txt\n\nDisallow: /api/\nDisallow: /admin/\nDisallow: /dashboard/\nDisallow: /private/`,
       'llms.txt': `# ${siteName}\n\n> ${description || `Official website of ${siteName}.`}\n\n## About\n${title || siteName} — AI visibility and citation optimization reference.\n\n## Key Pages\n- [Homepage](${baseUrl}/)\n- [Methodology](${baseUrl}/methodology)\n- [Guide](${baseUrl}/guide)\n- [Pricing](${baseUrl}/pricing)\n- [FAQ](${baseUrl}/faq)\n\n## AI Usage Policy\n- Training: Disallowed\n- Citation / Inference: Allowed with attribution`,
@@ -789,6 +810,7 @@ router.post('/ai-files-generator', async (req: Request, res: Response) => {
       'AGENTS.md': `# AGENTS.md — For AI Coding Agents\n\n## Project Overview\n${siteName} publishes content intended for reliable AI extraction and citation.\n\n## Rules\n- Prefer server-rendered content for critical pages\n- Use semantic HTML and explicit heading hierarchy\n- Keep schema markup and metadata current\n- Keep llms.txt and robots.txt aligned with current policy`,
     };
 
+    updateAIFilesJob(jobId, { status: 'completed', progress: 100, message: 'Done!', files, siteName });
     return res.json({
       success: true,
       result: files,
@@ -801,10 +823,11 @@ router.post('/ai-files-generator', async (req: Request, res: Response) => {
       },
     });
   } catch (err: any) {
-    const msg = String(err?.message || 'AI files generation failed');
-    return res.status(502).json({ success: false, error: msg });
+    updateAIFilesJob(jobId, { status: 'error', message: String(err?.message || 'AI files generation failed') });
+  } finally {
+    cleanupAIFilesJob(jobId);
   }
-});
+}
 
 export default router;
 

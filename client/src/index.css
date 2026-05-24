@@ -684,7 +684,9 @@ html.light .aurora-sidebar-heading--utilities {
     border-radius: 999px;
     border: 1px solid rgba(255, 225, 139, 0.5);
     box-shadow: 0 0 14px rgba(255, 179, 0, 0.46);
-    transition: background 0.2s, box-shadow 0.2s;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: linear-gradient(180deg, rgba(255, 214, 82, 1), rgba(245, 146, 18, 0.98));
@@ -1055,7 +1057,6 @@ body.aivis-scroll-compact-recaptcha .grecaptcha-badge {
     opacity: 1 !important;
   }
 }
-
 
 .unlock-audit-btn {
   min-width: 12rem;

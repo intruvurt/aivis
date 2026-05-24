@@ -96,11 +96,6 @@ type AuditLocationHint = {
   source: string;
 };
 
-function getCurrentQuarterSlug(date = new Date()): string {
-  const quarter = Math.floor(date.getMonth() / 3) + 1;
-  return `q${quarter}-${date.getFullYear()}`;
-}
-
 function extractShareSlugFromPath(pathOrUrl: string): string {
   if (!pathOrUrl) return '';
   const value = String(pathOrUrl).trim();
@@ -109,6 +104,7 @@ function extractShareSlugFromPath(pathOrUrl: string): string {
   const parsePath = (pathname: string): string => {
     const parts = pathname.split('/').filter(Boolean);
     if (parts.length === 0) return '';
+    if (parts[0] === 'r') return parts[1] || '';
     if (parts[0] === 'audits') return parts[1] || '';
     if (parts[0] === 's' && parts[1] === 'observe') return parts[2] || '';
     return parts[parts.length - 1] || '';
@@ -126,7 +122,7 @@ function extractShareSlugFromPath(pathOrUrl: string): string {
 
 function buildVanityShareUrl(origin: string, slug: string): string {
   const safeOrigin = origin.replace(/\/$/, '');
-  return `${safeOrigin}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(getCurrentQuarterSlug())}`;
+  return `${safeOrigin}/r/${encodeURIComponent(slug)}`;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────

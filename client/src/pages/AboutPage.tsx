@@ -175,7 +175,7 @@ const ABOUT_FAQ_ITEMS = [
   },
   {
     question: 'What pricing tiers are available?',
-    answer: `AiVIS Cite Ledger offers five tiers: Observer (free, ${formatTierLimit(getClientTierLimits('observer').auditsPerMonth)} scans/month for baseline detection), Starter ($${PRICING.starter.billing.monthly}/mo, ${formatTierLimit(getClientTierLimits('starter').auditsPerMonth)} scans/month for growth optimization), Alignment ($${PRICING.alignment.billing.monthly}/mo, ${formatTierLimit(getClientTierLimits('alignment').auditsPerMonth)} scans/month for structured visibility engineering), Signal ($${PRICING.signal.billing.monthly}/mo, ${formatTierLimit(getClientTierLimits('signal').auditsPerMonth)} scans/month with triple-model reasoning and SERP enrichment), and ScoreFix ($${PRICING.scorefix.billing.monthly} one-time, ${PRICING.scorefix.credits} remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.`,
+    answer: `AiVIS Cite Ledger offers five tiers: Observer (free, ${observerLimits.auditsPerMonth} scans/month for baseline detection), Starter ($${PRICING.starter.billing.monthly}/mo, ${starterLimits.auditsPerMonth} scans/month for growth optimization), Alignment ($${PRICING.alignment.billing.monthly}/mo, ${alignmentLimits.auditsPerMonth} scans/month for structured visibility engineering), Signal ($${PRICING.signal.billing.monthly}/mo, ${signalLimits.auditsPerMonth} scans/month with triple-model reasoning and SERP enrichment), and ScoreFix ($${PRICING.scorefix.billing.monthly} one-time, ${PRICING.scorefix.credits} remediation credits for automated fix generation). All tiers include the CITE LEDGER evidence trail.`,
   },
 ];
 
@@ -247,22 +247,22 @@ const ABOUT_STRUCTURED_DATA = [
         name: 'Observer — Free AI Visibility Probe',
         price: '0',
         availability: 'https://schema.org/InStock',
-        description: `${formatTierLimit(getClientTierLimits('observer').auditsPerMonth)} scans per month. Baseline citation detection and BRAG score.`,
+        description: `${observerLimits.auditsPerMonth} scans per month. Baseline citation detection and BRAG score.`,
       },
       {
         name: 'Starter — Growth Layer',
         price: String(PRICING.starter.billing.monthly),
-        description: `${formatTierLimit(getClientTierLimits('starter').auditsPerMonth)} scans per month. Structured visibility optimization and evidence reports.`,
+        description: `${starterLimits.auditsPerMonth} scans per month. Structured visibility optimization and evidence reports.`,
       },
       {
         name: 'Alignment — Core System',
         price: String(PRICING.alignment.billing.monthly),
-        description: `${formatTierLimit(getClientTierLimits('alignment').auditsPerMonth)} scans per month. Full citation engineering with SERP enrichment.`,
+        description: `${alignmentLimits.auditsPerMonth} scans per month. Full citation engineering with SERP enrichment.`,
       },
       {
         name: 'Signal — Advanced Inference',
         price: String(PRICING.signal.billing.monthly),
-        description: `${formatTierLimit(getClientTierLimits('signal').auditsPerMonth)} scans per month. Triple-model reasoning chain and competitive intelligence.`,
+        description: `${signalLimits.auditsPerMonth} scans per month. Triple-model reasoning chain and competitive intelligence.`,
       },
     ],
     aggregateRating: buildAggregateRatingSchema({
@@ -1268,13 +1268,13 @@ export default function AboutPage() {
               </h3>
               <p>
                 The Observer tier is permanently free and provides $
-                {formatTierLimit(getClientTierLimits('observer').auditsPerMonth)} AI visibility scans per month. It is designed
+                {observerLimits.auditsPerMonth} AI visibility scans per month. It is designed
                 for baseline detection: run a scan, see the score, identify the top deductions. The
-                Starter tier increases scan capacity to ${formatTierLimit(getClientTierLimits('starter').auditsPerMonth)} per
+                Starter tier increases scan capacity to ${starterLimits.auditsPerMonth} per
                 month and unlocks evidence-linked finding details. The Alignment tier at $
-                {formatTierLimit(getClientTierLimits('alignment').auditsPerMonth)} scans per month adds SERP enrichment through
+                {alignmentLimits.auditsPerMonth} scans per month adds SERP enrichment through
                 the SerpAPI integration, which increases entity clarity and authority score
-                accuracy. The Signal tier provides ${formatTierLimit(getClientTierLimits('signal').auditsPerMonth)} scans per
+                accuracy. The Signal tier provides ${signalLimits.auditsPerMonth} scans per
                 month with a triple-model reasoning pipeline that cross-validates findings using
                 GPT-5 Mini, Claude Sonnet 4.6, and Grok. The ScoreFix add-on provides $
                 {PRICING.scorefix.credits}

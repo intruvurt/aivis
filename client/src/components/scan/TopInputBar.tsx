@@ -34,7 +34,7 @@ export function TopInputBar() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3 sm:flex-row">
+    <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="relative min-w-0 flex-1">
         <input
           id="scan-url-input"
@@ -63,9 +63,10 @@ export function TopInputBar() {
       <button
         type="submit"
         disabled={!value.trim()}
-        className="inline-flex w-full items-center justify-center gap-2 bg-gradient-to-r from-cyan-500 to-violet-600 text-white px-5 py-3.5 rounded-xl text-sm font-semibold hover:from-cyan-400 hover:to-violet-500 transition-all shadow-lg shadow-violet-500/20 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap sm:w-auto sm:px-6 sm:text-base"
+        className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-500 to-violet-600 text-white px-5 py-3.5 rounded-xl text-sm font-semibold hover:from-cyan-400 hover:to-violet-500 transition-all shadow-lg shadow-violet-500/20 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap self-start sm:self-auto sm:px-6 sm:text-base"
       >
-        Initiate Extraction Audit
+        <span className="cta-text-full">Initiate Extraction Audit</span>
+        <span className="cta-text-mobile">Scan</span>
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"

@@ -1473,13 +1473,14 @@ const Landing = () => {
               {landingPhase === 'idle' && (
                 <>
                   <div
+                    className="landing-hero-grid"
                     style={{
                       display: 'grid',
-                      gap: 'var(--space-5)',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                      alignItems: 'center',
+                      gap: 'var(--space-6)',
+                      gridTemplateColumns: 'minmax(0, 1.3fr) minmax(280px, 0.95fr)',
+                      alignItems: 'start',
                       textAlign: 'left',
-                      maxWidth: 980,
+                      maxWidth: 1080,
                       margin: '0 auto var(--space-6)',
                     }}
                   >
@@ -1671,7 +1672,8 @@ const Landing = () => {
                       justifyContent: 'center',
                       alignItems: 'center',
                       gap: 'var(--space-3)',
-                      margin: '0 auto var(--space-6)',
+                      margin: '0 auto var(--space-4)',
+                      maxWidth: 720,
                     }}
                   >
                     <a

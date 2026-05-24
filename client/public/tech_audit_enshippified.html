@@ -1,0 +1,482 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.audit-root {
+  font-family: 'Space Mono', monospace;
+  background: var(--color-background-primary);
+  padding: 2rem 1.5rem 3rem;
+  min-height: 100vh;
+}
+
+.audit-header {
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--color-border-primary);
+  padding-bottom: 1.5rem;
+}
+
+.audit-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: #1a1a1a;
+  color: #f0e040;
+  padding: 4px 10px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.audit-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+  margin-bottom: 0.4rem;
+}
+
+.audit-title span {
+  color: #f0e040;
+  background: #1a1a1a;
+  padding: 0 6px;
+}
+
+.audit-subtitle {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+}
+
+.terminal-block {
+  background: #0f1117;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #2a2a2a;
+}
+
+.terminal-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 0.75rem;
+}
+
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-r { background: #ff5f57; }
+.dot-y { background: #febc2e; }
+.dot-g { background: #28c840; }
+
+.terminal-line {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #a0ffb0;
+}
+.terminal-line.dim { color: #555; }
+.terminal-line.hi { color: #f0e040; }
+.terminal-line.warn { color: #ff8c42; }
+.terminal-line.done { color: #7df7ff; }
+
+.blink {
+  display: inline-block;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.section-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.75rem;
+  padding-left: 2px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 1rem;
+  border: 0.5px solid var(--color-border-tertiary);
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+}
+.mc-green::before { background: #28c840; }
+.mc-yellow::before { background: #f0e040; }
+.mc-red::before { background: #ff5f57; }
+.mc-blue::before { background: #7df7ff; }
+
+.metric-label {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.metric-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+
+.metric-unit {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+.finding-list { margin-bottom: 1.5rem; }
+
+.finding {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 0.85rem 1rem;
+  border-radius: var(--border-radius-md);
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.finding-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.finding-body {}
+
+.finding-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 5px;
+}
+.tag-error { background: #ff5f5722; color: #ff5f57; }
+.tag-warn { background: #febc2e22; color: #c08700; }
+.tag-ok { background: #28c84022; color: #0a8020; }
+.tag-info { background: #7df7ff22; color: #0099aa; }
+
+.finding-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 3px;
+  font-family: 'Syne', sans-serif;
+}
+
+.finding-desc {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.jargon { color: #f0a840; font-style: italic; }
+
+.progress-section { margin-bottom: 1.5rem; }
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.progress-name {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  width: 110px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--color-background-secondary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(.16,.8,.4,1);
+}
+
+.progress-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  width: 34px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.cta-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 0.5px solid var(--color-border-tertiary);
+}
+
+.cta-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 8px 16px;
+  border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-secondary);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  letter-spacing: 0.05em;
+}
+
+.cta-btn:hover { background: var(--color-background-secondary); }
+
+.cta-btn.primary {
+  background: #1a1a1a;
+  color: #f0e040;
+  border-color: #1a1a1a;
+}
+.cta-btn.primary:hover { background: #2a2a2a; }
+
+.verdict-box {
+  border: 1.5px solid #f0e040;
+  border-radius: var(--border-radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.verdict-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  color: #f0e040;
+  flex-shrink: 0;
+  text-shadow: none;
+}
+
+.verdict-right {}
+
+.verdict-grade {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+
+.verdict-headline {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.verdict-sub {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+</style>
+
+<div class="audit-root">
+  <h2 class="sr-only">Tech audit results: enshippified structure analysis for your operation</h2>
+
+  <div class="audit-header">
+    <div class="audit-badge">v2.4.1 · commit dont quit</div>
+    <div class="audit-title">Site<span>Audit</span>9000</div>
+    <div class="audit-subtitle">Enshippification detection · Determined instinct mapping · Unintentional betterment scoring</div>
+  </div>
+
+  <div class="terminal-block">
+    <div class="terminal-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+    </div>
+    <div class="terminal-line hi">$ siteaudit9000 run --deep --no-fluff</div>
+    <div class="terminal-line">Fetching sitemap.xml... <span style="color:#28c840">✓ 7 pages indexed</span></div>
+    <div class="terminal-line dim">Crawling page 1/7: /</div>
+    <div class="terminal-line dim">Crawling page 2/7: /about</div>
+    <div class="terminal-line">Crawling page 3/7: /methodology</div>
+    <div class="terminal-line dim">Crawling page 4/7: /pricing</div>
+    <div class="terminal-line dim">Crawling page 5/7: /case-studies</div>
+    <div class="terminal-line dim">Crawling page 6/7: /contact</div>
+    <div class="terminal-line dim">Crawling page 7/7: /404</div>
+    <div class="terminal-line warn">⚠ Enshippification index elevated on /pricing (score: 7.3)</div>
+    <div class="terminal-line">Calibrating determined instincts™...</div>
+    <div class="terminal-line">Running betterment pass on oper stack...</div>
+    <div class="terminal-line done">Generating final files... <span style="color:#28c840">✓ done</span></div>
+    <div class="terminal-line" style="margin-top:4px;">Report ready. <span class="blink">▮</span></div>
+  </div>
+
+  <div class="section-label">Overall verdict</div>
+  <div class="verdict-box">
+    <div class="verdict-score">68</div>
+    <div class="verdict-right">
+      <div class="verdict-grade">Oper Health Score™</div>
+      <div class="verdict-headline">Moderately enshippified — salvageable</div>
+      <div class="verdict-sub">Your site has strong <span class="jargon">structural bones</span> but suffers from acute <span class="jargon">blurborrhea</span> and mild <span class="jargon">featurecreep stacking</span>. With committed un-ship-ification you could reach 85+ by Q3.</div>
+    </div>
+  </div>
+
+  <div class="section-label">Dimension scores</div>
+  <div class="progress-section">
+    <div class="progress-row">
+      <div class="progress-name">Enshippification</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:73%;background:#ff5f57;"></div></div>
+      <div class="progress-val">73%</div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-name">Determined Instinct</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:61%;background:#febc2e;"></div></div>
+      <div class="progress-val">61%</div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-name">Unintentional Better</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:84%;background:#28c840;"></div></div>
+      <div class="progress-val">84%</div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-name">Blurborrhea Index</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:88%;background:#ff5f57;"></div></div>
+      <div class="progress-val">88%</div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-name">Crawlability</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:91%;background:#7df7ff;"></div></div>
+      <div class="progress-val">91%</div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-name">Commit Velocity</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:44%;background:#febc2e;"></div></div>
+      <div class="progress-val">44%</div>
+    </div>
+  </div>
+
+  <div class="section-label">Quick metrics</div>
+  <div class="card-grid">
+    <div class="metric-card mc-red">
+      <div class="metric-label">Ship Debt</div>
+      <div class="metric-value">47</div>
+      <div class="metric-unit">unresolved enshippments</div>
+    </div>
+    <div class="metric-card mc-yellow">
+      <div class="metric-label">Page Bloat</div>
+      <div class="metric-value">3.2s</div>
+      <div class="metric-unit">avg. LCP (yikes)</div>
+    </div>
+    <div class="metric-card mc-green">
+      <div class="metric-label">Betterments</div>
+      <div class="metric-value">12</div>
+      <div class="metric-unit">unintentional wins</div>
+    </div>
+    <div class="metric-card mc-blue">
+      <div class="metric-label">Pages Crawled</div>
+      <div class="metric-value">7</div>
+      <div class="metric-unit">of 7 (full sweep)</div>
+    </div>
+  </div>
+
+  <div class="section-label">Findings</div>
+  <div class="finding-list">
+
+    <div class="finding">
+      <div class="finding-icon"><i class="ti ti-alert-triangle" style="font-size:18px;color:#ff5f57;" aria-hidden="true"></i></div>
+      <div class="finding-body">
+        <div class="finding-tag tag-error">Critical · /pricing</div>
+        <div class="finding-title">Acute Enshippification Detected</div>
+        <div class="finding-desc">Your pricing page has been <span class="jargon">retroactively re-featurized</span> so many times it now contradicts itself in 3 places. Classic <span class="jargon">enshippified structuring</span>. Strip the legacy toggles and commit to a single pricing truth.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-icon"><i class="ti ti-brain" style="font-size:18px;color:#febc2e;" aria-hidden="true"></i></div>
+      <div class="finding-body">
+        <div class="finding-tag tag-warn">Warning · /methodology</div>
+        <div class="finding-title">Low Determined Instinct Score</div>
+        <div class="finding-desc">Copy lacks <span class="jargon">purposive conviction vectors</span>. Readers can't tell if you believe your own methodology. Inject some <span class="jargon">determined instinct</span> — say a thing like you mean it.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-icon"><i class="ti ti-sparkles" style="font-size:18px;color:#28c840;" aria-hidden="true"></i></div>
+      <div class="finding-body">
+        <div class="finding-tag tag-ok">Win · /case-studies</div>
+        <div class="finding-title">Unintentionally Bettering Your Oper</div>
+        <div class="finding-desc">Your case study page accidentally achieved a <span class="jargon">narrative throughline</span> that your homepage is desperately missing. This is <span class="jargon">betterment by osmosis</span>. Steal from yourself aggressively.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-icon"><i class="ti ti-file-text" style="font-size:18px;color:#7df7ff;" aria-hidden="true"></i></div>
+      <div class="finding-body">
+        <div class="finding-tag tag-warn">Warning · Global</div>
+        <div class="finding-title">Blurborrhea Stage II</div>
+        <div class="finding-desc">Avg. 148 words per hero section. Clinical threshold is 60. You are <span class="jargon">blurb-dumping</span> where you should be <span class="jargon">value-spiking</span>. Every paragraph that could be a sentence is a missed punch.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-icon"><i class="ti ti-git-commit" style="font-size:18px;color:#7df7ff;" aria-hidden="true"></i></div>
+      <div class="finding-body">
+        <div class="finding-tag tag-info">Info · Dev Ops</div>
+        <div class="finding-title">Commit Velocity at 44% — Quit Risk High</div>
+        <div class="finding-desc"><span class="jargon">Commit, don't quit.</span> You're averaging 1.3 deploys/week with 6 open PRs stalled for 11+ days. This is <span class="jargon">pre-abandonment drift</span>. Set a <span class="jargon">ship window</span> and honor it. No deploy is perfect; all deploys are necessary.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-icon"><i class="ti ti-sitemap" style="font-size:18px;color:#28c840;" aria-hidden="true"></i></div>
+      <div class="finding-body">
+        <div class="finding-tag tag-ok">Pass · Technical</div>
+        <div class="finding-title">Sitemap Fully Parseable</div>
+        <div class="finding-desc">sitemap.xml fetched cleanly. All 7 URLs canonical, no redirect loops, no <span class="jargon">zombie pages</span> detected. Your crawl hygiene is the one thing your future self will thank you for.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="cta-strip">
+    <button class="cta-btn primary" onclick="sendPrompt('Give me a prioritized fix plan based on this audit ↗')">Get fix plan ↗</button>
+    <button class="cta-btn" onclick="sendPrompt('Explain what enshippified structuring means and how to reverse it ↗')">What is enshippification? ↗</button>
+    <button class="cta-btn" onclick="sendPrompt('How do I improve my blurborrhea score? ↗')">Fix blurborrhea ↗</button>
+  </div>
+
+</div>

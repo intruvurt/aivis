@@ -109,20 +109,38 @@ self.addEventListener('fetch', (event) => {
 
   // Static/runtime assets: stale-while-revalidate for speed.
   event.respondWith(
-    caches.match(request).then((cached) => {
+    (async () => {
+      const cached = await caches.match(request);
+
       const fetchPromise = fetch(request)
         .then((response) => {
-          if (!response || response.status >= 400) return response;
-          const clone = response.clone();
-          caches
-            .open(RUNTIME_CACHE)
-            .then((cache) => cache.put(request, clone))
-            .catch(() => undefined);
-          return response;
-        })
-        .catch(() => cached);
+          if (response instanceof Response && response.status < 400) {
+            const clone = response.clone();
+            caches
+              .open(RUNTIME_CACHE)
+              .then((cache) => cache.put(request, clone))
+              .catch(() => undefined);
+          }
 
-      return cached || fetchPromise;
-    })
+          if (response instanceof Response) return response;
+          return new Response('Invalid service worker response', {
+            status: 502,
+            headers: { 'Content-Type': 'text/plain' },
+          });
+        })
+        .catch(async () => {
+          if (cached instanceof Response) return cached;
+
+          const offline = await caches.match('/offline.html');
+          if (offline instanceof Response) return offline;
+
+          return new Response('Offline or unavailable', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain' },
+          });
+        });
+
+      return cached instanceof Response ? cached : fetchPromise;
+    })()
   );
 });

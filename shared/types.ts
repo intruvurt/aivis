@@ -212,6 +212,39 @@ export function meetsMinimumTier(
 
 /* ========================= Tier feature limits ========================= */
 
+
+export type TierLimitView = {
+  label: string;
+  auditsPerMonth: number | 'custom';
+  reports: number | 'custom';
+  scoreHistory: boolean;
+  publicShareReports: boolean;
+  tamAgent: 'none' | 'basic' | 'advanced';
+  remediation: 'none' | 'guided' | 'advanced' | 'done-with-you';
+};
+
+export const CLIENT_TIER_LIMITS: Readonly<Record<UiTier, TierLimitView>> = {
+  observer: { label: 'Observer', auditsPerMonth: 3, reports: 1, scoreHistory: false, publicShareReports: true, tamAgent: 'none', remediation: 'none' },
+  starter: { label: 'Starter', auditsPerMonth: 15, reports: 15, scoreHistory: true, publicShareReports: true, tamAgent: 'basic', remediation: 'guided' },
+  alignment: { label: 'Alignment', auditsPerMonth: 60, reports: 60, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'guided' },
+  signal: { label: 'Signal', auditsPerMonth: 200, reports: 200, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
+  agency: { label: 'Agency', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
+  scorefix: { label: 'ScoreFix', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
+};
+
+export function getClientTierLimits(tier: CanonicalTier | LegacyTier | string | null | undefined): TierLimitView {
+  if (!tier) return CLIENT_TIER_LIMITS.observer;
+  const uiTier = uiTierFromCanonical(tier as CanonicalTier | LegacyTier);
+  return CLIENT_TIER_LIMITS[uiTier] ?? CLIENT_TIER_LIMITS.observer;
+}
+
+export function getTierLabel(tier: CanonicalTier | LegacyTier | string | null | undefined): string {
+  return getClientTierLimits(tier).label;
+}
+
+export function formatTierLimit(value: number | 'custom'): string {
+  return value === 'custom' ? 'Custom' : String(value);
+}
 export interface TierLimits {
   /** -1 means unlimited */
   scansPerMonth: number;

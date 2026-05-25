@@ -73,8 +73,8 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    title: 'AiVIS Cite Ledger — Find Out Your Competitors\' Displacement',
-    description: 'Paste any URL. AiVIS Cite Ledger checks if ChatGPT, Perplexity, Claude and Google AI can cite your site, then shows exact files and schema blocks to fix fast today, we take care of your SEO too. CITE_LEDGER_DEFINITION.',
+    title: 'AiVIS Cite Ledger — AI Citation Readiness & Evidence',
+    description: 'AiVIS Cite Ledger measures AI citation readiness across ChatGPT, Perplexity, Claude, and Google AI — producing BRAG evidence-linked findings, prioritized fixes.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim — enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,

@@ -42,7 +42,7 @@ export function buildAiErrorResponse(
     };
   }
 
-  if (lowered.includes('timed out') || lowered.includes('timeout')) {
+  if (lowered.includes('timed out') || lowered.includes('timeout') || lowered.includes('canceled') || lowered.includes('abort') || lowered.includes('aborted')) {
     return {
       status: 504,
       body: {

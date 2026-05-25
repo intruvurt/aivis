@@ -16090,6 +16090,7 @@ For each recommendation:
                   ),
                   temperature: 0.1,
                   timeoutMs: effectiveBudgetMs,
+                  retryOnTimeout: false,
                   monitorContext: {
                     route: '/api/analyze',
                     requestId,
@@ -16421,6 +16422,7 @@ For each recommendation:
                 max_tokens: 600,
                 temperature: 0.2,
                 timeoutMs: ai2BudgetMs,
+                retryOnTimeout: false,
               },
             }),
             makeDeadlinePromise("AI2-critique", ai2BudgetMs),
@@ -16639,6 +16641,7 @@ For each recommendation:
                   max_tokens: 400,
                   temperature: 0.1,
                   timeoutMs: ai3BudgetMs,
+                  retryOnTimeout: false,
                 },
               }),
               makeDeadlinePromise("AI3-validate", ai3BudgetMs),

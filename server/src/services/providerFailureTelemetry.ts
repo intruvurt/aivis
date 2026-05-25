@@ -83,7 +83,7 @@ export function classifyProviderFailureReason(message: unknown): string {
   const msg = String(message || '').toLowerCase();
   if (!msg) return 'unknown';
   if (msg.includes('rate limit') || msg.includes('429')) return 'rate_limit';
-  if (msg.includes('timeout') || msg.includes('timed out') || msg.includes('deadline')) return 'timeout';
+  if (msg.includes('timeout') || msg.includes('timed out') || msg.includes('deadline') || msg.includes('canceled') || msg.includes('abort') || msg.includes('aborted')) return 'timeout';
   if (msg.includes('json parse')) return 'json_parse';
   if (msg.includes('payload incomplete')) return 'invalid_payload';
   if (msg.includes('returned null') || msg.includes('empty response')) return 'empty_response';

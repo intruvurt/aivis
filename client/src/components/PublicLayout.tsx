@@ -41,6 +41,7 @@ export default function PublicLayout() {
   const location = useLocation();
   const routeGuide = getPublicRouteGuide(location.pathname);
   const routeTone = getRouteTone(location.pathname);
+  const hidePublicShellChrome = location.pathname === '/' || location.pathname === '/landing';
   const theme = useTheme();
   // Use data-theme-init from index.html anti-flash script as the first-paint value
   // so the shell class matches what was set before React hydrates (prevents CLS).
@@ -114,7 +115,7 @@ export default function PublicLayout() {
       >
         Skip to content
       </a>
-      <TopNav />
+      {!hidePublicShellChrome ? <TopNav /> : null}
       <main id="main-content" ref={mainRef} className="flex-1 relative bg-mesh">
         {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
         <div
@@ -124,7 +125,7 @@ export default function PublicLayout() {
           <Outlet />
         </div>
       </main>
-      <Footer />
+      {!hidePublicShellChrome ? <Footer /> : null}
       <ScrollToTopButton />
     </div>
   );

@@ -282,6 +282,12 @@ interface CallAIProviderArgs {
      * Defaults are chosen to keep the overall /api/analyze request under proxy limits.
      */
     timeoutMs?: number;
+    /**
+     * Disable the internal provider timeout retry path.
+     * Useful when the caller already manages fallback behavior and wants to avoid
+     * extra retries consuming the remaining pipeline budget.
+     */
+    retryOnTimeout?: boolean;
   };
 }
 
@@ -315,7 +321,7 @@ function computeBackoffTtlMs(errorMsg: string): number {
   if (lc.includes('401') || lc.includes('authentication')) return 24 * 60 * 60 * 1000; // 24h
   if (lc.includes('404') || lc.includes('not found')) return 24 * 60 * 60 * 1000; // 24h
   if (lc.includes('503') || lc.includes('overloaded')) return 90 * 1000; // 90s
-  if (lc.includes('timeout')) return 60 * 1000; // 60s
+  if (lc.includes('timeout') || lc.includes('canceled') || lc.includes('abort') || lc.includes('aborted')) return 60 * 1000; // 60s
   if (lc.includes('500') || lc.includes('server')) return 60 * 1000; // 60s
   return 30 * 1000; // default 30s
 }
@@ -373,6 +379,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
     typeof args.opts?.timeoutMs === 'number'
       ? Math.max(1_000, args.opts.timeoutMs)
       : Number(process.env.AI_CALL_TIMEOUT_MS || 30_000);
+  const retryOnTimeout = args.opts?.retryOnTimeout !== false;
   const primaryAttemptTimeoutMs = Math.max(2_500, Math.floor(timeoutMs * 0.7));
   const retryAttemptTimeoutMs = Math.max(2_000, timeoutMs - primaryAttemptTimeoutMs);
 
@@ -447,8 +454,8 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         result = await invokeOpenRouter(maxTokens, primaryAttemptTimeoutMs);
       } catch (err: any) {
         const msg = String(err?.message || '').toLowerCase();
-        const isTimeout = msg.includes('timed out') || msg.includes('timeout');
-        if (!isTimeout || retryAttemptTimeoutMs < 2_000) throw err;
+        const isTimeout = /timed out|timeout|canceled|abort|aborted/.test(msg);
+        if (!isTimeout || !retryOnTimeout || retryAttemptTimeoutMs < 2_000) throw err;
         const retryMaxTokens = Math.max(512, Math.floor(maxTokens * 0.6));
         console.warn(
           `[AI Provider] OpenRouter timeout on ${args.model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`
@@ -493,8 +500,8 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         result = await invokeDeepSeek(maxTokens, primaryAttemptTimeoutMs);
       } catch (err: any) {
         const msg = String(err?.message || '').toLowerCase();
-        const isTimeout = msg.includes('timed out') || msg.includes('timeout');
-        if (!isTimeout || retryAttemptTimeoutMs < 2_000) throw err;
+        const isTimeout = /timed out|timeout|canceled|abort|aborted/.test(msg);
+        if (!isTimeout || !retryOnTimeout || retryAttemptTimeoutMs < 2_000) throw err;
         const retryMaxTokens = Math.max(512, Math.floor(maxTokens * 0.6));
         console.warn(
           `[AI Provider] DeepSeek timeout on ${args.model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`

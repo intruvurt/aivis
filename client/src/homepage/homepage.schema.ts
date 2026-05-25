@@ -212,7 +212,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
                         '@type': 'Service',
                         name: 'Free AI Visibility Audit',
                         description:
-                            'Enter any URL to receive a  LEDGER score with BRAG evidence-linked findings, category grades, and prioritized fixes.',
+                            'Enter any URL to receive a Cite Ledger deterministic analysis with BRAG evidence-linked findings, category grades and real prioritized fixes, that can be automated with Fix Worker Agents.',
                     },
                     price: '0',
                     priceCurrency: 'USD',

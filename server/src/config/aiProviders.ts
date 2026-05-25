@@ -644,6 +644,10 @@ export const openrouterPrompt = async (
     const status = error.response?.status;
     console.error('[OpenRouter Error]', msg, '| Status:', status);
 
+    if (!status && /canceled|abort|aborted/i.test(msg)) {
+      throw new Error(`OpenRouter request timed out after ${effectiveTimeout}ms`);
+    }
+
     if (status === 401) {
       throw new Error(
         'OpenRouter authentication failed (401). Your API key may be invalid or expired. Please verify OPEN_ROUTER_API_KEY in the root .env file.'
@@ -818,6 +822,10 @@ export const deepseekPrompt = async (
     const msg = typeof rawMsg === 'string' ? rawMsg : JSON.stringify(rawMsg);
     const status = error.response?.status;
     console.error('[DeepSeek Error]', msg, '| Status:', status);
+
+    if (!status && /canceled|abort|aborted/i.test(msg)) {
+      throw new Error(`DeepSeek request timed out after ${effectiveTimeout}ms`);
+    }
 
     if (status === 401) {
       throw new Error('DeepSeek authentication failed (401). Verify DEEPSEEK_API_KEY.');

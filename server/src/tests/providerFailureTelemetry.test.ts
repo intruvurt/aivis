@@ -38,6 +38,7 @@ describe('providerFailureTelemetry', () => {
 
   it('classifies common provider failure reasons', () => {
     expect(classifyProviderFailureReason('request timeout')).toBe('timeout');
+    expect(classifyProviderFailureReason('request canceled')).toBe('timeout');
     expect(classifyProviderFailureReason('429 rate limit reached')).toBe('rate_limit');
     expect(classifyProviderFailureReason('JSON parse failed')).toBe('json_parse');
     expect(classifyProviderFailureReason('payload incomplete')).toBe('invalid_payload');

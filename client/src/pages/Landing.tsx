@@ -26,7 +26,7 @@ const gradeColor: Record<DimGrade, string> = {
 const DIMS = [
   { color:'#06b6d4', icon:'🗂️', wt:'20% weight', name:'Schema & Structured Data', desc:"JSON-LD coverage, schema type accuracy, and entity linkage. The most commonly broken signal — and the one with the highest citation impact. Missing or malformed schema is reason number one AI skips your page.", bar:100 },
   { color:'#10b981', icon:'📝', wt:'18% weight', name:'Content Depth',            desc:'Word count, topical coverage, answer density, and cite-worthiness signals. AI models synthesize from pages that genuinely answer questions — not pages that gesture at them in 200 words.', bar:90 },
-  { color:'#f59e0b', icon:'🔒', wt:'15% weight', name:'Technical Trust',          desc:'HTTPS enforcement, crawlability, robots.txt integrity, and speed signals. If a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.', bar:75 },
+  { color:'#f59e0b', icon:'🔒', wt:'15% weight', name:'Technical Trust',          desc:"HTTPS enforcement, crawlability, robots.txt integrity, and speed signals. If a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.", bar:75 },
   { color:'#3b82f6', icon:'🏷️', wt:'15% weight', name:'Meta Tags & Open Graph',   desc:"Title accuracy, description quality, OG completeness, and canonical correctness. These signals shape how AI models identify and attribute a source before they ever read the body of your page.", bar:75 },
   { color:'#8b5cf6', icon:'🤖', wt:'12% weight', name:'AI Readability',           desc:"llms.txt presence, machine-readable formatting, semantic clarity, and extraction surface. The emerging standard for declaring how AI systems should access your content — most sites don't have it.", bar:60 },
   { color:'#f43f5e', icon:'📐', wt:'10% weight', name:'Heading Structure',        desc:'H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity. AI models parse headings to map your content — broken hierarchy means broken retrieval, full stop.', bar:50 },
@@ -726,10 +726,10 @@ export default function Landing() {
 
           <div className="hiw-grid" {...fi('hiw')}>
             {[
-              { n:'STEP 01', ico:'🔍', t:'Paste Your URL', d:"Enter any page URL. Our multi-step fetch pipeline captures your live page signals — schema blocks, headers, meta tags, content structure — in real-time. No extension, no tag, no install." },
-              { n:'STEP 02', ico:'⚡', t:'Evidence Binding', d:'30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID — a specific, traceable element, not a floating assumption your team has to guess at.' },
-              { n:'STEP 03', ico:'📊', t:'Score & Grade', d:'Your CITE LEDGER composite score (0–100) and all seven dimension grades are calculated. Letter grades and a priority ranking tell you what matters most, so you don't fix the wrong thing first.' },
-              { n:'STEP 04', ico:'🔧', t:'Fix Pack Delivered', d:'Prioritized corrective actions are generated for your specific findings — schema patches, content recommendations, heading fixes. Signal and Score Fix tiers add multi-model consensus and GitHub PR generation.' },
+              { n: 'STEP 01', ico: '🔍', t: 'Paste Your URL', d: "Enter any page URL. Our multi-step fetch pipeline captures your live page signals — schema blocks, headers, meta tags, content structure — in real-time. No extension, no tag, no install." },
+              { n: 'STEP 02', ico: '⚡', t: 'Evidence Binding', d: "30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID — a specific, traceable element, not a floating assumption your team has to guess at." },
+              { n: 'STEP 03', ico: '📊', t: 'Score & Grade', d: "Your CITE LEDGER composite score (0–100) and all seven dimension grades are calculated. Letter grades and a priority ranking tell you what matters most, so you don't fix the wrong thing first." },
+              { n: 'STEP 04', ico: '🔧', t: 'Fix Pack Delivered', d: "Prioritized corrective actions are generated for your specific findings — schema patches, content recommendations, heading fixes. Signal and Score Fix tiers add multi-model consensus and GitHub PR generation." },
             ].map(s => (
               <div key={s.n} className="hiw-step">
                 <div className="hiw-num">{s.n}</div>

@@ -225,7 +225,7 @@ export async function withCreditDecisionLock<T>(
       return 0
     `;
         await redis.eval(releaseScript, 1, lockKey, lockToken).catch((err: unknown) => {
-          console.warn('[CreditLedger] Redis lock release failed (lock will expire naturally):', (err as any)?.message || err);
+            console.warn('[CreditLedger] Redis lock release failed (lock will expire naturally):', (err as any)?.message || err);
         });
     }
 }

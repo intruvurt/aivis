@@ -133,7 +133,7 @@ export const citationReadinessPages: EvidencePage[] = [
         heading: "Common Structuring Errors",
         content: [
           "Claim burying: key differentiators mentioned once in body text, never in headings or structured data. AI models assign low salience to single-mention claims.",
-          "Entity ambiguity: using your brand name inconsistently (AiVIS Cite Ledger, Aivis, aivis.biz) creates separate, competing entities in AI model memory.",
+          "Entity ambiguity: using your brand name inconsistently (AiVIS Cite Ledger, AiVIS, aivis.biz) creates separate, competing entities in AI model memory.",
           "Date gaps: undated content is treated as potentially stale by AI retrieval systems. Add dateModified to every page.",
         ],
       },

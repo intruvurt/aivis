@@ -2673,7 +2673,7 @@ app.get("/api/agent/pricing", (_req, res) => {
       positioning: "SaaS-style packaging with monthly credits and tool-access caps.",
     },
     description:
-      "Per-action credit costs for AI agent API access. Pass X-Aivis-Agent-Key header with a valid agent key to use these routes.",
+      "Per-action credit costs for AI agent API access. Pass X-AiVIS-Agent-Key header with a valid agent key to use these routes.",
     credit_top_up_url: "https://aivis.biz/pricing",
     suite_plans: AGENT_SUITE_PLANS,
     actions: AGENT_ACTION_PRICING,

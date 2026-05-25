@@ -1,5 +1,5 @@
 /* cookie-consent.ts
-   Minimal consent banner for AiVis
+   Minimal consent banner for AiVIS Cite Ledger
    - Necessary always on
    - Analytics optional (default off unless user accepts)
    - Stores state in localStorage
@@ -181,7 +181,7 @@
           <div>
             <p id="aivis-consent-title">Cookies and privacy</p>
             <p id="aivis-consent-text">
-              AiVis uses essential cookies to run the site. With your permission, we also use analytics to understand usage and improve performance.
+              AiVIS Cite Ledger uses essential cookies to run the site. With your permission, we also use analytics to understand usage and improve performance.
             </p>
             <div id="aivis-consent-links">
               <a href="/privacy" rel="nofollow">Privacy</a>

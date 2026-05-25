@@ -986,7 +986,7 @@ function buildBrandContext(
   }
   // Title segments (e.g. "Evidence-backed site analysis for AI answers Platform" from "AiVIS Cite Ledger.biz -> evidence-backed site analysis for AI answers")
   if (brandSignals.title) {
-      const parts = brandSignals.title.split(/[-|–·•:]/).map(p => p.trim()).filter(Boolean);
+    const parts = brandSignals.title.split(/[-|–·•:]/).map(p => p.trim()).filter(Boolean);
     for (const part of parts) {
       if (part.length >= 10 && part.length <= 80) nameVariants.push(part);
     }
@@ -1190,7 +1190,7 @@ function isBrandRelevantResult(
 
   // When brand has niche context, require at least 1 niche keyword hit for
   // off-domain results — prevents false positives from unrelated entities
-  // that share a similar name (e.g. "AiVIS Cite Ledger" visibility vs "Aivis" voice software)
+  // that share a similar name (e.g. "AiVIS Cite Ledger" visibility vs "AiVIS" voice software)
   if (ctx.nicheKeywords.length >= 3 && !hasDomainInUrl) {
     const nicheHits = ctx.nicheKeywords.filter(kw => blob.includes(kw)).length;
     if (nicheHits === 0) return false;

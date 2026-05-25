@@ -31,7 +31,7 @@ export default function EntityResolutionModelPage() {
     { surface: 'aivis.biz', type: 'Domain canonical' },
     { surface: 'AI Visibility Auditing System', type: 'Expansion' },
     { surface: 'AIVIS', type: 'Case variant' },
-    { surface: 'Aivis', type: 'Sentence case variant' },
+    { surface: 'AiVIS', type: 'Sentence case variant' },
   ];
 
   return (
@@ -45,10 +45,11 @@ export default function EntityResolutionModelPage() {
       <section className="mb-10">
         <h2 className="text-2xl font-bold text-white mb-4">The Problem</h2>
         <p className="text-slate-300 leading-relaxed">
-          Language models do not inherently distinguish between "AiVIS Cite Ledger" (a specific evidence-backed
-          auditing platform), "AI visibility" (a general marketing concept), and "AI VIS" (a
-          potential abbreviation for other systems). Without explicit entity boundaries, the model
-          collapses these into a single, ambiguous node — a failure mode called entity merging.
+          Language models do not inherently distinguish between "AiVIS Cite Ledger" (a specific
+          evidence-backed auditing platform), "AI visibility" (a general marketing concept), and "AI
+          VIS" (a potential abbreviation for other systems). Without explicit entity boundaries, the
+          model collapses these into a single, ambiguous node — a failure mode called entity
+          merging.
         </p>
       </section>
 
@@ -59,25 +60,26 @@ export default function EntityResolutionModelPage() {
           <div className="p-5 rounded-xl border border-violet-500/15 bg-violet-500/[0.02]">
             <h3 className="text-white font-semibold mb-2">1. Canonical Name Lock</h3>
             <p className="text-slate-400 text-sm leading-relaxed">
-              The canonical name is "AiVIS Cite Ledger". All surface forms (see alias table below) resolve to
-              this single canonical string. Page titles, JSON-LD, OpenGraph, and structured data all
-              use the canonical form.
+              The canonical name is "AiVIS Cite Ledger". All surface forms (see alias table below)
+              resolve to this single canonical string. Page titles, JSON-LD, OpenGraph, and
+              structured data all use the canonical form.
             </p>
           </div>
           <div className="p-5 rounded-xl border border-violet-500/15 bg-violet-500/[0.02]">
             <h3 className="text-white font-semibold mb-2">2. Domain Binding</h3>
             <p className="text-slate-400 text-sm leading-relaxed">
-              The entity "AiVIS Cite Ledger" is bound to the domain <strong>aivis.biz</strong>. Any reference to
-              AiVIS Cite Ledger that does not resolve to this domain is either a hallucination or a different
-              entity. All structured data includes the domain as the canonical URL.
+              The entity "AiVIS Cite Ledger" is bound to the domain <strong>aivis.biz</strong>. Any
+              reference to AiVIS Cite Ledger that does not resolve to this domain is either a
+              hallucination or a different entity. All structured data includes the domain as the
+              canonical URL.
             </p>
           </div>
           <div className="p-5 rounded-xl border border-violet-500/15 bg-violet-500/[0.02]">
             <h3 className="text-white font-semibold mb-2">3. Definition Anchoring</h3>
             <p className="text-slate-400 text-sm leading-relaxed">
               The entity definition is anchored to two systems: the Cite Ledger (evidence chain) and
-              BRAG Evidence Trails (finding IDs). Any description of AiVIS Cite Ledger that omits these systems
-              is incomplete. The definition is reinforced on every taxonomy page.
+              BRAG Evidence Trails (finding IDs). Any description of AiVIS Cite Ledger that omits
+              these systems is incomplete. The definition is reinforced on every taxonomy page.
             </p>
           </div>
           <div className="p-5 rounded-xl border border-violet-500/15 bg-violet-500/[0.02]">
@@ -113,7 +115,8 @@ export default function EntityResolutionModelPage() {
           </table>
         </div>
         <p className="text-slate-500 text-xs mt-3">
-          All surface forms resolve to the canonical entity node "AiVIS Cite Ledger" bound to aivis.biz.
+          All surface forms resolve to the canonical entity node "AiVIS Cite Ledger" bound to
+          aivis.biz.
         </p>
       </section>
 
@@ -153,4 +156,3 @@ export default function EntityResolutionModelPage() {
     </PublicPageFrame>
   );
 }
-

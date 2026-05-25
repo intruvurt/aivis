@@ -82,7 +82,9 @@ export default function Landing() {
       <div className="mx-auto max-w-7xl px-6 py-6 sm:px-8 lg:px-12 lg:py-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.26em] text-cyan-300">
-            <span className="rounded-full border border-cyan-500 bg-white/5 px-3 py-2">AiVIS Cite Ledger</span>
+            <span className="rounded-full border border-cyan-500 bg-white/5 px-3 py-2">
+              AiVIS Cite Ledger
+            </span>
           </div>
           <nav className="flex flex-wrap items-center gap-4 text-sm text-slate-200">
             {NAV_LINKS.map((link) =>
@@ -110,15 +112,22 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">AI visibility for answer systems</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+                AI visibility for answer systems
+              </p>
               <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 Evidence-first auditing for AI citations and answer-source visibility.
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-                AiVIS Cite Ledger measures whether your page is actually cited by modern answer engines—not just crawled. It surfaces the exact schema, extraction, and content gaps that keep AI systems from trusting your source.
+                AiVIS Cite Ledger measures whether your page is actually cited by modern answer
+                engines—not just crawled. It surfaces the exact schema, extraction, and content gaps
+                that keep AI systems from trusting your source.
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <form
+                onSubmit={handleSubmit}
+                className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center"
+              >
                 <label htmlFor="landing-url" className="sr-only">
                   Website URL
                 </label>
@@ -140,21 +149,28 @@ export default function Landing() {
               </form>
 
               <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400">
-                No SEO vanity metrics. No filler scorecards. Every audit returns a ledger-backed visibility finding that can be traced to a real AI citation source.
+                No SEO vanity metrics. No filler scorecards. Every audit returns a ledger-backed
+                visibility finding that can be traced to a real AI citation source.
               </p>
 
               <div className="mt-10 grid gap-4 sm:grid-cols-3">
                 <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
                   <p className="text-5xl font-semibold text-white">8</p>
-                  <p className="mt-2 text-sm uppercase tracking-[0.24em] text-slate-400">Weighted dimensions</p>
+                  <p className="mt-2 text-sm uppercase tracking-[0.24em] text-slate-400">
+                    Weighted dimensions
+                  </p>
                 </div>
                 <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
                   <p className="text-5xl font-semibold text-white">3</p>
-                  <p className="mt-2 text-sm uppercase tracking-[0.24em] text-slate-400">AI answer sources</p>
+                  <p className="mt-2 text-sm uppercase tracking-[0.24em] text-slate-400">
+                    AI answer sources
+                  </p>
                 </div>
                 <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
                   <p className="text-5xl font-semibold text-white">1</p>
-                  <p className="mt-2 text-sm uppercase tracking-[0.24em] text-slate-400">Citation truth ledger</p>
+                  <p className="mt-2 text-sm uppercase tracking-[0.24em] text-slate-400">
+                    Citation truth ledger
+                  </p>
                 </div>
               </div>
             </div>
@@ -164,17 +180,22 @@ export default function Landing() {
                 <p className="text-sm uppercase tracking-[0.3em] text-cyan-300">Proof snapshot</p>
                 <p className="mt-4 text-3xl font-semibold text-white">AI citation visibility</p>
                 <p className="mt-3 text-sm leading-6 text-slate-400">
-                  Every finding is anchored to a source query, an answer engine output, and a ledger-stable citation hash.
+                  Every finding is anchored to a source query, an answer engine output, and a
+                  ledger-stable citation hash.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-3xl bg-slate-900/90 p-5">
                   <p className="text-4xl font-semibold text-white">91%</p>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">of audited pages show at least one uncited AI claim</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                    of audited pages show at least one uncited AI claim
+                  </p>
                 </div>
                 <div className="rounded-3xl bg-slate-900/90 p-5">
                   <p className="text-4xl font-semibold text-white">5x</p>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">more visibility signal than a generic SEO scan</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                    more visibility signal than a generic SEO scan
+                  </p>
                 </div>
               </div>
             </div>
@@ -182,22 +203,31 @@ export default function Landing() {
         </div>
       </header>
 
-      <section id="why" className="border-t border-white/10 bg-slate-900/80 px-6 py-16 sm:px-8 lg:px-12">
+      <section
+        id="why"
+        className="border-t border-white/10 bg-slate-900/80 px-6 py-16 sm:px-8 lg:px-12"
+      >
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-12 lg:grid-cols-[1.2fr_.8fr] lg:items-start">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Why AI citation is different</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+                Why AI citation is different
+              </p>
               <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                 Search visibility and AI citation are not the same thing.
               </h2>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-                AI answer systems build responses from a different signal stack. They need explicit source trust, answer extractability, and citation-ready claims, not just strong SEO signals.
+                AI answer systems build responses from a different signal stack. They need explicit
+                source trust, answer extractability, and citation-ready claims, not just strong SEO
+                signals.
               </p>
             </div>
             <div className="space-y-4 rounded-[2rem] border border-white/10 bg-slate-950/90 p-8 shadow-xl shadow-black/10">
               {WHY_REASONS.map((reason) => (
                 <div key={reason} className="space-y-3 rounded-3xl bg-slate-900/80 p-6">
-                  <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">AiVIS finding</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+                    AiVIS finding
+                  </p>
                   <p className="text-base leading-7 text-slate-200">{reason}</p>
                 </div>
               ))}
@@ -209,12 +239,15 @@ export default function Landing() {
       <section id="how" className="px-6 py-16 sm:px-8 lg:px-12 lg:py-20">
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">How AiVIS works</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+              How AiVIS works
+            </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               A forensic audit that converts AI answer gaps into citation evidence.
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300">
-              We compare AI answer outputs to your content, then map each uncited claim to a stable ledger entry. The result is a deterministic path to better AI citation probability.
+              We compare AI answer outputs to your content, then map each uncited claim to a stable
+              ledger entry. The result is a deterministic path to better AI citation probability.
             </p>
           </div>
 
@@ -223,31 +256,39 @@ export default function Landing() {
               <p className="text-3xl font-semibold text-white">1</p>
               <h3 className="mt-4 text-xl font-semibold text-white">Probe answer engines</h3>
               <p className="mt-3 text-slate-400">
-                We generate AI-style queries and compare citation behavior across multiple answer systems to identify where your content is ignored.
+                We generate AI-style queries and compare citation behavior across multiple answer
+                systems to identify where your content is ignored.
               </p>
             </div>
             <div className="rounded-[2rem] border border-slate-800 bg-slate-950/90 p-8">
               <p className="text-3xl font-semibold text-white">2</p>
               <h3 className="mt-4 text-xl font-semibold text-white">Trace citation gaps</h3>
               <p className="mt-3 text-slate-400">
-                Every finding includes source queries, answer snippets, and extraction failures. We surface whether AI omitted your page because of structure, schema, or authority.
+                Every finding includes source queries, answer snippets, and extraction failures. We
+                surface whether AI omitted your page because of structure, schema, or authority.
               </p>
             </div>
             <div className="rounded-[2rem] border border-slate-800 bg-slate-950/90 p-8">
               <p className="text-3xl font-semibold text-white">3</p>
               <h3 className="mt-4 text-xl font-semibold text-white">Lock it in with a ledger</h3>
               <p className="mt-3 text-slate-400">
-                Findings are written as immutable CITE LEDGER entries, so you can trace audit claims to the exact AI source and avoid guesswork.
+                Findings are written as immutable CITE LEDGER entries, so you can trace audit claims
+                to the exact AI source and avoid guesswork.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="audit" className="border-t border-white/10 bg-slate-900/90 px-6 py-16 sm:px-8 lg:px-12 lg:py-20">
+      <section
+        id="audit"
+        className="border-t border-white/10 bg-slate-900/90 px-6 py-16 sm:px-8 lg:px-12 lg:py-20"
+      >
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Audit outputs</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+              Audit outputs
+            </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               What the AiVIS Cite Ledger audit returns.
             </h2>
@@ -255,7 +296,10 @@ export default function Landing() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {AUDIT_FEATURES.map((feature) => (
-              <div key={feature.title} className="rounded-[2rem] border border-slate-800 bg-slate-950/90 p-8 shadow-xl shadow-black/10">
+              <div
+                key={feature.title}
+                className="rounded-[2rem] border border-slate-800 bg-slate-950/90 p-8 shadow-xl shadow-black/10"
+              >
                 <h3 className="text-xl font-semibold text-white">{feature.title}</h3>
                 <p className="mt-4 text-slate-400">{feature.description}</p>
               </div>
@@ -268,27 +312,45 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Not an AI guess engine</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+                Not an AI guess engine
+              </p>
               <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                 The audit is designed to expose the exact reason AI answer systems ignore your page.
               </h2>
               <p className="mt-6 text-base leading-7 text-slate-300">
-                Every recommendation is tied to a citation state: cited, uncited, or missing evidence. That makes the output usable for both technical fixes and content governance.
+                Every recommendation is tied to a citation state: cited, uncited, or missing
+                evidence. That makes the output usable for both technical fixes and content
+                governance.
               </p>
             </div>
             <div className="rounded-[2rem] border border-slate-800 bg-slate-950/90 p-8 shadow-xl shadow-black/10">
               <ul className="space-y-5 text-slate-300">
                 <li>
-                  <span className="block text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">Evidence gap</span>
-                  <p className="mt-2">We identify the section, schema, or claim that answer engines cannot map to your page.</p>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+                    Evidence gap
+                  </span>
+                  <p className="mt-2">
+                    We identify the section, schema, or claim that answer engines cannot map to your
+                    page.
+                  </p>
                 </li>
                 <li>
-                  <span className="block text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">Citation score</span>
-                  <p className="mt-2">A composite probability that your page will be cited across AI answer engines.</p>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+                    Citation score
+                  </span>
+                  <p className="mt-2">
+                    A composite probability that your page will be cited across AI answer engines.
+                  </p>
                 </li>
                 <li>
-                  <span className="block text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">Remediation path</span>
-                  <p className="mt-2">Actionable issues for markup, entity clarity, and answer-friendliness, not generic SEO fluff.</p>
+                  <span className="block text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+                    Remediation path
+                  </span>
+                  <p className="mt-2">
+                    Actionable issues for markup, entity clarity, and answer-friendliness, not
+                    generic SEO fluff.
+                  </p>
                 </li>
               </ul>
             </div>
@@ -296,10 +358,15 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="faq" className="border-t border-white/10 bg-slate-950/95 px-6 py-16 sm:px-8 lg:px-12 lg:py-20">
+      <section
+        id="faq"
+        className="border-t border-white/10 bg-slate-950/95 px-6 py-16 sm:px-8 lg:px-12 lg:py-20"
+      >
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Questions answered</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+              Questions answered
+            </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               Common questions about AI citation visibility.
             </h2>
@@ -309,7 +376,10 @@ export default function Landing() {
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = expandedFaq === index;
               return (
-                <div key={item.question} className="overflow-hidden rounded-[1.75rem] border border-slate-800 bg-slate-900/95">
+                <div
+                  key={item.question}
+                  className="overflow-hidden rounded-[1.75rem] border border-slate-800 bg-slate-900/95"
+                >
                   <button
                     type="button"
                     onClick={() => setExpandedFaq(isOpen ? null : index)}
@@ -333,12 +403,15 @@ export default function Landing() {
 
       <section className="px-6 py-16 sm:px-8 lg:px-12 lg:py-20">
         <div className="mx-auto max-w-6xl rounded-[2rem] border border-white/10 bg-slate-950/95 p-10 text-center shadow-2xl shadow-black/20">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Start the evidence audit</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+            Start the evidence audit
+          </p>
           <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             Get a ledger-grade AI citation audit for your site.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300">
-            The first scan identifies the exact structural and semantic barriers that stop AI answer engines from citing your content.
+            The first scan identifies the exact structural and semantic barriers that stop AI answer
+            engines from citing your content.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:justify-center">
             <Link
@@ -360,7 +433,9 @@ export default function Landing() {
       <footer className="border-t border-white/10 bg-slate-950 px-6 py-10 sm:px-8 lg:px-12">
         <div className="mx-auto flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">AiVIS Cite Ledger</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
+              AiVIS Cite Ledger
+            </p>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">
               A closed-loop evidence engine for AI citation readiness. Not a general search audit.
             </p>
@@ -381,4 +456,3 @@ export default function Landing() {
     </div>
   );
 }
-

@@ -4637,8 +4637,9 @@ const assetSitemapEntries = INDEXED_PUBLIC_ASSETS.map((asset) => {
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${asset.changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 });
 
-// Keep a flat sitemap payload available in memory for internal diagnostics,
-// but publish sitemap.xml as an alias of sitemap-index.xml below.
+// Keep a flat sitemap payload available in memory for internal diagnostics.
+// /sitemap.xml is a normal flat sitemap for compatibility probes.
+// /sitemap-index.xml remains the canonical index referenced by robots.txt.
 console.log(
   `[prerender] prepared flat sitemap payload (${sitemapEntries.length} URLs, lastmod ${today})`
 );
@@ -4683,6 +4684,8 @@ function toSitemapEntry(r) {
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 }
 
+const sitemapXml = buildUrlset([...sitemapEntries, ...assetSitemapEntries]);
+
 // Bucket routes by content type (same SITEMAP_SKIP applies)
 const _sitemapRoutes = indexableSitemapPaths.map((routePath) => ({ path: routePath }));
 const _blogSitemapRoutes = _sitemapRoutes.filter(
@@ -4708,12 +4711,8 @@ const sitemapIndexXml = buildSitemapIndex([
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod></sitemap>`,
 ]);
 
-// Compatibility alias: many crawlers probe /sitemap.xml first.
-// Serving the index here keeps discovery modern while remaining compatible.
-const sitemapAliasXml = sitemapIndexXml;
-
 const _splitFiles = [
-  ['sitemap.xml', sitemapAliasXml],
+  ['sitemap.xml', sitemapXml],
   ['sitemap-core.xml', coreSitemapXml],
   ['sitemap-blogs.xml', blogSitemapXml],
   ['sitemap-keywords.xml', keywordSitemapXml],

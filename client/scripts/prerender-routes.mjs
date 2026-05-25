@@ -4387,7 +4387,10 @@ function validateCitableRouteSchema(html, routePath) {
   };
 }
 
+// Preserve the authored homepage HTML from Vite build output.
+// The prerender pipeline must not overwrite dist/index.html for '/'.
 const PRERENDER_SKIP = new Set([
+  '/',
   '/mcp',
   '/referrals',
   '/team',

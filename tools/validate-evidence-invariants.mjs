@@ -77,7 +77,7 @@ const streamedParityAssertions = [
     id: "cite-ledger-entity-anchor",
     file: "server/src/services/citeLedgerService.ts",
     pattern:
-      /UPDATE\s+cite_ledger\s+SET\s+entity_id\s*=\s*\$1\s+WHERE\s+audit_run_id\s*=\s*\$2\s+AND\s+entity_id\s+IS\s+NULL/m,
+      /INSERT\s+INTO\s+cite_ledger_entity_links\s*\(cite_ledger_id,\s*audit_run_id,\s*entity_id\)\s*SELECT[\s\S]*?FROM\s+cite_ledger\s+cl[\s\S]*?WHERE\s+cl\.audit_run_id\s*=\s*\$2[\s\S]*?cl\.entity_id\s*=\s*\$1/m,
     message:
       "Cite-ledger pipeline must anchor streamed audit_run_id rows with non-null entity_id.",
   },

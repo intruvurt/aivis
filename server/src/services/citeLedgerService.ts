@@ -256,17 +256,12 @@ export async function anchorCiteLedgerToEntity(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query(`SET LOCAL app.allow_ledger_mutation = 'on'`);
-    await client.query(
-      `UPDATE cite_ledger SET entity_id = $1 WHERE audit_run_id = $2 AND entity_id IS NULL`,
-      [entityId, auditRunId],
-    );
     await client.query(
       `INSERT INTO cite_ledger_entity_links (cite_ledger_id, audit_run_id, entity_id)
        SELECT cl.id, cl.audit_run_id, $1
        FROM cite_ledger cl
        WHERE cl.audit_run_id = $2
-         AND cl.entity_id = $1
+         AND (cl.entity_id = $1 OR cl.entity_id IS NULL)
        ON CONFLICT (cite_ledger_id, entity_id) DO NOTHING`,
       [entityId, auditRunId],
     );

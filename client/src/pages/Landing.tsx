@@ -58,9 +58,7 @@ const FAQS = [
     a:'BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page — a specific heading, schema block, meta tag, or content section — each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes.' },
   { q:'Is the free tier genuinely useful, or just a teaser?',
     a:'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades — so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. One audit per month, no credit card.' },
-  { q:'What is the Triple-Check Methodology?',
-    a:'Triple-Check is a three-stage validation protocol. Stage 1 captures live page evidence. Stage 2 runs 30 deterministic scoring rules against it. Stage 3 validates each finding across three independent AI models — a finding only surfaces when all three reach consensus. Disagreements are flagged and explained.' },
-  { q:'My sitemap isn't showing correctly in GSC or Bing. Can AiVIS help?',
+  { q:"My sitemap isn't showing correctly in GSC or Bing. Can AiVIS help?",
     a:'AiVIS audits the Technical Trust dimension, which includes crawlability, robots.txt integrity, and canonical accuracy — all of which affect sitemap indexing and explain discrepancies between GSC and Bing. The Robots Checker tool surfaces conflicts that block both traditional crawlers and AI agents.' },
 ];
 

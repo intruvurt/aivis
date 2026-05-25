@@ -13,7 +13,7 @@ const AUDIT_FEATURES = [
   {
     title: 'Citation readiness, not rank readiness',
     description:
-      'AiVIS measures whether a page can be cited by modern answer engines, including GPT, Gemini, Perplexity, and Google AI Overviews.',
+      'AiVIS.biz measures whether a page can be cited by modern answer engines, including GPT, Gemini, Perplexity, and Google AI Overviews.',
   },
   {
     title: 'Ledger-backed provenance',
@@ -21,7 +21,7 @@ const AUDIT_FEATURES = [
       'Every finding links to a stable CITE LEDGER audit record with citation evidence, source query, and extraction trace.',
   },
   {
-    title: 'Visibility signal across engines',
+    title: 'Visibility signal across AI engines',
     description:
       'We compare multiple answer systems and surface gaps where your page is ignored, misquoted, or not trusted as a source.',
   },

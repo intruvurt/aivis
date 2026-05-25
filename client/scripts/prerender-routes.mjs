@@ -4036,6 +4036,17 @@ function prerenderHtml(route) {
   const enrichment = routeSpecificEnrichment[route.path];
   let html = baseHtml;
 
+  if (route.path === '/') {
+    // Preserve the Vite-built homepage HTML exactly as authored in client/index.html.
+    // The homepage is the source-of-truth page and should not be replaced by the
+    // generic prerender snapshot body or route metadata overrides.
+    const citeLedgerJson = citeLedgerScript(buildCiteLedgerBlock(canonicalUrl, route.title));
+    if (!html.includes('id="cite-ledger"')) {
+      html = html.replace('</head>', `${citeLedgerJson}\n  </head>`);
+    }
+    return html;
+  }
+
   if (route.path !== '/') {
     html = html.replace(
       /<script type="application\/ld\+json">(?:(?!<\/script>)[\s\S])*?"@id":\s*"https:\/\/aivis\.biz\/#homepage-article"(?:(?!<\/script>)[\s\S])*?<\/script>/,

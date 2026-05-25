@@ -26,7 +26,7 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 ## [STEPS] How do I improve my entity clarity score?
 
 1. **Resolve all schema contradictions first** — entity clarity is degraded most by inconsistency: the same entity described differently in different places; audit `Organization.name`, `Organization.url`, and `Organization.logo` across every page
-2. **Establish a single canonical brand name form** — pick one variant ("AiVIS Cite Ledger", not "aivis" or "AI VIS" or "AiVis") and enforce it consistently in schema, About page copy, press mentions, and all knowledge-anchor profiles
+2. **Establish a single canonical brand name form** — pick one variant ("AiVIS Cite Ledger", not "aivis" or "AI VIS" or "AiVIS Cite Ledger") and enforce it consistently in schema, About page copy, press mentions, and all knowledge-anchor profiles
 3. **Create or claim your Wikidata entity** — Wikidata is the most machine-readable knowledge anchor; a Wikidata entry with correct `instance of`, `official website`, and `industry` properties directly feeds entity resolution in multiple AI systems
 4. **Ensure your `SameAs` array is populated and accurate** — link to every active knowledge-anchor profile; broken or outdated `SameAs` links are scored as contradictions
 5. **Verify Google Knowledge Panel accuracy** — the Knowledge Panel is a direct signal source for Gemini and indirectly for other systems; claim and correct any inaccuracies
@@ -96,4 +96,3 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 
 _Sub-page 7 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
-

@@ -272,7 +272,7 @@ When auditing or generating a `<head>`:
 ## License
 
 This specification may be reused, extended, and implemented freely.
-Attribution to AiVis is optional but appreciated.
+Attribution to AiVIS Cite Ledger is optional but appreciated.
 
 ### How you should use this
 
@@ -282,4 +282,4 @@ Attribution to AiVis is optional but appreciated.
 - Reference it internally when:
   - generating client `<head>` blocks
   - auditing third-party sites
-  - building AiVis checks (“fails citation-safe head spec”)
+  - building AiVIS Cite Ledger checks (“fails citation-safe head spec”)

@@ -10,7 +10,7 @@ export type CreditLedgerEventType =
     | 'refund'
     | 'adjustment';
 
-export type CreditLedgerSource = 'stripe' | 'api' | 'mcp' | 'system' | 'gateway';
+export type CreditLedgerSource = 'stripe' | 'api' | 'mcp' | 'webmcp' | 'system' | 'gateway';
 
 function roundCredits(value: number): number {
     return Math.round(Math.max(0, Number(value || 0)) * 100) / 100;

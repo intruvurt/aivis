@@ -452,6 +452,8 @@ export const openrouterPrompt = async (
     );
   }
 
+  let effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
+
   try {
     const promptText =
       typeof promptTemplate === 'string'
@@ -495,7 +497,6 @@ export const openrouterPrompt = async (
     requestBody.plugins = Array.isArray(plugins) ? plugins : [];
     requestBody.tools = Array.isArray(tools) ? tools : [];
 
-    const effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
     const response = await axios.post(
       'https://openrouter.ai/api/v1/chat/completions',
       requestBody,
@@ -693,6 +694,8 @@ export const deepseekPrompt = async (
     );
   }
 
+  const effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
+
   try {
     const promptText = typeof promptTemplate === 'string' ? promptTemplate : promptTemplate;
 
@@ -718,7 +721,6 @@ export const deepseekPrompt = async (
       requestBody.response_format = { type: 'json_object' };
     }
 
-    const effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
     const response = await axios.post(DEEPSEEK_ENDPOINT, requestBody, {
       headers: {
         Authorization: `Bearer ${DEEPSEEK_API_KEY}`,

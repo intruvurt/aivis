@@ -304,14 +304,15 @@ function AnalyzeEntryRedirect() {
     return <AppBootLoader />;
   }
 
+  const scanTarget = `/app/scan${location.search}${location.hash}`;
+
   if (isAuthenticated || hasValidToken) {
-    return <Navigate to={`/app/scan${location.search}${location.hash}`} replace />;
+    return <Navigate to={scanTarget} replace />;
   }
 
-  const redirectTarget = `/app/scan${location.search}${location.hash}`;
   return (
     <Navigate
-      to={`/auth?mode=signup&redirect=${encodeURIComponent(redirectTarget)}`}
+      to={`/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`}
       replace
     />
   );

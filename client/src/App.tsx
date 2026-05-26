@@ -276,14 +276,12 @@ function AnalyzeEntryRedirect() {
   }
 
   const scanTarget = `/app/scan${search}${hash}`;
-  const authTarget = `/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`;
 
   console.info('[AnalyzeEntryRedirect Diagnostic] route hit', {
     isAuthenticated,
     search,
     hash,
     scanTarget,
-    authTarget,
     ts: new Date().toISOString(),
   });
 
@@ -295,11 +293,11 @@ function AnalyzeEntryRedirect() {
     return <Navigate to={scanTarget} replace />;
   }
 
-  console.info('[AnalyzeEntryRedirect Diagnostic] unauthenticated redirect', {
-    target: authTarget,
+  console.info('[AnalyzeEntryRedirect Diagnostic] unauthenticated render', {
+    target: '/analyze',
     ts: new Date().toISOString(),
   });
-  return <Navigate to={authTarget} replace />;
+  return <AnalyzePage />;
 }
 
 export default function App() {

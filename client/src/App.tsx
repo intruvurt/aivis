@@ -267,37 +267,20 @@ function LegacyAnalyzeRedirect() {
 }
 
 function AnalyzeEntryRedirect() {
-  const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const { search, hash } = useLocation();
-
-  if (!isHydrated) {
-    return <AppBootLoader />;
-  }
-
-  const scanTarget = `/app/scan${search}${hash}`;
-
-  console.info('[AnalyzeEntryRedirect Diagnostic] route hit', {
-    isAuthenticated,
-    search,
-    hash,
-    scanTarget,
-    ts: new Date().toISOString(),
-  });
+  const location = useLocation();
 
   if (isAuthenticated) {
-    console.info('[AnalyzeEntryRedirect Diagnostic] authenticated redirect', {
-      target: scanTarget,
-      ts: new Date().toISOString(),
-    });
-    return <Navigate to={scanTarget} replace />;
+    return <Navigate to={`/app/scan${location.search}${location.hash}`} replace />;
   }
 
-  console.info('[AnalyzeEntryRedirect Diagnostic] unauthenticated render', {
-    target: '/analyze',
-    ts: new Date().toISOString(),
-  });
-  return <AnalyzePage />;
+  const redirectTarget = `/app/scan${location.search}${location.hash}`;
+  return (
+    <Navigate
+      to={`/auth?mode=signup&redirect=${encodeURIComponent(redirectTarget)}`}
+      replace
+    />
+  );
 }
 
 export default function App() {

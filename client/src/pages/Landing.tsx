@@ -704,7 +704,7 @@ export default function Landing() {
             <Link to="/faq" className="pg-nav-link">
               FAQ
             </Link>
-            <Link to="/app/scan" className="pg-nav-cta">
+            <Link to="/analyze" className="pg-nav-cta">
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
                 <path
@@ -1024,7 +1024,7 @@ export default function Landing() {
           </div>
 
           <div className="tc mt-32">
-            <Link to="/app/scan" className="btn-p" style={{ display: 'inline-flex' }}>
+            <Link to="/analyze" className="btn-p" style={{ display: 'inline-flex' }}>
               Get Your Free Dimension Scores
               <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                 <path
@@ -1440,7 +1440,7 @@ export default function Landing() {
             <div className="f-col-title">Product</div>
             <ul className="f-links">
               <li>
-                <Link to="/app/scan" className="f-link">
+                <Link to="/analyze" className="f-link">
                   Run Free Audit
                 </Link>
               </li>

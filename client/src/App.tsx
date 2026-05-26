@@ -235,12 +235,17 @@ function TrailingSlashRedirect() {
 }
 
 function AuthRouteGate() {
+  const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const location = useLocation();
 
+  if (!isHydrated) {
+    return <AppBootLoader />;
+  }
+
   if (isAuthenticated) {
     const params = new URLSearchParams(location.search);
-    let redirect = params.get('redirect') || '/';
+    let redirect = params.get('redirect') || '/app/home';
     // Prevent open redirect: only allow relative paths (no protocol or //)
     if (redirect.includes('://') || redirect.startsWith('//')) {
       redirect = '/';
@@ -262,8 +267,13 @@ function LegacyAnalyzeRedirect() {
 }
 
 function AnalyzeEntryRedirect() {
+  const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { search, hash } = useLocation();
+
+  if (!isHydrated) {
+    return <AppBootLoader />;
+  }
 
   const scanTarget = `/app/scan${search}${hash}`;
   const authTarget = `/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`;

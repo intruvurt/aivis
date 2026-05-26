@@ -3286,39 +3286,47 @@
     </footer>
 
     <script>
-      // ── NAV scroll blur
-      const nav = document.getElementById('main-nav');
-      if (nav) {
-        window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 20), {
-          passive: true,
-        });
-      }
+      window.addEventListener('DOMContentLoaded', () => {
+        const byId = (id) => document.getElementById(id);
 
-      // ── Mobile nav toggle
-      const menuBtn = document.getElementById('nav-menu-btn');
-      const navLinks = document.getElementById('nav-links');
-      if (menuBtn && navLinks) {
-        menuBtn.addEventListener('click', () => {
-          const open = navLinks.classList.toggle('open');
-          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-      }
-
-      // ── FAQ accordion
-      document.querySelectorAll('.faq-q').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = btn.closest('.faq-item');
-          const wasOpen = item.classList.contains('open');
-          document.querySelectorAll('.faq-item').forEach((i) => {
-            i.classList.remove('open');
-            i.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+        // ── NAV scroll blur
+        const nav = byId('main-nav');
+        if (nav) {
+          window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 20), {
+            passive: true,
           });
-          if (!wasOpen) {
-            item.classList.add('open');
-            btn.setAttribute('aria-expanded', 'true');
-          }
+        }
+
+        // ── Mobile nav toggle
+        const menuBtn = byId('nav-menu-btn');
+        const navLinks = byId('nav-links');
+        if (menuBtn && navLinks) {
+          menuBtn.addEventListener('click', () => {
+            const open = navLinks.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+
+        // ── FAQ accordion
+        document.querySelectorAll('.faq-q').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = btn.closest('.faq-item');
+            if (!item) return;
+
+            const wasOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach((i) => {
+              i.classList.remove('open');
+              const trigger = i.querySelector('.faq-q');
+              if (trigger) {
+                trigger.setAttribute('aria-expanded', 'false');
+              }
+            });
+            if (!wasOpen) {
+              item.classList.add('open');
+              btn.setAttribute('aria-expanded', 'true');
+            }
+          });
         });
-      });
 
       // ── Hero audit card data
       const dimData = [
@@ -3413,6 +3421,7 @@
           if (e.key === 'Enter') runAudit();
         });
       }
+      });
     </script>
   </body>
 </html>

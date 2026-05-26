@@ -405,12 +405,7 @@ export default function AboutPage() {
             </FadeUp>
             <FadeUp delay={0.15}>
               <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
-                AiVIS Cite Ledger is <strong>AI Citation Observability Infrastructure</strong>. The
-                platform runs a deterministic three-stage workflow: <strong>Detect</strong> whether
-                answer engines can extract and cite your page, <strong>Verify</strong> extraction
-                readiness with consensus checks across models, and <strong>Remediate</strong> with
-                evidence-backed fix paths tied to verifiable on-page evidence. CITE LEDGER records
-                the proof trail. BRAG enforces reproducible grading.
+                AiVIS helps brands, founders, agencies, consultants, and teams understand how AI systems may interpret, cite, confuse, or overlook their website. Instead of only tracking rankings, keywords, or traffic, AiVIS audits citation readiness, entity clarity, source confidence, trust signals, and structured context so teams can take clear remediation steps with evidence-backed reports.
               </p>
             </FadeUp>
             <FadeUp delay={0.2}>
@@ -1006,7 +1001,7 @@ export default function AboutPage() {
                   Public operating brief
                 </p>
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-                  What this company page needs to prove in the answer-engine era
+                  What this company page needs to prove in the AI visibility era
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-white/58">
                   These sections explain why AiVIS Cite Ledger exists, how the product team keeps

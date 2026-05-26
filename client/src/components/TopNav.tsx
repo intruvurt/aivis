@@ -35,7 +35,8 @@ import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import useFeatureStatus from '../hooks/useFeatureStatus';
 import useNotifications, { getNotificationDestination } from '../hooks/useNotifications';
-import { TIER_LIMITS, meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 import WhatsNewPanel from './WhatsNewPanel';
 import LanguageSwitcher from './LanguageSwitcher';
 import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons';
@@ -568,9 +569,9 @@ export default function TopNav() {
   const initials = getIdentityInitials(user);
   const hasSession = isAuthenticated || !!token;
   const tierKey = uiTierFromCanonical(user?.tier || 'observer');
-  const tierLimits = TIER_LIMITS[tierKey] || TIER_LIMITS.observer;
+  const tierLimits = getClientTierLimits(tierKey);
   const monthlyScanTotal = Number(
-    featureStatus?.usage?.monthlyLimit ?? tierLimits.scansPerMonth ?? 0
+    featureStatus?.usage?.monthlyLimit ?? tierLimits.auditsPerMonth ?? 0
   );
   const scansUsed = Math.max(0, Number(featureStatus?.usage?.usedThisMonth ?? 0));
   const scansRemaining = Math.max(

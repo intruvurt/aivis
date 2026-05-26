@@ -19,7 +19,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import { useAnalysisStore } from '../stores/analysisStore';
-import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
+import { uiTierFromCanonical } from '@shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 import useNotifications from '../hooks/useNotifications';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
 import useGlobalSearch, {
@@ -98,7 +99,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
   useEffect(() => {
     if (auditsFetched.current) return;
     const effectiveTier = uiTierFromCanonical(user?.tier || 'observer');
-    if (!TIER_LIMITS[effectiveTier].hasReportHistory) return;
+    if (!getClientTierLimits(effectiveTier).scoreHistory) return;
     auditsFetched.current = true;
     apiFetch('/api/audits?limit=100')
       .then((r) => (r.ok ? r.json() : Promise.reject()))

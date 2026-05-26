@@ -1,6 +1,7 @@
 import type { CanonicalTier } from '../../../shared/types';
 
-export type AiVISTier = CanonicalTier;
+export type AiVisTier = CanonicalTier;
+export type AiVISTier = AiVisTier;
 
 export type TierLimitView = {
   label: string;
@@ -12,7 +13,7 @@ export type TierLimitView = {
   remediation: 'none' | 'guided' | 'advanced' | 'done-with-you';
 };
 
-export const CLIENT_TIER_LIMITS: Record<AiVISTier, TierLimitView> = {
+export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   observer: {
     label: 'Observer',
     auditsPerMonth: 1,
@@ -69,15 +70,15 @@ export const CLIENT_TIER_LIMITS: Record<AiVISTier, TierLimitView> = {
   },
 };
 
-export function getClientTierLimits(tier: AiVISTier | string | null | undefined): TierLimitView {
+export function getClientTierLimits(tier: AiVisTier | string | null | undefined): TierLimitView {
   if (!tier || !(tier in CLIENT_TIER_LIMITS)) {
     return CLIENT_TIER_LIMITS.observer;
   }
 
-  return CLIENT_TIER_LIMITS[tier as AiVISTier];
+  return CLIENT_TIER_LIMITS[tier as AiVisTier];
 }
 
-export function getTierLabel(tier: AiVISTier | string | null | undefined): string {
+export function getTierLabel(tier: AiVisTier | string | null | undefined): string {
   return getClientTierLimits(tier).label;
 }
 

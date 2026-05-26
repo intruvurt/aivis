@@ -641,32 +641,51 @@ export default {
     try {
       requireEnv(env);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Invalid worker configuration";
-      return Response.json({ ok: false, error: message }, { status: 500 });
-    }
-
-    const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/health") {
-      return Response.json({
-        ok: true,
-        worker: "visibility-worker",
-        version: "2.0.0",
-        features: ["drift_detection", "brag_confidence", "dataset_visibility_probe", "api_reporting"],
-        input_stream: streamKey(env),
-        output_stream: outputStreamKey(env)
+      const message = err instanceof Error ? err.message : 'Invalid worker configuration';
+      return new Response(JSON.stringify({ ok: false, error: message }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    if (request.method === "POST" && url.pathname === "/run") {
+    const url = new URL(request.url);
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Service-Key',
+        },
+      });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/health') {
+      return new Response(JSON.stringify({
+        ok: true,
+        worker: 'visibility-worker',
+        version: '2.0.0',
+        features: ['drift_detection', 'brag_confidence', 'dataset_visibility_probe', 'api_reporting'],
+        input_stream: streamKey(env),
+        output_stream: outputStreamKey(env),
+      }), { headers: { 'Content-Type': 'application/json' } });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/run') {
       try {
-        return Response.json({ ok: true, ...(await runCycle(env)) });
+        return new Response(JSON.stringify({ ok: true, ...(await runCycle(env)) }), {
+          headers: { 'Content-Type': 'application/json' },
+        });
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Unknown error";
-        return Response.json({ ok: false, error: message }, { status: 500 });
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        return new Response(JSON.stringify({ ok: false, error: message }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
       }
     }
 
-    return new Response("Not found", { status: 404 });
+    return new Response('Not found', { status: 404 });
   },
 
   async scheduled(

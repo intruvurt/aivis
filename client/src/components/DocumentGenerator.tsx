@@ -14,11 +14,11 @@ import {
   getAnalysisExecutionClass,
   type AnalysisExecutionClass,
   type AnalysisResponse,
-  TIER_LIMITS,
   uiTierFromCanonical,
   type CanonicalTier,
 } from '@shared/types';
 import { useAuthStore } from '../stores/authStore';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 import { API_URL } from '../config';
 import { apiFetch } from '../utils/api';
 
@@ -915,7 +915,7 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
   // Fetch branding for Signal+ users (Signal, Score Fix)
   useEffect(() => {
     const canUseBranding =
-      TIER_LIMITS[(user?.tier as CanonicalTier) || 'observer']?.hasWhiteLabel === true;
+      getClientTierLimits((user?.tier as CanonicalTier) || 'observer').remediation !== 'none';
     if (!canUseBranding || !token) return;
     apiFetch(`/api/features/branding`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
@@ -987,7 +987,7 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
     try {
       const base = (API_URL || '').replace(/\/+$/, '');
       const canUseBrandedExport = Boolean(
-        branding && TIER_LIMITS[(user?.tier as CanonicalTier) || 'observer']?.hasWhiteLabel && token
+        branding && getClientTierLimits((user?.tier as CanonicalTier) || 'observer').remediation !== 'none' && token
       );
       let approvedBranding = branding;
 
@@ -1053,7 +1053,7 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
   const tierKey = uiTierFromCanonical(
     ((user?.tier as CanonicalTier) || 'observer') as CanonicalTier
   );
-  const hasExports = TIER_LIMITS[tierKey]?.hasExports !== false;
+  const hasExports = getClientTierLimits(tierKey).reports !== 0;
 
   if (!hasExports) {
     return (

@@ -161,9 +161,9 @@ const scoreModel = [
 const SITE_URL = 'https://aivis.biz';
 const PAGE_URL = `${SITE_URL}/score-fix`;
 const PAGE_TITLE =
-  'Score Fix | AiVIS Cite Ledger — 24/7 Evidence Repair for Multi-Site AI Visibility';
+  'Fix audit gaps in your GitHub repo | AiVIS ScoreFix';
 const PAGE_DESCRIPTION =
-  'Score Fix is the 24/7 evidence repair layer for agencies, multi-site operators, and teams that need continuous Brand Integrity and Protection. It monitors citation decay, entity drift, and schema breaks, then generates evidence-linked GitHub PRs to close the gap.';
+  'Connect a repository so ScoreFix can find the files behind your visibility gaps and prepare reviewable pull requests.';
 const OG_IMAGE = `${SITE_URL}/og/aivis-score-fix.jpg`;
 
 const scoreFixFaqEntities = faq.map((item) => ({

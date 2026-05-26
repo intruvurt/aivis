@@ -601,9 +601,7 @@ export default function PublicReportPage() {
                 </span>
               </p>
               <p className="text-xs text-white/45">
-                Disclosure: This report models citation probability and answer-engine interpretation
-                behavior. It does not directly access private ranking or citation systems in
-                ChatGPT, Perplexity, Claude, Gemini, or Google AI Overviews.
+                This report summarizes an AiVIS audit for the listed URL. Scores are directional and evidence-based, not a guarantee of placement in any AI answer system.
               </p>
             </div>
           ) : (

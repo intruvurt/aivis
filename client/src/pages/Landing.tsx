@@ -6,13 +6,19 @@ import { usePageMeta } from '../hooks/usePageMeta';
    DATA
 ───────────────────────────────────────────── */
 const DIM_DATA = [
-  { name: 'Schema & Structured Data', score: 'D', pct: 18, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
-  { name: 'Content Depth',            score: 'B', pct: 72, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
-  { name: 'Technical Trust',          score: 'C', pct: 55, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
-  { name: 'Meta & Open Graph',        score: 'A', pct: 88, color: '#10b981', bg: 'rgba(16,185,129,0.14)' },
-  { name: 'AI Readability',           score: 'D', pct: 22, color: '#ef4444', bg: 'rgba(239,68,68,0.14)' },
-  { name: 'Heading Structure',        score: 'C', pct: 48, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
-  { name: 'Security & Trust',         score: 'B', pct: 68, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
+  {
+    name: 'Schema & Structured Data',
+    score: 'D',
+    pct: 18,
+    color: '#06b6d4',
+    bg: 'rgba(6,182,212,0.14)',
+  },
+  { name: 'Content Depth', score: 'B', pct: 72, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
+  { name: 'Technical Trust', score: 'C', pct: 55, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
+  { name: 'Meta & Open Graph', score: 'A', pct: 88, color: '#10b981', bg: 'rgba(16,185,129,0.14)' },
+  { name: 'AI Readability', score: 'D', pct: 22, color: '#ef4444', bg: 'rgba(239,68,68,0.14)' },
+  { name: 'Heading Structure', score: 'C', pct: 48, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
+  { name: 'Security & Trust', score: 'B', pct: 68, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
 ];
 
 const SCORE_TARGET = 54;
@@ -20,83 +26,234 @@ const CIRC = 2 * Math.PI * 33; // ≈207
 
 type DimGrade = 'A' | 'B' | 'C' | 'D';
 const gradeColor: Record<DimGrade, string> = {
-  A: '#10b981', B: '#06b6d4', C: '#f59e0b', D: '#ef4444',
+  A: '#10b981',
+  B: '#06b6d4',
+  C: '#f59e0b',
+  D: '#ef4444',
 };
 
 const DIMS = [
-  { color:'#06b6d4', icon:'🗂️', wt:'20% weight', name:'Schema & Structured Data', desc:"JSON-LD coverage, schema type accuracy, and entity linkage. The most commonly broken signal — and the one with the highest citation impact. Missing or malformed schema is reason number one AI skips your page.", bar:100 },
-  { color:'#10b981', icon:'📝', wt:'18% weight', name:'Content Depth',            desc:'Word count, topical coverage, answer density, and cite-worthiness signals. AI models synthesize from pages that genuinely answer questions — not pages that gesture at them in 200 words.', bar:90 },
-  { color:'#f59e0b', icon:'🔒', wt:'15% weight', name:'Technical Trust',          desc:"HTTPS enforcement, crawlability, robots.txt integrity, and speed signals. If a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.", bar:75 },
-  { color:'#3b82f6', icon:'🏷️', wt:'15% weight', name:'Meta Tags & Open Graph',   desc:"Title accuracy, description quality, OG completeness, and canonical correctness. These signals shape how AI models identify and attribute a source before they ever read the body of your page.", bar:75 },
-  { color:'#8b5cf6', icon:'🤖', wt:'12% weight', name:'AI Readability',           desc:"llms.txt presence, machine-readable formatting, semantic clarity, and extraction surface. The emerging standard for declaring how AI systems should access your content — most sites don't have it.", bar:60 },
-  { color:'#f43f5e', icon:'📐', wt:'10% weight', name:'Heading Structure',        desc:'H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity. AI models parse headings to map your content — broken hierarchy means broken retrieval, full stop.', bar:50 },
-  { color:'#14b8a6', icon:'🛡️', wt:'10% weight', name:'Security & Trust Signals', desc:'Security headers, DNSSEC, and entity verification signals. Citation engines weight source credibility — these are the background checks they run before deciding whether to cite you at all.', bar:50 },
+  {
+    color: '#06b6d4',
+    icon: '🗂️',
+    wt: '20% weight',
+    name: 'Schema & Structured Data',
+    desc: 'JSON-LD coverage, schema type accuracy, and entity linkage. The most commonly broken signal — and the one with the highest citation impact. Missing or malformed schema is reason number one AI skips your page.',
+    bar: 100,
+  },
+  {
+    color: '#10b981',
+    icon: '📝',
+    wt: '18% weight',
+    name: 'Content Depth',
+    desc: 'Word count, topical coverage, answer density, and cite-worthiness signals. AI models synthesize from pages that genuinely answer questions — not pages that gesture at them in 200 words.',
+    bar: 90,
+  },
+  {
+    color: '#f59e0b',
+    icon: '🔒',
+    wt: '15% weight',
+    name: 'Technical Trust',
+    desc: "HTTPS enforcement, crawlability, robots.txt integrity, and speed signals. If a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.",
+    bar: 75,
+  },
+  {
+    color: '#3b82f6',
+    icon: '🏷️',
+    wt: '15% weight',
+    name: 'Meta Tags & Open Graph',
+    desc: 'Title accuracy, description quality, OG completeness, and canonical correctness. These signals shape how AI models identify and attribute a source before they ever read the body of your page.',
+    bar: 75,
+  },
+  {
+    color: '#8b5cf6',
+    icon: '🤖',
+    wt: '12% weight',
+    name: 'AI Readability',
+    desc: "llms.txt presence, machine-readable formatting, semantic clarity, and extraction surface. The emerging standard for declaring how AI systems should access your content — most sites don't have it.",
+    bar: 60,
+  },
+  {
+    color: '#f43f5e',
+    icon: '📐',
+    wt: '10% weight',
+    name: 'Heading Structure',
+    desc: 'H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity. AI models parse headings to map your content — broken hierarchy means broken retrieval, full stop.',
+    bar: 50,
+  },
+  {
+    color: '#14b8a6',
+    icon: '🛡️',
+    wt: '10% weight',
+    name: 'Security & Trust Signals',
+    desc: 'Security headers, DNSSEC, and entity verification signals. Citation engines weight source credibility — these are the background checks they run before deciding whether to cite you at all.',
+    bar: 50,
+  },
 ];
 
 const BRAG = [
-  { char:'B', word:'Based',     desc:'Every finding is based on real, crawl-observable evidence from your live page. Nothing is assumed. Nothing is synthesized from thin air.' },
-  { char:'R', word:'Retrieval', desc:'The audit focuses entirely on citation retrieval — the specific chain of signals that determines whether an AI model includes your content in its generated answer.' },
-  { char:'A', word:'Auditable', desc:'Every finding links to a traceable evidence ID — a specific heading, schema block, meta tag, or content section you can open and verify yourself, right now.' },
-  { char:'G', word:'Grading',   desc:"Findings are graded A–D by citation impact. If a dimension grades C or lower, it's suppressing your citation probability. Fix the D's first — they're the loudest silence." },
+  {
+    char: 'B',
+    word: 'Based',
+    desc: 'Every finding is based on real, crawl-observable evidence from your live page. Nothing is assumed. Nothing is synthesized from thin air.',
+  },
+  {
+    char: 'R',
+    word: 'Retrieval',
+    desc: 'The audit focuses entirely on citation retrieval — the specific chain of signals that determines whether an AI model includes your content in its generated answer.',
+  },
+  {
+    char: 'A',
+    word: 'Auditable',
+    desc: 'Every finding links to a traceable evidence ID — a specific heading, schema block, meta tag, or content section you can open and verify yourself, right now.',
+  },
+  {
+    char: 'G',
+    word: 'Grading',
+    desc: "Findings are graded A–D by citation impact. If a dimension grades C or lower, it's suppressing your citation probability. Fix the D's first — they're the loudest silence.",
+  },
 ];
 
 const EVIDENCE = [
-  { id:'BRAG-SC-001', finding:'Organization schema present — legalName, @id, and sameAs populated and anchored', grade:'A' as DimGrade },
-  { id:'BRAG-CD-007', finding:'Content depth below citation threshold — 412 words on primary landing page', grade:'C' as DimGrade },
-  { id:'BRAG-HS-003', finding:'Multiple H1 tags detected — AI outline parsing will fail or produce garbage output', grade:'D' as DimGrade },
-  { id:'BRAG-AR-002', finding:'No llms.txt found — AI agents have no declared access permissions for this domain', grade:'D' as DimGrade },
-  { id:'BRAG-MT-004', finding:'Canonical tag present and self-referencing correctly — no ambiguity for attribution', grade:'A' as DimGrade },
-  { id:'BRAG-TT-011', finding:'HTTPS enforced, HSTS header confirmed — technical trust baseline passes', grade:'B' as DimGrade },
+  {
+    id: 'BRAG-SC-001',
+    finding: 'Organization schema present — legalName, @id, and sameAs populated and anchored',
+    grade: 'A' as DimGrade,
+  },
+  {
+    id: 'BRAG-CD-007',
+    finding: 'Content depth below citation threshold — 412 words on primary landing page',
+    grade: 'C' as DimGrade,
+  },
+  {
+    id: 'BRAG-HS-003',
+    finding: 'Multiple H1 tags detected — AI outline parsing will fail or produce garbage output',
+    grade: 'D' as DimGrade,
+  },
+  {
+    id: 'BRAG-AR-002',
+    finding: 'No llms.txt found — AI agents have no declared access permissions for this domain',
+    grade: 'D' as DimGrade,
+  },
+  {
+    id: 'BRAG-MT-004',
+    finding: 'Canonical tag present and self-referencing correctly — no ambiguity for attribution',
+    grade: 'A' as DimGrade,
+  },
+  {
+    id: 'BRAG-TT-011',
+    finding: 'HTTPS enforced, HSTS header confirmed — technical trust baseline passes',
+    grade: 'B' as DimGrade,
+  },
 ];
 
 const FAQS = [
-  { q:'What exactly is AiVIS Cite Ledger?',
-    a:'AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system. It measures how AI models — ChatGPT, Perplexity, Claude, and Google AI — interpret, trust, and cite your web content. The result is a 0–100 CITE LEDGER score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes.' },
-  { q:'How is this different from Semrush, Ahrefs, or Clearscope?',
-    a:'Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS Cite Ledger audits citation readiness — the specific signals that determine whether AI answer engines retrieve and cite your content. A page can rank #1 on Google and be completely invisible to AI answer synthesis.' },
-  { q:'What is BRAG and how does it make findings trustworthy?',
-    a:'BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page — a specific heading, schema block, meta tag, or content section — each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes.' },
-  { q:'Is the free tier genuinely useful, or just a teaser?',
-    a:'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades — so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. One audit per month, no credit card.' },
-  { q:"My sitemap isn't showing correctly in GSC or Bing. Can AiVIS help?",
-    a:'AiVIS audits the Technical Trust dimension, which includes crawlability, robots.txt integrity, and canonical accuracy — all of which affect sitemap indexing and explain discrepancies between GSC and Bing. The Robots Checker tool surfaces conflicts that block both traditional crawlers and AI agents.' },
+  {
+    q: 'What exactly is AiVIS Cite Ledger?',
+    a: 'AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system. It measures how AI models — ChatGPT, Perplexity, Claude, and Google AI — interpret, trust, and cite your web content. The result is a 0–100 CITE LEDGER score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes.',
+  },
+  {
+    q: 'How is this different from Semrush, Ahrefs, or Clearscope?',
+    a: 'Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS Cite Ledger audits citation readiness — the specific signals that determine whether AI answer engines retrieve and cite your content. A page can rank #1 on Google and be completely invisible to AI answer synthesis.',
+  },
+  {
+    q: 'What is BRAG and how does it make findings trustworthy?',
+    a: 'BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page — a specific heading, schema block, meta tag, or content section — each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes.',
+  },
+  {
+    q: 'Is the free tier genuinely useful, or just a teaser?',
+    a: 'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades — so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. One audit per month, no credit card.',
+  },
+  {
+    q: "My sitemap isn't showing correctly in GSC or Bing. Can AiVIS help?",
+    a: 'AiVIS audits the Technical Trust dimension, which includes crawlability, robots.txt integrity, and canonical accuracy — all of which affect sitemap indexing and explain discrepancies between GSC and Bing. The Robots Checker tool surfaces conflicts that block both traditional crawlers and AI agents.',
+  },
 ];
 
 const PRICING = [
   {
-    name:'Observer', price:'0', period:'/mo', featured:false,
-    desc:'Full dimension scoring with no card required. The clearest free tier in AI citation tooling.',
-    feats:['1 audit per month','All 7 dimension scores','Composite CITE LEDGER score'],
-    misses:['BRAG evidence IDs','Competitor analysis','Prioritized fix packs'],
-    cta:'Start Free — No Card', plan:'observer', ghost:true,
+    name: 'Observer',
+    price: '0',
+    period: '/mo',
+    featured: false,
+    desc: 'Full dimension scoring with no card required. The clearest free tier in AI citation tooling.',
+    feats: ['1 audit per month', 'All 7 dimension scores', 'Composite CITE LEDGER score'],
+    misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
+    cta: 'Start Free — No Card',
+    plan: 'observer',
+    ghost: true,
   },
   {
-    name:'Starter', price:'15', period:'/mo', featured:false,
-    desc:'For founders and solo operators who need the evidence behind the score, not just the number.',
-    feats:['5 audits per month','Full BRAG evidence IDs','Priority-ranked findings','Fix recommendations'],
-    misses:['Multi-model validation','GitHub PR generation'],
-    cta:'Get Starter', plan:'starter', ghost:true,
+    name: 'Starter',
+    price: '15',
+    period: '/mo',
+    featured: false,
+    desc: 'For founders and solo operators who need the evidence behind the score, not just the number.',
+    feats: [
+      '5 audits per month',
+      'Full BRAG evidence IDs',
+      'Priority-ranked findings',
+      'Fix recommendations',
+    ],
+    misses: ['Multi-model validation', 'GitHub PR generation'],
+    cta: 'Get Starter',
+    plan: 'starter',
+    ghost: true,
   },
   {
-    name:'Alignment', price:'49', period:'/mo', featured:true,
-    desc:'For teams that need to see what competitors are doing right — and what you\'re doing wrong.',
-    feats:['20 audits per month','Full BRAG evidence IDs','Competitor retrieval analysis','Historical score tracking','Priority fix packs'],
-    misses:['Triple-Check consensus'],
-    cta:'Get Alignment', plan:'alignment', ghost:false,
+    name: 'Alignment',
+    price: '49',
+    period: '/mo',
+    featured: true,
+    desc: "For teams that need to see what competitors are doing right — and what you're doing wrong.",
+    feats: [
+      '20 audits per month',
+      'Full BRAG evidence IDs',
+      'Competitor retrieval analysis',
+      'Historical score tracking',
+      'Priority fix packs',
+    ],
+    misses: ['Triple-Check consensus'],
+    cta: 'Get Alignment',
+    plan: 'alignment',
+    ghost: false,
   },
   {
-    name:'Signal', price:'149', period:'/mo', featured:false,
-    desc:'Multi-model Triple-Check consensus. For agencies who can\'t afford single-model opinions.',
-    feats:['Unlimited audits','Full Triple-Check (3 models)','Multi-model consensus','White-label reports','API access'],
-    misses:['GitHub PR generation'],
-    cta:'Get Signal', plan:'signal', ghost:true,
+    name: 'Signal',
+    price: '149',
+    period: '/mo',
+    featured: false,
+    desc: "Multi-model Triple-Check consensus. For agencies who can't afford single-model opinions.",
+    feats: [
+      'Unlimited audits',
+      'Full Triple-Check (3 models)',
+      'Multi-model consensus',
+      'White-label reports',
+      'API access',
+    ],
+    misses: ['GitHub PR generation'],
+    cta: 'Get Signal',
+    plan: 'signal',
+    ghost: true,
   },
   {
-    name:'Score Fix', price:'299', period:' one-time', featured:false,
-    desc:'Full remediation. Evidence-backed fixes built and shipped to your GitHub repo.',
-    feats:['Single-URL deep audit','Full Triple-Check pipeline','GitHub Autofix PR','Schema patch files','Priority support','30-day re-audit included'],
-    misses:[],
-    cta:'Get Score Fix', plan:'scorefix', ghost:true,
+    name: 'Score Fix',
+    price: '299',
+    period: ' one-time',
+    featured: false,
+    desc: 'Full remediation. Evidence-backed fixes built and shipped to your GitHub repo.',
+    feats: [
+      'Single-URL deep audit',
+      'Full Triple-Check pipeline',
+      'GitHub Autofix PR',
+      'Schema patch files',
+      'Priority support',
+      '30-day re-audit included',
+    ],
+    misses: [],
+    cta: 'Get Score Fix',
+    plan: 'scorefix',
+    ghost: true,
   },
 ];
 
@@ -104,18 +261,18 @@ const PRICING = [
    COMPONENT
 ───────────────────────────────────────────── */
 export default function Landing() {
-  const location  = useLocation();
-  const navigate  = useNavigate();
-  const [siteUrl, setSiteUrl]           = useState('');
-  const [ctaUrl,  setCtaUrl]            = useState('');
-  const [navOpen, setNavOpen]           = useState(false);
-  const [scrolled, setScrolled]         = useState(false);
-  const [openFaq,  setOpenFaq]          = useState<number | null>(null);
-  const [scoreNum, setScoreNum]         = useState(0);
-  const [ringOffset, setRingOffset]     = useState(CIRC);
-  const [barWidths, setBarWidths]       = useState<number[]>(DIM_DATA.map(() => 0));
-  const [dimAnim,  setDimAnim]          = useState<boolean[]>(DIMS.map(() => false));
-  const [fiVis,    setFiVis]            = useState<Record<string, boolean>>({});
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [siteUrl, setSiteUrl] = useState('');
+  const [ctaUrl, setCtaUrl] = useState('');
+  const [navOpen, setNavOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [scoreNum, setScoreNum] = useState(0);
+  const [ringOffset, setRingOffset] = useState(CIRC);
+  const [barWidths, setBarWidths] = useState<number[]>(DIM_DATA.map(() => 0));
+  const [dimAnim, setDimAnim] = useState<boolean[]>(DIMS.map(() => false));
+  const [fiVis, setFiVis] = useState<Record<string, boolean>>({});
   const scoreStarted = useRef(false);
 
   usePageMeta({
@@ -138,48 +295,61 @@ export default function Landing() {
     if (scoreStarted.current) return;
     scoreStarted.current = true;
     const dur = 1700;
-    const t0  = performance.now();
+    const t0 = performance.now();
     function step(now: number) {
       const p = Math.min((now - t0) / dur, 1);
       const e = 1 - Math.pow(1 - p, 3);
       setScoreNum(Math.round(e * SCORE_TARGET));
-      setRingOffset(CIRC - CIRC * (e * SCORE_TARGET / 100));
+      setRingOffset(CIRC - CIRC * ((e * SCORE_TARGET) / 100));
       if (p < 1) requestAnimationFrame(step);
     }
     const raf = setTimeout(() => requestAnimationFrame(step), 900);
-    const bars = setTimeout(() => setBarWidths(DIM_DATA.map(d => d.pct)), 1250);
-    return () => { clearTimeout(raf); clearTimeout(bars); };
+    const bars = setTimeout(() => setBarWidths(DIM_DATA.map((d) => d.pct)), 1250);
+    return () => {
+      clearTimeout(raf);
+      clearTimeout(bars);
+    };
   }, []);
 
   /* intersection observer for .fi fade-in elements */
   useEffect(() => {
     const targets = document.querySelectorAll<HTMLElement>('[data-fi]');
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          const id = (e.target as HTMLElement).dataset.fi!;
-          setFiVis(prev => ({ ...prev, [id]: true }));
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
-    targets.forEach(el => io.observe(el));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const id = (e.target as HTMLElement).dataset.fi!;
+            setFiVis((prev) => ({ ...prev, [id]: true }));
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+    );
+    targets.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
   /* intersection observer for dimension card bars */
   useEffect(() => {
     const cards = document.querySelectorAll<HTMLElement>('[data-dim-card]');
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          const i = parseInt((e.target as HTMLElement).dataset.dimCard!, 10);
-          setDimAnim(prev => { const n = [...prev]; n[i] = true; return n; });
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.2 });
-    cards.forEach(el => io.observe(el));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const i = parseInt((e.target as HTMLElement).dataset.dimCard!, 10);
+            setDimAnim((prev) => {
+              const n = [...prev];
+              n[i] = true;
+              return n;
+            });
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    cards.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
@@ -482,20 +652,40 @@ export default function Landing() {
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
             <img src="/aivis-logo.png" alt="AiVIS" className="pg-logo-img" width={30} height={30} />
-            <span className="pg-logo-text">AiVIS <span>Cite Ledger</span></span>
+            <span className="pg-logo-text">
+              AiVIS <span>Cite Ledger</span>
+            </span>
           </Link>
 
           <div className={`pg-nav-links${navOpen ? ' open' : ''}`} id="pg-nav-links">
-            <Link to="/methodology"         className="pg-nav-link">Methodology</Link>
-            <Link to="/guide"               className="pg-nav-link">Guide</Link>
-            <Link to="/pricing"             className="pg-nav-link">Pricing</Link>
-            <Link to="/compare"             className="pg-nav-link">Compare</Link>
-            <Link to="/blogs"               className="pg-nav-link">Blog</Link>
-            <Link to="/faq"                 className="pg-nav-link">FAQ</Link>
-            <Link to="/analyze"             className="pg-nav-cta">
+            <Link to="/methodology" className="pg-nav-link">
+              Methodology
+            </Link>
+            <Link to="/guide" className="pg-nav-link">
+              Guide
+            </Link>
+            <Link to="/pricing" className="pg-nav-link">
+              Pricing
+            </Link>
+            <Link to="/compare" className="pg-nav-link">
+              Compare
+            </Link>
+            <Link to="/blogs" className="pg-nav-link">
+              Blog
+            </Link>
+            <Link to="/faq" className="pg-nav-link">
+              FAQ
+            </Link>
+            <Link to="/analyze" className="pg-nav-cta">
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                <path d="M2 5.5h7M6.5 3l2.5 2.5L6.5 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path
+                  d="M2 5.5h7M6.5 3l2.5 2.5L6.5 8"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </Link>
           </div>
@@ -504,10 +694,15 @@ export default function Landing() {
             className="pg-menu-btn"
             aria-label="Toggle navigation"
             aria-expanded={navOpen}
-            onClick={() => setNavOpen(v => !v)}
+            onClick={() => setNavOpen((v) => !v)}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              <path
+                d="M2 4h12M2 8h12M2 12h12"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </div>
@@ -530,27 +725,46 @@ export default function Landing() {
             </div>
 
             <h1 className="pg-h1">
-              AI Answer Engines<br />Can't Cite What They<br />
+              AI Answer Engines
+              <br />
+              Can't Cite What They
+              <br />
               <span className="ac-cyan ubar">Can't Parse.</span>
             </h1>
 
             <p className="hero-sub">
-              Your page ranks on Google. But <strong>ChatGPT, Perplexity, and Claude</strong> are synthesizing answers from someone else's content — because your signals break at the machine layer. AiVIS shows you exactly where, and what to fix first.
+              Your page ranks on Google. But <strong>ChatGPT, Perplexity, and Claude</strong> are
+              synthesizing answers from someone else's content — because your signals break at the
+              machine layer. AiVIS shows you exactly where, and what to fix first.
             </p>
 
-            <form className="hero-actions" onSubmit={handleHeroSubmit} style={{ display: 'flex', flexWrap: 'wrap', gap: 11, marginBottom: 44 }}>
+            <form
+              className="hero-actions"
+              onSubmit={handleHeroSubmit}
+              style={{ display: 'flex', flexWrap: 'wrap', gap: 11, marginBottom: 44 }}
+            >
               <button type="submit" className="btn-p">
                 Run Your Free Audit
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
-                  <path d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path
+                    d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </button>
-              <Link to="/methodology" className="btn-g">See the Methodology</Link>
+              <Link to="/methodology" className="btn-g">
+                See the Methodology
+              </Link>
             </form>
 
             <div className="hero-chips">
-              {['ChatGPT','Perplexity','Claude','Google AI'].map(e => (
-                <span key={e} className="e-chip">{e}</span>
+              {['ChatGPT', 'Perplexity', 'Claude', 'Google AI'].map((e) => (
+                <span key={e} className="e-chip">
+                  {e}
+                </span>
               ))}
               <span className="hero-note">· Free · No card · 60 seconds</span>
             </div>
@@ -561,9 +775,9 @@ export default function Landing() {
             <div className="ac">
               <div className="ac-hd">
                 <div className="ac-dots">
-                  <div className="ac-dot" style={{ background: '#ef4444', opacity: .6 }} />
-                  <div className="ac-dot" style={{ background: '#f59e0b', opacity: .6 }} />
-                  <div className="ac-dot" style={{ background: '#10b981', opacity: .6 }} />
+                  <div className="ac-dot" style={{ background: '#ef4444', opacity: 0.6 }} />
+                  <div className="ac-dot" style={{ background: '#f59e0b', opacity: 0.6 }} />
+                  <div className="ac-dot" style={{ background: '#10b981', opacity: 0.6 }} />
                 </div>
                 <div className="ac-url-bar">yoursite.com — CITE LEDGER Audit</div>
               </div>
@@ -571,23 +785,34 @@ export default function Landing() {
                 <div className="ac-score-row">
                   <div className="ac-ring-wrap">
                     <svg viewBox="0 0 76 76" width="76" height="76">
-                      <circle style={{ fill: 'none', stroke: 'rgba(255,255,255,0.06)', strokeWidth: 5 }} cx="38" cy="38" r="33" />
+                      <circle
+                        style={{ fill: 'none', stroke: 'rgba(255,255,255,0.06)', strokeWidth: 5 }}
+                        cx="38"
+                        cy="38"
+                        r="33"
+                      />
                       <circle
                         style={{
-                          fill: 'none', stroke: '#f59e0b', strokeWidth: 5,
+                          fill: 'none',
+                          stroke: '#f59e0b',
+                          strokeWidth: 5,
                           strokeLinecap: 'round',
                           strokeDasharray: CIRC,
                           strokeDashoffset: ringOffset,
                           transition: 'stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)',
                         }}
-                        cx="38" cy="38" r="33"
+                        cx="38"
+                        cy="38"
+                        r="33"
                       />
                     </svg>
                     <div className="ac-num">{scoreNum}</div>
                   </div>
                   <div>
                     <div className="ac-lbl">CITE LEDGER Score</div>
-                    <div className="ac-grade-line">Readiness: <span style={{ color: '#f59e0b' }}>Moderate</span></div>
+                    <div className="ac-grade-line">
+                      Readiness: <span style={{ color: '#f59e0b' }}>Moderate</span>
+                    </div>
                     <div className="ac-note-line">3 critical · 5 high priority</div>
                   </div>
                 </div>
@@ -595,9 +820,20 @@ export default function Landing() {
                 {DIM_DATA.map((d, i) => (
                   <div key={d.name} className="ac-dim-row">
                     <span className="ac-dim-name">{d.name}</span>
-                    <span className="ac-dim-score" style={{ color: gradeColor[d.score as DimGrade] }}>{d.score}</span>
+                    <span
+                      className="ac-dim-score"
+                      style={{ color: gradeColor[d.score as DimGrade] }}
+                    >
+                      {d.score}
+                    </span>
                     <div className="ac-dim-bar-wrap">
-                      <div className="ac-dim-bar" style={{ width: `${barWidths[i]}%`, background: gradeColor[d.score as DimGrade] }} />
+                      <div
+                        className="ac-dim-bar"
+                        style={{
+                          width: `${barWidths[i]}%`,
+                          background: gradeColor[d.score as DimGrade],
+                        }}
+                      />
                     </div>
                   </div>
                 ))}
@@ -614,19 +850,27 @@ export default function Landing() {
             <div>
               <div className="pg-tag">The Reality in 2026</div>
               <h2 className="prob-h2" id="prob-h2">
-                You rank on Google.<br />
+                You rank on Google.
+                <br />
                 <span className="ac">AI has never heard of you.</span>
               </h2>
               <p className="prob-p">
-                Over half of all searches now end without a click — the answer is composed and served directly by AI. If your content isn't structured for machine retrieval, <strong>you don't exist in that answer.</strong> Your competitor who fixed their schema last month does.
+                Over half of all searches now end without a click — the answer is composed and
+                served directly by AI. If your content isn't structured for machine retrieval,{' '}
+                <strong>you don't exist in that answer.</strong> Your competitor who fixed their
+                schema last month does.
               </p>
               <p className="prob-p">
-                Traditional SEO tools measure keyword rank. That's no longer the full game. Answer engines evaluate schema coverage, entity clarity, heading hierarchy, and content depth <em>before</em> they consider citing you. Most pages fail three of those four without knowing it.
+                Traditional SEO tools measure keyword rank. That's no longer the full game. Answer
+                engines evaluate schema coverage, entity clarity, heading hierarchy, and content
+                depth <em>before</em> they consider citing you. Most pages fail three of those four
+                without knowing it.
               </p>
               <a
                 href="https://sparktoro.com/blog/2026-zero-click-search-study/"
                 className="src mt-12"
-                target="_blank" rel="noopener noreferrer"
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{ display: 'inline-flex', marginTop: 12 }}
               >
                 <ExtLink />
@@ -637,35 +881,76 @@ export default function Landing() {
                 <span className="cs-lbl">AiVIS vs.</span>
                 <div className="cs-tags">
                   <span className="cs-t cs-on">CITE LEDGER</span>
-                  {['Semrush','Ahrefs','Clearscope'].map(t => <span key={t} className="cs-t cs-off">{t}</span>)}
+                  {['Semrush', 'Ahrefs', 'Clearscope'].map((t) => (
+                    <span key={t} className="cs-t cs-off">
+                      {t}
+                    </span>
+                  ))}
                 </div>
-                <Link to="/compare" className="cs-cta">Full comparison →</Link>
+                <Link to="/compare" className="cs-cta">
+                  Full comparison →
+                </Link>
               </div>
             </div>
 
             {/* Stats */}
             <div className="stat-grid" {...fi('stats')}>
               <div className="stat-card">
-                <div className="stat-num" style={{ color: '#f59e0b' }}>58.5%</div>
+                <div className="stat-num" style={{ color: '#f59e0b' }}>
+                  58.5%
+                </div>
                 <div className="stat-lbl">of Google searches end with zero clicks in 2026</div>
-                <a href="https://sparktoro.com/blog/2026-zero-click-search-study/" className="src mt-6" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', marginTop: 8 }}>
-                  <ExtLink />SparkToro 2026
+                <a
+                  href="https://sparktoro.com/blog/2026-zero-click-search-study/"
+                  className="src mt-6"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex', marginTop: 8 }}
+                >
+                  <ExtLink />
+                  SparkToro 2026
                 </a>
               </div>
               <div className="stat-card">
-                <div className="stat-num" style={{ color: '#ef4444' }}>~72%</div>
-                <div className="stat-lbl">of audited pages are never cited by AI despite ranking on Google</div>
-                <span className="src" style={{ display: 'inline-flex', marginTop: 8 }}>AiVIS Internal Audit Data</span>
+                <div className="stat-num" style={{ color: '#ef4444' }}>
+                  ~72%
+                </div>
+                <div className="stat-lbl">
+                  of audited pages are never cited by AI despite ranking on Google
+                </div>
+                <span className="src" style={{ display: 'inline-flex', marginTop: 8 }}>
+                  AiVIS Internal Audit Data
+                </span>
               </div>
               <div className="stat-card">
-                <div className="stat-num" style={{ color: '#06b6d4' }}>7</div>
+                <div className="stat-num" style={{ color: '#06b6d4' }}>
+                  7
+                </div>
                 <div className="stat-lbl">weighted dimensions scored per CITE LEDGER audit</div>
-                <Link to="/methodology" className="src" style={{ display: 'inline-flex', marginTop: 8 }}><ExtLink />AiVIS Methodology</Link>
+                <Link
+                  to="/methodology"
+                  className="src"
+                  style={{ display: 'inline-flex', marginTop: 8 }}
+                >
+                  <ExtLink />
+                  AiVIS Methodology
+                </Link>
               </div>
               <div className="stat-card">
-                <div className="stat-num" style={{ color: '#10b981' }}>30</div>
-                <div className="stat-lbl">deterministic scoring rules, each tied to traceable page evidence</div>
-                <Link to="/methodology" className="src" style={{ display: 'inline-flex', marginTop: 8 }}><ExtLink />BRAG Framework</Link>
+                <div className="stat-num" style={{ color: '#10b981' }}>
+                  30
+                </div>
+                <div className="stat-lbl">
+                  deterministic scoring rules, each tied to traceable page evidence
+                </div>
+                <Link
+                  to="/methodology"
+                  className="src"
+                  style={{ display: 'inline-flex', marginTop: 8 }}
+                >
+                  <ExtLink />
+                  BRAG Framework
+                </Link>
               </div>
             </div>
           </div>
@@ -676,9 +961,14 @@ export default function Landing() {
       <section className="pg-sec" id="dimensions" aria-labelledby="dims-h2">
         <div className="pg-con">
           <div className="pg-tag">What Gets Measured</div>
-          <h2 className="pg-h2" id="dims-h2">Seven dimensions.<br /><span className="ac">One honest score.</span></h2>
+          <h2 className="pg-h2" id="dims-h2">
+            Seven dimensions.
+            <br />
+            <span className="ac">One honest score.</span>
+          </h2>
           <p className="pg-sub">
-            Every CITE LEDGER audit scores your page across seven weighted dimensions — each bound to observable evidence on your live page, not a black-box estimate.{' '}
+            Every CITE LEDGER audit scores your page across seven weighted dimensions — each bound
+            to observable evidence on your live page, not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
 
@@ -690,7 +980,7 @@ export default function Landing() {
                 data-dim-card={i}
                 style={{ ['--dim-color' as string]: d.color }}
               >
-                <style>{`.dim-card:nth-child(${i+1})::before{background:${d.color}}.dim-card:nth-child(${i+1}) .dim-icon{background:${d.color}22;color:${d.color}}.dim-card:nth-child(${i+1}) .dim-bar-fill{background:${d.color}}`}</style>
+                <style>{`.dim-card:nth-child(${i + 1})::before{background:${d.color}}.dim-card:nth-child(${i + 1}) .dim-icon{background:${d.color}22;color:${d.color}}.dim-card:nth-child(${i + 1}) .dim-bar-fill{background:${d.color}}`}</style>
                 <div className="dim-top">
                   <div className="dim-icon">{d.icon}</div>
                   <div className="dim-wt">{d.wt}</div>
@@ -698,7 +988,10 @@ export default function Landing() {
                 <h3 className="dim-name">{d.name}</h3>
                 <p className="dim-desc">{d.desc}</p>
                 <div className="dim-bar">
-                  <div className="dim-bar-fill" style={{ width: `${d.bar}%`, background: d.color }} />
+                  <div
+                    className="dim-bar-fill"
+                    style={{ width: `${d.bar}%`, background: d.color }}
+                  />
                 </div>
               </article>
             ))}
@@ -708,7 +1001,13 @@ export default function Landing() {
             <Link to="/analyze" className="btn-p" style={{ display: 'inline-flex' }}>
               Get Your Free Dimension Scores
               <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
-                <path d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path
+                  d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </Link>
           </div>
@@ -719,16 +1018,43 @@ export default function Landing() {
       <section className="pg-sec hiw-sec" id="how-it-works" aria-labelledby="hiw-h2">
         <div className="pg-con">
           <div className="pg-tag">Process</div>
-          <h2 className="pg-h2" id="hiw-h2">From invisible to cited.<br /><span className="ac">Four steps. No guesswork.</span></h2>
-          <p className="pg-sub">Every finding has a source. Every fix has a priority. Nothing floats without a traceable evidence ID underneath it.</p>
+          <h2 className="pg-h2" id="hiw-h2">
+            From invisible to cited.
+            <br />
+            <span className="ac">Four steps. No guesswork.</span>
+          </h2>
+          <p className="pg-sub">
+            Every finding has a source. Every fix has a priority. Nothing floats without a traceable
+            evidence ID underneath it.
+          </p>
 
           <div className="hiw-grid" {...fi('hiw')}>
             {[
-              { n: 'STEP 01', ico: '🔍', t: 'Paste Your URL', d: "Enter any page URL. Our multi-step fetch pipeline captures your live page signals — schema blocks, headers, meta tags, content structure — in real-time. No extension, no tag, no install." },
-              { n: 'STEP 02', ico: '⚡', t: 'Evidence Binding', d: "30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID — a specific, traceable element, not a floating assumption your team has to guess at." },
-              { n: 'STEP 03', ico: '📊', t: 'Score & Grade', d: "Your CITE LEDGER composite score (0–100) and all seven dimension grades are calculated. Letter grades and a priority ranking tell you what matters most, so you don't fix the wrong thing first." },
-              { n: 'STEP 04', ico: '🔧', t: 'Fix Pack Delivered', d: "Prioritized corrective actions are generated for your specific findings — schema patches, content recommendations, heading fixes. Signal and Score Fix tiers add multi-model consensus and GitHub PR generation." },
-            ].map(s => (
+              {
+                n: 'STEP 01',
+                ico: '🔍',
+                t: 'Paste Your URL',
+                d: 'Enter any page URL. Our multi-step fetch pipeline captures your live page signals — schema blocks, headers, meta tags, content structure — in real-time. No extension, no tag, no install.',
+              },
+              {
+                n: 'STEP 02',
+                ico: '⚡',
+                t: 'Evidence Binding',
+                d: '30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID — a specific, traceable element, not a floating assumption your team has to guess at.',
+              },
+              {
+                n: 'STEP 03',
+                ico: '📊',
+                t: 'Score & Grade',
+                d: "Your CITE LEDGER composite score (0–100) and all seven dimension grades are calculated. Letter grades and a priority ranking tell you what matters most, so you don't fix the wrong thing first.",
+              },
+              {
+                n: 'STEP 04',
+                ico: '🔧',
+                t: 'Fix Pack Delivered',
+                d: 'Prioritized corrective actions are generated for your specific findings — schema patches, content recommendations, heading fixes. Signal and Score Fix tiers add multi-model consensus and GitHub PR generation.',
+              },
+            ].map((s) => (
               <div key={s.n} className="hiw-step">
                 <div className="hiw-num">{s.n}</div>
                 <div className="hiw-ico">{s.ico}</div>
@@ -739,7 +1065,9 @@ export default function Landing() {
           </div>
 
           <div className="tc mt-28">
-            <Link to="/methodology" className="btn-g" style={{ display: 'inline-flex' }}>Read the Full Methodology</Link>
+            <Link to="/methodology" className="btn-g" style={{ display: 'inline-flex' }}>
+              Read the Full Methodology
+            </Link>
           </div>
         </div>
       </section>
@@ -748,16 +1076,23 @@ export default function Landing() {
       <section className="pg-sec" id="brag" aria-labelledby="brag-h2">
         <div className="pg-con">
           <div className="pg-tag">Evidence Framework</div>
-          <h2 className="pg-h2" id="brag-h2">Evidence you can trace.<br /><span className="ac">Not guesses you have to trust.</span></h2>
+          <h2 className="pg-h2" id="brag-h2">
+            Evidence you can trace.
+            <br />
+            <span className="ac">Not guesses you have to trust.</span>
+          </h2>
           <p className="pg-sub">
-            BRAG is the audit backbone of every CITE LEDGER report. Every finding has an evidence ID you can open, verify, and recheck — not a confidence score a model invented.{' '}
-            <a href="https://github.com/dobleduche/brag" target="_blank" rel="noopener noreferrer">Open source on GitHub →</a>
+            BRAG is the audit backbone of every CITE LEDGER report. Every finding has an evidence ID
+            you can open, verify, and recheck — not a confidence score a model invented.{' '}
+            <a href="https://github.com/dobleduche/brag" target="_blank" rel="noopener noreferrer">
+              Open source on GitHub →
+            </a>
           </p>
 
           <div className="brag-grid">
             <div>
               <div className="brag-list">
-                {BRAG.map(b => (
+                {BRAG.map((b) => (
                   <div key={b.char} className="brag-row">
                     <div className="brag-char">{b.char}</div>
                     <div>
@@ -768,8 +1103,15 @@ export default function Landing() {
                 ))}
               </div>
               <div className="mt-20">
-                <a href="https://github.com/dobleduche/brag" className="src" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex' }}>
-                  <ExtLink />Open Source · github.com/dobleduche/brag
+                <a
+                  href="https://github.com/dobleduche/brag"
+                  className="src"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex' }}
+                >
+                  <ExtLink />
+                  Open Source · github.com/dobleduche/brag
                 </a>
               </div>
             </div>
@@ -780,7 +1122,7 @@ export default function Landing() {
                 <span className="ev-head-title">CITE LEDGER · Sample Evidence Chain</span>
               </div>
               <div className="ev-body">
-                {EVIDENCE.map(e => (
+                {EVIDENCE.map((e) => (
                   <div key={e.id} className="ev-row">
                     <div className="ev-id">{e.id}</div>
                     <div className="ev-finding">{e.finding}</div>
@@ -797,15 +1139,38 @@ export default function Landing() {
       <section className="pg-sec triple-sec" id="triple-check" aria-labelledby="triple-h2">
         <div className="pg-con">
           <div className="pg-tag">Multi-Model Validation</div>
-          <h2 className="pg-h2" id="triple-h2">One model has opinions.<br /><span className="ac">Three have consensus.</span></h2>
-          <p className="pg-sub">The Triple-Check Methodology runs your findings through three independent AI models and requires agreement before surfacing an issue. Because a single model's opinion is not an audit — it's a suggestion.</p>
+          <h2 className="pg-h2" id="triple-h2">
+            One model has opinions.
+            <br />
+            <span className="ac">Three have consensus.</span>
+          </h2>
+          <p className="pg-sub">
+            The Triple-Check Methodology runs your findings through three independent AI models and
+            requires agreement before surfacing an issue. Because a single model's opinion is not an
+            audit — it's a suggestion.
+          </p>
 
           <div className="triple-grid" {...fi('triple')}>
             {[
-              { n:'01', stage:'Stage One',   title:'Live Evidence Capture',   desc:'A multi-step fetch pipeline captures your live page — HTML, schema blocks, response headers, meta tags, and full content structure — in real-time. No cached proxies, no stale data.' },
-              { n:'02', stage:'Stage Two',   title:'Deterministic Scoring',   desc:'30 deterministic rules bind extracted evidence to BRAG IDs. Every recommendation in your report must cite an evidence ID — no recommendations without a traceable source underneath them.' },
-              { n:'03', stage:'Stage Three', title:'Multi-Model Consensus',   desc:'Three independent AI models validate each finding. A finding surfaces in your report only when all three agree. Disagreements are flagged and explained — they\'re never averaged away silently.' },
-            ].map(c => (
+              {
+                n: '01',
+                stage: 'Stage One',
+                title: 'Live Evidence Capture',
+                desc: 'A multi-step fetch pipeline captures your live page — HTML, schema blocks, response headers, meta tags, and full content structure — in real-time. No cached proxies, no stale data.',
+              },
+              {
+                n: '02',
+                stage: 'Stage Two',
+                title: 'Deterministic Scoring',
+                desc: '30 deterministic rules bind extracted evidence to BRAG IDs. Every recommendation in your report must cite an evidence ID — no recommendations without a traceable source underneath them.',
+              },
+              {
+                n: '03',
+                stage: 'Stage Three',
+                title: 'Multi-Model Consensus',
+                desc: "Three independent AI models validate each finding. A finding surfaces in your report only when all three agree. Disagreements are flagged and explained — they're never averaged away silently.",
+              },
+            ].map((c) => (
               <div key={c.n} className="triple-card">
                 <div className="triple-num">{c.n}</div>
                 <div className="triple-stage">{c.stage}</div>
@@ -816,8 +1181,10 @@ export default function Landing() {
           </div>
 
           <div className="triple-note">
-            Full three-stage Triple-Check is available on <Link to="/pricing">Signal ($149/mo)</Link> and <Link to="/pricing">Score Fix ($299 one-time)</Link> tiers. Single-stage audits are available free.{' '}
-            <Link to="/triple-check-methodology">Read the full protocol →</Link>
+            Full three-stage Triple-Check is available on{' '}
+            <Link to="/pricing">Signal ($149/mo)</Link> and{' '}
+            <Link to="/pricing">Score Fix ($299 one-time)</Link> tiers. Single-stage audits are
+            available free. <Link to="/triple-check-methodology">Read the full protocol →</Link>
           </div>
         </div>
       </section>
@@ -825,12 +1192,29 @@ export default function Landing() {
       {/* ── PRICING ── */}
       <section className="pg-sec" id="pricing" aria-labelledby="pricing-h2">
         <div className="pg-con">
-          <div className="pg-tag" style={{ display: 'inline-flex', position: 'relative', left: '50%', transform: 'translateX(-50%)' }}>Pricing</div>
-          <h2 className="pg-h2 tc" id="pricing-h2">Start free.<br /><span className="ac">Scale when it matters.</span></h2>
-          <p className="pg-sub tc" style={{ margin: '0 auto' }}>No credit card for the free tier. Upgrade when you need multi-model validation, competitive analysis, or automated fixes shipped to your repo.</p>
+          <div
+            className="pg-tag"
+            style={{
+              display: 'inline-flex',
+              position: 'relative',
+              left: '50%',
+              transform: 'translateX(-50%)',
+            }}
+          >
+            Pricing
+          </div>
+          <h2 className="pg-h2 tc" id="pricing-h2">
+            Start free.
+            <br />
+            <span className="ac">Scale when it matters.</span>
+          </h2>
+          <p className="pg-sub tc" style={{ margin: '0 auto' }}>
+            No credit card for the free tier. Upgrade when you need multi-model validation,
+            competitive analysis, or automated fixes shipped to your repo.
+          </p>
 
           <div className="pricing-grid">
-            {PRICING.map(p => (
+            {PRICING.map((p) => (
               <div key={p.name} className={`pc${p.featured ? ' pc-feat' : ''}`}>
                 {p.featured && <div className="p-badge">Most Popular</div>}
                 <div className="p-name">{p.name}</div>
@@ -841,17 +1225,39 @@ export default function Landing() {
                 </div>
                 <p className="p-desc">{p.desc}</p>
                 <ul className="p-feats">
-                  {p.feats.map(f => <li key={f} className="p-feat">{f}</li>)}
-                  {p.misses.map(f => <li key={f} className="p-feat p-miss">{f}</li>)}
+                  {p.feats.map((f) => (
+                    <li key={f} className="p-feat">
+                      {f}
+                    </li>
+                  ))}
+                  {p.misses.map((f) => (
+                    <li key={f} className="p-feat p-miss">
+                      {f}
+                    </li>
+                  ))}
                 </ul>
-                <Link to={`/auth/signup?plan=${p.plan}`} className={`p-cta ${p.ghost ? 'p-cta-g' : 'p-cta-p'}`}>{p.cta}</Link>
+                <Link
+                  to={`/auth/signup?plan=${p.plan}`}
+                  className={`p-cta ${p.ghost ? 'p-cta-g' : 'p-cta-p'}`}
+                >
+                  {p.cta}
+                </Link>
               </div>
             ))}
           </div>
 
-          <p className="tc mt-20" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, color: 'var(--text-dim)' }}>
+          <p
+            className="tc mt-20"
+            style={{
+              fontFamily: "'JetBrains Mono',monospace",
+              fontSize: 10.5,
+              color: 'var(--text-dim)',
+            }}
+          >
             All plans include evidence-linked BRAG findings. Prices in USD.{' '}
-            <Link to="/pricing" style={{ color: 'var(--cyan)' }}>Full plan comparison →</Link>
+            <Link to="/pricing" style={{ color: 'var(--cyan)' }}>
+              Full plan comparison →
+            </Link>
           </p>
         </div>
       </section>
@@ -859,8 +1265,22 @@ export default function Landing() {
       {/* ── FAQ ── */}
       <section className="pg-sec" id="faq" aria-labelledby="faq-h2">
         <div className="pg-con">
-          <div className="pg-tag" style={{ display: 'inline-flex', position: 'relative', left: '50%', transform: 'translateX(-50%)' }}>FAQ</div>
-          <h2 className="pg-h2 tc" id="faq-h2">Common questions.<br /><span className="ac">Direct answers.</span></h2>
+          <div
+            className="pg-tag"
+            style={{
+              display: 'inline-flex',
+              position: 'relative',
+              left: '50%',
+              transform: 'translateX(-50%)',
+            }}
+          >
+            FAQ
+          </div>
+          <h2 className="pg-h2 tc" id="faq-h2">
+            Common questions.
+            <br />
+            <span className="ac">Direct answers.</span>
+          </h2>
 
           <div className="faq-list">
             {FAQS.map((f, i) => (
@@ -872,7 +1292,12 @@ export default function Landing() {
                 >
                   {f.q}
                   <svg className="faq-ico" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <path d="M9 3v12M3 9h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                    <path
+                      d="M9 3v12M3 9h12"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
                   </svg>
                 </button>
                 <div className="faq-ans" aria-hidden={openFaq !== i}>
@@ -883,7 +1308,15 @@ export default function Landing() {
           </div>
 
           <div className="tc mt-28">
-            <Link to="/faq" style={{ color: 'var(--cyan)', fontFamily: "'Syne',sans-serif", fontSize: 14, fontWeight: 700 }}>
+            <Link
+              to="/faq"
+              style={{
+                color: 'var(--cyan)',
+                fontFamily: "'Syne',sans-serif",
+                fontSize: 14,
+                fontWeight: 700,
+              }}
+            >
               See all FAQs →
             </Link>
           </div>
@@ -894,14 +1327,25 @@ export default function Landing() {
       <section className="pg-sec cta-sec" id="cta" aria-labelledby="cta-h2">
         <div className="pg-con">
           <div className="cta-inner">
-            <div className="pg-tag" style={{ display: 'inline-flex', position: 'relative', left: '50%', transform: 'translateX(-50%)' }}>
+            <div
+              className="pg-tag"
+              style={{
+                display: 'inline-flex',
+                position: 'relative',
+                left: '50%',
+                transform: 'translateX(-50%)',
+              }}
+            >
               Free · No Card · 60 Seconds
             </div>
             <h2 className="cta-h2" id="cta-h2">
-              Run your free audit<br /><span className="ac">right now.</span>
+              Run your free audit
+              <br />
+              <span className="ac">right now.</span>
             </h2>
             <p className="cta-sub">
-              Paste your URL. Get your full CITE LEDGER score and all seven dimension grades. No account required for your first audit — just a URL and 60 seconds.
+              Paste your URL. Get your full CITE LEDGER score and all seven dimension grades. No
+              account required for your first audit — just a URL and 60 seconds.
             </p>
 
             <form className="cta-form" onSubmit={handleCtaSubmit}>
@@ -909,11 +1353,13 @@ export default function Landing() {
                 type="url"
                 className="cta-input"
                 value={ctaUrl}
-                onChange={e => setCtaUrl(e.target.value)}
+                onChange={(e) => setCtaUrl(e.target.value)}
                 placeholder="https://yoursite.com"
                 aria-label="Enter URL to audit"
               />
-              <button type="submit" className="cta-submit">Analyze →</button>
+              <button type="submit" className="cta-submit">
+                Analyze →
+              </button>
             </form>
             <p className="cta-note">Free · No credit card · No account required</p>
           </div>
@@ -925,19 +1371,41 @@ export default function Landing() {
         <div className="footer-grid">
           <div>
             <Link to="/" className="f-brand-logo">
-              <img src="/aivis-logo.png" alt="AiVIS" className="f-brand-img" width={26} height={26} />
+              <img
+                src="/aivis-logo.png"
+                alt="AiVIS"
+                className="f-brand-img"
+                width={26}
+                height={26}
+              />
               <span className="f-brand-name">AiVIS Cite Ledger</span>
             </Link>
-            <p className="f-brand-desc">Evidence-backed AI citation audits. BRAG-scored findings. Prioritized fixes for ChatGPT, Perplexity, Claude, and Google AI.</p>
+            <p className="f-brand-desc">
+              Evidence-backed AI citation audits. BRAG-scored findings. Prioritized fixes for
+              ChatGPT, Perplexity, Claude, and Google AI.
+            </p>
             <div className="f-social">
               {[
-                { href:'https://x.com/aivis_biz',            label:'X / Twitter',         ch:'𝕏' },
-                { href:'https://github.com/dobleduche/brag', label:'GitHub — BRAG',        ch:'⌥' },
-                { href:'https://linkedin.com/in/web4aidev',  label:'LinkedIn',             ch:'in' },
-                { href:'https://bsky.app/profile/intruvurt.bsky.social', label:'Bluesky', ch:'☁' },
-                { href:'https://www.reddit.com/user/intruvurt', label:'Reddit',            ch:'⊙' },
-              ].map(s => (
-                <a key={s.ch} href={s.href} className="f-sl" aria-label={s.label} target="_blank" rel="noopener noreferrer">{s.ch}</a>
+                { href: 'https://x.com/aivis_biz', label: 'X / Twitter', ch: '𝕏' },
+                { href: 'https://github.com/dobleduche/brag', label: 'GitHub — BRAG', ch: '⌥' },
+                { href: 'https://linkedin.com/in/web4aidev', label: 'LinkedIn', ch: 'in' },
+                {
+                  href: 'https://bsky.app/profile/intruvurt.bsky.social',
+                  label: 'Bluesky',
+                  ch: '☁',
+                },
+                { href: 'https://www.reddit.com/user/intruvurt', label: 'Reddit', ch: '⊙' },
+              ].map((s) => (
+                <a
+                  key={s.ch}
+                  href={s.href}
+                  className="f-sl"
+                  aria-label={s.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {s.ch}
+                </a>
               ))}
             </div>
           </div>
@@ -945,53 +1413,157 @@ export default function Landing() {
           <div>
             <div className="f-col-title">Product</div>
             <ul className="f-links">
-              <li><Link to="/analyze"               className="f-link">Run Free Audit</Link></li>
-              <li><Link to="/pricing"               className="f-link">Pricing</Link></li>
-              <li><Link to="/compare"               className="f-link">Compare</Link></li>
-              <li><Link to="/tools/schema-validator" className="f-link">Schema Validator</Link></li>
-              <li><Link to="/tools/robots-checker"  className="f-link">Robots Checker</Link></li>
+              <li>
+                <Link to="/analyze" className="f-link">
+                  Run Free Audit
+                </Link>
+              </li>
+              <li>
+                <Link to="/pricing" className="f-link">
+                  Pricing
+                </Link>
+              </li>
+              <li>
+                <Link to="/compare" className="f-link">
+                  Compare
+                </Link>
+              </li>
+              <li>
+                <Link to="/tools/schema-validator" className="f-link">
+                  Schema Validator
+                </Link>
+              </li>
+              <li>
+                <Link to="/tools/robots-checker" className="f-link">
+                  Robots Checker
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div>
             <div className="f-col-title">Learn</div>
             <ul className="f-links">
-              <li><Link to="/methodology"             className="f-link">Audit Methodology</Link></li>
-              <li><Link to="/triple-check-methodology" className="f-link">Triple-Check Protocol</Link></li>
-              <li><Link to="/guide"                   className="f-link">Visibility Guide</Link></li>
-              <li><Link to="/blogs"                   className="f-link">Blog</Link></li>
-              <li><Link to="/faq"                     className="f-link">FAQ</Link></li>
+              <li>
+                <Link to="/methodology" className="f-link">
+                  Audit Methodology
+                </Link>
+              </li>
+              <li>
+                <Link to="/triple-check-methodology" className="f-link">
+                  Triple-Check Protocol
+                </Link>
+              </li>
+              <li>
+                <Link to="/guide" className="f-link">
+                  Visibility Guide
+                </Link>
+              </li>
+              <li>
+                <Link to="/blogs" className="f-link">
+                  Blog
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="f-link">
+                  FAQ
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div>
             <div className="f-col-title">Community</div>
             <ul className="f-links">
-              <li><a href="https://github.com/dobleduche/brag"          className="f-link" target="_blank" rel="noopener noreferrer">BRAG on GitHub</a></li>
-              <li><a href="https://dobleduche.substack.com/"              className="f-link" target="_blank" rel="noopener noreferrer">Substack</a></li>
-              <li><a href="https://dev.to/aivisbiz"                       className="f-link" target="_blank" rel="noopener noreferrer">dev.to</a></li>
-              <li><a href="https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit" className="f-link" target="_blank" rel="noopener noreferrer">Product Hunt</a></li>
+              <li>
+                <a
+                  href="https://github.com/dobleduche/brag"
+                  className="f-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  BRAG on GitHub
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://dobleduche.substack.com/"
+                  className="f-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Substack
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://dev.to/aivisbiz"
+                  className="f-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  dev.to
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit"
+                  className="f-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Product Hunt
+                </a>
+              </li>
             </ul>
           </div>
 
           <div>
             <div className="f-col-title">Company</div>
             <ul className="f-links">
-              <li><Link to="/about"                  className="f-link">About Ryan Mason</Link></li>
-              <li><a href="mailto:support@aivis.biz" className="f-link">support@aivis.biz</a></li>
-              <li><a href="tel:+17069075299"         className="f-link">+1-706-907-5299</a></li>
-              <li><Link to="/privacy"                className="f-link">Privacy Policy</Link></li>
-              <li><Link to="/terms"                  className="f-link">Terms of Service</Link></li>
+              <li>
+                <Link to="/about" className="f-link">
+                  About Ryan Mason
+                </Link>
+              </li>
+              <li>
+                <a href="mailto:support@aivis.biz" className="f-link">
+                  support@aivis.biz
+                </a>
+              </li>
+              <li>
+                <a href="tel:+17069075299" className="f-link">
+                  +1-706-907-5299
+                </a>
+              </li>
+              <li>
+                <Link to="/privacy" className="f-link">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className="f-link">
+                  Terms of Service
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <span className="f-copy">© 2026 AiVIS Cite Ledger — Ryan Mason. All rights reserved.</span>
+          <span className="f-copy">
+            © 2026 AiVIS Cite Ledger — Ryan Mason. All rights reserved.
+          </span>
           <div className="f-legal">
-            <Link to="/privacy"    className="f-legal-link">Privacy</Link>
-            <Link to="/terms"      className="f-legal-link">Terms</Link>
-            <a href="/sitemap.xml" className="f-legal-link">Sitemap</a>
+            <Link to="/privacy" className="f-legal-link">
+              Privacy
+            </Link>
+            <Link to="/terms" className="f-legal-link">
+              Terms
+            </Link>
+            <a href="/sitemap.xml" className="f-legal-link">
+              Sitemap
+            </a>
           </div>
         </div>
       </footer>
@@ -1002,8 +1574,21 @@ export default function Landing() {
 /* tiny inline icon */
 function ExtLink() {
   return (
-    <svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-      <path d="M1 8L8 1M8 1H3M8 1V6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 9 9"
+      fill="none"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <path
+        d="M1 8L8 1M8 1H3M8 1V6"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

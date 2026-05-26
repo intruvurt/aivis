@@ -362,24 +362,46 @@ export default function Landing() {
     } as React.CSSProperties,
   });
 
-  const toAnalyzeUrl = (rawUrl: string) => {
+  const toAnalyzeUrl = (rawUrl: string, source: 'hero' | 'cta') => {
     const url = rawUrl.trim();
+    const ts = new Date().toISOString();
+
     if (!url) {
-      navigate('/analyze');
+      const target = '/analyze';
+      console.info('[Landing CTA Diagnostic] navigate', { source, rawUrl, url, target, ts });
+      navigate(target);
       return;
     }
+
     const normalized = url.startsWith('http') ? url : `https://${url}`;
-    navigate(`/analyze?url=${encodeURIComponent(normalized)}&autostart=1`);
+    const target = `/analyze?url=${encodeURIComponent(normalized)}&autostart=1`;
+    console.info('[Landing CTA Diagnostic] navigate', {
+      source,
+      rawUrl,
+      url,
+      normalized,
+      target,
+      ts,
+    });
+    navigate(target);
   };
 
   const handleHeroSubmit = (e: FormEvent) => {
     e.preventDefault();
-    toAnalyzeUrl(siteUrl);
+    console.info('[Landing CTA Diagnostic] hero submit', {
+      siteUrl,
+      ts: new Date().toISOString(),
+    });
+    toAnalyzeUrl(siteUrl, 'hero');
   };
 
   const handleCtaSubmit = (e: FormEvent) => {
     e.preventDefault();
-    toAnalyzeUrl(ctaUrl);
+    console.info('[Landing CTA Diagnostic] cta submit', {
+      ctaUrl,
+      ts: new Date().toISOString(),
+    });
+    toAnalyzeUrl(ctaUrl, 'cta');
   };
 
   /* ───── CSS ───── */

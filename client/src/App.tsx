@@ -265,14 +265,31 @@ function AnalyzeEntryRedirect() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { search, hash } = useLocation();
 
+  const scanTarget = `/app/scan${search}${hash}`;
+  const authTarget = `/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`;
+
+  console.info('[AnalyzeEntryRedirect Diagnostic] route hit', {
+    isAuthenticated,
+    search,
+    hash,
+    scanTarget,
+    authTarget,
+    ts: new Date().toISOString(),
+  });
+
   if (isAuthenticated) {
-    return <Navigate to={`/app/scan${search}${hash}`} replace />;
+    console.info('[AnalyzeEntryRedirect Diagnostic] authenticated redirect', {
+      target: scanTarget,
+      ts: new Date().toISOString(),
+    });
+    return <Navigate to={scanTarget} replace />;
   }
 
-  const redirectTarget = `/app/scan${search}${hash}`;
-  return (
-    <Navigate to={`/auth?mode=signup&redirect=${encodeURIComponent(redirectTarget)}`} replace />
-  );
+  console.info('[AnalyzeEntryRedirect Diagnostic] unauthenticated redirect', {
+    target: authTarget,
+    ts: new Date().toISOString(),
+  });
+  return <Navigate to={authTarget} replace />;
 }
 
 export default function App() {

@@ -4222,9 +4222,26 @@ function prerenderHtml(route) {
     html = html.replace('</head>', `${citeLedgerJson}\n  </head>`);
   }
 
-  html = html.replace(/<body>[\s\S]*<\/body>/, renderRouteBody(route, canonicalUrl));
+  const bootScriptTags = extractBootScriptTags(html);
+  html = html.replace(
+    /<body>[\s\S]*<\/body>/,
+    injectBootScriptsIntoBody(renderRouteBody(route, canonicalUrl), bootScriptTags)
+  );
 
   return html;
+}
+
+function extractBootScriptTags(html) {
+  const bodyMatch = html.match(/<body>[\s\S]*<\/body>/);
+  if (!bodyMatch) return '';
+  const scripts = bodyMatch[0].match(/<script\b[^>]*>[\s\S]*?<\/script>/g) || [];
+  return scripts.join('\n');
+}
+
+function injectBootScriptsIntoBody(bodyHtml, scriptsHtml) {
+  if (!scriptsHtml) return bodyHtml;
+  if (bodyHtml.includes(scriptsHtml)) return bodyHtml;
+  return bodyHtml.replace('</body>', `\n${scriptsHtml}\n\t</body>`);
 }
 
 // ── BUILD-TIME VALIDATION GATES ────────────────────────────────────────────

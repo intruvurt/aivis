@@ -585,7 +585,7 @@ const AnalyzePage: React.FC = () => {
   const timelinePayloadQueueRef = useRef<string[]>([]);
   const timelineDrainScheduledRef = useRef(false);
   const latestTimelineSeqRef = useRef<number>(-1);
-  const pendingAutostartRef = useRef(false);
+  const [didAutostart, setDidAutostart] = useState(false);
   const sseAliveRef = useRef(false);
 
   const navigate = useNavigate();
@@ -651,13 +651,15 @@ const AnalyzePage: React.FC = () => {
     });
   }, [user?.tier]);
 
+  const shouldAutostart = useMemo(() => {
+    const requestedUrl = searchParams.get('url') || '';
+    return searchParams.get('autostart') === '1' || requestedUrl.trim().length > 0;
+  }, [searchParams]);
+
   useEffect(() => {
     const requestedUrl = searchParams.get('url');
     if (!requestedUrl) return;
     setUrl(requestedUrl);
-    if (searchParams.get('autostart') === '1' || requestedUrl.trim().length > 0) {
-      pendingAutostartRef.current = true;
-    }
   }, [searchParams]);
 
   useEffect(() => {
@@ -1549,12 +1551,12 @@ const AnalyzePage: React.FC = () => {
   }
 
   useEffect(() => {
-    if (!pendingAutostartRef.current) return;
+    if (didAutostart || !shouldAutostart) return;
     if (!url.trim() || loading) return;
-    pendingAutostartRef.current = false;
+    setDidAutostart(true);
     handleAnalyze();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url]);
+  }, [didAutostart, shouldAutostart, url, loading]);
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !loading) handleAnalyze();

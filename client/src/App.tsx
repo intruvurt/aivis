@@ -267,8 +267,13 @@ function LegacyAnalyzeRedirect() {
 }
 
 function AnalyzeEntryRedirect() {
+  const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const location = useLocation();
+
+  if (!isHydrated) {
+    return <AppBootLoader />;
+  }
 
   if (isAuthenticated) {
     return <Navigate to={`/app/scan${location.search}${location.hash}`} replace />;

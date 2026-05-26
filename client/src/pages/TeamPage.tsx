@@ -25,7 +25,8 @@ import { useAuthStore } from '../stores/authStore';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
 import toast from 'react-hot-toast';
-import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types';
+import { uiTierFromCanonical } from '../../../shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 
 /** Build headers with workspace context + JSON content type */
 function wsHeaders(wsId: string | null, json = false): Record<string, string> {
@@ -155,7 +156,7 @@ export default function TeamPage() {
   const canManage = canManageMembers();
 
   const uiTier = uiTierFromCanonical((user?.tier || 'observer') as any);
-  const tierLimits = TIER_LIMITS[uiTier];
+  const tierLimits = getClientTierLimits(uiTier);
   const maxSeats = tierLimits.maxTeamMembers;
   const hasTeamAccess = tierLimits.hasTeamWorkspaces;
   const hasInviteManagement = tierLimits.hasTeamWorkspaces && maxSeats !== 0;

@@ -4046,7 +4046,7 @@ export default function ReportsPage() {
                   <FileText className="w-12 h-12 text-white/70 mx-auto mb-4" />
                   <p className="text-white/55 text-lg font-medium">No reports yet</p>
                   <p className="text-white/60 text-sm mt-1">
-                    Run an analysis from the{' '}
+                    Reports are created from completed audits. Each report turns scan evidence into a readable summary you can revisit, share, or use as a remediation plan. Run an analysis from the{' '}
                     <button
                       onClick={() => navigate('/app/analyze')}
                       className="ui-accent-text-strong hover:underline"

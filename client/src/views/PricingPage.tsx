@@ -29,7 +29,8 @@ import {
   buildOrganizationSchema,
   buildWebPageSchema,
 } from '../lib/seoSchema';
-import { PRICING, TIER_LIMITS } from '../../../shared/types';
+import { PRICING } from '../../../shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 import {
   CITE_LEDGER_SCORING_MANIFEST,
   CITE_LEDGER_WEIGHT_SUMMARY,
@@ -191,6 +192,16 @@ const CARD_ITEM = {
     },
   },
 };
+
+
+const CLIENT_PLAN_DISPLAY = {
+  observer: { hasShareableLink: true, hasApiAccess: false, maxTeamMembers: 1, hasWhiteLabel: false },
+  starter: { hasShareableLink: true, hasApiAccess: false, maxTeamMembers: 1, hasWhiteLabel: false },
+  alignment: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 3, hasWhiteLabel: false },
+  signal: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 10, hasWhiteLabel: true },
+  agency: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 25, hasWhiteLabel: true },
+  scorefix: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 5, hasWhiteLabel: false },
+} as const;
 
 const TIER_COPY: Record<
   string,
@@ -438,11 +449,11 @@ const EXTERNAL_AGENT_PRICING = [
 type ExternalAgentPlanKey = 'starter' | 'builder' | 'pro';
 
 const PRICING_FIGURES = {
-  observerScans: TIER_LIMITS.observer.scansPerMonth,
-  starterScans: TIER_LIMITS.starter.scansPerMonth,
-  alignmentScans: TIER_LIMITS.alignment.scansPerMonth,
-  signalScans: TIER_LIMITS.signal.scansPerMonth,
-  agencyScans: TIER_LIMITS.agency.scansPerMonth,
+  observerScans: getClientTierLimits('observer').auditsPerMonth,
+  starterScans: getClientTierLimits('starter').auditsPerMonth,
+  alignmentScans: getClientTierLimits('alignment').auditsPerMonth,
+  signalScans: getClientTierLimits('signal').auditsPerMonth,
+  agencyScans: getClientTierLimits('agency').auditsPerMonth,
   starterMonthly: PRICING.starter.billing.monthly,
   alignmentMonthly: PRICING.alignment.billing.monthly,
   signalMonthly: PRICING.signal.billing.monthly,
@@ -503,7 +514,7 @@ const REFERENCE_TIER_ORDER = [
 function buildReferencePricingTiers(): TierPricing[] {
   return REFERENCE_TIER_ORDER.map((key) => {
     const pricingEntry = PRICING[key];
-    const limits = TIER_LIMITS[key];
+    const limits = getClientTierLimits(key);
     const monthlyAmount = Number(pricingEntry?.billing?.monthly ?? 0);
     const yearlyAmount = Number(pricingEntry?.billing?.yearly ?? 0);
 
@@ -1881,12 +1892,12 @@ export default function PricingPage() {
                   ['Implementation-ready guidance', false, true, true, true, true, true],
                   [
                     'Shareable report links',
-                    TIER_LIMITS.observer.hasShareableLink,
-                    TIER_LIMITS.starter.hasShareableLink,
-                    TIER_LIMITS.alignment.hasShareableLink,
-                    TIER_LIMITS.signal.hasShareableLink,
-                    TIER_LIMITS.agency.hasShareableLink,
-                    TIER_LIMITS.scorefix.hasShareableLink,
+                    CLIENT_PLAN_DISPLAY.observer.hasShareableLink,
+                    CLIENT_PLAN_DISPLAY.starter.hasShareableLink,
+                    CLIENT_PLAN_DISPLAY.alignment.hasShareableLink,
+                    CLIENT_PLAN_DISPLAY.signal.hasShareableLink,
+                    CLIENT_PLAN_DISPLAY.agency.hasShareableLink,
+                    CLIENT_PLAN_DISPLAY.scorefix.hasShareableLink,
                   ],
                   ['Export (PDF / JSON)', false, true, true, true, true, true],
                   ['Competitor tracking', false, false, true, true, true, true],
@@ -1897,10 +1908,10 @@ export default function PricingPage() {
                     'API + OAuth access',
                     false,
                     false,
-                    TIER_LIMITS.alignment.hasApiAccess,
-                    TIER_LIMITS.signal.hasApiAccess,
-                    TIER_LIMITS.agency.hasApiAccess,
-                    TIER_LIMITS.scorefix.hasApiAccess,
+                    CLIENT_PLAN_DISPLAY.alignment.hasApiAccess,
+                    CLIENT_PLAN_DISPLAY.signal.hasApiAccess,
+                    CLIENT_PLAN_DISPLAY.agency.hasApiAccess,
+                    CLIENT_PLAN_DISPLAY.scorefix.hasApiAccess,
                   ],
                   ['Triple-check AI validation', false, false, false, true, true, true],
                   ['Citation testing', false, false, false, true, true, true],
@@ -1909,19 +1920,19 @@ export default function PricingPage() {
                     'Team seats',
                     '0',
                     '0',
-                    String(TIER_LIMITS.alignment.maxTeamMembers),
-                    String(TIER_LIMITS.signal.maxTeamMembers),
-                    String(TIER_LIMITS.agency.maxTeamMembers),
-                    String(TIER_LIMITS.scorefix.maxTeamMembers),
+                    String(CLIENT_PLAN_DISPLAY.alignment.maxTeamMembers),
+                    String(CLIENT_PLAN_DISPLAY.signal.maxTeamMembers),
+                    String(CLIENT_PLAN_DISPLAY.agency.maxTeamMembers),
+                    String(CLIENT_PLAN_DISPLAY.scorefix.maxTeamMembers),
                   ],
                   [
                     'White-label reports',
-                    TIER_LIMITS.observer.hasWhiteLabel,
-                    TIER_LIMITS.starter.hasWhiteLabel,
-                    TIER_LIMITS.alignment.hasWhiteLabel,
-                    TIER_LIMITS.signal.hasWhiteLabel,
-                    TIER_LIMITS.agency.hasWhiteLabel,
-                    TIER_LIMITS.scorefix.hasWhiteLabel,
+                    CLIENT_PLAN_DISPLAY.observer.hasWhiteLabel,
+                    CLIENT_PLAN_DISPLAY.starter.hasWhiteLabel,
+                    CLIENT_PLAN_DISPLAY.alignment.hasWhiteLabel,
+                    CLIENT_PLAN_DISPLAY.signal.hasWhiteLabel,
+                    CLIENT_PLAN_DISPLAY.agency.hasWhiteLabel,
+                    CLIENT_PLAN_DISPLAY.scorefix.hasWhiteLabel,
                   ],
                   ['Auto GitHub PRs via MCP', false, false, false, false, false, true],
                 ].map(([label, ...vals], idx) => (

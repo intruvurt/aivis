@@ -13,7 +13,8 @@ import {
   CITE_LEDGER_WEIGHT_SUMMARY,
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
 } from '../config/citeLedgerDimensions';
-import { PRICING, TIER_LIMITS } from '../../../shared/types';
+import { PRICING } from '../../../shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 
 interface FAQItem {
   question: string;
@@ -28,10 +29,10 @@ interface FAQCategory {
 }
 
 const FAQ_PRICING = {
-  observerScans: TIER_LIMITS.observer.scansPerMonth,
-  starterScans: TIER_LIMITS.starter.scansPerMonth,
-  alignmentScans: TIER_LIMITS.alignment.scansPerMonth,
-  signalScans: TIER_LIMITS.signal.scansPerMonth,
+  observerScans: getClientTierLimits('observer').auditsPerMonth,
+  starterScans: getClientTierLimits('starter').auditsPerMonth,
+  alignmentScans: getClientTierLimits('alignment').auditsPerMonth,
+  signalScans: getClientTierLimits('signal').auditsPerMonth,
   starterMonthly: PRICING.starter.billing.monthly,
   alignmentMonthly: PRICING.alignment.billing.monthly,
   signalMonthly: PRICING.signal.billing.monthly,

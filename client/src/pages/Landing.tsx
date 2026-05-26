@@ -725,17 +725,15 @@ export default function Landing() {
             </div>
 
             <h1 className="pg-h1">
-              AI Answer Engines
+              See what AI systems
               <br />
-              Can't Cite What They
+              can understand, cite,
               <br />
-              <span className="ac-cyan ubar">Can't Parse.</span>
+              <span className="ac-cyan ubar">and confuse about your brand.</span>
             </h1>
 
             <p className="hero-sub">
-              Your page ranks on Google. But <strong>ChatGPT, Perplexity, and Claude</strong> are
-              synthesizing answers from someone else's content — because your signals break at the
-              machine layer. AiVIS shows you exactly where, and what to fix first.
+              AiVIS audits your website, entity signals, source evidence, and content structure so you can find visibility gaps, improve citation readiness, and share clear reports your team or clients can understand.
             </p>
 
             <form
@@ -744,7 +742,7 @@ export default function Landing() {
               style={{ display: 'flex', flexWrap: 'wrap', gap: 11, marginBottom: 44 }}
             >
               <button type="submit" className="btn-p">
-                Run Your Free Audit
+                Run an AI visibility audit
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path
                     d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9"
@@ -756,7 +754,7 @@ export default function Landing() {
                 </svg>
               </button>
               <Link to="/methodology" className="btn-g">
-                See the Methodology
+                See how AiVIS scores evidence
               </Link>
             </form>
 

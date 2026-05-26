@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import PublicPageFrame from '../components/PublicPageFrame';
 import { FOUNDER_SAME_AS, ORGANIZATION_SAME_AS } from '../lib/seoSchema';
-import { PRICING, TIER_LIMITS } from '../../../shared/types';
+import { PRICING } from '../../../shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 
 type CheckStatus = 'pass' | 'fail';
 
@@ -94,10 +95,10 @@ export default function DriftAgentPage() {
           : `Missing organization links: ${orgCheck.missing.join(', ')}`,
       });
 
-      const hasObserverRateLimit = TIER_LIMITS.observer.scansPerMonth > 0;
-      const hasSignalApi = TIER_LIMITS.signal.maxApiRequestsPerMonth > 0;
+      const hasObserverRateLimit = getClientTierLimits('observer').auditsPerMonth !== 'custom' && getClientTierLimits('observer').auditsPerMonth > 0;
+      const hasSignalApi = getClientTierLimits('signal').tamAgent !== 'none';
       const hasAgencyHigherApi =
-        TIER_LIMITS.agency.maxApiRequestsPerMonth > TIER_LIMITS.signal.maxApiRequestsPerMonth;
+        getClientTierLimits('agency').tamAgent === 'advanced' && getClientTierLimits('signal').tamAgent !== 'none';
       const tierGatingOk = hasObserverRateLimit && hasSignalApi && hasAgencyHigherApi;
       checks.push({
         id: 'tier-gating',

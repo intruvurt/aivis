@@ -23,7 +23,8 @@ import { API_URL } from '../config';
 import { useAuthStore } from '../stores/authStore';
 import useFeatureStatus from '../hooks/useFeatureStatus';
 import AdvancedFeaturesPanel from '../components/AdvancedFeaturesPanel';
-import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types';
+import { uiTierFromCanonical } from '../../../shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 import { usePageMeta } from '../hooks/usePageMeta';
 import {
   buildWebPageSchema,
@@ -71,7 +72,7 @@ export default function IntegrationsHubPage() {
   const { status: featureStatus, updatedAtLabel, refresh } = useFeatureStatus();
 
   const uiTier = uiTierFromCanonical((user?.tier || 'observer') as any);
-  const tierLimits = TIER_LIMITS[uiTier];
+  const tierLimits = getClientTierLimits(uiTier);
 
   // Observer tier gate - integrations are Alignment+ only
   if (!tierLimits.hasApiAccess) {

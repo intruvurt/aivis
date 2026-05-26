@@ -25,10 +25,10 @@ import {
   getTierDisplayName,
   getTierPositioning,
   getTierAudience,
-  TIER_LIMITS,
   uiTierFromCanonical,
 } from '../../../shared/types';
 import type { CanonicalTier } from '../../../shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 
 interface ReferralSummaryData {
   code: string;
@@ -126,7 +126,7 @@ export default function ProfilePage() {
   const tierDisplay = getTierDisplayName(tierKey);
   const tierPositioning = getTierPositioning(tierKey);
   const tierAudience = getTierAudience(tierKey);
-  const limits = TIER_LIMITS[tierKey];
+  const limits = getClientTierLimits(tierKey);
 
   const TIER_COLORS: Record<
     CanonicalTier,

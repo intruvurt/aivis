@@ -1,14 +1,17 @@
 export const routes = {
   home: '/',
+  about: '/about',
   pricing: '/pricing',
+  methodology: '/methodology',
   dashboard: '/app',
-  scans: '/app/scan',
   newScan: '/app/scan',
+  scanResult: (id: string) => `/app/results/${id}`,
   reports: '/app/reports',
-  sampleReport: '/sample-report',
+  report: (id: string) => `/app/reports/${id}`,
+  publicReport: (slug: string) => `/reports/public/${slug}`,
   scoreHistory: '/app/analytics',
-  tamAgent: '/agent-crew',
-  settings: '/settings',
-  publicReport: (slug: string) => `/r/${slug}`,
-};
-
+  tamAgent: '/app/agent-crew',
+  settings: '/app/settings',
+  workspace: '/app/settings',
+  sampleReport: '/sample-report',
+} as const;

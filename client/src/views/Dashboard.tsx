@@ -22,7 +22,8 @@ import useFeatureStatus from '../hooks/useFeatureStatus';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useCountUp } from '../hooks/useCountUp';
 import { apiFetch } from '../utils/api';
-import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
+import { uiTierFromCanonical } from '@shared/types';
+import { getClientTierLimits } from '../lib/clientTierLimits';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
@@ -232,11 +233,11 @@ export default function Dashboard() {
   } | null>(null);
   const userTier = useAuthStore((state) => state.user?.tier || 'observer');
   const uiTier = uiTierFromCanonical(userTier as any);
-  const canLoadHistory = TIER_LIMITS[uiTier].hasReportHistory;
+  const canLoadHistory = getClientTierLimits(uiTier).scoreHistory;
   const { status: featureStatus } = useFeatureStatus();
   const scansUsed = Number(featureStatus?.usage?.usedThisMonth ?? 0);
   const scansLimit = Number(
-    featureStatus?.usage?.monthlyLimit ?? TIER_LIMITS[uiTier].scansPerMonth
+    featureStatus?.usage?.monthlyLimit ?? getClientTierLimits(uiTier).auditsPerMonth
   );
 
   usePageMeta({
@@ -724,7 +725,7 @@ export default function Dashboard() {
             ) : audits.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-900 px-6 py-12 text-center text-sm text-white/58">
                 {canLoadHistory
-                  ? 'No audits yet. Run your first audit to start building a visibility history.'
+                  ? 'No audits yet. Run your first audit to create a baseline for citation readiness, entity clarity, and source confidence.'
                   : 'Run your first audit to see what AI can verify now. Alignment adds retained report history, evidence trails, and rescan comparison.'}
               </div>
             ) : (

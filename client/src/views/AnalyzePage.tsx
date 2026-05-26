@@ -586,6 +586,7 @@ const AnalyzePage: React.FC = () => {
   const timelineDrainScheduledRef = useRef(false);
   const latestTimelineSeqRef = useRef<number>(-1);
   const [didAutostart, setDidAutostart] = useState(false);
+  const autostartFiredRef = useRef(false);
   const sseAliveRef = useRef(false);
 
   const navigate = useNavigate();
@@ -623,12 +624,12 @@ const AnalyzePage: React.FC = () => {
   }, [loading]);
 
   useEffect(() => {
-    if (!isHydrated || isRestoring) return;
+    if (!isHydrated || isRestoring || loading) return;
     if (!isAuthenticated) {
       logout();
       navigate('/auth?mode=signin');
     }
-  }, [isAuthenticated, isHydrated, isRestoring, logout, navigate]);
+  }, [isAuthenticated, isHydrated, isRestoring, loading, logout, navigate]);
 
   useEffect(() => {
     try {
@@ -1551,8 +1552,9 @@ const AnalyzePage: React.FC = () => {
   }
 
   useEffect(() => {
-    if (didAutostart || !shouldAutostart) return;
+    if (didAutostart || autostartFiredRef.current || !shouldAutostart) return;
     if (!url.trim() || loading) return;
+    autostartFiredRef.current = true;
     setDidAutostart(true);
     handleAnalyze();
     // eslint-disable-next-line react-hooks/exhaustive-deps

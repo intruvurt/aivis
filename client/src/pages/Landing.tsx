@@ -368,39 +368,22 @@ export default function Landing() {
 
     if (!url) {
       const target = '/analyze';
-      console.info('[Landing CTA Diagnostic] navigate', { source, rawUrl, url, target, ts });
       navigate(target);
       return;
     }
 
     const normalized = url.startsWith('http') ? url : `https://${url}`;
     const target = `/analyze?url=${encodeURIComponent(normalized)}&autostart=1`;
-    console.info('[Landing CTA Diagnostic] navigate', {
-      source,
-      rawUrl,
-      url,
-      normalized,
-      target,
-      ts,
-    });
     navigate(target);
   };
 
   const handleHeroSubmit = (e: FormEvent) => {
     e.preventDefault();
-    console.info('[Landing CTA Diagnostic] hero submit', {
-      siteUrl,
-      ts: new Date().toISOString(),
-    });
     toAnalyzeUrl(siteUrl, 'hero');
   };
 
   const handleCtaSubmit = (e: FormEvent) => {
     e.preventDefault();
-    console.info('[Landing CTA Diagnostic] cta submit', {
-      ctaUrl,
-      ts: new Date().toISOString(),
-    });
     toAnalyzeUrl(ctaUrl, 'cta');
   };
 

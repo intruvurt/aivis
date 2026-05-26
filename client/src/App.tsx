@@ -226,6 +226,20 @@ function ScrollToTop() {
 }
 
 /** Strip trailing slashes client-side so Google indexes the canonical (no-slash) version */
+
+function hasValidAuthToken(token: string | null | undefined): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (!payload.exp) return true;
+    return payload.exp * 1000 >= Date.now() - 30_000;
+  } catch {
+    return false;
+  }
+}
+
 function TrailingSlashRedirect() {
   const { pathname, search, hash } = useLocation();
   if (pathname !== '/' && pathname.endsWith('/')) {
@@ -237,13 +251,25 @@ function TrailingSlashRedirect() {
 function AuthRouteGate() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const token = useAuthStore((s) => s.token);
+  const refreshUser = useAuthStore((s) => s.refreshUser);
   const location = useLocation();
+  const [timedOut, setTimedOut] = useState(false);
 
-  if (!isHydrated) {
+  useEffect(() => {
+    if (isHydrated || timedOut) return;
+    const timer = window.setTimeout(() => setTimedOut(true), 8000);
+    void refreshUser({ force: true }).catch(() => undefined);
+    return () => window.clearTimeout(timer);
+  }, [isHydrated, timedOut, refreshUser]);
+
+  const hasValidToken = hasValidAuthToken(token);
+
+  if (!isHydrated && !timedOut && !hasValidToken) {
     return <AppBootLoader />;
   }
 
-  if (isAuthenticated) {
+  if (isAuthenticated || hasValidToken) {
     const params = new URLSearchParams(location.search);
     let redirect = params.get('redirect') || '/app/home';
     // Prevent open redirect: only allow relative paths (no protocol or //)
@@ -269,13 +295,16 @@ function LegacyAnalyzeRedirect() {
 function AnalyzeEntryRedirect() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const token = useAuthStore((s) => s.token);
   const location = useLocation();
 
-  if (!isHydrated) {
+  const hasValidToken = hasValidAuthToken(token);
+
+  if (!isHydrated && !hasValidToken) {
     return <AppBootLoader />;
   }
 
-  if (isAuthenticated) {
+  if (isAuthenticated || hasValidToken) {
     return <Navigate to={`/app/scan${location.search}${location.hash}`} replace />;
   }
 

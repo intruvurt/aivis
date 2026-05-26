@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import PageLoadingSpinner from './PageLoadingSpinner';
 import TopNav from './TopNav';
 import Footer from './Footer';
 import ScrollToTopButton from './ScrollToTopButton';
@@ -122,7 +123,9 @@ export default function PublicLayout() {
           key={location.pathname}
           className={`public-route-shell public-route-shell--${routeTone}`}
         >
-          <Outlet />
+          <Suspense fallback={<PageLoadingSpinner />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
       {!hidePublicShellChrome ? <Footer /> : null}

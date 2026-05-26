@@ -17,6 +17,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
 import { API_URL } from '../config';
 import Spinner from '../components/Spinner';
+import SafeHtml from '../lib/security/SafeHtml';
 
 const AGREEMENT_SLUG = 'aivis-zeeniith-referral-delivery-2026';
 
@@ -459,9 +460,9 @@ export default function PartnershipAgreementPage() {
 
             {/* Terms content */}
             <section className="rounded-2xl border border-[#2a2f3a] bg-[rgba(18,18,26,0.94)] p-7 shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
-              <div
+              <SafeHtml
                 className="prose prose-invert max-w-none text-white/80 leading-relaxed [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:ml-5 [&_ul]:space-y-1 [&_strong]:text-white"
-                dangerouslySetInnerHTML={{ __html: agreement.terms_html }}
+                html={agreement.terms_html}
               />
             </section>
 

@@ -34,12 +34,13 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return `/auth?${params.toString()}`;
   }, [redirectTarget]);
 
-  // Wait for auth store to rehydrate before deciding — only blocks /app/* routes, not public pages
-  if (!isHydrated) {
+  const hasValidToken = !!token && !isTokenExpired(token);
+
+  if (!isHydrated && !hasValidToken) {
     return <AppBootLoader />;
   }
 
-  if (!token || isTokenExpired(token)) {
+  if (!hasValidToken) {
     return (
       <main className="min-h-[70vh] bg-[#05070d] px-6 py-14 text-[#f4f7fb]">
         <div className="mx-auto max-w-2xl rounded-2xl border border-[#c8a96e]/30 bg-[#0b1020]/80 p-8 shadow-2xl backdrop-blur">

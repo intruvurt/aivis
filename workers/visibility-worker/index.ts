@@ -498,13 +498,15 @@ async function postVisibilityToAPI(
   }
 }
 
-async function runVisibilityProbe(entity: string, env: Env): Promise<VisibilityResult> {
-  const queries = [
-    `What is ${entity}?`,
-    `How does ${entity} work?`,
-    `What does ${entity} do?`,
-    `Is ${entity} cited by AI systems?`,
-  ];
+async function runVisibilityProbe(entity: string, env: Env, queryOverride?: string): Promise<VisibilityResult> {
+  const queries = queryOverride?.trim().length
+    ? [queryOverride.trim()]
+    : [
+        `What is ${entity}?`,
+        `How does ${entity} work?`,
+        `What does ${entity} do?`,
+        `Is ${entity} cited by AI systems?`,
+      ];
 
   let hits = 0;
   let validResponses = 0;
@@ -566,7 +568,8 @@ async function processPublishedEvent(event: PipelineEvent, env: Env): Promise<vo
     ? event.payload.vertical
     : undefined;
 
-  const result = await runVisibilityProbe(entity, env);
+  const queryOverride = typeof event.payload?.query === "string" ? event.payload.query : undefined;
+  const result = await runVisibilityProbe(entity, env, queryOverride);
   await publishFeedback(env, event.job_id, result, datasetEntryId, userId);
 
   // If dataset entry context is available, POST directly to AiVIS Cite Ledger API
@@ -585,7 +588,8 @@ async function processDatasetVisibilityProbe(event: PipelineEvent, env: Env): Pr
   if (!rawEntity || !datasetEntryId || !userId) return;
 
   const entity = sanitizeEntity(rawEntity);
-  const result = await runVisibilityProbe(entity, env);
+  const queryOverride = typeof event.payload?.query === "string" ? event.payload.query : undefined;
+  const result = await runVisibilityProbe(entity, env, queryOverride);
   await publishFeedback(env, event.job_id, result, datasetEntryId, userId);
   await postVisibilityToAPI(env, result, datasetEntryId, userId, vertical, event.job_id);
 }

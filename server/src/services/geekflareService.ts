@@ -167,7 +167,7 @@ export async function fetchLighthouseScores(url: string): Promise<GeekflareLight
   try {
     const raw = await gfPost<LighthouseAPIResponse>('/lighthouse', {
       url,
-      strategy: 'mobile',
+      strategy: 'mobile, desktop',
       categories: ['performance', 'accessibility', 'best-practices', 'seo'],
     });
 
@@ -305,7 +305,7 @@ export async function fetchGeekflareEnrichment(url: string): Promise<GeekflareEn
 
 // ── Search + Scrape primitives for RAG pipeline ─────────────────────────────
 
-export type GeekflareScrapeFormat = 'markdown-llm' | 'text-llm' | 'html-llm';
+export type GeekflareScrapeFormat = 'markdown-llm' | 'text-llm' | 'html-llm' | 'json-llm';
 
 export interface GeekflareSearchItem {
   url: string;

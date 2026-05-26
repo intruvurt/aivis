@@ -11,9 +11,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-import requests url = "https://api.geekflare.com/webscraping" headers = {
-"x-api-key": "Ewi7HEtnTp5jyttGybNRuwZ8h1gbxgTa", "Content-Type":
-"application/json", } payload = { "device": "desktop", "format": [ "markdown",
-"html", "json" ], "proxyCountry": "us", "renderJS": true, "blockAds": true,
-"stealth": true } response = requests.post( url, json=payload, headers=headers )
-print(response.json())

@@ -2448,8 +2448,7 @@ app.use((req, res, next) => {
 });
 
 // CORS - detailed middleware
-app.use(
-  cors({
+const corsOptions: cors.CorsOptions = {
     origin(origin, callback) {
       if (!origin) {
         // Allow server-to-server requests (cURL, health checks) but block null/missing origin
@@ -2487,12 +2486,13 @@ app.use(
       "X-Workspace-Id",
     ],
     maxAge: 86400,
-  }),
-);
+};
+
+app.use(cors(corsOptions));
 
 // Explicit preflight handler - bulletproof CORS OPTIONS support
 // Express 5 / path-to-regexp v8: "*" is no longer valid, use "(.*)"
-app.options("(.*)", cors());
+app.options("(.*)", cors(corsOptions));
 
 // Explicit auth preflight handler for browser login/signup flows.
 // Some proxies/CDNs are strict about OPTIONS on auth paths; handle early and deterministically.

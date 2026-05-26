@@ -365,11 +365,11 @@ export default function Landing() {
   const toAnalyzeUrl = (rawUrl: string) => {
     const url = rawUrl.trim();
     if (!url) {
-      navigate('/analyze');
+      navigate('/app/scan');
       return;
     }
     const normalized = url.startsWith('http') ? url : `https://${url}`;
-    navigate(`/analyze?url=${encodeURIComponent(normalized)}&autostart=1`);
+    navigate(`/app/scan?url=${encodeURIComponent(normalized)}&autostart=1`);
   };
 
   const handleHeroSubmit = (e: FormEvent) => {
@@ -682,7 +682,7 @@ export default function Landing() {
             <Link to="/faq" className="pg-nav-link">
               FAQ
             </Link>
-            <Link to="/analyze" className="pg-nav-cta">
+            <Link to="/app/scan" className="pg-nav-cta">
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
                 <path
@@ -1002,7 +1002,7 @@ export default function Landing() {
           </div>
 
           <div className="tc mt-32">
-            <Link to="/analyze" className="btn-p" style={{ display: 'inline-flex' }}>
+            <Link to="/app/scan" className="btn-p" style={{ display: 'inline-flex' }}>
               Get Your Free Dimension Scores
               <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                 <path
@@ -1418,7 +1418,7 @@ export default function Landing() {
             <div className="f-col-title">Product</div>
             <ul className="f-links">
               <li>
-                <Link to="/analyze" className="f-link">
+                <Link to="/app/scan" className="f-link">
                   Run Free Audit
                 </Link>
               </li>

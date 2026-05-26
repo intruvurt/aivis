@@ -362,18 +362,24 @@ export default function Landing() {
     } as React.CSSProperties,
   });
 
+  const toAnalyzeUrl = (rawUrl: string) => {
+    const url = rawUrl.trim();
+    if (!url) {
+      navigate('/analyze');
+      return;
+    }
+    const normalized = url.startsWith('http') ? url : `https://${url}`;
+    navigate(`/analyze?url=${encodeURIComponent(normalized)}&autostart=1`);
+  };
+
   const handleHeroSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const url = siteUrl.trim();
-    if (!url) return;
-    navigate(`/analyze?url=${encodeURIComponent(url.startsWith('http') ? url : 'https://' + url)}&autostart=1`);
+    toAnalyzeUrl(siteUrl);
   };
 
   const handleCtaSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const url = ctaUrl.trim();
-    if (!url) return;
-    navigate(`/analyze?url=${encodeURIComponent(url.startsWith('http') ? url : 'https://' + url)}&autostart=1`);
+    toAnalyzeUrl(ctaUrl);
   };
 
   /* ───── CSS ───── */

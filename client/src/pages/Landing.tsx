@@ -366,14 +366,14 @@ export default function Landing() {
     e.preventDefault();
     const url = siteUrl.trim();
     if (!url) return;
-    navigate(`/analyze?u=${encodeURIComponent(url.startsWith('http') ? url : 'https://' + url)}`);
+    navigate(`/analyze?url=${encodeURIComponent(url.startsWith('http') ? url : 'https://' + url)}&autostart=1`);
   };
 
   const handleCtaSubmit = (e: FormEvent) => {
     e.preventDefault();
     const url = ctaUrl.trim();
     if (!url) return;
-    navigate(`/analyze?u=${encodeURIComponent(url.startsWith('http') ? url : 'https://' + url)}`);
+    navigate(`/analyze?url=${encodeURIComponent(url.startsWith('http') ? url : 'https://' + url)}&autostart=1`);
   };
 
   /* ───── CSS ───── */

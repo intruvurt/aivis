@@ -365,11 +365,11 @@ export default function Landing() {
   const toAnalyzeUrl = (rawUrl: string) => {
     const url = rawUrl.trim();
     if (!url) {
-      navigate('/app/scan');
+      navigate('/analyze');
       return;
     }
     const normalized = url.startsWith('http') ? url : `https://${url}`;
-    navigate(`/app/scan?url=${encodeURIComponent(normalized)}&autostart=1`);
+    navigate(`/analyze?url=${encodeURIComponent(normalized)}&autostart=1`);
   };
 
   const handleHeroSubmit = (e: FormEvent) => {

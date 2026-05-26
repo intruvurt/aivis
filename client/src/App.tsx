@@ -271,7 +271,7 @@ function AnalyzeEntryRedirect() {
 
   const redirectTarget = `/app/scan${search}${hash}`;
   return (
-    <Navigate to={`/auth?mode=signin&redirect=${encodeURIComponent(redirectTarget)}`} replace />
+    <Navigate to={`/auth?mode=signup&redirect=${encodeURIComponent(redirectTarget)}`} replace />
   );
 }
 

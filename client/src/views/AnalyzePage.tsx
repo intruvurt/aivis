@@ -655,7 +655,9 @@ const AnalyzePage: React.FC = () => {
     const requestedUrl = searchParams.get('url');
     if (!requestedUrl) return;
     setUrl(requestedUrl);
-    if (searchParams.get('autostart') === '1') pendingAutostartRef.current = true;
+    if (searchParams.get('autostart') === '1' || requestedUrl.trim().length > 0) {
+      pendingAutostartRef.current = true;
+    }
   }, [searchParams]);
 
   useEffect(() => {

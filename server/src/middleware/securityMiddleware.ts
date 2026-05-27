@@ -58,8 +58,8 @@ export function applySecurityMiddleware(app: Express): void {
 
     const csp = [
       "default-src 'self'",
-      `script-src 'nonce-${nonce}' 'strict-dynamic' https: https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://recaptcha.google.com https://www.google.com https://*.sentry.io https://app.posthog.com`,
-      `script-src-elem 'nonce-${nonce}' 'self' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://*.sentry.io https://app.posthog.com`,
+      `script-src 'self' 'unsafe-inline' 'unsafe-eval' 'nonce-${nonce}' https: https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://recaptcha.google.com https://www.google.com https://*.sentry.io https://app.posthog.com`,
+      `script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' 'nonce-${nonce}' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://*.sentry.io https://app.posthog.com`,
       "object-src 'none'",
       "base-uri 'self'",
       "frame-ancestors 'none'",

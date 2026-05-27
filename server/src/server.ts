@@ -845,7 +845,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         );
         res.setHeader(
           "Access-Control-Allow-Headers",
-          "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
+          "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, X-Service-Key, Cache-Control, Pragma, Accept, Origin",
         );
         res.setHeader("Access-Control-Max-Age", "86400");
         return res.status(204).end();
@@ -2497,6 +2497,18 @@ app.use((req, res, next) => {
 });
 
 // CORS - detailed middleware
+const EXPLICIT_AUTH_CORS_ORIGINS = [
+  "https://aivis.biz",
+  "http://localhost:5173",
+  "http://localhost:3000",
+  String(process.env.FRONTEND_URL || "https://aivis.biz"),
+]
+  .flatMap((entry) => String(entry || "").split(","))
+  .map((entry) => normalizeOrigin(entry))
+  .filter(Boolean);
+
+const AUTH_CORS_ALLOWLIST = [...new Set(EXPLICIT_AUTH_CORS_ORIGINS)];
+
 const corsOptions: cors.CorsOptions = {
     origin(origin, callback) {
       if (!origin) {
@@ -2505,7 +2517,7 @@ const corsOptions: cors.CorsOptions = {
         return callback(null, true);
       }
       const normalizedOrigin = normalizeOrigin(origin);
-      const isAllowed = isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin);
+      const isAllowed = AUTH_CORS_ALLOWLIST.includes(normalizedOrigin) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin);
       if (isAllowed) {
         return callback(null, true);
       }
@@ -2526,6 +2538,7 @@ const corsOptions: cors.CorsOptions = {
       "X-Requested-With",
       "X-Request-Id",
       "X-Workspace-Id",
+      "X-Service-Key",
       "Cache-Control",
       "Pragma",
     ],
@@ -2549,12 +2562,12 @@ app.options("(.*)", cors(corsOptions));
 // Some proxies/CDNs are strict about OPTIONS on auth paths; handle early and deterministically.
 app.options("/api/auth/(.*)", (req, res) => {
   const origin = String(req.headers.origin || "");
-  if (origin && (isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
+  if (origin && (AUTH_CORS_ALLOWLIST.includes(normalizeOrigin(origin)) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, X-Service-Key, Cache-Control, Pragma, Accept, Origin",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");
@@ -2577,7 +2590,7 @@ app.use((req, res, next) => {
   if (!isAuthCorsPath) return next();
 
   const origin = String(req.headers.origin || "");
-  if (origin && (isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
+  if (origin && (AUTH_CORS_ALLOWLIST.includes(normalizeOrigin(origin)) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
@@ -2586,7 +2599,7 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") {
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, X-Service-Key, Cache-Control, Pragma, Accept, Origin",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");
@@ -2598,7 +2611,7 @@ app.use((req, res, next) => {
 
 app.options("/api/user/refresh", (req, res) => {
   const origin = String(req.headers.origin || "");
-  if (origin && (isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
+  if (origin && (AUTH_CORS_ALLOWLIST.includes(normalizeOrigin(origin)) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader(

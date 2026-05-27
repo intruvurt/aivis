@@ -555,6 +555,7 @@ const AnalyzePage: React.FC = () => {
   const [demoBaseline, setDemoBaseline] = useState<DemoBaselineSnapshot | null>(null);
   const [browsingPromptVisible, setBrowsingPromptVisible] = useState(false);
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+  const [activeTimelineScanId, setActiveTimelineScanId] = useState<string | null>(null);
   const [showReplay, setShowReplay] = useState(false);
   const browsingPromptRef = useRef<HTMLDivElement>(null);
   const [onboardingStep, setLocalOnboardingStep] = useState(() => getOnboardingStep());
@@ -714,7 +715,7 @@ const AnalyzePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const scanId = result?.timeline_scan_id || progress.requestId;
+    const scanId = result?.timeline_scan_id || activeTimelineScanId;
     if (!loading || !scanId) {
       closeTimelineStream();
       return;
@@ -724,10 +725,10 @@ const AnalyzePage: React.FC = () => {
     return () => {
       closeTimelineStream();
     };
-  }, [loading, progress.requestId, result?.timeline_scan_id]);
+  }, [loading, activeTimelineScanId, result?.timeline_scan_id]);
 
   useEffect(() => {
-    const scanId = result?.timeline_scan_id || progress.requestId;
+    const scanId = result?.timeline_scan_id || activeTimelineScanId;
     if (!scanId) return;
     if (!loading && !result) return;
     let cancelled = false;
@@ -775,7 +776,7 @@ const AnalyzePage: React.FC = () => {
       cancelled = true;
       if (timeoutId !== null) window.clearTimeout(timeoutId);
     };
-  }, [loading, progress.requestId, result]);
+  }, [loading, activeTimelineScanId, result]);
 
   useEffect(() => {
     if (!loading) return;
@@ -1256,6 +1257,8 @@ const AnalyzePage: React.FC = () => {
       setScanLimitReached(false);
       setResult(null);
       setTimelineEvents([]);
+      setActiveTimelineScanId(null);
+      setActiveTimelineScanId(null);
       latestTimelineSeqRef.current = -1;
       setResultView('summary');
       sseAliveRef.current = false;
@@ -1292,6 +1295,9 @@ const AnalyzePage: React.FC = () => {
       if (!data || typeof data !== 'object') {
         closeProgressStream();
         throw new Error('Invalid response from server. Please try again.');
+      }
+      if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
+        setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
       setResult(data);
       setShowReplay(false);
@@ -1476,9 +1482,15 @@ const AnalyzePage: React.FC = () => {
           step: chooseMonotonicStep(prev.step, 'processing'),
           percent: Math.max(prev.percent, 5),
         }));
+        if (typeof parsedPayload.session_id === 'string' && parsedPayload.session_id.trim().length > 0) {
+          setActiveTimelineScanId(parsedPayload.session_id.trim());
+        }
         data = await waitForAsyncAnalyzeCompletion(parsedPayload, normalizedUrl, abortSignal);
       } else {
         data = parsedPayload as AnalysisResponse;
+      }
+      if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
+        setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
       setResult(data);
       setShowReplay(false);
@@ -1699,6 +1711,7 @@ const AnalyzePage: React.FC = () => {
     setTimelineEvents([]);
     latestTimelineSeqRef.current = -1;
     setProgress({ requestId: null, step: 'idle', percent: 0 });
+    setActiveTimelineScanId(null);
     setScanLimitReached(false);
     setShowReplay(false);
     setHasSeenResults(false);
@@ -1750,7 +1763,7 @@ const AnalyzePage: React.FC = () => {
         onReset={handleResetToIdle}
         activeUrl={url}
         progressArtifacts={progress.artifacts}
-        timelineScanId={result?.timeline_scan_id || progress.requestId}
+        timelineScanId={result?.timeline_scan_id || activeTimelineScanId}
         timelineEvents={timelineEvents}
       />
     );
@@ -1892,7 +1905,7 @@ const AnalyzePage: React.FC = () => {
               }}
               onReset={handleResetToIdle}
               onExitReplay={() => switchToTab('results')}
-              timelineScanId={result.timeline_scan_id || progress.requestId}
+              timelineScanId={result.timeline_scan_id || activeTimelineScanId}
               timelineEvents={timelineEvents}
             />
           </motion.div>

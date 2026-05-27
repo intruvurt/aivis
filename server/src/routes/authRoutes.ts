@@ -69,11 +69,16 @@ function getFrontendBase(req: express.Request): string {
 }
 
 function getStateSecret(): string {
-  const secret = String(process.env.JWT_SECRET || process.env.SESSION_SECRET || '').trim();
+  const secret = String(
+    process.env.JWT_SECRET ||
+    process.env.SESSION_SECRET ||
+    process.env.GOOGLE_CLIENT_SECRET ||
+    ''
+  ).trim();
   if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('OAuth state secret missing: set JWT_SECRET or SESSION_SECRET');
-    }
+    console.error(
+      '[Auth] OAuth state secret missing (JWT_SECRET/SESSION_SECRET). Falling back to dev-only secret; set JWT_SECRET in production.'
+    );
     return 'aivis-oauth-state-dev-only';
   }
   return secret;

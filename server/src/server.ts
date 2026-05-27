@@ -614,6 +614,46 @@ app.get("/api/health/scoring", (_req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
   });
 });
+app.get("/api/health/analyze", async (_req: Request, res: Response) => {
+  let database = "unavailable";
+  let redis = "unavailable";
+  try {
+    await getPool().query("SELECT 1");
+    database = "ok";
+  } catch {
+    database = "unavailable";
+  }
+  try {
+    redis = getRedis() ? "ok" : "unavailable";
+  } catch {
+    redis = "unavailable";
+  }
+
+  const llmKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+  const llmModel = String(process.env.SIGNAL_AI1 || process.env.ALIGNMENT_PRIMARY || process.env.OPENROUTER_MODEL || "").trim();
+  const scoringEnabled = String(process.env.SCORING_ENABLED ?? "true").toLowerCase() !== "false";
+  const scoringIssues: string[] = [];
+  if (!llmKey) scoringIssues.push("missing_api_key");
+  if (!llmModel) scoringIssues.push("missing_model");
+  const scoring = scoringIssues.length ? "degraded" : "ok";
+
+  const workerStatus = buildAuditWorkerRuntimeStatus();
+  const api = "ok";
+  const ok = api === "ok" && database === "ok" && (workerStatus.auditWorkersStatus !== "unavailable");
+  return res.status(200).json({
+    ok,
+    api,
+    database,
+    redis,
+    auditWorkers: workerStatus.auditWorkersStatus,
+    scoring,
+    scoringIssues,
+    scoringEnabled,
+    workerRole: workerStatus.role,
+    strictProductionMode: workerStatus.strictProductionMode,
+    timestamp: new Date().toISOString(),
+  });
+});
 app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
@@ -960,6 +1000,8 @@ const STRICT_LIVE_SOFT_FAIL_ENABLED =
 const ALLOW_DETERMINISTIC_AUDIT_FALLBACK =
   String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() ===
   "true";
+const REQUIRE_LOCAL_AUDIT_WORKERS =
+  String(process.env.REQUIRE_LOCAL_AUDIT_WORKERS ?? "false").toLowerCase() === "true";
 const ANALYZE_METERING_FAILFAST_ENABLED =
   String(process.env.ANALYZE_METERING_FAILFAST_ENABLED ?? "false").toLowerCase() ===
   "true";
@@ -1020,6 +1062,42 @@ function acquireAnalyzeLock(lockKey: string, requestId: string): {
 function releaseAnalyzeLock(lockKey: string) {
   if (!lockKey) return;
   inflightAnalyzeLocks.delete(lockKey);
+}
+
+function buildAuditWorkerRuntimeStatus() {
+  const role = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
+  const componentRaw = String(process.env.WORKER_COMPONENTS || "").trim().toLowerCase();
+  const components = new Set(
+    componentRaw
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean),
+  );
+  const roleRunsQueue = role === "queue";
+  const componentRunsQueue =
+    components.has("queue-core") || components.has("queue");
+  const queueWorkersExpectedHere = roleRunsQueue || componentRunsQueue;
+  const redisAvailable = Boolean(getRedis());
+  const strictProductionMode = !ALLOW_DETERMINISTIC_AUDIT_FALLBACK;
+  const localAuditWorkerUnavailable =
+    !queueWorkersExpectedHere &&
+    (REQUIRE_LOCAL_AUDIT_WORKERS || role === "fix");
+
+  return {
+    role,
+    workerComponents: componentRaw || "default",
+    queueWorkersExpectedHere,
+    redisAvailable,
+    strictProductionMode,
+    localAuditWorkerUnavailable,
+    auditWorkersStatus: localAuditWorkerUnavailable
+      ? "unavailable"
+      : queueWorkersExpectedHere
+        ? redisAvailable
+          ? "ok"
+          : "unavailable"
+        : "skipped",
+  } as const;
 }
 
 // Periodic cleanup of expired inflight locks (prevents memory leak from abandoned requests)
@@ -14363,6 +14441,18 @@ app.post(
           .trim()
           .toLowerCase();
       const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";
+      const workerStatus = buildAuditWorkerRuntimeStatus();
+
+      if (useAsyncAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable") {
+        return res.status(503).json({
+          ok: false,
+          code: "audit_worker_unavailable",
+          message: "Audit workers are not available for live scans.",
+          requestId,
+          workerRole: workerStatus.role,
+          workerComponents: workerStatus.workerComponents,
+        });
+      }
 
       if (useAsyncAnalyzeFlow) {
         const userTier = String((req as any).user?.tier || "observer").toLowerCase();
@@ -21628,11 +21718,19 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     if (!model) issues.push("missing_model");
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) issues.push("invalid_timeout");
     if (!scoringEnabled) issues.push("scoring_disabled");
-    return { keyPresent, modelPresent: Boolean(model), timeoutMs, scoringEnabled, fallbackMode, issues };
+    const provider = process.env.SIGNAL_AI1
+      ? "signal_ai1"
+      : process.env.ALIGNMENT_PRIMARY
+        ? "alignment_primary"
+        : process.env.OPENROUTER_MODEL
+          ? "openrouter"
+          : "unset";
+    return { keyPresent, modelPresent: Boolean(model), model, provider, timeoutMs, scoringEnabled, fallbackMode, issues };
   })();
   if (scoringEnvDiagnostics.issues.length > 0) {
     console.warn("[Startup] Scoring provider health degraded", scoringEnvDiagnostics);
   } else {
+    console.log(`[Startup] Scoring model configured: ${scoringEnvDiagnostics.provider}/${scoringEnvDiagnostics.model}`);
     console.log("[Startup] Scoring provider config healthy", {
       modelPresent: scoringEnvDiagnostics.modelPresent,
       timeoutMs: scoringEnvDiagnostics.timeoutMs,

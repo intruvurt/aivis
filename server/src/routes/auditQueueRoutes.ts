@@ -135,13 +135,24 @@ router.get(
     const send = async () => {
       const latest = await getAuditJob(jobId);
       if (!latest) return;
+      const artifactSummary = {
+        cites: Number(latest.artifacts?.evidence?.count || 0),
+        events: Array.isArray(latest.artifacts?.artifactEvents) ? latest.artifacts?.artifactEvents.length : 0,
+        entities: Array.isArray(latest.artifacts?.structuredData?.schemaTypes)
+          ? latest.artifacts?.structuredData?.schemaTypes.length
+          : 0,
+      };
       const payload = {
         jobId: String(latest.id),
         state: latest.state,
         stage: latest.stage,
+        step: latest.stage,
         progress: latest.progress || 0,
+        percent: latest.progress || 0,
         failedReason: latest.error || null,
         hints: latest.hints || [],
+        artifacts: latest.artifacts || null,
+        artifactSummary,
         result: latest.result || null,
       };
       res.write(`data: ${JSON.stringify(payload)}\n\n`);

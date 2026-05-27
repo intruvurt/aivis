@@ -1111,15 +1111,19 @@ const AnalyzePage: React.FC = () => {
             state?: string;
             progress?: number;
             stage?: string;
+            step?: string;
             failedReason?: string;
+            hints?: string[];
+            artifacts?: ProgressState['artifacts'];
             result?: Record<string, unknown>;
           };
 
           if (typeof payload.progress === 'number') {
             setProgress((prev) => ({
               requestId: ack.session_id || prev.requestId,
-              step: payload.stage || prev.step || 'processing',
+              step: payload.step || payload.stage || prev.step || 'processing',
               percent: Math.max(prev.percent || 0, Math.min(99, Math.round(payload.progress))),
+              artifacts: payload.artifacts || prev.artifacts,
             }));
           }
 

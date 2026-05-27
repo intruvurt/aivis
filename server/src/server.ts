@@ -513,45 +513,26 @@ function normalizeOrigin(origin: string): string {
 }
 
 const app = express();
-const CORS_ALLOWLIST = new Set([
-  'https://aivis.biz',
-  'https://www.aivis.biz',
-  'http://localhost:5173',
-  'http://localhost:3000',
-]);
-
-const corsOptions: cors.CorsOptions = {
-  origin(origin, callback) {
-    if (!origin) return callback(null, true);
-    if (CORS_ALLOWLIST.has(origin)) return callback(null, true);
-    console.warn(`[CORS] Origin not allowlisted: ${origin}`);
-    return callback(null, true);
+app.use(cors({
+  origin: (origin, callback) => {
+    const allowed = [
+      'https://aivis.biz',
+      'https://www.aivis.biz',
+      'http://localhost:5173',
+      'http://localhost:3000',
+    ];
+    if (!origin || allowed.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(null, true); // Temporary permissive for debugging
+    }
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Service-Key', 'X-CSRF-Token'],
-  exposedHeaders: ['Set-Cookie'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Service-Key'],
   optionsSuccessStatus: 204,
-};
-
-app.use((req: Request, res: Response, next: NextFunction) => {
-  const origin = req.headers.origin;
-  if (origin && CORS_ALLOWLIST.has(origin)) {
-    res.header('Access-Control-Allow-Origin', origin);
-    res.header('Access-Control-Allow-Credentials', 'true');
-    res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS,PATCH');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-Service-Key, X-CSRF-Token');
-    res.header('Vary', 'Origin');
-  }
-
-  if (req.method === 'OPTIONS') {
-    return res.status(204).end();
-  }
-  return next();
-});
-
-app.use(cors(corsOptions));
-app.options(/.*/, cors(corsOptions));
+}));
+app.options('*', cors());
 app.disable("x-powered-by");
 const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",

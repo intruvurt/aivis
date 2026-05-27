@@ -14462,18 +14462,17 @@ app.post(
           .trim()
           .toLowerCase();
       const workerStatus = buildAuditWorkerRuntimeStatus();
-      const asyncRequestedAnalyzeFlow = requestedAnalyzeMode !== "sync";
-      const useAsyncAnalyzeFlow = asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus !== "unavailable";
+      const useAsyncAnalyzeFlow = true;
 
-      if (asyncRequestedAnalyzeFlow && !useAsyncAnalyzeFlow) {
-        res.setHeader("X-Analyze-Mode-Fallback", "sync");
+      if (workerStatus.auditWorkersStatus === "unavailable") {
         appendTimelineEvent(requestId, {
           type: "PIPELINE_STAGE",
           stage: "ingesting",
           payload: {
-            message: "Audit worker unavailable; falling back to synchronous execution.",
+            message: "Audit accepted in async mode while workers are unavailable; execution will resume when workers recover.",
             requested_mode: requestedAnalyzeMode,
-            effective_mode: "sync",
+            effective_mode: "async",
+            worker_status: workerStatus.auditWorkersStatus,
           },
           timestamp: new Date().getTime(),
         });
@@ -14528,6 +14527,12 @@ app.post(
           success: true,
           status: "started",
           mode: "async",
+          execution_contract: "deterministic_evidence_stream_first",
+          ai_scoring: {
+            status: "pending",
+            decoupled: true,
+            note: "AI scoring executes independently and may complete, partially complete, or fail without blocking deterministic evidence streaming.",
+          },
           scanId: queuedSession.id,
           streamUrl,
           request_id: requestId,

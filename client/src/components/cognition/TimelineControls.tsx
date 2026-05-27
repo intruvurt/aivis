@@ -106,6 +106,27 @@ export default function TimelineControls() {
     };
   }, []);
 
+  useEffect(() => {
+    const el = trackWrapRef.current;
+    if (!el) return;
+
+    refreshTrackRect();
+
+    const observer = new ResizeObserver(() => {
+      refreshTrackRect();
+    });
+    observer.observe(el);
+
+    window.addEventListener('scroll', refreshTrackRect, { passive: true });
+    window.addEventListener('resize', refreshTrackRect, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', refreshTrackRect);
+      window.removeEventListener('resize', refreshTrackRect);
+    };
+  }, [refreshTrackRect]);
+
   const seekFromClientX = useCallback(
     (clientX: number) => {
       const preview = derivePreviewFromClientX(clientX);
@@ -148,13 +169,12 @@ export default function TimelineControls() {
 
   const handleTrackPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!trackRectRef.current) refreshTrackRect();
       const preview = derivePreviewFromClientX(e.clientX);
       setHoverPreview(preview);
       if (e.buttons !== 1) return;
       seekFromClientX(e.clientX);
     },
-    [derivePreviewFromClientX, refreshTrackRect, seekFromClientX]
+    [derivePreviewFromClientX, seekFromClientX]
   );
 
   const handleTrackPointerLeave = useCallback(() => {

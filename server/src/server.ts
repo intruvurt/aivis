@@ -14462,17 +14462,21 @@ app.post(
           .trim()
           .toLowerCase();
       const workerStatus = buildAuditWorkerRuntimeStatus();
-      const useAsyncAnalyzeFlow = true;
+      const asyncRequestedAnalyzeFlow = requestedAnalyzeMode !== "sync";
+      const useAsyncAnalyzeFlow = requestedAnalyzeMode === "sync"
+        ? false
+        : true;
 
-      if (workerStatus.auditWorkersStatus === "unavailable") {
+      if (asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable") {
+        res.setHeader("X-Analyze-Mode-Forced", "async");
         appendTimelineEvent(requestId, {
           type: "PIPELINE_STAGE",
           stage: "ingesting",
           payload: {
-            message: "Audit accepted in async mode while workers are unavailable; execution will resume when workers recover.",
+            message: "Audit worker unavailable; request accepted asynchronously and awaiting worker availability.",
             requested_mode: requestedAnalyzeMode,
             effective_mode: "async",
-            worker_status: workerStatus.auditWorkersStatus,
+            provider_scoring_degraded: true,
           },
           timestamp: new Date().getTime(),
         });
@@ -21770,23 +21774,42 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   }
   const scoringEnvDiagnostics = (() => {
     const keyPresent = Boolean(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
-    const model = String(process.env.SIGNAL_AI1 || process.env.ALIGNMENT_PRIMARY || process.env.OPENROUTER_MODEL || "").trim();
+    const model = String(
+      process.env.SCORING_MODEL ||
+      process.env.AI_SCORING_MODEL ||
+      process.env.OPENROUTER_SCORING_MODEL ||
+      process.env.OPENROUTER_MODEL ||
+      process.env.LLM_MODEL ||
+      process.env.PROVIDER_MODEL ||
+      process.env.SIGNAL_AI1 ||
+      process.env.ALIGNMENT_PRIMARY ||
+      ""
+    ).trim();
     const timeoutMs = Number(process.env.AI_PROVIDER_TIMEOUT_MS || 30000);
     const scoringEnabled = String(process.env.SCORING_ENABLED ?? "true").toLowerCase() !== "false";
     const fallbackMode = String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() === "true";
     const issues: string[] = [];
     if (!keyPresent) issues.push("missing_api_key");
-    if (!model) issues.push("missing_model");
+    const provider = String(
+      process.env.SCORING_PROVIDER ||
+      process.env.AI_SCORING_PROVIDER ||
+      process.env.PROVIDER ||
+      ""
+    ).trim().toLowerCase();
+    if (scoringEnabled && !model) issues.push("missing_model");
+    if (scoringEnabled && !provider) issues.push("missing_provider");
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) issues.push("invalid_timeout");
     if (!scoringEnabled) issues.push("scoring_disabled");
-    const provider = process.env.SIGNAL_AI1
-      ? "signal_ai1"
-      : process.env.ALIGNMENT_PRIMARY
-        ? "alignment_primary"
-        : process.env.OPENROUTER_MODEL
-          ? "openrouter"
-          : "unset";
-    return { keyPresent, modelPresent: Boolean(model), model, provider, timeoutMs, scoringEnabled, fallbackMode, issues };
+    const resolvedProvider = provider || (
+      process.env.SIGNAL_AI1
+        ? "signal_ai1"
+        : process.env.ALIGNMENT_PRIMARY
+          ? "alignment_primary"
+          : model
+            ? "openrouter"
+            : "unset"
+    );
+    return { keyPresent, modelPresent: Boolean(model), model, provider: resolvedProvider, timeoutMs, scoringEnabled, fallbackMode, issues };
   })();
   if (scoringEnvDiagnostics.issues.length > 0) {
     console.warn("[Startup] Scoring provider health degraded", scoringEnvDiagnostics);

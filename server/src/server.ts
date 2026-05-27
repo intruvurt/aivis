@@ -558,7 +558,7 @@ const AUTH_CORS_ALLOWLIST = [
   "https://www.aivis.biz",
   "http://localhost:5173",
   "http://localhost:3000",
-].map((origin) => normalizeOrigin(origin));
+].map((origin) => String(origin).trim().replace(/\/+$/, "").toLowerCase());
 
 app.get("/api/cors-check", (req: Request, res: Response) => {
   res.json({

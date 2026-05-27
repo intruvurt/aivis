@@ -513,8 +513,8 @@ function normalizeOrigin(origin: string): string {
 }
 
 const app = express();
-app.use(cors({
-  origin: (origin, callback) => {
+const corsOptions = {
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
     const allowed = [
       'https://aivis.biz',
       'https://www.aivis.biz',
@@ -539,8 +539,9 @@ app.use(cors({
     'x-request-id',
   ],
   optionsSuccessStatus: 204,
-}));
-app.options("(.*)", cors());
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.disable("x-powered-by");
 const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",

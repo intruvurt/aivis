@@ -525,7 +525,7 @@ const corsOptions = {
     if (!origin || allowed.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error('Not allowed by CORS'));
+      callback(new Error('CORS blocked'));
     }
   },
   credentials: true,
@@ -537,8 +537,11 @@ const corsOptions = {
     'X-Service-Key',
     'x-workspace-id',
     'x-request-id',
+    'X-Forwarded-For',
   ],
+  exposedHeaders: ['X-Total-Count'],
   optionsSuccessStatus: 204,
+  maxAge: 86400,
 };
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));

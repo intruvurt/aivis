@@ -511,7 +511,7 @@ const allowedOrigins = new Set([
 ]);
 
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const origin = req.headers.origin;
+  const origin = String(req.headers.origin || "").trim();
 
   if (origin && allowedOrigins.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
@@ -529,6 +529,16 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
 
   next();
+});
+
+app.get("/api/cors-check", (req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    origin: req.headers.origin || null,
+    host: req.headers.host,
+    path: req.path,
+    time: new Date().toISOString(),
+  });
 });
 
 app.get("/api/cors-check", (req: Request, res: Response) => {

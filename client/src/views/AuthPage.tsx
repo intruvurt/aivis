@@ -100,9 +100,12 @@ export default function AuthPage() {
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
   const requestedInitialMode = String(searchParams.get('mode') || '').trim().toLowerCase();
-  const initialMode: AuthMode = requestedInitialMode === 'signup' ? 'signup' : requestedInitialMode === 'reset' ? 'reset' : 'login';
+  const authMode = requestedInitialMode === 'signup' ? 'signup' : requestedInitialMode === 'reset' ? 'reset' : 'login';
+  const redirectTo = safeRedirect(searchParams.get('redirect') || '/app/scan');
+  const isSignup = authMode === 'signup';
+  const initialMode: AuthMode = authMode;
   const apiBase = API_URL.replace(/\/+$/, '');
-  const redirectTarget = safeRedirect(searchParams.get('redirect'));
+  const redirectTarget = redirectTo;
 
   // selectors (don’t destructure whole store)
   const login = useAuthStore((s) => s.login);
@@ -592,13 +595,13 @@ export default function AuthPage() {
                 className={`text-2xl font-bold mb-2 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}
               >
                 {mode === 'login' && t('auth.titleSignIn', 'Access Evidence History')}
-                {mode === 'signup' && t('auth.titleSignUp', 'Create Your Cite Ledger')}
+                {isSignup && t('auth.titleSignUp', 'Create Your Cite Ledger')}
                 {mode === 'reset' && t('auth.titleReset', 'Reset Password')}
               </h1>
               <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/72'}`}>
                 {mode === 'login' &&
                   t('auth.subtitleSignIn', 'Sign in to resume your citation ledger session')}
-                {mode === 'signup' &&
+                {isSignup &&
                   t(
                     'auth.subtitleSignUp',
                     'Create your account to start your citation ledger session'
@@ -951,7 +954,7 @@ export default function AuthPage() {
                   {isLoading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
-                    t('auth.createAccount', 'Create Account')
+                    t('auth.createAccount', 'Sign Up')
                   )}
                 </button>
 

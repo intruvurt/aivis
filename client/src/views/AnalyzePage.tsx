@@ -1452,13 +1452,26 @@ const AnalyzePage: React.FC = () => {
           );
         if (response.status === 500)
           throw new Error('Server error occurred. Please try again in a moment.');
-        if (response.status === 503)
-          throw new Error(
+        if (response.status === 503) {
+          const requestTraceId =
+            typeof errorData?.request_id === 'string' && errorData.request_id.trim().length > 0
+              ? errorData.request_id.trim()
+              : requestId;
+          const unavailableCode =
+            typeof errorData?.code === 'string' && errorData.code.trim().length > 0
+              ? errorData.code.trim()
+              : null;
+          const retryHint =
+            unavailableCode === 'AI_PROVIDER_UNAVAILABLE' || unavailableCode === 'METERING_UNAVAILABLE'
+              ? ' The platform service is temporarily degraded. Please retry in 1–2 minutes.'
+              : ' Please try again shortly.';
+          const baseMessage =
             errorData?.error ||
-              (errorData?.code
-                ? `Service temporarily unavailable (${errorData.code}). Please try again shortly.`
-                : 'Service temporarily unavailable. Please try again shortly.')
-          );
+            (unavailableCode
+              ? `Service temporarily unavailable (${unavailableCode}).`
+              : 'Service temporarily unavailable.');
+          throw new Error(`${baseMessage}${retryHint} Trace ID: ${requestTraceId}.`);
+        }
         if (response.status === 502 || response.status === 405)
           throw new Error(
             errorData?.error ||

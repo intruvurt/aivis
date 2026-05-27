@@ -214,7 +214,7 @@ export default function AuthPage() {
   }, [resendCooldown]);
 
   React.useEffect(() => {
-    const requestedMode = String(searchParams.get('mode') || '').trim();
+    const requestedMode = String(searchParams.get('mode') || '').trim().toLowerCase();
     const normalizedMode: AuthMode =
       requestedMode === 'login' || requestedMode === 'signup' || requestedMode === 'reset'
         ? (requestedMode as AuthMode)
@@ -592,7 +592,7 @@ export default function AuthPage() {
                 className={`text-2xl font-bold mb-2 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}
               >
                 {mode === 'login' && t('auth.titleSignIn', 'Access Evidence History')}
-                {mode === 'signup' && t('auth.titleSignUp', 'Start Your Evidence Record')}
+                {mode === 'signup' && t('auth.titleSignUp', 'Create Your Cite Ledger')}
                 {mode === 'reset' && t('auth.titleReset', 'Reset Password')}
               </h1>
               <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/72'}`}>
@@ -601,7 +601,7 @@ export default function AuthPage() {
                 {mode === 'signup' &&
                   t(
                     'auth.subtitleSignUp',
-                    'Submit a URL. The pipeline builds your evidence record.'
+                    'Create your account to start your citation ledger session'
                   )}
                 {mode === 'reset' && t('auth.subtitleReset', "We'll send you reset instructions")}
               </p>

@@ -502,52 +502,43 @@ function backgroundWithTimeout<T>(
 const app = express();
 app.disable("x-powered-by");
 
-// Ultra-early auth CORS safety net.
-// Handles cross-origin signup/login/refresh preflight before any redirect/security middleware
-// can short-circuit responses without ACAO headers.
+const allowedOrigins = new Set([
+  "https://aivis.biz",
+  "https://www.aivis.biz",
+  "https://api.aivis.biz",
+  "http://localhost:5173",
+  "http://localhost:3000",
+]);
+
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const path = String(req.path || "");
-  const isAuthPath = path === "/api/user/refresh" || path.startsWith("/api/auth/");
-  if (!isAuthPath) return next();
+  const origin = req.headers.origin;
 
-  const origin = String(req.headers.origin || "").trim();
-  const normalized = origin.toLowerCase().replace(/\/+$/, "");
-  const trusted = (() => {
-    if (!normalized) return false;
-    if (
-      normalized === "https://aivis.biz" ||
-      normalized === "https://www.aivis.biz" ||
-      normalized.endsWith(".aivis.biz")
-    ) {
-      return true;
-    }
-    // Allow explicit port variants used by edge/CDN previews (for example :443)
-    // while keeping enforcement restricted to the aivis.biz hostname family.
-    try {
-      const parsed = new URL(normalized);
-      return parsed.hostname.toLowerCase().endsWith(".aivis.biz") || parsed.hostname.toLowerCase() === "aivis.biz";
-    } catch {
-      return false;
-    }
-  })();
-
-  if (trusted) {
+  if (origin && allowedOrigins.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type,Authorization,X-Requested-With,Accept,Origin",
+    );
   }
 
   if (req.method === "OPTIONS") {
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
-    );
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Max-Age", "86400");
     return res.status(204).end();
   }
 
-  return next();
+  next();
+});
+
+app.get("/api/cors-check", (req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    origin: req.headers.origin || null,
+    host: req.headers.host,
+    path: req.path,
+    time: new Date().toISOString(),
+  });
 });
 
 // Keep platform liveness probes independent from downstream middleware/runtime state.

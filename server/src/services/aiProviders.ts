@@ -677,7 +677,7 @@ export async function callSignalTripleCheck(
             systemPrompt,
             max_tokens: 900,
             timeoutMs: 12_000,
-            disableTimeoutRetry: true,
+            retryOnTimeout: false,
           },
         });
         const score = extractScoreFromText(raw);

@@ -499,6 +499,19 @@ function backgroundWithTimeout<T>(
     .finally(() => clearTimeout(timer));
 }
 
+function normalizeOrigin(origin: string): string {
+  const raw = String(origin || "")
+    .trim()
+    .replace(/^['"]+|['"]+$/g, "")
+    .replace(/\/+$/, "");
+  if (!raw) return "";
+  try {
+    return new URL(raw).origin.toLowerCase().replace(/\/+$/, "");
+  } catch {
+    return raw.toLowerCase().replace(/\/+$/, "");
+  }
+}
+
 const app = express();
 const CORS_ALLOWLIST = new Set([
   'https://aivis.biz',
@@ -2035,19 +2048,6 @@ function assertCriticalEnvForProduction(): void {
 }
 
 assertCriticalEnvForProduction();
-
-const normalizeOrigin = (origin: string): string => {
-  const raw = String(origin || "")
-    .trim()
-    .replace(/^['"]+|['"]+$/g, "")
-    .replace(/\/+$/, "");
-  if (!raw) return "";
-  try {
-    return new URL(raw).origin.toLowerCase().replace(/\/+$/, "");
-  } catch {
-    return raw.toLowerCase().replace(/\/+$/, "");
-  }
-};
 
 // EXTRA_CORS_ORIGINS: comma-separated list of additional allowed origins.
 // Use this to add Cloudflare Pages preview URLs (e.g. https://aivis-d24.pages.dev)

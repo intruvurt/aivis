@@ -349,7 +349,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
   const enforcedSystemPrompt = applySystemPromptRails(args.opts?.systemPrompt);
 
   // Clamp token requests to avoid low-credit 402 loops and reduce fallback thrash.
-  const requestedMaxTokens = args.opts?.max_tokens ?? 1200;
+  const requestedMaxTokens = args.opts?.max_tokens ?? 2200;
   // Keep a configurable global cap, but default high enough to avoid truncating
   // structured /api/analyze JSON payloads that request >1200 tokens.
   const configuredMaxTokenCapRaw = Number(process.env.AI_MAX_TOKENS_CAP || 5000);

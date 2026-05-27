@@ -93,26 +93,20 @@ export default defineConfig(async ({ mode }) => ({
           if (!id.includes("node_modules")) return;
 
           // Keep React internals in one shared vendor path to avoid stale split-chunk mismatches.
-          if (id.includes("/react/") || id.includes("/react-dom") || id.includes("/scheduler/")) {
-            return "vendor";
-          }
-          if (id.includes("/react-router")) return "router";
+          if (id.includes('/react/') || id.includes('/react-dom') || id.includes('/react-router') || id.includes('/scheduler/')) return 'vendor';
           if (id.includes("framer-motion")) return "motion";
           if (id.includes("recharts")) return "recharts";
-          if (id.includes("zustand") || id.includes("@tanstack")) return "state";
           if (id.includes("lucide-react")) return "icons";
           if (id.includes("react-hot-toast")) return "feedback";
 
           // Split large catch-all vendor into focused named chunks
-          if (id.includes("@sentry/")) return "sentry";
           if (id.includes("@supabase/")) return "supabase";
           if (id.includes("stripe")) return "stripe";
-          if (id.includes("@radix-ui/") || id.includes("@floating-ui/")) return "radix";
+          if (id.includes("@radix-ui/") || id.includes("@floating-ui/")) return "ui-vendor";
           if (id.includes("@dnd-kit/")) return "dndkit";
           if (id.includes("date-fns")) return "datefns";
-          if (id.includes("zod")) return "zod";
           if (id.includes("axios") || id.includes("superagent")) return "http";
-          if (id.includes("posthog")) return "analytics";
+          if (id.includes("posthog") || id.includes("@sentry/")) return "analytics";
           if (
             id.includes("highlight.js") ||
             id.includes("prismjs") ||

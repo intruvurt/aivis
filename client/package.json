@@ -38,7 +38,14 @@
     "analyze:seo": "node ./scripts/analyze-cite-graph.mjs",
     "test:lighthouse": "playwright test --config playwright.config.ts",
     "test:lighthouse:report": "playwright test --config playwright.config.ts --reporter=html && playwright show-report playwright-report",
-    "audit:full": "npm run typecheck && npm run lint && npm run test:run && npm run build"
+    "audit:full": "npm run typecheck && npm run lint && npm run test:run && npm run build",
+    "analyze:bundle": "vite build --mode production",
+    "audit:lighthouse": "npm run test:lighthouse",
+    "validate:routes": "npm run build:validate",
+    "validate:jsonld": "node ./scripts/validate-jsonld.mjs",
+    "validate:sitemap": "node ./scripts/validate-sitemap.mjs",
+    "validate:extractability": "node ./scripts/validate-extractability.mjs",
+    "validate:agent-files": "node ./scripts/validate-agent-files.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",

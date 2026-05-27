@@ -367,13 +367,13 @@ export default function Landing() {
     const ts = new Date().toISOString();
 
     if (!url) {
-      const target = '/analyze';
+      const target = '/dashboard/scans/new';
       navigate(target);
       return;
     }
 
     const normalized = url.startsWith('http') ? url : `https://${url}`;
-    const target = `/analyze?url=${encodeURIComponent(normalized)}&autostart=1`;
+    const target = `/dashboard/scans/new?url=${encodeURIComponent(normalized)}&autostart=1`;
     navigate(target);
   };
 
@@ -687,7 +687,7 @@ export default function Landing() {
             <Link to="/faq" className="pg-nav-link">
               FAQ
             </Link>
-            <Link to="/analyze" className="pg-nav-cta">
+            <Link to="/dashboard/scans/new" className="pg-nav-cta">
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
                 <path

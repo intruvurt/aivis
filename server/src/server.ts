@@ -544,7 +544,9 @@ const corsOptions = {
   maxAge: 86400,
 };
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+// Express 5 path-to-regexp no longer accepts bare "*" route patterns.
+// Use a RegExp catch-all for preflight handling to avoid startup crashes.
+app.options(/.*/, cors(corsOptions));
 app.disable("x-powered-by");
 const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",

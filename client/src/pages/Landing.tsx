@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useAuthStore } from '../stores/authStore';
 
 /* ─────────────────────────────────────────────
    DATA
@@ -263,6 +264,7 @@ const PRICING = [
 export default function Landing() {
   const location = useLocation();
   const navigate = useNavigate();
+  const token = useAuthStore((s) => s.token);
   const [siteUrl, setSiteUrl] = useState('');
   const [ctaUrl, setCtaUrl] = useState('');
   const [navOpen, setNavOpen] = useState(false);
@@ -364,16 +366,20 @@ export default function Landing() {
 
   const toAnalyzeUrl = (rawUrl: string, source: 'hero' | 'cta') => {
     const url = rawUrl.trim();
-    const ts = new Date().toISOString();
+    const isAuthed = typeof token === 'string' && token.trim().length > 0;
 
-    if (!url) {
-      const target = '/dashboard/scans/new';
-      navigate(target);
-      return;
+    const params = new URLSearchParams();
+    if (url) {
+      const normalized = url.startsWith('http') ? url : `https://${url}`;
+      params.set('url', normalized);
+      params.set('autostart', '1');
+      params.set('source', source);
     }
 
-    const normalized = url.startsWith('http') ? url : `https://${url}`;
-    const target = `/dashboard/scans/new?url=${encodeURIComponent(normalized)}&autostart=1`;
+    const scanTarget = `/app/scan${params.toString() ? `?${params.toString()}` : ''}`;
+    const target = isAuthed
+      ? scanTarget
+      : `/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`;
     navigate(target);
   };
 

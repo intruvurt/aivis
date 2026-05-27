@@ -411,24 +411,6 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
     },
     message:
       'Autofix requires repository connection. Open the remediation wizard to connect your repo and run fixes tied to audit evidence.',
-  const pipelineRunId = `aloe_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-
-  return res.status(202).json({
-    success: true,
-    pipeline_run_id: pipelineRunId,
-    status: 'queued',
-    stages_queued: [
-      'fetch_latest_audit_context',
-      'derive_priority_gaps',
-      'compose_fix_plan',
-      'validate_citation_requirements',
-      'persist_fix_run',
-    ],
-    mode,
-    url,
-    estimated_completion_ms: 120000,
-    execution_class: 'alignment_autofix',
-    note: 'Queue handoff is running in compatibility mode until durable worker binding is enabled.',
   });
 });
 

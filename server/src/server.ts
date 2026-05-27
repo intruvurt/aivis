@@ -21029,7 +21029,7 @@ for (const sub of ["sitemap-core.xml", "sitemap-blogs.xml", "sitemap-keywords.xm
 if (process.env.SENTRY_DSN) Sentry.setupExpressErrorHandler(app);
 
 // ── Global error handler - catches unhandled errors from all routes ──────────
-app.use((err: any, _req: any, res: any, _next: any) => {
+app.use((err: any, req: any, res: any, _next: any) => {
   console.error("[GlobalErrorHandler]", err);
   if (process.env.SENTRY_DSN) Sentry.captureException(err);
   if (res.headersSent) {
@@ -21039,6 +21039,19 @@ app.use((err: any, _req: any, res: any, _next: any) => {
     );
     return;
   }
+
+  const origin = String(req?.headers?.origin || "");
+  if (
+    origin &&
+    (AUTH_CORS_ALLOWLIST.includes(normalizeOrigin(origin)) ||
+      isAllowedCorsOrigin(origin) ||
+      isTrustedAivisOrigin(origin))
+  ) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Vary", "Origin");
+  }
+
   res.status(err.status || 500).json({
     error: "Internal server error",
     code: "INTERNAL_ERROR",

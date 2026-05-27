@@ -12,7 +12,7 @@ COPY client/package.json client/package.json
 COPY client/package-lock.json client/package-lock.json
 COPY shared/ shared/
 
-RUN npm --prefix server ci \
+RUN CYPRESS_INSTALL_BINARY=0 npm --prefix server ci \
     && CYPRESS_INSTALL_BINARY=0 npm --prefix client ci
 
 COPY . .

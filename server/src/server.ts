@@ -512,10 +512,24 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
   const origin = String(req.headers.origin || "").trim();
   const normalized = origin.toLowerCase().replace(/\/+$/, "");
-  const trusted =
-    normalized === "https://aivis.biz" ||
-    normalized === "https://www.aivis.biz" ||
-    normalized.endsWith(".aivis.biz");
+  const trusted = (() => {
+    if (!normalized) return false;
+    if (
+      normalized === "https://aivis.biz" ||
+      normalized === "https://www.aivis.biz" ||
+      normalized.endsWith(".aivis.biz")
+    ) {
+      return true;
+    }
+    // Allow explicit port variants used by edge/CDN previews (for example :443)
+    // while keeping enforcement restricted to the aivis.biz hostname family.
+    try {
+      const parsed = new URL(normalized);
+      return parsed.hostname.toLowerCase().endsWith(".aivis.biz") || parsed.hostname.toLowerCase() === "aivis.biz";
+    } catch {
+      return false;
+    }
+  })();
 
   if (trusted) {
     res.setHeader("Access-Control-Allow-Origin", origin);

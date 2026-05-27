@@ -16306,19 +16306,10 @@ For each recommendation:
       }
 
       if ((strictNoDegradedOutput || requireLiveAi) && aiFallbackWarning) {
-        if (!STRICT_LIVE_SOFT_FAIL_ENABLED) {
-          return res.status(503).json({
-            error:
-              "Strict production mode rejected provider-incomplete deterministic output. Retry when provider-backed scoring is healthy.",
-            code: "LIVE_AI_PIPELINE_REQUIRED",
-            request_id: requestId,
-            provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
-          });
-        }
         if (strictNoDegradedOutput) {
           const hasDeterministicEvidence =
             Boolean(sd?.html?.length) ||
-            Boolean(sd?.text?.length) ||
+            Boolean(sd?.body?.length) ||
             (schemaMarkup?.json_ld_count ?? 0) > 0 ||
             (aiAnalysis?.recommendations?.length ?? 0) > 0;
 
@@ -16337,7 +16328,7 @@ For each recommendation:
               request_id: requestId,
               retryScoringAvailable: true,
               evidence: {
-                crawlAvailable: Boolean(sd?.html?.length || sd?.text?.length),
+                crawlAvailable: Boolean(sd?.html?.length || sd?.body?.length),
                 extractAvailable: (schemaMarkup?.json_ld_count ?? 0) > 0,
                 deterministicChecksAvailable: (aiAnalysis?.recommendations?.length ?? 0) > 0,
               },

@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import AnalyzeCognitionView from './AnalyzeCognitionView';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Spinner from '../components/Spinner';
 import {
@@ -27,8 +26,6 @@ import {
 } from '../components/icons';
 import { useAuthStore } from '../stores/authStore';
 import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
-import ScanResultScreen from '../components/ScanResultScreen';
-import ShareButtons from '../components/ShareButtons';
 import { API_URL } from '../config';
 import type { AnalysisResponse, PipelineScanStage, ScanEvent, TextSummary } from '@shared/types';
 import apiFetch from '../utils/api';
@@ -43,6 +40,10 @@ import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
 import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions';
+
+const AnalyzeCognitionView = React.lazy(() => import('./AnalyzeCognitionView'));
+const ScanResultScreen = React.lazy(() => import('../components/ScanResultScreen'));
+const ShareButtons = React.lazy(() => import('../components/ShareButtons'));
 
 // ---------------------------------------------------------------------------
 // Design tokens (amber palette, no green)
@@ -1767,22 +1768,24 @@ const AnalyzePage: React.FC = () => {
   // ── Active scan → Cognition view ────────────────────────────────────────
   if (loading || (!result && showReplay)) {
     return (
-      <AnalyzeCognitionView
-        loading={loading}
-        step={effectiveReplayStep}
-        progressPercent={animatedProgressPercent}
-        result={result}
-        error={error}
-        onSubmit={(input: AnalyzeSubmitInput) => {
-          if (input.kind === 'url') setUrl(input.url);
-          handleSubmit(input);
-        }}
-        onReset={handleResetToIdle}
-        activeUrl={url}
-        progressArtifacts={progress.artifacts}
-        timelineScanId={result?.timeline_scan_id || activeTimelineScanId}
-        timelineEvents={timelineEvents}
-      />
+      <Suspense fallback={<div className="py-12"><Spinner /></div>}>
+        <AnalyzeCognitionView
+          loading={loading}
+          step={effectiveReplayStep}
+          progressPercent={animatedProgressPercent}
+          result={result}
+          error={error}
+          onSubmit={(input: AnalyzeSubmitInput) => {
+            if (input.kind === 'url') setUrl(input.url);
+            handleSubmit(input);
+          }}
+          onReset={handleResetToIdle}
+          activeUrl={url}
+          progressArtifacts={progress.artifacts}
+          timelineScanId={result?.timeline_scan_id || activeTimelineScanId}
+          timelineEvents={timelineEvents}
+        />
+      </Suspense>
     );
   }
 
@@ -1812,22 +1815,24 @@ const AnalyzePage: React.FC = () => {
             </div>
           </div>
         )}
-        <AnalyzeCognitionView
-          loading={false}
-          step={effectiveReplayStep}
-          progressPercent={animatedProgressPercent}
-          result={null}
-          error={error}
-          onSubmit={(input: AnalyzeSubmitInput) => {
-            if (input.kind === 'url') setUrl(input.url);
-            handleSubmit(input);
-          }}
-          onReset={handleResetToIdle}
-          activeUrl={url}
-          progressArtifacts={progress.artifacts}
-          timelineScanId={progress.requestId}
-          timelineEvents={timelineEvents}
-        />
+        <Suspense fallback={<div className="py-12"><Spinner /></div>}>
+          <AnalyzeCognitionView
+            loading={false}
+            step={effectiveReplayStep}
+            progressPercent={animatedProgressPercent}
+            result={null}
+            error={error}
+            onSubmit={(input: AnalyzeSubmitInput) => {
+              if (input.kind === 'url') setUrl(input.url);
+              handleSubmit(input);
+            }}
+            onReset={handleResetToIdle}
+            activeUrl={url}
+            progressArtifacts={progress.artifacts}
+            timelineScanId={progress.requestId}
+            timelineEvents={timelineEvents}
+          />
+        </Suspense>
       </>
     );
   }
@@ -1910,7 +1915,8 @@ const AnalyzePage: React.FC = () => {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
           >
-            <AnalyzeCognitionView
+            <Suspense fallback={<div className="py-12"><Spinner /></div>}>
+              <AnalyzeCognitionView
               loading={false}
               step="complete"
               progressPercent={100}
@@ -1924,7 +1930,8 @@ const AnalyzePage: React.FC = () => {
               onExitReplay={() => switchToTab('results')}
               timelineScanId={result.timeline_scan_id || activeTimelineScanId}
               timelineEvents={timelineEvents}
-            />
+              />
+            </Suspense>
           </motion.div>
         ) : (
           <motion.div
@@ -1934,19 +1941,21 @@ const AnalyzePage: React.FC = () => {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
           >
-            <ScanResultScreen
-              result={result}
-              tier={userTier}
-              onRerunAudit={() => {
-                setUrl(result.url || '');
-                void handleAnalyze(result.url || '');
-              }}
-              auditId={result.audit_id}
-              analyzedAt={result.analyzed_at}
-              onboardingHintVisible={onboardingStep === 'results'}
-              onOnboardingNext={handleAdvanceToScoreFix}
-              onOnboardingDismiss={handleDismissOnboarding}
-            />
+            <Suspense fallback={<div className="py-12"><Spinner /></div>}>
+              <ScanResultScreen
+                result={result}
+                tier={userTier}
+                onRerunAudit={() => {
+                  setUrl(result.url || '');
+                  void handleAnalyze(result.url || '');
+                }}
+                auditId={result.audit_id}
+                analyzedAt={result.analyzed_at}
+                onboardingHintVisible={onboardingStep === 'results'}
+                onOnboardingNext={handleAdvanceToScoreFix}
+                onOnboardingDismiss={handleDismissOnboarding}
+              />
+            </Suspense>
           </motion.div>
         )}
       </AnimatePresence>

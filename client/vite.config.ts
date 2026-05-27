@@ -72,6 +72,7 @@ export default defineConfig(async ({ mode }) => ({
     emptyOutDir: true,
     sourcemap: mode !== "production",
     modulePreload: true,
+    cssCodeSplit: true,
     chunkSizeWarningLimit: 550,
     rollupOptions: {
       output: {

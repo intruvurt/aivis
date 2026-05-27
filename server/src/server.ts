@@ -532,7 +532,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Service-Key'],
   optionsSuccessStatus: 204,
 }));
-app.options('*', cors());
+app.options(/.*/, cors());
 app.disable("x-powered-by");
 const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",

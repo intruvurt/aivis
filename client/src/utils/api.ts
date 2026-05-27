@@ -16,6 +16,7 @@ type OutageState = {
 };
 
 const outageByOrigin = new Map<string, OutageState>();
+const sameOriginFallbackByOrigin = new Map<string, OutageState>();
 const anonBackoffByKey = new Map<string, OutageState>();
 const anonInFlightGetByKey = new Map<string, Promise<Response>>();
 
@@ -62,6 +63,25 @@ function recordTransientFailure(origin: string): void {
 
 function clearTransientFailure(origin: string): void {
   outageByOrigin.delete(origin);
+  sameOriginFallbackByOrigin.delete(origin);
+}
+
+function shouldPreferSameOriginFallback(origin: string, method: string): boolean {
+  if (!isIdempotentMethod(method)) return false;
+  const state = sameOriginFallbackByOrigin.get(origin);
+  if (!state) return false;
+  return state.blockedUntilMs > Date.now();
+}
+
+function recordSameOriginFallback(origin: string): void {
+  const now = Date.now();
+  const prev = sameOriginFallbackByOrigin.get(origin) || { failures: 0, blockedUntilMs: 0 };
+  const failures = Math.min(prev.failures + 1, 8);
+  const delayMs = Math.min(OUTAGE_BASE_BACKOFF_MS * Math.pow(2, failures - 1), OUTAGE_MAX_BACKOFF_MS);
+  sameOriginFallbackByOrigin.set(origin, {
+    failures,
+    blockedUntilMs: now + delayMs,
+  });
 }
 
 function isTransientGatewayStatus(status: number): boolean {
@@ -259,16 +279,25 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
     try {
       let requestInput = input;
       let response: Response;
+      const fallback = resolveSameOriginFallback(input);
+      const preferSameOrigin = targetOrigin && fallback ? shouldPreferSameOriginFallback(targetOrigin, method) : false;
+      if (preferSameOrigin && fallback) {
+        requestInput = fallback;
+      }
       try {
         response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
       } catch (error) {
-        const fallback = resolveSameOriginFallback(input);
         if (!fallback) {
           if (targetOrigin) recordTransientFailure(targetOrigin);
           throw error;
         }
-        console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
+        if (!preferSameOrigin) {
+          console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
+        }
         requestInput = fallback;
+        if (targetOrigin) {
+          recordSameOriginFallback(targetOrigin);
+        }
         try {
           response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
         } catch (fallbackError) {
@@ -291,6 +320,7 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
       if (targetOrigin) {
         if (response.ok) {
           clearTransientFailure(targetOrigin);
+          sameOriginFallbackByOrigin.delete(targetOrigin);
         } else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
           recordTransientFailure(targetOrigin);
         }

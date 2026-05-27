@@ -45,13 +45,6 @@ export const PROVIDERS: AiProvider[] = [
   },
   {
     provider: 'openrouter',
-    model: 'x-ai/grok-4.1-fast',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Grok 4.1 Fast',
-    label: 'Grok 4.1 Fast',
-  },
-  {
-    provider: 'openrouter',
     model: 'google/gemini-2.5-flash',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     displayName: 'Gemini 2.5 Flash',
@@ -63,14 +56,6 @@ export const PROVIDERS: AiProvider[] = [
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     displayName: 'DeepSeek V3.2',
     label: 'DeepSeek V3.2',
-  },
-  // DeepSeek native (preferred when DEEPSEEK_API_KEY is set - bypasses OpenRouter markup)
-  {
-    provider: 'deepseek',
-    model: 'deepseek-chat',
-    endpoint: 'https://api.deepseek.com/chat/completions',
-    displayName: 'DeepSeek V3 (Native)',
-    label: 'DeepSeek V3 Native',
   },
   {
     provider: 'openrouter',
@@ -116,10 +101,10 @@ export const SIGNAL_AI2: AiProvider = {
 };
 export const SIGNAL_AI3: AiProvider = {
   provider: 'openrouter',
-  model: 'x-ai/grok-4.1-fast',
+  model: 'google/gemini-2.5-flash',
   endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'Grok 4.1 Fast',
-  label: 'Grok 4.1 Fast',
+  displayName: 'Gemini 2.5 Flash',
+  label: 'Gemini 2.5 Flash',
 };
 
 // ── scorefix tier: premium triple-check models ──
@@ -144,10 +129,10 @@ export const SCOREFIX_AI2: AiProvider = {
 };
 export const SCOREFIX_AI3: AiProvider = {
   provider: 'openrouter',
-  model: 'x-ai/grok-4.1-fast',
+  model: 'google/gemini-2.5-flash',
   endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'Grok 4.1 Fast',
-  label: 'Grok 4.1 Fast',
+  displayName: 'Gemini 2.5 Flash',
+  label: 'Gemini 2.5 Flash',
 };
 
 // ── Alignment tier: best affordable primary model ──

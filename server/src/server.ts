@@ -14437,7 +14437,7 @@ app.post(
       }
 
       const requestedAnalyzeMode =
-        String((req.body as any)?.mode || req.query.mode || process.env.ANALYZE_EXECUTION_MODE || "sync")
+        String((req.body as any)?.mode || req.query.mode || process.env.ANALYZE_EXECUTION_MODE || "async")
           .trim()
           .toLowerCase();
       const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";
@@ -14497,16 +14497,20 @@ app.post(
           quotaVerifiedAt: new Date().toISOString(),
         });
 
+        const streamUrl = `/api/analyze/timeline/${queuedSession.id}/stream`;
         return res.status(202).json({
+          ok: true,
           success: true,
+          status: "started",
           mode: "async",
+          scanId: queuedSession.id,
+          streamUrl,
           request_id: requestId,
           session_id: queuedSession.id,
           job_id: String(jobId),
-          status: "queued",
           message: "Scan accepted and queued for background execution.",
           stream: {
-            session_timeline: `/api/analyze/timeline/${queuedSession.id}/stream`,
+            session_timeline: streamUrl,
             queue_progress: `/api/queue/audit/progress/${jobId}`,
           },
         });

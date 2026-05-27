@@ -350,11 +350,13 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
 
   // Clamp token requests to avoid low-credit 402 loops and reduce fallback thrash.
   const requestedMaxTokens = args.opts?.max_tokens ?? 1200;
-  const configuredMaxTokenCapRaw = Number(process.env.AI_MAX_TOKENS_CAP || 1200);
+  // Keep a configurable global cap, but default high enough to avoid truncating
+  // structured /api/analyze JSON payloads that request >1200 tokens.
+  const configuredMaxTokenCapRaw = Number(process.env.AI_MAX_TOKENS_CAP || 5000);
   const configuredMaxTokenCap =
     Number.isFinite(configuredMaxTokenCapRaw) && configuredMaxTokenCapRaw > 0
       ? Math.floor(configuredMaxTokenCapRaw)
-      : 1200;
+      : 5000;
   const maxTokens = Math.max(64, Math.min(requestedMaxTokens, configuredMaxTokenCap));
 
   // Keep each AI call bounded so /api/analyze can complete before proxy kills the socket.

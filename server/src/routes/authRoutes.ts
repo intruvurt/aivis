@@ -16,12 +16,11 @@ import {
 } from '../controllers/authControllerFixed.js';
 import { authRequired } from '../middleware/authRequired.js';
 import { getPool } from '../services/postgresql.js';
-import { createUser, createOAuthUser, getUserByEmail, updateUserById } from '../models/User.js';
+import { createOAuthUser, getUserByEmail, updateUserById } from '../models/User.js';
 import { clearSessionCookie, setSessionCookie } from '../lib/authSession.js';
 import { signUserToken } from '../lib/utils/jwt.js';
 import { attachReferralAtSignup, normalizeReferralCodeInput, validateReferralCode } from '../services/referralCredits.js';
 import { saveVcsToken } from '../services/autoScoreFixService.js';
-import { sendVerificationEmail } from '../services/emailService.js';
 
 const router = express.Router();
 
@@ -158,41 +157,6 @@ function publicOAuthErrorMessage(error: unknown, fallback: string): string {
   }
 
   return fallback;
-}
-
-function pickSafeOAuthUser(user: any) {
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    is_verified: user.is_verified,
-    tier: user.tier || 'observer',
-    created_at: user.created_at,
-  };
-}
-
-async function issueOAuthVerification(userId: string, email: string): Promise<boolean> {
-  const pool = getPool();
-  const token = randomBytes(32).toString('hex');
-  const expires = new Date(new Date().getTime() + 30 * 60 * 1000);
-
-  await pool.query(
-    `UPDATE users
-     SET is_verified = FALSE,
-         verification_token = $1,
-         verification_token_expires = $2,
-         updated_at = NOW()
-     WHERE id = $3`,
-    [token, expires, userId]
-  );
-
-  await sendVerificationEmail(email, token, {
-    expirationMinutes: 30,
-    reason: 'oauth_signin',
-  });
-
-  return true;
 }
 
 router.get('/google', async (req, res) => {

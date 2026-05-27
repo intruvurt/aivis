@@ -1,11 +1,11 @@
-import * as AuditModel from "../models/Audit.js";
 import type { Request, Response } from "express";
 import { analyzeWithFailover } from "../config/aiProviders.js";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { sendAiError } from "../utils/aiErrorResponse.js";
 import { validateAuditResponseStrict } from "../services/auditResponseValidator.js";
+import { getPool } from "../services/postgresql.js";
 
-const Audit = AuditModel as any;
+const pool = getPool();
 
 function extractAiJsonPayload(rawData: unknown) {
   const responseText = typeof rawData === 'string' ? rawData.trim() : '';
@@ -69,7 +69,11 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
     const { auditId } = req.body;
     const userId = (req as any).user?.id;
 
-    const audit = await Audit.findOne({ _id: auditId, userId });
+    const auditResult = await pool.query(
+      `SELECT * FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+      [auditId, userId],
+    );
+    const audit = auditResult.rows[0];
 
     if (!audit) {
       return res.status(404).json({
@@ -79,8 +83,10 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
       });
     }
 
-    audit.status = "processing";
-    await audit.save();
+    await pool.query(
+      `UPDATE audits SET status = 'processing', updated_at = NOW() WHERE id = $1`,
+      [auditId],
+    );
 
     const startTime = new Date().getTime();
 
@@ -175,7 +181,7 @@ Do NOT change canonical weights.`;
 
     // Normalize evidence array to include structured evidence objects
     const normalizedEvidence = normalizeEvidenceArray(analysisData.evidence || [], {
-      auditId: String(audit._id),
+      auditId: String(audit.id),
       provider: typeof aiResponse?.provider === 'string' ? aiResponse.provider : undefined,
       model: typeof aiResponse?.model === 'string' ? aiResponse.model : undefined,
       source: 'AI Analysis',
@@ -183,27 +189,42 @@ Do NOT change canonical weights.`;
       verificationTimestamp,
     });
 
-    audit.status = "completed";
-    audit.overallScore = analysisData.overallScore;
-    audit.visibilityStatus = analysisData.visibilityStatus;
-    audit.summary = analysisData.summary;
-    audit.evidence = normalizedEvidence;
-    audit.aiProvider = aiResponse.provider;
-    audit.processingTime = processingTime;
-
-    await audit.save();
+    const completedUpdate = await pool.query(
+      `UPDATE audits
+       SET status = 'completed',
+           overall_score = $1,
+           visibility_status = $2,
+           summary = $3,
+           evidence = $4::jsonb,
+           ai_provider = $5,
+           processing_time = $6,
+           updated_at = NOW()
+       WHERE id = $7
+       RETURNING *`,
+      [
+        analysisData.overallScore,
+        analysisData.visibilityStatus,
+        analysisData.summary,
+        JSON.stringify(normalizedEvidence),
+        aiResponse.provider ?? null,
+        processingTime,
+        auditId,
+      ],
+    );
 
     res.json({
       success: true,
-      data: audit
+      data: completedUpdate.rows[0] ?? { ...audit, ...analysisData }
     });
   } catch (error) {
-    const audit = await Audit.findById(req.body.auditId);
-    if (audit) {
-      audit.status = "failed";
-      audit.errorMessage = error instanceof Error ? error.message : String(error);
-      await audit.save();
-    }
+    await pool.query(
+      `UPDATE audits
+       SET status = 'failed',
+           error_message = $1,
+           updated_at = NOW()
+       WHERE id = $2`,
+      [error instanceof Error ? error.message : String(error), req.body.auditId],
+    ).catch(() => undefined);
 
     return sendAiError(
       res,

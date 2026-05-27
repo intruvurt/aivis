@@ -292,6 +292,16 @@ function LegacyAnalyzeRedirect() {
   return <Navigate to={`/app/scan${search}${hash}`} replace />;
 }
 
+function LegacyDashboardScanNewRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/analyze${search}${hash}`} replace />;
+}
+
+function LegacyDashboardScanDetailsRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/app/audits/${id}`} replace />;
+}
+
 function AnalyzeEntryRedirect() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -860,6 +870,8 @@ export default function App() {
 
           {/* ═══ Legacy redirects: old paths → /app/* ═══ */}
           <Route path="/analyze" element={<AnalyzeEntryRedirect />} />
+          <Route path="/dashboard/scans/new" element={<LegacyDashboardScanNewRedirect />} />
+          <Route path="/dashboard/scans/:id" element={<LegacyDashboardScanDetailsRedirect />} />
           <Route
             path="/dashboard"
             element={

@@ -53,6 +53,15 @@ function buildDocumentTitle(title: string, fullTitle?: string): string {
     /^AiVIS Cite Ledger(\.biz)?\b/i.test(normalizedTitle) ||
     /\bAiVIS Cite Ledger(\.biz)?\b/i.test(normalizedTitle);
 
+  const isInstalledAppShell =
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (typeof navigator !== 'undefined' &&
+      (navigator as Navigator & { standalone?: boolean }).standalone === true);
+
+  if (isInstalledAppShell) {
+    return normalizedTitle;
+  }
+
   return alreadyBranded ? normalizedTitle : `${normalizedTitle} | ${SITE_NAME}`;
 }
 
@@ -495,4 +504,3 @@ export function usePageMeta({
     uniquePageId,
   ]);
 }
-

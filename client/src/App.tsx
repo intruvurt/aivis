@@ -240,6 +240,19 @@ function hasValidAuthToken(token: string | null | undefined): boolean {
   }
 }
 
+
+function PostHogRouteSync() {
+  const { pathname, search, hash } = useLocation();
+
+  useEffect(() => {
+    void import('./lib/posthog').then(({ syncPostHogForRouteChange }) => {
+      syncPostHogForRouteChange();
+    });
+  }, [pathname, search, hash]);
+
+  return null;
+}
+
 function TrailingSlashRedirect() {
   const { pathname, search, hash } = useLocation();
   if (pathname !== '/' && pathname.endsWith('/')) {
@@ -389,6 +402,7 @@ export default function App() {
           Original route/auth flow untouched. Install prompt only shows when browser emits install event. */}
       <PwaInstallPrompt />
       <ScrollToTop />
+      <PostHogRouteSync />
       <TrailingSlashRedirect />
 
       {/* App only renders after boot is complete */}

@@ -2515,6 +2515,36 @@ app.options("/api/auth/(.*)", (req, res) => {
 
 // Explicit refresh preflight handler to avoid method/proxy ambiguities during
 // cross-origin session restoration (aivis.biz -> api.aivis.biz).
+// Safety net: ensure auth and refresh endpoints always emit CORS headers for allowed origins
+// even when downstream middleware returns early errors/status codes.
+app.use((req, res, next) => {
+  const path = String(req.path || "");
+  const isAuthCorsPath =
+    path === "/api/user/refresh" ||
+    path === "/api/auth" ||
+    path.startsWith("/api/auth/");
+  if (!isAuthCorsPath) return next();
+
+  const origin = String(req.headers.origin || "");
+  if (origin && (isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Vary", "Origin");
+  }
+
+  if (req.method === "OPTIONS") {
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
+    );
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Max-Age", "86400");
+    return res.status(204).end();
+  }
+
+  return next();
+});
+
 app.options("/api/user/refresh", (req, res) => {
   const origin = String(req.headers.origin || "");
   if (origin && (isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {

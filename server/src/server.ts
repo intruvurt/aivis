@@ -16306,15 +16306,6 @@ For each recommendation:
       }
 
       if ((strictNoDegradedOutput || requireLiveAi) && aiFallbackWarning) {
-        if (!STRICT_LIVE_SOFT_FAIL_ENABLED) {
-          return res.status(503).json({
-            error:
-              "Strict production mode rejected provider-incomplete deterministic output. Retry when provider-backed scoring is healthy.",
-            code: "LIVE_AI_PIPELINE_REQUIRED",
-            request_id: requestId,
-            provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
-          });
-        }
         if (strictNoDegradedOutput) {
           const hasDeterministicEvidence =
             Boolean(sd?.html?.length) ||

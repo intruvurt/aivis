@@ -1589,7 +1589,7 @@ export default function ScoreFixWizard({
       {/* Wizard header */}
       <div className="flex items-center justify-between border-b border-white/8 px-5 py-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-amber-400" />
+          <img src="/scorefix.png" alt="ScoreFix" className="h-7 w-7 rounded-md object-cover" />
           <span className="text-sm font-semibold text-white">ScoreFix</span>
           {packCreditsBalance > 0 && (
             <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[11px] text-amber-300">

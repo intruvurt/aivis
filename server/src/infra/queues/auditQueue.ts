@@ -88,6 +88,7 @@ export type AuditArtifactSnapshot = {
     checks: Record<string, unknown>;
   };
   score?: number;
+  scoring_status?: 'pending' | 'partial' | 'completed';
   artifactEvents?: Array<{
     artifact: string;
     value: string;

@@ -474,6 +474,7 @@ function buildAuditArtifactSnapshot(input: {
   evidence?: ReturnType<typeof extractEvidenceFromScrapedData>;
   gateReport?: { ok: boolean; checks: Record<string, unknown> };
   finalScore?: number;
+  scoring_status?: 'pending' | 'partial' | 'completed';
   bragValidation?: { findings?: Array<{ brag_id: string; title: string; severity: string; confidence: number }>; rejected_count?: number; root_hash?: string; gate_version?: string };
   bragCoverageRatio?: number;
 }) {
@@ -601,6 +602,7 @@ function buildAuditArtifactSnapshot(input: {
         }
       : undefined,
     score: typeof input.finalScore === 'number' ? input.finalScore : undefined,
+    scoring_status: input.scoring_status,
     artifactEvents,
     retrievalState,
     summary: [
@@ -1592,4 +1594,3 @@ export function startAuditWorkerLoop() {
     }, recoveryEveryMs);
   }
 }
-

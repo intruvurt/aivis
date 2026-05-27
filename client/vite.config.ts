@@ -93,7 +93,7 @@ export default defineConfig(async ({ mode }) => ({
           if (!id.includes("node_modules")) return;
 
           // Keep React internals in one shared vendor path to avoid stale split-chunk mismatches.
-          if (id.includes('/react/') || id.includes('/react-dom') || id.includes('/react-router') || id.includes('/scheduler/')) return 'vendor';
+          if (id.includes('/react/') || id.includes('/react-dom') || id.includes('/react-router') || id.includes('/scheduler/')) return 'react-vendor';
           if (id.includes("framer-motion")) return "motion";
           if (id.includes("recharts")) return "recharts";
           if (id.includes("lucide-react")) return "icons";
@@ -106,7 +106,9 @@ export default defineConfig(async ({ mode }) => ({
           if (id.includes("@dnd-kit/")) return "dndkit";
           if (id.includes("date-fns")) return "datefns";
           if (id.includes("axios") || id.includes("superagent")) return "http";
-          if (id.includes("posthog") || id.includes("@sentry/")) return "analytics";
+          if (id.includes("posthog")) return "analytics";
+          // Keep Sentry dynamically imported to avoid empty/manual chunk warnings.
+          if (id.includes("@sentry/")) return;
           if (
             id.includes("highlight.js") ||
             id.includes("prismjs") ||
@@ -114,7 +116,8 @@ export default defineConfig(async ({ mode }) => ({
             id.includes("/markdown")
           ) return "syntax";
 
-          return "vendor";
+          // Leave remaining dependencies to Rollup's default chunking heuristics.
+          return;
         },
       },
     },

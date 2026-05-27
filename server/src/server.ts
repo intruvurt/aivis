@@ -7883,6 +7883,27 @@ function decodeUploadContent(
   return Buffer.from(content, "utf8");
 }
 
+function tryParseUploadedAuditPayload(text: string): Record<string, unknown> | null {
+  const raw = String(text || "").trim();
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      typeof parsed.visibility_score === "number" &&
+      parsed.url &&
+      (Array.isArray((parsed as any).recommendations) ||
+        Array.isArray((parsed as any).category_grades))
+    ) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 const OCR_TIMEOUT_MS = 45_000;
 const PDF_TEXT_WORD_FLOOR = 24;
 const OCR_MAX_PDF_IMAGES = 8;
@@ -18767,6 +18788,33 @@ app.post(
             code: "UPLOAD_PARSE_FAILED",
             request_id: requestId,
           });
+        }
+      }
+
+      if (parsedFiles.length === 1) {
+        const primary = parsedFiles[0];
+        const parsedAuditPayload = tryParseUploadedAuditPayload(primary.decodedContent);
+        if (parsedAuditPayload) {
+          const importedAuditUrl =
+            typeof parsedAuditPayload.url === "string" && parsedAuditPayload.url.trim()
+              ? parsedAuditPayload.url
+              : `upload://${encodeURIComponent(primary.fileName || "imported-audit.json")}`;
+          const importedAuditResponse = {
+            ...parsedAuditPayload,
+            source_type: "upload" as const,
+            upload_analysis_mode: "audit_import",
+            upload_content_type: "json",
+            upload_analysis_reasons: ["Imported precomputed audit JSON payload"],
+            url: importedAuditUrl,
+            analyzed_at:
+              typeof parsedAuditPayload.analyzed_at === "string" &&
+                parsedAuditPayload.analyzed_at.trim()
+                ? parsedAuditPayload.analyzed_at
+                : new Date().toISOString(),
+            request_id: requestId,
+          };
+          emitProgress(requestId, "complete", 100);
+          return res.json(importedAuditResponse);
         }
       }
 

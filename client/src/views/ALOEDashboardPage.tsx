@@ -372,8 +372,14 @@ export default function ALOEDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode: 'safe' }),
       });
-      const job: RunAllJob = await r.json();
+      const job: RunAllJob & { remediation_wizard?: { path?: string } } = await r.json();
       setRunJob(job);
+
+      const wizardPath = job?.remediation_wizard?.path;
+      if (wizardPath) {
+        window.location.assign(wizardPath);
+        return;
+      }
     } catch {
       // swallow — user sees button return to idle
     } finally {

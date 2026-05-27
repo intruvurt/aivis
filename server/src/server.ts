@@ -14531,6 +14531,12 @@ app.post(
           success: true,
           status: "started",
           mode: "async",
+          execution_contract: "deterministic_evidence_stream_first",
+          ai_scoring: {
+            status: "pending",
+            decoupled: true,
+            note: "AI scoring executes independently and may complete, partially complete, or fail without blocking deterministic evidence streaming.",
+          },
           scanId: queuedSession.id,
           streamUrl,
           request_id: requestId,

@@ -1056,8 +1056,9 @@ async function runSingleJob() {
         finalScore,
       }));
 
-      // 4. Signal triple-check (signal / agency / scorefix tiers only)
+      // 4. Signal scoring enhancement (non-blocking for deterministic pipeline)
       let tripleCheckMeta: Record<string, unknown> | null = null;
+      let scoringStatus: 'pending' | 'completed' | 'partial' = 'pending';
       if (auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix') {
         try {
           const systemPrompt =
@@ -1070,8 +1071,12 @@ async function runSingleJob() {
             `Has JSON-LD: ${Boolean((scraped.data as any)?.jsonLd)}\n` +
             `Has FAQ: ${Boolean((scraped.data as any)?.faq)}\n` +
             `Title: ${(scraped.data as any)?.title ?? ''}`.slice(0, 2000);
-          const consensus = await callSignalTripleCheck(systemPrompt, userPrompt);
+          const consensus = await Promise.race([
+            callSignalTripleCheck(systemPrompt, userPrompt),
+            new Promise<never>((_, reject) => setTimeout(() => reject(new Error('signal scoring timeout budget exceeded')), 14_000)),
+          ]);
           tripleCheckMeta = {
+            scoring_status: 'completed',
             triple_check_enabled: true,
             consensus_score: consensus.consensusScore,
             divergence_index: consensus.divergenceIndex,
@@ -1087,7 +1092,14 @@ async function runSingleJob() {
               error: r.error,
             })),
           };
+          scoringStatus = consensus.modelsSucceeded > 0 ? (consensus.modelsSucceeded < 2 ? 'partial' : 'completed') : 'partial';
         } catch (tcErr: any) {
+          scoringStatus = 'partial';
+          tripleCheckMeta = {
+            scoring_status: 'partial',
+            error: String(tcErr?.message || 'signal scoring unavailable').slice(0, 256),
+            retry_available: true,
+          };
           console.warn(`[audit-worker] Triple-check non-fatal error: ${tcErr?.message}`);
         }
       }
@@ -1118,6 +1130,7 @@ async function runSingleJob() {
               diff: { pageChecks: diff.pageChecks },
               evidence,
               finalScore,
+              scoring_status: scoringStatus,
             }),
           });
         } catch (err: any) {

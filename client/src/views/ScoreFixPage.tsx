@@ -651,9 +651,9 @@ export default function ScoreFixPage() {
               <CardContent className="p-4 sm:p-5">
                 <div className="mb-5 overflow-hidden rounded-2xl border border-white/10">
                   <img
-                    src="/score-fix.png"
+                    src="/scorefix.png"
                     alt="Score Fix fix workflow preview"
-                    className="h-32 w-full object-cover object-center"
+                    className="h-64 w-full object-contain bg-slate-950/70 p-4 object-center"
                     loading="lazy"
                   />
                 </div>

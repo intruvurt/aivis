@@ -83,4 +83,22 @@ export function syncPostHogConsent(): void {
     }
 }
 
+export function syncPostHogForRouteChange(): void {
+    if (typeof window === 'undefined' || !POSTHOG_KEY) return;
+
+    if (shouldDisablePostHog()) {
+        if (!initialized) return;
+        try {
+            posthog.opt_out_capturing();
+            posthog.reset();
+        } catch {
+            // Ignore PostHog shutdown failures.
+        }
+        initialized = false;
+        return;
+    }
+
+    syncPostHogConsent();
+}
+
 export { posthog };

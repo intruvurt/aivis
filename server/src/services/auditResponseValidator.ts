@@ -98,8 +98,22 @@ export function validateAuditResponse(response: unknown): AuditResponseValidatio
   const audit = response as Record<string, unknown>;
   auditUrl = String(audit.url || 'unknown');
 
-  // ── Check 2: cite_ledger field is present and is an object ──
-  if (!audit.cite_ledger || typeof audit.cite_ledger !== 'object') {
+  const directCiteLedger = audit.cite_ledger;
+  const nestedCiteLedger =
+    audit.brag_validation &&
+    typeof audit.brag_validation === 'object' &&
+    !Array.isArray(audit.brag_validation)
+      ? (audit.brag_validation as Record<string, unknown>).cite_ledger
+      : null;
+
+  const citeLedger =
+    directCiteLedger && typeof directCiteLedger === 'object' && !Array.isArray(directCiteLedger)
+      ? (directCiteLedger as Record<string, unknown>)
+      : nestedCiteLedger && typeof nestedCiteLedger === 'object' && !Array.isArray(nestedCiteLedger)
+        ? (nestedCiteLedger as Record<string, unknown>)
+        : null;
+
+  if (!citeLedger) {
     errors.push({
       code: 'MISSING_CITE_LEDGER',
       message: 'cite_ledger field must be present and be an object',
@@ -114,7 +128,9 @@ export function validateAuditResponse(response: unknown): AuditResponseValidatio
     };
   }
 
-  const citeLedger = audit.cite_ledger as Record<string, unknown>;
+  if (citeLedger !== directCiteLedger) {
+    warnings.push('Using legacy brag_validation.cite_ledger container during audit validation');
+  }
 
   // ── Check 3: dimensions field is present and is an array ──
   if (!Array.isArray(citeLedger.dimensions)) {

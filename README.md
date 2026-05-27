@@ -10,6 +10,10 @@ Live at **[aivis.biz](https://aivis.biz)**
 
 AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Grok — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
 
+AiVIS Cite Ledger is an AI visibility and citation intelligence platform for SaaS companies, agencies, enterprise brands, and content publishers that need predictable presence in AI-generated answers. It runs forensic audits to detect where entities appear across model outputs, quantify citation gaps with probe-level evidence, generate structured remediation (FAQ schema, DefinedTerm markup, and authoritative answer blocks), and preserve every visibility observation inside an immutable CITE LEDGER for repeatable auditability.
+
+The platform combines real-time scraping, multi-model probing, deterministic extractability scoring, and automated remediation workflows (ScoreFix) to turn AI answer engines into a measurable acquisition channel.
+
 The system resolves a precise problem: **the reconstruction gap** — the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
 
 This is not about rankings. It is about presence, accuracy, and verifiability inside AI-generated responses.
@@ -414,4 +418,3 @@ Every public audit report is server-rendered at a canonical vanity URL. It conta
 ## Run Your Citation Scan
 
 **[aivis.biz](https://aivis.biz)** — Verify your citation ledger. Fix your visibility gaps. Get your authority score.
-

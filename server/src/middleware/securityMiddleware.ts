@@ -73,7 +73,11 @@ export function applySecurityMiddleware(app: Express): void {
       "upgrade-insecure-requests",
     ];
 
-    res.setHeader("Content-Security-Policy", csp.join("; "));
+    const cspValue = csp.join("; ");
+    res.setHeader("Content-Security-Policy", cspValue);
+    // Keep report-only policy aligned with enforced policy to avoid noisy
+    // violations from stale host-level defaults while preserving CSP telemetry.
+    res.setHeader("Content-Security-Policy-Report-Only", cspValue);
     next();
   });
 

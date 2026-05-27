@@ -217,7 +217,7 @@ export default function AuthPage() {
   }, [resendCooldown]);
 
   React.useEffect(() => {
-    const requestedMode = String(searchParams.get('mode') || '').trim();
+    const requestedMode = String(searchParams.get('mode') || '').trim().toLowerCase();
     const normalizedMode: AuthMode =
       requestedMode === 'login' || requestedMode === 'signup' || requestedMode === 'reset'
         ? (requestedMode as AuthMode)

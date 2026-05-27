@@ -528,7 +528,17 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return res.status(204).end();
   }
 
-  return next();
+  next();
+});
+
+app.get("/api/cors-check", (req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    origin: req.headers.origin || null,
+    host: req.headers.host,
+    path: req.path,
+    time: new Date().toISOString(),
+  });
 });
 
 app.get("/api/cors-check", (req: Request, res: Response) => {

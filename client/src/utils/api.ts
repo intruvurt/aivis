@@ -16,7 +16,6 @@ type OutageState = {
 };
 
 const outageByOrigin = new Map<string, OutageState>();
-const sameOriginFallbackByOrigin = new Map<string, OutageState>();
 const anonBackoffByKey = new Map<string, OutageState>();
 const anonInFlightGetByKey = new Map<string, Promise<Response>>();
 
@@ -63,25 +62,6 @@ function recordTransientFailure(origin: string): void {
 
 function clearTransientFailure(origin: string): void {
   outageByOrigin.delete(origin);
-  sameOriginFallbackByOrigin.delete(origin);
-}
-
-function shouldPreferSameOriginFallback(origin: string, method: string): boolean {
-  if (!isIdempotentMethod(method)) return false;
-  const state = sameOriginFallbackByOrigin.get(origin);
-  if (!state) return false;
-  return state.blockedUntilMs > Date.now();
-}
-
-function recordSameOriginFallback(origin: string): void {
-  const now = Date.now();
-  const prev = sameOriginFallbackByOrigin.get(origin) || { failures: 0, blockedUntilMs: 0 };
-  const failures = Math.min(prev.failures + 1, 8);
-  const delayMs = Math.min(OUTAGE_BASE_BACKOFF_MS * Math.pow(2, failures - 1), OUTAGE_MAX_BACKOFF_MS);
-  sameOriginFallbackByOrigin.set(origin, {
-    failures,
-    blockedUntilMs: now + delayMs,
-  });
 }
 
 function isTransientGatewayStatus(status: number): boolean {
@@ -199,22 +179,6 @@ function buildOutageResponse(origin: string): Response {
   );
 }
 
-function resolveSameOriginFallback(input: RequestInfo): string | null {
-  if (typeof window === 'undefined' || typeof input !== 'string') return null;
-  if (!/^https?:\/\//i.test(input)) return null;
-
-  try {
-    const target = new URL(input);
-    const configured = new URL(API_URL);
-    if (target.origin !== configured.origin) return null;
-    const localOrigin = window.location.origin.replace(/\/$/, '');
-    if (target.origin === localOrigin) return null;
-    return `${localOrigin}${target.pathname}${target.search}${target.hash}`;
-  } catch {
-    return null;
-  }
-}
-
 export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
   // Resolve relative paths (e.g. "/api/audits/share-link") against the configured
   // API_URL so requests reach the backend in production where the frontend and API
@@ -277,50 +241,18 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
     const timer = setTimeout(() => controller.abort('Request timeout'), timeoutMs);
 
     try {
-      let requestInput = input;
+      const requestInput = input;
       let response: Response;
-      const fallback = resolveSameOriginFallback(input);
-      const preferSameOrigin = targetOrigin && fallback ? shouldPreferSameOriginFallback(targetOrigin, method) : false;
-      if (preferSameOrigin && fallback) {
-        requestInput = fallback;
-      }
       try {
         response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
       } catch (error) {
-        if (!fallback) {
-          if (targetOrigin) recordTransientFailure(targetOrigin);
-          throw error;
-        }
-        if (!preferSameOrigin) {
-          console.warn('[apiFetch] Primary API host unreachable, retrying same-origin', { from: String(input), to: fallback });
-        }
-        requestInput = fallback;
-        if (targetOrigin) {
-          recordSameOriginFallback(targetOrigin);
-        }
-        try {
-          response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
-        } catch (fallbackError) {
-          if (targetOrigin) recordTransientFailure(targetOrigin);
-          throw fallbackError;
-        }
-        // If the fallback returns HTML (e.g. the React SPA index.html) or a 405/404
-        // (static host can't route the request), the API is unreachable.
-        // Throw immediately so callers get a clear network error instead of a JSON parse failure.
-        const ct = response.headers.get('content-type') || '';
-        if (ct.includes('text/html') || response.status === 405 || response.status === 404) {
-          const err = new Error('Could not reach the API server. Check your connection and try again.') as any;
-          err.status = 503;
-          err.code = 'API_UNREACHABLE';
-          if (targetOrigin) recordTransientFailure(targetOrigin);
-          throw err;
-        }
+        if (targetOrigin) recordTransientFailure(targetOrigin);
+        throw error;
       }
 
       if (targetOrigin) {
         if (response.ok) {
           clearTransientFailure(targetOrigin);
-          sameOriginFallbackByOrigin.delete(targetOrigin);
         } else if (isTransientGatewayStatus(response.status) && isIdempotentMethod(method)) {
           recordTransientFailure(targetOrigin);
         }

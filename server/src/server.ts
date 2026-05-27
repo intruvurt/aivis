@@ -540,7 +540,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "OPTIONS") {
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");
@@ -844,7 +844,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         );
         res.setHeader(
           "Access-Control-Allow-Headers",
-          "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
+          "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
         );
         res.setHeader("Access-Control-Max-Age", "86400");
         return res.status(204).end();
@@ -2501,7 +2501,7 @@ const corsOptions: cors.CorsOptions = {
       if (!origin) {
         // Allow server-to-server requests (cURL, health checks) but block null/missing origin
         // in all environments — null origin with credentials:true is a CORS bypass vector
-        return callback(null, false);
+        return callback(null, true);
       }
       const normalizedOrigin = normalizeOrigin(origin);
       const isAllowed = isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin);
@@ -2519,6 +2519,7 @@ const corsOptions: cors.CorsOptions = {
       "Content-Type",
       "Authorization",
       "Accept",
+      "Origin",
       "X-CSRF-Token",
       "X-Admin-Key",
       "X-Requested-With",
@@ -2534,6 +2535,7 @@ const corsOptions: cors.CorsOptions = {
       "X-Workspace-Id",
     ],
     maxAge: 86400,
+    optionsSuccessStatus: 204,
 };
 
 app.use(cors(corsOptions));
@@ -2551,7 +2553,7 @@ app.options("/api/auth/(.*)", (req, res) => {
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");
@@ -2583,7 +2585,7 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") {
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept, Origin",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "86400");

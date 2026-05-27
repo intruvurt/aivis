@@ -520,19 +520,27 @@ app.use(cors({
       'https://www.aivis.biz',
       'http://localhost:5173',
       'http://localhost:3000',
+      'http://127.0.0.1:5173',
     ];
     if (!origin || allowed.includes(origin)) {
       callback(null, true);
     } else {
-      callback(null, true); // Temporary permissive for debugging
+      callback(new Error('Not allowed by CORS'));
     }
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Service-Key', 'X-Workspace-Id'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'X-Service-Key',
+    'x-workspace-id',
+    'x-request-id',
+  ],
   optionsSuccessStatus: 204,
 }));
-app.options(/.*/, cors());
+app.options("*", cors());
 app.disable("x-powered-by");
 const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",

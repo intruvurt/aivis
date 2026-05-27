@@ -6,7 +6,24 @@ import { fileURLToPath } from 'url';
 const app = express();
 
 // ── Basic middleware ─────────────────────────────────────────────────
-app.use(cors({ origin: 'https://aivis.biz' }));
+const allowedOrigins = [
+  'https://aivis.biz',
+  'http://localhost:5173',
+  process.env.FRONTEND_URL,
+].filter((origin): origin is string => Boolean(origin && origin.trim()));
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+}));
+app.options('(.*)', cors());
 app.use(express.json());
 
 // ── View engine (EJS for server‑side rendering) ────────────────────

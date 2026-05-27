@@ -7,6 +7,11 @@ export const AUTH_REFRESH_COOKIE = 'aivis_refresh';
 export const AUTH_CSRF_COOKIE = 'aivis_csrf';
 const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
+function getCookieDomain(): string | undefined {
+    if (process.env.NODE_ENV !== 'production') return undefined;
+    return '.aivis.biz';
+}
+
 function getCookieSecurityOptions(): { secure: boolean; sameSite: 'none' | 'lax' } {
     const secure = process.env.NODE_ENV === 'production';
     // Cross-origin app/api deployments require SameSite=None + Secure.
@@ -68,6 +73,7 @@ export function getRequestAuthToken(req: Request): string {
 export function setSessionCookie(res: Response, token: string): void {
     const cookieSecurity = getCookieSecurityOptions();
     const csrfToken = randomBytes(24).toString('hex');
+    const domain = getCookieDomain();
     const decoded = decodeUserToken(token);
     const sessionId = randomBytes(16).toString('hex');
     const refreshToken = decoded
@@ -81,6 +87,7 @@ export function setSessionCookie(res: Response, token: string): void {
         : '';
 
     res.cookie(AUTH_SESSION_COOKIE, token, {
+        domain,
         httpOnly: true,
         sameSite: cookieSecurity.sameSite,
         secure: cookieSecurity.secure,
@@ -89,6 +96,7 @@ export function setSessionCookie(res: Response, token: string): void {
     });
 
     res.cookie(AUTH_CSRF_COOKIE, csrfToken, {
+        domain,
         httpOnly: false,
         sameSite: cookieSecurity.sameSite,
         secure: cookieSecurity.secure,
@@ -98,6 +106,7 @@ export function setSessionCookie(res: Response, token: string): void {
 
     if (refreshToken) {
         res.cookie(AUTH_REFRESH_COOKIE, refreshToken, {
+        domain,
             httpOnly: true,
             sameSite: cookieSecurity.sameSite,
             secure: cookieSecurity.secure,
@@ -109,19 +118,23 @@ export function setSessionCookie(res: Response, token: string): void {
 
 export function clearSessionCookie(res: Response): void {
     const cookieSecurity = getCookieSecurityOptions();
+    const domain = getCookieDomain();
     res.clearCookie(AUTH_SESSION_COOKIE, {
+        domain,
         httpOnly: true,
         sameSite: cookieSecurity.sameSite,
         secure: cookieSecurity.secure,
         path: '/',
     });
     res.clearCookie(AUTH_CSRF_COOKIE, {
+        domain,
         httpOnly: false,
         sameSite: cookieSecurity.sameSite,
         secure: cookieSecurity.secure,
         path: '/',
     });
     res.clearCookie(AUTH_REFRESH_COOKIE, {
+        domain,
         httpOnly: true,
         sameSite: cookieSecurity.sameSite,
         secure: cookieSecurity.secure,

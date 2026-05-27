@@ -74,11 +74,25 @@ export const AnalysisViewer: React.FC<AnalysisViewerProps> = ({
   useEffect(() => {
     if (!isAnalyzing) return;
 
-    const animationFrame = setInterval(() => {
-      setCurrentTime(new Date().getTime());
-    }, 16); // ~60fps
+    let rafId: number | null = null;
+    let lastUpdate = 0;
+    const minIntervalMs = 100;
 
-    return () => clearInterval(animationFrame);
+    const tick = (now: number) => {
+      if (now - lastUpdate >= minIntervalMs) {
+        lastUpdate = now;
+        setCurrentTime(Date.now());
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, [isAnalyzing]);
 
   useEffect(() => {

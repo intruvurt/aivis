@@ -587,6 +587,8 @@ app.get("/api/health/scoring", (_req: Request, res: Response) => {
   const llmKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   const llmModel = process.env.SIGNAL_AI1 || process.env.ALIGNMENT_PRIMARY || process.env.OPENROUTER_MODEL;
   const llmTimeout = Number(process.env.AI_PROVIDER_TIMEOUT_MS || 30000);
+  const scoringEnabled = String(process.env.SCORING_ENABLED ?? "true").toLowerCase() !== "false";
+  const fallbackMode = String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() === "true";
 
   const llmStatus = !llmKey
     ? "missing_key"
@@ -599,13 +601,15 @@ app.get("/api/health/scoring", (_req: Request, res: Response) => {
   const ok = llmStatus === "ok";
 
   res.status(200).json({
-    ok,
+    ok: ok && scoringEnabled,
     providers: {
       llm: llmStatus,
       embeddings: "unavailable",
       citationConfidence: "unavailable",
       entityResolution: "unavailable",
     },
+    scoringEnabled,
+    fallbackMode,
     strictProductionMode: !ALLOW_DETERMINISTIC_AUDIT_FALLBACK,
     timestamp: new Date().toISOString(),
   });
@@ -16261,6 +16265,17 @@ For each recommendation:
             error: msg.substring(0, 300),
             elapsedMs: new Date().getTime() - startTime,
             budgetMs: aiBudgetMs,
+            providerDiagnostics: {
+              apiKeyMissing: !(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY),
+              responseEmpty: msg.includes("returned null") || msg.includes("empty"),
+              jsonParseFailed: msg.includes("json parse failed") || msg.includes("unterminated"),
+              timedOut: msg.includes("timed out") || msg.includes("timeout") || msg.includes("deadline"),
+              rateLimited: msg.includes("rate limit"),
+              schemaValidationFailed: msg.includes("payload incomplete") || msg.includes("missing"),
+              fallbackAvailable: true,
+              scanId: requestId,
+              traceId: requestId,
+            },
           },
         );
 
@@ -16294,7 +16309,7 @@ For each recommendation:
         if (!STRICT_LIVE_SOFT_FAIL_ENABLED) {
           return res.status(503).json({
             error:
-              "Strict live mode rejected provider-incomplete scoring output. Retry when AI providers are healthy for full live pipeline execution.",
+              "Strict production mode rejected provider-incomplete deterministic output. Retry when provider-backed scoring is healthy.",
             code: "LIVE_AI_PIPELINE_REQUIRED",
             request_id: requestId,
             provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
@@ -16312,14 +16327,20 @@ For each recommendation:
               ok: true,
               status: "partial",
               mode: "deterministic_fallback",
+              scanId: requestId,
               warning: {
                 code: "provider_incomplete",
                 message:
-                  "Provider scoring is temporarily unavailable. Showing deterministic audit signals.",
+                  "Provider-backed scoring did not return a complete result. Deterministic audit evidence is available.",
               },
               traceId: requestId,
               request_id: requestId,
               retryScoringAvailable: true,
+              evidence: {
+                crawlAvailable: Boolean(sd?.html?.length || sd?.text?.length),
+                extractAvailable: (schemaMarkup?.json_ld_count ?? 0) > 0,
+                deterministicChecksAvailable: (aiAnalysis?.recommendations?.length ?? 0) > 0,
+              },
               provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
             });
           }
@@ -21604,6 +21625,29 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     console.warn(
       `[Startup] WARNING: Missing env vars (non-fatal in ${NODE_ENV}): ${missingVars.join(", ")}`,
     );
+  }
+  const scoringEnvDiagnostics = (() => {
+    const keyPresent = Boolean(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
+    const model = String(process.env.SIGNAL_AI1 || process.env.ALIGNMENT_PRIMARY || process.env.OPENROUTER_MODEL || "").trim();
+    const timeoutMs = Number(process.env.AI_PROVIDER_TIMEOUT_MS || 30000);
+    const scoringEnabled = String(process.env.SCORING_ENABLED ?? "true").toLowerCase() !== "false";
+    const fallbackMode = String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() === "true";
+    const issues: string[] = [];
+    if (!keyPresent) issues.push("missing_api_key");
+    if (!model) issues.push("missing_model");
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) issues.push("invalid_timeout");
+    if (!scoringEnabled) issues.push("scoring_disabled");
+    return { keyPresent, modelPresent: Boolean(model), timeoutMs, scoringEnabled, fallbackMode, issues };
+  })();
+  if (scoringEnvDiagnostics.issues.length > 0) {
+    console.warn("[Startup] Scoring provider health degraded", scoringEnvDiagnostics);
+  } else {
+    console.log("[Startup] Scoring provider config healthy", {
+      modelPresent: scoringEnvDiagnostics.modelPresent,
+      timeoutMs: scoringEnvDiagnostics.timeoutMs,
+      scoringEnabled: scoringEnvDiagnostics.scoringEnabled,
+      fallbackMode: scoringEnvDiagnostics.fallbackMode,
+    });
   }
 
   // Validate FRONTEND_URL at startup — a missing or schemeless value causes malformed OAuth redirects

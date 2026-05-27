@@ -57,7 +57,10 @@ RUN if [ "$NODE_ENV" = "test" ] || [ "$CI" = "true" ]; then \
       echo "Skipping Playwright browser install in production"; \
     fi
 
-RUN chown -R aivis:aivis /app/server/dist /app/client/dist /app/server/node_modules /ms-playwright
+RUN chown -R aivis:aivis /app/server/dist /app/client/dist /app/server/node_modules 2>/dev/null || true
+RUN if [ -d "/ms-playwright" ]; then \
+      chown -R aivis:aivis /ms-playwright; \
+    fi
 
 EXPOSE 3000
 

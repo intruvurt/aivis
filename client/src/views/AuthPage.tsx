@@ -21,7 +21,7 @@ import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 
-type AuthMode = 'signin' | 'signup' | 'reset';
+type AuthMode = 'login' | 'signup' | 'reset';
 
 /** Sanitise ?redirect= to prevent open-redirect attacks.
  *  Only allows relative paths starting with / (no protocol, no //).
@@ -37,7 +37,7 @@ function safeRedirect(raw: string | null): string {
 
 function clearOauthParamsFromUrl(redirect: string | null) {
   const next = new URLSearchParams();
-  next.set('mode', 'signin');
+  next.set('mode', 'login');
   const safe = safeRedirect(redirect);
   if (safe && safe !== '/') next.set('redirect', safe);
   const query = next.toString();
@@ -90,25 +90,7 @@ async function fetchJsonWithTimeout(input: string, init: RequestInit, timeoutMs 
     }
   };
 
-  const primary = await runFetch(input);
-  const isServerFailure = primary.response.status >= 500;
-
-  if (!isServerFailure || typeof window === 'undefined') {
-    return primary;
-  }
-
-  try {
-    const original = new URL(input);
-    const currentOrigin = window.location.origin;
-    if (original.origin !== currentOrigin) {
-      const fallbackUrl = `${currentOrigin}${original.pathname}${original.search}`;
-      return await runFetch(fallbackUrl);
-    }
-  } catch {
-    // Keep primary response when fallback URL cannot be derived.
-  }
-
-  return primary;
+  return await runFetch(input);
 }
 
 export default function AuthPage() {
@@ -117,7 +99,8 @@ export default function AuthPage() {
   const [searchParams] = useSearchParams();
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
-  const initialMode = (searchParams.get('mode') as AuthMode) || 'signup';
+  const requestedInitialMode = String(searchParams.get('mode') || '').trim().toLowerCase();
+  const initialMode: AuthMode = requestedInitialMode === 'signup' ? 'signup' : requestedInitialMode === 'reset' ? 'reset' : 'login';
   const apiBase = API_URL.replace(/\/+$/, '');
   const redirectTarget = safeRedirect(searchParams.get('redirect'));
 
@@ -181,7 +164,7 @@ export default function AuthPage() {
       return;
     }
     const params = new URLSearchParams();
-    params.set('mode', mode === 'signup' ? 'signup' : 'signin');
+    params.set('mode', mode === 'signup' ? 'signup' : 'login');
     if (referralCode.trim()) params.set('ref', referralCode.trim());
     const redirect = safeRedirect(searchParams.get('redirect'));
     params.set('redirect', redirect);
@@ -194,7 +177,7 @@ export default function AuthPage() {
       return;
     }
     const params = new URLSearchParams();
-    params.set('mode', mode === 'signup' ? 'signup' : 'signin');
+    params.set('mode', mode === 'signup' ? 'signup' : 'login');
     if (referralCode.trim()) params.set('ref', referralCode.trim());
     const redirect = safeRedirect(searchParams.get('redirect'));
     params.set('redirect', redirect);
@@ -233,9 +216,9 @@ export default function AuthPage() {
   React.useEffect(() => {
     const requestedMode = String(searchParams.get('mode') || '').trim();
     const normalizedMode: AuthMode =
-      requestedMode === 'signin' || requestedMode === 'signup' || requestedMode === 'reset'
+      requestedMode === 'login' || requestedMode === 'signup' || requestedMode === 'reset'
         ? (requestedMode as AuthMode)
-        : 'signup';
+        : 'login';
 
     setMode((current) => (current === normalizedMode ? current : normalizedMode));
   }, [searchParams]);
@@ -266,7 +249,7 @@ export default function AuthPage() {
 
     if (oauthPending) {
       if (oauthEmail) setEmail(oauthEmail);
-      setMode('signin');
+      setMode('login');
       setShowResend(true);
       setSuccess(
         `Verification email sent${verifyWindow ? ` (expires in ${verifyWindow} minutes)` : ''}. Please verify before signing in.`
@@ -483,7 +466,7 @@ export default function AuthPage() {
             raw?.message || 'Account created! Check your email to verify before signing in.'
           );
           setShowResend(true);
-          setMode('signin');
+          setMode('login');
           return;
         }
 
@@ -511,7 +494,7 @@ export default function AuthPage() {
         }
 
         setSuccess(raw?.message || 'Account created! You can now sign in.');
-        setMode('signin');
+        setMode('login');
       } catch (err: any) {
         setError(err?.message || 'Sign up failed. Please try again.');
       } finally {
@@ -556,7 +539,7 @@ export default function AuthPage() {
         if (!res.ok) throw new Error(raw?.error || 'Password reset failed');
 
         setSuccess('Password reset instructions sent to your email');
-        window.setTimeout(() => setMode('signin'), 1200);
+        window.setTimeout(() => setMode('login'), 1200);
       } catch (err: any) {
         setError(err?.message || 'Password reset failed. Please try again.');
       } finally {
@@ -608,12 +591,12 @@ export default function AuthPage() {
               <h1
                 className={`text-2xl font-bold mb-2 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}
               >
-                {mode === 'signin' && t('auth.titleSignIn', 'Access Evidence History')}
+                {mode === 'login' && t('auth.titleSignIn', 'Access Evidence History')}
                 {mode === 'signup' && t('auth.titleSignUp', 'Start Your Evidence Record')}
                 {mode === 'reset' && t('auth.titleReset', 'Reset Password')}
               </h1>
               <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/72'}`}>
-                {mode === 'signin' &&
+                {mode === 'login' &&
                   t('auth.subtitleSignIn', 'Sign in to resume your citation ledger session')}
                 {mode === 'signup' &&
                   t(
@@ -671,7 +654,7 @@ export default function AuthPage() {
               </div>
             )}
 
-            {mode === 'signin' && (
+            {mode === 'login' && (
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div>
                   <label htmlFor="signin-email" className={fieldLabelClass}>
@@ -1048,7 +1031,7 @@ export default function AuthPage() {
             <div
               className={`mt-6 pt-6 border-t ${isLightTheme ? 'border-slate-300/70' : 'border-white/10/70'}`}
             >
-              {mode === 'signin' && (
+              {mode === 'login' && (
                 <div className="space-y-3 text-center">
                   <button
                     onClick={() => {
@@ -1101,7 +1084,7 @@ export default function AuthPage() {
               {mode === 'signup' && (
                 <button
                   onClick={() => {
-                    setMode('signin');
+                    setMode('login');
                     setError(null);
                     setSuccess(null);
                   }}
@@ -1116,7 +1099,7 @@ export default function AuthPage() {
               {mode === 'reset' && (
                 <button
                   onClick={() => {
-                    setMode('signin');
+                    setMode('login');
                     setError(null);
                     setSuccess(null);
                   }}

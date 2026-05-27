@@ -2611,6 +2611,16 @@ app.options("/api/user/refresh", (req, res) => {
   return res.status(204).end();
 });
 
+// Temporary CORS diagnostic endpoint for production verification.
+app.get("/api/cors-check", (req, res) => {
+  res.json({
+    ok: true,
+    origin: req.headers.origin || null,
+    host: req.headers.host || null,
+    time: new Date().toISOString(),
+  });
+});
+
 // Response timeout enforcement (55s to stay under Railway 60s proxy limit)
 // Prevents hung connections from blocking pool and infrastructure
 app.use((req: Request, res: Response, next: NextFunction) => {

@@ -205,6 +205,19 @@ function buildLiveTimelineGraph(
   timelineEvents: TimelineEvent[],
   scanStep: string
 ): { nodes: CognitionNode[]; edges: CognitionEdge[]; telemetry: LiveTelemetry } {
+  const readPayloadNumber = (
+    payload: Record<string, unknown>,
+    keys: string[],
+    fallback = 0
+  ): number => {
+    for (const key of keys) {
+      const value = payload[key];
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) return numeric;
+    }
+    return fallback;
+  };
+
   const currentStepIndex = stepIndexFor(scanStep);
   const nodes: CognitionNode[] = [];
   const edges: CognitionEdge[] = [];
@@ -266,33 +279,49 @@ function buildLiveTimelineGraph(
       telemetry.lastStage = event.stage;
       const stageId = ensureStageNode(step);
       const payload = (event.payload ?? {}) as Record<string, unknown>;
-      const chunks = Number(
-        payload.chunks ??
-          payload.accepted_chunks ??
-          payload.candidate_chunks ??
-          payload.total_chunks ??
-          payload.chunk_count ??
-          payload.segments ??
-          0
-      );
-      if (Number.isFinite(chunks) && chunks > telemetry.chunkCount) telemetry.chunkCount = chunks;
+      const chunks = readPayloadNumber(payload, [
+        'chunks',
+        'accepted_chunks',
+        'acceptedChunks',
+        'candidate_chunks',
+        'candidateChunks',
+        'total_chunks',
+        'totalChunks',
+        'chunk_count',
+        'chunkCount',
+        'segments',
+      ]);
+      if (chunks > telemetry.chunkCount) telemetry.chunkCount = chunks;
 
-      const candidateChunks = Number(
-        payload.candidate_chunks ?? payload.total_chunks ?? payload.chunks ?? 0
-      );
-      if (Number.isFinite(candidateChunks) && candidateChunks > telemetry.candidateChunks) {
+      const candidateChunks = readPayloadNumber(payload, [
+        'candidate_chunks',
+        'candidateChunks',
+        'total_chunks',
+        'totalChunks',
+        'chunks',
+      ]);
+      if (candidateChunks > telemetry.candidateChunks) {
         telemetry.candidateChunks = candidateChunks;
       }
 
-      const acceptedChunks = Number(payload.accepted_chunks ?? payload.chunks ?? 0);
-      if (Number.isFinite(acceptedChunks) && acceptedChunks > telemetry.acceptedChunks) {
+      const acceptedChunks = readPayloadNumber(payload, [
+        'accepted_chunks',
+        'acceptedChunks',
+        'chunks',
+      ]);
+      if (acceptedChunks > telemetry.acceptedChunks) {
         telemetry.acceptedChunks = acceptedChunks;
       }
 
-      if (Number.isFinite(Number(payload.bytes))) telemetry.htmlBytes = Number(payload.bytes);
-      if (Number.isFinite(Number(payload.estimated_nodes))) {
-        telemetry.domNodes = Number(payload.estimated_nodes);
-      }
+      const htmlBytes = readPayloadNumber(payload, ['bytes', 'html_bytes', 'htmlBytes'], NaN);
+      if (Number.isFinite(htmlBytes)) telemetry.htmlBytes = htmlBytes;
+
+      const domNodes = readPayloadNumber(
+        payload,
+        ['estimated_nodes', 'estimatedNodes', 'dom_nodes', 'domNodes'],
+        NaN
+      );
+      if (Number.isFinite(domNodes)) telemetry.domNodes = domNodes;
       continue;
     }
 

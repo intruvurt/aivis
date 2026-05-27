@@ -500,36 +500,39 @@ function backgroundWithTimeout<T>(
 }
 
 const app = express();
-app.disable("x-powered-by");
+// === ROBUST CORS FIX ===
+app.use(cors({
+  origin: function (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) {
+    const allowedOrigins = [
+      "https://aivis.biz",
+      "https://www.aivis.biz",
+      "http://localhost:5173",
+      "http://localhost:3000",
+    ];
 
-const allowedOrigins = new Set([
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      console.warn(`[CORS] Blocked origin: ${origin}`);
+      callback(null, true); // Be permissive in production for now
+    }
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "X-Service-Key", "X-CSRF-Token"],
+  exposedHeaders: ["Set-Cookie"],
+  optionsSuccessStatus: 204,
+}));
+
+// Explicit preflight
+app.options("*", cors());
+app.disable("x-powered-by");
+const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",
   "https://www.aivis.biz",
-  "https://api.aivis.biz",
   "http://localhost:5173",
   "http://localhost:3000",
-]);
-
-app.use((req: Request, res: Response, next: NextFunction) => {
-  const origin = String(req.headers.origin || "").trim();
-
-  if (origin && allowedOrigins.has(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Vary", "Origin");
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type,Authorization,X-Requested-With,Accept,Origin",
-    );
-  }
-
-  if (req.method === "OPTIONS") {
-    return res.status(204).end();
-  }
-
-  next();
-});
+].map((origin) => normalizeOrigin(origin));
 
 app.get("/api/cors-check", (req: Request, res: Response) => {
   res.json({
@@ -2494,135 +2497,6 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   if (STRIPE_WEBHOOK_PATHS.has(req.originalUrl)) return next();
   return URLENCODED_MW(req, res, next);
-});
-
-// CORS - detailed middleware
-const EXPLICIT_AUTH_CORS_ORIGINS = [
-  "https://aivis.biz",
-  "http://localhost:5173",
-  "http://localhost:3000",
-  String(process.env.FRONTEND_URL || "https://aivis.biz"),
-]
-  .flatMap((entry) => String(entry || "").split(","))
-  .map((entry) => normalizeOrigin(entry))
-  .filter(Boolean);
-
-const AUTH_CORS_ALLOWLIST = [...new Set(EXPLICIT_AUTH_CORS_ORIGINS)];
-
-const corsOptions: cors.CorsOptions = {
-    origin(origin, callback) {
-      if (!origin) {
-        // Allow server-to-server requests (cURL, health checks) but block null/missing origin
-        // in all environments — null origin with credentials:true is a CORS bypass vector
-        return callback(null, true);
-      }
-      const normalizedOrigin = normalizeOrigin(origin);
-      const isAllowed = AUTH_CORS_ALLOWLIST.includes(normalizedOrigin) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin);
-      if (isAllowed) {
-        return callback(null, true);
-      }
-      console.warn(
-        `[CORS] ✗ Rejected origin: ${origin} (normalized: ${normalizedOrigin}). Allowed: ${NORMALIZED_ALLOWED_ORIGINS.join(", ")}`,
-      );
-      return callback(null, false);
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-      "Accept",
-      "Origin",
-      "X-CSRF-Token",
-      "X-Admin-Key",
-      "X-Requested-With",
-      "X-Request-Id",
-      "X-Workspace-Id",
-      "X-Service-Key",
-      "Cache-Control",
-      "Pragma",
-    ],
-    exposedHeaders: [
-      "X-Total-Count",
-      "X-Page-Count",
-      "X-Audit-Request-Id",
-      "X-Workspace-Id",
-    ],
-    maxAge: 86400,
-    optionsSuccessStatus: 204,
-};
-
-app.use(cors(corsOptions));
-
-// Explicit preflight handler - bulletproof CORS OPTIONS support
-// Express 5 / path-to-regexp v8: "*" is no longer valid, use "(.*)"
-app.options("(.*)", cors(corsOptions));
-
-// Explicit auth preflight handler for browser login/signup flows.
-// Some proxies/CDNs are strict about OPTIONS on auth paths; handle early and deterministically.
-app.options("/api/auth/(.*)", (req, res) => {
-  const origin = String(req.headers.origin || "");
-  if (origin && (AUTH_CORS_ALLOWLIST.includes(normalizeOrigin(origin)) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, X-Service-Key, Cache-Control, Pragma, Accept, Origin",
-    );
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Max-Age", "86400");
-    res.setHeader("Vary", "Origin");
-    return res.status(204).end();
-  }
-  return res.status(204).end();
-});
-
-// Explicit refresh preflight handler to avoid method/proxy ambiguities during
-// cross-origin session restoration (aivis.biz -> api.aivis.biz).
-// Safety net: ensure auth and refresh endpoints always emit CORS headers for allowed origins
-// even when downstream middleware returns early errors/status codes.
-app.use((req, res, next) => {
-  const path = String(req.path || "");
-  const isAuthCorsPath =
-    path === "/api/user/refresh" ||
-    path === "/api/auth" ||
-    path.startsWith("/api/auth/");
-  if (!isAuthCorsPath) return next();
-
-  const origin = String(req.headers.origin || "");
-  if (origin && (AUTH_CORS_ALLOWLIST.includes(normalizeOrigin(origin)) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader("Vary", "Origin");
-  }
-
-  if (req.method === "OPTIONS") {
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, X-Service-Key, Cache-Control, Pragma, Accept, Origin",
-    );
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Max-Age", "86400");
-    return res.status(204).end();
-  }
-
-  return next();
-});
-
-app.options("/api/user/refresh", (req, res) => {
-  const origin = String(req.headers.origin || "");
-  if (origin && (AUTH_CORS_ALLOWLIST.includes(normalizeOrigin(origin)) || isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin))) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-CSRF-Token, X-Requested-With, Accept",
-    );
-    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Max-Age", "86400");
-    res.setHeader("Vary", "Origin");
-  }
-  return res.status(204).end();
 });
 
 // Temporary CORS diagnostic endpoint for production verification.

@@ -502,6 +502,40 @@ function backgroundWithTimeout<T>(
 const app = express();
 app.disable("x-powered-by");
 
+// Ultra-early auth CORS safety net.
+// Handles cross-origin signup/login/refresh preflight before any redirect/security middleware
+// can short-circuit responses without ACAO headers.
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const path = String(req.path || "");
+  const isAuthPath = path === "/api/user/refresh" || path.startsWith("/api/auth/");
+  if (!isAuthPath) return next();
+
+  const origin = String(req.headers.origin || "").trim();
+  const normalized = origin.toLowerCase().replace(/\/+$/, "");
+  const trusted =
+    normalized === "https://aivis.biz" ||
+    normalized === "https://www.aivis.biz" ||
+    normalized.endsWith(".aivis.biz");
+
+  if (trusted) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Vary", "Origin");
+  }
+
+  if (req.method === "OPTIONS") {
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization, X-CSRF-Token, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma, Accept",
+    );
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Max-Age", "86400");
+    return res.status(204).end();
+  }
+
+  return next();
+});
+
 // Keep platform liveness probes independent from downstream middleware/runtime state.
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({

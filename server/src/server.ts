@@ -515,18 +515,15 @@ function normalizeOrigin(origin: string): string {
 const app = express();
 const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-    const allowed = [
-      'https://aivis.biz',
-      'https://www.aivis.biz',
-      'http://localhost:5173',
-      'http://localhost:3000',
-      'http://127.0.0.1:5173',
-    ];
-    if (!origin || allowed.includes(origin)) {
+    // Keep CORS checks aligned with the universal handler below so blocked origins
+    // don't throw middleware errors that surface as 500/503 without CORS headers.
+    if (!origin) {
       callback(null, true);
-    } else {
-      callback(new Error('CORS blocked'));
+      return;
     }
+
+    const allowOrigin = isAllowedCorsOrigin(origin) || isTrustedAivisOrigin(origin);
+    callback(null, allowOrigin);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],

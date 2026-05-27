@@ -69,17 +69,17 @@ function getFrontendBase(req: express.Request): string {
 }
 
 function getStateSecret(): string {
-  const secret = String(process.env.JWT_SECRET || process.env.SESSION_SECRET || '').trim();
-  if (secret) return secret;
-
-  // Do not hard-fail OAuth start/callback if JWT_SECRET is missing in production.
-  // Fall back to provider secrets so state HMAC remains bound to server-only config.
-  const oauthSecret = String(
-    process.env.GOOGLE_CLIENT_SECRET || process.env.GITHUB_CLIENT_SECRET || ''
+  const secret = String(
+    process.env.JWT_SECRET ||
+    process.env.SESSION_SECRET ||
+    process.env.GOOGLE_CLIENT_SECRET ||
+    ''
   ).trim();
-  if (oauthSecret) {
-    console.warn('[Auth] JWT_SECRET/SESSION_SECRET missing; using OAuth client secret for state signing fallback.');
-    return oauthSecret;
+  if (!secret) {
+    console.error(
+      '[Auth] OAuth state secret missing (JWT_SECRET/SESSION_SECRET). Falling back to dev-only secret; set JWT_SECRET in production.'
+    );
+    return 'aivis-oauth-state-dev-only';
   }
 
   console.warn('[Auth] No state-signing secret configured; using built-in development fallback.');

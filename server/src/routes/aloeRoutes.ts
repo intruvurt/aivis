@@ -394,6 +394,23 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
 
   if (!url) return res.status(400).json({ success: false, error: 'No URL provided and no prior audit found' });
 
+  const encodedUrl = encodeURIComponent(url);
+  const wizardPath = `/fixes/wizard?source=aloe-autofix&mode=${mode}&url=${encodedUrl}`;
+
+  return res.status(200).json({
+    success: true,
+    status: 'wizard_required',
+    code: 'ALOE_AUTOFIX_WIZARD_REQUIRED',
+    url,
+    mode,
+    user_facing_action: 'open_remediation_wizard',
+    remediation_wizard: {
+      path: wizardPath,
+      connect_repo_required: true,
+      reason: 'Repository access is required before AiVIS can apply verified autofix patches.',
+    },
+    message:
+      'Autofix requires repository connection. Open the remediation wizard to connect your repo and run fixes tied to audit evidence.',
   const pipelineRunId = `aloe_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
   return res.status(202).json({

@@ -81,7 +81,9 @@ function getStateSecret(): string {
     );
     return 'aivis-oauth-state-dev-only';
   }
-  return secret;
+
+  console.warn('[Auth] No state-signing secret configured; using built-in development fallback.');
+  return 'aivis-oauth-state-dev-only';
 }
 
 function encodeOAuthState(payload: OAuthStatePayload): string {

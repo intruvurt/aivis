@@ -440,9 +440,13 @@ export function ScanProvider({ children }: { children: ReactNode }) {
             // ── Error ───────────────────────────────────────────────────────────
             case 'ERROR': {
               terminalEventReceived = true;
+              const rawMessage = (raw.message as string) || 'Scan failed.';
+              const friendlyMessage = rawMessage.toLowerCase().includes('provider-incomplete') || rawMessage.toLowerCase().includes('strict production mode rejected provider-incomplete deterministic output')
+                ? 'Provider-backed scoring did not return a complete result. We saved the crawl evidence and deterministic checks. You can retry scoring or view the partial audit.'
+                : rawMessage;
               engine.ingest(sid, {
                 type: 'SCAN_ERROR',
-                message: (raw.message as string) || 'Scan failed.',
+                message: friendlyMessage,
               });
               tap.tapEvent(raw, sid, currentSeq);
               engine.flush(sid);

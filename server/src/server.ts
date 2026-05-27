@@ -582,6 +582,34 @@ app.get("/api/health", (_req: Request, res: Response) => {
   });
 });
 
+
+app.get("/api/health/scoring", (_req: Request, res: Response) => {
+  const llmKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+  const llmModel = process.env.SIGNAL_AI1 || process.env.ALIGNMENT_PRIMARY || process.env.OPENROUTER_MODEL;
+  const llmTimeout = Number(process.env.AI_PROVIDER_TIMEOUT_MS || 30000);
+
+  const llmStatus = !llmKey
+    ? "missing_key"
+    : !llmModel
+      ? "invalid_response"
+      : !Number.isFinite(llmTimeout) || llmTimeout <= 0
+        ? "invalid_response"
+        : "ok";
+
+  const ok = llmStatus === "ok";
+
+  res.status(200).json({
+    ok,
+    providers: {
+      llm: llmStatus,
+      embeddings: "unavailable",
+      citationConfidence: "unavailable",
+      entityResolution: "unavailable",
+    },
+    strictProductionMode: !ALLOW_DETERMINISTIC_AUDIT_FALLBACK,
+    timestamp: new Date().toISOString(),
+  });
+});
 app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
@@ -16273,11 +16301,37 @@ For each recommendation:
           });
         }
         if (strictNoDegradedOutput) {
+          const hasDeterministicEvidence =
+            Boolean(sd?.html?.length) ||
+            Boolean(sd?.text?.length) ||
+            (schemaMarkup?.json_ld_count ?? 0) > 0 ||
+            (aiAnalysis?.recommendations?.length ?? 0) > 0;
+
+          if (hasDeterministicEvidence) {
+            return res.status(200).json({
+              ok: true,
+              status: "partial",
+              mode: "deterministic_fallback",
+              warning: {
+                code: "provider_incomplete",
+                message:
+                  "Provider scoring is temporarily unavailable. Showing deterministic audit signals.",
+              },
+              traceId: requestId,
+              request_id: requestId,
+              retryScoringAvailable: true,
+              provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
+            });
+          }
+
           return res.status(503).json({
-            error:
-              "Strict production mode rejected provider-incomplete deterministic output. Retry when provider-backed scoring is healthy.",
-            code: "STRICT_PROVIDER_PIPELINE_REQUIRED",
+            ok: false,
+            status: "failed",
+            code: "provider_incomplete",
+            message: "Provider-backed scoring is temporarily unavailable.",
+            traceId: requestId,
             request_id: requestId,
+            retryAfterSeconds: 60,
             provider_failures: toClientSafeProviderFailures(aiProviderFailureTrace),
           });
         }

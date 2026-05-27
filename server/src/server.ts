@@ -14440,17 +14440,21 @@ app.post(
         String((req.body as any)?.mode || req.query.mode || process.env.ANALYZE_EXECUTION_MODE || "async")
           .trim()
           .toLowerCase();
-      const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";
       const workerStatus = buildAuditWorkerRuntimeStatus();
+      const asyncRequestedAnalyzeFlow = requestedAnalyzeMode !== "sync";
+      const useAsyncAnalyzeFlow = asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus !== "unavailable";
 
-      if (useAsyncAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable") {
-        return res.status(503).json({
-          ok: false,
-          code: "audit_worker_unavailable",
-          message: "Audit workers are not available for live scans.",
-          requestId,
-          workerRole: workerStatus.role,
-          workerComponents: workerStatus.workerComponents,
+      if (asyncRequestedAnalyzeFlow && !useAsyncAnalyzeFlow) {
+        res.setHeader("X-Analyze-Mode-Fallback", "sync");
+        appendTimelineEvent(requestId, {
+          type: "PIPELINE_STAGE",
+          stage: "ingesting",
+          payload: {
+            message: "Audit worker unavailable; falling back to synchronous execution.",
+            requested_mode: requestedAnalyzeMode,
+            effective_mode: "sync",
+          },
+          timestamp: new Date().getTime(),
         });
       }
 

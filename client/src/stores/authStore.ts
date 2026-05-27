@@ -476,25 +476,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     credentials: "include",
                 });
 
-                if (
-                    (response.status === 403 || response.status >= 500) &&
-                    typeof window !== "undefined" &&
-                    /^https?:\/\//i.test(API_URL)
-                ) {
-                    try {
-                        const configuredApiOrigin = new URL(API_URL).origin;
-                        const currentOrigin = window.location.origin;
-                        if (configuredApiOrigin !== currentOrigin) {
-                            response = await fetchWithTimeout(`${currentOrigin}/api/user/refresh`, {
-                                method: "POST",
-                                headers,
-                                credentials: "include",
-                            });
-                        }
-                    } catch {
-                        // Keep original response if fallback URL resolution fails.
-                    }
-                }
+                // Do not fall back to the current site origin for refresh.
+                // In production split-domain deployments (aivis.biz + api.aivis.biz),
+                // same-origin fallback can hit static hosting (/api/* => 405/HTML)
+                // and create duplicate auth failures/noise loops.
 
                 if (!response.ok) {
                     if (response.status === 401) {

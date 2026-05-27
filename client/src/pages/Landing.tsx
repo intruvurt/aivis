@@ -1246,7 +1246,7 @@ export default function Landing() {
                   ))}
                 </ul>
                 <Link
-                  to={`/auth/signup?plan=${p.plan}`}
+                  to={`/auth?mode=signup&plan=${encodeURIComponent(p.plan)}`}
                   className={`p-cta ${p.ghost ? 'p-cta-g' : 'p-cta-p'}`}
                 >
                   {p.cta}

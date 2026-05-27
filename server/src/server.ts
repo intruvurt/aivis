@@ -11225,7 +11225,7 @@ app.get(
     // Poll briefly instead of returning an immediate 404.
     let entry = auditProgress.get(requestId);
     if (!entry) {
-      for (let attempt = 0; attempt < 15; attempt++) {
+      for (let attempt = 0; attempt < 100; attempt++) {
         await new Promise<void>((r) => setTimeout(r, 200));
         entry = auditProgress.get(requestId);
         if (entry) break;

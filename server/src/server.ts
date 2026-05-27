@@ -21721,6 +21721,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     workerComponents.has("fix") ||
     workerComponents.has("pr");
   console.log(`[Startup] Worker role: ${workerRole} (queue=${runQueueWorkers} automation=${runAutomationLoops} fix=${runFixPrWorkers})`);
+  if (NODE_ENV === "production" && !runQueueWorkers) {
+    console.warn(
+      "[Startup] Queue-core workers are disabled in production. Live /api/analyze audit queues may stall unless a queue worker container is running.",
+    );
+  }
   startupRoleSnapshot = {
     worker_role: workerRole,
     worker_components: workerComponentsRaw || "default",
@@ -21790,12 +21795,13 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     const fallbackMode = String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() === "true";
     const issues: string[] = [];
     if (!keyPresent) issues.push("missing_api_key");
-    const provider = String(
+    const configuredProvider = String(
       process.env.SCORING_PROVIDER ||
       process.env.AI_SCORING_PROVIDER ||
       process.env.PROVIDER ||
       ""
     ).trim().toLowerCase();
+    const provider = configuredProvider || (model ? "openrouter" : "");
     if (scoringEnabled && !model) issues.push("missing_model");
     if (scoringEnabled && !provider) issues.push("missing_provider");
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) issues.push("invalid_timeout");
@@ -21813,6 +21819,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   })();
   if (scoringEnvDiagnostics.issues.length > 0) {
     console.warn("[Startup] Scoring provider health degraded", scoringEnvDiagnostics);
+    console.warn(
+      "[Startup] Configure SCORING_PROVIDER and SCORING_MODEL (or AI_SCORING_PROVIDER / AI_SCORING_MODEL). Example: SCORING_PROVIDER=openrouter, SCORING_MODEL=google/gemini-2.5-flash",
+    );
   } else {
     console.log(`[Startup] Scoring model configured: ${scoringEnvDiagnostics.provider}/${scoringEnvDiagnostics.model}`);
     console.log("[Startup] Scoring provider config healthy", {

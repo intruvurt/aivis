@@ -81,9 +81,7 @@ function getStateSecret(): string {
     );
     return 'aivis-oauth-state-dev-only';
   }
-
-  console.warn('[Auth] No state-signing secret configured; using built-in development fallback.');
-  return 'aivis-oauth-state-dev-only';
+  return secret;
 }
 
 function encodeOAuthState(payload: OAuthStatePayload): string {
@@ -834,4 +832,3 @@ router.delete('/account', authRequired, async (req: any, res) => {
 });
 
 export default router;
-

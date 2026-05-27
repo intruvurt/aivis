@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "visibility-worker",
+  "name": "cors-shield-worker",
   "main": "workers/visibility-worker/index.ts",
   "compatibility_date": "2026-04-27",
   "compatibility_flags": [

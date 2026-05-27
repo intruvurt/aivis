@@ -16309,7 +16309,7 @@ For each recommendation:
         if (strictNoDegradedOutput) {
           const hasDeterministicEvidence =
             Boolean(sd?.html?.length) ||
-            Boolean(sd?.text?.length) ||
+            Boolean(sd?.body?.length) ||
             (schemaMarkup?.json_ld_count ?? 0) > 0 ||
             (aiAnalysis?.recommendations?.length ?? 0) > 0;
 
@@ -16328,7 +16328,7 @@ For each recommendation:
               request_id: requestId,
               retryScoringAvailable: true,
               evidence: {
-                crawlAvailable: Boolean(sd?.html?.length || sd?.text?.length),
+                crawlAvailable: Boolean(sd?.html?.length || sd?.body?.length),
                 extractAvailable: (schemaMarkup?.json_ld_count ?? 0) > 0,
                 deterministicChecksAvailable: (aiAnalysis?.recommendations?.length ?? 0) > 0,
               },

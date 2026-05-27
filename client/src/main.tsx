@@ -19,22 +19,33 @@ import {
   recoverFromChunkError,
 } from './lib/chunkRecovery';
 import { applySettingsEagerly } from './hooks/useInitializeSettings';
-import { initSentryIfConsented } from './lib/sentry';
 import { useAuthStore } from './stores/authStore';
-import { initPostHog, syncPostHogConsent } from './lib/posthog';
 import { flushQueuedConsentWrites } from './lib/consentRetryQueue';
 import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener';
 import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker';
 import './lib/webmcp-registration.js';
 
-initSentryIfConsented();
-initPostHog();
 initClusterLinkTelemetryListener();
 applySettingsEagerly();
 
+function scheduleTelemetryBootstrap() {
+  const run = () => {
+    void import('./lib/sentry').then(({ initSentryIfConsented }) => initSentryIfConsented());
+    void import('./lib/posthog').then(({ initPostHog }) => initPostHog());
+  };
+
+  if ('requestIdleCallback' in window) {
+    (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback?.(run, { timeout: 2500 });
+    return;
+  }
+  window.setTimeout(run, 1200);
+}
+
+scheduleTelemetryBootstrap();
+
 function syncConsentAwareTelemetry() {
-  initSentryIfConsented();
-  syncPostHogConsent();
+  void import('./lib/sentry').then(({ initSentryIfConsented }) => initSentryIfConsented());
+  void import('./lib/posthog').then(({ syncPostHogConsent }) => syncPostHogConsent());
 }
 
 window.addEventListener('aivis-consent-change', () => {

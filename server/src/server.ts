@@ -21722,8 +21722,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     workerComponents.has("pr");
   console.log(`[Startup] Worker role: ${workerRole} (queue=${runQueueWorkers} automation=${runAutomationLoops} fix=${runFixPrWorkers})`);
   if (NODE_ENV === "production" && !runQueueWorkers) {
-    console.warn(
-      "[Startup] Queue-core workers are disabled in production. Live /api/analyze audit queues may stall unless a queue worker container is running.",
+    console.log(
+      "[Startup][warn] Queue-core workers are disabled in production. Live /api/analyze audit queues may stall unless a queue worker container is running.",
     );
   }
   startupRoleSnapshot = {
@@ -21818,7 +21818,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     return { keyPresent, modelPresent: Boolean(model), model, provider: resolvedProvider, timeoutMs, scoringEnabled, fallbackMode, issues };
   })();
   if (scoringEnvDiagnostics.issues.length > 0) {
-    console.warn("[Startup] Scoring provider health degraded", scoringEnvDiagnostics);
+    console.log("[Startup][warn] Scoring provider health degraded", scoringEnvDiagnostics);
     console.warn(
       "[Startup] Configure SCORING_PROVIDER and SCORING_MODEL (or AI_SCORING_PROVIDER / AI_SCORING_MODEL). Example: SCORING_PROVIDER=openrouter, SCORING_MODEL=google/gemini-2.5-flash",
     );

@@ -41,7 +41,7 @@ export function validateRuntimeEnvironment(opts?: {
     console.info('[ConfigValidation] Runtime config presence summary', groupSummary);
 
     if (missingOptional.length > 0) {
-        console.warn('[ConfigValidation] Optional observability keys missing', {
+        console.log('[ConfigValidation][warn] Optional observability keys missing', {
             keys: missingOptional,
         });
     }
@@ -50,7 +50,7 @@ export function validateRuntimeEnvironment(opts?: {
     const requireInternalSecret = opts?.requireInternalSecret ?? false;
 
     if (missingStrictOptional.length > 0) {
-        console.warn('[ConfigValidation] Optional internal keys missing', {
+        console.log('[ConfigValidation][warn] Optional internal keys missing', {
             keys: missingStrictOptional,
             mode: requireInternalSecret ? 'strict' : 'degraded',
         });

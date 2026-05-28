@@ -485,12 +485,89 @@ function patchToFile(
   };
 }
 
-function generateFixContent(
-  issue: any,
-): Array<{ path: string; content: string; justification: string }> {
-  const title = String(issue.title || "");
-  const severity = String(issue.severity || "").toLowerCase();
-  const targetUrl = String(issue.evidence_url || "");
+
+async function processAloeAutofixJob(fixJobId: string): Promise<void> {
+  const pool = getPool();
+
+  await pool.query(
+    `UPDATE fix_jobs
+        SET status = 'in_progress', updated_at = NOW()
+      WHERE id = $1
+        AND status = 'queued'`,
+    [fixJobId],
+  );
+
+  const { rows } = await pool.query(
+    `SELECT fj.id AS fix_job_id,
+            fj.issue_id,
+            fj.workspace_id,
+            fj.cite_ledger_id,
+            fj.evidence_hash,
+            fj.issue_fingerprint,
+            ai.title,
+            ai.severity,
+            ai.evidence_url,
+            ai.evidence_message,
+            ai.evidence_raw,
+            ai.fingerprint,
+            ai.cite_evidence_hash
+       FROM fix_jobs fj
+       INNER JOIN audit_issues ai
+         ON ai.id = fj.issue_id
+        AND ai.workspace_id = fj.workspace_id
+      WHERE fj.id = $1
+      LIMIT 1`,
+    [fixJobId],
+  );
+
+  if (!rows.length) throw new Error(`ALOE fix job ${fixJobId} not found`);
+
+  const issue = rows[0];
+  if (!issue.cite_ledger_id) throw new Error(`ALOE fix job ${fixJobId} has no cite_ledger_id`);
+  if (!issue.issue_fingerprint) throw new Error(`ALOE fix job ${fixJobId} has no issue_fingerprint`);
+
+  const generatedFiles = generateFixContent({
+    ...issue,
+    evidence_raw: issue.evidence_raw || {
+      cite_ledger_id: issue.cite_ledger_id,
+      evidence_hash: issue.evidence_hash,
+      issue_fingerprint: issue.issue_fingerprint,
+    },
+  });
+  const patchArtifacts = generatedFiles.length > 0
+    ? generatedFiles
+    : generateAloeFallbackPatchArtifacts(issue);
+
+  await pool.query(
+    `UPDATE fix_jobs
+        SET status = 'artifacts_ready',
+            patch_artifacts = $2::jsonb,
+            updated_at = NOW()
+      WHERE id = $1`,
+    [fixJobId, JSON.stringify(patchArtifacts)],
+  );
+}
+
+function generateAloeFallbackPatchArtifacts(issue: Record<string, unknown>): Array<{ path: string; content: string; justification: string }> {
+  const issueFingerprint = String(issue.issue_fingerprint || issue.fingerprint || 'unknown');
+  const citeLedgerId = String(issue.cite_ledger_id || 'unknown');
+  const evidenceHash = String(issue.evidence_hash || issue.cite_evidence_hash || 'unknown');
+  const title = String(issue.title || 'AI visibility evidence gap');
+  const evidenceMessage = String(issue.evidence_message || 'No evidence message supplied.');
+
+  return [
+    {
+      path: `docs/aivis-fixes/${issueFingerprint}.md`,
+      content: `# AiVIS Cite Ledger Fix Artifact\n\n## Gap\n${title}\n\n## Evidence\n- cite_ledger_id: ${citeLedgerId}\n- evidence_hash: ${evidenceHash}\n- issue_fingerprint: ${issueFingerprint}\n\n${evidenceMessage}\n\n## Fix\nAdd an answer-first evidence block to the affected page, preserve the cited claim, and re-run the citation scan to verify registry movement.\n`,
+      justification: 'Evidence-bound ALOE autofix artifact generated from a durable fix_jobs row.',
+    },
+  ];
+}
+
+function generateFixContent(issue: any): Array<{ path: string; content: string; justification: string }> {
+  const title = String(issue.title || '');
+  const severity = String(issue.severity || '').toLowerCase();
+  const targetUrl = String(issue.evidence_url || '');
 
   // 1. Match issue title to a fixpackGenerator template rule_id
   const ruleId = matchRuleIdFromTitle(title);
@@ -598,8 +675,8 @@ function buildEvidenceFromRaw(issue: any): SSFREvidenceItem[] {
 async function buildEvidenceContext(
   pool: ReturnType<typeof getPool>,
   issue: any,
-  data: FixJobData,
-): Promise<NonNullable<PRJobData["evidenceContext"]>> {
+  data: LegacyFixJobData,
+): Promise<NonNullable<PRJobData['evidenceContext']>> {
   const handoffTraceId = `handoff_${data.projectId}_${data.issueId}_${new Date().getTime()}`;
   const sourceUrl =
     typeof issue.evidence_url === "string" ? issue.evidence_url : null;
@@ -769,23 +846,42 @@ export function startFixWorker(): void {
   }
   if (workerInstance) return;
 
-  workerInstance = new Worker<FixJobData>(
-    "fix",
-    async (job) => {
-      const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
-      const jobId = String(job.id || `${job.data.issueId}`);
-      const dedupeKey = computeDeterministicHash({
-        issueId: job.data.issueId,
-        projectId: job.data.projectId,
-        orgId: job.data.orgId,
-      });
-      const claim = await claimWorkerExecution({
-        workerName: "fix_worker",
-        jobType: "fix",
-        jobId,
-        dedupeKey,
+  workerInstance = new Worker<FixJobData>('fix', async (job) => {
+    const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
+    const jobId = String(job.id || (isAloeAutofixJobData(job.data) ? job.data.fixJobId : job.data.issueId));
+    const dedupeKey = isAloeAutofixJobData(job.data)
+      ? computeDeterministicHash({ fixJobId: job.data.fixJobId, jobName: job.name })
+      : computeDeterministicHash({ issueId: job.data.issueId, projectId: job.data.projectId, orgId: job.data.orgId });
+    const claim = await claimWorkerExecution({
+      workerName: 'fix_worker',
+      jobType: 'fix',
+      jobId,
+      dedupeKey,
+      traceId,
+      costUnits: 1,
+    });
+
+    if (claim.status === 'already_completed' || claim.status === 'in_progress') {
+      console.log(`[FixWorker] trace=${traceId} skipped duplicate job ${jobId} (${claim.status})`);
+      return;
+    }
+
+    console.log(`[FixWorker] trace=${traceId} processing fix job ${jobId}`);
+    try {
+      const decision = await supervisorIntercept({
         traceId,
-        costUnits: 1,
+        userId: String(isAloeAutofixJobData(job.data) ? 'system' : job.data.userId || 'system'),
+        action: 'worker:fix',
+        source: 'worker',
+        payload: {
+          rawLlmOutput: JSON.stringify(job.data),
+          models: ['fix-worker'],
+          crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
+        },
+        metadata: {
+          workerId: 'fix_worker',
+          tier: 'observer',
+        },
       });
 
       if (

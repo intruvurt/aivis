@@ -25,6 +25,7 @@
 import { Router, type Request, type Response } from 'express';
 import { getPool } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
+import { aloeAutofixRouter } from './aloe/autofix.js';
 import { meetsMinimumTier } from '../../../shared/types.js';
 
 const router = Router();
@@ -414,30 +415,17 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
   });
 });
 
-/* ─── POST /api/aloe/autofix/:id ──────────────────────────────────── */
+/* ─── POST /api/aloe/autofix/:issueId ─────────────────────────────── */
 /**
  * Trigger a fix for a single identified gap.
  * Registered AFTER /autofix/run-all to avoid shadowing.
- * Body: { page_url?, fix_type? }
- * Returns: { job_id, fix_type, estimated_impact, status }
+ * Body: {}
+ * Returns: { fixJobId, status }
  */
-router.post('/autofix/:id', async (req: Request, res: Response) => {
+router.use('/autofix', (req: Request, res: Response, next) => {
   if (!requireAlignment(req, res)) return;
-
-  const gapId = String(req.params.id || '');
-
-  if (!gapId) return res.status(400).json({ success: false, error: 'Gap ID required' });
-
-  return res.status(501).json({
-    success: false,
-    error: 'ALOE single-gap autofix worker is not wired in this deployment',
-    code: 'ALOE_AUTOFIX_JOB_NOT_WIRED',
-    gap_id: gapId,
-    fix_type: String(req.body?.fix_type || 'inject_answer_block'),
-    required_action:
-      'Create a durable fix job tied to the issue fingerprint and cite references before returning success.',
-  });
-});
+  next();
+}, aloeAutofixRouter);
 
 /* ─── GET /api/aloe/gaps ─────────────────────────────────────────── */
 /**

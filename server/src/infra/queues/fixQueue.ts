@@ -5,12 +5,23 @@
 import { Queue } from 'bullmq';
 import { getBullMQConnection, registerQueueReset } from './connection.js';
 
-export interface FixJobData {
+export interface LegacyFixJobData {
   issueId: string;
   projectId: string;
   orgId: string;
   userId: string;
   expectedDelta: number;
+}
+
+export interface AloeAutofixJobData {
+  fixJobId: string;
+  traceId?: string;
+}
+
+export type FixJobData = LegacyFixJobData | AloeAutofixJobData;
+
+export function isAloeAutofixJobData(data: FixJobData): data is AloeAutofixJobData {
+  return 'fixJobId' in data;
 }
 
 let fixQueueInstance: Queue<FixJobData> | null = null;
@@ -33,7 +44,7 @@ export function getFixQueue(): Queue<FixJobData> | null {
   return fixQueueInstance;
 }
 
-export async function enqueueFixJob(data: FixJobData): Promise<string> {
+export async function enqueueFixJob(data: LegacyFixJobData): Promise<string> {
   const queue = getFixQueue();
   if (!queue) throw new Error('Fix queue unavailable - Redis not configured');
   const job = await queue.add('generate-fix', data, { priority: 2 });

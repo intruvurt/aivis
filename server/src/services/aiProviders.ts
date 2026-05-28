@@ -64,18 +64,21 @@ export type AiProvider = AiProviderConfig;
 
 // ── Paid model providers - ordered by cost-effectiveness ──
 // Used as fallback chain for all paid tiers.
-// Updated 2026-04-10: GPT-5 Nano primary, Claude Haiku 4.5, Grok 4.1 Fast, Gemini 2.5 Flash, DeepSeek V3.2
+// Updated 2026-05-28: use concrete OpenRouter model IDs for audit execution.
+// OpenRouter's auto-latest router requires a leading `~`; the bare
+// `anthropic/claude-sonnet-latest` slug returns a 400 invalid-model error.
+// Keep the runtime default pinned so scan outputs remain reproducible.
 export const aiModels = {
-  primary: "anthropic/claude-sonnet-latest",
-  grok: "x-ai/grok-4.3",
-  fallback: "openai/gpt-4o-mini",
+  primary: "anthropic/claude-sonnet-4.6",
+  grok: "x-ai/grok-4.1-fast",
+  fallback: "openai/gpt-5-nano",
   observer: "google/gemini-2.5-flash",
 } as const;
 
 export const modelWeights = {
-  "anthropic/claude-sonnet-latest": 1.00,
-  "x-ai/grok-4.3": 0.92,
-  "openai/gpt-4o-mini": 0.75,
+  "anthropic/claude-sonnet-4.6": 1.00,
+  "x-ai/grok-4.1-fast": 0.92,
+  "openai/gpt-5-nano": 0.75,
   "google/gemini-2.5-flash": 0.68,
 } as const;
 
@@ -165,6 +168,42 @@ export const FREE_PROVIDERS: AiProvider[] = [
     label: 'Gemma 4 26B MoE',
   },
 ];
+
+
+/**
+ * Paid-tier non-OpenRouter fallback models.
+ *
+ * Production logs showed OpenRouter can reject otherwise-valid fallback models
+ * when an account's privacy/data-policy settings leave no matching endpoint.
+ * Native providers keep the evidence path live without relaxing OpenRouter
+ * guardrails. These are appended after the paid OpenRouter chain, not used as
+ * primary models, so canonical tier allocation remains unchanged.
+ */
+export function getPaidNonOpenRouterFallbacks(): AiProviderConfig[] {
+  const fallbacks: AiProviderConfig[] = [];
+
+  if (process.env.DEEPSEEK_API_KEY) {
+    fallbacks.push({
+      provider: 'deepseek' as AiProviderName,
+      model: 'deepseek-chat',
+      endpoint: 'https://api.deepseek.com/chat/completions',
+      displayName: 'DeepSeek V3 (Native Paid Fallback)',
+      label: 'DeepSeek V3 Native',
+    });
+  }
+
+  if (process.env.OLLAMA_BASE_URL) {
+    fallbacks.push({
+      provider: 'ollama' as AiProviderName,
+      model: 'llama2',
+      endpoint: process.env.OLLAMA_BASE_URL,
+      displayName: 'Ollama (Local Paid Fallback)',
+      label: 'Ollama Local',
+    });
+  }
+
+  return fallbacks;
+}
 
 /**
  * Observer-tier non-OpenRouter fallback models.

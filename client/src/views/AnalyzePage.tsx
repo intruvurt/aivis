@@ -34,7 +34,7 @@ import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
 import FeatureInstruction from '../components/FeatureInstruction';
 import ConversionCTA from '../components/ConversionCTA';
-import { normalizePublicUrlInput } from '../utils/targetKey';
+import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
 import { hasValidAnalysisResult } from '../utils/analysisResult';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
@@ -160,26 +160,7 @@ const ANALYZE_FAQ = [
   },
 ];
 
-const validateUrl = (input: string): boolean => {
-  try {
-    const normalized = normalizeUrl(input);
-    const urlObj = new URL(normalized);
-    const host = urlObj.hostname.toLowerCase();
-    if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
-      /^10\./.test(host) ||
-      /^192\.168\./.test(host) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-    )
-      return false;
-    if (!host || host.replace(/\.+$/, '').length === 0) return false;
-    return true;
-  } catch {
-    return false;
-  }
-};
+const validateUrl = (input: string): boolean => isLikelyPublicUrl(input);
 
 type ProgressState = {
   requestId: string | null;
@@ -724,7 +705,7 @@ const AnalyzePage: React.FC = () => {
     }
     const timer = window.setTimeout(() => {
       if (!validateUrl(url)) {
-        setValidationError('Enter a valid URL or domain like example.com or https://example.com');
+        setValidationError('Enter a public website URL like example.com or https://example.com');
       } else {
         setValidationError(null);
       }
@@ -793,7 +774,6 @@ const AnalyzePage: React.FC = () => {
       } finally {
         timelinePollInFlightRef.current = false;
       }
-      return 1800;
     };
     const schedulePoll = (delayMs: number) => {
       if (cancelled) return;
@@ -1172,7 +1152,9 @@ const AnalyzePage: React.FC = () => {
         }
 
         if (payload.state === 'failed') {
-          throw new Error(payload.failedReason || payload.error || 'Analysis failed in background queue.');
+          throw new Error(
+            payload.failedReason || payload.error || 'Analysis failed in background queue.'
+          );
         }
 
         if (payload.state === 'completed') {
@@ -1189,7 +1171,9 @@ const AnalyzePage: React.FC = () => {
         });
       }
 
-      throw new Error(`Queued analysis did not complete before the client timeout. Last state: ${lastState}.`);
+      throw new Error(
+        `Queued analysis did not complete before the client timeout. Last state: ${lastState}.`
+      );
     };
 
     return await new Promise<AnalysisResponse>((resolve, reject) => {
@@ -1421,9 +1405,7 @@ const AnalyzePage: React.FC = () => {
         setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
       const resultUrl =
-        data.url?.trim() ||
-        data.analysis_integrity?.normalized_target_url?.trim() ||
-        '';
+        data.url?.trim() || data.analysis_integrity?.normalized_target_url?.trim() || '';
       const hydratedData: AnalysisResponse = {
         ...data,
         url: resultUrl,
@@ -1485,7 +1467,9 @@ const AnalyzePage: React.FC = () => {
       return;
     }
     if (!validateUrl(trimmedUrl)) {
-      setError('Please enter a valid URL format like example.com or https://example.com');
+      setError(
+        'Enter a public website URL like example.com or https://example.com. Private, local, and non-web URLs cannot be scanned.'
+      );
       return;
     }
     setValidationError(null);
@@ -1629,7 +1613,8 @@ const AnalyzePage: React.FC = () => {
               ? errorData.code.trim()
               : null;
           const retryHint =
-            unavailableCode === 'AI_PROVIDER_UNAVAILABLE' || unavailableCode === 'METERING_UNAVAILABLE'
+            unavailableCode === 'AI_PROVIDER_UNAVAILABLE' ||
+            unavailableCode === 'METERING_UNAVAILABLE'
               ? ' The platform service is temporarily degraded. Please retry in 1–2 minutes.'
               : ' Please try again shortly.';
           const baseMessage =
@@ -1662,7 +1647,10 @@ const AnalyzePage: React.FC = () => {
           step: chooseMonotonicStep(prev.step, 'processing'),
           percent: Math.max(prev.percent, 5),
         }));
-        if (typeof parsedPayload.session_id === 'string' && parsedPayload.session_id.trim().length > 0) {
+        if (
+          typeof parsedPayload.session_id === 'string' &&
+          parsedPayload.session_id.trim().length > 0
+        ) {
           setActiveTimelineScanId(parsedPayload.session_id.trim());
         }
         data = await waitForAsyncAnalyzeCompletion(parsedPayload, normalizedUrl, abortSignal);
@@ -1673,9 +1661,7 @@ const AnalyzePage: React.FC = () => {
         setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
       const resultUrl =
-        data.url?.trim() ||
-        data.analysis_integrity?.normalized_target_url?.trim() ||
-        normalizedUrl;
+        data.url?.trim() || data.analysis_integrity?.normalized_target_url?.trim() || normalizedUrl;
       data = {
         ...data,
         url: resultUrl,
@@ -1943,8 +1929,20 @@ const AnalyzePage: React.FC = () => {
   // ── Active scan → Cognition view ────────────────────────────────────────
   if (loading || (!hasResult && showReplay)) {
     return (
-      <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-        <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">{COGNITION_FALLBACK_COPY}</div>}>
+      <Suspense
+        fallback={
+          <div className="py-12">
+            <Spinner />
+          </div>
+        }
+      >
+        <SafePanel
+          fallback={
+            <div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">
+              {COGNITION_FALLBACK_COPY}
+            </div>
+          }
+        >
           <AnalyzeCognitionView
             loading={loading}
             step={effectiveReplayStep}
@@ -1992,8 +1990,20 @@ const AnalyzePage: React.FC = () => {
             </div>
           </div>
         )}
-        <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-          <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">{COGNITION_FALLBACK_COPY}</div>}>
+        <Suspense
+          fallback={
+            <div className="py-12">
+              <Spinner />
+            </div>
+          }
+        >
+          <SafePanel
+            fallback={
+              <div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">
+                {COGNITION_FALLBACK_COPY}
+              </div>
+            }
+          >
             <AnalyzeCognitionView
               loading={false}
               step={effectiveReplayStep}
@@ -2098,22 +2108,34 @@ const AnalyzePage: React.FC = () => {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
           >
-            <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-              <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">{COGNITION_FALLBACK_COPY}</div>}>
+            <Suspense
+              fallback={
+                <div className="py-12">
+                  <Spinner />
+                </div>
+              }
+            >
+              <SafePanel
+                fallback={
+                  <div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">
+                    {COGNITION_FALLBACK_COPY}
+                  </div>
+                }
+              >
                 <AnalyzeCognitionView
-              loading={false}
-              step="complete"
-              progressPercent={100}
-              result={hasResult ? result : null}
-              error={null}
-              onSubmit={(input: AnalyzeSubmitInput) => {
-                if (input.kind === 'url') setUrl(input.url);
-                handleSubmit(input);
-              }}
-              onReset={handleResetToIdle}
-              onExitReplay={() => switchToTab('results')}
-              timelineScanId={result.timeline_scan_id || activeTimelineScanId}
-              timelineEvents={timelineEvents}
+                  loading={false}
+                  step="complete"
+                  progressPercent={100}
+                  result={hasResult ? result : null}
+                  error={null}
+                  onSubmit={(input: AnalyzeSubmitInput) => {
+                    if (input.kind === 'url') setUrl(input.url);
+                    handleSubmit(input);
+                  }}
+                  onReset={handleResetToIdle}
+                  onExitReplay={() => switchToTab('results')}
+                  timelineScanId={result.timeline_scan_id || activeTimelineScanId}
+                  timelineEvents={timelineEvents}
                 />
               </SafePanel>
             </Suspense>
@@ -2126,16 +2148,24 @@ const AnalyzePage: React.FC = () => {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
           >
-            <Suspense fallback={<div className="py-12"><Spinner /></div>}>
+            <Suspense
+              fallback={
+                <div className="py-12">
+                  <Spinner />
+                </div>
+              }
+            >
               <ScanResultScreen
                 result={result}
                 tier={userTier}
-                onRerunAudit={canRerun
-                  ? () => {
-                      setUrl(rerunUrl);
-                      void handleAnalyze(rerunUrl);
-                    }
-                  : undefined}
+                onRerunAudit={
+                  canRerun
+                    ? () => {
+                        setUrl(rerunUrl);
+                        void handleAnalyze(rerunUrl);
+                      }
+                    : undefined
+                }
                 auditId={result.audit_id}
                 analyzedAt={result.analyzed_at}
                 onboardingHintVisible={onboardingStep === 'results'}

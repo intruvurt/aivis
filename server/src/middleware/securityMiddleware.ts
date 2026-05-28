@@ -70,14 +70,14 @@ export function applySecurityMiddleware(app: Express): void {
       "font-src 'self' data: https: https://fonts.gstatic.com",
       "form-action 'self'",
       "frame-src 'self' https: https://www.google.com https://recaptcha.google.com https://js.stripe.com",
-      "upgrade-insecure-requests",
     ];
 
-    const cspValue = csp.join("; ");
-    res.setHeader("Content-Security-Policy", cspValue);
-    // Keep report-only policy aligned with enforced policy to avoid noisy
-    // violations from stale host-level defaults while preserving CSP telemetry.
-    res.setHeader("Content-Security-Policy-Report-Only", cspValue);
+    const enforcedCspValue = [...csp, "upgrade-insecure-requests"].join("; ");
+    const reportOnlyCspValue = csp.join("; ");
+    res.setHeader("Content-Security-Policy", enforcedCspValue);
+    // Browsers ignore upgrade-insecure-requests in report-only policies and log
+    // a console warning, so keep the telemetry policy aligned minus that directive.
+    res.setHeader("Content-Security-Policy-Report-Only", reportOnlyCspValue);
     next();
   });
 
@@ -227,13 +227,25 @@ export function isSafeExternalUrl(value: string): boolean {
 
     if (!["http:", "https:"].includes(url.protocol)) return false;
 
-    const h = url.hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+    const h = url.hostname
+      .trim()
+      .toLowerCase()
+      .replace(/^\[|\]$/g, "");
     const isIpv4 = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(h);
     const isIpv6 = h.includes(":");
 
     if (h.length === 0) return false;
-    if (h.endsWith(".internal") || h.endsWith(".localhost") || h.endsWith(".localdomain")) return false;
-    if (h === "metadata.google.internal" || h.endsWith(".metadata.google.internal")) return false;
+    if (
+      h.endsWith(".internal") ||
+      h.endsWith(".localhost") ||
+      h.endsWith(".localdomain")
+    )
+      return false;
+    if (
+      h === "metadata.google.internal" ||
+      h.endsWith(".metadata.google.internal")
+    )
+      return false;
 
     return !(
       h === "localhost" ||
@@ -250,16 +262,15 @@ export function isSafeExternalUrl(value: string): boolean {
       /^198\.(1[89])\./.test(h) ||
       /^224\./.test(h) ||
       /^25[0-5]\./.test(h) ||
-      (isIpv6 && (
-        h === "::" ||
-        h.startsWith("fc") ||
-        h.startsWith("fd") ||
-        h.startsWith("fe80:") ||
-        h.startsWith("::ffff:127.") ||
-        h.startsWith("::ffff:10.") ||
-        h.startsWith("::ffff:192.168.") ||
-        /^::ffff:172\.(1[6-9]|2\d|3[01])\./.test(h)
-      )) ||
+      (isIpv6 &&
+        (h === "::" ||
+          h.startsWith("fc") ||
+          h.startsWith("fd") ||
+          h.startsWith("fe80:") ||
+          h.startsWith("::ffff:127.") ||
+          h.startsWith("::ffff:10.") ||
+          h.startsWith("::ffff:192.168.") ||
+          /^::ffff:172\.(1[6-9]|2\d|3[01])\./.test(h))) ||
       (isIpv4 && h.split(".").some((octet) => Number(octet) > 255))
     );
   } catch {
@@ -268,7 +279,7 @@ export function isSafeExternalUrl(value: string): boolean {
 }
 
 /* ─────────────────────────────────────────────────────────────
- * Zod schemas 
+ * Zod schemas
  * ───────────────────────────────────────────────────────────── */
 export const profileUpdateSchema = z.object({
   name: z.string().min(1).max(80),
@@ -287,4 +298,3 @@ export const feedbackSchema = z.object({
   category: z.enum(["bug", "feature", "other"]),
   email: z.string().email().optional(),
 });
-

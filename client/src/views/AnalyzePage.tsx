@@ -45,6 +45,26 @@ const AnalyzeCognitionView = React.lazy(() => import('./AnalyzeCognitionView'));
 const ScanResultScreen = React.lazy(() => import('../components/ScanResultScreen'));
 const ShareButtons = React.lazy(() => import('../components/ShareButtons'));
 
+class SafePanel extends React.Component<
+  React.PropsWithChildren<{ fallback: React.ReactNode }>,
+  { hasError: boolean }
+> {
+  constructor(props: React.PropsWithChildren<{ fallback: React.ReactNode }>) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error('[AnalyzePage] visualization panel crashed:', error);
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Design tokens (amber palette, no green)
 //
@@ -528,6 +548,12 @@ function sanitizeResponseJson<T>(response: Response): Promise<T> {
 
 const AnalyzePage: React.FC = () => {
   const [url, setUrl] = useState('');
+  const scannedUrl =
+    result?.url?.trim() ||
+    progress?.artifacts?.canonical?.trim() ||
+    url?.trim() ||
+    searchParams.get('url')?.trim() ||
+    '';
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState<ProgressState>({
     requestId: null,
@@ -1790,22 +1816,24 @@ const AnalyzePage: React.FC = () => {
   if (loading || (!result && showReplay)) {
     return (
       <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-        <AnalyzeCognitionView
-          loading={loading}
-          step={effectiveReplayStep}
-          progressPercent={animatedProgressPercent}
-          result={result}
-          error={error}
-          onSubmit={(input: AnalyzeSubmitInput) => {
-            if (input.kind === 'url') setUrl(input.url);
-            handleSubmit(input);
-          }}
-          onReset={handleResetToIdle}
-          activeUrl={url}
-          progressArtifacts={progress.artifacts}
-          timelineScanId={result?.timeline_scan_id || activeTimelineScanId}
-          timelineEvents={timelineEvents}
-        />
+        <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">Live crawl visualization is temporarily unavailable. The scan form and audit flow are still available.</div>}>
+          <AnalyzeCognitionView
+            loading={loading}
+            step={effectiveReplayStep}
+            progressPercent={animatedProgressPercent}
+            result={result}
+            error={error}
+            onSubmit={(input: AnalyzeSubmitInput) => {
+              if (input.kind === 'url') setUrl(input.url);
+              handleSubmit(input);
+            }}
+            onReset={handleResetToIdle}
+            activeUrl={scannedUrl}
+            progressArtifacts={progress.artifacts}
+            timelineScanId={result?.timeline_scan_id || activeTimelineScanId}
+            timelineEvents={timelineEvents}
+          />
+        </SafePanel>
       </Suspense>
     );
   }
@@ -1837,22 +1865,24 @@ const AnalyzePage: React.FC = () => {
           </div>
         )}
         <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-          <AnalyzeCognitionView
-            loading={false}
-            step={effectiveReplayStep}
-            progressPercent={animatedProgressPercent}
-            result={null}
-            error={error}
-            onSubmit={(input: AnalyzeSubmitInput) => {
-              if (input.kind === 'url') setUrl(input.url);
-              handleSubmit(input);
-            }}
-            onReset={handleResetToIdle}
-            activeUrl={url}
-            progressArtifacts={progress.artifacts}
-            timelineScanId={progress.requestId}
-            timelineEvents={timelineEvents}
-          />
+          <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">Live crawl visualization is temporarily unavailable. The scan form and audit flow are still available.</div>}>
+            <AnalyzeCognitionView
+              loading={false}
+              step={effectiveReplayStep}
+              progressPercent={animatedProgressPercent}
+              result={null}
+              error={error}
+              onSubmit={(input: AnalyzeSubmitInput) => {
+                if (input.kind === 'url') setUrl(input.url);
+                handleSubmit(input);
+              }}
+              onReset={handleResetToIdle}
+              activeUrl={scannedUrl}
+              progressArtifacts={progress.artifacts}
+              timelineScanId={progress.requestId}
+              timelineEvents={timelineEvents}
+            />
+          </SafePanel>
         </Suspense>
       </>
     );

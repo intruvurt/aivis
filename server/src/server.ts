@@ -18398,21 +18398,6 @@ For each recommendation:
             backgroundWithTimeout(
               `rule-engine:${requestId}`,
               (async () => {
-                const scoreLineageRefs = (() => {
-                  const refs = Array.from(new Set(
-                    (bragValidation?.cite_ledger || [])
-                      .map((entry: any) => String(entry?.chain_hash || entry?.content_hash || '').trim())
-                      .filter(Boolean),
-                  ));
-                  return {
-                    crawl: refs,
-                    semantic: refs,
-                    authority: refs,
-                    citation: refs,
-                    trust: refs,
-                    final: refs,
-                  };
-                })();
                 await persistRuleResults(dbAuditId!, ruleResults);
                 await persistScoreSnapshot(
                   dbAuditId!,
@@ -18420,7 +18405,6 @@ For each recommendation:
                   targetUrl,
                   ruleSnapshot,
                   undefined,
-                  scoreLineageRefs,
                 );
                 console.log(
                   `[${requestId}] Rule engine persisted: score=${ruleSnapshot.finalScore}, blockers=${ruleSnapshot.hardBlockerCount}, cap=${ruleSnapshot.scoreCap ?? "none"}`,

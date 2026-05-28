@@ -180,24 +180,10 @@ async function persistAll(
   }
 
   try {
-    const lineageRefs = (() => {
-      const refs = Array.from(new Set(
-        ledger.items
-          .map((item) => String(item.evidence_id || '').trim())
-          .filter(Boolean),
-      ));
-      return {
-        crawl: refs,
-        semantic: refs,
-        authority: refs,
-        citation: refs,
-        trust: refs,
-        final: refs,
-      };
-    })();
-    await persistScoreSnapshot(auditRunId, userId, url, scoreSnapshot, framework, lineageRefs);
+    await persistScoreSnapshot(auditRunId, userId, url, scoreSnapshot, framework);
   } catch (err: any) {
     console.error(`[DeterministicPipeline] Score snapshot persist failed:`, err?.message);
+    throw err;
   }
 
   try {

@@ -146,7 +146,9 @@ async function assertScoreLineage(auditId: string): Promise<void> {
       `SELECT COUNT(*)::text AS count
        FROM audit_score_citation_refs
        WHERE audit_id = $1
-         AND layer = $2`,
+         AND layer = $2
+         AND cite_ledger_id IS NOT NULL
+         AND evidence_hash IS NOT NULL`,
       [auditId, layer],
     );
     const count = Number(rows[0]?.count || '0');

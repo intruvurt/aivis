@@ -197,12 +197,72 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
         [auditId, userId],
       );
 
+      await client.query(
+        `INSERT INTO scan_runs (id, audit_id, url, domain, status)
+         VALUES ($1, $1, 'https://example.com', 'example.com', 'pending')`,
+        [auditId],
+      );
+      const queryRes = await client.query<{ id: string }>(
+        `INSERT INTO scan_queries (scan_id, query, query_type)
+         VALUES ($1, 'score lineage citation query', 'test')
+         RETURNING id`,
+        [auditId],
+      );
+      const sourceRes = await client.query<{ id: string }>(
+        `INSERT INTO sources (domain, url, source_type)
+         VALUES ('example.com', $1, 'web')
+         RETURNING id`,
+        [`https://example.com/score-lineage-${auditId}`],
+      );
+      const rawEvidence = `canonical citation evidence for score lineage ${auditId}`;
+      const rowWithoutLedgerHash: Omit<CiteLedgerInsert, 'ledger_hash'> = {
+        scan_id: auditId,
+        query_id: String(queryRes.rows[0]?.id || ''),
+        source_id: String(sourceRes.rows[0]?.id || ''),
+        source_type: 'web',
+        position: 1,
+        mentioned: true,
+        cited: true,
+        context: 'score lineage context',
+        sentiment: 'neutral',
+        confidence: 0.95,
+        model: 'test-model',
+        raw_evidence: rawEvidence,
+        extracted_signal: { test: true },
+        evidence_hash: computeEvidenceHash(rawEvidence),
+      };
+      const citationRes = await client.query<{ id: string }>(
+        `INSERT INTO citation_ledger (
+          scan_id, query_id, source_id, source_type, position, mentioned, cited, context,
+          sentiment, confidence, model, raw_evidence, extracted_signal, evidence_hash, ledger_hash
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15)
+         RETURNING id`,
+        [
+          rowWithoutLedgerHash.scan_id,
+          rowWithoutLedgerHash.query_id,
+          rowWithoutLedgerHash.source_id,
+          rowWithoutLedgerHash.source_type,
+          rowWithoutLedgerHash.position,
+          rowWithoutLedgerHash.mentioned,
+          rowWithoutLedgerHash.cited,
+          rowWithoutLedgerHash.context,
+          rowWithoutLedgerHash.sentiment,
+          rowWithoutLedgerHash.confidence,
+          rowWithoutLedgerHash.model,
+          rowWithoutLedgerHash.raw_evidence,
+          JSON.stringify(rowWithoutLedgerHash.extracted_signal),
+          rowWithoutLedgerHash.evidence_hash,
+          computeLedgerHash(rowWithoutLedgerHash),
+        ],
+      );
+      const citationId = String(citationRes.rows[0]?.id || '');
+
       const layers = ['crawl', 'semantic', 'authority', 'citation', 'trust', 'final'];
       for (const layer of layers) {
         await client.query(
-          `INSERT INTO audit_score_citation_refs (audit_id, layer, cite_hash)
-           VALUES ($1, $2, $3)`,
-          [auditId, layer, `hash-${layer}`],
+          `INSERT INTO audit_score_citation_refs (audit_id, layer, cite_hash, cite_ledger_id, evidence_hash)
+           VALUES ($1, $2, $3, $4, $3)`,
+          [auditId, layer, rowWithoutLedgerHash.evidence_hash, citationId],
         );
       }
 

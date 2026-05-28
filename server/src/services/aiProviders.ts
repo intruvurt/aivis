@@ -3,6 +3,48 @@ import { openrouterPrompt, deepseekPrompt, ollamaPrompt } from '../config/aiProv
 import { assessLlmOutputQuality, recordLlmVisibilityObservation } from './llmVisibilitySupervisor.js';
 import { reportAsyncError } from '../lib/asyncRuntime.js';
 
+type AiProviderName =
+  | "anthropic"
+  | "x-ai"
+  | "openai"
+  | "google"
+  | "deepseek"
+  | "ollama"; // Added deepseek and ollama based on existing providers
+
+export type AiProviderConfig = {
+  provider: AiProviderName;
+  model: string;
+  endpoint?: string;
+  label?: string;
+  displayName?: string;
+};
+
+export type AiProviderInput = AiProviderConfig | string;
+
+export function normalizeAiProvider(input: AiProviderInput): AiProviderConfig {
+  if (typeof input === "string") {
+    const [providerPrefix, ...modelParts] = input.split("/");
+    const provider = providerPrefix as AiProviderName; // Assume first part is provider name
+    return {
+      provider: provider,
+      model: modelParts.join("/") || input,
+      label: input,
+      displayName: input,
+    };
+  }
+
+  return {
+    ...input,
+    label: input.label ?? input.model,
+    displayName: input.displayName ?? input.model,
+  };
+}
+
+export function isAiProviderConfig(v: unknown): v is AiProviderConfig {
+  return typeof v === "object" && v !== null && "provider" in v && "model" in v;
+}
+
+
 const SYSTEM_PROMPT_RAILS = [
   'You must follow the platform evidence rails exactly.',
   'Never invent facts, placeholders, pseudo-code, mock code, or example-only output.',
@@ -17,13 +59,7 @@ function applySystemPromptRails(systemPrompt?: string): string | undefined {
   return `${SYSTEM_PROMPT_RAILS}\n\n${trimmed}`;
 }
 
-export type AiProvider = {
-  provider: string;
-  model: string;
-  endpoint: string;
-  displayName: string;
-  label?: string;
-};
+export type AiProvider = AiProviderConfig;
 
 // ── Paid model providers - ordered by cost-effectiveness ──
 // Used as fallback chain for all paid tiers.
@@ -64,23 +100,18 @@ export const auditRoles = {
 
 
 // Re-export existing constants that are missing
-export const PROVIDERS: AiProvider[] = [
-  { provider: 'openrouter', model: aiModels.primary, endpoint: '', displayName: 'Primary AI', label: 'Primary' },
-  { provider: 'openrouter', model: aiModels.grok, endpoint: '', displayName: 'Grok AI', label: 'Grok' },
-  { provider: 'openrouter', model: aiModels.fallback, endpoint: '', displayName: 'Fallback AI', label: 'Fallback' },
-  { provider: 'openrouter', model: aiModels.observer, endpoint: '', displayName: 'Observer AI', label: 'Observer' },
-];
+export const PROVIDERS: AiProvider[] = auditModelChain.map(normalizeAiProvider);
 
 // Add the missing SIGNAL_* constants (they seem to be referenced everywhere)
-export const SIGNAL_AI1 = auditModelChain[0];
-export const SIGNAL_AI2 = auditModelChain[1];
-export const SIGNAL_AI3 = auditModelChain[2];
+export const SIGNAL_AI1 = normalizeAiProvider(auditModelChain[0]);
+export const SIGNAL_AI2 = normalizeAiProvider(auditModelChain[1]);
+export const SIGNAL_AI3 = normalizeAiProvider(auditModelChain[2]);
 
-export const SCOREFIX_AI1 = auditModelChain[0];
-export const SCOREFIX_AI2 = auditModelChain[1];
-export const SCOREFIX_AI3 = auditModelChain[2];
+export const SCOREFIX_AI1 = normalizeAiProvider(auditModelChain[0]);
+export const SCOREFIX_AI2 = normalizeAiProvider(auditModelChain[1]);
+export const SCOREFIX_AI3 = normalizeAiProvider(auditModelChain[2]);
 
-export const ALIGNMENT_PRIMARY = auditModelChain[0];
+export const ALIGNMENT_PRIMARY = normalizeAiProvider(auditModelChain[0]);
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
 // Ordered by guardrail compatibility first, then JSON-output reliability.
@@ -138,13 +169,13 @@ export const FREE_PROVIDERS: AiProvider[] = [
  * Observer-tier non-OpenRouter fallback models.
  * These are only used when OpenRouter free routing is unavailable/policy-blocked.
  */
-export function getObserverNonOpenRouterFallbacks(): AiProvider[] {
-  const fallbacks: AiProvider[] = [];
+export function getObserverNonOpenRouterFallbacks(): AiProviderConfig[] {
+  const fallbacks: AiProviderConfig[] = [];
 
   if (process.env.DEEPSEEK_API_KEY) {
     // Prefer native DeepSeek when available to avoid OpenRouter policy routing limits.
     fallbacks.push({
-      provider: 'deepseek',
+      provider: 'deepseek' as AiProviderName,
       model: 'deepseek-chat',
       endpoint: 'https://api.deepseek.com/chat/completions',
       displayName: 'DeepSeek V3 (Native Fallback)',
@@ -154,7 +185,7 @@ export function getObserverNonOpenRouterFallbacks(): AiProvider[] {
 
   if (process.env.OLLAMA_BASE_URL) {
     fallbacks.push({
-      provider: 'ollama',
+      provider: 'ollama' as AiProviderName,
       model: 'llama2',
       endpoint: process.env.OLLAMA_BASE_URL,
       displayName: 'Ollama (Local Fallback)',
@@ -175,8 +206,7 @@ export function isOpenRouterPolicyBlockedError(errorMsg: string): boolean {
 }
 
 interface CallAIProviderArgs {
-  provider: string;
-  model: string;
+  providerInput: AiProviderInput;
   prompt: string;
   apiKey: string;
   endpoint?: string;
@@ -282,7 +312,8 @@ export function clearProviderBackoff(providerName?: string, model?: string) {
  * - Provider/model backoff on repeated failures (429/401/404/etc).
  */
 export async function callAIProvider(args: CallAIProviderArgs): Promise<string> {
-  const { provider, prompt } = args;
+  const { prompt } = args;
+  const { provider, model, endpoint } = normalizeAiProvider(args.providerInput);
   const enforcedSystemPrompt = applySystemPromptRails(args.opts?.systemPrompt);
 
   // Clamp token requests to avoid low-credit 402 loops and reduce fallback thrash.
@@ -307,11 +338,11 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
   const primaryAttemptTimeoutMs = Math.max(2_500, Math.floor(timeoutMs * 0.7));
   const retryAttemptTimeoutMs = Math.max(2_000, timeoutMs - primaryAttemptTimeoutMs);
 
-  const backoffKey = `${args.provider}:${args.model}`;
-  if (isProviderInBackoff(args.provider, args.model)) {
+  const backoffKey = `${provider}:${model}`;
+  if (isProviderInBackoff(provider, model)) {
     const until = providerFailureBackoff.get(backoffKey) || 0;
     const waitSeconds = Math.ceil((until - new Date().getTime()) / 1000);
-    throw new Error(`Provider ${args.provider} model ${args.model} is in backoff for ${waitSeconds}s`);
+    throw new Error(`Provider ${provider} model ${model} is in backoff for ${waitSeconds}s`);
   }
 
   try {
@@ -325,7 +356,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         runId: args.opts?.monitorContext?.runId || null,
         queryId: args.opts?.monitorContext?.queryId || null,
         workflow: args.opts?.monitorContext?.workflow || 'ai_provider_call',
-        model: `${args.provider}:${args.model}`,
+        model: `${provider}:${model}`,
         sourceType,
         responseText: resultText,
         userAgent: args.opts?.monitorContext?.userAgent,
@@ -348,7 +379,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
 
     if (provider === 'openrouter') {
       console.log(
-        `[AI Provider] OpenRouter model=${args.model}, max_tokens=${maxTokens}, timeoutMs=${timeoutMs}`
+        `[AI Provider] OpenRouter model=${model}, max_tokens=${maxTokens}, timeoutMs=${timeoutMs}`
       );
 
       const invokeOpenRouter = async (attemptMaxTokens: number, attemptTimeoutMs: number) =>
@@ -357,7 +388,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
             prompt,
             {},
             0,
-            args.model,
+            model,
             attemptMaxTokens,
             enforcedSystemPrompt,
             args.opts?.temperature,
@@ -369,7 +400,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
             args.opts?.tools
           ),
           attemptTimeoutMs,
-          `OpenRouter(${args.model})`,
+          `OpenRouter(${model})`,
           ac
         );
 
@@ -382,7 +413,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         if (!isTimeout || !retryOnTimeout || retryAttemptTimeoutMs < 2_000) throw err;
         const retryMaxTokens = Math.max(512, Math.floor(maxTokens * 0.6));
         console.warn(
-          `[AI Provider] OpenRouter timeout on ${args.model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`
+          `[AI Provider] OpenRouter timeout on ${model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`
         );
         result = await invokeOpenRouter(retryMaxTokens, retryAttemptTimeoutMs);
       }
@@ -397,7 +428,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
       const deepseekResponseFormat =
         args.opts?.responseFormat === 'json_schema' ? 'json_object' : args.opts?.responseFormat;
       console.log(
-        `[AI Provider] DeepSeek native model=${args.model}, max_tokens=${maxTokens}, timeoutMs=${timeoutMs}`
+        `[AI Provider] DeepSeek native model=${model}, max_tokens=${maxTokens}, timeoutMs=${timeoutMs}`
       );
 
       const invokeDeepSeek = async (attemptMaxTokens: number, attemptTimeoutMs: number) =>
@@ -406,7 +437,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
             prompt,
             {},
             0,
-            args.model,
+            model,
             attemptMaxTokens,
             enforcedSystemPrompt,
             args.opts?.temperature,
@@ -415,7 +446,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
             ac.signal
           ),
           attemptTimeoutMs,
-          `DeepSeek(${args.model})`,
+          `DeepSeek(${model})`,
           ac
         );
 
@@ -428,7 +459,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
         if (!isTimeout || !retryOnTimeout || retryAttemptTimeoutMs < 2_000) throw err;
         const retryMaxTokens = Math.max(512, Math.floor(maxTokens * 0.6));
         console.warn(
-          `[AI Provider] DeepSeek timeout on ${args.model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`
+          `[AI Provider] DeepSeek timeout on ${model}; retrying with max_tokens=${retryMaxTokens}, timeoutMs=${retryAttemptTimeoutMs}`
         );
         result = await invokeDeepSeek(retryMaxTokens, retryAttemptTimeoutMs);
       }
@@ -440,9 +471,9 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
       if (!process.env.OLLAMA_BASE_URL) {
         throw new Error('Ollama provider not configured (OLLAMA_BASE_URL not set)');
       }
-      console.log(`[AI Provider] Ollama model=${args.model}, timeoutMs=${timeoutMs}`);
+      console.log(`[AI Provider] Ollama model=${model}, timeoutMs=${timeoutMs}`);
 
-      const result = await withTimeout(ollamaPrompt(prompt, {}), timeoutMs, `Ollama(${args.model})`);
+      const result = await withTimeout(ollamaPrompt(prompt, {}), timeoutMs, `Ollama(${model})`);
       const normalized = typeof result === 'string' ? result : JSON.stringify(result);
       return await validateAndRecord(normalized, 'ai');
     }
@@ -452,7 +483,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
     const errorMsg =
       typeof error?.message === 'string' ? error.message : JSON.stringify(error?.message || error);
 
-    console.error(`[AI Provider] Error provider=${provider} model=${args.model}:`, errorMsg);
+    console.error(`[AI Provider] Error provider=${provider} model=${model}:`, errorMsg);
 
     // Mark provider/model as failed with an adaptive backoff
     try {
@@ -474,8 +505,8 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
       requestId: args.opts?.monitorContext?.requestId,
       workspaceId: args.opts?.monitorContext?.workspaceId,
       userId: args.opts?.monitorContext?.userId,
-      provider: args.provider,
-      model: args.model,
+      provider: provider,
+      model: model,
       timeoutMs,
       extra: {
         workflow: args.opts?.monitorContext?.workflow,
@@ -487,31 +518,43 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
     const compact = String(errorMsg || '')
       .replace(/\s+/g, ' ')
       .slice(0, 240);
-    throw new Error(`AI provider failed for model ${args.model}: ${compact}`);
+    throw new Error(`AI provider failed for model ${model}: ${compact}`);
   }
 }
 
 /**
  * Get available providers based on environment configuration
  */
-export function getAvailableProviders(): AiProvider[] {
-  const available: AiProvider[] = [];
+export function getAvailableProviders(): AiProviderConfig[] {
+  const available: AiProviderConfig[] = [];
 
+  // For OpenRouter, we'll use the auditModelChain models
   if (process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY) {
-    available.push(...PROVIDERS.filter((p) => p.provider === 'openrouter'));
+    for (const modelId of auditModelChain) {
+      available.push(normalizeAiProvider(modelId));
+    }
   }
 
+  // Add native DeepSeek if configured
   if (process.env.DEEPSEEK_API_KEY) {
-    available.push(...PROVIDERS.filter((p) => p.provider === 'deepseek'));
+    available.push(normalizeAiProvider({
+      provider: 'deepseek' as AiProviderName,
+      model: 'deepseek-chat',
+      endpoint: 'https://api.deepseek.com/chat/completions',
+      displayName: 'DeepSeek V3 (Native)',
+      label: 'DeepSeek V3 Native',
+    }));
   }
 
+  // Add native Ollama if configured
   if (process.env.OLLAMA_BASE_URL) {
-    available.push(...PROVIDERS.filter((p) => p.provider === 'ollama'));
-  }
-
-  if (available.length === 0) {
-    console.warn('[AI Provider] No providers configured, defaulting to OpenRouter');
-    available.push(...PROVIDERS.filter((p) => p.provider === 'openrouter'));
+    available.push(normalizeAiProvider({
+      provider: 'ollama' as AiProviderName,
+      model: 'llama2',
+      endpoint: process.env.OLLAMA_BASE_URL,
+      displayName: 'Ollama (Local)',
+      label: 'Ollama Local',
+    }));
   }
 
   return available;

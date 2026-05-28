@@ -10,6 +10,7 @@ import {
   SIGNAL_AI1,
   SIGNAL_AI2,
   SIGNAL_AI3,
+  normalizeAiProvider,
 } from './aiProviders.js';
 import { getCiteLedgerForRun } from './citeLedgerService.js';
 import { getDecryptedCredential, type SupportedPlatform } from './publishingCredentialService.js';
@@ -351,9 +352,7 @@ export async function generateDraft(
   let outlineRaw = '';
   try {
     outlineRaw = await callAIProvider({
-      provider: SIGNAL_AI1.provider,
-      model: SIGNAL_AI1.model,
-      endpoint: SIGNAL_AI1.endpoint,
+      providerInput: SIGNAL_AI1.model,
       prompt: buildArchitectPrompt(scoutCtx, thread.platform),
       apiKey: OPEN_ROUTER_API_KEY,
       opts: { max_tokens: 800, responseFormat: 'json_object', timeoutMs: 25_000 },
@@ -367,9 +366,7 @@ export async function generateDraft(
   let content = '';
   try {
     content = await callAIProvider({
-      provider: SIGNAL_AI2.provider,
-      model: SIGNAL_AI2.model,
-      endpoint: SIGNAL_AI2.endpoint,
+      providerInput: SIGNAL_AI2.model,
       prompt: buildPublisherPrompt(outlineRaw, scoutCtx, thread.platform),
       apiKey: OPEN_ROUTER_API_KEY,
       opts: { max_tokens: 2000, timeoutMs: 40_000 },
@@ -383,9 +380,7 @@ export async function generateDraft(
   let complianceResult: Record<string, unknown> = { passed: true, score: 0, issues: [], verdict: 'skipped' };
   try {
     const auditorRaw = await callAIProvider({
-      provider: SIGNAL_AI3.provider,
-      model: SIGNAL_AI3.model,
-      endpoint: SIGNAL_AI3.endpoint,
+      providerInput: SIGNAL_AI3.model,
       prompt: buildAuditorPrompt(content, scoutCtx),
       apiKey: OPEN_ROUTER_API_KEY,
       opts: { max_tokens: 400, responseFormat: 'json_object', timeoutMs: 20_000 },

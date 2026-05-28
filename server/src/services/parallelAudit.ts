@@ -1,8 +1,8 @@
 import OpenRouter from 'openrouter'; // or however you import it in other files
-import { aiModels, auditModelChain } from './aiProviders';
+import { aiModels, auditModelChain, AiProviderConfig, normalizeAiProvider } from './aiProviders.js';
 
 export type ModelResult = {
-  model: string;
+  model: string; // Use string as auditModelChain elements are strings
   content: string;
   reasoning?: string;
   usage?: any;
@@ -32,5 +32,5 @@ export async function runParallelAudit(prompt: string, options: { timeout?: numb
   });
 
   const results = await Promise.all(promises);
-  return { bestResult: results[0], allResults: results, consensus: { evidence: [], score: 50 }, meta: { modelsUsed: results.map(r => r.model) } };
+  return { bestResult: results[0], allResults: results, consensus: { evidence: [], score: 50 }, meta: { modelsUsed: results.map(r => normalizeAiProvider(r.model).model) } };
 }

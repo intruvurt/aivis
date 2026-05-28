@@ -25,7 +25,7 @@
  * are sanitised to printable ASCII before query construction.
  */
 
-import { callAIProvider, SIGNAL_AI1, SIGNAL_AI2, SIGNAL_AI3, ALIGNMENT_PRIMARY } from './aiProviders.js';
+import { callAIProvider, SIGNAL_AI1, SIGNAL_AI2, SIGNAL_AI3, ALIGNMENT_PRIMARY, normalizeAiProvider, AiProviderConfig } from './aiProviders.js';
 import { getPool } from './postgresql.js';
 import type {
     ModelSimulationOutput,
@@ -39,39 +39,34 @@ type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 
 type SimulationTier = 'observer' | 'starter' | 'alignment' | 'signal';
 
-interface ProviderRef {
-    provider: string;
-    model: string;
-    endpoint?: string;
-    label: string;
-}
+interface ProviderRef extends AiProviderConfig { }
 
-const FREE_MODEL: ProviderRef = {
+const FREE_MODEL: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
     model: 'meta-llama/llama-3.1-8b-instruct:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     label: 'Llama 3.1 8B',
-};
+});
 
 const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     observer: [FREE_MODEL],
-    starter: [{
+    starter: [normalizeAiProvider({
         ...ALIGNMENT_PRIMARY,
         label: ALIGNMENT_PRIMARY.displayName ?? 'GPT-5 Nano',
-    }],
+    })],
     alignment: [
-        { ...ALIGNMENT_PRIMARY, label: ALIGNMENT_PRIMARY.displayName ?? 'GPT-5 Nano' },
-        {
+        normalizeAiProvider({ ...ALIGNMENT_PRIMARY, label: ALIGNMENT_PRIMARY.displayName ?? 'GPT-5 Nano' }),
+        normalizeAiProvider({
             provider: 'openrouter',
             model: 'anthropic/claude-haiku-4.5',
             endpoint: 'https://openrouter.ai/api/v1/chat/completions',
             label: 'Claude Haiku 4.5',
-        },
+        }),
     ],
     signal: [
-        { ...SIGNAL_AI1, label: SIGNAL_AI1.displayName ?? 'GPT-5 Mini' },
-        { ...SIGNAL_AI2, label: SIGNAL_AI2.displayName ?? 'Claude Sonnet 4.6' },
-        { ...SIGNAL_AI3, label: SIGNAL_AI3.displayName ?? 'Grok 4.1 Fast' },
+        normalizeAiProvider({ ...SIGNAL_AI1, label: SIGNAL_AI1.displayName ?? 'GPT-5 Mini' }),
+        normalizeAiProvider({ ...SIGNAL_AI2, label: SIGNAL_AI2.displayName ?? 'Claude Sonnet 4.6' }),
+        normalizeAiProvider({ ...SIGNAL_AI3, label: SIGNAL_AI3.displayName ?? 'Grok 4.1 Fast' }),
     ],
 };
 
@@ -182,7 +177,7 @@ function computeMissingEntities(
 }
 
 async function simulateOneModel(
-    providerRef: ProviderRef,
+    providerRef: AiProviderConfig,
     query: string,
     primaryEntity: string,
     aliases: string[],
@@ -192,11 +187,9 @@ async function simulateOneModel(
     let errorReason: string | undefined;
     try {
         raw = await callAIProvider({
-            provider: providerRef.provider,
-            model: providerRef.model,
+            providerInput: providerRef,
             prompt: buildSimulationPrompt(query, primaryEntity),
             apiKey,
-            endpoint: providerRef.endpoint,
             opts: {
                 temperature: 0.3,
                 max_tokens: 400,

@@ -203,7 +203,7 @@ async function simulateOneModel(
 
     if (!raw.trim()) {
         return {
-            label: providerRef.label,
+            label: providerRef.label ?? providerRef.displayName ?? providerRef.model,
             output: {
                 status: 'error',
                 answer: '',
@@ -220,7 +220,7 @@ async function simulateOneModel(
     const parsed = parseModelResponse(raw);
     if (!parsed.answer.trim() && parsed.entities_used.length === 0 && parsed.cited_sources.length === 0) {
         return {
-            label: providerRef.label,
+            label: providerRef.label ?? providerRef.displayName ?? providerRef.model,
             output: {
                 status: 'error',
                 answer: '',
@@ -239,7 +239,7 @@ async function simulateOneModel(
     const entity_cited = !missing_entities.includes(primaryEntity);
 
     return {
-        label: providerRef.label,
+        label: providerRef.label ?? providerRef.displayName ?? providerRef.model,
         output: {
             status: 'ok',
             answer: parsed.answer,
@@ -477,7 +477,7 @@ export async function runSimulation(args: RunSimulationArgs): Promise<Simulation
         throw new Error('Simulation unavailable: OPEN_ROUTER_API_KEY is not configured');
     }
     const providers = TIER_MODELS[tier] ?? TIER_MODELS.observer;
-    const modelsUsed = providers.map((p) => p.label);
+    const modelsUsed = providers.map((p) => p.label ?? p.displayName ?? p.model);
 
     // Cap queries to keep costs predictable
     const MAX_QUERIES = tier === 'signal' ? 6 : tier === 'alignment' ? 4 : 2;

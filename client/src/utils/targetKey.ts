@@ -28,7 +28,7 @@ export function normalizePublicUrlInput(input: string): string {
     const parsed = new URL(normalized);
     if (parsed.protocol === 'http:') parsed.protocol = 'https:';
     parsed.hostname = parsed.hostname.replace(/\.+$/, '').toLowerCase();
-    const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+    const pathname = parsed.pathname.replace(/\/+$/, '');
     return `${parsed.protocol}//${parsed.hostname}${parsed.port ? `:${parsed.port}` : ''}${pathname}${parsed.search}`;
   } catch {
     return normalized.toLowerCase();

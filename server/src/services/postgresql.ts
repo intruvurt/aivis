@@ -1037,6 +1037,11 @@ export async function runMigrations(): Promise<void> {
             `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS content_score NUMERIC(5,2)`,
             `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS citation_score NUMERIC(5,2)`,
             `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS trust_score NUMERIC(5,2)`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS consensus_score NUMERIC(8,6)`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS divergence_index NUMERIC(8,6)`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS agreement_label VARCHAR(20)`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS per_model_scores JSONB`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ`,
 
             // ── Ensure audit_score_snapshots has pkey (may be missing after restore) ──
             // Dedup first: keep the row with the latest created_at per audit_id before
@@ -3852,6 +3857,21 @@ export async function runMigrations(): Promise<void> {
       );
       _q(
         `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS trust_score NUMERIC(5,2)`,
+      );
+      _q(
+        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS consensus_score NUMERIC(8,6)`,
+      );
+      _q(
+        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS divergence_index NUMERIC(8,6)`,
+      );
+      _q(
+        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS agreement_label VARCHAR(20)`,
+      );
+      _q(
+        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS per_model_scores JSONB`,
+      );
+      _q(
+        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ`,
       );
 
       // NOTE: audit_rule_results reconciliation ALTERs moved to after CREATE TABLE (line ~1315)

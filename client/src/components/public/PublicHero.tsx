@@ -8,6 +8,8 @@ export type PublicHeroProps = {
     type: 'product_mock' | 'benchmark_snapshot' | 'evidence_workflow';
     src?: string;
     alt: string;
+    width?: number;
+    height?: number;
   };
   cta: {
     label: string;
@@ -34,7 +36,13 @@ export const PublicHero: FC<PublicHeroProps> = ({
       <p className="mt-4 text-base text-slate-300">{outcome}</p>
       <div className="mt-6 rounded-xl border border-white/10 bg-slate-900 p-4">
         {supportingVisual.src ? (
-          <img src={supportingVisual.src} alt={supportingVisual.alt} className="w-full rounded-lg" />
+          <img
+            src={supportingVisual.src}
+            alt={supportingVisual.alt}
+            width={supportingVisual.width ?? 1200}
+            height={supportingVisual.height ?? 675}
+            className="h-auto w-full rounded-lg"
+          />
         ) : (
           <div className="text-sm text-slate-400">{supportingVisual.alt}</div>
         )}

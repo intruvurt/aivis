@@ -24,7 +24,7 @@ import {
   type AgentExecutionProfile,
   type ExecutionRequest,
 } from './executionExchange.js';
-import { callAIProvider, SIGNAL_AI1 } from './aiProviders.js';
+import { callAIProvider, SIGNAL_AI1, normalizeAiProvider } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorkspace, getInstallationToken, createPRViaApp } from './githubAppService.js';
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
@@ -395,8 +395,7 @@ export async function generateFixPlan(input: AutoScoreFixJobInput): Promise<Auto
   });
 
   const raw = await callAIProvider({
-    provider: SIGNAL_AI1.provider,
-    model: SIGNAL_AI1.model,
+    providerInput: SIGNAL_AI1.model,
     prompt: promptConfig.prompt,
     apiKey: process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
     opts: {
@@ -1246,11 +1245,11 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
       }
     } else if (row.vcs_provider === 'gitlab') {
       const plainToken = decryptVcsToken(row.encrypted_token || '');
-        prResult = await createGitLabMR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
+      prResult = await createGitLabMR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
     } else {
       const plainToken = decryptVcsToken(row.encrypted_token || '');
-        prResult = await createBitbucketPR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
-      }
+      prResult = await createBitbucketPR(plainToken, row.repo_owner, row.repo_name, row.repo_branch, plan!);
+    }
 
     await pool.query(
       `UPDATE auto_score_fix_jobs

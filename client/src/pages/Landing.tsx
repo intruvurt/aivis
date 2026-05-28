@@ -616,6 +616,7 @@ export default function Landing() {
     /* CTA */
     .cta-sec{background:var(--surface);border-top:1px solid var(--border)}
     .cta-inner{max-width:660px;margin:0 auto;text-align:center}
+    .cta-tag{display:inline-flex;margin-left:auto;margin-right:auto;justify-content:center}
     .cta-h2{font-family:var(--fd);font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.028em;line-height:1.08;margin-bottom:18px}
     .cta-h2 .ac{color:var(--cyan)}
     .cta-sub{font-size:15.5px;color:var(--text-muted);line-height:1.68;margin-bottom:32px}
@@ -1342,17 +1343,7 @@ export default function Landing() {
       <section className="pg-sec cta-sec" id="cta" aria-labelledby="cta-h2">
         <div className="pg-con">
           <div className="cta-inner">
-            <div
-              className="pg-tag"
-              style={{
-                display: 'inline-flex',
-                position: 'relative',
-                left: '50%',
-                transform: 'translateX(-50%)',
-              }}
-            >
-              Free · No Card · 60 Seconds
-            </div>
+            <div className="pg-tag cta-tag">Free · No Card · 60 Seconds</div>
             <h2 className="cta-h2" id="cta-h2">
               Run your free audit
               <br />

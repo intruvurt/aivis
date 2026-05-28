@@ -1097,10 +1097,100 @@ const AnalyzePage: React.FC = () => {
       throw new Error('Analysis was queued, but no queue progress stream was provided.');
     }
 
-    const queueProgressUrl = new URL(
-      queueProgressPath,
-      typeof window !== 'undefined' ? window.location.origin : API_URL
-    );
+    // Queue progress is served by the API service, not the frontend host.
+    // Using window.location.origin makes production open https://aivis.biz/api/queue/...
+    // instead of https://api.aivis.biz/api/queue/..., so async audits can complete while
+    // the UI never receives the terminal result payload.
+    const queueProgressUrl = new URL(queueProgressPath, API_URL);
+    if (token) queueProgressUrl.searchParams.set('authToken', token);
+
+    const queueStatusPath = queueProgressPath.replace('/progress/', '/status/');
+    const queueStatusUrl = new URL(queueStatusPath, API_URL);
+
+    const normalizeAsyncResult = (resultPayload: Record<string, unknown>): AnalysisResponse => {
+      const rawAnalysis =
+        resultPayload && typeof resultPayload.analysis_result === 'object'
+          ? (resultPayload.analysis_result as Record<string, unknown>)
+          : resultPayload;
+
+      if (!rawAnalysis || typeof rawAnalysis !== 'object') {
+        throw new Error('Analysis completed, but no result payload was returned.');
+      }
+
+      return {
+        ...(rawAnalysis as AnalysisResponse),
+        url:
+          typeof rawAnalysis.url === 'string' && rawAnalysis.url.trim().length > 0
+            ? rawAnalysis.url
+            : fallbackUrl,
+        timeline_scan_id:
+          typeof rawAnalysis.timeline_scan_id === 'string' &&
+          rawAnalysis.timeline_scan_id.trim().length > 0
+            ? rawAnalysis.timeline_scan_id
+            : ack.session_id || undefined,
+        request_id:
+          typeof rawAnalysis.request_id === 'string' && rawAnalysis.request_id.trim().length > 0
+            ? rawAnalysis.request_id
+            : ack.request_id || undefined,
+      };
+    };
+
+    const pollQueuedAnalyzeResult = async (): Promise<AnalysisResponse> => {
+      const startedAt = Date.now();
+      const maxWaitMs = 8 * 60 * 1000;
+      let lastState = 'queued';
+
+      while (!abortSignal.aborted && Date.now() - startedAt < maxWaitMs) {
+        const response = await apiFetch(queueStatusUrl.toString(), {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          timeoutMs: 20_000,
+          signal: abortSignal,
+        });
+        const payload = await sanitizeResponseJson<{
+          state?: string;
+          progress?: number;
+          percent?: number;
+          stage?: string;
+          step?: string;
+          failedReason?: string | null;
+          error?: string | null;
+          artifacts?: ProgressState['artifacts'];
+          result?: Record<string, unknown> | null;
+        }>(response);
+
+        lastState = String(payload.state || lastState);
+        const nextPercent =
+          typeof payload.percent === 'number' ? payload.percent : payload.progress;
+        if (typeof nextPercent === 'number') {
+          setProgress((prev) => ({
+            requestId: ack.session_id || prev.requestId,
+            step: payload.step || payload.stage || prev.step || 'processing',
+            percent: Math.max(prev.percent || 0, Math.min(99, Math.round(nextPercent))),
+            artifacts: payload.artifacts || prev.artifacts,
+          }));
+        }
+
+        if (payload.state === 'failed') {
+          throw new Error(payload.failedReason || payload.error || 'Analysis failed in background queue.');
+        }
+
+        if (payload.state === 'completed') {
+          return normalizeAsyncResult(payload.result || {});
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          const timer = window.setTimeout(resolve, 2000);
+          const onAbort = () => {
+            window.clearTimeout(timer);
+            reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+          };
+          abortSignal.addEventListener('abort', onAbort, { once: true });
+        });
+      }
+
+      throw new Error(`Queued analysis did not complete before the client timeout. Last state: ${lastState}.`);
+    };
 
     return await new Promise<AnalysisResponse>((resolve, reject) => {
       let settled = false;
@@ -1172,35 +1262,7 @@ const AnalyzePage: React.FC = () => {
 
           if (payload.state !== 'completed') return;
 
-          const resultPayload = payload.result || {};
-          const rawAnalysis =
-            resultPayload && typeof resultPayload.analysis_result === 'object'
-              ? (resultPayload.analysis_result as Record<string, unknown>)
-              : resultPayload;
-
-          if (!rawAnalysis || typeof rawAnalysis !== 'object') {
-            finishReject(new Error('Analysis completed, but no result payload was returned.'));
-            return;
-          }
-
-          const normalized: AnalysisResponse = {
-            ...(rawAnalysis as AnalysisResponse),
-            url:
-              typeof rawAnalysis.url === 'string' && rawAnalysis.url.trim().length > 0
-                ? rawAnalysis.url
-                : fallbackUrl,
-            timeline_scan_id:
-              typeof rawAnalysis.timeline_scan_id === 'string' &&
-              rawAnalysis.timeline_scan_id.trim().length > 0
-                ? rawAnalysis.timeline_scan_id
-                : ack.session_id || undefined,
-            request_id:
-              typeof rawAnalysis.request_id === 'string' && rawAnalysis.request_id.trim().length > 0
-                ? rawAnalysis.request_id
-                : ack.request_id || undefined,
-          };
-
-          finishResolve(normalized);
+          finishResolve(normalizeAsyncResult(payload.result || {}));
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           finishReject(new Error(`Failed to parse async analyze progress payload: ${message}`));
@@ -1209,7 +1271,16 @@ const AnalyzePage: React.FC = () => {
 
       source.onerror = () => {
         if (settled) return;
-        finishReject(new Error('Lost connection while waiting for queued analysis result.'));
+        // SSE can be dropped by proxies, Cloudflare, Railway, browser sleep, or auth refresh.
+        // Do not fail the audit just because the live stream disconnected. Poll the API
+        // until the queued job reaches completed/failed and then hydrate the result panel.
+        try {
+          source?.close();
+        } catch {
+          /* no-op */
+        }
+        source = null;
+        void pollQueuedAnalyzeResult().then(finishResolve).catch(finishReject);
       };
     });
   }

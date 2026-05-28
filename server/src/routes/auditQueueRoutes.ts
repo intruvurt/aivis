@@ -1,4 +1,4 @@
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import { createHash } from 'crypto';
 import { authRequired } from "../middleware/authRequired.js";
 import { workspaceRequired } from "../middleware/workspaceRequired.js";
@@ -10,6 +10,16 @@ import { enforceAuditQuotaOrThrow, QuotaEnforcementError } from '../services/quo
 import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
 
 const router = Router();
+
+function allowEventSourceQueryAuth(req: Request, _res: Response, next: NextFunction) {
+  // EventSource cannot set Authorization headers. The analyze page appends authToken
+  // for SSE endpoints; bridge it into the normal auth middleware here.
+  const queryAuthToken = typeof req.query.authToken === 'string' ? req.query.authToken.trim() : '';
+  if (queryAuthToken && !req.headers.authorization) {
+    req.headers.authorization = `Bearer ${queryAuthToken}`;
+  }
+  next();
+}
 const AUDIT_WORKER_HEARTBEAT_WINDOW_MS = Math.max(
   15_000,
   Number(process.env.AUDIT_WORKER_HEARTBEAT_WINDOW_MS || 90_000),
@@ -132,6 +142,7 @@ router.options("/audit/progress/:jobId", (req: Request, res: Response) => {
 
 router.get(
   "/audit/progress/:jobId",
+  allowEventSourceQueryAuth,
   authRequired,
   async (req: Request, res: Response) => {
     const actorUserId = String((req as any).user?.id || '');
@@ -197,6 +208,46 @@ router.get(
 
     req.on("close", () => {
       clearInterval(tick);
+    });
+  },
+);
+
+
+router.get(
+  "/audit/status/:jobId",
+  authRequired,
+  async (req: Request, res: Response) => {
+    const actorUserId = String((req as any).user?.id || '');
+    const jobId = String(req.params.jobId || '');
+    const job = await getAuditJob(jobId);
+    if (!job) {
+      return res.status(404).json({ success: false, error: 'Job not found' });
+    }
+    if (!actorUserId || String(job.payload?.userId || '') !== actorUserId) {
+      return res.status(403).json({ success: false, error: 'Forbidden' });
+    }
+
+    const artifactSummary = {
+      cites: Number(job.artifacts?.evidence?.count || 0),
+      events: Array.isArray(job.artifacts?.artifactEvents) ? job.artifacts?.artifactEvents.length : 0,
+      entities: Array.isArray(job.artifacts?.structuredData?.schemaTypes)
+        ? job.artifacts?.structuredData?.schemaTypes.length
+        : 0,
+    };
+
+    return res.json({
+      success: true,
+      jobId: String(job.id),
+      state: job.state,
+      stage: job.stage,
+      step: job.stage,
+      progress: job.progress || 0,
+      percent: job.progress || 0,
+      failedReason: job.error || null,
+      hints: job.hints || [],
+      artifacts: job.artifacts || null,
+      artifactSummary,
+      result: job.result || null,
     });
   },
 );

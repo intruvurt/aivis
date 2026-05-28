@@ -1,5 +1,4 @@
-import OpenRouter from 'openrouter'; // or however you import it in other files
-import { aiModels, auditModelChain, AiProviderConfig, normalizeAiProvider } from './aiProviders.js';
+import { auditModelChain, callAIProvider, normalizeAiProvider } from './aiProviders.js';
 
 export type ModelResult = {
   model: string; // Use string as auditModelChain elements are strings
@@ -14,17 +13,21 @@ export async function runParallelAudit(prompt: string, options: { timeout?: numb
 
   const promises = auditModelChain.map(async (model) => {
     try {
-      const response = await OpenRouter.chat.completions.create({  // Fix: use capital O if that's your import
-        model,
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.1,
-        max_tokens: 8000,
+      const providerInput = normalizeAiProvider(model);
+      const content = await callAIProvider({
+        providerInput,
+        prompt,
+        apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+        opts: {
+          temperature: 0.1,
+          max_tokens: 8000,
+          timeoutMs,
+        },
       });
 
       return {
         model,
-        content: response.choices?.[0]?.message?.content || '',
-        usage: response.usage,
+        content,
       } as ModelResult;
     } catch (err: any) {
       return { model, content: '', error: err.message } as ModelResult;

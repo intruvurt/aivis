@@ -3,7 +3,8 @@ import { openrouterPrompt, deepseekPrompt, ollamaPrompt } from '../config/aiProv
 import { assessLlmOutputQuality, recordLlmVisibilityObservation } from './llmVisibilitySupervisor.js';
 import { reportAsyncError } from '../lib/asyncRuntime.js';
 
-type AiProviderName =
+export type AiProviderName =
+  | "openrouter"
   | "anthropic"
   | "x-ai"
   | "openai"
@@ -206,7 +207,10 @@ export function isOpenRouterPolicyBlockedError(errorMsg: string): boolean {
 }
 
 interface CallAIProviderArgs {
-  providerInput: AiProviderInput;
+  /** Preferred provider reference. Legacy callers may pass provider/model instead. */
+  providerInput?: AiProviderInput;
+  provider?: AiProviderName | string;
+  model?: string;
   prompt: string;
   apiKey: string;
   endpoint?: string;
@@ -313,7 +317,19 @@ export function clearProviderBackoff(providerName?: string, model?: string) {
  */
 export async function callAIProvider(args: CallAIProviderArgs): Promise<string> {
   const { prompt } = args;
-  const { provider, model, endpoint } = normalizeAiProvider(args.providerInput);
+  const providerInput = args.providerInput ?? (args.provider && args.model
+    ? {
+      provider: args.provider as AiProviderName,
+      model: args.model,
+      endpoint: args.endpoint,
+    }
+    : undefined);
+
+  if (!providerInput) {
+    throw new Error('callAIProvider requires providerInput or provider/model');
+  }
+
+  const { provider, model, endpoint } = normalizeAiProvider(providerInput);
   const enforcedSystemPrompt = applySystemPromptRails(args.opts?.systemPrompt);
 
   // Clamp token requests to avoid low-credit 402 loops and reduce fallback thrash.
@@ -648,9 +664,7 @@ export async function callSignalTripleCheck(
       const t0 = Date.now();
       try {
         const raw = await callAIProvider({
-          provider: provider.provider,
-          model: provider.model,
-          endpoint: provider.endpoint,
+          providerInput: provider,
           apiKey: process.env.OPEN_ROUTER_API_KEY || '',
           prompt: userPrompt,
           opts: {

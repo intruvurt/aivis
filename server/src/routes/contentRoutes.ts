@@ -847,7 +847,7 @@ Return strict JSON only with this exact shape:
           `Prompt intelligence report generation via ${provider.label || provider.displayName}`,
           normalizedMode === 'deep' ? 45_000 : CONTENT_DEADLINE_MS,
         );
-        providerLabel = provider.label || provider.displayName;
+        providerLabel = provider.label || provider.displayName || provider.model;
         if (raw.trim()) break;
       } catch (err: any) {
         lastProviderError = err;

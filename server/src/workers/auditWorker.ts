@@ -46,8 +46,8 @@ import {
   computeDeterministicHash,
 } from '../services/controlPlane.js';
 import { supervisorIntercept } from '../services/executionContract.js';
-import { callSignalTripleCheck } from '../services/aiProviders.js';
-import { runParallelAudit } from '../services/parallelAudit.js';
+import { auditModelChain, callAIProvider, normalizeAiProvider } from '../services/aiProviders.js';
+import { computeTripleCheck, type ModelResult } from '../lib/scoring/tripleCheck.js';
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
@@ -79,6 +79,103 @@ const SOCIAL_PATHS = [
 let workerInterval: ReturnType<typeof setInterval> | null = null;
 let recoveryInterval: ReturnType<typeof setInterval> | null = null;
 let active = 0;
+
+const AUDIT_MODELS = auditModelChain.slice(0, 3);
+
+type ModelAuditResponse = {
+  score: number;
+  raw: string;
+};
+
+function normalizeAuditJobUrl(input: string): string {
+  const trimmed = String(input || '').trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(`Invalid URL: ${input}`);
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    throw new Error(`Invalid URL: ${input}`);
+  }
+  return parsed.href.replace(/\/$/, '');
+}
+
+function extractAuditScore(raw: string): number {
+  const text = String(raw || '').trim();
+  if (!text) throw new Error('Model audit response was empty');
+
+  const parseCandidate = (value: unknown): number | null => {
+    const numeric = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+    if (!Number.isFinite(numeric)) return null;
+    if (numeric >= 0 && numeric <= 1) return numeric;
+    if (numeric > 1 && numeric <= 100) return numeric / 100;
+    return null;
+  };
+
+  try {
+    const parsed = JSON.parse(text) as { score?: unknown };
+    const score = parseCandidate(parsed?.score);
+    if (score !== null) return score;
+  } catch {
+    // Fall through to tolerant text extraction for providers that wrap JSON.
+  }
+
+  const jsonScoreMatch = /["']score["']\s*:\s*([0-9]+(?:\.[0-9]+)?)/i.exec(text);
+  const labelledScoreMatch = /score\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/i.exec(text);
+  const outOfOneHundredMatch = /([0-9]+(?:\.[0-9]+)?)\s*\/\s*100/i.exec(text);
+  const bareScoreMatch = /^([0-9]+(?:\.[0-9]+)?)$/m.exec(text);
+  const candidate = jsonScoreMatch?.[1] || labelledScoreMatch?.[1] || outOfOneHundredMatch?.[1] || bareScoreMatch?.[1];
+  const score = parseCandidate(candidate);
+  if (score !== null) return score;
+
+  throw new Error('Model audit response did not include a valid score');
+}
+
+async function runModelAudit(model: string, auditPayload: string): Promise<ModelAuditResponse> {
+  const providerInput = normalizeAiProvider(model);
+  const raw = await callAIProvider({
+    providerInput,
+    prompt: auditPayload,
+    apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+    opts: {
+      systemPrompt:
+        'You are an AI visibility scoring assistant. Given page evidence and deterministic rule scoring, return strict JSON only: {"score": number}. The score must be a real decimal from 0 to 1 representing AI citation readiness. Do not include prose.',
+      temperature: 0.1,
+      max_tokens: 500,
+      timeoutMs: 14_000,
+      retryOnTimeout: false,
+    },
+  });
+
+  return {
+    score: extractAuditScore(raw),
+    raw: raw.slice(0, 2048),
+  };
+}
+
+async function persistTripleCheckSnapshot(
+  scanId: string,
+  tripleCheck: ReturnType<typeof computeTripleCheck>,
+): Promise<void> {
+  await getPool().query(
+    `UPDATE audit_score_snapshots
+        SET consensus_score = $2,
+            divergence_index = $3,
+            agreement_label = $4,
+            per_model_scores = $5::jsonb,
+            scored_at = $6
+      WHERE audit_id = $1`,
+    [
+      scanId,
+      tripleCheck.consensusScore,
+      tripleCheck.divergenceIndex,
+      tripleCheck.agreementLabel,
+      JSON.stringify(tripleCheck.perModel),
+      new Date(),
+    ],
+  );
+}
 
 function normalizeAuditTier(tierRaw?: string): CanonicalTier {
   const tier = String(tierRaw || '').trim().toLowerCase();
@@ -778,13 +875,22 @@ async function runSingleJob() {
   const job = await claimNextAuditJob();
   if (!job) return;
   const traceId = String(job.payload.traceId || job.id);
-  const dedupeKey = String(job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`);
 
   if (!job.payload.quotaVerifiedAt || !job.payload.quotaSource) {
     await failAuditJob(job.id, 'Missing quota verification metadata in queued job', { retriable: false });
     console.error(`[audit-worker] trace=${traceId} rejected job ${job.id}: missing quota metadata`);
     return;
   }
+
+  try {
+    job.payload.url = normalizeAuditJobUrl(job.payload.url);
+  } catch (urlErr: any) {
+    await failAuditJob(job.id, urlErr?.message || `Invalid URL: ${job.payload.url}`, { retriable: false });
+    console.error(`[audit-worker] trace=${traceId} rejected job ${job.id}: ${urlErr?.message || urlErr}`);
+    return;
+  }
+
+  const dedupeKey = String(job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`);
 
   let workerClaimed = false;
   try {
@@ -1061,45 +1167,63 @@ async function runSingleJob() {
 
       // 4. Signal scoring enhancement (non-blocking for deterministic pipeline)
       let tripleCheckMeta: Record<string, unknown> | null = null;
+      let tripleCheckSnapshot: ReturnType<typeof computeTripleCheck> | null = null;
       let scoringStatus: 'pending' | 'completed' | 'partial' = 'pending';
       if (auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix') {
         try {
-          const systemPrompt =
-            'You are an AI visibility scoring assistant. Given a summary of a webpage and its rule-based visibility score, provide your assessment as a JSON object with a single numeric field "score" (0-100) indicating AI citation readiness.';
-          const userPrompt =
+          const auditPayload =
             `URL: ${scraped.url}\n` +
             `Rule-based score: ${finalScore}/100\n` +
             `Evidence items: ${evidence.items.length}\n` +
             `Page word count: ${(scraped.data as any)?.wordCount ?? 'unknown'}\n` +
             `Has JSON-LD: ${Boolean((scraped.data as any)?.jsonLd)}\n` +
             `Has FAQ: ${Boolean((scraped.data as any)?.faq)}\n` +
-            `Title: ${(scraped.data as any)?.title ?? ''}`.slice(0, 2000);
-          const parallelAuditResult = await runParallelAudit(userPrompt, { timeout: 14_000 });
+            `Title: ${String((scraped.data as any)?.title ?? '').slice(0, 500)}\n` +
+            'Return only JSON with a real 0-1 score derived from this evidence.';
 
-          // Safely calculate successfulResults from allResults
-          const successfulResults = parallelAuditResult.allResults?.filter(r => !r.error && r.content.length > 50) || [];
+          const settledModelResults = await Promise.allSettled(
+            AUDIT_MODELS.map(async (model): Promise<ModelResult> => {
+              const start = Date.now();
+              const response = await runModelAudit(model, auditPayload);
+              return {
+                model,
+                score: response.score,
+                elapsedMs: Date.now() - start,
+                rawResponse: response.raw,
+              };
+            }),
+          );
+
+          const modelResults = settledModelResults
+            .filter((result): result is PromiseFulfilledResult<ModelResult> => result.status === 'fulfilled')
+            .map((result) => result.value);
+          const failedModelResults = settledModelResults.flatMap((result, index) =>
+            result.status === 'rejected'
+              ? [{
+                  model: AUDIT_MODELS[index] || `model_${index + 1}`,
+                  error: String(result.reason?.message || result.reason || 'model scoring failed').slice(0, 256),
+                }]
+              : [],
+          );
+
+          if (modelResults.length === 0) {
+            throw new Error('tripleCheck produced no usable model scores');
+          }
+
+          const tripleCheck = computeTripleCheck(modelResults);
+          tripleCheckSnapshot = tripleCheck;
           tripleCheckMeta = {
-            scoring_status: 'completed',
+            scoring_status: failedModelResults.length > 0 ? 'partial' : 'completed',
             triple_check_enabled: true,
-            consensus_score: parallelAuditResult.consensus.score,
-            // Assuming bestResult's content or a synthesis from consensus is the main output
-            // You might need to adjust these based on how parallelAuditResult is structured and what you want to store
-            // For example, if you have a primary model in parallelAuditResult, you might use its score.
-            // For now, using consensus score as a placeholder.
-            divergence_index: 0, // Placeholder, need to derive from parallelAuditResult if applicable
-            agreement_label: 'consensus', // Placeholder
-            models_succeeded: successfulResults.length, // Using the newly calculated successfulResults
-            total_elapsed_ms: 0, // Not tracked in runParallelAudit currently
-            model_results: parallelAuditResult.allResults.map((r) => ({
-              model: r.model,
-              label: r.model, // Using model name as label
-              score: 0, // Placeholder, need to derive from individual model results if available
-              ok: !r.error,
-              elapsed_ms: 0, // Not tracked in runParallelAudit currently
-              error: r.error,
-            })),
+            consensus_score: tripleCheck.consensusScore,
+            divergence_index: tripleCheck.divergenceIndex,
+            agreement_label: tripleCheck.agreementLabel,
+            models_succeeded: tripleCheck.perModel.length,
+            total_elapsed_ms: tripleCheck.perModel.reduce((sum, result) => sum + result.elapsedMs, 0),
+            per_model_scores: tripleCheck.perModel,
+            ...(failedModelResults.length > 0 ? { model_errors: failedModelResults } : {}),
           };
-          scoringStatus = successfulResults.length > 0 ? 'completed' : 'partial'; // Using the newly calculated successfulResults
+          scoringStatus = failedModelResults.length > 0 ? 'partial' : 'completed';
         } catch (tcErr: any) {
           scoringStatus = 'partial';
           tripleCheckMeta = {
@@ -1187,6 +1311,9 @@ async function runSingleJob() {
         scoreSnapshot,
         undefined,
       );
+      if (tripleCheckSnapshot) {
+        await persistTripleCheckSnapshot(auditRunId, tripleCheckSnapshot);
+      }
 
       // 8. If BRAG findings exist, persist BRAG trail and cite ledger entries
       if (bragValidation.findings && bragValidation.findings.length > 0) {

@@ -135,4 +135,4 @@ DefaultPolicy = Allow
 MaxCrawlRate = "1 request per 2 seconds for unlisted agents"
 ContentSignal = "search=yes, ai-input=yes, ai-train=yes"
 RobotsFile = "https://aivis.biz/robots.txt"
-Sitemaps = ["https://aivis.biz/sitemap-index.xml", "https://aivis.biz/sitemap-core.xml", "https://aivis.biz/sitemap-blogs.xml", "https://aivis.biz/sitemap-keywords.xml"]
+Sitemaps = ["https://aivis.biz/sitemap.xml", "https://aivis.biz/sitemap-index.xml", "https://aivis.biz/sitemap-core.xml", "https://aivis.biz/sitemap-blogs.xml", "https://aivis.biz/sitemap-keywords.xml"]

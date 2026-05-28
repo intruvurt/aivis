@@ -14617,10 +14617,11 @@ app.post(
         });
 
         const streamUrl = `/api/analyze/timeline/${queuedSession.id}/stream`;
+        const nextUrl = `/dashboard/scans/${queuedSession.id}`;
         return res.status(202).json({
           ok: true,
           success: true,
-          status: "started",
+          status: "queued",
           mode: "async",
           execution_contract: "deterministic_evidence_stream_first",
           ai_scoring: {
@@ -14629,7 +14630,9 @@ app.post(
             note: "AI scoring executes independently and may complete, partially complete, or fail without blocking deterministic evidence streaming.",
           },
           scanId: queuedSession.id,
+          auditId: queuedSession.id,
           streamUrl,
+          nextUrl,
           request_id: requestId,
           session_id: queuedSession.id,
           job_id: String(jobId),

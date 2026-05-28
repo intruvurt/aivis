@@ -29,11 +29,27 @@ export type AiProvider = {
 // Used as fallback chain for all paid tiers.
 // Updated 2026-04-10: GPT-5 Nano primary, Claude Haiku 4.5, Grok 4.1 Fast, Gemini 2.5 Flash, DeepSeek V3.2
 export const aiModels = {
-  primary: "anthropic/claude-sonnet-latest",   // Best reasoning
-  grok: "x-ai/grok-4.3",                       // Truth-seeking & low hallucination
-  fallback: "openai/gpt-4o-mini",              // Fast & reliable
-  observer: "google/gemini-2.5-flash",         // Quick entity/signal checks
-};
+  primary: "anthropic/claude-sonnet-latest",
+  grok: "x-ai/grok-4.3",
+  fallback: "openai/gpt-4o-mini",
+  observer: "google/gemini-2.5-flash",
+} as const;
+
+export const modelWeights = {
+  "anthropic/claude-sonnet-latest": 1.00,
+  "x-ai/grok-4.3": 0.92,
+  "openai/gpt-4o-mini": 0.75,
+  "google/gemini-2.5-flash": 0.68,
+} as const;
+
+export type ModelKey = keyof typeof modelWeights;
+
+export const auditModelChain = [
+  aiModels.primary,
+  aiModels.grok,
+  aiModels.fallback,
+  aiModels.observer,
+];
 
 export const auditRoles = {
   primary: aiModels.primary,
@@ -44,6 +60,27 @@ export const auditRoles = {
 
 
 
+
+
+
+// Re-export existing constants that are missing
+export const PROVIDERS: AiProvider[] = [
+  { provider: 'openrouter', model: aiModels.primary, endpoint: '', displayName: 'Primary AI', label: 'Primary' },
+  { provider: 'openrouter', model: aiModels.grok, endpoint: '', displayName: 'Grok AI', label: 'Grok' },
+  { provider: 'openrouter', model: aiModels.fallback, endpoint: '', displayName: 'Fallback AI', label: 'Fallback' },
+  { provider: 'openrouter', model: aiModels.observer, endpoint: '', displayName: 'Observer AI', label: 'Observer' },
+];
+
+// Add the missing SIGNAL_* constants (they seem to be referenced everywhere)
+export const SIGNAL_AI1 = auditModelChain[0];
+export const SIGNAL_AI2 = auditModelChain[1];
+export const SIGNAL_AI3 = auditModelChain[2];
+
+export const SCOREFIX_AI1 = auditModelChain[0];
+export const SCOREFIX_AI2 = auditModelChain[1];
+export const SCOREFIX_AI3 = auditModelChain[2];
+
+export const ALIGNMENT_PRIMARY = auditModelChain[0];
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
 // Ordered by guardrail compatibility first, then JSON-output reliability.

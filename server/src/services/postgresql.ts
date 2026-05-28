@@ -2505,6 +2505,46 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 032: Auto Score Fix post-merge column backfill ──
+        // Existing production databases may have initialized auto_score_fix_jobs
+        // before screenshot capture and rollback metadata were added to the base
+        // DDL. The post-merge rescan loop selects these columns every minute, so
+        // backfill them independently from the already-applied base schema hash.
+        {
+          const inc032: string[] = [
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS deterministic_patches_count INTEGER DEFAULT 0`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(256) UNIQUE`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS auto_rolled_back BOOLEAN DEFAULT FALSE`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto'`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_error TEXT`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_url TEXT`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_captured_at TIMESTAMPTZ`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_url TEXT`,
+            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_captured_at TIMESTAMPTZ`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc032Hash = computePatchHash(inc032);
+          const inc032Applied = await isPatchVersionApplied(client, inc032Hash);
+          if (inc032Applied) {
+            console.log(`[DB] Incremental patch 032 skipped — already applied`);
+          } else {
+            let ok032 = 0;
+            let fail032 = 0;
+            for (const stmt of inc032) {
+              try {
+                await client.query(stmt);
+                ok032++;
+              } catch (stmtErr: any) {
+                fail032++;
+                console.warn(`[DB] Inc032 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc032Hash);
+            console.log(`[DB] Incremental patch 032 complete: ${ok032} applied, ${fail032} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

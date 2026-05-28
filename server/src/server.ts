@@ -1102,7 +1102,8 @@ function releaseAnalyzeLock(lockKey: string) {
 }
 
 function buildAuditWorkerRuntimeStatus() {
-  const role = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
+  const rawRole = String(process.env.WORKER_ROLE || "web").trim().toLowerCase();
+  const role = rawRole === "api" ? "web" : rawRole;
   const componentRaw = String(process.env.WORKER_COMPONENTS || "").trim().toLowerCase();
   const components = new Set(
     componentRaw
@@ -5574,7 +5575,8 @@ app.get(
       redisState = "unavailable";
     }
 
-    const healthWorkerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
+    const healthRawRole = String(process.env.WORKER_ROLE || "web").trim().toLowerCase();
+    const healthWorkerRole = healthRawRole === "api" ? "web" : healthRawRole;
     const healthRunBg =
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_BACKGROUND_LOOPS || "").trim().toLowerCase()) ||
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_WORKERS || "").trim().toLowerCase());
@@ -21823,16 +21825,19 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
   // ── Worker role gating ──────────────────────────────────────────────────
   // WORKER_ROLE controls which background processes this container starts.
-  //   api        (default) — HTTP server + lightweight maintenance loops only
+  //   web        (default) — HTTP server + lightweight maintenance loops only
+  //   api                 — legacy alias of web
   //   queue                — all Redis queue consumers + shared loops
   //   automation           — AI-driven background loops + shared loops
   //   fix                  — fix/PR queue workers only + shared loops
   // Enables clean role-splitting on Railway without multiple Dockerfiles.
-  const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
-  const VALID_WORKER_ROLES = new Set(["api", "queue", "audit", "automation", "fix", "all"]);
-  if (!VALID_WORKER_ROLES.has(workerRole)) {
-    console.warn(`[Startup] Unknown WORKER_ROLE="${workerRole}"; treating as "api" (valid: api | queue | audit | automation | fix | all)`);
+  const rawWorkerRole = String(process.env.WORKER_ROLE || "web").trim().toLowerCase();
+  const normalizedWorkerRole = rawWorkerRole === "api" ? "web" : rawWorkerRole;
+  const VALID_WORKER_ROLES = new Set(["web", "api", "queue", "audit", "automation", "fix", "all"]);
+  if (!VALID_WORKER_ROLES.has(normalizedWorkerRole)) {
+    console.warn(`[Startup] Unknown WORKER_ROLE="${rawWorkerRole}"; treating as "web" (valid: web | api | queue | audit | automation | fix | all)`);
   }
+  const workerRole = VALID_WORKER_ROLES.has(normalizedWorkerRole) ? normalizedWorkerRole : "web";
   const workerComponentsRaw = String(process.env.WORKER_COMPONENTS || "").trim().toLowerCase();
   const workerComponents = new Set(
     workerComponentsRaw

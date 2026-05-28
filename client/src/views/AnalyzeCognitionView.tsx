@@ -227,8 +227,17 @@ function formatBytes(bytes?: number | null): string {
 }
 
 function formatMetric(value?: number | string | null): string {
-  if (value === null || value === undefined || value === '') return 'collecting';
+  if (value === null || value === undefined || value === '') return 'unavailable';
   return String(value);
+}
+
+function safeHostname(value?: string): string {
+  if (!value) return '';
+  try {
+    return new URL(value).hostname;
+  } catch {
+    return value.replace(/^https?:\/\//, '').split('/')[0] || '';
+  }
 }
 
 function buildLiveTimelineGraph(
@@ -812,6 +821,7 @@ function CognitionOverlay({
   timelineEvents,
 }: CognitionOverlayProps) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [cognData, setCognData] = useState<CognitionData | null>(null);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -853,9 +863,19 @@ function CognitionOverlay({
   const [showStableNodes, setShowStableNodes] = useState(false);
   const [actionMode, setActionMode] = useState<ActionMode>('all');
   const scannedUrl = useMemo(
-    () => (result?.analysis_integrity?.normalized_target_url || result?.url || activeUrl || '').trim(),
-    [result, activeUrl]
+    () =>
+      (
+        result?.analysis_integrity?.normalized_target_url ??
+        activeUrl ??
+        result?.url ??
+        (result as any)?.inputUrl ??
+        (result as any)?.finalUrl ??
+        searchParams.get('url') ??
+        ''
+      ).trim(),
+    [result, activeUrl, searchParams]
   );
+  const scannedHost = useMemo(() => safeHostname(scannedUrl), [scannedUrl]);
 
   // Follow active pipeline stage until user overrides
   const userOverrodeStageRef = useRef(false);
@@ -938,7 +958,7 @@ function CognitionOverlay({
     graphEventBus.emit('step', normalizedScanStep);
 
     const timelineDrivenData = buildTimelineCognitionData(
-      activeUrl,
+      scannedUrl,
       timelineEvents,
       normalizedScanStep,
       liveTimeline.telemetry,
@@ -956,7 +976,7 @@ function CognitionOverlay({
     if (replayMode === 'LIVE') {
       useReplayStore.getState().setCursorSeq(nodes[nodes.length - 1].seq);
     }
-  }, [scanning, normalizedScanStep, result, loadCommits, replayMode, timelineEvents, liveTimeline]);
+  }, [scanning, normalizedScanStep, result, loadCommits, replayMode, timelineEvents, liveTimeline, scannedUrl]);
 
   // ── Complete phase: populate engine + store with real analysis data ────────
   useEffect(() => {
@@ -1519,6 +1539,9 @@ function CognitionOverlay({
           <div className="mt-1 text-[11px] text-cyan-100/90">
             URL scanned: {scannedUrl || 'No URL selected yet. Enter a URL to begin a scan.'}
           </div>
+          {scannedHost && (
+            <div className="mt-0.5 text-[10px] text-cyan-100/70">Host: {scannedHost}</div>
+          )}
           <div className="mt-0.5 text-[10px] text-cyan-100/70">
             This page appears to be: {result?.page_signals?.title || 'still collecting enough crawl evidence to identify the page'}
           </div>
@@ -1528,16 +1551,16 @@ function CognitionOverlay({
             <div>HTML: {formatBytes(liveTimeline.telemetry.htmlBytes ?? (result as any)?.htmlBytes ?? (result as any)?.html_size)}</div>
             <div>DOM: {formatMetric(liveTimeline.telemetry.domNodes ?? (result as any)?.domNodes ?? (result as any)?.dom_node_count)}</div>
             <div>Words: {formatMetric((result as any)?.page_signals?.word_count ?? (result as any)?.content_analysis?.word_count)}</div>
-            <div>Chunks: {formatMetric(liveTimeline.telemetry.acceptedChunks || (Array.isArray((result as any)?.visibility_candidates) ? (result as any).visibility_candidates.length : null))}/{formatMetric(liveTimeline.telemetry.candidateChunks || liveTimeline.telemetry.chunkCount || (Array.isArray((result as any)?.citable_blocks) ? (result as any).citable_blocks.length : null))}</div>
+            <div>Chunks: {formatMetric(liveTimeline.telemetry.acceptedChunks > 0 ? liveTimeline.telemetry.acceptedChunks : (Array.isArray((result as any)?.visibility_candidates) ? (result as any).visibility_candidates.length : null))}/{formatMetric(liveTimeline.telemetry.candidateChunks > 0 ? liveTimeline.telemetry.candidateChunks : (liveTimeline.telemetry.chunkCount > 0 ? liveTimeline.telemetry.chunkCount : (Array.isArray((result as any)?.citable_blocks) ? (result as any).citable_blocks.length : null)))}</div>
             <div>H1/H2/H3: {formatMetric((result as any)?.content_analysis?.headings?.h1 ?? ((result as any)?.page_signals?.h1 ? 1 : undefined))}/{formatMetric((result as any)?.content_analysis?.headings?.h2 ?? (result as any)?.page_signals?.h2_count)}/{formatMetric((result as any)?.content_analysis?.headings?.h3)}</div>
             <div>Images: {formatMetric((result as any)?.technical_signals?.image_count)}</div>
             <div>Scripts: {formatMetric((result as any)?.script_count)}</div>
             <div>Internal links: {formatMetric((result as any)?.links?.internal ?? (result as any)?.internal_links)}</div>
             <div>External links: {formatMetric((result as any)?.links?.external ?? (result as any)?.external_links)}</div>
             <div>Schema blocks: {formatMetric((result as any)?.schema_markup?.json_ld_count)}</div>
-            <div>Canonical: {(result as any)?.canonical || (result as any)?.canonical_url || 'not detected yet'}</div>
+            <div>Canonical: {(result as any)?.canonical || (result as any)?.canonical_url || 'not detected'}</div>
             <div>OG/Twitter: {((result as any)?.rich_results?.signals?.has_open_graph ? 'OG' : 'no OG')} · {((result as any)?.rich_results?.signals?.has_twitter_cards ? 'Twitter' : 'no Twitter')}</div>
-            <div>Robots: {Array.isArray((result as any)?.headers?.robots) ? (result as any).headers.robots.join(', ') : 'collecting'}</div>
+            <div>Robots: {Array.isArray((result as any)?.headers?.robots) ? (result as any).headers.robots.join(', ') : 'unavailable'}</div>
           </div>
           <div className="mt-0.5 text-[9px] leading-relaxed text-cyan-100/55">
             accepted = passed reliability gate

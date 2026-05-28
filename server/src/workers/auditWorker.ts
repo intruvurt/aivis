@@ -1075,6 +1075,9 @@ async function runSingleJob() {
             `Has FAQ: ${Boolean((scraped.data as any)?.faq)}\n` +
             `Title: ${(scraped.data as any)?.title ?? ''}`.slice(0, 2000);
           const parallelAuditResult = await runParallelAudit(userPrompt, { timeout: 14_000 });
+
+          // Safely calculate successfulResults from allResults
+          const successfulResults = parallelAuditResult.allResults?.filter(r => !r.error && r.content.length > 50) || [];
           tripleCheckMeta = {
             scoring_status: 'completed',
             triple_check_enabled: true,
@@ -1085,7 +1088,7 @@ async function runSingleJob() {
             // For now, using consensus score as a placeholder.
             divergence_index: 0, // Placeholder, need to derive from parallelAuditResult if applicable
             agreement_label: 'consensus', // Placeholder
-            models_succeeded: parallelAuditResult.successfulResults.length, // Assuming successfulResults is part of the synthesis
+            models_succeeded: successfulResults.length, // Using the newly calculated successfulResults
             total_elapsed_ms: 0, // Not tracked in runParallelAudit currently
             model_results: parallelAuditResult.allResults.map((r) => ({
               model: r.model,
@@ -1096,7 +1099,7 @@ async function runSingleJob() {
               error: r.error,
             })),
           };
-          scoringStatus = parallelAuditResult.successfulResults.length > 0 ? 'completed' : 'partial';
+          scoringStatus = successfulResults.length > 0 ? 'completed' : 'partial'; // Using the newly calculated successfulResults
         } catch (tcErr: any) {
           scoringStatus = 'partial';
           tripleCheckMeta = {

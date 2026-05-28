@@ -7,8 +7,23 @@ import { enqueueAuditJob, getAuditJob } from "../infra/queues/auditQueue.js";
 import { TIER_LIMITS } from "../../../shared/types.js";
 import { getOrCreateTraceId } from '../services/controlPlane.js';
 import { enforceAuditQuotaOrThrow, QuotaEnforcementError } from '../services/quotaEnforcement.js';
+import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
 
 const router = Router();
+const AUDIT_WORKER_HEARTBEAT_WINDOW_MS = Math.max(
+  15_000,
+  Number(process.env.AUDIT_WORKER_HEARTBEAT_WINDOW_MS || 90_000),
+);
+
+function hasHealthyAuditQueueWorker(): boolean {
+  const snapshot = getQueueObservabilitySnapshot();
+  const nowMs = Date.now();
+  return snapshot.queues.some((queue) => {
+    if (queue.queueName !== 'audit-queue') return false;
+    const heartbeatMs = Date.parse(String(queue.heartbeatAt || ''));
+    return Number.isFinite(heartbeatMs) && nowMs - heartbeatMs <= AUDIT_WORKER_HEARTBEAT_WINDOW_MS;
+  });
+}
 
 function canonicalizeAuditUrl(input: string): string {
   const raw = String(input || '').trim();
@@ -72,6 +87,14 @@ router.post(
     }
 
     const idempotencyKey = buildIdempotencyKey(userId, url);
+    if (!hasHealthyAuditQueueWorker()) {
+      return res.status(503).json({
+        success: false,
+        error: 'audit_worker_unavailable',
+        code: 'AUDIT_WORKER_UNAVAILABLE',
+        traceId,
+      });
+    }
 
     const job = await enqueueAuditJob({
       url,
@@ -85,7 +108,14 @@ router.post(
       quotaSource: 'atomic-check',
       quotaVerifiedAt: new Date().toISOString(),
     });
-    return res.json({ success: true, jobId: String(job) });
+    return res.status(202).json({
+      success: true,
+      status: 'queued',
+      traceId,
+      scanId: traceId,
+      jobId: String(job),
+      queueName: 'audit-queue',
+    });
   },
 );
 

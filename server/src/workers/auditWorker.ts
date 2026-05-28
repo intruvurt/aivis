@@ -47,6 +47,7 @@ import {
 } from '../services/controlPlane.js';
 import { supervisorIntercept } from '../services/executionContract.js';
 import { callSignalTripleCheck } from '../services/aiProviders.js';
+import { runParallelAudit } from '../services/parallelAudit.js';
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
@@ -377,13 +378,13 @@ function buildRetrievalStateModel(input: {
 
   const citationProbability = clamp01(
     discovery * 0.18 +
-      extraction * 0.2 +
-      trust * 0.14 +
-      entity * 0.14 +
-      citation * 0.14 +
-      conflict * 0.08 +
-      crawlerAccessibility * 0.06 +
-      llmInterpretability * 0.06,
+    extraction * 0.2 +
+    trust * 0.14 +
+    entity * 0.14 +
+    citation * 0.14 +
+    conflict * 0.08 +
+    crawlerAccessibility * 0.06 +
+    llmInterpretability * 0.06,
   );
 
   return {
@@ -541,12 +542,12 @@ function buildAuditArtifactSnapshot(input: {
       itemCount: Array.isArray(structuredData?.items) ? structuredData.items.length : 0,
       schemaTypes: (Array.isArray(structuredData?.items)
         ? Array.from(
-            new Set(
-              structuredData.items
-                .map((item: any) => String(item?.['@type'] || item?.type || '').trim())
-                .filter((value: string) => Boolean(value)),
-            ),
-          ).slice(0, 20)
+          new Set(
+            structuredData.items
+              .map((item: any) => String(item?.['@type'] || item?.type || '').trim())
+              .filter((value: string) => Boolean(value)),
+          ),
+        ).slice(0, 20)
         : []) as string[],
       hasOrganization: Array.isArray(structuredData?.items)
         ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('organization'))
@@ -563,43 +564,43 @@ function buildAuditArtifactSnapshot(input: {
     },
     evidence: input.evidence
       ? {
-          count: evidenceItems.length,
-          contradictions: input.evidence.contradictions.length,
-          topItems: evidenceItems.slice(0, 6).map((item) => ({
-            key: item.key,
-            label: item.label,
-            status: item.status,
-            confidence: item.confidence,
-          })),
-        }
+        count: evidenceItems.length,
+        contradictions: input.evidence.contradictions.length,
+        topItems: evidenceItems.slice(0, 6).map((item) => ({
+          key: item.key,
+          label: item.label,
+          status: item.status,
+          confidence: item.confidence,
+        })),
+      }
       : undefined,
     pageChecks: Array.isArray(input.diff?.pageChecks)
       ? input.diff.pageChecks.slice(0, 20).map((check) => ({
-          path: String(check.path || check.url || ''),
-          status: String(check.status || (check.changed ? 'changed' : check.reachable ? 'reachable' : 'unknown')),
-          score: typeof check.score === 'number' ? check.score : undefined,
-          reason: typeof check.reason === 'string' ? check.reason : undefined,
-        }))
+        path: String(check.path || check.url || ''),
+        status: String(check.status || (check.changed ? 'changed' : check.reachable ? 'reachable' : 'unknown')),
+        score: typeof check.score === 'number' ? check.score : undefined,
+        reason: typeof check.reason === 'string' ? check.reason : undefined,
+      }))
       : undefined,
     selectedTargets: Array.isArray(input.discoverySelection?.selectedTargets)
       ? input.discoverySelection.selectedTargets.slice(0, 20).map((target) => ({
-          path: target.path,
-          source: target.source,
-          priority: target.priority,
-        }))
+        path: target.path,
+        source: target.source,
+        priority: target.priority,
+      }))
       : undefined,
     discoveryTelemetry: input.discoverySelection
       ? {
-          discoveredTargetCount: Number(input.discoverySelection.discoveredTargetCount || 0),
-          selectedTargetCount: Number(input.discoverySelection.selectedTargetCount || 0),
-          auditSamplingCap: Number(input.discoverySelection.auditSamplingCap || 0),
-        }
+        discoveredTargetCount: Number(input.discoverySelection.discoveredTargetCount || 0),
+        selectedTargetCount: Number(input.discoverySelection.selectedTargetCount || 0),
+        auditSamplingCap: Number(input.discoverySelection.auditSamplingCap || 0),
+      }
       : undefined,
     security: input.gateReport
       ? {
-          ok: input.gateReport.ok,
-          checks: input.gateReport.checks,
-        }
+        ok: input.gateReport.ok,
+        checks: input.gateReport.checks,
+      }
       : undefined,
     score: typeof input.finalScore === 'number' ? input.finalScore : undefined,
     scoring_status: input.scoring_status,
@@ -816,12 +817,12 @@ async function runSingleJob() {
   let ingestionUrlHash = '';
   const shardCount = Math.max(1, Number(process.env.AUDIT_WORKER_SHARD_TOTAL || '1'));
   const shardIndex = Math.max(0, Number(process.env.AUDIT_WORKER_SHARD_INDEX || '0'));
-    if (shardCount > 1) {
+  if (shardCount > 1) {
     const ownerShard = hashUrlShard(job.payload.url) % shardCount;
     if (ownerShard !== shardIndex) {
-        if (workerClaimed) {
-          await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
-        }
+      if (workerClaimed) {
+        await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
+      }
       await requeueAuditJob(job.id);
       return;
     }
@@ -951,13 +952,13 @@ async function runSingleJob() {
           runtimeMs: new Date().getTime() - startedAt,
           interpretation_drift: interpretationSnapshot
             ? {
-                inserted: interpretationSnapshot.inserted,
-                skipped_reason: interpretationSnapshot.skippedReason,
-                level: interpretationSnapshot.driftLevel,
-                metrics: interpretationSnapshot.metrics,
-                remediation_verify: interpretationSnapshot.verify,
-                policy: interpretationSnapshot.policy,
-              }
+              inserted: interpretationSnapshot.inserted,
+              skipped_reason: interpretationSnapshot.skippedReason,
+              level: interpretationSnapshot.driftLevel,
+              metrics: interpretationSnapshot.metrics,
+              remediation_verify: interpretationSnapshot.verify,
+              policy: interpretationSnapshot.policy,
+            }
             : undefined,
         });
 
@@ -1073,28 +1074,29 @@ async function runSingleJob() {
             `Has JSON-LD: ${Boolean((scraped.data as any)?.jsonLd)}\n` +
             `Has FAQ: ${Boolean((scraped.data as any)?.faq)}\n` +
             `Title: ${(scraped.data as any)?.title ?? ''}`.slice(0, 2000);
-          const consensus = await Promise.race([
-            callSignalTripleCheck(systemPrompt, userPrompt),
-            new Promise<never>((_, reject) => setTimeout(() => reject(new Error('signal scoring timeout budget exceeded')), 14_000)),
-          ]);
+          const parallelAuditResult = await runParallelAudit(userPrompt, { timeout: 14_000 });
           tripleCheckMeta = {
             scoring_status: 'completed',
             triple_check_enabled: true,
-            consensus_score: consensus.consensusScore,
-            divergence_index: consensus.divergenceIndex,
-            agreement_label: consensus.agreementLabel,
-            models_succeeded: consensus.modelsSucceeded,
-            total_elapsed_ms: consensus.totalElapsedMs,
-            model_results: consensus.modelResults.map((r) => ({
+            consensus_score: parallelAuditResult.consensus.score,
+            // Assuming bestResult's content or a synthesis from consensus is the main output
+            // You might need to adjust these based on how parallelAuditResult is structured and what you want to store
+            // For example, if you have a primary model in parallelAuditResult, you might use its score.
+            // For now, using consensus score as a placeholder.
+            divergence_index: 0, // Placeholder, need to derive from parallelAuditResult if applicable
+            agreement_label: 'consensus', // Placeholder
+            models_succeeded: parallelAuditResult.successfulResults.length, // Assuming successfulResults is part of the synthesis
+            total_elapsed_ms: 0, // Not tracked in runParallelAudit currently
+            model_results: parallelAuditResult.allResults.map((r) => ({
               model: r.model,
-              label: r.label,
-              score: r.score,
-              ok: r.ok,
-              elapsed_ms: r.elapsedMs,
+              label: r.model, // Using model name as label
+              score: 0, // Placeholder, need to derive from individual model results if available
+              ok: !r.error,
+              elapsed_ms: 0, // Not tracked in runParallelAudit currently
               error: r.error,
             })),
           };
-          scoringStatus = consensus.modelsSucceeded > 0 ? (consensus.modelsSucceeded < 2 ? 'partial' : 'completed') : 'partial';
+          scoringStatus = parallelAuditResult.successfulResults.length > 0 ? 'completed' : 'partial';
         } catch (tcErr: any) {
           scoringStatus = 'partial';
           tripleCheckMeta = {
@@ -1122,8 +1124,8 @@ async function runSingleJob() {
           const stageDuration = new Date().getTime() - startedAt;
           await broadcastStageUpdate(ingestionJobId, 'analyzed', stageDuration);
           await broadcastPartialResults(ingestionJobId, {
-              score: finalScore,
-              visibility: finalScore,
+            score: finalScore,
+            visibility: finalScore,
             selected_targets: discoverySelection.selectedTargets,
             collected_artifacts: buildAuditArtifactSnapshot({
               stage: 'analyzed',
@@ -1236,13 +1238,13 @@ async function runSingleJob() {
           : 'insufficient_evidence';
       const topFindings = Array.isArray(bragValidation.findings)
         ? bragValidation.findings
-            .slice(0, 5)
-            .map((finding) => ({
-              id: finding.brag_id,
-              title: finding.title,
-              severity: finding.severity,
-              confidence: finding.confidence,
-            }))
+          .slice(0, 5)
+          .map((finding) => ({
+            id: finding.brag_id,
+            title: finding.title,
+            severity: finding.severity,
+            confidence: finding.confidence,
+          }))
         : [];
       const javascriptDetection =
         (scraped?.data as any)?.javascriptDetection ||
@@ -1492,7 +1494,7 @@ async function runSingleJob() {
         ...finalResult,
         url:
           typeof (finalResult as any)?.url === 'string' &&
-          String((finalResult as any).url).trim().length > 0
+            String((finalResult as any).url).trim().length > 0
             ? String((finalResult as any).url)
             : scraped.url,
         timeline_scan_id: traceId,

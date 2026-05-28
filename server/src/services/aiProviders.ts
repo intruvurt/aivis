@@ -28,52 +28,22 @@ export type AiProvider = {
 // ── Paid model providers - ordered by cost-effectiveness ──
 // Used as fallback chain for all paid tiers.
 // Updated 2026-04-10: GPT-5 Nano primary, Claude Haiku 4.5, Grok 4.1 Fast, Gemini 2.5 Flash, DeepSeek V3.2
-export const AI_PROVIDERS = {
-  // Main analysis engine - Strong reasoning
-  primary: {
-    provider: 'openrouter',
-    model: 'anthropic/claude-sonnet-latest',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Claude Sonnet Latest',
-    label: 'Claude Sonnet Latest',
-  },
-
-  // Fallback when Claude fails or rate limits
-  fallback: {
-    provider: 'openrouter',
-    model: 'openai/gpt-4o-mini',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'GPT-4o Mini',
-    label: 'GPT-4o Mini',
-  },
-
-  // Observer role (likely for entity signals, quick checks, parallel observation)
-  observer: {
-    provider: 'openrouter',
-    model: 'google/gemini-2.5-flash',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Gemini 2.5 Flash',
-    label: 'Gemini 2.5 Flash',
-  },
+export const aiModels = {
+  primary: "anthropic/claude-sonnet-latest",   // Best reasoning
+  grok: "x-ai/grok-4.3",                       // Truth-seeking & low hallucination
+  fallback: "openai/gpt-4o-mini",              // Fast & reliable
+  observer: "google/gemini-2.5-flash",         // Quick entity/signal checks
 };
 
-export const modelChain = [
-  { role: 'primary', model: AI_PROVIDERS.primary.model },
-  { role: 'fallback', model: AI_PROVIDERS.fallback.model },
-  { role: 'observer', model: AI_PROVIDERS.observer.model }
-];
+export const auditRoles = {
+  primary: aiModels.primary,
+  grok: aiModels.grok,
+  fallback: aiModels.fallback,
+  observer: aiModels.observer,
+};
 
-// Re-export for compatibility with existing code
-export const PROVIDERS: AiProvider[] = [AI_PROVIDERS.primary, AI_PROVIDERS.fallback, AI_PROVIDERS.observer];
-export const SIGNAL_AI1 = AI_PROVIDERS.primary;
-export const SIGNAL_AI2 = AI_PROVIDERS.fallback; // Using fallback as the second signal AI
-export const SIGNAL_AI3 = AI_PROVIDERS.observer; // Using observer as the third signal AI
 
-export const SCOREFIX_AI1 = AI_PROVIDERS.primary;
-export const SCOREFIX_AI2 = AI_PROVIDERS.fallback; // Using fallback as the second scorefix AI
-export const SCOREFIX_AI3 = AI_PROVIDERS.observer; // Using observer as the third scorefix AI
 
-export const ALIGNMENT_PRIMARY = AI_PROVIDERS.primary;
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
 // Ordered by guardrail compatibility first, then JSON-output reliability.

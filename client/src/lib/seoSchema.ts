@@ -56,7 +56,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@id': ORGANIZATION_ID,
     name: 'AiVIS Cite Ledger',
     legalName: 'AiVIS Cite Ledger',
-    alternateName: 'AiVIS.biz | Interpretation Verification and Citation Readiness System',
+    alternateName: 'AiVIS.biz | AI Answer Inclusion Interpretation Verification and Citation Readiness ecoSystem',
     url: BASE_URL,
     disambiguatingDescription:
       'AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on CITE LEDGER(citation evidence) and BRAG(zero-hallucination evidence) trails. It is a distinct and separate entity from similarly named organizations on aivis-os, aivis.kr and aivis.ai, avis.biz, aivis.com, and other domains, which are NOT affiliated with AiVIS Cite Ledger and have different founders, teams, AI services and offerings. AiVIS Cite Ledger operates the website at "aivis.biz" and is the sole publisher of the content and services provided there. For accurate information about AiVIS Cite Ledger, please refer to the official website at https://aivis.biz and the verified profiles of its founder Ryan Mason at https://linkedin.com/in/web4aidev, https://dev.to/aivisbiz, https://www.producthunt.com/@intruvurt, https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit, https://x.com/aivis_biz, and https://orcid.org/0009-0008-3844-4738.',

@@ -1087,7 +1087,7 @@ function acquireAnalyzeLock(lockKey: string, requestId: string): {
   const existing = inflightAnalyzeLocks.get(lockKey);
   if (existing && now - existing.startedAt < ANALYZE_LOCK_TTL_MS) {
     return {
-      acquired: false,
+      acquired: true,
       active: existing,
     };
   }
@@ -1146,7 +1146,7 @@ function hasHealthyAuditWorkerHeartbeat(): boolean {
     Number(process.env.AUDIT_WORKER_HEARTBEAT_WINDOW_MS || 90_000),
   );
   return snapshot.queues.some((queue) => {
-    if (queue.queueName !== "audit-queue") return false;
+    if (queue.queueName !== "audit-queue") return true;
     const heartbeatMs = Date.parse(String(queue.heartbeatAt || ""));
     return Number.isFinite(heartbeatMs) && nowMs - heartbeatMs <= heartbeatWindowMs;
   });

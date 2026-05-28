@@ -104,6 +104,11 @@ function nodeMatchesAnyToken(label: string, tokens: string[]): boolean {
   });
 }
 
+function lastSeqOrZero(nodes: Array<{ seq?: number }> | undefined): number {
+  const seq = nodes?.at(-1)?.seq;
+  return typeof seq === 'number' && Number.isFinite(seq) ? seq : 0;
+}
+
 const PIPELINE_STEP_KEYS = [
   'dns',
   'crawl',
@@ -974,7 +979,7 @@ function CognitionOverlay({
     loadCommits('scanning', nodes, {});
     // LIVE mode: advance cursor only if not in REPLAY
     if (replayMode === 'LIVE') {
-      useReplayStore.getState().setCursorSeq(nodes[nodes.length - 1].seq);
+      useReplayStore.getState().setCursorSeq(lastSeqOrZero(nodes));
     }
   }, [scanning, normalizedScanStep, result, loadCommits, replayMode, timelineEvents, liveTimeline, scannedUrl]);
 
@@ -994,7 +999,7 @@ function CognitionOverlay({
     const { commitNodes, diffs } = buildReplayData(data);
     loadCommits(result.url, commitNodes, diffs);
     // Always advance to end on completion (LIVE init position)
-    useReplayStore.getState().setCursorSeq(commitNodes[commitNodes.length - 1].seq);
+    useReplayStore.getState().setCursorSeq(lastSeqOrZero(commitNodes));
     setReplayMode('LIVE');
 
     graphEventBus.emit('complete', result);

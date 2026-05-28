@@ -15,6 +15,7 @@ import { getPool } from '../postgresql.js';
 import type { EvidenceItem } from './evidenceLedger.js';
 import { normalizeTrackedUrl } from '../../utils/normalizeUrl.js';
 import { evaluateAndCreateForensicAlerts } from '../forensicAlertService.js';
+import { loadCanonicalScoreCiteRows } from '../../workers/scoringWorker.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1248,7 +1249,6 @@ export async function persistScoreSnapshot(
   url: string,
   snapshot: ScoreSnapshot,
   frameworkDetected?: string,
-  lineage?: ScoreCitationLineage,
 ): Promise<void> {
   const pool = getPool();
   const client = await pool.connect();
@@ -1264,16 +1264,7 @@ export async function persistScoreSnapshot(
     'final',
   ];
 
-  if (!lineage) {
-    throw new Error('Score snapshot write rejected: missing score-to-cite lineage payload');
-  }
-
-  for (const layer of requiredLayers) {
-    const refs = lineage[layer]?.filter((ref) => typeof ref === 'string' && ref.trim().length > 0) || [];
-    if (refs.length === 0) {
-      throw new Error(`Score snapshot write rejected: missing cite refs for layer ${layer}`);
-    }
-  }
+  const citeRows = await loadCanonicalScoreCiteRows(client, auditRunId);
 
   try {
     await client.query('BEGIN');
@@ -1320,13 +1311,13 @@ export async function persistScoreSnapshot(
     await client.query(`DELETE FROM audit_score_citation_refs WHERE audit_id = $1`, [auditRunId]);
 
     for (const layer of requiredLayers) {
-      const deduped = Array.from(new Set(lineage[layer].map((ref) => ref.trim()).filter(Boolean)));
-      for (const citeHash of deduped) {
+      for (const citeRow of citeRows) {
         await client.query(
-          `INSERT INTO audit_score_citation_refs (audit_id, layer, cite_hash)
-           VALUES ($1, $2, $3)
-           ON CONFLICT (audit_id, layer, cite_hash) DO NOTHING`,
-          [auditRunId, layer, citeHash],
+          `INSERT INTO audit_score_citation_refs
+             (audit_id, layer, cite_hash, cite_ledger_id, evidence_hash)
+           VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (audit_id, layer, cite_ledger_id) DO NOTHING`,
+          [auditRunId, layer, citeRow.evidence_hash, citeRow.id, citeRow.evidence_hash],
         );
       }
     }

@@ -35,6 +35,7 @@ import PlatformShiftBanner from '../components/PlatformShiftBanner';
 import FeatureInstruction from '../components/FeatureInstruction';
 import ConversionCTA from '../components/ConversionCTA';
 import { normalizePublicUrlInput } from '../utils/targetKey';
+import { hasValidAnalysisResult } from '../utils/analysisResult';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
@@ -537,6 +538,10 @@ function mapTimelineStageToProgress(stage: PipelineScanStage): { step: string; p
   }
 }
 
+function toValidAnalysisResultOrNull(payload: unknown): AnalysisResponse | null {
+  return hasValidAnalysisResult(payload as AnalysisResponse) ? (payload as AnalysisResponse) : null;
+}
+
 function sanitizeResponseJson<T>(response: Response): Promise<T> {
   return response.text().then((text) => {
     if (!text) throw new Error('Empty response from server. Please try again.');
@@ -617,8 +622,10 @@ const AnalyzePage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { token, isAuthenticated, logout, user } = useAuthStore();
+  const hasResult = hasValidAnalysisResult(result);
+
   const scannedUrl =
-    result?.url?.trim() ||
+    (hasResult ? result.url?.trim() : '') ||
     progress?.artifacts?.canonical?.trim() ||
     url?.trim() ||
     searchParams.get('url')?.trim() ||
@@ -1342,7 +1349,12 @@ const AnalyzePage: React.FC = () => {
       if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
         setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
-      setResult(data);
+      const validResult = toValidAnalysisResultOrNull(data);
+      if (!validResult) {
+        closeProgressStream();
+        throw new Error('Analysis completed, but response did not include a valid audited URL identity.');
+      }
+      setResult(validResult);
       setShowReplay(false);
       setResultTabView('results');
       setHasSeenResults(true);
@@ -1581,7 +1593,12 @@ const AnalyzePage: React.FC = () => {
       if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
         setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
-      setResult(data);
+      const validResult = toValidAnalysisResultOrNull(data);
+      if (!validResult) {
+        closeProgressStream();
+        throw new Error('Analysis completed, but response did not include a valid audited URL identity.');
+      }
+      setResult(validResult);
       setShowReplay(false);
       setResultTabView('results');
       setHasSeenResults(true);
@@ -1837,7 +1854,7 @@ const AnalyzePage: React.FC = () => {
   };
 
   // ── Active scan → Cognition view ────────────────────────────────────────
-  if (loading || (!result && showReplay)) {
+  if (loading || (!hasResult && showReplay)) {
     return (
       <Suspense fallback={<div className="py-12"><Spinner /></div>}>
         <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">{COGNITION_FALLBACK_COPY}</div>}>
@@ -1845,7 +1862,7 @@ const AnalyzePage: React.FC = () => {
             loading={loading}
             step={effectiveReplayStep}
             progressPercent={animatedProgressPercent}
-            result={result}
+            result={hasResult ? result : null}
             error={error}
             onSubmit={(input: AnalyzeSubmitInput) => {
               if (input.kind === 'url') setUrl(input.url);
@@ -1863,7 +1880,7 @@ const AnalyzePage: React.FC = () => {
   }
 
   // ── No result → idle input view ─────────────────────────────────────────
-  if (!result) {
+  if (!hasResult) {
     return (
       <>
         {onboardingStep === 'analyze' && (
@@ -1913,6 +1930,9 @@ const AnalyzePage: React.FC = () => {
   }
 
   // ── Post-scan results view ───────────────────────────────────────────────
+  const rerunUrl = hasResult ? result.url || '' : '';
+  const canRerun = rerunUrl.trim().length > 0 && validateUrl(rerunUrl);
+
   return (
     <div className="space-y-4 text-[color:var(--text)]">
       {/* ── Top bar: URL + Results|Replay tab switch + actions ── */}
@@ -1962,8 +1982,9 @@ const AnalyzePage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setUrl(result.url || '');
-                void handleAnalyze(result.url || '');
+                if (!canRerun) return;
+                setUrl(rerunUrl);
+                void handleAnalyze(rerunUrl);
               }}
               className="px-3 py-1.5 text-xs rounded-lg border border-[color:var(--border)] text-[color:var(--text-dim)] hover:bg-[color:var(--bg-elevated)] hover:text-[color:var(--text)] transition-colors"
             >
@@ -1996,7 +2017,7 @@ const AnalyzePage: React.FC = () => {
               loading={false}
               step="complete"
               progressPercent={100}
-              result={result}
+              result={hasResult ? result : null}
               error={null}
               onSubmit={(input: AnalyzeSubmitInput) => {
                 if (input.kind === 'url') setUrl(input.url);
@@ -2022,10 +2043,12 @@ const AnalyzePage: React.FC = () => {
               <ScanResultScreen
                 result={result}
                 tier={userTier}
-                onRerunAudit={() => {
-                  setUrl(result.url || '');
-                  void handleAnalyze(result.url || '');
-                }}
+                onRerunAudit={canRerun
+                  ? () => {
+                      setUrl(rerunUrl);
+                      void handleAnalyze(rerunUrl);
+                    }
+                  : undefined}
                 auditId={result.audit_id}
                 analyzedAt={result.analyzed_at}
                 onboardingHintVisible={onboardingStep === 'results'}

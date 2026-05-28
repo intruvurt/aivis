@@ -254,6 +254,20 @@ npm.cmd --prefix server run dev
 
 Environment variables required: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `FRONTEND_URL`, `OPENAI_API_KEY` (or `OPEN_ROUTER_API_KEY` for Observer tier).
 
+For OpenRouter scoring model wiring, set:
+
+```env
+SCORING_PROVIDER=openrouter
+SCORING_MODEL=anthropic/claude-sonnet-latest
+AI_SCORING_PROVIDER=openrouter
+AI_SCORING_MODEL=anthropic/claude-sonnet-latest
+SCORING_MAX_TOKENS=3000
+SCORING_TIMEOUT_MS=12000
+SCORING_MAX_ATTEMPTS=1
+```
+
+Use the model ID without the `~` prefix. After env changes, restart/redeploy the API runtime service (not only the frontend build). If live audits are still stalling, verify queue-core workers are running (`WORKER_ROLE=queue` or `WORKER_COMPONENTS` includes `queue-core`).
+
 ---
 
 ## Monorepo Structure

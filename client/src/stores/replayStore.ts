@@ -89,6 +89,12 @@ function extractBranches(commits: CommitNode[]): string[] {
   return out;
 }
 
+function lastCommitSeq(commits: CommitNode[]): number {
+  if (commits.length === 0) return 0;
+  const seq = commits[commits.length - 1]?.seq;
+  return Number.isFinite(seq) ? seq : 0;
+}
+
 /**
  * Resolve cursor to a concrete CommitNode.
  * hash takes priority over seq. Returns null only if commits is empty.
@@ -115,7 +121,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
   loadCommits(scanId, rawCommits, diffs = {}) {
     const commits = sortedBySeq(rawCommits);
     const allBranches = extractBranches(commits);
-    const maxSeq = commits.length > 0 ? commits[commits.length - 1].seq : 0;
+    const maxSeq = lastCommitSeq(commits);
     const first = commits[0];
     set({
       scanId,
@@ -158,6 +164,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
     const idx = commits.findIndex(c => c.seq === cursor.seq);
     if (idx >= 0 && idx < commits.length - 1) {
       const next = commits[idx + 1];
+      if (!next) return;
       set({ cursor: { hash: next.hash, seq: next.seq } });
     }
   },
@@ -167,6 +174,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
     const idx = commits.findIndex(c => c.seq === cursor.seq);
     if (idx > 0) {
       const prev = commits[idx - 1];
+      if (!prev) return;
       set({ cursor: { hash: prev.hash, seq: prev.seq } });
     }
   },

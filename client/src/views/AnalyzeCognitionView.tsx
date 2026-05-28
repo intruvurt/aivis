@@ -199,6 +199,18 @@ type LiveTelemetry = {
   lastStage: string | null;
 };
 
+function formatBytes(bytes?: number | null): string {
+  if (bytes == null) return 'collecting';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function formatMetric(value?: number | string | null): string {
+  if (value === null || value === undefined || value === '') return 'collecting';
+  return String(value);
+}
+
 function buildLiveTimelineGraph(
   timelineEvents: TimelineEvent[],
   scanStep: string
@@ -1455,7 +1467,7 @@ function CognitionOverlay({
         )}
       </div>
 
-      {scanning && !result && (
+      {scanning && (
         <div
           className="absolute left-3 top-24 rounded-md border px-3 py-2 font-mono"
           style={{
@@ -1467,22 +1479,30 @@ function CognitionOverlay({
           }}
         >
           <div className="text-[10px] tracking-wide uppercase text-cyan-200/75">
-            Live Crawl Data
+            How AiVIS reads this URL before scoring it
           </div>
           <div className="mt-1 text-[11px] text-cyan-100/90">
-            html{' '}
-            {liveTimeline.telemetry.htmlBytes != null
-              ? `${Math.max(1, Math.round(liveTimeline.telemetry.htmlBytes / 1024))}kb`
-              : '…'}
-            {' · '}dom{' '}
-            {liveTimeline.telemetry.domNodes != null ? liveTimeline.telemetry.domNodes : '…'}
-            {' · '}chunks {liveTimeline.telemetry.acceptedChunks || 0}/
-            {liveTimeline.telemetry.candidateChunks || liveTimeline.telemetry.chunkCount || 0}
+            URL scanned: {url || 'collecting'}
           </div>
-          <div className="mt-0.5 text-[11px] text-cyan-100/80">
-            cites {liveTimeline.telemetry.cites}
-            {' · '}entities {liveTimeline.telemetry.entities}
-            {' · '}events {timelineEvents.length}
+          <div className="mt-0.5 text-[10px] text-cyan-100/70">
+            This page appears to be: {result?.page_signals?.title || 'still collecting enough crawl evidence to identify the page'}
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-cyan-100/85">
+            <div>HTTP: {formatMetric((result as any)?.technical_signals?.status_code)}</div>
+            <div>Fetch: {formatMetric((result as any)?.technical_signals?.response_time_ms)} ms</div>
+            <div>HTML: {formatBytes(liveTimeline.telemetry.htmlBytes ?? (result as any)?.htmlBytes ?? (result as any)?.html_size)}</div>
+            <div>DOM: {formatMetric(liveTimeline.telemetry.domNodes ?? (result as any)?.domNodes ?? (result as any)?.dom_node_count)}</div>
+            <div>Words: {formatMetric((result as any)?.page_signals?.word_count ?? (result as any)?.content_analysis?.word_count)}</div>
+            <div>Chunks: {formatMetric(liveTimeline.telemetry.acceptedChunks || (Array.isArray((result as any)?.visibility_candidates) ? (result as any).visibility_candidates.length : undefined))}/{formatMetric(liveTimeline.telemetry.candidateChunks || liveTimeline.telemetry.chunkCount || (Array.isArray((result as any)?.citable_blocks) ? (result as any).citable_blocks.length : undefined))}</div>
+            <div>H1/H2/H3: {formatMetric((result as any)?.content_analysis?.headings?.h1 ?? ((result as any)?.page_signals?.h1 ? 1 : undefined))}/{formatMetric((result as any)?.content_analysis?.headings?.h2 ?? (result as any)?.page_signals?.h2_count)}/{formatMetric((result as any)?.content_analysis?.headings?.h3)}</div>
+            <div>Images: {formatMetric((result as any)?.technical_signals?.image_count)}</div>
+            <div>Scripts: {formatMetric((result as any)?.script_count)}</div>
+            <div>Internal links: {formatMetric((result as any)?.links?.internal ?? (result as any)?.internal_links)}</div>
+            <div>External links: {formatMetric((result as any)?.links?.external ?? (result as any)?.external_links)}</div>
+            <div>Schema blocks: {formatMetric((result as any)?.schema_markup?.json_ld_count)}</div>
+            <div>Canonical: {(result as any)?.canonical || (result as any)?.canonical_url || 'not detected yet'}</div>
+            <div>OG/Twitter: {((result as any)?.rich_results?.signals?.has_open_graph ? 'OG' : 'no OG')} · {((result as any)?.rich_results?.signals?.has_twitter_cards ? 'Twitter' : 'no Twitter')}</div>
+            <div>Robots: {Array.isArray((result as any)?.headers?.robots) ? (result as any).headers.robots.join(', ') : 'collecting'}</div>
           </div>
           <div className="mt-0.5 text-[9px] leading-relaxed text-cyan-100/55">
             accepted = passed reliability gate
@@ -1491,6 +1511,9 @@ function CognitionOverlay({
           </div>
           <div className="mt-0.5 text-[10px] text-cyan-100/60">
             stage {liveTimeline.telemetry.lastStage?.replace(/_/g, ' ') || normalizedScanStep}
+          </div>
+          <div className="mt-0.5 text-[10px] text-cyan-100/75">
+            cites {liveTimeline.telemetry.cites} · entities {liveTimeline.telemetry.entities} · events {timelineEvents.length}
           </div>
           <div className="mt-1 text-[10px] text-cyan-100/75 font-mono min-h-[16px]">
             {activeFlash}

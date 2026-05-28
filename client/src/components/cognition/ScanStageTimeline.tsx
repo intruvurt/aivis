@@ -1,7 +1,7 @@
 /**
  * ScanStageTimeline — Vertical stage spine for the scan view.
  *
- * 7 canonical stages that map the scan pipeline to readable steps.
+ * 10 canonical stages that map the scan pipeline to readable steps.
  * Desktop: renders as a narrow vertical rail (80px).
  * Mobile: hidden — stacked CommitGraph layout handles it.
  *
@@ -19,11 +19,13 @@ export const SCAN_STAGES = [
   { key: 'resolve', label: 'resolve' },
   { key: 'fetch', label: 'fetch' },
   { key: 'extract', label: 'extract' },
+  { key: 'identify', label: 'identify' },
   { key: 'schema', label: 'schema' },
-  { key: 'trust', label: 'brand integrity' },
-  { key: 'competitor', label: 'competitor' },
-  { key: 'conflict', label: 'conflict' },
+  { key: 'entities', label: 'entities' },
+  { key: 'mentions', label: 'mentions' },
+  { key: 'evidence', label: 'evidence' },
   { key: 'score', label: 'score' },
+  { key: 'report', label: 'report' },
 ] as const;
 
 export type ScanStage = (typeof SCAN_STAGES)[number]['key'];
@@ -37,21 +39,23 @@ export function pipelineStepToStage(step: string): ScanStage {
     case 'crawl':
       return 'fetch';
     case 'extract':
-    case 'ai1':
       return 'extract';
-    case 'ai2':
-      return 'competitor';
-    case 'ai3':
-      return 'conflict';
     case 'schema':
+      return 'identify';
+    case 'ai1':
       return 'schema';
     case 'technical':
+      return 'entities';
+    case 'ai2':
+      return 'mentions';
+    case 'ai3':
     case 'security':
-      return 'trust';
+      return 'evidence';
     case 'compile':
+      return 'score';
     case 'finalize':
     case 'complete':
-      return 'score';
+      return 'report';
     default:
       return 'resolve';
   }

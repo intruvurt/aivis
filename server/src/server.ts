@@ -14545,28 +14545,25 @@ app.post(
           .toLowerCase();
       const workerStatus = buildAuditWorkerRuntimeStatus();
       const asyncRequestedAnalyzeFlow = requestedAnalyzeMode !== "sync";
+      const forceSyncFallback = asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable";
       const useAsyncAnalyzeFlow = requestedAnalyzeMode === "sync"
         ? false
-        : true;
+        : !forceSyncFallback;
 
-      if (asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable") {
+      if (forceSyncFallback) {
         appendTimelineEvent(requestId, {
           type: "PIPELINE_STAGE",
           stage: "ingesting",
           payload: {
-            message: "Audit worker unavailable. Start queue-core workers before requesting async analyze.",
+            message: "Audit worker unavailable. Falling back to direct sync processing for this request.",
             requested_mode: requestedAnalyzeMode,
-            effective_mode: "rejected",
+            effective_mode: "sync-fallback",
           },
           timestamp: new Date().getTime(),
         });
-        return res.status(503).json({
-          ok: false,
-          success: false,
-          status: "failed",
-          error: "audit_worker_unavailable",
-          message: "Audit processing is temporarily unavailable. The API is online, but no audit worker is currently processing scan jobs.",
+        console.warn("[analyze] Async worker unavailable; using sync fallback", {
           request_id: requestId,
+          requested_mode: requestedAnalyzeMode,
           worker_role: workerStatus.role,
           queue_core_workers_enabled: workerStatus.queueWorkersExpectedHere,
           redis_available: workerStatus.redisAvailable,

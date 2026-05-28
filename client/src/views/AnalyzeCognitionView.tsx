@@ -876,7 +876,7 @@ function CognitionOverlay({
   }, []);
 
   const loadCommits = useReplayStore((s) => s.loadCommits);
-  const cursorSeq = useReplayStore((s) => s.cursor.seq);
+  const cursorSeq = useReplayStore((s) => s.cursor?.seq ?? 0);
   const maxSeq = useReplayStore((s) => s.maxSeq);
   const storeReset = useReplayStore((s) => s.reset);
 

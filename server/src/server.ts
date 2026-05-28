@@ -5525,6 +5525,34 @@ app.get("/health", (_req, res) => {
 });
 
 app.get(
+  "/api/health/workers",
+  ipRateLimit({ maxRequests: 120, windowMs: 60_000 }),
+  async (_req, res) => {
+    const runtime = buildAuditWorkerRuntimeStatus();
+    const redisAvailable = Boolean(getRedis());
+    const queueCoreEnabled = runtime.queueWorkersExpectedHere && redisAvailable;
+    const status =
+      runtime.auditWorkersStatus === "ok"
+        ? "healthy"
+        : runtime.auditWorkersStatus === "skipped"
+          ? "degraded"
+          : "unhealthy";
+
+    return res.status(runtime.auditWorkersStatus === "unavailable" ? 503 : 200).json({
+      success: runtime.auditWorkersStatus !== "unavailable",
+      status,
+      observed_at: new Date().toISOString(),
+      worker_role: runtime.role,
+      worker_components: runtime.workerComponents,
+      redis_available: redisAvailable,
+      queue_core_workers_enabled: queueCoreEnabled,
+      audit_worker: runtime.auditWorkersStatus,
+      execution_mode: runtime.strictProductionMode ? "strict" : "fallback",
+    });
+  },
+);
+
+app.get(
   "/healthz",
   ipRateLimit({ maxRequests: 60, windowMs: 60_000 }),
   async (_req, res) => {
@@ -14519,17 +14547,27 @@ app.post(
         ? false
         : true;
 
-      if (
-        asyncRequestedAnalyzeFlow &&
-        workerStatus.auditWorkersStatus === "unavailable" &&
-        !hasHealthyAuditWorkerHeartbeat()
-      ) {
+      if (asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable") {
+        appendTimelineEvent(requestId, {
+          type: "PIPELINE_STAGE",
+          stage: "ingesting",
+          payload: {
+            message: "Audit worker unavailable. Start queue-core workers before requesting async analyze.",
+            requested_mode: requestedAnalyzeMode,
+            effective_mode: "rejected",
+          },
+          timestamp: new Date().getTime(),
+        });
         return res.status(503).json({
           ok: false,
-          code: "audit_worker_unavailable",
-          message:
-            "Audit workers are temporarily unavailable. Please try again shortly.",
-          traceId: requestId,
+          success: false,
+          status: "failed",
+          error: "AUDIT_WORKER_UNAVAILABLE",
+          message: "Audit queue workers are unavailable for async scans in this runtime.",
+          request_id: requestId,
+          worker_role: workerStatus.role,
+          queue_core_workers_enabled: workerStatus.queueWorkersExpectedHere,
+          redis_available: workerStatus.redisAvailable,
         });
       }
 

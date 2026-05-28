@@ -60,11 +60,32 @@ EXTRACTABLE_PREDICATES: list[tuple[str, str]] = [
 # ---------------------------------------------------------------------------
 
 
+class CiteLedgerRow(BaseModel):
+    id: str
+    scan_id: str
+    query_id: str | None = None
+    source_id: str | None = None
+    source_type: str | None = None
+    position: int | None = None
+    mentioned: bool | None = None
+    cited: bool | None = None
+    context: str | None = None
+    sentiment: str | None = None
+    confidence: float | None = None
+    model: str | None = None
+    raw_evidence: str
+    extracted_signal: dict[str, Any] | str | None = None
+    evidence_hash: str
+    ledger_hash: str | None = None
+    created_at: str | None = None
+
+
 class IngestRequest(BaseModel):
     scan_id: str
-    url: str
+    url: str = ""
     html: str = ""
     text: str = ""
+    cite_rows: list[CiteLedgerRow] = Field(default_factory=list)
     model_name: str = "graph-ingest-v1"
     internal_key: str | None = None
 
@@ -73,7 +94,8 @@ class ExtractedEntity(BaseModel):
     name: str
     type: str  # org | person | product | concept
     embedding: list[float]
-    source_chunk_index: int
+    source_chunk_index: int = 0
+    cite_ledger_id: str | None = None
 
 
 class ExtractedClaim(BaseModel):
@@ -82,11 +104,19 @@ class ExtractedClaim(BaseModel):
     object_value: str
     confidence: float        # 0.0 – 1.0
     source_url: str
-    chunk_index: int
+    chunk_index: int = 0
+    cite_ledger_id: str | None = None
     extraction_method: str
     prompt_hash: str
     validated: bool = False          # True if confirmed by LLM validation pass
     subject_inferred: bool = False   # True if subject type didn't match predicate's preferred type
+
+
+class ExtractedMention(BaseModel):
+    entity_name: str
+    entity_type: str = "concept"
+    cite_ledger_id: str
+    claim_text: str
 
 
 class IngestionChunk(BaseModel):
@@ -100,6 +130,7 @@ class IngestResponse(BaseModel):
     chunks: list[IngestionChunk]
     entities: list[ExtractedEntity]
     claims: list[ExtractedClaim]
+    mentions: list[ExtractedMention] = Field(default_factory=list)
     model_used: str
     total_chunks: int
     total_entities: int
@@ -530,6 +561,78 @@ async def _validate_claims_with_llm(
         return [_downgrade(c) for c in claims]
 
 
+
+
+def _cite_row_text(row: CiteLedgerRow) -> str:
+    parts = [row.raw_evidence or "", row.context or ""]
+    signal = row.extracted_signal
+    if isinstance(signal, dict):
+        parts.extend(str(v) for v in signal.values() if isinstance(v, (str, int, float, bool)))
+    elif isinstance(signal, str):
+        parts.append(signal)
+    return "\n".join(part for part in parts if str(part).strip())
+
+
+def _assign_cite_ids_to_entities(
+    entities: list[ExtractedEntity],
+    chunks: list[IngestionChunk],
+    chunk_cite_ids: dict[int, str],
+) -> list[ExtractedEntity]:
+    if not chunk_cite_ids:
+        return entities
+    assigned: list[ExtractedEntity] = []
+    for ent in entities:
+        cite_id = chunk_cite_ids.get(ent.source_chunk_index)
+        if cite_id:
+            assigned.append(ent.model_copy(update={"cite_ledger_id": cite_id}))
+    return assigned
+
+
+def _assign_cite_ids_to_claims(
+    claims: list[ExtractedClaim],
+    chunk_cite_ids: dict[int, str],
+) -> list[ExtractedClaim]:
+    if not chunk_cite_ids:
+        return claims
+    assigned: list[ExtractedClaim] = []
+    for claim in claims:
+        cite_id = chunk_cite_ids.get(claim.chunk_index)
+        if cite_id:
+            assigned.append(claim.model_copy(update={"cite_ledger_id": cite_id}))
+    return assigned
+
+
+def _build_mentions(
+    entities: list[ExtractedEntity],
+    claims: list[ExtractedClaim],
+) -> list[ExtractedMention]:
+    mentions_by_key: dict[tuple[str, str, str], ExtractedMention] = {}
+
+    for ent in entities:
+        if not ent.cite_ledger_id:
+            continue
+        claim_text = f"Entity mention: {ent.name}"
+        mentions_by_key[(ent.cite_ledger_id, ent.name.lower(), claim_text)] = ExtractedMention(
+            entity_name=ent.name,
+            entity_type=ent.type,
+            cite_ledger_id=ent.cite_ledger_id,
+            claim_text=claim_text,
+        )
+
+    entity_type_by_name = {ent.name.lower(): ent.type for ent in entities}
+    for claim in claims:
+        if not claim.cite_ledger_id:
+            continue
+        claim_text = f"{claim.subject_name} {claim.predicate} {claim.object_value}"
+        mentions_by_key[(claim.cite_ledger_id, claim.subject_name.lower(), claim_text)] = ExtractedMention(
+            entity_name=claim.subject_name,
+            entity_type=entity_type_by_name.get(claim.subject_name.lower(), "concept"),
+            cite_ledger_id=claim.cite_ledger_id,
+            claim_text=claim_text,
+        )
+
+    return list(mentions_by_key.values())
+
 # ---------------------------------------------------------------------------
 # Main ingest handler — called from app.py router
 # ---------------------------------------------------------------------------
@@ -537,13 +640,17 @@ async def _validate_claims_with_llm(
 
 async def handle_ingest(req: IngestRequest) -> IngestResponse:
     """Full ingestion pipeline: text → chunks → embeddings → entities → claims."""
-    # 1. Extract + clean text
-    clean_text = _extract_text(req.html, req.text)
+    # 1. Extract + clean text from canonical citation_ledger rows.
+    if req.cite_rows:
+        clean_text = "\n\n".join(_cite_row_text(row) for row in req.cite_rows).strip()
+    else:
+        clean_text = _extract_text(req.html, req.text)
     if not clean_text:
         raise HTTPException(status_code=422, detail="No extractable text in request")
 
-    # 2. Chunk
-    raw_chunks = _chunk_text(clean_text)
+    # 2. Chunk. When cite rows are provided, preserve one chunk per row so every
+    # mention can be linked back to the exact citation_ledger.id.
+    raw_chunks = [_cite_row_text(row) for row in req.cite_rows] if req.cite_rows else _chunk_text(clean_text)
     if not raw_chunks:
         raise HTTPException(status_code=422, detail="Text produced no chunks")
 
@@ -554,6 +661,7 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
         IngestionChunk(index=i, text=t, embedding=embeddings[i])
         for i, t in enumerate(raw_chunks)
     ]
+    chunk_cite_ids = {i: row.id for i, row in enumerate(req.cite_rows)}
 
     # 4. Entity extraction per chunk
     all_entities: list[ExtractedEntity] = []
@@ -583,6 +691,9 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
     # Rejected claims are dropped. If LLM is unavailable, all claims are retained
     # at reduced confidence (base × 0.60) with extraction_method="regex-unvalidated".
     all_claims = await _validate_claims_with_llm(all_claims, req.url, chunks)
+    all_entities = _assign_cite_ids_to_entities(all_entities, chunks, chunk_cite_ids)
+    all_claims = _assign_cite_ids_to_claims(all_claims, chunk_cite_ids)
+    mentions = _build_mentions(all_entities, all_claims)
 
     model_used = (
         OPENAI_EMBEDDING_MODEL if OPENAI_KEY else "hash-fallback"
@@ -593,6 +704,7 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
         chunks=chunks,
         entities=all_entities,
         claims=all_claims,
+        mentions=mentions,
         model_used=model_used,
         total_chunks=len(chunks),
         total_entities=len(all_entities),

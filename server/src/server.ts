@@ -14548,7 +14548,11 @@ app.post(
           .toLowerCase();
       const workerStatus = buildAuditWorkerRuntimeStatus();
       const asyncRequestedAnalyzeFlow = requestedAnalyzeMode !== "sync";
-      const forceSyncFallback = asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable";
+      const allowExternalAuditWorker = parseBooleanFlag(process.env.ALLOW_EXTERNAL_AUDIT_WORKER);
+      const noLocalAuditWorker =
+        workerStatus.auditWorkersStatus === "unavailable" ||
+        (workerStatus.auditWorkersStatus === "skipped" && !allowExternalAuditWorker);
+      const forceSyncFallback = asyncRequestedAnalyzeFlow && noLocalAuditWorker;
       const useAsyncAnalyzeFlow = requestedAnalyzeMode === "sync"
         ? false
         : !forceSyncFallback;

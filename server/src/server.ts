@@ -5296,19 +5296,12 @@ app.get(
 
       if (isUndefinedTable) {
         console.error(
-          "[/api/analytics/platform-metrics] Missing analytics meta tables, returning empty metrics",
+          "[/api/analytics/platform-metrics] Missing analytics meta tables",
         );
-        return res.json({
-          success: true,
-          data: {
-            traffic_proxy: "session_traffic_from_user_sessions",
-            timeframe_metrics: [],
-            membership_totals: {
-              total_members: 0,
-              free_members: 0,
-              paid_members: 0,
-            },
-          },
+        return res.status(500).json({
+          success: false,
+          error: "Analytics meta tables are unavailable",
+          code: "ANALYTICS_META_TABLES_UNAVAILABLE",
         });
       }
 
@@ -5511,8 +5504,8 @@ app.get(
     } catch (err) {
       clearTimeout(overallTimeout);
       if (!res.headersSent) {
-        res.status(200).json({
-          success: true,
+        res.status(500).json({
+          success: false,
           status: "error",
           ready: false,
           timestamp: new Date().toISOString(),
@@ -14547,33 +14540,24 @@ app.post(
           .trim()
           .toLowerCase();
       const workerStatus = buildAuditWorkerRuntimeStatus();
-      const asyncRequestedAnalyzeFlow = requestedAnalyzeMode !== "sync";
       const allowExternalAuditWorker = parseBooleanFlag(process.env.ALLOW_EXTERNAL_AUDIT_WORKER);
       const noLocalAuditWorker =
         workerStatus.auditWorkersStatus === "unavailable" ||
         (workerStatus.auditWorkersStatus === "skipped" && !allowExternalAuditWorker);
-      const forceSyncFallback = asyncRequestedAnalyzeFlow && noLocalAuditWorker;
-      const useAsyncAnalyzeFlow = requestedAnalyzeMode === "sync"
-        ? false
-        : !forceSyncFallback;
+      const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";
 
-      if (forceSyncFallback) {
-        appendTimelineEvent(requestId, {
-          type: "PIPELINE_STAGE",
-          stage: "ingesting",
-          payload: {
-            message: "Audit worker unavailable. Falling back to direct sync processing for this request.",
-            requested_mode: requestedAnalyzeMode,
-            effective_mode: "sync-fallback",
-          },
-          timestamp: new Date().getTime(),
-        });
-        console.warn("[analyze] Async worker unavailable; using sync fallback", {
+      if (noLocalAuditWorker) {
+        console.error("[analyze] Worker pool unavailable — rejecting request", {
           request_id: requestId,
           requested_mode: requestedAnalyzeMode,
           worker_role: workerStatus.role,
           queue_core_workers_enabled: workerStatus.queueWorkersExpectedHere,
           redis_available: workerStatus.redisAvailable,
+        });
+        return res.status(503).json({
+          error: "service_unavailable",
+          message: "Audit workers are not available. Please retry shortly.",
+          request_id: requestId,
         });
       }
 
@@ -21506,9 +21490,8 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
     );
     return res.json({ success: true });
   } catch (e: any) {
-    // brand_mentions table may not exist yet — degrade gracefully
-    console.warn("[worker/brand-mention] write skipped:", e?.message);
-    return res.json({ success: true, skipped: true });
+    console.error("[worker/brand-mention] write failed:", e?.message);
+    throw e;
   }
 });
 

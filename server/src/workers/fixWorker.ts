@@ -19,11 +19,11 @@ import {
 import { supervisorIntercept } from '../services/executionContract.js';
 import type { PRJobData } from '../infra/queues/prQueue.js';
 import type { SSFREvidenceItem, SSFRFixpackAsset } from '../../../shared/types.js';
-import type { FixJobData } from '../infra/queues/fixQueue.js';
+import { isAloeAutofixJobData, type FixJobData, type LegacyFixJobData } from '../infra/queues/fixQueue.js';
 
 let workerInstance: Worker<FixJobData> | null = null;
 
-async function processFixJob(data: FixJobData): Promise<void> {
+async function processFixJob(data: LegacyFixJobData): Promise<void> {
   const pool = getPool();
 
   // 1. Load issue + evidence
@@ -97,6 +97,85 @@ async function processFixJob(data: FixJobData): Promise<void> {
     `UPDATE v1_fixes SET status = 'pr_queued', updated_at = NOW() WHERE issue_id = $1 AND status = 'in_progress'`,
     [data.issueId]
   );
+}
+
+
+async function processAloeAutofixJob(fixJobId: string): Promise<void> {
+  const pool = getPool();
+
+  await pool.query(
+    `UPDATE fix_jobs
+        SET status = 'in_progress', updated_at = NOW()
+      WHERE id = $1
+        AND status = 'queued'`,
+    [fixJobId],
+  );
+
+  const { rows } = await pool.query(
+    `SELECT fj.id AS fix_job_id,
+            fj.issue_id,
+            fj.workspace_id,
+            fj.cite_ledger_id,
+            fj.evidence_hash,
+            fj.issue_fingerprint,
+            ai.title,
+            ai.severity,
+            ai.evidence_url,
+            ai.evidence_message,
+            ai.evidence_raw,
+            ai.fingerprint,
+            ai.cite_evidence_hash
+       FROM fix_jobs fj
+       INNER JOIN audit_issues ai
+         ON ai.id = fj.issue_id
+        AND ai.workspace_id = fj.workspace_id
+      WHERE fj.id = $1
+      LIMIT 1`,
+    [fixJobId],
+  );
+
+  if (!rows.length) throw new Error(`ALOE fix job ${fixJobId} not found`);
+
+  const issue = rows[0];
+  if (!issue.cite_ledger_id) throw new Error(`ALOE fix job ${fixJobId} has no cite_ledger_id`);
+  if (!issue.issue_fingerprint) throw new Error(`ALOE fix job ${fixJobId} has no issue_fingerprint`);
+
+  const generatedFiles = generateFixContent({
+    ...issue,
+    evidence_raw: issue.evidence_raw || {
+      cite_ledger_id: issue.cite_ledger_id,
+      evidence_hash: issue.evidence_hash,
+      issue_fingerprint: issue.issue_fingerprint,
+    },
+  });
+  const patchArtifacts = generatedFiles.length > 0
+    ? generatedFiles
+    : generateAloeFallbackPatchArtifacts(issue);
+
+  await pool.query(
+    `UPDATE fix_jobs
+        SET status = 'artifacts_ready',
+            patch_artifacts = $2::jsonb,
+            updated_at = NOW()
+      WHERE id = $1`,
+    [fixJobId, JSON.stringify(patchArtifacts)],
+  );
+}
+
+function generateAloeFallbackPatchArtifacts(issue: Record<string, unknown>): Array<{ path: string; content: string; justification: string }> {
+  const issueFingerprint = String(issue.issue_fingerprint || issue.fingerprint || 'unknown');
+  const citeLedgerId = String(issue.cite_ledger_id || 'unknown');
+  const evidenceHash = String(issue.evidence_hash || issue.cite_evidence_hash || 'unknown');
+  const title = String(issue.title || 'AI visibility evidence gap');
+  const evidenceMessage = String(issue.evidence_message || 'No evidence message supplied.');
+
+  return [
+    {
+      path: `docs/aivis-fixes/${issueFingerprint}.md`,
+      content: `# AiVIS Cite Ledger Fix Artifact\n\n## Gap\n${title}\n\n## Evidence\n- cite_ledger_id: ${citeLedgerId}\n- evidence_hash: ${evidenceHash}\n- issue_fingerprint: ${issueFingerprint}\n\n${evidenceMessage}\n\n## Fix\nAdd an answer-first evidence block to the affected page, preserve the cited claim, and re-run the citation scan to verify registry movement.\n`,
+      justification: 'Evidence-bound ALOE autofix artifact generated from a durable fix_jobs row.',
+    },
+  ];
 }
 
 function generateFixContent(issue: any): Array<{ path: string; content: string; justification: string }> {
@@ -206,7 +285,7 @@ function buildEvidenceFromRaw(issue: any): SSFREvidenceItem[] {
 async function buildEvidenceContext(
   pool: ReturnType<typeof getPool>,
   issue: any,
-  data: FixJobData,
+  data: LegacyFixJobData,
 ): Promise<NonNullable<PRJobData['evidenceContext']>> {
   const handoffTraceId = `handoff_${data.projectId}_${data.issueId}_${new Date().getTime()}`;
   const sourceUrl = typeof issue.evidence_url === 'string' ? issue.evidence_url : null;
@@ -361,8 +440,10 @@ export function startFixWorker(): void {
 
   workerInstance = new Worker<FixJobData>('fix', async (job) => {
     const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
-    const jobId = String(job.id || `${job.data.issueId}`);
-    const dedupeKey = computeDeterministicHash({ issueId: job.data.issueId, projectId: job.data.projectId, orgId: job.data.orgId });
+    const jobId = String(job.id || (isAloeAutofixJobData(job.data) ? job.data.fixJobId : job.data.issueId));
+    const dedupeKey = isAloeAutofixJobData(job.data)
+      ? computeDeterministicHash({ fixJobId: job.data.fixJobId, jobName: job.name })
+      : computeDeterministicHash({ issueId: job.data.issueId, projectId: job.data.projectId, orgId: job.data.orgId });
     const claim = await claimWorkerExecution({
       workerName: 'fix_worker',
       jobType: 'fix',
@@ -377,11 +458,11 @@ export function startFixWorker(): void {
       return;
     }
 
-    console.log(`[FixWorker] trace=${traceId} processing fix job ${jobId} for issue ${job.data.issueId}`);
+    console.log(`[FixWorker] trace=${traceId} processing fix job ${jobId}`);
     try {
       const decision = await supervisorIntercept({
         traceId,
-        userId: String(job.data.userId || 'system'),
+        userId: String(isAloeAutofixJobData(job.data) ? 'system' : job.data.userId || 'system'),
         action: 'worker:fix',
         source: 'worker',
         payload: {
@@ -399,15 +480,29 @@ export function startFixWorker(): void {
         throw new Error('Fix job rejected by supervisor policy');
       }
 
-      await processFixJob(job.data);
+      if (isAloeAutofixJobData(job.data) || job.name === 'aloe-autofix') {
+        if (!isAloeAutofixJobData(job.data)) throw new Error('Invalid ALOE autofix job payload');
+        await processAloeAutofixJob(job.data.fixJobId);
+      } else {
+        await processFixJob(job.data);
+      }
       await completeWorkerExecution({
         jobType: 'fix',
         jobId,
         dedupeKey,
-        resultHash: computeDeterministicHash({ ok: true, issueId: job.data.issueId, projectId: job.data.projectId }),
+        resultHash: computeDeterministicHash({ ok: true, jobId }),
       });
       console.log(`[FixWorker] trace=${traceId} completed fix job ${jobId}`);
     } catch (err) {
+      if (isAloeAutofixJobData(job.data)) {
+        const message = err instanceof Error ? err.message : String(err);
+        await getPool().query(
+          `UPDATE fix_jobs
+              SET status = 'failed', error_message = $2, updated_at = NOW()
+            WHERE id = $1`,
+          [job.data.fixJobId, message],
+        ).catch(() => undefined);
+      }
       await failWorkerExecution({ jobType: 'fix', jobId, dedupeKey });
       throw err;
     }

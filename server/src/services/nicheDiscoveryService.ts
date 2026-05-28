@@ -127,8 +127,14 @@ async function discoverUrlsViaWebSearch(
   // Run DDG + Bing searches in parallel for each query (up to 2 queries to avoid rate limits)
   for (const query of queries.slice(0, 2)) {
     const [ddgResults, bingResults] = await Promise.all([
-      scrapeDDGRaw(query, 20).catch(() => []),
-      scrapeBingRaw(query, 15).catch(() => []),
+      scrapeDDGRaw(query, 20).catch((err: unknown) => {
+        console.error('[NicheDiscovery] DDG search failed', { query, error: err instanceof Error ? err.message : String(err) });
+        throw err;
+      }),
+      scrapeBingRaw(query, 15).catch((err: unknown) => {
+        console.error('[NicheDiscovery] Bing search failed', { query, error: err instanceof Error ? err.message : String(err) });
+        throw err;
+      }),
     ]);
 
     const merged = [...ddgResults, ...bingResults];
@@ -156,8 +162,14 @@ async function discoverUrlsViaWebSearch(
   if (results.length < 5 && queries.length > 2) {
     for (const query of queries.slice(2)) {
       const [ddgResults, bingResults] = await Promise.all([
-        scrapeDDGRaw(query, 20).catch(() => []),
-        scrapeBingRaw(query, 15).catch(() => []),
+        scrapeDDGRaw(query, 20).catch((err: unknown) => {
+          console.error('[NicheDiscovery] DDG search failed', { query, error: err instanceof Error ? err.message : String(err) });
+          throw err;
+        }),
+        scrapeBingRaw(query, 15).catch((err: unknown) => {
+          console.error('[NicheDiscovery] Bing search failed', { query, error: err instanceof Error ? err.message : String(err) });
+          throw err;
+        }),
       ]);
 
       for (const r of [...ddgResults, ...bingResults]) {
@@ -199,31 +211,33 @@ async function validateUrl(rawUrl: string): Promise<{ valid: boolean; httpStatus
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8_000);
-
-    const resp = await fetch(normalized.url, {
-      method: 'HEAD',
-      signal: controller.signal,
-      redirect: 'follow',
-      headers: { 'User-Agent': 'AiVIS Cite Ledger-NicheDiscovery/1.0' },
-    });
-
-    clearTimeout(timer);
-    return { valid: resp.ok || resp.status === 403, httpStatus: resp.status, normalizedUrl: normalized.url };
+    try {
+      const resp = await fetch(normalized.url, {
+        method: 'HEAD',
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: { 'User-Agent': 'AiVIS Cite Ledger-NicheDiscovery/1.0' },
+      });
+      return { valid: resp.ok || resp.status === 403, httpStatus: resp.status, normalizedUrl: normalized.url };
+    } finally {
+      clearTimeout(timer);
+    }
   } catch {
     // Try GET as fallback (some servers block HEAD)
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8_000);
-
-      const resp = await fetch(normalized.url, {
-        method: 'GET',
-        signal: controller.signal,
-        redirect: 'follow',
-        headers: { 'User-Agent': 'AiVIS Cite Ledger-NicheDiscovery/1.0', 'Range': 'bytes=0-0' },
-      });
-
-      clearTimeout(timer);
-      return { valid: resp.ok || resp.status === 403 || resp.status === 206, httpStatus: resp.status, normalizedUrl: normalized.url };
+      try {
+        const resp = await fetch(normalized.url, {
+          method: 'GET',
+          signal: controller.signal,
+          redirect: 'follow',
+          headers: { 'User-Agent': 'AiVIS Cite Ledger-NicheDiscovery/1.0', 'Range': 'bytes=0-0' },
+        });
+        return { valid: resp.ok || resp.status === 403 || resp.status === 206, httpStatus: resp.status, normalizedUrl: normalized.url };
+      } finally {
+        clearTimeout(timer);
+      }
     } catch {
       return { valid: false, httpStatus: null, normalizedUrl: normalized.url };
     }
@@ -436,4 +450,3 @@ export async function addDiscoveredToSchedule(
 
   return { added, skipped, errors };
 }
-

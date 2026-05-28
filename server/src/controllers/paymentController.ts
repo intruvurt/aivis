@@ -434,7 +434,14 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
       });
     }
 
-    console.error('Stripe checkout error:', error);
+    console.error('Stripe checkout error:', {
+      message: error?.message || String(error),
+      type: error?.type ?? null,
+      code: error?.code ?? null,
+      requestId: error?.requestId ?? error?.raw?.requestId ?? null,
+      paymentIntent: error?.payment_intent ?? error?.raw?.payment_intent ?? null,
+      declineCode: error?.decline_code ?? error?.raw?.decline_code ?? null,
+    });
     res.status(500).json({
       success: false,
       error: 'Failed to create checkout session',

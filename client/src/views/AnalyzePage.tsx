@@ -281,6 +281,7 @@ type TimelineResponse = {
 };
 
 const TRANSIENT_ANALYZE_STATUSES = new Set([408, 429, 502, 503, 504, 522, 524]);
+const NO_RETRY_ANALYZE_ERRORS = new Set(['audit_worker_unavailable']);
 
 function findLatestTimelineStage(events: TimelineEvent[]): PipelineScanStage | null {
   for (let index = events.length - 1; index >= 0; index -= 1) {
@@ -1207,6 +1208,14 @@ const AnalyzePage: React.FC = () => {
     for (let i = 0; i <= retries; i += 1) {
       try {
         const response = await apiFetch(requestUrl, options);
+        if (response.status === 503 && i < retries) {
+          const errorBody = await sanitizeResponseJson<any>(response.clone()).catch(() => ({}));
+          const workerUnavailableCode =
+            typeof errorBody?.error === 'string' ? errorBody.error.trim() : '';
+          if (NO_RETRY_ANALYZE_ERRORS.has(workerUnavailableCode)) {
+            return response;
+          }
+        }
         if (TRANSIENT_ANALYZE_STATUSES.has(response.status) && i < retries) {
           const retryAfterHeader = Number(response.headers.get('Retry-After') || '0');
           await waitForDelay(computeDelayMs(i, retryAfterHeader));

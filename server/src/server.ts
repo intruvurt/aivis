@@ -21829,7 +21829,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   //   api                 — legacy alias of web
   //   queue                — all Redis queue consumers + shared loops
   //   automation           — AI-driven background loops + shared loops
-  //   fix                  — fix/PR queue workers only + shared loops
+  //   fix                  — fix/PR workers + queue-core audit workers + shared loops
   // Enables clean role-splitting on Railway without multiple Dockerfiles.
   const rawWorkerRole = String(process.env.WORKER_ROLE || "web").trim().toLowerCase();
   const normalizedWorkerRole = rawWorkerRole === "api" ? "web" : rawWorkerRole;
@@ -21849,7 +21849,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   // WORKER_COMPONENTS can override role defaults for safer dynamic orchestration:
   // queue-core, fix-pr, automation
   const queueEnabledByEnv = ["1", "true", "yes", "on"].includes(String(process.env.ENABLE_QUEUE || "").trim().toLowerCase()) || ["1", "true", "yes", "on"].includes(String(process.env.ENABLE_AUDIT_WORKER || "").trim().toLowerCase());
-  const runQueueWorkers = workerRole === "queue" || workerRole === "audit" || workerRole === "all" || queueEnabledByEnv || workerComponents.has("queue-core") || workerComponents.has("queue");
+  const runQueueWorkers = workerRole === "queue" || workerRole === "audit" || workerRole === "fix" || workerRole === "all" || queueEnabledByEnv || workerComponents.has("queue-core") || workerComponents.has("queue");
   const runAutomationLoops = workerRole === "automation" || workerRole === "all";
   const runFixPrWorkers =
     workerRole === "fix" || workerRole === "all" ||

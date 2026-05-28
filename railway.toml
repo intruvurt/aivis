@@ -17,6 +17,10 @@
 #
 #  queue-worker (new service)
 #    WORKER_ROLE=queue
+#    RUN_WORKERS=true
+#    RUN_BACKGROUND_LOOPS=true
+#    ENABLE_QUEUE=true
+#    ENABLE_AUDIT_WORKER=true
 #    PORT=<any free port>     ← server still binds but receives no public traffic
 #    (inherit all other vars from shared Railway project variables)
 #
@@ -53,7 +57,10 @@ sleepApplication = false
 
 [services.queue-worker.variables]
 WORKER_ROLE              = "queue"
+RUN_WORKERS              = "true"
 RUN_BACKGROUND_LOOPS     = "true"
+ENABLE_QUEUE             = "true"
+ENABLE_AUDIT_WORKER      = "true"
 # Disable healthcheck domain exposure for worker-only containers:
 # RAILWAY_PUBLIC_DOMAIN is not set, so no public routing is assigned.
 

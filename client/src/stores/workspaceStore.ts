@@ -26,6 +26,7 @@ interface WorkspaceState {
   workspaces: Workspace[];
   activeWorkspaceId: string | null;
   loading: boolean;
+  loadError: string | null;
 
   // Derived
   activeWorkspace: () => Workspace | null;
@@ -52,6 +53,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       workspaces: [],
       activeWorkspaceId: null,
       loading: false,
+      loadError: null,
 
       activeWorkspace: () => {
         const { workspaces, activeWorkspaceId } = get();
@@ -68,35 +70,44 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       setActiveWorkspaceId: (id) => set({ activeWorkspaceId: id }),
 
       fetchWorkspaces: async () => {
-        set({ loading: true });
-        try {
-          const res = await fetch(`${API_URL}/api/workspaces`, { headers: authHeaders() });
-          if (!res.ok) throw new Error("Failed to load workspaces");
-          const json = await res.json();
-          const data: Workspace[] = (json.data || []).map((r: any) => ({
-            workspaceId: String(r.workspaceId),
-            workspaceName: String(r.workspaceName || "Workspace"),
-            organizationId: String(r.organizationId),
-            organizationName: String(r.organizationName || "Organization"),
-            role: r.role || "member",
-            isDefaultWorkspace: r.isDefaultWorkspace === true,
-          }));
-          set({ workspaces: data });
-          // Auto-select first workspace if none active
-          const { activeWorkspaceId } = get();
-          if (!activeWorkspaceId && data.length > 0) {
-            set({ activeWorkspaceId: data[0].workspaceId });
-          }
-          // Also store resolved workspace header
-          const resolved = res.headers.get("x-workspace-id");
-          if (resolved && !activeWorkspaceId) {
-            set({ activeWorkspaceId: resolved });
-          }
-        } catch {
-          // keep existing
-        } finally {
-          set({ loading: false });
+        if (workspaceFetchInFlight) {
+          await workspaceFetchInFlight;
+          return;
         }
+
+        set({ loading: true });
+        workspaceFetchInFlight = (async () => {
+          try {
+            const res = await fetch(`${API_URL}/api/workspaces`, { headers: authHeaders() });
+            if (!res.ok) throw new Error("Failed to load workspaces");
+            const json = await res.json();
+            const data: Workspace[] = (json.data || []).map((r: any) => ({
+              workspaceId: String(r.workspaceId),
+              workspaceName: String(r.workspaceName || "Workspace"),
+              organizationId: String(r.organizationId),
+              organizationName: String(r.organizationName || "Organization"),
+              role: r.role || "member",
+              isDefaultWorkspace: r.isDefaultWorkspace === true,
+            }));
+            set({ workspaces: data, loadError: null });
+            // Auto-select first workspace if none active
+            const { activeWorkspaceId } = get();
+            if (!activeWorkspaceId && data.length > 0) {
+              set({ activeWorkspaceId: data[0].workspaceId });
+            }
+            // Also store resolved workspace header
+            const resolved = res.headers.get("x-workspace-id");
+            if (resolved && !activeWorkspaceId) {
+              set({ activeWorkspaceId: resolved });
+            }
+          } catch {
+            set({ loadError: "We could not load your workspace. Refresh the page or sign in again." });
+          } finally {
+            set({ loading: false });
+            workspaceFetchInFlight = null;
+          }
+        })();
+        await workspaceFetchInFlight;
       },
 
       createWorkspace: async (orgName, wsName) => {
@@ -122,7 +133,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         return ws;
       },
 
-      reset: () => set({ workspaces: [], activeWorkspaceId: null, loading: false }),
+      reset: () => set({ workspaces: [], activeWorkspaceId: null, loading: false, loadError: null }),
     }),
     {
       name: "aivis-workspace",
@@ -130,6 +141,8 @@ export const useWorkspaceStore = create<WorkspaceState>()(
     }
   )
 );
+
+let workspaceFetchInFlight: Promise<void> | null = null;
 
 /** Returns the X-Workspace-Id header object for API calls */
 export function getWorkspaceHeader(): Record<string, string> {

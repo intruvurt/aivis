@@ -405,7 +405,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const hasCookieSignal = readRefreshHint();
 
         // No local auth signal: skip network refresh entirely.
-        if (!forceRefresh && !hasTokenSignal && !hasCookieSignal) {
+        // Applies even to forced refresh attempts to prevent anonymous refresh storms
+        // that can trigger /api/user/refresh 429 responses.
+        if (!hasTokenSignal && !hasCookieSignal) {
             set({ isHydrated: true, isAuthenticated: !!snapshot.user || !!snapshot.token });
             return false;
         }

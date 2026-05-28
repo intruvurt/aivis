@@ -44,6 +44,8 @@ import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions';
 const AnalyzeCognitionView = React.lazy(() => import('./AnalyzeCognitionView'));
 const ScanResultScreen = React.lazy(() => import('../components/ScanResultScreen'));
 const ShareButtons = React.lazy(() => import('../components/ShareButtons'));
+const COGNITION_FALLBACK_COPY =
+  'Live crawl visualization is temporarily unavailable. You can still submit a URL and view audit results.';
 
 class SafePanel extends React.Component<
   React.PropsWithChildren<{ fallback: React.ReactNode }>,
@@ -1816,7 +1818,7 @@ const AnalyzePage: React.FC = () => {
   if (loading || (!result && showReplay)) {
     return (
       <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-        <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">Live crawl visualization is temporarily unavailable. The scan form and audit flow are still available.</div>}>
+        <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">{COGNITION_FALLBACK_COPY}</div>}>
           <AnalyzeCognitionView
             loading={loading}
             step={effectiveReplayStep}
@@ -1865,7 +1867,7 @@ const AnalyzePage: React.FC = () => {
           </div>
         )}
         <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-          <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">Live crawl visualization is temporarily unavailable. The scan form and audit flow are still available.</div>}>
+          <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">{COGNITION_FALLBACK_COPY}</div>}>
             <AnalyzeCognitionView
               loading={false}
               step={effectiveReplayStep}
@@ -1967,7 +1969,8 @@ const AnalyzePage: React.FC = () => {
             transition={{ duration: 0.18, ease: 'easeOut' }}
           >
             <Suspense fallback={<div className="py-12"><Spinner /></div>}>
-              <AnalyzeCognitionView
+              <SafePanel fallback={<div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-4 text-sm text-[color:var(--text-muted)]">{COGNITION_FALLBACK_COPY}</div>}>
+                <AnalyzeCognitionView
               loading={false}
               step="complete"
               progressPercent={100}
@@ -1981,7 +1984,8 @@ const AnalyzePage: React.FC = () => {
               onExitReplay={() => switchToTab('results')}
               timelineScanId={result.timeline_scan_id || activeTimelineScanId}
               timelineEvents={timelineEvents}
-              />
+                />
+              </SafePanel>
             </Suspense>
           </motion.div>
         ) : (

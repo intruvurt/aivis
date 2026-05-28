@@ -28,122 +28,52 @@ export type AiProvider = {
 // ── Paid model providers - ordered by cost-effectiveness ──
 // Used as fallback chain for all paid tiers.
 // Updated 2026-04-10: GPT-5 Nano primary, Claude Haiku 4.5, Grok 4.1 Fast, Gemini 2.5 Flash, DeepSeek V3.2
-export const PROVIDERS: AiProvider[] = [
-  {
+export const AI_PROVIDERS = {
+  // Main analysis engine - Strong reasoning
+  primary: {
     provider: 'openrouter',
-    model: 'openai/gpt-5-nano',
+    model: 'anthropic/claude-sonnet-latest',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'GPT-5 Nano',
-    label: 'GPT-5 Nano',
+    displayName: 'Claude Sonnet Latest',
+    label: 'Claude Sonnet Latest',
   },
-  {
+
+  // Fallback when Claude fails or rate limits
+  fallback: {
     provider: 'openrouter',
-    model: 'anthropic/claude-haiku-4.5',
+    model: 'openai/gpt-4o-mini',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Claude Haiku 4.5',
-    label: 'Claude Haiku 4.5',
+    displayName: 'GPT-4o Mini',
+    label: 'GPT-4o Mini',
   },
-  {
+
+  // Observer role (likely for entity signals, quick checks, parallel observation)
+  observer: {
     provider: 'openrouter',
     model: 'google/gemini-2.5-flash',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     displayName: 'Gemini 2.5 Flash',
     label: 'Gemini 2.5 Flash',
   },
-  {
-    provider: 'openrouter',
-    model: 'deepseek/deepseek-v3.2',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'DeepSeek V3.2',
-    label: 'DeepSeek V3.2',
-  },
-  {
-    provider: 'openrouter',
-    model: 'mistralai/mistral-small-3.2-24b-instruct',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Mistral Small 3.2',
-    label: 'Mistral Small 3.2',
-  },
-  {
-    provider: 'openrouter',
-    model: 'meta-llama/llama-3.3-70b-instruct',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Llama 3.3 70B',
-    label: 'Llama 3.3 70B',
-  },
-  {
-    provider: 'ollama',
-    model: 'llama2',
-    endpoint: process.env.OLLAMA_BASE_URL || '',
-    displayName: 'Ollama (Local)',
-    label: 'Ollama Local',
-  },
+};
+
+export const modelChain = [
+  { role: 'primary', model: AI_PROVIDERS.primary.model },
+  { role: 'fallback', model: AI_PROVIDERS.fallback.model },
+  { role: 'observer', model: AI_PROVIDERS.observer.model }
 ];
 
-// ── Signal tier: dedicated triple-check pipeline models ──
-// Updated 2026-04-10: GPT-5 Mini primary, Claude Sonnet 4.6 peer critique, Grok 4.1 Fast validation
-// AI1: GPT-5 Mini (primary analysis - strong reasoning, cost-effective)
-// AI2: Claude Sonnet 4.6 (peer critique - different model family for diversity)
-// AI3: Grok 4.1 Fast (validation gate - third model family for true independence)
-export const SIGNAL_AI1: AiProvider = {
-  provider: 'openrouter',
-  model: 'openai/gpt-5-mini',
-  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'GPT-5 Mini',
-  label: 'GPT-5 Mini',
-};
-export const SIGNAL_AI2: AiProvider = {
-  provider: 'openrouter',
-  model: 'anthropic/claude-sonnet-4.6',
-  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'Claude Sonnet 4.6',
-  label: 'Claude Sonnet 4.6',
-};
-export const SIGNAL_AI3: AiProvider = {
-  provider: 'openrouter',
-  model: 'google/gemini-2.5-flash',
-  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'Gemini 2.5 Flash',
-  label: 'Gemini 2.5 Flash',
-};
+// Re-export for compatibility with existing code
+export const PROVIDERS: AiProvider[] = [AI_PROVIDERS.primary, AI_PROVIDERS.fallback, AI_PROVIDERS.observer];
+export const SIGNAL_AI1 = AI_PROVIDERS.primary;
+export const SIGNAL_AI2 = AI_PROVIDERS.fallback; // Using fallback as the second signal AI
+export const SIGNAL_AI3 = AI_PROVIDERS.observer; // Using observer as the third signal AI
 
-// ── scorefix tier: premium triple-check models ──
-// Updated 2026-04-10: GPT-5 Mini primary, Claude Sonnet 4.6 critique, Grok 4.1 Fast validation
-// Three independent model families for maximum scoring diversity.
-// AI1: GPT-5 Mini (deep primary - strong reasoning at low cost)
-// AI2: Claude Sonnet 4.6 (peer critique - independent model family)
-// AI3: Grok 4.1 Fast (validation gate - third independent family)
-export const SCOREFIX_AI1: AiProvider = {
-  provider: 'openrouter',
-  model: 'openai/gpt-5-mini',
-  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'GPT-5 Mini',
-  label: 'GPT-5 Mini',
-};
-export const SCOREFIX_AI2: AiProvider = {
-  provider: 'openrouter',
-  model: 'anthropic/claude-sonnet-4.6',
-  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'Claude Sonnet 4.6',
-  label: 'Claude Sonnet 4.6',
-};
-export const SCOREFIX_AI3: AiProvider = {
-  provider: 'openrouter',
-  model: 'google/gemini-2.5-flash',
-  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'Gemini 2.5 Flash',
-  label: 'Gemini 2.5 Flash',
-};
+export const SCOREFIX_AI1 = AI_PROVIDERS.primary;
+export const SCOREFIX_AI2 = AI_PROVIDERS.fallback; // Using fallback as the second scorefix AI
+export const SCOREFIX_AI3 = AI_PROVIDERS.observer; // Using observer as the third scorefix AI
 
-// ── Alignment tier: best affordable primary model ──
-// Updated 2026-04-10: GPT-5 Nano - newer gen, 50% cheaper input, same output cost
-export const ALIGNMENT_PRIMARY: AiProvider = {
-  provider: 'openrouter',
-  model: 'openai/gpt-5-nano',
-  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-  displayName: 'GPT-5 Nano',
-  label: 'GPT-5 Nano',
-};
+export const ALIGNMENT_PRIMARY = AI_PROVIDERS.primary;
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
 // Ordered by guardrail compatibility first, then JSON-output reliability.

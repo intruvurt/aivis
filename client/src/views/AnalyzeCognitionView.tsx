@@ -2140,7 +2140,17 @@ export default function AnalyzeCognitionView({
     setTimeout(() => setDismissed(false), 420);
   }, [onReset]);
 
-  const hasResult = hasValidAnalysisResult(result);
+  // Add safe defaults
+  const hasResult = !!result?.data?.length ||
+                    !!result?.scores ||
+                    !!result?.cognition?.length ||
+                    false;
+
+  const safeData = result || {
+    data: [],
+    scores: { baseline: 0 },
+    cognition: []
+  };
   const showOverlay = !dismissed && (loading || hasResult);
   const showIdle = !showOverlay;
 
@@ -2154,7 +2164,7 @@ export default function AnalyzeCognitionView({
           scanning={loading}
           scanStep={step}
           progressPercent={Math.max(0, Math.min(100, Math.round(progressPercent ?? 0)))}
-          result={hasResult ? result : null}
+          result={hasResult ? safeData : null}
           activeUrl={activeUrl}
           progressArtifacts={progressArtifacts}
           onReset={handleReset}

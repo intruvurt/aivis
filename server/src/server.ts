@@ -127,6 +127,7 @@ import {
   PROVIDERS,
   FREE_PROVIDERS,
   getObserverNonOpenRouterFallbacks,
+  getPaidNonOpenRouterFallbacks,
   isOpenRouterPolicyBlockedError,
   SIGNAL_AI1,
   SIGNAL_AI2,
@@ -1112,7 +1113,7 @@ function buildAuditWorkerRuntimeStatus() {
       .map((entry) => entry.trim())
       .filter(Boolean),
   );
-  const roleRunsQueue = role === "queue" || role === "audit" || role === "all";
+  const roleRunsQueue = role === "queue" || role === "audit" || role === "fix" || role === "all";
   const componentRunsQueue =
     components.has("queue-core") || components.has("queue");
   const queueWorkersExpectedHere = roleRunsQueue || componentRunsQueue;
@@ -15137,20 +15138,20 @@ app.post(
       const isscorefixTier = normalizedTier === "scorefix";
       const isFree = userTier === "observer";
 
-      // ── Tier-based model allocation (updated 2026-04-10) ──
-      // Observer [Free]:     Gemma 4 31B :free (primary) - $0.00/scan
-      // Starter [$15]:       GPT-5 Nano (primary) - ~$0.001/scan (same as Alignment)
-      // Alignment [Core]:    GPT-5 Nano (primary) - ~$0.001/scan
-      // Signal [Premium]:    GPT-5 Mini (AI1) → Claude Sonnet 4.6 (AI2) → Grok 4.1 Fast (AI3) - ~$0.005/scan
-      // scorefix [AutoFix PR]:   GPT-5 Mini (AI1) → Claude Sonnet 4.6 (AI2) → Grok 4.1 Fast (AI3) - premium 3-family pipeline
+      // ── Tier-based model allocation (updated 2026-05-28) ──
+      // Observer [Free]:     free OpenRouter models plus native fallback when configured
+      // Starter [$15]:       Claude Sonnet 4.6 primary with paid fallbacks
+      // Alignment [Core]:    Claude Sonnet 4.6 primary with paid fallbacks
+      // Signal [Premium]:    Claude Sonnet 4.6 (AI1) → Grok 4.1 Fast (AI2) → GPT-5 Nano (AI3)
+      // scorefix [AutoFix PR]:   same premium 3-family pipeline plus native fallback
       let providers: typeof PROVIDERS;
       if (isTripleCheck) {
         const ai1 = isscorefixTier ? SCOREFIX_AI1 : SIGNAL_AI1;
-        // Include paid-tier fallbacks so a GPT-5 Mini timeout doesn't skip
+        // Include paid-tier fallbacks so a primary model timeout does not skip
         // straight to deterministic.  AI2/AI3 (triple-check critique stages)
         // are NOT suitable fallbacks for AI1 — they use different prompts.
         const ai1Fallbacks = PROVIDERS.filter((p) => p.model !== ai1.model);
-        providers = [ai1, ...ai1Fallbacks];
+        providers = [ai1, ...ai1Fallbacks, ...getPaidNonOpenRouterFallbacks()];
       } else if (isFree) {
         providers = [...FREE_PROVIDERS, ...getObserverNonOpenRouterFallbacks()];
       } else {
@@ -15158,7 +15159,7 @@ app.post(
         // Filter PROVIDERS to skip any model that matches the primary.
         const primaryModel = ALIGNMENT_PRIMARY.model;
         const fallbacks = PROVIDERS.filter((p) => p.model !== primaryModel);
-        providers = [ALIGNMENT_PRIMARY, ...fallbacks];
+        providers = [ALIGNMENT_PRIMARY, ...fallbacks, ...getPaidNonOpenRouterFallbacks()];
       }
 
       if (!providers.length)
@@ -18996,10 +18997,15 @@ app.post(
       const uploadTier = uiTierFromCanonical(userTier);
       const uploadAi1 = uploadTier === "scorefix" ? SCOREFIX_AI1 : SIGNAL_AI1;
       const providers = ["signal", "scorefix"].includes(uploadTier)
-        ? [uploadAi1, ...PROVIDERS.filter((p) => p.model !== uploadAi1.model)]
+        ? [
+          uploadAi1,
+          ...PROVIDERS.filter((p) => p.model !== uploadAi1.model),
+          ...getPaidNonOpenRouterFallbacks(),
+        ]
         : [
           ALIGNMENT_PRIMARY,
           ...PROVIDERS.filter((p) => p.model !== ALIGNMENT_PRIMARY.model),
+          ...getPaidNonOpenRouterFallbacks(),
         ];
 
       const distinctKinds = [

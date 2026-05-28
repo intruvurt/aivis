@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AiVIS Visibility Lens</title>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AiVIS Visibility Lens","applicationCategory":"BusinessApplication","operatingSystem":"Chrome","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true}
+  </script>
+  <style>
+    body{font-family:Inter,Arial,sans-serif;width:360px;padding:12px;margin:0;background:#0b1220;color:#e8eefc}
+    .row{display:flex;gap:8px;align-items:center}
+    .card{background:#131d34;border:1px solid #223355;padding:10px;border-radius:10px;margin:10px 0}
+    button{width:100%;margin:6px 0;padding:9px;border-radius:8px;border:0;background:#2d6cff;color:white;font-weight:600;cursor:pointer}
+    button.secondary{background:#1c2a48}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    input{width:100%;padding:8px;border-radius:8px;border:1px solid #31466f;background:#0d172c;color:#fff}
+    pre{white-space:pre-wrap;max-height:180px;overflow:auto;font-size:11px}
+    .muted{color:#9eb0d2;font-size:12px}
+    .ok{color:#7ee787}.err{color:#ff9b9b}
+  </style>
+</head>
+<body>
+  <div class="row"><img src="icon32.svg" alt="AiVIS logo" width="24" height="24"/><h3>AiVIS Visibility Lens</h3></div>
+  <div class="card">
+    <label class="muted">AiVIS API Base URL</label>
+    <input id="apiBase" placeholder="https://app.aivis.com" />
+    <label class="muted">Access Token (JWT)</label>
+    <input id="token" type="password" placeholder="Paste token" />
+    <button id="save" class="secondary">Save Connection</button>
+    <div id="status" class="muted">Ready.</div>
+  </div>
+  <div class="card">
+    <pre id="signals">Loading active tab signals…</pre>
+    <button id="snapshot">Send Snapshot</button>
+    <button id="audit">Run Full Audit in AiVIS</button>
+    <button id="watch" class="secondary">Watch this URL</button>
+    <p class="muted">Local preview is advisory. Canonical scoring is produced in AiVIS ledger-backed reports.</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

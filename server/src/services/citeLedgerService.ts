@@ -31,6 +31,7 @@ import type {
   PublicLedgerView,
 } from '../../../shared/types.js';
 import type { PoolClient } from 'pg';
+import { computeEvidenceHash, computeLedgerHash, type CiteLedgerInsert, type CiteLedgerSourceType } from '../lib/citeLedgerPipeline.js';
 
 const CITE_LEDGER_SCHEMA_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -420,144 +421,246 @@ export function citeLedgerHash(input: string): string {
   return 'ev_' + createHash('sha256').update(input).digest('hex').slice(0, 12);
 }
 
-// ─── Audit Evidence Entry write (Truth Contract) ──────────────────────────────
+// ─── Unified citation ledger write (Truth Contract) ───────────────────────────
 
 /**
- * Create an AuditEvidenceEntry row in the audit_evidence_entries table.
+ * Create a canonical evidence row in citation_ledger.
  *
- * This is the canonical write path for all engine outputs. Nothing may influence
- * a score or response unless it first passes through this function.
- *
- * Chain integrity:
- *   raw_evidence_hash = SHA-256(raw_evidence)
- *   ledger_hash = SHA-256(previous_ledger_hash + raw_evidence_hash)
- *
- * Pass a pg PoolClient to participate in an outer transaction, or pass null
- * to use the pool directly (auto-commit).
+ * Compatibility note: the public service method keeps the AuditEvidenceEntry
+ * return shape while persisting to the unified immutable citation_ledger table.
  */
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function normalizeLedgerSourceType(input: unknown): CiteLedgerSourceType {
+  const raw = String(input || '').toLowerCase();
+  if (raw === 'pdf' || raw === 'api' || raw === 'social' || raw === 'news' || raw === 'web') return raw;
+  if (raw.includes('mention')) return 'social';
+  if (raw.includes('serp') || raw.includes('citation') || raw.includes('trust') || raw.includes('entity')) return 'web';
+  if (raw.includes('ai') || raw.includes('rule')) return 'api';
+  return 'web';
+}
+
+function parseJsonValue<T>(value: unknown, fallback: T): T {
+  if (value == null) return fallback;
+  if (typeof value !== 'string') return value as T;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeConfidence(value: unknown): number {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.max(0, Math.min(1, numeric));
+}
+
+async function ensureLedgerScanId(db: PoolClient | ReturnType<typeof getPool>, auditId: string, url: string): Promise<string> {
+  if (isUuid(auditId)) {
+    const existing = await db.query(`SELECT id FROM scan_runs WHERE id = $1 OR audit_id = $1 LIMIT 1`, [auditId]);
+    if (existing.rows[0]?.id) return existing.rows[0].id;
+  }
+
+  const domain = (() => {
+    try {
+      return new URL(url).hostname;
+    } catch {
+      return 'unknown.local';
+    }
+  })();
+
+  const auditUuid = isUuid(auditId) ? auditId : null;
+  const { rows } = await db.query(
+    `INSERT INTO scan_runs (audit_id, url, domain, status)
+     VALUES ($1, $2, $3, 'running')
+     RETURNING id`,
+    [auditUuid, url, domain],
+  );
+  return rows[0].id;
+}
+
 export async function createAuditEvidenceEntry(
   client: PoolClient | null,
   input: Omit<AuditEvidenceEntry, 'id' | 'raw_evidence_hash' | 'ledger_hash' | 'created_at' | 'updated_at'>,
 ): Promise<AuditEvidenceEntry> {
   const pool = getPool();
   const db = client ?? pool;
+  const metadata = input.source_metadata || {};
+  const scanId = await ensureLedgerScanId(db, input.audit_id, input.url);
+  const sourceType = normalizeLedgerSourceType(metadata.source_type || input.source_type);
+  const model = String(metadata.model || metadata.provider || input.source_type || 'unknown');
+  const rawEvidence = String(input.raw_evidence || '').trim();
+  if (!rawEvidence) {
+    throw new Error('citation_ledger raw_evidence is required');
+  }
 
-  // Derive hashes deterministically
-  const raw_evidence_hash = createHash('sha256').update(input.raw_evidence).digest('hex');
-
-  // Get previous ledger hash for this audit (for chain integrity)
-  const prevRow = await (client ? client : pool).query(
-    `SELECT ledger_hash FROM audit_evidence_entries
-     WHERE audit_id = $1 ORDER BY created_at DESC LIMIT 1`,
-    [input.audit_id],
+  const queryText = String(metadata.query || metadata.prompt || input.extracted_signal || 'unattributed evidence query');
+  const queryRes = await db.query(
+    `INSERT INTO scan_queries (scan_id, query, query_type, priority)
+     VALUES ($1, $2, $3, $4)
+     RETURNING id`,
+    [scanId, queryText, String(metadata.query_type || input.source_type), Number(metadata.priority || 0)],
   );
-  const previousHash: string = prevRow.rows[0]?.ledger_hash ?? '0'.repeat(64);
-  const ledger_hash = createHash('sha256').update(previousHash + raw_evidence_hash).digest('hex');
+  const queryId = queryRes.rows[0].id as string;
+
+  const domain = (() => {
+    try {
+      return new URL(input.url).hostname;
+    } catch {
+      return String(metadata.domain || 'unknown.local');
+    }
+  })();
+  const sourceRes = await db.query(
+    `INSERT INTO sources (domain, url, source_type)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (url) DO UPDATE SET domain = EXCLUDED.domain, source_type = EXCLUDED.source_type
+     RETURNING id`,
+    [domain, input.url, sourceType],
+  );
+  const sourceId = sourceRes.rows[0].id as string;
+
+  const extractedSignal = {
+    signal: input.extracted_signal,
+    source_metadata: metadata,
+    confidence_basis: input.confidence_basis,
+    interpretation: input.interpretation,
+    entity_refs: input.entity_refs || [],
+    related_findings: input.related_findings || [],
+    tags: input.tags || [],
+    audit_id: input.audit_id,
+    url: input.url,
+  };
+
+  const rowWithoutLedgerHash: Omit<CiteLedgerInsert, 'ledger_hash'> = {
+    scan_id: scanId,
+    query_id: queryId,
+    source_id: sourceId,
+    source_type: sourceType,
+    position: Number.isFinite(Number(metadata.position)) ? Number(metadata.position) : 0,
+    mentioned: metadata.mentioned == null ? true : Boolean(metadata.mentioned),
+    cited: metadata.cited == null ? true : Boolean(metadata.cited),
+    context: input.interpretation || input.confidence_basis || null,
+    sentiment:
+      metadata.sentiment === 'positive' || metadata.sentiment === 'neutral' || metadata.sentiment === 'negative'
+        ? metadata.sentiment
+        : null,
+    confidence: normalizeConfidence(input.confidence_score),
+    model,
+    raw_evidence: rawEvidence,
+    extracted_signal: extractedSignal,
+    evidence_hash: computeEvidenceHash(rawEvidence),
+  };
+  const ledgerHash = computeLedgerHash(rowWithoutLedgerHash);
 
   const { rows } = await db.query(
-    `INSERT INTO audit_evidence_entries (
-      url, audit_id, source_type, source_metadata,
-      raw_evidence, raw_evidence_hash,
-      extracted_signal, confidence_score, confidence_basis,
-      interpretation, entity_refs,
-      related_findings, tags, ledger_hash
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+    `INSERT INTO citation_ledger (
+      scan_id, query_id, source_id, source_type, position, mentioned, cited, context, sentiment,
+      confidence, model, raw_evidence, extracted_signal, evidence_hash, ledger_hash
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15)
     RETURNING *`,
     [
-      input.url,
-      input.audit_id,
-      input.source_type,
-      JSON.stringify(input.source_metadata),
-      input.raw_evidence,
-      raw_evidence_hash,
-      input.extracted_signal,
-      input.confidence_score,
-      input.confidence_basis,
-      input.interpretation,
-      JSON.stringify(input.entity_refs),
-      JSON.stringify(input.related_findings ?? []),
-      JSON.stringify(input.tags),
-      ledger_hash,
+      rowWithoutLedgerHash.scan_id,
+      rowWithoutLedgerHash.query_id,
+      rowWithoutLedgerHash.source_id,
+      rowWithoutLedgerHash.source_type,
+      rowWithoutLedgerHash.position,
+      rowWithoutLedgerHash.mentioned,
+      rowWithoutLedgerHash.cited,
+      rowWithoutLedgerHash.context,
+      rowWithoutLedgerHash.sentiment,
+      rowWithoutLedgerHash.confidence,
+      rowWithoutLedgerHash.model,
+      rowWithoutLedgerHash.raw_evidence,
+      JSON.stringify(rowWithoutLedgerHash.extracted_signal),
+      rowWithoutLedgerHash.evidence_hash,
+      ledgerHash,
     ],
   );
 
   const row = rows[0];
   return {
     id: row.id,
-    url: row.url,
-    audit_id: row.audit_id,
-    source_type: row.source_type,
-    source_metadata: typeof row.source_metadata === 'string' ? JSON.parse(row.source_metadata) : row.source_metadata,
+    url: input.url,
+    audit_id: input.audit_id,
+    source_type: input.source_type,
+    source_metadata: metadata,
     raw_evidence: row.raw_evidence,
-    raw_evidence_hash: row.raw_evidence_hash,
-    extracted_signal: row.extracted_signal,
-    confidence_score: Number(row.confidence_score),
-    confidence_basis: row.confidence_basis,
-    interpretation: row.interpretation,
-    entity_refs: typeof row.entity_refs === 'string' ? JSON.parse(row.entity_refs) : (row.entity_refs ?? []),
-    related_findings: typeof row.related_findings === 'string' ? JSON.parse(row.related_findings) : (row.related_findings ?? []),
-    tags: typeof row.tags === 'string' ? JSON.parse(row.tags) : (row.tags ?? []),
+    raw_evidence_hash: row.evidence_hash,
+    extracted_signal: input.extracted_signal,
+    confidence_score: Number(row.confidence),
+    confidence_basis: input.confidence_basis,
+    interpretation: input.interpretation,
+    entity_refs: input.entity_refs || [],
+    related_findings: input.related_findings || [],
+    tags: input.tags || [],
     ledger_hash: row.ledger_hash,
     created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
-    updated_at: row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at,
-  } satisfies AuditEvidenceEntry;
+    updated_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+  } as AuditEvidenceEntry;
 }
 
 /**
- * Retrieve all AuditEvidenceEntry rows for a given audit, ordered by chain sequence.
+ * Retrieve unified citation_ledger evidence rows for a given audit, ordered by write time.
  */
 export async function getAuditEvidenceEntries(auditId: string): Promise<AuditEvidenceEntry[]> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT id, url, audit_id, source_type, source_metadata, raw_evidence, raw_evidence_hash,
-            extracted_signal, confidence_score, confidence_basis, interpretation,
-            entity_refs, related_findings, tags, ledger_hash, created_at, updated_at
-     FROM audit_evidence_entries
-     WHERE audit_id = $1
-     ORDER BY created_at ASC
-     LIMIT 200`,
+    `SELECT cl.id, cl.raw_evidence, cl.evidence_hash, cl.extracted_signal, cl.confidence,
+            cl.context, cl.source_type AS ledger_source_type, cl.ledger_hash, cl.created_at,
+            sq.query, sq.query_type, s.url, s.domain, sr.audit_id, sr.id AS scan_id, cl.model,
+            cl.position, cl.mentioned, cl.cited, cl.sentiment
+       FROM citation_ledger cl
+       JOIN scan_runs sr ON sr.id = cl.scan_id
+       JOIN scan_queries sq ON sq.id = cl.query_id
+       JOIN sources s ON s.id = cl.source_id
+      WHERE sr.audit_id = $1 OR sr.id::text = $1
+      ORDER BY cl.created_at ASC
+      LIMIT 200`,
     [auditId],
   );
-  return rows.map((row: Record<string, unknown>) => ({
-    id: row.id as string,
-    url: row.url as string,
-    audit_id: row.audit_id as string,
-    source_type: row.source_type as AuditEvidenceEntry['source_type'],
-    source_metadata: typeof row.source_metadata === 'string' ? JSON.parse(row.source_metadata as string) : (row.source_metadata as Record<string, unknown>),
-    raw_evidence: row.raw_evidence as string,
-    raw_evidence_hash: row.raw_evidence_hash as string,
-    extracted_signal: row.extracted_signal as string,
-    confidence_score: Number(row.confidence_score),
-    confidence_basis: row.confidence_basis as string,
-    interpretation: row.interpretation as string,
-    entity_refs: typeof row.entity_refs === 'string' ? JSON.parse(row.entity_refs as string) : ((row.entity_refs as Array<{ name: string; type: string }>) ?? []),
-    related_findings: typeof row.related_findings === 'string' ? JSON.parse(row.related_findings as string) : ((row.related_findings as string[]) ?? []),
-    tags: typeof row.tags === 'string' ? JSON.parse(row.tags as string) : ((row.tags as string[]) ?? []),
-    ledger_hash: row.ledger_hash as string,
-    created_at: row.created_at instanceof Date ? (row.created_at as Date).toISOString() : row.created_at as string,
-    updated_at: row.updated_at instanceof Date ? (row.updated_at as Date).toISOString() : row.updated_at as string,
-  }));
+
+  return rows.map((row: Record<string, unknown>) => {
+    const extracted = parseJsonValue<Record<string, unknown>>(row.extracted_signal, {});
+    const metadata = parseJsonValue<Record<string, unknown>>(extracted.source_metadata, {});
+    const sourceType = String(metadata.legacy_source_type || metadata.engine_source_type || extracted.source_type || row.ledger_source_type || 'citation_engine') as AuditEvidenceEntry['source_type'];
+    const entityRefs = parseJsonValue<Array<{ name: string; type: string }>>(extracted.entity_refs, []);
+    return {
+      id: row.id as string,
+      url: String(row.url || ''),
+      audit_id: auditId,
+      source_type: sourceType,
+      source_metadata: {
+        ...metadata,
+        ledger_source_type: row.ledger_source_type,
+        query: row.query,
+        query_type: row.query_type,
+        domain: row.domain,
+        scan_id: row.scan_id,
+        model: row.model,
+        position: row.position,
+        mentioned: row.mentioned,
+        cited: row.cited,
+        sentiment: row.sentiment,
+      },
+      raw_evidence: String(row.raw_evidence || ''),
+      raw_evidence_hash: String(row.evidence_hash || ''),
+      extracted_signal: String(extracted.signal || row.query || ''),
+      confidence_score: Number(row.confidence || 0),
+      confidence_basis: String(extracted.confidence_basis || ''),
+      interpretation: String(extracted.interpretation || row.context || ''),
+      entity_refs: entityRefs,
+      related_findings: parseJsonValue<unknown[]>(extracted.related_findings, []),
+      tags: parseJsonValue<unknown[]>(extracted.tags, []),
+      ledger_hash: String(row.ledger_hash || ''),
+      created_at: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at || ''),
+      updated_at: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at || ''),
+    } as AuditEvidenceEntry;
+  });
 }
 
-type AuditProjectionRow = {
-  audit_id: string;
-  url: string;
-  visibility_score: number | null;
-  result: unknown;
-  scan_id: string | null;
-};
-
-type ClaimProjectionRow = {
-  id: string;
-  canonical_name: string | null;
-  subject_id: string | null;
-  predicate: string;
-  object_value: string | null;
-  confidence: number | null;
-  domain_authority: number | null;
-  source_url: string | null;
-  created_at: string;
-};
 
 function clampUnit(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -625,6 +728,26 @@ function buildEvidenceRef(entry: AuditEvidenceEntry): EvidenceRef {
     location: locationParts.join(' / '),
   };
 }
+
+type AuditProjectionRow = {
+  audit_id: string;
+  url: string;
+  visibility_score: number | null;
+  result: unknown;
+  scan_id: string | null;
+};
+
+type ClaimProjectionRow = {
+  id: string;
+  canonical_name: string | null;
+  subject_id: string | null;
+  predicate: string | null;
+  object_value: string | null;
+  confidence: number | null;
+  domain_authority: number | null;
+  source_url: string | null;
+  created_at: string | null;
+};
 
 function buildExternalEvidenceRef(claim: ClaimProjectionRow): EvidenceRef {
   return {

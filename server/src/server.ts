@@ -19572,7 +19572,7 @@ Return ONLY valid JSON:
 // ─────────────────────────────────────────────────────────────────────────────
 // Intelligence Analysis endpoint — modular engine pipeline (Phase 1)
 // Runs Citation + Trust + Entity engines concurrently, writes AuditEvidenceEntry
-// rows to audit_evidence_entries (truth contract), then assembles response.
+// rows to citation_ledger (truth contract), then assembles response.
 // Observer/Starter fall back to legacy /api/analyze (scored by brag gate).
 // ─────────────────────────────────────────────────────────────────────────────
 app.post(

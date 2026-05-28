@@ -1719,28 +1719,34 @@ export async function runMigrations(): Promise<void> {
             )`,
             `CREATE INDEX IF NOT EXISTS idx_scan_queries_scan ON scan_queries(scan_id)`,
             // SOURCES (authority layer — deduplicated by domain)
-            `CREATE TABLE IF NOT EXISTS citation_sources (
+            `CREATE TABLE IF NOT EXISTS sources (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               domain TEXT NOT NULL,
               url TEXT NOT NULL,
+              source_type TEXT NOT NULL DEFAULT 'web' CHECK (source_type IN ('web','pdf','api','social','news')),
               authority_score FLOAT DEFAULT 0,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(url)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_sources_domain ON citation_sources(domain)`,
+            `CREATE INDEX IF NOT EXISTS idx_sources_domain ON sources(domain)`,
             // CITATION LEDGER (core immutable evidence — append-only, never update rows)
             `CREATE TABLE IF NOT EXISTS citation_ledger (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
-              query_id UUID REFERENCES scan_queries(id) ON DELETE SET NULL,
-              source_id UUID REFERENCES citation_sources(id) ON DELETE SET NULL,
-              position INT,
+              query_id UUID NOT NULL REFERENCES scan_queries(id),
+              source_id UUID NOT NULL REFERENCES sources(id),
+              source_type TEXT NOT NULL CHECK (source_type IN ('web','pdf','api','social','news')),
+              position INT NOT NULL,
               mentioned BOOLEAN NOT NULL DEFAULT FALSE,
               cited BOOLEAN NOT NULL DEFAULT FALSE,
               context TEXT,
-              sentiment TEXT,
-              confidence FLOAT DEFAULT 1.0,
-              model TEXT,
+              sentiment TEXT CHECK (sentiment IN ('positive','neutral','negative')),
+              confidence NUMERIC(4,3) CHECK (confidence BETWEEN 0 AND 1),
+              model TEXT NOT NULL,
+              raw_evidence TEXT NOT NULL,
+              extracted_signal JSONB NOT NULL DEFAULT '{}',
+              evidence_hash TEXT NOT NULL,
+              ledger_hash TEXT NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_scan ON citation_ledger(scan_id)`,
@@ -1782,7 +1788,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE TABLE IF NOT EXISTS authority_registry (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
-              source_id UUID NOT NULL REFERENCES citation_sources(id) ON DELETE CASCADE,
+              source_id UUID NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
               mentions INT DEFAULT 0,
               citations INT DEFAULT 0,
               alignment_score FLOAT DEFAULT 0,
@@ -1795,7 +1801,7 @@ export async function runMigrations(): Promise<void> {
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
               gap_type TEXT NOT NULL,
               description TEXT,
-              related_query_id UUID REFERENCES scan_queries(id) ON DELETE SET NULL,
+              related_query_id UUID NOT NULL REFERENCES scan_queries(id),
               related_entity_id TEXT REFERENCES entities(id) ON DELETE SET NULL,
               severity FLOAT DEFAULT 0.5,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -6630,61 +6636,8 @@ export async function runMigrations(): Promise<void> {
     `);
       _q(`CREATE INDEX IF NOT EXISTS idx_job_queue_status ON job_queue_log(status, created_at DESC)`);
 
-      // ── TRUTH CONTRACT: Audit Evidence Entries ────────────────────────────
-      // This table is the canonical truth store for all engine outputs.
-      // Every AuditEvidenceEntry row is hash-chained to detect post-write mutation.
-      // No score or response may be produced without a corresponding row here.
-      _q(`
-      CREATE TABLE IF NOT EXISTS audit_evidence_entries (
-        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        url TEXT NOT NULL,
-        audit_id TEXT NOT NULL,
-        source_type TEXT NOT NULL,
-        source_metadata JSONB NOT NULL DEFAULT '{}',
-        raw_evidence TEXT NOT NULL,
-        raw_evidence_hash TEXT NOT NULL,
-        extracted_signal TEXT NOT NULL,
-        confidence_score FLOAT NOT NULL DEFAULT 0,
-        confidence_basis TEXT NOT NULL DEFAULT '',
-        interpretation TEXT NOT NULL DEFAULT '',
-        entity_refs JSONB NOT NULL DEFAULT '[]',
-        related_findings JSONB NOT NULL DEFAULT '[]',
-        tags JSONB NOT NULL DEFAULT '[]',
-        ledger_hash TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-      `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_aee_audit ON audit_evidence_entries(audit_id, created_at ASC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_aee_url ON audit_evidence_entries(url, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_aee_source ON audit_evidence_entries(source_type)`);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_aee_ledger_hash ON audit_evidence_entries(ledger_hash)`);
-      _q(`
-      CREATE OR REPLACE FUNCTION block_audit_evidence_entries_mutation()
-      RETURNS trigger AS $$
-      BEGIN
-        IF COALESCE(current_setting('app.allow_ledger_mutation', true), 'off') = 'on' THEN
-          IF TG_OP = 'DELETE' THEN
-            RETURN OLD;
-          END IF;
-          RETURN NEW;
-        END IF;
-        RAISE EXCEPTION 'immutable audit evidence ledger: % is not allowed on %.%', TG_OP, TG_TABLE_SCHEMA, TG_TABLE_NAME;
-      END;
-      $$ LANGUAGE plpgsql
-      `);
-      _q(`DROP TRIGGER IF EXISTS trg_block_audit_evidence_entries_update ON audit_evidence_entries`);
-      _q(`DROP TRIGGER IF EXISTS trg_block_audit_evidence_entries_delete ON audit_evidence_entries`);
-      _q(`
-      CREATE TRIGGER trg_block_audit_evidence_entries_update
-      BEFORE UPDATE ON audit_evidence_entries
-      FOR EACH ROW EXECUTE FUNCTION block_audit_evidence_entries_mutation()
-      `);
-      _q(`
-      CREATE TRIGGER trg_block_audit_evidence_entries_delete
-      BEFORE DELETE ON audit_evidence_entries
-      FOR EACH ROW EXECUTE FUNCTION block_audit_evidence_entries_mutation()
-      `);
+      // ── TRUTH CONTRACT: unified citation_ledger is canonical.
+      _q(`DROP TABLE IF EXISTS audit_evidence_entries CASCADE`);
 
       // ── INGESTION PIPELINE LEDGER (migration 012) ───────────────────────
       _q(`

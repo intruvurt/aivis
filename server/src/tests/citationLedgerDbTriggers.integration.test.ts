@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 
 import { getPool, runMigrations } from '../services/postgresql.js';
+import { computeEvidenceHash, computeLedgerHash, type CiteLedgerInsert } from '../lib/citeLedgerPipeline.js';
 
 const HAS_DB = Boolean(String(process.env.DATABASE_URL || '').trim());
 const describeIfDb = HAS_DB ? describe : describe.skip;
@@ -50,11 +51,57 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
       const scanId = String(scanIdRes.rows[0]?.id || '');
       expect(scanId).toBeTruthy();
 
-      const citationRes = await client.query<{ id: string }>(
-        `INSERT INTO citation_ledger (scan_id, cited, mentioned, confidence)
-         VALUES ($1, TRUE, TRUE, 0.95)
+      const queryRes = await client.query<{ id: string }>(
+        `INSERT INTO scan_queries (scan_id, query, query_type)
+         VALUES ($1, 'test citation query', 'test')
          RETURNING id`,
         [scanId],
+      );
+      const sourceRes = await client.query<{ id: string }>(
+        `INSERT INTO sources (domain, url, source_type)
+         VALUES ('example.com', 'https://example.com/evidence', 'web')
+         RETURNING id`,
+      );
+      const rawEvidence = 'verbatim scraped passage for immutability verification';
+      const rowWithoutLedgerHash: Omit<CiteLedgerInsert, 'ledger_hash'> = {
+        scan_id: scanId,
+        query_id: String(queryRes.rows[0]?.id || ''),
+        source_id: String(sourceRes.rows[0]?.id || ''),
+        source_type: 'web',
+        position: 1,
+        mentioned: true,
+        cited: true,
+        context: 'trigger test context',
+        sentiment: 'neutral',
+        confidence: 0.95,
+        model: 'test-model',
+        raw_evidence: rawEvidence,
+        extracted_signal: { test: true },
+        evidence_hash: computeEvidenceHash(rawEvidence),
+      };
+      const citationRes = await client.query<{ id: string }>(
+        `INSERT INTO citation_ledger (
+          scan_id, query_id, source_id, source_type, position, mentioned, cited, context,
+          sentiment, confidence, model, raw_evidence, extracted_signal, evidence_hash, ledger_hash
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15)
+         RETURNING id`,
+        [
+          rowWithoutLedgerHash.scan_id,
+          rowWithoutLedgerHash.query_id,
+          rowWithoutLedgerHash.source_id,
+          rowWithoutLedgerHash.source_type,
+          rowWithoutLedgerHash.position,
+          rowWithoutLedgerHash.mentioned,
+          rowWithoutLedgerHash.cited,
+          rowWithoutLedgerHash.context,
+          rowWithoutLedgerHash.sentiment,
+          rowWithoutLedgerHash.confidence,
+          rowWithoutLedgerHash.model,
+          rowWithoutLedgerHash.raw_evidence,
+          JSON.stringify(rowWithoutLedgerHash.extracted_signal),
+          rowWithoutLedgerHash.evidence_hash,
+          computeLedgerHash(rowWithoutLedgerHash),
+        ],
       );
       const citationId = String(citationRes.rows[0]?.id || '');
       expect(citationId).toBeTruthy();

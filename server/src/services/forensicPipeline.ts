@@ -16,6 +16,7 @@
  */
 
 import { getPool } from './postgresql.js';
+import { computeEvidenceHash, computeLedgerHash, type CiteLedgerInsert } from '../lib/citeLedgerPipeline.js';
 
 // ── Event Type Map ────────────────────────────────────────────────────────────
 
@@ -64,13 +65,16 @@ export interface CitationFoundPayload {
     sourceId?: string;
     sourceDomain?: string;
     sourceUrl?: string;
+    sourceType?: 'web' | 'pdf' | 'api' | 'social' | 'news';
     position?: number;
     mentioned: boolean;
     cited: boolean;
     context?: string;
-    sentiment?: string;
+    sentiment?: 'positive' | 'neutral' | 'negative';
     confidence?: number;
     model?: string;
+    rawEvidence?: string;
+    extractedSignal?: Record<string, unknown>;
 }
 
 export interface EntityMentionLinkedPayload {
@@ -181,31 +185,63 @@ class ForensicPipeline {
         if (!sourceId && p.sourceUrl) {
             const domain = p.sourceDomain ?? new URL(p.sourceUrl).hostname;
             const res = await pool.query(
-                `INSERT INTO citation_sources (domain, url)
-         VALUES ($1, $2)
-         ON CONFLICT (url) DO UPDATE SET domain = EXCLUDED.domain
+                `INSERT INTO sources (domain, url, source_type)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (url) DO UPDATE SET domain = EXCLUDED.domain, source_type = EXCLUDED.source_type
          RETURNING id`,
-                [domain, p.sourceUrl],
+                [domain, p.sourceUrl, p.sourceType ?? 'web'],
             );
             sourceId = res.rows[0]?.id ?? null;
         }
 
-        // Append to immutable citation ledger
+        if (!p.queryId || !sourceId) {
+            throw new Error('citation_ledger insert requires query_id and source_id');
+        }
+
+        const rawEvidence = String(p.rawEvidence || p.context || p.sourceUrl || '').trim();
+        if (!rawEvidence) {
+            throw new Error('citation_ledger insert requires raw_evidence from observed text');
+        }
+
+        const rowWithoutLedgerHash: Omit<CiteLedgerInsert, 'ledger_hash'> = {
+            scan_id: scanId,
+            query_id: p.queryId,
+            source_id: sourceId,
+            source_type: p.sourceType ?? 'web',
+            position: Number.isFinite(Number(p.position)) ? Number(p.position) : 0,
+            mentioned: Boolean(p.mentioned),
+            cited: Boolean(p.cited),
+            context: p.context ?? null,
+            sentiment: p.sentiment ?? null,
+            confidence: Math.max(0, Math.min(1, Number(p.confidence ?? 1))),
+            model: p.model ?? 'unknown',
+            raw_evidence: rawEvidence,
+            extracted_signal: p.extractedSignal ?? {},
+            evidence_hash: computeEvidenceHash(rawEvidence),
+        };
+        const ledgerHash = computeLedgerHash(rowWithoutLedgerHash);
+
+        // Append to immutable citation ledger.
         await pool.query(
             `INSERT INTO citation_ledger
-         (scan_id, query_id, source_id, position, mentioned, cited, context, sentiment, confidence, model)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+         (scan_id, query_id, source_id, source_type, position, mentioned, cited, context, sentiment, confidence, model, raw_evidence, extracted_signal, evidence_hash, ledger_hash)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, $14, $15)`,
             [
-                scanId,
-                p.queryId ?? null,
-                sourceId,
-                p.position ?? null,
-                p.mentioned,
-                p.cited,
-                p.context ?? null,
-                p.sentiment ?? null,
-                p.confidence ?? 1.0,
-                p.model ?? null,
+                rowWithoutLedgerHash.scan_id,
+                rowWithoutLedgerHash.query_id,
+                rowWithoutLedgerHash.source_id,
+                rowWithoutLedgerHash.source_type,
+                rowWithoutLedgerHash.position,
+                rowWithoutLedgerHash.mentioned,
+                rowWithoutLedgerHash.cited,
+                rowWithoutLedgerHash.context,
+                rowWithoutLedgerHash.sentiment,
+                rowWithoutLedgerHash.confidence,
+                rowWithoutLedgerHash.model,
+                rowWithoutLedgerHash.raw_evidence,
+                JSON.stringify(rowWithoutLedgerHash.extracted_signal),
+                rowWithoutLedgerHash.evidence_hash,
+                ledgerHash,
             ],
         );
     }

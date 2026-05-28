@@ -223,7 +223,6 @@ export function startScheduler(): void {
       await pool.query(`
         UPDATE v1_audits
         SET status = 'failed',
-            error = COALESCE(NULLIF(error, ''), 'audit_worker_timeout'),
             updated_at = NOW()
         WHERE status = 'queued'
           AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '15 minutes'
@@ -233,7 +232,6 @@ export function startScheduler(): void {
       await pool.query(`
         UPDATE v1_audits
         SET status = 'failed',
-            error = COALESCE(NULLIF(error, ''), 'audit_timeout'),
             updated_at = NOW()
         WHERE status = 'running'
           AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '30 minutes'

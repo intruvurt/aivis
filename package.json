@@ -70,7 +70,8 @@
     "container:up": "node ./tools/container-runtime.mjs up",
     "container:down": "node ./tools/container-runtime.mjs down",
     "container:logs": "node ./tools/container-runtime.mjs logs",
-    "start:server": "node --import ./server/dist/server/src/instrument.js server/dist/server/src/server.js"
+    "start:server": "node --import ./server/dist/server/src/instrument.js server/dist/server/src/server.js",
+    "verify:production": "tsx scripts/verify-production.ts"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.5.2",
@@ -99,7 +100,8 @@
     "terser": "^5.46.2",
     "typescript": "^5.9.3",
     "vite": "^8.0.10",
-    "wrangler": "^4.85.0"
+    "wrangler": "^4.85.0",
+    "tsx": "^4.21.0"
   },
   "overrides": {
     "fast-uri": "^3.1.2",

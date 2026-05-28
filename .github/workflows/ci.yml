@@ -484,6 +484,34 @@ jobs:
       - name: Build server
         run: npm --prefix server run build:server
 
+
+  production-verification:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+
+      - name: Install root runtime for verification harness
+        run: npm install --no-package-lock --no-audit --fund false
+
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
+
+      - name: Production verification
+        run: npm run verify:production
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 20

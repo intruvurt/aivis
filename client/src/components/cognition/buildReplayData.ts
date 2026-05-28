@@ -10,6 +10,20 @@
 import type { CognitionData, CognitionCommit } from './types';
 import type { CommitNode, CommitDiff } from '../../stores/replayStore';
 
+
+function fallbackCommitNode(): CommitNode {
+  return {
+    hash: 'scan-init',
+    parent: null,
+    branch: 'system',
+    seq: 0,
+    message: 'Awaiting scan events',
+    confidence: 0,
+    agentId: 'system',
+    timestamp: new Date().getTime(),
+  };
+}
+
 export function buildReplayData(cog: CognitionData): {
   commitNodes: CommitNode[];
   diffs: Record<string, CommitDiff>;
@@ -42,7 +56,10 @@ export function buildReplayData(cog: CognitionData): {
     };
   }
 
-  return { commitNodes, diffs };
+  return {
+    commitNodes: commitNodes.length > 0 ? commitNodes : [fallbackCommitNode()],
+    diffs,
+  };
 }
 
 /**
@@ -52,7 +69,7 @@ export function buildReplayData(cog: CognitionData): {
 export function buildScanReplayNodes(
   commits: CognitionCommit[],
 ): CommitNode[] {
-  return commits.map((c, i) => ({
+  const nodes = commits.map((c, i) => ({
     hash: c.id,
     parent: i > 0 ? commits[i - 1].id : null,
     branch: c.agent,
@@ -61,4 +78,6 @@ export function buildScanReplayNodes(
     confidence: 0.5,
     agentId: c.agent,
   }));
+
+  return nodes.length > 0 ? nodes : [fallbackCommitNode()];
 }

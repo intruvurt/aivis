@@ -581,7 +581,7 @@ export async function getBenchmarkAttributionInsights(
                             cl.created_at
                        FROM citation_ledger cl
                        JOIN scan_runs sr ON sr.id = cl.scan_id
-                       LEFT JOIN citation_sources cs ON cs.id = cl.source_id
+                       LEFT JOIN sources cs ON cs.id = cl.source_id
                        LEFT JOIN scan_queries sq ON sq.id = cl.query_id
                       WHERE sr.audit_id = $1
                       ORDER BY cl.created_at DESC

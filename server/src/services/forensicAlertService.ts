@@ -139,7 +139,7 @@ async function getCitedDomainCounts(scanId: string): Promise<Map<string, number>
       `SELECT COALESCE(NULLIF(TRIM(LOWER(cs.domain)), ''), NULLIF(TRIM(LOWER(cs.url)), '')) AS domain,
               COUNT(*)::int AS cnt
        FROM citation_ledger cl
-       LEFT JOIN citation_sources cs ON cs.id = cl.source_id
+       LEFT JOIN sources cs ON cs.id = cl.source_id
        WHERE cl.scan_id = $1
          AND cl.cited = TRUE
        GROUP BY 1`,

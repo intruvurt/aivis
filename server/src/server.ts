@@ -5474,6 +5474,34 @@ app.get("/health", (_req, res) => {
 });
 
 app.get(
+  "/api/health/workers",
+  ipRateLimit({ maxRequests: 120, windowMs: 60_000 }),
+  async (_req, res) => {
+    const runtime = buildAuditWorkerRuntimeStatus();
+    const redisAvailable = Boolean(getRedis());
+    const queueCoreEnabled = runtime.queueWorkersExpectedHere && redisAvailable;
+    const status =
+      runtime.auditWorkersStatus === "ok"
+        ? "healthy"
+        : runtime.auditWorkersStatus === "skipped"
+          ? "degraded"
+          : "unhealthy";
+
+    return res.status(runtime.auditWorkersStatus === "unavailable" ? 503 : 200).json({
+      success: runtime.auditWorkersStatus !== "unavailable",
+      status,
+      observed_at: new Date().toISOString(),
+      worker_role: runtime.role,
+      worker_components: runtime.workerComponents,
+      redis_available: redisAvailable,
+      queue_core_workers_enabled: queueCoreEnabled,
+      audit_worker: runtime.auditWorkersStatus,
+      execution_mode: runtime.strictProductionMode ? "strict" : "fallback",
+    });
+  },
+);
+
+app.get(
   "/healthz",
   ipRateLimit({ maxRequests: 60, windowMs: 60_000 }),
   async (_req, res) => {
@@ -14469,17 +14497,26 @@ app.post(
         : true;
 
       if (asyncRequestedAnalyzeFlow && workerStatus.auditWorkersStatus === "unavailable") {
-        res.setHeader("X-Analyze-Mode-Forced", "async");
         appendTimelineEvent(requestId, {
           type: "PIPELINE_STAGE",
           stage: "ingesting",
           payload: {
-            message: "Audit worker unavailable; request accepted asynchronously and awaiting worker availability.",
+            message: "Audit worker unavailable. Start queue-core workers before requesting async analyze.",
             requested_mode: requestedAnalyzeMode,
-            effective_mode: "async",
-            provider_scoring_degraded: true,
+            effective_mode: "rejected",
           },
           timestamp: new Date().getTime(),
+        });
+        return res.status(503).json({
+          ok: false,
+          success: false,
+          status: "failed",
+          error: "AUDIT_WORKER_UNAVAILABLE",
+          message: "Audit queue workers are unavailable for async scans in this runtime.",
+          request_id: requestId,
+          worker_role: workerStatus.role,
+          queue_core_workers_enabled: workerStatus.queueWorkersExpectedHere,
+          redis_available: workerStatus.redisAvailable,
         });
       }
 

@@ -219,10 +219,24 @@ export function startScheduler(): void {
   cron.schedule("0 * * * *", async () => {
     try {
       const pool = getPool();
-      // Mark stale running audits as failed after 10 minutes
+      // Mark stale queued audits as failed after 15 minutes
       await pool.query(`
-        UPDATE v1_audits SET status = 'failed', updated_at = NOW()
-        WHERE status = 'running' AND created_at < NOW() - INTERVAL '10 minutes'
+        UPDATE v1_audits
+        SET status = 'failed',
+            error = COALESCE(NULLIF(error, ''), 'audit_worker_timeout'),
+            updated_at = NOW()
+        WHERE status = 'queued'
+          AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '15 minutes'
+      `);
+
+      // Mark stale running audits as failed after 30 minutes
+      await pool.query(`
+        UPDATE v1_audits
+        SET status = 'failed',
+            error = COALESCE(NULLIF(error, ''), 'audit_timeout'),
+            updated_at = NOW()
+        WHERE status = 'running'
+          AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '30 minutes'
       `);
     } catch (err: any) {
       console.warn("[Scheduler] Stale job cleanup failed:", err.message);

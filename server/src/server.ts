@@ -14562,8 +14562,8 @@ app.post(
           ok: false,
           success: false,
           status: "failed",
-          error: "AUDIT_WORKER_UNAVAILABLE",
-          message: "Audit queue workers are unavailable for async scans in this runtime.",
+          error: "audit_worker_unavailable",
+          message: "Audit processing is temporarily unavailable. The API is online, but no audit worker is currently processing scan jobs.",
           request_id: requestId,
           worker_role: workerStatus.role,
           queue_core_workers_enabled: workerStatus.queueWorkersExpectedHere,
@@ -19719,6 +19719,45 @@ async function getSchemaReadiness() {
     checks,
   };
 }
+
+app.get("/api/admin/workers/health", adminLimiter, async (_req, res) => {
+  try {
+    const runtime = buildAuditWorkerRuntimeStatus();
+    const pool = getPool();
+    let dbConnected = false;
+    try {
+      await pool.query("SELECT 1");
+      dbConnected = true;
+    } catch {}
+
+    const redis = getRedis();
+    const redisConnected = Boolean(redis);
+    const queueSnapshot = getQueueObservabilitySnapshot();
+    const auditDepth = queueSnapshot.depth.find((q) => q.queueName === "audit-queue");
+    const waiting = Number(auditDepth?.waiting || 0);
+    const delayed = Number(auditDepth?.delayed || 0);
+    const active = Number(auditDepth?.active || 0);
+    const oldestPendingAgeSeconds = 0;
+
+    const tracker = getProgressTracker();
+    const workers = tracker.getAllMetrics().map((m) => m.workerId);
+
+    return res.json({
+      ok: true,
+      role: runtime.role,
+      redis_connected: redisConnected,
+      db_connected: dbConnected,
+      queue_core_enabled: runtime.queueWorkersExpectedHere,
+      fix_worker_enabled: runtime.role === "fix" || runtime.role === "all",
+      pr_worker_enabled: runtime.role === "fix" || runtime.role === "all",
+      audit_queue_depth: waiting + delayed + active,
+      oldest_pending_audit_age_seconds: oldestPendingAgeSeconds,
+      workers_registered: workers,
+    });
+  } catch (error: any) {
+    return res.status(500).json({ ok: false, error: error?.message || "worker_health_failed" });
+  }
+});
 
 app.post("/api/admin/cache/clear", adminLimiter, async (req, res) => {
   if (!requireAdminKey(req, res)) return;

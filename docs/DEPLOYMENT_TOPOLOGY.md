@@ -2,80 +2,40 @@
 
 ## Overview
 
-AiVIS Cite Ledger runs as a **single Railway service** in production, with local multi-process development via Docker Compose.
+AiVIS runtime supports **role-split production deployment** using `WORKER_ROLE`/`WORKER_COMPONENTS`.
 
----
+## Production model (recommended)
 
-## Production: Railway
+Run separate services/containers:
 
-```
-railway.json → startCommand: "npm --prefix server run start:prod"
-```
+1. **Web/API service**
+   - `WORKER_ROLE=api`
+   - serves HTTP routes (`/api/analyze`, auth, billing, status endpoints)
+   - queues audit jobs
 
-**What runs in production:**
+2. **Queue/Audit worker service**
+   - `WORKER_ROLE=queue` (or `WORKER_ROLE=audit`)
+   - consumes `audit-queue` and queue-core workers
+   - required for live audit completion
 
-- `server/` — Express 5 monolith: API routes, auth, Stripe, scan pipeline, MCP
-- **Workers**: BIX bot, stream workers, and publish-worker run as in-process loops
-  started by the server startup sequence. They do not exist as separate Railway services.
+3. **Fix/PR worker service** (only when ScoreFix is enabled)
+   - `WORKER_ROLE=fix`
+   - runs FixWorker + PRWorker
 
-**Why single-process:**
-Railway free/hobby plans have a single-process constraint. Worker loops are bootstrapped
-inside the server via `setInterval` / event-driven queues, not as separate OS processes.
+4. **Optional automation service**
+   - `WORKER_ROLE=automation`
+   - scheduled/background automation loops
 
----
+## Single-container fallback
 
-## Local / CI: Docker Compose
+`WORKER_ROLE=all` can run all roles in one container for constrained environments, but isolate queue workers in production when possible for reliability.
 
-```
-docker-compose.yml → multiple named services
-```
+## Required shared env vars
 
-| Service          | Purpose                                  |
-| ---------------- | ---------------------------------------- |
-| `server`         | Express API + scan pipeline              |
-| `bix-worker`     | BIX citation bot (port 3010)             |
-| `publish-worker` | Remediation artifact publisher           |
-| `browser-worker` | Cloudflare Worker dev proxy              |
-| `postgres`       | Local Postgres (mirrors Supabase schema) |
-| `redis`          | Session cache                            |
+All services:
+- `DATABASE_URL`
+- `REDIS_URL`
+- `JWT_SECRET`
+- provider keys required by active code paths
 
-In Docker Compose, workers run as **separate containers** with their own processes.
-This means local behaviour more closely mirrors a horizontally-scaled deployment than
-the Railway single-process model does.
-
-**⚠ Divergence risk:** Any logic that assumes separate-process workers (e.g. independent
-crash recovery, worker-specific env vars) may behave differently in production unless
-matched by the server-side loop startup code.
-
----
-
-## Internal Worker → Server Communication
-
-Workers call `server` via `POST /api/internal/worker/*` with the `X-Worker-Secret` header.
-
-```
-INTERNAL_API_SECRET=<shared secret>   # set in both worker and server env
-```
-
-If `INTERNAL_API_SECRET` is unset or mismatched, all worker publish calls return `403`.
-
----
-
-## Agent Crew Routes
-
-`/api/agent-crew/*` routes are **mounted but intentionally hard-disabled** (returns 503
-`closed_beta` for all requests). This surface is not operational. Any architecture
-documentation describing agent crew as active is aspirational, not current.
-
----
-
-## Browser-Worker Disambiguation
-
-| Path                      | What it is                                                                   |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| `browser-worker/`         | Cloudflare Worker (backend edge proxy / bot). Deploy with `wrangler deploy`. |
-| `workers/browser-worker/` | React admin UI for configuring the Cloudflare Worker. Built with Vite.       |
-
-These are **not duplicates**. They are different layers of the same system: one is the
-edge runtime, the other is its configuration interface.
-
+Web/API should fail `/api/analyze` with `audit_worker_unavailable` when queue workers are not available.

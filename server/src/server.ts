@@ -1073,7 +1073,7 @@ function buildAuditWorkerRuntimeStatus() {
       .map((entry) => entry.trim())
       .filter(Boolean),
   );
-  const roleRunsQueue = role === "queue";
+  const roleRunsQueue = role === "queue" || role === "audit" || role === "all";
   const componentRunsQueue =
     components.has("queue-core") || components.has("queue");
   const queueWorkersExpectedHere = roleRunsQueue || componentRunsQueue;
@@ -5499,7 +5499,8 @@ app.get(
     const healthRunBg =
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_BACKGROUND_LOOPS || "").trim().toLowerCase()) ||
       ["1", "true", "yes", "on"].includes(String(process.env.RUN_WORKERS || "").trim().toLowerCase());
-    const healthRunQueue = healthRunBg && healthWorkerRole === "queue";
+    const healthEnableQueue = ["1", "true", "yes", "on"].includes(String(process.env.ENABLE_QUEUE || "").trim().toLowerCase()) || ["1", "true", "yes", "on"].includes(String(process.env.ENABLE_AUDIT_WORKER || "").trim().toLowerCase());
+    const healthRunQueue = healthRunBg && (healthWorkerRole === "queue" || healthWorkerRole === "audit" || healthWorkerRole === "all" || healthEnableQueue);
     const healthRunAutomation = healthRunBg && healthWorkerRole === "automation";
     const healthRunFix = healthRunBg && healthWorkerRole === "fix";
 
@@ -21699,9 +21700,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   //   fix                  — fix/PR queue workers only + shared loops
   // Enables clean role-splitting on Railway without multiple Dockerfiles.
   const workerRole = String(process.env.WORKER_ROLE || "api").trim().toLowerCase();
-  const VALID_WORKER_ROLES = new Set(["api", "queue", "automation", "fix"]);
+  const VALID_WORKER_ROLES = new Set(["api", "queue", "audit", "automation", "fix", "all"]);
   if (!VALID_WORKER_ROLES.has(workerRole)) {
-    console.warn(`[Startup] Unknown WORKER_ROLE="${workerRole}"; treating as "api" (valid: api | queue | automation | fix)`);
+    console.warn(`[Startup] Unknown WORKER_ROLE="${workerRole}"; treating as "api" (valid: api | queue | audit | automation | fix | all)`);
   }
   const workerComponentsRaw = String(process.env.WORKER_COMPONENTS || "").trim().toLowerCase();
   const workerComponents = new Set(
@@ -21713,10 +21714,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
   // WORKER_COMPONENTS can override role defaults for safer dynamic orchestration:
   // queue-core, fix-pr, automation
-  const runQueueWorkers = workerRole === "queue" || workerComponents.has("queue-core") || workerComponents.has("queue");
-  const runAutomationLoops = workerRole === "automation";
+  const queueEnabledByEnv = ["1", "true", "yes", "on"].includes(String(process.env.ENABLE_QUEUE || "").trim().toLowerCase()) || ["1", "true", "yes", "on"].includes(String(process.env.ENABLE_AUDIT_WORKER || "").trim().toLowerCase());
+  const runQueueWorkers = workerRole === "queue" || workerRole === "audit" || workerRole === "all" || queueEnabledByEnv || workerComponents.has("queue-core") || workerComponents.has("queue");
+  const runAutomationLoops = workerRole === "automation" || workerRole === "all";
   const runFixPrWorkers =
-    workerRole === "fix" ||
+    workerRole === "fix" || workerRole === "all" ||
     workerComponents.has("fix-pr") ||
     workerComponents.has("fix") ||
     workerComponents.has("pr");

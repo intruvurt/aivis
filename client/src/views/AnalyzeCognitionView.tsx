@@ -37,6 +37,7 @@ import {
 import { useReplayStore } from '../stores/replayStore';
 import type { CognitionData, CognitionNode, CognitionEdge } from '../components/cognition/types';
 import type { AnalysisResponse, ScanEvent } from '@shared/types';
+import { hasValidAnalysisResult } from '../utils/analysisResult';
 import '../styles/forensic-grid.css';
 import '../styles/cognition-replay.css';
 
@@ -1982,7 +1983,7 @@ function CognitionOverlay({
             <div className="min-h-0 flex-1">
               <StageDeepView
                 stage={selectedStage}
-                result={result}
+                result={hasResult ? result : null}
                 targetUrl={result?.url || activeUrl || ''}
                 graphConflicts={conflicts}
                 timelineScanId={timelineScanId}
@@ -2138,7 +2139,8 @@ export default function AnalyzeCognitionView({
     setTimeout(() => setDismissed(false), 420);
   }, [onReset]);
 
-  const showOverlay = !dismissed && (loading || result != null);
+  const hasResult = hasValidAnalysisResult(result);
+  const showOverlay = !dismissed && (loading || hasResult);
   const showIdle = !showOverlay;
 
   return (
@@ -2151,7 +2153,7 @@ export default function AnalyzeCognitionView({
           scanning={loading}
           scanStep={step}
           progressPercent={Math.max(0, Math.min(100, Math.round(progressPercent ?? 0)))}
-          result={result}
+          result={hasResult ? result : null}
           activeUrl={activeUrl}
           progressArtifacts={progressArtifacts}
           onReset={handleReset}

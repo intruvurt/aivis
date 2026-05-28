@@ -40,6 +40,26 @@ import type { AnalysisResponse, ScanEvent } from '@shared/types';
 import '../styles/forensic-grid.css';
 import '../styles/cognition-replay.css';
 
+class LocalPanelErrorBoundary extends React.Component<
+  { fallback: React.ReactNode; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { fallback: React.ReactNode; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error('[AnalyzeCognitionView] local panel failed:', error);
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
 type TimelineEvent = {
   id: string;
   seq: number;
@@ -832,6 +852,10 @@ function CognitionOverlay({
   );
   const [showStableNodes, setShowStableNodes] = useState(false);
   const [actionMode, setActionMode] = useState<ActionMode>('all');
+  const scannedUrl = useMemo(
+    () => (result?.analysis_integrity?.normalized_target_url || result?.url || activeUrl || '').trim(),
+    [result, activeUrl]
+  );
 
   // Follow active pipeline stage until user overrides
   const userOverrodeStageRef = useRef(false);
@@ -1413,13 +1437,24 @@ function CognitionOverlay({
   // Center panel: entity graph
   const graphSlot = (
     <div className="relative w-full h-full">
-      <EntityGraph
-        nodes={focusedNodes}
-        edges={focusedEdges}
-        selectedNodeId={selectedNodeId}
-        onNodeHover={setHoveredNodeId}
-        onNodeClick={handleNodeClick}
-      />
+      <LocalPanelErrorBoundary
+        fallback={
+          <div className="absolute inset-0 z-10 grid place-items-center bg-slate-950/55 px-6 text-center">
+            <p className="max-w-xl text-sm text-slate-200/90">
+              Live crawl visualization is temporarily unavailable. The scan form and audit results are
+              still available.
+            </p>
+          </div>
+        }
+      >
+        <EntityGraph
+          nodes={focusedNodes}
+          edges={focusedEdges}
+          selectedNodeId={selectedNodeId}
+          onNodeHover={setHoveredNodeId}
+          onNodeClick={handleNodeClick}
+        />
+      </LocalPanelErrorBoundary>
 
       {/* Narrative-first overlay */}
       <div
@@ -1482,7 +1517,7 @@ function CognitionOverlay({
             How AiVIS reads this URL before scoring it
           </div>
           <div className="mt-1 text-[11px] text-cyan-100/90">
-            URL scanned: {url || 'collecting'}
+            URL scanned: {scannedUrl || 'No URL selected yet. Enter a URL to begin a scan.'}
           </div>
           <div className="mt-0.5 text-[10px] text-cyan-100/70">
             This page appears to be: {result?.page_signals?.title || 'still collecting enough crawl evidence to identify the page'}
@@ -1493,7 +1528,7 @@ function CognitionOverlay({
             <div>HTML: {formatBytes(liveTimeline.telemetry.htmlBytes ?? (result as any)?.htmlBytes ?? (result as any)?.html_size)}</div>
             <div>DOM: {formatMetric(liveTimeline.telemetry.domNodes ?? (result as any)?.domNodes ?? (result as any)?.dom_node_count)}</div>
             <div>Words: {formatMetric((result as any)?.page_signals?.word_count ?? (result as any)?.content_analysis?.word_count)}</div>
-            <div>Chunks: {formatMetric(liveTimeline.telemetry.acceptedChunks || (Array.isArray((result as any)?.visibility_candidates) ? (result as any).visibility_candidates.length : undefined))}/{formatMetric(liveTimeline.telemetry.candidateChunks || liveTimeline.telemetry.chunkCount || (Array.isArray((result as any)?.citable_blocks) ? (result as any).citable_blocks.length : undefined))}</div>
+            <div>Chunks: {formatMetric(liveTimeline.telemetry.acceptedChunks || (Array.isArray((result as any)?.visibility_candidates) ? (result as any).visibility_candidates.length : null))}/{formatMetric(liveTimeline.telemetry.candidateChunks || liveTimeline.telemetry.chunkCount || (Array.isArray((result as any)?.citable_blocks) ? (result as any).citable_blocks.length : null))}</div>
             <div>H1/H2/H3: {formatMetric((result as any)?.content_analysis?.headings?.h1 ?? ((result as any)?.page_signals?.h1 ? 1 : undefined))}/{formatMetric((result as any)?.content_analysis?.headings?.h2 ?? (result as any)?.page_signals?.h2_count)}/{formatMetric((result as any)?.content_analysis?.headings?.h3)}</div>
             <div>Images: {formatMetric((result as any)?.technical_signals?.image_count)}</div>
             <div>Scripts: {formatMetric((result as any)?.script_count)}</div>
@@ -1513,7 +1548,7 @@ function CognitionOverlay({
             stage {liveTimeline.telemetry.lastStage?.replace(/_/g, ' ') || normalizedScanStep}
           </div>
           <div className="mt-0.5 text-[10px] text-cyan-100/75">
-            cites {liveTimeline.telemetry.cites} · entities {liveTimeline.telemetry.entities} · events {timelineEvents.length}
+            cites {liveTimeline.telemetry.cites > 0 ? liveTimeline.telemetry.cites : 'collecting'} · entities {liveTimeline.telemetry.entities > 0 ? liveTimeline.telemetry.entities : 'collecting'} · events {timelineEvents.length > 0 ? timelineEvents.length : 'collecting'}
           </div>
           <div className="mt-1 text-[10px] text-cyan-100/75 font-mono min-h-[16px]">
             {activeFlash}

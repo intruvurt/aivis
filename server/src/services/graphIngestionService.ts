@@ -4,47 +4,24 @@
  * Node-side orchestrator for the graph knowledge ingestion pipeline.
  *
  * Responsibilities:
- *   1. Create scan record in DB
- *   2. Call FastAPI /ingest to get chunks + entities + claims
+ *   1. Require canonical citation_ledger rows for the scan
+ *   2. Call FastAPI /ingest with cite rows, failing closed if unavailable
  *   3. Resolve entities via ANN cosine query (upsert if new)
  *   4. Upsert claim clusters via stored procedure
- *   5. Insert claims + cluster_members
+ *   5. Insert graph claims + entity_mentions linked to citation_ledger.id
  *   6. Batch-generate conflict edges after all claims are inserted
- *   7. Emit PIPELINE_STAGE events at each step
  *
  * NEVER called per-claim — always batch-first.
  * Scan record is the traceability root for everything downstream.
  */
 
-import crypto from 'node:crypto';
 import { getPool } from './postgresql.js';
-import { appendScanEvent } from './scanEventStream.js';
-import type { ScanEvent, PipelineScanStage } from '../../../shared/types.js';
 import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngine.js';
-import { isPythonServiceAvailable } from './deepAnalysisClient.js';
+import type { CiteLedgerSourceType, CiteLedgerSentiment } from '../lib/citeLedgerPipeline.js';
 
 const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 60_000 });
 const ENTITY_SIMILARITY_THRESHOLD = 0.88; // cosine similarity cutoff for entity merge
-const INGEST_TIMEOUT_MS = 60_000;
-const GRAPH_INGEST_ROUTE_MISSING_BACKOFF_MS = 30 * 60_000;
-const GRAPH_INGEST_DISABLED_LOG_INTERVAL_MS = 5 * 60_000;
-
-let graphIngestDisabledUntilMs = 0;
-let graphIngestDisableReason: string | null = null;
-let lastGraphIngestDisabledLogAt = 0;
-
-function nowMs(): number {
-  return Date.now();
-}
-
-function shouldSkipGraphIngestion(): boolean {
-  return graphIngestDisabledUntilMs > nowMs();
-}
-
-function disableGraphIngestionTemporarily(reason: string, backoffMs: number): void {
-  graphIngestDisabledUntilMs = nowMs() + Math.max(1_000, backoffMs);
-  graphIngestDisableReason = reason;
-}
+const INGEST_TIMEOUT_MS = 30_000;
 
 function isMissingRelationError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
@@ -56,23 +33,30 @@ function isMissingRelationError(err: unknown): boolean {
 // Types (internal — not exported via shared/types to avoid coupling)
 // ---------------------------------------------------------------------------
 
-export interface GraphIngestionInput {
-  url: string;
-  html?: string;
-  text?: string;
-  auditId?: string;
-  workspaceId?: string;
-  executionClass?: 'observer' | 'starter' | 'alignment' | 'signal';
-  modelCount?: number;
-  tripleCheck?: boolean;
-  /** If provided, SSE events are appended to this scan stream. */
-  scanId?: string;
-  /** Sequence counter for SSE events. Caller manages this. */
-  seqRef?: { value: number };
+export interface CiteLedgerRow {
+  id: string;
+  scan_id: string;
+  query_id: string;
+  source_id: string;
+  source_type: CiteLedgerSourceType;
+  position: number;
+  mentioned: boolean;
+  cited: boolean;
+  context: string | null;
+  sentiment: CiteLedgerSentiment | null;
+  confidence: number | string | null;
+  model: string;
+  raw_evidence: string;
+  extracted_signal: Record<string, unknown> | string | null;
+  evidence_hash: string;
+  ledger_hash: string;
+  created_at?: Date | string;
 }
 
 export interface GraphIngestionResult {
   scanId: string;
+  entities: number;
+  claims: number;
   entityCount: number;
   claimCount: number;
   edgesGenerated: number;
@@ -93,7 +77,16 @@ interface IngestResponseEntity {
   name: string;
   type: string;
   embedding: number[];
-  source_chunk_index: number;
+  source_chunk_index?: number;
+  cite_ledger_id?: string;
+}
+
+interface IngestResponseMention {
+  entity_id?: string;
+  entity_name?: string;
+  entity_type?: string;
+  cite_ledger_id: string;
+  claim_text: string;
 }
 
 interface IngestResponseClaim {
@@ -102,7 +95,8 @@ interface IngestResponseClaim {
   object_value: string;
   confidence: number;
   source_url: string;
-  chunk_index: number;
+  chunk_index?: number;
+  cite_ledger_id?: string;
   extraction_method: string;
   prompt_hash: string;
   validated?: boolean;        // true = LLM confirmed the triple
@@ -114,6 +108,7 @@ interface IngestResponse {
   chunks: IngestResponseChunk[];
   entities: IngestResponseEntity[];
   claims: IngestResponseClaim[];
+  mentions?: IngestResponseMention[];
   model_used: string;
   total_chunks: number;
   total_entities: number;
@@ -122,42 +117,27 @@ interface IngestResponse {
 
 async function callPythonIngest(
   scanId: string,
-  url: string,
-  html: string,
-  text: string,
-): Promise<IngestResponse | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), INGEST_TIMEOUT_MS);
+  citeRows: CiteLedgerRow[],
+): Promise<IngestResponse> {
+  const resp = await fetch(buildPythonEndpoint('/ingest', PYTHON_CONFIG), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      scan_id: scanId,
+      cite_rows: citeRows,
+      internal_key: PYTHON_CONFIG.internalKey,
+    }),
+    signal: AbortSignal.timeout(INGEST_TIMEOUT_MS),
+  });
 
-  try {
-    const resp = await fetch(buildPythonEndpoint('/ingest', PYTHON_CONFIG), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        scan_id: scanId,
-        url,
-        html,
-        text,
-        internal_key: PYTHON_CONFIG.internalKey,
-      }),
-      signal: controller.signal,
-    });
-    if (!resp.ok) {
-      const msg = await resp.text().catch(() => '');
-      if (resp.status === 404) {
-        disableGraphIngestionTemporarily('python_ingest_route_missing', GRAPH_INGEST_ROUTE_MISSING_BACKOFF_MS);
-      }
-      console.warn(`[graphIngest] Python /ingest returned ${resp.status}: ${msg.slice(0, 200)}`);
-      return null;
-    }
-    return (await resp.json()) as IngestResponse;
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[graphIngest] Python /ingest failed: ${msg}`);
-    return null;
-  } finally {
-    clearTimeout(timer);
+  if (!resp.ok) {
+    const msg = await resp.text().catch(() => '');
+    throw new Error(
+      `[graphIngestion] Python ingest service returned ${resp.status} for scan ${scanId}${msg ? `: ${msg.slice(0, 200)}` : ''}`,
+    );
   }
+
+  return (await resp.json()) as IngestResponse;
 }
 
 // ---------------------------------------------------------------------------
@@ -202,129 +182,46 @@ async function resolveOrCreateEntity(
 }
 
 // ---------------------------------------------------------------------------
-// SSE event helper
-// ---------------------------------------------------------------------------
-
-function emitStage(
-  scanId: string | undefined,
-  seqRef: { value: number } | undefined,
-  stage: PipelineScanStage,
-  progress: number,
-  payload: Record<string, unknown>,
-): void {
-  if (!scanId) return;
-  const seq = seqRef ? seqRef.value++ : 0;
-  const event: ScanEvent = {
-    type: 'PIPELINE_STAGE',
-    stage,
-    progress,
-    payload,
-    timestamp: new Date().getTime(),
-  };
-  // Fire-and-forget — ingestion should not block on SSE writes
-  appendScanEvent(scanId, seq, event).catch((err: unknown) => {
-    console.warn('[graphIngest] SSE append failed:', (err as Error)?.message);
-  });
-}
-
-// ---------------------------------------------------------------------------
 // Main export
 // ---------------------------------------------------------------------------
 
 /**
- * Run the full graph ingestion pipeline for a single URL.
+ * Ingest the entity graph from canonical citation_ledger rows.
  *
- * Usage:
- *   const result = await runGraphIngestion({ url, html, auditId, workspaceId, scanId, seqRef });
+ * The citation ledger is the required source of truth: ingestion refuses to run
+ * without cite rows, sends those rows to Python, and writes entity_mentions with
+ * a non-null FK back to citation_ledger.id plus the immutable evidence_hash.
  */
-export async function runGraphIngestion(
-  input: GraphIngestionInput,
+export async function ingestEntityGraph(
+  scanId: string,
+  citeRows: CiteLedgerRow[],
 ): Promise<GraphIngestionResult> {
   const startMs = new Date().getTime();
 
-  if (shouldSkipGraphIngestion()) {
-    if (graphIngestDisableReason && nowMs() - lastGraphIngestDisabledLogAt >= GRAPH_INGEST_DISABLED_LOG_INTERVAL_MS) {
-      lastGraphIngestDisabledLogAt = nowMs();
-      console.warn(`[graphIngest] skipped (${graphIngestDisableReason}) until ${new Date(graphIngestDisabledUntilMs).toISOString()}`);
-    }
-    return {
-      scanId: input.scanId || 'graph-ingestion-disabled',
-      entityCount: 0,
-      claimCount: 0,
-      edgesGenerated: 0,
-      durationMs: new Date().getTime() - startMs,
-    };
+  if (citeRows.length === 0) {
+    throw new Error(`[graphIngestion] Cannot ingest — no cite ledger rows for scan ${scanId}`);
   }
 
+  const citeRowsById = new Map(citeRows.map((row) => [row.id, row]));
+  let pyResult: IngestResponse;
+  try {
+    pyResult = await callPythonIngest(scanId, citeRows);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(`[graphIngestion] Python ingest service unavailable for scan ${scanId}: ${msg}`);
+  }
   const pool = getPool();
   const client = await pool.connect();
 
   try {
-    // -------------------------------------------------------------------------
-    // 1. Create scan record
-    // -------------------------------------------------------------------------
-    const scanInsert = await client.query<{ id: string }>(
-      `INSERT INTO scans
-         (audit_id, workspace_id, url, status, execution_class, model_count, triple_check)
-       VALUES ($1, $2, $3, 'running', $4, $5, $6)
-       RETURNING id`,
-      [
-        input.auditId ?? null,
-        input.workspaceId ?? null,
-        input.url,
-        input.executionClass ?? 'observer',
-        input.modelCount ?? 0,
-        input.tripleCheck ?? false,
-      ],
-    );
-    const scanId = scanInsert.rows[0].id;
-
-    emitStage(input.scanId, input.seqRef, 'ingesting', 0.05, { url: input.url, scan_id: scanId });
-
-    // -------------------------------------------------------------------------
-    // 2. Call Python compute layer
-    // -------------------------------------------------------------------------
-    const pythonAvailable = await isPythonServiceAvailable();
-    if (!pythonAvailable) {
-      console.warn('[graphIngest] Python service unavailable; skipping graph ingestion');
-      await client.query(`UPDATE scans SET status='complete' WHERE id=$1`, [scanId]);
-      return {
-        scanId,
-        entityCount: 0,
-        claimCount: 0,
-        edgesGenerated: 0,
-        durationMs: new Date().getTime() - startMs,
-      };
-    }
-
-    const pyResult = await callPythonIngest(
-      scanId,
-      input.url,
-      input.html ?? '',
-      input.text ?? '',
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO scans (id, url, status)
+       VALUES ($1, $2, 'running')
+       ON CONFLICT (id) DO NOTHING`,
+      [scanId, `citation-ledger:${scanId}`],
     );
 
-    if (!pyResult || pyResult.total_chunks === 0) {
-      await client.query(`UPDATE scans SET status='failed' WHERE id=$1`, [scanId]);
-      emitStage(input.scanId, input.seqRef, 'ingestion_failed', 1.0, {
-        reason: 'python_ingest_returned_no_chunks',
-      });
-      return { scanId, entityCount: 0, claimCount: 0, edgesGenerated: 0, durationMs: new Date().getTime() - startMs };
-    }
-
-    emitStage(input.scanId, input.seqRef, 'chunked', 0.15, {
-      chunks: pyResult.total_chunks,
-      model: pyResult.model_used,
-    });
-
-    // -------------------------------------------------------------------------
-    // 3. Resolve entities (ANN merge or insert)
-    // -------------------------------------------------------------------------
-    emitStage(input.scanId, input.seqRef, 'entity_resolving', 0.25, {
-      candidate_count: pyResult.total_entities,
-    });
-
-    // Build name → UUID map to avoid redundant ANN queries in claim resolution
     const entityNameToUuid = new Map<string, string>();
 
     for (const ent of pyResult.entities) {
@@ -332,29 +229,21 @@ export async function runGraphIngestion(
       entityNameToUuid.set(ent.name.toLowerCase(), uuid);
     }
 
-    emitStage(input.scanId, input.seqRef, 'entity_resolved', 0.40, {
-      entities_detected: entityNameToUuid.size,
-    });
-
-    // -------------------------------------------------------------------------
-    // 4. Upsert clusters + insert claims + cluster_members
-    // -------------------------------------------------------------------------
-    emitStage(input.scanId, input.seqRef, 'claim_writing', 0.55, {
-      claim_count: pyResult.total_claims,
-    });
-
     const insertedClaimIds: string[] = [];
 
     for (const claim of pyResult.claims) {
       const subjectId = entityNameToUuid.get(claim.subject_name.toLowerCase());
-      if (!subjectId) continue; // skip claims whose subject couldn't be resolved
+      if (!subjectId) continue;
 
-      // Warn when writing low-trust claims so they are visible in logs
+      if (claim.cite_ledger_id && !citeRowsById.has(claim.cite_ledger_id)) {
+        throw new Error(`[graphIngestion] claim references unknown cite_ledger_id ${claim.cite_ledger_id}`);
+      }
+
       if (claim.subject_inferred) {
         console.warn(
           `[graphIngest] subject_inferred=true for ${claim.predicate} on scan ${scanId} ` +
           `(subject="${claim.subject_name}", object="${claim.object_value}") — ` +
-          `no org-type entity found in chunk; triple subject may be incorrect`,
+          `no org-type entity found in citation evidence; triple subject may be incorrect`,
         );
       }
       if (!claim.validated && claim.extraction_method !== 'regex+llm-validated') {
@@ -364,36 +253,30 @@ export async function runGraphIngestion(
         );
       }
 
-      // Upsert cluster
       const clusterResult = await client.query<{ id: string }>(
         `SELECT upsert_claim_cluster($1, $2) AS id`,
         [subjectId, claim.predicate],
       );
       const clusterId = clusterResult.rows[0].id;
 
-      // Insert claim
+      const citeRow = claim.cite_ledger_id ? citeRowsById.get(claim.cite_ledger_id) : null;
       const claimResult = await client.query<{ id: string }>(
         `INSERT INTO claims
-           (scan_id, workspace_id, subject_id, predicate, object_value, object_raw,
-            confidence, source_url, extraction_method, prompt_hash)
-         VALUES ($1, $2, $3, $4, $5, $5, $6, $7, $8, $9)
+           (scan_id, workspace_id, subject_id, predicate, object_value, object_raw, confidence, source_url)
+         VALUES ($1, NULL, $2, $3, $4, $4, $5, $6)
          RETURNING id`,
         [
           scanId,
-          input.workspaceId ?? null,
           subjectId,
           claim.predicate,
           claim.object_value,
           claim.confidence,
-          claim.source_url,
-          claim.extraction_method,
-          claim.prompt_hash,
+          citeRow?.raw_evidence || '',
         ],
       );
       const claimId = claimResult.rows[0].id;
       insertedClaimIds.push(claimId);
 
-      // Link claim to cluster
       await client.query(
         `INSERT INTO cluster_members (cluster_id, claim_id) VALUES ($1, $2)
          ON CONFLICT DO NOTHING`,
@@ -401,58 +284,96 @@ export async function runGraphIngestion(
       );
     }
 
-    // -------------------------------------------------------------------------
-    // 5. Batch-generate conflict edges (never per-claim)
-    // -------------------------------------------------------------------------
-    emitStage(input.scanId, input.seqRef, 'edge_generation', 0.80, {
-      claims_inserted: insertedClaimIds.length,
-    });
+    const mentionRows: Array<{
+      entityId: string;
+      citeLedgerId: string;
+      evidenceHash: string;
+      claimText: string;
+    }> = [];
 
-    const edgeResult = await client.query<{ generate_conflict_edges: number }>(
+    for (const mention of pyResult.mentions ?? []) {
+      const citeRow = citeRowsById.get(mention.cite_ledger_id);
+      if (!citeRow) {
+        throw new Error(`[graphIngestion] mention references unknown cite_ledger_id ${mention.cite_ledger_id}`);
+      }
+
+      let entityId = mention.entity_id || '';
+      if (!entityId && mention.entity_name) {
+        entityId = entityNameToUuid.get(mention.entity_name.toLowerCase()) || '';
+        if (!entityId) {
+          entityId = await resolveOrCreateEntity(
+            client,
+            mention.entity_name,
+            mention.entity_type || 'concept',
+            zeroEmbedding(),
+          );
+          entityNameToUuid.set(mention.entity_name.toLowerCase(), entityId);
+        }
+      }
+
+      if (!entityId) {
+        throw new Error(`[graphIngestion] mention missing entity identity for cite_ledger_id ${mention.cite_ledger_id}`);
+      }
+
+      mentionRows.push({
+        entityId,
+        citeLedgerId: citeRow.id,
+        evidenceHash: citeRow.evidence_hash,
+        claimText: mention.claim_text,
+      });
+    }
+
+    if (mentionRows.length > 0) {
+      const values: unknown[] = [];
+      const tuples: string[] = [];
+      let param = 1;
+      for (const mention of mentionRows) {
+        tuples.push(`($${param++}, $${param++}, $${param++}, $${param++}, $${param++})`);
+        values.push(mention.entityId, scanId, mention.citeLedgerId, mention.evidenceHash, mention.claimText);
+      }
+
+      await client.query(
+        `INSERT INTO entity_mentions (entity_id, scan_id, cite_ledger_id, evidence_hash, claim_text)
+         VALUES ${tuples.join(', ')}
+         ON CONFLICT (cite_ledger_id, entity_id, claim_text) DO NOTHING`,
+        values,
+      );
+    }
+
+    const edgeResult = await client.query<{ edges_written: number }>(
       `SELECT generate_conflict_edges($1) AS edges_written`,
       [scanId],
     );
-    const edgesGenerated = edgeResult.rows[0]?.generate_conflict_edges ?? 0;
+    const edgesGenerated = Number(edgeResult.rows[0]?.edges_written ?? 0);
 
-    // -------------------------------------------------------------------------
-    // 6. Mark scan complete
-    // -------------------------------------------------------------------------
-    await client.query(`UPDATE scans SET status='complete' WHERE id=$1`, [scanId]);
+    await client.query(`UPDATE scan_runs SET status = 'completed' WHERE id = $1`, [scanId]);
+    await client.query(`UPDATE scans SET status = 'complete' WHERE id = $1`, [scanId]);
+    await client.query('COMMIT');
 
-    emitStage(input.scanId, input.seqRef, 'ingestion_complete', 1.0, {
-      scan_id: scanId,
-      entities: entityNameToUuid.size,
-      claims: insertedClaimIds.length,
-      edges: edgesGenerated,
-      duration_ms: new Date().getTime() - startMs,
-    });
-
+    const durationMs = new Date().getTime() - startMs;
     return {
       scanId,
-      entityCount: entityNameToUuid.size,
-      claimCount: insertedClaimIds.length,
+      entities: pyResult.entities.length,
+      claims: mentionRows.length,
+      entityCount: pyResult.entities.length,
+      claimCount: mentionRows.length,
       edgesGenerated,
-      durationMs: new Date().getTime() - startMs,
+      durationMs,
     };
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
+    await client.query('ROLLBACK').catch(() => undefined);
     if (isMissingRelationError(err)) {
-      console.warn('[graphIngest] skipped (missing relation):', msg);
-      emitStage(input.scanId, input.seqRef, 'ingestion_failed', 1.0, {
-        error: 'graph_ingestion_schema_unavailable',
-      });
-      return {
-        scanId: input.scanId || 'graph-ingestion-skipped',
-        entityCount: 0,
-        claimCount: 0,
-        edgesGenerated: 0,
-        durationMs: new Date().getTime() - startMs,
-      };
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`[graphIngestion] Required graph schema unavailable for scan ${scanId}: ${msg}`);
     }
-    console.error('[graphIngest] pipeline error:', msg);
-    emitStage(input.scanId, input.seqRef, 'ingestion_failed', 1.0, { error: msg });
     throw err;
   } finally {
     client.release();
   }
 }
+
+function zeroEmbedding(): number[] {
+  return Array.from({ length: 768 }, () => 0);
+}
+
+export const runGraphIngestion = ingestEntityGraph;

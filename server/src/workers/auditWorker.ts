@@ -18,10 +18,10 @@ import {
   updateAuditJobProgress,
   recoverStuckAuditJobs,
 } from '../infra/queues/auditQueue.js';
-import { extractEvidenceFromScrapedData } from '../services/audit/evidenceLedger.js';
+import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
-import { runCiteLedgerPipeline } from '../services/citeLedgerService.js';
+import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
 import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
 import {
   startIngestionJob,
@@ -48,6 +48,77 @@ import {
 import { supervisorIntercept } from '../services/executionContract.js';
 import { callSignalTripleCheck } from '../services/aiProviders.js';
 import { runParallelAudit } from '../services/parallelAudit.js';
+import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
+
+
+async function ensureCitationLedgerRowsForAudit(
+  auditRunId: string,
+  url: string,
+  evidenceItems: EvidenceItem[],
+): Promise<{ scanId: string; citeRows: CiteLedgerRow[] }> {
+  for (const item of evidenceItems) {
+    const rawEvidence = [
+      item.label,
+      item.key,
+      item.status,
+      typeof item.value === 'string' ? item.value : JSON.stringify(item.value),
+      ...(item.notes || []),
+    ]
+      .filter((part) => String(part || '').trim().length > 0)
+      .join(' | ');
+
+    await createAuditEvidenceEntry(null, {
+      audit_id: auditRunId,
+      url,
+      source_type: 'rule_engine',
+      source_metadata: {
+        query: `Audit evidence: ${item.key}`,
+        query_type: 'audit_evidence',
+        source_type: 'rule_engine',
+        evidence_id: item.evidence_id,
+        evidence_key: item.key,
+        category: item.category,
+        status: item.status,
+        cited: item.status === 'present' || item.status === 'partial',
+        mentioned: true,
+      },
+      raw_evidence: rawEvidence || `${item.key}:${item.status}`,
+      extracted_signal: String(item.key),
+      confidence_score: item.confidence,
+      confidence_basis: item.notes.join('; ') || `Deterministic audit evidence status: ${item.status}`,
+      interpretation: `${item.label}: ${item.status}`,
+      entity_refs: [],
+      related_findings: [],
+      tags: [item.category, item.status],
+    });
+  }
+
+  const { rows } = await getPool().query<CiteLedgerRow>(
+    `SELECT cl.*
+       FROM citation_ledger cl
+       JOIN scan_runs sr ON sr.id = cl.scan_id
+      WHERE sr.audit_id = $1 OR sr.id = $1
+      ORDER BY cl.created_at ASC`,
+    [auditRunId],
+  );
+
+  if (rows.length === 0) {
+    throw new Error(`[graphIngestion] No citation_ledger rows available for graph ingestion (audit ${auditRunId})`);
+  }
+
+  return { scanId: rows[0].scan_id, citeRows: rows };
+}
+
+async function appendForensicScanEvent(
+  scanId: string,
+  eventType: string,
+  payload: Record<string, unknown>,
+): Promise<void> {
+  await getPool().query(
+    `INSERT INTO scan_events (scan_id, event_type, payload) VALUES ($1, $2, $3::jsonb)`,
+    [scanId, eventType, JSON.stringify(payload)],
+  );
+}
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
@@ -1198,9 +1269,10 @@ async function runSingleJob() {
         }
       }
 
-      // 9. Fire-and-forget cite ledger pipeline (no await needed)
+      // 9. Persist canonical citation_ledger rows, then run graph ingestion synchronously.
       const urlObj = new URL(scraped.url);
-      runCiteLedgerPipeline({
+      const { scanId, citeRows } = await ensureCitationLedgerRowsForAudit(auditRunId, scraped.url, evidence.items);
+      await runCiteLedgerPipeline({
         auditRunId,
         userId: job.payload.userId,
         url: scraped.url,
@@ -1208,9 +1280,11 @@ async function runSingleJob() {
         score: finalScore,
         evidenceCount: evidence.items.length,
         scoreSource: "audit",
-      }).catch((err: any) => {
-        console.warn(`[audit-worker] Cite ledger pipeline error (non-fatal): ${err?.message || err}`);
       });
+
+      const graphResult = await ingestEntityGraph(scanId, citeRows);
+      await appendForensicScanEvent(scanId, 'graph:complete', { ...graphResult });
+      await appendForensicScanEvent(scanId, 'scan:complete', { scanId, auditRunId });
 
       const bragFindingsCount = bragValidation.findings?.length ?? 0;
       const bragRejectedCount = bragValidation.rejected_count ?? 0;
@@ -1318,6 +1392,9 @@ async function runSingleJob() {
       };
     } catch (pipelineErr: any) {
       console.error(`[audit-worker] Pipeline execution error: ${pipelineErr?.message || pipelineErr}`);
+      if (String(pipelineErr?.message || pipelineErr).includes('[graphIngestion]')) {
+        throw pipelineErr;
+      }
       // Graceful degradation: continue with scrape-only result
       finalScore = 0;
       finalResult = {

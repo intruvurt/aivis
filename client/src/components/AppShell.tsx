@@ -10,6 +10,7 @@ import RouteGuideBar from './RouteGuideBar';
 import { getRouteGuide } from '../config/routeIntelligence';
 import { useAuthStore } from '../stores/authStore';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
+import { useWorkspaceStore } from '../stores/workspaceStore';
 
 // ---------------------------------------------------------------------------
 // Design tokens (mirrors CSS vars in globals / tailwind config)
@@ -178,6 +179,9 @@ export default function AppShell() {
   const [guideBotReady, setGuideBotReady] = useState(false);
   const close = useCallback(() => setSidebarOpen(false), []);
   const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+  const workspaceLoadError = useWorkspaceStore((s) => s.loadError);
+  const fetchWorkspaces = useWorkspaceStore((s) => s.fetchWorkspaces);
   const appTheme = useResolvedTheme();
 
   const location = useLocation();
@@ -382,6 +386,38 @@ export default function AppShell() {
                 ].join(' ')}
               >
                 Resend verification
+              </Link>
+            </div>
+          </div>
+        ) : null}
+        {workspaceLoadError ? (
+          <div className="mx-4 mt-4 rounded-2xl border border-rose-300/40 bg-rose-950/25 px-4 py-3 text-rose-100 sm:mx-6">
+            <p className="text-sm font-medium">{workspaceLoadError}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  void fetchWorkspaces();
+                }}
+                className="rounded-full border border-rose-200/50 px-3 py-1 text-xs font-semibold text-rose-100 hover:bg-rose-900/35"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  window.location.assign('/auth?mode=signin&redirect=%2Fapp%2Fscan');
+                }}
+                className="rounded-full border border-amber-200/60 px-3 py-1 text-xs font-semibold text-amber-100 hover:bg-amber-900/35"
+              >
+                Sign in again
+              </button>
+              <Link
+                to="/"
+                className="rounded-full border border-white/25 px-3 py-1 text-xs font-semibold text-white/90 hover:bg-white/10"
+              >
+                Back to home
               </Link>
             </div>
           </div>

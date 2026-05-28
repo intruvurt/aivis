@@ -1388,6 +1388,13 @@ const AnalyzePage: React.FC = () => {
       setProgress({ requestId, step: 'starting', percent: 0 });
       openProgressStream(requestId);
       const endpoint = `${API_URL}/api/analyze`;
+      if (import.meta.env.DEV) {
+        console.info('[AnalyzePage] submitting analyze request', {
+          endpoint,
+          url: normalizedUrl,
+          requestId,
+        });
+      }
       const response = await fetchWithRetry(
         endpoint,
         {
@@ -1458,6 +1465,11 @@ const AnalyzePage: React.FC = () => {
         if (response.status === 500)
           throw new Error('Server error occurred. Please try again in a moment.');
         if (response.status === 503) {
+          if (errorData?.error === 'audit_worker_unavailable') {
+            throw new Error(
+              'Audit processing is temporarily unavailable. The app is online, but no audit worker is currently processing scan jobs. Please try again shortly.'
+            );
+          }
           const requestTraceId =
             typeof errorData?.request_id === 'string' && errorData.request_id.trim().length > 0
               ? errorData.request_id.trim()

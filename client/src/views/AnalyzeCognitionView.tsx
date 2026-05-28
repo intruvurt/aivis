@@ -25,8 +25,6 @@ import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
 import { EntityGraph } from '../components/cognition/EntityGraph';
 import {
   buildCognitionData,
-  buildScanningCommits,
-  buildScanningCognitionData,
 } from '../components/cognition/buildCognitionData';
 import { buildReplayData, buildScanReplayNodes } from '../components/cognition/buildReplayData';
 import { graphEventBus } from '../lib/graphEventBus';
@@ -444,6 +442,38 @@ function buildLiveTimelineGraph(
   }
 
   return { nodes, edges, telemetry };
+}
+
+function buildTimelineCognitionData(
+  activeUrl: string,
+  timelineEvents: TimelineEvent[],
+  scanStep: string,
+  telemetry: LiveTelemetry,
+  nodes: CognitionNode[],
+  edges: CognitionEdge[]
+): CognitionData {
+  const commits = timelineEvents.map((entry, idx) => {
+    const eventType = isScanEventLike(entry.event) ? entry.event.type : 'SCAN_EVENT';
+    const label = buildTimelineFlash(entry.event) ?? eventType.toLowerCase().replace(/_/g, ' ');
+    return {
+      id: `timeline-commit-${entry.seq}`,
+      stepIndex: idx,
+      type: eventType === 'PIPELINE_STAGE' ? 'scan' : eventType === 'ENTITY_EXTRACTED' ? 'add' : 'extract',
+      label,
+      agent: 'timeline-stream',
+      confidence: 0.6,
+      relatedNodeIds: nodes.slice(0, 8).map((n) => n.id),
+    } as const;
+  });
+
+  return {
+    nodes,
+    edges,
+    commits,
+    url: activeUrl,
+    score: Math.max(0, Math.min(100, telemetry.entities * 5 + telemetry.cites * 3 + telemetry.stages * 2)),
+    analyzedAt: new Date().toISOString(),
+  };
 }
 
 // ── URL validation (mirrors AnalyzePage) ─────────────────────────────────────
@@ -883,38 +913,20 @@ function CognitionOverlay({
 
     graphEventBus.emit('step', normalizedScanStep);
 
-    const commits = buildScanningCommits(normalizedScanStep);
-    if (commits.length === 0) return;
+    const timelineDrivenData = buildTimelineCognitionData(
+      activeUrl,
+      timelineEvents,
+      normalizedScanStep,
+      liveTimeline.telemetry,
+      liveTimeline.nodes,
+      liveTimeline.edges
+    );
+    setCognData(timelineDrivenData);
 
-    const scanningData = buildScanningCognitionData(normalizedScanStep);
-    const mergedNodes = [...scanningData.nodes];
-    const mergedNodeIds = new Set(mergedNodes.map((n) => n.id));
-    for (const node of liveTimeline.nodes) {
-      if (mergedNodeIds.has(node.id)) continue;
-      mergedNodeIds.add(node.id);
-      mergedNodes.push(node);
-    }
+    // Load engine with live timeline data from scan response stream
+    replayEngine.load(timelineDrivenData);
 
-    const mergedEdges = [...scanningData.edges];
-    const mergedEdgeIds = new Set(mergedEdges.map((e) => `${e.source}=>${e.target}`));
-    for (const edge of liveTimeline.edges) {
-      const edgeId = `${edge.source}=>${edge.target}`;
-      if (mergedEdgeIds.has(edgeId)) continue;
-      mergedEdgeIds.add(edgeId);
-      mergedEdges.push(edge);
-    }
-
-    const mergedScanningData: CognitionData = {
-      ...scanningData,
-      nodes: mergedNodes,
-      edges: mergedEdges,
-    };
-    setCognData(mergedScanningData);
-
-    // Load engine with scanning placeholder data
-    replayEngine.load(mergedScanningData);
-
-    const nodes = buildScanReplayNodes(commits);
+    const nodes = buildScanReplayNodes(timelineDrivenData.commits);
     loadCommits('scanning', nodes, {});
     // LIVE mode: advance cursor only if not in REPLAY
     if (replayMode === 'LIVE') {

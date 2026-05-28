@@ -550,12 +550,6 @@ function sanitizeResponseJson<T>(response: Response): Promise<T> {
 
 const AnalyzePage: React.FC = () => {
   const [url, setUrl] = useState('');
-  const scannedUrl =
-    result?.url?.trim() ||
-    progress?.artifacts?.canonical?.trim() ||
-    url?.trim() ||
-    searchParams.get('url')?.trim() ||
-    '';
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState<ProgressState>({
     requestId: null,
@@ -623,6 +617,13 @@ const AnalyzePage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { token, isAuthenticated, logout, user } = useAuthStore();
+  const scannedUrl =
+    result?.url?.trim() ||
+    progress?.artifacts?.canonical?.trim() ||
+    url?.trim() ||
+    searchParams.get('url')?.trim() ||
+    '';
+
   const { isHydrated, isRestoring } = useAuthSessionRestore({ enabled: true, autoRun: true });
 
   // Keep target ref in sync with latest SSE percent.

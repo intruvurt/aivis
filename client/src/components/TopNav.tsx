@@ -417,15 +417,10 @@ const USER_EXTRA_LINKS: UserMenuLink[] = [
 
 /* ── Compact workspace switcher ──────────────── */
 function WorkspaceSwitcher() {
-  const { workspaces, activeWorkspaceId, setActiveWorkspaceId, fetchWorkspaces } =
-    useWorkspaceStore();
+  const { workspaces, activeWorkspaceId, setActiveWorkspaceId } = useWorkspaceStore();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isAuthenticated) fetchWorkspaces();
-  }, [isAuthenticated, fetchWorkspaces]);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {

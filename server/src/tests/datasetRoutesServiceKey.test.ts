@@ -61,7 +61,7 @@ describe('dataset visibility record service key guard', () => {
     expect(res.body.code).toBe('SERVICE_KEY_NOT_CONFIGURED');
   });
 
-  it('accepts local/dev fallback when service key is missing', async () => {
+  it('fails closed in local/dev when service key is missing', async () => {
     process.env.NODE_ENV = 'test';
     delete process.env.AIVIS_SERVICE_KEY;
 
@@ -69,7 +69,8 @@ describe('dataset visibility record service key guard', () => {
       .post('/api/dataset/visibility/record')
       .send({ entryId: 'e1', userId: 'u1' });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(503);
+    expect(res.body.code).toBe('SERVICE_KEY_NOT_CONFIGURED');
   });
 
   it('requires matching X-Service-Key when configured', async () => {

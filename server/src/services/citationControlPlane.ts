@@ -182,7 +182,10 @@ async function ensureTablesReady(): Promise<void> {
   // ── RLS for CCPR tables ────────────────────────────────────────────────────
   // Server uses service-role (RLS bypassed intentionally per AGENTS.md).
   // RLS is a safety layer for direct client connections.
-  await pool.query(`ALTER TABLE ccpr_domain_states ENABLE ROW LEVEL SECURITY`).catch(() => { /* may already be enabled */ });
+  await pool.query(`ALTER TABLE ccpr_domain_states ENABLE ROW LEVEL SECURITY`).catch((err: unknown) => {
+    console.error('[CCPR] Failed to enable RLS on ccpr_domain_states', err);
+    throw err;
+  });
   await pool.query(`
     DO $$ BEGIN
       IF NOT EXISTS (
@@ -193,7 +196,10 @@ async function ensureTablesReady(): Promise<void> {
           USING (tenant_id = NULLIF(current_setting('app.current_tenant', true), ''));
       END IF;
     END $$
-  `).catch(() => { /* non-fatal if policy already exists */ });
+  `).catch((err: unknown) => {
+    console.error('[CCPR] Failed to enforce RLS tenant policy for ccpr_domain_states', err);
+    throw err;
+  });
 
   _tableReady = true;
 }
@@ -224,8 +230,8 @@ export function publishCCPREvent(
     payload,
   };
 
-  // Persist to DB (fire-and-forget)
-  void persistEventRecord(event).catch(() => { /* non-fatal */ });
+  // Persist to DB + Redis streams (fire-and-forget with structured failure telemetry)
+  const publishTasks: Array<Promise<unknown>> = [persistEventRecord(event)];
 
   // Local bus — always fires (in-process, zero latency)
   _localBus.emit('event', event);
@@ -234,13 +240,30 @@ export function publishCCPREvent(
   const redis = getRedis();
   if (redis) {
     const serialized = JSON.stringify(event);
-    // Publish to tenant-scoped stream (ai:events:{tenantId})
-    redis.xadd(`${TENANT_STREAM_PREFIX}:${tenantId}`, '*', 'event', serialized).catch(() => { /* non-fatal */ });
-    // Publish to aggregate global stream (ai:events:global) for platform analytics
-    redis.xadd(GLOBAL_STREAM_KEY, '*', 'event', serialized).catch(() => { /* non-fatal */ });
-    // Legacy stream — backward compat with any existing consumers
-    redis.xadd(STREAM_KEY, '*', 'event', serialized).catch(() => { /* non-fatal */ });
+    publishTasks.push(
+      // Publish to tenant-scoped stream (ai:events:{tenantId})
+      redis.xadd(`${TENANT_STREAM_PREFIX}:${tenantId}`, '*', 'event', serialized),
+      // Publish to aggregate global stream (ai:events:global) for platform analytics
+      redis.xadd(GLOBAL_STREAM_KEY, '*', 'event', serialized),
+      // Legacy stream — backward compat with any existing consumers
+      redis.xadd(STREAM_KEY, '*', 'event', serialized),
+    );
   }
+
+  void Promise.allSettled(publishTasks).then((results) => {
+    results.forEach((result, index) => {
+      if (result.status === 'rejected') {
+        console.error('[CCPR] Event publish step failed', {
+          eventId: event.id,
+          eventType: event.type,
+          domainId: event.domainId,
+          tenantId: event.tenantId,
+          stepIndex: index,
+          reason: result.reason instanceof Error ? result.reason.message : String(result.reason),
+        });
+      }
+    });
+  });
 }
 
 async function persistEventRecord(event: CCPREvent): Promise<void> {
@@ -258,6 +281,7 @@ async function persistEventRecord(event: CCPREvent): Promise<void> {
 export async function getDomainState(
   domainId: string,
   userId: string,
+  tenantId: string = userId,
 ): Promise<DomainStateRecord | null> {
   try {
     await ensureTablesReady();
@@ -267,9 +291,9 @@ export async function getDomainState(
               last_citation_score, last_event_type, last_event_at,
               score_before_repair, score_after_repair, current_job_id, updated_at
        FROM ccpr_domain_states
-       WHERE domain_id = $1 AND user_id = $2
+       WHERE domain_id = $1 AND user_id = $2 AND tenant_id = $3
        LIMIT 1`,
-      [domainId, userId],
+      [domainId, userId, tenantId],
     );
     if (!rows.length) return null;
     const r = rows[0];

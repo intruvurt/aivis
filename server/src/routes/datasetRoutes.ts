@@ -33,13 +33,10 @@ const router = Router();
 const requireServiceKey = (req: Request, res: Response, next: NextFunction) => {
     const serviceKey = process.env.AIVIS_SERVICE_KEY;
     if (!serviceKey) {
-        if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
-            return res.status(503).json({
-                error: 'Dataset visibility service key is not configured',
-                code: 'SERVICE_KEY_NOT_CONFIGURED',
-            });
-        }
-        return next(); // local/dev fallback
+        return res.status(503).json({
+            error: 'Dataset visibility service key is not configured',
+            code: 'SERVICE_KEY_NOT_CONFIGURED',
+        });
     }
     const provided = req.headers['x-service-key'];
     if (!provided || provided !== serviceKey) {

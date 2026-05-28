@@ -1349,10 +1349,18 @@ const AnalyzePage: React.FC = () => {
       if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
         setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
-      const validResult = toValidAnalysisResultOrNull(data);
+      const resultUrl =
+        data.url?.trim() ||
+        data.analysis_integrity?.normalized_target_url?.trim() ||
+        '';
+      const hydratedData: AnalysisResponse = {
+        ...data,
+        url: resultUrl,
+      };
+      const validResult = toValidAnalysisResultOrNull(hydratedData);
       if (!validResult) {
         closeProgressStream();
-        throw new Error('Analysis completed, but response did not include a valid audited URL identity.');
+        throw new Error('Analysis completed, but response did not include a valid audited URL.');
       }
       setResult(validResult);
       setShowReplay(false);
@@ -1593,10 +1601,18 @@ const AnalyzePage: React.FC = () => {
       if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
         setActiveTimelineScanId(data.timeline_scan_id.trim());
       }
+      const resultUrl =
+        data.url?.trim() ||
+        data.analysis_integrity?.normalized_target_url?.trim() ||
+        normalizedUrl;
+      data = {
+        ...data,
+        url: resultUrl,
+      };
       const validResult = toValidAnalysisResultOrNull(data);
-      if (!validResult) {
+      if (!resultUrl || !validateUrl(resultUrl) || !validResult) {
         closeProgressStream();
-        throw new Error('Analysis completed, but response did not include a valid audited URL identity.');
+        throw new Error('Analysis completed, but response did not include a valid audited URL.');
       }
       setResult(validResult);
       setShowReplay(false);

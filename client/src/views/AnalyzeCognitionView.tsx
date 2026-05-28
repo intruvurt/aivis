@@ -826,6 +826,7 @@ function CognitionOverlay({
   timelineScanId,
   timelineEvents,
 }: CognitionOverlayProps) {
+  const hasResult = hasValidAnalysisResult(result);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [cognData, setCognData] = useState<CognitionData | null>(null);

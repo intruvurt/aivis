@@ -1758,6 +1758,35 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_query ON citation_ledger(query_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_source ON citation_ledger(source_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_cited ON citation_ledger(scan_id, cited)`,
+            // FIX ARTIFACTS (evidence-bound executable patches)
+            `CREATE TABLE IF NOT EXISTS fix_jobs (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              legacy_fix_id UUID REFERENCES v1_fixes(id) ON DELETE SET NULL,
+              issue_id UUID REFERENCES v1_issues(id) ON DELETE SET NULL,
+              cite_ledger_id UUID REFERENCES citation_ledger(id),
+              issue_fingerprint TEXT,
+              target_url TEXT,
+              status TEXT NOT NULL DEFAULT 'pending',
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_fix_jobs_issue ON fix_jobs(issue_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_fix_jobs_cite_ledger ON fix_jobs(cite_ledger_id)`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_fix_jobs_legacy_fix ON fix_jobs(legacy_fix_id) WHERE legacy_fix_id IS NOT NULL`,
+            `CREATE TABLE IF NOT EXISTS fix_artifacts (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              fix_job_id UUID NOT NULL REFERENCES fix_jobs(id),
+              issue_fingerprint TEXT NOT NULL,
+              cite_ledger_id UUID NOT NULL REFERENCES citation_ledger(id),
+              evidence_hash TEXT NOT NULL,
+              patch_type TEXT NOT NULL CHECK (patch_type IN ('content_addition','schema_markup','meta_update','redirect','canonical')),
+              patch_content TEXT NOT NULL,
+              target_url TEXT NOT NULL,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fix_job ON fix_artifacts(fix_job_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_cite_ledger ON fix_artifacts(cite_ledger_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fingerprint ON fix_artifacts(issue_fingerprint)`,
             // ENTITY MENTIONS (link layer — entity_id references existing entities table)
             `CREATE TABLE IF NOT EXISTS entity_mention_links (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -2068,6 +2097,14 @@ export async function runMigrations(): Promise<void> {
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
             `CREATE TRIGGER trg_block_cite_ledger_delete
              BEFORE DELETE ON cite_ledger
+             FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `DROP TRIGGER IF EXISTS trg_block_fix_artifacts_update ON fix_artifacts`,
+            `DROP TRIGGER IF EXISTS trg_block_fix_artifacts_delete ON fix_artifacts`,
+            `CREATE TRIGGER trg_block_fix_artifacts_update
+             BEFORE UPDATE ON fix_artifacts
+             FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `CREATE TRIGGER trg_block_fix_artifacts_delete
+             BEFORE DELETE ON fix_artifacts
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
             `CREATE TABLE IF NOT EXISTS audit_score_citation_refs (
               audit_id UUID NOT NULL REFERENCES audit_score_snapshots(audit_id) ON DELETE CASCADE,

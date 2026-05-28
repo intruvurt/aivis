@@ -1500,8 +1500,29 @@ const AnalyzePage: React.FC = () => {
             errorData?.error ||
               'Analysis timed out before completion. Please retry; a second pass is often faster.'
           );
-        if (response.status === 500)
-          throw new Error('Server error occurred. Please try again in a moment.');
+        if (response.status === 500) {
+          const requestTraceId =
+            typeof errorData?.request_id === 'string' && errorData.request_id.trim().length > 0
+              ? errorData.request_id.trim()
+              : requestId;
+          const backendCode =
+            typeof errorData?.code === 'string' && errorData.code.trim().length > 0
+              ? errorData.code.trim()
+              : null;
+          const backendMessage =
+            typeof errorData?.error === 'string' && errorData.error.trim().length > 0
+              ? errorData.error.trim()
+              : null;
+          const guidance =
+            backendCode === 'WORKSPACE_CONTEXT_ERROR'
+              ? 'Workspace context could not be resolved for this request. Please refresh and retry.'
+              : backendCode === 'USAGE_GATE_FAILED'
+                ? 'Usage metering check failed. Please retry in a moment.'
+                : 'Server error occurred. Please try again in a moment.';
+          const detail = backendMessage && backendMessage !== guidance ? ` ${backendMessage}` : '';
+          const codeSuffix = backendCode ? ` (${backendCode})` : '';
+          throw new Error(`${guidance}${detail}${codeSuffix} Trace ID: ${requestTraceId}.`);
+        }
         if (response.status === 503) {
           if (errorData?.error === 'audit_worker_unavailable') {
             throw new Error(

@@ -94,6 +94,7 @@ function extractBranches(commits: CommitNode[]): string[] {
  * hash takes priority over seq. Returns null only if commits is empty.
  */
 export function resolveCursor(cursor: Cursor, commits: CommitNode[]): CommitNode | null {
+  if (commits.length === 0) return null;
   if (cursor.hash) return commits.find(c => c.hash === cursor.hash) ?? null;
   return commits.find(c => c.seq === cursor.seq) ?? null;
 }
@@ -139,8 +140,17 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
   },
 
   setCursorSeq(seq) {
-    const commit = get().commits.find(c => c.seq === seq);
-    set({ cursor: commit ? { hash: commit.hash, seq } : { seq } });
+    const commits = get().commits;
+    if (commits.length === 0) {
+      set({ cursor: { seq: 0 } });
+      return;
+    }
+    const commit = commits.find(c => c.seq === seq) ?? commits[0];
+    if (!commit) {
+      set({ cursor: { seq: 0 } });
+      return;
+    }
+    set({ cursor: { hash: commit.hash, seq: commit.seq } });
   },
 
   stepForward() {

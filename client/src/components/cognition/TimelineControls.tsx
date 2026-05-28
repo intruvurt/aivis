@@ -28,7 +28,7 @@ const SCRUB_DEBOUNCE_MS = 16;
 export default function TimelineControls() {
   const scanId = useReplayStore((s) => s.scanId);
   const commits = useReplayStore((s) => s.commits);
-  const cursor = useReplayStore((s) => s.cursor);
+  const cursor = useReplayStore((s) => s.cursor ?? { seq: 0 });
   const maxSeq = useReplayStore((s) => s.maxSeq);
   const stepForward = useReplayStore((s) => s.stepForward);
   const stepBack = useReplayStore((s) => s.stepBack);
@@ -49,9 +49,10 @@ export default function TimelineControls() {
   const [hoverPreview, setHoverPreview] = useState<{ index: number; leftPct: number } | null>(null);
 
   // Derived values hoisted above any hook that references them in dep arrays — prevents TDZ
-  const currentIdx = commits.findIndex((c) => c.seq === cursor.seq);
+  const cursorSeq = Number.isFinite(cursor.seq) ? cursor.seq : 0;
+  const currentIdx = commits.findIndex((c) => c.seq === cursorSeq);
   const currentCommit = currentIdx >= 0 ? commits[currentIdx] : null;
-  const fillPct = maxSeq > 0 ? (cursor.seq / maxSeq) * 100 : 0;
+  const fillPct = maxSeq > 0 ? (cursorSeq / maxSeq) * 100 : 0;
 
   useEffect(() => {
     const el = trackWrapRef.current;
@@ -332,7 +333,7 @@ export default function TimelineControls() {
         <span className="tc-sep" aria-hidden="true">
           ·
         </span>
-        <span className="tc-meta-mono">#{cursor.seq}</span>
+        <span className="tc-meta-mono">#{cursorSeq}</span>
         <span className="tc-sep" aria-hidden="true">
           ·
         </span>

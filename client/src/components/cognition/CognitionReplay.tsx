@@ -30,7 +30,7 @@ import '../../styles/cognition-replay.css';
 // and set that as the replay point so the CausalityGraph shows matching state.
 
 export function useCursorSync() {
-  const cursor = useReplayStore((s) => s.cursor);
+  const cursor = useReplayStore((s) => s.cursor ?? { seq: 0 });
   const events = useDebugStore((s) => s.events);
   const setReplayIndex = useDebugStore((s) => s.setReplayIndex);
 
@@ -71,7 +71,7 @@ function CognitionTopBar({
   const scanId = useReplayStore((s) => s.scanId);
   const commits = useReplayStore((s) => s.commits);
   const allBranches = useReplayStore((s) => s.allBranches);
-  const cursor = useReplayStore((s) => s.cursor);
+  const cursor = useReplayStore((s) => s.cursor ?? { seq: 0 });
 
   // These counters are replay-graph artifacts derived from scan events,
   // not source-control commits/branches.
@@ -162,7 +162,7 @@ export default function CognitionReplay({
   topBarLabel,
   targetUrl,
 }: CognitionReplayProps) {
-  const cursor = useReplayStore((s) => s.cursor);
+  const cursor = useReplayStore((s) => s.cursor ?? { seq: 0 });
 
   // Wire replayStore → debugStore automatically when graphSlot is provided
   useCursorSync();

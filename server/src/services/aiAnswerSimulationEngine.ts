@@ -293,7 +293,7 @@ async function simulateOneQuery(
     query: string,
     primaryEntity: string,
     aliases: string[],
-    providers: ProviderRef[],
+    providers: AiProviderConfig[],
     apiKey: string,
 ): Promise<QuerySimulationResult> {
     const results = await Promise.all(

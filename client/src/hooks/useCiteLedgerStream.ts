@@ -173,9 +173,14 @@ export function useCiteLedgerStream(auditId: string | null) {
 
         addFix({
           id: String(fix.id),
+          fixArtifactId: typeof fix.fixArtifactId === 'string' ? fix.fixArtifactId : undefined,
+          issueFingerprint: typeof fix.issueFingerprint === 'string' ? fix.issueFingerprint : undefined,
           citeRefs: fix.citeRefs,
-          patch: String(fix.patch || ''),
-          targetPath: String(fix.targetPath || ''),
+          patchType: typeof fix.patchType === 'string' ? fix.patchType : undefined,
+          patch: String(fix.patchContent || fix.patch || ''),
+          patchContent: typeof fix.patchContent === 'string' ? fix.patchContent : undefined,
+          targetPath: String(fix.targetPath || fix.targetUrl || ''),
+          targetUrl: typeof fix.targetUrl === 'string' ? fix.targetUrl : undefined,
           prUrl: typeof fix.prUrl === 'string' ? fix.prUrl : undefined,
         });
 

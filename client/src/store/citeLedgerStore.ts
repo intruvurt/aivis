@@ -54,8 +54,13 @@ export interface UIState {
   fixes: Array<{
     id: string;
     citeRefs: string[]; // cite hashes
+    fixArtifactId?: string;
+    issueFingerprint?: string;
+    patchType?: 'content_addition' | 'schema_markup' | 'meta_update' | 'redirect' | 'canonical';
     patch: string; // actual code/config change
+    patchContent?: string;
     targetPath: string;
+    targetUrl?: string;
     appliedAt?: number; // timestamp when applied
     prUrl?: string; // GitHub PR if automation ran
   }>;

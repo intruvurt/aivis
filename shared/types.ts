@@ -3931,7 +3931,7 @@ export type ScanEvent =
   | { type: 'ENTITY_EXTRACTED'; entity: EntityRef }
   | { type: 'INTERPRETATION'; message: string; cite_ids: string[] }
   | { type: 'issue:add'; issue: { id: string; fingerprint: string; citeRefs: string[]; severity: 'critical' | 'high' | 'medium' | 'low'; category: string } }
-  | { type: 'fix:add'; fix: { id: string; citeRefs: string[]; patch: string; targetPath: string; prUrl?: string } }
+  | { type: 'fix:add'; fix: { id: string; fixArtifactId: string; issueFingerprint: string; citeRefs: string[]; patchType: 'content_addition' | 'schema_markup' | 'meta_update' | 'redirect' | 'canonical'; patchContent: string; targetUrl: string; prUrl?: string } }
   | { type: 'SCORE_UPDATED'; layer: 'crawl' | 'semantic' | 'authority' | 'interpretation'; value: number }
   | {
     type: 'score:update';

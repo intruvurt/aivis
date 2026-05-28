@@ -1116,17 +1116,19 @@ export async function handleAssistantMessage(req: Request, res: Response) {
         });
       } catch (taskErr: any) {
         if (taskErr.message?.includes('Daily task limit')) {
-          return res.json({
-            success: true,
-            reply: `You've reached your daily task limit for ${TIER_DISPLAY[tier]}. Upgrade at [Pricing](/pricing) for more agent tasks!`,
+          return res.status(429).json({
+            success: false,
+            error: `Daily task limit reached for ${TIER_DISPLAY[tier]}.`,
+            code: 'TASK_LIMIT_REACHED',
             action: { type: 'task_limit_reached' },
             usage: { used: usage.used, limit: usage.limit },
           });
         }
         console.error('[Assistant] Task creation failed:', taskErr.message);
-        return res.json({
-          success: true,
-          reply: `I tried to ${detectedAction.description.toLowerCase()} but something went wrong. Please try again or visit [Help Center](/help).`,
+        return res.status(500).json({
+          success: false,
+          error: 'Task creation failed',
+          code: 'TASK_CREATION_FAILED',
           usage: { used: usage.used, limit: usage.limit },
         });
       }
@@ -1177,9 +1179,10 @@ export async function handleAssistantMessage(req: Request, res: Response) {
           }
         } catch (err: any) {
           console.error('[Assistant] Ticket creation from chat failed:', err.message);
-          return res.json({
-            success: true,
-            reply: `I couldn't create the ticket right now. You can open one manually via the **Create Ticket** button below, or visit [Help Center](/help).`,
+          return res.status(500).json({
+            success: false,
+            error: 'Ticket creation failed',
+            code: 'TICKET_CREATION_FAILED',
             usage: { used: usage.used, limit: usage.limit },
           });
         }

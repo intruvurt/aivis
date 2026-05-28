@@ -188,7 +188,8 @@ router.post('/brain/events', async (req: Request, res: Response) => {
       metadata: req.body?.metadata && typeof req.body.metadata === 'object' ? req.body.metadata : {},
     });
   } catch (err: any) {
-    console.warn('[Growth Brain] event ingest failed:', err?.message || err);
+    console.error('[Growth Brain] event ingest failed:', err?.message || err);
+    throw err;
   }
 
   return res.status(202).json({ success: true });
@@ -202,18 +203,8 @@ router.get('/brain/summary', async (req: Request, res: Response) => {
     const summary = await getGrowthRevenueSummary(userId, days, workspaceId || undefined);
     return res.json({ success: true, ...summary });
   } catch (err: any) {
-    console.warn('[Growth Brain] summary fetch failed:', err?.message || err);
-    return res.json({
-      success: true,
-      windowDays: Math.max(1, Math.min(Number(days || 30), 120)),
-      totals: {
-        auditStarts: 0,
-        auditCompletions: 0,
-        upgrades: 0,
-        scorefixPurchases: 0,
-      },
-      bySource: [],
-    });
+    console.error('[Growth Brain] summary fetch failed:', err?.message || err);
+    throw err;
   }
 });
 

@@ -725,22 +725,16 @@ router.put('/settings', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'No valid settings provided' });
   }
 
-  try {
-    await pool.query(
-      `INSERT INTO user_settings (user_id, aloe_settings, updated_at)
-       VALUES ($1, $2::jsonb, NOW())
-       ON CONFLICT (user_id) DO UPDATE
-         SET aloe_settings = user_settings.aloe_settings || $2::jsonb,
-             updated_at    = NOW()`,
-      [uid, JSON.stringify(patch)],
-    );
+  await pool.query(
+    `INSERT INTO user_settings (user_id, aloe_settings, updated_at)
+     VALUES ($1, $2::jsonb, NOW())
+     ON CONFLICT (user_id) DO UPDATE
+       SET aloe_settings = user_settings.aloe_settings || $2::jsonb,
+           updated_at    = NOW()`,
+    [uid, JSON.stringify(patch)],
+  );
 
-    return res.json({ success: true, updated: patch });
-  } catch (err: any) {
-    console.error('[ALOE /settings PUT]', err?.message);
-    // Non-fatal — table might not exist, return the patch as-if saved
-    return res.json({ success: true, updated: patch, persisted: false });
-  }
+  return res.json({ success: true, updated: patch, persisted: true });
 });
 
 /* ─── GET /api/aloe/edge-injection ──────────────────────────────── */

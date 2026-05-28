@@ -376,6 +376,7 @@ import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.
 import { startCitationWorker } from "./workers/citationWorker.js";
 import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
+import { getQueueObservabilitySnapshot } from "./services/queueObservability.js";
 import { bootstrapInfrastructureOrchestrator } from "./services/infrastructureOrchestrator.js";
 import { startScheduler } from "./services/scheduler.js";
 import { startSelfHealingLoop } from "./services/selfHealingService.js";
@@ -652,6 +653,42 @@ app.get("/api/health/analyze", async (_req: Request, res: Response) => {
     workerRole: workerStatus.role,
     strictProductionMode: workerStatus.strictProductionMode,
     timestamp: new Date().toISOString(),
+  });
+});
+
+app.get("/api/health/workers", async (_req: Request, res: Response) => {
+  const workerStatus = buildAuditWorkerRuntimeStatus();
+  const queueObs = getQueueObservabilitySnapshot();
+  const redis = getRedis();
+  const queueDepth = queueObs.depth
+    .filter((item) => item.queueName === "audit-queue")
+    .reduce((sum, item) => sum + item.waiting + item.active + item.delayed, 0);
+  const stuckScans = queueObs.depth
+    .filter((item) => item.queueName === "audit-queue")
+    .reduce((sum, item) => sum + item.failed, 0);
+  const remoteAuditWorkerConnected = hasHealthyAuditWorkerHeartbeat();
+  const queueCoreWorkersEnabled =
+    workerStatus.queueWorkersExpectedHere || remoteAuditWorkerConnected;
+  const auditWorker = workerStatus.queueWorkersExpectedHere
+    ? (workerStatus.redisAvailable ? "connected" : "unhealthy")
+    : (remoteAuditWorkerConnected ? "connected" : "missing");
+
+  return res.status(200).json({
+    ok: Boolean(redis),
+    apiRole: workerStatus.role,
+    queueCoreWorkers: queueCoreWorkersEnabled ? "enabled" : "disabled",
+    auditWorker,
+    fixWorker:
+      workerStatus.role === "fix" || workerStatus.role === "all"
+        ? "enabled"
+        : "disabled",
+    prWorker:
+      workerStatus.role === "fix" || workerStatus.role === "all"
+        ? "enabled"
+        : "disabled",
+    redis: redis ? "ok" : "unavailable",
+    queueDepth,
+    stuckScans,
   });
 });
 app.get("/health", (_req: Request, res: Response) => {
@@ -1098,6 +1135,20 @@ function buildAuditWorkerRuntimeStatus() {
           : "unavailable"
         : "skipped",
   } as const;
+}
+
+function hasHealthyAuditWorkerHeartbeat(): boolean {
+  const snapshot = getQueueObservabilitySnapshot();
+  const nowMs = Date.now();
+  const heartbeatWindowMs = Math.max(
+    15_000,
+    Number(process.env.AUDIT_WORKER_HEARTBEAT_WINDOW_MS || 90_000),
+  );
+  return snapshot.queues.some((queue) => {
+    if (queue.queueName !== "audit-queue") return false;
+    const heartbeatMs = Date.parse(String(queue.heartbeatAt || ""));
+    return Number.isFinite(heartbeatMs) && nowMs - heartbeatMs <= heartbeatWindowMs;
+  });
 }
 
 // Periodic cleanup of expired inflight locks (prevents memory leak from abandoned requests)
@@ -14580,6 +14631,8 @@ app.post(
           request_id: requestId,
           session_id: queuedSession.id,
           job_id: String(jobId),
+          jobId: String(jobId),
+          queueName: "audit-queue",
           message: "Scan accepted and queued for background execution.",
           stream: {
             session_timeline: streamUrl,

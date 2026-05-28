@@ -64,7 +64,7 @@ router.post('/page-snapshot', authRequired, async (req, res) => {
     h1Count: z.number().int().min(0).max(1000).optional(),
     schemaCount: z.number().int().min(0).max(1000).optional(),
     linkCount: z.number().int().min(0).max(20000).optional(),
-    payload: z.record(z.any()).optional(),
+    payload: z.record(z.string(), z.any()).optional(),
   }).safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ success: false, error: 'invalid_payload' });
   const safeUrl = sanitizeInput(parsed.data.url, 500);

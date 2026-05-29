@@ -2730,6 +2730,49 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 034: per-audit execution trace (queryable) ──
+        // Immutable, append-only stage trace for every audit job, so blank or
+        // degraded audits can be reconstructed and queried (where did the
+        // pipeline collapse, with byte/evidence/citation counts + reasons).
+        {
+          const inc034: string[] = [
+            `CREATE TABLE IF NOT EXISTS audit_execution_trace (
+               id BIGSERIAL PRIMARY KEY,
+               trace_id TEXT,
+               job_id TEXT,
+               url TEXT,
+               stage VARCHAR(48) NOT NULL,
+               elapsed_ms INTEGER,
+               fields JSONB NOT NULL DEFAULT '{}'::jsonb,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_aet_trace ON audit_execution_trace(trace_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_aet_job ON audit_execution_trace(job_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_aet_stage_created ON audit_execution_trace(stage, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_aet_created ON audit_execution_trace(created_at DESC)`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc034Hash = computePatchHash(inc034);
+          const inc034Applied = await isPatchVersionApplied(client, inc034Hash);
+          if (inc034Applied) {
+            console.log(`[DB] Incremental patch 034 skipped — already applied`);
+          } else {
+            let ok034 = 0;
+            let fail034 = 0;
+            for (const stmt of inc034) {
+              try {
+                await client.query(stmt);
+                ok034++;
+              } catch (stmtErr: any) {
+                fail034++;
+                console.warn(`[DB] Inc034 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc034Hash);
+            console.log(`[DB] Incremental patch 034 complete: ${ok034} applied, ${fail034} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

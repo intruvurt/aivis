@@ -22297,7 +22297,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             prompt,
             apiKey,
             endpoint: provider.endpoint,
-            opts: { max_tokens: 5000, timeoutMs: 30_000 },
+            // Respect the AI_CALL_TIMEOUT_MS env lever so the timeout can be
+            // tuned without a code change (default 30s).
+            opts: { max_tokens: 5000, timeoutMs: Math.max(5_000, Number(process.env.AI_CALL_TIMEOUT_MS || 30_000)) },
           });
 
           if (!currentResult) {

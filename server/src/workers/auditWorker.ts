@@ -17,6 +17,8 @@ import {
   requeueAuditJob,
   updateAuditJobProgress,
   recoverStuckAuditJobs,
+  drainAuditThroughput,
+  getAuditQueueDepth,
 } from '../infra/queues/auditQueue.js';
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
@@ -159,6 +161,7 @@ const SOCIAL_PATHS = [
 ];
 let workerInterval: ReturnType<typeof setInterval> | null = null;
 let recoveryInterval: ReturnType<typeof setInterval> | null = null;
+let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 let active = 0;
 
 const AUDIT_MODELS = auditModelChain.slice(0, 3);
@@ -1059,6 +1062,26 @@ async function runSingleJob() {
   const startedAt = new Date().getTime();
   let evidence: ReturnType<typeof extractEvidenceFromScrapedData> | null = null;
 
+  // Immutable per-audit execution trace. One structured line per pipeline stage
+  // with byte/evidence/citation counts + failure/fallback/suppression reasons,
+  // so a blank or degraded audit shows exactly where determinism collapsed.
+  const auditTrace = (stage: string, fields: Record<string, unknown> = {}): void => {
+    const elapsedMs = new Date().getTime() - startedAt;
+    console.log(
+      '[audit-trace]',
+      JSON.stringify({ stage, traceId, jobId: String(job.id), url: job.payload.url, elapsedMs, ...fields }),
+    );
+    // Append to the queryable execution-trace table. Fire-and-forget and
+    // non-fatal — observability must never block or fail the audit pipeline.
+    void getPool()
+      .query(
+        `INSERT INTO audit_execution_trace (trace_id, job_id, url, stage, elapsed_ms, fields)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+        [traceId, String(job.id), job.payload.url, stage, elapsedMs, JSON.stringify(fields)],
+      )
+      .catch(() => undefined);
+  };
+
   try {
     console.log(`[audit-worker] trace=${traceId} starting job ${job.id} for ${job.payload.url}`);
     trackEvent(
@@ -1230,14 +1253,32 @@ async function runSingleJob() {
     // report that propagates as a blank audit to the UI.
     {
       const sd: any = scraped?.data || {};
+      const htmlLen = String(sd.html || '').length;
       const bodyLen = String(sd.body || '').trim().length;
       const wordCount = Number(sd.wordCount || 0);
       const schemaItemCount = Array.isArray(sd.structuredData?.items)
         ? sd.structuredData.items.length
         : 0;
+      const headingCount =
+        (sd.headings?.h1?.length || 0) + (sd.headings?.h2?.length || 0) + (sd.headings?.h3?.length || 0);
+      auditTrace('SCRAPE_COMPLETED', {
+        htmlBytes: htmlLen,
+        textBytes: bodyLen,
+        wordCount,
+        schemaItems: schemaItemCount,
+        headings: headingCount,
+        title: String(sd.title || '').slice(0, 80),
+      });
       const hasUsableContent =
         wordCount >= 20 || bodyLen >= 120 || schemaItemCount > 0;
       if (!hasUsableContent) {
+        auditTrace('AUDIT_ABORT', {
+          reason: 'no_extractable_content',
+          htmlBytes: htmlLen,
+          textBytes: bodyLen,
+          wordCount,
+          schemaItems: schemaItemCount,
+        });
         throw new Error(
           `No extractable content from ${job.payload.url}. The page may block crawlers, render only client-side without server HTML, or return an error — so no evidence-backed audit can be produced. Confirm the page is publicly reachable and try again.`
         );
@@ -1277,6 +1318,11 @@ async function runSingleJob() {
     try {
       // 1. Extract evidence from scraped data
       evidence = extractEvidenceFromScrapedData(auditRunId, scraped);
+      auditTrace('EXTRACTION_COMPLETED', {
+        evidenceItems: evidence.items.length,
+        presentItems: evidence.items.filter((i) => i.status === 'present').length,
+        contradictions: evidence.contradictions.length,
+      });
 
       // ── Stream cite:add for each extracted evidence item (capped) ──
       emitTimeline({ type: 'scan:progress', step: 'extract', percent: 48, stage: 'chunking', timestamp: new Date().getTime() });
@@ -1314,6 +1360,12 @@ async function runSingleJob() {
       // 3. Compute visibility score from rule results
       const scoreSnapshot = computeScore(ruleResults, evidence.items, evidence.contradictions.length);
       finalScore = Math.round(scoreSnapshot.finalScore);
+      auditTrace('SCORE_COMPUTED', {
+        finalScore,
+        scoreCap: scoreSnapshot.scoreCap ?? null,
+        hardBlockers: scoreSnapshot.hardBlockerCount,
+        ruleCount: ruleResults.length,
+      });
 
       // ── Stream score:update per layer, cite-backed by evidence IDs ──
       {
@@ -1910,6 +1962,14 @@ async function runSingleJob() {
       domain: scraped.url,
       score: finalScore,
     });
+    auditTrace('AUDIT_PERSISTED', {
+      finalScore,
+      success: (finalResult as Record<string, unknown>).success !== false,
+      evidenceCount: (finalResult as Record<string, unknown>).evidence_count ?? evidence?.items?.length ?? 0,
+      bragFindings: (finalResult as Record<string, unknown>).brag_findings_count ?? 0,
+      answerPresence: (finalResult as Record<string, unknown>).answer_presence_status ?? 'n/a',
+      runtimeMs: new Date().getTime() - startedAt,
+    });
     console.log(`[audit-worker] trace=${traceId} completed job ${job.id} score=${finalScore}`);
 
     if (workerClaimed) {
@@ -1926,6 +1986,10 @@ async function runSingleJob() {
       });
     }
   } catch (err: any) {
+    auditTrace('AUDIT_ABORT', {
+      reason: String(err?.message || err || 'unknown').slice(0, 300),
+      evidenceCount: evidence?.items?.length ?? 0,
+    });
     console.error(`[audit-worker] trace=${traceId} failed job ${job.id}: ${err?.message || err}`);
     trackEvent(
       'audit_failed',
@@ -1983,5 +2047,42 @@ export function startAuditWorkerLoop() {
         console.error('[AuditWorker] Stuck-job recovery failed:', err?.message || err);
       });
     }, recoveryEveryMs);
+  }
+
+  // ── Per-minute throughput heartbeat ──
+  // Proves the worker is actually consuming, not just registered. Emits
+  // claimed/completed/failed counts, avg execution time, and live queue depth.
+  // Also prunes the execution-trace table to a bounded retention window.
+  if (!heartbeatInterval) {
+    const traceRetentionDays = Math.max(1, Number(process.env.AUDIT_TRACE_RETENTION_DAYS || 7));
+    heartbeatInterval = setInterval(() => {
+      void (async () => {
+        try {
+          const t = drainAuditThroughput();
+          const queueDepth = await getAuditQueueDepth();
+          console.log(
+            '[AuditHeartbeat]',
+            JSON.stringify({
+              claimedPerMin: t.claimed,
+              completedPerMin: t.completed,
+              failedPerMin: t.failed,
+              avgExecutionMs: t.avgExecutionMs,
+              queueDepth,
+              activeInFlight: active,
+            }),
+          );
+          // Bounded retention for the trace table (cheap with the created_at index).
+          await getPool()
+            .query(
+              `DELETE FROM audit_execution_trace WHERE created_at < NOW() - ($1 || ' days')::interval`,
+              [String(traceRetentionDays)],
+            )
+            .catch(() => undefined);
+        } catch (err: any) {
+          console.warn('[AuditHeartbeat] failed (non-fatal):', err?.message || err);
+        }
+      })();
+    }, 60_000);
+    heartbeatInterval.unref?.();
   }
 }

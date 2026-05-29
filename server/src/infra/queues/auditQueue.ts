@@ -138,6 +138,46 @@ const AUDIT_MAX_ATTEMPTS = Math.max(1, Number(process.env.AUDIT_QUEUE_MAX_ATTEMP
 const AUDIT_RETRY_BASE_MS = Math.max(250, Number(process.env.AUDIT_QUEUE_RETRY_BASE_MS || 1000));
 const AUDIT_RETRY_MAX_MS = Math.max(5000, Number(process.env.AUDIT_QUEUE_RETRY_MAX_MS || 5 * 60 * 1000));
 
+// ── Throughput counters (drained by the worker heartbeat) ──
+const throughput = { claimed: 0, completed: 0, failed: 0, execMsTotal: 0, execCount: 0 };
+
+/** Returns a throughput snapshot since the last drain and resets the counters. */
+export function drainAuditThroughput(): {
+  claimed: number;
+  completed: number;
+  failed: number;
+  avgExecutionMs: number;
+} {
+  const avgExecutionMs = throughput.execCount > 0 ? Math.round(throughput.execMsTotal / throughput.execCount) : 0;
+  const snapshot = {
+    claimed: throughput.claimed,
+    completed: throughput.completed,
+    failed: throughput.failed,
+    avgExecutionMs,
+  };
+  throughput.claimed = 0;
+  throughput.completed = 0;
+  throughput.failed = 0;
+  throughput.execMsTotal = 0;
+  throughput.execCount = 0;
+  return snapshot;
+}
+
+/** Current pending depth across both priority queues. */
+export async function getAuditQueueDepth(): Promise<number> {
+  try {
+    const r = getRedis();
+    if (!r) return -1;
+    const [high, normal] = await Promise.all([
+      r.llen(HIGH_PRIORITY_QUEUE_KEY),
+      r.llen(NORMAL_PRIORITY_QUEUE_KEY),
+    ]);
+    return Number(high || 0) + Number(normal || 0);
+  } catch {
+    return -1;
+  }
+}
+
 function exponentialBackoffMs(attempt: number): number {
   const boundedAttempt = Math.max(1, attempt);
   return Math.min(AUDIT_RETRY_MAX_MS, AUDIT_RETRY_BASE_MS * Math.pow(2, boundedAttempt - 1));
@@ -176,12 +216,25 @@ export async function enqueueAuditJob(data: AuditQueueJobData): Promise<string> 
   };
   await persistJob(job);
   await scheduleJob(job);
+  console.log(
+    '[AuditEnqueue]',
+    JSON.stringify({
+      auditId: id,
+      traceId: payload.traceId,
+      queue: data.priority === 'high' ? HIGH_PRIORITY_QUEUE_KEY : NORMAL_PRIORITY_QUEUE_KEY,
+      url: payload.url,
+      userId: payload.userId,
+      payloadBytes: JSON.stringify(payload).length,
+    }),
+  );
   return id;
 }
 
 export async function claimNextAuditJob(): Promise<StoredJob | null> {
-  const id = (await redis().lpop(HIGH_PRIORITY_QUEUE_KEY)) ?? (await redis().lpop(NORMAL_PRIORITY_QUEUE_KEY));
+  const fromHigh = await redis().lpop(HIGH_PRIORITY_QUEUE_KEY);
+  const id = fromHigh ?? (await redis().lpop(NORMAL_PRIORITY_QUEUE_KEY));
   if (!id) return null;
+  const claimQueue = fromHigh ? HIGH_PRIORITY_QUEUE_KEY : NORMAL_PRIORITY_QUEUE_KEY;
   const raw = await redis().get(JOB_KEY(id));
   if (!raw) return null;
   const job = JSON.parse(raw) as StoredJob;
@@ -203,6 +256,18 @@ export async function claimNextAuditJob(): Promise<StoredJob | null> {
   job.workerId = process.env.WORKER_ID || `pid:${process.pid}`;
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
+  throughput.claimed += 1;
+  console.log(
+    '[AuditClaimed]',
+    JSON.stringify({
+      auditId: job.id,
+      traceId: job.payload?.traceId,
+      workerId: job.workerId,
+      queue: claimQueue,
+      url: job.payload?.url,
+      attempt: job.attempts,
+    }),
+  );
   return job;
 }
 
@@ -257,6 +322,25 @@ export async function completeAuditJob(id: string, result: unknown) {
   job.workerId = undefined;
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
+  const r = (result || {}) as Record<string, unknown>;
+  throughput.completed += 1;
+  const rtMs = Number(r.runtimeMs);
+  if (Number.isFinite(rtMs) && rtMs > 0) {
+    throughput.execMsTotal += rtMs;
+    throughput.execCount += 1;
+  }
+  console.log(
+    '[AuditComplete]',
+    JSON.stringify({
+      auditId: id,
+      traceId: job.payload?.traceId,
+      url: job.payload?.url,
+      success: r.success,
+      reused: r.reused,
+      score: r.score,
+      runtimeMs: r.runtimeMs,
+    }),
+  );
 }
 
 export async function failAuditJob(
@@ -300,10 +384,24 @@ export async function failAuditJob(
   }
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
+  throughput.failed += 1;
 
   if (job.state === 'dead') {
     console.error(
       `[JobDead] queue=audit job=${job.id} attempts=${nextAttempt}/${maxAttempts} reason=${String(error || 'unknown').slice(0, 220)}`,
+    );
+  } else {
+    console.warn(
+      '[AuditFailed]',
+      JSON.stringify({
+        auditId: id,
+        traceId: job.payload?.traceId,
+        url: job.payload?.url,
+        retriable,
+        attempt: nextAttempt,
+        maxAttempts,
+        reason: String(error || 'unknown').slice(0, 220),
+      }),
     );
   }
 }

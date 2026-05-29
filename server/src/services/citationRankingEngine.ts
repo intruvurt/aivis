@@ -30,7 +30,8 @@ const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
   'openai/gpt-5-mini': 'GPT-5 Mini',
   'openai/gpt-4.1': 'GPT-4.1',
   'openai/gpt-4.1-mini': 'GPT-4.1 Mini',
-  'x-ai/grok-4.1-fast': 'Grok 4.1 Fast',
+  'x-ai/grok-4.3': 'Grok 4.3',
+  'x-ai/grok-4.1-fast': 'Grok 4.1 Fast',  // deprecated — kept for cache hits
   'x-ai/grok-3': 'Grok 3',
   'x-ai/grok-3-mini': 'Grok 3 Mini',
   'google/gemini-2.5-flash': 'Gemini 2.5 Flash',
@@ -76,7 +77,7 @@ const RANKING_MODEL_CHAIN: Array<{ model: string; role: ModelRole }> = [
   { model: 'anthropic/claude-haiku-4.5', role: 'fallback' },
   { model: 'deepseek/deepseek-v3.2', role: 'fallback' },
   { model: 'google/gemini-2.5-flash', role: 'fallback' },
-  { model: 'x-ai/grok-4.1-fast', role: 'fallback' },
+  { model: 'x-ai/grok-4.3', role: 'fallback' },
   { model: 'meta-llama/llama-3.3-70b-instruct', role: 'fallback' },
   { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'fallback' },
 ];

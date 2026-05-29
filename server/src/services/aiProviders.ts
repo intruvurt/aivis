@@ -57,7 +57,7 @@ export function normalizeAiProvider(input: AiProviderInput): AiProviderConfig {
     const [providerPrefix, ...modelParts] = input.split("/");
 
     // Bare provider/model strings in this codebase are OpenRouter model IDs
-    // (for example `anthropic/claude-sonnet-4.6`, `x-ai/grok-4.1-fast`,
+    // (for example `anthropic/claude-sonnet-4.6`, `x-ai/grok-4.3`,
     // or `openai/gpt-5-nano`). Treat those prefixes as model namespaces, not
     // native providers. Native calls must pass an explicit AiProviderConfig.
     if (OPENROUTER_MODEL_PREFIXES.has(providerPrefix)) {
@@ -131,20 +131,22 @@ export type AiProvider = AiProviderConfig;
 
 // ── Paid model providers - ordered by cost-effectiveness ──
 // Used as fallback chain for all paid tiers.
-// Updated 2026-05-28: use concrete OpenRouter model IDs for audit execution.
+// Updated 2026-05-29: grok-4.1-fast deprecated by xAI → switched to grok-4.3.
+// claude-sonnet-4.6 and gpt-5-nano are confirmed valid OpenRouter slugs (verified
+// against the live model list); timeouts earlier were transient load issues.
 // OpenRouter's auto-latest router requires a leading `~`; the bare
 // `anthropic/claude-sonnet-latest` slug returns a 400 invalid-model error.
 // Keep the runtime default pinned so scan outputs remain reproducible.
 export const aiModels = {
   primary: "anthropic/claude-sonnet-4.6",
-  grok: "x-ai/grok-4.1-fast",
+  grok: "x-ai/grok-4.3",
   fallback: "openai/gpt-5-nano",
   observer: "google/gemini-2.5-flash",
 } as const;
 
 export const modelWeights = {
   "anthropic/claude-sonnet-4.6": 1.00,
-  "x-ai/grok-4.1-fast": 0.92,
+  "x-ai/grok-4.3": 0.92,
   "openai/gpt-5-nano": 0.75,
   "google/gemini-2.5-flash": 0.68,
 } as const;

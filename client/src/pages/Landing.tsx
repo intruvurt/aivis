@@ -215,7 +215,7 @@ const PRICING = [
       'Priority fix packs',
     ],
     misses: ['Triple-Check consensus'],
-    cta: 'Get Alignment',
+    cta: 'Start Free Trial',
     plan: 'alignment',
     ghost: false,
   },
@@ -598,6 +598,7 @@ export default function Landing() {
     .p-cta{display:block;width:100%;padding:10px 14px;border-radius:var(--r-sm);font-family:var(--fd);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;border:none;text-decoration:none;transition:all .2s}
     .p-cta-p{background:var(--cyan);color:#05070f}.p-cta-p:hover{background:var(--cyan-light);box-shadow:0 4px 18px rgba(6,182,212,.3)}
     .p-cta-g{background:transparent;border:1px solid var(--border);color:var(--text-muted)}.p-cta-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
+    .p-trial-note{margin-top:8px;text-align:center;font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.01em}
 
     /* FAQ */
     .faq-list{max-width:740px;margin:44px auto 0;display:grid;gap:7px}
@@ -1266,6 +1267,9 @@ export default function Landing() {
                 >
                   {p.cta}
                 </Link>
+                {p.plan === 'alignment' && (
+                  <p className="p-trial-note">14 days free · then $49/mo · cancel anytime</p>
+                )}
               </div>
             ))}
           </div>

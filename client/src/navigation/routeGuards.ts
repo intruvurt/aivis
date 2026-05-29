@@ -1,0 +1,234 @@
+/**
+ * Route Guards
+ *
+ * Centralized navigation policy enforcement
+ *
+ * Provides:
+ * - Deterministic access gates
+ * - Auth boundaries
+ * - Workspace access control
+ * - Auditable auth boundaries
+ */
+
+import type { AuthState } from '../stores/authStore';
+import type { WorkspaceStore } from '../stores/workspaceStore';
+
+export interface GuardContext {
+  auth: AuthState;
+  workspace: any; // WorkspaceStore type
+}
+
+export interface GuardResult {
+  allowed: boolean;
+  reason?: string;
+  redirectTo?: string;
+}
+
+// Route guard configurations
+const publicRoutes = new Set([
+  '/',
+  '/auth',
+  '/login',
+  '/signup',
+  '/reset-password',
+  '/verify-email',
+  '/verify-license',
+  '/pricing',
+  '/about',
+  '/faq',
+  '/privacy',
+  '/terms',
+  '/disclosures',
+  '/payment-success',
+  '/payment-canceled',
+  '/tools',
+  '/tools/server-headers',
+  '/tools/schema-validator',
+  '/tools/robots-checker',
+  '/tools/content-extractability',
+  '/tools/language-checker',
+  '/tools/ai-files-generator',
+  '/tools/domain-rating',
+  '/comparison',
+  '/methodology',
+  '/whitepaper',
+  '/integrations',
+  '/competitive-landscape',
+]);
+
+const tierRestrictedRoutes: Record<string, string[]> = {
+  // Scorefix tier required
+  '/scorefix': ['scorefix'],
+  '/aloe': ['scorefix', 'agency'],
+  '/aloe/dashboard': ['scorefix', 'agency'],
+  '/aloe/gaps': ['scorefix', 'agency'],
+  '/aloe/auto-optimize': ['scorefix', 'agency'],
+  '/aloe/page-level': ['scorefix', 'agency'],
+
+  // Agency tier required
+  '/pipeline': ['agency', 'scorefix'],
+  '/dataset-studio': ['agency', 'scorefix'],
+  '/forensic-workbench': ['agency', 'scorefix'],
+
+  // Signal tier and above
+  '/brand-integrity': ['signal', 'agency', 'scorefix'],
+  '/niche-discovery': ['signal', 'agency', 'scorefix'],
+
+  // Alignment tier and above
+  '/analytics': ['alignment', 'signal', 'agency', 'scorefix'],
+  '/evidence': ['alignment', 'signal', 'agency', 'scorefix'],
+  '/competitors': ['alignment', 'signal', 'agency', 'scorefix'],
+
+  // Starter tier and above (authenticated)
+  '/dashboard': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
+  '/analyze': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
+  '/citations': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
+  '/reports': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
+};
+
+/**
+ * Check if route is publicly accessible
+ */
+function isPublicRoute(pathname: string): boolean {
+  // Exact match
+  if (publicRoutes.has(pathname)) return true;
+
+  // Pattern match for blog posts, guides, etc.
+  if (pathname.startsWith('/blog/')) return true;
+  if (pathname.startsWith('/guide/')) return true;
+  if (pathname.startsWith('/comparison/')) return true;
+  if (pathname.startsWith('/resources/')) return true;
+
+  return false;
+}
+
+/**
+ * Check if user has required tier for route
+ */
+function checkTierAccess(pathname: string, userTier?: string): boolean {
+  // Find matching tier restriction
+  for (const [route, allowedTiers] of Object.entries(tierRestrictedRoutes)) {
+    if (pathname === route || pathname.startsWith(route + '/')) {
+      if (!userTier) return false;
+      return allowedTiers.includes(userTier);
+    }
+  }
+
+  // No tier restriction found - allow if authenticated
+  return true;
+}
+
+/**
+ * Main guard check function
+ */
+export async function checkRouteGuards(
+  url: URL,
+  context: GuardContext
+): Promise<GuardResult> {
+  const pathname = url.pathname;
+
+  // Public routes - always allowed
+  if (isPublicRoute(pathname)) {
+    return { allowed: true };
+  }
+
+  // Check authentication
+  if (!context.auth.isAuthenticated) {
+    return {
+      allowed: false,
+      reason: 'authentication_required',
+      redirectTo: `/auth?redirect=${encodeURIComponent(url.href)}`,
+    };
+  }
+
+  // Check tier access
+  const userTier = context.auth.user?.tier || 'observer';
+  const hasTierAccess = checkTierAccess(pathname, userTier);
+
+  if (!hasTierAccess) {
+    return {
+      allowed: false,
+      reason: 'insufficient_tier',
+      redirectTo: '/pricing',
+    };
+  }
+
+  // Check workspace access for workspace-specific routes
+  if (pathname.startsWith('/workspace/')) {
+    const workspaceId = context.workspace.activeWorkspaceId;
+
+    if (!workspaceId) {
+      return {
+        allowed: false,
+        reason: 'workspace_required',
+        redirectTo: '/dashboard',
+      };
+    }
+
+    // Additional workspace permission checks could go here
+    // For example, checking if user has access to specific workspace
+  }
+
+  // Check email verification for sensitive routes
+  if (requiresVerification(pathname)) {
+    const isVerified = context.auth.user?.is_verified;
+    const graceActive = context.auth.user?.verification_grace_active;
+
+    if (!isVerified && !graceActive) {
+      return {
+        allowed: false,
+        reason: 'verification_required',
+        redirectTo: '/verify-email',
+      };
+    }
+  }
+
+  // All checks passed
+  return { allowed: true };
+}
+
+/**
+ * Check if route requires email verification
+ */
+function requiresVerification(pathname: string): boolean {
+  const verificationRequiredRoutes = [
+    '/billing',
+    '/settings/billing',
+    '/aloe',
+    '/scorefix',
+  ];
+
+  return verificationRequiredRoutes.some(
+    (route) => pathname === route || pathname.startsWith(route + '/')
+  );
+}
+
+/**
+ * Register custom guard
+ */
+const customGuards: Array<
+  (url: URL, context: GuardContext) => Promise<GuardResult> | GuardResult
+> = [];
+
+export function registerGuard(
+  guard: (url: URL, context: GuardContext) => Promise<GuardResult> | GuardResult
+): void {
+  customGuards.push(guard);
+}
+
+/**
+ * Run all custom guards
+ */
+export async function runCustomGuards(
+  url: URL,
+  context: GuardContext
+): Promise<GuardResult> {
+  for (const guard of customGuards) {
+    const result = await Promise.resolve(guard(url, context));
+    if (!result.allowed) {
+      return result;
+    }
+  }
+
+  return { allowed: true };
+}

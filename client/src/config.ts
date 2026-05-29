@@ -53,3 +53,6 @@ export const PUBLIC_APP_ORIGIN =
 
 export const STRIPE_PUBLISHABLE_KEY =
   (import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined) || "";
+
+export const OPENROUTE_SERVICE_KEY =
+  (import.meta.env.VITE_OPENROUTE_SERVICE_KEY as string | undefined) || "";

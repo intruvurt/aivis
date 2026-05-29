@@ -24,9 +24,14 @@ import { flushQueuedConsentWrites } from './lib/consentRetryQueue';
 import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener';
 import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker';
 import './lib/webmcp-registration.js';
+import { initializeNavigation } from './navigation';
 
 initClusterLinkTelemetryListener();
 applySettingsEagerly();
+
+// Initialize WHATWG Navigation API orchestration (progressive enhancement)
+// Falls back gracefully to React Router when unsupported
+initializeNavigation();
 
 function scheduleTelemetryBootstrap() {
   const run = () => {

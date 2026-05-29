@@ -34,6 +34,7 @@ import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
 import FeatureInstruction from '../components/FeatureInstruction';
 import ConversionCTA from '../components/ConversionCTA';
+import LiveAuditProgress from '../components/LiveAuditProgress';
 import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
 import { hasValidAnalysisResult } from '../utils/analysisResult';
 import PageQASection from '../components/PageQASection';
@@ -1942,8 +1943,29 @@ const AnalyzePage: React.FC = () => {
     setLocalOnboardingStep('scorefix');
   };
 
-  // ── Active scan → Cognition view ────────────────────────────────────────
-  if (loading || (!hasResult && showReplay)) {
+  // ── Active scan → live SSE progress overlay ─────────────────────────────
+  if (loading) {
+    return (
+      <LiveAuditProgress
+        step={effectiveReplayStep}
+        percent={animatedProgressPercent}
+        artifacts={progress.artifacts}
+        activeUrl={scannedUrl}
+        timelineCount={timelineEvents.length}
+        onCancel={() => {
+          try {
+            abortControllerRef.current?.abort();
+          } catch {
+            /* no-op */
+          }
+          handleResetToIdle();
+        }}
+      />
+    );
+  }
+
+  // ── Post-submit transitional / error → Cognition view ───────────────────
+  if (!hasResult && showReplay) {
     return (
       <Suspense
         fallback={

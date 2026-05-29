@@ -222,7 +222,7 @@ export default function AppShell() {
 
     return (
       <div
-        className={`aivis-theme-shell shell-${appTheme} min-h-screen bg-[var(--shell-bg)] text-[color:var(--text)]`}
+        className={`aivis-theme-shell shell-${appTheme} flex h-[100dvh] flex-col overflow-hidden bg-[var(--shell-bg)] text-[color:var(--text)]`}
       >
         {/* Skip-to-content — amber accent, dark text */}
         <a
@@ -301,7 +301,12 @@ export default function AppShell() {
 
         {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
 
-        <main id="main-content" role="main" aria-label="Scan workspace content">
+        <main
+          id="main-content"
+          role="main"
+          aria-label="Scan workspace content"
+          className="min-h-0 flex-1 overflow-y-auto"
+        >
           <OutletErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageLoadingIndicator />}>
               <Outlet />

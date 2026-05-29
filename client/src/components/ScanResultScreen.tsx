@@ -2312,7 +2312,7 @@ export default function ScanResultScreen({
   };
 
   return (
-    <div className="max-w-full overflow-x-clip space-y-4 pb-28">
+    <div className="max-w-full overflow-x-clip space-y-4 px-1 pb-4 pt-1">
       {onboardingHintVisible && (
         <div className="rounded-xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.24)]">
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
@@ -3427,8 +3427,8 @@ export default function ScanResultScreen({
       )}
       {/* End of technical sections */}
 
-      {/* ─── BOTTOM ACTION BAR (sticky) ─────────────────────────────────── */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[color:var(--border)] bg-[rgba(8,12,10,0.96)] backdrop-blur-md px-4 py-3">
+      {/* ─── BOTTOM ACTION BAR (sticky to scroll viewport) ──────────────── */}
+      <div className="sticky bottom-0 z-50 -mx-1 border-t border-[color:var(--border)] bg-[rgba(8,12,10,0.96)] backdrop-blur-md px-4 py-3 shadow-[0_-12px_28px_rgba(0,0,0,0.4)]">
         <div className="max-w-3xl mx-auto flex items-center gap-3 flex-wrap">
           {/* Primary: Re-scan */}
           <motion.button

@@ -2663,6 +2663,73 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 033: citation_ledger hash-integrity column repair ──
+        // CRITICAL: production databases initialized before the cite-ledger hash
+        // chain was added have a citation_ledger table WITHOUT evidence_hash /
+        // ledger_hash. CREATE TABLE IF NOT EXISTS never adds columns to an existing
+        // table, so the main schema patch's "UPDATE audit_score_citation_refs SET
+        // evidence_hash = cl.evidence_hash" failed with "column cl.evidence_hash does
+        // not exist". That breaks loadCanonicalScoreCiteRows() (SELECT evidence_hash),
+        // which throws inside persistScoreSnapshot(), degrading EVERY audit to a blank
+        // success:false / score:0 result. This patch restores the columns, backfills
+        // deterministic hashes, and re-runs the score->cite linkage.
+        {
+          const inc033: string[] = [
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS ledger_hash TEXT`,
+            // Deterministic backfill: sha256(raw_evidence | source_type | extracted_signal)
+            `UPDATE citation_ledger
+               SET evidence_hash = encode(
+                 digest(
+                   coalesce(raw_evidence, '') || '|' ||
+                   coalesce(source_type, '') || '|' ||
+                   coalesce(extracted_signal, ''),
+                   'sha256'
+                 ), 'hex')
+             WHERE evidence_hash IS NULL`,
+            // Chain anchor: sha256(evidence_hash | scan_id | id)
+            `UPDATE citation_ledger
+               SET ledger_hash = encode(
+                 digest(
+                   coalesce(evidence_hash, '') || '|' ||
+                   coalesce(scan_id::text, '') || '|' ||
+                   coalesce(id::text, ''),
+                   'sha256'
+                 ), 'hex')
+             WHERE ledger_hash IS NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_evidence_hash ON citation_ledger(evidence_hash)`,
+            // Re-run the score->cite linkage the main patch could not complete.
+            `UPDATE audit_score_citation_refs refs
+               SET cite_ledger_id = cl.id,
+                   evidence_hash = cl.evidence_hash
+              FROM audit_score_snapshots snap
+              JOIN scan_runs sr ON sr.id = snap.audit_id OR sr.audit_id = snap.audit_id
+              JOIN citation_ledger cl ON cl.scan_id = sr.id
+             WHERE refs.audit_id = snap.audit_id
+               AND refs.cite_ledger_id IS NULL`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc033Hash = computePatchHash(inc033);
+          const inc033Applied = await isPatchVersionApplied(client, inc033Hash);
+          if (inc033Applied) {
+            console.log(`[DB] Incremental patch 033 skipped — already applied`);
+          } else {
+            let ok033 = 0;
+            let fail033 = 0;
+            for (const stmt of inc033) {
+              try {
+                await client.query(stmt);
+                ok033++;
+              } catch (stmtErr: any) {
+                fail033++;
+                console.warn(`[DB] Inc033 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc033Hash);
+            console.log(`[DB] Incremental patch 033 complete: ${ok033} applied, ${fail033} skipped`);
+          }
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

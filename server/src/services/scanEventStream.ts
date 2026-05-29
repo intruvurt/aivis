@@ -90,6 +90,34 @@ export async function appendScanEvent(
   }
 }
 
+const memorySeqCounters = new Map<string, number>();
+
+/**
+ * Worker-safe emit: allocates a monotonic seq cross-process (Redis INCR) and
+ * appends the event to the scan stream. Use this from background workers that
+ * do not hold the in-memory auditProgress seq counter (which only exists in the
+ * HTTP process). Keyed by the scan/session id the client streams.
+ */
+export async function emitScanTimelineEvent(scanId: string, event: ScanEvent): Promise<void> {
+  if (!scanId) return;
+  const redis = getRedis();
+  let seq: number;
+  if (redis) {
+    try {
+      const seqKey = `scan:${scanId}:seq`;
+      seq = await redis.incr(seqKey);
+      await redis.expire(seqKey, SCAN_STREAM_TTL_SECONDS);
+    } catch {
+      seq = (memorySeqCounters.get(scanId) ?? 0) + 1;
+      memorySeqCounters.set(scanId, seq);
+    }
+  } else {
+    seq = (memorySeqCounters.get(scanId) ?? 0) + 1;
+    memorySeqCounters.set(scanId, seq);
+  }
+  await appendScanEvent(scanId, seq, event);
+}
+
 export async function readScanEvents(
   scanId: string,
   limit = 300,

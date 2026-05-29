@@ -108,6 +108,10 @@ interface Props {
   artifacts?: LiveArtifacts;
   activeUrl?: string;
   timelineCount?: number;
+  /** Live count of cite:add events streamed from the worker. */
+  liveCiteCount?: number;
+  /** Live count of issue:add events streamed from the worker. */
+  liveIssueCount?: number;
   onCancel?: () => void;
 }
 
@@ -340,6 +344,8 @@ export default function LiveAuditProgress({
   artifacts,
   activeUrl,
   timelineCount,
+  liveCiteCount,
+  liveIssueCount,
   onCancel,
 }: Props) {
   const activeIndex = resolveStageIndex(step);
@@ -437,11 +443,29 @@ export default function LiveAuditProgress({
               />
               <MetricTile
                 icon={Network}
-                label="Evidence"
-                value={evidenceCount > 0 ? `${evidenceCount}` : '—'}
-                ok={evidenceCount > 0 ? true : undefined}
+                label="Cites"
+                value={
+                  (liveCiteCount ?? 0) > 0
+                    ? `${liveCiteCount}`
+                    : evidenceCount > 0
+                      ? `${evidenceCount}`
+                      : '—'
+                }
+                ok={(liveCiteCount ?? 0) > 0 || evidenceCount > 0 ? true : undefined}
               />
             </div>
+            {(liveCiteCount || liveIssueCount) && (
+              <div className="flex items-center gap-3 text-[11px] text-white/55">
+                <span className="inline-flex items-center gap-1">
+                  <Network className="h-3 w-3 text-[#7dffaf]" />
+                  <span className="font-semibold text-[#7dffaf]">{liveCiteCount ?? 0}</span> cites
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <AlertTriangle className="h-3 w-3 text-[#f4b860]" />
+                  <span className="font-semibold text-[#f4b860]">{liveIssueCount ?? 0}</span> issues
+                </span>
+              </div>
+            )}
             {citationProb !== null && (
               <div className="flex items-center gap-2 text-xs text-white/55">
                 <Gauge className="h-3.5 w-3.5 text-[#f4b860]" />

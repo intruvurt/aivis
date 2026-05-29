@@ -1781,6 +1781,17 @@ const AnalyzePage: React.FC = () => {
     () => (latestTimelineStage ? mapTimelineStageToProgress(latestTimelineStage) : null),
     [latestTimelineStage]
   );
+  // Live cite/issue counts derived from the streamed cite-event taxonomy.
+  const liveEventCounts = useMemo(() => {
+    let cites = 0;
+    let issues = 0;
+    for (const entry of timelineEvents) {
+      const t = entry?.event?.type;
+      if (t === 'cite:add') cites += 1;
+      else if (t === 'issue:add') issues += 1;
+    }
+    return { cites, issues };
+  }, [timelineEvents]);
 
   function progressStepRank(step: string): number {
     const normalized = (step || '').toLowerCase().trim();
@@ -1952,6 +1963,8 @@ const AnalyzePage: React.FC = () => {
         artifacts={progress.artifacts}
         activeUrl={scannedUrl}
         timelineCount={timelineEvents.length}
+        liveCiteCount={liveEventCounts.cites}
+        liveIssueCount={liveEventCounts.issues}
         onCancel={() => {
           try {
             abortControllerRef.current?.abort();

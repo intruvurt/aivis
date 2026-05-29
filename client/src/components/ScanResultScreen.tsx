@@ -1499,6 +1499,7 @@ function PlainSummary({
   platformAverageScore,
   analysisCoverage,
   touchpoints,
+  evidenceVerdict,
 }: {
   score: number;
   band: ReturnType<typeof getScoreBand>;
@@ -1519,6 +1520,8 @@ function PlainSummary({
   platformAverageScore: number;
   analysisCoverage: ReturnType<typeof getAnalysisCoverageState>;
   touchpoints: ReturnType<typeof collectAuditTouchpoints>;
+  /** Evidence-backed verdict from the cite ledger (preferred over the computed fallback). */
+  evidenceVerdict?: { text: string; citeRefs: string[] } | null;
 }) {
   const summaryStagger = {
     hidden: { opacity: 0 },
@@ -1543,7 +1546,9 @@ function PlainSummary({
     },
   };
 
-  const verdict =
+  // Prefer the evidence-backed verdict written by the cite ledger. The score-only
+  // string below is a labeled fallback used ONLY when no cite-backed verdict exists.
+  const computedVerdict =
     score >= 80
       ? `${domain} has strong citation readiness. The tested page presents clean extraction, trust, and structure signals that make answer-engine quotation reliable.`
       : score >= 60
@@ -1553,6 +1558,12 @@ function PlainSummary({
           : score >= 20
             ? `${domain} has low compression reliability for the tested page. Answer engines may know the brand while still struggling to extract a clean, citable answer from this URL.`
             : `${domain} has critical extraction barriers on the tested page. This indicates citation-readiness failure for the scan target, not proof of zero brand awareness.`;
+  const verdictText =
+    evidenceVerdict?.text && evidenceVerdict.text.trim().length > 0
+      ? evidenceVerdict.text.trim()
+      : computedVerdict;
+  const verdictCiteRefs = evidenceVerdict?.citeRefs ?? [];
+  const verdictIsCiteBacked = !!evidenceVerdict?.text && verdictCiteRefs.length > 0;
 
   const topFixes = (fixes ?? [])
     .filter((r) => r.priority === 'high' || r.priority === 'medium')
@@ -1629,10 +1640,36 @@ function PlainSummary({
         </div>
 
         <div className="rounded-xl border border-white/12 bg-white/[0.02] p-5 md:col-span-2">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2">
-            Verdict
-          </p>
-          <p className="text-sm text-white/80 leading-relaxed">{verdict}</p>
+          <div className="mb-2 flex items-center gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">
+              Verdict
+            </p>
+            {verdictIsCiteBacked ? (
+              <span className="rounded border border-[#22ff6e]/25 bg-[#22ff6e]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#7dffaf]">
+                Evidence-backed
+              </span>
+            ) : (
+              <span className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white/40">
+                Derived from score
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-white/80 leading-relaxed">{verdictText}</p>
+          {verdictCiteRefs.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/8 pt-2.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-white/30">
+                Backed by
+              </span>
+              {verdictCiteRefs.slice(0, 8).map((ref) => (
+                <span
+                  key={ref}
+                  className="rounded border border-[#22ff6e]/20 bg-[#22ff6e]/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#7dffaf]/80"
+                >
+                  {ref}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </motion.div>
 
@@ -2124,6 +2161,23 @@ export default function ScanResultScreen({
         })();
   const touchpoints = useMemo(() => collectAuditTouchpoints(result), [result]);
   const analysisCoverage = useMemo(() => getAnalysisCoverageState(result), [result]);
+  // Evidence-backed verdict from the cite ledger, with the BRAG entry IDs that back it.
+  // When absent, PlainSummary falls back to the labeled score-derived string.
+  const evidenceVerdict = useMemo<{ text: string; citeRefs: string[] } | null>(() => {
+    const ledger = (result as any)?.cite_ledger;
+    const text = typeof ledger?.verdict === 'string' ? ledger.verdict.trim() : '';
+    if (!text) return null;
+    const citeRefs = Array.isArray(ledger?.brag_entries)
+      ? Array.from(
+          new Set(
+            ledger.brag_entries
+              .map((entry: any) => String(entry?.id || '').trim())
+              .filter((id: string) => id.length > 0)
+          )
+        ) as string[]
+      : [];
+    return { text, citeRefs };
+  }, [result]);
   const ahaTriggers = useMemo(() => buildAhaTriggerCards(result, domain), [domain, result]);
   const showPostOnboardingHook = useMemo(
     () => ahaTriggers.slice(0, ahaVisibleCount).some((card) => card.key === 'fix'),
@@ -2718,6 +2772,7 @@ export default function ScanResultScreen({
             platformAverageScore={platformAverageScore}
             analysisCoverage={analysisCoverage}
             touchpoints={touchpoints}
+            evidenceVerdict={evidenceVerdict}
           />
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />

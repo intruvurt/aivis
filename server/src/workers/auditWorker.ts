@@ -39,6 +39,8 @@ import {
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
 import { TIER_LIMITS, type CanonicalTier } from '../../../shared/types.js';
+import type { ScanEvent } from '../../../shared/types.js';
+import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import {
   claimWorkerExecution,
   completeWorkerExecution,
@@ -986,6 +988,14 @@ async function runSingleJob() {
   if (!job) return;
   const traceId = String(job.payload.traceId || job.id);
 
+  // Best-effort cite-event taxonomy emitter. Streams cite:add / score:update /
+  // issue:add / scan:progress frames to the client timeline via the shared scan
+  // event stream (keyed by the session id the client is subscribed to). Never
+  // throws into the audit pipeline.
+  const emitTimeline = (event: ScanEvent): void => {
+    void emitScanTimelineEvent(traceId, event).catch(() => undefined);
+  };
+
   if (!job.payload.quotaVerifiedAt || !job.payload.quotaSource) {
     await failAuditJob(job.id, 'Missing quota verification metadata in queued job', { retriable: false });
     console.error(`[audit-worker] trace=${traceId} rejected job ${job.id}: missing quota metadata`);
@@ -1266,6 +1276,25 @@ async function runSingleJob() {
       // 1. Extract evidence from scraped data
       evidence = extractEvidenceFromScrapedData(auditRunId, scraped);
 
+      // ── Stream cite:add for each extracted evidence item (capped) ──
+      emitTimeline({ type: 'scan:progress', step: 'extract', percent: 48, stage: 'chunking', timestamp: new Date().getTime() });
+      for (const item of evidence.items.slice(0, 60)) {
+        emitTimeline({
+          type: 'cite:add',
+          cite: {
+            id: String(item.evidence_id),
+            raw_evidence:
+              typeof item.value === 'string' ? item.value : JSON.stringify(item.value ?? ''),
+            extracted_signal: String(item.label || item.key),
+            evidence_key: String(item.key),
+            timestamp: new Date().getTime(),
+            reliability_score: Number(item.confidence || 0),
+            citation_handle: null,
+            source_html_hash: '',
+          },
+        });
+      }
+
       await updateAuditJobProgress(job.id, 'evidence', 56, [
         'Extracted evidence ledger entries',
         `${evidence.items.length} evidence items tracked`,
@@ -1283,6 +1312,33 @@ async function runSingleJob() {
       // 3. Compute visibility score from rule results
       const scoreSnapshot = computeScore(ruleResults, evidence.items, evidence.contradictions.length);
       finalScore = Math.round(scoreSnapshot.finalScore);
+
+      // ── Stream score:update per layer, cite-backed by evidence IDs ──
+      {
+        const scoreCiteRefs = evidence.items.slice(0, 40).map((it) => String(it.evidence_id));
+        const fsLayers = scoreSnapshot.familyScores as unknown as Record<string, number>;
+        const layerMap: Array<{ layer: 'crawl' | 'semantic' | 'authority' | 'interpretation'; key: string }> = [
+          { layer: 'crawl', key: 'crawlability' },
+          { layer: 'semantic', key: 'entity' },
+          { layer: 'authority', key: 'citation' },
+          { layer: 'interpretation', key: 'content' },
+        ];
+        for (const { layer, key } of layerMap) {
+          emitTimeline({
+            type: 'score:update',
+            layer,
+            value: Math.round(Number(fsLayers?.[key] ?? 0)),
+            citeRefs: scoreCiteRefs,
+            refs: {
+              crawl: layer === 'crawl' ? scoreCiteRefs : [],
+              semantic: layer === 'semantic' ? scoreCiteRefs : [],
+              authority: layer === 'authority' ? scoreCiteRefs : [],
+              interpretation: layer === 'interpretation' ? scoreCiteRefs : [],
+            },
+          });
+        }
+        emitTimeline({ type: 'scan:progress', step: 'score', percent: 64, stage: 'scoring', timestamp: new Date().getTime() });
+      }
 
       await updateAuditJobProgress(job.id, 'score', 64, [
         'Scoring page readiness',
@@ -1375,6 +1431,27 @@ async function runSingleJob() {
         aiRecommendations: [],
         scrapeSummary: scraped.data,
       });
+
+      // ── Stream issue:add for each evidence-backed BRAG finding (capped) ──
+      for (const finding of (bragValidation.findings || []).slice(0, 40)) {
+        const f = finding as unknown as Record<string, unknown>;
+        const sevRaw = String(f.severity || 'medium').toLowerCase();
+        const severity = (['critical', 'high', 'medium', 'low'].includes(sevRaw)
+          ? sevRaw
+          : 'medium') as 'critical' | 'high' | 'medium' | 'low';
+        emitTimeline({
+          type: 'issue:add',
+          issue: {
+            id: String(f.brag_id || ''),
+            fingerprint: String(f.brag_id || ''),
+            citeRefs: Array.isArray(f.evidence_keys)
+              ? (f.evidence_keys as unknown[]).map((k) => String(k))
+              : [],
+            severity,
+            category: String(f.category || f.dimension || 'audit'),
+          },
+        });
+      }
 
       // Broadcast entity extraction + score to realtime subscribers.
       if (ingestionJobId) {

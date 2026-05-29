@@ -23,6 +23,35 @@ import { useWorkspaceStore } from '../stores/workspaceStore';
 
 // Active abort controllers registry for cleanup
 const activeControllers = new Map<string, AbortController>();
+const NAVIGATION_BOOTSTRAP_KEY = '__AIVIS_NAVIGATION_ORCHESTRATOR_ACTIVE__';
+
+declare global {
+  interface Window {
+    [NAVIGATION_BOOTSTRAP_KEY]?: boolean;
+  }
+}
+
+let navigationInitialized = false;
+
+const handleNavigateSuccess = () => {
+  trackNavigationEvent('navigatesuccess', {
+    url: location.href,
+  });
+};
+
+const handleNavigateError = (event: any) => {
+  trackNavigationEvent('navigateerror', {
+    url: location.href,
+    error: event.error?.message,
+  });
+};
+
+const handleCurrentEntryChange = () => {
+  trackNavigationEvent('currententrychange', {
+    url: location.href,
+    state: getCurrentNavigationState(),
+  });
+};
 
 // Browser support detection
 export const supportsNavigationAPI = (): boolean => {
@@ -239,12 +268,21 @@ async function handleNavigate(event: any): Promise<void> {
 
 // Initialize Navigation API orchestration
 export function initializeNavigation(): boolean {
+  if (typeof window === 'undefined') return false;
+
+  if (navigationInitialized || window[NAVIGATION_BOOTSTRAP_KEY]) {
+    trackNavigationEvent('init_already_active', {
+      url: location.href,
+    });
+    return true;
+  }
+
   const hasSupport = supportsNavigationAPI() && supportsNavigateEvent();
 
   if (!hasSupport) {
-    console.warn(
-      '[Navigation] WHATWG Navigation API not supported - using fallback routing'
-    );
+    if (import.meta.env.DEV) {
+      console.warn('[Navigation] WHATWG Navigation API not supported - using fallback routing');
+    }
     trackNavigationEvent('init_fallback', {
       reason: 'unsupported',
       userAgent: navigator.userAgent,
@@ -254,31 +292,16 @@ export function initializeNavigation(): boolean {
 
   try {
     (window.navigation as any).addEventListener('navigate', handleNavigate);
+    (window.navigation as any).addEventListener('navigatesuccess', handleNavigateSuccess);
+    (window.navigation as any).addEventListener('navigateerror', handleNavigateError);
+    (window.navigation as any).addEventListener('currententrychange', handleCurrentEntryChange);
 
-    // Track successful navigations
-    (window.navigation as any).addEventListener('navigatesuccess', () => {
-      trackNavigationEvent('navigatesuccess', {
-        url: location.href,
-      });
-    });
+    navigationInitialized = true;
+    window[NAVIGATION_BOOTSTRAP_KEY] = true;
 
-    // Track navigation errors
-    (window.navigation as any).addEventListener('navigateerror', (event: any) => {
-      trackNavigationEvent('navigateerror', {
-        url: location.href,
-        error: event.error?.message,
-      });
-    });
-
-    // Track current entry changes (for state updates)
-    (window.navigation as any).addEventListener('currententrychange', () => {
-      trackNavigationEvent('currententrychange', {
-        url: location.href,
-        state: getCurrentNavigationState(),
-      });
-    });
-
-    console.log('[Navigation] WHATWG Navigation API orchestrator initialized');
+    if (import.meta.env.DEV) {
+      console.log('[Navigation] WHATWG Navigation API orchestrator initialized');
+    }
 
     trackNavigationEvent('init_success', {
       url: location.href,
@@ -373,6 +396,11 @@ export function destroyNavigation(): void {
   try {
     abortAllRoutes('Navigation destroyed');
     (window.navigation as any).removeEventListener('navigate', handleNavigate);
+    (window.navigation as any).removeEventListener('navigatesuccess', handleNavigateSuccess);
+    (window.navigation as any).removeEventListener('navigateerror', handleNavigateError);
+    (window.navigation as any).removeEventListener('currententrychange', handleCurrentEntryChange);
+    navigationInitialized = false;
+    window[NAVIGATION_BOOTSTRAP_KEY] = false;
   } catch (error) {
     console.warn('[Navigation] Cleanup failed:', error);
   }

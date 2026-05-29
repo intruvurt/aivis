@@ -22,12 +22,56 @@ export type AiProviderConfig = {
 
 export type AiProviderInput = AiProviderConfig | string;
 
+const OPENROUTER_MODEL_PREFIXES = new Set([
+  'ai21',
+  'amazon',
+  'anthropic',
+  'cohere',
+  'deepseek',
+  'google',
+  'meta-llama',
+  'microsoft',
+  'minimax',
+  'mistralai',
+  'moonshotai',
+  'nvidia',
+  'openai',
+  'perplexity',
+  'qwen',
+  'x-ai',
+]);
+
 export function normalizeAiProvider(input: AiProviderInput): AiProviderConfig {
   if (typeof input === "string") {
     const [providerPrefix, ...modelParts] = input.split("/");
-    const provider = providerPrefix as AiProviderName; // Assume first part is provider name
+
+    // Bare provider/model strings in this codebase are OpenRouter model IDs
+    // (for example `anthropic/claude-sonnet-4.6`, `x-ai/grok-4.1-fast`,
+    // or `openai/gpt-5-nano`). Treat those prefixes as model namespaces, not
+    // native providers. Native calls must pass an explicit AiProviderConfig.
+    if (OPENROUTER_MODEL_PREFIXES.has(providerPrefix)) {
+      return {
+        provider: 'openrouter',
+        model: input,
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        label: input,
+        displayName: input,
+      };
+    }
+
+    if (providerPrefix === 'openrouter') {
+      const model = modelParts.join("/") || input;
+      return {
+        provider: 'openrouter',
+        model,
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        label: model,
+        displayName: model,
+      };
+    }
+
     return {
-      provider: provider,
+      provider: providerPrefix as AiProviderName,
       model: modelParts.join("/") || input,
       label: input,
       displayName: input,

@@ -2117,6 +2117,8 @@ export async function runMigrations(): Promise<void> {
             `CREATE TRIGGER trg_block_fix_artifacts_delete
              BEFORE DELETE ON fix_artifacts
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS ledger_hash TEXT`,
             `CREATE TABLE IF NOT EXISTS audit_score_citation_refs (
               audit_id UUID NOT NULL REFERENCES audit_score_snapshots(audit_id) ON DELETE CASCADE,
               layer VARCHAR(24) NOT NULL CHECK (layer IN ('crawl','semantic','authority','citation','trust','final')),

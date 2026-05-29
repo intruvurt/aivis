@@ -13,39 +13,99 @@ const BASE_SECURITY_HEADERS = {
   "Cross-Origin-Resource-Policy": "cross-origin", // allows api.aivis.biz
 };
 
+const SCRIPT_SRC = [
+  "'self'",
+  "https://www.googletagmanager.com",
+  "https://www.google-analytics.com",
+  "https://www.clarity.ms",
+  "https://static.cloudflareinsights.com",
+  "https://recaptcha.google.com",
+  "https://www.google.com",
+  "https://cdn-cgi.octolane.com",
+  "https://www.gstatic.com",
+  "https://js.stripe.com",
+  "https://us-assets.i.posthog.com",
+  "https://*.posthog.com",
+];
+
+const IMG_SRC = [
+  "'self'",
+  "data:",
+  "blob:",
+  "https://*.google-analytics.com",
+  "https://*.googletagmanager.com",
+  "https://www.google.com",
+  "https://stats.g.doubleclick.net",
+  "https://c.clarity.ms",
+  "https://c.bing.com",
+  "https://codetrendy.com",
+];
+
+const CONNECT_SRC = [
+  "'self'",
+  "https://aivis.biz",
+  "https://www.aivis.biz",
+  "https://api.aivis.biz",
+  "https://aivis.biz/cdn-cgi/rum",
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
+  "https://*.googletagmanager.com",
+  "https://tagmanager.google.com",
+  "https://c.clarity.ms",
+  "https://d.clarity.ms",
+  "https://*.clarity.ms",
+  "https://*.sentry.io",
+  "https://*.ingest.sentry.io",
+  "https://www.google.com",
+  "https://cloudflareinsights.com",
+  "https://static.cloudflareinsights.com",
+  "https://challenges.cloudflare.com",
+  "https://api.stripe.com",
+  "https://us.i.posthog.com",
+  "https://us-assets.i.posthog.com",
+  "https://*.posthog.com",
+];
+
+const FRAME_SRC = [
+  "'self'",
+  "https:",
+  "https://www.google.com",
+  "https://recaptcha.google.com",
+  "https://js.stripe.com",
+  "https://checkout.stripe.com",
+  "https://hooks.stripe.com",
+  "https://challenges.cloudflare.com",
+];
+
+function buildCspValue(nonce, { reportOnly = false } = {}) {
+  const directives = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${SCRIPT_SRC.filter((source) => source !== "'self'").join(" ")}`,
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
+    `img-src ${IMG_SRC.join(" ")}`,
+    `connect-src ${CONNECT_SRC.join(" ")}`,
+    "font-src 'self' data: https://fonts.gstatic.com",
+    `frame-src ${FRAME_SRC.join(" ")}`,
+    "worker-src 'self' blob:",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://api.aivis.biz",
+  ];
+
+  if (!reportOnly) directives.push("upgrade-insecure-requests");
+  return directives.join("; ");
+}
+
 // Only applied to HTML documents
 function buildDocumentHeaders(nonce) {
   return {
-    "Content-Security-Policy":
-      "default-src 'self'; " +
-      `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ` +
-      "https://www.googletagmanager.com https://www.google-analytics.com " +
-      "https://www.clarity.ms https://static.cloudflareinsights.com " +
-      "https://recaptcha.google.com https://www.google.com " +
-      "https://cdn-cgi.octolane.com https://www.gstatic.com " +
-      "https://js.stripe.com; " +
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-      "img-src 'self' data: blob: " +
-      "https://*.google-analytics.com https://*.googletagmanager.com " +
-      "https://www.google.com https://stats.g.doubleclick.net " +
-      "https://codetrendy.com; " +
-      "connect-src 'self' " +
-      "https://api.aivis.biz " +
-      "https://*.google-analytics.com https://*.analytics.google.com " +
-      "https://*.googletagmanager.com " +
-      "https://c.clarity.ms https://d.clarity.ms " +
-      "https://*.sentry.io https://*.ingest.sentry.io " +
-      "https://www.google.com https://cloudflareinsights.com " +
-      "https://api.stripe.com; " +
-      "font-src 'self' data: https://fonts.gstatic.com; " +
-      "frame-src https://www.google.com https://recaptcha.google.com " +
-      "https://js.stripe.com https://hooks.stripe.com; " +
-      "worker-src 'self' blob:; " +
-      "frame-ancestors 'none'; " +
-      "base-uri 'self'; " +
-      "form-action 'self' https://api.aivis.biz; " +
-      "upgrade-insecure-requests; " +
-      "report-uri https://YOUR_SENTRY_REPORT_URI",
+    "Content-Security-Policy": buildCspValue(nonce),
+    // Override any stale origin report-only policy. A leftover `connect-src 'none'`
+    // report-only header creates noisy console violations for legitimate API, SSE,
+    // analytics, and payment connections even though the enforced policy is valid.
+    "Content-Security-Policy-Report-Only": buildCspValue(nonce, {
+      reportOnly: true,
+    }),
   };
 }
 

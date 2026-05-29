@@ -210,6 +210,9 @@ jobs:
       - name: Lint errors only
         run: npm run quality:lint:errors
 
+      - name: No placeholders in production code
+        run: npm run lint:no-placeholders
+
   typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 20

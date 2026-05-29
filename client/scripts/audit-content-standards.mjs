@@ -213,7 +213,8 @@ function parseGeneratedBlogs() {
   const match = source.match(/export const BLOG_READY_GENERATED_ENTRIES = (\[[\s\S]*\]);/);
   if (!match) return [];
 
-  const parsed = JSON.parse(match[1]);
+  const normalizedJson = match[1].replace(/,\s*([}\]])/g, '$1');
+  const parsed = JSON.parse(normalizedJson);
   return parsed.map((entry) => ({ ...entry, sourceType: 'generated' }));
 }
 

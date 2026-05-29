@@ -41,6 +41,8 @@ import { runProductionHardChecks } from '../services/deterministicContractServic
 import { TIER_LIMITS, type CanonicalTier } from '../../../shared/types.js';
 import type { ScanEvent } from '../../../shared/types.js';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
+import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
+import { computeCitationDivergence } from '../services/scoringEngine.js';
 import {
   claimWorkerExecution,
   completeWorkerExecution,
@@ -1675,6 +1677,56 @@ async function runSingleJob() {
         error: pipelineErr?.message || 'Pipeline execution failed',
         scrape: scraped.data,
       };
+    }
+
+    // ── Answer presence (deterministic, DuckDuckGo-based — zero AI dependency) ──
+    // Previously only the synchronous analyze path produced answer_presence, so
+    // queued (default) scans never got off-page citation evidence or citation
+    // divergence. Wire it into the worker here. Bounded + non-fatal so it never
+    // blocks completion, and gated to successful (evidence-bearing) results.
+    try {
+      const apHtml = String((scraped?.data as any)?.html || (scraped?.data as any)?.body || '');
+      if (apHtml && (finalResult as Record<string, unknown>).success !== false) {
+        const apDomain = (() => {
+          try {
+            return new URL(scraped.url).hostname;
+          } catch {
+            return scraped.url;
+          }
+        })();
+        const answerPresence = await Promise.race([
+          runAnswerPresenceAnalysis({
+            url: scraped.url,
+            domain: apDomain,
+            html: apHtml,
+            scrapeResult: scraped,
+          }),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 18_000)),
+        ]);
+        if (answerPresence) {
+          (finalResult as Record<string, unknown>).answer_presence = answerPresence;
+          (finalResult as Record<string, unknown>).answer_presence_status = 'ready';
+          if (answerPresence.spa_visibility_report) {
+            (finalResult as Record<string, unknown>).spa_visibility_report =
+              answerPresence.spa_visibility_report;
+          }
+          try {
+            (finalResult as Record<string, unknown>).citation_divergence =
+              computeCitationDivergence(finalScore, answerPresence);
+          } catch {
+            /* non-fatal */
+          }
+          console.log(
+            `[audit-worker] trace=${traceId} answer_presence: ${answerPresence.mentions_found}/${answerPresence.queries_tested} queries mentioned`,
+          );
+        } else {
+          (finalResult as Record<string, unknown>).answer_presence_status = 'pending';
+          console.warn(`[audit-worker] trace=${traceId} answer presence timed out (18s); marked pending`);
+        }
+      }
+    } catch (apErr: any) {
+      (finalResult as Record<string, unknown>).answer_presence_status = 'failed';
+      console.warn(`[audit-worker] Answer presence skipped (non-fatal): ${apErr?.message || apErr}`);
     }
 
     if (ingestionJobId && ingestionUrlHash) {

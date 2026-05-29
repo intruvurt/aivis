@@ -463,13 +463,35 @@ export const openrouterPrompt = async (
     console.log(
       `[OpenRouter] Calling model: ${model}, max_tokens: ${maxTokens}, responseType: text, response_format: ${responseFormat}`
     );
+    // ── Prompt caching ──
+    // The system prompt is large and stable across requests, so it is an ideal
+    // cache target. Anthropic and Google require an explicit `cache_control`
+    // breakpoint on the cached content block; OpenAI / DeepSeek / Grok cache
+    // automatically and safely ignore it (we keep a plain string for them to
+    // avoid any provider-specific array-content edge cases). Prompts below each
+    // provider's minimum cacheable length are simply not cached — no downside.
+    // Keeping the variable user message LAST preserves a stable cacheable prefix.
+    const systemContent = systemPrompt || SYSTEM_PROMPT;
+    const modelLower = String(model).toLowerCase();
+    const supportsExplicitCacheBreakpoint =
+      modelLower.startsWith('anthropic/') || modelLower.startsWith('google/');
+    const systemMessage = supportsExplicitCacheBreakpoint
+      ? {
+          role: 'system',
+          content: [
+            {
+              type: 'text',
+              text: systemContent,
+              cache_control: { type: 'ephemeral' },
+            },
+          ],
+        }
+      : { role: 'system', content: systemContent };
+
     const requestBody: Record<string, unknown> = {
       model: model,
       messages: [
-        {
-          role: 'system',
-          content: systemPrompt || SYSTEM_PROMPT,
-        },
+        systemMessage,
         {
           role: 'user',
           content: promptText,

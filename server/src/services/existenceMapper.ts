@@ -25,6 +25,7 @@ import { scrapeWebsite } from './scraper.js';
 import { extractEvidenceFromScrape } from './evidenceExtractor.js';
 import { callAIProvider } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
+import { buildEntityProfile } from './entityProfile.js';
 import { pipeline as forensicPipeline, startScanRun } from './forensicPipeline.js';
 import { probeQuery } from './existenceProbe.js';
 import { getPool } from './postgresql.js';
@@ -181,16 +182,29 @@ export async function mapExistence(
         });
     }
 
-    // ── Step 2: Query Generation ───────────────────────────────────────────────
-    emit(2, 'Generating existence test queries');
+    // ── Step 2: Entity profile + Query Generation ─────────────────────────────
+    emit(2, 'Profiling entity context and generating queries');
+
+    // Reason from the scraped copy + /about page to derive the real niche and
+    // topic phrases, so generated queries reflect this entity's actual profile.
+    const entityProfile = await buildEntityProfile({
+      url,
+      title: scrapeResult.data.title,
+      metaDescription: scrapeResult.data.meta?.description,
+      body: scrapeResult.data.body,
+      headings: primaryEntity.headings,
+      schemaTypes: primaryEntity.schemaTypes,
+    });
+    const effectiveNiche = niche || entityProfile.niche;
 
     const typedQueries = await generateTypedQueries(
         brandName,
         url,
         primaryEntity,
-        niche,
+        effectiveNiche,
         queryCount,
         apiKey,
+        { topics: entityProfile.topics, description: entityProfile.description },
     );
 
     // Emit each query into the forensic pipeline
@@ -406,15 +420,18 @@ async function generateTypedQueries(
     niche: string | undefined,
     count: number,
     apiKey: string,
+    profile?: { topics?: string[]; description?: string },
 ): Promise<TypedQuery[]> {
     const promptConfig = renderPrompt('existence.typed_query_pack', {
         brandName,
         url,
         primaryEntity: entity.name,
         aliases: entity.aliases,
-        topics: entity.headings,
+        // Prefer ranked topic phrases reasoned from the real copy + /about page;
+        // fall back to raw headings only when profiling produced nothing.
+        topics: profile?.topics && profile.topics.length > 0 ? profile.topics : entity.headings,
         niche,
-        description: entity.description,
+        description: profile?.description || entity.description,
     });
 
     try {

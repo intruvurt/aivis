@@ -22333,18 +22333,18 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         }
       }
 
-      if (!parsedPayload) {
-        // ── Deterministic-first fallback ──
-        // AI consensus models are unavailable (timeouts / data-policy 404 / etc.),
-        // but we already hold scraped evidence. Rather than producing nothing
-        // (which spammed "did not produce an audit record"), score the page from
-        // the deterministic rule engine and persist a clearly-labeled record.
-        // Only return null when there is genuinely no extractable evidence.
-        if (lastProviderError) {
-          console.warn(
-            `[rescan-internal] AI unavailable for ${targetUrl} (${lastProviderError}); falling back to deterministic rule-engine score`,
-          );
-        }
+      // ── Deterministic-first fallback ──
+      // Shared by two cases: (1) no AI response at all (timeouts / 404), and
+      // (2) the AI returned parseable JSON that fails the strict CITE LEDGER
+      // schema (e.g. the lightweight rescan prompt yields score + recommendations
+      // but no 7-dimension cite_ledger). In both cases we already hold scraped
+      // evidence, so score from the deterministic rule engine and persist a
+      // clearly-labeled record instead of producing nothing. Only return null
+      // when there is genuinely no extractable evidence.
+      const persistDeterministicFallback = async (
+        fallbackMode: 'ai_unavailable' | 'ai_schema_invalid',
+        detail?: string,
+      ): Promise<string | null> => {
         try {
           const detRunId = randomUUID();
           const evidenceLedger = extractEvidenceFromScrapedData(detRunId, sd);
@@ -22370,14 +22370,20 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
               google_ai: detScore,
               claude: detScore,
             },
-            summary: `Deterministic evidence-based score for ${targetUrl}. AI consensus models were unavailable at scan time, so this score is derived solely from rule-engine evidence extraction.`,
+            summary: `Deterministic evidence-based score for ${targetUrl}. ${
+              fallbackMode === 'ai_schema_invalid'
+                ? 'AI scoring returned an off-contract response'
+                : 'AI scoring models were unavailable'
+            } at scan time, so this score is derived solely from rule-engine evidence extraction.`,
             recommendations: [],
             evidence_count: evidenceLedger.items.length,
             analysis_integrity: {
               mode: 'deterministic-fallback',
-              fallback_mode: 'ai_unavailable',
+              fallback_mode: fallbackMode,
               warnings: [
-                'AI scoring models were unavailable at scan time; score derived from the deterministic rule engine only.',
+                detail
+                  ? `Score derived from the deterministic rule engine only. Reason: ${detail}`
+                  : 'Score derived from the deterministic rule engine only.',
               ],
               normalized_target_url: targetUrl,
             },
@@ -22397,9 +22403,27 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
           );
           return null;
         }
+      };
+
+      if (!parsedPayload) {
+        if (lastProviderError) {
+          console.warn(
+            `[rescan-internal] AI unavailable for ${targetUrl} (${lastProviderError}); falling back to deterministic rule-engine score`,
+          );
+        }
+        return persistDeterministicFallback('ai_unavailable', lastProviderError ?? undefined);
       }
 
-      const data = validateAuditResponseStrict(parsedPayload);
+      let data: ReturnType<typeof validateAuditResponseStrict>;
+      try {
+        data = validateAuditResponseStrict(parsedPayload);
+      } catch (validationErr: any) {
+        const firstLine = String(validationErr?.message || validationErr).split('\n')[0];
+        console.warn(
+          `[rescan-internal] AI response failed strict CITE LEDGER schema for ${targetUrl} (${firstLine}); falling back to deterministic rule-engine score`,
+        );
+        return persistDeterministicFallback('ai_schema_invalid', firstLine);
+      }
       const score =
         typeof data.visibility_score === "number"
           ? clampScore(data.visibility_score)

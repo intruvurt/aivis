@@ -623,9 +623,17 @@ export default function Landing() {
     .cta-form{display:flex;gap:0;border:1px solid var(--border-cyan);border-radius:var(--r);overflow:hidden;max-width:500px;margin:0 auto 11px;background:var(--surface-2);box-shadow:0 0 0 4px rgba(6,182,212,.07)}
     .cta-input{flex:1;background:transparent;border:none;outline:none;padding:13px 15px;font-family:var(--fm);font-size:12.5px;color:var(--text)}
     .cta-input::placeholder{color:var(--text-dim)}
-    .cta-submit{padding:13px 20px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;border:none;cursor:pointer;transition:background .2s;white-space:nowrap}
-    .cta-submit:hover{background:var(--cyan-light)}
+    .cta-submit{padding:13px 20px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap}
+    .cta-submit:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(6,182,212,.4)}
+    .cta-submit:active{transform:translateY(0)}
     .cta-note{font-family:var(--fm);font-size:10.5px;color:var(--text-dim)}
+
+    /* Subtle, themed tooltip — fade + rise on hover/focus. Applied via [data-tip]. */
+    [data-tip]{position:relative}
+    [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(4px);background:#0b1220;color:#e6f6ff;border:1px solid rgba(6,182,212,.35);padding:5px 9px;border-radius:7px;font-family:var(--fm);font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.02em;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]::before{content:'';position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(4px);border:5px solid transparent;border-top-color:rgba(6,182,212,.45);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip]:hover::before,[data-tip]:focus-visible::before{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(prefers-reduced-motion:reduce){[data-tip]::after,[data-tip]::before,.cta-submit{transition:opacity .12s ease}}
 
     /* FOOTER */
     .pg-footer{padding:clamp(40px,6vw,64px) clamp(16px,4vw,48px) clamp(22px,4vw,36px);border-top:1px solid var(--border)}
@@ -694,7 +702,7 @@ export default function Landing() {
             <Link to="/faq" className="pg-nav-link">
               FAQ
             </Link>
-            <Link to="/dashboard/scans/new" className="pg-nav-cta">
+            <Link to="/dashboard/scans/new" className="pg-nav-cta" data-tip="Free · 60 seconds · no card">
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
                 <path
@@ -759,7 +767,7 @@ export default function Landing() {
               onSubmit={handleHeroSubmit}
               style={{ display: 'flex', flexWrap: 'wrap', gap: 11, marginBottom: 44 }}
             >
-              <button type="submit" className="btn-p">
+              <button type="submit" className="btn-p" data-tip="Paste a URL — full CITE LEDGER score in ~60s">
                 Run an AI visibility audit
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path
@@ -1354,16 +1362,20 @@ export default function Landing() {
               account required for your first audit — just a URL and 60 seconds.
             </p>
 
-            <form className="cta-form" onSubmit={handleCtaSubmit}>
+            <form className="cta-form" onSubmit={handleCtaSubmit} noValidate>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 className="cta-input"
                 value={ctaUrl}
                 onChange={(e) => setCtaUrl(e.target.value)}
-                placeholder="https://yoursite.com"
+                placeholder="yoursite.com"
                 aria-label="Enter URL to audit"
               />
-              <button type="submit" className="cta-submit">
+              <button type="submit" className="cta-submit" data-tip="Get your CITE LEDGER score in ~60s">
                 Analyze →
               </button>
             </form>
@@ -1407,6 +1419,7 @@ export default function Landing() {
                   href={s.href}
                   className="f-sl"
                   aria-label={s.label}
+                  data-tip={s.label}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

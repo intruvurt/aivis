@@ -39,7 +39,20 @@ export function UrlInputWithPaste({
 
   return (
     <div className={`relative ${wrapperClassName ?? ''}`}>
-      <input type="url" {...props} onChange={onChange} className={`${className ?? ''} pr-10`} />
+      {/* type="text" (not "url") so bare domains like "aivis.biz" are not
+          rejected by native HTML5 validation before the app normalizes the
+          scheme. inputMode="url" keeps the URL keyboard on mobile. Callers can
+          still override any of these via props. */}
+      <input
+        type="text"
+        inputMode="url"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        {...props}
+        onChange={onChange}
+        className={`${className ?? ''} pr-10`}
+      />
       <button
         type="button"
         onClick={handlePaste}

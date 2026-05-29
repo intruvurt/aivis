@@ -49,10 +49,14 @@ const InstantAuditInput: React.FC<InstantAuditInputProps> = ({ onStart }) => {
           <div className="relative">
             <input
               id="url"
-              type="url"
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://example.com/your-article"
+              placeholder="example.com/your-article"
               className="w-full px-4 py-3 bg-slate-800 border border-slate-600 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-mono">

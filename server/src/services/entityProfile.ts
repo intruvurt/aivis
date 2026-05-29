@@ -1,0 +1,177 @@
+/**
+ * entityProfile.ts — deterministic entity-profile builder (no AI).
+ *
+ * Reasons from a website's own copy — title, meta description, body, /about page,
+ * and any known topic/keyword seeds — to derive the real niche + ranked topic
+ * phrases that ground natural, entity-based query generation.
+ *
+ * Single source of truth shared by:
+ *   - existenceMapper.ts  → existence.typed_query_pack (typed, per-entity queries)
+ *   - queryGenerator.ts   → citations.query_pack (8-group citation test pack)
+ *
+ * Fully deterministic and network-bounded, so it runs even when AI providers
+ * are unavailable.
+ */
+
+const TOPIC_STOPWORDS = new Set([
+  'the', 'a', 'an', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'for', 'with', 'at', 'by', 'from',
+  'up', 'about', 'into', 'over', 'after', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'am',
+  'do', 'does', 'did', 'have', 'has', 'had', 'can', 'could', 'will', 'would', 'should', 'may',
+  'might', 'must', 'shall', 'this', 'that', 'these', 'those', 'it', 'its', 'we', 'you', 'your',
+  'our', 'their', 'they', 'them', 'us', 'as', 'if', 'then', 'than', 'so', 'such', 'no', 'not',
+  'all', 'any', 'each', 'more', 'most', 'other', 'some', 'what', 'which', 'who', 'when', 'where',
+  'why', 'how', 'here', 'there', 'also', 'just', 'only', 'home', 'page', 'contact', 'privacy',
+  'terms', 'login', 'sign', 'menu', 'search', 'click', 'read', 'learn', 'get', 'new', 'best',
+]);
+
+function tokenizeForTopics(text: string): string[] {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && w.length < 24);
+}
+
+/** Rank real multi-word topic phrases from copy, weighting headings higher. */
+export function extractTopicPhrases(text: string, headings: string[] = [], max = 10): string[] {
+  const tokens = tokenizeForTopics(text);
+  const counts = new Map<string, number>();
+  const add = (phrase: string, weight = 1) => counts.set(phrase, (counts.get(phrase) ?? 0) + weight);
+
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const a = tokens[i];
+    const b = tokens[i + 1];
+    if (TOPIC_STOPWORDS.has(a) || TOPIC_STOPWORDS.has(b)) continue;
+    add(`${a} ${b}`);
+    const c = tokens[i + 2];
+    if (c && !TOPIC_STOPWORDS.has(c)) add(`${a} ${b} ${c}`);
+  }
+  for (const h of headings) {
+    const ht = tokenizeForTopics(h).filter((w) => !TOPIC_STOPWORDS.has(w));
+    for (let i = 0; i < ht.length - 1; i++) add(`${ht[i]} ${ht[i + 1]}`, 3);
+  }
+
+  return [...counts.entries()]
+    .filter(([, c]) => c >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, max)
+    .map(([phrase]) => phrase);
+}
+
+/** Derive a concise niche string from the strongest evidenced signals. */
+export function deriveNiche(
+  metaDesc: string,
+  topics: string[],
+  schemaTypes: string[] = [],
+): string | undefined {
+  if (topics.length > 0) return topics.slice(0, 2).join(', ');
+  const desc = String(metaDesc || '').trim();
+  if (desc) {
+    const firstClause = desc.split(/[.|–—:;]/)[0].trim();
+    if (firstClause.length >= 8) return firstClause.slice(0, 90);
+  }
+  const bizType = schemaTypes.find((t) => /organization|business|product|service|software/i.test(t));
+  return bizType || undefined;
+}
+
+/** Best-effort, bounded, parallel fetch of the /about page text. Non-fatal → ''. */
+export async function fetchAboutPageText(url: string): Promise<string> {
+  let origin: string;
+  try {
+    origin = new URL(url).origin;
+  } catch {
+    return '';
+  }
+  const candidates = [`${origin}/about`, `${origin}/about-us`];
+
+  const fetchOne = async (target: string): Promise<string> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(target, {
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: { 'user-agent': 'AiVIS-EntityProfile/1.0', accept: 'text/html' },
+      });
+      if (!res.ok) return '';
+      const html = await res.text();
+      const text = html
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return text.length > 200 ? text.slice(0, 4000) : '';
+    } catch {
+      return '';
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const settled = await Promise.allSettled(candidates.map(fetchOne));
+  for (const r of settled) {
+    if (r.status === 'fulfilled' && r.value) return r.value;
+  }
+  return '';
+}
+
+export interface EntityProfile {
+  niche?: string;
+  topics: string[];
+  description?: string;
+}
+
+export interface EntityProfileInput {
+  url: string;
+  title?: string;
+  metaDescription?: string;
+  /** Rendered body text, when available (audit/scrape path). */
+  body?: string;
+  /** Heading texts (H1/H2) — weighted higher in topic ranking. */
+  headings?: string[];
+  /** schema.org @type values, used as a niche fallback. */
+  schemaTypes?: string[];
+  /** Known topic/keyword/entity seeds folded into ranking and preserved. */
+  seedTopics?: string[];
+  /** Pre-fetched about text, to skip the network fetch. */
+  aboutText?: string;
+  /** Fetch /about when aboutText is not supplied. Default true. */
+  fetchAbout?: boolean;
+}
+
+/**
+ * Build the entity profile that grounds natural query generation: a real niche
+ * + ranked topic phrases + best description, reasoned from the supplied copy
+ * and (optionally) the /about page.
+ */
+export async function buildEntityProfile(input: EntityProfileInput): Promise<EntityProfile> {
+  const metaDesc = (input.metaDescription ?? '').trim();
+  const seedTopics = (input.seedTopics ?? []).map((s) => String(s || '').trim()).filter(Boolean);
+  const aboutText =
+    input.aboutText ?? (input.fetchAbout === false ? '' : await fetchAboutPageText(input.url));
+
+  const corpus = [
+    input.title ?? '',
+    metaDesc,
+    (input.body ?? '').slice(0, 8000),
+    seedTopics.join(' '),
+    aboutText,
+  ].join(' \n ');
+
+  const headings = [...(input.headings ?? []), ...seedTopics];
+  const ranked = extractTopicPhrases(corpus, headings);
+
+  // Preserve multi-word seed topics even if they fall below the frequency floor.
+  const topics = [...ranked];
+  for (const seed of seedTopics) {
+    const s = seed.toLowerCase();
+    if (s.includes(' ') && s.length > 4 && !topics.includes(s)) topics.push(s);
+  }
+
+  const trimmedTopics = topics.slice(0, 8);
+  const niche = deriveNiche(metaDesc, trimmedTopics, input.schemaTypes ?? []);
+  const description = metaDesc || (input.body ?? '').slice(0, 220) || undefined;
+
+  return { niche, topics: trimmedTopics, description };
+}

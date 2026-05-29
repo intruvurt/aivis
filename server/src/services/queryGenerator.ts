@@ -5,6 +5,7 @@ import {
   getObserverNonOpenRouterFallbacks,
 } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
+import { buildEntityProfile } from './entityProfile.js';
 import { enrichPromptIntelligenceWithWebSearch } from './webSearchEnrichment.js';
 import { enrichWithGscQueries, type GscQueryEnrichment } from './gscQueryEnrichment.js';
 import { buildCitationFallbackQueries } from './systemGeneratedQueries.js';
@@ -93,13 +94,42 @@ export async function generateQueries(
       ]
     : [];
 
+  // Entity profile bridge: reason from the entity's own copy (title, meta
+  // description, known topics/keywords/entities) + the /about page to derive the
+  // real niche and ranked topic phrases. Deterministic, bounded, non-fatal — so
+  // the 8-group pack is grounded in the actual entity profile rather than raw
+  // headings, even when AI providers are down.
+  const entityProfile = await buildEntityProfile({
+    url,
+    title: content.title,
+    metaDescription: content.description,
+    seedTopics: [...topics, ...keywordIntelligence, ...entities],
+  }).catch((err: unknown) => {
+    console.warn('[QueryGenerator] Entity profile failed (non-fatal):', (err as any)?.message || err);
+    return { niche: undefined, topics: [] as string[], description: content.description };
+  });
+
+  // Merge derived topics ahead of the raw inputs, and surface the niche as a
+  // leading topic seed (the query_pack prompt has no dedicated niche field).
+  const groundedTopics = Array.from(
+    new Set(
+      [
+        ...(entityProfile.niche ? [entityProfile.niche] : []),
+        ...entityProfile.topics,
+        ...topics,
+      ]
+        .map((t) => String(t || '').trim())
+        .filter(Boolean),
+    ),
+  ).slice(0, 12);
+
   const promptConfig = renderPrompt('citations.query_pack', {
     count,
     brandName,
     url,
     title: content.title || 'N/A',
-    description: content.description || 'N/A',
-    topics,
+    description: content.description || entityProfile.description || 'N/A',
+    topics: groundedTopics.length > 0 ? groundedTopics : topics,
     entities,
     keywordIntelligence,
     quotableHighlights,

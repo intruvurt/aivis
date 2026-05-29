@@ -17,6 +17,7 @@
     "format:check": "npm --prefix client run format:check",
     "lint": "npm --prefix client run lint && npm --prefix server run lint",
     "lint:errors": "npm --prefix client run lint:errors && npm --prefix server run lint:errors",
+    "lint:no-placeholders": "rg -n \"\\b(TODO|FIXME|STUB|stub|placeholder|fake|mock|simulation endpoint|For now, return|would load|not implemented)\\b\" server/src client/src shared workers browser-worker --glob '!**/node_modules/**' --glob '!**/tests/**' --glob '!**/*.test.*' --glob '!**/*.d.ts' --glob '!**/generated/**' --glob '!**/*.json' && echo 'FAIL: placeholders found in production code' && exit 1 || exit 0",
     "quality:lint": "npm --prefix client run lint && npm --prefix server run lint",
     "quality:lint:errors": "npm --prefix client run lint:errors && npm --prefix server run lint:errors",
     "quality:format:check": "npm --prefix client run format:check",

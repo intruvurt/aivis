@@ -131,24 +131,28 @@ export type AiProvider = AiProviderConfig;
 
 // ── Paid model providers - ordered by cost-effectiveness ──
 // Used as fallback chain for all paid tiers.
-// Updated 2026-05-29: grok-4.1-fast deprecated by xAI → switched to grok-4.3.
-// claude-sonnet-4.6 and gpt-5-nano are confirmed valid OpenRouter slugs (verified
-// against the live model list); timeouts earlier were transient load issues.
+// Updated 2026-05-29 (privacy-hardened): x-ai/grok-4.3 returned a hard 404
+// ("No endpoints available matching your guardrail restrictions and data policy")
+// under strict OpenRouter privacy settings, and google/gemini-2.5-flash is no
+// longer in the live model list. Both replaced with first-party endpoints that
+// resolve under strict data-policy: Anthropic / Google-paid / OpenAI. This keeps
+// the cross-model consensus diverse (Anthropic + Google + OpenAI) without
+// depending on the account-level data-sharing opt-in.
 // OpenRouter's auto-latest router requires a leading `~`; the bare
 // `anthropic/claude-sonnet-latest` slug returns a 400 invalid-model error.
 // Keep the runtime default pinned so scan outputs remain reproducible.
 export const aiModels = {
   primary: "anthropic/claude-sonnet-4.6",
-  grok: "x-ai/grok-4.3",
+  grok: "google/gemini-2.5-flash-lite",
   fallback: "openai/gpt-5-nano",
-  observer: "google/gemini-2.5-flash",
+  observer: "anthropic/claude-haiku-4.5",
 } as const;
 
 export const modelWeights = {
   "anthropic/claude-sonnet-4.6": 1.00,
-  "x-ai/grok-4.3": 0.92,
+  "google/gemini-2.5-flash-lite": 0.9,
   "openai/gpt-5-nano": 0.75,
-  "google/gemini-2.5-flash": 0.68,
+  "anthropic/claude-haiku-4.5": 0.82,
 } as const;
 
 export type ModelKey = keyof typeof modelWeights;

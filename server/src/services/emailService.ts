@@ -11,7 +11,7 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL 
 
 // ─── Brand constants for email templates ──────────────────────────────────────
 const BRAND = {
-  name: 'AiVIS Cite Ledger',
+  name: 'AiVIS Cite Ledger | Get Cited In AI Answers',
   tagline: 'CITE LEDGER — BRAG Evidence-Linked Scores',
   logoUrl: 'https://aivis.biz/aivis-logo.png',
   siteUrl: 'https://aivis.biz',
@@ -100,7 +100,7 @@ export async function sendAuditReportDeliveryEmail(args: {
   brandName?: string | null;
 }): Promise<void> {
   const score = Number(args.result?.visibility_score || 0);
-  const summary = String(args.result?.summary || 'Evidence-backed AI visibility audit completed.').trim();
+  const summary = String(args.result?.summary || 'Evidence-backed AI search visibility audit completed.').trim();
   const analyzedAt = String(args.result?.analyzed_at || '').trim();
   const label = args.branded && args.brandName ? args.brandName : BRAND.name;
   const topRecommendations: string[] = Array.isArray(args.result?.recommendations)

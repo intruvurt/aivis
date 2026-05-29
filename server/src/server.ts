@@ -22334,10 +22334,69 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       }
 
       if (!parsedPayload) {
+        // ── Deterministic-first fallback ──
+        // AI consensus models are unavailable (timeouts / data-policy 404 / etc.),
+        // but we already hold scraped evidence. Rather than producing nothing
+        // (which spammed "did not produce an audit record"), score the page from
+        // the deterministic rule engine and persist a clearly-labeled record.
+        // Only return null when there is genuinely no extractable evidence.
         if (lastProviderError) {
-          console.error(`[rescan-internal] Failed for ${targetUrl}: ${lastProviderError}`);
+          console.warn(
+            `[rescan-internal] AI unavailable for ${targetUrl} (${lastProviderError}); falling back to deterministic rule-engine score`,
+          );
         }
-        return null;
+        try {
+          const detRunId = randomUUID();
+          const evidenceLedger = extractEvidenceFromScrapedData(detRunId, sd);
+          const presentCount = evidenceLedger.items.filter((i) => i.status === 'present').length;
+          if (presentCount === 0) {
+            console.warn(
+              `[rescan-internal] Deterministic fallback found 0 present evidence for ${targetUrl}; no record produced`,
+            );
+            return null;
+          }
+          const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions.length);
+          const ruleSnapshot = computeRuleScore(
+            ruleResults,
+            evidenceLedger.items,
+            evidenceLedger.contradictions.length,
+          );
+          const detScore = clampScore(Math.round(ruleSnapshot.finalScore));
+          const detResult: Record<string, unknown> = {
+            visibility_score: detScore,
+            ai_platform_scores: {
+              chatgpt: detScore,
+              perplexity: detScore,
+              google_ai: detScore,
+              claude: detScore,
+            },
+            summary: `Deterministic evidence-based score for ${targetUrl}. AI consensus models were unavailable at scan time, so this score is derived solely from rule-engine evidence extraction.`,
+            recommendations: [],
+            evidence_count: evidenceLedger.items.length,
+            analysis_integrity: {
+              mode: 'deterministic-fallback',
+              fallback_mode: 'ai_unavailable',
+              warnings: [
+                'AI scoring models were unavailable at scan time; score derived from the deterministic rule engine only.',
+              ],
+              normalized_target_url: targetUrl,
+            },
+          };
+          const detAuditId = await persistAuditRecord({
+            userId,
+            workspaceId,
+            url: targetUrl,
+            visibilityScore: detScore,
+            result: detResult,
+            tierAtAnalysis: tier,
+          });
+          return detAuditId || null;
+        } catch (detErr: any) {
+          console.error(
+            `[rescan-internal] Deterministic fallback failed for ${targetUrl}: ${detErr?.message || detErr}`,
+          );
+          return null;
+        }
       }
 
       const data = validateAuditResponseStrict(parsedPayload);

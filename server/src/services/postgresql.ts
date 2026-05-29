@@ -2773,6 +2773,112 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 035: native Postgres GraphRAG layer (evidence-bound) ──
+        // Graph nodes/edges/communities for the GraphRAG indexer. Every node and
+        // edge is HARD-BOUND to the immutable cite ledger via cite_ledger_id
+        // (FK -> citation_ledger.id, the unique PK). evidence_hash is NOT unique,
+        // so it cannot be an FK target; it is carried as a denormalized NOT NULL
+        // traceability column. pgvector embedding columns + hnsw indexes are
+        // applied per-statement and skipped gracefully if pgvector is unavailable.
+        {
+          const inc035: string[] = [
+            `CREATE TABLE IF NOT EXISTS graph_nodes (
+               id BIGSERIAL PRIMARY KEY,
+               cite_ledger_id UUID NOT NULL REFERENCES citation_ledger(id) ON DELETE CASCADE,
+               evidence_hash TEXT NOT NULL,
+               scan_id UUID,
+               node_type TEXT NOT NULL,
+               label TEXT NOT NULL,
+               norm_label TEXT NOT NULL,
+               properties JSONB NOT NULL DEFAULT '{}'::jsonb,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE TABLE IF NOT EXISTS graph_edges (
+               id BIGSERIAL PRIMARY KEY,
+               cite_ledger_id UUID NOT NULL REFERENCES citation_ledger(id) ON DELETE CASCADE,
+               evidence_hash TEXT NOT NULL,
+               source_node_id BIGINT NOT NULL REFERENCES graph_nodes(id) ON DELETE CASCADE,
+               target_node_id BIGINT NOT NULL REFERENCES graph_nodes(id) ON DELETE CASCADE,
+               edge_type TEXT NOT NULL,
+               weight DOUBLE PRECISION NOT NULL DEFAULT 1.0,
+               properties JSONB NOT NULL DEFAULT '{}'::jsonb,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE TABLE IF NOT EXISTS graph_communities (
+               id BIGSERIAL PRIMARY KEY,
+               level INT NOT NULL DEFAULT 0,
+               community_key TEXT NOT NULL,
+               scan_id UUID,
+               summary TEXT,
+               evidence_hashes TEXT[] NOT NULL DEFAULT '{}',
+               node_count INT NOT NULL DEFAULT 0,
+               metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE (level, community_key)
+             )`,
+            `CREATE TABLE IF NOT EXISTS graph_community_membership (
+               community_id BIGINT NOT NULL REFERENCES graph_communities(id) ON DELETE CASCADE,
+               node_id BIGINT NOT NULL REFERENCES graph_nodes(id) ON DELETE CASCADE,
+               PRIMARY KEY (community_id, node_id)
+             )`,
+            // Dedup guards (idempotent indexing): one node per (cite, type, normalized label),
+            // one edge per (source, target, type).
+            `CREATE UNIQUE INDEX IF NOT EXISTS uq_graph_nodes_dedup ON graph_nodes(cite_ledger_id, node_type, norm_label)`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS uq_graph_edges_dedup ON graph_edges(source_node_id, target_node_id, edge_type)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_evidence ON graph_nodes(evidence_hash)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_scan ON graph_nodes(scan_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_type_label ON graph_nodes(node_type, norm_label)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_edges_source_target ON graph_edges(source_node_id, target_node_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_edges_evidence ON graph_edges(evidence_hash)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_comm_scan ON graph_communities(scan_id)`,
+            // pgvector embeddings — guarded by per-statement try/catch below.
+            `ALTER TABLE graph_nodes ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
+            `ALTER TABLE graph_communities ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_embedding ON graph_nodes USING hnsw (embedding vector_cosine_ops)`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_comm_embedding ON graph_communities USING hnsw (embedding vector_cosine_ops)`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc035Hash = computePatchHash(inc035);
+          const inc035Applied = await isPatchVersionApplied(client, inc035Hash);
+          if (inc035Applied) {
+            console.log(`[DB] Incremental patch 035 skipped — already applied`);
+          } else {
+            let ok035 = 0;
+            let fail035 = 0;
+            for (const stmt of inc035) {
+              try {
+                await client.query(stmt);
+                ok035++;
+              } catch (stmtErr: any) {
+                fail035++;
+                console.warn(`[DB] Inc035 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc035Hash);
+            console.log(`[DB] Incremental patch 035 complete: ${ok035} applied, ${fail035} skipped`);
+          }
+        }
+
+        // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
+        // above are the source of truth and fully functional without it. Attempt
+        // best-effort enablement each boot; never block startup if AGE is absent
+        // (it is not in the standard Railway Postgres build).
+        try {
+          await client.query(`CREATE EXTENSION IF NOT EXISTS age`);
+          await client.query(`LOAD 'age'`);
+          await client.query(`SET search_path = ag_catalog, "$user", public`);
+          await client.query(
+            `SELECT create_graph('aivis_knowledge_graph') WHERE NOT EXISTS (
+               SELECT 1 FROM ag_catalog.ag_graph WHERE name = 'aivis_knowledge_graph'
+             )`,
+          );
+          console.log('[DB] Apache AGE enabled (openCypher graph available)');
+        } catch (ageErr: any) {
+          console.warn(
+            `[DB] Apache AGE unavailable — using relational graph_* tables (openCypher disabled): ${String(ageErr?.message || ageErr).slice(0, 120)}`,
+          );
+        }
+
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;

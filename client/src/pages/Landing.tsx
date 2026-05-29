@@ -599,6 +599,15 @@ export default function Landing() {
     .p-cta-p{background:var(--cyan);color:#05070f}.p-cta-p:hover{background:var(--cyan-light);box-shadow:0 4px 18px rgba(6,182,212,.3)}
     .p-cta-g{background:transparent;border:1px solid var(--border);color:var(--text-muted)}.p-cta-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
     .p-trial-note{margin-top:8px;text-align:center;font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.01em}
+    /* WHO IT'S FOR — big, obvious audience typography */
+    .aud-sec{padding:clamp(48px,8vw,104px) clamp(16px,4vw,48px);text-align:center;border-top:1px solid var(--border)}
+    .aud-kicker{font-family:var(--fm);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px}
+    .aud-h2{font-family:var(--fd);font-weight:800;font-size:clamp(30px,5.6vw,68px);line-height:1.04;letter-spacing:-.02em;color:var(--text);max-width:1120px;margin:0 auto}
+    .aud-h2 .ac{color:var(--cyan)}
+    .aud-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:880px;margin:30px auto 0}
+    .aud-tag{font-family:var(--fm);font-size:12px;font-weight:600;color:var(--text-muted);border:1px solid var(--border);border-radius:100px;padding:7px 15px;transition:color .2s,border-color .2s}
+    .aud-tag:hover{color:var(--cyan);border-color:var(--border-cyan)}
+    .aud-sub{margin:28px auto 0;max-width:640px;font-size:14.5px;line-height:1.7;color:var(--text-dim)}
 
     /* FAQ */
     .faq-list{max-width:740px;margin:44px auto 0;display:grid;gap:7px}
@@ -867,6 +876,40 @@ export default function Landing() {
           </div>
         </div>
       </header>
+
+      {/* ── WHO IT'S FOR ── */}
+      <section className="pg-sec aud-sec" aria-label="Who AiVIS Cite Ledger is built for">
+        <div className="pg-con">
+          <p className="aud-kicker">Built for the people doing the work</p>
+          <h2 className="aud-h2">
+            Solo founders. Developers. Marketers.
+            <br />
+            Content creators &amp; writers.
+            <br />
+            <span className="ac">SEO / AEO freelancers. SMBs &amp; agencies.</span>
+          </h2>
+          <div className="aud-tags">
+            {[
+              'Solo founders',
+              'Developers',
+              'Marketers',
+              'Content creators',
+              'Writers',
+              'SEO / AEO freelancers',
+              'SMBs',
+              'Agencies',
+            ].map((a) => (
+              <span key={a} className="aud-tag">
+                {a}
+              </span>
+            ))}
+          </div>
+          <p className="aud-sub">
+            AI answer engines decide who gets cited. You decide whether it&apos;s you. No enterprise
+            sales call, no procurement — just a URL and the evidence.
+          </p>
+        </div>
+      </section>
 
       {/* ── THE PROBLEM ── */}
       <section className="pg-sec prob-sec" id="problem" aria-labelledby="prob-h2">

@@ -57,7 +57,9 @@ import {
   callAIProvider,
   callSignalTripleCheck,
   normalizeAiProvider,
+  isHighClassTier,
 } from '../services/aiProviders.js';
+import { indexAuditGraph } from '../services/graphRagIndexer.js';
 import { runParallelAudit } from '../services/parallelAudit.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
@@ -1130,7 +1132,27 @@ async function runSingleJob() {
         diff: { pageChecks: diff.pageChecks },
       }));
       const cached = await getLatestAuditForDomain(job.payload.userId, job.payload.url, job.payload.workspaceId);
-      if (cached?.result) {
+      // CRITICAL: only reuse a HEALTHY prior audit. A previous blank/degraded
+      // result (score 0, success:false, or zero evidence) must NOT be re-served —
+      // doing so short-circuits the scrape, fail-fast, scoring, and deterministic
+      // fallback below, perpetuating the blank. If the cache is unhealthy, fall
+      // through to a full fresh audit.
+      const cachedResult = (cached?.result || null) as Record<string, unknown> | null;
+      const cachedScore = Number(cached?.visibility_score || 0);
+      const cachedHealthy =
+        !!cachedResult &&
+        cachedResult.success !== false &&
+        cachedScore > 0 &&
+        Number(cachedResult.evidence_count || 0) > 0;
+      if (cached?.result && !cachedHealthy) {
+        auditTrace('INSTANT_MODE_CACHE_REJECTED', {
+          reason: 'unhealthy_cached_audit',
+          cachedScore,
+          cachedSuccess: cachedResult?.success !== false,
+          cachedEvidence: Number(cachedResult?.evidence_count || 0),
+        });
+      }
+      if (cached?.result && cachedHealthy) {
         const lineage = await resolveAuditLineage(job.payload.userId, job.payload.url, job.payload.workspaceId);
         await getPool().query(
           `INSERT INTO audits (
@@ -1603,6 +1625,24 @@ async function runSingleJob() {
       const graphResult = await ingestEntityGraph(scanId, citeRows);
       await appendForensicScanEvent(scanId, 'graph:complete', { ...graphResult });
       await appendForensicScanEvent(scanId, 'scan:complete', { scanId, auditRunId });
+
+      // ── GraphRAG indexing (high-class tiers only) ──
+      // Builds the evidence-bound knowledge graph (graph_nodes/edges) from this
+      // audit's cite ledger, using the real Anthropic API on signal/agency/scorefix.
+      // Fire-and-forget — never blocks audit completion.
+      if (isHighClassTier(auditTier)) {
+        void indexAuditGraph({
+          auditRunId,
+          scanId,
+          url: scraped.url,
+          tier: auditTier,
+          contentSnippet: String((scraped?.data as any)?.body || ''),
+        }).catch((graphErr: any) => {
+          console.warn(
+            `[audit-worker] GraphRAG indexing skipped (non-fatal): ${graphErr?.message || graphErr}`,
+          );
+        });
+      }
 
       const bragFindingsCount = bragValidation.findings?.length ?? 0;
       const bragRejectedCount = bragValidation.rejected_count ?? 0;

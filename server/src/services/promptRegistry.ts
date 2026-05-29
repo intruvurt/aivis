@@ -15,7 +15,8 @@ export type PromptTemplateId =
     | 'scorefix.fix_plan'
     | 'citations.query_pack'
     | 'existence.typed_query_pack'
-    | 'existence.probe_analysis';
+    | 'existence.probe_analysis'
+    | 'graphrag.entity_extraction';
 
 export type PromptRenderResult = {
     id: PromptTemplateId;
@@ -102,6 +103,18 @@ export type ExistenceProbeArgs = {
     primaryEntity: string;
     aiResponse: string;
     model: string;
+};
+
+export type GraphRagExtractionArgs = {
+    url: string;
+    domain: string;
+    brandName: string;
+    /** [ev_*] evidence records for this scan — the ONLY sourced facts allowed. */
+    evidenceBlock: string;
+    /** Bounded page text (first N chars) for entity context. */
+    contentSnippet: string;
+    /** Optional topic seeds from the deterministic entity profile. */
+    knownTopics?: string[];
 };
 
 // ── Shared Constants ──────────────────────────────────────────────────────────
@@ -999,6 +1012,62 @@ Return ONLY valid JSON:
 }`;
 }
 
+function buildGraphRagExtractionPrompt(args: GraphRagExtractionArgs): string {
+    const topicsBlock = (args.knownTopics || []).filter(Boolean).slice(0, 12).join(', ') || 'none';
+    return `You are the GraphRAG extraction stage of AiVIS Cite Ledger. Extract a knowledge graph
+(nodes + edges) STRICTLY from the supplied evidence. This graph is hard-bound to the cite ledger:
+every node and every edge MUST reference the exact [ev_*] evidence ID it was derived from.
+
+${WRITING_STYLE_CONTRACT}
+${EVIDENCE_AUTHORITY_CONTRACT}
+${ANTI_HALLUCINATION_CONTRACT}
+${CONTRADICTION_HANDLING_RULES}
+
+TARGET: ${args.brandName} (${args.url}) · domain ${args.domain}
+Detected topics (context only, not facts): ${topicsBlock}
+
+EVIDENCE (the ONLY admissible source of nodes and edges — every element must cite one of these IDs):
+${args.evidenceBlock}
+
+PAGE CONTENT (bounded context; do NOT extract anything not corroborated by an [ev_*] record):
+${args.contentSnippet}
+
+NODE TYPES (use exactly one per node):
+- "brand"  — the named organization/product entity that owns or is the subject of the page
+- "entity" — a distinct named thing (person, product, tool, technology, organization) other than the brand
+- "page"   — a specific URL/route on the audited site
+- "topic"  — a subject/theme the page is about (multi-word, human vocabulary)
+- "claim"  — a verifiable factual assertion made on the page
+
+EDGE TYPES (use exactly one per edge):
+- "mentions"      — source references target on the page
+- "cites"         — source links to / attributes target as a source
+- "about"         — page/brand is about topic
+- "offers"        — brand offers entity (product/service/feature)
+- "competes_with" — brand vs a competitor entity (ONLY if the evidence states or shows it)
+- "similar_to"    — two entities/topics are semantically adjacent per the evidence
+- "part_of"       — target is a component/section of source
+
+EXTRACTION RULES:
+- Every node: { "type", "label" (verbatim from evidence), "evidence_id" (an [ev_*] from above), "confidence" 0-1 }.
+- Every edge references nodes by their exact "label", plus its own "evidence_id" and "weight" 0-1.
+- Do NOT invent entities, competitors, claims, or relationships absent from the evidence. Absence of evidence is not a relationship.
+- If the evidence shows a signal is MISSING (e.g. no Organization schema), do NOT create a node for the missing thing.
+- Prefer fewer, well-evidenced nodes over many speculative ones.
+- "competes_with" requires explicit competitor evidence — never infer competition from topic overlap alone.
+- Deterministic: identical evidence must yield identical nodes/edges. No creativity.
+
+Return ONLY valid JSON (no markdown, no prose):
+{
+  "nodes": [
+    { "type": "brand|entity|page|topic|claim", "label": "<verbatim>", "evidence_id": "<ev_*>", "confidence": <0-1> }
+  ],
+  "edges": [
+    { "source": "<node label>", "target": "<node label>", "type": "mentions|cites|about|offers|competes_with|similar_to|part_of", "evidence_id": "<ev_*>", "weight": <0-1> }
+  ]
+}`;
+}
+
 // ── Public renderPrompt API ───────────────────────────────────────────────────
 
 export function renderPrompt(id: 'audit.primary', args: AuditPrimaryArgs): PromptRenderResult;
@@ -1008,6 +1077,7 @@ export function renderPrompt(id: 'scorefix.fix_plan', args: ScoreFixPlanArgs): P
 export function renderPrompt(id: 'citations.query_pack', args: QueryPackArgs): PromptRenderResult;
 export function renderPrompt(id: 'existence.typed_query_pack', args: TypedQueryPackArgs): PromptRenderResult;
 export function renderPrompt(id: 'existence.probe_analysis', args: ExistenceProbeArgs): PromptRenderResult;
+export function renderPrompt(id: 'graphrag.entity_extraction', args: GraphRagExtractionArgs): PromptRenderResult;
 export function renderPrompt(id: PromptTemplateId, args: unknown): PromptRenderResult {
     const VERSION: PromptVersion = '2026-04-13.1';
 
@@ -1026,6 +1096,8 @@ export function renderPrompt(id: PromptTemplateId, args: unknown): PromptRenderR
             return { id, version: VERSION, prompt: buildTypedQueryPackPrompt(args as TypedQueryPackArgs) };
         case 'existence.probe_analysis':
             return { id, version: VERSION, prompt: buildExistenceProbePrompt(args as ExistenceProbeArgs) };
+        case 'graphrag.entity_extraction':
+            return { id, version: VERSION, prompt: buildGraphRagExtractionPrompt(args as GraphRagExtractionArgs) };
         default:
             throw new Error(`Unknown prompt template: ${id satisfies never}`);
     }

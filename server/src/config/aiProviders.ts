@@ -862,6 +862,109 @@ export const deepseekPrompt = async (
   }
 };
 
+// ── Native Anthropic Messages API (real Anthropic, NOT OpenRouter) ──
+// Gated to high-class tiers (signal / agency / scorefix) via CLAUDE_API_KEY.
+// Bypasses OpenRouter entirely — direct, first-party, no routing/data-policy
+// timeouts. Use for the premium GraphRAG + summarization paths.
+const CLAUDE_API_KEY = process.env.CLAUDE_API_KEY || '';
+const ANTHROPIC_API_VERSION = process.env.ANTHROPIC_API_VERSION || '2023-06-01';
+
+export function hasNativeAnthropic(): boolean {
+  return CLAUDE_API_KEY.trim().length > 0;
+}
+
+/** Map an OpenRouter slug to a native Anthropic model id. */
+export function nativeAnthropicModelId(slug: string): string {
+  return String(slug || '')
+    .replace(/^anthropic\//i, '')
+    .replace(/\./g, '-')
+    .trim();
+}
+
+export const anthropicNativePrompt = async (
+  promptText: string,
+  model = 'claude-sonnet-4-5',
+  maxTokens = 1500,
+  systemPrompt?: string,
+  temperature?: number,
+  timeoutMs?: number,
+  abortSignal?: AbortSignal,
+): Promise<string> => {
+  if (!CLAUDE_API_KEY) {
+    throw new Error('Native Anthropic API key (CLAUDE_API_KEY) not configured');
+  }
+  const effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
+  try {
+    const response = await axios.post(
+      'https://api.anthropic.com/v1/messages',
+      {
+        model,
+        max_tokens: maxTokens,
+        temperature: temperature ?? 0.3,
+        system: systemPrompt || SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: promptText }],
+      },
+      {
+        headers: {
+          'x-api-key': CLAUDE_API_KEY,
+          'anthropic-version': ANTHROPIC_API_VERSION,
+          'content-type': 'application/json',
+        },
+        timeout: effectiveTimeout,
+        signal: abortSignal,
+        responseType: 'text',
+      }
+    );
+
+    let parsed: any;
+    try {
+      parsed = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+    } catch (envErr: any) {
+      throw new Error(`Anthropic response not parseable: ${envErr?.message || envErr}`);
+    }
+    if (parsed?.error) {
+      const e = parsed.error;
+      throw new Error(`Anthropic error: ${typeof e === 'string' ? e : e?.message || JSON.stringify(e)}`);
+    }
+    const content = Array.isArray(parsed?.content)
+      ? parsed.content.map((b: any) => (typeof b?.text === 'string' ? b.text : '')).join('')
+      : '';
+    if (!content) {
+      throw new Error('Anthropic returned empty content');
+    }
+    let cleaned = content.trim();
+    cleaned = cleaned.replace(/^<think>[\s\S]*?<\/think>\s*/i, '');
+    cleaned = cleaned.replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+    return cleaned;
+  } catch (error: any) {
+    const status = error.response?.status;
+    let rawMsg: string;
+    if (error.response?.data) {
+      try {
+        const b =
+          typeof error.response.data === 'string'
+            ? JSON.parse(error.response.data)
+            : error.response.data;
+        rawMsg = b?.error?.message || b?.error || b?.message || error.message;
+      } catch {
+        rawMsg =
+          typeof error.response.data === 'string'
+            ? error.response.data.substring(0, 200)
+            : error.message;
+      }
+    } else {
+      rawMsg = error.message || 'Unknown error';
+    }
+    const msg = typeof rawMsg === 'string' ? rawMsg : JSON.stringify(rawMsg);
+    if (!status && /canceled|abort|aborted/i.test(msg)) {
+      throw new Error(`Anthropic request timed out after ${effectiveTimeout}ms`);
+    }
+    if (status === 401) throw new Error('Anthropic authentication failed (401). Verify CLAUDE_API_KEY.');
+    if (status === 429) throw new Error('Anthropic rate limit exceeded (429).');
+    throw new Error(msg);
+  }
+};
+
 export const ollamaPrompt = async (
   promptTemplate: string | any,
   input: any,

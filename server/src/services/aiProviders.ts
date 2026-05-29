@@ -162,6 +162,15 @@ export const modelWeights = {
 
 export type ModelKey = keyof typeof modelWeights;
 
+/**
+ * High-class tiers that are entitled to the real first-party Anthropic API
+ * (CLAUDE_API_KEY) instead of the shared OpenRouter chain.
+ */
+export function isHighClassTier(tier?: string | null): boolean {
+  const t = String(tier || '').toLowerCase().trim();
+  return t === 'signal' || t === 'agency' || t === 'scorefix';
+}
+
 export const auditModelChain = [
   aiModels.primary,
   aiModels.grok,

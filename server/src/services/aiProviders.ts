@@ -41,6 +41,17 @@ const OPENROUTER_MODEL_PREFIXES = new Set([
   'x-ai',
 ]);
 
+const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+
+function isOpenRouterEndpoint(endpoint?: string): boolean {
+  if (!endpoint) return true;
+  return endpoint.toLowerCase().includes('openrouter.ai');
+}
+
+function qualifyOpenRouterModel(providerPrefix: string, model: string): string {
+  return model.includes('/') ? model : `${providerPrefix}/${model}`;
+}
+
 export function normalizeAiProvider(input: AiProviderInput): AiProviderConfig {
   if (typeof input === "string") {
     const [providerPrefix, ...modelParts] = input.split("/");
@@ -53,7 +64,7 @@ export function normalizeAiProvider(input: AiProviderInput): AiProviderConfig {
       return {
         provider: 'openrouter',
         model: input,
-        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        endpoint: OPENROUTER_ENDPOINT,
         label: input,
         displayName: input,
       };
@@ -64,7 +75,7 @@ export function normalizeAiProvider(input: AiProviderInput): AiProviderConfig {
       return {
         provider: 'openrouter',
         model,
-        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        endpoint: OPENROUTER_ENDPOINT,
         label: model,
         displayName: model,
       };
@@ -75,6 +86,18 @@ export function normalizeAiProvider(input: AiProviderInput): AiProviderConfig {
       model: modelParts.join("/") || input,
       label: input,
       displayName: input,
+    };
+  }
+
+  if (OPENROUTER_MODEL_PREFIXES.has(input.provider) && isOpenRouterEndpoint(input.endpoint)) {
+    const model = qualifyOpenRouterModel(input.provider, input.model);
+    return {
+      ...input,
+      provider: 'openrouter',
+      model,
+      endpoint: OPENROUTER_ENDPOINT,
+      label: input.label ?? model,
+      displayName: input.displayName ?? model,
     };
   }
 

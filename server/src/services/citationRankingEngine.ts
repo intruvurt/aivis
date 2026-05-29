@@ -25,44 +25,84 @@ const NICHE_RANKING_SELECT_COLUMNS = `id, target_url, brand_name, niche, niche_k
 // ─── Model short-name registry ──────────────────────────────────────────────
 
 const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
-  // Current preferred models (synced with aiProviders.ts 2026-04-10)
-  'openai/gpt-5-nano': 'GPT-5 Nano',
+  // Current preferred models (synced with OpenRouter model list 2026-05-29)
+  // OpenAI
+  'openai/gpt-5': 'GPT-5',
   'openai/gpt-5-mini': 'GPT-5 Mini',
+  'openai/gpt-5-nano': 'GPT-5 Nano',
+  'openai/gpt-5.1': 'GPT-5.1',
+  'openai/gpt-5.2': 'GPT-5.2',
+  'openai/gpt-5.2-pro': 'GPT-5.2 Pro',
+  'openai/gpt-5.3-chat': 'GPT-5.3 Chat',
+  'openai/gpt-5.4-mini': 'GPT-5.4 Mini',
+  'openai/gpt-5.4-nano': 'GPT-5.4 Nano',
+  'openai/gpt-5.4-pro': 'GPT-5.4 Pro',
+  'openai/gpt-5.5': 'GPT-5.5',
+  'openai/gpt-oss-120b': 'GPT-OSS 120B',
   'openai/gpt-4.1': 'GPT-4.1',
   'openai/gpt-4.1-mini': 'GPT-4.1 Mini',
+  // Anthropic
+  'anthropic/claude-haiku-4.5': 'Claude Haiku 4.5',
+  'anthropic/claude-sonnet-4.5': 'Claude Sonnet 4.5',
+  'anthropic/claude-sonnet-4.6': 'Claude Sonnet 4.6',
+  'anthropic/claude-opus-4.8': 'Claude Opus 4.8',
+  'anthropic/claude-sonnet-4': 'Claude Sonnet 4',
+  'anthropic/claude-3.5-haiku': 'Claude 3.5 Haiku',
+  'anthropic/claude-3.5-sonnet': 'Claude 3.5 Sonnet',
+  'anthropic/claude-3-haiku': 'Claude 3 Haiku',
+  // xAI
   'x-ai/grok-4.3': 'Grok 4.3',
   'x-ai/grok-4.1-fast': 'Grok 4.1 Fast',  // deprecated — kept for cache hits
   'x-ai/grok-3': 'Grok 3',
   'x-ai/grok-3-mini': 'Grok 3 Mini',
+  // Google
+  'google/gemini-3.1-pro-preview': 'Gemini 3.1 Pro',
+  'google/gemini-3.1-flash-lite-preview': 'Gemini 3.1 Flash Lite',
+  'google/gemini-3-flash-preview': 'Gemini 3 Flash',
   'google/gemini-2.5-flash': 'Gemini 2.5 Flash',
   'google/gemini-2.5-flash:free': 'Gemini 2.5 Flash',
-  'mistralai/mistral-small-3.2-24b-instruct': 'Mistral Small 3.2',
-  'mistralai/mistral-small-latest': 'Mistral Small',
+  'google/gemini-2.5-flash-lite': 'Gemini 2.5 Flash Lite',
+  'google/gemma-4-31b-it': 'Gemma 4 31B',
+  'google/gemma-3-27b-it': 'Gemma 3 27B',
+  'google/gemma-3-27b-it:free': 'Gemma 3 27B',
+  // DeepSeek
+  'deepseek/deepseek-v4-pro': 'DeepSeek V4 Pro',
+  'deepseek/deepseek-v4-flash': 'DeepSeek V4 Flash',
   'deepseek/deepseek-v3.2': 'DeepSeek V3.2',
-  'deepseek/deepseek-chat-v3-0324': 'DeepSeek V3',
-  'deepseek/deepseek-chat-v3-0324:free': 'DeepSeek V3',
   'deepseek/deepseek-r1': 'DeepSeek R1',
   'deepseek/deepseek-r1:free': 'DeepSeek R1',
+  'deepseek/deepseek-chat-v3-0324': 'DeepSeek V3',
+  'deepseek/deepseek-chat-v3-0324:free': 'DeepSeek V3',
+  // Mistral
+  'mistralai/mistral-large': 'Mistral Large',
+  'mistralai/mistral-medium-3.1': 'Mistral Medium 3.1',
+  'mistralai/mistral-small-3.2-24b-instruct-2506': 'Mistral Small 3.2',
+  'mistralai/mistral-small-3.2-24b-instruct': 'Mistral Small 3.2',
+  'mistralai/codestral-2508': 'Codestral 2508',
+  'mistralai/mistral-small-latest': 'Mistral Small',
+  'mistralai/mistral-small-3.1-24b-instruct:free': 'Mistral Small 24B',
+  // Meta
   'meta-llama/llama-3.3-70b-instruct': 'Llama 3.3 70B',
   'meta-llama/llama-3.3-70b-instruct:free': 'Llama 3.3 70B',
   'meta-llama/llama-4-scout:free': 'Llama 4 Scout',
+  // Qwen
+  'qwen/qwen3-235b-a22b': 'Qwen3 235B',
+  'qwen/qwen3.6-plus': 'Qwen3.6 Plus',
   'qwen/qwen3-32b': 'Qwen3 32B',
   'qwen/qwen3-32b:free': 'Qwen3 32B',
-  // Anthropic models (validated on OpenRouter)
-  'anthropic/claude-sonnet-4.6': 'Claude Sonnet 4.6',
-  'anthropic/claude-sonnet-4': 'Claude Sonnet 4',
-  'anthropic/claude-haiku-4.5': 'Claude Haiku 4.5',
-  'anthropic/claude-3.5-haiku': 'Claude 3.5 Haiku',
-  'anthropic/claude-3.5-sonnet': 'Claude 3.5 Sonnet',
-  'anthropic/claude-3-haiku': 'Claude 3 Haiku',
+  // Perplexity
+  'perplexity/sonar': 'Sonar',
+  'perplexity/sonar-pro': 'Sonar Pro',
+  // Other
+  'inception/mercury-2': 'Mercury 2',
+  'minimax/minimax-m2.5': 'MiniMax M2.5',
+  'moonshotai/kimi-k2-thinking': 'Kimi K2',
+  'z-ai/glm-5': 'GLM-5',
   // Legacy IDs (still valid on OpenRouter, kept for cache hits)
   'openai/gpt-4o': 'GPT-4o',
   'openai/gpt-4o-mini': 'GPT-4o Mini',
   'google/gemini-2.0-flash-exp': 'Gemini 2.0 Flash',
   'google/gemini-2.0-flash-001': 'Gemini 2.0 Flash',
-  'google/gemma-3-27b-it': 'Gemma 3 27B',
-  'google/gemma-3-27b-it:free': 'Gemma 3 27B',
-  'mistralai/mistral-small-3.1-24b-instruct:free': 'Mistral Small 24B',
 };
 
 export function modelShortName(modelId: string): ModelShortName {

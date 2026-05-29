@@ -3,7 +3,7 @@
 // API logic → hooks/useGuideBotChat. This file is now a lean UI shell.
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue } from 'framer-motion';
 import {
   MessageCircle,
   X,
@@ -126,14 +126,76 @@ export default function GuideBot() {
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // ── Engagement gate + persisted placement ──
+  // The widget must never auto-engage on page load. Proactive hints only appear
+  // AFTER the user has opened BIX at least once. Placement (drag offset from the
+  // default bottom-right anchor) persists across reloads.
+  const GUIDEBOT_ENGAGED_KEY = 'aivis.guidebot.engaged.v1';
+  const GUIDEBOT_POS_KEY = 'aivis.guidebot.pos.v1';
+  const [engaged, setEngaged] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(GUIDEBOT_ENGAGED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const dragX = useMotionValue(0);
+  const dragY = useMotionValue(0);
+
+  const markEngaged = () => {
+    setEngaged(true);
+    try {
+      window.localStorage.setItem(GUIDEBOT_ENGAGED_KEY, '1');
+    } catch {
+      /* no-op */
+    }
+  };
+
+  const persistWidgetPosition = () => {
+    try {
+      window.localStorage.setItem(
+        GUIDEBOT_POS_KEY,
+        JSON.stringify({ x: dragX.get(), y: dragY.get() })
+      );
+    } catch {
+      /* no-op */
+    }
+  };
+
+  // Restore + clamp persisted placement into the current viewport on mount.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(GUIDEBOT_POS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { x?: number; y?: number };
+      if (typeof parsed?.x !== 'number' || typeof parsed?.y !== 'number') return;
+      // Anchor is bottom-right; offsets move left (negative x) / up (negative y).
+      const maxLeft = -(Math.max(320, window.innerWidth) - 96);
+      const maxUp = -(Math.max(320, window.innerHeight) - 140);
+      dragX.set(Math.min(0, Math.max(maxLeft, parsed.x)));
+      dragY.set(Math.min(0, Math.max(maxUp, parsed.y)));
+    } catch {
+      /* no-op */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const widgetDragConstraints = {
+    left: -(Math.max(320, typeof window !== 'undefined' ? window.innerWidth : 1200) - 96),
+    right: 0,
+    top: -(Math.max(320, typeof window !== 'undefined' ? window.innerHeight : 800) - 140),
+    bottom: 0,
+  };
+
   useEffect(() => {
     // Clear any pending timers on page change or when chat opens
     if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
     if (hintHideTimerRef.current) clearTimeout(hintHideTimerRef.current);
     setProactiveHint(null);
 
-    // Only show hints when chat is closed and user hasn't dismissed on this page
-    if (isOpen || hintDismissed.has(pathname)) return;
+    // Never auto-engage on page load: hints only appear after the user has
+    // opened BIX at least once. Also gated on chat-closed + not-yet-dismissed.
+    if (!engaged || isOpen || hintDismissed.has(pathname)) return;
 
     hintTimerRef.current = setTimeout(() => {
       if (isOpen) return; // re-check in case they opened chat during timeout
@@ -151,7 +213,7 @@ export default function GuideBot() {
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
       if (hintHideTimerRef.current) clearTimeout(hintHideTimerRef.current);
     };
-  }, [pathname, isOpen, hintDismissed]);
+  }, [pathname, isOpen, hintDismissed, engaged]);
 
   const dismissHint = () => {
     setProactiveHint(null);
@@ -270,12 +332,20 @@ export default function GuideBot() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+            drag
+            dragMomentum={false}
+            dragElastic={0.04}
+            dragConstraints={widgetDragConstraints}
+            onDragEnd={persistWidgetPosition}
+            style={{ x: dragX, y: dragY }}
             onClick={() => {
               dismissHint();
+              markEngaged();
               setIsOpen(true);
             }}
-            className="fixed bottom-20 right-6 z-[45] w-16 h-16 rounded-full overflow-hidden shadow-lg shadow-black/30 hover:shadow-cyan-400/20 hover:scale-105 transition-all duration-200 group ring-2 ring-white/10 hover:ring-cyan-400/30"
-            aria-label="Open BIX guide assistant"
+            className="fixed bottom-20 right-6 z-[45] w-16 h-16 cursor-grab overflow-hidden rounded-full shadow-lg shadow-black/30 ring-2 ring-white/10 transition-shadow duration-200 hover:shadow-cyan-400/20 hover:ring-cyan-400/30 active:cursor-grabbing"
+            aria-label="Open BIX guide assistant (drag to reposition)"
+            title="Drag to reposition · click to open"
           >
             <img
               src="/bix-agent.png"
@@ -300,10 +370,11 @@ export default function GuideBot() {
       <AnimatePresence>
         {!isOpen && proactiveHint && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            style={{ x: dragX, y: dragY }}
             className="fixed bottom-[7.5rem] right-6 z-50 max-w-[260px]"
           >
             <div className="relative rounded-xl border border-cyan-400/20 bg-[#1e2736] px-3.5 py-2.5 shadow-lg shadow-black/30">
@@ -329,10 +400,11 @@ export default function GuideBot() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            style={{ x: dragX, y: dragY }}
             className="fixed bottom-20 right-6 z-50 w-[380px] max-w-[calc(100%-2rem)] h-[560px] max-h-[calc(100vh-3rem)] bg-[#323a4c] border border-white/12 rounded-2xl shadow-2xl shadow-black/40 flex flex-col overflow-hidden"
           >
             {/* ── Header ── */}

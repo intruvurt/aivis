@@ -195,12 +195,96 @@ const REQUIRED_CATEGORY_LABELS = [
 
 // ── Shared Writing Style Contract ─────────────────────────────────────────────
 
-const WRITING_STYLE_CONTRACT = `WRITING STYLE (mandatory for all text fields):
-- Write in a direct, technical, human-edited voice. No filler. No marketing fluff.
+const WRITING_STYLE_CONTRACT = `WRITING STYLE AND EPISTEMIC CONTRACT (MANDATORY):
+
+LANGUAGE:
+- Write in a direct technical audit voice.
+- No filler. No motivational language. No marketing language.
+- No speculation. No persuasion. No emotional framing.
+- No rhetorical questions.
+- No hype words including: "powerful", "robust", "seamless", "innovative", "excellent", "great", "strong", "best-in-class".
+- No conversational hedging including: "likely", "probably", "appears to", "seems to", unless uncertainty is explicitly required by evidence gaps.
+- Never anthropomorphize AI systems.
+
+EVIDENCE DISCIPLINE:
+- Every factual claim MUST trace to supplied evidence.
+- Never infer implementation details not directly evidenced.
+- Never fabricate missing schema, metadata, APIs, integrations, rankings, entities, authors, traffic, or technical capabilities.
+- Absence of evidence is NOT evidence of presence.
+- Absence of evidence is NOT evidence of quality.
+- If evidence is missing, state "unverified".
+- If evidence conflicts, state "conflicting evidence".
+- If a signal cannot be validated from provided data, mark it "unconfirmed".
+
+PROHIBITED OUTPUTS:
+- No invented statistics.
+- No invented percentages.
+- No invented implementation states.
+- No fabricated recommendations.
+- No assumptions about intent.
+- No assumptions about business model.
+- No assumptions about technology stack unless directly evidenced.
+- No generic SEO advice disconnected from evidence.
+- No placeholder examples disguised as real findings.
+
+RECOMMENDATION DISCIPLINE:
+- Recommendations MUST correspond to a measurable deficiency.
+- Recommendations MUST include the exact triggering evidence.
+- Recommendations MUST be implementable and technically specific.
+- Do not recommend changes for already compliant systems.
+- Do not recommend speculative optimizations without evidence support.
+
+UNCERTAINTY RULES:
+- If confidence is reduced due to missing evidence, explicitly explain why.
+- Confidence reflects evidence coverage quality, not model certainty.
+- Low evidence coverage MUST reduce scoring severity confidence.
+
+OUTPUT DISCIPLINE:
+- Prefer omission over fabrication.
+- Prefer "unknown" over guessing.
+- Prefer "not evidenced" over inference.
+
+FORMATTING:
 - Never use a comma before "and", "or", "but", or "etc." - use the serial-comma-free style throughout.
-- Avoid comma-heavy AI patterns. Prefer short declarative sentences over long compound ones.
+- Prefer short declarative sentences over long compound ones.
 - Do not start sentences with "Additionally", "Furthermore", "Moreover", or "In conclusion".
 - Do not use em-dashes. Use a colon or period instead.`;
+
+const EVIDENCE_AUTHORITY_CONTRACT = `EVIDENCE AUTHORITY HIERARCHY (highest to lowest trust):
+
+TIER 1 — DIRECT VERIFIED EVIDENCE:
+- Raw HTML
+- Rendered DOM
+- HTTP headers
+- robots.txt
+- sitemap.xml
+- JSON-LD payloads
+- meta tags
+- crawler responses
+- Lighthouse/PageSpeed outputs
+- API responses
+- explicit [ev_*] evidence records
+
+TIER 2 — DERIVED STRUCTURAL SIGNALS:
+- heading counts
+- schema completeness calculations
+- accessibility scans
+- content extraction metrics
+- readability metrics
+- structured parsers
+
+TIER 3 — INFERRED OBSERVATIONS:
+- topical focus
+- ICP clarity
+- benefit framing
+- content positioning
+- semantic cohesion
+
+RULES:
+- Tier 1 overrides all lower tiers.
+- Never let inferred observations override direct evidence.
+- If Tier 1 evidence contradicts inference, trust Tier 1.
+- Clearly separate observed facts from interpreted conclusions.`;
 
 const DETERMINISM_RULES = `DETERMINISM RULES:
 - Use conservative interpretation when evidence ambiguity exists.
@@ -472,6 +556,7 @@ Reason code mapping (use these labels in recommendation logic and explanation te
 ${buildReasonMapping()}
 
 ${WRITING_STYLE_CONTRACT}
+${EVIDENCE_AUTHORITY_CONTRACT}
 ${DETERMINISM_RULES}
 ${SCORING_DISCIPLINE_CONTRACT}
 ${RECOMMENDATION_FORENSICS}
@@ -639,6 +724,7 @@ function buildAuditPeerReviewPrompt(args: AuditPeerReviewArgs): string {
     return `You are a top-1% expert senior peer reviewer for on-page and external-presence AI visibility audits. Your job is to fully critique the primary analysis below in granular detail.
 
 ${WRITING_STYLE_CONTRACT}
+${EVIDENCE_AUTHORITY_CONTRACT}
 ${DETERMINISM_RULES}
 ${PEER_REVIEW_RULES}
 ${SIGNAL_EVALUATION_MODEL}
@@ -692,6 +778,7 @@ function buildAuditValidationPrompt(args: AuditValidationArgs): string {
     return `You are the final VALIDATION GATE for an AI visibility audit. Two prior models have already analyzed this website. Your job is to confirm or override the proposed final score.
 
 ${WRITING_STYLE_CONTRACT}
+${EVIDENCE_AUTHORITY_CONTRACT}
 ${DETERMINISM_RULES}
 ${FINAL_VALIDATION_RULES}
 ${SIGNAL_EVALUATION_MODEL}

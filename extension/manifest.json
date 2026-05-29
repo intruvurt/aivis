@@ -3,12 +3,18 @@
   "name": "AiVIS Visibility Lens",
   "version": "0.1.0",
   "description": "Inspect page signals and trigger full AiVIS audits.",
+  "icons": {
+    "16": "icon16.svg",
+    "32": "icon32.svg",
+    "128": "icon128.png"
+  },
   "action": {
     "default_title": "AiVIS Visibility Lens",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icon16.svg",
-      "32": "icon32.svg"
+      "32": "icon32.svg",
+      "128": "icon128.png"
     }
   },
   "permissions": [

@@ -659,16 +659,17 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_workspace ON portfolio_tasks(workspace_id, created_at DESC)`,
             // ── Scans workspace migration (late addition to workspace infrastructure) ──
             `DO $$
-             BEGIN
-               IF NOT EXISTS (
-                 SELECT 1 FROM pg_constraint
+              BEGIN
+                IF NOT EXISTS (
+                  SELECT 1
+                  FROM pg_constraint
                   WHERE conname = 'scans_workspace_id_fkey'
                     AND conrelid = 'scans'::regclass
-               ) THEN
-                 ALTER TABLE scans ADD CONSTRAINT scans_workspace_id_fkey
-                   FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
-               END IF;
-             END $$`,
+                ) THEN
+                  ALTER TABLE scans ADD CONSTRAINT scans_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+                END IF;
+              END
+              $$`,
             `UPDATE scans s SET workspace_id = a.workspace_id FROM audits a WHERE s.audit_id = a.id AND s.workspace_id IS NULL`,
             // ── Product-led growth engine ──
             `CREATE TABLE IF NOT EXISTS growth_leads (
@@ -2380,16 +2381,17 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`,
             `CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`,
             `DO $$
-             BEGIN
-               IF NOT EXISTS (
-                 SELECT 1 FROM pg_constraint
+              BEGIN
+                IF NOT EXISTS (
+                  SELECT 1
+                  FROM pg_constraint
                   WHERE conname = 'scans_workspace_id_fkey'
                     AND conrelid = 'scans'::regclass
-               ) THEN
-                 ALTER TABLE scans ADD CONSTRAINT scans_workspace_id_fkey
-                   FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
-               END IF;
-             END $$`,
+                ) THEN
+                  ALTER TABLE scans ADD CONSTRAINT scans_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+                END IF;
+              END
+              $$`,
           ];
           await ensurePatchVersionTable(client);
           const inc027Hash = computePatchHash(inc027);

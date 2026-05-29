@@ -658,7 +658,17 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_owner ON portfolio_tasks(owner_user_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_workspace ON portfolio_tasks(workspace_id, created_at DESC)`,
             // ── Scans workspace migration (late addition to workspace infrastructure) ──
-            `ALTER TABLE scans ADD CONSTRAINT IF NOT EXISTS scans_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE`,
+            `DO $$
+             BEGIN
+               IF NOT EXISTS (
+                 SELECT 1 FROM pg_constraint
+                  WHERE conname = 'scans_workspace_id_fkey'
+                    AND conrelid = 'scans'::regclass
+               ) THEN
+                 ALTER TABLE scans ADD CONSTRAINT scans_workspace_id_fkey
+                   FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+               END IF;
+             END $$`,
             `UPDATE scans s SET workspace_id = a.workspace_id FROM audits a WHERE s.audit_id = a.id AND s.workspace_id IS NULL`,
             // ── Product-led growth engine ──
             `CREATE TABLE IF NOT EXISTS growth_leads (
@@ -2106,6 +2116,8 @@ export async function runMigrations(): Promise<void> {
             `CREATE TRIGGER trg_block_fix_artifacts_delete
              BEFORE DELETE ON fix_artifacts
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS ledger_hash TEXT`,
             `CREATE TABLE IF NOT EXISTS audit_score_citation_refs (
               audit_id UUID NOT NULL REFERENCES audit_score_snapshots(audit_id) ON DELETE CASCADE,
               layer VARCHAR(24) NOT NULL CHECK (layer IN ('crawl','semantic','authority','citation','trust','final')),
@@ -2367,7 +2379,17 @@ export async function runMigrations(): Promise<void> {
             `UPDATE claims c SET workspace_id = s.workspace_id FROM scans s WHERE c.scan_id = s.id AND c.workspace_id IS NULL`,
             `CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`,
             `CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`,
-            `ALTER TABLE scans ADD CONSTRAINT IF NOT EXISTS scans_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE`,
+            `DO $$
+             BEGIN
+               IF NOT EXISTS (
+                 SELECT 1 FROM pg_constraint
+                  WHERE conname = 'scans_workspace_id_fkey'
+                    AND conrelid = 'scans'::regclass
+               ) THEN
+                 ALTER TABLE scans ADD CONSTRAINT scans_workspace_id_fkey
+                   FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+               END IF;
+             END $$`,
           ];
           await ensurePatchVersionTable(client);
           const inc027Hash = computePatchHash(inc027);

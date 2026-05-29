@@ -39,33 +39,25 @@ function buildQuarterSlug(date = new Date()): string {
   return `q${quarter}-${date.getFullYear()}`;
 }
 
-function extractDomainSlug(targetUrl: string): string {
+/** Full host (incl. TLD) slugified, e.g. aivis.biz → "aivis-biz". */
+function extractSiteSlug(targetUrl: string): string {
   try {
     const parsed = new URL(/^https?:\/\//i.test(targetUrl) ? targetUrl : `https://${targetUrl}`);
     const hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
-    const parts = hostname.split('.').filter(Boolean);
-    const base = parts.length >= 2 ? parts[parts.length - 2] : hostname;
-    return slugify(base);
+    return slugify(hostname);
   } catch {
     return '';
   }
 }
 
+// Public reports use a descriptive, SEO-friendly, human-readable slug:
+//   citation-readiness-audit-for-{website}
+// e.g. /r/citation-readiness-audit-for-aivis-biz
 function buildBaseSlug(targetUrl: string, scanOrdinal?: number, entityName?: string): string {
-  const domainSlug = extractDomainSlug(targetUrl);
+  const siteSlug = extractSiteSlug(targetUrl);
   const entitySlug = slugify(String(entityName || '')).slice(0, 42);
-  const includesDomain =
-    !!entitySlug && !!domainSlug && entitySlug.includes(domainSlug);
-
-  const base = entitySlug
-    ? includesDomain
-      ? `${entitySlug}-visibility-audit`
-      : domainSlug
-        ? `${entitySlug}-${domainSlug}-visibility-audit`
-        : `${entitySlug}-visibility-audit`
-    : domainSlug
-      ? `${domainSlug}-ai-visibility-audit`
-      : 'evidence-backed-visibility-analysis';
+  const subject = siteSlug || entitySlug || 'website';
+  const base = `citation-readiness-audit-for-${subject}`;
   if (!scanOrdinal || scanOrdinal <= 1) return base;
   return `${base}-scan-${scanOrdinal}`;
 }

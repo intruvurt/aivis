@@ -41,9 +41,11 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import type { AnalysisResponse, CitationDivergenceSignal } from '@shared/types';
 import { getScoreBand } from '../utils/scoreUtils';
 import { apiFetch } from '../utils/api';
+import InfoTooltip from './ui/InfoTooltip';
 
 const MotionLink = motion(Link);
 
@@ -2206,6 +2208,7 @@ export default function ScanResultScreen({
     a.download = `aivis-audit-${domain}-${new Date().getTime()}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    toast.success('JSON report downloaded');
   };
 
   // Share handler — copy audit link or current page URL
@@ -2270,6 +2273,7 @@ export default function ScanResultScreen({
       return;
     }
     setShareCopied(true);
+    toast.success('Share link copied to clipboard');
     setTimeout(() => setShareCopied(false), 2200);
   };
 
@@ -2306,6 +2310,7 @@ export default function ScanResultScreen({
     }
 
     setProofCopiedKey(cardKey);
+    toast.success('Proof query copied — paste it into ChatGPT or Perplexity');
     setTimeout(() => {
       setProofCopiedKey((current) => (current === cardKey ? null : current));
     }, 1800);
@@ -2384,6 +2389,42 @@ export default function ScanResultScreen({
           )}
         </div>
       </div>
+
+      {/* ─── Empty / degraded data explainer ───────────────────────────── */}
+      {(analysisCoverage.degraded || score === 0) && (
+        <div className="max-w-full rounded-xl border border-[#f4b860]/35 bg-[linear-gradient(135deg,rgba(244,184,96,0.10),rgba(18,14,9,0.96))] px-4 py-3.5 shadow-[0_12px_24px_rgba(0,0,0,0.2)]">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#f4b860]" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#ffe7c2]">
+                {score === 0
+                  ? 'This page returned no extractable evidence'
+                  : 'Partial result — some signals could not be verified'}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#ffe6c3]/75">
+                {score === 0
+                  ? 'The audit finished, but no citable content could be extracted from this URL. That usually means the page blocked the crawler, served no server-rendered HTML, or returned an error — so the zeros below reflect missing evidence, not a verified score of zero. Re-scan, or confirm the page is publicly reachable.'
+                  : 'The pipeline ran in a degraded mode, so some evidence sections are incomplete. The scores shown are based only on the signals that could be verified.'}
+              </p>
+              {analysisCoverage.missingSections.length > 0 && (
+                <p className="mt-2 text-[11px] text-[#ffe6c3]/55">
+                  Could not verify: {analysisCoverage.missingSections.join(' · ')}
+                </p>
+              )}
+              {onRerunAudit && (
+                <button
+                  type="button"
+                  onClick={onRerunAudit}
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#f4b860]/40 bg-[#f4b860]/12 px-3 py-1.5 text-xs font-semibold text-[#ffe7c2] transition-colors hover:bg-[#f4b860]/20"
+                >
+                  <RefreshCcw className="h-3.5 w-3.5" />
+                  Re-scan this page
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="max-w-full rounded-xl border border-[#f4b860]/25 bg-[rgba(18,16,11,0.94)] p-4 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -2539,8 +2580,12 @@ export default function ScanResultScreen({
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#22ff6e]/75">
               AiVIS Cite Ledger v0.1
             </p>
-            <p className="text-sm font-semibold text-white/85">
+            <p className="flex items-center text-sm font-semibold text-white/85">
               Verification-first flow: input, processing, output
+              <InfoTooltip
+                icon
+                label="Every score traces back to evidence. INPUT is what the crawler actually rendered, PROCESSING is what the engine extracted and interpreted, OUTPUT is the attribution + fix path. Zeros here mean no evidence was captured at that stage."
+              />
             </p>
           </div>
           {!atLeast(tier, 'alignment') && (
@@ -2571,8 +2616,28 @@ export default function ScanResultScreen({
       </div>
 
       {/* ─── 2. HERO — Score ring + Engine chips ────────────────────────── */}
-      <div className="rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] overflow-hidden shadow-[0_18px_36px_rgba(0,0,0,0.24)]">
-        <div className="flex flex-col sm:flex-row gap-5 p-5">
+      <div className="relative isolate overflow-hidden rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] shadow-[0_18px_36px_rgba(0,0,0,0.24)]">
+        {/* Decorative gradient-mesh accent (inline SVG, theme-aware to score band) */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-[1] h-full w-full"
+          preserveAspectRatio="none"
+          viewBox="0 0 400 200"
+        >
+          <defs>
+            <radialGradient id="hero-mesh-a" cx="16%" cy="6%" r="62%">
+              <stop offset="0%" stopColor={band.hex} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={band.hex} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="hero-mesh-b" cx="92%" cy="104%" r="58%">
+              <stop offset="0%" stopColor="#f4b860" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#f4b860" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="400" height="200" fill="url(#hero-mesh-a)" />
+          <rect width="400" height="200" fill="url(#hero-mesh-b)" />
+        </svg>
+        <div className="relative flex flex-col sm:flex-row gap-5 p-5">
           {/* Score ring */}
           <div className="flex flex-col items-center gap-3">
             <ScoreRing score={score} />
@@ -2594,9 +2659,15 @@ export default function ScanResultScreen({
 
           {/* Engine citation chips */}
           <div className="flex-1 space-y-2">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-white/30 mb-3">
-              AI Engine Citation Status
-            </p>
+            <div className="mb-3 flex items-center">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/30">
+                AI Engine Citation Status
+              </p>
+              <InfoTooltip
+                icon
+                label="Estimated likelihood each AI engine extracts and cites this page. High ≥ 70 · Fragmented 40–69 · Low < 40. Derived from page structure, schema, and evidence — not live per-engine queries."
+              />
+            </div>
             {(Object.entries(engines) as [string, number][]).map(([key, val]) => (
               <EngineChip key={key} name={ENGINE_LABELS[key] ?? key} score={val} />
             ))}
@@ -3433,7 +3504,11 @@ export default function ScanResultScreen({
           {/* Primary: Re-scan */}
           <motion.button
             type="button"
-            onClick={onRerunAudit}
+            onClick={() => {
+              if (!onRerunAudit) return;
+              toast('Re-scanning page…', { icon: '🔄' });
+              onRerunAudit();
+            }}
             disabled={!onRerunAudit}
             whileHover={onRerunAudit ? { scale: 1.02, y: -1 } : undefined}
             whileTap={onRerunAudit ? { scale: 0.985 } : undefined}

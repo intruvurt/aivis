@@ -1211,6 +1211,27 @@ async function runSingleJob() {
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
     ]);
 
+    // ── Fail fast: no blank results ──────────────────────────────────────────
+    // If the scrape produced nothing usable (page blocked to crawlers, JS-only
+    // render with no SSR HTML, or an upstream error), there is no evidence to
+    // score. Throw a clear error instead of persisting a success:false / score:0
+    // report that propagates as a blank audit to the UI.
+    {
+      const sd: any = scraped?.data || {};
+      const bodyLen = String(sd.body || '').trim().length;
+      const wordCount = Number(sd.wordCount || 0);
+      const schemaItemCount = Array.isArray(sd.structuredData?.items)
+        ? sd.structuredData.items.length
+        : 0;
+      const hasUsableContent =
+        wordCount >= 20 || bodyLen >= 120 || schemaItemCount > 0;
+      if (!hasUsableContent) {
+        throw new Error(
+          `No extractable content from ${job.payload.url}. The page may block crawlers, render only client-side without server HTML, or return an error — so no evidence-backed audit can be produced. Confirm the page is publicly reachable and try again.`
+        );
+      }
+    }
+
     let ingestionSnapshotId: string | null = null;
     if (ingestionJobId && ingestionUrlHash) {
       ingestionSnapshotId = await markIngestionFetched(ingestionJobId, ingestionUrlHash, scraped);
@@ -1561,7 +1582,16 @@ async function runSingleJob() {
       if (String(pipelineErr?.message || pipelineErr).includes('[graphIngestion]')) {
         throw pipelineErr;
       }
-      // Graceful degradation: continue with scrape-only result
+      // Fail fast: if no evidence was extracted, do NOT persist a blank
+      // success:false / score:0 record that would propagate as an empty audit.
+      // Re-throw so the job is marked failed and the client surfaces a real error.
+      const evidenceItemCount = evidence?.items?.length ?? 0;
+      if (evidenceItemCount === 0) {
+        throw new Error(
+          `Audit produced no evidence for ${job.payload.url}: ${pipelineErr?.message || 'pipeline execution failed'}`
+        );
+      }
+      // Partial degradation is only allowed when we DID capture real evidence.
       finalScore = 0;
       finalResult = {
         success: false,

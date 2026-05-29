@@ -4,7 +4,7 @@
  */
 export const API_URL =
   (() => {
-    const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
+    const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, "");
     if (envUrl) return envUrl;
 
     if (typeof window !== 'undefined' && /^https?:$/i.test(window.location.protocol)) {

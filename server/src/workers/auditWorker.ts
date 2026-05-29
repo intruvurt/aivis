@@ -604,7 +604,7 @@ function buildArtifactReceiptEvents(input: {
   retrievalState?: ReturnType<typeof buildRetrievalStateModel>;
 }) {
   const scraped = input.scraped;
-  const source = scraped?.url || '/';
+  const source = scraped?.url || '';
   const robots = scraped?.data?.robots;
   const llms = scraped?.data?.llmsTxt;
   const sitemap = scraped?.data?.sitemap;
@@ -612,32 +612,41 @@ function buildArtifactReceiptEvents(input: {
   const evidence = input.evidence;
   const retrieval = input.retrievalState;
 
+  // Extract origin safely — source may be empty or a relative path during
+  // early pipeline stages when the scrape has not yet completed.
+  let sourceOrigin = '';
+  try {
+    if (source) sourceOrigin = new URL(source).origin;
+  } catch {
+    // source is not yet a valid absolute URL; leave origin empty
+  }
+
   return [
     {
       artifact: 'meta_description',
       value: String(scraped?.data?.meta?.description || 'missing'),
-      source,
+      source: source || 'unknown',
       confidence: scraped?.data?.meta?.description ? 0.99 : 0.1,
       assessment: scraped?.data?.meta?.description ? 'clear semantic alignment' : 'missing description signal',
     },
     {
       artifact: 'robots_txt',
       value: robots?.present ? 'present' : 'missing',
-      source: `${new URL(source).origin}/robots.txt`,
+      source: sourceOrigin ? `${sourceOrigin}/robots.txt` : 'unknown',
       confidence: robots?.fetched ? 0.98 : 0.35,
       assessment: robots?.present ? 'crawler policy available' : 'crawler policy unavailable',
     },
     {
       artifact: 'sitemap_xml',
       value: sitemap?.present ? `present (${Number(sitemap?.urlCount || 0)} urls)` : 'missing',
-      source: `${new URL(source).origin}/sitemap.xml`,
+      source: sourceOrigin ? `${sourceOrigin}/sitemap.xml` : 'unknown',
       confidence: sitemap?.fetched ? 0.95 : 0.3,
       assessment: sitemap?.present ? 'discovery graph available' : 'discovery graph unavailable',
     },
     {
       artifact: 'llms_txt',
       value: llms?.present ? `present (${Number(llms?.parsed?.sectionCount || 0)} sections)` : 'missing',
-      source: `${new URL(source).origin}/llms.txt`,
+      source: sourceOrigin ? `${sourceOrigin}/llms.txt` : 'unknown',
       confidence: llms?.fetched ? 0.96 : 0.28,
       assessment: llms?.present ? 'model-facing context available' : 'model-facing context missing',
     },

@@ -699,6 +699,8 @@ const AnalyzePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // Clear any previous API error when the user changes the input.
+    if (url.trim()) setError(null);
     if (!url.trim()) {
       setValidationError(null);
       return;
@@ -979,10 +981,16 @@ const AnalyzePage: React.FC = () => {
     if (typeof window === 'undefined' || typeof EventSource === 'undefined') return;
 
     closeTimelineStream();
-    const timelineUrl = new URL(
-      `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}/stream`,
-      window.location.origin
-    );
+    let timelineUrl: URL;
+    try {
+      timelineUrl = new URL(
+        `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}/stream`,
+        window.location.origin
+      );
+    } catch (urlErr) {
+      console.warn('[openTimelineStream] Could not construct SSE URL, skipping timeline stream:', urlErr);
+      return;
+    }
     timelineUrl.searchParams.set('limit', '300');
     timelineUrl.searchParams.set('fromSeq', String(Math.max(-1, latestTimelineSeqRef.current)));
     if (token) timelineUrl.searchParams.set('authToken', token);
@@ -1025,10 +1033,18 @@ const AnalyzePage: React.FC = () => {
     } catch {
       /* no-op */
     }
-    const sseUrl = new URL(
-      `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`,
-      window.location.origin
-    );
+    let sseUrl: URL;
+    try {
+      sseUrl = new URL(
+        `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`,
+        window.location.origin
+      );
+    } catch (urlErr) {
+      // API_URL is malformed (e.g. env var with embedded newline). Progress stream
+      // is non-critical — skip it silently rather than surfacing a confusing error.
+      console.warn('[openProgressStream] Could not construct SSE URL, skipping progress stream:', urlErr);
+      return;
+    }
     if (token) sseUrl.searchParams.set('authToken', token);
     const es = new EventSource(sseUrl.toString(), { withCredentials: true });
     progressSourceRef.current = es;

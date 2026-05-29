@@ -46,8 +46,14 @@ import {
   computeDeterministicHash,
 } from '../services/controlPlane.js';
 import { supervisorIntercept } from '../services/executionContract.js';
-import { callSignalTripleCheck } from '../services/aiProviders.js';
+import {
+  auditModelChain,
+  callAIProvider,
+  callSignalTripleCheck,
+  normalizeAiProvider,
+} from '../services/aiProviders.js';
 import { runParallelAudit } from '../services/parallelAudit.js';
+import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
 
 
@@ -157,6 +163,30 @@ type ModelAuditResponse = {
   score: number;
   raw: string;
 };
+
+type ModelResult = {
+  model: string;
+  score: number;
+  elapsedMs: number;
+  rawResponse: string;
+};
+
+type TripleCheckSnapshot = {
+  consensusScore: number;
+  divergenceIndex: number;
+  agreementLabel: 'strong' | 'moderate' | 'weak' | 'contested';
+  perModel: ModelResult[];
+};
+
+function computeTripleCheck(modelResults: ModelResult[]): TripleCheckSnapshot {
+  const synthesis = synthesizeResults(modelResults);
+  return {
+    consensusScore: synthesis.consensusScore,
+    divergenceIndex: synthesis.divergenceIndex,
+    agreementLabel: synthesis.agreementLabel,
+    perModel: synthesis.weightedResults,
+  };
+}
 
 function normalizeAuditJobUrl(input: string): string {
   const trimmed = String(input || '').trim();

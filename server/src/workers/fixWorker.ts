@@ -25,7 +25,12 @@ import type {
   SSFREvidenceItem,
   SSFRFixpackAsset,
 } from "../../../shared/types.js";
-import type { FixJobData } from "../infra/queues/fixQueue.js";
+import {
+  isAloeAutofixJobData,
+  type AloeAutofixJobData,
+  type FixJobData,
+  type LegacyFixJobData,
+} from "../infra/queues/fixQueue.js";
 
 let workerInstance: Worker<FixJobData> | null = null;
 
@@ -48,7 +53,7 @@ type GeneratedPatch = {
   content: string;
 };
 
-async function processFixJob(data: FixJobData): Promise<void> {
+async function processFixJob(data: LegacyFixJobData): Promise<void> {
   const pool = getPool();
 
   // 1. Load issue + evidence
@@ -276,7 +281,7 @@ async function resolveCitationLedgerRow(
 
 async function ensureFixJobRecord(
   pool: ReturnType<typeof getPool>,
-  data: FixJobData,
+  data: LegacyFixJobData,
   citeRow: CiteLedgerPatchRow,
   issueFingerprint: string,
   targetUrl: string,
@@ -846,42 +851,35 @@ export function startFixWorker(): void {
   }
   if (workerInstance) return;
 
-  workerInstance = new Worker<FixJobData>('fix', async (job) => {
-    const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
-    const jobId = String(job.id || (isAloeAutofixJobData(job.data) ? job.data.fixJobId : job.data.issueId));
-    const dedupeKey = isAloeAutofixJobData(job.data)
-      ? computeDeterministicHash({ fixJobId: job.data.fixJobId, jobName: job.name })
-      : computeDeterministicHash({ issueId: job.data.issueId, projectId: job.data.projectId, orgId: job.data.orgId });
-    const claim = await claimWorkerExecution({
-      workerName: 'fix_worker',
-      jobType: 'fix',
-      jobId,
-      dedupeKey,
-      traceId,
-      costUnits: 1,
-    });
+  workerInstance = new Worker<FixJobData>(
+    "fix",
+    async (job) => {
+      const data = job.data;
+      const isAloeJob = isAloeAutofixJobData(data);
+      const aloeData = isAloeJob ? (data as AloeAutofixJobData) : null;
+      const legacyData = isAloeJob ? null : (data as LegacyFixJobData);
+      const traceId = String(aloeData?.traceId || crypto.randomUUID());
+      const jobId = String(
+        job.id || (aloeData ? aloeData.fixJobId : legacyData?.issueId),
+      );
+      const dedupeKey = aloeData
+        ? computeDeterministicHash({
+            fixJobId: aloeData.fixJobId,
+            jobName: job.name,
+          })
+        : computeDeterministicHash({
+            issueId: legacyData?.issueId,
+            projectId: legacyData?.projectId,
+            orgId: legacyData?.orgId,
+          });
 
-    if (claim.status === 'already_completed' || claim.status === 'in_progress') {
-      console.log(`[FixWorker] trace=${traceId} skipped duplicate job ${jobId} (${claim.status})`);
-      return;
-    }
-
-    console.log(`[FixWorker] trace=${traceId} processing fix job ${jobId}`);
-    try {
-      const decision = await supervisorIntercept({
+      const claim = await claimWorkerExecution({
+        workerName: "fix_worker",
+        jobType: "fix",
+        jobId,
+        dedupeKey,
         traceId,
-        userId: String(isAloeAutofixJobData(job.data) ? 'system' : job.data.userId || 'system'),
-        action: 'worker:fix',
-        source: 'worker',
-        payload: {
-          rawLlmOutput: JSON.stringify(job.data),
-          models: ['fix-worker'],
-          crawledData: { pageText: '', metaDescription: '', entities: [], citations: [] },
-        },
-        metadata: {
-          workerId: 'fix_worker',
-          tier: 'observer',
-        },
+        costUnits: 1,
       });
 
       if (
@@ -895,12 +893,15 @@ export function startFixWorker(): void {
       }
 
       console.log(
-        `[FixWorker] trace=${traceId} processing fix job ${jobId} for issue ${job.data.issueId}`,
+        `[FixWorker] trace=${traceId} processing ${
+          isAloeJob ? "ALOE " : ""
+        }fix job ${jobId}`,
       );
+
       try {
         const decision = await supervisorIntercept({
           traceId,
-          userId: String(job.data.userId || "system"),
+          userId: String(aloeData ? "system" : legacyData?.userId || "system"),
           action: "worker:fix",
           source: "worker",
           payload: {
@@ -923,16 +924,27 @@ export function startFixWorker(): void {
           throw new Error("Fix job rejected by supervisor policy");
         }
 
-        await processFixJob(job.data);
+        if (aloeData) {
+          await processAloeAutofixJob(aloeData.fixJobId);
+        } else if (legacyData) {
+          await processFixJob(legacyData);
+        } else {
+          throw new Error("Unsupported fix job payload");
+        }
+
         await completeWorkerExecution({
           jobType: "fix",
           jobId,
           dedupeKey,
-          resultHash: computeDeterministicHash({
-            ok: true,
-            issueId: job.data.issueId,
-            projectId: job.data.projectId,
-          }),
+          resultHash: computeDeterministicHash(
+            aloeData
+              ? { ok: true, fixJobId: aloeData.fixJobId }
+              : {
+                  ok: true,
+                  issueId: legacyData?.issueId,
+                  projectId: legacyData?.projectId,
+                },
+          ),
         });
         console.log(`[FixWorker] trace=${traceId} completed fix job ${jobId}`);
       } catch (err) {

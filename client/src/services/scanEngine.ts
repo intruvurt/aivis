@@ -23,7 +23,7 @@
  *   - Safe for multiple parallel scans
  */
 
-import type { CiteEntry, EntityRef } from '../../../shared/types';
+import type { CiteEntry, EntityRef } from '@shared/types';
 import type { Action, ScanResult, ScanStage, LayerScores } from '../machines/scanMachine';
 import type React from 'react';
 
@@ -31,16 +31,16 @@ import type React from 'react';
 
 export type BusEvent =
   | {
-      id: string;
-      scanId: string;
-      seq: number;
-      timestamp: number;
-      type: 'STAGE_UPDATE';
-      stage: ScanStage;
-      progress?: number;
-      data?: Record<string, unknown>;
-      sourceType?: string;
-    }
+    id: string;
+    scanId: string;
+    seq: number;
+    timestamp: number;
+    type: 'STAGE_UPDATE';
+    stage: ScanStage;
+    progress?: number;
+    data?: Record<string, unknown>;
+    sourceType?: string;
+  }
   | { id: string; scanId: string; seq: number; timestamp: number; type: 'CITE_FOUND'; cite: CiteEntry }
   | { id: string; scanId: string; seq: number; timestamp: number; type: 'ENTITY_FOUND'; entity: EntityRef }
   | { id: string; scanId: string; seq: number; timestamp: number; type: 'SCORE_UPDATE'; layer: keyof LayerScores; value: number }
@@ -174,7 +174,7 @@ export class ScanEngine {
   private readonly sequencer = new Sequencer();
   private readonly seqCounter = new Map<string, number>();
 
-  constructor(private readonly dispatch: React.Dispatch<Action>) {}
+  constructor(private readonly dispatch: React.Dispatch<Action>) { }
 
   /**
    * Assign a monotonic sequence number and push the event to the buffer.

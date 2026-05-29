@@ -74,6 +74,7 @@
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.5.2",
+    "@openrouter/agent": "^0.7.0",
     "@supabase/supabase-js": "^2.103.0",
     "axios": "^1.15.2",
     "bcryptjs": "^3.0.3",

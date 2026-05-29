@@ -4,7 +4,7 @@
 import type { Request, Response } from "express";
 import { verifyUserToken } from "../../server/src/lib/utils/jwt.js";
 import { getPool } from "../../server/src/services/postgresql.js";
-import { TIER_LIMITS, uiTierFromCanonical } from "../../shared/types.js";
+import { TIER_LIMITS, uiTierFromCanonical } from "../../shared/types/uiTiers.js";
 
 type ErrorResponse = { error?: string };
 

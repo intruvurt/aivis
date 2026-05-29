@@ -36,6 +36,39 @@ import type {
     ScoringCategory,
 } from '../../../shared/types.js';
 
+
+type FixPatchType = 'content_addition' | 'schema_markup' | 'meta_update' | 'redirect' | 'canonical';
+
+function buildStreamingContentPatch(params: {
+    issueFingerprint: string;
+    citeRefs: string[];
+    targetUrl: string;
+    rejectedCount: number;
+}): string {
+    const safeTargetUrl = params.targetUrl.replace(/\r?\n/g, ' ').trim();
+    const refs = params.citeRefs.join(', ');
+    return [
+        'diff --git a/content/aivis-citation-evidence.md b/content/aivis-citation-evidence.md',
+        'new file mode 100644',
+        '--- /dev/null',
+        '+++ b/content/aivis-citation-evidence.md',
+        '@@ -0,0 +1,16 @@',
+        '+# Citation Evidence Expansion',
+        '+',
+        `+Target URL: ${safeTargetUrl}`,
+        `+Issue fingerprint: ${params.issueFingerprint}`,
+        `+Citation references: ${refs}`,
+        '+',
+        '+## Required content addition',
+        `+Add a source-backed section to the target page that expands the ${params.rejectedCount} filtered citation signals into crawlable, high-confidence claims.`,
+        '+Each added claim must include the cited source URL, publication context, and the entity name exactly as it should appear in AI answers.',
+        '+',
+        '+## Acceptance check',
+        '+Re-run the AiVIS scan and confirm the same cite references are no longer rejected by the citation filter.',
+        '+',
+    ].join('\n');
+}
+
 // Categories that contribute to each display layer
 const CRAWL_CATEGORIES: ScoringCategory[] = ['technical_seo'];
 const AUTHORITY_CATEGORIES: ScoringCategory[] = ['security_trust'];
@@ -644,9 +677,12 @@ export async function runScan(
 
     const emitFixAdd = (fix: {
         id: string;
+        fixArtifactId: string;
+        issueFingerprint: string;
         citeRefs: string[];
-        patch: string;
-        targetPath: string;
+        patchType: FixPatchType;
+        patchContent: string;
+        targetUrl: string;
         prUrl?: string;
     }) => {
         emit({
@@ -1015,11 +1051,20 @@ export async function runScan(
             category: 'citation_filter_rejection',
         });
 
+        const issueFingerprint = `citation-filter:${htmlHash}`;
         emitFixAdd({
             id: `citation-filter-fix:${htmlHash.slice(0, 12)}`,
+            fixArtifactId: crypto.randomUUID(),
+            issueFingerprint,
             citeRefs,
-            patch: 'Increase high-confidence, source-cited passages to reduce citation filter rejection.',
-            targetPath: '/content',
+            patchType: 'content_addition',
+            patchContent: buildStreamingContentPatch({
+                issueFingerprint,
+                citeRefs,
+                targetUrl: url,
+                rejectedCount,
+            }),
+            targetUrl: url,
         });
     }
 

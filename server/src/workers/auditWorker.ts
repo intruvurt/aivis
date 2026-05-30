@@ -20,6 +20,7 @@ import {
   drainAuditThroughput,
   getAuditQueueDepth,
 } from '../infra/queues/auditQueue.js';
+import { markQueueHeartbeat, observeQueueDepth } from '../services/queueObservability.js';
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
@@ -2139,7 +2140,11 @@ async function runSingleJob() {
 export function startAuditWorkerLoop() {
   if (workerInterval) return;
   const concurrency = Math.max(1, Number(process.env.AUDIT_WORKER_CONCURRENCY || 3));
+  const obsWorkerId = process.env.WORKER_ID || `pid:${process.pid}`;
   workerInterval = setInterval(async () => {
+    // Continuous liveness proof for the audit-queue gate + user-facing activity
+    // surface — emitted every tick whether or not jobs are available.
+    markQueueHeartbeat('audit-queue', obsWorkerId);
     while (active < concurrency) {
       active += 1;
       runSingleJob()
@@ -2174,6 +2179,7 @@ export function startAuditWorkerLoop() {
         try {
           const t = drainAuditThroughput();
           const queueDepth = await getAuditQueueDepth();
+          observeQueueDepth('audit-queue', { waiting: queueDepth, active }, true);
           console.log(
             '[AuditHeartbeat]',
             JSON.stringify({

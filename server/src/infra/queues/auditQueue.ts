@@ -1,10 +1,39 @@
 import { randomUUID } from 'crypto';
 import { getRedis } from '../redis.js';
+import {
+  observeQueueJobStart,
+  observeQueueJobCompleted,
+  observeQueueJobFailed,
+  observeQueueDepth,
+} from '../../services/queueObservability.js';
+
+const AUDIT_QUEUE_OBS_NAME = 'audit-queue';
 
 function redis() {
   const r = getRedis();
   if (!r) throw new Error('Redis is not configured - audit queue requires REDIS_URL or REDIS_HOST');
   return r;
+}
+
+/**
+ * Builds a minimal BullMQ-Job-shaped object from a StoredJob so the shared
+ * queue observability service can surface live, workspace-scoped activity.
+ */
+function obsJob(job: { id: string; payload?: AuditQueueJobData; attempts?: number; maxAttempts?: number }) {
+  return {
+    id: job.id,
+    data: {
+      url: job.payload?.url,
+      workspaceId: job.payload?.workspaceId,
+      auditId: job.id,
+    },
+    attemptsMade: Number(job.attempts || 0),
+    opts: { attempts: Number(job.maxAttempts || AUDIT_MAX_ATTEMPTS) },
+  } as any;
+}
+
+function obsWorkerId(job: { workerId?: string }): string {
+  return job.workerId || process.env.WORKER_ID || `pid:${process.pid}`;
 }
 
 export type AuditQueueJobData = {
@@ -216,6 +245,10 @@ export async function enqueueAuditJob(data: AuditQueueJobData): Promise<string> 
   };
   await persistJob(job);
   await scheduleJob(job);
+  // Fire-and-forget live depth signal for the user-facing activity surface.
+  void getAuditQueueDepth()
+    .then((waiting) => observeQueueDepth(AUDIT_QUEUE_OBS_NAME, { waiting }, true))
+    .catch(() => { /* depth is best-effort */ });
   console.log(
     '[AuditEnqueue]',
     JSON.stringify({
@@ -257,6 +290,7 @@ export async function claimNextAuditJob(): Promise<StoredJob | null> {
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
   throughput.claimed += 1;
+  observeQueueJobStart(AUDIT_QUEUE_OBS_NAME, obsWorkerId(job), obsJob(job));
   console.log(
     '[AuditClaimed]',
     JSON.stringify({
@@ -322,6 +356,7 @@ export async function completeAuditJob(id: string, result: unknown) {
   job.workerId = undefined;
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
+  observeQueueJobCompleted(AUDIT_QUEUE_OBS_NAME, obsWorkerId({ workerId: undefined }), obsJob(job));
   const r = (result || {}) as Record<string, unknown>;
   throughput.completed += 1;
   const rtMs = Number(r.runtimeMs);
@@ -359,6 +394,8 @@ export async function failAuditJob(
   job.attempts = nextAttempt;
   job.lockedAt = undefined;
   job.workerId = undefined;
+
+  observeQueueJobFailed(AUDIT_QUEUE_OBS_NAME, obsWorkerId({ workerId: undefined }), error, obsJob(job));
 
   if (retriable && nextAttempt < maxAttempts) {
     const delayMs = exponentialBackoffMs(nextAttempt);

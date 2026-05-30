@@ -2,6 +2,12 @@ import { Worker } from 'bullmq';
 import crypto from 'node:crypto';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
+import {
+  markQueueHeartbeat,
+  observeQueueJobStart,
+  observeQueueJobCompleted,
+  observeQueueJobFailed,
+} from '../services/queueObservability.js';
 import type { TrackingJobData } from '../infra/queues/trackingQueue.js';
 import {
   claimWorkerExecution,
@@ -178,6 +184,7 @@ export function startTrackingWorker(): void {
   workerInstance = new Worker<TrackingJobData>(
     'tracking',
     async (job) => {
+      observeQueueJobStart('tracking', 'tracking-worker', job);
       const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
       const jobId = String(job.id || job.data.runId);
       const dedupeKey = computeDeterministicHash({ runId: job.data.runId, tenantTier: job.data.tenantTier || 'standard' });
@@ -225,7 +232,9 @@ export function startTrackingWorker(): void {
           resultHash: computeDeterministicHash({ ok: true, runId: job.data.runId }),
         });
         console.log(`[TrackingWorker] trace=${traceId} completed run ${job.data.runId}`);
+        observeQueueJobCompleted('tracking', 'tracking-worker', job);
       } catch (err) {
+        observeQueueJobFailed('tracking', 'tracking-worker', err, job);
         await failWorkerExecution({ jobType: 'tracking', jobId, dedupeKey });
         throw err;
       }
@@ -239,7 +248,12 @@ export function startTrackingWorker(): void {
   );
 
   workerInstance.on('failed', (job, err) => {
+    observeQueueJobFailed('tracking', 'tracking-worker', err, job as any);
     console.error(`[TrackingWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
+  });
+
+  workerInstance.on('active', () => {
+    markQueueHeartbeat('tracking', 'tracking-worker');
   });
 
   console.log('[TrackingWorker] Tracking worker started');

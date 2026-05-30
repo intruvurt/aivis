@@ -2,6 +2,12 @@ import { Worker } from 'bullmq';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import type { CompetitorFixJobData, CompetitorFixJobResult } from '../infra/queues/competitorFixQueue.js';
 import { createCompetitorFixes } from '../services/competitorFixService.js';
+import {
+  markQueueHeartbeat,
+  observeQueueJobStart,
+  observeQueueJobCompleted,
+  observeQueueJobFailed,
+} from '../services/queueObservability.js';
 
 let competitorFixWorkerStarted = false;
 
@@ -17,13 +23,19 @@ export function startCompetitorFixWorker(): void {
     const worker = new Worker<CompetitorFixJobData, CompetitorFixJobResult>(
         'competitor-fix',
         async (job) => {
-            const result = await createCompetitorFixes(
-                job.data.url,
-                Array.isArray(job.data.gaps) ? job.data.gaps : [],
-                job.data.competitorFormat || ''
-            );
-
-            return result;
+            observeQueueJobStart('competitor-fix', 'competitor-fix-worker', job);
+            try {
+                const result = await createCompetitorFixes(
+                    job.data.url,
+                    Array.isArray(job.data.gaps) ? job.data.gaps : [],
+                    job.data.competitorFormat || ''
+                );
+                observeQueueJobCompleted('competitor-fix', 'competitor-fix-worker', job);
+                return result;
+            } catch (error) {
+                observeQueueJobFailed('competitor-fix', 'competitor-fix-worker', error, job);
+                throw error;
+            }
         },
         {
             connection,
@@ -36,9 +48,14 @@ export function startCompetitorFixWorker(): void {
     });
 
     worker.on('failed', (job, error) => {
+        observeQueueJobFailed('competitor-fix', 'competitor-fix-worker', error, job as any);
         console.error(
             `[CompetitorFixWorker] Failed job ${String(job?.id || 'unknown')}: ${error?.message || 'Unknown error'}`
         );
+    });
+
+    worker.on('active', () => {
+        markQueueHeartbeat('competitor-fix', 'competitor-fix-worker');
     });
 
     competitorFixWorkerStarted = true;

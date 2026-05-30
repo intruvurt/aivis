@@ -302,11 +302,17 @@ export default function ProfilePage() {
                 <p className="text-[10px] uppercase tracking-wide text-white/50">Remaining</p>
               </div>
               <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
-                <p className="text-lg font-bold">{limits.competitors}</p>
+                <p className="text-lg font-bold">
+                  {typeof limits.competitors === 'number' && limits.competitors > 0
+                    ? limits.competitors
+                    : limits.competitors === 0 ? '—' : '∞'}
+                </p>
                 <p className="text-[10px] uppercase tracking-wide text-white/50">Competitors</p>
               </div>
               <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
-                <p className="text-lg font-bold">{limits.pagesPerScan}</p>
+                <p className="text-lg font-bold">
+                  {typeof limits.pagesPerScan === 'number' ? limits.pagesPerScan : '∞'}
+                </p>
                 <p className="text-[10px] uppercase tracking-wide text-white/50">Pages/Scan</p>
               </div>
             </div>

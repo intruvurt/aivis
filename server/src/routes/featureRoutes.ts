@@ -261,6 +261,26 @@ router.get('/status', async (req: Request, res: Response) => {
       )
       : Promise.resolve({ rows: [{ total_requests: 0 }] } as { rows: Array<{ total_requests: number }> });
 
+    // Real pages audited: sum of pages_crawled from audit results, fallback to 1 per audit
+    const pagesAuditedPromise = dbConfigured
+      ? getPool().query(
+        `SELECT
+           COUNT(*)::int AS total_audits,
+           COALESCE(SUM(
+             CASE
+               WHEN (result->'analysis_integrity'->>'pages_crawled')::numeric > 0
+               THEN (result->'analysis_integrity'->>'pages_crawled')::int
+               WHEN (result->>'pages_crawled')::numeric > 0
+               THEN (result->>'pages_crawled')::int
+               ELSE 1
+             END
+           ), 0)::int AS total_pages
+         FROM audits
+         WHERE user_id = $1`,
+        [req.user!.id]
+      ).catch(() => ({ rows: [{ total_audits: 0, total_pages: 0 }] }))
+      : Promise.resolve({ rows: [{ total_audits: 0, total_pages: 0 }] });
+
     const packCreditsPromise = dbConfigured
       ? getPool().query(
         `SELECT COALESCE(credits_remaining, 0) AS credits_remaining
@@ -287,7 +307,7 @@ router.get('/status', async (req: Request, res: Response) => {
       )
       : Promise.resolve({ rows: [{ trial_ends_at: null, trial_used: false }] } as { rows: Array<{ trial_ends_at: string | null; trial_used: boolean }> });
 
-    const [scheduledRescanCount, deployVerifications, apiKeys, webhooks, reportDeliveries, usageResult, packCreditsResult, referralEarnedResult, trialResult, unlockedMilestones, nextMilestones, toolUsage] = await Promise.all([
+    const [scheduledRescanCount, deployVerifications, apiKeys, webhooks, reportDeliveries, usageResult, packCreditsResult, referralEarnedResult, trialResult, unlockedMilestones, nextMilestones, toolUsage, pagesAuditedResult] = await Promise.all([
       hasScheduledRescans ? countScheduledRescans(req.user!.id, req.workspace!.id) : Promise.resolve(0),
       hasScheduledRescans ? listDeployVerificationJobs(req.user!.id, req.workspace!.id, 20) : Promise.resolve([]),
       hasApiAccess ? listApiKeys(req.user!.id, req.workspace!.id) : Promise.resolve([]),
@@ -300,6 +320,7 @@ router.get('/status', async (req: Request, res: Response) => {
       dbConfigured ? getUserMilestones(req.user!.id).catch(() => []) : Promise.resolve([]),
       dbConfigured ? getNextMilestones(req.user!.id).catch(() => []) : Promise.resolve([]),
       dbConfigured ? getToolUsageSummary(req.user!.id, (req.user?.tier as string) || 'observer').catch(() => null) : Promise.resolve(null),
+      pagesAuditedPromise,
     ]);
     const unreadNotifications = await getUnreadNotificationCount(req.user!.id);
 

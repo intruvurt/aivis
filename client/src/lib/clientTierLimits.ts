@@ -6,6 +6,8 @@ export type AiVISTier = AiVisTier;
 export type TierLimitView = {
   label: string;
   auditsPerMonth: number | 'custom';
+  pagesPerScan: number | 'custom';
+  competitors: number | 'custom';
   reports: number | 'custom';
   scoreHistory: boolean;
   publicShareReports: boolean;
@@ -16,7 +18,9 @@ export type TierLimitView = {
 export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   observer: {
     label: 'Observer',
-    auditsPerMonth: 1,
+    auditsPerMonth: 3,
+    pagesPerScan: 2,
+    competitors: 0,
     reports: 1,
     scoreHistory: false,
     publicShareReports: true,
@@ -25,7 +29,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   starter: {
     label: 'Starter',
-    auditsPerMonth: 5,
+    auditsPerMonth: 15,
+    pagesPerScan: 8,
+    competitors: 0,
     reports: 5,
     scoreHistory: true,
     publicShareReports: true,
@@ -34,7 +40,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   alignment: {
     label: 'Alignment',
-    auditsPerMonth: 15,
+    auditsPerMonth: 60,
+    pagesPerScan: 35,
+    competitors: 1,
     reports: 15,
     scoreHistory: true,
     publicShareReports: true,
@@ -43,7 +51,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   signal: {
     label: 'Signal',
-    auditsPerMonth: 40,
+    auditsPerMonth: 200,
+    pagesPerScan: 100,
+    competitors: 10,
     reports: 40,
     scoreHistory: true,
     publicShareReports: true,
@@ -52,7 +62,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   agency: {
     label: 'Agency',
-    auditsPerMonth: 'custom',
+    auditsPerMonth: 1000,
+    pagesPerScan: 200,
+    competitors: 50,
     reports: 'custom',
     scoreHistory: true,
     publicShareReports: true,
@@ -61,7 +73,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   scorefix: {
     label: 'ScoreFix',
-    auditsPerMonth: 'custom',
+    auditsPerMonth: 250,
+    pagesPerScan: 220,
+    competitors: 10,
     reports: 'custom',
     scoreHistory: true,
     publicShareReports: true,

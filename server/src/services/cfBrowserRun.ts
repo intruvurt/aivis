@@ -73,7 +73,29 @@ export async function cfFetchContent(
             );
         }
 
-        const html = await res.text();
+        const raw = await res.text();
+        // Cloudflare Browser Rendering /content returns a JSON envelope:
+        //   {"success":true,"result":"<!DOCTYPE html>...","errors":[],...}
+        // Passing the raw envelope downstream makes the HTML parser read JSON as
+        // HTML — every <head> signal (JSON-LD, meta, canonical, OG) is then missed
+        // and the page is under-scored. Unwrap `result` to the real HTML string.
+        // Falls back to the raw text if the endpoint ever returns plain HTML.
+        let html = raw;
+        const trimmed = raw.trimStart();
+        if (trimmed.startsWith('{')) {
+            try {
+                const env = JSON.parse(raw) as { result?: unknown; html?: unknown; success?: boolean };
+                const candidate =
+                    typeof env.result === 'string' ? env.result :
+                    typeof env.html === 'string' ? env.html :
+                    '';
+                if (candidate && /<(!doctype|html|head|body)\b/i.test(candidate)) {
+                    html = candidate;
+                }
+            } catch {
+                // Not JSON after all — keep the raw text as-is.
+            }
+        }
         return { html, browserMs: browserMs || (new Date().getTime() - start) };
     } finally {
         clearTimeout(timer);

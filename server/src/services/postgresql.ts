@@ -2855,6 +2855,159 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 036: restore drift repair ─────────────────────────
+        // The Neon→Railway data restore dropped several code-required tables, and
+        // the "already initialized" short-circuit never recreated them, leaving the
+        // platform in degraded mode (blank audits, empty benchmark, broken cite/
+        // graph persistence). This hash-gated, per-statement-non-fatal patch creates
+        // every confirmed-missing table idempotently, in FK-dependency order, so a
+        // future restore self-heals on deploy instead of failing one feature at a time.
+        {
+          const inc036: string[] = [
+            // credit_ledger (billing / MCP per-call charges)
+            `CREATE TABLE IF NOT EXISTS credit_ledger (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               type VARCHAR(40) NOT NULL,
+               delta NUMERIC(12,2) NOT NULL,
+               source VARCHAR(30) NOT NULL,
+               request_id TEXT,
+               stripe_event_id TEXT,
+               metadata JSONB,
+               created_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_credit_ledger_user_created ON credit_ledger(user_id, created_at DESC)`,
+            // scans → claims → claim_clusters → cluster_members (graph ingestion)
+            `CREATE TABLE IF NOT EXISTS scans (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               audit_id UUID REFERENCES audits(id) ON DELETE SET NULL,
+               url TEXT NOT NULL,
+               status TEXT NOT NULL DEFAULT 'pending',
+               execution_class TEXT,
+               model_count SMALLINT DEFAULT 0,
+               triple_check BOOLEAN DEFAULT FALSE,
+               workspace_id UUID,
+               created_at TIMESTAMPTZ DEFAULT now()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_scans_audit ON scans (audit_id)`,
+            `CREATE TABLE IF NOT EXISTS claims (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               scan_id UUID REFERENCES scans(id) ON DELETE CASCADE,
+               subject_id TEXT REFERENCES entities(id) ON DELETE SET NULL,
+               predicate TEXT NOT NULL,
+               object_value TEXT,
+               object_raw TEXT,
+               object_number DOUBLE PRECISION,
+               value_type TEXT,
+               confidence REAL,
+               domain_authority REAL,
+               freshness REAL,
+               source_url TEXT,
+               embedding vector(768),
+               workspace_id UUID,
+               created_at TIMESTAMPTZ DEFAULT now()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_claims_scan ON claims (scan_id)`,
+            `CREATE TABLE IF NOT EXISTS claim_clusters (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               subject_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+               predicate TEXT NOT NULL,
+               created_at TIMESTAMPTZ DEFAULT now(),
+               UNIQUE (subject_id, predicate)
+             )`,
+            `CREATE TABLE IF NOT EXISTS cluster_members (
+               cluster_id UUID NOT NULL REFERENCES claim_clusters(id) ON DELETE CASCADE,
+               claim_id UUID NOT NULL REFERENCES claims(id) ON DELETE CASCADE,
+               PRIMARY KEY (cluster_id, claim_id)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_cluster_members_claim ON cluster_members (claim_id)`,
+            // citation_scheduled_jobs (citation scheduling loop)
+            `CREATE TABLE IF NOT EXISTS citation_scheduled_jobs (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               target_url TEXT NOT NULL,
+               niche TEXT,
+               niche_keywords TEXT[] DEFAULT '{}',
+               interval_hours INTEGER NOT NULL DEFAULT 24,
+               is_active BOOLEAN NOT NULL DEFAULT TRUE,
+               last_run_at TIMESTAMPTZ,
+               next_run_at TIMESTAMPTZ,
+               last_ranking_id VARCHAR(64),
+               run_count INTEGER NOT NULL DEFAULT 0,
+               created_at TIMESTAMPTZ DEFAULT NOW(),
+               updated_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_sched_active ON citation_scheduled_jobs(is_active) WHERE is_active = TRUE`,
+            // brand_mentions (mention digest)
+            `CREATE TABLE IF NOT EXISTS brand_mentions (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               brand TEXT NOT NULL,
+               domain TEXT NOT NULL DEFAULT '',
+               source VARCHAR(50) NOT NULL,
+               url TEXT NOT NULL,
+               title TEXT,
+               snippet TEXT,
+               sentiment VARCHAR(10) DEFAULT 'neutral',
+               workspace_id UUID,
+               detected_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE(user_id, source, url)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_brand_mentions_user_brand ON brand_mentions(user_id, LOWER(brand), detected_at DESC)`,
+            // visibility_events (SonarBenchmark source table)
+            `CREATE TABLE IF NOT EXISTS visibility_events (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               scan_id TEXT,
+               entity TEXT NOT NULL,
+               prompt TEXT NOT NULL,
+               model_used TEXT NOT NULL,
+               cited_sources TEXT[] NOT NULL DEFAULT '{}',
+               missing_sources TEXT[] NOT NULL DEFAULT '{}',
+               position_rank INTEGER,
+               entity_present BOOLEAN NOT NULL DEFAULT FALSE,
+               raw_answer TEXT,
+               probed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_visibility_events_entity_probed ON visibility_events(LOWER(entity), probed_at DESC)`,
+            // RLS parity with the rest of the schema (service role bypasses; permissive policy as safety net)
+            `DO $$
+              DECLARE t TEXT;
+              BEGIN
+                FOREACH t IN ARRAY ARRAY['credit_ledger','scans','claims','claim_clusters','cluster_members','citation_scheduled_jobs','brand_mentions','visibility_events'] LOOP
+                  IF to_regclass('public.' || t) IS NOT NULL THEN
+                    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+                    EXECUTE format('ALTER TABLE public.%I FORCE ROW LEVEL SECURITY', t);
+                    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename=t AND policyname='app_service_all') THEN
+                      EXECUTE format('CREATE POLICY app_service_all ON public.%I USING (true) WITH CHECK (true)', t);
+                    END IF;
+                  END IF;
+                END LOOP;
+              END
+              $$`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc036Hash = computePatchHash(inc036);
+          const inc036Applied = await isPatchVersionApplied(client, inc036Hash);
+          if (inc036Applied) {
+            console.log(`[DB] Incremental patch 036 skipped — already applied`);
+          } else {
+            let ok036 = 0;
+            let fail036 = 0;
+            for (const stmt of inc036) {
+              try {
+                await client.query(stmt);
+                ok036++;
+              } catch (stmtErr: any) {
+                fail036++;
+                console.warn(`[DB] Inc036 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
+              }
+            }
+            await recordPatchVersion(client, inc036Hash);
+            console.log(`[DB] Incremental patch 036 complete: ${ok036} applied, ${fail036} skipped`);
+          }
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

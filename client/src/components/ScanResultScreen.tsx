@@ -1865,7 +1865,8 @@ function PlainSummary({
         </motion.div>
       )}
 
-      {topFixes.length === 0 &&
+      {score > 0 &&
+        topFixes.length === 0 &&
         hardBlockers.length === 0 &&
         !analysisCoverage.shouldWarnAboutMissingEvidence && (
           <motion.div
@@ -1873,8 +1874,7 @@ function PlainSummary({
             variants={summaryItem}
           >
             <p className="text-sm text-emerald-200/80">
-              No critical blockers found. This site is well-positioned for AI citation. Minor
-              improvements may still raise the score.
+              No critical blockers found. Minor improvements may still raise the score.
             </p>
           </motion.div>
         )}

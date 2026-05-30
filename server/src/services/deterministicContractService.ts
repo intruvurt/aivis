@@ -223,6 +223,29 @@ export async function runProductionHardChecks(): Promise<{
     FROM pg_class
     WHERE relname IN ('audits','analysis_results','analysis_runs')
   `);
+
+    // ── SELF-HEAL stuck ingestion jobs ───────────────────────────────────────
+    // A process crash/restart orphans any in-flight job in 'processing'. After 5
+    // minutes the liveness check below would flag it as a stuck_job and 503 EVERY
+    // scan indefinitely (a single orphan bricks the whole pipeline). Recover them
+    // here, before the check reads counts, so a crash can never cause a permanent
+    // outage. Best-effort: a failure here must not itself fail the gate.
+    const stuckRecoveryMinutes = Math.max(2, Number(process.env.INGESTION_STUCK_RECOVERY_MINUTES || 5));
+    try {
+        const recovered = await pool.query(
+            `UPDATE ingestion_jobs
+                SET status = 'failed', updated_at = NOW()
+              WHERE (status = 'processing' AND started_at < NOW() - ($1 || ' minutes')::interval)
+                 OR (status IN ('queued','processing') AND retry_count >= max_retries)`,
+            [String(stuckRecoveryMinutes)],
+        );
+        if ((recovered.rowCount ?? 0) > 0) {
+            console.warn(`[DeterminismGate] Auto-recovered ${recovered.rowCount} stuck/exhausted ingestion job(s)`);
+        }
+    } catch (recoveryErr: any) {
+        console.warn('[DeterminismGate] Stuck ingestion-job recovery failed (non-fatal):', recoveryErr?.message || recoveryErr);
+    }
+
     const queueDepthRes = await pool.query(`
     SELECT
       COUNT(*) FILTER (WHERE status IN ('queued', 'processing'))::int AS active_jobs,
@@ -230,6 +253,19 @@ export async function runProductionHardChecks(): Promise<{
       COUNT(*) FILTER (WHERE status IN ('queued','processing') AND retry_count >= max_retries)::int AS retry_exhausted
     FROM ingestion_jobs
   `);
+    // Self-heal expired cache before counting: the bulk cleanup loop only runs
+    // every 6h, so expired rows can cross the 1000 threshold and 503 every scan.
+    // Bounded delete (cap per run) keeps locks short.
+    try {
+        await pool.query(
+            `DELETE FROM analysis_cache
+              WHERE ctid IN (
+                SELECT ctid FROM analysis_cache WHERE expires_at < NOW() LIMIT 5000
+              )`,
+        );
+    } catch (cachePurgeErr: any) {
+        console.warn('[DeterminismGate] Expired cache purge failed (non-fatal):', cachePurgeErr?.message || cachePurgeErr);
+    }
     const expiredCacheRes = await pool.query(`SELECT COUNT(*)::int AS expired_cache_rows FROM analysis_cache WHERE expires_at < NOW()`);
 
     const hasPgcrypto = extRes.rows.some((r) => r.extname === 'pgcrypto');

@@ -955,17 +955,6 @@ export default function Landing() {
               <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Agencies&nbsp;&amp;&nbsp;SMBs</span>
             </div>
           </div>
-
-          {/* Audience chips — single set */}
-          <div className="aud-tags">
-            {[
-              'Solo founders','Developers','Marketers',
-              'Content creators','Writers',
-              'SEO / AEO freelancers','SMBs','Agencies',
-            ].map((a) => (
-              <span key={a} className="aud-tag">{a}</span>
-            ))}
-          </div>
         </div>
       </section>
 

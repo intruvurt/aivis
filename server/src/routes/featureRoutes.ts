@@ -99,6 +99,8 @@ import {
   upsertAlertDeliverySettings,
   getForensicAlertsRealtimeReadiness,
 } from '../services/forensicAlertService.js';
+import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
+import { listWorkspaceActivity } from '../services/workspaceActivityService.js';
 
 const router = Router();
 
@@ -281,6 +283,11 @@ router.get('/status', async (req: Request, res: Response) => {
       ).catch(() => ({ rows: [{ total_audits: 0, total_pages: 0 }] }))
       : Promise.resolve({ rows: [{ total_audits: 0, total_pages: 0 }] });
 
+    // Brand/org profile completeness — drives onboarding guidance + white-label personalization
+    const brandingPromise = dbConfigured
+      ? getBranding(req.user!.id, req.workspace!.id).catch(() => null)
+      : Promise.resolve(null);
+
     const packCreditsPromise = dbConfigured
       ? getPool().query(
         `SELECT COALESCE(credits_remaining, 0) AS credits_remaining
@@ -307,7 +314,7 @@ router.get('/status', async (req: Request, res: Response) => {
       )
       : Promise.resolve({ rows: [{ trial_ends_at: null, trial_used: false }] } as { rows: Array<{ trial_ends_at: string | null; trial_used: boolean }> });
 
-    const [scheduledRescanCount, deployVerifications, apiKeys, webhooks, reportDeliveries, usageResult, packCreditsResult, referralEarnedResult, trialResult, unlockedMilestones, nextMilestones, toolUsage, pagesAuditedResult] = await Promise.all([
+    const [scheduledRescanCount, deployVerifications, apiKeys, webhooks, reportDeliveries, usageResult, packCreditsResult, referralEarnedResult, trialResult, unlockedMilestones, nextMilestones, toolUsage, pagesAuditedResult, brandingResult] = await Promise.all([
       hasScheduledRescans ? countScheduledRescans(req.user!.id, req.workspace!.id) : Promise.resolve(0),
       hasScheduledRescans ? listDeployVerificationJobs(req.user!.id, req.workspace!.id, 20) : Promise.resolve([]),
       hasApiAccess ? listApiKeys(req.user!.id, req.workspace!.id) : Promise.resolve([]),
@@ -321,7 +328,26 @@ router.get('/status', async (req: Request, res: Response) => {
       dbConfigured ? getNextMilestones(req.user!.id).catch(() => []) : Promise.resolve([]),
       dbConfigured ? getToolUsageSummary(req.user!.id, (req.user?.tier as string) || 'observer').catch(() => null) : Promise.resolve(null),
       pagesAuditedPromise,
+      brandingPromise,
     ]);
+
+    // Compute brand/org profile completeness for onboarding guidance + personalized UX
+    const brandingFields: Array<[string, unknown]> = [
+      ['company_name', brandingResult?.company_name],
+      ['logo', brandingResult?.logo_url || brandingResult?.logo_base64],
+      ['primary_color', brandingResult?.primary_color],
+      ['accent_color', brandingResult?.accent_color],
+      ['website_url', brandingResult?.website_url],
+      ['contact_email', brandingResult?.contact_email],
+      ['tagline', brandingResult?.tagline],
+    ];
+    const brandingMissing = brandingFields
+      .filter(([, v]) => !(typeof v === 'string' ? v.trim().length > 0 : Boolean(v)))
+      .map(([k]) => k);
+    const brandingCompleteness = Math.round(
+      ((brandingFields.length - brandingMissing.length) / brandingFields.length) * 100
+    );
+    const brandingConfigured = Boolean(brandingResult?.company_name && (brandingResult?.logo_url || brandingResult?.logo_base64));
     const unreadNotifications = await getUnreadNotificationCount(req.user!.id);
 
     const usedThisMonth = Math.max(0, Number(usageResult?.rows?.[0]?.total_requests || 0));
@@ -405,6 +431,19 @@ router.get('/status', async (req: Request, res: Response) => {
           totalCreditsEarned: unlockedMilestones.reduce((sum: number, m: any) => sum + (m.creditsAwarded || 0), 0),
         },
         toolUsage: toolUsage || undefined,
+        branding: {
+          // White-label export is a tier-gated capability (signal+)…
+          available: Boolean(limits.hasExports) && meetsMinimumTier((req.user?.tier || 'observer') as any, 'signal'),
+          // …but brand/org profile collection is encouraged for everyone (onboarding + personalized UX).
+          configured: brandingConfigured,
+          completeness: brandingCompleteness,
+          missing: brandingMissing,
+          companyName: brandingResult?.company_name || null,
+          logoUrl: brandingResult?.logo_url || null,
+          primaryColor: brandingResult?.primary_color || null,
+          accentColor: brandingResult?.accent_color || null,
+          websiteUrl: brandingResult?.website_url || null,
+        },
       },
     };
 
@@ -412,6 +451,87 @@ router.get('/status', async (req: Request, res: Response) => {
     res.json(responsePayload);
   } catch (err: any) {
     internalServerError(res, 'Failed to load feature status');
+  }
+});
+
+/**
+ * Real-time queue + activity surface for the user-facing UI.
+ * Returns a workspace-scoped, sanitized view of the live worker queues
+ * (no cross-tenant data) plus the most recent workspace activity feed.
+ */
+router.get('/activity', async (req: Request, res: Response) => {
+  try {
+    const workspaceId = req.workspace!.id;
+    const snapshot = getQueueObservabilitySnapshot();
+    const nowMs = Date.now();
+    const ACTIVE_WINDOW_MS = 120_000;
+
+    // Only expose queues whose most recent job touched THIS workspace, or that
+    // carry no workspace context (system-wide health like heartbeats). Never leak
+    // another tenant's domain/url/auditId.
+    const queues = snapshot.queues
+      .map((q) => {
+        const ctxWorkspace = q.lastJobContext?.workspaceId;
+        const belongsToWorkspace = !ctxWorkspace || ctxWorkspace === workspaceId;
+        const heartbeatMs = Date.parse(String(q.heartbeatAt || ''));
+        const healthy = Number.isFinite(heartbeatMs) && nowMs - heartbeatMs <= ACTIVE_WINDOW_MS;
+        return {
+          queueName: q.queueName,
+          healthy,
+          heartbeatAt: q.heartbeatAt,
+          started: q.started,
+          completed: q.completed,
+          failed: q.failed,
+          retried: q.retried,
+          retryStorm: q.retryStorm,
+          // Only surface job context that belongs to the caller's workspace.
+          activeContext: belongsToWorkspace
+            ? {
+              domain: q.lastJobContext?.domain || null,
+              auditId: q.lastJobContext?.auditId || null,
+            }
+            : null,
+        };
+      });
+
+    const depth = snapshot.depth.map((d) => ({
+      queueName: d.queueName,
+      waiting: d.waiting,
+      active: d.active,
+      delayed: d.delayed,
+      configured: d.configured,
+      capturedAt: d.capturedAt,
+    }));
+
+    const activeWorkers = queues.filter((q) => q.healthy).length;
+    const inFlight = depth.reduce((sum, d) => sum + d.active + d.waiting, 0);
+
+    const recentActivity = dbConfigured
+      ? await listWorkspaceActivity(workspaceId, 20).catch(() => [])
+      : [];
+
+    return res.json({
+      success: true,
+      data: {
+        generatedAt: new Date().toISOString(),
+        summary: {
+          activeWorkers,
+          totalWorkers: queues.length,
+          inFlight,
+          retryStormQueues: snapshot.retryStormQueues,
+        },
+        queues,
+        depth,
+        recentActivity: recentActivity.map((a) => ({
+          id: a.id,
+          type: a.type,
+          metadata: a.metadata,
+          createdAt: a.created_at,
+        })),
+      },
+    });
+  } catch {
+    return internalServerError(res, 'Failed to load activity');
   }
 });
 

@@ -65,6 +65,17 @@ export interface FeatureStatusData {
     totalCreditsEarned?: number;
   };
   toolUsage?: Record<string, { used: number; freeAllowance: number; freeRemaining: number; creditCost: number }>;
+  branding?: {
+    available?: boolean;
+    configured?: boolean;
+    completeness?: number;
+    missing?: string[];
+    companyName?: string | null;
+    logoUrl?: string | null;
+    primaryColor?: string | null;
+    accentColor?: string | null;
+    websiteUrl?: string | null;
+  };
 }
 
 interface FeatureStatusResponse {

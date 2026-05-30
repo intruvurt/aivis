@@ -29,6 +29,8 @@ import {
 } from '../../../shared/types';
 import type { CanonicalTier } from '../../../shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
+import LiveActivityPanel from '../components/LiveActivityPanel';
+import BrandCompletenessCard from '../components/BrandCompletenessCard';
 
 interface ReferralSummaryData {
   code: string;
@@ -385,6 +387,12 @@ export default function ProfilePage() {
             </Link>
           ))}
         </div>
+
+        {/* ──── Brand profile guidance ──── */}
+        <BrandCompletenessCard branding={featureStatus?.branding} />
+
+        {/* ──── Live pipeline activity (real-time worker/queue surface) ──── */}
+        <LiveActivityPanel accentClass={tc.text} borderClass={tc.border} />
 
         {/* ──── Automation & API ──── */}
         <div className="rounded-2xl border border-white/12 bg-charcoal-deep/50 p-5">

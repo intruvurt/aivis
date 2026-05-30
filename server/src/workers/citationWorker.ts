@@ -11,6 +11,7 @@
  */
 
 import { getPool } from '../services/postgresql.js';
+import { markQueueHeartbeat } from '../services/queueObservability.js';
 import {
   claimNextCitationJob,
   completeCitationJob,
@@ -160,6 +161,7 @@ export function startCitationWorker(): void {
   console.log('[CitationWorker] Started (queue: citation:pending)');
 
   workerInterval = setInterval(async () => {
+    markQueueHeartbeat('citation', 'citation-worker');
     // Process up to 3 jobs in parallel per tick (500ms)
     const promises: Promise<void>[] = [];
     for (let i = 0; i < 3; i++) {

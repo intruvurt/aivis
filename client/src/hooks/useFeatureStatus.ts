@@ -29,6 +29,8 @@ export interface FeatureStatusData {
     monthlyLimit?: number;
     usedThisMonth?: number;
     remainingThisMonth?: number;
+    totalAuditsCompleted?: number;
+    totalPagesAudited?: number;
   };
   credits?: {
     packCreditsRemaining?: number;

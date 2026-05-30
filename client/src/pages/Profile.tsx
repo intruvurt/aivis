@@ -187,6 +187,11 @@ export default function ProfilePage() {
     ? Math.min(100, Math.round((usageUsed / usageLimit) * 100))
     : 0;
 
+  // Real lifetime pages audited (actual crawled pages, not URLs) and audits completed
+  const totalPagesAudited = featureStatus?.usage?.totalPagesAudited ?? null;
+  const totalAuditsCompleted = featureStatus?.usage?.totalAuditsCompleted ?? null;
+  const pagesPerScanCap = typeof limits.pagesPerScan === 'number' ? limits.pagesPerScan : null;
+
   const memberDays = useMemo(() => {
     if (!user?.created_at) return null;
     const diff = new Date().getTime() - new Date(user.created_at).getTime();
@@ -311,9 +316,16 @@ export default function ProfilePage() {
               </div>
               <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
                 <p className="text-lg font-bold">
-                  {typeof limits.pagesPerScan === 'number' ? limits.pagesPerScan : '∞'}
+                  {totalPagesAudited !== null ? totalPagesAudited.toLocaleString() : (pagesPerScanCap ?? '∞')}
                 </p>
-                <p className="text-[10px] uppercase tracking-wide text-white/50">Pages/Scan</p>
+                <p className="text-[10px] uppercase tracking-wide text-white/50">
+                  {totalPagesAudited !== null ? 'Pages Audited' : 'Pages/Scan'}
+                </p>
+                {totalPagesAudited !== null && (
+                  <p className="text-[9px] text-white/35 mt-0.5">
+                    {totalAuditsCompleted ?? 0} audits · up to {pagesPerScanCap ?? '∞'}/scan
+                  </p>
+                )}
               </div>
             </div>
           </div>

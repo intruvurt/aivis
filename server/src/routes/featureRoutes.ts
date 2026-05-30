@@ -355,6 +355,8 @@ router.get('/status', async (req: Request, res: Response) => {
           monthlyLimit,
           usedThisMonth,
           remainingThisMonth,
+          totalAuditsCompleted: Math.max(0, Number(pagesAuditedResult?.rows?.[0]?.total_audits || 0)),
+          totalPagesAudited: Math.max(0, Number(pagesAuditedResult?.rows?.[0]?.total_pages || 0)),
         },
         credits: {
           packCreditsRemaining,

@@ -639,11 +639,13 @@ function buildArtifactReceiptEvents(input: {
       assessment: scraped?.data?.meta?.description ? 'clear semantic alignment' : 'missing description signal',
     },
     {
+      // RobotsInfo has no `present` field — `fetched` is true only when
+      // robots.txt actually returned content (404/error => fetched:false).
       artifact: 'robots_txt',
-      value: robots?.present ? 'present' : 'missing',
+      value: robots?.fetched ? 'present' : 'missing',
       source: sourceOrigin ? `${sourceOrigin}/robots.txt` : 'unknown',
       confidence: robots?.fetched ? 0.98 : 0.35,
-      assessment: robots?.present ? 'crawler policy available' : 'crawler policy unavailable',
+      assessment: robots?.fetched ? 'crawler policy available' : 'crawler policy unavailable',
     },
     {
       artifact: 'sitemap_xml',
@@ -1283,6 +1285,20 @@ async function runSingleJob() {
         : 0;
       const headingCount =
         (sd.headings?.h1?.length || 0) + (sd.headings?.h2?.length || 0) + (sd.headings?.h3?.length || 0);
+      // Machine-readable / public-file signals an AI crawler relies on. A
+      // client-rendered SPA can have an empty body yet still expose robots.txt,
+      // llms.txt, sitemap.xml, JSON-LD, title and meta — all real, scorable
+      // evidence. Count them so we never discard a site that genuinely has an
+      // AI-discoverable surface.
+      const titleLen = String(sd.title || '').trim().length;
+      const metaLen = String(sd.meta?.description || '').trim().length;
+      const linkCount = Number(sd.links?.internal || 0) + Number(sd.links?.external || 0);
+      // robots.txt has no `present` flag — `fetched` is true only when the file
+      // actually returned content (404/error => fetched:false). llms.txt and
+      // sitemap.xml expose an explicit `present` boolean.
+      const hasRobots = Boolean(sd.robots?.fetched);
+      const hasLlmsTxt = Boolean(sd.llmsTxt?.present);
+      const hasSitemap = Boolean(sd.sitemap?.present);
       auditTrace('SCRAPE_COMPLETED', {
         htmlBytes: htmlLen,
         textBytes: bodyLen,
@@ -1290,9 +1306,24 @@ async function runSingleJob() {
         schemaItems: schemaItemCount,
         headings: headingCount,
         title: String(sd.title || '').slice(0, 80),
+        robots: hasRobots,
+        llmsTxt: hasLlmsTxt,
+        sitemap: hasSitemap,
+        metaDescription: metaLen > 0,
+        links: linkCount,
       });
+      // Usable = ANY auditable signal exists. Only abort when the fetch produced
+      // genuinely nothing (blocked, dead, or a bare empty document).
       const hasUsableContent =
-        wordCount >= 20 || bodyLen >= 120 || schemaItemCount > 0;
+        wordCount >= 20 ||
+        bodyLen >= 120 ||
+        schemaItemCount > 0 ||
+        titleLen > 0 ||
+        metaLen > 0 ||
+        linkCount > 0 ||
+        hasRobots ||
+        hasLlmsTxt ||
+        hasSitemap;
       if (!hasUsableContent) {
         auditTrace('AUDIT_ABORT', {
           reason: 'no_extractable_content',
@@ -1300,9 +1331,12 @@ async function runSingleJob() {
           textBytes: bodyLen,
           wordCount,
           schemaItems: schemaItemCount,
+          robots: hasRobots,
+          llmsTxt: hasLlmsTxt,
+          sitemap: hasSitemap,
         });
         throw new Error(
-          `No extractable content from ${job.payload.url}. The page may block crawlers, render only client-side without server HTML, or return an error — so no evidence-backed audit can be produced. Confirm the page is publicly reachable and try again.`
+          `No extractable content or public signals from ${job.payload.url} (no body text, schema, title, meta, links, robots.txt, llms.txt, or sitemap.xml). The page may be blocking crawlers or returning an error. Confirm it is publicly reachable and try again.`
         );
       }
     }

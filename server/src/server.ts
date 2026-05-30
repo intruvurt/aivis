@@ -658,6 +658,44 @@ app.get("/api/health/analyze", async (_req: Request, res: Response) => {
   });
 });
 
+// One-click blank-audit diagnostic. Open in the browser while signed in:
+//   https://api.aivis.biz/api/diagnostics/audit-trace
+// Returns the per-stage execution trace for YOUR most recent audits, scoped by
+// the audits you own. The presence of this endpoint + the `marker` field also
+// confirms the latest build (with the reuse guard + trace table) is deployed.
+app.get("/api/diagnostics/audit-trace", authRequired, async (req: Request, res: Response) => {
+  const userId = String((req as any).user?.id || "").trim();
+  if (!userId) return res.status(401).json({ ok: false, error: "Unauthorized" });
+  const limit = Math.max(1, Math.min(200, Number(req.query.limit || 40)));
+  try {
+    const { rows } = await getPool().query(
+      `SELECT t.stage, t.elapsed_ms, t.fields, t.created_at, t.trace_id, t.job_id,
+              a.url, a.visibility_score, a.status
+         FROM audit_execution_trace t
+         JOIN audits a ON a.id::text = t.job_id
+        WHERE a.user_id = $1
+        ORDER BY t.id DESC
+        LIMIT $2`,
+      [userId, limit],
+    );
+    return res.status(200).json({
+      ok: true,
+      marker: "audit-trace-diagnostics-v1",
+      build_includes_reuse_guard: true,
+      count: rows.length,
+      hint:
+        rows.length === 0
+          ? "No trace rows for your audits. Run ONE scan, then refresh. If still empty, the server build with the worker trace + reuse guard is NOT deployed."
+          : "Newest stage first. Read top-to-bottom per trace_id: INSTANT_MODE_CACHE_REJECTED → SCRAPE_COMPLETED(textBytes) → EXTRACTION_COMPLETED → SCORE_COMPUTED(finalScore) → AUDIT_PERSISTED, or AUDIT_ABORT(reason).",
+      trace: rows,
+    });
+  } catch (err: any) {
+    return res
+      .status(500)
+      .json({ ok: false, error: String(err?.message || err).slice(0, 300) });
+  }
+});
+
 app.get("/api/health/workers", async (_req: Request, res: Response) => {
   const workerStatus = buildAuditWorkerRuntimeStatus();
   const queueObs = getQueueObservabilitySnapshot();

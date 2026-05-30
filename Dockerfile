@@ -51,11 +51,7 @@ COPY --from=builder /app/server/package.json /app/server/package.json
 COPY --from=builder /app/server/package-lock.json /app/server/package-lock.json
 
 RUN npm --prefix server ci --omit=dev
-RUN if [ "$NODE_ENV" = "test" ] || [ "$CI" = "true" ]; then \
-      npx --prefix server playwright install --with-deps chromium; \
-    else \
-      echo "Skipping Playwright browser install in production"; \
-    fi
+RUN npx --prefix server playwright install --with-deps chromium
 
 RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true
 RUN if [ -d "/ms-playwright" ]; then \

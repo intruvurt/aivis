@@ -881,33 +881,91 @@ export default function Landing() {
       <section className="pg-sec aud-sec" aria-label="Who AiVIS Cite Ledger is built for">
         <div className="pg-con">
           <p className="aud-kicker">Built for the people doing the work</p>
-          <h2 className="aud-h2">
-            Solo founders. Developers. Marketers.
-            <br />
-            Content creators &amp; writers.
-            <br />
-            <span className="ac">SEO / AEO freelancers. SMBs &amp; agencies.</span>
+
+          {/* Answer-first statement */}
+          <h2 className="aud-h2" style={{fontSize:'clamp(22px,3.2vw,38px)',fontWeight:700,lineHeight:1.18,maxWidth:780,margin:'0 auto',letterSpacing:'-.018em'}}>
+            If AI answer engines can&apos;t cite you,{' '}
+            <span className="ac">you don&apos;t exist</span>{' '}
+            to the next generation of search — regardless of your Google rank.
           </h2>
+
+          <p className="aud-sub" style={{marginTop:18,maxWidth:620,fontSize:14}}>
+            AiVIS gives any team a deterministic audit of exactly which signals are blocking AI
+            citation — and a fix plan ranked by citation impact, not guesswork.
+          </p>
+
+          {/* Enterprise SVG illustrations */}
+          <div style={{display:'flex',justifyContent:'center',gap:'clamp(16px,3vw,40px)',margin:'36px auto',flexWrap:'wrap',maxWidth:860}}>
+            {/* Founder / Solo */}
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
+                <circle cx="26" cy="20" r="7" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
+                <path d="M13 40c0-7.18 5.82-13 13-13s13 5.82 13 13" stroke="#06b6d4" strokeWidth="1.6" strokeLinecap="round" fill="none"/>
+                <circle cx="26" cy="20" r="2.5" fill="#06b6d4" opacity=".35"/>
+              </svg>
+              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Solo&nbsp;&amp;&nbsp;Founders</span>
+            </div>
+
+            {/* Developer */}
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
+                <polyline points="19,20 13,26 19,32" stroke="#06b6d4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                <polyline points="33,20 39,26 33,32" stroke="#06b6d4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                <line x1="29" y1="17" x2="23" y2="35" stroke="rgba(6,182,212,.45)" strokeWidth="1.4" strokeLinecap="round"/>
+              </svg>
+              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Developers</span>
+            </div>
+
+            {/* Marketer / Content */}
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
+                <rect x="14" y="16" width="24" height="20" rx="3" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
+                <line x1="19" y1="22" x2="33" y2="22" stroke="#06b6d4" strokeWidth="1.4" strokeLinecap="round" opacity=".6"/>
+                <line x1="19" y1="26" x2="33" y2="26" stroke="#06b6d4" strokeWidth="1.4" strokeLinecap="round" opacity=".4"/>
+                <line x1="19" y1="30" x2="27" y2="30" stroke="#06b6d4" strokeWidth="1.4" strokeLinecap="round" opacity=".25"/>
+              </svg>
+              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Content&nbsp;&amp;&nbsp;Writers</span>
+            </div>
+
+            {/* SEO / AEO */}
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
+                <circle cx="24" cy="24" r="9" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
+                <line x1="30.5" y1="30.5" x2="38" y2="38" stroke="#06b6d4" strokeWidth="1.8" strokeLinecap="round"/>
+                <line x1="24" y1="19" x2="24" y2="29" stroke="rgba(6,182,212,.4)" strokeWidth="1.2" strokeLinecap="round"/>
+                <line x1="19" y1="24" x2="29" y2="24" stroke="rgba(6,182,212,.4)" strokeWidth="1.2" strokeLinecap="round"/>
+              </svg>
+              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>SEO&nbsp;/&nbsp;AEO</span>
+            </div>
+
+            {/* Agency / SMB */}
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
+                <rect x="20" y="13" width="12" height="10" rx="2" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
+                <rect x="13" y="27" width="10" height="12" rx="2" stroke="#06b6d4" strokeWidth="1.4" fill="none" opacity=".6"/>
+                <rect x="29" y="27" width="10" height="12" rx="2" stroke="#06b6d4" strokeWidth="1.4" fill="none" opacity=".6"/>
+                <line x1="26" y1="23" x2="18" y2="27" stroke="rgba(6,182,212,.35)" strokeWidth="1.2"/>
+                <line x1="26" y1="23" x2="34" y2="27" stroke="rgba(6,182,212,.35)" strokeWidth="1.2"/>
+              </svg>
+              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Agencies&nbsp;&amp;&nbsp;SMBs</span>
+            </div>
+          </div>
+
+          {/* Audience chips — single set */}
           <div className="aud-tags">
             {[
-              'Solo founders',
-              'Developers',
-              'Marketers',
-              'Content creators',
-              'Writers',
-              'SEO / AEO freelancers',
-              'SMBs',
-              'Agencies',
+              'Solo founders','Developers','Marketers',
+              'Content creators','Writers',
+              'SEO / AEO freelancers','SMBs','Agencies',
             ].map((a) => (
-              <span key={a} className="aud-tag">
-                {a}
-              </span>
+              <span key={a} className="aud-tag">{a}</span>
             ))}
           </div>
-          <p className="aud-sub">
-            AI answer engines decide who gets cited. You decide whether it&apos;s you. No enterprise
-            sales call, no procurement — just a URL and the evidence.
-          </p>
         </div>
       </section>
 

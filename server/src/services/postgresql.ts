@@ -223,12 +223,6 @@ async function checkDatabaseInitialized(client: PoolClient): Promise<boolean> {
       "users",
       "audits",
       "analysis_cache",
-      "credit_ledger",
-      "scan_pack_credits",
-      "scans",
-      "entities",
-      "claims",
-      "cluster_members",
     ];
     const result = await client.query(`
       SELECT COUNT(*)::int AS present_count

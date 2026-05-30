@@ -1644,22 +1644,40 @@ async function runSingleJob() {
         }
       }
 
-      // 9. Persist canonical citation_ledger rows, then run graph ingestion synchronously.
+      // 9. Persist canonical citation_ledger rows, then run graph ingestion.
+      // ── NON-FATAL: this is SECONDARY (graph/cite-ledger) storage. The audit has
+      // already been fully scored above. A failure here (e.g. a missing scans/
+      // claims/cluster_members table, or a transient graph error) must NEVER blank
+      // the user's scored result — it previously threw and aborted the whole audit
+      // via failAuditJob. Degrade gracefully and still deliver the real score.
       const urlObj = new URL(scraped.url);
-      const { scanId, citeRows } = await ensureCitationLedgerRowsForAudit(auditRunId, scraped.url, evidence.items);
-      await runCiteLedgerPipeline({
-        auditRunId,
-        userId: job.payload.userId,
-        url: scraped.url,
-        domain: urlObj.hostname || "",
-        score: finalScore,
-        evidenceCount: evidence.items.length,
-        scoreSource: "audit",
-      });
+      let scanId = auditRunId;
+      try {
+        const ledgerRows = await ensureCitationLedgerRowsForAudit(auditRunId, scraped.url, evidence.items);
+        scanId = ledgerRows.scanId || auditRunId;
+        const citeRows = ledgerRows.citeRows;
+        await runCiteLedgerPipeline({
+          auditRunId,
+          userId: job.payload.userId,
+          url: scraped.url,
+          domain: urlObj.hostname || "",
+          score: finalScore,
+          evidenceCount: evidence.items.length,
+          scoreSource: "audit",
+        });
 
-      const graphResult = await ingestEntityGraph(scanId, citeRows);
-      await appendForensicScanEvent(scanId, 'graph:complete', { ...graphResult });
-      await appendForensicScanEvent(scanId, 'scan:complete', { scanId, auditRunId });
+        const graphResult = await ingestEntityGraph(scanId, citeRows);
+        await appendForensicScanEvent(scanId, 'graph:complete', { ...graphResult });
+        await appendForensicScanEvent(scanId, 'scan:complete', { scanId, auditRunId });
+      } catch (graphErr: any) {
+        console.error(
+          `[audit-worker] trace=${traceId} graph/cite-ledger persistence FAILED (non-fatal — score still delivered): ${graphErr?.message || graphErr}`,
+        );
+        auditTrace('GRAPH_PERSIST_DEGRADED', {
+          reason: String(graphErr?.message || graphErr).slice(0, 200),
+          auditId: auditRunId,
+        });
+      }
 
       // ── GraphRAG indexing (high-class tiers only) ──
       // Builds the evidence-bound knowledge graph (graph_nodes/edges) from this

@@ -13297,10 +13297,14 @@ app.post(
           .json({ error: "Public report signing is not configured" });
       }
 
+      // Default ON: every fallback below is still scoped to user_id = caller, so
+      // it only ever resolves the user's OWN audit that landed under a different
+      // workspace_id (workspace switch / pre-auto-assign). Set the env to "false"
+      // to force strict workspace-only matching.
       const allowCrossWorkspaceFallback =
-        String(process.env.ALLOW_CROSS_WORKSPACE_AUDIT_FALLBACK || "false")
+        String(process.env.ALLOW_CROSS_WORKSPACE_AUDIT_FALLBACK || "true")
           .trim()
-          .toLowerCase() === "true";
+          .toLowerCase() !== "false";
 
       const pool = getPool();
       // Primary lookup: workspace-scoped (includes NULL workspace for legacy audits)

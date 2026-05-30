@@ -2265,40 +2265,63 @@ export default function ScanResultScreen({
     toast.success('JSON report downloaded');
   };
 
-  // Share handler — copy audit link or current page URL
+  // Share handler — generates a PUBLIC report link. Never copies the current
+  // app page URL (e.g. /app/scan) as a "share link", and never reports success
+  // unless a real public link was produced.
   const handleShare = async () => {
     const resolvedId = auditId || result.audit_id;
-    let shareUrl = window.location.href;
 
-    if (resolvedId && result.url) {
-      try {
-        const response = await apiFetch('/api/audits/share-link', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            url: result.url,
-            analyzedAt: analyzedAt || result.analyzed_at,
-            auditId: resolvedId,
-          }),
-        });
-
-        if (response.ok) {
-          const payload = await response.json().catch(() => null);
-          const raw = String(payload?.share_path || payload?.public_url || '').trim();
-          if (raw) {
-            const normalized = /^https?:\/\//i.test(raw)
-              ? raw
-              : `${window.location.origin}${raw.startsWith('/') ? raw : `/${raw}`}`;
-            const slug = extractShareSlugFromPath(normalized);
-            if (slug) {
-              shareUrl = buildVanityShareUrl(window.location.origin, slug);
-            }
-          }
-        }
-      } catch {
-        // fallback to UUID-style link if share-link generation fails
-      }
+    // A public link requires a persisted audit. Blank/incomplete results have no id.
+    if (!resolvedId || !result.url) {
+      toast.error('This report isn’t saved yet — finish a scan before sharing.');
+      return;
     }
+
+    let shareUrl = '';
+    try {
+      const response = await apiFetch('/api/audits/share-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: result.url,
+          analyzedAt: analyzedAt || result.analyzed_at,
+          auditId: resolvedId,
+        }),
+      });
+
+      if (response.ok) {
+        const payload = await response.json().catch(() => null);
+        const raw = String(payload?.share_path || payload?.public_url || '').trim();
+        if (raw) {
+          const normalized = /^https?:\/\//i.test(raw)
+            ? raw
+            : `${window.location.origin}${raw.startsWith('/') ? raw : `/${raw}`}`;
+          const slug = extractShareSlugFromPath(normalized);
+          shareUrl = slug ? buildVanityShareUrl(window.location.origin, slug) : normalized;
+        }
+      } else {
+        // Surface the real reason instead of silently copying the wrong URL.
+        const errPayload = await response.json().catch(() => null);
+        const reason = String(errPayload?.error || '').trim();
+        if (response.status === 403) {
+          toast.error(reason || 'Public share links aren’t enabled on your current plan.');
+        } else if (response.status === 404) {
+          toast.error('Couldn’t find this saved audit to share. Try re-running the scan.');
+        } else {
+          toast.error(reason || `Couldn’t generate a share link (${response.status}).`);
+        }
+        return;
+      }
+    } catch {
+      toast.error('Couldn’t reach the share service. Check your connection and retry.');
+      return;
+    }
+
+    if (!shareUrl) {
+      toast.error('Share link could not be generated for this report.');
+      return;
+    }
+
     let ok = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
       try {

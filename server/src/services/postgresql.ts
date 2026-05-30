@@ -461,6 +461,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (organization_id, slug)
             )`,
+            // Backfill: workspaces created before organization_id was added to the schema
+            `ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE`,
             `CREATE TABLE IF NOT EXISTS workspace_members (
               workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,

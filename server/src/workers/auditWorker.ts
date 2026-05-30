@@ -1533,15 +1533,32 @@ async function runSingleJob() {
         }
       }
 
-      // 5. Run BRAG validation gate to issue evidence-backed finding IDs
-      const bragValidation = await runBragValidationGate({
-        auditId: auditRunId,
-        url: scraped.url,
-        evidenceItems: evidence.items,
-        ruleResults: ruleResults,
-        aiRecommendations: [],
-        scrapeSummary: scraped.data,
-      });
+      // 5. Run BRAG validation gate to issue evidence-backed finding IDs.
+      // NON-FATAL: a BRAG failure must not discard the computed score. Fall back
+      // to an empty (but well-shaped) validation result so the audit still ships.
+      let bragValidation: Awaited<ReturnType<typeof runBragValidationGate>>;
+      try {
+        bragValidation = await runBragValidationGate({
+          auditId: auditRunId,
+          url: scraped.url,
+          evidenceItems: evidence.items,
+          ruleResults: ruleResults,
+          aiRecommendations: [],
+          scrapeSummary: scraped.data,
+        });
+      } catch (bragErr: any) {
+        console.error(
+          `[audit-worker] trace=${traceId} BRAG validation FAILED (non-fatal — score ${finalScore} still delivered): ${bragErr?.message || bragErr}`,
+        );
+        bragValidation = {
+          findings: [],
+          rejected_count: 0,
+          cite_ledger: [],
+          root_hash: '',
+          gate_version: 'degraded',
+          derived_score: finalScore,
+        } as Awaited<ReturnType<typeof runBragValidationGate>>;
+      }
 
       // ── Stream issue:add for each evidence-backed BRAG finding (capped) ──
       for (const finding of (bragValidation.findings || []).slice(0, 40)) {
@@ -1619,29 +1636,39 @@ async function runSingleJob() {
         return;
       }
 
-      // 6. Persist rule results to audit_rule_results table
-      await persistRuleResults(auditRunId, ruleResults);
-
-      // 7. Persist score snapshot to audit_score_snapshots table
-      await persistScoreSnapshot(
-        auditRunId,
-        job.payload.userId,
-        scraped.url,
-        scoreSnapshot,
-        undefined,
-      );
-      if (tripleCheckSnapshot) {
-        await persistTripleCheckSnapshot(auditRunId, tripleCheckSnapshot);
-      }
-
-      // 8. If BRAG findings exist, persist BRAG trail and cite ledger entries
-      if (bragValidation.findings && bragValidation.findings.length > 0) {
-        const pool = getPool();
-        await persistBragTrail(pool, auditRunId, bragValidation);
-
-        if (bragValidation.cite_ledger && bragValidation.cite_ledger.length > 0) {
-          await persistCiteLedger(pool, auditRunId, bragValidation.cite_ledger);
+      // 6-8. Persist rule results, score snapshot, triple-check, and BRAG trail.
+      // ── NON-FATAL: these are SECONDARY persistence side-effects. The score is
+      // already computed above; a failed write here (missing table/column, RLS,
+      // transient DB error) must NEVER reset the score to 0 and blank the result —
+      // which is exactly what the outer catch did before (SCORE_COMPUTED:50 → UI:0).
+      try {
+        await persistRuleResults(auditRunId, ruleResults);
+        await persistScoreSnapshot(
+          auditRunId,
+          job.payload.userId,
+          scraped.url,
+          scoreSnapshot,
+          undefined,
+        );
+        if (tripleCheckSnapshot) {
+          await persistTripleCheckSnapshot(auditRunId, tripleCheckSnapshot);
         }
+        if (bragValidation.findings && bragValidation.findings.length > 0) {
+          const pool = getPool();
+          await persistBragTrail(pool, auditRunId, bragValidation);
+          if (bragValidation.cite_ledger && bragValidation.cite_ledger.length > 0) {
+            await persistCiteLedger(pool, auditRunId, bragValidation.cite_ledger);
+          }
+        }
+      } catch (persistErr: any) {
+        console.error(
+          `[audit-worker] trace=${traceId} secondary persistence FAILED (non-fatal — score ${finalScore} still delivered): ${persistErr?.message || persistErr}`,
+        );
+        auditTrace('SECONDARY_PERSIST_DEGRADED', {
+          reason: String(persistErr?.message || persistErr).slice(0, 200),
+          auditId: auditRunId,
+          finalScore,
+        });
       }
 
       // 9. Persist canonical citation_ledger rows, then run graph ingestion.
@@ -1856,10 +1883,26 @@ async function runSingleJob() {
         );
       }
       // Partial degradation is only allowed when we DID capture real evidence.
-      finalScore = 0;
+      // CRITICAL: preserve a score that was already computed. Zeroing it here is
+      // what turned a real SCORE_COMPUTED:50 into a UI 0/100 — a secondary failure
+      // (persist/BRAG/graph) must never erase the user's actual result.
+      const hadComputedScore = Number(finalScore) > 0;
+      if (!hadComputedScore) {
+        finalScore = 0;
+      }
       finalResult = {
-        success: false,
+        success: hadComputedScore,
+        degraded: true,
         error: pipelineErr?.message || 'Pipeline execution failed',
+        url: scraped.url,
+        analyzed_at: new Date().toISOString(),
+        visibility_score: finalScore,
+        ai_platform_scores: {
+          chatgpt: Math.round(Math.max(0, Math.min(100, finalScore * 0.95))),
+          perplexity: Math.round(Math.max(0, Math.min(100, finalScore * 0.80))),
+          google_ai: Math.round(Math.max(0, Math.min(100, finalScore * 0.90))),
+          claude: Math.round(Math.max(0, Math.min(100, finalScore * 0.85))),
+        },
         scrape: scraped.data,
       };
     }

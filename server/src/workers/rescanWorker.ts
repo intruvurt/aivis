@@ -14,6 +14,11 @@ import { Worker, type Job } from 'bullmq';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { hasFeatureAccess } from '../middleware/featureGate.js';
 import { getPool } from '../services/postgresql.js';
+import {
+  markQueueHeartbeat,
+  observeQueueJobCompleted,
+  observeQueueJobFailed,
+} from '../services/queueObservability.js';
 import type { RescanJobData } from '../infra/queues/rescanQueue.js';
 
 const FREQUENCY_MS: Record<string, number> = {
@@ -104,11 +109,18 @@ export function startRescanQueueWorker(analyzeInternally: AnalyzeInternally): vo
     },
   );
 
+  rescanWorkerInstance.on('active', (job) => {
+    markQueueHeartbeat('scheduled-rescans', 'rescan-worker');
+    void job;
+  });
+
   rescanWorkerInstance.on('completed', (job) => {
+    observeQueueJobCompleted('scheduled-rescans', 'rescan-worker', job);
     console.info(`[rescanWorker] job completed: ${job.id} rescanId=${job.data.rescanId}`);
   });
 
   rescanWorkerInstance.on('failed', (job, err) => {
+    observeQueueJobFailed('scheduled-rescans', 'rescan-worker', err, job as any);
     const id = job?.id ?? 'unknown';
     const rescanId = job?.data?.rescanId ?? 'unknown';
     console.error(`[rescanWorker] job failed: ${id} rescanId=${rescanId} err=${err.message}`);

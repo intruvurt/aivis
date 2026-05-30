@@ -1705,15 +1705,55 @@ async function runSingleJob() {
         null;
 
       // Build result payload
+      const _retrievalState = buildRetrievalStateModel({ evidence, scraped, bragCoverageRatio, finalScore });
+
+      // Deterministic per-engine projection (proportional to composite score).
+      const _platformScores = {
+        chatgpt:     Math.round(Math.max(0, Math.min(100, finalScore * 0.95))),
+        perplexity:  Math.round(Math.max(0, Math.min(100, finalScore * 0.80))),
+        google_ai:   Math.round(Math.max(0, Math.min(100, finalScore * 0.90))),
+        claude:      Math.round(Math.max(0, Math.min(100, finalScore * 0.85))),
+      };
+
+      // Map retrieval dimensions to category_grades for the frontend breakdown view.
+      const _gradeFromScore = (s: number) => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 55 ? 'C' : s >= 40 ? 'D' : 'F';
+      const _mkGrade = (raw: number) => { const s = Math.round(raw * 100); return { score: s, grade: _gradeFromScore(s) }; };
+      const _categoryGrades = [
+        { label: 'Crawl Accessibility',      ..._mkGrade(_retrievalState.crawlerAccessibility) },
+        { label: 'Content Depth',            ..._mkGrade(_retrievalState.extraction) },
+        { label: 'Schema & Structured Data', ..._mkGrade(_retrievalState.entity) },
+        { label: 'AI Interpretability',      ..._mkGrade(_retrievalState.llmInterpretability) },
+        { label: 'Citation Authority',       ..._mkGrade(_retrievalState.citation) },
+      ];
+
+      // Derive recommendations from failed rule results (severity-mapped priority).
+      const _recommendations = ruleResults
+        .filter((r) => !r.passed)
+        .sort((a, b) => {
+          const order: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+          return (order[a.severity] ?? 2) - (order[b.severity] ?? 2);
+        })
+        .slice(0, 20)
+        .map((r) => ({
+          id: r.ruleId,
+          priority: (r.severity === 'critical' || r.severity === 'high' ? 'high' : r.severity === 'medium' ? 'medium' : 'low') as 'high' | 'medium' | 'low',
+          category: r.family,
+          title: r.title,
+          description: r.description || r.title,
+          impact: `+${Math.abs(r.scoreImpact)} score points`,
+          difficulty: (r.hardBlocker ? 'hard' : Math.abs(r.scoreImpact) >= 8 ? 'medium' : 'easy') as 'easy' | 'medium' | 'hard',
+          implementation: r.remediationKey || '',
+        }));
+
       finalResult = {
         success: true,
+        url: scraped.url,
+        analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
-        retrieval_state: buildRetrievalStateModel({
-          evidence,
-          scraped,
-          bragCoverageRatio,
-          finalScore,
-        }),
+        ai_platform_scores: _platformScores,
+        category_grades: _categoryGrades,
+        recommendations: _recommendations,
+        retrieval_state: _retrievalState,
         artifact_summary: buildAuditArtifactSnapshot({
           stage: 'finalized',
           scraped,

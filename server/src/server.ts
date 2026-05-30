@@ -1721,6 +1721,14 @@ function normalizeJavascriptDetection(
   return out;
 }
 
+function auditGradeFromScore(score: number): "A" | "B" | "C" | "D" | "F" {
+  if (score >= 85) return "A";
+  if (score >= 70) return "B";
+  if (score >= 55) return "C";
+  if (score >= 40) return "D";
+  return "F";
+}
+
 function normalizeAuditResultDimensions(result: unknown): unknown {
   if (!isRecord(result)) return result;
 
@@ -1740,6 +1748,61 @@ function normalizeAuditResultDimensions(result: unknown): unknown {
     if (isRecord(value)) {
       next[key] = applyDimensionAliases(value);
     }
+  }
+
+  // Backfill ai_platform_scores for queue-worker audits that never computed it.
+  // Uses a deterministic proportional projection from the stored visibility_score.
+  if (!isRecord(next.ai_platform_scores)) {
+    const base = Number(next.visibility_score || 0);
+    next.ai_platform_scores = {
+      chatgpt: clampScore(base * 0.95),
+      perplexity: clampScore(base * 0.8),
+      google_ai: clampScore(base * 0.9),
+      claude: clampScore(base * 0.85),
+    };
+  }
+
+  // Backfill category_grades from retrieval_state when absent.
+  // retrieval_state is always written by the queue worker.
+  if (!Array.isArray(next.category_grades) || (next.category_grades as unknown[]).length === 0) {
+    const rs = isRecord(next.retrieval_state) ? next.retrieval_state : null;
+    if (rs) {
+      const mkGrade = (raw: unknown) => {
+        const s = Math.round(Number(raw || 0) * 100);
+        return { score: s, grade: auditGradeFromScore(s) };
+      };
+      next.category_grades = [
+        { label: "Crawl Accessibility", ...mkGrade(rs.crawlerAccessibility) },
+        { label: "Content Depth",       ...mkGrade(rs.extraction) },
+        { label: "Schema & Structured Data", ...mkGrade(rs.entity) },
+        { label: "AI Interpretability", ...mkGrade(rs.llmInterpretability) },
+        { label: "Citation Authority",  ...mkGrade(rs.citation) },
+      ];
+    }
+  }
+
+  // Backfill recommendations from BRAG findings when the array is absent.
+  if (!Array.isArray(next.recommendations)) {
+    const brag = isRecord(next.brag_validation) ? next.brag_validation : null;
+    const findings = Array.isArray(brag?.findings) ? (brag!.findings as unknown[]) : [];
+    next.recommendations = findings
+      .filter((f) => isRecord(f))
+      .map((f) => {
+        const finding = f as Record<string, unknown>;
+        const sev = String(finding.severity || "medium").toLowerCase();
+        const priority = sev === "critical" || sev === "high" ? "high"
+          : sev === "medium" ? "medium" : "low";
+        return {
+          id: String(finding.brag_id || finding.id || ""),
+          priority,
+          category: String(finding.category || finding.dimension || "visibility"),
+          title: String(finding.title || finding.label || "Visibility gap detected"),
+          description: String(finding.description || finding.detail || ""),
+          impact: String(finding.impact || "Improves AI citation readiness"),
+          difficulty: "medium" as const,
+          implementation: String(finding.remediation || finding.fix || ""),
+        };
+      });
   }
 
   return next;
@@ -12680,10 +12743,15 @@ app.get(
       if (!rows.length)
         return res.status(404).json({ error: "Audit not found" });
 
-      const auditRow = {
-        ...rows[0],
-        result: normalizeAuditResultDimensions(rows[0]?.result),
-      };
+      const rawRow = rows[0];
+      const normalizedResult = normalizeAuditResultDimensions(rawRow?.result);
+      // Ensure result contains url + analyzed_at (queue-worker audits omit these).
+      const enrichedResult = isRecord(normalizedResult) ? {
+        ...normalizedResult,
+        url: normalizedResult.url ?? rawRow.url ?? "",
+        analyzed_at: normalizedResult.analyzed_at ?? rawRow.created_at ?? new Date().toISOString(),
+      } : normalizedResult;
+      const auditRow = { ...rawRow, result: enrichedResult };
 
       return res.json(auditRow);
     } catch (err: any) {

@@ -178,9 +178,14 @@ export default function ProfilePage() {
   const tc = TIER_COLORS[tierKey];
 
   const usageUsed = featureStatus?.usage?.usedThisMonth ?? 0;
-  const usageLimit = featureStatus?.usage?.monthlyLimit ?? limits.scansPerMonth;
-  const usageRemaining = featureStatus?.usage?.remainingThisMonth ?? usageLimit - usageUsed;
-  const usagePct = usageLimit > 0 ? Math.min(100, Math.round((usageUsed / usageLimit) * 100)) : 0;
+  const rawLimit = featureStatus?.usage?.monthlyLimit ??
+    (typeof limits.auditsPerMonth === 'number' ? limits.auditsPerMonth : null);
+  const usageLimit = rawLimit ?? null;
+  const usageRemaining = featureStatus?.usage?.remainingThisMonth ??
+    (usageLimit !== null ? Math.max(0, usageLimit - usageUsed) : null);
+  const usagePct = usageLimit && usageLimit > 0
+    ? Math.min(100, Math.round((usageUsed / usageLimit) * 100))
+    : 0;
 
   const memberDays = useMemo(() => {
     if (!user?.created_at) return null;
@@ -274,7 +279,7 @@ export default function ProfilePage() {
                 <BarChart3 className={`h-4 w-4 ${tc.text}`} /> Monthly Usage
               </h2>
               <span className="text-xs text-white/45">
-                {usageUsed} / {usageLimit} scans
+                {usageUsed} / {usageLimit !== null ? usageLimit : '∞'} scans
               </span>
             </div>
             <div className="relative h-3 rounded-full bg-white/8 overflow-hidden">
@@ -291,7 +296,9 @@ export default function ProfilePage() {
             </div>
             <div className="mt-3 grid grid-cols-3 gap-3">
               <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
-                <p className="text-lg font-bold">{usageRemaining}</p>
+                <p className="text-lg font-bold">
+                  {usageRemaining !== null ? usageRemaining : '∞'}
+                </p>
                 <p className="text-[10px] uppercase tracking-wide text-white/50">Remaining</p>
               </div>
               <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
@@ -316,13 +323,25 @@ export default function ProfilePage() {
               <p className="mt-1 text-lg font-bold">{tierDisplay}</p>
               <p className="mt-1.5 text-xs text-white/55 leading-relaxed">{tierAudience}</p>
             </div>
-            <Link
-              to="/pricing"
-              className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${tc.text} hover:underline`}
-            >
-              {tierKey === 'scorefix' ? 'Buy more scans' : 'Upgrade plan'}{' '}
-              <ChevronRight className="h-3 w-3" />
-            </Link>
+            {tierKey === 'scorefix' || tierKey === 'agency' ? (
+              <p className={`mt-4 text-xs font-medium ${tc.text} opacity-70`}>
+                Max tier — full pipeline active
+              </p>
+            ) : tierKey === 'signal' ? (
+              <Link
+                to="/pricing"
+                className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${tc.text} hover:underline`}
+              >
+                View plan details <ChevronRight className="h-3 w-3" />
+              </Link>
+            ) : (
+              <Link
+                to="/pricing"
+                className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${tc.text} hover:underline`}
+              >
+                Upgrade plan <ChevronRight className="h-3 w-3" />
+              </Link>
+            )}
           </div>
         </div>
 
@@ -399,7 +418,9 @@ export default function ProfilePage() {
               <p className="text-sm font-semibold mt-0.5">
                 {featureStatus?.features?.scheduledRescans?.available
                   ? `${Number(featureStatus?.features?.scheduledRescans?.count || 0)} active`
-                  : 'Not available'}
+                  : (['signal','agency','scorefix','alignment'].includes(tierKey))
+                    ? '0 active'
+                    : 'Not on this plan'}
               </p>
             </div>
             <div className="rounded-lg border border-white/10 bg-charcoal-light/40 px-3 py-2.5">
@@ -407,7 +428,9 @@ export default function ProfilePage() {
               <p className="text-sm font-semibold mt-0.5">
                 {featureStatus?.features?.apiAccess?.available
                   ? `${Number(featureStatus?.features?.apiAccess?.keyCount || 0)} active`
-                  : 'Not available'}
+                  : (['signal','agency','scorefix','alignment'].includes(tierKey))
+                    ? '0 active'
+                    : 'Not on this plan'}
               </p>
             </div>
           </div>

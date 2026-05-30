@@ -122,7 +122,7 @@ const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
   observer: 'curious builders • founders testing the mirror • free forever',
   starter: 'solo founders • side-project owners • early-stage builders who need fixes not just scores',
   alignment: 'solo builders • early founders • no-code creators • production ready audits',
-  signal: 'agencies • studios • internal teams • 14-day free trial available',
+  signal: 'agencies • studios • internal teams • triple-verified citation truth',
   agency: 'digital agencies • VaaS operators • consultancies managing multi-client AI visibility',
   scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
 };

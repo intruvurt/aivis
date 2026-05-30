@@ -746,7 +746,10 @@ async function getBrowser(): Promise<Browser> {
       if (browserInstance && browserInstance.isConnected()) return browserInstance;
 
       console.log('[Scraper] Launching Playwright browser...');
-      const launchTimeoutMs = Number(process.env.PLAYWRIGHT_LAUNCH_TIMEOUT_MS || 4500);
+      // Cold chromium launch on a constrained container routinely exceeds 4.5s.
+      // A too-tight timeout fails the render → thin scrape → score 0. 15s gives
+      // real headroom; warm relaunches resolve in well under a second.
+      const launchTimeoutMs = Number(process.env.PLAYWRIGHT_LAUNCH_TIMEOUT_MS || 15_000);
 
       const browser = await withTimeout(
         chromium.launch({
@@ -786,6 +789,30 @@ export async function closeBrowser(): Promise<void> {
     await browserInstance.close();
     browserInstance = null;
     console.log('[Scraper] Browser closed');
+  }
+}
+
+/**
+ * Eagerly launch the browser at worker startup so the FIRST audit after a deploy
+ * does not pay the cold-launch cost (which previously timed out → thin scrape →
+ * score 0). Also surfaces a missing/broken chromium binary immediately in the
+ * logs instead of silently degrading every scan to http_fetch. Safe to call
+ * multiple times; never throws.
+ */
+export async function prewarmBrowser(): Promise<boolean> {
+  try {
+    const browser = await getBrowser();
+    const ok = browser.isConnected();
+    console.log(`[Scraper] Playwright prewarm ${ok ? 'OK' : 'FAILED'} (chromium ${ok ? 'ready' : 'not connected'})`);
+    return ok;
+  } catch (err: any) {
+    if (isPlaywrightBinaryMissingError(err)) {
+      playwrightBinaryMissing = true;
+      console.error('[Scraper] Playwright CHROMIUM BINARY MISSING — every scrape will fall back to http_fetch (SPAs will be blank). Fix the image: `playwright install --with-deps chromium`. Error:', err?.message || err);
+    } else {
+      console.warn('[Scraper] Playwright prewarm failed (non-fatal, will retry on first scrape):', err?.message || err);
+    }
+    return false;
   }
 }
 

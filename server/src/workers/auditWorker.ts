@@ -1,6 +1,6 @@
 import { computeGoogleSchemaComplianceFromResult } from '../services/schemaComplianceService.js';
 import { createHash } from 'crypto';
-import { scrapeWebsite } from '../services/scraper.js';
+import { scrapeWebsite, prewarmBrowser } from '../services/scraper.js';
 import { getPool } from '../services/postgresql.js';
 import { publishAuditCompleted } from '../services/agencyAutomationService.js';
 import { autoSeedScheduledRescans } from '../services/scheduledRescanService.js';
@@ -2141,6 +2141,9 @@ export function startAuditWorkerLoop() {
   if (workerInterval) return;
   const concurrency = Math.max(1, Number(process.env.AUDIT_WORKER_CONCURRENCY || 3));
   const obsWorkerId = process.env.WORKER_ID || `pid:${process.pid}`;
+  // Eagerly warm chromium so the first audit after a deploy renders SPAs instead
+  // of timing out into a thin/blank scrape. Also proves binary health in logs.
+  void prewarmBrowser().catch(() => undefined);
   workerInterval = setInterval(async () => {
     // Continuous liveness proof for the audit-queue gate + user-facing activity
     // surface — emitted every tick whether or not jobs are available.

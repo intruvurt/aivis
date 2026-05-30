@@ -579,7 +579,33 @@ function buildRetrievalStateModel(input: {
   const extraction = clamp01(presentEvidence / totalEvidence);
   const trust = clamp01(avgConfidence);
   const entity = clamp01(schemaCount > 0 ? Math.min(1, schemaCount / 8) : 0);
-  const citation = clamp01(input.bragCoverageRatio ?? (input.finalScore ? input.finalScore / 100 : 0));
+
+  // ── Citation Authority ───────────────────────────────────────────────────────
+  // Previously this was wired to bragCoverageRatio — the fraction of our OWN BRAG
+  // findings that passed internal validation. That is a pipeline-integrity metric
+  // (~1.0 whenever findings validate) and has nothing to do with the page's actual
+  // citation authority, so it reported 100 even when canonical/schema/meta were all
+  // missing. Recompute from the real, individually-verifiable on-page signals an AI
+  // engine needs to attribute and cite a source. This can never be 100 while those
+  // signals are failing.
+  const sdata = input.scraped?.data || {};
+  const hasCanonical =
+    typeof sdata.canonical === 'string' && sdata.canonical.trim().length > 0;
+  const metaDescLen = String(sdata.meta?.description || '').trim().length;
+  const hasCitableSnippet = metaDescLen >= 25 && metaDescLen <= 320;
+  const hasSchemaIdentity = schemaCount > 0;
+  const externalLinks =
+    Number(sdata.links?.external || 0);
+  const hasExternalAuthority = externalLinks > 0;
+  const hasTitle = typeof sdata.title === 'string' && sdata.title.trim().length > 0;
+  const citation = clamp01(
+    Number(hasCanonical) * 0.30 +        // attribution anchor — the URL an engine cites to
+    Number(hasSchemaIdentity) * 0.30 +   // machine-readable entity identity
+    Number(hasCitableSnippet) * 0.20 +   // the snippet text an engine quotes
+    Number(hasExternalAuthority) * 0.10 +// outbound authority/reference signals
+    Number(hasTitle) * 0.10,             // titled, attributable document
+  );
+
   const conflict = clamp01(1 - contradictions / totalEvidence);
   const crawlerAccessibility = clamp01((Number(robotsPresent) + Number(sitemapPresent)) / 2);
   const llmInterpretability = clamp01((Number(llmsPresent) + entity + extraction) / 3);

@@ -1551,13 +1551,17 @@ async function runSingleJob() {
           `[audit-worker] trace=${traceId} BRAG validation FAILED (non-fatal — score ${finalScore} still delivered): ${bragErr?.message || bragErr}`,
         );
         bragValidation = {
+          audit_id: auditRunId,
+          url: scraped.url,
+          validated_at: new Date().toISOString(),
           findings: [],
           rejected_count: 0,
           cite_ledger: [],
+          derived_score: finalScore,
+          finding_count: 0,
           root_hash: '',
           gate_version: 'degraded',
-          derived_score: finalScore,
-        } as Awaited<ReturnType<typeof runBragValidationGate>>;
+        };
       }
 
       // ── Stream issue:add for each evidence-backed BRAG finding (capped) ──

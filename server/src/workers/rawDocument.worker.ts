@@ -3,6 +3,12 @@ import { getBullMQConnection } from '../infra/queues/connection.js';
 import type { RawDocumentEvent } from '../infra/queues/rawDocumentQueue.js';
 import { processRawDocumentEvent } from '../services/deepAnalysisClient.js';
 import { persistRawDocumentEdges } from '../services/citationGraphPersistence.js';
+import {
+  markQueueHeartbeat,
+  observeQueueJobStart,
+  observeQueueJobCompleted,
+  observeQueueJobFailed,
+} from '../services/queueObservability.js';
 
 let workerInstance: Worker<RawDocumentEvent> | null = null;
 
@@ -59,7 +65,14 @@ export function startRawDocumentWorker(): void {
     workerInstance = new Worker<RawDocumentEvent>(
         'raw-document',
         async (job) => {
-            await processJob(job.data);
+            observeQueueJobStart('raw-document', 'raw-document-worker', job);
+            try {
+                await processJob(job.data);
+                observeQueueJobCompleted('raw-document', 'raw-document-worker', job);
+            } catch (error) {
+                observeQueueJobFailed('raw-document', 'raw-document-worker', error, job);
+                throw error;
+            }
         },
         {
             connection,
@@ -68,7 +81,12 @@ export function startRawDocumentWorker(): void {
     );
 
     workerInstance.on('failed', (job, err) => {
+        observeQueueJobFailed('raw-document', 'raw-document-worker', err, job as any);
         console.error(`[RawDocumentWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
+    });
+
+    workerInstance.on('active', () => {
+        markQueueHeartbeat('raw-document', 'raw-document-worker');
     });
 
     console.log('[RawDocumentWorker] started');

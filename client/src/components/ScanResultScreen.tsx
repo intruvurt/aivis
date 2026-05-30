@@ -45,6 +45,7 @@ import toast from 'react-hot-toast';
 import type { AnalysisResponse, CitationDivergenceSignal } from '@shared/types';
 import { getScoreBand } from '../utils/scoreUtils';
 import { apiFetch } from '../utils/api';
+import { buildAuditExport } from '../utils/auditExport';
 import InfoTooltip from './ui/InfoTooltip';
 
 const MotionLink = motion(Link);
@@ -2253,9 +2254,11 @@ export default function ScanResultScreen({
     ts,
   ]);
 
-  // Export handler — download JSON report
+  // Export handler — download a clean, professionally-structured JSON report
+  // (curated audit fields only; raw URL lists, page HTML, and telemetry omitted).
   const handleExport = () => {
-    const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+    const report = buildAuditExport(result as unknown as Record<string, unknown>);
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

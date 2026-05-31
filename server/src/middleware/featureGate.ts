@@ -49,6 +49,9 @@ export type GatedFeature =
   | 'autoPR'            // scorefix-exclusive: automated GitHub PR generation via MCP
   | 'batchRemediation'  // scorefix-exclusive: batch remediation across multiple URLs
   | 'evidenceLinkedPRs' // scorefix-exclusive: evidence-linked PR commits
+  | 'continuousLedgerRepair' // scorefix-exclusive: continuous background ledger scanning + drift detection
+  | 'ledgerWatchMode' // scorefix-exclusive: 6-hour watch-mode loop
+  | 'evidenceDeltaTracking' // scorefix-exclusive: delta tracking across repair cycles
   // Signal-exclusive agency/platform features
   | 'agencyDashboard'   // Signal: multi-client agency dashboard
   | 'bulkFix'           // Signal: batch URL remediation
@@ -78,6 +81,9 @@ const featureToLimitKey: Partial<Record<GatedFeature, keyof TierLimits>> = {
   autoPR: 'hasAutoFixPR',
   batchRemediation: 'hasBatchRemediation',
   evidenceLinkedPRs: 'hasEvidenceLinkedPRs',
+  continuousLedgerRepair: 'hasContinuousLedgerRepair',
+  ledgerWatchMode: 'hasLedgerWatchMode',
+  evidenceDeltaTracking: 'hasEvidenceDeltaTracking',
   agencyDashboard: 'hasAgencyDashboard',
   bulkFix: 'hasBulkFix',
   orgBranding: 'hasOrgBranding',
@@ -153,6 +159,9 @@ export function getTierFeatures(tier: string): Record<GatedFeature, boolean> {
     'autoPR',
     'batchRemediation',
     'evidenceLinkedPRs',
+    'continuousLedgerRepair',
+    'ledgerWatchMode',
+    'evidenceDeltaTracking',
     'agencyDashboard',
     'bulkFix',
     'orgBranding',

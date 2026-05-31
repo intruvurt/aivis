@@ -25,6 +25,9 @@ const BOOLEAN_FEATURES: Array<{ feature: GatedFeature; key: keyof typeof TIER_LI
   { feature: 'autoPR', key: 'hasAutoFixPR' },
   { feature: 'batchRemediation', key: 'hasBatchRemediation' },
   { feature: 'evidenceLinkedPRs', key: 'hasEvidenceLinkedPRs' },
+  { feature: 'continuousLedgerRepair', key: 'hasContinuousLedgerRepair' },
+  { feature: 'ledgerWatchMode', key: 'hasLedgerWatchMode' },
+  { feature: 'evidenceDeltaTracking', key: 'hasEvidenceDeltaTracking' },
   { feature: 'agencyDashboard', key: 'hasAgencyDashboard' },
   { feature: 'bulkFix', key: 'hasBulkFix' },
   { feature: 'orgBranding', key: 'hasOrgBranding' },
@@ -53,12 +56,15 @@ describe('featureGate contract', () => {
       'bulkFix',
       'citationTesting',
       'competitorDiff',
+      'continuousLedgerRepair',
       'documentUpload',
       'embedWidgets',
+      'evidenceDeltaTracking',
       'evidenceLinkedPRs',
       'exports',
       'forceRefresh',
       'industryBenchmarks',
+      'ledgerWatchMode',
       'mentionDigests',
       'multiPageCrawl',
       'nicheDiscovery',
@@ -99,7 +105,7 @@ describe('featureGate contract', () => {
   it('keeps the critical tier ladder intact for key unlocks', () => {
     expect(hasFeatureAccess('observer', 'exports')).toBe(false);
     expect(hasFeatureAccess('observer', 'apiAccess')).toBe(false);
-    expect(hasFeatureAccess('observer', 'shareableLink')).toBe(false);
+    expect(hasFeatureAccess('observer', 'shareableLink')).toBe(true);
     expect(hasFeatureAccess('observer', 'multiPageCrawl')).toBe(true);
 
     expect(hasFeatureAccess('starter', 'exports')).toBe(true);

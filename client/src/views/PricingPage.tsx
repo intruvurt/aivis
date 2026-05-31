@@ -29,7 +29,7 @@ import {
   buildOrganizationSchema,
   buildWebPageSchema,
 } from '../lib/seoSchema';
-import { PRICING } from '../../../shared/types';
+import { PRICING, TIER_LIMITS, type CanonicalTier } from '../../../shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import {
   CITE_LEDGER_SCORING_MANIFEST,
@@ -194,14 +194,33 @@ const CARD_ITEM = {
 };
 
 
-const CLIENT_PLAN_DISPLAY = {
-  observer: { hasShareableLink: true, hasApiAccess: false, maxTeamMembers: 1, hasWhiteLabel: false },
-  starter: { hasShareableLink: true, hasApiAccess: false, maxTeamMembers: 1, hasWhiteLabel: false },
-  alignment: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 3, hasWhiteLabel: false },
-  signal: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 10, hasWhiteLabel: true },
-  agency: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 25, hasWhiteLabel: true },
-  scorefix: { hasShareableLink: true, hasApiAccess: true, maxTeamMembers: 5, hasWhiteLabel: false },
-} as const;
+const DISPLAY_TIER_ORDER = [
+  'observer',
+  'starter',
+  'alignment',
+  'signal',
+  'agency',
+  'scorefix',
+] as const satisfies readonly CanonicalTier[];
+
+const CLIENT_PLAN_DISPLAY = DISPLAY_TIER_ORDER.reduce(
+  (acc, tier) => {
+    const limits = TIER_LIMITS[tier];
+    acc[tier] = {
+      hasShareableLink: limits.hasShareableLink,
+      hasApiAccess: limits.hasApiAccess,
+      maxTeamMembers: limits.maxTeamMembers,
+      hasWhiteLabel: limits.hasWhiteLabel,
+    };
+    return acc;
+  },
+  {} as Record<CanonicalTier, {
+    hasShareableLink: boolean;
+    hasApiAccess: boolean;
+    maxTeamMembers: number;
+    hasWhiteLabel: boolean;
+  }>
+);
 
 const TIER_COPY: Record<
   string,
@@ -503,6 +522,38 @@ const PRICING_FAQ_ITEMS = [
   },
 ] as const;
 
+
+const COMPARISON_ROWS: Array<[string, ...(string | boolean)[]]> = [
+  [
+    'Ledger reconstructions / month',
+    `${PRICING.observer.limits.scans}/mo`,
+    `${PRICING.starter.limits.scans}/mo`,
+    `${PRICING.alignment.limits.scans}/mo`,
+    `${PRICING.signal.limits.scans}/mo`,
+    `${PRICING.agency.limits.scans}/mo`,
+    `${PRICING.scorefix.limits.scans}/mo`,
+  ],
+  ['Score Fix repair credits (one-time)', '-', '-', '-', '-', '-', String(PRICING.scorefix.credits)],
+  ['Visibility score + recs', true, true, true, true, true, true],
+  ['BRAG evidence IDs', true, true, true, true, true, true],
+  ['Implementation-ready guidance', false, true, true, true, true, true],
+  ['Shareable report links', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasShareableLink)],
+  ['Export (PDF / JSON)', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasExports)],
+  ['Competitor tracking', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].competitors > 0)],
+  ['Brand mention tracking', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasMentionDigests)],
+  ['Reverse-engineer workflows', false, false, true, true, true, true],
+  ['Evidence trend history', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasReportHistory)],
+  ['API + OAuth access', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasApiAccess)],
+  ['Triple-check AI validation', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasTripleCheck)],
+  ['Citation testing', false, false, false, true, true, true],
+  ['MCP Server (AI agents)', false, true, true, true, true, true],
+  ['Team seats', ...DISPLAY_TIER_ORDER.map((tier) => String(TIER_LIMITS[tier].maxTeamMembers))],
+  ['White-label reports', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasWhiteLabel)],
+  ['Continuous ledger repair', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasContinuousLedgerRepair)],
+  ['Evidence delta tracking', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasEvidenceDeltaTracking)],
+  ['Auto GitHub PRs via MCP', false, false, false, false, false, TIER_LIMITS.scorefix.hasAutoFixPR],
+];
+
 const REFERENCE_TIER_ORDER = [
   'observer',
   'starter',
@@ -515,7 +566,7 @@ const REFERENCE_TIER_ORDER = [
 function buildReferencePricingTiers(): TierPricing[] {
   return REFERENCE_TIER_ORDER.map((key) => {
     const pricingEntry = PRICING[key];
-    const limits = getClientTierLimits(key);
+    const limits = TIER_LIMITS[key];
     const monthlyAmount = Number(pricingEntry?.billing?.monthly ?? 0);
     const yearlyAmount = Number(pricingEntry?.billing?.yearly ?? 0);
 
@@ -544,14 +595,14 @@ function buildReferencePricingTiers(): TierPricing[] {
       },
       features: [...(TIER_COPY[key]?.includes ?? [])],
       limits: {
-        scans_per_month: Number(limits?.scansPerMonth ?? 0),
-        pages_per_scan: Number(limits?.pagesPerScan ?? 0),
-        competitors: Number(limits?.competitors ?? 0),
-        cache_days: Number(limits?.cacheDays ?? 0),
-        exports: Boolean(limits?.hasExports),
-        force_refresh: Boolean(limits?.hasForceRefresh),
-        api_access: Boolean(limits?.hasApiAccess),
-        white_label: Boolean(limits?.hasWhiteLabel),
+        scans_per_month: Number(limits.scansPerMonth),
+        pages_per_scan: Number(limits.pagesPerScan),
+        competitors: Number(limits.competitors),
+        cache_days: Number(limits.cacheDays),
+        exports: Boolean(limits.hasExports),
+        force_refresh: Boolean(limits.hasForceRefresh),
+        api_access: Boolean(limits.hasApiAccess),
+        white_label: Boolean(limits.hasWhiteLabel),
       },
       isPaid: key !== 'observer',
     } satisfies TierPricing;
@@ -1869,74 +1920,7 @@ export default function PricingPage() {
                 </tr>
               </thead>
               <tbody className="text-white/70">
-                {[
-                  [
-                    'Ledger reconstructions / month',
-                    `${PRICING.observer.limits.scans}/mo`,
-                    `${PRICING.starter.limits.scans}/mo`,
-                    `${PRICING.alignment.limits.scans}/mo`,
-                    `${PRICING.signal.limits.scans}/mo`,
-                    `${PRICING.agency.limits.scans}/mo`,
-                    `${PRICING.scorefix.limits.scans}/mo`,
-                  ],
-                  [
-                    'Score Fix repair credits (one-time)',
-                    '-',
-                    '-',
-                    '-',
-                    '-',
-                    '-',
-                    String(PRICING.scorefix.credits),
-                  ],
-                  ['Visibility score + recs', true, true, true, true, true, true],
-                  ['BRAG evidence IDs', true, true, true, true, true, true],
-                  ['Implementation-ready guidance', false, true, true, true, true, true],
-                  [
-                    'Shareable report links',
-                    CLIENT_PLAN_DISPLAY.observer.hasShareableLink,
-                    CLIENT_PLAN_DISPLAY.starter.hasShareableLink,
-                    CLIENT_PLAN_DISPLAY.alignment.hasShareableLink,
-                    CLIENT_PLAN_DISPLAY.signal.hasShareableLink,
-                    CLIENT_PLAN_DISPLAY.agency.hasShareableLink,
-                    CLIENT_PLAN_DISPLAY.scorefix.hasShareableLink,
-                  ],
-                  ['Export (PDF / JSON)', false, true, true, true, true, true],
-                  ['Competitor tracking', false, false, true, true, true, true],
-                  ['Brand mention tracking', false, false, true, true, true, true],
-                  ['Reverse-engineer workflows', false, false, true, true, true, true],
-                  ['Analytics dashboard', true, true, true, true, true, true],
-                  [
-                    'API + OAuth access',
-                    false,
-                    false,
-                    CLIENT_PLAN_DISPLAY.alignment.hasApiAccess,
-                    CLIENT_PLAN_DISPLAY.signal.hasApiAccess,
-                    CLIENT_PLAN_DISPLAY.agency.hasApiAccess,
-                    CLIENT_PLAN_DISPLAY.scorefix.hasApiAccess,
-                  ],
-                  ['Triple-check AI validation', false, false, false, true, true, true],
-                  ['Citation testing', false, false, false, true, true, true],
-                  ['MCP Server (AI agents)', false, false, true, true, true, true],
-                  [
-                    'Team seats',
-                    '0',
-                    '0',
-                    String(CLIENT_PLAN_DISPLAY.alignment.maxTeamMembers),
-                    String(CLIENT_PLAN_DISPLAY.signal.maxTeamMembers),
-                    String(CLIENT_PLAN_DISPLAY.agency.maxTeamMembers),
-                    String(CLIENT_PLAN_DISPLAY.scorefix.maxTeamMembers),
-                  ],
-                  [
-                    'White-label reports',
-                    CLIENT_PLAN_DISPLAY.observer.hasWhiteLabel,
-                    CLIENT_PLAN_DISPLAY.starter.hasWhiteLabel,
-                    CLIENT_PLAN_DISPLAY.alignment.hasWhiteLabel,
-                    CLIENT_PLAN_DISPLAY.signal.hasWhiteLabel,
-                    CLIENT_PLAN_DISPLAY.agency.hasWhiteLabel,
-                    CLIENT_PLAN_DISPLAY.scorefix.hasWhiteLabel,
-                  ],
-                  ['Auto GitHub PRs via MCP', false, false, false, false, false, true],
-                ].map(([label, ...vals], idx) => (
+                {COMPARISON_ROWS.map(([label, ...vals], idx) => (
                   <tr
                     key={idx}
                     className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"

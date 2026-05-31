@@ -7,6 +7,7 @@
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { meetsMinimumTier } from '../../../shared/types.js';
+import { getUserEntitlements } from '../services/entitlementGuard.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import type { Request, Response, NextFunction } from 'express';
 import {
@@ -48,17 +49,30 @@ router.post('/visibility/record', requireServiceKey, recordVisibilityObservation
 
 router.use(authRequired);
 
-const requireSignalOrHigher = (req: Request, res: Response, next: NextFunction) => {
-    const user = (req as any).user;
-    const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-    if (!meetsMinimumTier(userTier, 'signal')) {
-        return res.status(403).json({
-            error: 'Dataset Pipeline requires Signal tier or higher.',
-            code: 'TIER_INSUFFICIENT',
-            requiredTier: 'signal',
-        });
+const requireSignalOrHigher = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = (req as any).user;
+        if (!user?.id) {
+            return res.status(401).json({ error: 'Authentication required', code: 'AUTH_REQUIRED' });
+        }
+
+        const entitlements = await getUserEntitlements(user);
+        const userTier = entitlements.tier as CanonicalTier | LegacyTier;
+        if (!meetsMinimumTier(userTier, 'signal')) {
+            return res.status(403).json({
+                error: 'Dataset Pipeline requires Signal tier or higher.',
+                code: 'TIER_INSUFFICIENT',
+                requiredTier: 'signal',
+                currentTier: entitlements.tier,
+            });
+        }
+
+        (req as any).entitlements = entitlements;
+        (req as any).user.tier = entitlements.tier;
+        next();
+    } catch (error) {
+        next(error);
     }
-    next();
 };
 
 // Read-only metadata (available to all authenticated)

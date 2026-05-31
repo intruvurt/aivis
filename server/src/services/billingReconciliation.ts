@@ -21,10 +21,11 @@ const RECURRING_PAID_TIERS = ['starter', 'alignment', 'signal', 'agency'];
 export interface BillingReconciliationReport {
   generatedAt: string;
   totalRecurringPaidUsers: number;
-  entitledNoPayment: number;   // paid tier, no active subscription
+  entitledNoPayment: number;   // paid tier with a Stripe footprint but no active billing — REAL leakage
   payingNoEntitlement: number; // active subscription, observer tier
+  manualGrants: number;        // paid tier, no Stripe footprint ever — intentional comp/founder, NOT leakage
   gapCount: number;
-  gapPercent: number;          // 0..100
+  gapPercent: number;          // 0..100, computed over billable users only (excludes manualGrants)
   severity: 'ok' | 'warning' | 'high' | 'critical';
   sampleEntitledNoPayment: Array<{ user_id: string; tier: string }>;
 }
@@ -42,6 +43,7 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
     totalRecurringPaidUsers: 0,
     entitledNoPayment: 0,
     payingNoEntitlement: 0,
+    manualGrants: 0,
     gapCount: 0,
     gapPercent: 0,
     severity: 'ok',
@@ -92,7 +94,33 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
            AND COALESCE(u.is_test, FALSE) = FALSE
            AND NOT (LOWER(COALESCE(u.email, '')) = ANY($2::text[]))
            AND NOT (u.trial_ends_at IS NOT NULL AND u.trial_ends_at > NOW())
-           AND NOT EXISTS (SELECT 1 FROM active_billing b WHERE b.user_id = u.id)`,
+           AND NOT EXISTS (SELECT 1 FROM active_billing b WHERE b.user_id = u.id)
+           -- Real leakage only: the account must have SOME Stripe footprint (a
+           -- customer/subscription id, or any payments/subscriptions row — even
+           -- terminal). Paid-tier accounts with zero Stripe footprint are
+           -- intentional comps/manual grants, counted separately, not leakage.
+           AND (
+             NULLIF(BTRIM(u.stripe_customer_id), '') IS NOT NULL
+             OR NULLIF(BTRIM(u.stripe_subscription_id), '') IS NOT NULL
+             OR EXISTS (SELECT 1 FROM payments p2 WHERE p2.user_id = u.id)
+             OR EXISTS (SELECT 1 FROM subscriptions s2 WHERE s2.user_id = u.id)
+           )`,
+      [RECURRING_PAID_TIERS, elevatedAllowlistEmails],
+    );
+
+    // Manual grants / comps: paid tier, not test/allowlisted/trialing, with NO
+    // active billing AND no Stripe footprint at all. Informational, never leakage.
+    const manualGrantsRes = await pool.query(
+      `SELECT COUNT(*)::int AS c
+         FROM users u
+        WHERE u.tier = ANY($1)
+          AND COALESCE(u.is_test, FALSE) = FALSE
+          AND NOT (LOWER(COALESCE(u.email, '')) = ANY($2::text[]))
+          AND NOT (u.trial_ends_at IS NOT NULL AND u.trial_ends_at > NOW())
+          AND NULLIF(BTRIM(u.stripe_customer_id), '') IS NULL
+          AND NULLIF(BTRIM(u.stripe_subscription_id), '') IS NULL
+          AND NOT EXISTS (SELECT 1 FROM payments p2 WHERE p2.user_id = u.id)
+          AND NOT EXISTS (SELECT 1 FROM subscriptions s2 WHERE s2.user_id = u.id)`,
       [RECURRING_PAID_TIERS, elevatedAllowlistEmails],
     );
 
@@ -145,9 +173,15 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
 
     const entitledNoPayment = entitledNoPaymentRes.rows.length;
     const payingNoEntitlement = Number(payingNoEntitlementRes.rows[0]?.c || 0);
+    const manualGrants = Number(manualGrantsRes.rows[0]?.c || 0);
     const totalRecurringPaidUsers = Number(totalRes.rows[0]?.c || 0);
+
+    // Severity reflects genuine billing drift only. Manual grants/comps (no Stripe
+    // footprint ever) are excluded from both numerator and denominator — they are an
+    // intentional product state, not monetization leakage.
     const gapCount = entitledNoPayment + payingNoEntitlement;
-    const denom = Math.max(1, totalRecurringPaidUsers + payingNoEntitlement);
+    const billableUsers = Math.max(0, totalRecurringPaidUsers - manualGrants);
+    const denom = Math.max(1, billableUsers + payingNoEntitlement);
     const gapPercent = Number(((gapCount / denom) * 100).toFixed(4));
     const severity = severityFor(gapPercent);
 
@@ -156,6 +190,7 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
       totalRecurringPaidUsers,
       entitledNoPayment,
       payingNoEntitlement,
+      manualGrants,
       gapCount,
       gapPercent,
       severity,
@@ -171,10 +206,11 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
         gapPercent,
         entitledNoPayment,
         payingNoEntitlement,
+        manualGrants,
         totalRecurringPaidUsers,
       });
     } else {
-      console.info('[BillingReconciliation] clean', { gapPercent, totalRecurringPaidUsers });
+      console.info('[BillingReconciliation] clean', { gapPercent, manualGrants, totalRecurringPaidUsers });
     }
     return report;
   } catch (err: any) {

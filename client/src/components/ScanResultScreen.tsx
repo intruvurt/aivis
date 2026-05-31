@@ -125,7 +125,11 @@ function extractShareSlugFromPath(pathOrUrl: string): string {
 
 function buildVanityShareUrl(origin: string, slug: string): string {
   const safeOrigin = origin.replace(/\/$/, '');
-  return `${safeOrigin}/r/${encodeURIComponent(slug)}`;
+  // NOTE: do NOT use `/r/<slug>` — that route is the referral redirect
+  // (ReferralRedirect), so unauthenticated viewers never reach the report.
+  // `/reports/public/<slug>` is the dedicated public report route that resolves
+  // the slug via /api/public/audits/:slug with no auth.
+  return `${safeOrigin}/reports/public/${encodeURIComponent(slug)}`;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────

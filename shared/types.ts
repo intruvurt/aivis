@@ -225,11 +225,11 @@ export type TierLimitView = {
 
 export const CLIENT_TIER_LIMITS: Readonly<Record<UiTier, TierLimitView>> = {
   observer: { label: 'Observer', auditsPerMonth: 3, reports: 1, scoreHistory: false, publicShareReports: true, tamAgent: 'none', remediation: 'none' },
-  starter: { label: 'Starter', auditsPerMonth: 15, reports: 15, scoreHistory: true, publicShareReports: true, tamAgent: 'basic', remediation: 'guided' },
-  alignment: { label: 'Alignment', auditsPerMonth: 60, reports: 60, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'guided' },
-  signal: { label: 'Signal', auditsPerMonth: 200, reports: 200, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
+  starter: { label: 'Starter', auditsPerMonth: 30, reports: 15, scoreHistory: true, publicShareReports: true, tamAgent: 'basic', remediation: 'guided' },
+  alignment: { label: 'Alignment', auditsPerMonth: 100, reports: 60, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'guided' },
+  signal: { label: 'Signal', auditsPerMonth: 400, reports: 200, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
   agency: { label: 'Agency', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
-  scorefix: { label: 'ScoreFix', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
+  scorefix: { label: 'ScoreFix', auditsPerMonth: 1, reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
 };
 
 export function getClientTierLimits(tier: CanonicalTier | LegacyTier | string | null | undefined): TierLimitView {
@@ -336,7 +336,7 @@ export const PRICING = {
     credits: 250,
     /** Output range (code lines) varies by issue complexity — internal only */
     output: { low: 1000, medium: 700, high: 400 },
-    limits: { scans: 250, competitors: 10, citations: 250 },
+    limits: { scans: 1, competitors: 0, citations: 0 },
   },
 } as const;
 

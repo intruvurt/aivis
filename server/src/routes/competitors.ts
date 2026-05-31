@@ -1,9 +1,7 @@
 import { Router } from 'express';
-import type { Request, Response, NextFunction } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import {
   listCompetitors,
   getCompetitorSuggestions,
@@ -23,19 +21,8 @@ const router = Router();
 router.use(authRequired);
 router.use(workspaceRequired);
 
-// Tier gate: Alignment+ only (competitor tracking is a paid feature)
-router.use((req: Request, res: Response, next: NextFunction) => {
-  const user = (req as any).user;
-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-  if (!meetsMinimumTier(userTier, 'alignment')) {
-    return res.status(403).json({
-      error: 'Competitor tracking requires an Alignment or Signal plan.',
-      code: 'TIER_INSUFFICIENT',
-      requiredTier: 'alignment',
-    });
-  }
-  next();
-});
+// Entitlement gate: competitor retrieval is Alignment+ in the canonical billing contract.
+router.use(requireAnyBillingFeature(['competitorRetrievalAnalysis', 'competitorAnalysis']));
 
 // List all competitors
 router.get('/', listCompetitors);

@@ -3,6 +3,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
 import { incrementUsage } from '../middleware/incrementUsage.js';
+import { billingUsageGate, consumeBillingAuditUsage } from '../middleware/billingEntitlementGate.js';
 import { enqueueAnalyzeCompilerJob } from '../infra/queues/analyzeCompilerQueue.js';
 import {
     createAnalyzeCompilerJob,
@@ -17,6 +18,8 @@ router.post(
     '/compiler',
     authRequired,
     workspaceRequired,
+    billingUsageGate,
+    consumeBillingAuditUsage,
     usageGate,
     incrementUsage,
     async (req: Request, res: Response) => {

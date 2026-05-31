@@ -452,6 +452,27 @@ export const openrouterPrompt = async (
     );
   }
 
+  // ── Telemetry (best-effort, never throws into inference) ──────────────────────
+  const __telemetryStart = Date.now();
+  let __telemetryUsage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | null = null;
+  let __telemetryRecorded = false;
+  const __recordTelemetry = (success: boolean, status: number | null, errorCode: string | null) => {
+    if (__telemetryRecorded) return;
+    __telemetryRecorded = true;
+    void recordModelInvocation({
+      provider: 'openrouter',
+      modelId: String(model),
+      purpose: 'openrouter_prompt',
+      success,
+      httpStatus: status,
+      errorCode,
+      latencyMs: Date.now() - __telemetryStart,
+      tokensPrompt: __telemetryUsage?.prompt_tokens,
+      tokensCompletion: __telemetryUsage?.completion_tokens,
+      tokensTotal: __telemetryUsage?.total_tokens,
+    }).catch(() => undefined);
+  };
+
   let effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
 
   try {
@@ -586,6 +607,9 @@ export const openrouterPrompt = async (
       throw new Error(`OpenRouter error: ${errMsg}`);
     }
 
+    // Capture token usage from the OpenRouter envelope for telemetry/governance.
+    __telemetryUsage = parsedResponse?.usage || null;
+
     const content = parsedResponse.choices?.[0]?.message?.content;
     if (!content) {
       console.error('[OpenRouter] No content in response:', JSON.stringify(parsedResponse).substring(0, 500));
@@ -645,8 +669,10 @@ export const openrouterPrompt = async (
       }
     }
     console.log(`[OpenRouter] Returning cleaned content: length=${cleaned.length} | starts_with_brace=${cleaned.startsWith('{')} | first 200 chars: ${preview}`);
+    __recordTelemetry(true, Number(response?.status) || 200, null);
     return cleaned;
   } catch (error: any) {
+    __recordTelemetry(false, Number(error?.response?.status) || null, String(error?.code || error?.name || 'error').slice(0, 60));
     // With responseType: 'text', error.response?.data is a raw string (not parsed)
     let rawMsg: string;
     if (error.response?.data) {

@@ -3008,6 +3008,97 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 037: AI model invocation telemetry ────────────────
+        // Per-call observability for every model inference (success rate, latency,
+        // token usage, model+version) plus a per-(model,org,day) rollup that the
+        // SLA / token-anomaly / billing-reconciliation queries read instead of the
+        // raw rows. Closes the Token Governance + Model Governance + per-model
+        // reliability gaps. Capture is best-effort and never blocks inference.
+        {
+          const inc037: string[] = [
+            `CREATE TABLE IF NOT EXISTS model_invocations (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               request_id TEXT,
+               trace_id TEXT,
+               org_id UUID,
+               user_id UUID,
+               provider TEXT NOT NULL,
+               model_id TEXT NOT NULL,
+               model_version TEXT,
+               purpose TEXT,
+               http_status INTEGER,
+               error_code TEXT,
+               success BOOLEAN NOT NULL DEFAULT TRUE,
+               latency_ms INTEGER,
+               tokens_prompt INTEGER NOT NULL DEFAULT 0,
+               tokens_completion INTEGER NOT NULL DEFAULT 0,
+               tokens_total INTEGER NOT NULL DEFAULT 0,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_model_invocations_model_created ON model_invocations(model_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_model_invocations_org_created ON model_invocations(org_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_model_invocations_created ON model_invocations(created_at DESC)`,
+            // Per (model, org, day) rollup — SLA + anomaly + reconciliation source.
+            `CREATE TABLE IF NOT EXISTS model_usage_daily (
+               day DATE NOT NULL,
+               model_id TEXT NOT NULL,
+               org_id UUID,
+               requests INTEGER NOT NULL DEFAULT 0,
+               successes INTEGER NOT NULL DEFAULT 0,
+               failures INTEGER NOT NULL DEFAULT 0,
+               tokens_prompt BIGINT NOT NULL DEFAULT 0,
+               tokens_completion BIGINT NOT NULL DEFAULT 0,
+               tokens_total BIGINT NOT NULL DEFAULT 0,
+               latency_ms_sum BIGINT NOT NULL DEFAULT 0,
+               latency_ms_max INTEGER NOT NULL DEFAULT 0,
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               PRIMARY KEY (day, model_id, org_id)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_model_usage_daily_day ON model_usage_daily(day DESC)`,
+            // model_usage_daily org_id is part of the PK; NULL org needs a unique
+            // partial index so the upsert ON CONFLICT works for system calls.
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_model_usage_daily_nullorg ON model_usage_daily(day, model_id) WHERE org_id IS NULL`,
+            `DO $$
+              BEGIN
+                IF to_regclass('public.model_invocations') IS NOT NULL THEN
+                  EXECUTE 'ALTER TABLE public.model_invocations ENABLE ROW LEVEL SECURITY';
+                  EXECUTE 'ALTER TABLE public.model_invocations FORCE ROW LEVEL SECURITY';
+                  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='model_invocations' AND policyname='app_service_all') THEN
+                    EXECUTE 'CREATE POLICY app_service_all ON public.model_invocations USING (true) WITH CHECK (true)';
+                  END IF;
+                END IF;
+                IF to_regclass('public.model_usage_daily') IS NOT NULL THEN
+                  EXECUTE 'ALTER TABLE public.model_usage_daily ENABLE ROW LEVEL SECURITY';
+                  EXECUTE 'ALTER TABLE public.model_usage_daily FORCE ROW LEVEL SECURITY';
+                  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='model_usage_daily' AND policyname='app_service_all') THEN
+                    EXECUTE 'CREATE POLICY app_service_all ON public.model_usage_daily USING (true) WITH CHECK (true)';
+                  END IF;
+                END IF;
+              END
+              $$`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc037Hash = computePatchHash(inc037);
+          const inc037Applied = await isPatchVersionApplied(client, inc037Hash);
+          if (inc037Applied) {
+            console.log(`[DB] Incremental patch 037 skipped — already applied`);
+          } else {
+            let ok037 = 0;
+            let fail037 = 0;
+            for (const stmt of inc037) {
+              try {
+                await client.query(stmt);
+                ok037++;
+              } catch (stmtErr: any) {
+                fail037++;
+                console.warn(`[DB] Inc037 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
+              }
+            }
+            await recordPatchVersion(client, inc037Hash);
+            console.log(`[DB] Incremental patch 037 complete: ${ok037} applied, ${fail037} skipped`);
+          }
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

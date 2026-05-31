@@ -2104,7 +2104,7 @@ Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI 
 
 ## Starter — The Full Fix Plan
 
-**$15/month (or $140/year), 15 scans**
+**$15/month (or $140/year), 30 scans**
 
 <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> is the first paid tier. It uses the same AI model as Alignment (GPT-5 Nano) and unlocks the full recommendation experience: every recommendation includes implementation code, content highlights surface key structural signals, and you can export, share, and force-refresh results.
 
@@ -2131,7 +2131,7 @@ Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI 
 
 ## Alignment — Competitive Intelligence
 
-**$49/month (or $348/year billed annually), 60 scans**
+**$49/month (or $348/year billed annually), 100 scans**
 
 Alignment is for teams and professionals who need to track competitors, research keywords, and crawl multiple pages per domain. It is the most popular tier for agencies and in-house SEO teams transitioning to AI visibility.
 
@@ -2149,7 +2149,7 @@ Alignment is for teams and professionals who need to track competitors, research
 
 ## Signal — Multi-Model Consensus
 
-**$149/month (or $1,348/year billed annually), 200 scans**
+**$149/month (or $1,348/year billed annually), 400 scans**
 
 Signal is for organisations that need the highest audit accuracy and citation verification. The triple-check pipeline runs every audit through 3 independent AI models: the first performs deep analysis, the second provides peer critique (adjusting the score by −15 to +10), and the third acts as a validation gate.
 

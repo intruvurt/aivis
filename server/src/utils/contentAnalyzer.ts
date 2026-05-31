@@ -1,5 +1,22 @@
 import { buildEvidence } from "./evidence.js";
 
+const flattenJsonLd = (value: unknown): Record<string, unknown>[] => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.flatMap(flattenJsonLd);
+  if (typeof value !== "object") return [];
+
+  const record = value as Record<string, unknown>;
+  const graph = Array.isArray(record["@graph"]) ? flattenJsonLd(record["@graph"]) : [];
+  return [record, ...graph];
+};
+
+const schemaTypeNames = (record: Record<string, unknown>): string[] => {
+  const rawType = record["@type"];
+  if (Array.isArray(rawType)) return rawType.map((type) => String(type));
+  if (rawType) return [String(rawType)];
+  return [];
+};
+
 /**
  * Stage 6: Content Clarity - Assess content structure and clarity
  */
@@ -14,6 +31,10 @@ export const analyzeContentClarity = (extractedData: any, url: string) => {
     hasAbout: false,
     hasPricing: false,
     hasContact: false,
+    hasFAQ: false,
+    sentenceCount: 0,
+    avgWordsPerSentence: 0,
+    directAnswerDensity: 0,
     entitySignals: [] as string[]
   };
 
@@ -39,6 +60,21 @@ export const analyzeContentClarity = (extractedData: any, url: string) => {
       }));
     }
 
+    const bodyText = typeof extractedData.bodyText === "string" ? extractedData.bodyText : "";
+    const sentences = bodyText.split(/[.!?]+/).map((sentence: string) => sentence.trim()).filter(Boolean);
+    contentData.sentenceCount = sentences.length;
+    contentData.avgWordsPerSentence = extractedData.wordCount / Math.max(contentData.sentenceCount, 1);
+    contentData.directAnswerDensity = sentences.filter((sentence: string) =>
+      /\b(is|are|helps|provides|offers|enables|supports|includes|means)\b/i.test(sentence) && sentence.split(/\s+/).filter(Boolean).length <= 28
+    ).length;
+
+    evidence.push(buildEvidence({
+      proof: `${contentData.sentenceCount} sentences; average ${contentData.avgWordsPerSentence.toFixed(1)} words per sentence; ${contentData.directAnswerDensity} answer-first statements`,
+      source: url,
+      verifiedBy: "Content Analyzer",
+      description: "Readability and answer-first extractability measured with deterministic rules"
+    }));
+
     // Check for thin content
     if (extractedData.wordCount < 300) {
       contentData.thinContent = true;
@@ -60,7 +96,7 @@ export const analyzeContentClarity = (extractedData: any, url: string) => {
     // Check for About section
     const aboutKeywords = /about|who we are|our story|our mission/i;
     const hasAboutInHeadings = flattenedHeadings.some((heading) => aboutKeywords.test(heading));
-    const hasAboutInText = aboutKeywords.test(extractedData.bodyText);
+    const hasAboutInText = aboutKeywords.test(bodyText);
     
     if (hasAboutInHeadings || hasAboutInText) {
       contentData.hasAbout = true;
@@ -81,7 +117,7 @@ export const analyzeContentClarity = (extractedData: any, url: string) => {
     // Check for Pricing section
     const pricingKeywords = /pricing|plans|cost|price|subscription|buy now|purchase/i;
     const hasPricingInHeadings = flattenedHeadings.some((heading) => pricingKeywords.test(heading));
-    const hasPricingInText = pricingKeywords.test(extractedData.bodyText);
+    const hasPricingInText = pricingKeywords.test(bodyText);
     
     if (hasPricingInHeadings || hasPricingInText) {
       contentData.hasPricing = true;
@@ -99,10 +135,31 @@ export const analyzeContentClarity = (extractedData: any, url: string) => {
       }));
     }
 
+    // Check for FAQ section
+    const faqKeywords = /faq|frequently asked questions|questions and answers/i;
+    const hasFAQInHeadings = flattenedHeadings.some((heading) => faqKeywords.test(heading));
+    const hasFAQInText = faqKeywords.test(bodyText);
+
+    if (hasFAQInHeadings || hasFAQInText) {
+      contentData.hasFAQ = true;
+      evidence.push(buildEvidence({
+        proof: "FAQ or question-answer section detected",
+        source: url,
+        verifiedBy: "Content Analyzer",
+        description: "Page contains deterministic FAQ coverage signal"
+      }));
+    } else {
+      evidence.push(buildEvidence({
+        proof: null,
+        source: url,
+        description: "No FAQ coverage signal detected"
+      }));
+    }
+
     // Check for Contact section
-    const contactKeywords = /contact|email|phone|address|get in touch|reach us/i;
+    const contactKeywords = /contact|email|phone|address|get in touch|reach us|support/i;
     const hasContactInHeadings = flattenedHeadings.some((heading) => contactKeywords.test(heading));
-    const hasContactInText = contactKeywords.test(extractedData.bodyText);
+    const hasContactInText = contactKeywords.test(bodyText);
     const hasContactInMeta = extractedData.metaTags["contact"] || extractedData.metaTags["email"];
     
     if (hasContactInHeadings || hasContactInText || hasContactInMeta) {
@@ -122,13 +179,15 @@ export const analyzeContentClarity = (extractedData: any, url: string) => {
     }
 
     // Extract entity signals from JSON-LD
-    if (extractedData.jsonLd.length > 0) {
-      extractedData.jsonLd.forEach((ld: any) => {
-        if (ld["@type"]) {
-          contentData.entitySignals.push(ld["@type"]);
+    const schemaRecords = flattenJsonLd(extractedData.jsonLd);
+    if (schemaRecords.length > 0) {
+      schemaRecords.forEach((ld) => {
+        contentData.entitySignals.push(...schemaTypeNames(ld));
+        if (typeof ld.name === "string" && ld.name.trim().length > 0) {
+          contentData.entitySignals.push(`Name: ${ld.name.trim()}`);
         }
-        if (ld.name) {
-          contentData.entitySignals.push(`Name: ${ld.name}`);
+        if (typeof ld.description === "string" && ld.description.trim().length > 0) {
+          contentData.entitySignals.push("Description present");
         }
       });
       

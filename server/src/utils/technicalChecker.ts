@@ -13,7 +13,34 @@ type TechnicalData = {
   hreflang: { present: boolean; count: number };
   openGraph: { present: boolean; tags: string[] };
   twitterCards: { present: boolean; tags: string[] };
-  schema: { present: boolean; types: string[] };
+  meta: { titleLength: number; descriptionLength: number };
+  schema: {
+    present: boolean;
+    types: string[];
+    type: string | null;
+    hasName: boolean;
+    hasDescription: boolean;
+    hasSameAs: boolean;
+    hasFaqSchema: boolean;
+    hasDateModified: boolean;
+  };
+};
+
+const flattenJsonLd = (value: unknown): Record<string, unknown>[] => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.flatMap(flattenJsonLd);
+  if (typeof value !== "object") return [];
+
+  const record = value as Record<string, unknown>;
+  const graph = Array.isArray(record["@graph"]) ? flattenJsonLd(record["@graph"]) : [];
+  return [record, ...graph];
+};
+
+const schemaTypeNames = (record: Record<string, unknown>): string[] => {
+  const rawType = record["@type"];
+  if (Array.isArray(rawType)) return rawType.map((type) => String(type));
+  if (rawType) return [String(rawType)];
+  return ["Unknown"];
 };
 
 export const performTechnicalChecks = (crawlData: any, extractedData: any, url: string) => {
@@ -28,7 +55,17 @@ export const performTechnicalChecks = (crawlData: any, extractedData: any, url: 
     hreflang: { present: false, count: 0 },
     openGraph: { present: false, tags: [] },
     twitterCards: { present: false, tags: [] },
-    schema: { present: false, types: [] }
+    meta: { titleLength: 0, descriptionLength: 0 },
+    schema: {
+      present: false,
+      types: [],
+      type: null,
+      hasName: false,
+      hasDescription: false,
+      hasSameAs: false,
+      hasFaqSchema: false,
+      hasDateModified: false
+    }
   };
 
   try {
@@ -168,6 +205,19 @@ export const performTechnicalChecks = (crawlData: any, extractedData: any, url: 
       }));
     }
 
+    // Check deterministic metadata lengths used by rule-based scorers
+    technicalData.meta.titleLength = typeof extractedData.title === "string" ? extractedData.title.trim().length : 0;
+    const metaDescription = typeof extractedData.metaTags?.description === "string"
+      ? extractedData.metaTags.description.trim()
+      : "";
+    technicalData.meta.descriptionLength = metaDescription.length;
+    evidence.push(buildEvidence({
+      proof: `Title length: ${technicalData.meta.titleLength}; meta description length: ${technicalData.meta.descriptionLength}`,
+      source: url,
+      verifiedBy: "Meta Tag Parser",
+      description: "Deterministic metadata lengths measured for scoring"
+    }));
+
     // Check Open Graph tags
     const ogTags = Object.keys(extractedData.metaTags).filter(key => key.startsWith("og:"));
     if (ogTags.length > 0) {
@@ -206,15 +256,22 @@ export const performTechnicalChecks = (crawlData: any, extractedData: any, url: 
       }));
     }
 
-    // Check Schema/JSON-LD
-    if (extractedData.jsonLd.length > 0) {
+    // Check Schema/JSON-LD with deterministic entity-readiness flags
+    const schemaRecords = flattenJsonLd(extractedData.jsonLd);
+    if (schemaRecords.length > 0) {
       technicalData.schema.present = true;
-      technicalData.schema.types = extractedData.jsonLd.map((ld: Record<string, unknown>) => String(ld["@type"] || "Unknown"));
+      technicalData.schema.types = schemaRecords.flatMap(schemaTypeNames);
+      technicalData.schema.type = technicalData.schema.types.find((type) => type !== "Unknown") || null;
+      technicalData.schema.hasName = schemaRecords.some((ld) => typeof ld.name === "string" && ld.name.trim().length > 0);
+      technicalData.schema.hasDescription = schemaRecords.some((ld) => typeof ld.description === "string" && ld.description.trim().length > 0);
+      technicalData.schema.hasSameAs = schemaRecords.some((ld) => Array.isArray(ld.sameAs) && ld.sameAs.length > 0);
+      technicalData.schema.hasFaqSchema = technicalData.schema.types.some((type) => /FAQPage|Question/i.test(type));
+      technicalData.schema.hasDateModified = schemaRecords.some((ld) => typeof ld.dateModified === "string" && ld.dateModified.trim().length > 0);
       evidence.push(buildEvidence({
-        proof: `${extractedData.jsonLd.length} schema block(s): ${technicalData.schema.types.join(", ")}`,
+        proof: `${schemaRecords.length} schema record(s): ${technicalData.schema.types.join(", ")}; name=${technicalData.schema.hasName}; description=${technicalData.schema.hasDescription}; sameAs=${technicalData.schema.hasSameAs}`,
         source: url,
         verifiedBy: "JSON-LD Parser",
-        description: "Structured data present"
+        description: "Structured data and entity readiness signals measured without model inference"
       }));
     } else {
       evidence.push(buildEvidence({

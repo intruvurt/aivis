@@ -3242,6 +3242,72 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 040: billing tables restore repair ─────────────────
+        // The subscriptions/payments/usage tables live in the bootstrap CREATE
+        // batch, which is skipped on already-initialized (restored) databases —
+        // so a DB restored from a snapshot taken before they were added lacks
+        // them, and BillingReconciliation logs `relation "subscriptions" does not
+        // exist`. Recreate them idempotently (mirrors the bootstrap definitions).
+        {
+          const inc040: string[] = [
+            `CREATE TABLE IF NOT EXISTS payments (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               stripe_customer_id VARCHAR(255),
+               stripe_subscription_id VARCHAR(255),
+               plan VARCHAR(50),
+               status VARCHAR(50),
+               current_period_start TIMESTAMPTZ,
+               current_period_end TIMESTAMPTZ,
+               last_synced_at TIMESTAMPTZ,
+               stripe_last_event_id VARCHAR(255),
+               created_at TIMESTAMPTZ DEFAULT NOW(),
+               updated_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`,
+            `CREATE TABLE IF NOT EXISTS subscriptions (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               stripe_subscription_id VARCHAR(255) UNIQUE NOT NULL,
+               status VARCHAR(40) NOT NULL,
+               price_id VARCHAR(255),
+               current_period_end TIMESTAMPTZ,
+               created_at TIMESTAMPTZ DEFAULT NOW(),
+               updated_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
+            `CREATE TABLE IF NOT EXISTS usage (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+               audits_used INT NOT NULL DEFAULT 0,
+               period_start TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               period_end TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '1 month'),
+               created_at TIMESTAMPTZ DEFAULT NOW(),
+               updated_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+          ];
+          const inc040Hash = computePatchHash(inc040);
+          const inc040Applied = await isPatchVersionApplied(client, inc040Hash);
+          if (inc040Applied) {
+            console.log(`[DB] Incremental patch 040 skipped — already applied`);
+          } else {
+            let ok040 = 0;
+            let fail040 = 0;
+            for (const stmt of inc040) {
+              try {
+                await client.query(stmt);
+                ok040++;
+              } catch (stmtErr: any) {
+                fail040++;
+                console.warn(`[DB] Inc040 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc040Hash);
+            console.log(`[DB] Incremental patch 040 complete: ${ok040} applied, ${fail040} skipped`);
+          }
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

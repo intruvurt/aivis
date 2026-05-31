@@ -14,6 +14,7 @@
  * the spec: warning >0.5%, high >1%, critical >2%.
  */
 import { getPool, dbConfigured } from './postgresql.js';
+import { getAllowlistedElevatedEmails } from './entitlementGuard.js';
 
 const RECURRING_PAID_TIERS = ['starter', 'alignment', 'signal', 'agency'];
 
@@ -50,6 +51,7 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
 
   try {
     const pool = getPool();
+    const elevatedAllowlistEmails = Array.from(getAllowlistedElevatedEmails());
 
     // Entitled (recurring paid tier) but no active/trialing subscription with a
     // live period. The active billing set intentionally includes both the
@@ -69,13 +71,28 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
            WHERE p.stripe_subscription_id IS NOT NULL
              AND COALESCE(p.subscription_status, p.status) IN ('active', 'trialing', 'past_due', 'completed')
              AND (p.current_period_end IS NULL OR p.current_period_end > NOW())
+          UNION
+          SELECT u_sub.id AS user_id
+            FROM users u_sub
+           WHERE NULLIF(BTRIM(u_sub.stripe_subscription_id), '') IS NOT NULL
+             AND NOT EXISTS (
+               SELECT 1 FROM subscriptions s_terminal
+                WHERE s_terminal.stripe_subscription_id = u_sub.stripe_subscription_id
+                  AND s_terminal.status IN ('canceled', 'cancelled', 'unpaid', 'incomplete_expired')
+             )
+             AND NOT EXISTS (
+               SELECT 1 FROM payments p_terminal
+                WHERE p_terminal.stripe_subscription_id = u_sub.stripe_subscription_id
+                  AND COALESCE(p_terminal.subscription_status, p_terminal.status) IN ('canceled', 'cancelled', 'failed', 'unpaid', 'incomplete_expired')
+             )
         )
         SELECT u.id::text AS user_id, u.tier
           FROM users u
          WHERE u.tier = ANY($1)
+           AND NOT (LOWER(COALESCE(u.email, '')) = ANY($2::text[]))
            AND NOT (u.trial_ends_at IS NOT NULL AND u.trial_ends_at > NOW())
            AND NOT EXISTS (SELECT 1 FROM active_billing b WHERE b.user_id = u.id)`,
-      [RECURRING_PAID_TIERS],
+      [RECURRING_PAID_TIERS, elevatedAllowlistEmails],
     );
 
     // Paying (active subscription) but entitlement downgraded to observer.
@@ -91,6 +108,20 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
            WHERE p.stripe_subscription_id IS NOT NULL
              AND COALESCE(p.subscription_status, p.status) IN ('active', 'trialing', 'completed')
              AND (p.current_period_end IS NULL OR p.current_period_end > NOW())
+          UNION
+          SELECT u_sub.id AS user_id
+            FROM users u_sub
+           WHERE NULLIF(BTRIM(u_sub.stripe_subscription_id), '') IS NOT NULL
+             AND NOT EXISTS (
+               SELECT 1 FROM subscriptions s_terminal
+                WHERE s_terminal.stripe_subscription_id = u_sub.stripe_subscription_id
+                  AND s_terminal.status IN ('canceled', 'cancelled', 'unpaid', 'incomplete_expired')
+             )
+             AND NOT EXISTS (
+               SELECT 1 FROM payments p_terminal
+                WHERE p_terminal.stripe_subscription_id = u_sub.stripe_subscription_id
+                  AND COALESCE(p_terminal.subscription_status, p_terminal.status) IN ('canceled', 'cancelled', 'failed', 'unpaid', 'incomplete_expired')
+             )
         )
         SELECT COUNT(DISTINCT b.user_id)::int AS c
           FROM active_billing b
@@ -102,8 +133,9 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
       `SELECT COUNT(*)::int AS c
          FROM users
         WHERE tier = ANY($1)
+          AND NOT (LOWER(COALESCE(email, '')) = ANY($2::text[]))
           AND NOT (trial_ends_at IS NOT NULL AND trial_ends_at > NOW())`,
-      [RECURRING_PAID_TIERS],
+      [RECURRING_PAID_TIERS, elevatedAllowlistEmails],
     );
 
     const entitledNoPayment = entitledNoPaymentRes.rows.length;

@@ -2402,7 +2402,7 @@ export default function ScanResultScreen({
   };
 
   return (
-    <div className="max-w-full overflow-x-clip space-y-4 px-1 pb-4 pt-1">
+    <div className="max-w-full overflow-x-clip space-y-3 px-0 pb-28 pt-0 sm:space-y-4 sm:px-1 sm:pb-4 sm:pt-1">
       {onboardingHintVisible && (
         <div className="rounded-xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.24)]">
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
@@ -2434,7 +2434,7 @@ export default function ScanResultScreen({
         </div>
       )}
       {/* ─── 1. TOP BAR ─────────────────────────────────────────────────── */}
-      <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] px-4 py-3 flex flex-wrap items-center gap-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
+      <div className="max-w-full rounded-none border-y border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] px-3 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)] sm:rounded-xl sm:border sm:px-4 flex flex-wrap items-center gap-3">
         {/* Audited page anchor */}
         <div className="min-w-0 flex-1">
           <p className="text-[10px] uppercase tracking-[0.18em] text-white/45 mb-1">Audited Page</p>
@@ -3585,8 +3585,8 @@ export default function ScanResultScreen({
       {/* End of technical sections */}
 
       {/* ─── BOTTOM ACTION BAR (sticky to scroll viewport) ──────────────── */}
-      <div className="sticky bottom-0 z-50 -mx-1 border-t border-[color:var(--border)] bg-[rgba(8,12,10,0.96)] backdrop-blur-md px-4 py-3 shadow-[0_-12px_28px_rgba(0,0,0,0.4)]">
-        <div className="max-w-3xl mx-auto flex items-center gap-3 flex-wrap">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[color:var(--border)] bg-[rgba(8,12,10,0.97)] px-3 py-3 shadow-[0_-12px_28px_rgba(0,0,0,0.4)] backdrop-blur-md sm:sticky sm:-mx-1 sm:px-4">
+        <div className="mx-auto grid max-w-3xl grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           {/* Primary: Re-scan */}
           <motion.button
             type="button"
@@ -3598,7 +3598,7 @@ export default function ScanResultScreen({
             disabled={!onRerunAudit}
             whileHover={onRerunAudit ? { scale: 1.02, y: -1 } : undefined}
             whileTap={onRerunAudit ? { scale: 0.985 } : undefined}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm bg-[linear-gradient(135deg,#22ff6e,#b3ff61)] text-[#08110c] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-[#22ff6e]/20"
+            className="flex items-center justify-center gap-2 rounded-lg bg-[linear-gradient(135deg,#22ff6e,#b3ff61)] px-4 py-2.5 text-sm font-semibold text-[#08110c] shadow-lg shadow-[#22ff6e]/20 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
           >
             <RefreshCcw className="h-4 w-4" />
             Re-scan
@@ -3608,7 +3608,7 @@ export default function ScanResultScreen({
           <button
             type="button"
             onClick={handleShare}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border transition-all ${
+            className={`flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
               shareCopied
                 ? 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10'
                 : 'border-white/15 text-white/70 hover:border-white/30 hover:text-white/90'
@@ -3622,7 +3622,7 @@ export default function ScanResultScreen({
           <button
             type="button"
             onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-white/50 border border-white/10 hover:border-white/20 hover:text-white/70 transition-all"
+            className="flex items-center justify-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm font-medium text-white/50 transition-all hover:border-white/20 hover:text-white/70"
             title="Download full JSON report"
           >
             <Download className="h-4 w-4" />
@@ -3633,7 +3633,7 @@ export default function ScanResultScreen({
           {(auditId || result.audit_id) && (
             <Link
               to={`/app/graph/${encodeURIComponent(String(auditId || result.audit_id))}`}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-violet-200/80 border border-violet-400/25 hover:border-violet-400/45 hover:text-violet-100 transition-all"
+              className="flex items-center justify-center gap-2 rounded-lg border border-violet-400/25 px-4 py-2.5 text-sm font-medium text-violet-200/80 transition-all hover:border-violet-400/45 hover:text-violet-100"
               title="View the evidence-bound knowledge graph for this audit"
             >
               <Share2 className="h-4 w-4 rotate-90" />
@@ -3647,7 +3647,7 @@ export default function ScanResultScreen({
               to="/pricing"
               whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.985 }}
-              className="ml-auto flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold border border-[#ffb830]/35 text-[#ffe0a3] bg-[#ffb830]/10 hover:bg-[#ffb830]/18 hover:border-[#ffb830]/50 transition-all"
+              className="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-[#ffb830]/35 bg-[#ffb830]/10 px-4 py-2.5 text-sm font-semibold text-[#ffe0a3] transition-all hover:border-[#ffb830]/50 hover:bg-[#ffb830]/18 sm:ml-auto"
             >
               <Zap className="h-4 w-4" />
               Go monthly: unlock full Cite Ledger

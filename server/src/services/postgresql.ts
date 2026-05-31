@@ -3308,6 +3308,48 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 041: audit evidence persistence reconciliation ────────
+        // Restored databases may have audit_rule_results without audit_run_id, or
+        // with audit_id NOT NULL even when queue audit IDs are not rows in audits.
+        // The audit worker must never lose ledger evidence because this secondary
+        // table drifted, so reconcile the table before workers start.
+        try {
+          const inc041: string[] = [
+            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
+            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
+            `ALTER TABLE audit_rule_results ALTER COLUMN audit_id DROP NOT NULL`,
+            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS description TEXT`,
+            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_impact NUMERIC(5,2) DEFAULT 0`,
+            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS hard_blocker BOOLEAN DEFAULT FALSE`,
+            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids_json JSONB DEFAULT '[]'::jsonb`,
+            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS remediation_key VARCHAR(80)`,
+            `ALTER TABLE scan_runs ALTER COLUMN audit_id DROP NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_run ON audit_rule_results(audit_run_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_scan_runs_audit_nullable ON scan_runs(audit_id) WHERE audit_id IS NOT NULL`,
+          ];
+          const inc041Hash = computePatchHash(inc041);
+          const inc041Applied = await isPatchVersionApplied(client, inc041Hash);
+          if (inc041Applied) {
+            console.log(`[DB] Incremental patch 041 skipped — already applied`);
+          } else {
+            let ok041 = 0;
+            let fail041 = 0;
+            for (const stmt of inc041) {
+              try {
+                await client.query(stmt);
+                ok041++;
+              } catch (stmtErr: any) {
+                fail041++;
+                console.warn(`[DB] Inc041 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc041Hash);
+            console.log(`[DB] Incremental patch 041 complete: ${ok041} applied, ${fail041} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 041 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent
@@ -5114,6 +5156,7 @@ export async function runMigrations(): Promise<void> {
       _q(
         `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
       );
+      _q(`ALTER TABLE audit_rule_results ALTER COLUMN audit_id DROP NOT NULL`);
       _q(
         `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS description TEXT`,
       );

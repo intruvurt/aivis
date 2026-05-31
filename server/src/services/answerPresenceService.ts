@@ -81,6 +81,34 @@ function sanitizeName(raw: string): string {
     .slice(0, 60);
 }
 
+function sanitizeQueryPhrase(raw: string): string {
+  return raw
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([,.;:!?])\s*/g, '$1 ')
+    .replace(/[^\w\s'&.-]/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, 80);
+}
+
+function schemaEntriesFromJsonLd(value: unknown): Array<Record<string, unknown>> {
+  if (!value || typeof value !== 'object') return [];
+  if (Array.isArray(value)) return value.flatMap(schemaEntriesFromJsonLd);
+  const obj = value as Record<string, unknown>;
+  const graph = obj['@graph'];
+  if (Array.isArray(graph)) {
+    return graph.flatMap(schemaEntriesFromJsonLd);
+  }
+  return [obj];
+}
+
+function schemaTypeNames(rawType: unknown): string[] {
+  if (Array.isArray(rawType)) return rawType.map((item) => String(item)).filter(Boolean);
+  if (rawType) return [String(rawType)];
+  return [];
+}
+
 function toRootDomain(domain: string): string {
   const cleaned = domain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
   const parts = cleaned.split('.').filter(Boolean);
@@ -181,11 +209,11 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     if (t && t.length < 60) candidates.push(t);
   });
 
-  // JSON-LD @name
+  // JSON-LD @name, including nodes nested inside @graph.
   $('script[type="application/ld+json"]').each((_i, el) => {
     try {
       const data = JSON.parse($(el).html() ?? '{}');
-      const entries = Array.isArray(data) ? data : [data];
+      const entries = schemaEntriesFromJsonLd(data);
       for (const entry of entries) {
         if (entry && typeof entry.name === 'string' && entry.name.length < 60) {
           candidates.push(entry.name.trim());
@@ -222,9 +250,9 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
   $('script[type="application/ld+json"]').each((_i, el) => {
     try {
       const d = JSON.parse($(el).html() ?? '{}');
-      const entries = Array.isArray(d) ? d : [d];
-      for (const e of entries) {
-        if (e?.['@type']) schemaTypes.push(String(e['@type']));
+      const entries = schemaEntriesFromJsonLd(d);
+      for (const entry of entries) {
+        schemaTypes.push(...schemaTypeNames(entry?.['@type']));
       }
     } catch { /* ignore */ }
   });
@@ -285,24 +313,28 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
     rationale: 'Combined brand+domain query — tests direct association',
   });
 
-  // ── B. Intent-based queries from h1 content
-  const niche = h1Texts[0] ?? schemaTypes[0] ?? 'tools';
+  // ── B. Intent-based queries from cleaned category language, not raw hero slogans.
+  const softwareLike = schemaTypes.some((type) => ['SoftwareApplication', 'WebApplication', 'Service'].includes(type));
+  const category = softwareLike ? 'AI citation audit platform' : sanitizeQueryPhrase(h1Texts[0] ?? schemaTypes[0] ?? 'tools');
   queries.push({
-    text: `best ${niche} tools`,
+    text: `best ${category} tools`,
     intent: 'intent',
-    rationale: `Intent query from h1: "${niche}" — tests category presence`,
+    rationale: `Intent query from normalized category: "${category}" — tests category presence`,
   });
   queries.push({
-    text: `how to ${niche.toLowerCase()}`,
+    text: `how to improve AI citation visibility`,
     intent: 'intent',
     rationale: 'Problem-solving query — tests solution-space presence',
   });
   if (h1Texts[1]) {
-    queries.push({
-      text: `${h1Texts[1].slice(0, 50)} solution`,
-      intent: 'intent',
-      rationale: `Secondary h1 intent: "${h1Texts[1].slice(0, 30)}"`,
-    });
+    const secondary = sanitizeQueryPhrase(h1Texts[1]);
+    if (secondary && !/^(you|your)\b/i.test(secondary)) {
+      queries.push({
+        text: `${secondary} solution`,
+        intent: 'intent',
+        rationale: `Secondary heading intent: "${secondary.slice(0, 30)}"`,
+      });
+    }
   }
 
   // ── C. Comparative queries
@@ -345,12 +377,16 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
 
   // Deduplicate by normalized query text
   const seen = new Set<string>();
-  return queries.filter((q) => {
-    const key = q.text.toLowerCase().trim();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).slice(0, 16);
+  return queries
+    .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text) }))
+    .filter((q) => q.text.length > 0)
+    .filter((q) => {
+      const key = q.text.toLowerCase().trim();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 16);
 }
 
 // ─── STEP 3: Query Presence Testing ──────────────────────────────────────────

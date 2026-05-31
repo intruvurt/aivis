@@ -678,19 +678,40 @@ function ecommercePlatformEvidence(html: string): RawEvidenceItem {
   };
 }
 
+function structuredDataEntries(raw: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  const out: Array<Record<string, unknown>> = [];
+  const visit = (value: unknown) => {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    const obj = value as Record<string, unknown>;
+    if (Array.isArray(obj['@graph'])) {
+      obj['@graph'].forEach(visit);
+      return;
+    }
+    out.push(obj);
+  };
+  raw.forEach(visit);
+  return out;
+}
+
+function hasSchemaTypeValue(value: unknown, matcher: RegExp): boolean {
+  if (Array.isArray(value)) return value.some((item) => matcher.test(String(item)));
+  return matcher.test(String(value || ''));
+}
+
 function ecommerceProductSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
   const types = sd?.uniqueTypes ?? [];
-  const raw = sd?.raw ?? [];
-  const hasProduct = types.some((t) => /^Product$|^ProductGroup$/i.test(t));
+  const raw = structuredDataEntries(sd?.raw ?? []);
+  const hasProduct = types.some((t) => /^Product$|^ProductGroup$/i.test(t)) || raw.some((e) => hasSchemaTypeValue(e?.['@type'], /^Product$|^ProductGroup$/i));
 
   const notes: string[] = [];
   if (hasProduct) {
     const productEntities = raw.filter((e) => {
       const t = e?.['@type'];
-      return (
-        t === 'Product' || t === 'ProductGroup' ||
-        (Array.isArray(t) && t.some((v: string) => /^Product/i.test(v)))
-      );
+      return hasSchemaTypeValue(t, /^Product$|^ProductGroup$/i);
     });
     notes.push(`Found ${productEntities.length} Product entity(ies) in JSON-LD.`);
     // Check for required Product properties
@@ -718,15 +739,15 @@ function ecommerceProductSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
 
 function ecommerceOfferSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
   const types = sd?.uniqueTypes ?? [];
-  const raw = sd?.raw ?? [];
-  const hasOffer = types.some((t) => /^Offer$|^AggregateOffer$/i.test(t));
+  const raw = structuredDataEntries(sd?.raw ?? []);
+  const hasOffer = types.some((t) => /^Offer$|^AggregateOffer$/i.test(t)) || raw.some((e) => hasSchemaTypeValue(e?.['@type'], /^Offer$|^AggregateOffer$/i));
 
   // Also check nested offers inside Product entities
   const hasNestedOffer = raw.some((e) => {
     const offers = e?.offers;
     if (!offers) return false;
     if (typeof offers === 'object' && !Array.isArray(offers)) {
-      const t = offers?.['@type'];
+      const t = (offers as Record<string, unknown>)?.['@type'];
       return t === 'Offer' || t === 'AggregateOffer';
     }
     if (Array.isArray(offers)) return offers.some((o) => o?.['@type'] === 'Offer');
@@ -761,14 +782,15 @@ function ecommerceOfferSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
 
 function ecommerceRatingSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
   const types = sd?.uniqueTypes ?? [];
-  const raw = sd?.raw ?? [];
-  const hasRating = types.some((t) => /^AggregateRating$/i.test(t));
+  const raw = structuredDataEntries(sd?.raw ?? []);
+  const hasRating = types.some((t) => /^AggregateRating$/i.test(t)) || raw.some((e) => hasSchemaTypeValue(e?.['@type'], /^AggregateRating$/i));
 
   // Also check nested aggregateRating
   const hasNestedRating = raw.some((e) => {
     const r = e?.aggregateRating;
     if (!r) return false;
-    return r?.['@type'] === 'AggregateRating' || (typeof r === 'object' && r.ratingValue);
+    const rating = r as Record<string, unknown>;
+    return rating?.['@type'] === 'AggregateRating' || (typeof rating === 'object' && Boolean(rating.ratingValue));
   });
 
   const present = hasRating || hasNestedRating;
@@ -792,12 +814,12 @@ function ecommerceRatingSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
 
 function ecommerceBreadcrumbEvidence(sd?: StructuredData, html?: string): RawEvidenceItem {
   const types = sd?.uniqueTypes ?? [];
-  const raw = sd?.raw ?? [];
-  const hasSchemaBreadcrumb = types.some((t) => /^BreadcrumbList$/i.test(t));
+  const raw = structuredDataEntries(sd?.raw ?? []);
+  const hasSchemaBreadcrumb = types.some((t) => /^BreadcrumbList$/i.test(t)) || raw.some((e) => hasSchemaTypeValue(e?.['@type'], /^BreadcrumbList$/i));
 
   let depth = 0;
   if (hasSchemaBreadcrumb) {
-    const breadcrumb = raw.find((e) => e?.['@type'] === 'BreadcrumbList');
+    const breadcrumb = raw.find((e) => hasSchemaTypeValue(e?.['@type'], /^BreadcrumbList$/i));
     const items = breadcrumb?.itemListElement;
     depth = Array.isArray(items) ? items.length : 0;
   }

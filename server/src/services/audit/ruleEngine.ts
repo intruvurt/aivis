@@ -1220,6 +1220,9 @@ export async function persistRuleResults(
 ): Promise<void> {
   const pool = getPool();
 
+  const auditLookup = await pool.query(`SELECT id FROM audits WHERE id = $1 LIMIT 1`, [auditRunId]);
+  const auditId = auditLookup.rows[0]?.id ?? null;
+
   for (const r of results) {
     await pool.query(
       `INSERT INTO audit_rule_results
@@ -1227,7 +1230,7 @@ export async function persistRuleResults(
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
       [
         auditRunId,
-        auditRunId,
+        auditId,
         r.family,
         r.ruleId,
         r.title,

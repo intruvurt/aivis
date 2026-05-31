@@ -1,5 +1,10 @@
-import type { CanonicalTier, LegacyTier } from "./types.js";
-import { uiTierFromCanonical } from "./types.js";
+import {
+  TIER_LIMITS,
+  meetsMinimumTier,
+  uiTierFromCanonical,
+  type CanonicalTier,
+  type LegacyTier,
+} from "./types.js";
 
 export type Plan = CanonicalTier;
 export type AccessLevel = boolean | "limited";
@@ -10,7 +15,16 @@ export type EntitlementKey =
   | "citationTracking"
   | "history"
   | "alerts"
-  | "fixVerification";
+  | "fixVerification"
+  | "apiAccess"
+  | "whiteLabel"
+  | "scheduledRescans"
+  | "teamWorkspace"
+  | "tripleCheck"
+  | "autoFixPR"
+  | "continuousLedgerRepair"
+  | "ledgerWatchMode"
+  | "evidenceDeltaTracking";
 
 export type PlanEntitlements = {
   auditsTotal?: number;
@@ -24,69 +38,52 @@ export type PlanEntitlements = {
   history: AccessLevel;
   alerts: AccessLevel;
   fixVerification: AccessLevel;
+  apiAccess: AccessLevel;
+  whiteLabel: AccessLevel;
+  scheduledRescans: AccessLevel;
+  teamWorkspace: AccessLevel;
+  tripleCheck: AccessLevel;
+  autoFixPR: AccessLevel;
+  continuousLedgerRepair: AccessLevel;
+  ledgerWatchMode: AccessLevel;
+  evidenceDeltaTracking: AccessLevel;
 };
 
+function tierEntitlements(tier: CanonicalTier): PlanEntitlements {
+  const limits = TIER_LIMITS[tier];
+  const isObserver = tier === "observer";
+  const isStarter = tier === "starter";
+
+  return {
+    ...(isObserver ? { auditsTotal: limits.scansPerMonth } : { auditsMonthly: limits.scansPerMonth }),
+    pagesPerAudit: limits.pagesPerScan,
+    remediation: limits.hasAutoFixPR || limits.hasBatchRemediation || limits.hasContinuousLedgerRepair,
+    verification: limits.hasTripleCheck || meetsMinimumTier(tier, "starter"),
+    fullEvidence: isObserver ? false : true,
+    competitorTracking: limits.competitors > 0 ? (limits.competitors === 1 ? "limited" : true) : false,
+    citationTracking: meetsMinimumTier(tier, "signal") ? true : limits.hasReportHistory ? "limited" : false,
+    history: limits.hasReportHistory ? (isStarter || tier === "alignment" ? "limited" : true) : false,
+    alerts: limits.hasAlertIntegrations,
+    fixVerification: limits.hasEvidenceLinkedPRs || limits.hasAutoFixPR,
+    apiAccess: limits.hasApiAccess,
+    whiteLabel: limits.hasWhiteLabel,
+    scheduledRescans: limits.hasScheduledRescans,
+    teamWorkspace: limits.hasTeamWorkspaces,
+    tripleCheck: limits.hasTripleCheck,
+    autoFixPR: limits.hasAutoFixPR,
+    continuousLedgerRepair: limits.hasContinuousLedgerRepair,
+    ledgerWatchMode: limits.hasLedgerWatchMode,
+    evidenceDeltaTracking: limits.hasEvidenceDeltaTracking,
+  };
+}
+
 export const ENTITLEMENTS: Readonly<Record<Plan, PlanEntitlements>> = {
-  observer: {
-    auditsTotal: 3,
-    pagesPerAudit: 3,
-    fullEvidence: false,
-    competitorTracking: false,
-    citationTracking: false,
-    history: false,
-    alerts: false,
-    fixVerification: false,
-  },
-  starter: {
-    auditsMonthly: 15,
-    pagesPerAudit: 3,
-    fullEvidence: true,
-    competitorTracking: false,
-    citationTracking: false,
-    history: "limited",
-    alerts: false,
-    fixVerification: false,
-  },
-  alignment: {
-    auditsMonthly: 60,
-    pagesPerAudit: 5,
-    fullEvidence: true,
-    competitorTracking: "limited",
-    citationTracking: false,
-    history: "limited",
-    alerts: false,
-    fixVerification: false,
-  },
-  signal: {
-    auditsMonthly: 110,
-    pagesPerAudit: 25,
-    fullEvidence: true,
-    competitorTracking: true,
-    citationTracking: true,
-    history: true,
-    alerts: true,
-    fixVerification: true,
-  },
-  scorefix: {
-    remediation: true,
-    verification: true,
-    fullEvidence: true,
-    competitorTracking: true,
-    citationTracking: true,
-    history: true,
-    alerts: true,
-    fixVerification: true,
-  },
-  agency: {
-    auditsMonthly: 500,
-    pagesPerAudit: 50,
-    fullEvidence: true,
-    competitorTracking: true,
-    citationTracking: true,
-    history: true,
-    alerts: true,
-    fixVerification: true,
-  },
+  observer: tierEntitlements("observer"),
+  starter: tierEntitlements("starter"),
+  alignment: tierEntitlements("alignment"),
+  signal: tierEntitlements("signal"),
+  agency: tierEntitlements("agency"),
+  scorefix: tierEntitlements("scorefix"),
 };
 
 export function normalizePlan(plan: CanonicalTier | LegacyTier): Plan {

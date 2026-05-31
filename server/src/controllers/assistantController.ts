@@ -15,6 +15,7 @@ import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { getBranding } from '../services/brandingService.js';
 import { AIVIS_MASTER_SYSTEM_PROFILE } from '../constants/masterSystemProfile.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
+import { resolveEffectiveTier } from '../services/entitlementGuard.js';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Daily message limits per tier
@@ -1058,7 +1059,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
       return res.status(401).json({ error: 'Authentication required', code: 'NO_USER' });
     }
 
-    const tier: CanonicalTier = (user.tier as CanonicalTier) || 'observer';
+    const tier: CanonicalTier = await resolveEffectiveTier(user);
     const { message, history, pageContext, auditId, bixPrefs } = req.body as {
       message?: string;
       history?: { role: string; content: string }[];

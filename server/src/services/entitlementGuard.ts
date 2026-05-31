@@ -181,25 +181,6 @@ export async function enforceEffectiveTier(user: UserLike): Promise<CanonicalTie
 
 // ── Unified entitlement resolver ─────────────────────────────────────────────
 
-const WORKER_ELIGIBLE_TIERS: ReadonlySet<CanonicalTier> = new Set([
-  'signal', 'agency', 'scorefix',
-]);
-const TRIPLE_CHECK_TIERS: ReadonlySet<CanonicalTier> = new Set([
-  'signal', 'agency', 'scorefix',
-]);
-const SCHEDULED_SCAN_TIERS: ReadonlySet<CanonicalTier> = new Set([
-  'alignment', 'signal', 'agency', 'scorefix',
-]);
-const COMPETITOR_TIERS: ReadonlySet<CanonicalTier> = new Set([
-  'alignment', 'signal', 'agency', 'scorefix',
-]);
-const TEAM_WORKSPACE_TIERS: ReadonlySet<CanonicalTier> = new Set([
-  'alignment', 'signal', 'agency', 'scorefix',
-]);
-const EXPORT_PDF_TIERS: ReadonlySet<CanonicalTier> = new Set([
-  'starter', 'alignment', 'signal', 'agency', 'scorefix',
-]);
-
 export interface UserEntitlements {
   tier: CanonicalTier;
   scansPerMonth: number;
@@ -216,12 +197,24 @@ export interface UserEntitlements {
     tripleCheck: boolean;
     /** Alignment+ only: multi-member workspace support */
     teamWorkspace: boolean;
-    /** Starter+ only: PDF/CSV export */
+    /** Starter+ when enabled in canonical tier limits: PDF/CSV export */
     exportPdf: boolean;
-    /** Agency only: white-label report generation */
+    /** Canonical tier-limit flag: white-label report generation */
     whiteLabel: boolean;
-    /** ScoreFix only: drift monitoring + PR generation */
+    /** ScoreFix-only drift monitoring + PR generation */
     scoreFixActive: boolean;
+    /** ScoreFix-only six-hour drift/watch loop */
+    ledgerWatchMode: boolean;
+    /** ScoreFix-only evidence movement across repair cycles */
+    evidenceDeltaTracking: boolean;
+    /** ScoreFix/repair-capable evidence-linked PR output */
+    evidenceLinkedPRs: boolean;
+    /** Canonical tier-limit flag: alert integrations */
+    alertIntegrations: boolean;
+    /** Canonical tier-limit flag: workflow/webhook automations */
+    automationWorkflows: boolean;
+    /** Canonical tier-limit flag: priority queue execution */
+    priorityQueue: boolean;
   };
 }
 
@@ -230,17 +223,23 @@ function buildEntitlements(tier: CanonicalTier): UserEntitlements {
   return {
     tier,
     scansPerMonth: limits.scansPerMonth,
-    maxPagesPerScan: (limits as any).pagesPerScan ?? 1,
-    maxApiRequestsPerMonth: (limits as any).maxApiRequestsPerMonth ?? 0,
+    maxPagesPerScan: limits.pagesPerScan,
+    maxApiRequestsPerMonth: limits.maxApiRequestsPerMonth,
     featureFlags: {
-      scheduledScans: SCHEDULED_SCAN_TIERS.has(tier),
-      competitors: COMPETITOR_TIERS.has(tier),
-      workerEligible: WORKER_ELIGIBLE_TIERS.has(tier),
-      tripleCheck: TRIPLE_CHECK_TIERS.has(tier),
-      teamWorkspace: TEAM_WORKSPACE_TIERS.has(tier),
-      exportPdf: EXPORT_PDF_TIERS.has(tier),
-      whiteLabel: tier === 'agency',
-      scoreFixActive: tier === 'scorefix',
+      scheduledScans: limits.hasScheduledRescans,
+      competitors: limits.competitors > 0,
+      workerEligible: limits.hasAutoFixPR || limits.hasBatchRemediation || limits.hasContinuousLedgerRepair,
+      tripleCheck: limits.hasTripleCheck,
+      teamWorkspace: limits.hasTeamWorkspaces,
+      exportPdf: limits.hasExports,
+      whiteLabel: limits.hasWhiteLabel,
+      scoreFixActive: limits.hasContinuousLedgerRepair,
+      ledgerWatchMode: limits.hasLedgerWatchMode,
+      evidenceDeltaTracking: limits.hasEvidenceDeltaTracking,
+      evidenceLinkedPRs: limits.hasEvidenceLinkedPRs,
+      alertIntegrations: limits.hasAlertIntegrations,
+      automationWorkflows: limits.hasAutomationWorkflows,
+      priorityQueue: limits.hasPriorityQueue,
     },
   };
 }

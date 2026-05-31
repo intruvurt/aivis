@@ -340,7 +340,10 @@ export const PRICING = {
     credits: 250,
     /** Output range (code lines) varies by issue complexity — internal only */
     output: { low: 1000, medium: 700, high: 400 },
-    limits: { scans: 1, competitors: 0, citations: 0 },
+    // ScoreFix grants a 250-audit allowance (usable within the 30-day re-audit
+    // window). This is the single source of truth for both TIER_LIMITS and the
+    // canonical billing plan auditLimit.
+    limits: { scans: 250, competitors: 10, citations: 250 },
   },
 } as const;
 

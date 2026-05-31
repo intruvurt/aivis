@@ -11,7 +11,7 @@ describe('canonical billing plan contract', () => {
     expect(CANONICAL_BILLING_PLANS.starter.auditLimit).toBe(30);
     expect(CANONICAL_BILLING_PLANS.alignment.auditLimit).toBe(100);
     expect(CANONICAL_BILLING_PLANS.signal.auditLimit).toBe(400);
-    expect(CANONICAL_BILLING_PLANS.scorefix.auditLimit).toBe(1);
+    expect(CANONICAL_BILLING_PLANS.scorefix.auditLimit).toBe(250);
 
     expect(hasPlanFeature('observer', 'dimensionScores')).toBe(true);
     expect(hasPlanFeature('observer', 'citeLedgerScore')).toBe(true);
@@ -121,7 +121,7 @@ describe('canonical billing plan contract', () => {
     expect(plan.signal.features.githubPrGeneration).toBe(false);
 
     expect(plan.scorefix.purchaseType).toBe('one_time');
-    expect(plan.scorefix.auditLimit).toBe(1);
+    expect(plan.scorefix.auditLimit).toBe(250);
     expect(plan.scorefix.reAuditWindowDays).toBe(30);
     expect(plan.scorefix.features.singleUrlDeepAudit).toBe(true);
     expect(plan.scorefix.features.githubAutofixPr).toBe(true);

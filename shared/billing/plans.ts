@@ -218,10 +218,10 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
     amountMonthlyUsd: 0,
     amountYearlyUsd: 0,
     amountOneTimeUsd: PRICING.scorefix.billing.monthly,
-    // Score Fix is a one-time product: one single-URL deep audit plus one
-    // re-audit right during the 30-day window. It must not behave like a
-    // recurring scan-credit subscription.
-    auditLimit: 1,
+    // Score Fix is a one-time product with a 250-audit allowance (PRICING is the
+    // source of truth; matches legacy TIER_LIMITS enforcement), usable within the
+    // 30-day re-audit window. Not a recurring subscription.
+    auditLimit: PRICING.scorefix.limits.scans,
     resetInterval: 'monthly',
     reAuditWindowDays: 30,
     features: features({

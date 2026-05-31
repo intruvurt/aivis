@@ -23,7 +23,9 @@ const GUEST_SCAN_SCOPE = 'guest_scan';
 const JWT_SECRET = process.env.JWT_SECRET?.trim() || '';
 
 function guestScansPerDay(): number {
-  return Math.max(1, Number(process.env.GUEST_FREE_SCANS_PER_DAY || 1));
+  // Default 3 free anonymous audits per IP/day (low-friction funnel). The
+  // GUEST_FREE_SCANS_PER_DAY env var overrides this without a redeploy.
+  return Math.max(1, Number(process.env.GUEST_FREE_SCANS_PER_DAY || 3));
 }
 
 let cachedGuestContext: { userId: string; workspaceId: string } | null = null;

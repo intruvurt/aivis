@@ -3350,6 +3350,120 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 041 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 042: billing entitlement tables + subscriptions cols ──
+        // The canonical entitlement service (services/entitlements.ts) queries
+        // workspace_usage and one_time_purchases, and reads plan_key /
+        // billing_interval / workspace_id / current_period_start / trial_end /
+        // cancel_at_period_end / stripe_customer_id / stripe_price_id from
+        // subscriptions. Those two tables are never created in the bootstrap, and
+        // the subscriptions ALTERs live in the bootstrap batch that the
+        // already-initialized short-circuit skips — so on restored databases
+        // getWorkspaceEntitlements() throws and every workspace silently falls
+        // back to observer. Create/extend them idempotently here.
+        try {
+          const inc042: string[] = [
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`,
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_price_id TEXT`,
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_key TEXT`,
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_interval TEXT`,
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ`,
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE`,
+            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS trial_end TIMESTAMPTZ`,
+            `CREATE INDEX IF NOT EXISTS idx_subscriptions_workspace_status ON subscriptions(workspace_id, status, updated_at DESC)`,
+            `CREATE TABLE IF NOT EXISTS workspace_usage (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               workspace_id UUID NOT NULL,
+               usage_key TEXT NOT NULL,
+               period_start TIMESTAMPTZ NOT NULL,
+               period_end TIMESTAMPTZ NOT NULL,
+               used_count INTEGER NOT NULL DEFAULT 0,
+               limit_count INTEGER NOT NULL DEFAULT 0,
+               source_plan_key TEXT,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE (workspace_id, usage_key, period_start, period_end)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_workspace_usage_lookup ON workspace_usage(workspace_id, usage_key, period_end DESC)`,
+            `CREATE TABLE IF NOT EXISTS one_time_purchases (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               workspace_id UUID,
+               user_id UUID NOT NULL,
+               plan_key TEXT NOT NULL,
+               stripe_customer_id TEXT,
+               stripe_session_id TEXT UNIQUE,
+               stripe_payment_intent_id TEXT,
+               stripe_price_id TEXT,
+               status TEXT NOT NULL DEFAULT 'active',
+               purchased_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               expires_at TIMESTAMPTZ,
+               metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_one_time_purchases_owner ON one_time_purchases(user_id, plan_key, status, expires_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_one_time_purchases_workspace ON one_time_purchases(workspace_id, status, expires_at DESC)`,
+          ];
+          const inc042Hash = computePatchHash(inc042);
+          const inc042Applied = await isPatchVersionApplied(client, inc042Hash);
+          if (inc042Applied) {
+            console.log(`[DB] Incremental patch 042 skipped — already applied`);
+          } else {
+            let ok042 = 0;
+            let fail042 = 0;
+            for (const stmt of inc042) {
+              try {
+                await client.query(stmt);
+                ok042++;
+              } catch (stmtErr: any) {
+                fail042++;
+                console.warn(`[DB] Inc042 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc042Hash);
+            console.log(`[DB] Incremental patch 042 complete: ${ok042} applied, ${fail042} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 042 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Incremental patch 043: users billing/test columns restore repair ───────
+        // These user columns are added only via the bootstrap additive-ALTER batch,
+        // which the already-initialized short-circuit skips on restored DBs. The
+        // billing reconciliation reads u.is_test and u.stripe_subscription_id, and the
+        // entitlement fallback reads u.tier; without these columns the reconciliation
+        // query errors (`column u.is_test does not exist`). Add them idempotently.
+        try {
+          const inc043: string[] = [
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_test BOOLEAN DEFAULT FALSE`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id VARCHAR(255)`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id VARCHAR(255)`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reset_date TIMESTAMPTZ`,
+          ];
+          const inc043Hash = computePatchHash(inc043);
+          const inc043Applied = await isPatchVersionApplied(client, inc043Hash);
+          if (inc043Applied) {
+            console.log(`[DB] Incremental patch 043 skipped — already applied`);
+          } else {
+            let ok043 = 0;
+            let fail043 = 0;
+            for (const stmt of inc043) {
+              try {
+                await client.query(stmt);
+                ok043++;
+              } catch (stmtErr: any) {
+                fail043++;
+                console.warn(`[DB] Inc043 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc043Hash);
+            console.log(`[DB] Incremental patch 043 complete: ${ok043} applied, ${fail043} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 043 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent
@@ -4072,6 +4186,17 @@ export async function runMigrations(): Promise<void> {
       _q(
         `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
       );
+
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_price_id TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_key TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_interval TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS trial_end TIMESTAMPTZ`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_subscriptions_workspace_status ON subscriptions(workspace_id, status, updated_at DESC)`);
+
       _q(`
       CREATE TABLE IF NOT EXISTS usage (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

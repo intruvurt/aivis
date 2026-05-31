@@ -1,0 +1,26 @@
+{
+  "id": "evt_scorefix_checkout_completed",
+  "type": "checkout.session.completed",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "cs_test_scorefix",
+      "object": "checkout.session",
+      "mode": "payment",
+      "payment_status": "paid",
+      "customer": "cus_test_scorefix",
+      "payment_intent": "pi_test_scorefix",
+      "amount_total": 29900,
+      "currency": "usd",
+      "metadata": {
+        "userId": "00000000-0000-0000-0000-000000000001",
+        "workspaceId": "00000000-0000-0000-0000-000000000101",
+        "planKey": "scorefix",
+        "plan_key": "scorefix",
+        "interval": "one_time",
+        "purchaseType": "one_time",
+        "purchase_type": "one_time"
+      }
+    }
+  }
+}

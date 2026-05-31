@@ -297,19 +297,25 @@ export async function getReferralProgramSummary(userId: string): Promise<{
   const code = await getOrCreateReferralCode(userId);
   const pool = getPool();
 
-  const statsRes = await pool.query(
-    `SELECT
-        COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
-        COUNT(*) FILTER (WHERE status = 'granted')::int AS granted,
-        COUNT(*)::int AS total,
-        COALESCE(SUM(credits_awarded_referrer), 0)::int AS earned,
-        COALESCE(SUM(credits_awarded_referred), 0)::int AS given
-     FROM referral_attributions
-     WHERE referrer_user_id = $1`,
-    [userId]
-  );
-
-  const row = statsRes.rows[0] || {};
+  // Stats are non-critical: if the attributions table is briefly unavailable, the
+  // referral panel should still render the code + zeroed stats rather than 500.
+  let row: Record<string, unknown> = {};
+  try {
+    const statsRes = await pool.query(
+      `SELECT
+          COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
+          COUNT(*) FILTER (WHERE status = 'granted')::int AS granted,
+          COUNT(*)::int AS total,
+          COALESCE(SUM(credits_awarded_referrer), 0)::int AS earned,
+          COALESCE(SUM(credits_awarded_referred), 0)::int AS given
+       FROM referral_attributions
+       WHERE referrer_user_id = $1`,
+      [userId]
+    );
+    row = statsRes.rows[0] || {};
+  } catch (statsErr: any) {
+    console.warn('[Referral] stats query failed (non-fatal):', statsErr?.message || statsErr);
+  }
   return {
     code,
     stats: {

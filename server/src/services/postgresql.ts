@@ -3167,6 +3167,81 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 039: referral tables restore repair ───────────────
+        // The Neon→Railway restore dropped the referral tables (not covered by the
+        // schema-readiness check), so /api/auth/referral/me 500'd and the Profile
+        // referral section showed "Referral data unavailable". Recreate them in FK
+        // order, idempotently, with RLS — same self-heal pattern as patch 036.
+        {
+          const inc039: string[] = [
+            `CREATE TABLE IF NOT EXISTS referral_codes (
+               user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+               code VARCHAR(24) UNIQUE NOT NULL,
+               created_at TIMESTAMPTZ DEFAULT NOW(),
+               updated_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+            `CREATE TABLE IF NOT EXISTS referral_attributions (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               referrer_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               referred_user_id UUID UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               referral_code VARCHAR(24) NOT NULL,
+               status VARCHAR(20) NOT NULL DEFAULT 'pending',
+               credits_awarded_referrer INT NOT NULL DEFAULT 0,
+               credits_awarded_referred INT NOT NULL DEFAULT 0,
+               rejected_reason TEXT,
+               created_at TIMESTAMPTZ DEFAULT NOW(),
+               awarded_at TIMESTAMPTZ,
+               updated_at TIMESTAMPTZ DEFAULT NOW(),
+               UNIQUE(referrer_user_id, referred_user_id)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_referral_attr_referrer ON referral_attributions(referrer_user_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_referral_attr_referred ON referral_attributions(referred_user_id)`,
+            `CREATE TABLE IF NOT EXISTS referral_credit_ledger (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               counterparty_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+               attribution_id UUID REFERENCES referral_attributions(id) ON DELETE SET NULL,
+               delta_credits INT NOT NULL,
+               reason VARCHAR(80) NOT NULL,
+               created_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+            `DO $referral_rls$
+              DECLARE t TEXT;
+              BEGIN
+                FOREACH t IN ARRAY ARRAY['referral_codes','referral_attributions','referral_credit_ledger'] LOOP
+                  IF to_regclass('public.' || t) IS NOT NULL THEN
+                    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+                    EXECUTE format('ALTER TABLE public.%I FORCE ROW LEVEL SECURITY', t);
+                    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename=t AND policyname='app_service_all') THEN
+                      EXECUTE format('CREATE POLICY app_service_all ON public.%I USING (true) WITH CHECK (true)', t);
+                    END IF;
+                  END IF;
+                END LOOP;
+              END
+              $referral_rls$`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc039Hash = computePatchHash(inc039);
+          const inc039Applied = await isPatchVersionApplied(client, inc039Hash);
+          if (inc039Applied) {
+            console.log(`[DB] Incremental patch 039 skipped — already applied`);
+          } else {
+            let ok039 = 0;
+            let fail039 = 0;
+            for (const stmt of inc039) {
+              try {
+                await client.query(stmt);
+                ok039++;
+              } catch (stmtErr: any) {
+                fail039++;
+                console.warn(`[DB] Inc039 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc039Hash);
+            console.log(`[DB] Incremental patch 039 complete: ${ok039} applied, ${fail039} skipped`);
+          }
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

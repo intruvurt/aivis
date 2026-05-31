@@ -190,7 +190,7 @@ Inviting someone to a workspace works through email. You enter their email addre
 
 Invites expire after a configurable period. Admins and owners can see pending invites and revoke them. The invite list shows status, role, creation date, and expiration.
 
-There is no limit on how many people you can invite to a workspace. Usage limits apply at the plan tier level, not the workspace member count. A team of 10 sharing an Alignment plan gets 60 scans per month total, not 60 each.
+There is no limit on how many people you can invite to a workspace. Usage limits apply at the plan tier level, not the workspace member count. A team of 10 sharing an Alignment plan gets 100 scans per month total, not 100 each.
 
 ## Why This Matters for Agencies
 
@@ -1865,7 +1865,7 @@ The time to fix the ranking-citation gap is now, while the window is still open 
     path: '/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15',
     title: 'AiVIS Cite Ledger Starter Tier — Evidence-Backed AI Audits from $15',
     description:
-      'Introducing the AiVIS Cite Ledger Starter tier: 15 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links — all for $15/month.',
+      'Introducing the AiVIS Cite Ledger Starter tier: 30 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links — all for $15/month.',
     excerpt:
       'The gap between a free audit and a $49 plan was too wide. Starter closes it with paid-model accuracy, implementation code, and export features at $15/month.',
     publishedAt: '2026-04-10',
@@ -1888,7 +1888,7 @@ Starter fills that gap.
 
 ## What Starter Includes
 
-**15 scans per month** — enough for a small portfolio of pages, weekly re-audits of key landing pages, or a focused sprint on a single domain.
+**30 scans per month** — enough for a small portfolio of pages, weekly re-audits of key landing pages, or a focused sprint on a single domain.
 
 **Paid AI model (GPT-5 Nano)** — the same model that powers <a href="/pricing">Alignment</a> audits. No free-tier rate limits, no reasoning-token overhead, no truncated responses. Every scan returns the same depth of structural analysis that paying customers get.
 
@@ -1943,7 +1943,7 @@ Every Starter audit includes the full <a href="/blogs/why-every-ai-visibility-au
 
 Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment">choosing the right plan</a> for your use case.`,
     keyPoints: [
-      'Starter tier bridges the gap between free Observer and $49 Alignment with 15 scans/month at $15.',
+      'Starter tier bridges the gap between free Observer and $49 Alignment with 30 scans/month at $15.',
       'Uses the same paid AI model (GPT-5 Nano) as Alignment — no free-tier rate limits or truncation.',
       'Includes full recommendations with implementation code, PDF export, shareable links, and force-refresh.',
       'Does not include competitor tracking, citation testing, evidence clusters, or triple-check pipeline.',
@@ -2176,7 +2176,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **Start with Observer.** Run 1–3 audits on your most important pages. If the recommendations are actionable and the structural issues are real, you have your answer.
 
-**Move to Starter if** you want the full fix plan: implementation code, exports, shareable links, and 15 scans/month. This is enough for a small portfolio or a focused optimisation sprint.
+**Move to Starter if** you want the full fix plan: implementation code, exports, shareable links, and 30 scans/month. This is enough for a small portfolio or a focused optimisation sprint.
 
 **Move to Alignment if** you need competitive analysis, evidence clusters, or multi-page crawls. This is the breakpoint where AiVIS Cite Ledger becomes a platform, not just an audit tool.
 

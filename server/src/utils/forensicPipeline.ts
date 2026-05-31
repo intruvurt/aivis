@@ -88,13 +88,13 @@ export const runForensicPipeline = async (inputUrl: string) => {
     pipelineResult.stages.contentClarity = stage6;
     pipelineResult.allEvidence.push(...stage6.evidence);
 
-    // Stage 7: AI Readability (integrated into scoring)
-    console.log("Stage 7: AI Readability Assessment");
+    // Stage 7: AI visibility readiness (rule-based; no model inference)
+    console.log("Stage 7: Rule-Based AI Visibility Readiness Assessment");
     pipelineResult.allEvidence.push(buildEvidence({
-      proof: "AI readability assessed based on content structure and clarity",
+      proof: "AI visibility readiness assessed from deterministic page signals only",
       source: normalizedUrl,
       verifiedBy: "Forensic Pipeline",
-      description: "AI readability score calculated from heading structure, word count, and schema presence"
+      description: "AI readability score calculated from heading structure, answer-first statements, word count, FAQ coverage, and schema presence without calling an LLM"
     }));
 
     // Stage 8: Scoring

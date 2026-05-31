@@ -111,10 +111,10 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // AGENCY TIER — $999/month or $10,789/year
+  // AGENCY TIER — $999/month or $10,198/year
   // NOTE: amountCents/yearlyAmountCents derive from PRICING, but the actual charge
   // uses STRIPE_AGENCY_MONTHLY_PRICE_ID / _YEARLY_PRICE_ID. Update those Stripe price
-  // objects to $999 / $10,789 or checkout will still bill the old amount.
+  // objects to $999 / $10,198 or checkout will still bill the old amount.
   agency: {
     name: PRICING.agency.name,
     lookupKey: 'agency_monthly',

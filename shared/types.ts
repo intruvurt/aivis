@@ -325,7 +325,7 @@ export const PRICING = {
   },
   agency: {
     name: 'Agency (VaaS)',
-    billing: { monthly: 999, yearly: 10789, yearlyDiscount: 0.10 },
+    billing: { monthly: 999, yearly: 10198, yearlyDiscount: 0.10 },
     limits: { scans: 1500, competitors: 50, citations: 1000 },
     /** Above 1,500 audits/mo is sold as a custom enterprise plan via sales. */
     unlimitedContactSales: true,

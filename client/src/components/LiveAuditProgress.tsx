@@ -250,8 +250,8 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
   const done = clamped >= 100;
 
   return (
-    <div className="relative inline-flex h-48 w-48 items-center justify-center">
-      <svg viewBox="0 0 168 168" className="h-48 w-48 -rotate-90 overflow-visible">
+    <div className="relative inline-flex h-36 w-36 items-center justify-center sm:h-48 sm:w-48">
+      <svg viewBox="0 0 168 168" className="h-36 w-36 -rotate-90 overflow-visible sm:h-48 sm:w-48">
         <defs>
           <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={ACCENT} />
@@ -403,22 +403,26 @@ export default function LiveAuditProgress({
         </button>
       )}
 
-      <div className="relative z-[1] mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-8 overflow-y-auto px-5 py-10">
+      {/* Outer = the scroll viewport; inner = min-h-full centers when it fits and
+          scrolls from the top when it doesn't. Using justify-center directly on a
+          scroll container clips the top of tall content on mobile (unreachable). */}
+      <div className="relative z-[1] w-full flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col items-center justify-center gap-6 px-4 py-8 sm:gap-8 sm:px-5 sm:py-10">
         {/* Header */}
-        <div className="text-center">
+        <div className="max-w-full text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#22ff6e]/70">
             AiVIS Cite Ledger · Live Audit
           </p>
-          <h2 className="mt-2 text-lg font-semibold text-white/90">
+          <h2 className="mt-2 text-base font-semibold text-white/90 sm:text-lg">
             Auditing{' '}
-            <span className="font-mono text-[#7dffaf]">{host || 'your page'}</span>
+            <span className="break-all font-mono text-[#7dffaf]">{host || 'your page'}</span>
           </h2>
           <p className="mt-1 text-xs text-white/45">
             Streaming evidence in real time — this usually takes 30–60 seconds.
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-1 items-center gap-8 md:grid-cols-[auto_1fr]">
+        <div className="grid w-full grid-cols-1 items-center gap-6 sm:gap-8 md:grid-cols-[auto_1fr]">
           {/* Left: ring + live counters */}
           <div className="flex flex-col items-center gap-5">
             <ProgressRing percent={percent} label={stageLabel} />
@@ -576,6 +580,7 @@ export default function LiveAuditProgress({
             Waiting for the audit worker to pick up the job…
           </p>
         )}
+        </div>
       </div>
     </div>
   );

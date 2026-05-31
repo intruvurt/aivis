@@ -114,14 +114,15 @@ export const STRIPE_PRICING = {
 
   // AGENCY TIER — $999/month or $10,198/year
   // NOTE: amountCents/yearlyAmountCents derive from PRICING, but the actual charge
-  // uses STRIPE_AGENCY_MONTHLY_PRICE_ID / _YEARLY_PRICE_ID. Update those Stripe price
-  // objects to $999 / $10,198 or checkout will still bill the old amount.
+  // uses the canonical billing plan price ID (STRIPE_PRICE_AGENCY_* or the
+  // legacy STRIPE_AGENCY_*_PRICE_ID aliases). Update those Stripe price objects
+  // to $999 / $10,198 or checkout will still bill the old amount.
   agency: {
     name: PRICING.agency.name,
     lookupKey: 'agency_monthly',
-    priceId: process.env.STRIPE_AGENCY_MONTHLY_PRICE_ID,
+    priceId: CANONICAL_BILLING_PLANS.agency.priceMonthly,
     amountCents: PRICING.agency.billing.monthly * 100,
-    yearlyPriceId: process.env.STRIPE_AGENCY_YEARLY_PRICE_ID,
+    yearlyPriceId: CANONICAL_BILLING_PLANS.agency.priceYearly,
     yearlyAmountCents: PRICING.agency.billing.yearly * 100,
     mode: 'subscription',
     metadata: {

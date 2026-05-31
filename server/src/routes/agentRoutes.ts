@@ -1,5 +1,6 @@
 // server/src/routes/agentRoutes.ts
 import { Router, type Request, type Response } from 'express';
+import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
 import {
   createTask,
@@ -8,6 +9,13 @@ import {
   type AgentTaskType,
 } from '../services/agentTaskService.js';
 import type { CanonicalTier } from '../../../shared/types.js';
+import {
+  deployUserAgent,
+  getAgentExecutions,
+  getBlueprintsForTier,
+  listUserAgents,
+  updateUserAgentStatus,
+} from '../services/userAgentService.js';
 
 const VALID_TASK_TYPES: AgentTaskType[] = [
   'schedule_audits',
@@ -17,7 +25,116 @@ const VALID_TASK_TYPES: AgentTaskType[] = [
   'schedule_rescan',
 ];
 
+const deployAgentSchema = z.object({
+  blueprintKey: z.string().min(1).max(80),
+  name: z.string().min(1).max(120),
+  description: z.string().max(500).optional(),
+  config: z.unknown().optional(),
+});
+
+const updateAgentStatusSchema = z.object({
+  status: z.enum(['active', 'paused']),
+});
+
 const router = Router();
+
+// GET /api/agent/blueprints - list deployable persistent agent blueprints for the authenticated tier.
+router.get('/blueprints', authRequired, async (req: Request, res: Response) => {
+  try {
+    const tier = ((req as any).user?.tier || 'observer') as CanonicalTier;
+    const blueprints = getBlueprintsForTier(tier).map((blueprint) => ({
+      key: blueprint.key,
+      name: blueprint.name,
+      description: blueprint.description,
+      workerType: blueprint.workerType,
+      minimumTier: blueprint.minimumTier,
+      defaultConfig: blueprint.defaultConfig,
+      evidenceContract: blueprint.evidenceContract,
+    }));
+    return res.json({ blueprints });
+  } catch (_err: any) {
+    return res.status(500).json({ error: 'Failed to fetch agent blueprints' });
+  }
+});
+
+// GET /api/agent/deployments - list the authenticated workspace member's deployed agents.
+router.get('/deployments', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+    const agents = await listUserAgents(userId);
+    return res.json({ agents });
+  } catch (_err: any) {
+    return res.status(500).json({ error: 'Failed to fetch deployed agents' });
+  }
+});
+
+// POST /api/agent/deploy - deploy a persistent goal-driven agent from a governed blueprint.
+router.post('/deploy', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const tier = ((req as any).user?.tier || 'observer') as CanonicalTier;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+
+    const parsed = deployAgentSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid agent deployment payload', issues: parsed.error.flatten() });
+    }
+
+    const agent = await deployUserAgent({
+      userId,
+      tier,
+      blueprintKey: parsed.data.blueprintKey,
+      name: parsed.data.name,
+      description: parsed.data.description,
+      config: parsed.data.config ?? {},
+    });
+
+    return res.status(201).json({
+      agent,
+      traceability: {
+        execution_state: 'queued',
+        evidence_state: 'pending_ledger_commit',
+      },
+    });
+  } catch (err: any) {
+    const message = err?.message || 'Failed to deploy agent';
+    const status = /requires|tier/i.test(message) ? 403 : /Unknown|Invalid|supports|targetUrls|competitorUrls/i.test(message) ? 400 : 500;
+    return res.status(status).json({ error: message });
+  }
+});
+
+// PATCH /api/agent/deployments/:id/status - pause or resume a deployed agent.
+router.patch('/deployments/:id/status', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+
+    const parsed = updateAgentStatusSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid agent status payload', issues: parsed.error.flatten() });
+    }
+
+    const agent = await updateUserAgentStatus(userId, String(req.params.id), parsed.data.status);
+    if (!agent) return res.status(404).json({ error: 'Agent deployment not found' });
+    return res.json({ agent });
+  } catch (_err: any) {
+    return res.status(500).json({ error: 'Failed to update deployed agent status' });
+  }
+});
+
+// GET /api/agent/deployments/:id/executions - inspect runtime executions without claiming results before evidence exists.
+router.get('/deployments/:id/executions', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+    const limit = Math.min(Math.max(1, Number(req.query.limit) || 20), 50);
+    const executions = await getAgentExecutions(userId, String(req.params.id), limit);
+    return res.json({ executions });
+  } catch (_err: any) {
+    return res.status(500).json({ error: 'Failed to fetch agent executions' });
+  }
+});
 
 // GET /api/agent/tasks - list user's tasks
 router.get('/tasks', authRequired, async (req: Request, res: Response) => {

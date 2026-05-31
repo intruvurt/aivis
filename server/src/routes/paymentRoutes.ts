@@ -78,12 +78,22 @@ router.post(
 // ============================================================================
 
 const checkoutValidation = [
-  body("tier")
-    .isString()
-    .trim()
-    .toLowerCase()
-    .isIn(ALLOWED_TIERS as unknown as string[])
-    .withMessage(`Tier must be one of: ${ALLOWED_TIERS.join(", ")}`),
+  body()
+    .custom((value) => {
+      const tier = String(value?.planKey || value?.tier || '').trim().toLowerCase();
+      return (ALLOWED_TIERS as readonly string[]).includes(tier);
+    })
+    .withMessage(`Plan must be one of: ${ALLOWED_TIERS.join(", ")}`),
+
+  body("interval")
+    .optional()
+    .isIn(["monthly", "yearly", "one_time"])
+    .withMessage("Interval must be monthly, yearly, or one_time"),
+
+  body("billingPeriod")
+    .optional()
+    .isIn(["monthly", "yearly", "one_time"])
+    .withMessage("Billing period must be monthly, yearly, or one_time"),
 
   body("brandDomain")
     .optional()

@@ -158,7 +158,7 @@ export function getPool(): Pool {
         ca: [caCert],
       };
     } else if (IS_PRODUCTION) {
-      console.warn(
+      console.info(
         "[DB SSL] No CA certificate provided; connecting with ssl rejectUnauthorized=false (Supabase PgBouncer)",
       );
       poolConfig.ssl = { rejectUnauthorized: false };
@@ -3365,7 +3365,7 @@ export async function runMigrations(): Promise<void> {
           );
           console.log('[DB] Apache AGE enabled (openCypher graph available)');
         } catch (ageErr: any) {
-          console.warn(
+          console.info(
             `[DB] Apache AGE unavailable — using relational graph_* tables (openCypher disabled): ${String(ageErr?.message || ageErr).slice(0, 120)}`,
           );
         }

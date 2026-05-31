@@ -39,10 +39,16 @@ describe('billingReconciliation', () => {
     expect(entitledNoPaymentSql).toContain("NULLIF(BTRIM(u_sub.stripe_subscription_id), '') IS NOT NULL");
     expect(entitledNoPaymentSql).toContain("COALESCE(p.subscription_status, p.status) IN ('active', 'trialing', 'past_due', 'completed')");
     expect(entitledNoPaymentSql).toContain('trial_ends_at IS NOT NULL');
+    expect(entitledNoPaymentSql).toContain('COALESCE(u.is_test, FALSE) = FALSE');
+
+    const payingNoEntitlementSql = String(mockPoolQuery.mock.calls[1][0]);
+    expect(payingNoEntitlementSql).toContain('COALESCE(u.is_test, FALSE) = FALSE');
+    expect(payingNoEntitlementSql).toContain("LOWER(COALESCE(u.email, '')) = ANY($1::text[])");
 
     const totalSql = String(mockPoolQuery.mock.calls[2][0]);
     expect(totalSql).toContain("LOWER(COALESCE(email, '')) = ANY($2::text[])");
     expect(totalSql).toContain('trial_ends_at IS NOT NULL');
+    expect(totalSql).toContain('COALESCE(is_test, FALSE) = FALSE');
     expect(console.info).toHaveBeenCalledWith('[BillingReconciliation] clean', {
       gapPercent: 0,
       totalRecurringPaidUsers: 0,
@@ -82,6 +88,9 @@ describe('billingReconciliation', () => {
     expect(report.severity).toBe('ok');
     expect(mockPoolQuery.mock.calls[0][1]).toEqual([
       ['starter', 'alignment', 'signal', 'agency'],
+      ['owner@aivis.biz', 'analyst@aivis.biz'],
+    ]);
+    expect(mockPoolQuery.mock.calls[1][1]).toEqual([
       ['owner@aivis.biz', 'analyst@aivis.biz'],
     ]);
     expect(mockPoolQuery.mock.calls[2][1]).toEqual([

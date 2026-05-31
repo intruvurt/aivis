@@ -11,6 +11,8 @@ import { reconcileEntitlementBilling } from '../services/billingReconciliation.j
 
 describe('billingReconciliation', () => {
   beforeEach(() => {
+    delete process.env.ELEVATED_TIER_ALLOWLIST_EMAILS;
+    delete process.env.ADMIN_ELEVATED_ALLOWLIST_EMAILS;
     mockPoolQuery.mockReset();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
@@ -33,10 +35,13 @@ describe('billingReconciliation', () => {
     const entitledNoPaymentSql = String(mockPoolQuery.mock.calls[0][0]);
     expect(entitledNoPaymentSql).toContain('WITH active_billing AS');
     expect(entitledNoPaymentSql).toContain('FROM payments p');
+    expect(entitledNoPaymentSql).toContain('FROM users u_sub');
+    expect(entitledNoPaymentSql).toContain("NULLIF(BTRIM(u_sub.stripe_subscription_id), '') IS NOT NULL");
     expect(entitledNoPaymentSql).toContain("COALESCE(p.subscription_status, p.status) IN ('active', 'trialing', 'past_due', 'completed')");
     expect(entitledNoPaymentSql).toContain('trial_ends_at IS NOT NULL');
 
     const totalSql = String(mockPoolQuery.mock.calls[2][0]);
+    expect(totalSql).toContain("LOWER(COALESCE(email, '')) = ANY($2::text[])");
     expect(totalSql).toContain('trial_ends_at IS NOT NULL');
     expect(console.info).toHaveBeenCalledWith('[BillingReconciliation] clean', {
       gapPercent: 0,
@@ -63,5 +68,25 @@ describe('billingReconciliation', () => {
       payingNoEntitlement: 0,
       totalRecurringPaidUsers: 1,
     });
+  });
+
+  it('excludes platform-owner elevated allowlist accounts from leakage totals', async () => {
+    process.env.ELEVATED_TIER_ALLOWLIST_EMAILS = 'Owner@Aivis.biz, analyst@aivis.biz';
+    mockPoolQuery
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] });
+
+    const report = await reconcileEntitlementBilling();
+
+    expect(report.severity).toBe('ok');
+    expect(mockPoolQuery.mock.calls[0][1]).toEqual([
+      ['starter', 'alignment', 'signal', 'agency'],
+      ['owner@aivis.biz', 'analyst@aivis.biz'],
+    ]);
+    expect(mockPoolQuery.mock.calls[2][1]).toEqual([
+      ['starter', 'alignment', 'signal', 'agency'],
+      ['owner@aivis.biz', 'analyst@aivis.biz'],
+    ]);
   });
 });

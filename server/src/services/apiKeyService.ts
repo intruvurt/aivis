@@ -9,6 +9,7 @@ import { logApiKeyEvent } from './securityAuditService.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
+import { assertFeature, getWorkspaceEntitlements } from './entitlements.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -97,8 +98,13 @@ export async function createApiKey(
     throw new Error(`Invalid API key scope(s): ${invalidScopes.join(', ')}`);
   }
 
-  // Enforce per-tier API key limit
-  const tier = uiTierFromCanonical(userTier as any);
+  // API key creation is itself an API-access feature and must be enforced
+  // from workspace entitlements, not from client-visible plan labels.
+  await assertFeature(workspaceId, 'apiAccess');
+  const workspaceEntitlements = await getWorkspaceEntitlements(workspaceId);
+
+  // Enforce per-tier API key limit from canonical workspace entitlements.
+  const tier = uiTierFromCanonical((workspaceEntitlements.planKey || userTier) as any);
   const maxKeys = TIER_LIMITS[tier].maxApiKeys;
   const { rows: countRows } = await pool.query(
     `SELECT COUNT(*)::int AS cnt FROM api_keys WHERE user_id = $1 AND workspace_id = $2`,
@@ -182,12 +188,21 @@ export async function validateApiKey(
   const normalizedTier = uiTierFromCanonical(
     (String(row.tier || 'observer').toLowerCase() as CanonicalTier | LegacyTier)
   );
-  if (!options?.skipTierGate && !TIER_LIMITS[normalizedTier].hasApiAccess) {
-    return { ok: false, reason: 'tier_blocked' };
-  }
 
-  // Check expiry
+  // Check expiry before entitlement lookups so expired keys do not leak workspace
+  // billing state and tests can reason about deterministic failure order.
   if (row.expires_at && new Date(row.expires_at) < new Date()) return { ok: false, reason: 'expired' };
+
+  if (!options?.skipTierGate) {
+    if (!TIER_LIMITS[normalizedTier].hasApiAccess) {
+      return { ok: false, reason: 'tier_blocked' };
+    }
+    try {
+      await assertFeature(String(row.workspace_id), 'apiAccess');
+    } catch {
+      return { ok: false, reason: 'tier_blocked' };
+    }
+  }
 
   // Update last_used_at
   await pool.query(

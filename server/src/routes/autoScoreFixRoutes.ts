@@ -14,6 +14,7 @@ import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import { uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
@@ -62,7 +63,7 @@ function isScreenshotCaptureEligible(
   return Number(availableCredits || 0) >= AUTO_SCORE_FIX_CREDIT_COST;
 }
 
-router.use(authRequired);
+router.use(authRequired, workspaceRequired, requireAnyBillingFeature(['githubAutofixPr', 'githubPrGeneration']));
 
 // When locked, short-circuit all requests with 503
 router.use((_req: Request, res: Response, next: NextFunction) => {

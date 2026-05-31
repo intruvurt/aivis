@@ -8,6 +8,14 @@ vi.mock('../services/postgresql.js', () => ({
   }),
 }));
 
+vi.mock('../services/entitlements.js', () => ({
+  assertFeature: vi.fn(async (workspaceId: string, featureKey: string) => {
+    if (workspaceId === 'ws_1' && featureKey === 'apiAccess') return;
+    throw new Error('FEATURE_LOCKED');
+  }),
+  getWorkspaceEntitlements: vi.fn(async () => ({ planKey: 'signal' })),
+}));
+
 import { validateApiKey } from '../services/apiKeyService.js';
 
 describe('validateApiKey', () => {

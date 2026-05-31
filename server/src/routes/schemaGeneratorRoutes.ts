@@ -2,8 +2,8 @@
 import express, { Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { requireBillingFeature } from '../middleware/billingEntitlementGate.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
 import { sanitizePromptInput as sanitizeInput } from '../utils/sanitize.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
@@ -37,24 +37,12 @@ function parseJsonResponse<T>(raw: string): T {
   return JSON.parse(stripped) as T;
 }
 
-// All routes require auth + usage gate
+// Schema patch generation is a Score Fix promise. Keep auth, workspace context,
+// usage metering, and canonical entitlement enforcement server-side.
 router.use(authRequired);
+router.use(workspaceRequired);
 router.use(usageGate);
-
-// Tier gate: Alignment+ only
-router.use((req: Request, res: Response, next) => {
-  const user = (req as any).user;
-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-  if (!meetsMinimumTier(userTier, 'alignment')) {
-    return res.status(403).json({
-      success: false,
-      error: 'Schema Generator requires an Alignment or higher plan.',
-      code: 'TIER_INSUFFICIENT',
-      requiredTier: 'alignment',
-    });
-  }
-  next();
-});
+router.use(requireBillingFeature('schemaPatchFiles'));
 
 /**
  * POST /api/schema-generator/generate

@@ -149,6 +149,7 @@ async function buildApp() {
 
 describe('POST /api/payment/webhook replay behavior', () => {
   beforeEach(() => {
+    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_replay';
     stripeEvents.clear();
     mockFindOneAndUpdate.mockClear();
     mockFindBySessionId.mockClear();

@@ -28,11 +28,11 @@ This audit maps every public pricing-card promise to a server-enforced entitleme
 | Full Triple-Check, 3 models | Signal | `server/src/lib/scoring/tripleCheck.ts`, citation advanced routes | Implemented/runnable | Canonical `tripleCheckPipeline` gate exposed. | Billing plan contract test. |
 | Multi-model consensus | Signal | Triple-check/multi-model result paths | Implemented/runnable | Canonical `multiModelConsensus` gate exposed. | Billing plan contract test. |
 | White-label reports | Signal | Report/export UI and backend export paths | Backend support exists; route gates should use `whiteLabelReports` | Canonical entitlement added. | Billing plan contract test. |
-| API access | Signal | `/api/v1/*`, API key service | Backend exists; previous config exposed API at Alignment in some constants | Canonical config sets API access Signal+. API-key route policy should remain server-side. | Billing plan contract test. |
+| API access | Signal | `/api/v1/*`, API key service | Implemented and server-gated | API key validation and OAuth API entry now call canonical `apiAccess` entitlements instead of trusting only cached user tier. | Billing plan contract test + API service gate. |
 | Score Fix one-time purchase | Score Fix | Stripe checkout + `one_time_purchases` | Previously treated like tier/credits in multiple places | Added one-time purchase entitlement with 30-day expiry window. | Billing plan contract test + fixture. |
 | Single-URL deep audit | Score Fix | Score Fix/autofix workflow | Partially implemented | Canonical Score Fix entitlement added. | Billing plan contract test. |
-| GitHub Autofix PR | Score Fix | `/api/aloe`, GitHub app/autofix components | Implemented in remediation path | Canonical `githubAutofixPr` entitlement added. | Billing plan contract test. |
-| Schema patch files | Score Fix | Schema generator/fix artifact paths | Partially implemented | Canonical `schemaPatchFiles` entitlement added. | Billing plan contract test. |
+| GitHub Autofix PR | Score Fix | `/api/auto-score-fix/*`, `/api/scorefix/*`, GitHub app/autofix components | Implemented and server-gated | Score Fix and Auto Score Fix routes now require canonical `githubAutofixPr` or `githubPrGeneration` entitlements, so a one-time purchase unlocks the workflow without relying on `users.tier`. | Billing plan contract test. |
+| Schema patch files | Score Fix | `/api/schema-generator/generate`, schema fix artifact paths | Implemented and server-gated for patch generation | Schema generator route now requires workspace context and canonical `schemaPatchFiles` entitlement. | Billing plan contract test. |
 | 30-day re-audit included | Score Fix | `one_time_purchases.expires_at`, entitlement service | Implemented | Score Fix creates 30-day entitlement window, separate from recurring subscription. | Billing plan contract test. |
 | Stripe checkout price selection | Paid tiers | `POST /api/payment/checkout` | Repaired | Accepts `planKey` + `interval`, validates canonical config, uses env-backed price IDs. | Billing plan contract test verifies price mapping when env exists. |
 | Stripe webhook activation | Paid tiers | `POST /api/payment/webhook` | Repaired | Webhook maps Stripe price ID back to plan; metadata is stored but not trusted for tier choice when a price ID is available. | Existing webhook replay test + fixture. |
@@ -48,8 +48,8 @@ This audit maps every public pricing-card promise to a server-enforced entitleme
 ## Remaining follow-up risks
 
 - Some legacy routes still use older tier helpers. New billing-sensitive routes should use `requireBillingFeature`, `requireAnyBillingFeature`, `billingUsageGate`, and `consumeBillingAuditUsage`.
-- API-key creation and external API access already have server-side policy, but their policy should be fully migrated to `apiAccess` for consistency.
-- White-label export and schema patch endpoints should call the new entitlement middleware if additional route work expands those surfaces.
+- White-label export endpoints should call `whiteLabelReports` if additional export surfaces are added beyond the existing report paths.
+- Score Fix is intentionally scoped as one deep audit plus the 30-day re-audit window; scan-pack credit marketing must not describe it as a recurring audit allowance.
 
 ## Live deployment status (2026-05-31)
 
@@ -110,9 +110,8 @@ correct, but was **dormant on the live database** for schema reasons. Fixes appl
   accounts (no Stripe row) resolve to their real tier instead of silently becoming
   observer. Recurring-tier limits now match across both systems (3/30/100/400/1500).
 
-  Remaining nuance: `scorefix` audit allowance differs between systems — canonical
-  `plans.scorefix.auditLimit=1` (matches the "single-URL deep audit + 30-day re-audit"
-  card) vs legacy `TIER_LIMITS.scorefix.scansPerMonth=250`. ScoreFix is a one-time
-  product not gated by the recurring `/api/analyze` quota, so this does not cause live
-  drift, but the intended ScoreFix audit count (1+reaudit vs 250) is a product decision
-  to confirm.
+  Score Fix follow-up resolved in this pass: `plans.scorefix.auditLimit` is fixed at
+  `1`, matching the single-URL deep audit promise. The re-audit is represented by
+  `one_time_purchases.expires_at = purchased_at + 30 days`, not by recurring monthly
+  quota. Score Fix execution routes now check the purchase-backed entitlement rather
+  than requiring `users.tier = scorefix`.

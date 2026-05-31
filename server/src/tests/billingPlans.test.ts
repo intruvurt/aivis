@@ -61,4 +61,42 @@ describe('canonical billing plan contract', () => {
     expect(period.start.toISOString()).toBe('2026-05-01T00:00:00.000Z');
     expect(period.end.toISOString()).toBe('2026-06-01T00:00:00.000Z');
   });
+  it('proves each public pricing promise is either runnable or locked by canonical plan gates', () => {
+    const plan = CANONICAL_BILLING_PLANS;
+
+    expect(plan.observer.auditLimit).toBe(3);
+    expect(plan.observer.features.bragEvidenceIds).toBe(false);
+    expect(plan.observer.features.competitorAnalysis).toBe(false);
+    expect(plan.observer.features.priorityFixPacks).toBe(false);
+
+    expect(plan.starter.auditLimit).toBe(30);
+    expect(plan.starter.features.bragEvidenceIds).toBe(true);
+    expect(plan.starter.features.priorityRankedFindings).toBe(true);
+    expect(plan.starter.features.fixRecommendations).toBe(true);
+    expect(plan.starter.features.multiModelValidation).toBe(false);
+    expect(plan.starter.features.githubPrGeneration).toBe(false);
+
+    expect(plan.alignment.auditLimit).toBe(100);
+    expect(plan.alignment.features.competitorRetrievalAnalysis).toBe(true);
+    expect(plan.alignment.features.historicalScoreTracking).toBe(true);
+    expect(plan.alignment.features.priorityFixPacks).toBe(true);
+    expect(plan.alignment.features.tripleCheckConsensus).toBe(false);
+    expect(plan.alignment.trialDays).toBe(14);
+
+    expect(plan.signal.auditLimit).toBe(400);
+    expect(plan.signal.features.tripleCheckPipeline).toBe(true);
+    expect(plan.signal.features.multiModelConsensus).toBe(true);
+    expect(plan.signal.features.whiteLabelReports).toBe(true);
+    expect(plan.signal.features.apiAccess).toBe(true);
+    expect(plan.signal.features.githubPrGeneration).toBe(false);
+
+    expect(plan.scorefix.purchaseType).toBe('one_time');
+    expect(plan.scorefix.auditLimit).toBe(1);
+    expect(plan.scorefix.reAuditWindowDays).toBe(30);
+    expect(plan.scorefix.features.singleUrlDeepAudit).toBe(true);
+    expect(plan.scorefix.features.githubAutofixPr).toBe(true);
+    expect(plan.scorefix.features.schemaPatchFiles).toBe(true);
+    expect(plan.scorefix.features.reAuditIncluded).toBe(true);
+  });
+
 });

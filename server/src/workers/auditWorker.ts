@@ -62,6 +62,7 @@ import {
 } from '../services/aiProviders.js';
 import { indexAuditGraph } from '../services/graphRagIndexer.js';
 import { detectAndPersistCommunities } from '../services/graphCommunityService.js';
+import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { runParallelAudit } from '../services/parallelAudit.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
@@ -1490,6 +1491,24 @@ async function runSingleJob() {
         finalScore,
       }));
 
+      // Registry learning: load cross-scan priors for this domain (known
+      // authorities + proven fix patterns). ADDITIVE CONTEXT ONLY — never folded
+      // into the deterministic rule score, so identical evidence → identical
+      // score (no drift). Used to steer the signal model + surfaced on the result.
+      let learnedPriors: DomainLearnedPriors | null = null;
+      try {
+        learnedPriors = await getDomainLearnedPriors(scraped.url, { excludeScanId: auditRunId });
+        if (learnedPriors?.hasHistory) {
+          auditTrace('registry_learning', {
+            priorScans: learnedPriors.priorScans,
+            authorities: learnedPriors.authorities.length,
+            fixPatterns: learnedPriors.fixPatterns.length,
+          });
+        }
+      } catch (priorErr: any) {
+        console.warn(`[audit-worker] registry priors skipped (non-fatal): ${priorErr?.message || priorErr}`);
+      }
+
       // 4. Signal scoring enhancement (non-blocking for deterministic pipeline)
       let tripleCheckMeta: Record<string, unknown> | null = null;
       let tripleCheckSnapshot: ReturnType<typeof computeTripleCheck> | null = null;
@@ -1504,6 +1523,9 @@ async function runSingleJob() {
             `Has JSON-LD: ${Boolean((scraped.data as any)?.jsonLd)}\n` +
             `Has FAQ: ${Boolean((scraped.data as any)?.faq)}\n` +
             `Title: ${String((scraped.data as any)?.title ?? '').slice(0, 500)}\n` +
+            (learnedPriors?.hasHistory
+              ? `Learned context from prior scans (reference only, do not fabricate): ${learnedPriors.digest}\n`
+              : '') +
             'Return only JSON with a real 0-1 score derived from this evidence.';
 
           const settledModelResults = await Promise.allSettled(
@@ -1902,6 +1924,17 @@ async function runSingleJob() {
           },
         },
         ...(tripleCheckMeta ? { triple_check: tripleCheckMeta } : {}),
+        ...(learnedPriors?.hasHistory
+          ? {
+              learned_priors: {
+                domain: learnedPriors.domain,
+                prior_scans: learnedPriors.priorScans,
+                authorities: learnedPriors.authorities,
+                fix_patterns: learnedPriors.fixPatterns,
+                digest: learnedPriors.digest,
+              },
+            }
+          : {}),
       };
     } catch (pipelineErr: any) {
       console.error(`[audit-worker] Pipeline execution error: ${pipelineErr?.message || pipelineErr}`);

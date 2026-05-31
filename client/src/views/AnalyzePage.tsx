@@ -1793,6 +1793,22 @@ const AnalyzePage: React.FC = () => {
     return { cites, issues };
   }, [timelineEvents]);
 
+  // Progressive score: the audit streams a `score:update` frame per layer
+  // (crawl/semantic/authority/interpretation) before the terminal result lands.
+  // Render the building score live off those frames instead of only on completion.
+  const liveScore = useMemo(() => {
+    const latestByLayer: Record<string, number> = {};
+    for (const entry of timelineEvents) {
+      const e = entry?.event as { type?: string; layer?: string; value?: number } | undefined;
+      if (e?.type === 'score:update' && typeof e.value === 'number' && e.layer) {
+        latestByLayer[e.layer] = e.value;
+      }
+    }
+    const vals = Object.values(latestByLayer);
+    if (vals.length === 0) return null;
+    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  }, [timelineEvents]);
+
   function progressStepRank(step: string): number {
     const normalized = (step || '').toLowerCase().trim();
     if (normalized === 'idle') return -1;
@@ -1965,6 +1981,7 @@ const AnalyzePage: React.FC = () => {
         timelineCount={timelineEvents.length}
         liveCiteCount={liveEventCounts.cites}
         liveIssueCount={liveEventCounts.issues}
+        liveScore={liveScore}
         onCancel={() => {
           try {
             abortControllerRef.current?.abort();

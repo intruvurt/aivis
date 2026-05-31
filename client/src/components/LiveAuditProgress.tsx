@@ -112,6 +112,8 @@ interface Props {
   liveCiteCount?: number;
   /** Live count of issue:add events streamed from the worker. */
   liveIssueCount?: number;
+  /** Progressive visibility score derived from streamed score:update frames (0-100), before the terminal result. */
+  liveScore?: number | null;
   onCancel?: () => void;
 }
 
@@ -346,6 +348,7 @@ export default function LiveAuditProgress({
   timelineCount,
   liveCiteCount,
   liveIssueCount,
+  liveScore,
   onCancel,
 }: Props) {
   const activeIndex = resolveStageIndex(step);
@@ -426,6 +429,19 @@ export default function LiveAuditProgress({
           {/* Left: ring + live counters */}
           <div className="flex flex-col items-center gap-5">
             <ProgressRing percent={percent} label={stageLabel} />
+            {typeof liveScore === 'number' && (
+              <motion.div
+                layout
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-2 rounded-full border border-[#22ff6e]/30 bg-[#22ff6e]/10 px-4 py-1.5"
+              >
+                <Gauge className="h-4 w-4 text-[#7dffaf]" />
+                <span className="text-[11px] uppercase tracking-wider text-white/45">Building score</span>
+                <span className="text-lg font-extrabold tabular-nums text-[#7dffaf]">{liveScore}</span>
+                <span className="text-[11px] text-white/40">/100</span>
+              </motion.div>
+            )}
             <div className="grid w-full max-w-[18rem] grid-cols-2 gap-2">
               <MetricTile
                 icon={FileText}

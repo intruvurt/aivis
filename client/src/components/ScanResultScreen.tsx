@@ -39,6 +39,7 @@ import {
   Activity,
   Loader,
   AlertCircle,
+  Brain,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -3664,6 +3665,47 @@ export default function ScanResultScreen({
             </div>
           )}
         </div>
+
+        {/* Registry learning — what prior scans of this domain already taught the
+            platform. Additive context, bound to prior scans; never changes score. */}
+        {result.learned_priors && result.learned_priors.prior_scans > 0 &&
+          (result.learned_priors.authorities.length > 0 ||
+            result.learned_priors.fix_patterns.length > 0) && (
+            <div className="mt-4 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-cyan-200/80">
+                <Brain className="h-3.5 w-3.5" /> Learned from {result.learned_priors.prior_scans} prior scan
+                {result.learned_priors.prior_scans === 1 ? '' : 's'} of this domain
+              </p>
+              {result.learned_priors.authorities.length > 0 && (
+                <div className="mt-2.5">
+                  <p className="mb-1 text-[10px] uppercase tracking-wide text-white/40">
+                    Known authoritative sources
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.learned_priors.authorities.slice(0, 8).map((a) => (
+                      <span
+                        key={a.url}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] text-white/70"
+                        title={`${a.url} · cited ${a.totalCitations}× across ${a.observedInScans} scan(s)`}
+                      >
+                        {a.sourceDomain || a.url}
+                        <span className="font-mono text-[10px] text-cyan-300/70">
+                          {Math.round(a.avgAlignment * 100)}%
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {result.learned_priors.fix_patterns.length > 0 && (
+                <p className="mt-2.5 text-[11px] text-white/45">
+                  {result.learned_priors.fix_patterns.length} proven fix pattern
+                  {result.learned_priors.fix_patterns.length === 1 ? '' : 's'} available — the fix engine
+                  reuses high-success remediations instead of regenerating from scratch.
+                </p>
+              )}
+            </div>
+          )}
       </div>
     </div>
   );

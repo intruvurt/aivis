@@ -53,11 +53,13 @@ describe('agent crew closed beta UX', () => {
     process.env.AGENT_CREW_CLOSED_BETA = 'true';
   });
 
-  it('keeps capabilities route discoverable during closed beta', async () => {
+  it('keeps capabilities route discoverable during closed beta with canonical tiering', async () => {
     const res = await request(makeApp()).get('/api/agent-crew/capabilities');
 
     expect(res.status).toBe(200);
     expect(res.body.feature_status).toBe('closed_beta');
+    expect(res.body.tier.name).toBe('signal');
+    expect(res.body.tier.name).not.toBe('growth');
   });
 
   it('returns explicit closed beta status endpoint', async () => {

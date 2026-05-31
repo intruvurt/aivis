@@ -19,9 +19,121 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05070f" />
-    <title>AiVIS Cite Ledger</title>
+
+    <!-- ── Core SEO / AI-crawler signals (served in the static shell so GPTBot,
+         PerplexityBot, Google-Extended, etc. see them without executing JS) ── -->
+    <title>AiVIS Cite Ledger — See If AI Actually Cites Your Site</title>
+    <meta name="description" content="AiVIS Cite Ledger audits how ChatGPT, Perplexity, Claude & Google AI read and cite your site — a 0–100 CITE LEDGER score with BRAG evidence-linked fixes. Free audit, no card." />
+    <link rel="canonical" href="https://aivis.biz/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="author" content="AiVIS Cite Ledger" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AiVIS Cite Ledger" />
+    <meta property="og:title" content="AiVIS Cite Ledger — See If AI Actually Cites Your Site" />
+    <meta property="og:description" content="Evidence-backed AI citation audit. A 0–100 CITE LEDGER score across seven dimensions, with BRAG evidence-linked findings and prioritized fixes for ChatGPT, Perplexity, Claude & Google AI." />
+    <meta property="og:url" content="https://aivis.biz/" />
+    <meta property="og:image" content="https://aivis.biz/full-logo.png" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AiVIS Cite Ledger — See If AI Actually Cites Your Site" />
+    <meta name="twitter:description" content="Evidence-backed AI citation audit with a 0–100 CITE LEDGER score and BRAG evidence-linked fixes for ChatGPT, Perplexity, Claude & Google AI." />
+    <meta name="twitter:image" content="https://aivis.biz/full-logo.png" />
+    <meta name="twitter:site" content="@aivis_biz" />
+
+    <!-- ── Structured data (Organization · WebSite · SoftwareApplication · FAQ) ── -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://aivis.biz/#organization",
+          "name": "AiVIS Cite Ledger",
+          "url": "https://aivis.biz/",
+          "logo": "https://aivis.biz/aivis-logo.png",
+          "description": "Evidence-backed AI citation audit and remediation system measuring how AI models interpret, trust, and cite web content.",
+          "sameAs": [
+            "https://x.com/aivis_biz",
+            "https://github.com/dobleduche/brag",
+            "https://linkedin.com/in/web4aidev",
+            "https://bsky.app/profile/intruvurt.bsky.social"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://aivis.biz/#website",
+          "url": "https://aivis.biz/",
+          "name": "AiVIS Cite Ledger",
+          "publisher": { "@id": "https://aivis.biz/#organization" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": { "@type": "EntryPoint", "urlTemplate": "https://aivis.biz/scan?url={search_term_string}" },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://aivis.biz/#software",
+          "name": "AiVIS Cite Ledger",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web",
+          "url": "https://aivis.biz/",
+          "description": "AiVIS Cite Ledger audits citation readiness — the signals that determine whether AI answer engines (ChatGPT, Perplexity, Claude, Google AI) retrieve and cite your content — and returns a 0–100 CITE LEDGER score with BRAG evidence-linked, prioritized fixes.",
+          "offers": {
+            "@type": "AggregateOffer",
+            "priceCurrency": "USD",
+            "lowPrice": "0",
+            "highPrice": "999",
+            "offerCount": "6"
+          },
+          "featureList": [
+            "0–100 CITE LEDGER score across seven weighted dimensions",
+            "BRAG evidence-linked findings (Based-Retrieval-Auditable-Grading)",
+            "Prioritized, citation-impact-ranked fixes",
+            "Multi-model Triple-Check consensus (ChatGPT, Perplexity, Claude, Google AI)",
+            "Competitor retrieval analysis and historical score tracking"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://aivis.biz/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What exactly is AiVIS Cite Ledger?",
+              "acceptedAnswer": { "@type": "Answer", "text": "AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system. It measures how AI models — ChatGPT, Perplexity, Claude, and Google AI — interpret, trust, and cite your web content. The result is a 0–100 CITE LEDGER score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes." }
+            },
+            {
+              "@type": "Question",
+              "name": "How is this different from Semrush, Ahrefs, or Clearscope?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS Cite Ledger audits citation readiness — the specific signals that determine whether AI answer engines retrieve and cite your content. A page can rank #1 on Google and be completely invisible to AI answer synthesis." }
+            },
+            {
+              "@type": "Question",
+              "name": "What is BRAG and how does it make findings trustworthy?",
+              "acceptedAnswer": { "@type": "Answer", "text": "BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page — a specific heading, schema block, meta tag, or content section — each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes." }
+            },
+            {
+              "@type": "Question",
+              "name": "Is the free tier genuinely useful, or just a teaser?",
+              "acceptedAnswer": { "@type": "Answer", "text": "The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades — so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
+    <!-- Static fallback for non-JS crawlers (hidden from users; React renders the
+         full app into #root). Gives pure-HTML AI crawlers a real H1 + summary. -->
+    <noscript>
+      <h1>AiVIS Cite Ledger — See If AI Actually Cites Your Site</h1>
+      <p>AiVIS Cite Ledger is an evidence-backed AI citation audit. It measures how ChatGPT, Perplexity, Claude, and Google AI interpret, trust, and cite your web content, returning a 0–100 CITE LEDGER score across seven weighted dimensions with BRAG evidence-linked findings and prioritized fixes. Run a free audit — no account required for your first scan.</p>
+    </noscript>
     <div id="boot" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

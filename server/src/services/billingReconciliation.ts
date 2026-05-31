@@ -1,0 +1,135 @@
+/**
+ * Billing reconciliation — monetization-leakage detection (spec §4).
+ *
+ * AiVIS bills flat-rate subscriptions (not token-metered), so the reconciliation
+ * is entitlement ↔ payment rather than usage-tokens ↔ invoice-lines:
+ *
+ *   - entitled_no_payment : user on a recurring paid tier (starter/alignment/
+ *     signal/agency) with NO active Stripe subscription → revenue leakage.
+ *   - paying_no_entitlement: active subscription but user.tier downgraded to
+ *     observer → under-delivery / state drift.
+ *
+ * One-time ScoreFix (credit-based) is excluded — it has no recurring subscription.
+ * Runs on a 6-hour poll (the spec's fallback cadence). Threshold severities follow
+ * the spec: warning >0.5%, high >1%, critical >2%.
+ */
+import { getPool, dbConfigured } from './postgresql.js';
+
+const RECURRING_PAID_TIERS = ['starter', 'alignment', 'signal', 'agency'];
+
+export interface BillingReconciliationReport {
+  generatedAt: string;
+  totalRecurringPaidUsers: number;
+  entitledNoPayment: number;   // paid tier, no active subscription
+  payingNoEntitlement: number; // active subscription, observer tier
+  gapCount: number;
+  gapPercent: number;          // 0..100
+  severity: 'ok' | 'warning' | 'high' | 'critical';
+  sampleEntitledNoPayment: Array<{ user_id: string; tier: string }>;
+}
+
+function severityFor(gapPercent: number): BillingReconciliationReport['severity'] {
+  if (gapPercent > 2) return 'critical';
+  if (gapPercent > 1) return 'high';
+  if (gapPercent > 0.5) return 'warning';
+  return 'ok';
+}
+
+export async function reconcileEntitlementBilling(): Promise<BillingReconciliationReport> {
+  const empty: BillingReconciliationReport = {
+    generatedAt: new Date().toISOString(),
+    totalRecurringPaidUsers: 0,
+    entitledNoPayment: 0,
+    payingNoEntitlement: 0,
+    gapCount: 0,
+    gapPercent: 0,
+    severity: 'ok',
+    sampleEntitledNoPayment: [],
+  };
+  if (!dbConfigured) return empty;
+
+  try {
+    const pool = getPool();
+
+    // Entitled (recurring paid tier) but no active/trialing subscription with a
+    // live period. These accounts receive paid features without active billing.
+    const entitledNoPaymentRes = await pool.query(
+      `SELECT u.id::text AS user_id, u.tier
+         FROM users u
+        WHERE u.tier = ANY($1)
+          AND NOT EXISTS (
+            SELECT 1 FROM subscriptions s
+             WHERE s.user_id = u.id
+               AND s.status IN ('active', 'trialing', 'past_due')
+               AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
+          )`,
+      [RECURRING_PAID_TIERS],
+    );
+
+    // Paying (active subscription) but entitlement downgraded to observer.
+    const payingNoEntitlementRes = await pool.query(
+      `SELECT COUNT(DISTINCT s.user_id)::int AS c
+         FROM subscriptions s
+         JOIN users u ON u.id = s.user_id
+        WHERE s.status IN ('active', 'trialing')
+          AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
+          AND u.tier = 'observer'`,
+    );
+
+    const totalRes = await pool.query(
+      `SELECT COUNT(*)::int AS c FROM users WHERE tier = ANY($1)`,
+      [RECURRING_PAID_TIERS],
+    );
+
+    const entitledNoPayment = entitledNoPaymentRes.rows.length;
+    const payingNoEntitlement = Number(payingNoEntitlementRes.rows[0]?.c || 0);
+    const totalRecurringPaidUsers = Number(totalRes.rows[0]?.c || 0);
+    const gapCount = entitledNoPayment + payingNoEntitlement;
+    const denom = Math.max(1, totalRecurringPaidUsers + payingNoEntitlement);
+    const gapPercent = Number(((gapCount / denom) * 100).toFixed(4));
+    const severity = severityFor(gapPercent);
+
+    const report: BillingReconciliationReport = {
+      generatedAt: new Date().toISOString(),
+      totalRecurringPaidUsers,
+      entitledNoPayment,
+      payingNoEntitlement,
+      gapCount,
+      gapPercent,
+      severity,
+      sampleEntitledNoPayment: entitledNoPaymentRes.rows.slice(0, 20).map((r: any) => ({
+        user_id: String(r.user_id),
+        tier: String(r.tier),
+      })),
+    };
+
+    if (severity !== 'ok') {
+      console.error('[BillingReconciliation] GAP DETECTED', {
+        severity,
+        gapPercent,
+        entitledNoPayment,
+        payingNoEntitlement,
+        totalRecurringPaidUsers,
+      });
+    } else {
+      console.info('[BillingReconciliation] clean', { gapPercent, totalRecurringPaidUsers });
+    }
+    return report;
+  } catch (err: any) {
+    console.warn('[BillingReconciliation] failed (non-fatal):', err?.message || err);
+    return empty;
+  }
+}
+
+let reconciliationInterval: ReturnType<typeof setInterval> | null = null;
+
+/** Starts the 6-hour reconciliation poll (spec §4 fallback cadence). */
+export function startBillingReconciliationLoop(): void {
+  if (reconciliationInterval) return;
+  const everyMs = Math.max(60 * 60 * 1000, Number(process.env.BILLING_RECONCILIATION_INTERVAL_MS || 6 * 60 * 60 * 1000));
+  // Run once shortly after boot, then on the interval.
+  setTimeout(() => { void reconcileEntitlementBilling(); }, 30_000).unref?.();
+  reconciliationInterval = setInterval(() => { void reconcileEntitlementBilling(); }, everyMs);
+  reconciliationInterval.unref?.();
+  console.info(`[BillingReconciliation] loop started (interval=${Math.round(everyMs / 3600000)}h)`);
+}

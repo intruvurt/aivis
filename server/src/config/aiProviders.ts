@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { recordModelInvocation } from '../services/modelTelemetry.js';
 import {
   AIVIS_MASTER_SYSTEM_PROFILE,
   AIVIS_MASTER_SYSTEM_PROMPT,

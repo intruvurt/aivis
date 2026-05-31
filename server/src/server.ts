@@ -382,6 +382,8 @@ import { getQueueObservabilitySnapshot } from "./services/queueObservability.js"
 import { bootstrapInfrastructureOrchestrator } from "./services/infrastructureOrchestrator.js";
 import { startScheduler } from "./services/scheduler.js";
 import { startSelfHealingLoop } from "./services/selfHealingService.js";
+import { startBillingReconciliationLoop } from "./services/billingReconciliation.js";
+import { detectTokenAnomalies } from "./services/modelTelemetry.js";
 import { bootstrapAgencyAutomation } from "./services/agencyAutomationService.js";
 import { startDbCleanupLoop, runDbCleanupNow } from "./services/dbCleanup.js";
 import { recordTimelinePoint } from "./services/visibilityTimeline.js";
@@ -23128,6 +23130,18 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startSelfHealingLoop();
       bootstrapAgencyAutomation();
       startCitationRevalidationLoop();
+      // §4 monetization-leakage reconciliation (entitlement ↔ billing, 6h poll)
+      startBillingReconciliationLoop();
+      // §2 token-anomaly detection (z-score vs 7-day baseline + absolute cap, hourly)
+      const __tokenAnomalyEvery = Math.max(15 * 60 * 1000, Number(process.env.MODEL_TOKEN_ANOMALY_INTERVAL_MS || 60 * 60 * 1000));
+      const __tokenAnomalyTimer = setInterval(() => {
+        void detectTokenAnomalies().then((anoms) => {
+          if (anoms.length > 0) {
+            console.error('[ModelTelemetry] TOKEN ANOMALIES DETECTED', { count: anoms.length, anomalies: anoms.slice(0, 10) });
+          }
+        }).catch(() => undefined);
+      }, __tokenAnomalyEvery);
+      __tokenAnomalyTimer.unref?.();
     }
     startupPhaseTimings.push({
       phase: "background_registration",

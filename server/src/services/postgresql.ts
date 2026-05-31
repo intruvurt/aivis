@@ -3099,6 +3099,74 @@ export async function runMigrations(): Promise<void> {
           }
         }
 
+        // ── Incremental patch 038: GraphRAG schema alignment ────────────────────
+        // Patch 035 (already applied in prod) carries the evidence-bound graph
+        // tables. This additive patch brings the live schema fully in line with the
+        // reviewed GraphRAG spec without mutating 035 (which is hash-gated): node
+        // mutation tracking (updated_at + trigger), weighted community membership,
+        // and a node_type taxonomy CHECK. Each statement is idempotent / guarded so
+        // re-running is a no-op. The indexer must emit node_type ∈ the CHECK set.
+        {
+          const inc038: string[] = [
+            // 1. graph_nodes.updated_at + BEFORE UPDATE trigger (node mutation tracking)
+            `ALTER TABLE graph_nodes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+            `CREATE OR REPLACE FUNCTION update_graph_nodes_timestamp()
+               RETURNS TRIGGER AS $graph_ts$
+               BEGIN
+                 NEW.updated_at = NOW();
+                 RETURN NEW;
+               END;
+               $graph_ts$ LANGUAGE plpgsql`,
+            `DROP TRIGGER IF EXISTS trg_graph_nodes_updated ON graph_nodes`,
+            `CREATE TRIGGER trg_graph_nodes_updated
+               BEFORE UPDATE ON graph_nodes
+               FOR EACH ROW EXECUTE FUNCTION update_graph_nodes_timestamp()`,
+            // 2. weighted community membership (Leiden membership strength)
+            `ALTER TABLE graph_community_membership ADD COLUMN IF NOT EXISTS membership_score DOUBLE PRECISION NOT NULL DEFAULT 1.0`,
+            // 3. node_type taxonomy CHECK — added only if absent and no row violates it,
+            //    so it never fails the migration on legacy data.
+            `DO $graph_check$
+               BEGIN
+                 IF to_regclass('public.graph_nodes') IS NOT NULL
+                    AND NOT EXISTS (
+                      SELECT 1 FROM pg_constraint
+                      WHERE conname = 'graph_nodes_node_type_check'
+                        AND conrelid = 'graph_nodes'::regclass
+                    )
+                    AND NOT EXISTS (
+                      SELECT 1 FROM graph_nodes
+                      WHERE node_type NOT IN ('brand','entity','page','claim','topic','signal')
+                    )
+                 THEN
+                   ALTER TABLE graph_nodes
+                     ADD CONSTRAINT graph_nodes_node_type_check
+                     CHECK (node_type IN ('brand','entity','page','claim','topic','signal'));
+                 END IF;
+               END
+               $graph_check$`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc038Hash = computePatchHash(inc038);
+          const inc038Applied = await isPatchVersionApplied(client, inc038Hash);
+          if (inc038Applied) {
+            console.log(`[DB] Incremental patch 038 skipped — already applied`);
+          } else {
+            let ok038 = 0;
+            let fail038 = 0;
+            for (const stmt of inc038) {
+              try {
+                await client.query(stmt);
+                ok038++;
+              } catch (stmtErr: any) {
+                fail038++;
+                console.warn(`[DB] Inc038 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc038Hash);
+            console.log(`[DB] Incremental patch 038 complete: ${ok038} applied, ${fail038} skipped`);
+          }
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

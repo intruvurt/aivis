@@ -72,10 +72,13 @@ const FALSE_FEATURES: BillingFeatures = {
   reAuditIncluded: false,
 };
 
-function env(name: string): string | null {
+function env(...names: string[]): string | null {
   const processEnv = (globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  const value = processEnv?.[name]?.trim();
-  return value || null;
+  for (const name of names) {
+    const value = processEnv?.[name]?.trim();
+    if (value) return value;
+  }
+  return null;
 }
 
 function features(enabled: Partial<Record<BillingFeatureKey, boolean>>): BillingFeatures {
@@ -101,8 +104,8 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
     key: 'starter',
     name: 'Starter',
     purchaseType: 'subscription',
-    priceMonthly: env('STRIPE_PRICE_STARTER_MONTHLY'),
-    priceYearly: env('STRIPE_PRICE_STARTER_YEARLY'),
+    priceMonthly: env('STRIPE_PRICE_STARTER_MONTHLY', 'STRIPE_STARTER_MONTHLY_PRICE_ID'),
+    priceYearly: env('STRIPE_PRICE_STARTER_YEARLY', 'STRIPE_STARTER_YEARLY_PRICE_ID'),
     priceOneTime: null,
     amountMonthlyUsd: PRICING.starter.billing.monthly,
     amountYearlyUsd: PRICING.starter.billing.yearly,
@@ -121,8 +124,8 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
     key: 'alignment',
     name: 'Alignment',
     purchaseType: 'subscription',
-    priceMonthly: env('STRIPE_PRICE_ALIGNMENT_MONTHLY'),
-    priceYearly: env('STRIPE_PRICE_ALIGNMENT_YEARLY'),
+    priceMonthly: env('STRIPE_PRICE_ALIGNMENT_MONTHLY', 'STRIPE_ALIGNMENT_MONTHLY_PRICE_ID'),
+    priceYearly: env('STRIPE_PRICE_ALIGNMENT_YEARLY', 'STRIPE_ALIGNMENT_YEARLY_PRICE_ID'),
     priceOneTime: null,
     amountMonthlyUsd: PRICING.alignment.billing.monthly,
     amountYearlyUsd: PRICING.alignment.billing.yearly,
@@ -146,8 +149,8 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
     key: 'signal',
     name: 'Signal',
     purchaseType: 'subscription',
-    priceMonthly: env('STRIPE_PRICE_SIGNAL_MONTHLY'),
-    priceYearly: env('STRIPE_PRICE_SIGNAL_YEARLY'),
+    priceMonthly: env('STRIPE_PRICE_SIGNAL_MONTHLY', 'STRIPE_SIGNAL_MONTHLY_PRICE_ID'),
+    priceYearly: env('STRIPE_PRICE_SIGNAL_YEARLY', 'STRIPE_SIGNAL_YEARLY_PRICE_ID'),
     priceOneTime: null,
     amountMonthlyUsd: PRICING.signal.billing.monthly,
     amountYearlyUsd: PRICING.signal.billing.yearly,
@@ -176,8 +179,8 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
     key: 'agency',
     name: 'Agency (VaaS)',
     purchaseType: 'subscription',
-    priceMonthly: env('STRIPE_PRICE_AGENCY_MONTHLY'),
-    priceYearly: env('STRIPE_PRICE_AGENCY_YEARLY'),
+    priceMonthly: env('STRIPE_PRICE_AGENCY_MONTHLY', 'STRIPE_AGENCY_MONTHLY_PRICE_ID'),
+    priceYearly: env('STRIPE_PRICE_AGENCY_YEARLY', 'STRIPE_AGENCY_YEARLY_PRICE_ID'),
     priceOneTime: null,
     amountMonthlyUsd: PRICING.agency.billing.monthly,
     amountYearlyUsd: PRICING.agency.billing.yearly,
@@ -211,7 +214,7 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
     purchaseType: 'one_time',
     priceMonthly: null,
     priceYearly: null,
-    priceOneTime: env('STRIPE_PRICE_SCOREFIX_ONETIME'),
+    priceOneTime: env('STRIPE_PRICE_SCOREFIX_ONETIME', 'STRIPE_SCOREFIX_PRICE_ID'),
     amountMonthlyUsd: 0,
     amountYearlyUsd: 0,
     amountOneTimeUsd: PRICING.scorefix.billing.monthly,

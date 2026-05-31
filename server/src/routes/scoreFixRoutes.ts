@@ -12,15 +12,18 @@
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { authRequired, requireScoreFixTier } from '../middleware/authRequired.js';
+import { authRequired } from '../middleware/authRequired.js';
 import { LEDGER_WATCH_CONFIG, getJobById } from '../services/autoScoreFixService.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import { pool } from '../services/postgresql.js';
 import { sanitizeStrictInput as sanitizeInput } from '../utils/sanitize.js';
 
 const router = Router();
 
-// All scorefix action routes require auth + scorefix tier
-router.use(authRequired, requireScoreFixTier);
+// All Score Fix action routes require auth, workspace context, and an active
+// Score Fix one-time entitlement (or an explicit GitHub PR generation grant).
+router.use(authRequired, workspaceRequired, requireAnyBillingFeature(['githubAutofixPr', 'githubPrGeneration']));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /api/scorefix/run

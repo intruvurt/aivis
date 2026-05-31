@@ -69,11 +69,15 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
       return next();
     }
 
-    return res.status(403).json({
-      error: 'Monthly scan limit reached',
-      code: 'USAGE_LIMIT_REACHED',
+    const resetAt = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString();
+    return res.status(402).json({
+      error: 'Audit quota exceeded',
+      code: 'QUOTA_EXCEEDED',
       limit: monthlyLimit,
-      current: currentUsage,
+      used: currentUsage,
+      resetAt,
+      requiredPlan: normalizedTier === 'observer' ? 'starter' : normalizedTier === 'starter' ? 'alignment' : 'signal',
+      upgradeUrl: `/pricing?tier=${normalizedTier === 'observer' ? 'starter' : normalizedTier === 'starter' ? 'alignment' : 'signal'}#plans`,
       tier: normalizedTier,
       pack_credits_available: 0,
     });

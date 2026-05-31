@@ -151,6 +151,7 @@ import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
+import { billingUsageGate, consumeBillingAuditUsage } from "./middleware/billingEntitlementGate.js";
 import { enforceApiProtection } from "./middleware/apiProtection.js";
 import { csrfSessionGuard } from "./middleware/csrfGuard.js";
 import { executionSupervisorGuard } from "./middleware/executionSupervisorGuard.js";
@@ -6679,6 +6680,8 @@ app.post(
   "/api/seo/audit/onpage",
   authRequired,
   heavyActionLimiter,
+  billingUsageGate,
+  consumeBillingAuditUsage,
   usageGate,
   incrementUsage,
   async (req: Request, res: Response) => {
@@ -7102,6 +7105,8 @@ app.post(
   workspaceRequired,
   requireWorkspacePermission("audit:run"),
   heavyActionLimiter,
+  billingUsageGate,
+  consumeBillingAuditUsage,
   usageGate,
   incrementUsage,
   async (req: Request, res: Response) => {

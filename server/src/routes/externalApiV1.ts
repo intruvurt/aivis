@@ -21,6 +21,7 @@ import {
   trackCitationVelocity,
 } from '../services/visibilityCompilerService.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
+import { assertFeature, getWorkspaceEntitlements } from '../services/entitlements.js';
 
 const router = Router();
 
@@ -78,25 +79,30 @@ async function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: 'Invalid or expired OAuth token', code: 'INVALID_OAUTH_TOKEN' });
     }
 
-    const { rows: userRows } = await pool.query(`SELECT tier FROM users WHERE id = $1`, [rows[0].user_id]);
-    const tier = uiTierFromCanonical((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier);
-    if (!TIER_LIMITS[tier]?.hasApiAccess) {
-      return res.status(403).json({ error: 'API access is not available for the current plan tier', code: 'FEATURE_LOCKED' });
-    }
-
     const scopes: string[] = typeof rows[0].scopes === 'string' ? JSON.parse(rows[0].scopes) : rows[0].scopes;
     (req as any).apiUserId = rows[0].user_id;
     (req as any).apiScopes = scopes;
-    (req as any).apiTier = tier;
 
-    // Resolve default workspace for the OAuth user
+    // Resolve default workspace for the OAuth user, then enforce canonical
+    // workspace entitlements instead of trusting the user.tier cache.
     const { rows: wsRows } = await pool.query(
       `SELECT w.id FROM workspaces w
        JOIN workspace_members wm ON wm.workspace_id = w.id
        WHERE wm.user_id = $1 AND w.is_default = TRUE LIMIT 1`,
       [rows[0].user_id],
     );
-    (req as any).apiWorkspaceId = wsRows[0]?.id;
+    const workspaceId = wsRows[0]?.id ? String(wsRows[0].id) : '';
+    if (!workspaceId) {
+      return res.status(403).json({ error: 'Workspace context required for API access', code: 'FEATURE_LOCKED' });
+    }
+    try {
+      await assertFeature(workspaceId, 'apiAccess');
+      const entitlements = await getWorkspaceEntitlements(workspaceId);
+      (req as any).apiTier = entitlements.planKey;
+    } catch {
+      return res.status(403).json({ error: 'API access is not available for the current plan tier', code: 'FEATURE_LOCKED' });
+    }
+    (req as any).apiWorkspaceId = workspaceId;
     return next();
   }
 

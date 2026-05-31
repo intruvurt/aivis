@@ -330,16 +330,19 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
 
     // Check if the effective price ID is configured for requested billing period
     const checkoutMode = String(tierConfig.mode || '').toLowerCase();
-    const effectivePriceId = checkoutMode === 'payment'
+    const isOneTimeCheckout = checkoutMode === 'payment' || checkoutMode === 'one_time';
+    const effectivePriceId = isOneTimeCheckout
       ? tierConfig.priceId
       : normalizedBillingPeriod === 'yearly'
         ? (tierConfig.yearlyPriceId || tierConfig.priceId)
         : tierConfig.priceId;
 
     if (!effectivePriceId || !/^price_[A-Za-z0-9]{14,}$/.test(effectivePriceId)) {
-      const envVarHint = normalizedBillingPeriod === 'yearly'
-        ? `STRIPE_${tier.toUpperCase()}_YEARLY_PRICE_ID / STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`
-        : `STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`;
+      const envVarHint = isOneTimeCheckout
+        ? `STRIPE_${tier.toUpperCase()}_PRICE_ID`
+        : normalizedBillingPeriod === 'yearly'
+          ? `STRIPE_${tier.toUpperCase()}_YEARLY_PRICE_ID / STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`
+          : `STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`;
       console.error(`[Stripe Checkout] Missing or invalid price ID for ${tier} (${normalizedBillingPeriod}). Set env var: ${envVarHint}`);
       return res.status(503).json({
         success: false,
@@ -374,7 +377,7 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
     const session = await stripe.checkout.sessions.create(checkoutOptions);
 
     // Calculate total amount for the payment record
-    const isOneTimeTier = String(tierConfig.mode || '').toLowerCase() === 'payment';
+    const isOneTimeTier = ['payment', 'one_time'].includes(String(tierConfig.mode || '').toLowerCase());
     let totalAmountCents = isOneTimeTier
       ? tierConfig.amountCents
       : billingPeriod === 'yearly' && tierConfig.yearlyAmountCents

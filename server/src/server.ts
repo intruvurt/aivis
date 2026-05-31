@@ -19940,20 +19940,77 @@ app.post("/api/admin/set-tier", adminLimiter, async (req, res) => {
   if (!email || !tier)
     return res.status(400).json({ error: "email and tier required" });
 
+  const normalizedEmail = String(email).toLowerCase().trim();
+  const normalizedTier = String(tier).toLowerCase().trim();
   const validTiers = ["observer", "starter", "alignment", "signal", "agency", "scorefix"];
-  if (!validTiers.includes(tier))
+  if (!validTiers.includes(normalizedTier))
     return res
       .status(400)
       .json({ error: `tier must be one of: ${validTiers.join(", ")}` });
 
   try {
-    const result = await getPool().query(
-      `UPDATE users SET tier = $1, updated_at = NOW() WHERE email = $2 RETURNING id, email, tier`,
-      [tier, email.toLowerCase().trim()],
+    const pool = getPool();
+    const userResult = await pool.query(
+      `SELECT id, email, tier, trial_ends_at
+         FROM users
+        WHERE LOWER(email) = $1
+        LIMIT 1`,
+      [normalizedEmail],
     );
-    if (result.rowCount === 0)
-      return res.status(404).json({ error: "User not found" });
-    console.log(`[Admin] Set tier for ${email} → ${tier}`);
+    const user = userResult.rows[0];
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const recurringPaidTiers = ["starter", "alignment", "signal", "agency"];
+    const allowlist = getAllowlistedElevatedEmails();
+    const isAllowlisted = allowlist.has(String(user.email || "").toLowerCase());
+    const hasActiveTrial = user.trial_ends_at && new Date(user.trial_ends_at) > new Date();
+
+    if (recurringPaidTiers.includes(normalizedTier) && !isAllowlisted && !hasActiveTrial) {
+      const billingEvidence = await pool.query(
+        `WITH active_billing AS (
+            SELECT s.user_id
+              FROM subscriptions s
+             WHERE s.status IN ('active', 'trialing', 'past_due')
+               AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
+            UNION
+            SELECT p.user_id
+              FROM payments p
+             WHERE p.stripe_subscription_id IS NOT NULL
+               AND COALESCE(p.subscription_status, p.status) IN ('active', 'trialing', 'past_due', 'completed')
+               AND (p.current_period_end IS NULL OR p.current_period_end > NOW())
+            UNION
+            SELECT u_sub.id AS user_id
+              FROM users u_sub
+             WHERE NULLIF(BTRIM(u_sub.stripe_subscription_id), '') IS NOT NULL
+               AND NOT EXISTS (
+                 SELECT 1 FROM subscriptions s_terminal
+                  WHERE s_terminal.stripe_subscription_id = u_sub.stripe_subscription_id
+                    AND s_terminal.status IN ('canceled', 'cancelled', 'unpaid', 'incomplete_expired')
+               )
+               AND NOT EXISTS (
+                 SELECT 1 FROM payments p_terminal
+                  WHERE p_terminal.stripe_subscription_id = u_sub.stripe_subscription_id
+                    AND COALESCE(p_terminal.subscription_status, p_terminal.status) IN ('canceled', 'cancelled', 'failed', 'unpaid', 'incomplete_expired')
+               )
+          )
+          SELECT EXISTS (SELECT 1 FROM active_billing b WHERE b.user_id = $1) AS has_billing`,
+        [user.id],
+      );
+
+      if (billingEvidence.rows[0]?.has_billing !== true) {
+        return res.status(409).json({
+          error: "Recurring paid tier changes require active Stripe billing evidence or an active platform trial.",
+          code: "billing_evidence_required",
+          allowedActions: ["set observer", "set scorefix", "add account to platform-owner allowlist", "complete Stripe checkout"],
+        });
+      }
+    }
+
+    const result = await pool.query(
+      `UPDATE users SET tier = $1, updated_at = NOW() WHERE id = $2 RETURNING id, email, tier`,
+      [normalizedTier, user.id],
+    );
+    console.log(`[Admin] Set tier for ${normalizedEmail} → ${normalizedTier}`);
     return res.json({ success: true, user: result.rows[0] });
   } catch (e: any) {
     console.error("[Admin] Set-tier failed:", e);

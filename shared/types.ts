@@ -233,7 +233,7 @@ export const CLIENT_TIER_LIMITS: Readonly<Record<UiTier, TierLimitView>> = {
   alignment: { label: 'Alignment', auditsPerMonth: 100, reports: 100, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'guided' },
   signal: { label: 'Signal', auditsPerMonth: 400, reports: 400, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
   agency: { label: 'Agency', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
-  scorefix: { label: 'ScoreFix', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
+  scorefix: { label: 'ScoreFix', auditsPerMonth: 1, reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
 };
 
 export function getClientTierLimits(tier: CanonicalTier | LegacyTier | string | null | undefined): TierLimitView {
@@ -340,7 +340,7 @@ export const PRICING = {
     credits: 250,
     /** Output range (code lines) varies by issue complexity — internal only */
     output: { low: 1000, medium: 700, high: 400 },
-    limits: { scans: 250, competitors: 10, citations: 250 },
+    limits: { scans: 1, competitors: 0, citations: 0 },
   },
 } as const;
 

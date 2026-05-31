@@ -158,7 +158,7 @@ export function getPool(): Pool {
         ca: [caCert],
       };
     } else if (IS_PRODUCTION) {
-      console.warn(
+      console.info(
         "[DB SSL] No CA certificate provided; connecting with ssl rejectUnauthorized=false (Supabase PgBouncer)",
       );
       poolConfig.ssl = { rejectUnauthorized: false };
@@ -3365,7 +3365,7 @@ export async function runMigrations(): Promise<void> {
           );
           console.log('[DB] Apache AGE enabled (openCypher graph available)');
         } catch (ageErr: any) {
-          console.warn(
+          console.info(
             `[DB] Apache AGE unavailable — using relational graph_* tables (openCypher disabled): ${String(ageErr?.message || ageErr).slice(0, 120)}`,
           );
         }
@@ -4072,6 +4072,17 @@ export async function runMigrations(): Promise<void> {
       _q(
         `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
       );
+
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_price_id TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_key TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_interval TEXT`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE`);
+      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS trial_end TIMESTAMPTZ`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_subscriptions_workspace_status ON subscriptions(workspace_id, status, updated_at DESC)`);
+
       _q(`
       CREATE TABLE IF NOT EXISTS usage (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

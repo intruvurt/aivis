@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthStore } from '../stores/authStore';
 import { landingSchema } from '../seo/schemaRegistry';
+import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '../../../shared/types';
 
 /* ─────────────────────────────────────────────
    DATA
@@ -172,14 +173,25 @@ const FAQS = [
   },
 ];
 
-const PRICING = [
+const PRICING_CARDS: Array<{
+  name: string;
+  price: string;
+  period: string;
+  featured: boolean;
+  desc: string;
+  feats: string[];
+  misses: string[];
+  cta: string;
+  plan: CanonicalTier;
+  ghost: boolean;
+}> = [
   {
     name: 'Observer',
-    price: '0',
+    price: String(CANONICAL_PRICING.observer.billing.monthly),
     period: '/mo',
     featured: false,
     desc: 'Full dimension scoring with no card required. The clearest free tier in AI citation tooling.',
-    feats: ['3 audits per month', 'All 7 dimension scores', 'Composite CITE LEDGER score'],
+    feats: [`${CANONICAL_PRICING.observer.limits.scans} audits per month`, 'All 7 dimension scores', 'Composite CITE LEDGER score'],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
     cta: 'Start Free — No Card',
     plan: 'observer',
@@ -187,12 +199,12 @@ const PRICING = [
   },
   {
     name: 'Starter',
-    price: '15',
+    price: String(CANONICAL_PRICING.starter.billing.monthly),
     period: '/mo',
     featured: false,
     desc: 'For founders and solo operators who need the evidence behind the score, not just the number.',
     feats: [
-      '30 audits per month',
+      `${CANONICAL_PRICING.starter.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
       'Priority-ranked findings',
       'Fix recommendations',
@@ -204,12 +216,12 @@ const PRICING = [
   },
   {
     name: 'Alignment',
-    price: '49',
+    price: String(CANONICAL_PRICING.alignment.billing.monthly),
     period: '/mo',
     featured: true,
     desc: "For teams that need to see what competitors are doing right — and what you're doing wrong.",
     feats: [
-      '100 audits per month',
+      `${CANONICAL_PRICING.alignment.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
       'Competitor retrieval analysis',
       'Historical score tracking',
@@ -222,12 +234,12 @@ const PRICING = [
   },
   {
     name: 'Signal',
-    price: '149',
+    price: String(CANONICAL_PRICING.signal.billing.monthly),
     period: '/mo',
     featured: false,
     desc: "Multi-model Triple-Check consensus. For agencies who can't afford single-model opinions.",
     feats: [
-      '400 audits per month',
+      `${CANONICAL_PRICING.signal.limits.scans} audits per month`,
       'Full Triple-Check (3 models)',
       'Multi-model consensus',
       'White-label reports',
@@ -240,17 +252,17 @@ const PRICING = [
   },
   {
     name: 'Score Fix',
-    price: '299',
+    price: String(CANONICAL_PRICING.scorefix.billing.monthly),
     period: ' one-time',
     featured: false,
     desc: 'Full remediation. Evidence-backed fixes built and shipped to your GitHub repo.',
     feats: [
       'Single-URL deep audit',
       'Full Triple-Check pipeline',
-      'GitHub Autofix PR',
-      'Schema patch files',
-      'Priority support',
-      '30-day re-audit included',
+      `${CANONICAL_PRICING.scorefix.credits} repair credits`,
+      'Evidence-linked GitHub PRs',
+      'Batch remediation workflows',
+      'Continuous ledger repair',
     ],
     misses: [],
     cta: 'Get Score Fix',
@@ -277,6 +289,17 @@ export default function Landing() {
   const [dimAnim, setDimAnim] = useState<boolean[]>(DIMS.map(() => false));
   const [fiVis, setFiVis] = useState<Record<string, boolean>>({});
   const scoreStarted = useRef(false);
+
+  const pricingCtaHref = (plan: CanonicalTier) => {
+    if (plan === 'observer') {
+      return token ? '/app/scan' : '/auth?mode=signup&redirect=%2Fapp%2Fscan';
+    }
+
+    const pricingIntent = `/pricing?tier=${encodeURIComponent(plan)}&confirm=1`;
+    return token
+      ? pricingIntent
+      : `/auth?mode=signup&redirect=${encodeURIComponent(pricingIntent)}`;
+  };
 
   usePageMeta({
     title: 'AI Citation Readiness Audit — CITE LEDGER',
@@ -1311,8 +1334,8 @@ export default function Landing() {
 
           <div className="triple-note">
             Full three-stage Triple-Check is available on{' '}
-            <Link to="/pricing">Signal ($149/mo)</Link> and{' '}
-            <Link to="/pricing">Score Fix ($299 one-time)</Link> tiers. Single-stage audits are
+            <Link to="/pricing">Signal (${CANONICAL_PRICING.signal.billing.monthly}/mo)</Link> and{' '}
+            <Link to="/pricing">Score Fix (${CANONICAL_PRICING.scorefix.billing.monthly} one-time)</Link> tiers. Single-stage audits are
             available free. <Link to="/triple-check-methodology">Read the full protocol →</Link>
           </div>
         </div>
@@ -1343,7 +1366,7 @@ export default function Landing() {
           </p>
 
           <div className="pricing-grid">
-            {PRICING.map((p) => (
+            {PRICING_CARDS.map((p) => (
               <div key={p.name} className={`pc${p.featured ? ' pc-feat' : ''}`}>
                 {p.featured && <div className="p-badge">Most Popular</div>}
                 <div className="p-name">{p.name}</div>
@@ -1366,13 +1389,13 @@ export default function Landing() {
                   ))}
                 </ul>
                 <Link
-                  to={`/auth?mode=signup&plan=${encodeURIComponent(p.plan)}`}
+                  to={pricingCtaHref(p.plan)}
                   className={`p-cta ${p.ghost ? 'p-cta-g' : 'p-cta-p'}`}
                 >
                   {p.cta}
                 </Link>
                 {p.plan === 'alignment' && (
-                  <p className="p-trial-note">14 days free · then $49/mo · cancel anytime</p>
+                  <p className="p-trial-note">14 days free · then ${CANONICAL_PRICING.alignment.billing.monthly}/mo · cancel anytime</p>
                 )}
               </div>
             ))}

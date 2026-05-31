@@ -2110,9 +2110,9 @@ const AnalyzePage: React.FC = () => {
   const canRerun = rerunUrl.trim().length > 0 && validateUrl(rerunUrl);
 
   return (
-    <div className="space-y-4 text-[color:var(--text)]">
+    <div className="min-h-full space-y-3 pb-2 text-[color:var(--text)] sm:space-y-4">
       {/* ── Top bar: URL + Results|Replay tab switch + actions ── */}
-      <div className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
+      <div className="hidden rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] px-4 py-3 shadow-[0_16px_32px_rgba(0,0,0,0.22)] sm:block">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {/* Audited URL */}
           <div className="min-w-0">

@@ -68,8 +68,8 @@ const TIER_META: Record<
     headline: 'Scale operations layer.',
     body: 'Full platform access at scale. Team operations, advanced reporting, and volume capacity for client-facing workflows.',
     unlocks: [
-      '500 audits per month',
-      'Unlimited team seats',
+      '1000 audits per month',
+      'Up to 30 team seats',
       'White-label client reports',
       'Priority support & SLA',
     ],

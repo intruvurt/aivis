@@ -1,4 +1,5 @@
 import type { CanonicalTier } from '../../../shared/types';
+import { PRICING } from '../../../shared/types';
 
 export type AiVisTier = CanonicalTier;
 export type AiVISTier = AiVisTier;
@@ -18,9 +19,9 @@ export type TierLimitView = {
 export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   observer: {
     label: 'Observer',
-    auditsPerMonth: 3,
+    auditsPerMonth: PRICING.observer.limits.scans,
     pagesPerScan: 2,
-    competitors: 0,
+    competitors: PRICING.observer.limits.competitors,
     reports: 1,
     scoreHistory: false,
     publicShareReports: true,
@@ -29,9 +30,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   starter: {
     label: 'Starter',
-    auditsPerMonth: 15,
+    auditsPerMonth: PRICING.starter.limits.scans,
     pagesPerScan: 8,
-    competitors: 0,
+    competitors: PRICING.starter.limits.competitors,
     reports: 5,
     scoreHistory: true,
     publicShareReports: true,
@@ -40,9 +41,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   alignment: {
     label: 'Alignment',
-    auditsPerMonth: 60,
+    auditsPerMonth: PRICING.alignment.limits.scans,
     pagesPerScan: 35,
-    competitors: 1,
+    competitors: PRICING.alignment.limits.competitors,
     reports: 15,
     scoreHistory: true,
     publicShareReports: true,
@@ -51,9 +52,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   signal: {
     label: 'Signal',
-    auditsPerMonth: 200,
+    auditsPerMonth: PRICING.signal.limits.scans,
     pagesPerScan: 100,
-    competitors: 10,
+    competitors: PRICING.signal.limits.competitors,
     reports: 40,
     scoreHistory: true,
     publicShareReports: true,
@@ -62,9 +63,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   agency: {
     label: 'Agency',
-    auditsPerMonth: 1000,
+    auditsPerMonth: PRICING.agency.limits.scans,
     pagesPerScan: 200,
-    competitors: 50,
+    competitors: PRICING.agency.limits.competitors,
     reports: 'custom',
     scoreHistory: true,
     publicShareReports: true,
@@ -73,9 +74,9 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
   scorefix: {
     label: 'ScoreFix',
-    auditsPerMonth: 250,
+    auditsPerMonth: PRICING.scorefix.limits.scans,
     pagesPerScan: 220,
-    competitors: 10,
+    competitors: PRICING.scorefix.limits.competitors,
     reports: 'custom',
     scoreHistory: true,
     publicShareReports: true,

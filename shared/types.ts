@@ -311,17 +311,17 @@ export const PRICING = {
   starter: {
     name: 'Starter',
     billing: { monthly: 15, yearly: 140, yearlyDiscount: 0.10 },
-    limits: { scans: 15, competitors: 0, citations: 5 },
+    limits: { scans: 30, competitors: 0, citations: 5 },
   },
   alignment: {
     name: 'Alignment',
     billing: { monthly: 49, yearly: 348, yearlyDiscount: 0.10 },
-    limits: { scans: 60, competitors: 1, citations: 50 },
+    limits: { scans: 100, competitors: 1, citations: 50 },
   },
   signal: {
     name: 'Signal',
     billing: { monthly: 149, yearly: 1348, yearlyDiscount: 0.10 },
-    limits: { scans: 200, competitors: 10, citations: 250 },
+    limits: { scans: 400, competitors: 10, citations: 250 },
   },
   agency: {
     name: 'Agency (VaaS)',

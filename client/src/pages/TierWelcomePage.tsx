@@ -145,9 +145,9 @@ const TIER_WELCOME: Record<string, TierWelcomeConfig> = {
     badgeColor: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
     headline: 'Full-scale operations unlocked.',
     subline:
-      '500 audits per month, white-label reporting, and priority support are now active for your team.',
+      '1000 audits per month, white-label reporting, and priority support are now active for your team.',
     unlocks: [
-      { icon: Zap, label: '500 audits per month', detail: 'Scale across client portfolios' },
+      { icon: Zap, label: '1000 audits per month', detail: 'Scale across client portfolios' },
       { icon: Shield, label: 'White-label reports', detail: 'Send branded reports to clients' },
       { icon: BarChart2, label: 'Team management', detail: 'Unlimited team seats' },
       { icon: Check, label: 'Priority support', detail: 'Dedicated response SLA' },

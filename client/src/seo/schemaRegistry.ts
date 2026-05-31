@@ -186,19 +186,19 @@ export const landingSchema = {
           '@type': 'ListItem',
           position: 2,
           url: 'https://aivis.biz/pricing#starter',
-          name: 'Starter – 15 audits/month',
+          name: 'Starter – 30 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 3,
           url: 'https://aivis.biz/pricing#alignment',
-          name: 'Alignment (Core) – 60 audits/month',
+          name: 'Alignment (Core) – 100 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 4,
           url: 'https://aivis.biz/pricing#signal',
-          name: 'Signal (Pro) – 200 audits/month',
+          name: 'Signal (Pro) – 400 audits/month',
         },
         {
           '@type': 'ListItem',
@@ -239,7 +239,7 @@ export const landingSchema = {
           price: '15',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '15 audits/month with all recommendations and PDF exports',
+          description: '30 audits/month with all recommendations and PDF exports',
         },
         {
           '@type': 'Offer',
@@ -247,7 +247,7 @@ export const landingSchema = {
           price: '49',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '60 audits/month with competitor tracking and citation workflows',
+          description: '100 audits/month with competitor tracking and citation workflows',
         },
         {
           '@type': 'Offer',
@@ -255,7 +255,7 @@ export const landingSchema = {
           price: '149',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '200 audits/month with triple-check AI and citation testing',
+          description: '400 audits/month with triple-check AI and citation testing',
         },
         {
           '@type': 'Offer',

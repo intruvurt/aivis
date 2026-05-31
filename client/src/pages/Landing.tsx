@@ -163,7 +163,7 @@ const FAQS = [
   },
   {
     q: 'Is the free tier genuinely useful, or just a teaser?',
-    a: 'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades — so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. One audit per month, no credit card.',
+    a: 'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades — so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
   },
   {
     q: "My sitemap isn't showing correctly in GSC or Bing. Can AiVIS help?",
@@ -178,7 +178,7 @@ const PRICING = [
     period: '/mo',
     featured: false,
     desc: 'Full dimension scoring with no card required. The clearest free tier in AI citation tooling.',
-    feats: ['1 audit per month', 'All 7 dimension scores', 'Composite CITE LEDGER score'],
+    feats: ['3 audits per month', 'All 7 dimension scores', 'Composite CITE LEDGER score'],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
     cta: 'Start Free — No Card',
     plan: 'observer',
@@ -191,7 +191,7 @@ const PRICING = [
     featured: false,
     desc: 'For founders and solo operators who need the evidence behind the score, not just the number.',
     feats: [
-      '5 audits per month',
+      '30 audits per month',
       'Full BRAG evidence IDs',
       'Priority-ranked findings',
       'Fix recommendations',
@@ -208,7 +208,7 @@ const PRICING = [
     featured: true,
     desc: "For teams that need to see what competitors are doing right — and what you're doing wrong.",
     feats: [
-      '20 audits per month',
+      '100 audits per month',
       'Full BRAG evidence IDs',
       'Competitor retrieval analysis',
       'Historical score tracking',
@@ -226,7 +226,7 @@ const PRICING = [
     featured: false,
     desc: "Multi-model Triple-Check consensus. For agencies who can't afford single-model opinions.",
     feats: [
-      'Unlimited audits',
+      '400 audits per month',
       'Full Triple-Check (3 models)',
       'Multi-model consensus',
       'White-label reports',

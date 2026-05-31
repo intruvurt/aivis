@@ -21,6 +21,7 @@ import { useAuthStore } from '../stores/authStore';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import { API_URL } from '../config';
 import { apiFetch } from '../utils/api';
+import ImageGenerator from './ImageGenerator';
 
 interface DocumentGeneratorProps {
   result: AnalysisResponse;
@@ -1088,6 +1089,10 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
         Download your analysis report in your preferred format for compliance, documentation, or
         stakeholder sharing.
       </p>
+
+      <div className="mb-6">
+        <ImageGenerator />
+      </div>
 
       {branding && (user?.tier === 'signal' || user?.tier === 'scorefix') && (
         <p className="-mt-3 mb-6 text-xs text-amber-200/85">

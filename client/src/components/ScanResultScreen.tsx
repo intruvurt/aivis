@@ -3628,6 +3628,18 @@ export default function ScanResultScreen({
             JSON
           </button>
 
+          {/* Evidence Graph — every entity resolves to its cite receipt */}
+          {(auditId || result.audit_id) && (
+            <Link
+              to={`/app/graph/${encodeURIComponent(String(auditId || result.audit_id))}`}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-violet-200/80 border border-violet-400/25 hover:border-violet-400/45 hover:text-violet-100 transition-all"
+              title="View the evidence-bound knowledge graph for this audit"
+            >
+              <Share2 className="h-4 w-4 rotate-90" />
+              Evidence Graph
+            </Link>
+          )}
+
           {/* Upgrade CTA — shown when below alignment */}
           {!atLeast(tier, 'alignment') && (
             <MotionLink

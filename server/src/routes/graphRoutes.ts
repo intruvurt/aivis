@@ -26,6 +26,7 @@ import {
   getConflictsForScan,
   getSubjectResolution,
 } from '../services/knowledgeGraphRepository.js';
+import { getPool, dbConfigured } from '../services/postgresql.js';
 
 const router = Router();
 
@@ -351,6 +352,107 @@ router.get(
       const msg = err instanceof Error ? err.message : 'Resolution fetch failed';
       console.error('[graphRoutes] GET subject-resolution failed:', msg);
       res.status(500).json({ error: 'Failed to fetch subject resolution' });
+    }
+  },
+);
+
+/**
+ * GET /api/graph/audit/:auditId
+ *
+ * The evidence-bound GraphRAG provenance graph for one audit: every extracted
+ * entity node + relationship edge, each resolved to its citation_ledger receipt
+ * (evidence_hash + raw_evidence + extracted_signal). This is the user-facing
+ * payoff of the Cite Ledger. Ownership-gated. Returns an empty graph (never mock
+ * data) when the indexer has not run for the audit.
+ */
+router.get(
+  '/audit/:auditId',
+  authRequired,
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const auditId = String((req.params as { auditId: string }).auditId || '').trim();
+      const userId = String((req as any).user?.id || '');
+      if (!auditId) {
+        res.status(400).json({ success: false, error: 'auditId required' });
+        return;
+      }
+      if (!dbConfigured) {
+        res.json({ success: true, data: { auditId, nodes: [], edges: [], summary: { nodeCount: 0, edgeCount: 0, citeCount: 0, typeCounts: {}, indexed: false } } });
+        return;
+      }
+
+      const pool = getPool();
+      const owns = await pool.query(
+        `SELECT 1 FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+        [auditId, userId],
+      );
+      if (!owns.rows[0]) {
+        res.status(404).json({ success: false, error: 'Audit not found' });
+        return;
+      }
+
+      const { rows: nodeRows } = await pool.query(
+        `SELECT gn.id::text AS id, gn.node_type, gn.label, gn.properties,
+                cl.id::text AS cite_id, cl.source_type, cl.raw_evidence,
+                cl.extracted_signal, cl.evidence_hash AS cite_hash
+           FROM graph_nodes gn
+           JOIN citation_ledger cl ON cl.id = gn.cite_ledger_id
+           JOIN scan_runs sr ON sr.id = cl.scan_id
+          WHERE sr.audit_id = $1 OR sr.id = $1
+          ORDER BY gn.node_type, gn.label
+          LIMIT 500`,
+        [auditId],
+      ).catch(() => ({ rows: [] as any[] }));
+
+      const { rows: edgeRows } = await pool.query(
+        `SELECT ge.source_node_id::text AS source, ge.target_node_id::text AS target,
+                ge.edge_type, ge.weight, ge.evidence_hash
+           FROM graph_edges ge
+           JOIN citation_ledger cl ON cl.id = ge.cite_ledger_id
+           JOIN scan_runs sr ON sr.id = cl.scan_id
+          WHERE sr.audit_id = $1 OR sr.id = $1
+          LIMIT 1000`,
+        [auditId],
+      ).catch(() => ({ rows: [] as any[] }));
+
+      const nodes = (nodeRows as any[]).map((r) => ({
+        id: r.id,
+        type: String(r.node_type),
+        label: String(r.label),
+        properties: r.properties || {},
+        cite: {
+          id: r.cite_id,
+          source_type: r.source_type,
+          evidence_hash: r.cite_hash,
+          raw_evidence: String(r.raw_evidence || '').slice(0, 600),
+          extracted_signal: r.extracted_signal ?? null,
+        },
+      }));
+      const edges = (edgeRows as any[]).map((r) => ({
+        source: String(r.source),
+        target: String(r.target),
+        type: String(r.edge_type),
+        weight: Number(r.weight || 1),
+        evidence_hash: r.evidence_hash || null,
+      }));
+
+      const typeCounts: Record<string, number> = {};
+      for (const n of nodes) typeCounts[n.type] = (typeCounts[n.type] || 0) + 1;
+      const citeCount = new Set(nodes.map((n) => n.cite.id)).size;
+
+      res.json({
+        success: true,
+        data: {
+          auditId,
+          nodes,
+          edges,
+          summary: { nodeCount: nodes.length, edgeCount: edges.length, citeCount, typeCounts, indexed: nodes.length > 0 },
+        },
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Graph fetch failed';
+      console.error('[graphRoutes] GET audit provenance failed:', msg);
+      res.status(500).json({ success: false, error: 'Failed to load provenance graph' });
     }
   },
 );

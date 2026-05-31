@@ -37,6 +37,7 @@ const CompetitorsPage = React.lazy(() => import('./views/CompetitorsPage'));
 const NicheDiscoveryPage = React.lazy(() => import('./views/NicheDiscoveryPage'));
 const CitationsPage = React.lazy(() => import('./views/CitationsPage'));
 const ReportsPage = React.lazy(() => import('./views/ReportsPage'));
+const GraphProvenancePage = React.lazy(() => import('./pages/GraphProvenancePage'));
 const GuidePage = React.lazy(() => import('./views/GuidePage'));
 const ReverseEngineerPage = React.lazy(() => import('./views/ReverseEngineerPage'));
 const PromptIntelligencePage = React.lazy(() => import('./views/PromptIntelligencePage'));
@@ -831,6 +832,7 @@ export default function App() {
             <Route path="niche-discovery" element={<NicheDiscoveryPage />} />
             <Route path="citations" element={<CitationsPage />} />
             <Route path="reports" element={<ReportsPage />} />
+            <Route path="graph/:auditId" element={<GraphProvenancePage />} />
             <Route path="reverse-engineer" element={<ReverseEngineerPage />} />
             <Route path="prompt-intelligence" element={<PromptIntelligencePage />} />
             <Route path="answer-presence" element={<AnswerPresencePage />} />

@@ -996,5 +996,45 @@ Return strict JSON only with this exact shape:
   }
 });
 
+/**
+ * POST /api/content/generate-image
+ * AI image generation via OpenRouter (FLUX.1 Schnell default). Alignment+ tier,
+ * usage-metered. Returns the image inline as a data URL.
+ * Body: { prompt: string, model?: string, purpose?: string }
+ */
+router.post(
+  '/generate-image',
+  authRequired,
+  requireTier('alignment'),
+  usageGate,
+  async (req: Request, res: Response) => {
+    try {
+      const prompt = sanitizeInput(String(req.body?.prompt || '')).slice(0, 1500);
+      if (!prompt || prompt.length < 3) {
+        return res.status(400).json({ success: false, error: 'A prompt of at least 3 characters is required.' });
+      }
+      const model = typeof req.body?.model === 'string' ? req.body.model.trim().slice(0, 80) : undefined;
+      const purpose = typeof req.body?.purpose === 'string' ? req.body.purpose.trim().slice(0, 40) : 'content_image';
+
+      const { generateImage } = await import('../services/imageGenerationService.js');
+      const result = await generateImage({
+        prompt,
+        model,
+        purpose,
+        userId: String((req as any).user?.id || '') || null,
+        orgId: (req as any).workspace?.id ? String((req as any).workspace.id) : null,
+      });
+
+      if (!result.success) {
+        return res.status(502).json({ success: false, error: result.error || 'Image generation failed', model: result.model });
+      }
+      return res.json({ success: true, data: { dataUrl: result.dataUrl, model: result.model } });
+    } catch (err: any) {
+      console.error('[ContentRoutes] generate-image failed:', err?.message || err);
+      return res.status(500).json({ success: false, error: 'Image generation failed' });
+    }
+  },
+);
+
 export default router;
 

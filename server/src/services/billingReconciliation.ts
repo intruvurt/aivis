@@ -4,7 +4,7 @@
  * AiVIS bills flat-rate subscriptions (not token-metered), so the reconciliation
  * is entitlement ↔ payment rather than usage-tokens ↔ invoice-lines:
  *
- *   - entitled_no_payment : workspace member on a recurring paid tier (starter/alignment/
+ *   - entitled_no_payment : real workspace member on a recurring paid tier (starter/alignment/
  *     signal/agency) with NO active Stripe subscription or active platform trial → revenue leakage.
  *   - paying_no_entitlement: active subscription but user.tier downgraded to
  *     observer → under-delivery / state drift.
@@ -89,6 +89,7 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
         SELECT u.id::text AS user_id, u.tier
           FROM users u
          WHERE u.tier = ANY($1)
+           AND COALESCE(u.is_test, FALSE) = FALSE
            AND NOT (LOWER(COALESCE(u.email, '')) = ANY($2::text[]))
            AND NOT (u.trial_ends_at IS NOT NULL AND u.trial_ends_at > NOW())
            AND NOT EXISTS (SELECT 1 FROM active_billing b WHERE b.user_id = u.id)`,
@@ -126,13 +127,17 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
         SELECT COUNT(DISTINCT b.user_id)::int AS c
           FROM active_billing b
           JOIN users u ON u.id = b.user_id
-         WHERE u.tier = 'observer'`,
+         WHERE u.tier = 'observer'
+           AND COALESCE(u.is_test, FALSE) = FALSE
+           AND NOT (LOWER(COALESCE(u.email, '')) = ANY($1::text[]))`,
+      [elevatedAllowlistEmails],
     );
 
     const totalRes = await pool.query(
       `SELECT COUNT(*)::int AS c
          FROM users
         WHERE tier = ANY($1)
+          AND COALESCE(is_test, FALSE) = FALSE
           AND NOT (LOWER(COALESCE(email, '')) = ANY($2::text[]))
           AND NOT (trial_ends_at IS NOT NULL AND trial_ends_at > NOW())`,
       [RECURRING_PAID_TIERS, elevatedAllowlistEmails],

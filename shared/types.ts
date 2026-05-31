@@ -223,11 +223,15 @@ export type TierLimitView = {
   remediation: 'none' | 'guided' | 'advanced' | 'done-with-you';
 };
 
+// auditsPerMonth/reports MUST equal PRICING[tier].limits.scans. PRICING is declared
+// later in this module (TDZ forbids referencing it here), so these literals are kept
+// in lockstep by hand and verified by the pricing-contract test. Do NOT put a price
+// (15/49/149) in auditsPerMonth — that was the prior drift bug (Signal showed 200/wrong).
 export const CLIENT_TIER_LIMITS: Readonly<Record<UiTier, TierLimitView>> = {
-  observer: { label: 'Observer', auditsPerMonth: 3, reports: 1, scoreHistory: false, publicShareReports: true, tamAgent: 'none', remediation: 'none' },
-  starter: { label: 'Starter', auditsPerMonth: 15, reports: 15, scoreHistory: true, publicShareReports: true, tamAgent: 'basic', remediation: 'guided' },
-  alignment: { label: 'Alignment', auditsPerMonth: 60, reports: 60, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'guided' },
-  signal: { label: 'Signal', auditsPerMonth: 200, reports: 200, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
+  observer: { label: 'Observer', auditsPerMonth: 3, reports: 3, scoreHistory: false, publicShareReports: true, tamAgent: 'none', remediation: 'none' },
+  starter: { label: 'Starter', auditsPerMonth: 30, reports: 30, scoreHistory: true, publicShareReports: true, tamAgent: 'basic', remediation: 'guided' },
+  alignment: { label: 'Alignment', auditsPerMonth: 100, reports: 100, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'guided' },
+  signal: { label: 'Signal', auditsPerMonth: 400, reports: 400, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
   agency: { label: 'Agency', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
   scorefix: { label: 'ScoreFix', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
 };

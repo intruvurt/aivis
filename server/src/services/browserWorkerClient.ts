@@ -26,9 +26,17 @@ function getWorkerBaseUrl(): string {
   return raw.replace(/\/+$/, '');
 }
 
+function normalizeWorkerBaseUrl(baseUrl: string): string {
+  const trimmed = baseUrl.trim();
+  if (!trimmed) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 function buildCitableExtractEndpoint(baseUrl: string): string {
+  const normalizedBaseUrl = normalizeWorkerBaseUrl(baseUrl);
   try {
-    const parsed = new URL(baseUrl);
+    const parsed = new URL(normalizedBaseUrl);
     const path = parsed.pathname.replace(/\/+$/, '');
 
     // Already fully qualified to endpoint.
@@ -48,7 +56,7 @@ function buildCitableExtractEndpoint(baseUrl: string): string {
     return parsed.toString();
   } catch {
     // Fallback to legacy behavior if the configured base URL is malformed.
-    return `${baseUrl.replace(/\/+$/, '')}/api/citable-extract`;
+    return `${normalizeWorkerBaseUrl(baseUrl).replace(/\/+$/, '')}/api/citable-extract`;
   }
 }
 

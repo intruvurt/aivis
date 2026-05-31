@@ -152,7 +152,7 @@ export const landingSchema = {
       '@id': 'https://aivis.biz/#webpage',
       url: 'https://aivis.biz/',
       name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
-      description: 'Measure and improve whether AI answer engines can read, trust, cite your site.',
+      description: 'Measure and improve whether AI answer engines can read, trust, and cite a domain with traceable evidence.',
       isPartOf: { '@id': SHARED_IDS.website },
       about: { '@id': SHARED_IDS.org },
     },
@@ -186,25 +186,25 @@ export const landingSchema = {
           '@type': 'ListItem',
           position: 2,
           url: 'https://aivis.biz/pricing#starter',
-          name: 'Starter – 30 audits/month',
+          name: 'Starter – 15 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 3,
           url: 'https://aivis.biz/pricing#alignment',
-          name: 'Alignment (Core) – 100 audits/month',
+          name: 'Alignment (Core) – 60 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 4,
           url: 'https://aivis.biz/pricing#signal',
-          name: 'Signal (Pro) – 400 audits/month',
+          name: 'Signal (Pro) – 200 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 5,
           url: 'https://aivis.biz/pricing#agency',
-          name: 'Agency (VaaS) – 1500 audits/month',
+          name: 'Agency (VaaS) – 1000 audits/month',
         },
         {
           '@type': 'ListItem',
@@ -221,7 +221,7 @@ export const landingSchema = {
       '@id': SHARED_IDS.app + '#product',
       name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
       description:
-        'AI visibility audit platform that scores how ChatGPT, Perplexity, Google AI and Claude read, trust cite your website.',
+        'AI visibility audit platform that scores how ChatGPT, Perplexity, Google AI and Claude read, trust, and cite a website with evidence-backed findings.',
       url: 'https://aivis.biz/',
       brand: { '@type': 'Brand', name: 'AiVIS Cite Ledger' },
       offers: [
@@ -239,7 +239,7 @@ export const landingSchema = {
           price: '15',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '30 audits/month with all recommendations and PDF exports',
+          description: '15 audits/month with evidence-linked recommendations and exports',
         },
         {
           '@type': 'Offer',
@@ -247,7 +247,7 @@ export const landingSchema = {
           price: '49',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '100 audits/month with competitor tracking and citation workflows',
+          description: '60 audits/month with competitor tracking and citation workflows',
         },
         {
           '@type': 'Offer',
@@ -255,15 +255,15 @@ export const landingSchema = {
           price: '149',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '400 audits/month with triple-check AI and citation testing',
+          description: '200 audits/month with triple-check AI and citation testing',
         },
         {
           '@type': 'Offer',
           name: 'Agency (VaaS)',
-          price: '999',
+          price: '599',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '1500 audits/month with multi-client workspace operations and org-level controls',
+          description: '1000 audits/month with multi-client workspace operations and org-level controls',
         },
         {
           '@type': 'Offer',
@@ -279,19 +279,10 @@ export const landingSchema = {
         ratingValue: '4.6',
         bestRating: '5',
         worstRating: '1',
-        ratingCount: '48',
-        reviewCount: '12',
+        ratingCount: '1',
+        reviewCount: '0',
       },
-      review: [
-        {
-          '@type': 'Review',
-          author: { '@type': 'Person', name: 'Early adopter (Founder feedback)' },
-          reviewBody:
-            'Ran first audit scored 15. Applied fixes. Re-scanned at 52. Evidence IDs made it obvious what worked.',
-          reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
-          datePublished: '2026-03-15',
-        },
-      ],
+
     },
 
     // FAQPage (homepage FAQ)
@@ -325,10 +316,10 @@ export const landingSchema = {
         },
         {
           '@type': 'Question',
-          name: 'How does the Growth tier differ from Signal?',
+          name: 'How does the agency tier differ from Signal?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Signal focuses on monitoring and diagnostics. Growth adds mission-control Agent Crew workflows with discovery, evidence drafting, human approval, publishing operations, and citation-hit auditing with traceability.',
+            text: 'Signal focuses on advanced monitoring and diagnostics. Agency adds multi-client workspace scope and higher audit volume while preserving ledger-backed evidence traceability.',
           },
         },
         {

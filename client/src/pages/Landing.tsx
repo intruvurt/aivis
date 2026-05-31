@@ -1,7 +1,8 @@
-﻿import { useState, useEffect, useRef, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthStore } from '../stores/authStore';
+import { landingSchema } from '../seo/schemaRegistry';
 
 /* ─────────────────────────────────────────────
    DATA
@@ -283,6 +284,7 @@ export default function Landing() {
     description:
       'Paste any URL. AiVIS Cite Ledger scores citation readiness across ChatGPT, Perplexity, Claude, and Google AI — then shows the highest-impact fixes, backed by evidence you can trace.',
     path: location.pathname === '/landing' ? '/landing' : '/',
+    structuredData: landingSchema,
   });
 
   /* nav scroll */
@@ -761,15 +763,15 @@ export default function Landing() {
             </div>
 
             <h1 className="pg-h1">
-              See what AI systems
+              AiVIS Cite Ledger shows
               <br />
-              can understand, cite,
+              what AI can understand, cite,
               <br />
               <span className="ac-cyan ubar">and confuse about your brand.</span>
             </h1>
 
             <p className="hero-sub">
-              AiVIS audits your website, entity signals, source evidence, and content structure so you can find visibility gaps, improve citation readiness, and share clear reports your team or clients can understand.
+              AiVIS Cite Ledger audits website entity signals, source evidence, and content structure so a workspace member can find visibility gaps, improve citation readiness, and share clear reports backed by traceable evidence.
             </p>
 
             <form
@@ -877,6 +879,19 @@ export default function Landing() {
         </div>
       </header>
 
+      <section className="pg-sec" aria-labelledby="homepage-summary-h2">
+        <div className="pg-con">
+          <div className="pg-tag">TL;DR</div>
+          <h2 className="pg-h2" id="homepage-summary-h2">What does AiVIS Cite Ledger prove?</h2>
+          <p className="pg-sub">
+            AiVIS Cite Ledger proves whether a domain has citation-ready evidence for AI answer
+            engines. The scan flow extracts live page signals, records evidence IDs, separates
+            cited from uncited claims, and presents fixes only when findings trace back to the
+            ledger or registry.
+          </p>
+        </div>
+      </section>
+
       {/* ── WHO IT'S FOR ── */}
       <section className="pg-sec aud-sec" aria-label="Who AiVIS Cite Ledger is built for">
         <div className="pg-con">
@@ -884,14 +899,13 @@ export default function Landing() {
 
           {/* Answer-first statement */}
           <h2 className="aud-h2" style={{fontSize:'clamp(22px,3.2vw,38px)',fontWeight:700,lineHeight:1.18,maxWidth:780,margin:'0 auto',letterSpacing:'-.018em'}}>
-            If AI answer engines can&apos;t cite you,{' '}
-            <span className="ac">you don&apos;t exist</span>{' '}
+            If AI answer engines can&apos;t cite a brand,{' '}
+            <span className="ac">that brand has no answer-engine proof</span>{' '}
             to the next generation of search — regardless of your Google rank.
           </h2>
 
           <p className="aud-sub" style={{marginTop:18,maxWidth:620,fontSize:14}}>
-            AiVIS gives any team a deterministic audit of exactly which signals are blocking AI
-            citation — and a fix plan ranked by citation impact, not guesswork.
+            AiVIS gives any team a deterministic audit of which signals are blocking AI citation — and a fix plan ranked by citation impact, not guesswork.
           </p>
 
           {/* Enterprise SVG illustrations */}

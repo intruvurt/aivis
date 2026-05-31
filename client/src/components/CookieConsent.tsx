@@ -6,7 +6,30 @@ const KEY = 'cookie-consent';
 const COOKIE_NAME = 'aivis_cookie_consent';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+type GtagConsentValue = 'granted' | 'denied';
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+function updateGoogleAnalyticsConsent(value: GtagConsentValue) {
+  try {
+    if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+    window.gtag('consent', 'update', {
+      analytics_storage: value,
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+  } catch {
+    // Ignore analytics consent update failures.
+  }
+}
+
 function notifyConsentChange(value: string | null) {
+  updateGoogleAnalyticsConsent(value === 'accepted' ? 'granted' : 'denied');
   try {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new CustomEvent('aivis-consent-change', { detail: { value } }));
@@ -99,6 +122,7 @@ export function CookieConsent() {
   // Check consent status after component mounts on client
   useEffect(() => {
     const consent = safeGet(KEY) || readConsentCookie();
+    updateGoogleAnalyticsConsent(consent === 'accepted' ? 'granted' : 'denied');
     // Show banner only if no prior consent exists
     setShow(!consent);
   }, []);

@@ -472,7 +472,12 @@ async function ensureLedgerScanId(db: PoolClient | ReturnType<typeof getPool>, a
     }
   })();
 
-  const auditUuid = isUuid(auditId) ? auditId : null;
+  let auditUuid: string | null = null;
+  if (isUuid(auditId)) {
+    const auditExists = await db.query(`SELECT 1 FROM audits WHERE id = $1 LIMIT 1`, [auditId]);
+    auditUuid = auditExists.rows[0] ? auditId : null;
+  }
+
   const { rows } = await db.query(
     `INSERT INTO scan_runs (audit_id, url, domain, status)
      VALUES ($1, $2, $3, 'running')

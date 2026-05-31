@@ -292,7 +292,8 @@ export default function Landing() {
 
   const pricingCtaHref = (plan: CanonicalTier) => {
     if (plan === 'observer') {
-      return token ? '/app/scan' : '/auth?mode=signup&redirect=%2Fapp%2Fscan';
+      // Free tier: authed → full scanner; anonymous → public first audit (no wall).
+      return token ? '/app/scan' : '/scan';
     }
 
     const pricingIntent = `/pricing?tier=${encodeURIComponent(plan)}&confirm=1`;
@@ -401,11 +402,12 @@ export default function Landing() {
       params.set('source', source);
     }
 
+    // Authenticated users go straight to the full in-app scanner. Anonymous
+    // visitors get their promised first audit with NO signup wall via the public
+    // /scan page (one free audit, then prompted to create a free account).
     const scanTarget = `/app/scan${params.toString() ? `?${params.toString()}` : ''}`;
-    const target = isAuthed
-      ? scanTarget
-      : `/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`;
-    navigate(target);
+    const guestTarget = `/scan${params.toString() ? `?${params.toString()}` : ''}`;
+    navigate(isAuthed ? scanTarget : guestTarget);
   };
 
   const handleHeroSubmit = (e: FormEvent) => {

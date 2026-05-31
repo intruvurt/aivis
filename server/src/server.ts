@@ -367,6 +367,7 @@ import {
   stopTrialExpiryLoop,
 } from "./services/trialService.js";
 import { startTaskWorker } from "./services/agentTaskService.js";
+import { startUserAgentWorker } from "./services/userAgentService.js";
 import { startAuditWorkerLoop } from "./workers/auditWorker.js";
 import { startFixWorker } from "./workers/fixWorker.js";
 import { startCompetitorFixWorker } from "./workers/competitorFixWorker.js";
@@ -3420,6 +3421,7 @@ app.use("/api/mcp", mcpServer);
 app.use("/api/webmcp", webMcpRouter);
 app.use("/api/support", supportRoutes);
 app.use("/api/agent", agentRoutes);
+app.use("/api/agents", agentRoutes);
 app.use("/api/ssfr", ssfrRoutes);
 app.use("/api/tools", publicToolLimiter, freeToolsRoutes);
 app.use("/api/integrations/gsc", gscRoutes);
@@ -23121,6 +23123,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     startMcpAuditLoop();
     startMcpCreditDeductionRecoveryLoop();
     startTaskWorker();
+    startUserAgentWorker();
     initAnalytics();
 
 

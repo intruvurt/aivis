@@ -215,7 +215,9 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
     amountMonthlyUsd: 0,
     amountYearlyUsd: 0,
     amountOneTimeUsd: PRICING.scorefix.billing.monthly,
-    auditLimit: 1,
+    // ScoreFix is a one-time purchase with a 250-audit allowance (PRICING source of
+    // truth), usable within the 30-day re-audit window. Matches legacy TIER_LIMITS.
+    auditLimit: PRICING.scorefix.limits.scans,
     resetInterval: 'monthly',
     reAuditWindowDays: 30,
     features: features({

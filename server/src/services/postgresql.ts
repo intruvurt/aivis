@@ -3427,6 +3427,43 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 042 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 043: users billing/test columns restore repair ───────
+        // These user columns are added only via the bootstrap additive-ALTER batch,
+        // which the already-initialized short-circuit skips on restored DBs. The
+        // billing reconciliation reads u.is_test and u.stripe_subscription_id, and the
+        // entitlement fallback reads u.tier; without these columns the reconciliation
+        // query errors (`column u.is_test does not exist`). Add them idempotently.
+        try {
+          const inc043: string[] = [
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_test BOOLEAN DEFAULT FALSE`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id VARCHAR(255)`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id VARCHAR(255)`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ`,
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reset_date TIMESTAMPTZ`,
+          ];
+          const inc043Hash = computePatchHash(inc043);
+          const inc043Applied = await isPatchVersionApplied(client, inc043Hash);
+          if (inc043Applied) {
+            console.log(`[DB] Incremental patch 043 skipped — already applied`);
+          } else {
+            let ok043 = 0;
+            let fail043 = 0;
+            for (const stmt of inc043) {
+              try {
+                await client.query(stmt);
+                ok043++;
+              } catch (stmtErr: any) {
+                fail043++;
+                console.warn(`[DB] Inc043 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc043Hash);
+            console.log(`[DB] Incremental patch 043 complete: ${ok043} applied, ${fail043} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 043 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

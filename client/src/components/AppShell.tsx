@@ -297,9 +297,15 @@ export default function AppShell() {
           </div>
         </header>
 
-        <PrimaryActionChips compact />
+        <div className="hidden sm:block">
+          <PrimaryActionChips compact />
+        </div>
 
-        {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
+        {routeGuide ? (
+          <div className="hidden sm:block">
+            <RouteGuideBar guide={routeGuide} />
+          </div>
+        ) : null}
 
         <main
           id="main-content"

@@ -33,6 +33,12 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     return res.status(401).json({ error: 'Unauthorized', code: 'AUTH_REQUIRED' });
   }
 
+  if ((req as any).billingEntitlements) {
+    req.currentUsage = Number((req as any).billingEntitlements.usedAudits || 0);
+    req.monthlyLimit = Number((req as any).billingEntitlements.auditLimit || 0);
+    return next();
+  }
+
   // Allowlisted emails bypass usage limits but still set context for downstream credit gate
   const email = (req.user.email || '').trim().toLowerCase();
   if (email && getAllowlistedEmails().has(email)) {

@@ -8,6 +8,7 @@
  */
 
 import { PRICING, TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { CANONICAL_BILLING_PLANS, getPlanPriceId, findPlanByStripePriceId } from '../../../shared/billing/plans.js';
 
 // ============================================================================
 // STRIPE PRICE CONFIGURATION  (all amounts derived from PRICING contract)
@@ -48,9 +49,9 @@ export const STRIPE_PRICING = {
   starter: {
     name: PRICING.starter.name,
     lookupKey: 'starter_monthly',
-    priceId: process.env.STRIPE_STARTER_MONTHLY_PRICE_ID,
+    priceId: CANONICAL_BILLING_PLANS.starter.priceMonthly,
     amountCents: PRICING.starter.billing.monthly * 100,
-    yearlyPriceId: process.env.STRIPE_STARTER_YEARLY_PRICE_ID,
+    yearlyPriceId: CANONICAL_BILLING_PLANS.starter.priceYearly,
     yearlyAmountCents: PRICING.starter.billing.yearly * 100,
     mode: 'subscription',
     metadata: {
@@ -68,9 +69,9 @@ export const STRIPE_PRICING = {
   alignment: {
     name: PRICING.alignment.name,
     lookupKey: 'alignment_monthly',
-    priceId: process.env.STRIPE_ALIGNMENT_MONTHLY_PRICE_ID,
+    priceId: CANONICAL_BILLING_PLANS.alignment.priceMonthly,
     amountCents: PRICING.alignment.billing.monthly * 100,
-    yearlyPriceId: process.env.STRIPE_ALIGNMENT_YEARLY_PRICE_ID,
+    yearlyPriceId: CANONICAL_BILLING_PLANS.alignment.priceYearly,
     yearlyAmountCents: PRICING.alignment.billing.yearly * 100,
     mode: 'subscription',
     metadata: {
@@ -90,9 +91,9 @@ export const STRIPE_PRICING = {
   signal: {
     name: PRICING.signal.name,
     lookupKey: 'signal_monthly',
-    priceId: process.env.STRIPE_SIGNAL_MONTHLY_PRICE_ID,
+    priceId: CANONICAL_BILLING_PLANS.signal.priceMonthly,
     amountCents: PRICING.signal.billing.monthly * 100,
-    yearlyPriceId: process.env.STRIPE_SIGNAL_YEARLY_PRICE_ID,
+    yearlyPriceId: CANONICAL_BILLING_PLANS.signal.priceYearly,
     yearlyAmountCents: PRICING.signal.billing.yearly * 100,
     mode: 'subscription',
     metadata: {
@@ -143,7 +144,7 @@ export const STRIPE_PRICING = {
   scorefix: {
     name: PRICING.scorefix.name,
     lookupKey: 'scorefix_onetime',
-    priceId: process.env.STRIPE_SCOREFIX_PRICE_ID,
+    priceId: CANONICAL_BILLING_PLANS.scorefix.priceOneTime,
     amountCents: PRICING.scorefix.billing.monthly * 100,
     mode: 'one_time',
     metadata: {
@@ -184,6 +185,8 @@ export function getTierConfig(tierKey: string): any {
  * Get tier key from Stripe price ID
  */
 export function getTierFromPriceId(priceId: string) {
+  const canonicalMatch = findPlanByStripePriceId(priceId);
+  if (canonicalMatch) return canonicalMatch.planKey;
   for (const [tierKey, config] of Object.entries(STRIPE_PRICING)) {
     if (
       (config as any).priceId === priceId ||
@@ -237,14 +240,14 @@ export function buildLineItems(tierKey: string, billingPeriod = 'monthly') {
     throw new Error(`Invalid tier: ${tierKey}`);
   }
 
-  // Determine which price ID to use based on billing period
-  let priceId;
-  if (config.mode === 'one_time') {
-    priceId = config.priceId;
-  } else if (billingPeriod === 'yearly' && config.yearlyPriceId) {
-    priceId = config.yearlyPriceId;
-  } else {
-    priceId = config.priceId;
+  // Determine which price ID to use from the canonical billing plan contract.
+  let priceId = getPlanPriceId(tierKey, config.mode === 'one_time' ? 'one_time' : (billingPeriod === 'yearly' ? 'yearly' : 'monthly'));
+  if (!priceId) {
+    priceId = config.mode === 'one_time'
+      ? config.priceId
+      : billingPeriod === 'yearly' && config.yearlyPriceId
+        ? config.yearlyPriceId
+        : config.priceId;
   }
 
   if (!priceId) {
@@ -280,9 +283,15 @@ export function buildCheckoutOptions({ tierKey, userId, customerEmail, brandDoma
     client_reference_id: userId,
     metadata: {
       userId: userId,
+      workspaceId: undefined,
       tier: tierKey,
       tier_key: tierKey,
+      planKey: tierKey,
+      plan_key: tierKey,
+      interval: config.mode === 'one_time' ? 'one_time' : normalizedBillingPeriod,
       billing_period: normalizedBillingPeriod,
+      purchaseType: config.mode === 'one_time' ? 'one_time' : 'subscription',
+      purchase_type: config.mode === 'one_time' ? 'one_time' : 'subscription',
       ...config.metadata,
     },
   };
@@ -301,12 +310,17 @@ export function buildCheckoutOptions({ tierKey, userId, customerEmail, brandDoma
         userId: userId,
         tier: tierKey,
         tier_key: tierKey,
+        planKey: tierKey,
+        plan_key: tierKey,
+        interval: normalizedBillingPeriod,
         billing_period: normalizedBillingPeriod,
+        purchaseType: 'subscription',
+        purchase_type: 'subscription',
       },
     };
 
-    if (String(tierKey || '').toLowerCase() === 'signal') {
-      options.subscription_data.trial_period_days = 14;
+    if (String(tierKey || '').toLowerCase() === 'alignment' && CANONICAL_BILLING_PLANS.alignment.trialDays) {
+      options.subscription_data.trial_period_days = CANONICAL_BILLING_PLANS.alignment.trialDays;
     }
   }
 
@@ -361,9 +375,11 @@ export const WEBHOOK_EVENTS = {
   SUBSCRIPTION_CREATED: 'customer.subscription.created',
   SUBSCRIPTION_UPDATED: 'customer.subscription.updated',
   SUBSCRIPTION_DELETED: 'customer.subscription.deleted',
+  SUBSCRIPTION_TRIAL_WILL_END: 'customer.subscription.trial_will_end',
 
   // Invoice events
   INVOICE_PAID: 'invoice.paid',
+  INVOICE_PAYMENT_SUCCEEDED: 'invoice.payment_succeeded',
   INVOICE_PAYMENT_FAILED: 'invoice.payment_failed',
 
   // Connect/common payout events

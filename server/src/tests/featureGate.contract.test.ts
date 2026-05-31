@@ -105,6 +105,9 @@ describe('featureGate contract', () => {
   it('keeps the critical tier ladder intact for key unlocks', () => {
     expect(hasFeatureAccess('observer', 'exports')).toBe(false);
     expect(hasFeatureAccess('observer', 'apiAccess')).toBe(false);
+    // Public share-link GENERATION is intentionally available on the free Observer
+    // tier as a viral/growth lever (viewing a shared report is always public).
+    // This is a deliberate product decision, surfaced on the Observer pricing card.
     expect(hasFeatureAccess('observer', 'shareableLink')).toBe(true);
     expect(hasFeatureAccess('observer', 'multiPageCrawl')).toBe(true);
 

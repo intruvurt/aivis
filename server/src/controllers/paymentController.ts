@@ -46,10 +46,46 @@ import {
   type StripeWebhookLedgerClient,
 } from '../services/stripeWebhookLedger.js';
 import { trackEvent } from '../lib/analytics.js';
+import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, getPlan, getPlanPriceId, type BillingInterval } from '../../../shared/billing/plans.js';
+import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
+import { getWorkspaceEntitlements } from '../services/entitlements.js';
 
 // FRONTEND_URL may be comma-separated (for CORS). Take the first origin for Stripe redirects.
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0].trim();
+
+function normalizeCheckoutPlan(body: any): { planKey: string; interval: BillingInterval } {
+  const planKey = String(body?.planKey || body?.tier || '').trim().toLowerCase();
+  const rawInterval = String(body?.interval || body?.billingPeriod || '').trim().toLowerCase();
+  const interval: BillingInterval = rawInterval === 'one_time'
+    ? 'one_time'
+    : rawInterval === 'yearly'
+      ? 'yearly'
+      : 'monthly';
+  return { planKey, interval };
+}
+
+function stripeTimestamp(value: any): string | null {
+  return typeof value === 'number' && Number.isFinite(value) ? new Date(value * 1000).toISOString() : null;
+}
+
+function firstSubscriptionPriceId(subscription: any): string | null {
+  return String(subscription?.items?.data?.[0]?.price?.id || '').trim() || null;
+}
+
+async function getCheckoutSessionPriceId(session: any): Promise<string | null> {
+  const embedded = String(session?.line_items?.data?.[0]?.price?.id || session?.metadata?.stripe_price_id || '').trim();
+  if (embedded) return embedded;
+  try {
+    const stripe = getStripeInstance();
+    const lineItems = await stripe.checkout.sessions.listLineItems(String(session.id), { limit: 1, expand: ['data.price'] });
+    return String(lineItems.data?.[0]?.price?.id || '').trim() || null;
+  } catch (err: any) {
+    console.warn('[Stripe Webhook] Could not retrieve checkout line item price:', err?.message || err);
+    return null;
+  }
+}
+
 
 type AgentSuitePlanKey = 'starter' | 'growth' | 'builder' | 'pro';
 
@@ -303,20 +339,28 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
       });
     }
 
-    const { tier, brandDomain, billingPeriod = 'monthly' } = req.body;
-    const normalizedBillingPeriod = String(billingPeriod || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
+    const { brandDomain } = req.body;
+    const { planKey: tier, interval } = normalizeCheckoutPlan(req.body);
+    const normalizedBillingPeriod = interval === 'yearly' ? 'yearly' : 'monthly';
     const userId = req.user?.id;
     const userEmail = req.user?.email;
+    const workspace = await ensureDefaultWorkspaceForUser(userId!, req.user?.name || req.user?.email);
+    const workspaceId = workspace.workspaceId;
 
     // Get tier configuration
     const tierConfig = getTierConfig(tier);
 
-    if (!tierConfig) {
+    const plan = getPlan(tier);
+    if (!tierConfig || !plan) {
       return res.status(400).json({
         success: false,
-        error: `Invalid tier: ${tier}`,
+        error: `Invalid plan: ${tier}`,
         statusCode: 400,
       });
+    }
+
+    if (plan.purchaseType === 'one_time' && interval !== 'one_time') {
+      return res.status(400).json({ success: false, error: 'Score Fix requires interval=one_time', statusCode: 400 });
     }
 
     // Free tier doesn't need Stripe
@@ -331,18 +375,18 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
     // Check if the effective price ID is configured for requested billing period
     const checkoutMode = String(tierConfig.mode || '').toLowerCase();
     const isOneTimeCheckout = checkoutMode === 'payment' || checkoutMode === 'one_time';
-    const effectivePriceId = isOneTimeCheckout
+    const effectivePriceId = getPlanPriceId(tier, isOneTimeCheckout ? 'one_time' : normalizedBillingPeriod) || (isOneTimeCheckout
       ? tierConfig.priceId
       : normalizedBillingPeriod === 'yearly'
         ? (tierConfig.yearlyPriceId || tierConfig.priceId)
-        : tierConfig.priceId;
+        : tierConfig.priceId);
 
     if (!effectivePriceId || !/^price_[A-Za-z0-9]{14,}$/.test(effectivePriceId)) {
       const envVarHint = isOneTimeCheckout
-        ? `STRIPE_${tier.toUpperCase()}_PRICE_ID`
+        ? (tier === 'scorefix' ? 'STRIPE_PRICE_SCOREFIX_ONETIME' : `STRIPE_PRICE_${tier.toUpperCase()}_ONETIME`)
         : normalizedBillingPeriod === 'yearly'
-          ? `STRIPE_${tier.toUpperCase()}_YEARLY_PRICE_ID / STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`
-          : `STRIPE_${tier.toUpperCase()}_MONTHLY_PRICE_ID`;
+          ? `STRIPE_PRICE_${tier.toUpperCase()}_YEARLY / STRIPE_PRICE_${tier.toUpperCase()}_MONTHLY`
+          : `STRIPE_PRICE_${tier.toUpperCase()}_MONTHLY`;
       console.error(`[Stripe Checkout] Missing or invalid price ID for ${tier} (${normalizedBillingPeriod}). Set env var: ${envVarHint}`);
       return res.status(503).json({
         success: false,
@@ -369,9 +413,14 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
       customerEmail: userEmail,
       brandDomain: brandDomain,
       billingPeriod: normalizedBillingPeriod,
-      successUrl: `${FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancelUrl: `${FRONTEND_URL}/payment-canceled`,
+      successUrl: `${FRONTEND_URL}/billing?checkout=success&plan=${encodeURIComponent(tier)}&session_id={CHECKOUT_SESSION_ID}`,
+      cancelUrl: `${FRONTEND_URL}/pricing?checkout=cancel&plan=${encodeURIComponent(tier)}`,
     });
+
+    checkoutOptions.metadata = { ...(checkoutOptions.metadata || {}), workspaceId, workspace_id: workspaceId, planKey: tier, plan_key: tier, interval: isOneTimeCheckout ? 'one_time' : normalizedBillingPeriod, purchaseType: isOneTimeCheckout ? 'one_time' : 'subscription', purchase_type: isOneTimeCheckout ? 'one_time' : 'subscription' };
+    if (checkoutOptions.subscription_data) {
+      checkoutOptions.subscription_data.metadata = { ...(checkoutOptions.subscription_data.metadata || {}), workspaceId, workspace_id: workspaceId, planKey: tier, plan_key: tier, interval: normalizedBillingPeriod, purchaseType: 'subscription', purchase_type: 'subscription' };
+    }
 
     // Create Stripe checkout session
     const session = await stripe.checkout.sessions.create(checkoutOptions);
@@ -380,7 +429,7 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
     const isOneTimeTier = ['payment', 'one_time'].includes(String(tierConfig.mode || '').toLowerCase());
     let totalAmountCents = isOneTimeTier
       ? tierConfig.amountCents
-      : billingPeriod === 'yearly' && tierConfig.yearlyAmountCents
+      : normalizedBillingPeriod === 'yearly' && tierConfig.yearlyAmountCents
         ? tierConfig.yearlyAmountCents
         : tierConfig.amountCents;
     if (tier === 'whitelabel' && tierConfig.setupAmountCents) {
@@ -749,6 +798,9 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
       planNameMap[normalizedTier] ||
       normalizedTier.charAt(0).toUpperCase() + normalizedTier.slice(1);
 
+    const workspace = userId ? await ensureDefaultWorkspaceForUser(userId, req.user?.name || req.user?.email) : null;
+    const entitlements = workspace ? await getWorkspaceEntitlements(workspace.workspaceId) : null;
+
     const payment = await Payment.findLatestByUser(userId!);
 
     const packCredits = userId ? await getAvailablePackCredits(userId) : 0;
@@ -793,7 +845,8 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
       }))
       : [];
 
-    const totalAuditCreditsAvailable = Math.max(0, Number(usage.remainingThisMonth || 0) + Number(packCredits || 0));
+    const canonicalUsage = entitlements ? { monthlyLimit: entitlements.auditLimit, usedThisMonth: entitlements.usedAudits, remainingThisMonth: entitlements.remainingAudits, resetAt: entitlements.resetAt } : usage;
+    const totalAuditCreditsAvailable = Math.max(0, Number(canonicalUsage.remainingThisMonth || 0) + Number(packCredits || 0));
 
     const initialTierBonus = latestInitialBonusGrant
       ? {
@@ -812,12 +865,15 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
     if (!payment?.stripe_subscription_id) {
       return res.json({
         planName,
+        planKey: entitlements?.planKey || normalizedTier,
+        billingInterval: entitlements?.billingInterval || 'monthly',
+        entitlements,
         status: trialActive ? 'trialing' : 'active',
         currentPeriodEnd: null,
         packCreditsRemaining: packCredits,
         referralCreditsEarnedTotal,
         totalAuditCreditsAvailable,
-        usage,
+        usage: canonicalUsage,
         creditBonusPolicy,
         initialTierBonus,
         scanPacks: scanPacksWithBoost,
@@ -832,6 +888,9 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
 
     return res.json({
       planName,
+      planKey: entitlements?.planKey || normalizedTier,
+      billingInterval: entitlements?.billingInterval || 'monthly',
+      entitlements,
       status: (payment.subscription_status || (trialActive ? 'trialing' : 'active')) as
         | 'active'
         | 'trialing'
@@ -842,7 +901,7 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
       packCreditsRemaining: packCredits,
       referralCreditsEarnedTotal,
       totalAuditCreditsAvailable,
-      usage,
+      usage: canonicalUsage,
       creditBonusPolicy,
       initialTierBonus,
       scanPacks: scanPacksWithBoost,
@@ -960,8 +1019,13 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
           await handleSubscriptionDeleted(event.data.object, client as StripeWebhookLedgerClient);
           break;
 
+        case WEBHOOK_EVENTS.SUBSCRIPTION_TRIAL_WILL_END:
+          await handleSubscriptionTrialWillEnd(event.data.object, client as StripeWebhookLedgerClient);
+          break;
+
         // ---- Invoice Events ----
         case WEBHOOK_EVENTS.INVOICE_PAID:
+        case WEBHOOK_EVENTS.INVOICE_PAYMENT_SUCCEEDED:
           await handleInvoicePaid(event.data.object, client as StripeWebhookLedgerClient);
           break;
 
@@ -1073,8 +1137,11 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
   const db = _client ?? getPool();
 
   const userId = session.metadata?.userId || session.client_reference_id;
-  const tierKey = session.metadata?.tier_key;
-  const purchaseType = session.metadata?.purchase_type;
+  const sessionPriceId = await getCheckoutSessionPriceId(session);
+  const priceMatch = findPlanByStripePriceId(sessionPriceId);
+  const tierKey = priceMatch?.planKey || null;
+  const purchaseType = session.metadata?.purchase_type || session.metadata?.purchaseType;
+  const metadataTierKey = session.metadata?.tier_key || session.metadata?.planKey || session.metadata?.plan_key;
 
   if (!userId) {
     console.error('[Checkout Completed] Missing userId in session metadata');
@@ -1094,7 +1161,7 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
   // Update payment record if it exists; otherwise create it (webhook can arrive before our DB write)
   await upsertPaymentBySessionIdTransactional(_client, {
     userId,
-    tier: tierKey || 'unknown',
+    tier: tierKey || metadataTierKey || 'unknown',
     sessionId: session.id,
     customerId: session.customer,
     subscriptionId: session.subscription,
@@ -1155,6 +1222,23 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
         `[Checkout Completed] Agent suite purchase missing credit quantity for user ${userId} session=${session.id}`
       );
     }
+    return;
+  }
+
+  if (purchaseType === 'one_time' && tierKey === 'scorefix' && session.payment_status === 'paid') {
+    const workspaceId = String(session.metadata?.workspaceId || session.metadata?.workspace_id || '').trim() || null;
+    const purchasedAt = new Date();
+    const expiresAt = new Date(purchasedAt.getTime() + (CANONICAL_BILLING_PLANS.scorefix.reAuditWindowDays || 30) * 86_400_000);
+    await db.query(
+      `INSERT INTO one_time_purchases (
+         workspace_id, user_id, plan_key, stripe_customer_id, stripe_session_id,
+         stripe_payment_intent_id, stripe_price_id, status, purchased_at, expires_at, metadata
+       ) VALUES ($1, $2, 'scorefix', $3, $4, $5, $6, 'active', $7, $8, $9)
+       ON CONFLICT (stripe_session_id)
+       DO UPDATE SET status = 'active', expires_at = EXCLUDED.expires_at, updated_at = NOW()`,
+      [workspaceId, userId, session.customer || null, session.id, session.payment_intent || null, sessionPriceId || null, purchasedAt.toISOString(), expiresAt.toISOString(), session.metadata || {}]
+    );
+    console.log(`[Checkout Completed] Score Fix entitlement active for user ${userId} until ${expiresAt.toISOString()}`);
     return;
   }
 
@@ -1244,9 +1328,10 @@ async function handleSubscriptionCreated(subscription: any, _client?: StripeWebh
   const db = _client ?? getPool();
 
   const userId = subscription.metadata?.userId;
-  const tierKey =
-    subscription.metadata?.tier_key || getTierFromPriceId(subscription.items.data[0]?.price?.id);
-  const priceId = String(subscription.items?.data?.[0]?.price?.id || '');
+  const priceId = firstSubscriptionPriceId(subscription) || '';
+  const canonicalPrice = findPlanByStripePriceId(priceId);
+  const tierKey = canonicalPrice?.planKey || getTierFromPriceId(priceId) || subscription.metadata?.tier_key;
+  const workspaceId = String(subscription.metadata?.workspaceId || subscription.metadata?.workspace_id || '').trim() || null;
   const stripeCustomerId = String(subscription.customer || '');
 
   if (userId && stripeCustomerId) {
@@ -1263,10 +1348,17 @@ async function handleSubscriptionCreated(subscription: any, _client?: StripeWebh
   if (userId) {
     await upsertSubscriptionRecordTransactional({
       userId,
+      workspaceId,
+      stripeCustomerId,
       stripeSubscriptionId: String(subscription.id),
       status: mapSubscriptionStatus(subscription.status),
       priceId: priceId || null,
-      currentPeriodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000).toISOString() : null,
+      planKey: tierKey || null,
+      billingInterval: canonicalPrice?.interval || subscription.metadata?.billing_period || null,
+      currentPeriodStart: stripeTimestamp(subscription.current_period_start),
+      currentPeriodEnd: stripeTimestamp(subscription.current_period_end),
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+      trialEnd: stripeTimestamp(subscription.trial_end),
     }, _client);
   }
 
@@ -1331,9 +1423,11 @@ async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebh
 
   const userId = subscription.metadata?.userId;
 
-  // Get the new tier from the subscription's price
-  const priceId = subscription.items.data[0]?.price?.id;
-  const newTierKey = subscription.metadata?.tier_key || getTierFromPriceId(priceId);
+  // Get the new tier from the Stripe-confirmed price, never from client input.
+  const priceId = firstSubscriptionPriceId(subscription) || '';
+  const canonicalPrice = findPlanByStripePriceId(priceId);
+  const newTierKey = canonicalPrice?.planKey || getTierFromPriceId(priceId) || subscription.metadata?.tier_key;
+  const workspaceId = String(subscription.metadata?.workspaceId || subscription.metadata?.workspace_id || '').trim() || null;
   const stripeCustomerId = String(subscription.customer || '');
 
   if (userId && stripeCustomerId) {
@@ -1350,10 +1444,17 @@ async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebh
   if (userId) {
     await upsertSubscriptionRecordTransactional({
       userId,
+      workspaceId,
+      stripeCustomerId,
       stripeSubscriptionId: String(subscription.id),
       status: mapSubscriptionStatus(subscription.status),
       priceId: priceId || null,
-      currentPeriodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000).toISOString() : null,
+      planKey: newTierKey || null,
+      billingInterval: canonicalPrice?.interval || subscription.metadata?.billing_period || null,
+      currentPeriodStart: stripeTimestamp(subscription.current_period_start),
+      currentPeriodEnd: stripeTimestamp(subscription.current_period_end),
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+      trialEnd: stripeTimestamp(subscription.trial_end),
     }, _client);
   }
 
@@ -1409,6 +1510,30 @@ async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebh
   }
 }
 
+
+async function handleSubscriptionTrialWillEnd(subscription: any, _client?: StripeWebhookLedgerClient) {
+  const db = _client ?? getPool();
+  const userId = subscription.metadata?.userId;
+  if (!userId) return;
+  const priceId = firstSubscriptionPriceId(subscription) || '';
+  const canonicalPrice = findPlanByStripePriceId(priceId);
+  await upsertSubscriptionRecordTransactional({
+    userId,
+    workspaceId: String(subscription.metadata?.workspaceId || subscription.metadata?.workspace_id || '').trim() || null,
+    stripeCustomerId: String(subscription.customer || '') || null,
+    stripeSubscriptionId: String(subscription.id),
+    status: mapSubscriptionStatus(subscription.status),
+    priceId: priceId || null,
+    planKey: canonicalPrice?.planKey || getTierFromPriceId(priceId) || subscription.metadata?.tier_key || null,
+    billingInterval: canonicalPrice?.interval || subscription.metadata?.billing_period || null,
+    currentPeriodStart: stripeTimestamp(subscription.current_period_start),
+    currentPeriodEnd: stripeTimestamp(subscription.current_period_end),
+    cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+    trialEnd: stripeTimestamp(subscription.trial_end),
+  }, _client);
+  await db.query(`UPDATE users SET trial_ends_at = $2, updated_at = NOW() WHERE id = $1`, [userId, stripeTimestamp(subscription.trial_end)]);
+}
+
 /**
  * Handle subscription deletion/cancellation
  */
@@ -1417,7 +1542,9 @@ async function handleSubscriptionDeleted(subscription: any, _client?: StripeWebh
   const db = _client ?? getPool();
 
   const userId = subscription.metadata?.userId;
-  const priceId = String(subscription.items?.data?.[0]?.price?.id || '');
+  const priceId = firstSubscriptionPriceId(subscription) || '';
+  const canonicalPrice = findPlanByStripePriceId(priceId);
+  const workspaceId = String(subscription.metadata?.workspaceId || subscription.metadata?.workspace_id || '').trim() || null;
 
   // Update payment record
   await markPaymentSubscriptionCanceledTransactional(_client, String(subscription.id));
@@ -1426,10 +1553,17 @@ async function handleSubscriptionDeleted(subscription: any, _client?: StripeWebh
   if (userId) {
     await upsertSubscriptionRecordTransactional({
       userId,
+      workspaceId,
+      stripeCustomerId: String(subscription.customer || '') || null,
       stripeSubscriptionId: String(subscription.id),
       status: 'canceled',
       priceId: priceId || null,
-      currentPeriodEnd: null,
+      planKey: canonicalPrice?.planKey || null,
+      billingInterval: canonicalPrice?.interval || null,
+      currentPeriodStart: stripeTimestamp(subscription.current_period_start),
+      currentPeriodEnd: stripeTimestamp(subscription.current_period_end),
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+      trialEnd: stripeTimestamp(subscription.trial_end),
     }, _client);
     await updateUserTierTransactional(userId, 'observer', null, null, _client);
     await db.query(
@@ -1464,21 +1598,56 @@ async function handleSubscriptionDeleted(subscription: any, _client?: StripeWebh
 
 async function upsertSubscriptionRecordTransactional(args: {
   userId: string;
+  workspaceId?: string | null;
+  stripeCustomerId?: string | null;
   stripeSubscriptionId: string;
   status: string;
   priceId: string | null;
+  planKey?: string | null;
+  billingInterval?: string | null;
+  currentPeriodStart?: string | null;
   currentPeriodEnd: string | null;
+  cancelAtPeriodEnd?: boolean | null;
+  trialEnd?: string | null;
 }, client?: StripeWebhookLedgerClient) {
   const db = client ?? getPool();
+  const canonical = args.priceId ? findPlanByStripePriceId(args.priceId) : null;
+  const planKey = args.planKey || canonical?.planKey || null;
+  const billingInterval = args.billingInterval || canonical?.interval || null;
   await db.query(
-    `INSERT INTO subscriptions (user_id, stripe_subscription_id, status, price_id, current_period_end, updated_at)
-     VALUES ($1, $2, $3, $4, $5, NOW())
+    `INSERT INTO subscriptions (
+       user_id, workspace_id, stripe_customer_id, stripe_subscription_id, status,
+       price_id, stripe_price_id, plan_key, billing_interval, current_period_start,
+       current_period_end, cancel_at_period_end, trial_end, updated_at
+     )
+     VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8, $9, $10, $11, $12, NOW())
      ON CONFLICT (stripe_subscription_id)
-     DO UPDATE SET status = EXCLUDED.status,
+     DO UPDATE SET workspace_id = COALESCE(EXCLUDED.workspace_id, subscriptions.workspace_id),
+                   stripe_customer_id = COALESCE(EXCLUDED.stripe_customer_id, subscriptions.stripe_customer_id),
+                   status = EXCLUDED.status,
                    price_id = EXCLUDED.price_id,
+                   stripe_price_id = EXCLUDED.stripe_price_id,
+                   plan_key = COALESCE(EXCLUDED.plan_key, subscriptions.plan_key),
+                   billing_interval = COALESCE(EXCLUDED.billing_interval, subscriptions.billing_interval),
+                   current_period_start = COALESCE(EXCLUDED.current_period_start, subscriptions.current_period_start),
                    current_period_end = EXCLUDED.current_period_end,
+                   cancel_at_period_end = EXCLUDED.cancel_at_period_end,
+                   trial_end = COALESCE(EXCLUDED.trial_end, subscriptions.trial_end),
                    updated_at = NOW()`,
-    [args.userId, args.stripeSubscriptionId, args.status, args.priceId, args.currentPeriodEnd]
+    [
+      args.userId,
+      args.workspaceId ?? null,
+      args.stripeCustomerId ?? null,
+      args.stripeSubscriptionId,
+      args.status,
+      args.priceId,
+      planKey,
+      billingInterval,
+      args.currentPeriodStart ?? null,
+      args.currentPeriodEnd,
+      Boolean(args.cancelAtPeriodEnd),
+      args.trialEnd ?? null,
+    ]
   );
 }
 
@@ -2214,7 +2383,7 @@ async function markInvoicePaymentFailedTransactional(
 export const getPricingInfo = async (req: Request, res: Response) => {
   try {
     // Only expose active consumer tiers
-    const ACTIVE_TIERS = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'] as const;
+    const ACTIVE_TIERS = ['observer', 'starter', 'alignment', 'signal', 'scorefix'] as const;
     const uploadFilesByTier: Record<CanonicalTier, number> = {
       observer: 0,
       starter: 2,
@@ -2225,82 +2394,33 @@ export const getPricingInfo = async (req: Request, res: Response) => {
     };
 
     const buildTierFeatures = (tier: CanonicalTier): string[] => {
-      const limits = TIER_LIMITS[tier];
-      const features: string[] = [];
-
-      features.push(`${limits.scansPerMonth} audits / month`);
-
-      if (tier === 'observer') {
-        features.push('AI visibility score');
-        features.push('Schema markup audit');
-        features.push('Core recommendations');
-        features.push('Single-page audit');
-        features.push('Analytics dashboard & trends (observer depth)');
-        return features;
-      }
-
-      if (tier === 'starter') {
-        features.push('All recommendations with implementation code');
-        features.push('Content highlights');
-        features.push('JSON / CSV / Markdown / Text / PDF exports');
-        features.push('Shareable report links');
-        features.push('Force-refresh (bypass cache)');
-        features.push('14-day report history');
-        features.push('Scheduled rescans (monthly, 1 active job)');
-        features.push('Mention tracker + mention digests');
-        features.push('Niche URL discovery');
-        features.push('Team collaboration (up to 2 seats)');
-        features.push(`${uploadFilesByTier[tier]} document upload audits`);
-        return features;
-      }
-
-      features.push(`Document upload audits (up to ${uploadFilesByTier[tier]} files/request)`);
-      features.push(`Track ${limits.competitors} competitors`);
-      features.push('BRA Authority Checker');
-      features.push('Reverse Engineer tools');
-      features.push('Analytics dashboard & trends');
-      features.push('Brand mention tracking (19 sources)');
-      features.push('Private exposure scan');
-      features.push('Niche URL discovery');
-      if (limits.pagesPerScan > 1) features.push(`Multi-page SEO crawl (${limits.pagesPerScan} pages)`);
-
-      if (limits.hasExports) features.push('JSON / CSV / Markdown / Text / PDF exports');
-      if (limits.hasReportHistory) features.push('Report history');
-      if (limits.hasShareableLink) features.push('Shareable report links');
-      if (limits.hasForceRefresh) features.push('Force-refresh (bypass cache)');
-      if (meetsMinimumTier(tier as CanonicalTier | LegacyTier, 'alignment')) {
-        features.push('Queued export jobs + export logs');
-      }
-
-      if (meetsMinimumTier(tier as CanonicalTier | LegacyTier, 'signal')) {
-        features.push('Citation testing workflows');
-      }
-
-      if (limits.hasApiAccess) {
-        features.push('API access');
-        features.push('Webhook automation');
-      }
-
-      if (limits.hasScheduledRescans) features.push('Scheduled re-audits');
-      if (limits.hasWhiteLabel) features.push('White-label reports');
-
-      if (tier === 'signal' || tier === 'agency' || tier === 'scorefix') {
-        features.push('Triple-check AI pipeline (3 models)');
-      }
-
-      if (tier === 'scorefix') {
-        features.push('Everything in Signal, plus:');
-        features.push('Continuous Evidence Repair System — always-on ledger monitoring');
-        features.push('Auto-detection of citation decay, entity graph drift, schema @id breaks');
-        features.push('6-hour watch-mode loop with configurable auto-fix threshold');
-        features.push('Automated GitHub PR remediation via MCP (evidence-linked)');
-        features.push('PR regression rollback — auto-reverts PRs that reduce visibility score');
-        features.push('Evidence delta tracking across repair cycles');
-        features.push('Weekly Visibility Repair Cycle report');
-        features.push('Up to 5 auto-generated PRs/week');
-        features.push('250 one-time repair credits per purchase');
-      }
-
+      if (tier === 'agency') return ['Agency plan is sold by agreement. Contact sales for portfolio-scale evidence operations.'];
+      const plan = CANONICAL_BILLING_PLANS[tier as keyof typeof CANONICAL_BILLING_PLANS];
+      if (!plan) return [];
+      const features: string[] = [`${plan.auditLimit} audits / month`];
+      if (plan.features.dimensionScores) features.push('All 7 dimension scores');
+      if (plan.features.citeLedgerScore) features.push('Composite CITE LEDGER score');
+      if (plan.features.bragEvidenceIds) features.push('Full BRAG evidence IDs');
+      else features.push('BRAG evidence IDs locked');
+      if (plan.features.priorityRankedFindings) features.push('Priority-ranked findings');
+      if (plan.features.fixRecommendations) features.push('Fix recommendations');
+      if (plan.features.competitorRetrievalAnalysis || plan.features.competitorAnalysis) features.push('Competitor retrieval analysis');
+      else if (tier === 'observer' || tier === 'starter') features.push('Competitor analysis locked');
+      if (plan.features.historicalScoreTracking) features.push('Historical score tracking');
+      if (plan.features.priorityFixPacks) features.push('Priority fix packs');
+      else if (tier === 'observer') features.push('Prioritized fix packs locked');
+      if (plan.features.tripleCheckPipeline) features.push('Full Triple-Check pipeline (3 models)');
+      else if (tier === 'alignment') features.push('Triple-Check consensus locked');
+      if (plan.features.multiModelConsensus) features.push('Multi-model consensus');
+      if (plan.features.whiteLabelReports) features.push('White-label reports');
+      if (plan.features.apiAccess) features.push('API access');
+      if (plan.features.githubAutofixPr) features.push('GitHub Autofix PR');
+      else if (tier === 'starter' || tier === 'signal') features.push('GitHub PR generation locked');
+      if (plan.features.schemaPatchFiles) features.push('Schema patch files');
+      if (plan.features.singleUrlDeepAudit) features.push('Single-URL deep audit');
+      if (plan.features.prioritySupport) features.push('Priority support');
+      if (plan.features.reAuditIncluded && plan.reAuditWindowDays) features.push(`${plan.reAuditWindowDays}-day re-audit included`);
+      if (plan.trialDays) features.push(`${plan.trialDays}-day free trial, then $${plan.amountMonthlyUsd}/month`);
       return features;
     };
 

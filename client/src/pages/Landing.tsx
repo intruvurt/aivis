@@ -191,7 +191,7 @@ const PRICING_CARDS: Array<{
     period: '/mo',
     featured: false,
     desc: 'Full dimension scoring with no card required. The clearest free tier in AI citation tooling.',
-    feats: [`${CANONICAL_PRICING.observer.limits.scans} audits per month`, 'All 7 dimension scores', 'Composite CITE LEDGER score'],
+    feats: [`${CANONICAL_PRICING.observer.limits.scans} audits per month`, 'All 7 dimension scores', 'Composite CITE LEDGER score', 'Public share links'],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
     cta: 'Start Free — No Card',
     plan: 'observer',

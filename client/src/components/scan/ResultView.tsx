@@ -157,9 +157,9 @@ export function ResultView({ result }: Props) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="result-grid mt-6 w-full max-w-lg mx-auto"
+      className="result-grid mt-4 w-full max-w-5xl mx-auto px-0 sm:px-3"
     >
-      <div className="rounded-2xl border border-white/10 bg-[#111827]/60 p-6 sm:p-8">
+      <div className="rounded-2xl border border-white/10 bg-[#111827]/60 p-4 text-left shadow-2xl shadow-black/30 sm:p-8">
         {/* Score panel (fixed schema) */}
         <ScorePanel overall={result.score} scores={scores} />
 
@@ -177,8 +177,8 @@ export function ResultView({ result }: Props) {
         )}
 
         {/* Status line — single truth */}
-        <p className="text-white font-bold text-base mb-1">{result.status_line}</p>
-        <p className="text-white/35 text-xs font-mono mb-5 truncate">{displayUrl}</p>
+        <p className="text-white font-bold text-base mb-1 sm:text-lg">{result.status_line}</p>
+        <p className="text-white/35 text-xs font-mono mb-5 break-all sm:truncate">{displayUrl}</p>
 
         {hasSensitiveExposureRisk && (
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 mb-5 text-left">
@@ -291,7 +291,7 @@ export function ResultView({ result }: Props) {
         )}
 
         {/* Hard gate: full audit */}
-        <div className="relative rounded-xl border border-white/8 bg-[#0a0a14]/80 p-5 overflow-hidden">
+        <div className="relative rounded-xl border border-white/8 bg-[#0a0a14]/80 p-5 overflow-hidden text-center">
           <div className="absolute inset-0 backdrop-blur-sm bg-[#060607]/60 z-10 flex flex-col items-center justify-center gap-3 px-4">
             <p className="text-white/55 text-sm text-center">
               Full audit: category breakdowns, BRAG evidence chain, fix priorities

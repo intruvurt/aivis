@@ -1,9 +1,7 @@
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
-import type { Request, Response, NextFunction } from 'express';
+import { requireBillingFeature, requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import {
   authorityGranularCheck,
   getCitationIdentity,
@@ -55,44 +53,11 @@ const router = Router();
 router.use(authRequired);
 router.use(workspaceRequired);
 
-const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunction) => {
-  const user = (req as any).user;
-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-  if (!meetsMinimumTier(userTier, 'alignment')) {
-    return res.status(403).json({
-      error: 'Authority check is a paid feature (Alignment or Signal).',
-      code: 'TIER_INSUFFICIENT',
-      requiredTier: 'alignment',
-    });
-  }
-  next();
-};
+const requireAlignmentOrHigher = requireAnyBillingFeature(['competitorRetrievalAnalysis', 'historicalScoreTracking']);
 
-const requireStarterOrHigher = (req: Request, res: Response, next: NextFunction) => {
-  const user = (req as any).user;
-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-  if (!meetsMinimumTier(userTier, 'starter')) {
-    return res.status(403).json({
-      error: 'Citation Testing requires a Starter plan or higher.',
-      code: 'TIER_INSUFFICIENT',
-      requiredTier: 'starter',
-    });
-  }
-  next();
-};
+const requireStarterOrHigher = requireBillingFeature('bragEvidenceIds');
 
-const requireSignal = (req: Request, res: Response, next: NextFunction) => {
-  const user = (req as any).user;
-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-  if (!meetsMinimumTier(userTier, 'signal')) {
-    return res.status(403).json({
-      error: 'Advanced Citation features require a Signal plan.',
-      code: 'TIER_INSUFFICIENT',
-      requiredTier: 'signal',
-    });
-  }
-  next();
-};
+const requireSignal = requireAnyBillingFeature(['tripleCheckPipeline', 'multiModelConsensus', 'apiAccess']);
 
 // Paid tiers only (Alignment+): granular authority/citation/backlink checker
 router.post('/authority-check', requireAlignmentOrHigher, authorityGranularCheck);

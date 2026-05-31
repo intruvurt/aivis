@@ -4,8 +4,8 @@
  * AiVIS bills flat-rate subscriptions (not token-metered), so the reconciliation
  * is entitlement ↔ payment rather than usage-tokens ↔ invoice-lines:
  *
- *   - entitled_no_payment : user on a recurring paid tier (starter/alignment/
- *     signal/agency) with NO active Stripe subscription → revenue leakage.
+ *   - entitled_no_payment : workspace member on a recurring paid tier (starter/alignment/
+ *     signal/agency) with NO active Stripe subscription or active platform trial → revenue leakage.
  *   - paying_no_entitlement: active subscription but user.tier downgraded to
  *     observer → under-delivery / state drift.
  *
@@ -52,32 +52,57 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
     const pool = getPool();
 
     // Entitled (recurring paid tier) but no active/trialing subscription with a
-    // live period. These accounts receive paid features without active billing.
+    // live period. The active billing set intentionally includes both the
+    // canonical subscriptions table and the payment lifecycle table because
+    // checkout.session.completed can be the first authoritative Stripe event we
+    // receive. Active platform trials are also excluded: they are temporary
+    // entitlements, not monetization leakage.
     const entitledNoPaymentRes = await pool.query(
-      `SELECT u.id::text AS user_id, u.tier
-         FROM users u
-        WHERE u.tier = ANY($1)
-          AND NOT EXISTS (
-            SELECT 1 FROM subscriptions s
-             WHERE s.user_id = u.id
-               AND s.status IN ('active', 'trialing', 'past_due')
-               AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
-          )`,
+      `WITH active_billing AS (
+          SELECT s.user_id
+            FROM subscriptions s
+           WHERE s.status IN ('active', 'trialing', 'past_due')
+             AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
+          UNION
+          SELECT p.user_id
+            FROM payments p
+           WHERE p.stripe_subscription_id IS NOT NULL
+             AND COALESCE(p.subscription_status, p.status) IN ('active', 'trialing', 'past_due', 'completed')
+             AND (p.current_period_end IS NULL OR p.current_period_end > NOW())
+        )
+        SELECT u.id::text AS user_id, u.tier
+          FROM users u
+         WHERE u.tier = ANY($1)
+           AND NOT (u.trial_ends_at IS NOT NULL AND u.trial_ends_at > NOW())
+           AND NOT EXISTS (SELECT 1 FROM active_billing b WHERE b.user_id = u.id)`,
       [RECURRING_PAID_TIERS],
     );
 
     // Paying (active subscription) but entitlement downgraded to observer.
     const payingNoEntitlementRes = await pool.query(
-      `SELECT COUNT(DISTINCT s.user_id)::int AS c
-         FROM subscriptions s
-         JOIN users u ON u.id = s.user_id
-        WHERE s.status IN ('active', 'trialing')
-          AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
-          AND u.tier = 'observer'`,
+      `WITH active_billing AS (
+          SELECT s.user_id
+            FROM subscriptions s
+           WHERE s.status IN ('active', 'trialing')
+             AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
+          UNION
+          SELECT p.user_id
+            FROM payments p
+           WHERE p.stripe_subscription_id IS NOT NULL
+             AND COALESCE(p.subscription_status, p.status) IN ('active', 'trialing', 'completed')
+             AND (p.current_period_end IS NULL OR p.current_period_end > NOW())
+        )
+        SELECT COUNT(DISTINCT b.user_id)::int AS c
+          FROM active_billing b
+          JOIN users u ON u.id = b.user_id
+         WHERE u.tier = 'observer'`,
     );
 
     const totalRes = await pool.query(
-      `SELECT COUNT(*)::int AS c FROM users WHERE tier = ANY($1)`,
+      `SELECT COUNT(*)::int AS c
+         FROM users
+        WHERE tier = ANY($1)
+          AND NOT (trial_ends_at IS NOT NULL AND trial_ends_at > NOW())`,
       [RECURRING_PAID_TIERS],
     );
 

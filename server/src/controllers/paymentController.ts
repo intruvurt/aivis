@@ -1161,6 +1161,16 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
     const billingPeriod = String(session.metadata?.billing_period || 'monthly');
     await updateUserTierTransactional(userId, tierKey, session.subscription, billingPeriod, _client);
 
+    if (session.subscription) {
+      await upsertSubscriptionRecordTransactional({
+        userId,
+        stripeSubscriptionId: String(session.subscription),
+        status: paymentStatus === 'paid' ? 'active' : 'trialing',
+        priceId: null,
+        currentPeriodEnd: null,
+      }, _client);
+    }
+
     // Mark trial as converted if user was on a trial
     handleTrialConversionFromStripe(userId, tierKey).catch((err: any) => {
       console.warn(`[Checkout Completed] Trial conversion tracking failed (non-fatal):`, err?.message);

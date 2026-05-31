@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { recordModelInvocation } from '../services/modelTelemetry.js';
+import { traceLangSmithRun, langsmithEnabled } from '../services/langsmithTrace.js';
 import {
   AIVIS_MASTER_SYSTEM_PROFILE,
   AIVIS_MASTER_SYSTEM_PROMPT,
@@ -460,6 +461,7 @@ export const openrouterPrompt = async (
   const __recordTelemetry = (success: boolean, status: number | null, errorCode: string | null) => {
     if (__telemetryRecorded) return;
     __telemetryRecorded = true;
+    const latencyMs = Date.now() - __telemetryStart;
     void recordModelInvocation({
       provider: 'openrouter',
       modelId: String(model),
@@ -467,11 +469,24 @@ export const openrouterPrompt = async (
       success,
       httpStatus: status,
       errorCode,
-      latencyMs: Date.now() - __telemetryStart,
+      latencyMs,
       tokensPrompt: __telemetryUsage?.prompt_tokens,
       tokensCompletion: __telemetryUsage?.completion_tokens,
       tokensTotal: __telemetryUsage?.total_tokens,
     }).catch(() => undefined);
+    // Mirror the invocation to LangSmith (no-op without a LangChain key).
+    if (langsmithEnabled) {
+      void traceLangSmithRun({
+        name: 'openrouter_prompt',
+        runType: 'llm',
+        inputs: { model: String(model), max_tokens: maxTokens },
+        outputs: success ? { http_status: status, tokens: __telemetryUsage?.total_tokens ?? null } : undefined,
+        error: success ? undefined : `status=${status ?? 'n/a'} code=${errorCode ?? 'error'}`,
+        startMs: __telemetryStart,
+        endMs: __telemetryStart + latencyMs,
+        extra: { latency_ms: latencyMs },
+      });
+    }
   };
 
   let effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;

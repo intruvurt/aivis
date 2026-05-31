@@ -16,39 +16,17 @@
  */
 import { getPool, dbConfigured } from './postgresql.js';
 import { openrouterPrompt } from '../config/aiProviders.js';
+import { traceLangSmithRun } from './langsmithTrace.js';
 
 const MAX_COMMUNITIES_SUMMARIZED = Math.max(1, Number(process.env.GRAPH_COMMUNITY_SUMMARY_CAP || 8));
 const SUMMARY_MODEL = process.env.GRAPH_COMMUNITY_MODEL || 'google/gemini-2.5-flash-lite';
-const LANGSMITH_KEY = process.env.LANGCHAIN_API_KEY || process.env.LANG_CHAIN_KEY || '';
-const LANGSMITH_ENDPOINT = process.env.LANGSMITH_ENDPOINT || 'https://api.smith.langchain.com';
-const LANGSMITH_PROJECT = process.env.LANGCHAIN_PROJECT || 'aivis-graphrag';
 
 interface NodeRow { id: string; label: string; node_type: string; evidence_hash: string }
 interface EdgeRow { source: string; target: string; weight: number }
 
-/** Best-effort LangSmith run trace. No-op without a key; never throws. */
-async function traceLangSmith(name: string, inputs: unknown, outputs: unknown, error?: string): Promise<void> {
-  if (!LANGSMITH_KEY) return;
-  try {
-    const now = new Date().toISOString();
-    await fetch(`${LANGSMITH_ENDPOINT.replace(/\/+$/, '')}/runs`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': LANGSMITH_KEY },
-      body: JSON.stringify({
-        name,
-        run_type: 'chain',
-        start_time: now,
-        end_time: now,
-        inputs,
-        outputs: error ? undefined : outputs,
-        error: error || undefined,
-        session_name: LANGSMITH_PROJECT,
-      }),
-      signal: AbortSignal.timeout(4000),
-    }).catch(() => undefined);
-  } catch {
-    /* tracing is best-effort */
-  }
+/** Best-effort LangSmith run trace via the shared sink. No-op without a key; never throws. */
+function traceLangSmith(name: string, inputs: unknown, outputs: unknown, error?: string): void {
+  void traceLangSmithRun({ name, runType: 'chain', inputs, outputs, error });
 }
 
 /**

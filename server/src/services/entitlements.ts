@@ -120,6 +120,19 @@ export async function getDefaultWorkspaceIdForUser(userId: string): Promise<stri
   return ctx.workspaceId;
 }
 
+/**
+ * The workspace owner's stored tier, used as a fallback plan when there is no
+ * Stripe subscription/purchase on record (manual grants, comped/founder/agency
+ * accounts, or tiers set before Stripe linkage). Unknown/legacy values resolve
+ * to observer. This is what keeps the canonical entitlement path from silently
+ * downgrading every non-Stripe paid account to the free tier.
+ */
+async function resolveOwnerPlanFromTier(ownerUserId: string, db: Db = getPool()): Promise<PlanKey> {
+  const { rows } = await db.query(`SELECT tier FROM users WHERE id = $1 LIMIT 1`, [ownerUserId]);
+  const raw = String(rows[0]?.tier || 'observer').trim().toLowerCase();
+  return (raw in CANONICAL_BILLING_PLANS ? (raw as PlanKey) : 'observer');
+}
+
 async function getActiveSubscription(workspaceId: string, ownerUserId: string, db: Db = getPool()) {
   const { rows } = await db.query(
     `SELECT *
@@ -152,27 +165,55 @@ function isSubscriptionEntitled(status: string): boolean {
   return status === 'active' || status === 'trialing';
 }
 
-async function findOrCreateUsageBucket(args: {
+/**
+ * Audits consumed in the active billing period.
+ *
+ * The single source of truth for audit count is `usage_daily` — the same ledger
+ * the analyze route increments via middleware/incrementUsage. Counting here over
+ * the period derived by deriveUsagePeriod makes the canonical entitlement gates
+ * agree exactly with the legacy quota path (no drift, one ledger) AND respects
+ * billing-period reset (Stripe period for monthly, calendar-month bucket for
+ * observer/yearly). It also fixes a latent bug: the old workspace_usage bucket
+ * was never written by the analyze path, so the new gates never enforced quota.
+ *
+ * `workspace_usage` is also kept in sync as an auditable per-period rollup, but
+ * usage_daily is authoritative for the count.
+ */
+async function countAuditsInPeriod(ownerUserId: string, period: BillingPeriod, db: Db = getPool()): Promise<number> {
+  const { rows } = await db.query(
+    `SELECT COALESCE(SUM(requests), 0)::int AS used
+       FROM usage_daily
+      WHERE user_id = $1
+        AND date >= $2::date
+        AND date <  $3::date`,
+    [ownerUserId, period.start.toISOString().slice(0, 10), period.end.toISOString().slice(0, 10)],
+  );
+  return Math.max(0, Number(rows[0]?.used || 0));
+}
+
+async function syncUsageBucket(args: {
   workspaceId: string;
   usageKey: string;
   period: BillingPeriod;
   limit: number;
+  usedCount: number;
   planKey: PlanKey;
   db?: Db;
 }) {
   const db = args.db ?? getPool();
   const id = randomUUID();
-  const { rows } = await db.query(
-    `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
-     VALUES ($1, $2, $3, $4, $5, 0, $6, $7)
-     ON CONFLICT (workspace_id, usage_key, period_start, period_end)
-     DO UPDATE SET limit_count = EXCLUDED.limit_count,
-                   source_plan_key = EXCLUDED.source_plan_key,
-                   updated_at = NOW()
-     RETURNING *`,
-    [id, args.workspaceId, args.usageKey, args.period.start.toISOString(), args.period.end.toISOString(), args.limit, args.planKey],
-  );
-  return rows[0];
+  await db
+    .query(
+      `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+       DO UPDATE SET used_count = EXCLUDED.used_count,
+                     limit_count = EXCLUDED.limit_count,
+                     source_plan_key = EXCLUDED.source_plan_key,
+                     updated_at = NOW()`,
+      [id, args.workspaceId, args.usageKey, args.period.start.toISOString(), args.period.end.toISOString(), args.usedCount, args.limit, args.planKey],
+    )
+    .catch(() => undefined); // rollup is best-effort; usage_daily is authoritative
 }
 
 export async function getBillingPeriod(workspaceId: string): Promise<BillingPeriod> {
@@ -191,7 +232,8 @@ export async function getBillingPeriod(workspaceId: string): Promise<BillingPeri
       currentPeriodEnd: subscription.current_period_end,
     });
   }
-  return deriveUsagePeriod({ planKey: 'observer' });
+  const ownerPlan = await resolveOwnerPlanFromTier(ownerUserId);
+  return deriveUsagePeriod({ planKey: ownerPlan });
 }
 
 export async function getWorkspaceEntitlements(workspaceId: string): Promise<WorkspaceEntitlements> {
@@ -228,6 +270,20 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
     };
   }
 
+  // Fallback: no entitled Stripe subscription and no active ScoreFix purchase,
+  // but the workspace owner carries a paid tier (manual grant, comped/founder,
+  // agency, or a tier set before Stripe linkage). Honor it so these accounts are
+  // not silently downgraded to observer. A real ScoreFix purchase still wins.
+  if (planKey === 'observer' && !scorefix) {
+    const ownerPlan = await resolveOwnerPlanFromTier(ownerUserId);
+    if (ownerPlan !== 'observer') {
+      planKey = ownerPlan;
+      status = 'active';
+      billingInterval = 'monthly';
+      periodArgs = { planKey, interval: 'monthly' };
+    }
+  }
+
   if (scorefix) {
     planKey = 'scorefix';
     status = 'active';
@@ -237,8 +293,8 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
 
   const plan = CANONICAL_BILLING_PLANS[planKey] ?? CANONICAL_BILLING_PLANS.observer;
   const period = deriveUsagePeriod(periodArgs);
-  const usage = await findOrCreateUsageBucket({ workspaceId, usageKey: AUDIT_USAGE_KEY, period, limit: plan.auditLimit, planKey });
-  const usedAudits = Math.max(0, Number(usage?.used_count || 0));
+  const usedAudits = await countAuditsInPeriod(ownerUserId, period);
+  await syncUsageBucket({ workspaceId, usageKey: AUDIT_USAGE_KEY, period, limit: plan.auditLimit, usedCount: usedAudits, planKey });
 
   return {
     workspaceId,
@@ -296,19 +352,22 @@ export async function assertAuditQuota(workspaceId: string): Promise<void> {
   }
 }
 
-export async function consumeAuditUsage(workspaceId: string, auditType = AUDIT_USAGE_KEY): Promise<WorkspaceEntitlements> {
+export async function consumeAuditUsage(workspaceId: string, _auditType = AUDIT_USAGE_KEY): Promise<WorkspaceEntitlements> {
   await assertAuditQuota(workspaceId);
-  const entitlements = await getWorkspaceEntitlements(workspaceId);
-  await getPool().query(
-    `UPDATE workspace_usage
-     SET used_count = used_count + 1,
-         updated_at = NOW()
-     WHERE workspace_id = $1
-       AND usage_key = $2
-       AND period_start = $3
-       AND period_end = $4`,
-    [workspaceId, auditType || AUDIT_USAGE_KEY, entitlements.periodStart, entitlements.periodEnd],
-  );
+  // Increment the authoritative usage_daily ledger — the exact write performed by
+  // middleware/incrementUsage — so the canonical gate and the legacy analyze path
+  // share one count. getWorkspaceEntitlements re-reads usage_daily (and refreshes
+  // the workspace_usage rollup) on the next line.
+  const ownerUserId = await resolveWorkspaceOwner(workspaceId);
+  if (ownerUserId) {
+    await getPool().query(
+      `INSERT INTO usage_daily (user_id, date, requests)
+       VALUES ($1, CURRENT_DATE, 1)
+       ON CONFLICT (user_id, date)
+       DO UPDATE SET requests = usage_daily.requests + 1`,
+      [ownerUserId],
+    );
+  }
   return getWorkspaceEntitlements(workspaceId);
 }
 

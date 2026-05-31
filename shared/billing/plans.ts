@@ -29,7 +29,7 @@ export type BillingFeatureKey =
 
 export type BillingFeatures = Readonly<Record<BillingFeatureKey, boolean>>;
 
-export type PlanKey = Exclude<CanonicalTier, 'agency'>;
+export type PlanKey = CanonicalTier;
 
 export interface CanonicalBillingPlan {
   key: PlanKey;
@@ -170,6 +170,39 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<PlanKey, CanonicalBillingP
       tripleCheckPipeline: true,
       whiteLabelReports: true,
       apiAccess: true,
+    }),
+  },
+  agency: {
+    key: 'agency',
+    name: 'Agency (VaaS)',
+    purchaseType: 'subscription',
+    priceMonthly: env('STRIPE_PRICE_AGENCY_MONTHLY'),
+    priceYearly: env('STRIPE_PRICE_AGENCY_YEARLY'),
+    priceOneTime: null,
+    amountMonthlyUsd: PRICING.agency.billing.monthly,
+    amountYearlyUsd: PRICING.agency.billing.yearly,
+    amountOneTimeUsd: 0,
+    auditLimit: PRICING.agency.limits.scans,
+    resetInterval: 'monthly',
+    features: features({
+      dimensionScores: true,
+      citeLedgerScore: true,
+      bragEvidenceIds: true,
+      competitorAnalysis: true,
+      competitorRetrievalAnalysis: true,
+      historicalScoreTracking: true,
+      priorityFixPacks: true,
+      priorityRankedFindings: true,
+      fixRecommendations: true,
+      multiModelValidation: true,
+      multiModelConsensus: true,
+      tripleCheckConsensus: true,
+      tripleCheckPipeline: true,
+      whiteLabelReports: true,
+      apiAccess: true,
+      githubPrGeneration: true,
+      githubAutofixPr: true,
+      schemaPatchFiles: true,
     }),
   },
   scorefix: {

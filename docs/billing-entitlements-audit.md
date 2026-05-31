@@ -87,7 +87,32 @@ correct, but was **dormant on the live database** for schema reasons. Fixes appl
   allowlist + active trials. Resolution: add those emails to
   `ELEVATED_TIER_ALLOWLIST_EMAILS`.
 
-- **Open convergence item (GAP-1):** `/api/analyze` still gates quota through the legacy
-  `usageGate`/`usage_daily` path rather than `billingUsageGate`/`consumeBillingAuditUsage`.
-  Two usage ledgers coexist. Migrating the critical revenue path is deferred to its own
-  verified change.
+- **GAP-1 (RESOLVED — ledger unified, not ripped out):** Investigation showed
+  `usage_daily` is not a "legacy path" but the platform's load-bearing usage ledger
+  (read in ~10 places: `featureRoutes /status`, `authRoutes` history, `quotaEnforcement`,
+  `milestoneService`, payment display). Retiring it would be a large, high-risk refactor.
+  Worse, the new system had a latent bug: `/api/analyze` writes `usage_daily` but the
+  entitlement service counted from the never-written `workspace_usage` bucket, so the
+  new `billingUsageGate` never actually enforced quota (used was always 0).
+
+  Fix (this change): the canonical entitlement service now derives `usedAudits` from
+  **`usage_daily`** (the one real ledger), scoped to the workspace owner over the
+  billing period from `deriveUsagePeriod`, and `consumeAuditUsage` writes the same
+  `usage_daily` row that `middleware/incrementUsage` does. `workspace_usage` is kept as
+  a best-effort per-period rollup. Net effect: the legacy gate (`/api/analyze`) and the
+  canonical gates (`citations`, `competitors`, future routes) now count from **one
+  ledger** — no drift — and the new gates actually enforce. No route reorder, no reader
+  of `usage_daily` touched, pack-credit + allowlist paths preserved.
+
+  Also: the canonical config was made tier-complete — added the `agency` plan
+  (1500 audits, all Signal features + platform extras) and a **`user.tier` fallback** in
+  `getWorkspaceEntitlements`/`getBillingPeriod`, so manually-granted / comped / agency
+  accounts (no Stripe row) resolve to their real tier instead of silently becoming
+  observer. Recurring-tier limits now match across both systems (3/30/100/400/1500).
+
+  Remaining nuance: `scorefix` audit allowance differs between systems — canonical
+  `plans.scorefix.auditLimit=1` (matches the "single-URL deep audit + 30-day re-audit"
+  card) vs legacy `TIER_LIMITS.scorefix.scansPerMonth=250`. ScoreFix is a one-time
+  product not gated by the recurring `/api/analyze` quota, so this does not cause live
+  drift, but the intended ScoreFix audit count (1+reaudit vs 250) is a product decision
+  to confirm.

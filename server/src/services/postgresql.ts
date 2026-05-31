@@ -3464,6 +3464,126 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 043 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 044: multi-agent teams orchestration traceability ──
+        // Lightweight native orchestration storage for coordinated agent teams. The
+        // tables distinguish workspace-member deployed teams from agent-runtime
+        // execution traces, while preserving evidence traceability through scan_id,
+        // citation hashes, and optional cite-ledger FK rows.
+        try {
+          const inc044: string[] = [
+            `CREATE TABLE IF NOT EXISTS user_agent_teams (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
+               name TEXT NOT NULL,
+               description TEXT,
+               blueprint_key TEXT NOT NULL,
+               status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'error', 'completed')),
+               schedule JSONB,
+               config JSONB NOT NULL DEFAULT '{}'::jsonb,
+               metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+               last_run_at TIMESTAMPTZ,
+               next_run_at TIMESTAMPTZ,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE TABLE IF NOT EXISTS team_agents (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               team_id UUID NOT NULL REFERENCES user_agent_teams(id) ON DELETE CASCADE,
+               agent_key TEXT NOT NULL,
+               name TEXT NOT NULL,
+               role TEXT NOT NULL,
+               order_index INT NOT NULL DEFAULT 0,
+               system_prompt TEXT,
+               config JSONB NOT NULL DEFAULT '{}'::jsonb,
+               status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'error')),
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE (team_id, agent_key)
+             )`,
+            `CREATE TABLE IF NOT EXISTS agent_orchestrations (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               team_id UUID NOT NULL REFERENCES user_agent_teams(id) ON DELETE CASCADE,
+               scan_id UUID REFERENCES scans(id) ON DELETE SET NULL,
+               status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'completed', 'failed', 'cancelled')),
+               trigger_type TEXT NOT NULL DEFAULT 'scheduled' CHECK (trigger_type IN ('scheduled', 'manual', 'webhook', 'event')),
+               started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               completed_at TIMESTAMPTZ,
+               duration_ms INT,
+               input_context JSONB,
+               final_output TEXT,
+               final_score INT CHECK (final_score IS NULL OR (final_score >= 0 AND final_score <= 100)),
+               metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+               error_message TEXT
+             )`,
+            `CREATE TABLE IF NOT EXISTS agent_execution_steps (
+               id BIGSERIAL PRIMARY KEY,
+               orchestration_id UUID NOT NULL REFERENCES agent_orchestrations(id) ON DELETE CASCADE,
+               team_agent_id UUID NOT NULL REFERENCES team_agents(id) ON DELETE CASCADE,
+               cite_ledger_id UUID REFERENCES citation_ledger(id) ON DELETE SET NULL,
+               scan_id UUID REFERENCES scans(id) ON DELETE SET NULL,
+               step_status TEXT NOT NULL DEFAULT 'completed' CHECK (step_status IN ('pending', 'running', 'completed', 'failed')),
+               started_at TIMESTAMPTZ,
+               completed_at TIMESTAMPTZ,
+               input_prompt TEXT,
+               output_content TEXT,
+               tokens_used INT,
+               model_used TEXT,
+               evidence_hashes TEXT[] NOT NULL DEFAULT '{}',
+               citations_used JSONB,
+               metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+             )`,
+            `CREATE TABLE IF NOT EXISTS agent_execution_step_citations (
+               step_id BIGINT NOT NULL REFERENCES agent_execution_steps(id) ON DELETE CASCADE,
+               cite_ledger_id UUID NOT NULL REFERENCES citation_ledger(id) ON DELETE CASCADE,
+               evidence_hash TEXT NOT NULL,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               PRIMARY KEY (step_id, cite_ledger_id)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_user ON user_agent_teams(user_id, status)`,
+            `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_workspace ON user_agent_teams(workspace_id, status) WHERE workspace_id IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_next_run ON user_agent_teams(next_run_at) WHERE status = 'active'`,
+            `CREATE INDEX IF NOT EXISTS idx_team_agents_team ON team_agents(team_id, order_index)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_orchestrations_team ON agent_orchestrations(team_id, started_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_orchestrations_scan ON agent_orchestrations(scan_id) WHERE scan_id IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_orch ON agent_execution_steps(orchestration_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_cite ON agent_execution_steps(cite_ledger_id) WHERE cite_ledger_id IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_scan ON agent_execution_steps(scan_id) WHERE scan_id IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_execution_step_citations_cite ON agent_execution_step_citations(cite_ledger_id)`,
+            `CREATE OR REPLACE FUNCTION update_agent_teams_timestamp()
+             RETURNS TRIGGER AS $$
+             BEGIN
+               NEW.updated_at = NOW();
+               RETURN NEW;
+             END;
+             $$ LANGUAGE plpgsql`,
+            `DROP TRIGGER IF EXISTS trg_user_agent_teams_updated ON user_agent_teams`,
+            `CREATE TRIGGER trg_user_agent_teams_updated
+             BEFORE UPDATE ON user_agent_teams
+             FOR EACH ROW EXECUTE FUNCTION update_agent_teams_timestamp()`,
+          ];
+          const inc044Hash = computePatchHash(inc044);
+          const inc044Applied = await isPatchVersionApplied(client, inc044Hash);
+          if (inc044Applied) {
+            console.log(`[DB] Incremental patch 044 skipped — already applied`);
+          } else {
+            let ok044 = 0;
+            let fail044 = 0;
+            for (const stmt of inc044) {
+              try {
+                await client.query(stmt);
+                ok044++;
+              } catch (stmtErr: any) {
+                fail044++;
+                console.warn(`[DB] Inc044 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc044Hash);
+            console.log(`[DB] Incremental patch 044 complete: ${ok044} applied, ${fail044} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 044 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

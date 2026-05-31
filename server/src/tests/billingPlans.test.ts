@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, hasPlanFeature } from '../../../shared/billing/plans.js';
 import { deriveUsagePeriod } from '../services/entitlements.js';
 
 describe('canonical billing plan contract', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it('matches public pricing promises and locks paid evidence for Observer', () => {
     expect(CANONICAL_BILLING_PLANS.observer.auditLimit).toBe(3);
     expect(CANONICAL_BILLING_PLANS.starter.auditLimit).toBe(30);
@@ -47,6 +50,33 @@ describe('canonical billing plan contract', () => {
     } else {
       expect(findPlanByStripePriceId('price_missing')).toBeNull();
     }
+  });
+
+
+  it('accepts legacy Stripe price environment aliases used by production deployment docs', async () => {
+    vi.resetModules();
+    vi.stubEnv('STRIPE_STARTER_MONTHLY_PRICE_ID', 'price_1234567890starter');
+    vi.stubEnv('STRIPE_STARTER_YEARLY_PRICE_ID', 'price_1234567890startyr');
+    vi.stubEnv('STRIPE_ALIGNMENT_MONTHLY_PRICE_ID', 'price_1234567890alignm');
+    vi.stubEnv('STRIPE_ALIGNMENT_YEARLY_PRICE_ID', 'price_1234567890aligny');
+    vi.stubEnv('STRIPE_SIGNAL_MONTHLY_PRICE_ID', 'price_1234567890signalm');
+    vi.stubEnv('STRIPE_SIGNAL_YEARLY_PRICE_ID', 'price_1234567890signaly');
+    vi.stubEnv('STRIPE_AGENCY_MONTHLY_PRICE_ID', 'price_1234567890agencm');
+    vi.stubEnv('STRIPE_AGENCY_YEARLY_PRICE_ID', 'price_1234567890agency');
+    vi.stubEnv('STRIPE_SCOREFIX_PRICE_ID', 'price_1234567890scoref');
+
+    const plans = await import('../../../shared/billing/plans.js');
+
+    expect(plans.CANONICAL_BILLING_PLANS.starter.priceMonthly).toBe('price_1234567890starter');
+    expect(plans.CANONICAL_BILLING_PLANS.alignment.priceYearly).toBe('price_1234567890aligny');
+    expect(plans.CANONICAL_BILLING_PLANS.signal.priceMonthly).toBe('price_1234567890signalm');
+    expect(plans.CANONICAL_BILLING_PLANS.agency.priceYearly).toBe('price_1234567890agency');
+    expect(plans.CANONICAL_BILLING_PLANS.scorefix.priceOneTime).toBe('price_1234567890scoref');
+    expect(plans.findPlanByStripePriceId('price_1234567890scoref')).toEqual({ planKey: 'scorefix', interval: 'one_time' });
+
+    vi.stubEnv('ENABLE_STRIPE_SCOREFIX_CHECKOUT', 'true');
+    const stripeConfig = await import('../config/stripeConfig.js');
+    expect(stripeConfig.validateStripeConfig().missingPrices).toEqual([]);
   });
 
   it('resets yearly subscriptions into monthly usage buckets because audits are promised per month', () => {

@@ -76,6 +76,30 @@ describe('billingReconciliation', () => {
     });
   });
 
+  it('merges both elevated allowlist environment variables before reconciliation', async () => {
+    process.env.ELEVATED_TIER_ALLOWLIST_EMAILS = 'Owner@Aivis.biz';
+    process.env.ADMIN_ELEVATED_ALLOWLIST_EMAILS = 'analyst@aivis.biz, owner@aivis.biz, operator@aivis.biz';
+    mockPoolQuery
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] });
+
+    const report = await reconcileEntitlementBilling();
+
+    expect(report.severity).toBe('ok');
+    expect(mockPoolQuery.mock.calls[0][1]).toEqual([
+      ['starter', 'alignment', 'signal', 'agency'],
+      ['owner@aivis.biz', 'analyst@aivis.biz', 'operator@aivis.biz'],
+    ]);
+    expect(mockPoolQuery.mock.calls[1][1]).toEqual([
+      ['owner@aivis.biz', 'analyst@aivis.biz', 'operator@aivis.biz'],
+    ]);
+    expect(mockPoolQuery.mock.calls[2][1]).toEqual([
+      ['starter', 'alignment', 'signal', 'agency'],
+      ['owner@aivis.biz', 'analyst@aivis.biz', 'operator@aivis.biz'],
+    ]);
+  });
+
   it('excludes platform-owner elevated allowlist accounts from leakage totals', async () => {
     process.env.ELEVATED_TIER_ALLOWLIST_EMAILS = 'Owner@Aivis.biz, analyst@aivis.biz';
     mockPoolQuery

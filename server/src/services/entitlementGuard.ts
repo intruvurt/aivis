@@ -19,7 +19,12 @@ function normalizeEmail(value: unknown): string {
 }
 
 export function getAllowlistedElevatedEmails(): Set<string> {
-  const raw = String(process.env.ELEVATED_TIER_ALLOWLIST_EMAILS || process.env.ADMIN_ELEVATED_ALLOWLIST_EMAILS || '');
+  const raw = [
+    process.env.ELEVATED_TIER_ALLOWLIST_EMAILS,
+    process.env.ADMIN_ELEVATED_ALLOWLIST_EMAILS,
+  ]
+    .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
+    .join(',');
   const emails = new Set(
     raw
       .split(',')

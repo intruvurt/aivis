@@ -50,3 +50,44 @@ This audit maps every public pricing-card promise to a server-enforced entitleme
 - Some legacy routes still use older tier helpers. New billing-sensitive routes should use `requireBillingFeature`, `requireAnyBillingFeature`, `billingUsageGate`, and `consumeBillingAuditUsage`.
 - API-key creation and external API access already have server-side policy, but their policy should be fully migrated to `apiAccess` for consistency.
 - White-label export and schema patch endpoints should call the new entitlement middleware if additional route work expands those surfaces.
+
+## Live deployment status (2026-05-31)
+
+Verified against production logs after PR #238 merged. The canonical system above is
+correct, but was **dormant on the live database** for schema reasons. Fixes applied:
+
+- **Root cause — missing schema (FIXED via inline patch 042 in `postgresql.ts`):**
+  `services/entitlements.ts` depends on `workspace_usage` and `one_time_purchases`,
+  and on extended `subscriptions` columns (`workspace_id`, `plan_key`,
+  `billing_interval`, `current_period_start`, `cancel_at_period_end`, `trial_end`,
+  `stripe_customer_id`, `stripe_price_id`). The two tables were never created in any
+  migration, and the `subscriptions` `ALTER`s lived in the bootstrap batch that the
+  "already initialized" short-circuit skips on restored DBs. Result:
+  `getWorkspaceEntitlements()` threw and every workspace silently fell back to
+  `observer`, so the new gates were only safe to wire on two routes. Patch 042 creates
+  the tables + columns idempotently (hash-gated, per-statement non-fatal). The Stripe
+  webhook (`upsertSubscriptionRecordTransactional`) already populates all the new
+  columns via `findPlanByStripePriceId`, so once the schema exists the path is live.
+
+- **Pricing drift (FIXED in `shared/types.ts`):** `CLIENT_TIER_LIMITS` was a hardcoded
+  object that leaked the *price* into the *audit count* — Starter `15`, Alignment `60`,
+  Signal `200`. Corrected to `PRICING`-aligned `30 / 100 / 400`. (`TIER_LIMITS`, the
+  enforcement object, was already correct.)
+
+- **Observer public share links (PRODUCT DECISION — kept free):** `hasShareableLink`
+  is intentionally `true` for Observer as a viral/growth lever. The contract test now
+  asserts `true` and the Observer pricing card lists "Public share links" so the
+  promise is explicit. (Viewing a shared report is always public; only *generation*
+  was in question.)
+
+- **Billing reconciliation false-positive (OPERATIONAL, not code):** the 6-account
+  "critical 100% gap" alarm is comped/founder/beta accounts with paid tiers but no
+  Stripe linkage. `reconcileEntitlementBilling` already checks
+  `subscriptions ∪ payments ∪ users.stripe_subscription_id` and excludes the elevated
+  allowlist + active trials. Resolution: add those emails to
+  `ELEVATED_TIER_ALLOWLIST_EMAILS`.
+
+- **Open convergence item (GAP-1):** `/api/analyze` still gates quota through the legacy
+  `usageGate`/`usage_daily` path rather than `billingUsageGate`/`consumeBillingAuditUsage`.
+  Two usage ledgers coexist. Migrating the critical revenue path is deferred to its own
+  verified change.

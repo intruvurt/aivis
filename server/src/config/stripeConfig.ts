@@ -274,7 +274,7 @@ export function buildCheckoutOptions({ tierKey, userId, customerEmail, brandDoma
   const options: Record<string, any> = {
     payment_method_types: ['card'],
     line_items: buildLineItems(tierKey, normalizedBillingPeriod),
-    mode: config.mode,
+    mode: config.mode === 'one_time' ? 'payment' : config.mode,
     success_url: successUrl || `${process.env.FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: cancelUrl || `${process.env.FRONTEND_URL}/payment-canceled`,
     client_reference_id: userId,

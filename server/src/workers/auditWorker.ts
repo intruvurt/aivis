@@ -61,6 +61,7 @@ import {
   isHighClassTier,
 } from '../services/aiProviders.js';
 import { indexAuditGraph } from '../services/graphRagIndexer.js';
+import { detectAndPersistCommunities } from '../services/graphCommunityService.js';
 import { runParallelAudit } from '../services/parallelAudit.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
@@ -1741,17 +1742,21 @@ async function runSingleJob() {
       // audit's cite ledger, using the real Anthropic API on signal/agency/scorefix.
       // Fire-and-forget — never blocks audit completion.
       if (isHighClassTier(auditTier)) {
+        // Index the cite-bound graph, THEN detect + summarize communities so the
+        // provenance view can expand a cluster → its nodes → their cites.
         void indexAuditGraph({
           auditRunId,
           scanId,
           url: scraped.url,
           tier: auditTier,
           contentSnippet: String((scraped?.data as any)?.body || ''),
-        }).catch((graphErr: any) => {
-          console.warn(
-            `[audit-worker] GraphRAG indexing skipped (non-fatal): ${graphErr?.message || graphErr}`,
-          );
-        });
+        })
+          .then(() => detectAndPersistCommunities(auditRunId))
+          .catch((graphErr: any) => {
+            console.warn(
+              `[audit-worker] GraphRAG indexing/community skipped (non-fatal): ${graphErr?.message || graphErr}`,
+            );
+          });
       }
 
       const bragFindingsCount = bragValidation.findings?.length ?? 0;

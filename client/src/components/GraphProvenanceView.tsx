@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Network, FileText, ChevronDown, ChevronRight, ShieldCheck, Loader2 } from 'lucide-react';
+import { Network, FileText, ChevronDown, ChevronRight, ShieldCheck, Loader2, Layers } from 'lucide-react';
 import { API_URL } from '../config';
 import { apiFetch } from '../utils/api';
 
@@ -24,14 +24,23 @@ interface GraphEdge {
   weight: number;
   evidence_hash: string | null;
 }
+interface GraphCommunity {
+  id: string;
+  summary: string | null;
+  nodeCount: number;
+  evidenceHashes: string[];
+  memberNodeIds: string[];
+}
 interface GraphData {
   auditId: string;
   nodes: GraphNode[];
   edges: GraphEdge[];
+  communities?: GraphCommunity[];
   summary: {
     nodeCount: number;
     edgeCount: number;
     citeCount: number;
+    communityCount?: number;
     typeCounts: Record<string, number>;
     indexed: boolean;
   };
@@ -107,6 +116,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
     adjacency.get(e.source)!.push(e);
   }
   const nodeById = new Map(data.nodes.map((n) => [n.id, n]));
+  const communities = (data.communities || []).filter((c) => c.memberNodeIds.length >= 2);
 
   return (
     <div className="rounded-2xl border border-white/10 bg-charcoal-deep/50 p-5">
@@ -123,6 +133,42 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
           <span><span className="font-semibold text-white/75">{data.summary.citeCount}</span> cite receipts</span>
         </div>
       </div>
+
+      {communities.length > 0 && (
+        <div className="mb-4 rounded-xl border border-violet-400/20 bg-violet-400/5 p-3">
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-violet-200/80">
+            <Layers className="h-3.5 w-3.5" /> Topic clusters ({communities.length})
+          </p>
+          <div className="space-y-2">
+            {communities.map((c) => {
+              const members = c.memberNodeIds
+                .map((id) => nodeById.get(id))
+                .filter((n): n is GraphNode => Boolean(n));
+              return (
+                <div key={c.id} className="rounded-lg border border-white/8 bg-black/20 px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="min-w-0 flex-1 text-xs text-white/80">
+                      {c.summary || 'Connected entity cluster'}
+                    </p>
+                    <span className="shrink-0 rounded-full border border-white/12 bg-white/5 px-2 py-0.5 text-[10px] text-white/50">
+                      {c.nodeCount} nodes
+                    </span>
+                  </div>
+                  {members.length > 0 && (
+                    <p className="mt-1.5 truncate text-[11px] text-white/45">
+                      {members.slice(0, 8).map((m) => m.label).join(' · ')}
+                      {members.length > 8 ? ` +${members.length - 8} more` : ''}
+                    </p>
+                  )}
+                  <p className="mt-1 font-mono text-[10px] text-white/30">
+                    {c.evidenceHashes.length} cite{c.evidenceHashes.length === 1 ? '' : 's'} bound
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="space-y-1.5">
         {data.nodes.map((node) => {

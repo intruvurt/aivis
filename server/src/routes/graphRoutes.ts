@@ -436,6 +436,27 @@ router.get(
         evidence_hash: r.evidence_hash || null,
       }));
 
+      // Communities (Leiden/label-propagation clusters) for this audit.
+      const { rows: commRows } = await pool.query(
+        `SELECT gc.id::text AS id, gc.community_key, gc.summary, gc.node_count, gc.evidence_hashes,
+                array_agg(gcm.node_id::text) AS member_node_ids
+           FROM graph_communities gc
+           JOIN graph_community_membership gcm ON gcm.community_id = gc.id
+          WHERE gc.community_key LIKE $1
+          GROUP BY gc.id
+          ORDER BY gc.node_count DESC
+          LIMIT 50`,
+        [`${auditId}:%`],
+      ).catch(() => ({ rows: [] as any[] }));
+
+      const communities = (commRows as any[]).map((r) => ({
+        id: r.id,
+        summary: r.summary || null,
+        nodeCount: Number(r.node_count || 0),
+        evidenceHashes: Array.isArray(r.evidence_hashes) ? r.evidence_hashes : [],
+        memberNodeIds: Array.isArray(r.member_node_ids) ? r.member_node_ids.map(String) : [],
+      }));
+
       const typeCounts: Record<string, number> = {};
       for (const n of nodes) typeCounts[n.type] = (typeCounts[n.type] || 0) + 1;
       const citeCount = new Set(nodes.map((n) => n.cite.id)).size;
@@ -446,7 +467,8 @@ router.get(
           auditId,
           nodes,
           edges,
-          summary: { nodeCount: nodes.length, edgeCount: edges.length, citeCount, typeCounts, indexed: nodes.length > 0 },
+          communities,
+          summary: { nodeCount: nodes.length, edgeCount: edges.length, citeCount, communityCount: communities.length, typeCounts, indexed: nodes.length > 0 },
         },
       });
     } catch (err: unknown) {

@@ -1251,6 +1251,15 @@ async function runSingleJob() {
         await completeAuditJob(job.id, {
           success: true,
           reused: true,
+          audit_id: String(job.id),
+          url: String(job.payload.url || ''),
+          score: Number(cached.visibility_score || 0),
+          // Deliver the cached analysis so the UI renders (and can share) a
+          // reused result instead of a blank payload with no id.
+          analysis_result:
+            cached.result && typeof cached.result === 'object'
+              ? { ...(cached.result as Record<string, unknown>), audit_id: String(job.id) }
+              : undefined,
           changedPages: [],
           checkedPages: diff.checked,
           runtimeMs: new Date().getTime() - startedAt,
@@ -1850,6 +1859,7 @@ async function runSingleJob() {
 
       finalResult = {
         success: true,
+        audit_id: auditRunId,
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
@@ -1961,6 +1971,7 @@ async function runSingleJob() {
       finalResult = {
         success: hadComputedScore,
         degraded: true,
+        audit_id: auditRunId,
         error: pipelineErr?.message || 'Pipeline execution failed',
         url: scraped.url,
         analyzed_at: new Date().toISOString(),

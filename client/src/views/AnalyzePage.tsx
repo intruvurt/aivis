@@ -1114,12 +1114,23 @@ const AnalyzePage: React.FC = () => {
         throw new Error('Analysis completed, but no result payload was returned.');
       }
 
+      // audit_id is set at the TOP level of the queue completion payload
+      // (worker: completeAuditJob({ audit_id, analysis_result })), not inside
+      // analysis_result. Without lifting it here, result.audit_id is undefined
+      // and Share/Evidence Graph think the report "isn't saved yet".
+      const resolvedAuditId =
+        (typeof rawAnalysis.audit_id === 'string' && rawAnalysis.audit_id.trim()) ||
+        (typeof resultPayload.audit_id === 'string' && (resultPayload.audit_id as string).trim()) ||
+        ack.session_id ||
+        undefined;
+
       return {
         ...(rawAnalysis as AnalysisResponse),
         url:
           typeof rawAnalysis.url === 'string' && rawAnalysis.url.trim().length > 0
             ? rawAnalysis.url
             : fallbackUrl,
+        audit_id: resolvedAuditId,
         timeline_scan_id:
           typeof rawAnalysis.timeline_scan_id === 'string' &&
           rawAnalysis.timeline_scan_id.trim().length > 0

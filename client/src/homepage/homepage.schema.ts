@@ -61,7 +61,7 @@ export const HOMEPAGE_FAQ_ITEMS = [
     },
     {
         q: 'What is the Agency tier and who is it for?',
-        a: 'The Agency tier (1000 audits/month) is built for visibility operations teams, SEO agencies, and consultancies running multi-client citation monitoring. It provides the full signal pipeline with multi-workspace orchestration, bulk scan throughput, and priority model access — all traceable to the same CITE LEDGER evidence standard.',
+        a: 'The Agency tier (1500 audits/month) is built for visibility operations teams, SEO agencies, and consultancies running multi-client citation monitoring. It provides the full signal pipeline with multi-workspace orchestration, bulk scan throughput, and priority model access — all traceable to the same CITE LEDGER evidence standard.',
     },
 ] as const;
 

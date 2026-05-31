@@ -72,9 +72,9 @@ function getDeterministicFallbackReply(message: string): string {
     return [
       'Quick tier breakdown:',
       '- Observer: 3 scans/mo + score + grades + top 3 recommendations + history',
-      '- Starter: 15 scans/mo + full recommendations with implementation code + exports + shareable links + report history',
-      '- Alignment: 60 scans/mo + competitor tracking (1) + reverse engineer + mention scanner + force refresh + 50 citations/mo',
-      '- Signal: 200 scans/mo + triple-check AI (3 models) + citation testing (250/mo) + API + white-label + scheduled rescans + 10 competitors + 30 Bix messages/day',
+      '- Starter: 30 scans/mo + full recommendations with implementation code + exports + shareable links + report history',
+      '- Alignment: 100 scans/mo + competitor tracking (1) + reverse engineer + mention scanner + force refresh + 50 citations/mo',
+      '- Signal: 400 scans/mo + triple-check AI (3 models) + citation testing (250/mo) + API + white-label + scheduled rescans + 10 competitors + 30 Bix messages/day',
       '- Score Fix: 250 credits/pack + automated GitHub PR remediation via MCP (600-1008 code lines)',
       '',
       'Open [Pricing](/pricing) for full details and current billing options.',
@@ -641,10 +641,10 @@ This eliminates single-model bias. Observer and Alignment get a single-model ana
 | Tier | Price | Scans/Month | Key Features |
 |------|-------|-------------|--------------|
 | Observer [Free] | $0 | 3 | AI visibility score, keyword intelligence, schema audit, top 3 recommendations (title + description only), analysis history |
-| Starter | $15/mo | 15 | + Full recommendations with implementation code, content highlights, PDF export, shareable links, report history |
-| Alignment [Core] | $49/mo | 60 | + Competitor tracking (1), reverse engineer tools, mention scanner, force refresh, 50 citations/mo |
-| Signal [Pro] | $149/mo | 200 | + Triple-check AI (3 models), citation tracker (250/mo), API access, white-label reports, scheduled rescans, 10 competitors |
-| Agency [VaaS] | $599/mo | 1000 | + 2,500 Score Fix credits, 30 team seats, 50 client workspaces, org branding, bulk remediation |
+| Starter | $15/mo | 30 | + Full recommendations with implementation code, content highlights, PDF export, shareable links, report history |
+| Alignment [Core] | $49/mo | 100 | + Competitor tracking (1), reverse engineer tools, mention scanner, force refresh, 50 citations/mo |
+| Signal [Pro] | $149/mo | 400 | + Triple-check AI (3 models), citation tracker (250/mo), API access, white-label reports, scheduled rescans, 10 competitors |
+| Agency [VaaS] | $999/mo | 1500 | + 2,500 Score Fix credits, 30 team seats, 50 client workspaces, org branding, bulk remediation |
 | Score Fix [AutoFix PR] | $299 one-time | 250 credits | + Automated GitHub PR remediation via MCP, continuous ledger repair, 6-hour watch cycle, citation decay detection |
 
 All paid subscription tiers (Starter, Alignment, Signal, Agency) are recurring monthly subscriptions. Score Fix is a $299 one-time add-on with 250 repair credits. Purchase on demand — credits do not expire on a monthly cycle.

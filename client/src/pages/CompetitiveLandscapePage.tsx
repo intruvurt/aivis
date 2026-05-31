@@ -117,7 +117,7 @@ export default function CompetitiveLandscapePage() {
           <p className="text-xs sm:text-sm text-cyan-200/90 leading-relaxed mb-4">
             Clarifier: values in the Price Entry column are competitor starting prices, not AiVIS
             tier prices. AiVIS plans are Observer ($0), Starter ($15), Alignment ($49), Signal
-            ($149), Agency ($599), and Score Fix ($299 one-time).
+            ($149), Agency ($999), and Score Fix ($299 one-time).
           </p>
 
           <div className="rounded-xl border border-white/10 bg-charcoal-deep/60">
@@ -181,7 +181,7 @@ export default function CompetitiveLandscapePage() {
                 <tr>
                   <td className="px-4 py-3 font-semibold">Profound</td>
                   <td className="px-4 py-3">Enterprise LLM monitoring + prompt volumes</td>
-                  <td className="px-4 py-3 whitespace-nowrap">$599/mo</td>
+                  <td className="px-4 py-3 whitespace-nowrap">$999/mo</td>
                   <td className="px-4 py-3">
                     AiVIS Cite Ledger is accessible to SMBs and agencies. Profound is
                     enterprise-first with complex deployment, while AiVIS Cite Ledger is{' '}

@@ -204,7 +204,7 @@ export const landingSchema = {
           '@type': 'ListItem',
           position: 5,
           url: 'https://aivis.biz/pricing#agency',
-          name: 'Agency (VaaS) – 1000 audits/month',
+          name: 'Agency (VaaS) – 1500 audits/month',
         },
         {
           '@type': 'ListItem',
@@ -260,10 +260,10 @@ export const landingSchema = {
         {
           '@type': 'Offer',
           name: 'Agency (VaaS)',
-          price: '599',
+          price: '999',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '1000 audits/month with multi-client workspace operations and org-level controls',
+          description: '1500 audits/month with multi-client workspace operations and org-level controls',
         },
         {
           '@type': 'Offer',

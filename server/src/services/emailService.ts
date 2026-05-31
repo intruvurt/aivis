@@ -416,8 +416,8 @@ export async function sendUsageCapEmail(
         `5. Triple-Check AI (Signal tier) validates every scan with 3 independent models.`,
         ``,
         `YOUR OPTIONS:`,
-        `- Alignment: $49/month - 60 scans, competitor tracking, reverse engineering, exports`,
-        `- Signal: $149/month - 200 scans, Triple-Check AI, citation testing, API, white-label`,
+        `- Alignment: $49/month - 100 scans, competitor tracking, reverse engineering, exports`,
+        `- Signal: $149/month - 400 scans, Triple-Check AI, citation testing, API, white-label`,
         ``,
         `View plans: ${FRONTEND_URL}/pricing`,
         ``,
@@ -1167,7 +1167,7 @@ function usageCapHtml(email: string, userName: string, tierName: string, limit: 
                           <span style="color:#94a3b8;font-size:14px;"> - $49/month</span>
                         </td>
                       </tr>
-                      <tr><td style="padding:6px 0 0;color:#cbd5e1;font-size:13px;line-height:1.6;">60 scans/month &bull; Competitor tracking &bull; Reverse engineering tools &bull; PDF &amp; CSV exports</td></tr>
+                      <tr><td style="padding:6px 0 0;color:#cbd5e1;font-size:13px;line-height:1.6;">100 scans/month &bull; Competitor tracking &bull; Reverse engineering tools &bull; PDF &amp; CSV exports</td></tr>
                     </table>
                   </td>
                 </tr>
@@ -1185,7 +1185,7 @@ function usageCapHtml(email: string, userName: string, tierName: string, limit: 
                           <span style="display:inline-block;background:#f59e0b;color:#0f172a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:8px;vertical-align:middle;">MOST POPULAR</span>
                         </td>
                       </tr>
-                      <tr><td style="padding:6px 0 0;color:#cbd5e1;font-size:13px;line-height:1.6;">200 scans/month &bull; Triple-Check AI (3 models) &bull; Citation testing &bull; All Alignment features &bull; API access &bull; White-label reports</td></tr>
+                      <tr><td style="padding:6px 0 0;color:#cbd5e1;font-size:13px;line-height:1.6;">400 scans/month &bull; Triple-Check AI (3 models) &bull; Citation testing &bull; All Alignment features &bull; API access &bull; White-label reports</td></tr>
                     </table>
                   </td>
                 </tr>

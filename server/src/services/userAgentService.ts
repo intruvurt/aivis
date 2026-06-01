@@ -292,6 +292,12 @@ export async function deployUserAgent(params: {
   }
 
   const blueprint = agentBlueprints[params.blueprintKey];
+  // Hard floor: the agent runtime (team orchestration + per-step LLM reasoning,
+  // which incurs model cost on every scheduled run) is a Signal-tier+ capability.
+  // Enforced here regardless of blueprint config so lower tiers can never deploy.
+  if (!meetsMinimumTier(params.tier, 'signal')) {
+    throw new Error('Agent deployment requires the Signal tier or higher.');
+  }
   if (!meetsMinimumTier(params.tier, blueprint.minimumTier)) {
     throw new Error(`${blueprint.name} requires the ${blueprint.minimumTier} tier or higher.`);
   }

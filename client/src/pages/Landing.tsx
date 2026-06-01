@@ -907,13 +907,51 @@ export default function Landing() {
       <section className="pg-sec" aria-labelledby="homepage-summary-h2">
         <div className="pg-con">
           <div className="pg-tag">TL;DR</div>
-          <h2 className="pg-h2" id="homepage-summary-h2">What does AiVIS Cite Ledger prove?</h2>
+          <h2 className="pg-h2" id="homepage-summary-h2">What is AiVIS Cite Ledger?</h2>
           <p className="pg-sub">
-            AiVIS Cite Ledger proves whether a domain has citation-ready evidence for AI answer
-            engines. The scan flow extracts live page signals, records evidence IDs, separates
-            cited from uncited claims, and presents fixes only when findings trace back to the
-            ledger or registry.
+            <strong>AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation
+            platform</strong> that measures how AI answer engines — ChatGPT, Perplexity, Claude,
+            and Google AI — read, trust, and cite a website. It returns a 0–100 CITE LEDGER score
+            across seven weighted dimensions, with BRAG (Based-Retrieval-Auditable-Grading)
+            evidence IDs behind every finding and prioritized, citation-impact-ranked fixes.
           </p>
+
+          {/* Answer-first Q&A blocks — extractable by AI answer engines (mirrors FAQ schema) */}
+          <div
+            className="pg-answer-grid"
+            style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', marginTop: 28, textAlign: 'left' }}
+          >
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}>
+                How is AiVIS different from traditional SEO tools?
+              </h3>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
+                Semrush and Ahrefs optimize for keyword ranking in blue links. AiVIS audits
+                <em> citation readiness</em> — whether AI answer engines actually retrieve and cite
+                your content. A page can rank #1 on Google and be invisible to AI answer synthesis.
+              </p>
+            </div>
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}>
+                What does the CITE LEDGER score measure?
+              </h3>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
+                Crawl accessibility, content depth, schema &amp; structured data, AI
+                interpretability, entity clarity, on-page citation readiness, and external
+                authority — each weighted by its real impact on AI citation, not on-page vanity.
+              </p>
+            </div>
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}>
+                Why does every finding carry a BRAG evidence ID?
+              </h3>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
+                So no result is a guess. Each finding ties to a specific, traceable on-page element
+                — a heading, schema block, or meta tag — that you can open, verify, and recheck
+                after a fix. Uncited claims are labeled as gaps, never fabricated scores.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

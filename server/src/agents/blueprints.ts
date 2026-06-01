@@ -29,7 +29,7 @@ export const agentBlueprints: Record<AgentBlueprintKey, AgentBlueprint> = {
     name: 'Competitor Monitor',
     description: 'Tracks competitive citation displacement by scheduling evidence-producing rescans for target and competitor URLs.',
     workerType: 'competitor-autopilot',
-    minimumTier: 'alignment',
+    minimumTier: 'signal',
     defaultConfig: { frequency: 'daily', maxTargets: 5 },
     systemPrompt:
       'Agent Runtime role: compare target and competitor citation evidence only after scans commit ledger rows. Never create visibility claims outside citation_ledger or derived registry state.',
@@ -53,7 +53,7 @@ export const agentBlueprints: Record<AgentBlueprintKey, AgentBlueprint> = {
     name: 'Brand Sentinel',
     description: 'Runs scheduled brand integrity checks through the scan lifecycle and records traceability before summarizing drift.',
     workerType: 'scheduled-deep-audit',
-    minimumTier: 'alignment',
+    minimumTier: 'signal',
     defaultConfig: { frequency: 'weekly', maxTargets: 25 },
     systemPrompt:
       'Agent Runtime role: schedule deterministic deep audits for configured brand URLs. Summaries are projections of committed ledger and registry data only.',

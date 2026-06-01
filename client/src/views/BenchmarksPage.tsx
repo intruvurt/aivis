@@ -6,14 +6,43 @@ import UpgradeWall from '../components/UpgradeWall';
 import { BarChart3, Globe, Users, ArrowRight } from 'lucide-react';
 import CitationTrendSparkline from '../components/CitationTrendSparkline';
 import CompetitorShareTable from '../components/CompetitorShareTable';
+import { useEffect, useState } from 'react';
+import apiFetch from '../utils/api';
+import type { PublicBenchmarkPayload } from '../../../server/src/services/publicBenchmarkService';
 
 export default function BenchmarksPage() {
   const { user, isHydrated } = useAuthStore();
   const userTier = (user?.tier as string) || 'observer';
   const hasAccess = meetsMinimumTier(userTier, 'starter');
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [benchmarks, setBenchmarks] = useState<PublicBenchmarkPayload['benchmarks'] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isHydrated) return null;
+
+  useEffect(() => {
+    let mounted = true;
+    const run = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiFetch('/api/public/benchmarks');
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json?.error || 'Failed to load benchmarks');
+        if (mounted && json?.benchmarks) setBenchmarks(json.benchmarks);
+      } catch (err: any) {
+        if (mounted) setError(err?.message || 'Failed to load benchmarks');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    void run();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className="benchmarks-page space-y-6">
@@ -32,22 +61,31 @@ export default function BenchmarksPage() {
       </header>
 
       <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-            <h3 className="text-sm font-semibold text-white">Percentile</h3>
-            <p className="text-xs text-white/50 mt-2">
-              Your site vs. Travel niche — 45th percentile
-            </p>
+        {loading && <div className="animate-pulse h-24 rounded-xl bg-white/5" />}
+        {error && <p className="text-sm text-red-400">{error}</p>}
+        {!loading && !error && benchmarks && (
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+              <h3 className="text-sm font-semibold text-white">Platform median</h3>
+              <p className="text-xs text-white/50 mt-2">
+                Median visibility score: {benchmarks.median_score}%
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+              <h3 className="text-sm font-semibold text-white">Industry averages</h3>
+              <p className="text-xs text-white/50 mt-2">
+                Avg score: {benchmarks.avg_score}% · Audits:{' '}
+                {benchmarks.total_audits.toLocaleString()}
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+              <h3 className="text-sm font-semibold text-white">Trend</h3>
+              <p className="text-xs text-white/50 mt-2">
+                Platform-level trends available; run an audit for URL-specific trends.
+              </p>
+            </div>
           </div>
-          <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-            <h3 className="text-sm font-semibold text-white">Industry averages</h3>
-            <p className="text-xs text-white/50 mt-2">Travel: 68/100 · Top quartile 82+</p>
-          </div>
-          <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-            <h3 className="text-sm font-semibold text-white">Trend</h3>
-            <CitationTrendSparkline url="https://example.com" />
-          </div>
-        </div>
+        )}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">
@@ -60,13 +98,17 @@ export default function BenchmarksPage() {
         <div>
           <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
             <h3 className="text-sm font-semibold text-white mb-3">Benchmarks by dimension</h3>
-            <ul className="text-xs text-white/60 space-y-2">
-              <li>Schema: 68</li>
-              <li>AI Readability: 74</li>
-              <li>Technical Trust: 70</li>
-              <li>Content Depth: 63</li>
-              <li>Meta & Open Graph: 69</li>
-            </ul>
+            {!benchmarks && <p className="text-xs text-white/50">Loading dimension averages…</p>}
+            {benchmarks && (
+              <ul className="text-xs text-white/60 space-y-2">
+                {benchmarks.category_averages.map((c) => (
+                  <li key={c.label}>
+                    {c.label}: {c.avg_score}{' '}
+                    <span className="text-slate-500">· n={c.sample_count}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </section>
@@ -74,8 +116,9 @@ export default function BenchmarksPage() {
       <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
         <h3 className="text-sm font-semibold text-white mb-3">Gap vs. Benchmark</h3>
         <p className="text-xs text-white/50">
-          You trail the travel average by 14 points in Entity Clarity — common fix: add Organization
-          + sameAs links.
+          {benchmarks
+            ? `Platform average: ${benchmarks.avg_score}%. Run a citation test to get your URL-specific gap and prescriptive fixes.`
+            : 'Run a citation test to compute your gap vs. the platform benchmark.'}
         </p>
         <div className="mt-4 flex gap-2">
           <button

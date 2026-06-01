@@ -17,7 +17,9 @@ import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';
 
 const Landing = React.lazy(() => import('./pages/Landing'));
-const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
+const CookieConsent = React.lazy(() =>
+  import('./components/CookieConsent').then((module) => ({ default: module.CookieConsent }))
+);
 const PwaInstallPrompt = React.lazy(() => import('./components/PwaInstallPrompt'));
 const EvidenceWidgetsHub = React.lazy(() => import('./components/EvidenceWidgetsHub'));
 

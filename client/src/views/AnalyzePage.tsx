@@ -538,6 +538,9 @@ function sanitizeResponseJson<T>(response: Response): Promise<T> {
 const AnalyzePage: React.FC = () => {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
+  // When true, the full-screen live overlay is hidden so the user can keep using
+  // the page while the audit runs in the background; a floating pill stays visible.
+  const [auditMinimized, setAuditMinimized] = useState(false);
   const [progress, setProgress] = useState<ProgressState>({
     requestId: null,
     step: 'idle',
@@ -1517,6 +1520,7 @@ const AnalyzePage: React.FC = () => {
         metadata: { url: normalizedUrl },
       });
       setLoading(true);
+      setAuditMinimized(false);
       setShowReplay(true);
       setError(null);
       setScanLimitReached(false);
@@ -1982,7 +1986,9 @@ const AnalyzePage: React.FC = () => {
   };
 
   // ── Active scan → live SSE progress overlay ─────────────────────────────
-  if (loading) {
+  // When minimized, fall through to the normal page (with a floating pill) so the
+  // user can keep working while the audit streams in the background.
+  if (loading && !auditMinimized) {
     return (
       <LiveAuditProgress
         step={effectiveReplayStep}
@@ -1993,6 +1999,7 @@ const AnalyzePage: React.FC = () => {
         liveCiteCount={liveEventCounts.cites}
         liveIssueCount={liveEventCounts.issues}
         liveScore={liveScore}
+        onMinimize={() => setAuditMinimized(true)}
         onCancel={() => {
           try {
             abortControllerRef.current?.abort();
@@ -2006,7 +2013,7 @@ const AnalyzePage: React.FC = () => {
   }
 
   // ── Post-submit transitional / error → Cognition view ───────────────────
-  if (!hasResult && showReplay) {
+  if (!hasResult && showReplay && !auditMinimized) {
     return (
       <Suspense
         fallback={
@@ -2043,10 +2050,31 @@ const AnalyzePage: React.FC = () => {
     );
   }
 
+  // Floating pill shown when the audit is running in the background (minimized),
+  // so the user can keep using the page and re-expand or see progress at a glance.
+  const backgroundAuditPill = loading && auditMinimized ? (
+    <button
+      type="button"
+      onClick={() => setAuditMinimized(false)}
+      className="fixed bottom-6 left-6 z-[110] flex items-center gap-3 rounded-full border border-[#22ff6e]/30 bg-[#0b0f0d]/95 px-4 py-2.5 text-left shadow-2xl backdrop-blur transition-colors hover:border-[#22ff6e]/50"
+      title="Audit running in the background — click to expand"
+    >
+      <span className="relative flex h-2.5 w-2.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22ff6e]/60" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#22ff6e]" />
+      </span>
+      <span className="text-xs">
+        <span className="font-semibold text-white/90">Auditing… {animatedProgressPercent}%</span>
+        <span className="ml-2 text-white/40">tap to expand</span>
+      </span>
+    </button>
+  ) : null;
+
   // ── No result → idle input view ─────────────────────────────────────────
   if (!hasResult) {
     return (
       <>
+        {backgroundAuditPill}
         {onboardingStep === 'analyze' && (
           <div className="fixed bottom-6 right-6 z-50 max-w-sm rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4 shadow-2xl">
             <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">

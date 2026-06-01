@@ -33,6 +33,7 @@ import {
   FileText,
   Network,
   AlertTriangle,
+  Minimize2,
 } from 'lucide-react';
 
 // ─── Stage model (mirrors AnalyzePage PIPELINE_STEPS) ──────────────────────────
@@ -115,6 +116,8 @@ interface Props {
   /** Progressive visibility score derived from streamed score:update frames (0-100), before the terminal result. */
   liveScore?: number | null;
   onCancel?: () => void;
+  /** Hide the full-screen overlay and keep the audit running in the background. */
+  onMinimize?: () => void;
 }
 
 // ─── Color tokens ──────────────────────────────────────────────────────────────
@@ -350,6 +353,7 @@ export default function LiveAuditProgress({
   liveIssueCount,
   liveScore,
   onCancel,
+  onMinimize,
 }: Props) {
   const activeIndex = resolveStageIndex(step);
   const stageLabel = STAGES[Math.min(activeIndex, STAGES.length - 1)]?.label ?? 'Working';
@@ -395,16 +399,29 @@ export default function LiveAuditProgress({
         aria-hidden="true"
       />
 
-      {onCancel && (
-        <button
-          type="button"
-          onClick={onCancel}
-          className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 text-xs font-medium text-white/60 backdrop-blur transition-colors hover:border-white/30 hover:text-white/90"
-        >
-          <X className="h-3.5 w-3.5" />
-          Cancel
-        </button>
-      )}
+      <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+        {onMinimize && (
+          <button
+            type="button"
+            onClick={onMinimize}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#22ff6e]/25 bg-[#22ff6e]/10 px-3 py-1.5 text-xs font-medium text-[#7dffaf] backdrop-blur transition-colors hover:border-[#22ff6e]/45 hover:text-[#a8ffce]"
+            title="Keep auditing in the background and continue using AiVIS"
+          >
+            <Minimize2 className="h-3.5 w-3.5" />
+            Run in background
+          </button>
+        )}
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 text-xs font-medium text-white/60 backdrop-blur transition-colors hover:border-white/30 hover:text-white/90"
+          >
+            <X className="h-3.5 w-3.5" />
+            Cancel
+          </button>
+        )}
+      </div>
 
       {/* Outer = the scroll viewport; inner = min-h-full centers when it fits and
           scrolls from the top when it doesn't. Using justify-center directly on a

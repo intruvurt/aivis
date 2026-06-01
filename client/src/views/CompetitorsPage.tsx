@@ -46,16 +46,16 @@ export default function CompetitorsPage() {
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
-    title: 'Competitors',
+    title: 'Competitive Intelligence',
     description:
-      'Track competitors and compare search answer-style visibility side by side to see who owns that answer space.',
+      'Track competitors and monitor AI citation readiness over time. Benchmark your page against rivals, identify gaps, and keep competitor score changes on autopilot.',
     path: '/competitors',
     structuredData: [
       buildWebPageSchema({
         path: '/competitors',
-        name: 'Competitor AI Visibility Comparison | Workspace',
+        name: 'Competitive Intelligence | Workspace',
         description:
-          'Compare your AI visibility scores against competitors. Identify structural gaps, evidence deficits, and schema mismatches that explain why competitors appear in AI answers where you do not.',
+          'Compare your AI visibility scores against competitors. Identify structural gaps, evidence deficits, and schema mismatches that explain why competitors appear in AI answers while you do not.',
       }),
     ],
   });
@@ -194,14 +194,14 @@ export default function CompetitorsPage() {
       <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 via-charcoal to-charcoal p-6">
         <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-deep px-3 py-1 text-[11px] uppercase tracking-wide text-white/70">
           <Sparkles className="h-3.5 w-3.5" />
-          Competitor AI Advantage
+          Competitive Intelligence
         </p>
         <h1 className="mt-3 flex items-center gap-2 text-2xl font-semibold text-white">
           <CompetitorRadarIcon className="h-6 w-6 text-slate-300" />
-          Competitor AI Advantage
+          Competitive Benchmarking & Monitoring
         </h1>
         <p className="mt-2 text-sm text-white/70">
-          These pages are being cited by AI. Here is why they win and exactly what to fix.
+          Track your AI citation readiness against direct rivals, uncover structural gaps, and keep score changes on autopilot so this becomes a habit, not a one-off audit.
         </p>
         <div className="mt-4 rounded-xl border border-white/10 bg-charcoal-deep/70 p-4">
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/50">
@@ -209,8 +209,8 @@ export default function CompetitorsPage() {
           </p>
           <div className="mt-2 space-y-1.5 text-xs text-white/75">
             <p>1. Set your own URL as the baseline page.</p>
-            <p>2. Add direct competitors you want to benchmark against.</p>
-            <p>3. Run comparison and apply the missing structure/content fixes.</p>
+            <p>2. Add direct competitors to benchmark their AI visibility and citation gaps.</p>
+            <p>3. Review score trends, gap insights, and use monitoring to catch competitor moves.</p>
           </div>
           <p className="mt-3 text-[11px] text-white/55">
             Competitor intelligence is available on Alignment+ plans.

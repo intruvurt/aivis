@@ -245,7 +245,6 @@ function hasValidAuthToken(token: string | null | undefined): boolean {
   }
 }
 
-
 function PostHogRouteSync() {
   const { pathname, search, hash } = useLocation();
 
@@ -338,12 +337,7 @@ function AnalyzeEntryRedirect() {
     return <Navigate to={scanTarget} replace />;
   }
 
-  return (
-    <Navigate
-      to={`/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`}
-      replace
-    />
-  );
+  return <Navigate to={`/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`} replace />;
 }
 
 export default function App() {

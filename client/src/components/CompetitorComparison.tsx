@@ -340,11 +340,10 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
         <div className="mt-3 grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <div>
             <h3 className="text-2xl font-semibold text-white sm:text-[2rem]">
-              Competitor answers are winning because the page is easier to quote.
+              Why competitors are being cited instead of your page.
             </h3>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-white/65">
-              This view surfaces the answer formula, the missing schema, and the exact gap pattern
-              so you can move from vague rivalry to a specific remediation path.
+              This view turns competitor benchmarking into an ongoing monitoring engine: compare gaps, surface score drift, and use evidence-backed fix paths to reclaim AI citation share.
             </p>
           </div>
 
@@ -377,7 +376,7 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
           {[
             'Set the baseline URL and keep the comparison target stable.',
             'Review the quoted answer formula before generating fixes.',
-            'Use schema preview to align visible copy with machine-readable structure.',
+            'Enable scheduled competitor refreshes to keep this view current.',
             'Apply the fix pass and re-run comparison after content changes.',
           ].map((step, index) => (
             <div key={step} className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
@@ -390,9 +389,9 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h4 className="text-lg font-semibold text-white">Top competitor wins</h4>
+          <h4 className="text-lg font-semibold text-white">Where competitors are winning</h4>
           <p className="text-xs text-white/45">
-            Evidence-led summary of why AI can quote them faster
+            Evidence-led summary of the signals that make them easier for AI to cite
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
@@ -446,7 +445,7 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
         <div className="flex items-start justify-between gap-4">
           <div>
             <h4 className="text-lg font-semibold text-amber-100">
-              You are losing citations because:
+              Why competitors are displacing you:
             </h4>
             <ol className="mt-3 space-y-2 text-sm text-amber-50/90">
               {missingList.slice(0, 3).map((item) => (

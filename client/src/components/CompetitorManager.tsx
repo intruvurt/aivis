@@ -447,6 +447,21 @@ export default function CompetitorManager({
     );
   }, [competitors]);
 
+  const monitoredCount = useMemo(
+    () => competitors.filter((comp) => comp.monitoring_enabled).length,
+    [competitors]
+  );
+
+  const nextMonitorAt = useMemo(() => {
+    const dates = competitors
+      .filter((comp) => comp.monitoring_enabled && comp.next_monitor_at)
+      .map((comp) => new Date(comp.next_monitor_at as string).getTime())
+      .filter((time) => !Number.isNaN(time));
+
+    if (!dates.length) return null;
+    return new Date(Math.min(...dates)).toISOString();
+  }, [competitors]);
+
   function scoreColor(score: number): string {
     if (score >= 80) return 'text-emerald-400';
     if (score >= 60) return 'text-sky-400';
@@ -488,9 +503,9 @@ export default function CompetitorManager({
             <Users className="w-5 h-5 text-white/80" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Competitor Tracking</h3>
+            <h3 className="text-lg font-semibold text-white">Competitive Intelligence Hub</h3>
             <p className="text-xs text-white/55">
-              {competitors.length} competitor{competitors.length !== 1 ? 's' : ''} tracked
+              Track competitor Cite Ledger scores, gap alerts, and scheduled monitoring for your AI visibility set.
             </p>
           </div>
         </div>
@@ -732,6 +747,12 @@ export default function CompetitorManager({
           >
             {averageScore !== null ? averageScore : 'N/A'}
           </p>
+          <p className="mt-2 text-[11px] text-white/55">{monitoredCount} competitors auto-monitored</p>
+          {nextMonitorAt ? (
+            <p className="mt-1 text-[11px] text-white/45">Next scan {new Date(nextMonitorAt).toLocaleDateString()}</p>
+          ) : (
+            <p className="mt-1 text-[11px] text-white/45">No scheduled scans</p>
+          )}
         </div>
         <div className="rounded-xl border border-white/10 bg-charcoal-deep p-3 col-span-2">
           <div className="flex flex-col md:flex-row gap-2">

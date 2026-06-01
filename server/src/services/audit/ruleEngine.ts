@@ -119,7 +119,7 @@ export interface AVSScoreSummary {
   confidence: AVSConfidenceSummary;
 }
 
-const SCORE_VERSION = 'avs-v2';
+const SCORE_VERSION = 'avs-v3';
 // Family weights aligned to the canonical CITE LEDGER seven-dimension model:
 //   Schema & Structured Data 20% → schema family gets highest weight
 //   Content Depth 18%            → content + entity share the content signal
@@ -128,19 +128,25 @@ const SCORE_VERSION = 'avs-v2';
 //   AI Readability 12%           → renderability + citation carry AI extraction signals
 //   Heading Structure 10%        → indexability carries heading proxy
 //   Security & Trust 10%         → security posture remains distinct from crawl trust
+// avs-v3 (2026-06): rebalanced toward what actually drives AI citation rather
+// than basic on-page hygiene. Authority (off-page citation + on-page E-E-A-T
+// proxies) and entity clarity are now weighted; crawl/index/render/metadata
+// hygiene was reduced from 52 → 32 because it is table-stakes, not a
+// differentiator. A tidy but anonymous, uncited site now scores in the
+// mid-50s–60s instead of the low-70s. Sum = 100.
 const FAMILY_WEIGHT: Record<RuleFamily, number> = {
-  crawlability: 15,
-  indexability: 10,
-  renderability: 12,
-  metadata: 15,
-  schema: 20,
-  entity: 8,
+  crawlability: 8,   // was 15
+  indexability: 6,   // was 10
+  renderability: 8,  // was 12
+  metadata: 10,      // was 15
+  schema: 18,        // was 20 — structured data still critical for extraction
+  entity: 14,        // was 8  — entity clarity is a top AI-citation driver
   content: 10,
   citation: 8,
-  trust: 10,
-  // Bonus families — no penalty on audits where signals are absent
+  trust: 6,          // was 10
+  authority: 12,     // was 0  — off-page citation + on-page E-E-A-T now COUNT
+  // Bonus family — conditional, no penalty when the vertical does not apply
   ecommerce: 0,
-  authority: 0,
 };
 
 const AVS_PILLAR_CONFIG: Readonly<Record<AVSPillarKey, {
@@ -1115,6 +1121,26 @@ const RULES: RuleDef[] = [
         passed: hasSnippet || hasKp,
         keys: ['serp_featured_snippet', 'serp_knowledge_panel'].filter((k) => ev.has(k)),
       };
+    },
+  },
+  {
+    // Always-on on-page authority proxy (no SERP/KG API required). A page that
+    // references zero external sources reads as isolated/low-authority to AI
+    // answer engines — exactly the "no visible primary sources / anonymous"
+    // weakness that inflated scores for tidy-but-uncited sites.
+    id: 'AU04',
+    family: 'authority',
+    title: 'Cites external authoritative sources',
+    description: 'Pages that reference external primary or authoritative sources earn more trust and citation weight from AI answer engines. No outbound references reads as low-authority.',
+    severity: 'medium',
+    hardBlocker: false,
+    weight: 6,
+    remediationKey: 'add_external_citations',
+    evaluate: (ev) => {
+      const lp = ev.get('link_profile');
+      if (!lp) return { passed: true, keys: [] };
+      const external = Number((lp.value as Record<string, unknown> | undefined)?.external ?? 0);
+      return { passed: external > 0, keys: ['link_profile'] };
     },
   },
 ];

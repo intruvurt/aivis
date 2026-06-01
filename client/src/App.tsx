@@ -13,12 +13,13 @@ import { assertGeneratedRouteManifestFloor } from './config/generatedRouteManife
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
 import GoldPageShell from './components/GoldPageShell';
-import { CookieConsent } from './components/CookieConsent';
-import PwaInstallPrompt from './components/PwaInstallPrompt';
-import EvidenceWidgetsHub from './components/EvidenceWidgetsHub';
 import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';
-import Landing from './pages/Landing';
+
+const Landing = React.lazy(() => import('./pages/Landing'));
+const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
+const PwaInstallPrompt = React.lazy(() => import('./components/PwaInstallPrompt'));
+const EvidenceWidgetsHub = React.lazy(() => import('./components/EvidenceWidgetsHub'));
 
 assertGeneratedRouteManifestFloor();
 
@@ -399,10 +400,14 @@ export default function App() {
           },
         }}
       />
-      <CookieConsent />
+      <React.Suspense fallback={null}>
+        <CookieConsent />
+      </React.Suspense>
       {/* ── NEW WIRING ADDED (Safe) ──
           Original route/auth flow untouched. Install prompt only shows when browser emits install event. */}
-      <PwaInstallPrompt />
+      <React.Suspense fallback={null}>
+        <PwaInstallPrompt />
+      </React.Suspense>
       <ScrollToTop />
       <PostHogRouteSync />
       <TrailingSlashRedirect />
@@ -957,7 +962,9 @@ export default function App() {
           </Route>
         </Routes>
       </React.Suspense>
-      <EvidenceWidgetsHub />
+      <React.Suspense fallback={null}>
+        <EvidenceWidgetsHub />
+      </React.Suspense>
     </div>
   );
 }

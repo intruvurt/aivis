@@ -1,12 +1,13 @@
 import React, { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import PageLoadingSpinner from './PageLoadingSpinner';
-import TopNav from './TopNav';
-import Footer from './Footer';
-import ScrollToTopButton from './ScrollToTopButton';
-import RouteGuideBar from './RouteGuideBar';
 import { getPublicRouteGuide } from '../config/routeIntelligence';
 import { useTheme } from '../stores/settingsStore';
+
+const TopNav = React.lazy(() => import('./TopNav'));
+const Footer = React.lazy(() => import('./Footer'));
+const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton'));
+const RouteGuideBar = React.lazy(() => import('./RouteGuideBar'));
 
 const BASE_URL = 'https://aivis.biz';
 
@@ -116,9 +117,17 @@ export default function PublicLayout() {
       >
         Skip to content
       </a>
-      {!hidePublicShellChrome ? <TopNav /> : null}
+      {!hidePublicShellChrome ? (
+        <Suspense fallback={null}>
+          <TopNav />
+        </Suspense>
+      ) : null}
       <main id="main-content" ref={mainRef} className="flex-1 relative bg-mesh">
-        {routeGuide ? <RouteGuideBar guide={routeGuide} /> : null}
+        {routeGuide ? (
+          <Suspense fallback={null}>
+            <RouteGuideBar guide={routeGuide} />
+          </Suspense>
+        ) : null}
         <div
           key={location.pathname}
           className={`public-route-shell public-route-shell--${routeTone}`}
@@ -128,8 +137,14 @@ export default function PublicLayout() {
           </Suspense>
         </div>
       </main>
-      {!hidePublicShellChrome ? <Footer /> : null}
-      <ScrollToTopButton />
+      {!hidePublicShellChrome ? (
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
+      ) : null}
+      <Suspense fallback={null}>
+        <ScrollToTopButton />
+      </Suspense>
     </div>
   );
 }

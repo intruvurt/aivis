@@ -127,6 +127,42 @@ async function ensureCitationLedgerRowsForAudit(
   return { scanId: rows[0].scan_id, citeRows: rows };
 }
 
+async function ensureAuditRunRecordForLedger(input: {
+  auditRunId: string;
+  userId: string;
+  workspaceId?: string | null;
+  url: string;
+}): Promise<void> {
+  const lineage = await resolveAuditLineage(input.userId, input.url, input.workspaceId || undefined, input.auditRunId);
+  await getPool().query(
+    `INSERT INTO audits (
+       id, user_id, workspace_id, url, normalized_url, run_group_id, prior_run_id,
+       snapshot_kind, status, created_at, updated_at
+     )
+     VALUES ($1, $2, $3, $4, $5, COALESCE($6, gen_random_uuid()), $7, $8, 'running', NOW(), NOW())
+     ON CONFLICT (id)
+     DO UPDATE SET user_id = COALESCE(audits.user_id, EXCLUDED.user_id),
+                   workspace_id = COALESCE(audits.workspace_id, EXCLUDED.workspace_id),
+                   url = EXCLUDED.url,
+                   normalized_url = EXCLUDED.normalized_url,
+                   run_group_id = COALESCE(audits.run_group_id, EXCLUDED.run_group_id, gen_random_uuid()),
+                   prior_run_id = COALESCE(audits.prior_run_id, EXCLUDED.prior_run_id),
+                   snapshot_kind = COALESCE(audits.snapshot_kind, EXCLUDED.snapshot_kind),
+                   status = CASE WHEN audits.status = 'completed' THEN audits.status ELSE 'running' END,
+                   updated_at = NOW()`,
+    [
+      input.auditRunId,
+      input.userId,
+      input.workspaceId || null,
+      input.url,
+      lineage.normalizedUrl,
+      lineage.runGroupId,
+      lineage.priorRunId,
+      lineage.snapshotKind,
+    ],
+  );
+}
+
 async function appendForensicScanEvent(
   scanId: string,
   eventType: string,
@@ -1699,7 +1735,44 @@ async function runSingleJob() {
         return;
       }
 
-      // 6-8. Persist rule results, score snapshot, triple-check, and BRAG trail.
+      const urlObj = new URL(scraped.url);
+      let scanId = auditRunId;
+      let citeRows: CiteLedgerRow[] = [];
+
+      // 6. Commit canonical citation_ledger rows before any derived score/graph
+      // projections. createAuditEvidenceEntry resolves scan_runs through the
+      // audits row, so the audit record must exist before ledger writes begin.
+      // Otherwise scan_runs.audit_id is NULL, score snapshots cannot find
+      // citations, and downstream graph ingestion receives an empty row set.
+      try {
+        await ensureAuditRunRecordForLedger({
+          auditRunId,
+          userId: job.payload.userId,
+          workspaceId: job.payload.workspaceId || null,
+          url: scraped.url,
+        });
+        const ledgerRows = await ensureCitationLedgerRowsForAudit(auditRunId, scraped.url, evidence.items);
+        scanId = ledgerRows.scanId || auditRunId;
+        citeRows = ledgerRows.citeRows;
+        auditTrace('CITATION_LEDGER_COMMITTED', {
+          auditId: auditRunId,
+          scanId,
+          citeRows: citeRows.length,
+        });
+      } catch (ledgerErr: any) {
+        console.error(
+          `[audit-worker] trace=${traceId} canonical citation_ledger persistence FAILED (non-fatal — score ${finalScore} still delivered): ${ledgerErr?.message || ledgerErr}`,
+        );
+        auditTrace('CITATION_LEDGER_DEGRADED', {
+          reason: String(ledgerErr?.message || ledgerErr).slice(0, 200),
+          auditId: auditRunId,
+          finalScore,
+        });
+      }
+
+      // 7-8. Persist rule results, derived score snapshot, triple-check, and BRAG
+      // trail. These projections intentionally run after canonical citation_ledger
+      // commit so score lineage can reference immutable citation rows.
       // ── NON-FATAL: these are SECONDARY persistence side-effects. The score is
       // already computed above; a failed write here (missing table/column, RLS,
       // transient DB error) must NEVER reset the score to 0 and blank the result —
@@ -1734,18 +1807,14 @@ async function runSingleJob() {
         });
       }
 
-      // 9. Persist canonical citation_ledger rows, then run graph ingestion.
+      // 9. Run cite-ledger entity anchoring, then graph ingestion from committed
+      // canonical citation_ledger rows.
       // ── NON-FATAL: this is SECONDARY (graph/cite-ledger) storage. The audit has
       // already been fully scored above. A failure here (e.g. a missing scans/
       // claims/cluster_members table, or a transient graph error) must NEVER blank
       // the user's scored result — it previously threw and aborted the whole audit
       // via failAuditJob. Degrade gracefully and still deliver the real score.
-      const urlObj = new URL(scraped.url);
-      let scanId = auditRunId;
       try {
-        const ledgerRows = await ensureCitationLedgerRowsForAudit(auditRunId, scraped.url, evidence.items);
-        scanId = ledgerRows.scanId || auditRunId;
-        const citeRows = ledgerRows.citeRows;
         await runCiteLedgerPipeline({
           auditRunId,
           userId: job.payload.userId,
@@ -1755,6 +1824,10 @@ async function runSingleJob() {
           evidenceCount: evidence.items.length,
           scoreSource: "audit",
         });
+
+        if (citeRows.length === 0) {
+          throw new Error(`[graphIngestion] No committed citation_ledger rows available for graph ingestion (audit ${auditRunId})`);
+        }
 
         const graphResult = await ingestEntityGraph(scanId, citeRows);
         await appendForensicScanEvent(scanId, 'graph:complete', { ...graphResult });

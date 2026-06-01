@@ -1,0 +1,13 @@
+import { registerRoute } from '../../navigation';
+
+export function registerBenchmarksRoutes() {
+  registerRoute('/benchmarks', async ({ signal }) => {
+    // Preload lightweight overview so page appears snappy.
+    try {
+      await fetch('/api/citations/tests', { signal });
+    } catch (err) {
+      // Swallow preload errors; page will fetch on mount.
+      console.warn('Benchmarks preload failed', err);
+    }
+  });
+}

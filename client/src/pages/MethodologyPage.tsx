@@ -129,7 +129,7 @@ const pipelineSteps = [
   },
   {
     title: 'AI model analysis',
-    text: 'Paid tiers send the extraction baseline through the AI analysis pipeline. Starter and Alignment tiers receive single-model analysis. Signal tier activates the triple-check pipeline: GPT-5 Mini deep analysis → Claude Sonnet 4.6 peer critique (score adjustment −15 to +10) → Grok 4.1 Fast validation gate. Each model operates on the same extraction baseline.',
+    text: 'Paid tiers send the extraction baseline through the AI analysis pipeline. Starter and Alignment tiers receive single-model analysis. Signal tier activates a triple-model score consensus: Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same extraction baseline in parallel. The final value is a weighted score consensus with divergence metadata.',
   },
   {
     title: 'Confidence classification',
@@ -215,7 +215,7 @@ const methodologyFaq = [
   {
     question: 'What is the triple-check pipeline?',
     answer:
-      'Signal tier activates a three-model consensus pipeline: (1) GPT-5 Mini performs deep analysis, (2) Claude Sonnet 4.6 runs a peer critique that can adjust the score by −15 to +10 points and add additional recommendations, (3) Grok 4.1 Fast validates or overrides the final score. This reduces single-model bias and improves scoring reliability for high-stakes audits.',
+      'Signal tier activates a three-model weighted score consensus: Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 independently score the same evidence manifest. The synthesis reports a weighted mean and divergence label; it does not perform claim-level voting.',
   },
   {
     question: 'Can the score change without any page modifications?',

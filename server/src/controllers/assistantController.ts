@@ -627,16 +627,16 @@ Scores use an A-F grading scale. Most sites score C or D on their first audit.
 ## AI Models Used
 - **Free Observer tier:** Gemma 4 31B free (primary), Gemma 4 26B MoE free, Nemotron 3 Super 120B free, MiniMax M2.5 free, Nemotron 3 Nano 30B free, GPT-OSS 120B free. All via OpenRouter :free variants, $0.00/scan.
 - **Alignment tier:** GPT-5 Nano (primary analysis), Claude Haiku 4.5 (fallback)
-- **Signal triple-check pipeline:** GPT-5 Mini → Claude Sonnet 4.6 peer critique (adjusts score -15 to +10) → Grok 4.1 Fast validation gate (confirms or overrides final score)
-- **Score Fix AutoFix PR:** GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast (3 independent model families)
+- **Signal triple-check pipeline:** Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5 weighted score consensus
+- **Score Fix AutoFix PR:** Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5 (3 independent model families)
 - All models accessed through OpenRouter API. Server-side key only - users never provide API keys.
 
 ## Triple-Check Pipeline (Signal Only)
 Signal tier subscribers ($149/mo) get every analysis reviewed by 3 independent AI models:
-1. **AI1 - GPT-5 Mini:** Primary analysis with full scoring
-2. **AI2 - Claude Sonnet 4.6:** Peer critique that challenges inflated scores, identifies generic recommendations, verifies evidence grounding. Can adjust score -15 to +10 points.
-3. **AI3 - Grok 4.1 Fast:** Validation gate that confirms or overrides the final result.
-This eliminates single-model bias. Observer and Alignment get a single-model analysis (still evidence-grounded).
+1. **AI1 - Claude Sonnet 4.5:** Evidence-grounded score
+2. **AI2 - Gemini 2.5 Flash Lite:** Independent evidence-grounded score
+3. **AI3 - Claude Haiku 4.5:** Independent evidence-grounded score
+The synthesis layer computes a weighted score consensus and divergence label. Observer and Alignment get a single-model analysis (still evidence-grounded).
 
 ## Pricing Tiers
 | Tier | Price | Scans/Month | Key Features |

@@ -30,7 +30,6 @@ const MODEL_FAMILIES = [
   { name: 'Claude', color: 'bg-purple-500' },
   { name: 'Perplexity', color: 'bg-blue-500' },
   { name: 'Gemini', color: 'bg-yellow-500' },
-  { name: 'Grok', color: 'bg-red-500' },
   { name: 'LLaMA', color: 'bg-indigo-500' },
 ];
 

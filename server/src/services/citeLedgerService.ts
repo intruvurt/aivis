@@ -42,6 +42,13 @@ let cachedCiteLedgerColumns:
   }
   | null = null;
 
+let cachedCanonicalCitationLedgerColumns:
+  | {
+    expiresAtMs: number;
+    columns: Set<string>;
+  }
+  | null = null;
+
 async function getCiteLedgerColumns(): Promise<Set<string>> {
   const now = Date.now();
   if (cachedCiteLedgerColumns && cachedCiteLedgerColumns.expiresAtMs > now) {
@@ -57,6 +64,28 @@ async function getCiteLedgerColumns(): Promise<Set<string>> {
 
   const columns = new Set(rows.map((r) => String(r.column_name || '').trim()));
   cachedCiteLedgerColumns = {
+    expiresAtMs: now + CITE_LEDGER_SCHEMA_CACHE_TTL_MS,
+    columns,
+  };
+  return columns;
+}
+
+
+async function getCanonicalCitationLedgerColumns(): Promise<Set<string>> {
+  const now = Date.now();
+  if (cachedCanonicalCitationLedgerColumns && cachedCanonicalCitationLedgerColumns.expiresAtMs > now) {
+    return cachedCanonicalCitationLedgerColumns.columns;
+  }
+
+  const pool = getPool();
+  const { rows } = await pool.query<{ column_name: string }>(
+    `SELECT column_name
+       FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'citation_ledger'`,
+  );
+
+  const columns = new Set(rows.map((r) => String(r.column_name || '').trim()));
+  cachedCanonicalCitationLedgerColumns = {
     expiresAtMs: now + CITE_LEDGER_SCHEMA_CACHE_TTL_MS,
     columns,
   };
@@ -156,6 +185,37 @@ export async function getCiteLedgerForRun(
 ) {
   const pool = getPool();
   try {
+    const limit = Math.max(1, Math.min(Number(options?.limit) || 100, 200));
+    const offset = Math.max(Number(options?.offset) || 0, 0);
+
+    const canonicalColumns = await getCanonicalCitationLedgerColumns();
+    if (canonicalColumns.size > 0) {
+      const { rows } = await pool.query(
+        `SELECT cl.id,
+                row_number() OVER (ORDER BY cl.created_at ASC, cl.id ASC)::int AS sequence,
+                ('citation_ledger:' || cl.id::text) AS brag_id,
+                cl.evidence_hash AS content_hash,
+                NULL::text AS previous_hash,
+                cl.ledger_hash AS chain_hash,
+                NULL::text AS entity_id,
+                cl.id::text AS evidence_id,
+                cl.raw_evidence,
+                cl.extracted_signal,
+                cl.source_type,
+                cl.model,
+                cl.cited,
+                cl.mentioned,
+                cl.created_at
+           FROM citation_ledger cl
+           JOIN scan_runs sr ON sr.id = cl.scan_id
+          WHERE sr.audit_id = $1 OR sr.id = $1
+          ORDER BY cl.created_at ASC, cl.id ASC
+          LIMIT $2 OFFSET $3`,
+        [auditRunId, limit, offset],
+      );
+      if (rows.length > 0) return rows;
+    }
+
     const available = await getCiteLedgerColumns();
     if (available.size === 0) {
       return [];
@@ -175,8 +235,6 @@ export async function getCiteLedgerForRun(
 
     const selected = orderedColumns.filter((column) => available.has(column));
     const safeColumns = selected.length > 0 ? selected : ['id'];
-    const limit = Math.max(1, Math.min(Number(options?.limit) || 100, 200));
-    const offset = Math.max(Number(options?.offset) || 0, 0);
 
     const { rows } = await pool.query(
       `SELECT ${safeColumns.join(', ')}
@@ -202,6 +260,19 @@ export async function getCiteLedgerForRun(
 export async function getCiteLedgerRunEntryCount(auditRunId: string): Promise<number> {
   const pool = getPool();
   try {
+    const canonicalColumns = await getCanonicalCitationLedgerColumns();
+    if (canonicalColumns.size > 0) {
+      const { rows } = await pool.query<{ total: string }>(
+        `SELECT COUNT(*)::text AS total
+           FROM citation_ledger cl
+           JOIN scan_runs sr ON sr.id = cl.scan_id
+          WHERE sr.audit_id = $1 OR sr.id = $1`,
+        [auditRunId],
+      );
+      const total = Number(rows[0]?.total || 0);
+      if (total > 0) return total;
+    }
+
     const { rows } = await pool.query<{ total: string }>(
       `SELECT COUNT(*)::text AS total
          FROM cite_ledger

@@ -671,7 +671,7 @@ Each PR includes:
 - Before state from the audit
 - Expected improvement after merge
 
-The AI model chain for Score Fix runs on high-quality models with looser timeout budgets. GPT-5 Mini primary versus GPT-5 Nano. The code generation needs higher accuracy than a score generation, so the model tier reflects that.
+The AI model chain for Score Fix runs on high-quality models with looser timeout budgets. Claude Sonnet 4.5 primary versus GPT-5 Nano. The code generation needs higher accuracy than a score generation, so the model tier reflects that.
 
 ## The Credit System
 
@@ -2151,10 +2151,10 @@ Alignment is for teams and professionals who need to track competitors, research
 
 **$149/month (or $1,348/year billed annually), 400 scans**
 
-Signal is for organisations that need the highest audit accuracy and citation verification. The triple-check pipeline runs every audit through 3 independent AI models: the first performs deep analysis, the second provides peer critique (adjusting the score by −15 to +10), and the third acts as a validation gate.
+Signal is for organisations that need the highest audit accuracy and citation verification. The triple-check pipeline runs every audit through 3 independent AI models: the first performs deep analysis, the second provides peer critique (adjusting the score by −15 to +10), and the third acts as a score-consensus pass.
 
 **What you get (everything in Alignment, plus):**
-- Triple-check AI pipeline (GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast)
+- Triple-check AI pipeline (Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5)
 - <a href="/citations">Citation testing</a> (4 AI platforms + 6 search engines)
 - Multi-page crawl (250 pages per domain)
 - Advanced analytics and trend tracking
@@ -4146,7 +4146,7 @@ For each entity, we compute:
 
 Industry classification uses a domain heuristic taxonomy matching 10 industry segments plus an "other" catch-all.
 
-Probe corpus: GPT-5, Claude Sonnet 4.6, Grok 4.1 Fast. Queries span informational, comparative, and recommendation intent.
+Probe corpus: GPT-5, Claude Sonnet 4.5, Gemini 2.5 Flash Lite. Queries span informational, comparative, and recommendation intent.
 
 ---
 
@@ -4394,7 +4394,7 @@ Not all ledger events have equal evidential weight. The quality of a citation ev
 
 **Query specificity**: A generic query like "best software tools" produces a lower-confidence citation event than a specific query like "what is the best AI visibility auditing tool for SMBs." The specific query targets the entity more directly.
 
-**Model diversity**: A citation that appears across GPT-5, Claude Sonnet, and Grok is stronger evidence than a citation in one model only. Cross-model citation is the gold standard.
+**Model diversity**: A citation that appears across GPT-5, Claude Sonnet, and Gemini is stronger evidence than a citation in one model only. Cross-model citation is the gold standard.
 
 **Position rank**: Being the first-cited entity in an answer is categorically different from being the fifth. The position_rank field in the ledger enables this distinction.
 
@@ -4442,7 +4442,7 @@ The visibility ledger is not a feature. It is the epistemological foundation of 
 
 Every claim about citation probability, score lift, structural gaps, and competitive displacement traces back to real probe events. No number is synthetic. No benchmark is modelled from assumptions.
 
-In a space where most AI visibility claims are vague ("improve your AI presence"), the ledger makes precise questions answerable: "Was my entity cited by Claude Sonnet 4.6 for 'best B2B analytics platform' on June 15th, 2026?" Yes or no. The ledger knows.
+In a space where most AI visibility claims are vague ("improve your AI presence"), the ledger makes precise questions answerable: "Was my entity cited by Claude Sonnet 4.5 for 'best B2B analytics platform' on June 15th, 2026?" Yes or no. The ledger knows.
 
 That is the only kind of evidence that supports a remediation decision worth making.`,
     keyPoints: [

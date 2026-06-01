@@ -376,8 +376,14 @@ export async function generateDraft(
     content = `[Draft generation failed at publisher step. Outline: ${outlineRaw.slice(0, 200)}]`;
   }
 
-  // Step 4: Auditor — compliance check
-  let complianceResult: Record<string, unknown> = { passed: true, score: 0, issues: [], verdict: 'skipped' };
+  // Step 4: Auditor — compliance check. Fail closed when the auditor cannot
+  // produce a valid decision so unverified drafts cannot enter review.
+  let complianceResult: Record<string, unknown> = {
+    passed: false,
+    score: 0,
+    issues: ['Compliance auditor did not return a verified decision'],
+    verdict: 'auditor_unavailable',
+  };
   try {
     const auditorRaw = await callAIProvider({
       providerInput: SIGNAL_AI3.model,
@@ -387,10 +393,16 @@ export async function generateDraft(
     });
     complianceResult = JSON.parse(auditorRaw) as Record<string, unknown>;
   } catch (err) {
-    console.warn('[agentCrew] Auditor step failed, defaulting to passed=true:', err);
+    console.warn('[agentCrew] Auditor step failed, defaulting to passed=false:', err);
+    complianceResult = {
+      passed: false,
+      score: 0,
+      issues: ['Compliance auditor failed or returned invalid JSON'],
+      verdict: 'auditor_unavailable',
+    };
   }
 
-  const passed = complianceResult.passed !== false;
+  const passed = complianceResult.passed === true;
 
   // Persist draft (even if auditor rejected — status captures this)
   const status = passed ? 'pending_review' : 'failed';

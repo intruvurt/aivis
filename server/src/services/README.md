@@ -8,7 +8,7 @@ Live at **[aivis.biz](https://aivis.biz)**
 
 ## What This Is
 
-AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Grok — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
+AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Gemini — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
 
 The system resolves a precise problem: **the reconstruction gap** — the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
 
@@ -95,9 +95,9 @@ The system uses a tiered multi-model chain aligned to plan tier:
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | **Observer** (free)     | OpenRouter free-tier 6-model fallback chain, zero-cost, structured JSON output                                       |
 | **Starter / Alignment** | GPT-5 Nano primary, Claude Haiku 4.5 fallback                                                                        |
-| **Signal** (advanced)   | Triple-check pipeline: GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast, with peer validation and score reconciliation |
+| **Signal** (advanced)   | Triple-check pipeline: Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5, with peer validation and score reconciliation |
 
-The triple-check pipeline on Signal tier cross-validates each citation claim across three independent model inferences. Disagreements between models are surfaced as confidence deltas, not suppressed.
+The triple-check pipeline on Signal tier computes weighted score consensus across three independent model inferences. Disagreements between model scores are surfaced as divergence metadata, not suppressed.
 
 ---
 

@@ -60,7 +60,8 @@ import {
   normalizeAiProvider,
   isHighClassTier,
 } from '../services/aiProviders.js';
-import { indexAuditGraph } from '../services/graphRagIndexer.js';
+import { indexAuditGraph, type IndexAuditGraphOptions } from '../services/graphRagIndexer.js';
+import { enqueueGraphRagIndexJob } from '../infra/queues/graphRagQueue.js';
 import { detectAndPersistCommunities } from '../services/graphCommunityService.js';
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { runParallelAudit } from '../services/parallelAudit.js';
@@ -1770,24 +1771,46 @@ async function runSingleJob() {
 
       // ── GraphRAG indexing (high-class tiers only) ──
       // Builds the evidence-bound knowledge graph (graph_nodes/edges) from this
-      // audit's cite ledger, using the real Anthropic API on signal/agency/scorefix.
-      // Fire-and-forget — never blocks audit completion.
+      // audit's canonical citation_ledger rows. Queue the work so graph indexing
+      // is owned by a background worker instead of the audit worker process
+      // lifetime. If Redis is unavailable, retain the previous non-blocking
+      // in-process fallback and record the degraded path explicitly.
       if (isHighClassTier(auditTier)) {
-        // Index the cite-bound graph, THEN detect + summarize communities so the
-        // provenance view can expand a cluster → its nodes → their cites.
-        void indexAuditGraph({
+        const graphJob: IndexAuditGraphOptions = {
           auditRunId,
           scanId,
           url: scraped.url,
           tier: auditTier,
           contentSnippet: String((scraped?.data as any)?.body || ''),
-        })
-          .then(() => detectAndPersistCommunities(auditRunId))
-          .catch((graphErr: any) => {
-            console.warn(
-              `[audit-worker] GraphRAG indexing/community skipped (non-fatal): ${graphErr?.message || graphErr}`,
-            );
+        };
+        try {
+          const queued = await enqueueGraphRagIndexJob(graphJob);
+          if (queued) {
+            await appendForensicScanEvent(scanId, 'graphrag:queued', { auditRunId, tier: auditTier });
+          } else {
+            await appendForensicScanEvent(scanId, 'graphrag:degraded_inline', {
+              auditRunId,
+              tier: auditTier,
+              reason: 'redis_unavailable',
+            });
+            void indexAuditGraph(graphJob)
+              .then(() => detectAndPersistCommunities(auditRunId))
+              .catch((graphErr: any) => {
+                console.warn(
+                  `[audit-worker] GraphRAG indexing/community skipped (non-fatal): ${graphErr?.message || graphErr}`,
+                );
+              });
+          }
+        } catch (graphQueueErr: any) {
+          await appendForensicScanEvent(scanId, 'graphrag:queue_failed', {
+            auditRunId,
+            tier: auditTier,
+            reason: String(graphQueueErr?.message || graphQueueErr).slice(0, 200),
           });
+          console.warn(
+            `[audit-worker] GraphRAG enqueue failed (non-fatal): ${graphQueueErr?.message || graphQueueErr}`,
+          );
+        }
       }
 
       const bragFindingsCount = bragValidation.findings?.length ?? 0;

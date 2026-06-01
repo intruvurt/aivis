@@ -16,7 +16,7 @@
  * 5. Aggregate to a SimulationRunResult with temporal drift (vs last run)
  *
  * Execution model:
- *   Signal tier  → 3 models (GPT-5 Mini, Claude Sonnet 4.6, Grok 4.1 Fast)
+ *   Signal tier  → 3 models (Claude Sonnet 4.5, Gemini 2.5 Flash Lite, Claude Haiku 4.5)
  *   Alignment    → 2 models (GPT-5 Nano + Claude Haiku 4.5)
  *   Starter      → 1 model  (GPT-5 Nano)
  *   Observer     → 1 model  (OpenRouter :free chain, zero cost)
@@ -64,9 +64,9 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
         }),
     ],
     signal: [
-        normalizeAiProvider({ ...SIGNAL_AI1, label: SIGNAL_AI1.displayName ?? 'GPT-5 Mini' }),
-        normalizeAiProvider({ ...SIGNAL_AI2, label: SIGNAL_AI2.displayName ?? 'Claude Sonnet 4.6' }),
-        normalizeAiProvider({ ...SIGNAL_AI3, label: SIGNAL_AI3.displayName ?? 'Grok 4.1 Fast' }),
+        normalizeAiProvider({ ...SIGNAL_AI1, label: SIGNAL_AI1.displayName ?? 'Claude Sonnet 4.5' }),
+        normalizeAiProvider({ ...SIGNAL_AI2, label: SIGNAL_AI2.displayName ?? 'Gemini 2.5 Flash Lite' }),
+        normalizeAiProvider({ ...SIGNAL_AI3, label: SIGNAL_AI3.displayName ?? 'Claude Haiku 4.5' }),
     ],
 };
 

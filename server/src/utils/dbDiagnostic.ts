@@ -76,7 +76,7 @@ async function runDiagnostic() {
       console.log("   📌 Using custom CA certificate");
     } else {
       poolConfig.ssl = { rejectUnauthorized: false };
-      console.log("   📌 Using SSL without CA verification (Supabase mode)");
+      console.log("   📌 Using SSL without CA verification");
     }
   }
 
@@ -124,7 +124,7 @@ async function runDiagnostic() {
     // Provide recovery hints
     console.log("\n🔧 Recovery Steps:");
     if (err.code === "ECONNREFUSED") {
-      console.log("   1. Check if Supabase database is running");
+      console.log("   1. Check if the Postgres database is running");
       console.log("   2. Verify firewall allows outbound to port 5432 or 6543");
       console.log("   3. Try: psql $DATABASE_URL to test manually");
     } else if (err.code === "ENOTFOUND") {
@@ -133,7 +133,7 @@ async function runDiagnostic() {
       console.log("   3. Check internet connectivity");
     } else if (/timeout/i.test(err.message)) {
       console.log("   1. Increase connection timeout in poolConfig");
-      console.log("   2. Check network latency to Supabase");
+      console.log("   2. Check network latency to the database host");
       console.log("   3. Verify security groups/firewall rules");
     } else if (/certificate/i.test(err.message)) {
       console.log("   1. Verify DATABASE_CA_CERT environment variable");
@@ -142,7 +142,7 @@ async function runDiagnostic() {
     }
     
     console.log("\n📞 Need Help?");
-    console.log("   - Check Supabase dashboard: https://supabase.com/dashboard");
+    console.log("   - Check the Railway database service status");
     console.log("   - Review server logs for more details");
     console.log("   - Run: npm run db:reset to reinitialize\n");
 

@@ -57,9 +57,9 @@ const coreDeps = [
     license: 'Apache-2.0',
   },
   {
-    name: 'Supabase JS',
-    role: 'Client and server libraries for Postgres access, auth session management, and row-level security',
-    url: 'https://supabase.com',
+    name: 'node-postgres (pg)',
+    role: 'PostgreSQL client for Node.js — connection pooling and parameterized queries against the platform database',
+    url: 'https://node-postgres.com',
     license: 'MIT',
   },
   {
@@ -170,9 +170,9 @@ const providers = [
     url: 'https://railway.app',
   },
   {
-    name: 'Supabase',
-    role: 'Stores user data in a secure database',
-    url: 'https://supabase.com',
+    name: 'Railway',
+    role: 'Hosts the application and the managed PostgreSQL database',
+    url: 'https://railway.app',
   },
   {
     name: 'Stripe',

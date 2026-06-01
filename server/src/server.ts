@@ -23352,9 +23352,9 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   );
   console.log(`[Startup] Bootstrap complete in ${startupTotalDurationMs}ms — background initialization complete`);
 
-  // Self-heal: if we booted with the database unavailable (e.g. Supabase paused
-  // or an ECONNRESET during migrations), keep probing and restart into a clean
-  // boot once it recovers — instead of staying degraded until a manual redeploy.
+  // Self-heal: if we booted with the database unavailable (e.g. a DB restart or
+  // an ECONNRESET during migrations), keep probing and restart into a clean boot
+  // once it recovers — instead of staying degraded until a manual redeploy.
   startDatabaseSelfHealLoop();
 })();
 

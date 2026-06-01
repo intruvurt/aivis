@@ -27,7 +27,7 @@ const scopeItems = [
   { label: 'BRAG Evidence API and citation ledger endpoints', covered: true },
   { label: 'Score Fix automated PR pipeline', covered: true },
   { label: 'WebMCP and MCP JSON-RPC surfaces', covered: true },
-  { label: 'Third-party services (Stripe, Supabase, Resend)', covered: false },
+  { label: 'Third-party services (Stripe, Railway, Resend)', covered: false },
 ];
 
 const responseTargets = [
@@ -58,7 +58,7 @@ const outOfScope = [
   'Social engineering or phishing against AiVIS Cite Ledger users or staff',
   'Physical attacks against infrastructure',
   'Denial-of-service attacks or load testing',
-  'Vulnerabilities in third-party services we do not control (Stripe, Cloudflare, Supabase)',
+  'Vulnerabilities in third-party services we do not control (Stripe, Cloudflare, Railway)',
   'UI/UX issues without security impact',
   'Self-XSS that requires the attacker to be logged in as the victim',
   'Email spoofing without demonstrated exploitation path',
@@ -108,7 +108,7 @@ const techMeasures = [
       'Admin routes protected by ADMIN_KEY environment variable',
       'Usage gates enforce tier limits before any scan or AI call is made',
       'Immutable citation ledger — entries are append-only, no post-write mutation',
-      'Row-level security enforced at Supabase layer for user-scoped data',
+      'Row-level security enforced at the PostgreSQL layer for user-scoped data',
     ],
   },
 ];
@@ -141,7 +141,7 @@ const faqItems = [
   {
     question: 'What encryption standard covers data in transit?',
     answer:
-      'All connections between browsers, the AiVIS Cite Ledger API, and the Supabase database are TLS 1.2 minimum, enforced by Cloudflare and Railway. Connections to the database use sslmode=require. Internal service-to-service calls on the same platform use the platform-managed TLS layer.',
+      'All public connections between browsers and the AiVIS Cite Ledger API are TLS 1.2 minimum, enforced by Cloudflare and Railway. The API connects to the managed PostgreSQL database over Railway\'s isolated private network; public/managed database endpoints use TLS (sslmode=require).',
   },
   {
     question: 'Can I test AiVIS Cite Ledger security controls on my own account?',
@@ -222,7 +222,7 @@ export default function SecurityPage() {
           </h2>
           <p className="mb-4">
             This policy covers vulnerabilities in systems directly operated and maintained by AiVIS
-            Cite Ledger. Third-party processors (Stripe, Cloudflare, Supabase, Resend) have their
+            Cite Ledger. Third-party processors (Stripe, Cloudflare, Railway, Resend) have their
             own disclosure programmes and should be reported directly to them.
           </p>
           <div className="rounded-xl border border-white/10 overflow-hidden">

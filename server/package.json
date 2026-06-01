@@ -42,7 +42,6 @@
     "@modelcontextprotocol/sdk": "^1.27.1",
     "@sentry/node": "^9.47.1",
     "@sentry/profiling-node": "^9.47.1",
-    "@supabase/supabase-js": "^2.45.0",
     "@x402/core": "^2.11.0",
     "@x402/evm": "^2.11.0",
     "@x402/express": "^2.11.0",

@@ -236,15 +236,8 @@ async function ensureForensicAlertsRealtimeReadiness(): Promise<void> {
     `)
     .catch(() => undefined);
 
-  const pubRows = await pool
-    .query(`SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime' LIMIT 1`)
-    .catch(() => ({ rows: [] as Array<Record<string, unknown>> }));
-
-  if (pubRows.rows.length > 0) {
-    await pool
-      .query(`ALTER PUBLICATION supabase_realtime ADD TABLE public.forensic_alerts`)
-      .catch(() => undefined);
-  }
+  // (Supabase Realtime publication wiring removed — forensic alerts surface via
+  // the API + polling, not a logical-replication publication.)
 }
 
 

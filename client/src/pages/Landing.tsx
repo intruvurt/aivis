@@ -714,7 +714,7 @@ export default function Landing() {
       <nav className={`pg-nav${scrolled ? ' scrolled' : ''}`} aria-label="Main navigation">
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
-            <img src="/aivis-logo.png" alt="AiVIS" className="pg-logo-img" width={30} height={30} />
+            <img src="/aivis-logo.png" alt="AiVIS" className="pg-logo-img" width={30} height={30} fetchPriority="high" decoding="async" />
             <span className="pg-logo-text">
               AiVIS <span>Cite Ledger</span>
             </span>
@@ -1566,6 +1566,8 @@ export default function Landing() {
                 className="f-brand-img"
                 width={26}
                 height={26}
+                loading="lazy"
+                decoding="async"
               />
               <span className="f-brand-name">AiVIS Cite Ledger</span>
             </Link>

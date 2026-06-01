@@ -20,6 +20,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05070f" />
 
+    <!-- Resource hints: open the API + analytics connections early so TLS/DNS
+         setup overlaps with bundle download instead of adding to first paint. -->
+    <link rel="preconnect" href="https://api.aivis.biz" crossorigin />
+    <link rel="dns-prefetch" href="https://api.aivis.biz" />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+    <link rel="preload" as="image" href="/aivis-logo.png" />
+
     <!-- ── Core SEO / AI-crawler signals (served in the static shell so GPTBot,
          PerplexityBot, Google-Extended, etc. see them without executing JS) ── -->
     <title>AiVIS Cite Ledger — See If AI Actually Cites Your Site</title>

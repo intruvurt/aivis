@@ -5888,6 +5888,382 @@ This is why visibility engineering now requires deterministic measurement and re
     featured: true,
   },
 
+
+  {
+    slug: 'aeo-geo-checklist-2026-citation-ready-websites',
+    path: '/blog/aeo/aeo-geo-checklist-2026-citation-ready-websites',
+    title: 'The 2026 AEO/GEO Checklist: 29 Actions for Citation-Ready Websites',
+    description:
+      'A practical answer-engine and generative-engine optimization checklist for making website evidence easier for ChatGPT, Claude, Perplexity, Gemini, and other answer systems to crawl, extract, verify, and cite.',
+    excerpt:
+      'A citation-readiness checklist built around crawl access, entity clarity, structured data, evidence blocks, source authority, answer extraction, and AiVIS Cite Ledger verification loops.',
+    publishedAt: '2026-06-01',
+    updatedAt: '2026-06-01',
+    readMinutes: 12,
+    category: 'aeo',
+    tags: ['AEO', 'GEO', 'Citations', 'Schema', 'Extraction', 'Implementation', 'Technical'],
+    keywords: [
+      'AEO checklist 2026',
+      'GEO checklist 2026',
+      'AI citation readiness checklist',
+      'answer engine optimization checklist',
+      'generative engine optimization checklist',
+      'ChatGPT citation optimization',
+      'Claude citation readiness',
+      'Perplexity citation readiness',
+      'Gemini citation readiness',
+      'llms.txt structured data',
+    ],
+    author: {
+      name: 'AiVIS Cite Ledger Team',
+      title: 'AI Visibility Research',
+      expertise: ['Answer Engine Optimization', 'Generative Engine Optimization', 'Citation Diagnostics'],
+      credentials: ['AiVIS Cite Ledger Editorial', 'BRAG evidence-gate implementation'],
+      experience: 'Evidence-backed AI visibility analysis, citation testing, and remediation playbooks',
+    },
+    content: `AEO and GEO work in 2026 is not a promise to force a model to cite a page. It is an operating discipline for reducing ambiguity so answer systems can crawl the source, identify the entity, extract the claim, verify the evidence, and choose the source when the query context fits.
+
+## TL;DR
+
+The strongest citation-ready websites share seven traits:
+
+1. Important pages are crawlable by the intended search and AI retrieval agents.
+2. The primary entity is unambiguous across title tags, headings, schema, body copy, author data, and external profiles.
+3. Key claims are backed by accessible evidence and dated source links.
+4. Pages contain direct answer blocks that survive extraction and summarization.
+5. Structured data matches visible page content instead of overstating claims.
+6. The site publishes machine-readable discovery hints through sitemaps, canonical URLs, and optional llms.txt guidance.
+7. Teams verify results through repeated prompts and ledger-backed citation checks instead of assuming that SEO ranking equals AI inclusion.
+
+## Gap
+
+Many websites still optimize for a human reader landing on a search result. Answer systems work differently. They often assemble a response from retrievable passages, entity relationships, source metadata, and corroborating references. A page can rank, load quickly, and contain useful prose while still failing citation readiness when the system cannot reconstruct the entity or verify the claim.
+
+The most common failures are:
+
+- Important content is blocked, hidden behind scripts, or missing from rendered HTML.
+- Product, organization, and author names vary across pages and external profiles.
+- Claims are written as marketing statements without dated evidence.
+- Schema exists but does not match the visible page.
+- FAQ sections answer broad questions without naming the source entity or method.
+- Teams measure only traffic and rank, not citation inclusion, displacement, or uncited claims.
+
+## Evidence
+
+Official crawler documentation shows that AI-era visibility depends partly on crawler policy and retrieval pathways. OpenAI documents separate crawlers such as GPTBot and OAI-SearchBot, Anthropic documents ClaudeBot, Claude-User, and Claude-SearchBot with different purposes, Perplexity documents PerplexityBot behavior, and Google documents Google-Extended as a robots.txt product token for Gemini-related training and grounding controls. Schema.org defines Article and other structured data types used to describe page entities, while Google Search Central explains how robots.txt, structured data, and preview controls affect search and AI surfaces.
+
+This does not mean that allowing every bot guarantees citation. It means crawler access, entity structure, and verifiable evidence are prerequisites for a defensible citation-readiness program.
+
+## Fix
+
+Use the checklist below as an implementation sequence. Each action has a pass condition that can be audited before a new scan.
+
+## Phase 1: Crawl access and retrieval hygiene
+
+### 1. Confirm indexable pages are not accidentally blocked
+
+Pass condition: primary landing pages, methodology pages, pricing pages, comparison pages, and high-value guides return 200 status codes and are not blocked by robots.txt or noindex directives unless exclusion is intentional.
+
+This check should include classic search crawlers and AI-era retrieval crawlers. Google notes that robots.txt controls crawler access, not guaranteed removal from search results. That distinction matters because an answer engine may know that a URL exists while lacking enough page text to cite it reliably.
+
+### 2. Separate training, search, and user-directed agents in robots.txt policy
+
+Pass condition: robots.txt policy distinguishes crawler classes instead of using one broad allow or block rule for every AI-related agent.
+
+OpenAI, Anthropic, Perplexity, and Google document different crawler tokens or product controls. A site owner may choose different policies for model training, search indexing, and user-directed retrieval. The policy should reflect business intent rather than fear or default platform settings.
+
+### 3. Keep critical content in rendered HTML
+
+Pass condition: a text-only extraction of the page still contains the primary answer, entity name, author, date, proof links, and CTA context.
+
+If the core answer only appears after client-side interaction, image rendering, or a gated script, retrieval systems may miss it. Modern answer systems can process more than raw HTML, but extraction-resistant design still raises failure risk.
+
+### 4. Publish fresh XML sitemaps and canonical URLs
+
+Pass condition: every citable URL appears in an XML sitemap, has a self-referencing canonical URL, and avoids duplicate paths that split entity signals.
+
+A canonical URL is not a citation guarantee. It is a consistency signal. Without it, answer systems may merge, ignore, or attribute claims to the wrong duplicate.
+
+## Phase 2: Entity clarity
+
+### 5. Use one canonical organization name everywhere
+
+Pass condition: the organization name is identical in title tags, Organization schema, footer copy, About copy, social profiles, author bios, and third-party directories.
+
+Minor naming drift creates entity ambiguity. For AiVIS, the canonical public entity is AiVIS Cite Ledger when referring to the evidence-backed visibility engine.
+
+### 6. Bind product, category, and audience in the first screen
+
+Pass condition: the first 150 words answer: what the product is, who it serves, what evidence it produces, and what problem it resolves.
+
+A clear answer block might say: AiVIS Cite Ledger is an evidence-based AI visibility engine that tests whether brands appear in AI-generated answers and stores citation evidence in a ledger for later verification.
+
+### 7. Add sameAs and profile links only when they are accurate
+
+Pass condition: Organization and Person schema point to official profiles, not loosely related mentions or aspirational entity claims.
+
+False entity expansion weakens trust. Use corroboration that a crawler can verify.
+
+### 8. Publish author identity and editorial accountability
+
+Pass condition: every guide includes an author or organizational author, role, expertise area, updated date, and editorial scope.
+
+Answer systems need to decide whether a claim comes from a known source. Anonymous or generic content can still be useful, but it carries weaker authority signals for high-stakes topics.
+
+## Phase 3: Evidence and BRAG gates
+
+### 9. Convert major claims into evidence blocks
+
+Pass condition: each non-obvious claim has a nearby source, method note, scan reference, or limitation statement.
+
+AiVIS uses BRAG as a proof-first evidence gate: Based, Retrieval, Auditable, Grading. For content teams, the simple rule is that any claim worth citing should be easy to retrieve, audit, and rank by importance.
+
+### 10. Name the method behind the recommendation
+
+Pass condition: checklist items explain why the action matters and how verification happens.
+
+A generic instruction such as add schema is weak. A stronger instruction says add Organization schema that matches visible page copy, validate it, and compare the next scan for entity clarity changes.
+
+### 11. Date sensitive claims
+
+Pass condition: model names, crawler policies, benchmark references, and platform capabilities include a publication or updated date.
+
+AI citations favor stable context. Dated claims are easier to verify and safer to summarize.
+
+### 12. Label uncertainty explicitly
+
+Pass condition: pages distinguish between observed evidence, documented platform behavior, and inference.
+
+For example, official crawler documentation proves a crawler token exists. It does not prove that every answer engine will cite a page after access is allowed. That difference should stay visible.
+
+## Phase 4: Structured data and machine-readable context
+
+### 13. Add Article schema to editorial pages
+
+Pass condition: Article schema includes headline, description, datePublished, dateModified, author, publisher, mainEntityOfPage, and about topics that match the visible article.
+
+Schema.org defines Article as a CreativeWork type for article content. For AEO/GEO work, Article schema helps machines identify the page as a citable editorial source.
+
+### 14. Use FAQPage only for visible Q/A content
+
+Pass condition: every FAQPage question and answer is visible to readers and does not overclaim rich-result eligibility.
+
+FAQ structured data can still describe Q/A content, but teams should not treat it as a guaranteed Google rich-result lever. It is a machine-understanding aid, not a magic ranking switch.
+
+### 15. Add Organization and WebSite schema at the site level
+
+Pass condition: the homepage exposes canonical organization identity, URL, logo, and sameAs links; the site exposes WebSite schema where appropriate.
+
+The goal is disambiguation. The schema must align with the page and with external corroboration.
+
+### 16. Use llms.txt as optional guidance, not as the source of truth
+
+Pass condition: llms.txt links to canonical docs, methodology pages, pricing boundaries, and high-value guides without contradicting robots.txt, sitemap, or page copy.
+
+The file can help agents discover concise context. It should not carry unique claims that are absent from public pages.
+
+## Phase 5: Answer extraction design
+
+### 17. Put a direct answer under each question heading
+
+Pass condition: every H2 or H3 question has a 40 to 80 word direct answer before the details.
+
+This structure improves extractability because the answer block can be retrieved without requiring a model to synthesize an entire section first.
+
+### 18. Use tables for comparison and selection logic
+
+Pass condition: plan comparisons, crawler policies, evidence types, and remediation sequences use simple tables with text labels.
+
+Tables are easy for answer systems to quote when the columns are clear and the cells are not overloaded.
+
+### 19. Keep claims compression-safe
+
+Pass condition: a paragraph can be summarized into one sentence without losing the actor, evidence type, and caveat.
+
+Bad: Visibility is everything now.
+
+Better: AI visibility should be measured as citation presence, citation accuracy, and uncited claim rate across defined query sets.
+
+### 20. Use descriptive internal anchors
+
+Pass condition: internal links use labels such as citation ledger methodology, BRAG evidence gates, and AI visibility audit instead of click here.
+
+Anchor text is entity context. Vague anchors waste a signal.
+
+## Phase 6: Authority and corroboration
+
+### 21. Link to primary sources before commentary sources
+
+Pass condition: crawler policy, schema behavior, and search controls cite official documentation first.
+
+Commentary can be useful, but primary sources are stronger for extraction and verification.
+
+### 22. Build external mention evidence deliberately
+
+Pass condition: important entities have corroborating mentions on relevant public surfaces such as documentation hubs, partner pages, GitHub repositories, podcast notes, conference pages, or customer case studies.
+
+Do not fabricate mentions. The point is to make real authority easier to verify.
+
+### 23. Keep topical clusters connected
+
+Pass condition: AEO, GEO, schema, robots, citation testing, and remediation guides link to each other through logical next steps.
+
+AI retrieval often sees fragments. Internal links help reconstruct the full concept graph.
+
+### 24. Maintain update cadence for fast-moving guidance
+
+Pass condition: crawler policy guides and checklist posts are reviewed at least quarterly, with dateModified updated only when content materially changes.
+
+Freshness is not decorative. It tells answer systems and readers that the content has been checked against current platform behavior.
+
+## Phase 7: Measurement and remediation
+
+### 25. Test real prompts, not just keywords
+
+Pass condition: the query set includes informational, comparative, transactional, troubleshooting, and competitor-displacement prompts.
+
+AEO/GEO readiness is query dependent. A site can be cited for one intent and absent for another.
+
+### 26. Record cited, uncited, and displaced outcomes
+
+Pass condition: each test records whether the target entity was cited, whether a claim appeared uncited, and which competitor or source displaced it.
+
+Uncited presence matters. It indicates that the model may know the entity but lacks enough source confidence to attribute the answer.
+
+### 27. Tie every fix to a scan or evidence record
+
+Pass condition: remediation tasks reference a scan ID, ledger entry, registry metric, or BRAG finding.
+
+This preserves the AiVIS principle that content improvements should be reproducible from stored evidence, not generated from generic advice.
+
+### 28. Re-test after changes using the same query set
+
+Pass condition: before/after comparisons use stable prompts, model context, and URLs so movement can be attributed to the fix rather than test drift.
+
+Changing the query set after every edit makes the result impossible to defend.
+
+### 29. Report discovery, sampling, and deep analysis separately
+
+Pass condition: large audits disclose urls_discovered, pages_sampled, pages_fully_audited, sampling strategy, and coverage.
+
+A hard sampling cap must never be represented as total site size. At scale, trust depends on separating discovery from forensic analysis.
+
+## Quick scoring rubric
+
+| Area | Pass signal | Failure signal |
+| --- | --- | --- |
+| Crawl access | Intended crawlers can retrieve critical pages | Robots or noindex policy blocks pages unintentionally |
+| Entity clarity | Name, URL, schema, and profiles agree | Multiple names or category labels compete |
+| Evidence | Claims have source links or scan references | Claims sound authoritative but cannot be verified |
+| Structure | Answer blocks, tables, and clean headings exist | Long narrative sections hide the answer |
+| Schema | JSON-LD matches visible content | Schema overstates invisible or unsupported claims |
+| Measurement | Repeated prompt tests produce ledger records | Team relies on rankings or traffic alone |
+
+## Recommended implementation order
+
+1. Fix crawl and indexability issues.
+2. Normalize entity naming and Organization schema.
+3. Add answer blocks to the highest-value pages.
+4. Add Article, FAQPage, WebPage, and WebSite schema where appropriate.
+5. Convert unsupported claims into cited evidence blocks.
+6. Publish or refresh llms.txt and XML sitemaps.
+7. Run a repeatable citation test.
+8. Remediate only the gaps proven by ledger or registry evidence.
+
+## FAQ
+
+### Is AEO the same as GEO?
+
+No. AEO focuses on answer-engine inclusion and extraction. GEO focuses on generative-engine visibility across AI responses, summaries, and grounded outputs. The operational overlap is large: both require crawlable content, clear entities, verifiable claims, and repeated testing.
+
+### Does structured data guarantee AI citations?
+
+No. Structured data improves machine understanding when it matches visible content, but citation selection also depends on query intent, authority, retrieval context, freshness, and corroboration.
+
+### Should AI crawlers always be allowed?
+
+Not always. Crawler policy is a business decision. Teams should distinguish training access, search indexing, and user-directed retrieval, then document the policy clearly.
+
+### What should be measured after this checklist is complete?
+
+Measure citation presence, citation accuracy, query coverage, entity clarity, authority score, uncited claims, and competitor displacement. AiVIS Cite Ledger derives these outputs from committed ledger and registry evidence.
+
+## Bottom line
+
+The 2026 AEO/GEO operating model is not more keyword research. It is evidence engineering. The sites most likely to be cited are the sites that make every important claim crawlable, attributable, verifiable, and easy to compress without distortion.`,
+    keyPoints: [
+      'AEO/GEO readiness reduces ambiguity but does not guarantee a specific model citation.',
+      'Crawler policy, entity clarity, evidence blocks, schema alignment, and extraction-safe structure are the core implementation layers.',
+      'Primary-source documentation should anchor claims about crawlers, robots.txt, and structured data.',
+      'Every remediation task should map to a scan ID, ledger entry, registry metric, or BRAG finding.',
+      'Large audits must separate discovered URLs, sampled pages, and fully audited pages to preserve trust.',
+    ],
+    relatedPostSlugs: [
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'how-to-run-a-geo-audit-checklist-citation-first',
+      'brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering',
+      'why-ai-doesnt-cite-websites',
+    ],
+    externalSources: [
+      {
+        title: 'Overview of OpenAI crawlers',
+        url: 'https://platform.openai.com/docs/bots',
+        publisher: 'OpenAI',
+        note: 'Primary documentation for OpenAI crawler tokens and robots.txt controls.',
+      },
+      {
+        title: 'Does Anthropic crawl data from the web, and how can site owners block the crawler?',
+        url: 'https://support.anthropic.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler',
+        publisher: 'Anthropic',
+        note: 'Primary documentation for ClaudeBot, Claude-User, and Claude-SearchBot behavior.',
+      },
+      {
+        title: 'How does Perplexity follow robots.txt?',
+        url: 'https://www.perplexity.ai/help-center/en/articles/10354969-how-does-perplexity-follow-robots-txt',
+        publisher: 'Perplexity',
+        note: 'Primary documentation for PerplexityBot robots.txt handling.',
+      },
+      {
+        title: 'Google common crawlers: Google-Extended',
+        url: 'https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers#google-extended',
+        publisher: 'Google Search Central',
+        note: 'Primary documentation for the Google-Extended robots.txt product token.',
+      },
+      {
+        title: 'How Google interprets the robots.txt specification',
+        url: 'https://developers.google.com/search/reference/robots_txt',
+        publisher: 'Google Search Central',
+        note: 'Primary documentation for Google robots.txt parsing and caching behavior.',
+      },
+      {
+        title: 'Article - Schema.org Type',
+        url: 'https://schema.org/Article',
+        publisher: 'Schema.org',
+        note: 'Primary vocabulary reference for Article structured data.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/aeo/aeo-geo-checklist-2026-citation-ready-websites',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'Is AEO the same as GEO?',
+        answer:
+          'No. AEO focuses on answer-engine inclusion and extraction. GEO focuses on generative-engine visibility across AI responses, summaries, and grounded outputs. Both require crawlable content, clear entities, verifiable claims, and repeatable testing.',
+      },
+      {
+        question: 'Does structured data guarantee AI citations?',
+        answer:
+          'No. Structured data improves machine understanding when it matches visible content, but citation selection also depends on query intent, authority, retrieval context, freshness, and corroboration.',
+      },
+      {
+        question: 'What should be measured after the checklist is complete?',
+        answer:
+          'Measure citation presence, citation accuracy, query coverage, entity clarity, authority score, uncited claims, and competitor displacement through ledger-backed citation tests.',
+      },
+    ],
+  },
+
   {
     slug: 'agent-economy-mcp-monetization-playbook-2026',
     path: '/blogs/agent-economy-mcp-monetization-playbook-2026',

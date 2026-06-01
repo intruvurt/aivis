@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-01 — 437 public routes
+# Auto-generated 2026-06-01 — 438 public routes
 
 User-agent: *
 Allow: /
@@ -172,6 +172,7 @@ Allow: /tools/server-headers
 # ── Blogs ──
 Allow: /blog
 Allow: /blogs
+Allow: /blog/aeo/aeo-geo-checklist-2026-citation-ready-websites
 Allow: /blog/aeo/ai-citation-tracking-real-probabilistic-fix-2026
 Allow: /blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters
 Allow: /blog/aeo/mention-juice-score-source-credibility-ai-visibility-2026

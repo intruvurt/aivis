@@ -205,36 +205,14 @@ export default function NotificationsPage() {
     void fetchAlertCenter();
   }, [fetchAlertCenter]);
 
+  // Refresh the alert center on a light poll. (Previously used Supabase Realtime;
+  // Supabase has been removed, so we poll the API instead.)
   useEffect(() => {
     if (!isAuthenticated) return;
-    if (!isSupabaseConfigured) return;
-
-    let channel: ReturnType<ReturnType<typeof getSupabaseClient>['channel']> | null = null;
-    try {
-      const client = getSupabaseClient();
-      channel = client
-        .channel('alerts-center')
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'forensic_alerts' },
-          () => {
-            void fetchAlertCenter();
-          }
-        )
-        .subscribe();
-    } catch {
-      channel = null;
-    }
-
-    return () => {
-      if (channel) {
-        try {
-          getSupabaseClient().removeChannel(channel);
-        } catch {
-          // no-op
-        }
-      }
-    };
+    const intervalId = window.setInterval(() => {
+      void fetchAlertCenter();
+    }, 60_000);
+    return () => window.clearInterval(intervalId);
   }, [isAuthenticated, fetchAlertCenter]);
 
   const updateAlertStatus = useCallback(

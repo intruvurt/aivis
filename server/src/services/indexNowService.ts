@@ -11,7 +11,8 @@
  * with the key as the sole content (already created in client/public/).
  */
 
-import { existsSync, readFileSync } from "fs";
+import { existsSync } from "fs";
+import { readFile } from "fs/promises";
 import path from "path";
 
 const INDEXNOW_KEY = "e31a4b8c5d2f6709a0c3b7e8f9d1a4b5";
@@ -34,20 +35,20 @@ export interface IndexNowResult {
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
 /** Parse the static dist/client/sitemap.xml and return absolute URLs. */
-export function getUrlsFromSitemap(): string[] {
+export async function getUrlsFromSitemap(): Promise<string[]> {
     const sitemapPath = path.resolve(process.cwd(), "dist/client/sitemap.xml");
     if (!existsSync(sitemapPath)) {
         // Fall back to client/public/sitemap.xml (pre-build reference)
         const publicPath = path.resolve(process.cwd(), "../client/public/sitemap.xml");
         if (!existsSync(publicPath)) return [];
         try {
-            return parseLocTags(readFileSync(publicPath, "utf8"));
+            return parseLocTags(await readFile(publicPath, "utf8"));
         } catch {
             return [];
         }
     }
     try {
-        return parseLocTags(readFileSync(sitemapPath, "utf8"));
+        return parseLocTags(await readFile(sitemapPath, "utf8"));
     } catch {
         return [];
     }
@@ -103,7 +104,7 @@ export async function submitToIndexNow(urls?: string[]): Promise<IndexNowResult>
         sitemapPinged: false,
     };
 
-    const targets = (urls && urls.length > 0) ? urls : getUrlsFromSitemap();
+    const targets = (urls && urls.length > 0) ? urls : await getUrlsFromSitemap();
 
     if (targets.length === 0) {
         result.errors.push("No URLs to submit — sitemap not found or empty");

@@ -14,7 +14,6 @@ import {
   startFreeTrial,
 } from "../controllers/paymentController.js";
 import { authRequired } from "../middleware/authRequired.js";
-import webhookStagingRoutes from "./webhookStagingRoutes.js";
 
 const router = Router();
 
@@ -35,7 +34,7 @@ function legacyStripeCheckoutDeprecation(
   // RFC-style deprecation hints for API consumers while keeping route functional.
   res.setHeader("Deprecation", "true");
   res.setHeader("Sunset", "Fri, 31 Dec 2027 23:59:59 GMT");
-  res.setHeader("Link", `<${CHECKOUT_MIGRATION_DOC}>; rel=\"deprecation\"`);
+  res.setHeader("Link", `<${CHECKOUT_MIGRATION_DOC}>; rel="deprecation"`);
   res.setHeader("X-AiVIS Cite Ledger-Deprecated-Endpoint", "/api/payment/stripe");
   res.setHeader("X-AiVIS Cite Ledger-Replacement-Endpoint", "/api/payment/checkout");
 
@@ -127,7 +126,18 @@ router.post('/start-trial', authRequired, startFreeTrial);
 
 // ============================================================================
 
-// Webhook staging (testing only, disabled in production)
-router.use("/webhook/staging", webhookStagingRoutes);
+// Webhook staging is a non-production-only route. Keep it out of the
+// production route graph so a misconfigured WEBHOOK_STAGING_ENABLED flag cannot
+// enable signature-forging test behavior in live deployments.
+if (process.env.WEBHOOK_STAGING_ENABLED === "true") {
+  if (process.env.NODE_ENV === "production") {
+    console.warn(
+      "[Stripe Webhook] WEBHOOK_STAGING_ENABLED ignored in production; staging webhook route not mounted.",
+    );
+  } else {
+    const { default: webhookStagingRoutes } = await import("./webhookStagingRoutes.js");
+    router.use("/webhook/staging", webhookStagingRoutes);
+  }
+}
 
 export default router;

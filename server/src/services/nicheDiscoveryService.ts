@@ -124,20 +124,36 @@ async function discoverUrlsViaWebSearch(
   const seenDomains = new Set<string>();
   const results: Array<{ name: string; url: string; reason: string }> = [];
 
-  // Run DDG + Bing searches in parallel for each query (up to 2 queries to avoid rate limits)
-  for (const query of queries.slice(0, 2)) {
-    const [ddgResults, bingResults] = await Promise.all([
-      scrapeDDGRaw(query, 20).catch((err: unknown) => {
-        console.error('[NicheDiscovery] DDG search failed', { query, error: err instanceof Error ? err.message : String(err) });
-        throw err;
-      }),
-      scrapeBingRaw(query, 15).catch((err: unknown) => {
-        console.error('[NicheDiscovery] Bing search failed', { query, error: err instanceof Error ? err.message : String(err) });
-        throw err;
-      }),
+  const searchWarnings: string[] = [];
+
+  const runSearchPair = async (query: string) => {
+    const [ddgResult, bingResult] = await Promise.allSettled([
+      scrapeDDGRaw(query, 20),
+      scrapeBingRaw(query, 15),
     ]);
 
-    const merged = [...ddgResults, ...bingResults];
+    if (ddgResult.status === 'rejected') {
+      const message = ddgResult.reason instanceof Error ? ddgResult.reason.message : String(ddgResult.reason);
+      searchWarnings.push(`DDG failed for "${query}": ${message}`);
+      console.error('[NicheDiscovery] DDG search failed', { query, error: message });
+    }
+    if (bingResult.status === 'rejected') {
+      const message = bingResult.reason instanceof Error ? bingResult.reason.message : String(bingResult.reason);
+      searchWarnings.push(`Bing failed for "${query}": ${message}`);
+      console.error('[NicheDiscovery] Bing search failed', { query, error: message });
+    }
+
+    return [
+      ...(ddgResult.status === 'fulfilled' ? ddgResult.value : []),
+      ...(bingResult.status === 'fulfilled' ? bingResult.value : []),
+    ];
+  };
+
+  // Run DDG + Bing searches in parallel for each query (up to 2 queries to avoid rate limits).
+  // A single engine failure is logged and surfaced in the terminal, but the other
+  // engine can still contribute evidence-backed discovery candidates.
+  for (const query of queries.slice(0, 2)) {
+    const merged = await runSearchPair(query);
 
     for (const r of merged) {
       if (!isBusinessUrl(r.href)) continue;
@@ -161,18 +177,9 @@ async function discoverUrlsViaWebSearch(
   // If first two queries yielded very few results, try remaining queries
   if (results.length < 5 && queries.length > 2) {
     for (const query of queries.slice(2)) {
-      const [ddgResults, bingResults] = await Promise.all([
-        scrapeDDGRaw(query, 20).catch((err: unknown) => {
-          console.error('[NicheDiscovery] DDG search failed', { query, error: err instanceof Error ? err.message : String(err) });
-          throw err;
-        }),
-        scrapeBingRaw(query, 15).catch((err: unknown) => {
-          console.error('[NicheDiscovery] Bing search failed', { query, error: err instanceof Error ? err.message : String(err) });
-          throw err;
-        }),
-      ]);
+      const merged = await runSearchPair(query);
 
-      for (const r of [...ddgResults, ...bingResults]) {
+      for (const r of merged) {
         if (!isBusinessUrl(r.href)) continue;
         const rootDomain = extractHostForFilter(r.href);
         if (seenDomains.has(rootDomain)) continue;
@@ -193,7 +200,8 @@ async function discoverUrlsViaWebSearch(
   if (results.length === 0) {
     throw new Error(
       `No business URLs found for "${niche}"${location ? ` in "${location}"` : ''}. ` +
-      'Try broadening the industry term or simplifying the location.'
+      'Try broadening the industry term or simplifying the location.' +
+      (searchWarnings.length > 0 ? ` Search provider failures: ${searchWarnings.join('; ')}` : '')
     );
   }
 

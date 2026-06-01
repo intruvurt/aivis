@@ -23,7 +23,8 @@ ENV VITE_BUILD=true
 ENV NODE_OPTIONS=--max-old-space-size=4096
 
 RUN npm --prefix client run build \
-    && npm --prefix server run build:server
+    && npm --prefix server run build:server \
+    && rm -f server/dist/server/src/routes/webhookStagingRoutes.js server/dist/server/src/routes/webhookStagingRoutes.d.ts server/dist/server/src/routes/webhookStagingRoutes.js.map
 
 FROM node:22.22.3-bookworm-slim AS runtime
 

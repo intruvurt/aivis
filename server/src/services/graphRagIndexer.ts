@@ -18,6 +18,7 @@
 import { getPool } from './postgresql.js';
 import { renderPrompt } from './promptRegistry.js';
 import { callAIProvider, aiModels, isHighClassTier } from './aiProviders.js';
+import { embedText } from './embeddingService.js';
 import {
   anthropicNativePrompt,
   hasNativeAnthropic,
@@ -135,6 +136,8 @@ export interface IndexAuditGraphResult {
   rejected: number;
   citeRows: number;
   source: 'anthropic_native' | 'openrouter' | 'none';
+  /** Count of nodes that received a semantic vector(1536) embedding. */
+  embedded?: number;
 }
 
 /**
@@ -208,6 +211,7 @@ export async function indexAuditGraph(
 
   // 4. Upsert nodes — reject any whose evidence_id does not resolve (hard-bind).
   const nodeIdByNorm = new Map<string, number>();
+  const embedTargets: Array<{ id: number; text: string }> = [];
   let nodeCount = 0;
   let rejected = 0;
 
@@ -249,6 +253,8 @@ export async function indexAuditGraph(
       if (id) {
         nodeIdByNorm.set(nl, id);
         nodeCount += 1;
+        // Text for semantic embedding: type + label + cite signal (bounded).
+        embedTargets.push({ id, text: `${type}: ${label} :: ${String(cite.evidence_hash || '').slice(0, 12)}` });
       }
     } catch (err: any) {
       console.warn(`[graphRagIndexer] node upsert failed (${label}): ${err?.message || err}`);
@@ -289,16 +295,125 @@ export async function indexAuditGraph(
     }
   }
 
+  // 6. Semantic embeddings — write a vector(1536) per node so the graph supports
+  //    real vector retrieval (not just relational traversal). Best-effort and
+  //    non-fatal: embedText falls back to a deterministic local vector when no
+  //    embedding key is set, and pgvector may be absent on some hosts.
+  let embedded = 0;
+  if (GRAPH_EMBEDDINGS_ENABLED && embedTargets.length > 0) {
+    embedded = await embedGraphNodes(pool, embedTargets).catch((err: any) => {
+      console.warn(`[graphRagIndexer] node embedding skipped (non-fatal): ${err?.message || err}`);
+      return 0;
+    });
+  }
+
   const result: IndexAuditGraphResult = {
     nodes: nodeCount,
     edges: edgeCount,
     rejected,
     citeRows: citeRows.length,
     source: usedNative ? 'anthropic_native' : 'openrouter',
+    embedded,
   };
   console.log(
     '[graphRagIndexer]',
     JSON.stringify({ auditRunId: opts.auditRunId, url: opts.url, tier: opts.tier, ...result }),
   );
   return result;
+}
+
+export interface GraphSemanticHit {
+  id: string;
+  type: string;
+  label: string;
+  similarity: number; // 0..1 (cosine)
+  cite: { id: string; source_type: string; evidence_hash: string; raw_evidence: string };
+}
+
+/**
+ * Semantic vector retrieval over the cite-bound graph. Embeds the query and
+ * returns the nearest graph_nodes by cosine distance, each resolved to its
+ * citation_ledger receipt. Optionally scoped to one audit. This is the retrieval
+ * half of "Native Postgres GraphRAG" — proven, not schema-only.
+ */
+export async function searchGraphBySimilarity(
+  query: string,
+  opts: { auditId?: string; limit?: number } = {},
+): Promise<GraphSemanticHit[]> {
+  const q = String(query || '').trim();
+  if (!q) return [];
+  const pool = getPool();
+  const limit = Math.min(50, Math.max(1, opts.limit || 10));
+  const { embedding } = await embedText(q);
+  if (!Array.isArray(embedding) || embedding.length === 0) return [];
+  const vec = JSON.stringify(embedding);
+
+  const scoped = Boolean(opts.auditId);
+  const sql = `
+    SELECT gn.id::text AS id, gn.node_type, gn.label,
+           cl.id::text AS cite_id, cl.source_type, cl.raw_evidence, cl.evidence_hash,
+           1 - (gn.embedding <=> $1::vector) AS similarity
+      FROM graph_nodes gn
+      JOIN citation_ledger cl ON cl.id = gn.cite_ledger_id
+      ${scoped ? 'JOIN scan_runs sr ON sr.id = cl.scan_id' : ''}
+     WHERE gn.embedding IS NOT NULL
+       ${scoped ? 'AND (sr.audit_id = $3 OR sr.id = $3)' : ''}
+     ORDER BY gn.embedding <=> $1::vector
+     LIMIT $2`;
+  const params: unknown[] = scoped ? [vec, limit, opts.auditId] : [vec, limit];
+
+  try {
+    const { rows } = await pool.query(sql, params);
+    return (rows as any[]).map((r) => ({
+      id: String(r.id),
+      type: String(r.node_type),
+      label: String(r.label),
+      similarity: Number(Number(r.similarity ?? 0).toFixed(4)),
+      cite: {
+        id: String(r.cite_id),
+        source_type: String(r.source_type || ''),
+        evidence_hash: String(r.evidence_hash || ''),
+        raw_evidence: String(r.raw_evidence || ''),
+      },
+    }));
+  } catch (err: any) {
+    console.warn(`[graphRagIndexer] semantic search unavailable (pgvector?): ${err?.message || err}`);
+    return [];
+  }
+}
+
+const GRAPH_EMBEDDINGS_ENABLED = String(process.env.GRAPH_EMBEDDINGS_ENABLED ?? 'true').toLowerCase() !== 'false';
+const MAX_EMBED_NODES = Math.max(1, Number(process.env.GRAPH_EMBEDDINGS_MAX_NODES || 80));
+
+/**
+ * Embed (capped) graph nodes and write vector(1536) to graph_nodes.embedding.
+ * Returns the number embedded. Never throws into the indexer.
+ */
+async function embedGraphNodes(
+  pool: ReturnType<typeof getPool>,
+  targets: Array<{ id: number; text: string }>,
+): Promise<number> {
+  const slice = targets.slice(0, MAX_EMBED_NODES);
+  let written = 0;
+  // Bounded concurrency so a large graph does not flood the embedding API.
+  const CONCURRENCY = 5;
+  for (let i = 0; i < slice.length; i += CONCURRENCY) {
+    const batch = slice.slice(i, i + CONCURRENCY);
+    await Promise.all(
+      batch.map(async ({ id, text }) => {
+        try {
+          const { embedding } = await embedText(text);
+          if (!Array.isArray(embedding) || embedding.length === 0) return;
+          await pool.query(
+            `UPDATE graph_nodes SET embedding = $2::vector WHERE id = $1`,
+            [id, JSON.stringify(embedding)],
+          );
+          written += 1;
+        } catch {
+          /* per-node best-effort */
+        }
+      }),
+    );
+  }
+  return written;
 }

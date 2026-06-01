@@ -1979,6 +1979,49 @@ function renderPublicAuditHtml(args: {
   <meta property="og:url" content="${escapeHtmlInline(args.canonicalUrl)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <script nonce="${escapeHtmlInline(args.nonce)}" type="application/ld+json">${escapeJsonForScript(args.structuredData)}</script>
+  <script nonce="${escapeHtmlInline(args.nonce)}" type="application/ld+json">
+    ${escapeJsonForScript({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "AiVIS Cite Ledger",
+    "url": "https://aivis.biz",
+    "logo": "https://aivis.biz/og-logo.png",
+    "sameAs": ["https://twitter.com/aivis_biz", "https://github.com/intruvurt"]
+  })}
+  </script>
+  <script nonce="${escapeHtmlInline(args.nonce)}" type="application/ld+json">
+    ${escapeJsonForScript({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AiVIS Cite Ledger",
+    "url": "https://aivis.biz",
+    "applicationCategory": "WebApplication",
+    "creator": { "@type": "Organization", "name": "AiVIS Cite Ledger" }
+  })}
+  </script>
+  <script nonce="${escapeHtmlInline(args.nonce)}" type="application/ld+json">
+    ${escapeJsonForScript({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is AI citation-readiness?",
+        "acceptedAnswer": { "@type": "Answer", "text": "AI citation-readiness measures whether AI systems can reliably trace answers to authoritative sources on your site; it combines structured data, extractable content, and citation signals." }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I improve my visibility score quickly?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Add Organization and FAQ JSON-LD, ensure pages have H1 and canonical links, expose evidence with clear anchor text, and add a public sitemap—these quick fixes typically move the needle fast." }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I re-run this audit?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Use the AiVIS dashboard to re-run an AI Visibility Audit, or request a re-scan via the public share link to verify fixes." }
+      }
+    ]
+  })}
+  </script>
   <script nonce="${escapeHtmlInline(args.nonce)}" type="application/json" id="aivis-public-audit-state">${escapeJsonForScript({
     auditId: args.auditId,
     slug: args.slug,

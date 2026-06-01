@@ -4,6 +4,7 @@
  * Signal+ tier gate — high-value dataset pipeline for verified training data
  */
 
+import { createHash, timingSafeEqual } from 'crypto';
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { meetsMinimumTier } from '../../../shared/types.js';
@@ -31,6 +32,14 @@ const router = Router();
 
 // ── Internal service endpoint (Cloudflare visibility-worker → server) ──────
 // POST /api/dataset/visibility/record → accepts X-Service-Key, no JWT required
+function sha256Digest(value: string): Buffer {
+    return createHash('sha256').update(value, 'utf8').digest();
+}
+
+function isTimingSafeServiceKeyMatch(provided: string, expected: string): boolean {
+    return timingSafeEqual(sha256Digest(provided), sha256Digest(expected));
+}
+
 const requireServiceKey = (req: Request, res: Response, next: NextFunction) => {
     const serviceKey = process.env.AIVIS_SERVICE_KEY;
     if (!serviceKey) {
@@ -40,7 +49,7 @@ const requireServiceKey = (req: Request, res: Response, next: NextFunction) => {
         });
     }
     const provided = req.headers['x-service-key'];
-    if (!provided || provided !== serviceKey) {
+    if (typeof provided !== 'string' || !isTimingSafeServiceKeyMatch(provided, serviceKey)) {
         return res.status(401).json({ error: 'Invalid service key' });
     }
     next();

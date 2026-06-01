@@ -15,6 +15,7 @@ declare global {
 import express from "express";
 import path from "path";
 import { existsSync, readFileSync } from "fs";
+import { readFile } from "fs/promises";
 import { resolve as dnsResolve, lookup as dnsLookup } from "dns/promises";
 import * as cheerio from "cheerio";
 import mammoth from "mammoth";
@@ -21511,7 +21512,7 @@ app.get("/robots.txt", (_req, res) => {
   );
 });
 
-app.get("/sitemap.xml", (_req, res) => {
+app.get("/sitemap.xml", async (_req, res) => {
   res.type("application/xml");
 
   const resolveSitemapStaticPath = (fileName: string): string | null => {
@@ -21534,7 +21535,7 @@ app.get("/sitemap.xml", (_req, res) => {
   const staticSitemap = resolveSitemapStaticPath("sitemap.xml");
   if (staticSitemap) {
     try {
-      const xml = readFileSync(staticSitemap, "utf8");
+      const xml = await readFile(staticSitemap, "utf8");
       res.setHeader("Cache-Control", "public, max-age=3600");
       return res.send(xml);
     } catch {
@@ -21686,7 +21687,7 @@ app.get("/sitemap.xml", (_req, res) => {
 // ── Sitemap index (discovery root for 100-1000 page scale) ───────────────────
 // Serves the pregenerated sitemap-index.xml from dist/client/ or falls back
 // to a dynamic index that references all known sub-sitemaps.
-app.get("/sitemap-index.xml", (_req, res) => {
+app.get("/sitemap-index.xml", async (_req, res) => {
   res.type("application/xml");
   const resolveSitemapStaticPath = (fileName: string): string | null => {
     const candidates = [
@@ -21706,7 +21707,7 @@ app.get("/sitemap-index.xml", (_req, res) => {
   const staticIndex = resolveSitemapStaticPath("sitemap-index.xml");
   if (staticIndex) {
     try {
-      const xml = readFileSync(staticIndex, "utf8");
+      const xml = await readFile(staticIndex, "utf8");
       res.setHeader("Cache-Control", "public, max-age=3600");
       return res.send(xml);
     } catch {
@@ -21737,7 +21738,7 @@ app.get("/sitemap-index.xml", (_req, res) => {
 // These are static files so they get a 1-hour cache. No dynamic fallback
 // needed — the sitemap-index.xml fallback above covers bootstrapping.
 for (const sub of ["sitemap-core.xml", "sitemap-blogs.xml", "sitemap-keywords.xml"]) {
-  app.get(`/${sub}`, (_req, res) => {
+  app.get(`/${sub}`, async (_req, res) => {
     res.type("application/xml");
     const candidates = [
       path.resolve(process.cwd(), "dist/client", sub),
@@ -21748,7 +21749,7 @@ for (const sub of ["sitemap-core.xml", "sitemap-blogs.xml", "sitemap-keywords.xm
     const staticFile = candidates.find((candidate) => existsSync(candidate));
     if (staticFile) {
       try {
-        const xml = readFileSync(staticFile, "utf8");
+        const xml = await readFile(staticFile, "utf8");
         res.setHeader("Cache-Control", "public, max-age=3600");
         return res.send(xml);
       } catch {
@@ -21762,15 +21763,38 @@ if (process.env.SENTRY_DSN) Sentry.setupExpressErrorHandler(app);
 
 // ── Global error handler - catches unhandled errors from all routes ──────────
 app.use((err: any, req: any, res: any, _next: any) => {
-  console.error("[GlobalErrorHandler]", err);
-  if (process.env.SENTRY_DSN) Sentry.captureException(err);
+  const requestId =
+    String(req?.headers?.["x-request-id"] || req?.headers?.["x-correlation-id"] || "").trim() ||
+    `req_${randomUUID()}`;
+  const route = `${req?.method || "UNKNOWN"} ${req?.originalUrl || req?.url || "unknown"}`;
+  const userId = String(req?.user?.id || req?.auth?.userId || "anonymous");
+
+  console.error("[GlobalErrorHandler]", {
+    requestId,
+    route,
+    userId,
+    status: err?.status || 500,
+    code: err?.code || null,
+    message: err?.message || String(err),
+    stack: process.env.NODE_ENV === "production" ? undefined : err?.stack,
+  });
+  if (process.env.SENTRY_DSN) {
+    Sentry.withScope((scope) => {
+      scope.setTag("request_id", requestId);
+      scope.setTag("route", route);
+      scope.setUser(userId === "anonymous" ? null : { id: userId });
+      Sentry.captureException(err);
+    });
+  }
   if (res.headersSent) {
     console.warn(
       "[GlobalErrorHandler] Headers already sent, error not delivered to client:",
-      err?.message || err,
+      { requestId, route, userId, message: err?.message || String(err) },
     );
     return;
   }
+
+  res.setHeader("X-Request-Id", requestId);
 
   const origin = String(req?.headers?.origin || "");
   if (
@@ -21787,6 +21811,7 @@ app.use((err: any, req: any, res: any, _next: any) => {
   res.status(err.status || 500).json({
     error: "Internal server error",
     code: "INTERNAL_ERROR",
+    requestId,
   });
 });
 

@@ -1794,8 +1794,23 @@ async function runSingleJob() {
               reason: 'redis_unavailable',
             });
             void indexAuditGraph(graphJob)
-              .then(() => detectAndPersistCommunities(auditRunId))
+              .then(async (graphResult) => {
+                const community = await detectAndPersistCommunities(auditRunId).catch(() => ({ communities: 0, summarized: 0 }));
+                // Structured outcome so a successful audit that produced an EMPTY
+                // graph (zero nodes/edges) is detectable in monitoring rather than
+                // silently passing. Graph stays non-fatal to the score by design.
+                auditTrace(graphResult.nodes > 0 ? 'GRAPH_INDEXED' : 'GRAPH_INDEX_EMPTY', {
+                  nodes: graphResult.nodes,
+                  edges: graphResult.edges,
+                  rejected: graphResult.rejected,
+                  citeRows: graphResult.citeRows,
+                  source: graphResult.source,
+                  communities: community.communities,
+                  inline: true,
+                });
+              })
               .catch((graphErr: any) => {
+                auditTrace('GRAPH_INDEX_DEGRADED', { reason: String(graphErr?.message || graphErr).slice(0, 200), inline: true });
                 console.warn(
                   `[audit-worker] GraphRAG indexing/community skipped (non-fatal): ${graphErr?.message || graphErr}`,
                 );

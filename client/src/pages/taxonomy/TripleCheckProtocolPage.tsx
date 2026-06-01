@@ -41,7 +41,7 @@ export default function TripleCheckProtocolPage() {
     {
       num: 2,
       title: 'Peer Critique',
-      model: 'Secondary model (Claude Sonnet for Signal tier)',
+      model: 'Secondary model (Gemini 2.5 Flash Lite for Signal tier)',
       color: 'text-orange-400',
       borderColor: 'border-orange-500/20',
       bgColor: 'bg-orange-500/[0.03]',
@@ -52,7 +52,7 @@ export default function TripleCheckProtocolPage() {
     {
       num: 3,
       title: 'Validation Gate',
-      model: 'Tertiary model (Grok for Signal tier)',
+      model: 'Tertiary model (Claude Haiku 4.5 for Signal tier)',
       color: 'text-green-400',
       borderColor: 'border-green-500/20',
       bgColor: 'bg-green-500/[0.03]',

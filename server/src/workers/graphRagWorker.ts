@@ -35,9 +35,25 @@ export function startGraphRagWorker(): void {
       observeQueueJobStart('graphrag-index', 'graphrag-worker', job);
       try {
         const result = await indexAuditGraph(job.data);
+        let communities = 0;
         if (job.data.scanId) {
-          await detectAndPersistCommunities(job.data.auditRunId);
+          const c = await detectAndPersistCommunities(job.data.auditRunId).catch(() => ({ communities: 0, summarized: 0 }));
+          communities = c.communities;
         }
+        // Per-audit structured outcome — a completed job that produced an EMPTY
+        // graph (zero nodes) is a silent product failure for Signal-tier GraphRAG,
+        // so surface it at WARN, not just success metrics.
+        const line = JSON.stringify({
+          auditRunId: job.data.auditRunId,
+          nodes: result.nodes,
+          edges: result.edges,
+          rejected: result.rejected,
+          citeRows: result.citeRows,
+          source: result.source,
+          communities,
+        });
+        if (result.nodes > 0) console.log(`[GraphRagWorker] indexed ${line}`);
+        else console.warn(`[GraphRagWorker] EMPTY GRAPH (no nodes) ${line}`);
         observeQueueJobCompleted('graphrag-index', 'graphrag-worker', job);
         return result;
       } catch (error) {

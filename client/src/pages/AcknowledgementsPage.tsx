@@ -150,9 +150,9 @@ const providers = [
     url: 'https://anthropic.com',
   },
   {
-    name: 'xAI',
-    role: 'Provides Grok AI for final verification (Signal tier)',
-    url: 'https://x.ai',
+    name: 'Google',
+    role: 'Provides Gemini 2.5 Flash Lite for cross-model verification (Signal tier)',
+    url: 'https://ai.google.dev',
   },
   {
     name: 'OpenRouter',

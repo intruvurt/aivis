@@ -3,6 +3,7 @@ import { createHash } from 'crypto';
 import { scrapeWebsite, prewarmBrowser } from '../services/scraper.js';
 import { getPool } from '../services/postgresql.js';
 import { publishAuditCompleted } from '../services/agencyAutomationService.js';
+import { createUserNotification } from '../services/notificationService.js';
 import { autoSeedScheduledRescans } from '../services/scheduledRescanService.js';
 import {
   discoverHighIntentMonitoringUrlsFromCandidates,
@@ -2254,6 +2255,20 @@ async function runSingleJob() {
       domain: scraped.url,
       score: finalScore,
     });
+
+    // User-facing completion notification (bell) — so users who ran the audit in
+    // the background, or navigated away, learn it finished and can open the report.
+    {
+      let notifHost = String(scraped.url || '');
+      try { notifHost = new URL(notifHost).hostname.replace(/^www\./, ''); } catch { /* keep raw */ }
+      void createUserNotification({
+        userId: job.payload.userId,
+        eventType: 'audit_completed',
+        title: `Audit complete — ${notifHost} scored ${finalScore}/100`,
+        message: `Your AI citation readiness audit finished with ${finalResult.brag_findings_count || 0} evidence-backed findings. Open the report to review.`,
+        metadata: { audit_id: auditRunId, url: scraped.url, score: finalScore },
+      }).catch(() => undefined);
+    }
     auditTrace('AUDIT_PERSISTED', {
       finalScore,
       success: (finalResult as Record<string, unknown>).success !== false,

@@ -19,6 +19,8 @@ export default function BenchmarksPage() {
   const [benchmarks, setBenchmarks] = useState<PublicBenchmarkPayload['benchmarks'] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [modalValues, setModalValues] = useState<{name?:string;type?:'filter'|'snapshot';niche?:string;min_score?:number}>({});
   const [exporting, setExporting] = useState(false);
 
   if (!isHydrated) return null;
@@ -134,7 +136,6 @@ export default function BenchmarksPage() {
             className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/70"
             onClick={async () => {
               if (saving) return;
-              // Fetch current leaderboard snapshot (top 20)
               setSaving(true);
               try {
                 const lbRes = await apiFetch('/api/benchmarks/leaderboard?limit=20');
@@ -143,31 +144,11 @@ export default function BenchmarksPage() {
                 const rows = lbJson.leaderboard || [];
                 const urls = rows.map((r: any) => r.url).filter(Boolean);
                 if (urls.length === 0) throw new Error('No leaderboard rows to snapshot');
-                const asFilter = window.confirm('Save as recomputable filter (OK) or URL snapshot (Cancel)?\nChoose OK to save a filter like niche/min_score so the cohort can be re-run later.');
-                const name = window.prompt('Name this cohort', `Leaderboard snapshot ${new Date().toISOString().slice(0,10)}`);
-                if (!name) throw new Error('Cancelled');
-                const body: any = { name, description: 'Saved from Benchmarks UI' };
-                if (asFilter) {
-                  const niche = window.prompt('Niche (optional, e.g. Travel)') || undefined;
-                  const minScoreStr = window.prompt('Min visibility score (optional, 0-100)') || undefined;
-                  const min_score = minScoreStr ? Number(minScoreStr) : undefined;
-                  body.filters = {};
-                  if (niche) body.filters.niche = niche;
-                  if (!Number.isNaN(min_score) && typeof min_score === 'number') body.filters.min_score = min_score;
-                } else {
-                  body.urls = urls;
-                }
-                const createRes = await apiFetch('/api/benchmarks/cohorts', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(body),
-                });
-                const createJson = await createRes.json();
-                if (!createRes.ok) throw new Error(createJson?.error || 'Failed to create cohort');
-                alert('Cohort saved');
+                setModalValues({ type: 'snapshot', name: `Leaderboard snapshot ${new Date().toISOString().slice(0,10)}` });
+                (setModalValues as any)((v:any)=>({...v, urls}));
+                setShowSaveModal(true);
               } catch (err: any) {
                 alert(err?.message || 'Save failed');
-              } finally {
                 setSaving(false);
               }
             }}

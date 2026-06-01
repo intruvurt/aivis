@@ -2064,7 +2064,23 @@ function renderPublicAuditHtml(args: {
     </section>
     <section>
       <h2>Evidence Snapshot</h2>
-      <ul>${evidenceCards}</ul>
+      <ul id="evidence-list">${evidenceCards}</ul>
+      <div style="margin-top:12px;font-size:13px;color:#334155">Each evidence item links to the AiVIS evidence ledger; use these anchors to review source material and add explicit anchor text on your site to strengthen citations.</div>
+    </section>
+    <section>
+      <h2>Evidence & Citations (Actionable)</h2>
+      <ol>
+        ${args.evidenceSnapshot
+          .map(
+            (it, idx) =>
+              `<li id="evidence-${escapeHtmlInline(it.id)}">` +
+              `<strong>${escapeHtmlInline(it.title)}</strong> — ${escapeHtmlInline(it.status)}. ` +
+              `<a href="/evidence/${encodeURIComponent(String(it.id))}">View ledger entry</a>` +
+              `</li>`,
+          )
+          .join("")}
+      </ol>
+      <p style="color:#475569;font-size:13px">Quick fix: add anchor links from the audited page to the linked source pages above using descriptive anchor text (e.g., "AiVIS citation study on AI visibility").</p>
     </section>
     <section>
       <h2>Recommended Actions</h2>
@@ -5977,6 +5993,29 @@ app.get(
     } catch (err: any) {
       console.error('[benchmarks] list cohorts error', err?.message);
       res.status(500).json({ success: false, error: 'Failed to list cohorts' });
+    }
+  },
+);
+
+// Delete cohort (auth + ownership)
+app.delete(
+  "/api/benchmarks/cohorts/:id",
+  authRequired,
+  ipRateLimit({ maxRequests: 20, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const pool = getPool();
+      const userId = (req as any).userId as string;
+      const id = String(req.params.id || '').trim();
+      if (!id) return res.status(400).json({ success: false, error: 'Missing id' });
+      const { rows } = await pool.query('SELECT user_id FROM benchmark_cohorts WHERE id = $1 LIMIT 1', [id]);
+      if (!rows[0]) return res.status(404).json({ success: false, error: 'Not found' });
+      if (String(rows[0].user_id) !== String(userId)) return res.status(403).json({ success: false, error: 'Forbidden' });
+      await pool.query('DELETE FROM benchmark_cohorts WHERE id = $1', [id]);
+      return res.json({ success: true });
+    } catch (err: any) {
+      console.error('[benchmarks] delete cohort error', err?.message);
+      return res.status(500).json({ success: false, error: 'Failed to delete' });
     }
   },
 );

@@ -13,6 +13,13 @@ import { sanitizeInput } from '../utils/sanitize.js';
 import { getPool } from './postgresql.js';
 import { createTask } from './agentTaskService.js';
 import { createUserNotification } from './notificationService.js';
+import { openrouterPrompt } from '../config/aiProviders.js';
+
+// Per-agent reasoning: each team agent performs a real LLM pass grounded ONLY in
+// its cite-bound citation_ledger evidence. Toggle/model via env. Best-effort —
+// failure or absent evidence falls back to the deterministic stage output.
+const AGENT_REASONING_ENABLED = String(process.env.AGENT_TEAM_REASONING_ENABLED ?? 'true').toLowerCase() !== 'false';
+const AGENT_REASONING_MODEL = process.env.AGENT_TEAM_MODEL || 'google/gemini-2.5-flash-lite';
 
 export type UserAgentStatus = 'active' | 'paused' | 'error';
 export type UserAgentTeamStatus = 'active' | 'paused' | 'error' | 'completed';
@@ -595,6 +602,8 @@ async function completeExecutionStep(params: {
   output: string;
   evidence: CitationEvidenceRecord[];
   metadata: Record<string, unknown>;
+  modelUsed?: string;
+  tokensUsed?: number;
 }): Promise<void> {
   const pool = getPool();
   await pool.query(
@@ -612,8 +621,8 @@ async function completeExecutionStep(params: {
       params.stepId,
       params.status,
       params.output,
-      Math.ceil(params.output.length / 4),
-      'aivis-deterministic-runtime',
+      params.tokensUsed ?? Math.ceil(params.output.length / 4),
+      params.modelUsed ?? 'aivis-deterministic-runtime',
       params.evidence.map((row) => row.evidence_hash),
       JSON.stringify(serializeEvidence(params.evidence)),
       JSON.stringify(params.metadata),
@@ -711,6 +720,54 @@ async function executeTeamStage(params: {
   return createdTaskIds;
 }
 
+/**
+ * Real per-agent reasoning pass, grounded ONLY in the agent's cite-bound
+ * citation_ledger evidence. Returns null (caller falls back to deterministic
+ * stage output) when reasoning is disabled, there is no evidence to ground a
+ * claim, or the model call fails. Never throws.
+ */
+async function runAgentReasoningPass(params: {
+  team: UserAgentTeamRecord;
+  teamAgent: TeamAgentRecord;
+  blueprint: AgentBlueprint;
+  evidence: CitationEvidenceRecord[];
+  systemPrompt: string;
+}): Promise<{ content: string; model: string; tokens: number } | null> {
+  if (!AGENT_REASONING_ENABLED) return null;
+  const ev = params.evidence.slice(0, 12);
+  if (ev.length === 0) return null; // cite-bound only: no evidence → no claim
+
+  const evidenceBlock = ev
+    .map((r, i) =>
+      `[E${i + 1}] ${r.cited ? 'CITED' : r.mentioned ? 'MENTIONED' : 'NOT-CITED'} by ${r.model || 'model'} ` +
+      `(confidence ${r.confidence ?? 'n/a'}) source=${r.source_url || 'n/a'} :: ${String(r.context || '').slice(0, 240)}`,
+    )
+    .join('\n');
+  const goal = params.team.config.goal || params.blueprint.description;
+  const brand = params.team.config.brandName || '';
+
+  const prompt =
+    `${params.systemPrompt}\n\n` +
+    `You are the "${params.teamAgent.name}" agent (role: ${params.teamAgent.role}) on the "${params.team.name}" team.\n` +
+    `Team goal: ${goal}\n` +
+    (brand ? `Brand: ${brand}\n` : '') +
+    `Base EVERY statement only on the evidence below — each line is a committed citation_ledger row. ` +
+    `Do not invent facts, scores, or sources. If the evidence is insufficient for this stage, say so plainly.\n\n` +
+    `EVIDENCE:\n${evidenceBlock}\n\n` +
+    `Produce a concise, stage-specific analysis (≤120 words): what the evidence shows, the single biggest gap, ` +
+    `and one concrete next action. No preamble.`;
+
+  try {
+    const out = await openrouterPrompt(prompt, {}, 0, AGENT_REASONING_MODEL, 320, undefined, 0.3, 'text');
+    const content = String(out || '').trim();
+    if (!content) return null;
+    return { content, model: AGENT_REASONING_MODEL, tokens: Math.ceil((prompt.length + content.length) / 4) };
+  } catch (err: any) {
+    console.warn(`[agent-runtime] reasoning pass failed (non-fatal): ${err?.message || err}`);
+    return null;
+  }
+}
+
 async function runAgentTeam(team: UserAgentTeamRecord, orchestrationId: string): Promise<Record<string, unknown>> {
   const blueprint = agentBlueprints[team.blueprint_key];
   const tier = (team.metadata?.deployment_tier as CanonicalTier | undefined) ?? 'observer';
@@ -737,14 +794,39 @@ async function runAgentTeam(team: UserAgentTeamRecord, orchestrationId: string):
     stepIds.push(stepId);
 
     try {
-      const createdTaskIds = await executeTeamStage({ team, teamAgent, blueprint, orchestrationId, evidence, tier });
+      // Real cite-bound reasoning + deterministic orchestration work, in parallel.
+      const [reasoning, createdTaskIds] = await Promise.all([
+        runAgentReasoningPass({ team, teamAgent, blueprint, evidence, systemPrompt: prompt }),
+        executeTeamStage({ team, teamAgent, blueprint, orchestrationId, evidence, tier }),
+      ]);
       taskIds.push(...createdTaskIds);
+
+      const output = reasoning
+        ? JSON.stringify({
+            runtime_actor: 'agent_runtime',
+            stage: teamAgent.role,
+            blueprint_key: team.blueprint_key,
+            analysis: reasoning.content,
+            evidence_state: evidence.length ? 'citation_bound' : 'pending_ledger_commit',
+            evidence_hashes: evidence.map((row) => row.evidence_hash),
+            cite_ledger_ids: evidence.map((row) => row.cite_ledger_id),
+            cited_evidence_count: evidence.filter((row) => row.cited).length,
+            queued_task_ids: createdTaskIds,
+          })
+        : buildStepOutput({ team, teamAgent, createdTaskIds, evidence });
+
       await completeExecutionStep({
         stepId,
         status: 'completed',
-        output: buildStepOutput({ team, teamAgent, createdTaskIds, evidence }),
+        output,
         evidence,
-        metadata: { queued_task_ids: createdTaskIds, evidence_state: evidence.length ? 'citation_bound' : 'pending_ledger_commit' },
+        modelUsed: reasoning?.model,
+        tokensUsed: reasoning?.tokens,
+        metadata: {
+          queued_task_ids: createdTaskIds,
+          evidence_state: evidence.length ? 'citation_bound' : 'pending_ledger_commit',
+          reasoning_applied: Boolean(reasoning),
+        },
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

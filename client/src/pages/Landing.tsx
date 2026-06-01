@@ -125,18 +125,18 @@ const EVIDENCE = [
   },
   {
     id: 'BRAG-CD-007',
-    finding: 'Content depth below citation threshold — 412 words on primary landing page',
-    grade: 'C' as DimGrade,
+    finding: 'Answer-first content block detected — methodology, score dimensions, and remediation outputs are stated in crawlable page text',
+    grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-HS-003',
-    finding: 'Multiple H1 tags detected — AI outline parsing will fail or produce garbage output',
-    grade: 'D' as DimGrade,
+    finding: 'Single H1 with H2/H3 hierarchy detected — page outline maps product definition, evidence model, methodology, pricing, and FAQ sections',
+    grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-AR-002',
-    finding: 'No llms.txt found — AI agents have no declared access permissions for this domain',
-    grade: 'D' as DimGrade,
+    finding: 'llms.txt discovery file published — AI retrieval workflows receive canonical methodology, pricing, guide, and interface links',
+    grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-MT-004',
@@ -306,7 +306,7 @@ export default function Landing() {
     title: 'AI Citation Readiness Audit — CITE LEDGER',
     fullTitle: 'AiVIS Cite Ledger — Find Out If AI Actually Cites Your Site',
     description:
-      'Paste any URL. AiVIS Cite Ledger scores citation readiness across ChatGPT, Perplexity, Claude, and Google AI — then shows the highest-impact fixes, backed by evidence you can trace.',
+      'AiVIS Cite Ledger scores AI citation readiness across ChatGPT, Perplexity, Claude, and Google AI with BRAG evidence IDs and prioritized fixes.',
     path: location.pathname === '/landing' ? '/landing' : '/',
     structuredData: landingSchema,
   });

@@ -87,6 +87,55 @@ function markDatabaseUnavailable(err: unknown): void {
   lastDatabaseErrorTime = new Date().getTime();
 }
 
+let selfHealTimer: ReturnType<typeof setInterval> | null = null;
+
+/**
+ * Background DB self-heal. If the server is running with the database
+ * unavailable — e.g. it booted while Supabase was paused or a network reset hit
+ * during migrations (read ECONNRESET) — this keeps probing and re-running
+ * migrations. Once the DB is reachable again it restarts the process so the FULL
+ * bootstrap (determinism gate, schema-readiness, and the DB-backed worker loops
+ * that were skipped) re-runs against a healthy database.
+ *
+ * Without this, a transient DB blip at boot leaves the server permanently
+ * degraded (no audits) until someone manually redeploys. No-op when the database
+ * is healthy; disable with DB_SELF_HEAL_ENABLED=false.
+ */
+export function startDatabaseSelfHealLoop(): void {
+  if (selfHealTimer || !dbConfigured) return;
+  if (String(process.env.DB_SELF_HEAL_ENABLED ?? "true").toLowerCase() === "false") return;
+  const intervalMs = Math.max(10_000, Number(process.env.DB_SELF_HEAL_INTERVAL_MS || 30_000));
+
+  selfHealTimer = setInterval(() => {
+    if (databaseAvailable) return; // healthy — nothing to heal
+    void (async () => {
+      try {
+        // runMigrations() short-circuits once migrationsRan; reset so it retries.
+        migrationsRan = false;
+        await runMigrations();
+        const recovered = databaseAvailable && (await validateDatabaseConnection().catch(() => false));
+        if (recovered) {
+          console.warn(
+            "[DB] Self-heal: database recovered after a degraded start. Restarting to " +
+              "initialize DB-backed workers and gates against the healthy database...",
+          );
+          if (selfHealTimer) clearInterval(selfHealTimer);
+          selfHealTimer = null;
+          // Exit non-zero so the platform restart policy (Railway ON_FAILURE)
+          // brings the container back into a clean, healthy boot. The server was
+          // already degraded/unusable, so this strictly improves availability.
+          setTimeout(() => process.exit(1), 1500);
+        }
+      } catch (err: any) {
+        console.warn(
+          `[DB] Self-heal probe failed (still degraded): ${String(err?.message || err).slice(0, 120)}`,
+        );
+      }
+    })();
+  }, intervalMs);
+  selfHealTimer.unref?.();
+}
+
 /**
  * Check if the pool is healthy by attempting a simple query
  */

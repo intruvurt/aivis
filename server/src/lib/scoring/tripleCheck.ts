@@ -1,8 +1,16 @@
+import { modelWeights } from '../../services/aiProviders.js';
+
 export interface ModelResult {
   model: string;
   score: number;        // 0–1
   elapsedMs: number;
   rawResponse: string;
+}
+
+/** Per-model trust weight; unknown models default to 1.0 (equal vote). */
+function weightFor(model: string): number {
+  const w = (modelWeights as Record<string, number>)[model];
+  return typeof w === 'number' && w > 0 ? w : 1.0;
 }
 
 export interface TripleCheckResult {

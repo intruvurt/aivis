@@ -21674,6 +21674,98 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
   }
 });
 
+// Server-rendered META for shared public reports. The share URL is the SPA route
+// /reports/public/:slug — without this, crawlers (GPTBot, ClaudeBot, PerplexityBot,
+// Grok, Twitterbot, Slack/Discord/WhatsApp scrapers) only ever see the generic
+// homepage shell, so the shared card shows no score and no custom message. We
+// inject the real score, a custom share message, report JSON-LD, and a <noscript>
+// summary into the shell so the report is readable WITHOUT executing JS, while the
+// React app still mounts and renders the interactive page for human visitors.
+app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    if (!existsSync(clientDist)) return next();
+    const slug = String(req.params.slug || "").trim();
+    if (!slug) return next();
+
+    const resolved = await resolvePublicReportReference(slug).catch(() => null);
+    if (!resolved?.auditId) return next();
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT a.id, a.url, a.visibility_score, a.result, a.created_at, COALESCE(u.tier,'observer') AS owner_tier
+         FROM audits a LEFT JOIN users u ON u.id = a.user_id WHERE a.id = $1 LIMIT 1`,
+      [resolved.auditId],
+    );
+    const audit = rows[0];
+    if (!audit) return next();
+
+    const shared = buildPublicSharedResult(audit.result, audit.owner_tier || "observer");
+    const result = isRecord(shared.result) ? (shared.result as Record<string, unknown>) : {};
+    const score = Math.round(Number(audit.visibility_score ?? (result.visibility_score as number) ?? 0));
+    let host = String(audit.url || "");
+    try { host = new URL(host).hostname.replace(/^www\./, ""); } catch { /* keep raw */ }
+
+    const grades = Array.isArray(result.category_grades)
+      ? (result.category_grades as Array<{ label?: string; grade?: string; score?: number }>)
+      : [];
+    const ranked = grades.filter((g) => typeof g.score === "number").sort((a, b) => (b.score as number) - (a.score as number));
+    const strongest = ranked[0];
+    const weakest = ranked[ranked.length - 1];
+    const band = score >= 80 ? "Strong" : score >= 65 ? "Good" : score >= 50 ? "Moderate" : "Needs work";
+
+    const title = `${host} — CITE LEDGER ${score}/100 · AI Citation Audit`;
+    const parts = [`${host} scored ${score}/100 (${band}) on AiVIS Cite Ledger — AI citation readiness across seven dimensions.`];
+    if (strongest?.label) parts.push(`Strongest: ${strongest.label} (${strongest.grade}).`);
+    if (weakest?.label && weakest !== strongest) parts.push(`Weakest: ${weakest.label} (${weakest.grade}).`);
+    parts.push("Evidence-backed, BRAG-linked findings.");
+    const message = parts.join(" ");
+    const canonical = `https://aivis.biz/reports/public/${encodeURIComponent(slug)}`;
+    const ogImage = `https://aivis.biz/api/public/audits/og-image?token=${encodeURIComponent(slug)}`;
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Report",
+      name: title,
+      headline: title,
+      description: message,
+      url: canonical,
+      datePublished: new Date(audit.created_at || Date.now()).toISOString(),
+      about: { "@type": "WebSite", url: String(audit.url || "") },
+      author: { "@type": "Organization", name: "AiVIS Cite Ledger", url: "https://aivis.biz/" },
+      publisher: { "@type": "Organization", name: "AiVIS Cite Ledger", url: "https://aivis.biz/" },
+    };
+
+    const esc = escapeHtmlInline;
+    let html = readFileSync(path.join(clientDist, "index.html"), "utf8");
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)
+      .replace(/<link rel="canonical"[^>]*>/i, `<link rel="canonical" href="${esc(canonical)}" />`)
+      .replace(/(<meta name="description" content=")[^"]*(")/i, `$1${esc(message)}$2`)
+      .replace(/(<meta property="og:title" content=")[^"]*(")/i, `$1${esc(title)}$2`)
+      .replace(/(<meta property="og:description" content=")[^"]*(")/i, `$1${esc(message)}$2`)
+      .replace(/(<meta property="og:url" content=")[^"]*(")/i, `$1${esc(canonical)}$2`)
+      .replace(/(<meta property="og:image" content=")[^"]*(")/i, `$1${esc(ogImage)}$2`)
+      .replace(/(<meta name="twitter:title" content=")[^"]*(")/i, `$1${esc(title)}$2`)
+      .replace(/(<meta name="twitter:description" content=")[^"]*(")/i, `$1${esc(message)}$2`)
+      .replace(/(<meta name="twitter:image" content=")[^"]*(")/i, `$1${esc(ogImage)}$2`);
+
+    const noscript =
+      `<noscript><h1>${esc(title)}</h1><p>${esc(message)}</p>` +
+      (grades.length
+        ? `<ul>${grades.map((g) => `<li>${esc(String(g.label || ""))}: ${esc(String(g.grade || ""))} (${Math.round(Number(g.score || 0))}/100)</li>`).join("")}</ul>`
+        : "") +
+      `<p><a href="${esc(canonical)}">View the full evidence-backed AI citation report</a></p></noscript>`;
+    html = html
+      .replace("</head>", `  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`)
+      .replace(/<div id="root">/, `${noscript}<div id="root">`);
+
+    return res.type("text/html").send(html);
+  } catch (err: any) {
+    console.warn("[reports/public] meta injection failed (serving SPA shell):", err?.message || err);
+    return next();
+  }
+});
+
 // SPA fallback - serves HTML with CSP nonce injected into <script> tags
 app.use((req, res) => {
   if (req.path.startsWith("/api/") || req.path.startsWith("/licenses")) {

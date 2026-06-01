@@ -2339,18 +2339,8 @@ export default function ScanResultScreen({
     const shareMessage = `${shareHost} scored ${shareScore}/100 on AiVIS Cite Ledger — AI citation readiness audit.`;
     const clipboardPayload = `${shareMessage}\n${shareUrl}`;
 
-    // Native share sheet (mobile) — passes title + message + url together.
-    if (typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function') {
-      try {
-        await (navigator as any).share({ title: 'AiVIS Cite Ledger Report', text: shareMessage, url: shareUrl });
-        setShareCopied(true);
-        setTimeout(() => setShareCopied(false), 2200);
-        return;
-      } catch {
-        /* user dismissed or unsupported — fall through to clipboard copy */
-      }
-    }
-
+    // Copy to clipboard directly (no OS share sheet — that opened a dialog users
+    // didn't ask for). The link's own social/crawler preview is server-rendered.
     let ok = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
       try {

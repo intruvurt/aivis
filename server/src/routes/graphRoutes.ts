@@ -15,6 +15,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { searchGraphBySimilarity } from '../services/graphRagIndexer.js';
 import { runResolution, getResolutionsForScan } from '../services/graphResolutionService.js';
 import { buildGraphExport } from '../services/graphExportService.js';
 import { getEntityRelationships } from '../services/entityRelationshipEngine.js';
@@ -475,6 +476,40 @@ router.get(
       const msg = err instanceof Error ? err.message : 'Graph fetch failed';
       console.error('[graphRoutes] GET audit provenance failed:', msg);
       res.status(500).json({ success: false, error: 'Failed to load provenance graph' });
+    }
+  },
+);
+
+/**
+ * GET /api/graph/search?q=...&auditId=...&limit=10
+ *
+ * Semantic vector retrieval over the cite-bound knowledge graph. Embeds the query
+ * and returns the nearest graph nodes by cosine similarity, each resolved to its
+ * citation_ledger receipt. This is the retrieval half of Native Postgres GraphRAG
+ * (vector search over graph_nodes.embedding), optionally scoped to one audit.
+ */
+router.get(
+  '/search',
+  authRequired,
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const q = String((req.query.q || req.query.query || '')).trim();
+      const auditId = String(req.query.auditId || '').trim() || undefined;
+      const limit = Math.min(50, Math.max(1, Number(req.query.limit || 10)));
+      if (!q) {
+        res.status(400).json({ success: false, error: 'q (query) required' });
+        return;
+      }
+      if (!dbConfigured) {
+        res.json({ success: true, data: { query: q, hits: [] } });
+        return;
+      }
+      const hits = await searchGraphBySimilarity(q, { auditId, limit });
+      res.json({ success: true, data: { query: q, auditId: auditId || null, count: hits.length, hits } });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Graph search failed';
+      console.error('[graphRoutes] GET /search failed:', msg);
+      res.status(500).json({ success: false, error: 'Graph semantic search failed' });
     }
   },
 );

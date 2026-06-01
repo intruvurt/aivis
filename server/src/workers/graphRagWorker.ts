@@ -50,6 +50,7 @@ export function startGraphRagWorker(): void {
           rejected: result.rejected,
           citeRows: result.citeRows,
           source: result.source,
+          embedded: result.embedded ?? 0,
           communities,
         });
         if (result.nodes > 0) console.log(`[GraphRagWorker] indexed ${line}`);

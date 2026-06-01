@@ -245,6 +245,9 @@ export function buildArticlePageMetadata(input: {
  */
 export function generateMetaTagsHtml(meta: FullPageMetadata): string {
     const tags: string[] = [
+        // Performance hints: preconnect and preload critical images to reduce LCP
+        `<link rel="preconnect" href="https://aivis.biz">`,
+        `<link rel="preload" as="image" href="${escapeHtml(base.image)}">`,
         `<meta charset="utf-8">`,
         `<meta name="viewport" content="width=device-width, initial-scale=1">`,
         `<title>${escapeHtml(meta.title)}</title>`,

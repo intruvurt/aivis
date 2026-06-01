@@ -90,8 +90,9 @@ export const META = {
 export const OG = {
     type: 'website',
     siteName: BRAND.name,
-    title: 'Your site is probably invisible to AI. AiVIS Cite Ledger tells you exactly why.',
-    description: 'Most AI citation tools guess. AiVIS Cite Ledger pulls evidence directly from your live page — the actual JSON-LD blocks, heading structure, schema gaps, and trust signals — and maps them to fixes you can ship today. Free to start.',
+    // Use canonical meta title/description so title and OG remain consistent
+    title: META.title,
+    description: META.description,
     url: BRAND.domain,
     locale: 'en_US',
     image: {
@@ -109,8 +110,9 @@ export const TWITTER = {
     card: 'summary_large_image',
     site: BRAND.author.twitter,
     creator: BRAND.author.twitter,
-    title: 'Your site ranks on Google. AI has never heard of it.',
-    description: 'AiVIS Cite Ledger shows you which files to fix so ChatGPT, Perplexity, and Google AI actually cite your site. Evidence from your real pages, not simulations. Free sample audit — no card.',
+    // Mirror canonical meta to keep title/description consistent across platforms
+    title: META.title,
+    description: META.description,
     image: OG.image.url,
     imageAlt: OG.image.alt,
 } as const;

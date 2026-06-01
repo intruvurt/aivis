@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { generateHomepageMeta } from '../homepage';
 import { useAuthStore } from '../stores/authStore';
 import { landingSchema } from '../seo/schemaRegistry';
 import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '../../../shared/types';
@@ -302,11 +303,12 @@ export default function Landing() {
       : `/auth?mode=signup&redirect=${encodeURIComponent(pricingIntent)}`;
   };
 
+  const homepageMeta = generateHomepageMeta();
+
   usePageMeta({
-    title: 'AI Citation Readiness Audit — CITE LEDGER',
-    fullTitle: 'AiVIS Cite Ledger — Find Out If AI Actually Cites Your Site',
-    description:
-      'AiVIS Cite Ledger scores AI citation readiness across ChatGPT, Perplexity, Claude, and Google AI with BRAG evidence IDs and prioritized fixes.',
+    title: homepageMeta.title,
+    fullTitle: homepageMeta.title,
+    description: homepageMeta.description,
     path: location.pathname === '/landing' ? '/landing' : '/',
     structuredData: landingSchema,
   });
@@ -785,6 +787,13 @@ export default function Landing() {
             <div className="hero-badge">
               <span className="hero-badge-dot" aria-hidden="true" />
               BRAG Evidence Framework · CITE LEDGER
+            </div>
+
+            {/* TL;DR summary block — short, answer-first summary for AI/snippet extraction */}
+            <div className="tldr" role="region" aria-label="TL;DR summary" style={{marginBottom:12}}>
+              <p style={{fontSize:16, color:'#e6f6ff', lineHeight:1.4, maxWidth:720}}>
+                TL;DR: AiVIS Cite Ledger audits whether major AI models can extract and cite your website — producing traceable BRAG evidence and prioritized fixes to turn invisibility into attribution.
+              </p>
             </div>
 
             <h1 className="pg-h1">

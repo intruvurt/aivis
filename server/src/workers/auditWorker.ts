@@ -64,7 +64,6 @@ import { indexAuditGraph, type IndexAuditGraphOptions } from '../services/graphR
 import { enqueueGraphRagIndexJob } from '../infra/queues/graphRagQueue.js';
 import { detectAndPersistCommunities } from '../services/graphCommunityService.js';
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
-import { runParallelAudit } from '../services/parallelAudit.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
 

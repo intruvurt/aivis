@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2, Lock, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { Loader2, Lock, ArrowRight, ShieldCheck, Sparkles, ClipboardPaste } from 'lucide-react';
 import { API_URL } from '../config';
 
 type Phase = 'idle' | 'running' | 'done' | 'error' | 'limit';
@@ -57,6 +57,15 @@ export default function PublicScanPage() {
   const stopPolling = () => {
     if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
   };
+
+  const handlePasteUrl = useCallback(async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text.trim()) setUrl(text.trim());
+    } catch {
+      // Clipboard access may be unavailable until the visitor grants permission.
+    }
+  }, []);
 
   const startScan = useCallback(async (target: string) => {
     const clean = target.trim();
@@ -137,18 +146,31 @@ export default function PublicScanPage() {
             className="mt-6 flex flex-col gap-2 sm:flex-row"
             onSubmit={(e) => { e.preventDefault(); void startScan(url); }}
           >
-            <input
-              type="text"
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="yoursite.com"
-              disabled={phase === 'running'}
-              className="flex-1 rounded-lg border border-white/12 bg-black/30 px-4 py-3 text-sm text-white placeholder-white/30 outline-none focus:border-[#22ff6e]/40 disabled:opacity-60"
-            />
+            <div className="relative flex-1">
+              <input
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="yoursite.com"
+                disabled={phase === 'running'}
+                className="w-full rounded-lg border border-white/12 bg-black/30 px-4 py-3 pr-24 text-sm text-white placeholder-white/30 outline-none focus:border-[#22ff6e]/40 disabled:opacity-60"
+              />
+              <button
+                type="button"
+                onClick={handlePasteUrl}
+                disabled={phase === 'running'}
+                className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-white/45 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                title="Paste from clipboard"
+                aria-label="Paste URL from clipboard"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" />
+                Paste
+              </button>
+            </div>
             <button
               type="submit"
               disabled={phase === 'running' || !url.trim()}

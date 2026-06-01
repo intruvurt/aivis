@@ -15,7 +15,6 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { getNotificationDestination } from '../hooks/useNotifications';
 import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel';
 import { apiFetch } from '../utils/api';
-import { getSupabaseClient, isSupabaseConfigured } from '../utils/supabase';
 
 type NotificationItem = {
   id: string;

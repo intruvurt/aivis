@@ -138,7 +138,7 @@ const stages = [
     tone: 'border-emerald-400/20 bg-emerald-400/[0.04]',
     accentText: 'text-emerald-300',
     protocol:
-      "Signal tier activates the three-model consensus pipeline. AI2 (Claude Sonnet 4.6) runs a peer critique on the AI1 analysis — it can adjust the score by −15 to +10 points and surface additional recommendations. AI2 output is checked for evidence conflicts against the original crawl data. An 8-check quality gate evaluates AI2's critique reliability. AI3 (Grok 4.1 Fast) runs a validation gate that confirms or overrides the final score. The final score is anchored to the evidence-derived deterministic score, with bounded AI2 adjustment (capped −6 to +8).",
+      "Signal tier activates the three-model score consensus pipeline. Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same evidence manifest. The synthesis computes a weighted mean and divergence label, while evidence gates reject ungrounded findings.",
     pipelineFunctions: [
       {
         fn: 'buildAuditPeerReviewPrompt()',
@@ -148,7 +148,7 @@ const stages = [
       {
         fn: 'callAIProvider() [AI2]',
         file: 'aiProviders.ts',
-        desc: 'Claude Sonnet 4.6 peer critique execution',
+        desc: 'Gemini 2.5 Flash Lite independent score execution',
       },
       {
         fn: 'detectPeerCritiqueEvidenceConflicts()',
@@ -163,12 +163,12 @@ const stages = [
       {
         fn: 'buildAuditValidationPrompt()',
         file: 'promptRegistry.ts',
-        desc: 'AI3 validation gate prompt',
+        desc: 'AI3 score-consensus pass prompt',
       },
       {
         fn: 'callAIProvider() [AI3]',
         file: 'aiProviders.ts',
-        desc: 'Grok 4.1 Fast validation gate execution',
+        desc: 'Claude Haiku 4.5 weighted score backstop execution',
       },
       {
         fn: 'Score anchoring',
@@ -177,9 +177,9 @@ const stages = [
       },
     ],
     output:
-      'Consensus-validated score, peer critique summary, validation verdict, and conflict log.',
+      'Weighted score consensus, per-model score evidence, divergence label, and conflict log.',
     constraint:
-      "AI2 cannot raise or lower the score beyond the bounded adjustment cap (−6 to +8 after quality gate). AI3 confirms or overrides — it does not generate new findings. The final score is always anchored to the evidence-derived deterministic score, not to any single model's opinion. If AI2 or AI3 fails, the pipeline degrades gracefully to the prior valid stage output.",
+      "Each model contributes only its own evidence-grounded score. The final score is a weighted synthesis anchored to crawl-observed evidence, not to any single model's opinion. If one model fails, the pipeline degrades to the remaining valid model scores and marks the scoring status partial.",
   },
 ] as const;
 
@@ -224,17 +224,17 @@ const faqItems = [
   {
     question: 'What is the AiVIS Cite Ledger Triple-Check Methodology?',
     answer:
-      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol that validates every audit finding against crawl-observable evidence. Stage 1 (Extraction) captures signals from the target URL. Stage 2 (Verification) binds those signals to deterministic rules and AI analysis, validating evidence provenance. Stage 3 (Consistency) runs a multi-model consensus pipeline where three independent AI models score, critique, and validate the audit — reducing single-model bias. Each stage maps to specific functions in the AiVIS Cite Ledger pipeline and produces independently verifiable outputs.',
+      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol that validates every audit finding against crawl-observable evidence. Stage 1 (Extraction) captures signals from the target URL. Stage 2 (Verification) binds those signals to deterministic rules and AI analysis, validating evidence provenance. Stage 3 (Consistency) runs a multi-model weighted score consensus where three independent AI models score the same audit evidence. Each stage maps to specific functions in the AiVIS Cite Ledger pipeline and produces independently verifiable outputs.',
   },
   {
     question: 'How does the Triple-Check pipeline differ from single-model analysis?',
     answer:
-      'Single-model analysis (Starter and Alignment tiers) runs one AI model against the extracted evidence. The Triple-Check pipeline (Signal tier) adds two additional stages: a peer critique by a second model that can adjust scores by −15 to +10 points, and a validation gate by a third model that confirms or overrides the final score. Both additional stages operate on the same evidence manifest — they cannot introduce new evidence. The result is a consensus-validated score with bounded adjustment caps (−6 to +8 after quality gate), reducing the probability of model-specific scoring artifacts.',
+      'Single-model analysis (Starter and Alignment tiers) runs one AI model against the extracted evidence. The Triple-Check pipeline (Signal tier) adds two additional model scores against the same evidence manifest. The result is a weighted score consensus with divergence metadata, reducing the probability of model-specific scoring artifacts without claiming claim-level majority voting.',
   },
   {
     question: 'Which AI models are used in the Triple-Check pipeline?',
     answer:
-      "Stage 2 primary analysis uses GPT-5 Mini for deep analysis. The peer critique (AI2) uses Claude Sonnet 4.6 to independently evaluate and adjust the score. The validation gate (AI3) uses Grok 4.1 Fast to confirm or override the final result. Each model operates independently on the same evidence manifest — no model sees another model's raw output during its own analysis stage.",
+      "Stage 2 model scoring uses Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5. Each model operates independently on the same evidence manifest; the synthesis layer computes weighted score consensus and divergence metadata.",
   },
   {
     question: 'What happens if one of the three models fails during analysis?',
@@ -249,7 +249,7 @@ const faqItems = [
   {
     question: 'What is the bounded adjustment cap in the Triple-Check pipeline?',
     answer:
-      'AI2 (peer critique) can propose a score adjustment of −15 to +10. After passing the 8-check quality gate (evaluateAi2PenaltyGate), the applied adjustment is capped to −6 to +8 points. This prevents a single model from dominating the final score while still allowing meaningful corrections based on evidence the first model may have underweighted.',
+      'The synthesis layer weights each valid model score and records divergence. This prevents a single model from silently dominating the final score while still surfacing disagreement when one model scores the evidence differently.',
   },
   {
     question: 'Is the Triple-Check Methodology available on all plans?',
@@ -269,7 +269,7 @@ export default function TripleCheckMethodologyPage() {
   usePageMeta({
     title: 'Triple-Check Methodology | AiVIS Cite Ledger Verification Protocol',
     description:
-      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol — Extraction, Verification, Consistency — that validates every audit finding against crawl-observable evidence using three independent AI models.',
+      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol — Extraction, Verification, Consistency — that validates audit findings against crawl-observable evidence and computes weighted score consensus across three independent AI models.',
     path: '/triple-check-methodology',
     ogTitle: 'Triple-Check Methodology — AiVIS Cite Ledger Verification Protocol',
     ogDescription:
@@ -547,7 +547,7 @@ export default function TripleCheckMethodologyPage() {
               s1: true,
               s2: true,
               s3: true,
-              note: 'Triple-check: GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast',
+              note: 'Triple-check: Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5',
             },
             {
               tier: 'Score Fix ($299 one-time)',

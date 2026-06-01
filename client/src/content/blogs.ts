@@ -2769,9 +2769,9 @@ Observer runs on a free-tier model chain: Gemma 4 31B, Gemma 4 26B MoE, Nemotron
 
 Alignment uses GPT-5 Nano as the primary model with a paid fallback chain. Target cost around $0.001 per scan. Single-pass analysis with improved output stability.
 
-Signal runs the Triple-Check Pipeline - three separate AI models in sequence. AI1 generates the primary analysis. AI2 performs a peer critique and can adjust scores within a bounded range and add missing recommendations. AI3 validates and confirms or overrides the final score. Currently: GPT-5 Mini for AI1, Claude Sonnet 4.6 for AI2, Grok 4.1 Fast for AI3. If AI2 or AI3 fail, the system degrades gracefully to the AI1-only result.
+Signal runs the Triple-Check Pipeline as a weighted score consensus across three separate AI models. Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 independently score the same evidence manifest. If one model fails, the system degrades to the remaining valid scores and marks the scoring status partial.
 
-Score Fix uses the same three-stage structure but with the same high-quality models as Signal - GPT-5 Mini in the primary slot - and a looser timeout budget for deeper analysis.
+Score Fix uses the same three-stage structure but with the same high-quality models as Signal - Claude Sonnet 4.5 in the primary slot - and a looser timeout budget for deeper analysis.
 
 **Multi-Page SEO Crawl**
 
@@ -3533,9 +3533,9 @@ After SSFR, the crawl data and evidence scores flow into the AI model pipeline. 
 
 AI1 generates the primary analysis with the full prompt. AI2 receives the AI1 output and runs a peer critique, checking scores, challenging recommendations, and adding anything the first model missed. AI3 validates the final result, confirms or adjusts the score, and locks in the output. Three separate model calls, three separate perspectives, one final result.
 
-This is not just running the same thing three times. Each stage has a different role, different prompt, and different token budget. AI2 can shift the score within a bounded range. AI3 can override if the first two disagree. The system degrades gracefully if AI2 or AI3 fail. You always get at least the AI1 result. Every stage writes its findings to the <a href="/methodology/cite-ledger">Cite Ledger</a> with a verifiable <a href="/methodology/brag-evidence-trails">BRAG trail</a>, so the full audit chain is reproducible.
+This is not a claim-level vote. Each model returns an evidence-grounded score, and the synthesis layer computes a weighted score consensus with divergence metadata. The system degrades gracefully if one model fails. Every stage writes its findings to the <a href="/methodology/cite-ledger">Cite Ledger</a> with a verifiable <a href="/methodology/brag-evidence-trails">BRAG trail</a>, so the full audit chain is reproducible.
 
-**Score Fix (AutoFix PR tier)** runs the same triple-check architecture but with the same high-quality models and looser timeout budgets. GPT-5 Mini primary with Claude Sonnet 4.6 critique and Grok 4.1 Fast validation. This tier also powers automated GitHub PR generation where the AI analysis feeds directly into code-level fixes.
+**Score Fix (AutoFix PR tier)** runs the same triple-check architecture but with the same high-quality models and looser timeout budgets. Claude Sonnet 4.5 primary with Gemini 2.5 Flash Lite and Claude Haiku 4.5 score consensus. This tier also powers automated GitHub PR generation where the AI analysis feeds directly into code-level fixes.
 
 ## Step 4: Platform-Specific Scoring
 
@@ -3587,7 +3587,7 @@ Run your first audit at [aivis.ing](https://aivis.ing) and see what the machines
     keyPoints: [
       'AiVIS Cite Ledger runs a full headless browser crawl that captures rendered DOM, structured data, headers, and security signals.',
       'The SSFR framework evaluates 27 deterministic rules across Source, Signal, Fact, and Relationship evidence before any AI model is involved.',
-      'Signal tier uses a triple-check AI pipeline: primary analysis, peer critique, and validation gate from three separate models.',
+      'Signal tier uses a triple-check AI pipeline: primary analysis, peer critique, and score-consensus pass from three separate models.',
       'Platform-specific scores reflect actual extraction patterns for ChatGPT, Claude, Perplexity, and Gemini.',
       'Citation testing verifies brand presence across three independent search engines, no paid APIs.',
       'Every recommendation traces back to specific structural evidence, not generic SEO heuristics.',
@@ -4720,8 +4720,8 @@ Base BRAG checks against one model's interpretation of what a page contains.
 AiVIS BRAG cross-checks against multiple models:
 
 - GPT-5
-- Claude Sonnet 4.6
-- Grok 4.1 Fast
+- Claude Sonnet 4.5
+- Gemini 2.5 Flash Lite
 - Plus semantic validation against the actual rendered DOM
 
 If all models agree on the finding, it goes into the ledger.

@@ -434,7 +434,7 @@ const categories: FAQCategory[] = [
         question: 'How long does an audit take?',
         answer: [
           'A standard audit completes in 30–90 seconds for most pages. The timeline decomposes as follows: HTTP crawl and page fetch takes 2–5 seconds. Python microservice validation of the scraped HTML runs in parallel and takes under 5 seconds. The AI analysis model processes the extracted signals and generates findings in 10–25 seconds depending on page complexity and model tier.',
-          'Signal tier audits include a triple-check pipeline — three AI models in sequence — with the primary model targeting a 25-second deadline, a peer critique model handling score calibration, and a validation gate confirming or adjusting the final finding. Total runtime for Signal audits is typically 45–90 seconds.',
+          'Signal tier audits include a triple-check pipeline — three AI models independently score the same evidence manifest, then the synthesis layer computes weighted score consensus and divergence metadata. Total runtime for Signal audits is typically 45–90 seconds.',
           'Pages that are very large (30,000+ words), heavily nested in JavaScript, or served from slow infrastructure can take longer. The pipeline has a 57-second total deadline with fallback model chains to ensure a result is always returned within this window.',
         ],
       },
@@ -481,9 +481,9 @@ const categories: FAQCategory[] = [
       {
         question: 'What is the triple-check pipeline on Signal tier?',
         answer: [
-          'Signal tier audits use a three-model verification pipeline. The primary model — GPT-5 Mini — performs the initial deep analysis of all seven extraction dimensions, generates 8–12 prioritized findings, and produces an initial score. It has a 25-second processing deadline.',
-          'A second model — Claude Sonnet 4.6 — acts as a peer critique layer. It receives the primary findings and evaluates them for accuracy, completeness, and scoring calibration. It can adjust the score by -15 to +10 points and add additional findings the primary model missed. It runs within a 30-second secondary deadline.',
-          'A third model — Grok 4.1 Fast — acts as a validation gate. It either confirms the post-critique score or overrides it with a final determination. Each model has a function-specific token budget (AI1: 5,000 tokens, AI2: 600, AI3: 400) to ensure the pipeline completes within the total 57-second deadline. The response always includes triple_check_enabled: true so the client can surface the multi-model confidence indicator.',
+          'Signal tier audits use a three-model weighted score consensus pipeline. Claude Sonnet 4.5 performs the primary evidence-grounded scoring pass across all seven extraction dimensions.',
+          'A second model — Gemini 2.5 Flash Lite — independently scores the same evidence manifest for cross-model calibration and divergence measurement.',
+          'A third model — Claude Haiku 4.5 — provides the backstop score. The synthesis layer computes a weighted consensus score and divergence label; it does not perform claim-level majority voting. The response includes triple_check_enabled: true so the client can surface the multi-model confidence indicator.',
         ],
       },
       {
@@ -538,7 +538,7 @@ const categories: FAQCategory[] = [
         question: 'What is the difference between Alignment and Signal?',
         answer: [
           `Alignment ($${FAQ_PRICING.alignmentMonthly}/month) gives you ${FAQ_PRICING.alignmentScans} audits per month, competitor tracking, mention monitoring across 19 free social and web sources (Reddit, HN, Mastodon, Google News, GitHub, Dev.to, YouTube, Bluesky, and more), and SerpAPI-enhanced entity clarity scoring.`,
-          `Signal ($${FAQ_PRICING.signalMonthly}/month) gives you ${FAQ_PRICING.signalScans} audits per month and activates the triple-check pipeline: three AI models (GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast) run in sequence on every audit. This multi-model agreement mechanism significantly reduces false positives and produces higher-confidence findings. Signal also includes citation testing — you can query AI systems for your primary use cases and see whether your brand appears, in what position, and against which competitors.`,
+          `Signal ($${FAQ_PRICING.signalMonthly}/month) gives you ${FAQ_PRICING.signalScans} audits per month and activates the triple-check pipeline: three AI models (Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5) independently score the same evidence manifest on every audit. This multi-model weighted score consensus reduces single-model variance and exposes divergence metadata; it is not a claim-level vote. Signal also includes citation testing — you can query AI systems for your primary use cases and see whether your brand appears, in what position, and against which competitors.`,
           'The practical difference: Alignment is the right tier if you are managing extraction readiness across a site and tracking competitive gaps. Signal is the right tier if you need to prove that findings are reliable enough to justify engineering investment, or if you are actively testing whether fixes translate into citation improvements.',
         ],
       },

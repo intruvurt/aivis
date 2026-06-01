@@ -9,7 +9,7 @@ interface Props {
 }
 
 const SIGNAL_FEATURES = [
-  'Triple-model verification pipeline: GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast',
+  'Triple-model score consensus: Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5',
   'Existence mapping: typed query generation + parallel AI and web probe execution',
   'Citation ledger: every probe result stored as an immutable evidence record',
   'Competitor tracking: query-level competitive displacement detection',

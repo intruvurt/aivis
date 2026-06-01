@@ -378,6 +378,7 @@ import { startPRWorker } from "./workers/prWorker.js";
 import { startRawDocumentWorker } from "./workers/rawDocument.worker.js";
 import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
 import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
+import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorker.js";
 import { startCitationWorker } from "./workers/citationWorker.js";
 import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
@@ -15245,9 +15246,9 @@ app.post(
 
       // ── Tier-based model allocation (updated 2026-05-28) ──
       // Observer [Free]:     free OpenRouter models plus native fallback when configured
-      // Starter [$15]:       Claude Sonnet 4.6 primary with paid fallbacks
-      // Alignment [Core]:    Claude Sonnet 4.6 primary with paid fallbacks
-      // Signal [Premium]:    Claude Sonnet 4.6 (AI1) → Grok 4.1 Fast (AI2) → GPT-5 Nano (AI3)
+      // Starter [$15]:       Claude Sonnet 4.5 primary with paid fallbacks
+      // Alignment [Core]:    Claude Sonnet 4.5 primary with paid fallbacks
+      // Signal [Premium]:    Claude Sonnet 4.5 (AI1) → Gemini 2.5 Flash Lite (AI2) → Claude Haiku 4.5 (AI3)
       // scorefix [AutoFix PR]:   same premium 3-family pipeline plus native fallback
       let providers: typeof PROVIDERS;
       if (isTripleCheck) {
@@ -16718,8 +16719,8 @@ For each recommendation:
 
       // ─────────────────────────────────────────────────────────────────────
       // Triple-Check Pipeline (Signal + Score Fix tiers)
-      //   AI2 = Claude Sonnet 4.6 peer critique   (score adjustment −15 to +10)
-      //   AI3 = Grok 4.1 Fast validation gate (confirms or overrides)
+      //   AI2 = Gemini 2.5 Flash Lite independent score
+      //   AI3 = Claude Haiku 4.5 independent backstop score
       // STRICT MODE: for Signal/scorefix, both AI2 and AI3 must succeed.
       // If either stage fails, the request fails with a hard error.
       // ─────────────────────────────────────────────────────────────────────
@@ -21829,6 +21830,7 @@ async function shutdown(signal: string) {
   void stopRescanQueueWorker();
   stopExportQueueWorker();
   void stopCiteLedgerWorker();
+  void stopGraphRagWorker();
   stopExtractionCacheCleanupLoop();
 
   // Close HTTP server first so no new connections are accepted while we drain.
@@ -23145,6 +23147,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       progressTracker.registerWorker('raw_document_worker', { transport: 'queue' });
       progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
       progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
+      progressTracker.registerWorker('graphrag_worker', { transport: 'queue' });
       progressTracker.registerWorker('cite_ledger_worker', { transport: 'queue' });
     }
     if (redisAvailable && runAutomationLoops) {
@@ -23169,10 +23172,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startRawDocumentWorker();
       startAnalyzeCompilerWorker();
       startDatasetVisibilityWorker();
+      startGraphRagWorker();
       startCiteLedgerWorker();
       startCitationWorker();
       startRescanQueueWorker(analyzeInternally);
-      console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/citation/cite-ledger/rescan)');
+      console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/graphrag/citation/cite-ledger/rescan)');
       console.log("[AuditQueue] Redis queue worker loop started");
     } else if (!redisAvailable) {
       console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');

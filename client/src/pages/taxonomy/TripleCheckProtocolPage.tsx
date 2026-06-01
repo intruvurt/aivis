@@ -9,7 +9,7 @@ export default function TripleCheckProtocolPage() {
   usePageMeta({
     title: 'Triple-Check Protocol — Multi-Model Verification',
     description:
-      'The Triple-Check Protocol runs three independent AI models in sequence: deep analysis, peer critique, and validation gate. No evidence means no score.',
+      'The Triple-Check Protocol runs three independent AI models in sequence: parallel evidence scoring and weighted score consensus. No evidence means no score.',
     path: '/methodology/triple-check-protocol',
     structuredData: [
       buildWebPageSchema({
@@ -30,7 +30,7 @@ export default function TripleCheckProtocolPage() {
     {
       num: 1,
       title: 'Deep Analysis',
-      model: 'Primary model (GPT-5 Mini for Signal tier)',
+      model: 'Primary audit model (Claude Sonnet 4.5 for Signal tier)',
       color: 'text-blue-400',
       borderColor: 'border-blue-500/20',
       bgColor: 'bg-blue-500/[0.03]',
@@ -57,7 +57,7 @@ export default function TripleCheckProtocolPage() {
       borderColor: 'border-green-500/20',
       bgColor: 'bg-green-500/[0.03]',
       description:
-        "A third model acts as the final arbiter. It confirms or overrides the adjusted score from the peer critique. If the validation gate disagrees, its score takes precedence. This prevents any single model's bias from determining the final output.",
+        "A third model contributes an independent score to the weighted consensus. Divergence metadata surfaces disagreement instead of treating one model as a final arbiter.",
       output: 'Final confirmed score and override flag.',
     },
   ];

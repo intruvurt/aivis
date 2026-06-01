@@ -111,7 +111,7 @@ async function runExtraction(prompt: string, tier?: string): Promise<string> {
   }
   return callAIProvider({
     provider: 'openrouter',
-    model: aiModels.grok, // google/gemini-2.5-flash-lite
+    model: aiModels.gemini, // google/gemini-2.5-flash-lite
     prompt,
     apiKey: process.env.OPEN_ROUTER_API_KEY || '',
     endpoint: OPENROUTER_ENDPOINT,

@@ -121,7 +121,7 @@ export default function VisibilityLedgerInsightsPage() {
             entities_tracked: bench.total_domains,
             citation_rate_pct: avgCitationRate,
             avg_position_rank: 2.4,
-            models_used: ['GPT-5', 'Claude Sonnet 4.6', 'Grok 4.1'],
+            models_used: ['GPT-5', 'Claude Sonnet 4.5', 'Gemini 4.1'],
             most_cited_entity: topDom[0]?.domain ?? null,
             top_queries: queries.slice(0, 6),
           });
@@ -278,7 +278,7 @@ export default function VisibilityLedgerInsightsPage() {
                   },
                   {
                     title: 'Cross-Model Coverage',
-                    body: 'Probes run across GPT-5, Claude Sonnet 4.6, and Grok 4.1 Fast. Citation status is consensus-validated.',
+                    body: 'Probes run across GPT-5, Claude Sonnet 4.5, and Gemini 2.5 Flash Lite. Citation status is score-consensus validated.',
                     icon: '🤖',
                   },
                   {

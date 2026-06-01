@@ -138,7 +138,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Triple-Check Validation',
     definition:
-      "AiVIS Cite Ledger's multi-stage audit pipeline where three independent AI models process the same content. AI1 performs the primary analysis and scoring. AI2 acts as a peer critic that can adjust scores and add missing recommendations. AI3 validates the final output for consistency and accuracy. This eliminates single-model bias and produces more reliable visibility scores.",
+      "AiVIS Cite Ledger's multi-model audit scoring path where three independent AI models process the same evidence manifest. The synthesis layer computes a weighted score consensus and divergence label. This reduces single-model variance without claiming claim-level majority voting.",
     related: ['Multi-Model Validation', 'AI Visibility Score', 'Evidence Layer'],
   },
   {
@@ -408,7 +408,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Triple-Check Orchestration',
     definition:
-      "The coordination layer that manages AiVIS Cite Ledger's three-stage AI pipeline. Orchestration handles model selection, timeout budgets (57s total, 25s primary cap, 8s fallback floor), sequential stage execution (AI1 deep analysis → AI2 peer critique → AI3 validation gate), deadline propagation, and graceful degradation when individual models fail. Triple-check orchestration ensures the pipeline produces reliable, multi-perspective scores without single-point-of-failure risk.",
+      "The coordination layer that manages AiVIS Cite Ledger's three-stage AI pipeline. Orchestration handles model selection, timeout budgets (57s total, 25s primary cap, 8s fallback floor), parallel model scoring (Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5) with weighted score consensus, deadline propagation, and graceful degradation when individual models fail. Triple-check orchestration ensures the pipeline produces reliable, multi-perspective scores without single-point-of-failure risk.",
     related: ['Triple-Check Validation', 'Multi-Model Validation', 'Evidence-Backed Scoring'],
   },
   {

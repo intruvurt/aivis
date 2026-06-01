@@ -147,7 +147,9 @@ export const aiModels = {
   // also unavailable the chain falls to gemini-2.5-flash-lite and claude-haiku-4.5,
   // both of which respond reliably. Restore 4.6 once the provider recovers.
   primary: "anthropic/claude-sonnet-4.5",
-  grok: "google/gemini-2.5-flash-lite",
+  // Gemini Flash Lite is the second audit model. Keep the key model-named so
+  // runtime metadata and product copy do not imply unavailable Grok coverage.
+  gemini: "google/gemini-2.5-flash-lite",
   // claude-haiku-4.5: fast, strict-JSON-reliable working backstop.
   fallback: "anthropic/claude-haiku-4.5",
   observer: "openai/gpt-5-nano",
@@ -173,14 +175,14 @@ export function isHighClassTier(tier?: string | null): boolean {
 
 export const auditModelChain = [
   aiModels.primary,
-  aiModels.grok,
+  aiModels.gemini,
   aiModels.fallback,
   aiModels.observer,
 ];
 
 export const auditRoles = {
   primary: aiModels.primary,
-  grok: aiModels.grok,
+  gemini: aiModels.gemini,
   fallback: aiModels.fallback,
   observer: aiModels.observer,
 };

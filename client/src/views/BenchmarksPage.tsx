@@ -18,6 +18,8 @@ export default function BenchmarksPage() {
   const [loading, setLoading] = useState(false);
   const [benchmarks, setBenchmarks] = useState<PublicBenchmarkPayload['benchmarks'] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   if (!isHydrated) return null;
 
@@ -46,11 +48,6 @@ export default function BenchmarksPage() {
 
   return (
     <div className="benchmarks-page space-y-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-white">
-            AI Citation Readiness Benchmarks 2026
-          </h1>
           <p className="mt-1 text-sm text-slate-400">
             See how your site compares to 500+ audited entities across niches.
           </p>
@@ -132,6 +129,88 @@ export default function BenchmarksPage() {
             onClick={() => navigate('/competitors')}
           >
             Compare competitors
+          </button>
+          <button
+            className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/70"
+            onClick={async () => {
+              if (saving) return;
+              // Fetch current leaderboard snapshot (top 20)
+              setSaving(true);
+              try {
+                const lbRes = await apiFetch('/api/benchmarks/leaderboard?limit=20');
+                const lbJson = await lbRes.json();
+                if (!lbRes.ok) throw new Error(lbJson?.error || 'Failed to fetch leaderboard');
+                const rows = lbJson.leaderboard || [];
+                const urls = rows.map((r: any) => r.url).filter(Boolean);
+                if (urls.length === 0) throw new Error('No leaderboard rows to snapshot');
+                const asFilter = window.confirm('Save as recomputable filter (OK) or URL snapshot (Cancel)?\nChoose OK to save a filter like niche/min_score so the cohort can be re-run later.');
+                const name = window.prompt('Name this cohort', `Leaderboard snapshot ${new Date().toISOString().slice(0,10)}`);
+                if (!name) throw new Error('Cancelled');
+                const body: any = { name, description: 'Saved from Benchmarks UI' };
+                if (asFilter) {
+                  const niche = window.prompt('Niche (optional, e.g. Travel)') || undefined;
+                  const minScoreStr = window.prompt('Min visibility score (optional, 0-100)') || undefined;
+                  const min_score = minScoreStr ? Number(minScoreStr) : undefined;
+                  body.filters = {};
+                  if (niche) body.filters.niche = niche;
+                  if (!Number.isNaN(min_score) && typeof min_score === 'number') body.filters.min_score = min_score;
+                } else {
+                  body.urls = urls;
+                }
+                const createRes = await apiFetch('/api/benchmarks/cohorts', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(body),
+                });
+                const createJson = await createRes.json();
+                if (!createRes.ok) throw new Error(createJson?.error || 'Failed to create cohort');
+                alert('Cohort saved');
+              } catch (err: any) {
+                alert(err?.message || 'Save failed');
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            {saving ? 'Saving…' : 'Save cohort snapshot'}
+          </button>
+          <button
+            className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/70"
+            onClick={async () => {
+              if (exporting) return;
+              setExporting(true);
+              try {
+                // fetch user's cohorts and pick the most recent
+                const listRes = await apiFetch('/api/benchmarks/cohorts');
+                const listJson = await listRes.json();
+                if (!listRes.ok) throw new Error(listJson?.error || 'Failed to list cohorts');
+                const cohorts = listJson.cohorts || [];
+                if (cohorts.length === 0) throw new Error('No cohorts found. Save a cohort first');
+                const cohort = cohorts[0];
+                const csvRes = await apiFetch(
+                  `/api/benchmarks/export?cohortId=${encodeURIComponent(cohort.id)}`
+                );
+                if (!csvRes.ok) {
+                  const tj = await csvRes.json().catch(() => ({}));
+                  throw new Error(tj?.error || 'Export failed');
+                }
+                const blob = await csvRes.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `benchmark-cohort-${cohort.id}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+              } catch (err: any) {
+                alert(err?.message || 'Export failed');
+              } finally {
+                setExporting(false);
+              }
+            }}
+          >
+            {exporting ? 'Exporting…' : 'Export latest cohort CSV'}
           </button>
         </div>
       </section>

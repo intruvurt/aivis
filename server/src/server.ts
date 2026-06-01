@@ -148,6 +148,7 @@ import { assessUrlRisk } from "./services/threatIntel.js";
 import { buildCitationParityAudit } from "./services/citationParityAudit.js";
 import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
+import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
@@ -1780,10 +1781,10 @@ function normalizeAuditResultDimensions(result: unknown): unknown {
       };
       next.category_grades = [
         { label: "Crawl Accessibility", ...mkGrade(rs.crawlerAccessibility) },
-        { label: "Content Depth",       ...mkGrade(rs.extraction) },
+        { label: "Content Depth", ...mkGrade(rs.extraction) },
         { label: "Schema & Structured Data", ...mkGrade(rs.entity) },
         { label: "AI Interpretability", ...mkGrade(rs.llmInterpretability) },
-        { label: "Citation Authority",  ...mkGrade(rs.citation) },
+        { label: "Citation Authority", ...mkGrade(rs.citation) },
       ];
     }
   }
@@ -5763,6 +5764,263 @@ app.get(
       res
         .status(500)
         .json({ success: false, error: "Benchmark data unavailable" });
+    }
+  },
+);
+
+// ── Leaderboard endpoint (anonymised) ───────────────────────────────────
+app.get(
+  "/api/benchmarks/leaderboard",
+  ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const pool = getPool();
+      const niche = typeof req.query.niche === 'string' ? req.query.niche : null;
+      const limit = Math.min(100, Math.max(1, Number(req.query.limit || 20)));
+
+      const params: any[] = [];
+      let where = "WHERE status = 'completed' AND (result->>'visibility_score')::int IS NOT NULL";
+      if (niche) {
+        params.push(`%${niche}%`);
+        where += ` AND (result->>'niche') ILIKE $${params.length}`;
+      }
+
+      params.push(limit);
+      const sql = `
+            SELECT
+              url,
+              (result->>'visibility_score')::int AS score,
+              COALESCE(result->>'title', '') AS title,
+              COALESCE(result->>'canonical_domain', '') AS domain,
+              result->>'niche' AS niche
+            FROM audits
+            ${where}
+            ORDER BY score DESC NULLS LAST
+            LIMIT $${params.length}
+          `;
+
+      const { rows } = await pool.query(sql, params);
+      res.json({ success: true, leaderboard: rows });
+    } catch (err: any) {
+      console.error('[benchmarks] leaderboard error', err?.message);
+      res.status(500).json({ success: false, error: 'Leaderboard unavailable' });
+    }
+  },
+);
+
+// ── Distribution endpoint (bucket counts) ───────────────────────────────
+app.get(
+  "/api/benchmarks/distribution",
+  ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const pool = getPool();
+      const niche = typeof req.query.niche === 'string' ? req.query.niche : null;
+      const params: any[] = [];
+      let where = "WHERE status = 'completed' AND (result->>'visibility_score')::int IS NOT NULL";
+      if (niche) {
+        params.push(`%${niche}%`);
+        where += ` AND (result->>'niche') ILIKE $${params.length}`;
+      }
+
+      const sql = `
+            SELECT
+              COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE (result->>'visibility_score')::int < 30)::int AS bucket_0_29,
+              COUNT(*) FILTER (WHERE (result->>'visibility_score')::int >= 30 AND (result->>'visibility_score')::int < 50)::int AS bucket_30_49,
+              COUNT(*) FILTER (WHERE (result->>'visibility_score')::int >= 50 AND (result->>'visibility_score')::int < 70)::int AS bucket_50_69,
+              COUNT(*) FILTER (WHERE (result->>'visibility_score')::int >= 70)::int AS bucket_70_plus
+            FROM audits
+            ${where}
+          `;
+
+      const { rows } = await pool.query(sql, params);
+      const row = rows[0] || {};
+      res.json({
+        success: true,
+        distribution: {
+          total: Number(row.total || 0),
+          '0-29': Number(row.bucket_0_29 || 0),
+          '30-49': Number(row.bucket_30_49 || 0),
+          '50-69': Number(row.bucket_50_69 || 0),
+          '70+': Number(row.bucket_70_plus || 0),
+        },
+      });
+    } catch (err: any) {
+      console.error('[benchmarks] distribution error', err?.message);
+      res.status(500).json({ success: false, error: 'Distribution unavailable' });
+    }
+  },
+);
+
+// ── Cohort management (auth + feature gated) ─────────────────────────────
+app.post(
+  "/api/benchmarks/cohorts",
+  authRequired,
+  requireFeature('industryBenchmarks'),
+  attachEntitlements,
+  ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const pool = getPool();
+      const userId = (req as any).userId as string;
+      const { name, description, urls } = req.body || {};
+      if (!name || !Array.isArray(urls) || urls.length === 0) {
+        return res.status(400).json({ success: false, error: 'Missing name or urls' });
+      }
+
+      // Ensure cohorts table exists
+      await pool.query(
+        `
+        CREATE TABLE IF NOT EXISTS benchmark_cohorts (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id UUID NOT NULL,
+          name TEXT NOT NULL,
+          description TEXT,
+          urls JSONB,
+          filters JSONB,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `,
+      );
+
+      // Accept either explicit URL snapshot or a filters object for re-computation
+      const filters = req.body?.filters ?? null;
+      let insert;
+      if (filters && typeof filters === 'object') {
+        insert = await pool.query(
+          `INSERT INTO benchmark_cohorts (user_id, name, description, filters) VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
+          [userId, name, description || null, JSON.stringify(filters)],
+        );
+      } else {
+        insert = await pool.query(
+          `INSERT INTO benchmark_cohorts (user_id, name, description, urls) VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
+          [userId, name, description || null, JSON.stringify(urls || [])],
+        );
+      }
+
+      res.json({ success: true, cohort: { id: insert.rows[0].id, created_at: insert.rows[0].created_at } });
+    } catch (err: any) {
+      console.error('[benchmarks] create cohort error', err?.message);
+      res.status(500).json({ success: false, error: 'Failed to create cohort' });
+    }
+  },
+);
+
+app.get(
+  "/api/benchmarks/cohorts",
+  authRequired,
+  ipRateLimit({ maxRequests: 60, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const pool = getPool();
+      const userId = (req as any).userId as string;
+      await pool.query(
+        `
+        CREATE TABLE IF NOT EXISTS benchmark_cohorts (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id UUID NOT NULL,
+          name TEXT NOT NULL,
+          description TEXT,
+          urls JSONB,
+          filters JSONB,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `,
+      );
+
+      const { rows } = await pool.query(`SELECT id, name, description, urls, filters, created_at FROM benchmark_cohorts WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`, [userId]);
+      res.json({ success: true, cohorts: rows });
+    } catch (err: any) {
+      console.error('[benchmarks] list cohorts error', err?.message);
+      res.status(500).json({ success: false, error: 'Failed to list cohorts' });
+    }
+  },
+);
+
+// ── Export cohort as CSV (auth + export feature) ─────────────────────────
+app.get(
+  "/api/benchmarks/export",
+  authRequired,
+  requireFeature('exports'),
+  ipRateLimit({ maxRequests: 20, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const pool = getPool();
+      const userId = (req as any).userId as string;
+      const cohortId = String(req.query.cohortId || '');
+      if (!cohortId) return res.status(400).json({ success: false, error: 'Missing cohortId' });
+
+      await pool.query(
+        `
+        CREATE TABLE IF NOT EXISTS benchmark_cohorts (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id UUID NOT NULL,
+          name TEXT NOT NULL,
+          description TEXT,
+          urls JSONB,
+          filters JSONB,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `,
+      );
+
+      const cohortRes = await pool.query(`SELECT id, user_id, name, urls, filters FROM benchmark_cohorts WHERE id = $1 LIMIT 1`, [cohortId]);
+      const cohort = cohortRes.rows[0];
+      if (!cohort) return res.status(404).json({ success: false, error: 'Cohort not found' });
+      if (String(cohort.user_id) !== String(userId)) return res.status(403).json({ success: false, error: 'Forbidden' });
+
+      // If cohort has filters, recompute matching URLs on demand
+      let rowsRes;
+      if (cohort.filters) {
+        // Accept simple filter fields: niche, min_score, max_score, domain_like, recent_days, limit
+        const f = cohort.filters as any;
+        const params: any[] = [];
+        let where = "WHERE status = 'completed' AND (result->>'visibility_score')::int IS NOT NULL";
+        if (f.niche) {
+          params.push(`%${f.niche}%`);
+          where += ` AND (result->>'niche') ILIKE $${params.length}`;
+        }
+        if (typeof f.min_score === 'number') {
+          params.push(f.min_score);
+          where += ` AND (result->>'visibility_score')::int >= $${params.length}`;
+        }
+        if (typeof f.max_score === 'number') {
+          params.push(f.max_score);
+          where += ` AND (result->>'visibility_score')::int <= $${params.length}`;
+        }
+        if (f.domain_like) {
+          params.push(`%${f.domain_like}%`);
+          where += ` AND (result->>'canonical_domain') ILIKE $${params.length}`;
+        }
+        if (typeof f.recent_days === 'number') {
+          params.push(f.recent_days);
+          where += ` AND created_at >= NOW() - ($${params.length} * interval '1 day')`;
+        }
+        const limit = Math.min(1000, Math.max(1, Number(f.limit || 100)));
+        params.push(limit);
+        const sql = `SELECT url, (result->>'visibility_score')::int AS score, result->>'title' AS title, created_at FROM audits ${where} ORDER BY score DESC NULLS LAST LIMIT $${params.length}`;
+        rowsRes = await pool.query(sql, params);
+      } else {
+        const urls: string[] = cohort.urls || [];
+        if (!Array.isArray(urls) || urls.length === 0) return res.status(400).json({ success: false, error: 'Cohort is empty' });
+        rowsRes = await pool.query(`SELECT url, (result->>'visibility_score')::int AS score, result->>'title' AS title, created_at FROM audits WHERE url = ANY($1::text[])`, [urls]);
+      }
+
+      // Build CSV
+      const csvLines = ['url,title,score,created_at'];
+      for (const r of rowsRes.rows) {
+        const safeTitle = String(r.title || '').replace(/"/g, '""');
+        csvLines.push(`"${r.url}","${safeTitle}",${r.score || ''},${r.created_at?.toISOString?.() || ''}`);
+      }
+
+      const csv = csvLines.join('\n');
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="benchmark-cohort-${cohort.id}.csv"`);
+      res.send(csv);
+    } catch (err: any) {
+      console.error('[benchmarks] export error', err?.message);
+      res.status(500).json({ success: false, error: 'Export failed' });
     }
   },
 );
@@ -19833,7 +20091,7 @@ app.get("/api/admin/workers/health", adminLimiter, async (_req, res) => {
     try {
       await pool.query("SELECT 1");
       dbConnected = true;
-    } catch {}
+    } catch { }
 
     const redis = getRedis();
     const redisConnected = Boolean(redis);
@@ -22677,11 +22935,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
               google_ai: detScore,
               claude: detScore,
             },
-            summary: `Deterministic evidence-based score for ${targetUrl}. ${
-              fallbackMode === 'ai_schema_invalid'
-                ? 'AI scoring returned an off-contract response'
-                : 'AI scoring models were unavailable'
-            } at scan time, so this score is derived solely from rule-engine evidence extraction.`,
+            summary: `Deterministic evidence-based score for ${targetUrl}. ${fallbackMode === 'ai_schema_invalid'
+              ? 'AI scoring returned an off-contract response'
+              : 'AI scoring models were unavailable'
+              } at scan time, so this score is derived solely from rule-engine evidence extraction.`,
             recommendations: [],
             evidence_count: evidenceLedger.items.length,
             analysis_integrity: {

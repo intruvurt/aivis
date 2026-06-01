@@ -2330,10 +2330,31 @@ export default function ScanResultScreen({
       return;
     }
 
+    // Build a customized share message so the copied text (and native share sheet)
+    // carries the score + site, not just a bare URL. The link's social/crawler
+    // preview is rendered server-side from the same data.
+    const shareScore = Math.round(Number(result.visibility_score || 0));
+    let shareHost = String(result.url || '');
+    try { shareHost = new URL(result.url || '').hostname.replace(/^www\./, ''); } catch { /* keep raw */ }
+    const shareMessage = `${shareHost} scored ${shareScore}/100 on AiVIS Cite Ledger — AI citation readiness audit.`;
+    const clipboardPayload = `${shareMessage}\n${shareUrl}`;
+
+    // Native share sheet (mobile) — passes title + message + url together.
+    if (typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function') {
+      try {
+        await (navigator as any).share({ title: 'AiVIS Cite Ledger Report', text: shareMessage, url: shareUrl });
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2200);
+        return;
+      } catch {
+        /* user dismissed or unsupported — fall through to clipboard copy */
+      }
+    }
+
     let ok = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
       try {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(clipboardPayload);
         ok = true;
       } catch {
         /**/
@@ -2342,7 +2363,7 @@ export default function ScanResultScreen({
     if (!ok) {
       try {
         const ta = document.createElement('textarea');
-        ta.value = shareUrl;
+        ta.value = clipboardPayload;
         ta.style.cssText = 'position:fixed;top:-9999px;opacity:0';
         document.body.appendChild(ta);
         ta.focus();
@@ -2354,11 +2375,11 @@ export default function ScanResultScreen({
       }
     }
     if (!ok) {
-      window.prompt('Copy this link:', shareUrl);
+      window.prompt('Copy this link:', clipboardPayload);
       return;
     }
     setShareCopied(true);
-    toast.success('Share link copied to clipboard');
+    toast.success('Report link + summary copied to clipboard');
     setTimeout(() => setShareCopied(false), 2200);
   };
 

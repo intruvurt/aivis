@@ -50,8 +50,11 @@
     <meta name="twitter:image" content="https://aivis.biz/full-logo.png" />
     <meta name="twitter:site" content="@aivis_biz" />
 
-    <!-- ── Structured data (Organization · WebSite · SoftwareApplication · FAQ) ── -->
-    <script type="application/ld+json">
+    <!-- ── Structured data (Organization · WebSite · SoftwareApplication · FAQ) ──
+         data-static-schema marks this as permanent: the React head manager
+         (usePageMeta) must NOT remove it, so JS-rendering crawlers/auditors always
+         see schema even if the client-side injection hasn't run yet. -->
+    <script type="application/ld+json" data-static-schema="true">
     {
       "@context": "https://schema.org",
       "@graph": [

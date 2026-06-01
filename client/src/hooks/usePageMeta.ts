@@ -342,7 +342,11 @@ function setStructuredData(
 
   if (incomingTypes.size > 0 || incomingIds.size > 0) {
     document
-      .querySelectorAll('script[type="application/ld+json"]:not([data-page-schema])')
+      // Never touch the permanent static homepage schema (data-static-schema):
+      // removing it leaves JS-rendering crawlers/auditors with zero structured
+      // data when the client-side injection isn't captured, which read as
+      // Schema=0 in the audit. Keep it alongside any page-injected schema.
+      .querySelectorAll('script[type="application/ld+json"]:not([data-page-schema]):not([data-static-schema])')
       .forEach((scriptEl) => {
         const script = scriptEl as HTMLScriptElement;
         const existingTypes = readScriptSchemaTypes(script);

@@ -104,7 +104,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
         <p className="mt-2 text-sm text-white/50">
           {error
             ? 'Graph temporarily unavailable.'
-            : 'No graph has been indexed for this audit yet. Entity nodes and relationships are extracted from the cite ledger after a scan completes on the latest pipeline.'}
+            : 'Evidence Graphs are generated on the Signal tier and above. Entity nodes and relationships are extracted from the cite ledger after a Signal+ scan completes — each node resolves to its citation receipt.'}
         </p>
       </div>
     );

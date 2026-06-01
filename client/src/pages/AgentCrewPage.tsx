@@ -27,9 +27,13 @@ export default function AgentCrewPage() {
         <div className="flex items-center gap-3">
           <Bot className="h-6 w-6 text-cyan-300" />
           <h1 className="text-2xl font-semibold">AiVIS Visibility Assistant</h1>
+          <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+            Closed Beta
+          </span>
         </div>
         <p className="mt-2 text-sm text-white/70">
           Turn audit evidence into clear next steps for your brand, site, and source authority.
+          Agent Crew automation is in closed beta — request access from your workspace settings.
         </p>
       </section>
 

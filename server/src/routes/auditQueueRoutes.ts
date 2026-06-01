@@ -173,42 +173,81 @@ router.get(
 
     res.writeHead(200, headers);
 
-    const send = async () => {
-      const latest = await getAuditJob(jobId);
-      if (!latest) return;
-      const artifactSummary = {
-        cites: Number(latest.artifacts?.evidence?.count || 0),
-        events: Array.isArray(latest.artifacts?.artifactEvents) ? latest.artifacts?.artifactEvents.length : 0,
-        entities: Array.isArray(latest.artifacts?.structuredData?.schemaTypes)
-          ? latest.artifacts?.structuredData?.schemaTypes.length
-          : 0,
-      };
-      const payload = {
-        jobId: String(latest.id),
-        state: latest.state,
-        stage: latest.stage,
-        step: latest.stage,
-        progress: latest.progress || 0,
-        percent: latest.progress || 0,
-        failedReason: latest.error || null,
-        hints: latest.hints || [],
-        artifacts: latest.artifacts || null,
-        artifactSummary,
-        result: latest.result || null,
-      };
-      res.write(`data: ${JSON.stringify(payload)}\n\n`);
-      if (latest.state === "completed" || latest.state === "failed") {
-        clearInterval(tick);
-        res.end();
+    // SSE lifecycle is fully guarded: a disconnected client must NEVER cause a
+    // write-after-end (which previously threw ERR_STREAM_WRITE_AFTER_END as an
+    // uncaughtException and took down the entire API process). All teardown
+    // routes through stop(); send() is re-entrancy-guarded and re-checks the
+    // socket after every await.
+    let closed = false;
+    let sending = false;
+
+    const stop = () => {
+      if (closed) return;
+      closed = true;
+      clearInterval(tick);
+      try {
+        if (!res.writableEnded) res.end();
+      } catch {
+        /* response already torn down — nothing to do */
       }
     };
 
-    const tick = setInterval(send, 1000);
+    const send = async () => {
+      // Skip if we're done, the socket is gone, or a prior tick is still in flight.
+      if (closed || sending || res.writableEnded || res.destroyed) {
+        if (res.writableEnded || res.destroyed) stop();
+        return;
+      }
+      sending = true;
+      try {
+        const latest = await getAuditJob(jobId);
+        // The client may have disconnected during the await — re-check before writing.
+        if (closed || res.writableEnded || res.destroyed) {
+          stop();
+          return;
+        }
+        if (!latest) return;
+        const artifactSummary = {
+          cites: Number(latest.artifacts?.evidence?.count || 0),
+          events: Array.isArray(latest.artifacts?.artifactEvents) ? latest.artifacts?.artifactEvents.length : 0,
+          entities: Array.isArray(latest.artifacts?.structuredData?.schemaTypes)
+            ? latest.artifacts?.structuredData?.schemaTypes.length
+            : 0,
+        };
+        const payload = {
+          jobId: String(latest.id),
+          state: latest.state,
+          stage: latest.stage,
+          step: latest.stage,
+          progress: latest.progress || 0,
+          percent: latest.progress || 0,
+          failedReason: latest.error || null,
+          hints: latest.hints || [],
+          artifacts: latest.artifacts || null,
+          artifactSummary,
+          result: latest.result || null,
+        };
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+        if (latest.state === "completed" || latest.state === "failed") {
+          stop();
+        }
+      } catch {
+        // A transient DB error or a write that raced a disconnect must never
+        // bubble to the process. Tear the stream down cleanly instead.
+        stop();
+      } finally {
+        sending = false;
+      }
+    };
+
+    const tick = setInterval(() => {
+      void send();
+    }, 1000);
     void send();
 
-    req.on("close", () => {
-      clearInterval(tick);
-    });
+    req.on("close", stop);
+    res.on("close", stop);
+    res.on("error", stop);
   },
 );
 

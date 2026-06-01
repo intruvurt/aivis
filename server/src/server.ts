@@ -21969,6 +21969,24 @@ function isOcrWorkerError(err: unknown): boolean {
   );
 }
 
+/**
+ * Detect recoverable client-socket errors. A client disconnecting from a
+ * long-lived response (SSE progress streams, downloads) can produce a
+ * write-after-end / broken-pipe / reset. These are scoped to a single dead
+ * connection and must NEVER take down the whole API process — which is exactly
+ * what happened when an audit-progress SSE write raced a disconnect.
+ */
+function isRecoverableSocketError(err: unknown): boolean {
+  const code = (err as { code?: string } | null)?.code || "";
+  const message = err instanceof Error ? err.message : String(err || "");
+  return (
+    code === "ERR_STREAM_WRITE_AFTER_END" ||
+    code === "EPIPE" ||
+    code === "ECONNRESET" ||
+    /write after end|ERR_STREAM_WRITE_AFTER_END|EPIPE|ECONNRESET|premature close/i.test(message)
+  );
+}
+
 process.on("uncaughtException", (e) => {
   if (isTransientDbDisconnect(e)) {
     console.error(
@@ -21981,6 +21999,13 @@ process.on("uncaughtException", (e) => {
   if (isOcrWorkerError(e)) {
     console.warn(
       "[uncaughtException] OCR worker error (non-fatal, continuing):",
+      (e instanceof Error ? e.message : String(e)),
+    );
+    return;
+  }
+  if (isRecoverableSocketError(e)) {
+    console.warn(
+      "[uncaughtException] Recoverable client-socket error (non-fatal, continuing):",
       (e instanceof Error ? e.message : String(e)),
     );
     return;
@@ -22022,6 +22047,13 @@ process.on("unhandledRejection", (reason) => {
   if (isBrowserError) {
     console.warn(
       "[unhandledRejection] Playwright/browser error (non-fatal, continuing):",
+      reasonMsg.slice(0, 200),
+    );
+    return;
+  }
+  if (isRecoverableSocketError(reason)) {
+    console.warn(
+      "[unhandledRejection] Recoverable client-socket error (non-fatal, continuing):",
       reasonMsg.slice(0, 200),
     );
     return;

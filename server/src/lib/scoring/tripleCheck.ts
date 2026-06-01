@@ -24,8 +24,16 @@ export function computeTripleCheck(results: ModelResult[]): TripleCheckResult {
   if (results.length === 0) throw new Error('tripleCheck requires at least one model result');
 
   const scores = results.map(r => r.score);
-  const consensusScore = scores.reduce((a, b) => a + b, 0) / scores.length;
 
+  // WEIGHTED score consensus — Σ(score·weight)/Σ(weight) — so stronger models
+  // (e.g. Claude Sonnet 4.5 = 1.0) carry more influence than the fast backstops.
+  // This makes the public "weighted score consensus" claim accurate; with unknown
+  // models (all weight 1.0) it reduces to a simple mean.
+  const totalWeight = results.reduce((acc, r) => acc + weightFor(r.model), 0) || 1;
+  const consensusScore = results.reduce((acc, r) => acc + r.score * weightFor(r.model), 0) / totalWeight;
+
+  // Divergence stays an UNWEIGHTED dispersion of raw scores — it measures how much
+  // the models disagreed, independent of how much we trust each one.
   const variance = scores.reduce((acc, s) => acc + Math.pow(s - consensusScore, 2), 0) / scores.length;
   const divergenceIndex = Math.sqrt(variance); // stddev, 0–1
 

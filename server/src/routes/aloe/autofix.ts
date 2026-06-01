@@ -91,7 +91,11 @@ aloeAutofixRouter.post('/:issueId', authRequired, async (req: Request, res: Resp
               ai.evidence_raw,
               cl.id AS cite_ref_id
          FROM audit_issues ai
-         LEFT JOIN cite_ledger cl ON cl.id = ai.cite_ledger_id
+         -- Canonical ledger. audit_issues.cite_ledger_id references
+         -- citation_ledger(id) (the project-wide convention), so joining the
+         -- legacy `cite_ledger` table here never matched and would mask a valid
+         -- canonical cite as "no evidence" for remediation.
+         LEFT JOIN citation_ledger cl ON cl.id = ai.cite_ledger_id
         WHERE ai.id = $1
           AND ai.workspace_id = $2
         LIMIT 1`,

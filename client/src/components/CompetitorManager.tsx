@@ -91,6 +91,13 @@ function getCanonicalHostname(raw: string): string {
   }
 }
 
+function isStale(timestamp: string): boolean {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return false;
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  return Date.now() - date.getTime() > sevenDaysMs;
+}
+
 function isSelfCompetitorUrl(candidateUrl: string, baselineUrl?: string): boolean {
   const candidateHost = getCanonicalHostname(candidateUrl);
   const baselineHost = getCanonicalHostname(baselineUrl || '');
@@ -447,6 +454,16 @@ export default function CompetitorManager({
     );
   }, [competitors]);
 
+  const monitoredCompetitors = useMemo(
+    () => competitors.filter((comp) => comp.monitoring_enabled),
+    [competitors]
+  );
+
+  const staleCompetitorCount = useMemo(
+    () => competitors.filter((comp) => isStale(comp.updated_at)).length,
+    [competitors]
+  );
+
   const monitoredCount = useMemo(
     () => competitors.filter((comp) => comp.monitoring_enabled).length,
     [competitors]
@@ -505,7 +522,8 @@ export default function CompetitorManager({
           <div>
             <h3 className="text-lg font-semibold text-white">Competitive Intelligence Hub</h3>
             <p className="text-xs text-white/55">
-              Track competitor Cite Ledger scores, gap alerts, and scheduled monitoring for your AI visibility set.
+              Track competitor Cite Ledger scores, gap alerts, and scheduled monitoring for your AI
+              visibility set.
             </p>
           </div>
         </div>
@@ -517,6 +535,31 @@ export default function CompetitorManager({
           <Plus className="w-4 h-4" />
           Add Competitor
         </button>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-3">
+        <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
+          <p className="text-[11px] uppercase tracking-wide text-white/55">Monitoring status</p>
+          <p className="mt-2 text-2xl font-semibold text-white">{monitoredCompetitors.length}</p>
+          <p className="mt-1 text-xs text-white/60">
+            competitor{monitoredCompetitors.length === 1 ? '' : 's'} are currently being
+            auto-monitored
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
+          <p className="text-[11px] uppercase tracking-wide text-white/55">Next scan</p>
+          <p className="mt-2 text-lg font-semibold text-white">
+            {nextMonitorAt ? new Date(nextMonitorAt).toLocaleString() : 'Not scheduled'}
+          </p>
+          <p className="mt-1 text-xs text-white/60">
+            Automatically refresh competitor score updates and gap checks.
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">
+          <p className="text-[11px] uppercase tracking-wide text-white/55">Stale audits</p>
+          <p className="mt-2 text-2xl font-semibold text-white">{staleCompetitorCount}</p>
+          <p className="mt-1 text-xs text-white/60">tracked rivals with audits older than 7 days</p>
+        </div>
       </div>
 
       {/* Error */}
@@ -747,9 +790,13 @@ export default function CompetitorManager({
           >
             {averageScore !== null ? averageScore : 'N/A'}
           </p>
-          <p className="mt-2 text-[11px] text-white/55">{monitoredCount} competitors auto-monitored</p>
+          <p className="mt-2 text-[11px] text-white/55">
+            {monitoredCount} competitors auto-monitored
+          </p>
           {nextMonitorAt ? (
-            <p className="mt-1 text-[11px] text-white/45">Next scan {new Date(nextMonitorAt).toLocaleDateString()}</p>
+            <p className="mt-1 text-[11px] text-white/45">
+              Next scan {new Date(nextMonitorAt).toLocaleDateString()}
+            </p>
           ) : (
             <p className="mt-1 text-[11px] text-white/45">No scheduled scans</p>
           )}

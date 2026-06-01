@@ -8,6 +8,7 @@ import CitationIntelligencePanel from '../components/CitationIntelligencePanel';
 import NicheRankingPanel from '../components/NicheRankingPanel';
 import CitationTrendSparkline from '../components/CitationTrendSparkline';
 import CompetitorShareTable from '../components/CompetitorShareTable';
+import CitationLedgerTable from '../components/CitationLedgerTable';
 import ConsistencyMatrix from '../components/ConsistencyMatrix';
 import DropAlertBanner from '../components/DropAlertBanner';
 import CoOccurrencePanel from '../components/CoOccurrencePanel';
@@ -249,16 +250,16 @@ export default function CitationsPage() {
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
-    title: 'AI Citation Tracker',
+    title: 'AI Citation Ledger',
     description:
-      'Generate citation queries from any URL and test whether AI platforms like ChatGPT, Perplexity, and Claude mention your brand.',
+      'Track whether AI platforms like ChatGPT, Perplexity, and Claude actually cite your page, with evidence-backed audit history and citation monitoring.',
     path: '/citations',
     structuredData: [
       buildWebPageSchema({
         path: '/citations',
-        name: 'AI Citation Tracker | Workspace',
+        name: 'AI Citation Ledger | Workspace',
         description:
-          'Generate citation queries from any URL and test whether AI platforms like ChatGPT, Perplexity, and Claude cite your brand in generated answers.',
+          'Track whether AI platforms like ChatGPT, Perplexity, and Claude actually cite your page in generated answers, with audit history and evidence-backed scorecards.',
       }),
       buildFaqSchema(CITATIONS_FAQ, { path: '/citations' }),
     ],
@@ -447,10 +448,11 @@ export default function CitationsPage() {
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-white">
             <Eye className="h-5 w-5 text-slate-400 shrink-0" />
-            AI Citation Tracker
+            Immutable Citation Ledger
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Generate citation queries from any URL and test where AI platforms mention you.
+            Track whether AI platforms cite your page and build audit history for every citation
+            test.
           </p>
         </div>
         <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] uppercase tracking-wide text-slate-400">
@@ -468,11 +470,11 @@ export default function CitationsPage() {
               Live citation readiness demo
             </div>
             <h2 className="mt-5 text-4xl font-bold leading-tight text-white sm:text-6xl">
-              See Exactly Why AI Isn't Citing You
+              See exactly when AI cites your page
             </h2>
             <p className="mx-auto mt-4 max-w-3xl text-base text-slate-300 sm:text-xl">
-              Real-time AI visibility audits with{' '}
-              <span className="font-semibold text-teal-300">BRAG evidence-linked scores</span>
+              Audit a URL, collect citation evidence, and use the ledger to track whether AI answers
+              keep citing your site.
             </p>
 
             <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-white/12 bg-charcoal-deep/80 p-2">
@@ -501,6 +503,40 @@ export default function CitationsPage() {
               </div>
             </div>
             {demoMessage && <p className="mt-3 text-sm text-teal-200/85">{demoMessage}</p>}
+
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={runDemoAudit}
+                disabled={demoAuditRunning}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white/90 transition hover:border-white/20 hover:bg-white/10"
+              >
+                <Zap className="h-4 w-4" />
+                Run live citation test
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('engine');
+                  setTimeout(
+                    () => engineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+                    100
+                  );
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-slate-900 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-white/20 hover:text-white"
+              >
+                <Layers3 className="h-4 w-4" />
+                Open Citation Engine
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('intelligence')}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-slate-900 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-white/20 hover:text-white"
+              >
+                <FileText className="h-4 w-4" />
+                View citation ledger
+              </button>
+            </div>
           </div>
 
           <div className="mt-10 rounded-3xl border border-white/10 bg-charcoal p-6 lg:p-10">
@@ -852,6 +888,8 @@ export default function CitationsPage() {
             {activeTab === 'intelligence' && (
               <div className="mt-4 space-y-4">
                 <CitationIntelligencePanel url={activeUrl} />
+
+                <CitationLedgerTable url={activeUrl} />
 
                 <DropAlertBanner url={activeUrl} />
 

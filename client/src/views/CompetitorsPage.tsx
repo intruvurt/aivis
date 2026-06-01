@@ -201,7 +201,8 @@ export default function CompetitorsPage() {
           Competitive Benchmarking & Monitoring
         </h1>
         <p className="mt-2 text-sm text-white/70">
-          Track your AI citation readiness against direct rivals, uncover structural gaps, and keep score changes on autopilot so this becomes a habit, not a one-off audit.
+          Track your AI citation readiness against direct rivals, uncover structural gaps, and keep
+          score changes on autopilot so this becomes a habit, not a one-off audit.
         </p>
         <div className="mt-4 rounded-xl border border-white/10 bg-charcoal-deep/70 p-4">
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/50">
@@ -210,7 +211,9 @@ export default function CompetitorsPage() {
           <div className="mt-2 space-y-1.5 text-xs text-white/75">
             <p>1. Set your own URL as the baseline page.</p>
             <p>2. Add direct competitors to benchmark their AI visibility and citation gaps.</p>
-            <p>3. Review score trends, gap insights, and use monitoring to catch competitor moves.</p>
+            <p>
+              3. Review score trends, gap insights, and use monitoring to catch competitor moves.
+            </p>
           </div>
           <p className="mt-3 text-[11px] text-white/55">
             Competitor intelligence is available on Alignment+ plans.

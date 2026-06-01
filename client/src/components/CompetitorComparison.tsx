@@ -343,7 +343,9 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
               Why competitors are being cited instead of your page.
             </h3>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-white/65">
-              This view turns competitor benchmarking into an ongoing monitoring engine: compare gaps, surface score drift, and use evidence-backed fix paths to reclaim AI citation share.
+              This view turns competitor benchmarking into an ongoing monitoring engine: compare
+              gaps, surface score drift, and use evidence-backed fix paths to reclaim AI citation
+              share.
             </p>
           </div>
 
@@ -592,6 +594,90 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
           </table>
         </div>
       </section>
+
+      {comparison.category_comparison.length > 0 && (
+        <section className="rounded-2xl border border-white/10 bg-charcoal p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h4 className="text-lg font-semibold text-white">Category comparison</h4>
+            <p className="text-xs text-white/50">Score by category vs. competitors</p>
+          </div>
+          <div className="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-charcoal-deep">
+            <table className="min-w-full text-sm">
+              <thead className="bg-charcoal-deep text-white/70">
+                <tr>
+                  <th className="px-4 py-3 text-left">Category</th>
+                  <th className="px-4 py-3 text-left">You</th>
+                  {comparison.competitors.map((comp) => (
+                    <th key={comp.url} className="px-4 py-3 text-left">
+                      {comp.nickname || new URL(comp.url).hostname}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10 bg-charcoal">
+                {comparison.category_comparison.map((row) => (
+                  <tr key={row.category} className="border-t border-white/10">
+                    <td className="px-4 py-3 text-white">{row.category}</td>
+                    <td className="px-4 py-3 text-white/80">{row.your_score}</td>
+                    {comparison.competitors.map((comp) => (
+                      <td key={`${comp.url}-${row.category}`} className="px-4 py-3 text-white/80">
+                        {typeof row.competitor_scores[comp.nickname] === 'number'
+                          ? row.competitor_scores[comp.nickname]
+                          : '—'}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {comparison.opportunities.length > 0 && (
+        <section className="rounded-2xl border border-white/10 bg-charcoal p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h4 className="text-lg font-semibold text-white">Opportunity feed</h4>
+            <p className="text-xs text-white/50">Where competitors are doing it better</p>
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            {comparison.opportunities.slice(0, 4).map((opportunity) => (
+              <div
+                key={opportunity.title}
+                className="rounded-2xl border border-white/10 bg-charcoal-deep p-4"
+              >
+                <p className="text-sm font-semibold text-white">{opportunity.title}</p>
+                <p className="mt-2 text-sm text-white/70">{opportunity.description}</p>
+                <p className="mt-4 text-xs uppercase tracking-[0.18em] text-white/45">
+                  Competitors doing this
+                </p>
+                <p className="mt-2 text-sm text-white/65">
+                  {opportunity.competitor_doing_it.join(', ')}
+                </p>
+                <p className="mt-3 text-xs text-emerald-200">Impact: {opportunity.impact}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {comparison.your_advantages.length > 0 && (
+        <section className="rounded-2xl border border-white/10 bg-charcoal p-5 sm:p-6">
+          <h4 className="text-lg font-semibold text-white">Your strongest defensive signals</h4>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {comparison.your_advantages.slice(0, 4).map((advantage) => (
+              <div
+                key={advantage.title}
+                className="rounded-2xl border border-white/10 bg-charcoal-deep p-4"
+              >
+                <p className="text-sm font-semibold text-white">{advantage.title}</p>
+                <p className="mt-2 text-sm text-white/70">{advantage.description}</p>
+                <p className="mt-3 text-xs text-sky-300">{advantage.lead_amount}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {comparison.feature_gate.preview_limited && (
         <section className="rounded-2xl border border-white/10 bg-charcoal p-4 text-xs text-white/65">

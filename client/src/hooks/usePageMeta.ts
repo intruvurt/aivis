@@ -144,8 +144,12 @@ function scriptContainsSchemaType(script: HTMLScriptElement, schemaType: string)
 }
 
 function dedupeSchemaTypeScripts(schemaType: string): void {
+  // Never remove the permanent static homepage schema (data-static-schema) — it
+  // must always remain in the DOM for JS-rendering crawlers/auditors. Deduping
+  // here (e.g. FAQPage) was silently deleting it, which is why the audit kept
+  // reading Schema = 0 even though the static JSON-LD is served.
   const scripts = Array.from(
-    document.querySelectorAll('script[type="application/ld+json"]')
+    document.querySelectorAll('script[type="application/ld+json"]:not([data-static-schema])')
   ) as HTMLScriptElement[];
 
   const matchingScripts = scripts.filter((script) => scriptContainsSchemaType(script, schemaType));

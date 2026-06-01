@@ -9,15 +9,26 @@ import { IS_PRODUCTION } from "../config/runtime.js";
 
 const { Pool: PgPool } = pg;
 
+/** Railway's private network (postgres.railway.internal) speaks plaintext — SSL
+ *  must NOT be forced there or the connection is reset (read ECONNRESET). Public
+ *  managed Postgres endpoints do use TLS. */
+function isInternalNetworkDbUrl(input: string): boolean {
+  return /\.railway\.internal\b/i.test(input) || /@[^/]*\.internal[:/]/i.test(input);
+}
+
 function normalizeDatabaseUrl(raw: string): string {
   const input = String(raw || "").trim();
   if (!input) return "";
 
   if (!IS_PRODUCTION) return input;
 
-  // Supabase PgBouncer pooler and managed Postgres services use intermediate CAs.
-  // Always use sslmode=require in the connection string; actual verification
-  // (rejectUnauthorized) is controlled by DATABASE_CA_CERT env var in getPool().
+  // Internal Railway Postgres is plaintext on the private network — do not add
+  // sslmode (forcing TLS there causes ECONNRESET). SSL is applied in getPool()
+  // for public/managed endpoints, or via DATABASE_CA_CERT for full verification.
+  if (isInternalNetworkDbUrl(input)) {
+    return input.replace(/([?&])sslmode=(prefer|require|verify-ca|verify-full|disable)\b/gi, '$1sslmode=disable');
+  }
+
   if (/sslmode=(prefer|require|verify-ca|verify-full)\b/i.test(input)) {
     return input.replace(/sslmode=(prefer|require|verify-ca|verify-full)\b/i, 'sslmode=require');
   }
@@ -91,7 +102,7 @@ let selfHealTimer: ReturnType<typeof setInterval> | null = null;
 
 /**
  * Background DB self-heal. If the server is running with the database
- * unavailable — e.g. it booted while Supabase was paused or a network reset hit
+ * unavailable — e.g. it booted during a database restart or a network reset hit
  * during migrations (read ECONNRESET) — this keeps probing and re-running
  * migrations. Once the DB is reachable again it restarts the process so the FULL
  * bootstrap (determinism gate, schema-readiness, and the DB-backed worker loops
@@ -198,9 +209,16 @@ export function getPool(): Pool {
       application_name: 'aivis-server',
     };
 
-    // If CA certificate is provided (Railway/managed Postgres), use it for SSL verification
+    // SSL policy, in priority order:
+    //  1. Internal Railway Postgres (*.railway.internal) → NO SSL. The private
+    //     network is plaintext; forcing TLS there resets the connection (ECONNRESET).
+    //  2. CA cert provided → full verification.
+    //  3. Other production (public/managed) → TLS without CA verification.
     const caCert = process.env.DATABASE_CA_CERT || process.env.PG_CA_CERT;
-    if (caCert) {
+    if (isInternalNetworkDbUrl(connectionString)) {
+      console.log("[DB SSL] Internal Railway Postgres — connecting without SSL (private network)");
+      poolConfig.ssl = false;
+    } else if (caCert) {
       console.log("[DB SSL] Using CA certificate for connection");
       poolConfig.ssl = {
         rejectUnauthorized: true,
@@ -208,7 +226,7 @@ export function getPool(): Pool {
       };
     } else if (IS_PRODUCTION) {
       console.info(
-        "[DB SSL] No CA certificate provided; connecting with ssl rejectUnauthorized=false (Supabase PgBouncer)",
+        "[DB SSL] No CA certificate provided; connecting with TLS (rejectUnauthorized=false)",
       );
       poolConfig.ssl = { rejectUnauthorized: false };
     }

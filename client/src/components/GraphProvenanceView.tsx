@@ -95,7 +95,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
     );
   }
 
-  if (error || !data || !data.summary.indexed) {
+  if (error || !data || !data.summary?.indexed) {
     return (
       <div className="rounded-2xl border border-white/10 bg-charcoal-deep/50 p-6">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-white/80">
@@ -186,7 +186,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
                   {node.type}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm text-white/80">{node.label}</span>
-                <span className="shrink-0 font-mono text-[10px] text-white/35">{node.cite.evidence_hash.slice(0, 10)}…</span>
+                <span className="shrink-0 font-mono text-[10px] text-white/35">{(node.cite?.evidence_hash || '').slice(0, 10)}…</span>
               </button>
 
               {isOpen && (
@@ -194,10 +194,10 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
                   {/* The receipt — resolves the node to its immutable cite */}
                   <div className="rounded-md border border-white/8 bg-black/30 p-3">
                     <p className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-white/40">
-                      <FileText className="h-3 w-3" /> Cite receipt · {node.cite.source_type}
+                      <FileText className="h-3 w-3" /> Cite receipt · {node.cite?.source_type || 'evidence'}
                     </p>
-                    <p className="break-words text-xs leading-relaxed text-white/65">{node.cite.raw_evidence || '—'}</p>
-                    <p className="mt-2 break-all font-mono text-[10px] text-white/35">evidence_hash: {node.cite.evidence_hash}</p>
+                    <p className="break-words text-xs leading-relaxed text-white/65">{node.cite?.raw_evidence || '—'}</p>
+                    <p className="mt-2 break-all font-mono text-[10px] text-white/35">evidence_hash: {node.cite?.evidence_hash || '—'}</p>
                   </div>
                   {/* Relationships out of this node */}
                   {rels.length > 0 && (

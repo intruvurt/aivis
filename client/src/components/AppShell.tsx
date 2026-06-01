@@ -8,6 +8,7 @@ import TrialBanner from './TrialBanner';
 import ScanFlowBanner from './ScanFlowBanner';
 import RouteGuideBar from './RouteGuideBar';
 import { getRouteGuide } from '../config/routeIntelligence';
+import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery';
 import { useAuthStore } from '../stores/authStore';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { useWorkspaceStore } from '../stores/workspaceStore';
@@ -82,6 +83,12 @@ class OutletErrorBoundary extends React.Component<React.PropsWithChildren, { has
   }
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[AppShell OutletError]', error, info.componentStack);
+    // A lazy route chunk failing to load (common right after a deploy when the
+    // index.html references new hashes) throws here. Auto-reload once to fetch
+    // the fresh chunk instead of leaving the user stuck on "Page failed to load".
+    if (isRecoverableChunkError(error)) {
+      recoverFromChunkError();
+    }
   }
   render() {
     if (this.state.hasError) return <OutletErrorFallback />;

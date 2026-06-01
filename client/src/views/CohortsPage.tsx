@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import apiFetch from '../utils/api';
+import toast from 'react-hot-toast';
 
 export default function CohortsPage() {
   const [cohorts, setCohorts] = useState<any[]>([]);
@@ -27,6 +28,34 @@ export default function CohortsPage() {
     };
   }, []);
 
+  const refresh = async () => {
+    setLoading(true);
+    try {
+      const res = await apiFetch('/api/benchmarks/cohorts');
+      const j = await res.json();
+      if (!res.ok) throw new Error(j?.error || 'Failed to load cohorts');
+      setCohorts(j.cohorts || []);
+      setError(null);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load cohorts');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this cohort?')) return;
+    try {
+      const res = await apiFetch(`/api/benchmarks/cohorts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const j = await res.json().catch(()=>({}));
+      if (!res.ok) throw new Error(j?.error || 'Delete failed');
+      toast.success('Cohort deleted');
+      await refresh();
+    } catch (err: any) {
+      toast.error(err?.message || 'Delete failed');
+    }
+  };
+
   return (
     <div className="cohorts-page">
       <h1 className="text-xl font-bold">Saved Cohorts</h1>
@@ -43,12 +72,8 @@ export default function CohortsPage() {
                   <div className="text-xs text-slate-500">{c.description}</div>
                 </div>
                 <div className="flex gap-2">
-                  <a
-                    className="text-sm text-teal-600"
-                    href={`/api/benchmarks/export?cohortId=${encodeURIComponent(c.id)}`}
-                  >
-                    Export CSV
-                  </a>
+                  <a className="text-sm text-teal-600" href={`/api/benchmarks/export?cohortId=${encodeURIComponent(c.id)}`}>Export CSV</a>
+                  <button className="text-sm text-red-600" onClick={()=>handleDelete(c.id)}>Delete</button>
                 </div>
               </div>
             </li>

@@ -20,7 +20,7 @@ export default function BenchmarksPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
-  const [modalValues, setModalValues] = useState<{name?:string;type?:'filter'|'snapshot';niche?:string;min_score?:number}>({});
+  const [modalValues, setModalValues] = useState<{name?:string;type?:'filter'|'snapshot';niche?:string;min_score?:number;urls?:string[]}>({});
   const [exporting, setExporting] = useState(false);
 
   if (!isHydrated) return null;
@@ -144,11 +144,10 @@ export default function BenchmarksPage() {
                 const rows = lbJson.leaderboard || [];
                 const urls = rows.map((r: any) => r.url).filter(Boolean);
                 if (urls.length === 0) throw new Error('No leaderboard rows to snapshot');
-                setModalValues({ type: 'snapshot', name: `Leaderboard snapshot ${new Date().toISOString().slice(0,10)}` });
-                (setModalValues as any)((v:any)=>({...v, urls}));
+                setModalValues({ type: 'snapshot', name: `Leaderboard snapshot ${new Date().toISOString().slice(0,10)}`, urls });
                 setShowSaveModal(true);
               } catch (err: any) {
-                alert(err?.message || 'Save failed');
+                toast.error(err?.message || 'Save failed');
                 setSaving(false);
               }
             }}
@@ -185,7 +184,7 @@ export default function BenchmarksPage() {
                 a.remove();
                 window.URL.revokeObjectURL(url);
               } catch (err: any) {
-                alert(err?.message || 'Export failed');
+                toast.error(err?.message || 'Export failed');
               } finally {
                 setExporting(false);
               }
@@ -224,6 +223,61 @@ export default function BenchmarksPage() {
             </button>
           </div>
         </section>
+      )}
+
+      {showSaveModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="w-full max-w-md rounded-lg bg-white p-6">
+            <h2 className="text-lg font-semibold mb-3">Save cohort</h2>
+            <label className="block text-sm">Name</label>
+            <input className="w-full mb-2 p-2 border rounded" value={modalValues.name || ''} onChange={(e)=>setModalValues(v=>({...v, name: e.target.value}))} />
+            <div className="mb-2">
+              <label className="mr-2"><input type="radio" checked={modalValues.type!=='filter'} onChange={()=>setModalValues(v=>({...v, type: 'snapshot'}))} /> Snapshot</label>
+              <label className="ml-4"><input type="radio" checked={modalValues.type==='filter'} onChange={()=>setModalValues(v=>({...v, type: 'filter'}))} /> Recomputable filter</label>
+            </div>
+            {modalValues.type === 'filter' && (
+              <div className="space-y-2 mb-3">
+                <label className="block text-sm">Niche (optional)</label>
+                <input className="w-full p-2 border rounded" value={modalValues.niche || ''} onChange={(e)=>setModalValues(v=>({...v, niche: e.target.value}))} />
+                <label className="block text-sm">Min score (optional)</label>
+                <input type="number" min={0} max={100} className="w-full p-2 border rounded" value={typeof modalValues.min_score==='number'?String(modalValues.min_score):''} onChange={(e)=>setModalValues(v=>({...v, min_score: e.target.value?Number(e.target.value):undefined}))} />
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <button className="px-3 py-2 rounded border" onClick={()=>{ setShowSaveModal(false); setSaving(false); }}>Cancel</button>
+              <button
+                className="px-3 py-2 rounded bg-teal-600 text-white"
+                onClick={async ()=>{
+                  if (saving) return;
+                  try {
+                    setSaving(true);
+                    const name = (modalValues.name || (`Cohort ${new Date().toISOString().slice(0,10)}`)).trim();
+                    if (!name) throw new Error('Name required');
+                    const body: any = { name, description: 'Saved from Benchmarks UI' };
+                    if (modalValues.type === 'filter') {
+                      body.filters = {};
+                      if (modalValues.niche) body.filters.niche = modalValues.niche;
+                      if (typeof modalValues.min_score === 'number') body.filters.min_score = modalValues.min_score;
+                    } else {
+                      body.urls = modalValues.urls || [];
+                    }
+                    const res = await apiFetch('/api/benchmarks/cohorts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                    const j = await res.json().catch(()=>({}));
+                    if (!res.ok) throw new Error(j?.error || 'Failed to save cohort');
+                    setShowSaveModal(false);
+                    toast.success('Cohort saved');
+                  } catch (err: any) {
+                    toast.error(err?.message || 'Save failed');
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
+                {saving ? 'Saving…' : 'Save cohort'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

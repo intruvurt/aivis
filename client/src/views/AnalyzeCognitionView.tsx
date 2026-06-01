@@ -15,6 +15,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ClipboardPaste } from 'lucide-react';
 import CognitionReplay from '../components/cognition/CognitionReplay';
 import ScanStageTimeline, {
   pipelineStepToStage,
@@ -560,6 +561,15 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
     return () => clearTimeout(t);
   }, []);
 
+  const handlePasteUrl = useCallback(async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text.trim()) setValue(text.trim());
+    } catch {
+      // Clipboard access may be unavailable until the workspace member grants permission.
+    }
+  }, []);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === 'upload') {
@@ -660,7 +670,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
                   placeholder="paste url"
                   autoComplete="off"
                   spellCheck={false}
-                  className="w-full bg-transparent border-0 border-b text-[color:var(--text)] text-2xl font-mono text-center py-3 px-2 outline-none placeholder:text-[color:var(--text-muted)] transition-colors"
+                  className="w-full bg-transparent border-0 border-b text-[color:var(--text)] text-2xl font-mono text-center py-3 pl-2 pr-24 outline-none placeholder:text-[color:var(--text-muted)] transition-colors"
                   style={{
                     borderBottomColor: 'color-mix(in srgb, var(--border-bright) 65%, transparent)',
                   }}
@@ -673,6 +683,16 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
                       'color-mix(in srgb, var(--border-bright) 65%, transparent)')
                   }
                 />
+                <button
+                  type="button"
+                  onClick={handlePasteUrl}
+                  className="absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/45 transition hover:bg-white/10 hover:text-white"
+                  title="Paste from clipboard"
+                  aria-label="Paste URL from clipboard"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" />
+                  Paste
+                </button>
               </div>
             </>
           ) : (

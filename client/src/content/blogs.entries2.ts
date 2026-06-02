@@ -7091,6 +7091,7 @@ The point is to catch a drop while it is a dip, not after it has become an absen
 
 Citation is a position you hold, not a box you check. The sites that stay cited are the ones that watch the ledger and respond to the dip — run a baseline audit, then turn on monitoring so the next decay is something you catch, not something you discover.`,
     keyPoints: [
+      'Your deterministic CITE LEDGER score holds steady on an unchanged page; what decays is your competitive citation rate.',
       'Citation is relative — your static page can lose citations purely from changes around it.',
       'Decay sources: competitors adding schema, model/retrieval updates, new authoritative sources, your own entity-signal drift.',
       'Analytics and rank do not reveal citation decay; only repeated measurement does.',

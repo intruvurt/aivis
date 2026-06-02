@@ -7085,7 +7085,7 @@ The point is to catch a drop while it is a dip, not after it has become an absen
 ## What to do about it
 
 - Re-run audits on a schedule, not once. Monthly is a reasonable floor; volatile categories need it tighter.
-- Watch the per-engine trend, not just the composite score — engines decay at different rates.
+- Watch your per-engine citation rate, not just the readiness score — the score can hold steady while citations on each engine slip at different rates.
 - Keep your entity signals fresh: fix moved pages, broken canonicals, and dead sameAs links promptly.
 - Treat a competitor's new schema as a decay risk to your own citations, not just their gain.
 

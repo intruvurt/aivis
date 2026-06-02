@@ -22088,6 +22088,26 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     const canonical = `https://aivis.biz/reports/public/${encodeURIComponent(slug)}`;
     const ogImage = `https://aivis.biz/api/public/audits/og-image?token=${encodeURIComponent(slug)}`;
 
+    // Pull real citation-ledger rows for this audit so the public page can show
+    // actual evidence hashes — proving the immutable ledger is real, not marketing copy.
+    const { rows: ledgerRows } = await pool.query<{
+      id: string;
+      evidence_hash: string | null;
+      ledger_hash: string | null;
+      source_type: string | null;
+      model: string | null;
+      cited: boolean | null;
+      created_at: Date;
+    }>(
+      `SELECT cl.id, cl.evidence_hash, cl.ledger_hash, cl.source_type, cl.model, cl.cited, cl.created_at
+         FROM citation_ledger cl
+         JOIN scan_runs sr ON sr.id = cl.scan_id
+        WHERE sr.audit_id = $1
+        ORDER BY cl.created_at ASC
+        LIMIT 5`,
+      [resolved.auditId],
+    ).catch(() => ({ rows: [] as Array<{ id: string; evidence_hash: string | null; ledger_hash: string | null; source_type: string | null; model: string | null; cited: boolean | null; created_at: Date }> }));
+
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "Report",
@@ -22115,6 +22135,35 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
       .replace(/(<meta name="twitter:description" content=")[^"]*(")/i, `$1${esc(message)}$2`)
       .replace(/(<meta name="twitter:image" content=")[^"]*(")/i, `$1${esc(ogImage)}$2`);
 
+    // Build the ledger-evidence panel shown to crawlers and no-JS visitors.
+    // Real hash values prove the immutable ledger exists — not marketing copy.
+    const ledgerPanel = ledgerRows.length > 0
+      ? `<section id="cite-ledger-evidence" style="font-family:monospace;font-size:11px;color:#94a3b8;background:#05070f;border-top:1px solid rgba(255,255,255,0.07);padding:20px 24px;margin:0">` +
+        `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
+        `<table style="border-collapse:collapse;width:100%;font-size:10px">` +
+        `<thead><tr style="color:#475569">` +
+        `<th style="text-align:left;padding:3px 8px 3px 0">Evidence Hash</th>` +
+        `<th style="text-align:left;padding:3px 8px">Ledger Hash</th>` +
+        `<th style="text-align:left;padding:3px 8px">Source</th>` +
+        `<th style="text-align:left;padding:3px 8px">Cited</th>` +
+        `</tr></thead><tbody>` +
+        ledgerRows.map((r) => {
+          const evHash = esc(String(r.evidence_hash || "").slice(0, 16));
+          const lgHash = esc(String(r.ledger_hash || "").slice(0, 16));
+          const src = esc(String(r.source_type || r.model || "rule_engine"));
+          const cited = r.cited ? "yes" : "no";
+          return `<tr>` +
+            `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
+            `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : "—"}</td>` +
+            `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
+            `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
+            `</tr>`;
+        }).join("") +
+        `</tbody></table>` +
+        `<p style="margin-top:8px;color:#374151">Audit ID: ${esc(String(resolved.auditId))}</p>` +
+        `</section>`
+      : "";
+
     const noscript =
       `<noscript><h1>${esc(title)}</h1><p>${esc(message)}</p>` +
       (grades.length
@@ -22123,7 +22172,8 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
       `<p><a href="${esc(canonical)}">View the full evidence-backed AI citation report</a></p></noscript>`;
     html = html
       .replace("</head>", `  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`)
-      .replace(/<div id="root">/, `${noscript}<div id="root">`);
+      .replace(/<div id="root">/, `${noscript}<div id="root">`)
+      .replace("</body>", `${ledgerPanel}</body>`);
 
     return res.type("text/html").send(html);
   } catch (err: any) {

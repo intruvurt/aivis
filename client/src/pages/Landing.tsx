@@ -502,6 +502,9 @@ export default function Landing() {
     .hero-sub{font-size:clamp(15px,1.8vw,18px);line-height:1.68;color:var(--text-muted);max-width:500px;margin-bottom:34px;animation:slideUp .6s .16s ease both}
     .hero-sub strong{color:var(--text);font-weight:600}
     .hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:44px;animation:slideUp .6s .24s ease both}
+    .hero-url-input{flex:1 1 220px;min-width:0;padding:12px 16px;background:rgba(255,255,255,0.055);border:1px solid rgba(6,182,212,0.28);border-radius:var(--r);color:var(--text);font-size:14px;font-family:var(--fm);outline:none;transition:border-color .2s,background .2s}
+    .hero-url-input::placeholder{color:var(--text-dim)}
+    .hero-url-input:focus{border-color:rgba(6,182,212,.6);background:rgba(255,255,255,0.08)}
     .hero-chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;animation:slideUp .6s .32s ease both}
     .e-chip{font-family:var(--fm);font-size:9.5px;font-weight:500;padding:3px 9px;border-radius:4px;border:1px solid var(--border);color:var(--text-dim);background:var(--surface)}
     .hero-note{font-size:11.5px;color:var(--text-dim);margin-left:4px}
@@ -741,6 +744,9 @@ export default function Landing() {
             <Link to="/faq" className="pg-nav-link">
               FAQ
             </Link>
+            <Link to="/api-docs" className="pg-nav-link">
+              API
+            </Link>
             <Link to="/dashboard/scans/new" className="pg-nav-cta" data-tip="Free · 60 seconds · no card">
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
@@ -813,8 +819,20 @@ export default function Landing() {
               onSubmit={handleHeroSubmit}
               style={{ display: 'flex', flexWrap: 'wrap', gap: 11, marginBottom: 44 }}
             >
+              <input
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className="hero-url-input"
+                placeholder="yoursite.com"
+                aria-label="Your website URL"
+                value={siteUrl}
+                onChange={(e) => setSiteUrl(e.target.value)}
+              />
               <button type="submit" className="btn-p" data-tip="Paste a URL — full CITE LEDGER score in ~60s">
-                Run an AI visibility audit
+                Audit my site
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path
                     d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9"
@@ -837,6 +855,22 @@ export default function Landing() {
                 </span>
               ))}
               <span className="hero-note">· Free · No card · 60 seconds</span>
+            </div>
+
+            <div style={{ marginTop: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <Link to="/api-docs" className="src">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <rect x="1" y="1" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2" fill="none"/>
+                  <path d="M3 5h4M3 3.5h2M3 6.5h3" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
+                </svg>
+                API Docs
+              </Link>
+              <a href="/api/v1/openapi.json" target="_blank" rel="noopener noreferrer" className="src">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path d="M2.5 7.5l5-5M5.5 2.5H7.5V4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                openapi.json
+              </a>
             </div>
           </div>
 

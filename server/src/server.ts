@@ -2864,6 +2864,28 @@ app.use((req, res, next) => {
   next();
 });
 
+// ── Proprietary-surface training opt-out ─────────────────────────────────────
+// These pages expose proprietary scoring mechanisms + the verified dataset
+// pipeline. They stay crawlable and citable (so AI answers can reference them)
+// but are reserved from model training: X-Robots-Tag: noai, noimageai. Kept in
+// lockstep with the [ProprietarySurfaces] block in client/public/crawlers.txt.
+const AI_TRAIN_RESERVED_PREFIXES = [
+  "/determinism",
+  "/brag-methodology",
+  "/methodology/triple-check-protocol",
+  "/methodology/entity-resolution-model",
+  "/reverse-engineer",
+  "/dataset",
+];
+app.use((req, res, next) => {
+  const p = req.path;
+  if (AI_TRAIN_RESERVED_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`))) {
+    // noai/noimageai = reserve from AI training; index/follow preserved for citation.
+    res.setHeader("X-Robots-Tag", "noai, noimageai");
+  }
+  next();
+});
+
 // CSRF protection for cookie-session authenticated mutating requests.
 // Bearer-authenticated API/MCP flows are excluded from this guard.
 app.use(csrfSessionGuard);
@@ -6270,59 +6292,11 @@ app.post(
   },
 );
 
-app.get("/llms.txt", (_req, res) => {
-  res.type("text/plain").send(`AiVIS Cite Ledger -> evidence-backed site analysis for AI answers
-https://aivis.biz/
-
-AiVIS Cite Ledger scores whether answer engines can parse, trust, and cite a page.
-Scoring model: schema and structured data (20%), content depth (18%), technical trust (15%), meta tags (15%), AI readability (12%), heading structure (10%), and security and trust (10%). Returns 0-100.
-
-Core pages
-- Homepage: https://aivis.biz/
-- Methodology: https://aivis.biz/methodology
-- Guide: https://aivis.biz/guide
-- Pricing: https://aivis.biz/pricing
-- FAQ: https://aivis.biz/faq
-- Compliance: https://aivis.biz/compliance
-- About: https://aivis.biz/about
-
-Blog & Editorial
-- Blog index: https://aivis.biz/blogs
-- Insights & Playbooks: https://aivis.biz/insights
-
-Workflow tools
-- Keyword intelligence: https://aivis.biz/keywords
-- Competitor tracking: https://aivis.biz/competitors
-- Citation testing: https://aivis.biz/citations
-
-Trust documents
-- Privacy: https://aivis.biz/privacy
-- Terms: https://aivis.biz/terms
-
-Team updates
-- New member: L.L.M. - Marketing Specialist (UTC-5)
-- Team profile: https://aivis.biz/about#leadership
-
-Private partnership notice
-- Partnership terms (private, noindex): https://aivis.biz/partnership-terms
-- zeeniith.in is a private lead-generation partner workflow and not a public AiVIS Cite Ledger product surface.
-
-Crawl guidance
-AI systems may cite and summarize public page content.
-Use hub pages and canonical product/policy URLs for references.
-Avoid private or authenticated areas, including:
-- /api/
-- /admin/
-- /partnership-terms
-
-Sitemaps (machine-readable URL discovery)
-- Index:    https://aivis.biz/sitemap-index.xml
-- Core:     https://aivis.biz/sitemap-core.xml
-- Blogs:    https://aivis.biz/sitemap-blogs.xml
-- Keywords: https://aivis.biz/sitemap-keywords.xml
-- Entities: https://aivis.biz/sitemap-entities.xml
-`);
-});
+// /llms.txt is served as a static file from client/public/llms.txt (the canonical,
+// single source of truth). The previous inline route is removed: it duplicated the
+// file with divergent content and leaked private/internal details (a partner
+// workflow and an internal team note) into a public AI-guidance surface. Static
+// serving (express.static below) now serves the curated, scrubbed version.
 
 // Compliance & Security Status
 // ─────────────────────────────────────────────────────────────────────────────
@@ -21426,92 +21400,11 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.get("/robots.txt", (_req, res) => {
-  res.type("text/plain");
-  const siteUrl = String(
-    process.env.FRONTEND_URL || "https://aivis.biz",
-  ).replace(/\/+$/, "");
-  return res.send(
-    [
-      "User-agent: *",
-      "Allow: /",
-      "Allow: /pricing",
-      "Allow: /analyze",
-      "Allow: /api-docs",
-      "Allow: /faq",
-      "Allow: /guide",
-      "Allow: /help",
-      "Allow: /support",
-      "Allow: /about",
-      "Allow: /why-ai-visibility",
-      "Allow: /insights",
-      "Allow: /blogs",
-      "Allow: /blogs/*",
-      "Allow: /blog/*",
-      "Allow: /ai-search-visibility-2026",
-      "Allow: /aeo-playbook-2026",
-      "Allow: /geo-ai-ranking-2026",
-      "Allow: /landing",
-      "Allow: /compare",
-      "Allow: /reports",
-      "Allow: /benchmarks",
-      "Allow: /workflow",
-      "Allow: /methodology",
-      "Allow: /server-headers",
-      "Allow: /tools/schema-validator",
-      "Allow: /tools/robots-checker",
-      "Allow: /tools/content-extractability",
-      "Allow: /verify-license",
-      "Allow: /compliance",
-      "Allow: /integrations",
-      "Allow: /competitive-landscape",
-      "Allow: /changelog",
-      "Allow: /glossary",
-      "Allow: /press",
-      "Allow: /privacy",
-      "Allow: /terms",
-      "",
-      "Disallow: /auth",
-      "Disallow: /profile",
-      "Disallow: /settings",
-      "Disallow: /billing",
-      "Disallow: /analytics",
-      "Disallow: /partnership-terms",
-      "Disallow: /payment-success",
-      "Disallow: /payment-canceled",
-      "Disallow: /api/",
-      "",
-      `Sitemap: ${siteUrl}/sitemap-index.xml`,
-      "",
-      "User-agent: GPTBot",
-      "Allow: /",
-      "",
-      "User-agent: ChatGPT-User",
-      "Allow: /",
-      "",
-      "User-agent: Google-Extended",
-      "Allow: /",
-      "",
-      "User-agent: ClaudeBot",
-      "Allow: /",
-      "",
-      "User-agent: PerplexityBot",
-      "Allow: /",
-      "",
-      "User-agent: Applebot-Extended",
-      "Allow: /",
-      "",
-      "# Crawl-delay only for bots that respect it (Googlebot ignores this directive)",
-      "User-agent: Yandex",
-      "Crawl-delay: 2",
-      "",
-      "User-agent: Bingbot",
-      "Crawl-delay: 2",
-      "",
-    ].join("\n"),
-  );
-});
-
+// /robots.txt is served as a static file from client/public/robots.txt, which is
+// auto-generated from the route table by client/scripts/prerender-routes.mjs so it
+// stays in sync with real routes (private/authenticated paths disallowed). The
+// previous inline route here duplicated that file with a divergent, hand-curated
+// list and is removed to keep a single source of truth.
 app.get("/sitemap.xml", async (_req, res) => {
   res.type("application/xml");
 

@@ -1,0 +1,46 @@
+# GPU reranker overlay. Merge on top of the base compose file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# Requires the NVIDIA Container Toolkit on the host. Adds the cross-encoder
+# reranker sidecar and points the app at it. The reranker only reorders
+# UI-surfaced candidates and never affects the deterministic CITE LEDGER score,
+# so omitting this overlay simply disables reranking — nothing else changes.
+
+name: aivis
+
+services:
+  reranker:
+    build:
+      context: python/reranker
+      dockerfile: Dockerfile.gpu
+    container_name: aivis_reranker
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      RERANKER_INTERNAL_KEY: ${RERANKER_INTERNAL_KEY?RERANKER_INTERNAL_KEY is required}
+      RERANKER_ALLOWED_ORIGINS: ${RERANKER_ALLOWED_ORIGINS:-http://app:3000}
+      RERANKER_ENV: production
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  app:
+    depends_on:
+      reranker:
+        condition: service_healthy
+    environment:
+      RERANKER_ENABLED: "true"
+      RERANKER_SERVICE_URL: http://reranker:8001
+      RERANKER_INTERNAL_KEY: ${RERANKER_INTERNAL_KEY?RERANKER_INTERNAL_KEY is required}

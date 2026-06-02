@@ -4762,11 +4762,13 @@ console.log(
 // with the sitemap. Private / authenticated routes are disallowed.
 const ROBOTS_DISALLOW = [
   '/admin',
+  '/analytics',
   '/api/',
   '/app/',
   '/auth',
   '/billing',
   '/notifications',
+  '/partnership-terms',
   '/payment-canceled',
   '/payment-success',
   '/profile',
@@ -4822,8 +4824,10 @@ const robotsLines = [
   'Allow: /',
   '',
   '# ── Core pages ──',
-  ...core.sort().map((p) => `Allow: ${p}`),
-  ...other.sort().map((p) => `Allow: ${p}`),
+  // `/` is already covered by `Allow: /` under `User-agent: *` above; exclude it
+  // here so robots.txt does not emit a duplicate `Allow: /` line.
+  ...core.sort().filter((p) => p !== '/').map((p) => `Allow: ${p}`),
+  ...other.sort().filter((p) => p !== '/').map((p) => `Allow: ${p}`),
   '',
   '# ── Indexed static assets ──',
   ...indexedAssetRoutes.map((p) => `Allow: ${p}`),

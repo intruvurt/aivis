@@ -40,6 +40,7 @@ import { API_URL } from '../config';
 import { meetsMinimumTier } from '@shared/types';
 import { useAuthStore } from '../stores/authStore';
 import UpgradeWall from './UpgradeWall';
+import CitationEngineTrendChart from './CitationEngineTrendChart';
 
 // ─── API response types ────────────────────────────────────────────────────
 
@@ -619,6 +620,9 @@ export default function CitationIntelligencePanel({ url }: Props) {
           )}
         </div>
       </section>
+
+      {/* ── SECTION 3.5: Per-engine citation trend ────────────────────────── */}
+      <CitationEngineTrendChart url={url} />
 
       {/* ── SECTION 4: Competitor Share ───────────────────────────────────── */}
       {tracker.competitor_share && tracker.competitor_share.length > 0 && (

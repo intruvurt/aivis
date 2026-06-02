@@ -37,6 +37,8 @@ interface BotDirective {
   owner: string;
   status: "allowed" | "blocked" | "not-specified";
   critical: boolean;
+  score: number;
+  grade: string;
 }
 
 interface RobotsResult {
@@ -275,6 +277,13 @@ export default function RobotsCheckerPage() {
                         <p className="text-xs opacity-60 truncate">{bot.owner}</p>
                       </div>
                       <span className="text-xs font-mono uppercase opacity-70">{bot.status}</span>
+                      <span
+                        className={`ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-black/30 text-sm font-black ${gradeColor(bot.grade)}`}
+                        title={`Crawler readiness ${bot.score}/100`}
+                        aria-label={`${bot.name} grade ${bot.grade}`}
+                      >
+                        {bot.grade}
+                      </span>
                     </div>
                   ))}
               </div>

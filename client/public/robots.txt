@@ -6,7 +6,6 @@ User-agent: *
 Allow: /
 
 # ── Core pages ──
-Allow: /
 Allow: /about
 Allow: /about-aivis
 Allow: /acknowledgements
@@ -20,7 +19,6 @@ Allow: /ai-site-crawl
 Allow: /ai-visibility-engineering
 Allow: /ai-visibility-score
 Allow: /alignment-tier
-Allow: /analytics
 Allow: /analyze
 Allow: /answer-presence
 Allow: /api-docs
@@ -471,11 +469,13 @@ Allow: /industries/travel
 
 # ── Private / authenticated / non-public routes ──
 Disallow: /admin
+Disallow: /analytics
 Disallow: /api/
 Disallow: /app/
 Disallow: /auth
 Disallow: /billing
 Disallow: /notifications
+Disallow: /partnership-terms
 Disallow: /payment-canceled
 Disallow: /payment-success
 Disallow: /profile

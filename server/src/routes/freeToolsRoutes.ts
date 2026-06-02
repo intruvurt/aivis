@@ -248,7 +248,38 @@ const AI_BOTS = [
   { name: 'AmazonBot', key: 'amazonbot', owner: 'Amazon (Alexa + AI)', critical: false },
 ];
 
-type BotDirective = { name: string; owner: string; status: 'allowed' | 'blocked' | 'not-specified'; critical: boolean };
+type BotDirective = {
+  name: string;
+  owner: string;
+  status: 'allowed' | 'blocked' | 'not-specified';
+  critical: boolean;
+  /** Per-crawler readiness score 0–100 (deterministic). */
+  score: number;
+  /** Per-crawler letter grade derived from `score`. */
+  grade: string;
+};
+
+/**
+ * Per-crawler readiness score. A crawler that is allowed and unhindered scores
+ * 100 (A). Being blocked is the dominant penalty (criticals crater to F);
+ * site-wide noindex/nofollow reduce every crawler's effective visibility because
+ * they suppress indexing regardless of robots.txt access.
+ */
+function botScore(
+  status: 'allowed' | 'blocked' | 'not-specified',
+  critical: boolean,
+  flags: { noindex: boolean; nofollow: boolean },
+): number {
+  let s = 100;
+  if (status === 'blocked') {
+    s -= critical ? 90 : 60; // blocked critical → ~F, blocked non-critical → low
+  } else if (status === 'not-specified') {
+    s -= 6; // allowed-by-default, but not explicitly granted
+  }
+  if (flags.noindex) s -= 25; // page can be crawled but won't be indexed/cited
+  if (flags.nofollow) s -= 8;
+  return Math.max(0, Math.min(100, s));
+}
 
 function parseRobotsTxt(robotsTxt: string): { blocks: Map<string, string[]> } {
   const blocks = new Map<string, string[]>();
@@ -323,15 +354,8 @@ router.post('/robots-checker', async (req: Request, res: Response) => {
     // Parse robots.txt
     const { blocks } = parseRobotsTxt(robotsTxt);
 
-    // Evaluate each bot
-    const botResults: BotDirective[] = AI_BOTS.map((bot) => ({
-      name: bot.name,
-      owner: bot.owner,
-      status: getBotStatus(bot.key, blocks),
-      critical: bot.critical,
-    }));
-
-    // Also fetch the page for meta robots + X-Robots-Tag
+    // Fetch the page for meta robots + X-Robots-Tag FIRST — these site-wide
+    // indexing signals factor into every crawler's per-bot grade below.
     let metaRobots = '';
     let xRobotsTag = '';
     try {
@@ -346,8 +370,24 @@ router.post('/robots-checker', async (req: Request, res: Response) => {
     const metaNofollow = /nofollow/i.test(metaRobots);
     const headerNoindex = /noindex/i.test(xRobotsTag);
     const headerNofollow = /nofollow/i.test(xRobotsTag);
+    const noindex = metaNoindex || headerNoindex;
+    const nofollow = metaNofollow || headerNofollow;
 
-    // Scoring
+    // Evaluate each bot — status + its own per-crawler score/grade (A–F).
+    const botResults: BotDirective[] = AI_BOTS.map((bot) => {
+      const status = getBotStatus(bot.key, blocks);
+      const score = botScore(status, bot.critical, { noindex, nofollow });
+      return {
+        name: bot.name,
+        owner: bot.owner,
+        status,
+        critical: bot.critical,
+        score,
+        grade: letterGrade(score),
+      };
+    });
+
+    // Site-level scoring
     const criticalBots = botResults.filter((b) => b.critical);
     const criticalAllowed = criticalBots.filter((b) => b.status === 'allowed').length;
     const criticalBlocked = criticalBots.filter((b) => b.status === 'blocked').length;

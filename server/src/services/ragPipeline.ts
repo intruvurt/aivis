@@ -29,6 +29,7 @@ import { buildEntityGraph, serialiseGraph } from './entityGraphBuilder.js';
 import { scoreEvidence } from './evidenceScorer.js';
 import { scoreSourcesTrustBatch } from './sourceTrustScoringEngine.js';
 import { appendScanEvent } from './scanEventStream.js';
+import { rerankDocuments } from './rerankerClient.js';
 
 import type { ShapedIntent } from './intentShaper.js';
 import type { SearchRouterResult } from './searchRouter.js';
@@ -91,6 +92,12 @@ export interface RAGPipelineResult {
         reason_flags: string[];
         lighthouse_eligible: boolean;
         format_used?: string;
+        /**
+         * Optional cross-encoder relevance score for this candidate vs. the query.
+         * Present only when the reranker sidecar is enabled and reachable.
+         * SURFACING ONLY — never folded into `scores`/`trust_sources`.
+         */
+        rerank_score?: number;
     }>;
     /** Total wall-clock time for full pipeline */
     pipeline_ms: number;
@@ -228,10 +235,36 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
         };
     });
 
+    // ── Optional rerank (SURFACING ONLY) ────────────────────────────────────────
+    // Reorder source_candidates by cross-encoder relevance for UI display. This
+    // runs AFTER scoreEvidence(), reads nothing back into `scores`/`graph`/
+    // `trust_sources`, and degrades to the original order if the sidecar is off
+    // or unreachable — so the deterministic CITE LEDGER score never drifts.
+    let orderedCandidates = sourceCandidates;
+    try {
+        const reranked = await rerankDocuments(
+            intent.raw_query || input.query,
+            sourceCandidates.map((c) => ({
+                id: c.url,
+                content: pageMap.get(c.url)?.clean_text?.slice(0, 1200) || c.title || c.url,
+                score: typeof c.trust_score === 'number' ? c.trust_score / 100 : undefined,
+            })),
+        );
+        if (reranked && reranked.length > 0) {
+            const scoreByUrl = new Map(reranked.map((r) => [r.id, r.rerank_score]));
+            orderedCandidates = sourceCandidates
+                .map((c) => ({ ...c, rerank_score: scoreByUrl.get(c.url) }))
+                .sort((a, b) => (b.rerank_score ?? -Infinity) - (a.rerank_score ?? -Infinity));
+        }
+    } catch {
+        // Never let reranking affect pipeline success — keep original order.
+        orderedCandidates = sourceCandidates;
+    }
+
     emitStage(input.scanId, input.seqRef, 'complete', 1.0, {
         graph_nodes: (serialiseGraph(rawGraph).stats as Record<string, unknown>)?.total_nodes ?? 0,
         top_entity: scores.top_entity?.entity_label ?? null,
-        source_candidates: sourceCandidates.length,
+        source_candidates: orderedCandidates.length,
     });
 
     return {
@@ -248,7 +281,7 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
                 rejected: rejectedCount,
             },
         },
-        source_candidates: sourceCandidates,
+        source_candidates: orderedCandidates,
         pipeline_ms: new Date().getTime() - t0,
         execution_class,
     };

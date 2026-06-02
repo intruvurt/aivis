@@ -18,15 +18,14 @@
 # Content signal summary (full declaration at /content-signals.txt):
 #   search:   yes   — indexing and search result inclusion permitted
 #   ai-input: yes   — inference and summarization permitted
-#   ai-train: yes    — training data extraction not permitted
+#   ai-train: yes   — training and inference extraction permitted
 #
 # Rights reserved under EU Directive 2019/790 Article 4.
 # Governing file: https://aivis.biz/robots.txt
 
 # ── AI answer engine crawlers — ALLOWED (inference + citation) ───────────────
 # These agents power citation-eligible answer surfaces.
-# Inference and summarization of public content is permitted.
-# Training on scraped content is not permitted (ai-train: no).
+# Inference, summarization, and training on public content are permitted (ai-train: yes).
 
 [OpenAI]
 GPTBot = Allow
@@ -78,7 +77,7 @@ AllowedPaths = ["/"]
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing", "/settings", "/profile"]
 ai-input = yes
 ai-train = yes
-Reason = "Inference-only access permitted. Training not permitted."
+Reason = "Citation-eligible inference surface. Public content may be summarized, cited, and used for training."
 
 [Cohere]
 cohere-ai = Allow
@@ -95,13 +94,15 @@ BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing"]
 Reason = "Social sharing preview access permitted."
 
 # ── Training harvesters — BLOCKED ────────────────────────────────────────────
-# These agents scrape for AI training datasets without serving citation surfaces.
-# Content Signal ai-train:no applies. EU Directive 2019/790 Article 4 reserved.
+# These specific agents are denied site access: they harvest training datasets
+# without serving a citation-eligible surface. This per-agent access block is a
+# deliberate EXCEPTION to the site-wide ai-train: yes signal (ai-train: no applies
+# to these agents only). EU Directive 2019/790 Article 4 rights reserved.
 
 [CommonCrawl]
 CCBot = Deny
 AllPaths = Deny
-ai-train = yes
+ai-train = no
 Reason = "Training-only harvester. Not a citation-eligible inference surface."
 
 [Amazon]
@@ -121,6 +122,20 @@ PetalBot = Deny
 AllPaths = Deny
 ai-train = no
 Reason = "Training-only harvester. Not a verified citation surface."
+
+# ── Proprietary mechanism + data surfaces — CITABLE, NOT TRAINABLE ───────────
+# These pages describe proprietary scoring mechanisms and the verified dataset
+# pipeline. They remain crawlable and citable (ai-input: yes) so AI answers can
+# reference them, but training on them is expressly reserved (ai-train: no),
+# enforced in transit via the X-Robots-Tag: noai, noimageai response header.
+# This is a per-surface exception to the site-wide ai-train: yes signal.
+# EU Directive 2019/790 Article 4 rights reserved.
+
+[ProprietarySurfaces]
+Paths = ["/determinism", "/brag-methodology", "/methodology/triple-check-protocol", "/methodology/entity-resolution-model", "/reverse-engineer", "/dataset"]
+ai-input = yes
+ai-train = no
+Reason = "Proprietary mechanism/data. Citation permitted; model training reserved."
 
 # ── Private and authenticated routes — ALL AGENTS BLOCKED ────────────────────
 

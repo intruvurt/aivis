@@ -77,6 +77,43 @@ export async function getMentionTrendHistory(
   return rows.reverse();
 }
 
+/**
+ * List the distinct URLs a user has citation-trend history for, each with its
+ * most recent snapshot summary. Powers the URL picker on the per-engine trend
+ * chart so users can choose which tracked page to view.
+ */
+export async function getTrackedCitationUrls(
+  userId: string,
+  limit = 50,
+): Promise<Array<{ url: string; latest_mention_rate: number; snapshots: number; last_sampled_at: string }>> {
+  const pool = getPool();
+  const { rows } = await pool.query<{
+    url: string;
+    latest_mention_rate: string;
+    snapshots: string;
+    last_sampled_at: string;
+  }>(
+    `SELECT DISTINCT ON (url)
+            url,
+            mention_rate AS latest_mention_rate,
+            COUNT(*) OVER (PARTITION BY url) AS snapshots,
+            sampled_at AS last_sampled_at
+     FROM citation_mention_trends
+     WHERE user_id = $1
+     ORDER BY url, sampled_at DESC
+     LIMIT $2`,
+    [userId, limit],
+  );
+  return rows
+    .map((r) => ({
+      url: r.url,
+      latest_mention_rate: Number(r.latest_mention_rate) || 0,
+      snapshots: Number(r.snapshots) || 0,
+      last_sampled_at: r.last_sampled_at,
+    }))
+    .sort((a, b) => new Date(b.last_sampled_at).getTime() - new Date(a.last_sampled_at).getTime());
+}
+
 // ─── 2. Competitor Share Aggregation ─────────────────────────────────────────
 
 /**

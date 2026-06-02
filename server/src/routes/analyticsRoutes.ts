@@ -13,8 +13,18 @@ import {
     extractCorrelationSignals,
 } from '../services/schemaComplianceService.js';
 import { normalizeAuditResult } from '../services/auditResultNormalization.js';
+import { getMentionTrendHistory, getTrackedCitationUrls } from '../services/citationIntelligenceService.js';
 
 const router = Router();
+
+// Canonical AI answer engines (ordered for stable chart series).
+const CITATION_ENGINES = ['chatgpt', 'perplexity', 'claude', 'google_ai'] as const;
+
+function trendDirection(delta: number): 'up' | 'down' | 'flat' {
+  if (delta > 0.5) return 'up';
+  if (delta < -0.5) return 'down';
+  return 'flat';
+}
 
 type CorrelationPoint = {
     pageKey: string;
@@ -875,6 +885,104 @@ router.get('/schema-correlation', authRequired, async (req: Request, res: Respon
         return res.status(500).json({
             success: false,
             error: err?.message || 'Failed to compute schema correlation analytics',
+        });
+    }
+});
+
+/**
+ * GET /api/analytics/citation-trends
+ *
+ * Per-engine citation trend tracking. Without `url`, returns the user's tracked
+ * URLs (for the picker). With `url`, returns the chronological per-engine
+ * mention-count series + per-engine deltas and the overall mention-rate trend.
+ *
+ * Reads citation_mention_trends.platform_breakdown (engine → mention count per
+ * snapshot). This is observability over already-recorded citation tests — it is
+ * not part of, and never alters, the deterministic CITE LEDGER score.
+ */
+router.get('/citation-trends', authRequired, async (req: Request, res: Response) => {
+    try {
+        const userId = String((req as any)?.user?.id || '').trim();
+        if (!userId) {
+            return res.status(401).json({ success: false, error: 'Unauthorized' });
+        }
+
+        const url = String(req.query.url || '').trim();
+        const limit = Math.min(120, Math.max(2, Number.parseInt(String(req.query.limit || 30), 10) || 30));
+
+        // No URL → return the picker list of tracked URLs.
+        if (!url) {
+            const urls = await getTrackedCitationUrls(userId);
+            return res.status(200).json({ success: true, urls });
+        }
+
+        const history = await getMentionTrendHistory(userId, url, limit);
+        if (history.length === 0) {
+            return res.status(200).json({
+                success: true,
+                url,
+                engines: CITATION_ENGINES,
+                series: [],
+                per_engine: [],
+                overall: null,
+            });
+        }
+
+        // Chronological per-engine series (history is already oldest → newest).
+        const series = history.map((snap) => {
+            const breakdown = (snap.platform_breakdown && typeof snap.platform_breakdown === 'object')
+                ? snap.platform_breakdown as Record<string, number>
+                : {};
+            const platforms: Record<string, number> = {};
+            for (const engine of CITATION_ENGINES) {
+                platforms[engine] = Number(breakdown[engine] || 0);
+            }
+            return {
+                sampled_at: snap.sampled_at,
+                mention_rate: Number(snap.mention_rate) || 0,
+                total_queries: Number(snap.total_queries) || 0,
+                mentioned_count: Number(snap.mentioned_count) || 0,
+                platforms,
+            };
+        });
+
+        const first = series[0];
+        const latest = series[series.length - 1];
+
+        const perEngine = CITATION_ENGINES.map((engine) => {
+            const firstVal = first.platforms[engine] ?? 0;
+            const latestVal = latest.platforms[engine] ?? 0;
+            const delta = latestVal - firstVal;
+            return {
+                engine,
+                latest: latestVal,
+                first: firstVal,
+                delta,
+                direction: trendDirection(delta),
+            };
+        });
+
+        const overallDelta = latest.mention_rate - first.mention_rate;
+
+        return res.status(200).json({
+            success: true,
+            url,
+            engines: CITATION_ENGINES,
+            series,
+            per_engine: perEngine,
+            overall: {
+                latest_mention_rate: latest.mention_rate,
+                first_mention_rate: first.mention_rate,
+                delta: Number(overallDelta.toFixed(2)),
+                direction: trendDirection(overallDelta),
+                snapshots: series.length,
+            },
+        });
+    } catch (err: any) {
+        console.error('[Analytics] citation-trends error:', err);
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to compute citation trends',
         });
     }
 });

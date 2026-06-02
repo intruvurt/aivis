@@ -4762,11 +4762,13 @@ console.log(
 // with the sitemap. Private / authenticated routes are disallowed.
 const ROBOTS_DISALLOW = [
   '/admin',
+  '/analytics',
   '/api/',
   '/app/',
   '/auth',
   '/billing',
   '/notifications',
+  '/partnership-terms',
   '/payment-canceled',
   '/payment-success',
   '/profile',

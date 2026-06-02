@@ -21400,92 +21400,11 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.get("/robots.txt", (_req, res) => {
-  res.type("text/plain");
-  const siteUrl = String(
-    process.env.FRONTEND_URL || "https://aivis.biz",
-  ).replace(/\/+$/, "");
-  return res.send(
-    [
-      "User-agent: *",
-      "Allow: /",
-      "Allow: /pricing",
-      "Allow: /analyze",
-      "Allow: /api-docs",
-      "Allow: /faq",
-      "Allow: /guide",
-      "Allow: /help",
-      "Allow: /support",
-      "Allow: /about",
-      "Allow: /why-ai-visibility",
-      "Allow: /insights",
-      "Allow: /blogs",
-      "Allow: /blogs/*",
-      "Allow: /blog/*",
-      "Allow: /ai-search-visibility-2026",
-      "Allow: /aeo-playbook-2026",
-      "Allow: /geo-ai-ranking-2026",
-      "Allow: /landing",
-      "Allow: /compare",
-      "Allow: /reports",
-      "Allow: /benchmarks",
-      "Allow: /workflow",
-      "Allow: /methodology",
-      "Allow: /server-headers",
-      "Allow: /tools/schema-validator",
-      "Allow: /tools/robots-checker",
-      "Allow: /tools/content-extractability",
-      "Allow: /verify-license",
-      "Allow: /compliance",
-      "Allow: /integrations",
-      "Allow: /competitive-landscape",
-      "Allow: /changelog",
-      "Allow: /glossary",
-      "Allow: /press",
-      "Allow: /privacy",
-      "Allow: /terms",
-      "",
-      "Disallow: /auth",
-      "Disallow: /profile",
-      "Disallow: /settings",
-      "Disallow: /billing",
-      "Disallow: /analytics",
-      "Disallow: /partnership-terms",
-      "Disallow: /payment-success",
-      "Disallow: /payment-canceled",
-      "Disallow: /api/",
-      "",
-      `Sitemap: ${siteUrl}/sitemap-index.xml`,
-      "",
-      "User-agent: GPTBot",
-      "Allow: /",
-      "",
-      "User-agent: ChatGPT-User",
-      "Allow: /",
-      "",
-      "User-agent: Google-Extended",
-      "Allow: /",
-      "",
-      "User-agent: ClaudeBot",
-      "Allow: /",
-      "",
-      "User-agent: PerplexityBot",
-      "Allow: /",
-      "",
-      "User-agent: Applebot-Extended",
-      "Allow: /",
-      "",
-      "# Crawl-delay only for bots that respect it (Googlebot ignores this directive)",
-      "User-agent: Yandex",
-      "Crawl-delay: 2",
-      "",
-      "User-agent: Bingbot",
-      "Crawl-delay: 2",
-      "",
-    ].join("\n"),
-  );
-});
-
+// /robots.txt is served as a static file from client/public/robots.txt, which is
+// auto-generated from the route table by client/scripts/prerender-routes.mjs so it
+// stays in sync with real routes (private/authenticated paths disallowed). The
+// previous inline route here duplicated that file with a divergent, hand-curated
+// list and is removed to keep a single source of truth.
 app.get("/sitemap.xml", async (_req, res) => {
   res.type("application/xml");
 

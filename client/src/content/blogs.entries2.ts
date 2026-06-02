@@ -7049,6 +7049,14 @@ Despite the differences, four things help on every engine: AI crawlers allowed (
 
 This is citation decay, and it is one of the strongest arguments for monitoring over a single snapshot.
 
+## "Score decay" vs your CITE LEDGER score — clear this up first
+
+People say "score decay," so it is worth being precise about what actually moves. Your CITE LEDGER readiness score is deterministic: the same page evidence always produces the same score. If your page does not change, your score does not drop on its own — re-run the audit and a 74 is still a 74.
+
+So the thing that decays is not the readiness score. It is your real-world citation rate — how often AI answers actually quote you. That number is competitive and relative: it falls when the field around you improves, even though your page and its score held steady. "Score decay" is shorthand for that slipping position, not a claim that your readiness number quietly dropped.
+
+The signature to watch for is therefore a steady score with a falling citation rate. Your page is still sound; the bar your competitors set kept rising. That gap is the whole reason monitoring beats a one-time audit.
+
 ## Why citation decays even when your page is static
 
 Citation is relative, not absolute. You are competing for a slot in an answer that gets re-synthesized constantly. Decay comes from changes you do not control:
@@ -7090,9 +7098,10 @@ Citation is a position you hold, not a box you check. The sites that stay cited 
       'Re-audit on a schedule, watch per-engine trends, and keep entity signals (canonicals, sameAs) fresh.',
     ],
     faqItems: [
-      { question: 'Why did I lose AI citations without changing my page?', answer: 'Citation is competitive and the answer is re-synthesized constantly. Competitors adding schema, model/retrieval updates, or new authoritative sources can displace you even when your own page is unchanged.' },
-      { question: 'Can a one-time audit catch citation decay?', answer: 'No. A single audit shows readiness today. Decay is a trend, so you need repeated measurement — per-engine trend tracking and drop alerts — to catch it.' },
-      { question: 'How often should I re-audit?', answer: 'Monthly is a reasonable floor; volatile categories need tighter cadence. Watch per-engine trends rather than only the composite score, since engines decay at different rates.' },
+      { question: 'Does my CITE LEDGER score drop when I lose citations?', answer: 'Not necessarily. The CITE LEDGER score is deterministic — the same page evidence always yields the same score, so an unchanged page keeps its score. What decays is your citation rate (how often AI answers actually quote you), which is competitive and falls as rivals improve. A steady score with a falling citation rate is the classic decay pattern.' },
+      { question: 'Why did I lose AI citations without changing my page?', answer: 'Citation is competitive and the answer is re-synthesized constantly. Competitors adding schema, model/retrieval updates, or new authoritative sources can displace you even when your own page — and its readiness score — is unchanged.' },
+      { question: 'Can a one-time audit catch citation decay?', answer: 'No. A single audit shows readiness today. Decay is a trend, so you need repeated measurement — per-engine citation-rate tracking and drop alerts — to catch it.' },
+      { question: 'How often should I re-audit?', answer: 'Monthly is a reasonable floor; volatile categories need tighter cadence. Watch your per-engine citation-rate trend, not just the readiness score, since the score can hold steady while citations slip.' },
     ],
     relatedPostSlugs: [
       'how-chatgpt-perplexity-claude-and-google-ai-answer-differently',

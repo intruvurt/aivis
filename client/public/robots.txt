@@ -6,7 +6,6 @@ User-agent: *
 Allow: /
 
 # ── Core pages ──
-Allow: /
 Allow: /about
 Allow: /about-aivis
 Allow: /acknowledgements

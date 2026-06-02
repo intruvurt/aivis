@@ -46,8 +46,10 @@ export default function CohortsPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this cohort?')) return;
     try {
-      const res = await apiFetch(`/api/benchmarks/cohorts/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      const j = await res.json().catch(()=>({}));
+      const res = await apiFetch(`/api/benchmarks/cohorts/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j?.error || 'Delete failed');
       toast.success('Cohort deleted');
       await refresh();
@@ -72,8 +74,15 @@ export default function CohortsPage() {
                   <div className="text-xs text-slate-500">{c.description}</div>
                 </div>
                 <div className="flex gap-2">
-                  <a className="text-sm text-teal-600" href={`/api/benchmarks/export?cohortId=${encodeURIComponent(c.id)}`}>Export CSV</a>
-                  <button className="text-sm text-red-600" onClick={()=>handleDelete(c.id)}>Delete</button>
+                  <a
+                    className="text-sm text-teal-600"
+                    href={`/api/benchmarks/export?cohortId=${encodeURIComponent(c.id)}`}
+                  >
+                    Export CSV
+                  </a>
+                  <button className="text-sm text-red-600" onClick={() => handleDelete(c.id)}>
+                    Delete
+                  </button>
                 </div>
               </div>
             </li>

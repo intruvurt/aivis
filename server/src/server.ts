@@ -2072,14 +2072,14 @@ function renderPublicAuditHtml(args: {
       <h2>Evidence & Citations (Actionable)</h2>
       <ol>
         ${args.evidenceSnapshot
-          .map(
-            (it, idx) =>
-              `<li id="evidence-${escapeHtmlInline(it.id)}">` +
-              `<strong>${escapeHtmlInline(it.title)}</strong> — ${escapeHtmlInline(it.status)}. ` +
-              `<a href="/evidence/${encodeURIComponent(String(it.id))}">View ledger entry</a>` +
-              `</li>`,
-          )
-          .join("")}
+      .map(
+        (it, idx) =>
+          `<li id="evidence-${escapeHtmlInline(it.id)}">` +
+          `<strong>${escapeHtmlInline(it.title)}</strong> — ${escapeHtmlInline(it.status)}. ` +
+          `<a href="/evidence/${encodeURIComponent(String(it.id))}">View ledger entry</a>` +
+          `</li>`,
+      )
+      .join("")}
       </ol>
       <p style="color:#475569;font-size:13px">Quick fix: add anchor links from the audited page to the linked source pages above using descriptive anchor text (e.g., "AiVIS citation study on AI visibility").</p>
     </section>

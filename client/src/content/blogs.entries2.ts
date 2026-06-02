@@ -6317,5 +6317,941 @@ A scalable agent economy is not a checkout page; it is a runtime contract enforc
     featured: true,
   },
 
+  {
+    slug: 'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
+    path: '/blogs/your-robots-txt-is-blocking-chatgpt-claude-perplexity',
+    title: 'Your robots.txt Is Blocking ChatGPT, Claude, and Perplexity — And You Probably Do Not Know It',
+    description:
+      'One line in robots.txt can make your site invisible to GPTBot, ClaudeBot, and PerplexityBot. Here is how to check it in 30 seconds, what each AI crawler is, and how to fix it without breaking your SEO.',
+    excerpt:
+      'A single Disallow: / under the wrong user-agent and your content will never enter an AI model index. Most teams never check. Here is the 30-second audit.',
+    publishedAt: '2026-06-02',
+    readMinutes: 8,
+    category: 'seo',
+    tags: ['SEO', 'Technical', 'Citations', 'Visibility', 'AI-Tech'],
+    keywords: ['robots.txt ai crawlers', 'block GPTBot', 'ClaudeBot robots.txt', 'PerplexityBot', 'ai crawler access', 'robots.txt checker', 'allow ai crawlers'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Crawler access', 'Technical SEO', 'AI citation mechanics'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `Go check your robots.txt right now. Open yourdomain.com/robots.txt in a browser and look for these lines:
+
+    User-agent: GPTBot
+    User-agent: ClaudeBot
+    User-agent: PerplexityBot
+
+If any of them is followed by Disallow: / then you have told that AI platform, in writing, not to crawl you. It will honor that. Your content will not enter its index, and it cannot be cited in answers — especially the time-sensitive ones that get regenerated from a live crawl.
+
+This is the most common, most invisible AI-visibility failure we see. It is invisible because nothing breaks. Your rankings hold. Your analytics look normal. Google still sends traffic. But the moment a customer asks ChatGPT, Claude, or Perplexity about the problem you solve, you are simply not in the candidate set.
+
+## Why this happens by accident
+
+Almost nobody sits down and decides to block AI crawlers. It happens three ways:
+
+1. A security or "bot management" plugin adds blanket AI-crawler blocks in an update.
+2. A CDN or WAF rule (Cloudflare, for example) flips on an "AI Scrapers and Crawlers" toggle.
+3. A developer copies a robots.txt template from a forum that includes AI blocks "to be safe."
+
+The result is the same: a directive you never reviewed is quietly removing you from the answer layer.
+
+## Who these crawlers actually are
+
+Not all AI crawlers do the same job, and that matters for what you allow:
+
+- GPTBot — OpenAI training and browsing for ChatGPT. Critical.
+- ChatGPT-User and OAI-SearchBot — OpenAI live browse and SearchGPT. Critical.
+- ClaudeBot and Anthropic-AI — Anthropic, for Claude. Critical.
+- Google-Extended — Google's Gemini training control. Critical.
+- Googlebot and Bingbot — classic search index, but Bingbot also feeds Copilot. Critical.
+- PerplexityBot — Perplexity's research crawler.
+
+Blocking a critical crawler is a direct hit to whether that platform can ever cite you.
+
+## The 30-second check (free, no account)
+
+You do not have to read raw robots.txt yourself. The free AiVIS Cite Ledger Robots Checker at aivis.biz/tools/robots-checker fetches your robots.txt, parses every user-agent block, also reads your meta robots tag and X-Robots-Tag header, and returns a separate A–F letter grade for each crawler — GPTBot, ClaudeBot, PerplexityBot, and a dozen more — plus an allowed / blocked / not-specified status. No account, no card.
+
+A blocked critical crawler grades an F on that crawler's row. An allowed, unhindered crawler grades an A. If a page is crawlable but carries a noindex, every crawler's grade drops, because access without indexing still cannot be cited.
+
+## The fix, without breaking SEO
+
+The safe baseline robots.txt explicitly allows the AI crawlers you want and keeps your normal rules:
+
+    User-agent: GPTBot
+    Allow: /
+
+    User-agent: ClaudeBot
+    Allow: /
+
+    User-agent: PerplexityBot
+    Allow: /
+
+    User-agent: *
+    Disallow: /wp-admin/
+
+Two rules of thumb: an explicit Allow: / for a named bot beats a wildcard block, and you should never rely on robots.txt to hide private content — it is a crawl directive, not access control.
+
+## This is technical SEO — and AiVIS analyzes it by default
+
+Crawler access, meta robots, canonical correctness, and HTTP headers are classic technical SEO. They are not a separate product at AiVIS Cite Ledger — they are scored by default inside every citation-readiness audit. Roughly 40% of the AiVIS score is traditional technical and on-page SEO (Technical Trust 15%, Meta Tags & Open Graph 15%, Heading Structure 10%). Citation readiness does not replace technical SEO. It contains it, then adds the AI-specific layer on top.
+
+Run the free Robots Checker, fix any blocked critical crawler, then run a full audit to see the other six dimensions.`,
+    keyPoints: [
+      'A Disallow: / under GPTBot, ClaudeBot, or PerplexityBot removes you from that platform\'s index entirely.',
+      'AI-crawler blocks usually arrive by accident via plugins, CDN/WAF toggles, or copied templates.',
+      'The free Robots Checker grades each crawler A–F separately and reads robots.txt, meta robots, and X-Robots-Tag.',
+      'An explicit Allow: / for a named bot overrides a wildcard block.',
+      'Technical SEO (crawl access, meta, headers) is ~40% of the AiVIS citation score — analyzed by default, not a separate product.',
+    ],
+    faqItems: [
+      { question: 'Does blocking GPTBot affect my Google ranking?', answer: 'No. GPTBot is OpenAI\'s crawler. Blocking it does not change Googlebot\'s access or your Google rankings, but it does stop ChatGPT from crawling and citing you.' },
+      { question: 'Is llms.txt the same as robots.txt for AI?', answer: 'No. robots.txt controls crawler access and is honored by the major AI crawlers. llms.txt is a separate, community-proposed advisory file with only partial adoption. robots.txt is the one that can actually block you.' },
+      { question: 'How do I check all AI crawlers at once?', answer: 'Use the free AiVIS Cite Ledger Robots Checker at aivis.biz/tools/robots-checker. It returns a per-crawler A–F grade and allowed/blocked status with no account required.' },
+    ],
+    relatedPostSlugs: [
+      'what-is-llms-txt-does-your-site-need-one',
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity',
+    tier: 'free',
+    featured: true,
+  },
+
+  {
+    slug: 'what-is-llms-txt-does-your-site-need-one',
+    path: '/blogs/what-is-llms-txt-does-your-site-need-one',
+    title: 'What Is llms.txt, and Does Your Site Actually Need One?',
+    description:
+      'llms.txt is the AI-era file everyone is suddenly talking about. Here is what it really is, who actually reads it (it is not Google), and an honest take on whether it moves your AI citation odds.',
+    excerpt:
+      'llms.txt is real, easy to add, and widely overhyped. Here is the honest version: what it is, who honors it, and where it sits in your priority list.',
+    publishedAt: '2026-06-02',
+    readMinutes: 7,
+    category: 'aeo',
+    tags: ['AEO', 'Technical', 'AI-Tech', 'Citations', 'Visibility'],
+    keywords: ['what is llms.txt', 'llms.txt generator', 'does my site need llms.txt', 'llmstxt', 'ai crawler context file', 'llms.txt vs robots.txt'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI crawler standards', 'Answer Engine Optimization', 'Technical SEO'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `llms.txt is a plain-text file you place at your domain root — yourdomain.com/llms.txt — that gives AI crawlers a curated map of your most important pages. It was proposed by Jeremy Howard (answer.ai) in 2024, and the spec lives at llmstxt.org.
+
+It is having a moment. It is also widely oversold. Here is the honest version, the same one our own audit engine uses.
+
+## What it actually is
+
+A community proposal — not an IETF or W3C standard. A typical file looks like this:
+
+    # Your Company
+
+    A one-paragraph description of what you do.
+
+    ## Docs
+    - [Getting Started]: https://example.com/docs/start
+    - [API Reference]: https://example.com/docs/api
+
+    ## Product
+    - [Pricing]: https://example.com/pricing
+
+    ## About
+    - [About]: https://example.com/about
+
+The idea is to hand AI crawlers a clean, link-first summary so they spend their attention on your canonical pages instead of guessing.
+
+## Who actually reads it — and who does not
+
+This is where most posts get it wrong, so we will be blunt:
+
+- Google AI Overviews does NOT use llms.txt. Google relies on its standard index for AI answers.
+- ChatGPT and Claude do not depend on it to crawl or cite you. Their crawlers use normal web access.
+- Partial, evolving adoption exists among some Perplexity and Anthropic-adjacent crawlers.
+
+In other words: a missing llms.txt does not block your citations on Google, ChatGPT, or Claude. Anyone telling you llms.txt is the key to AI visibility is selling you something.
+
+## So why bother at all?
+
+Because it is cheap, harmless, and forward-leaning. It costs ten minutes, cannot hurt you, and positions you well if adoption grows. In the AiVIS Cite Ledger scoring model it is exactly what the evidence supports: a low-severity, positive AI-readability signal — not a hard blocker. We surface it under the AI Readability dimension, we generate a correct llms.txt for you in the fix output, and we validate the one you have. We do not inflate its weight, because our own citation tests do not justify inflating it.
+
+## Where it sits in your real priority list
+
+If you have limited time, do these first — all far higher impact than llms.txt:
+
+1. Make sure AI crawlers are not blocked in robots.txt. (Check free at aivis.biz/tools/robots-checker.)
+2. Add Organization and, for software, SoftwareApplication schema.
+3. Add FAQPage schema to real Q&A content — cited 3.1x more often in direct-answer responses in our citation tests.
+4. Put a self-contained direct-answer paragraph near the top of each key page.
+
+Then add llms.txt as a quick, sensible finishing touch.
+
+## The honest takeaway
+
+llms.txt is real and worth adding — just not the silver bullet it is marketed as. The reason AiVIS Cite Ledger treats it as low-severity is the same reason you should: the evidence says so. Citation readiness is decided mostly by schema, crawl access, answer-shaped content, and technical SEO — which we analyze by default in every audit. llms.txt is the cherry, not the cake.`,
+    keyPoints: [
+      'llms.txt is a community proposal (llmstxt.org, 2024), not a W3C/IETF standard.',
+      'Google AI Overviews does not use llms.txt; ChatGPT and Claude do not depend on it to cite you.',
+      'A missing llms.txt does not block citations — it is a low-severity, positive signal only.',
+      'AiVIS scores it under AI Readability, generates a correct file, and validates yours — without inflating its weight.',
+      'Higher-impact priorities first: robots.txt access, Organization/SoftwareApplication schema, FAQPage, direct-answer blocks.',
+    ],
+    faqItems: [
+      { question: 'Does Google use llms.txt?', answer: 'No. Google AI Overviews relies on its standard index, not llms.txt. Treat llms.txt as a forward-looking, low-cost signal rather than a Google ranking factor.' },
+      { question: 'Will adding llms.txt get me cited by ChatGPT?', answer: 'Not by itself. ChatGPT crawls the open web; llms.txt is not required for it to cite you. Schema, crawl access, and answer-shaped content matter far more.' },
+      { question: 'Does AiVIS generate llms.txt for me?', answer: 'Yes. AiVIS Cite Ledger detects a missing or malformed llms.txt under the AI Readability dimension and generates a correct, spec-compliant file in its fix output.' },
+    ],
+    relatedPostSlugs: [
+      'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/aeo/what-is-llms-txt-does-your-site-need-one',
+    tier: 'free',
+    featured: false,
+  },
+
+  {
+    slug: 'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    path: '/blogs/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    title: 'The 7 Citation Dimensions AI Uses to Decide If Your Content Is Trustworthy',
+    description:
+      'AiVIS Cite Ledger scores AI citation readiness across seven weighted dimensions — including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.',
+    excerpt:
+      'Your AI citation score is not a black box. It is seven weighted dimensions, three of which are classic technical SEO. Here is exactly what each measures.',
+    publishedAt: '2026-06-02',
+    readMinutes: 10,
+    category: 'aeo',
+    tags: ['AEO', 'SEO', 'Schema', 'Technical', 'Foundational', 'Citations'],
+    keywords: ['ai citation dimensions', 'citation readiness score', 'how ai decides what to cite', 'aivis methodology', 'ai visibility scoring', 'technical seo ai citation'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI citation mechanics', 'Scoring methodology', 'Technical SEO'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of seven dimensions. Same page, same evidence, same score — every time. Here is each dimension, its real weight, and what passing versus failing looks like.
+
+A point up front for anyone worried this replaces SEO: it does not. Three of the seven dimensions — Technical Trust, Meta Tags & Open Graph, and Heading Structure — are traditional technical and on-page SEO, and together they are about 40% of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
+
+## 1. Schema & Structured Data — 20%
+
+The single heaviest dimension. AI systems use JSON-LD to classify what your entity is. Missing or malformed schema is the number-one reason a well-ranked page gets skipped.
+
+- Pass: Organization schema with name, url, logo, and sameAs links to LinkedIn, Wikipedia, or Crunchbase. SoftwareApplication schema on a SaaS homepage. FAQPage schema on real Q&A content.
+- Fail: No JSON-LD, or schema whose type does not match the page.
+
+One hard number from our citation tests: pages with FAQPage schema are cited 3.1x more often in direct-answer responses than identical content without it.
+
+## 2. Content Depth — 18%
+
+AI extraction needs enough substance to classify a page as authoritative. Thin pages get filtered out before synthesis.
+
+- Pass: 300+ words of real body text, a self-contained direct-answer paragraph near the top, question-style headings.
+- Fail: Under 300 words, or marketing copy that never plainly answers the question.
+
+## 3. Technical Trust (Technical SEO) — 15%
+
+Classic technical SEO, scored by default. If a crawler cannot reliably reach and parse the page, citation readiness is zero before anything else is even checked.
+
+- Pass: HTTPS enforced, AI crawlers allowed in robots.txt, clean status codes, valid canonical.
+- Fail: Blocked critical crawler, noindex, or broken canonical. (Check crawler access free at aivis.biz/tools/robots-checker.)
+
+## 4. Meta Tags & Open Graph — 15%
+
+Also classic SEO. These signals shape how an AI identifies and attributes your source before it reads the body.
+
+- Pass: Accurate title, a real meta description, complete Open Graph tags, self-referencing canonical.
+- Fail: Missing or duplicated titles, no description, absent OG tags.
+
+## 5. AI Readability — 12%
+
+The AI-specific layer: how machine-legible your content is beyond crawler access.
+
+- Pass: Clean semantic HTML, llms.txt present (a low-severity bonus), answer-shaped formatting.
+- Fail: Content locked behind client-side rendering with no server HTML, no semantic structure.
+
+## 6. Heading Structure — 10%
+
+On-page SEO that AI parses to map your content. Broken hierarchy means broken retrieval.
+
+- Pass: One H1, logical H2/H3 nesting that outlines the page.
+- Fail: Multiple H1s, skipped levels, or headings used purely for styling.
+
+## 7. Security & Trust — 10%
+
+Source-credibility signals citation engines weigh before deciding to quote you.
+
+- Pass: Security headers present, valid TLS, consistent entity signals.
+- Fail: Missing headers, expiring or invalid certificates.
+
+## How the score comes together
+
+Each dimension grades A–F on its own evidence, then the weighted composite produces your 0–100 CITE LEDGER score. Because three dimensions (45% combined: Technical Trust, Meta & OG, Heading Structure) are traditional SEO, a strong technical site already has a head start — it just needs the schema, depth, and answer-shaping that the AI layer rewards.
+
+Every finding links to a traceable evidence ID you can open and verify, then re-check after a fix. Run a free audit to see all seven dimensions on your own pages, and start with the free Robots Checker to clear Technical Trust first.`,
+    keyPoints: [
+      'The CITE LEDGER score is a deterministic weighted composite of seven dimensions — same evidence, same score.',
+      'Schema & Structured Data is the heaviest single dimension at 20%.',
+      'Three dimensions — Technical Trust 15%, Meta & OG 15%, Heading Structure 10% — are traditional technical/on-page SEO, ~40% of the score, analyzed by default.',
+      'FAQPage schema pages are cited 3.1x more often in direct-answer responses.',
+      'Every finding links to a traceable evidence ID you can verify and re-check after a fix.',
+    ],
+    faqItems: [
+      { question: 'Does AiVIS replace traditional SEO?', answer: 'No. About 40% of the citation-readiness score is traditional technical and on-page SEO (Technical Trust, Meta & Open Graph, Heading Structure), analyzed by default. AiVIS adds the AI-specific layer on top of SEO, not instead of it.' },
+      { question: 'Which dimension matters most for AI citations?', answer: 'Schema & Structured Data, weighted at 20%. AI systems rely on JSON-LD to classify your entity, and missing or mismatched schema is the most common reason a ranked page is skipped.' },
+      { question: 'Is the score subjective?', answer: 'No. It is deterministic — the same page and evidence always produce the same score, and every finding is tied to a traceable evidence ID you can open and verify.' },
+    ],
+    relatedPostSlugs: [
+      'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
+      'what-is-llms-txt-does-your-site-need-one',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    tier: 'free',
+    featured: true,
+  },
+
+  {
+    slug: 'ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
+    path: '/blogs/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
+    title: 'Ranked #1 on Google, Invisible to AI: Why SEO Scores Do Not Predict Citation',
+    description:
+      'A page can rank first on Google and never appear in a single AI answer. Here is why traditional ranking signals like domain authority and keyword density do not predict AI citation — and what does.',
+    excerpt:
+      'Domain authority got you to position one. It does not get you into the answer. Here is the mechanical reason the two are decoupled — and the part of SEO that still matters.',
+    publishedAt: '2026-06-03',
+    readMinutes: 9,
+    category: 'seo',
+    tags: ['SEO', 'AEO', 'Foundational', 'Citations', 'Strategy'],
+    keywords: ['seo vs ai citation', 'ranked but not cited', 'domain authority ai', 'why ai ignores my site', 'ai visibility vs ranking', 'keyword density ai answers'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI citation mechanics', 'Search behavior', 'Technical SEO'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `There is a pattern we see constantly in the audit ledger: a boring, well-run B2B page that ranks #1 on Google for its main term, has a clean backlink profile, and is completely absent from ChatGPT, Perplexity, and Google's own AI Overviews. The owner assumes ranking equals visibility. In the answer layer, it does not.
+
+The two systems optimize for different things, and once you see the mechanism it stops being mysterious.
+
+## What ranking rewards
+
+Classic ranking leans heavily on signals that say "this page is popular and trusted": domain authority, backlink quantity and quality, click behavior, keyword coverage. Those signals answer the question "which page should I send this person to?"
+
+## What citation rewards
+
+An answer engine is not choosing a page to send you to. It is assembling a sentence and deciding which sources it can safely quote inside that sentence. That question — "can I extract a verifiable, attributable claim from this source right now?" — barely overlaps with popularity.
+
+To be quotable, a page has to be:
+
+- Classifiable. The model needs schema (JSON-LD) to know what entity it is reading.
+- Extractable. It needs a self-contained answer paragraph, not marketing throat-clearing.
+- Attributable. It needs entity identity (Organization schema, sameAs links) so the claim can be credited to a known source.
+- Reachable. The AI crawler has to be allowed in (robots.txt) and the page has to be indexable.
+
+A page can be a popularity champion and fail all four.
+
+## We can prove the decoupling, because we do not score popularity
+
+Here is the part that surprises people: the AiVIS Cite Ledger scoring engine does not use domain authority, backlinks, or keyword density at all. None of them are inputs. The seven scored dimensions are schema, content depth, technical SEO, meta and Open Graph, AI readability, heading structure, and security/trust. That is a deliberate design choice — it is what lets the score predict citation behavior that ranking tools are blind to.
+
+It also means a brand-new site with great schema and answer-shaped content can out-cite a 20-year-old domain that has none. We watch it happen.
+
+## The part of SEO that still matters — a lot
+
+This is not "SEO is dead." Three of the seven citation dimensions are traditional technical and on-page SEO — Technical Trust, Meta & Open Graph, and Heading Structure — about 40% of the score. Crawlability, valid canonicals, clean headings, and honest meta tags are prerequisites for citation, not relics. AiVIS analyzes all of that by default. The shift is not "replace SEO." It is "SEO gets you reachable and parseable; the AI layer gets you quotable."
+
+## What to do about it
+
+1. Confirm AI crawlers can reach you (free: aivis.biz/tools/robots-checker).
+2. Add Organization schema with sameAs links so you are an attributable entity.
+3. Add a direct-answer paragraph to each money page.
+4. Run a full audit to see where your ranked-but-uncited pages actually fail.
+
+Ranking and citation are two different races. You can win the first and not even be entered in the second.`,
+    keyPoints: [
+      'Ranking rewards popularity (domain authority, backlinks); citation rewards quotability (schema, extractable answers, entity identity).',
+      'The AiVIS scoring engine uses none of domain authority, backlinks, or keyword density — by design.',
+      'A new site with strong schema and answer-shaped content can out-cite a 20-year-old domain with none.',
+      'SEO is not dead: ~40% of the citation score is traditional technical/on-page SEO, analyzed by default.',
+      'Reachable + parseable (SEO) is the prerequisite; quotable (AI layer) is the differentiator.',
+    ],
+    faqItems: [
+      { question: 'If I rank #1, why am I not in AI answers?', answer: 'Ranking measures popularity and relevance for sending a user to a page. AI citation measures whether a model can extract and attribute a verifiable claim. A popular page with no schema, no entity identity, or no self-contained answer paragraph fails the second test.' },
+      { question: 'Does AiVIS use domain authority?', answer: 'No. The scoring engine deliberately excludes domain authority, backlinks, and keyword density. It scores schema, content depth, technical SEO, meta/OG, AI readability, heading structure, and security/trust.' },
+      { question: 'Is traditional SEO still worth doing?', answer: 'Yes. About 40% of the citation-readiness score is traditional technical and on-page SEO. Crawlability and clean structure are prerequisites for being cited at all.' },
+    ],
+    relatedPostSlugs: [
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+      'why-saas-products-get-skipped-in-ai-tool-recommendations',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
+    tier: 'free',
+    featured: true,
+  },
+
+  {
+    slug: 'faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
+    path: '/blogs/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
+    title: 'FAQPage Schema Is a 3x Citation Amplifier — Here Is Exactly How to Add It',
+    description:
+      'Pages with FAQPage schema are cited 3.1x more often in AI direct-answer responses. Here is the exact JSON-LD, the one rule that makes it count, and the mistake that gets it ignored.',
+    excerpt:
+      'FAQPage schema is one of the highest-leverage AI citation moves you can make in ten minutes. Here is the exact block and the verbatim-match rule that makes it work.',
+    publishedAt: '2026-06-03',
+    readMinutes: 7,
+    category: 'seo',
+    tags: ['SEO', 'Schema', 'Implementation', 'Structured Data', 'Citations'],
+    keywords: ['faqpage schema', 'faq json-ld', 'ai citation schema', 'direct answer schema', 'how to add faqpage', 'faq structured data'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Structured data', 'Schema.org', 'AI citation mechanics'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `If you do one structured-data thing this week, do this. In the AiVIS Cite Ledger citation tests, pages with FAQPage schema are cited 3.1x more often in direct-answer responses than pages with identical content and no schema. It is one of the top three citation amplifiers we measure, and it takes about ten minutes.
+
+The reason is mechanical: when an AI assembles a direct answer, it is looking for verified question-answer pairs it can lift. FAQPage schema hands it exactly that, pre-structured, so your content becomes the easiest thing in the candidate set to quote.
+
+## The exact block
+
+Wrap each real Q&A pair on the page in this:
+
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much does X cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "X costs $49 per month for the starter plan, billed annually."
+          }
+        }
+      ]
+    }
+
+Place it in a script tag of type application/ld+json in the head or body. Add as many Question entries to mainEntity as you have real Q&A pairs.
+
+## The one rule that makes it count
+
+The answer text in your schema must match the answer visible on the page, verbatim. This is the mistake that quietly kills the benefit: teams write polished schema-only answers that do not appear in the visible content. AI systems cross-check schema against rendered text, and a mismatch reduces your trust score instead of helping it.
+
+So: write the real answer on the page, then copy it into the schema. Not the other way around.
+
+## What not to do
+
+- Do not invent questions nobody asked just to stuff schema. Use genuine FAQs.
+- Do not mark up a single Q&A as FAQPage if the page is not actually an FAQ — use the right type for the page.
+- Do not let the visible answer and the schema answer drift apart over time. Re-check after edits.
+
+## How to verify it landed
+
+Two free, no-account checks at aivis.biz: the Schema Validator confirms the JSON-LD parses and the type is correct, and a full citation-readiness audit shows FAQPage schema scored under the Schema & Structured Data dimension (the heaviest at 20%). After you add it, re-run the audit and watch that dimension move.
+
+FAQPage is the rare case where ten minutes of correct markup measurably changes whether AI quotes you. Do it on your highest-intent pages first.`,
+    keyPoints: [
+      'FAQPage schema pages are cited 3.1x more often in AI direct-answer responses (AiVIS citation tests).',
+      'AI assembles direct answers from verified Q&A pairs — FAQPage hands it those pre-structured.',
+      'The schema answer text must match the visible page answer verbatim, or it reduces trust instead of helping.',
+      'Write the answer on the page first, then copy it into the schema — never schema-only answers.',
+      'Verify free with the Schema Validator and a full audit; FAQPage scores under the 20%-weighted Schema dimension.',
+    ],
+    faqItems: [
+      { question: 'How much does FAQPage schema help AI citation?', answer: 'In AiVIS Cite Ledger citation tests, pages with FAQPage schema are cited 3.1x more often in direct-answer responses than identical content without it.' },
+      { question: 'Does the schema answer have to match the visible text?', answer: 'Yes, verbatim. AI systems cross-check schema against rendered content; a mismatch reduces your trust score. Write the visible answer first, then copy it into the schema.' },
+      { question: 'How do I check my FAQPage schema is valid?', answer: 'Use the free AiVIS Schema Validator at aivis.biz/tools/schema-validator, then run a full audit to see it scored under the Schema & Structured Data dimension.' },
+    ],
+    relatedPostSlugs: [
+      'organization-schema-the-minimum-viable-json-ld-for-ai-citation',
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
+    tier: 'free',
+    featured: false,
+  },
+
+  {
+    slug: 'organization-schema-the-minimum-viable-json-ld-for-ai-citation',
+    path: '/blogs/organization-schema-the-minimum-viable-json-ld-for-ai-citation',
+    title: 'Organization Schema: The Minimum Viable JSON-LD Block That Unlocks AI Citation',
+    description:
+      'Pages without Organization schema have 60–80% lower AI citation probability. Here is the minimum viable block, which sameAs links actually move the needle, and why 3+ of them matter.',
+    excerpt:
+      'If an AI cannot tell who is behind your content, it will not quote you. Organization schema with the right sameAs links is how you become an attributable entity.',
+    publishedAt: '2026-06-04',
+    readMinutes: 8,
+    category: 'seo',
+    tags: ['SEO', 'Schema', 'EEAT', 'Structured Data', 'Authority', 'Implementation'],
+    keywords: ['organization schema', 'organization json-ld', 'sameas links', 'entity identity ai', 'knowledge graph schema', 'minimum viable schema'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Structured data', 'Entity resolution', 'Knowledge graph'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `Missing Organization schema is one of the most common hard blockers we find. Pages without it have a 60–80% lower citation probability in AI answer synthesis, because the model literally cannot attribute the content to a known entity. To an answer engine, anonymous content is unquotable content.
+
+The fix is small and high-leverage. Here is the minimum viable block and the part most people get wrong.
+
+## The minimum viable Organization block
+
+Put this in a script tag of type application/ld+json in the head:
+
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Your Company",
+      "url": "https://example.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://example.com/logo.png",
+        "width": 512,
+        "height": 512
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/your-company",
+        "https://en.wikipedia.org/wiki/Your_Company",
+        "https://www.crunchbase.com/organization/your-company"
+      ]
+    }
+
+Required: type, name, url, logo. The field that actually moves citation is sameAs.
+
+## Why sameAs is the real unlock
+
+sameAs is the primary mechanism AI systems use to resolve your identity across their training data — it ties "Your Company" on your site to the same entity on Wikipedia, Wikidata, LinkedIn, or Crunchbase. Without it, the entity is treated as unverified and local, and it cannot be referenced across queries.
+
+The number worth remembering: in our ledger, pages with 3+ sameAs links have a 2.4x higher citation probability for branded queries. Three is the practical threshold. One LinkedIn URL is better than nothing, but it does not anchor you to the knowledge graph the way a Wikipedia/Wikidata/Crunchbase trio does.
+
+## Which sameAs links actually matter
+
+In rough order of weight for entity resolution:
+
+1. Wikidata and Wikipedia — the backbone of most knowledge graphs.
+2. Crunchbase — strong for companies and funding entities.
+3. LinkedIn company page — widely cross-referenced.
+4. GitHub — strong for developer-tool and OSS entities.
+
+Use canonical URLs, and only link profiles that genuinely belong to the entity. A sameAs to a profile you do not control or that does not match hurts trust.
+
+## Back it with an About page
+
+Schema alone is not enough if there is nowhere to extract context. Sites without a clear About page (entity name in the H1, founding date, mission, who it serves) average a 40% lower entity-clarity score in our audits. Add Organization schema to the About page too, and link it from the homepage with anchor text "About [Company Name]".
+
+## Verify it
+
+Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it parses, then a full audit to see Organization schema and sameAs scored under Schema & Structured Data — the heaviest dimension at 20%. This is usually the single fastest way to move a stuck score.`,
+    keyPoints: [
+      'Pages without Organization schema have 60–80% lower AI citation probability — anonymous content is unquotable.',
+      'sameAs is the real unlock: it resolves your entity across AI training data.',
+      'Pages with 3+ sameAs links have 2.4x higher citation probability for branded queries.',
+      'Highest-weight sameAs targets: Wikidata/Wikipedia, Crunchbase, LinkedIn, GitHub — canonical URLs only.',
+      'Back schema with a clear About page; its absence averages 40% lower entity-clarity score.',
+    ],
+    faqItems: [
+      { question: 'What is the minimum Organization schema I need?', answer: 'type, name, url, and logo are required, but the field that moves AI citation is sameAs — an array of authoritative profile URLs (Wikipedia, Wikidata, LinkedIn, Crunchbase).' },
+      { question: 'How many sameAs links should I add?', answer: 'At least three. In the AiVIS ledger, pages with 3+ sameAs links have a 2.4x higher citation probability for branded queries than pages with none.' },
+      { question: 'Why does missing Organization schema hurt so much?', answer: 'Without it, AI systems cannot attribute your content to a known entity, which correlates with 60–80% lower citation probability in answer synthesis.' },
+    ],
+    relatedPostSlugs: [
+      'faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
+      'why-saas-products-get-skipped-in-ai-tool-recommendations',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation',
+    tier: 'free',
+    featured: false,
+  },
+
+  {
+    slug: 'why-saas-products-get-skipped-in-ai-tool-recommendations',
+    path: '/blogs/why-saas-products-get-skipped-in-ai-tool-recommendations',
+    title: 'Why SaaS Products Get Skipped in AI Tool Recommendations (And the One Schema Fix That Changes It)',
+    description:
+      '73% of failed citation tests for SaaS products are missing SoftwareApplication schema. When AI answers "what tools can I use for X?", that is what it scans for. Here is the fix.',
+    excerpt:
+      'When someone asks an AI "what tools can I use for X?", it builds the list from SoftwareApplication schema. No schema, no list. 73% of failed SaaS citation tests miss it.',
+    publishedAt: '2026-06-04',
+    readMinutes: 7,
+    category: 'aeo',
+    tags: ['AEO', 'Schema', 'Structured Data', 'Implementation', 'Citations', 'SEO'],
+    keywords: ['softwareapplication schema', 'saas ai visibility', 'ai tool recommendations', 'why ai skips my saas', 'software schema json-ld', 'get listed by ai'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Structured data', 'SaaS go-to-market', 'AI citation mechanics'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `When a buyer asks ChatGPT or Perplexity "what tools can I use for X?", the model is building a list. To populate that list it scans for entities it can classify as software products — and the signal it relies on is SoftwareApplication JSON-LD. If your homepage does not declare it, you are not a candidate, no matter how good the product is or how well you rank.
+
+The data is stark: in the AiVIS Cite Ledger ledger, 73% of failed citation tests for SaaS products are missing SoftwareApplication schema. It is the most common reason a SaaS gets skipped in tool-recommendation answers.
+
+## The fix: declare what you are
+
+Add this to your homepage (and ideally your product/pricing page):
+
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Your Product",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "49.00",
+        "priceCurrency": "USD"
+      }
+    }
+
+Use an accurate applicationCategory: BusinessApplication, DeveloperApplication, UtilitiesApplication, or WebApplication. The wrong category is worse than a generic one — it tells the model to surface you for the wrong queries.
+
+## Why ranking does not save you here
+
+This is the clearest example of the ranking-vs-citation gap. A SaaS can rank page one for its category and still be absent from the AI tool list, because the list is built from schema classification, not from search position. The model is not browsing rankings — it is filtering entities by type.
+
+## Stack it with the other product signals
+
+SoftwareApplication is the entry ticket. To actually get cited once you are in the candidate set:
+
+- Add Organization schema with sameAs links so you are an attributable company, not just an app.
+- Add a direct-answer paragraph: "[Product] is a [category] that [core function] for [audience]." Pages with a self-contained answer paragraph are cited 5x more often in zero-click positions in our tests.
+- Add FAQPage schema to your pricing/feature FAQs (3.1x amplifier).
+
+## Verify
+
+Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Structured Data (20% weight, the heaviest dimension), and the audit will flag it explicitly if it is missing. Add it, re-run, and watch the dimension move — then check whether you start showing up when you ask an AI about your own category.`,
+    keyPoints: [
+      '73% of failed SaaS citation tests are missing SoftwareApplication schema.',
+      'AI builds "what tools for X?" lists by scanning for SoftwareApplication JSON-LD, not by ranking.',
+      'Use an accurate applicationCategory; the wrong one surfaces you for the wrong queries.',
+      'Stack Organization schema + a direct-answer paragraph (5x) + FAQPage (3.1x) once you are a candidate.',
+      'SoftwareApplication is scored under the 20%-weighted Schema dimension and flagged when missing.',
+    ],
+    faqItems: [
+      { question: 'Why does AI skip my SaaS even though it ranks well?', answer: 'AI tool-recommendation answers are built from SoftwareApplication schema, not search rankings. Without that JSON-LD, the model cannot classify you as a software product and excludes you from the list. 73% of failed SaaS citation tests miss this schema.' },
+      { question: 'What applicationCategory should I use?', answer: 'Pick the accurate one: BusinessApplication, DeveloperApplication, UtilitiesApplication, or WebApplication. An inaccurate category surfaces you for the wrong queries, which is worse than a generic match.' },
+      { question: 'Is SoftwareApplication schema enough on its own?', answer: 'It is the entry ticket. To get cited, stack it with Organization schema and sameAs links, a self-contained direct-answer paragraph, and FAQPage schema on your FAQs.' },
+    ],
+    relatedPostSlugs: [
+      'organization-schema-the-minimum-viable-json-ld-for-ai-citation',
+      'ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations',
+    tier: 'free',
+    featured: false,
+  },
+
+  {
+    slug: 'how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
+    path: '/blogs/how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
+    title: 'How ChatGPT, Perplexity, Claude, and Google AI Answer Differently (And Why It Changes Your Strategy)',
+    description:
+      'Each AI answer engine sources, ranks, and cites differently. Here is how ChatGPT, Perplexity, Claude, and Google AI Overviews actually build answers — and why optimizing for one is not optimizing for all.',
+    excerpt:
+      'Four engines, four sourcing models. ChatGPT browses, Perplexity retrieves and cites, Claude leans on training, Google uses its index. Optimizing for one is not optimizing for all.',
+    publishedAt: '2026-06-05',
+    readMinutes: 9,
+    category: 'ai-search',
+    tags: ['AI-Tech', 'AEO', 'Visibility', 'Foundational', 'Strategy'],
+    keywords: ['chatgpt vs perplexity vs claude', 'google ai overviews', 'how ai engines cite', 'ai answer engines compared', 'multi-engine ai visibility'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI answer system behavior', 'Citation mechanics', 'Multi-engine testing'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `"Optimize for AI" is not one job. The four engines that matter — ChatGPT, Perplexity, Claude, and Google AI Overviews — build answers from different sources, which means they cite different pages for the same question. AiVIS Cite Ledger tests all four because being quoted by one is not being quoted by all.
+
+Here is how each one actually works, at a practical level.
+
+## ChatGPT (OpenAI)
+
+ChatGPT blends what it learned in training with live browsing. Its crawlers are GPTBot (training), ChatGPT-User (live browse), and OAI-SearchBot (SearchGPT). For time-sensitive questions it browses the live web, so being crawlable and freshly indexable matters. If you block GPTBot, you remove yourself from both the training corpus and much of the browse path.
+
+What wins here: clean crawl access, strong entity schema, and content recent enough to be worth browsing.
+
+## Perplexity
+
+Perplexity is the most citation-native of the four. It retrieves live sources for almost every answer and shows numbered citations. That makes it the engine where "being a quotable source" is most directly rewarded — and the easiest place to see whether your optimization is working, because the citations are visible.
+
+What wins here: self-contained answer paragraphs, clear sourcing, and being reachable by PerplexityBot.
+
+## Claude (Anthropic)
+
+Claude leans more on its training distribution and, in citation-enabled surfaces, on retrieved sources. Its crawler is ClaudeBot. Entity clarity matters a lot — Claude is careful about attribution, so a page that is hard to attribute (no Organization schema, no sameAs) is a page it is reluctant to quote.
+
+What wins here: strong entity identity and trustworthy, well-structured content.
+
+## Google AI Overviews
+
+Google builds AI Overviews from its existing search index. This has a specific, important consequence we have verified: Google AI Overviews does not use llms.txt — it relies on standard indexing signals. So classic technical SEO (indexability, canonical correctness, structured data) is the lever here, more than any AI-specific file.
+
+What wins here: everything that makes you indexable and structured for normal Google, plus schema.
+
+## Why this means you cannot optimize for "AI" in the singular
+
+The same page can be cited by Perplexity and ignored by Google AI Overviews, or vice versa, because the sourcing models differ. The only way to know is to test each engine separately and track them over time. That is exactly what the AiVIS Cite Ledger citation tests do across all four, and the per-engine citation trend view shows you how your mentions on each engine move week over week.
+
+## The shared foundation
+
+Despite the differences, four things help on every engine: AI crawlers allowed (robots.txt), entity schema present (Organization + sameAs), answer-shaped content, and clean technical SEO. Get the foundation right, then watch the per-engine differences and tune. Start with the free Robots Checker, then run a multi-engine citation test.`,
+    keyPoints: [
+      'The four engines source answers differently, so they cite different pages for the same question.',
+      'ChatGPT blends training + live browse (GPTBot, ChatGPT-User, OAI-SearchBot); freshness and crawl access matter.',
+      'Perplexity is the most citation-native — visible numbered citations make it the best feedback loop.',
+      'Google AI Overviews builds from its index and does NOT use llms.txt — classic technical SEO is the lever.',
+      'Test and track each engine separately; the shared foundation is crawl access, entity schema, answer-shaped content, and technical SEO.',
+    ],
+    faqItems: [
+      { question: 'Is optimizing for ChatGPT the same as for Google AI?', answer: 'No. ChatGPT blends training and live browse, while Google AI Overviews builds from its search index and does not use llms.txt. The same page can be cited by one and ignored by the other, so you must test each engine separately.' },
+      { question: 'Which engine is easiest to measure?', answer: 'Perplexity, because it shows numbered citations on most answers. That visible sourcing makes it the clearest feedback loop for whether your citation optimization is working.' },
+      { question: 'Does AiVIS test all four engines?', answer: 'Yes. AiVIS Cite Ledger runs citation tests across ChatGPT, Perplexity, Claude, and Google AI, and the per-engine trend view tracks how your mentions on each move over time.' },
+    ],
+    relatedPostSlugs: [
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+      'what-is-llms-txt-does-your-site-need-one',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
+    tier: 'free',
+    featured: true,
+  },
+
+  {
+    slug: 'ai-citation-score-decay-why-a-cited-page-gets-ignored-later',
+    path: '/blogs/ai-citation-score-decay-why-a-cited-page-gets-ignored-later',
+    title: 'AI Citation Score Decay: Why a Page That Got Cited Last Month Might Be Ignored Today',
+    description:
+      'AI citation is not set-and-forget. Competitors add schema, models update, and your once-cited page quietly drops out of answers. Here is why citation decays and how to catch it before it costs you.',
+    excerpt:
+      'You fixed your schema, got cited, moved on. Three months later you are gone from the answer and nothing on your page changed. That is citation decay — and it is measurable.',
+    publishedAt: '2026-06-05',
+    readMinutes: 8,
+    category: 'visibility-systems',
+    tags: ['Visibility', 'Strategy', 'mention-monitoring', 'Citations', 'Advanced'],
+    keywords: ['ai citation decay', 'citation score drop', 'ai visibility monitoring', 'why did i lose ai citations', 'citation tracking over time'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Citation monitoring', 'AI answer volatility', 'Visibility systems'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `Here is a failure mode a one-time audit cannot catch: you fix your schema, you start getting cited in AI answers, you move on — and three months later you are gone from the answer, even though nothing on your page changed. Your content did not get worse. The environment around it did.
+
+This is citation decay, and it is one of the strongest arguments for monitoring over a single snapshot.
+
+## Why citation decays even when your page is static
+
+Citation is relative, not absolute. You are competing for a slot in an answer that gets re-synthesized constantly. Decay comes from changes you do not control:
+
+- A competitor adds the schema you have, neutralizing your edge.
+- A competitor publishes a better-structured, more answer-shaped page and displaces you.
+- The model updates or its retrieval ranking shifts, re-weighting sources.
+- A new authoritative source enters the category and absorbs the citation.
+- Your own entity signals drift — a moved page, a broken canonical, a lapsed profile in your sameAs list.
+
+None of these show up in your analytics. Your rank can hold while your citation quietly goes to zero.
+
+## Why a one-time audit is not enough
+
+A single audit tells you your citation readiness today. It cannot tell you that a competitor closed the gap last week, or that your mention rate on Perplexity has been sliding for a month. Decay is a trend, and you can only see a trend with repeated measurement.
+
+## What catching decay actually looks like
+
+This is where the Cite Ledger earns its name: it keeps an append-only, hash-locked record of every citation observation, so you can see exactly when a citation appeared, when it dropped, and what changed around it. Two views matter:
+
+1. Per-engine citation trend — your mention rate on ChatGPT, Perplexity, Claude, and Google AI tracked over time, so a slow slide on one engine is visible before it becomes a zero.
+2. Drop alerts — when mention rate falls past a threshold between samples, you get flagged instead of finding out months later.
+
+The point is to catch a drop while it is a dip, not after it has become an absence.
+
+## What to do about it
+
+- Re-run audits on a schedule, not once. Monthly is a reasonable floor; volatile categories need it tighter.
+- Watch the per-engine trend, not just the composite score — engines decay at different rates.
+- Keep your entity signals fresh: fix moved pages, broken canonicals, and dead sameAs links promptly.
+- Treat a competitor's new schema as a decay risk to your own citations, not just their gain.
+
+Citation is a position you hold, not a box you check. The sites that stay cited are the ones that watch the ledger and respond to the dip — run a baseline audit, then turn on monitoring so the next decay is something you catch, not something you discover.`,
+    keyPoints: [
+      'Citation is relative — your static page can lose citations purely from changes around it.',
+      'Decay sources: competitors adding schema, model/retrieval updates, new authoritative sources, your own entity-signal drift.',
+      'Analytics and rank do not reveal citation decay; only repeated measurement does.',
+      'The append-only Cite Ledger records when citations appear and drop; per-engine trends and drop alerts catch the slide early.',
+      'Re-audit on a schedule, watch per-engine trends, and keep entity signals (canonicals, sameAs) fresh.',
+    ],
+    faqItems: [
+      { question: 'Why did I lose AI citations without changing my page?', answer: 'Citation is competitive and the answer is re-synthesized constantly. Competitors adding schema, model/retrieval updates, or new authoritative sources can displace you even when your own page is unchanged.' },
+      { question: 'Can a one-time audit catch citation decay?', answer: 'No. A single audit shows readiness today. Decay is a trend, so you need repeated measurement — per-engine trend tracking and drop alerts — to catch it.' },
+      { question: 'How often should I re-audit?', answer: 'Monthly is a reasonable floor; volatile categories need tighter cadence. Watch per-engine trends rather than only the composite score, since engines decay at different rates.' },
+    ],
+    relatedPostSlugs: [
+      'how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later',
+    tier: 'free',
+    featured: false,
+  },
+
+  {
+    slug: 'what-answer-shaped-content-actually-means-and-how-to-audit-yours',
+    path: '/blogs/what-answer-shaped-content-actually-means-and-how-to-audit-yours',
+    title: 'What "Answer-Shaped Content" Actually Means — And How to Audit Yours',
+    description:
+      'AI answer engines extract self-contained answers, not marketing copy. Here is what answer-shaped content is, the exact structure that gets extracted, and how to fix a page that fails it.',
+    excerpt:
+      'AI does not read your page top to bottom — it scans for a liftable answer. If your content makes it hunt, it moves on. Here is how to shape content for extraction.',
+    publishedAt: '2026-06-06',
+    readMinutes: 8,
+    category: 'aeo',
+    tags: ['AEO', 'Implementation', 'Citations', 'Visibility', 'Technical'],
+    keywords: ['answer-shaped content', 'direct answer block', 'aeo content structure', 'how to write for ai answers', 'extractable content', 'featured snippet ai'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Answer Engine Optimization', 'Content structure', 'AI extraction'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `"Answer-shaped content" sounds like jargon. It is actually the most concrete, actionable thing in AI visibility, and most pages fail it for the same fixable reason.
+
+Here is the core idea: an AI answer engine does not read your page the way a person does. It scans for a self-contained chunk it can lift and attribute. If the answer to the user's question is spread across three paragraphs, buried under marketing copy, or implied rather than stated, the model moves on to a page that hands it the answer cleanly.
+
+In our audits, the failing pattern even has a name — content that does not contain a direct, extractable answer. And the fix is mechanical.
+
+## The structure that gets extracted
+
+For each primary question a page should answer, add a Direct Answer Block: a self-contained paragraph of roughly 40–120 words that
+
+1. starts with the entity name (not "We are proud to..."),
+2. plainly states what it is and what it does,
+3. ends with the key differentiator or benefit,
+4. sits near the top — within the first 300 words, ideally right under the H1.
+
+A worked example. Before (fails): "Welcome! For over a decade we've been passionate about helping businesses succeed with our innovative, cutting-edge solutions tailored to your needs." That says nothing extractable.
+
+After (passes): "Acme Routing is a logistics-optimization platform that plans multi-stop delivery routes for regional fleets, cutting average drive time 18% by re-sequencing stops in real time." Entity, category, function, benefit — liftable in one sentence.
+
+The payoff is measurable: pages with a self-contained direct-answer paragraph are cited 5x more often in zero-click answer positions in the AiVIS Cite Ledger citation tests.
+
+## How to audit your own pages in five minutes
+
+For each key page, ask:
+
+- Is there a single paragraph that answers the page's main question on its own, without the reader needing the rest of the page? If not, you fail.
+- Does it start with the entity name, or with marketing throat-clearing?
+- Is it in the first 300 words?
+- Do your H2s read like questions a user would actually ask? Question-style headings help the model map your content to queries.
+- Is the answer in plain, active voice — no "leverage," "synergy," or "passionate about"?
+
+## Pair it with structure
+
+Answer-shaped content works best when the machine can also parse the page: question-style headings, an FAQPage block for genuine Q&A (a 3.1x citation amplifier), and a TL;DR near the top. These are the AI-readability and content-depth signals AiVIS scores directly.
+
+## Verify
+
+Run a free audit at aivis.biz. A page that fails will be flagged for thin or non-answer content under the Content Depth dimension (18% weight). Rewrite the top paragraph into a Direct Answer Block, re-run, and watch the dimension move. This is usually the single highest-leverage edit a content team can make.`,
+    keyPoints: [
+      'AI scans for a self-contained, liftable answer — not your whole page.',
+      'Add a Direct Answer Block: 40–120 words, starts with the entity name, states function, ends with the benefit, within the first 300 words.',
+      'Pages with a direct-answer paragraph are cited 5x more often in zero-click positions.',
+      'Use question-style H2s, an FAQPage block (3.1x), and a TL;DR to reinforce extraction.',
+      'Failing pages are flagged under the Content Depth dimension (18% weight) in a free audit.',
+    ],
+    faqItems: [
+      { question: 'What is answer-shaped content?', answer: 'Content structured so an AI can lift a self-contained answer and attribute it — typically a 40–120 word Direct Answer Block near the top that starts with the entity name, states what it does, and ends with the benefit.' },
+      { question: 'How much does a direct-answer paragraph help?', answer: 'In AiVIS citation tests, pages with a self-contained direct-answer paragraph are cited 5x more often in zero-click answer positions than pages without one.' },
+      { question: 'Where should the answer block go?', answer: 'Within the first 300 words, ideally directly under the H1, in plain active voice, starting with the entity name rather than marketing language.' },
+    ],
+    relatedPostSlugs: [
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+      'faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours',
+    tier: 'free',
+    featured: false,
+  },
+
+  {
+    slug: 'why-big-brands-fail-ai-visibility-audits-more-than-small-ones',
+    path: '/blogs/why-big-brands-fail-ai-visibility-audits-more-than-small-ones',
+    title: 'Why Big Brands Fail AI Visibility Audits More Than Small Ones',
+    description:
+      'Counterintuitive but consistent: large, high-authority sites often score worse on AI citation readiness than small ones. Here is the structural reason — and why your size will not save you.',
+    excerpt:
+      'A 20-year-old domain with thousands of backlinks can score worse on AI citation than a six-month-old site. Domain authority does not transfer to the answer layer. Here is why.',
+    publishedAt: '2026-06-06',
+    readMinutes: 8,
+    category: 'case-study',
+    tags: ['Case Study', 'Strategy', 'Visibility', 'EEAT', 'Foundational'],
+    keywords: ['big brands ai visibility', 'domain authority ai citation', 'why big sites fail ai', 'enterprise ai visibility', 'ai citation audit'],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI citation mechanics', 'Enterprise site structure', 'Visibility research'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
+      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+    },
+    content: `One of the most consistent patterns in the audit ledger is also the most counterintuitive: big, high-authority brands frequently score worse on AI citation readiness than small ones. The 20-year-old domain with thousands of backlinks loses the citation slot to a six-month-old competitor. It happens often enough that it stops being surprising and starts being a lesson.
+
+The reason is structural, and it explains why size offers no protection in the answer layer.
+
+## Domain authority does not transfer to citation
+
+Big brands win at ranking because ranking rewards accumulated authority. But AI citation does not score authority at all — it scores whether the current page is classifiable, extractable, and attributable. A massive domain with no Organization schema, no answer-shaped content, and JavaScript-rendered pages is, to an answer engine, an anonymous blob. Authority it cannot read does not count.
+
+## Why scale actively works against big sites
+
+Small sites are often cleaner by necessity. Large sites accumulate the exact problems that break citation:
+
+- Legacy CMS templates that never added JSON-LD, applied site-wide.
+- Heavy client-side rendering where the server HTML is nearly empty.
+- Marketing-committee copy that is long on brand voice and short on a plain, extractable answer.
+- Aggressive bot-management or WAF rules that block AI crawlers by default.
+- Thousands of pages, so a structural flaw is replicated thousands of times.
+
+A small site fixes one template and fixes everything. A big site has ten teams, a change-approval process, and a flaw multiplied across its whole footprint.
+
+## The uncomfortable implication
+
+If even big, trusted brands fail these audits, "we're established, we'll be fine" is not a strategy. The thing that made you win the old game (authority) is not scored in the new one. Worse, the things that come with scale (legacy templates, JS rendering, committee copy, defensive bot rules) are precisely what fails.
+
+## What this means for you, whatever your size
+
+- If you are small: this is your opening. Clean schema, answer-shaped content, and open crawl access can out-cite a giant. We watch it happen.
+- If you are big: your size is a liability here, not an asset. Audit your templates, not just individual pages — a template-level fix is a footprint-level win, and a template-level flaw is a footprint-level loss.
+
+Either way, the test is the same: run an audit and look at whether your pages are classifiable, extractable, and attributable today. Start with the free Robots Checker to confirm a WAF is not silently blocking AI crawlers, then run a full audit. Authority got you the old slot. Structure gets you the new one.`,
+    keyPoints: [
+      'Big, high-authority brands often score worse on AI citation readiness than small ones.',
+      'AI citation does not score domain authority — only whether the current page is classifiable, extractable, attributable.',
+      'Scale multiplies the flaws that break citation: legacy templates, JS rendering, committee copy, defensive bot rules.',
+      'Small sites can out-cite giants by fixing one clean template; big sites must audit templates, not just pages.',
+      'Confirm a WAF is not blocking AI crawlers (free Robots Checker), then run a full audit.',
+    ],
+    faqItems: [
+      { question: 'Why would a big brand fail an AI visibility audit?', answer: 'AI citation scores whether the current page is classifiable, extractable, and attributable — not domain authority. Large sites often carry legacy templates, heavy JS rendering, committee copy, and crawler-blocking WAF rules that break those signals at scale.' },
+      { question: 'Can a small site really out-cite a big brand?', answer: 'Yes. Because authority is not a citation input, a small site with clean schema, answer-shaped content, and open crawl access can be cited where a high-authority site with none is skipped.' },
+      { question: 'What should a large site audit first?', answer: 'Templates, not just individual pages. A structural flaw in a shared template is replicated across thousands of pages, so a template-level fix is a footprint-level win.' },
+    ],
+    relatedPostSlugs: [
+      'ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
+      'organization-schema-the-minimum-viable-json-ld-for-ai-citation',
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones',
+    tier: 'free',
+    featured: false,
+  },
+
 ];
 

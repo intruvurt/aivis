@@ -6396,7 +6396,7 @@ Two rules of thumb: an explicit Allow: / for a named bot beats a wildcard block,
 
 ## This is technical SEO — and AiVIS analyzes it by default
 
-Crawler access, meta robots, canonical correctness, and HTTP headers are classic technical SEO. They are not a separate product at AiVIS Cite Ledger — they are scored by default inside every citation-readiness audit. Roughly 40% of the AiVIS score is traditional technical and on-page SEO (Technical Trust 15%, Meta Tags & Open Graph 15%, Heading Structure 10%). Citation readiness does not replace technical SEO. It contains it, then adds the AI-specific layer on top.
+Crawler access, meta robots, canonical correctness, and HTTP headers are classic technical SEO. They are not a separate product at AiVIS Cite Ledger — they are scored by default inside every citation-readiness audit. A large share of the AiVIS score is traditional technical and on-page SEO (Technical Trust, Meta Tags & Open Graph, Heading Structure). Citation readiness does not replace technical SEO. It contains it, then adds the AI-specific layer on top.
 
 Run the free Robots Checker, fix any blocked critical crawler, then run a full audit to see the other six dimensions.`,
     keyPoints: [
@@ -6404,7 +6404,7 @@ Run the free Robots Checker, fix any blocked critical crawler, then run a full a
       'AI-crawler blocks usually arrive by accident via plugins, CDN/WAF toggles, or copied templates.',
       'The free Robots Checker grades each crawler A–F separately and reads robots.txt, meta robots, and X-Robots-Tag.',
       'An explicit Allow: / for a named bot overrides a wildcard block.',
-      'Technical SEO (crawl access, meta, headers) is ~40% of the AiVIS citation score — analyzed by default, not a separate product.',
+      'Technical SEO (crawl access, meta, headers) is a large share of the AiVIS citation score — analyzed by default, not a separate product.',
     ],
     faqItems: [
       { question: 'Does blocking GPTBot affect my Google ranking?', answer: 'No. GPTBot is OpenAI\'s crawler. Blocking it does not change Googlebot\'s access or your Google rankings, but it does stop ChatGPT from crawling and citing you.' },
@@ -6535,9 +6535,9 @@ llms.txt is real and worth adding — just not the silver bullet it is marketed 
     },
     content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of seven dimensions. Same page, same evidence, same score — every time. Here is each dimension, its real weight, and what passing versus failing looks like.
 
-A point up front for anyone worried this replaces SEO: it does not. Three of the seven dimensions — Technical Trust, Meta Tags & Open Graph, and Heading Structure — are traditional technical and on-page SEO, and together they are about 40% of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
+A point up front for anyone worried this replaces SEO: it does not. Three of the seven dimensions — Technical Trust, Meta Tags & Open Graph, and Heading Structure — are traditional technical and on-page SEO, and together they make up a large share of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
 
-## 1. Schema & Structured Data — 20%
+## 1. Schema & Structured Data — the heaviest dimension
 
 The single heaviest dimension. AI systems use JSON-LD to classify what your entity is. Missing or malformed schema is the number-one reason a well-ranked page gets skipped.
 
@@ -6546,42 +6546,42 @@ The single heaviest dimension. AI systems use JSON-LD to classify what your enti
 
 One hard number from our citation tests: pages with FAQPage schema are cited 3.1x more often in direct-answer responses than identical content without it.
 
-## 2. Content Depth — 18%
+## 2. Content Depth
 
 AI extraction needs enough substance to classify a page as authoritative. Thin pages get filtered out before synthesis.
 
 - Pass: 300+ words of real body text, a self-contained direct-answer paragraph near the top, question-style headings.
 - Fail: Under 300 words, or marketing copy that never plainly answers the question.
 
-## 3. Technical Trust (Technical SEO) — 15%
+## 3. Technical Trust (Technical SEO)
 
 Classic technical SEO, scored by default. If a crawler cannot reliably reach and parse the page, citation readiness is zero before anything else is even checked.
 
 - Pass: HTTPS enforced, AI crawlers allowed in robots.txt, clean status codes, valid canonical.
 - Fail: Blocked critical crawler, noindex, or broken canonical. (Check crawler access free at aivis.biz/tools/robots-checker.)
 
-## 4. Meta Tags & Open Graph — 15%
+## 4. Meta Tags & Open Graph
 
 Also classic SEO. These signals shape how an AI identifies and attributes your source before it reads the body.
 
 - Pass: Accurate title, a real meta description, complete Open Graph tags, self-referencing canonical.
 - Fail: Missing or duplicated titles, no description, absent OG tags.
 
-## 5. AI Readability — 12%
+## 5. AI Readability
 
 The AI-specific layer: how machine-legible your content is beyond crawler access.
 
 - Pass: Clean semantic HTML, llms.txt present (a low-severity bonus), answer-shaped formatting.
 - Fail: Content locked behind client-side rendering with no server HTML, no semantic structure.
 
-## 6. Heading Structure — 10%
+## 6. Heading Structure
 
 On-page SEO that AI parses to map your content. Broken hierarchy means broken retrieval.
 
 - Pass: One H1, logical H2/H3 nesting that outlines the page.
 - Fail: Multiple H1s, skipped levels, or headings used purely for styling.
 
-## 7. Security & Trust — 10%
+## 7. Security & Trust
 
 Source-credibility signals citation engines weigh before deciding to quote you.
 
@@ -6590,19 +6590,19 @@ Source-credibility signals citation engines weigh before deciding to quote you.
 
 ## How the score comes together
 
-Each dimension grades A–F on its own evidence, then the weighted composite produces your 0–100 CITE LEDGER score. Because three dimensions (45% combined: Technical Trust, Meta & OG, Heading Structure) are traditional SEO, a strong technical site already has a head start — it just needs the schema, depth, and answer-shaping that the AI layer rewards.
+Each dimension grades A–F on its own evidence, then the weighted composite produces your 0–100 CITE LEDGER score. Because three of the seven dimensions (Technical Trust, Meta & OG, Heading Structure) are traditional SEO, a strong technical site already has a head start — it just needs the schema, depth, and answer-shaping that the AI layer rewards.
 
 Every finding links to a traceable evidence ID you can open and verify, then re-check after a fix. Run a free audit to see all seven dimensions on your own pages, and start with the free Robots Checker to clear Technical Trust first.`,
     keyPoints: [
       'The CITE LEDGER score is a deterministic weighted composite of seven dimensions — same evidence, same score.',
-      'Schema & Structured Data is the heaviest single dimension at 20%.',
-      'Three dimensions — Technical Trust 15%, Meta & OG 15%, Heading Structure 10% — are traditional technical/on-page SEO, ~40% of the score, analyzed by default.',
+      'Schema & Structured Data is the heaviest single dimension.',
+      'Three dimensions — Technical Trust, Meta & OG, Heading Structure — are traditional technical/on-page SEO, a large share of the score, analyzed by default.',
       'FAQPage schema pages are cited 3.1x more often in direct-answer responses.',
       'Every finding links to a traceable evidence ID you can verify and re-check after a fix.',
     ],
     faqItems: [
-      { question: 'Does AiVIS replace traditional SEO?', answer: 'No. About 40% of the citation-readiness score is traditional technical and on-page SEO (Technical Trust, Meta & Open Graph, Heading Structure), analyzed by default. AiVIS adds the AI-specific layer on top of SEO, not instead of it.' },
-      { question: 'Which dimension matters most for AI citations?', answer: 'Schema & Structured Data, weighted at 20%. AI systems rely on JSON-LD to classify your entity, and missing or mismatched schema is the most common reason a ranked page is skipped.' },
+      { question: 'Does AiVIS replace traditional SEO?', answer: 'No. A large share of the citation-readiness score is traditional technical and on-page SEO (Technical Trust, Meta & Open Graph, Heading Structure), analyzed by default. AiVIS adds the AI-specific layer on top of SEO, not instead of it.' },
+      { question: 'Which dimension matters most for AI citations?', answer: 'Schema & Structured Data, the heaviest dimension. AI systems rely on JSON-LD to classify your entity, and missing or mismatched schema is the most common reason a ranked page is skipped.' },
       { question: 'Is the score subjective?', answer: 'No. It is deterministic — the same page and evidence always produce the same score, and every finding is tied to a traceable evidence ID you can open and verify.' },
     ],
     relatedPostSlugs: [
@@ -6663,7 +6663,7 @@ It also means a brand-new site with great schema and answer-shaped content can o
 
 ## The part of SEO that still matters — a lot
 
-This is not "SEO is dead." Three of the seven citation dimensions are traditional technical and on-page SEO — Technical Trust, Meta & Open Graph, and Heading Structure — about 40% of the score. Crawlability, valid canonicals, clean headings, and honest meta tags are prerequisites for citation, not relics. AiVIS analyzes all of that by default. The shift is not "replace SEO." It is "SEO gets you reachable and parseable; the AI layer gets you quotable."
+This is not "SEO is dead." Three of the seven citation dimensions are traditional technical and on-page SEO — Technical Trust, Meta & Open Graph, and Heading Structure — a large share of the score. Crawlability, valid canonicals, clean headings, and honest meta tags are prerequisites for citation, not relics. AiVIS analyzes all of that by default. The shift is not "replace SEO." It is "SEO gets you reachable and parseable; the AI layer gets you quotable."
 
 ## What to do about it
 
@@ -6677,13 +6677,13 @@ Ranking and citation are two different races. You can win the first and not even
       'Ranking rewards popularity (domain authority, backlinks); citation rewards quotability (schema, extractable answers, entity identity).',
       'The AiVIS scoring engine uses none of domain authority, backlinks, or keyword density — by design.',
       'A new site with strong schema and answer-shaped content can out-cite a 20-year-old domain with none.',
-      'SEO is not dead: ~40% of the citation score is traditional technical/on-page SEO, analyzed by default.',
+      'SEO is not dead: a large share of the citation score is traditional technical/on-page SEO, analyzed by default.',
       'Reachable + parseable (SEO) is the prerequisite; quotable (AI layer) is the differentiator.',
     ],
     faqItems: [
       { question: 'If I rank #1, why am I not in AI answers?', answer: 'Ranking measures popularity and relevance for sending a user to a page. AI citation measures whether a model can extract and attribute a verifiable claim. A popular page with no schema, no entity identity, or no self-contained answer paragraph fails the second test.' },
       { question: 'Does AiVIS use domain authority?', answer: 'No. The scoring engine deliberately excludes domain authority, backlinks, and keyword density. It scores schema, content depth, technical SEO, meta/OG, AI readability, heading structure, and security/trust.' },
-      { question: 'Is traditional SEO still worth doing?', answer: 'Yes. About 40% of the citation-readiness score is traditional technical and on-page SEO. Crawlability and clean structure are prerequisites for being cited at all.' },
+      { question: 'Is traditional SEO still worth doing?', answer: 'Yes. A large share of the citation-readiness score is traditional technical and on-page SEO. Crawlability and clean structure are prerequisites for being cited at all.' },
     ],
     relatedPostSlugs: [
       'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
@@ -6753,7 +6753,7 @@ So: write the real answer on the page, then copy it into the schema. Not the oth
 
 ## How to verify it landed
 
-Two free, no-account checks at aivis.biz: the Schema Validator confirms the JSON-LD parses and the type is correct, and a full citation-readiness audit shows FAQPage schema scored under the Schema & Structured Data dimension (the heaviest at 20%). After you add it, re-run the audit and watch that dimension move.
+Two free, no-account checks at aivis.biz: the Schema Validator confirms the JSON-LD parses and the type is correct, and a full citation-readiness audit shows FAQPage schema scored under the Schema & Structured Data dimension (the heaviest one). After you add it, re-run the audit and watch that dimension move.
 
 FAQPage is the rare case where ten minutes of correct markup measurably changes whether AI quotes you. Do it on your highest-intent pages first.`,
     keyPoints: [
@@ -6761,7 +6761,7 @@ FAQPage is the rare case where ten minutes of correct markup measurably changes 
       'AI assembles direct answers from verified Q&A pairs — FAQPage hands it those pre-structured.',
       'The schema answer text must match the visible page answer verbatim, or it reduces trust instead of helping.',
       'Write the answer on the page first, then copy it into the schema — never schema-only answers.',
-      'Verify free with the Schema Validator and a full audit; FAQPage scores under the 20%-weighted Schema dimension.',
+      'Verify free with the Schema Validator and a full audit; FAQPage scores under the heaviest (Schema) dimension.',
     ],
     faqItems: [
       { question: 'How much does FAQPage schema help AI citation?', answer: 'In AiVIS Cite Ledger citation tests, pages with FAQPage schema are cited 3.1x more often in direct-answer responses than identical content without it.' },
@@ -6848,7 +6848,7 @@ Schema alone is not enough if there is nowhere to extract context. Sites without
 
 ## Verify it
 
-Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it parses, then a full audit to see Organization schema and sameAs scored under Schema & Structured Data — the heaviest dimension at 20%. This is usually the single fastest way to move a stuck score.`,
+Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it parses, then a full audit to see Organization schema and sameAs scored under Schema & Structured Data — the heaviest dimension. This is usually the single fastest way to move a stuck score.`,
     keyPoints: [
       'Pages without Organization schema have 60–80% lower AI citation probability — anonymous content is unquotable.',
       'sameAs is the real unlock: it resolves your entity across AI training data.',
@@ -6927,13 +6927,13 @@ SoftwareApplication is the entry ticket. To actually get cited once you are in t
 
 ## Verify
 
-Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Structured Data (20% weight, the heaviest dimension), and the audit will flag it explicitly if it is missing. Add it, re-run, and watch the dimension move — then check whether you start showing up when you ask an AI about your own category.`,
+Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Structured Data (the heaviest dimension), and the audit will flag it explicitly if it is missing. Add it, re-run, and watch the dimension move — then check whether you start showing up when you ask an AI about your own category.`,
     keyPoints: [
       '73% of failed SaaS citation tests are missing SoftwareApplication schema.',
       'AI builds "what tools for X?" lists by scanning for SoftwareApplication JSON-LD, not by ranking.',
       'Use an accurate applicationCategory; the wrong one surfaces you for the wrong queries.',
       'Stack Organization schema + a direct-answer paragraph (5x) + FAQPage (3.1x) once you are a candidate.',
-      'SoftwareApplication is scored under the 20%-weighted Schema dimension and flagged when missing.',
+      'SoftwareApplication is scored under the heaviest (Schema) dimension and flagged when missing.',
     ],
     faqItems: [
       { question: 'Why does AI skip my SaaS even though it ranks well?', answer: 'AI tool-recommendation answers are built from SoftwareApplication schema, not search rankings. Without that JSON-LD, the model cannot classify you as a software product and excludes you from the list. 73% of failed SaaS citation tests miss this schema.' },
@@ -7160,13 +7160,13 @@ Answer-shaped content works best when the machine can also parse the page: quest
 
 ## Verify
 
-Run a free audit at aivis.biz. A page that fails will be flagged for thin or non-answer content under the Content Depth dimension (18% weight). Rewrite the top paragraph into a Direct Answer Block, re-run, and watch the dimension move. This is usually the single highest-leverage edit a content team can make.`,
+Run a free audit at aivis.biz. A page that fails will be flagged for thin or non-answer content under the Content Depth dimension (a primary-weight signal). Rewrite the top paragraph into a Direct Answer Block, re-run, and watch the dimension move. This is usually the single highest-leverage edit a content team can make.`,
     keyPoints: [
       'AI scans for a self-contained, liftable answer — not your whole page.',
       'Add a Direct Answer Block: 40–120 words, starts with the entity name, states function, ends with the benefit, within the first 300 words.',
       'Pages with a direct-answer paragraph are cited 5x more often in zero-click positions.',
       'Use question-style H2s, an FAQPage block (3.1x), and a TL;DR to reinforce extraction.',
-      'Failing pages are flagged under the Content Depth dimension (18% weight) in a free audit.',
+      'Failing pages are flagged under the Content Depth dimension in a free audit.',
     ],
     faqItems: [
       { question: 'What is answer-shaped content?', answer: 'Content structured so an AI can lift a self-contained answer and attribute it — typically a 40–120 word Direct Answer Block near the top that starts with the entity name, states what it does, and ends with the benefit.' },

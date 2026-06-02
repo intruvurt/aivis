@@ -40,7 +40,7 @@ const DIMS = [
   {
     color: '#06b6d4',
     icon: '🗂️',
-    wt: '20% weight',
+    wt: 'Primary weight',
     name: 'Schema & Structured Data',
     desc: 'JSON-LD coverage, schema type accuracy, and entity linkage. The most commonly broken signal — and the one with the highest citation impact. Missing or malformed schema is reason number one AI skips your page.',
     bar: 100,
@@ -48,7 +48,7 @@ const DIMS = [
   {
     color: '#10b981',
     icon: '📝',
-    wt: '18% weight',
+    wt: 'Primary weight',
     name: 'Content Depth',
     desc: 'Word count, topical coverage, answer density, and cite-worthiness signals. AI models synthesize from pages that genuinely answer questions — not pages that gesture at them in 200 words.',
     bar: 90,
@@ -56,7 +56,7 @@ const DIMS = [
   {
     color: '#f59e0b',
     icon: '🔒',
-    wt: '15% weight',
+    wt: 'High weight',
     name: 'Technical Trust',
     desc: "HTTPS enforcement, crawlability, robots.txt integrity, and speed signals. If a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.",
     bar: 75,
@@ -64,7 +64,7 @@ const DIMS = [
   {
     color: '#3b82f6',
     icon: '🏷️',
-    wt: '15% weight',
+    wt: 'High weight',
     name: 'Meta Tags & Open Graph',
     desc: 'Title accuracy, description quality, OG completeness, and canonical correctness. These signals shape how AI models identify and attribute a source before they ever read the body of your page.',
     bar: 75,
@@ -72,7 +72,7 @@ const DIMS = [
   {
     color: '#8b5cf6',
     icon: '🤖',
-    wt: '12% weight',
+    wt: 'Core weight',
     name: 'AI Readability',
     desc: "llms.txt presence, machine-readable formatting, semantic clarity, and extraction surface. The emerging standard for declaring how AI systems should access your content — most sites don't have it.",
     bar: 60,
@@ -80,7 +80,7 @@ const DIMS = [
   {
     color: '#f43f5e',
     icon: '📐',
-    wt: '10% weight',
+    wt: 'Supporting weight',
     name: 'Heading Structure',
     desc: 'H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity. AI models parse headings to map your content — broken hierarchy means broken retrieval, full stop.',
     bar: 50,
@@ -88,7 +88,7 @@ const DIMS = [
   {
     color: '#14b8a6',
     icon: '🛡️',
-    wt: '10% weight',
+    wt: 'Supporting weight',
     name: 'Security & Trust Signals',
     desc: 'Security headers, DNSSEC, and entity verification signals. Citation engines weight source credibility — these are the background checks they run before deciding whether to cite you at all.',
     bar: 50,

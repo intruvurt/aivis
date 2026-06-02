@@ -69,6 +69,18 @@ function stripeTimestamp(value: any): string | null {
   return typeof value === 'number' && Number.isFinite(value) ? new Date(value * 1000).toISOString() : null;
 }
 
+function logStripeError(label: string, error: any, context: Record<string, unknown> = {}): void {
+  console.error(label, {
+    ...context,
+    message: error?.message || String(error),
+    type: error?.type ?? error?.raw?.type ?? null,
+    code: error?.code ?? error?.raw?.code ?? null,
+    requestId: error?.requestId ?? error?.raw?.requestId ?? null,
+    payment_intent: error?.payment_intent ?? error?.raw?.payment_intent ?? null,
+    declineCode: error?.decline_code ?? error?.raw?.decline_code ?? null,
+  });
+}
+
 function firstSubscriptionPriceId(subscription: any): string | null {
   return String(subscription?.items?.data?.[0]?.price?.id || '').trim() || null;
 }
@@ -486,14 +498,7 @@ export const createStripeCheckout = async (req: Request, res: Response) => {
       });
     }
 
-    console.error('Stripe checkout error:', {
-      message: error?.message || String(error),
-      type: error?.type ?? null,
-      code: error?.code ?? null,
-      requestId: error?.requestId ?? error?.raw?.requestId ?? null,
-      paymentIntent: error?.payment_intent ?? error?.raw?.payment_intent ?? null,
-      declineCode: error?.decline_code ?? error?.raw?.decline_code ?? null,
-    });
+    logStripeError('Stripe checkout error:', error, { checkoutType: 'subscription_or_scorefix' });
     res.status(500).json({
       success: false,
       error: 'Failed to create checkout session',
@@ -674,7 +679,7 @@ export const createScanPackCheckout = async (req: Request, res: Response) => {
 
     return res.json({ success: true, data: session.url, sessionId: session.id, pack: { key: pack.key, scans: pack.scans } });
   } catch (error: any) {
-    console.error('Stripe scan pack checkout error:', error);
+    logStripeError('Stripe scan pack checkout error:', error, { checkoutType: 'scan_pack' });
     return res.status(500).json({
       success: false,
       error: 'Failed to create scan pack checkout session',
@@ -770,7 +775,7 @@ export const createAgentSuiteCheckout = async (req: Request, res: Response) => {
       },
     });
   } catch (error: any) {
-    console.error('Stripe external agent plan checkout error:', error);
+    logStripeError('Stripe external agent plan checkout error:', error, { checkoutType: 'agent_suite' });
     return res.status(500).json({
       success: false,
       error: 'Failed to create external agent plan checkout session',

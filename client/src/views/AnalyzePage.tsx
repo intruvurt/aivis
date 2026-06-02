@@ -2590,7 +2590,7 @@ function _LegacyRender_UNUSED(props: {
                     }}
                     className={[
                       'w-full rounded-2xl border border-[color:var(--border)]',
-                      'bg-[var(--bg-elevated)] px-4 py-4 pr-20',
+                      'bg-[var(--bg-elevated)] px-4 py-4 pr-32',
                       'text-sm text-white placeholder-[#a6a1ad]',
                       'transition-all outline-none',
                       'focus:border-[#c8a96e]/40 focus:ring-2 focus:ring-[#c8a96e]/10',
@@ -2621,11 +2621,12 @@ function _LegacyRender_UNUSED(props: {
                         }
                       }}
                       disabled={loading}
-                      className="rounded-lg p-1.5 text-[color:var(--text-muted)] transition hover:bg-[color:var(--bg-panel)] hover:text-[color:var(--text-dim)] disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-[color:var(--text-muted)] transition hover:bg-[color:var(--bg-panel)] hover:text-[color:var(--text-dim)] disabled:opacity-40"
                       title="Paste from clipboard"
-                      aria-label="Paste from clipboard"
+                      aria-label="Paste URL from clipboard"
                     >
                       <ClipboardPaste className="h-4 w-4" />
+                      <span>Paste</span>
                     </button>
                   </div>
                 </div>

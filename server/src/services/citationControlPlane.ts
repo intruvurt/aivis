@@ -310,7 +310,8 @@ export async function getDomainState(
       currentJobId: r.current_job_id ?? null,
       updatedAt: r.updated_at?.toISOString?.() ?? r.updated_at,
     };
-  } catch {
+  } catch (err: unknown) {
+    console.error('[CCPR] getDomainState failed', { domainId, userId, error: (err as Error).message });
     return null;
   }
 }
@@ -436,7 +437,8 @@ export async function detectCitationDrop(
       return true;
     }
     return false;
-  } catch {
+  } catch (err: unknown) {
+    console.error('[CCPR] detectCitationDrop failed', { domainId, userId, error: (err as Error).message });
     return false;
   }
 }
@@ -673,7 +675,8 @@ export async function getRecentCCPREvents(
       ts: r.created_at?.toISOString?.() ?? r.created_at,
       payload: typeof r.payload === 'object' ? r.payload : {},
     }));
-  } catch {
+  } catch (err: unknown) {
+    console.error('[CCPR] getRecentCCPREvents failed', { domainId, userId, error: (err as Error).message });
     return [];
   }
 }
@@ -706,7 +709,8 @@ export async function getAllDomainStatesForUser(
       currentJobId: r.current_job_id ?? null,
       updatedAt: r.updated_at?.toISOString?.() ?? r.updated_at,
     }));
-  } catch {
+  } catch (err: unknown) {
+    console.error('[CCPR] getAllDomainStatesForUser failed', { userId, error: (err as Error).message });
     return [];
   }
 }

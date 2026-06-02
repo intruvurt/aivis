@@ -14,7 +14,7 @@ declare global {
 
 import express from "express";
 import path from "path";
-import { existsSync, readFileSync } from "fs";
+import { existsSync } from "fs";
 import { readFile } from "fs/promises";
 import { resolve as dnsResolve, lookup as dnsLookup } from "dns/promises";
 import * as cheerio from "cheerio";
@@ -22102,7 +22102,7 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     };
 
     const esc = escapeHtmlInline;
-    let html = readFileSync(path.join(clientDist, "index.html"), "utf8");
+    let html = await readFile(path.join(clientDist, "index.html"), "utf8");
     html = html
       .replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)
       .replace(/<link rel="canonical"[^>]*>/i, `<link rel="canonical" href="${esc(canonical)}" />`)

@@ -1,21 +1,39 @@
 /**
  * Staging Webhook Routes
- * 
+ *
  * Safe test endpoint for validating Stripe webhook idempotency without
- * hitting production Stripe directly. Skips signature verification and
- * accepts unsigned test events for replay validation.
- * 
- * PRODUCTION: These routes MUST be disabled. Set WEBHOOK_STAGING_ENABLED=false
- * or delete this entire route file in production.
+ * hitting production Stripe directly. Generates a real HMAC-signed
+ * Stripe-compatible header so the production webhook handler verifies
+ * the event normally — no signature bypass, no env mutation per request.
+ *
+ * PRODUCTION: These routes are NEVER mounted when NODE_ENV=production
+ * (enforced by the dynamic import guard in paymentRoutes.ts).
  */
 
+import { createHmac } from 'crypto';
 import { Router, Request, Response } from 'express';
 import { handleStripeWebhook } from '../controllers/paymentController.js';
-import type { CanonicalTier } from '../../../shared/types.js';
 
 const router = Router();
 
 const STAGING_ENABLED = process.env.WEBHOOK_STAGING_ENABLED === 'true';
+
+// Capture (or establish) the signing secret once at module load — never per-request.
+// Mutating process.env inside a request handler is a race condition: a concurrent
+// real webhook could read the overwritten secret mid-flight.
+const STAGING_FALLBACK_SECRET = 'whsec_staging_local_test_never_use_in_production';
+if (!process.env.STRIPE_WEBHOOK_SECRET) {
+  process.env.STRIPE_WEBHOOK_SECRET = STAGING_FALLBACK_SECRET;
+}
+const _stagingSigningSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+function buildStripeSignatureHeader(rawBody: string): string {
+  const ts = Math.floor(Date.now() / 1000);
+  const sig = createHmac('sha256', _stagingSigningSecret)
+    .update(`${ts}.${rawBody}`)
+    .digest('hex');
+  return `t=${ts},v1=${sig}`;
+}
 
 /**
  * POST /api/payment/webhook/staging/replay
@@ -56,23 +74,19 @@ router.post('/replay', (req: Request, res: Response) => {
     `[Staging Webhook] Replay test for event ${event.id} (type=${event.type})`
   );
 
-  // Inject raw body (mimic production middleware behavior)
-  (req as any).rawBody = Buffer.from(JSON.stringify(event)).toString('utf8');
+  // Inject raw body as Buffer (mirrors the express.raw() middleware used on the
+  // production webhook route so stripe.webhooks.constructEvent gets a Buffer).
+  const rawBody = JSON.stringify(event);
+  (req as any).rawBody = Buffer.from(rawBody);
+  req.body = (req as any).rawBody;
 
-  // Inject fake signature header to bypass signature check in handleStripeWebhook
-  (req.headers as any)['stripe-signature'] = 'staging-bypass-test';
-
-  // Temporarily override STRIPE_WEBHOOK_SECRET to allow bypass
-  const originalSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  process.env.STRIPE_WEBHOOK_SECRET = 'staging-test-secret';
+  // Generate a real HMAC-signed Stripe signature header — no env mutation.
+  (req.headers as any)['stripe-signature'] = buildStripeSignatureHeader(rawBody);
 
   // Call the real webhook handler
   handleStripeWebhook(req, res).catch((err: any) => {
     console.error('[Staging Webhook] Handler error:', err?.message);
     res.status(500).json({ error: 'Handler failed', message: err?.message });
-  }).finally(() => {
-    // Restore original secret
-    process.env.STRIPE_WEBHOOK_SECRET = originalSecret;
   });
 });
 

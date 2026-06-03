@@ -21893,6 +21893,12 @@ if (existsSync(clientDist)) {
       immutable: true,
       redirect: false,
     }),
+    // If a hashed asset isn't on disk (stale deploy gap), return 404 rather than
+    // falling through to the SPA catch-all which would serve index.html with
+    // Content-Type: text/html — causing a fatal MIME type mismatch for ES modules.
+    (_req: Request, res: Response) => {
+      res.status(404).json({ error: "Asset not found — redeploy may be in progress" });
+    },
   );
   app.use(
     express.static(clientDist, {

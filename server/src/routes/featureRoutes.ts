@@ -348,7 +348,12 @@ router.get('/status', async (req: Request, res: Response) => {
       ((brandingFields.length - brandingMissing.length) / brandingFields.length) * 100
     );
     const brandingConfigured = Boolean(brandingResult?.company_name && (brandingResult?.logo_url || brandingResult?.logo_base64));
-    const unreadNotifications = await getUnreadNotificationCount(req.user!.id);
+    // Guarded: this was the only bare await without .catch() — a DB hiccup here
+    // was causing the entire /status handler to throw a 500.
+    const unreadNotifications = await getUnreadNotificationCount(req.user!.id).catch((err) => {
+      console.warn('[features/status] getUnreadNotificationCount failed (returning 0):', err?.message ?? err);
+      return 0;
+    });
 
     const usedThisMonth = Math.max(0, Number(usageResult?.rows?.[0]?.total_requests || 0));
     const remainingThisMonth = Math.max(0, monthlyLimit - usedThisMonth);
@@ -450,6 +455,7 @@ router.get('/status', async (req: Request, res: Response) => {
     if (userId) writeCache(featureStatusCache, userId, responsePayload);
     res.json(responsePayload);
   } catch (err: any) {
+    console.error('[features/status] Unhandled error — returning 500:', err?.message ?? err, err?.stack);
     internalServerError(res, 'Failed to load feature status');
   }
 });

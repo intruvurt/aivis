@@ -2951,9 +2951,9 @@ export default function ReverseEngineerPage() {
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
-    title: 'Reverse Engineer',
+    title: 'See How AI Builds Its Answers',
     description:
-      'Deconstruct how AI models build answers. Decompile, blueprint, diff, and simulate tools for AI content engineering.',
+      'Take apart how AI models assemble an answer , which sources they pull, how they structure it, and where your content fits, so you can shape what they say.',
     path: '/reverse-engineer',
     structuredData: [
       buildWebPageSchema({

@@ -73,9 +73,9 @@ export default function VisibilityIntelligencePage() {
   const hasAccess = meetsMinimumTier(userTier, 'alignment');
 
   usePageMeta({
-    title: 'Visibility Intelligence',
+    title: 'How AI Sees You Right Now , Live View',
     description:
-      'Visibility Intelligence shows your AI visibility state, model interpretation, active remediation activity, and projected citation impact.',
+      'A live read on how AI understands your business right now , what models get right, what they miss, what is being fixed, and the citation impact to expect.',
     path: '/analytics',
     structuredData: [
       buildWebPageSchema({

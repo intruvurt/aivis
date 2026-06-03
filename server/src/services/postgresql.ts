@@ -227,8 +227,8 @@ export function getPool(): Pool {
       // If URL parsing fails, use as-is
     }
 
-    const poolMin = Number.parseInt(process.env.DB_POOL_MIN || "8", 10);
-    const poolMax = Number.parseInt(process.env.DB_POOL_MAX || "30", 10);
+    const poolMin = Number.parseInt(process.env.DB_POOL_MIN || "2", 10);  // was 8 — low min avoids thundering-herd on restart
+    const poolMax = Number.parseInt(process.env.DB_POOL_MAX || "20", 10); // was 30 — Supabase free/pro cap is 60; leave headroom
     const poolIdleTimeoutMillis = Number.parseInt(process.env.DB_POOL_IDLE_TIMEOUT_MS || "45000", 10);
     const poolConnectionTimeoutMillis = Number.parseInt(process.env.DB_POOL_CONNECTION_TIMEOUT_MS || "8000", 10);
 

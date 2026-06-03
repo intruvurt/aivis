@@ -14,7 +14,7 @@
  */
 
 import crypto from 'crypto';
-import { getPool, executeTransaction } from './postgresql.js';
+import { getPool, executeTransaction, isDatabaseAvailable } from './postgresql.js';
 import { consumePackCredits } from './scanPackCredits.js';
 import { appendCreditLedgerEvent, getCreditLedgerBalance } from './creditLedger.js';
 import {
@@ -1490,6 +1490,8 @@ export function startAutoScoreFixWorkerLoop(): void {
 
   const tick = async () => {
     if (workerRunning) return;
+    // Skip silently while DB is unavailable — avoids flooding logs every 15 s.
+    if (!isDatabaseAvailable()) return;
     workerRunning = true;
     try {
       while (true) {
@@ -1649,6 +1651,8 @@ export function startAutoScoreFixPostMergeLoop(
 
   const tick = async () => {
     if (postMergeLoopRunning) return;
+    // Skip silently while DB is unavailable — avoids flooding logs every 60 s.
+    if (!isDatabaseAvailable()) return;
     postMergeLoopRunning = true;
     const pool = getPool();
 

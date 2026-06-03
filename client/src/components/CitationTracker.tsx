@@ -2269,7 +2269,7 @@ export default function CitationTracker({
                   the gap.
                 </p>
                 <a
-                  href="/scorefix"
+                  href="/score-fix"
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-white/28 to-white/14 text-white text-xs font-medium"
                 >
                   <TrendingUp className="w-3.5 h-3.5" />

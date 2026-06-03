@@ -697,7 +697,7 @@ export default function BillingPage() {
               +{referralCreditsEarnedTotal} earned
             </p>
             <Link
-              to="/referrals"
+              to="/app/referrals"
               className="text-xs text-violet-100/80 hover:text-white transition-colors"
             >
               Open Referral Hub

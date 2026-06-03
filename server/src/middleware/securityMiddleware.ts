@@ -176,6 +176,92 @@ function injectNonce(html: string, nonce: string) {
   return html.replace(/<script(\s|>)/gi, `<script nonce="${nonce}"$1`);
 }
 
+// ── Server-side JSON-LD for marketing pages ───────────────────
+// React injects JSON-LD via react-helmet-async (client-side only).
+// AI crawlers and bots receive the bare SPA shell and therefore see
+// no structured data. This map supplies canonical JSON-LD for the
+// pages most likely to be crawled for citation and knowledge graph
+// extraction. Keyed by normalised pathname (leading slash stripped).
+
+const BASE_URL = "https://aivis.biz";
+const ORG_ID = `${BASE_URL}/#organization`;
+const SOFT_ID = `${BASE_URL}/#software-application`;
+
+const _orgBlock = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": ORG_ID,
+  "name": "AiVIS Cite Ledger",
+  "url": BASE_URL,
+  "logo": `${BASE_URL}/logo.png`,
+  "description": "AI citation readiness auditing platform that measures how answer engines interpret, trust, and cite a website, returning a 0-100 CITE LEDGER score with BRAG evidence-linked findings.",
+  "sameAs": [
+    BASE_URL,
+    "https://twitter.com/aivis_biz",
+    "https://linkedin.com/company/aivis-cite-ledger",
+    "https://github.com/dobleduche",
+    "https://www.tiktok.com/@aivis_citeledger",
+    "https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit",
+    "https://dev.to/aivisbiz",
+    "https://www.indiehackers.com/AiVIS_biz",
+  ],
+};
+
+const _softBlock = {
+  "@context": "https://schema.org",
+  "@type": ["SoftwareApplication", "WebApplication"],
+  "@id": SOFT_ID,
+  "name": "AiVIS Cite Ledger",
+  "url": BASE_URL,
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "Evidence-backed AI citation readiness audit. Measures schema, content depth, technical trust, meta tags, AI readability, heading structure, and security across seven weighted dimensions.",
+  "publisher": { "@id": ORG_ID },
+  "offers": {
+    "@type": "AggregateOffer",
+    "lowPrice": "0",
+    "highPrice": "999",
+    "priceCurrency": "USD",
+    "offerCount": "5",
+  },
+};
+
+const MARKETING_PAGE_SCHEMA: Record<string, object[]> = {
+  "": [_orgBlock, _softBlock],
+  "methodology": [
+    _orgBlock,
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "name": "AiVIS Cite Ledger Scoring Methodology",
+      "url": `${BASE_URL}/methodology`,
+      "description": "Seven-dimension weighted scoring framework used by AiVIS Cite Ledger to measure AI citation readiness. Dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), Security & Trust (10%).",
+      "publisher": { "@id": ORG_ID },
+      "about": { "@id": SOFT_ID },
+    },
+  ],
+  "about-aivis": [_orgBlock, _softBlock],
+  "pricing": [_orgBlock, _softBlock],
+  "scan": [_orgBlock],
+};
+
+function isBotRequest(req?: Request): boolean {
+  if (!req) return false;
+  return /bot|crawler|spider|gptbot|chatgpt-user|claudebot|ccbot|perplexity|googlebot|bingbot/i.test(
+    String(req.get("user-agent") || ""),
+  );
+}
+
+function injectMarketingJsonLd(html: string, reqPath: string): string {
+  const key = reqPath.replace(/^\/+/, "").replace(/\/+$/, "").split("?")[0];
+  const schemas = MARKETING_PAGE_SCHEMA[key];
+  if (!schemas?.length) return html;
+  const blocks = schemas
+    .map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
+    .join("\n  ");
+  return html.replace("</head>", `  ${blocks}\n</head>`);
+}
+
 export async function sendHtmlWithNonce(
   res: Response,
   htmlPath: string,
@@ -185,6 +271,12 @@ export async function sendHtmlWithNonce(
   let html = await readFile(htmlPath, "utf-8");
 
   html = injectNonce(html, nonce);
+
+  // Inject canonical JSON-LD for bots on marketing pages so structured
+  // data is visible without JavaScript execution.
+  if (isBotRequest(req)) {
+    html = injectMarketingJsonLd(html, req?.path ?? "");
+  }
 
   if (requestWantsAIDensity(req)) {
     html = sanitizeAI(html);

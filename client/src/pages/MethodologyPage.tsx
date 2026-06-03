@@ -587,9 +587,10 @@ export default function MethodologyPage() {
 
   const calibrationAuditCountText =
     typeof publicBenchmarks?.total_audits === 'number' &&
-    Number.isFinite(publicBenchmarks.total_audits)
-      ? `${publicBenchmarks.total_audits.toLocaleString()} audits`
-      : 'currently available public audit volume (temporarily unavailable)';
+    Number.isFinite(publicBenchmarks.total_audits) &&
+    publicBenchmarks.total_audits > 0
+      ? `${publicBenchmarks.total_audits.toLocaleString()} platform audits`
+      : 'platform audit data (live count loads when available)';
 
   usePageMeta({
     title: copy.pageTitle,

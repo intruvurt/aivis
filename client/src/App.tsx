@@ -110,6 +110,9 @@ const AiVisibilityPlatformBenchmark2026Page = React.lazy(
 const OriginalResearchCitationPatterns2026Page = React.lazy(
   () => import('./pages/OriginalResearchCitationPatterns2026Page')
 );
+const AnswersIndexPage = React.lazy(() => import('./pages/AnswersIndexPage'));
+const AnswerLandingPage = React.lazy(() => import('./pages/AnswerLandingPage'));
+const SampleReportsGalleryPage = React.lazy(() => import('./pages/SampleReportsGalleryPage'));
 const GlossaryPage = React.lazy(() => import('./pages/GlossaryPage'));
 const AiVisibilityBenchmark = React.lazy(() => import('./pages/AiVisibilityBenchmark'));
 const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage'));
@@ -710,6 +713,9 @@ export default function App() {
               path="/research/ai-citation-patterns-2026"
               element={<OriginalResearchCitationPatterns2026Page />}
             />
+            <Route path="/answers" element={<AnswersIndexPage />} />
+            <Route path="/answers/:slug" element={<AnswerLandingPage />} />
+            <Route path="/sample-reports" element={<SampleReportsGalleryPage />} />
             <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/integrations" element={<IntegrationsHubPage />} />
             <Route path="/system-status-pipeline" element={<SystemStatusPipelinePage />} />

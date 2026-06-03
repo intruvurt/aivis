@@ -240,6 +240,27 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
   const [emailSent, setEmailSent] = useState(false);
   const [emailSending, setEmailSending] = useState(false);
   const [emailErr, setEmailErr] = useState('');
+  // Real platform median for the competitor-comparison upgrade hook
+  const [platformMedian, setPlatformMedian] = useState<number | null>(null);
+  const [share70Plus, setShare70Plus] = useState<number | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await fetch(`${base}/api/public/benchmarks`);
+        const data = await res.json().catch(() => ({}));
+        const b = data?.benchmarks;
+        if (mounted && b) {
+          setPlatformMedian(typeof b.median_score === 'number' ? b.median_score : null);
+          const total = Number(b.total_audits) || 0;
+          const top = Number(b.distribution?.['70+']) || 0;
+          if (total > 0) setShare70Plus(Math.round((top / total) * 100));
+        }
+      } catch { /* graceful — hook just hides */ }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   // Score-contextual headline
   const headline =
@@ -329,6 +350,49 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Competitor comparison upgrade hook — real platform median vs your score */}
+      {platformMedian !== null && (
+        <div className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
+          <p className="flex items-center gap-2 text-sm font-semibold text-white/80 mb-3">
+            <TrendingUp className="h-4 w-4 text-cyan-400" /> How you compare
+          </p>
+          {/* Your score vs platform median bars */}
+          <div className="space-y-3">
+            <div>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="text-white/60">Your site</span>
+                <span className="font-mono tabular-nums" style={{ color: headlineColor }}>{score}/100</span>
+              </div>
+              <div className="h-2 rounded-full bg-white/8 overflow-hidden">
+                <div className="h-full rounded-full" style={{ width: `${score}%`, backgroundColor: headlineColor }} />
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="text-white/60">Platform median</span>
+                <span className="font-mono tabular-nums text-white/50">{platformMedian}/100</span>
+              </div>
+              <div className="h-2 rounded-full bg-white/8 overflow-hidden">
+                <div className="h-full rounded-full bg-white/30" style={{ width: `${platformMedian}%` }} />
+              </div>
+            </div>
+          </div>
+          <p className="mt-3 text-sm text-white/65">
+            {score >= platformMedian
+              ? `You're above the median of audited sites${share70Plus !== null ? `, but only ${share70Plus}% reach the citation-ready 70+ band` : ''}.`
+              : `You're below the median${score < platformMedian ? ` by ${platformMedian - score} points` : ''}. Competitors scoring higher are more likely to be cited on shared queries.`}
+          </p>
+          {/* Locked competitor analysis teaser */}
+          <Link
+            to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/competitors')}`}
+            className="mt-3 flex items-center justify-between rounded-lg border border-cyan-400/25 bg-cyan-400/[0.06] px-4 py-3 text-sm transition-colors hover:border-cyan-400/45"
+          >
+            <span className="text-cyan-200/90">See which specific competitors out-score you on your queries</span>
+            <ArrowRight className="h-4 w-4 text-cyan-300 shrink-0" />
+          </Link>
         </div>
       )}
 

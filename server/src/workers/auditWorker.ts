@@ -1979,16 +1979,31 @@ async function runSingleJob() {
         });
       }
 
-      // Map retrieval dimensions to category_grades for the frontend breakdown view.
-      // Canonical CITE LEDGER grade bands (match utils/scoringEngine: A85/B70/C50/D30).
+      // Canonical 7-dimension breakdown, mapped from the REAL deterministic rule
+      // family scores (scoreSnapshot.familyScores, 0–100). This is the single
+      // platform-wide dimension model — the previous 5-dim "retrieval" view is
+      // collapsed into it. Grade bands are canonical (A85/B70/C50/D30).
       const _gradeFromScore = (s: number) => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
-      const _mkGrade = (raw: number) => { const s = Math.round(raw * 100); return { score: s, grade: _gradeFromScore(s) }; };
+      const _mkGrade100 = (s: number) => { const v = Math.round(Math.max(0, Math.min(100, s))); return { score: v, grade: _gradeFromScore(v) }; };
+      const _fs = scoreSnapshot.familyScores;
+      const _avgFs = (...ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
+      // Heading Structure has no dedicated rule family; derive it from the real
+      // heading evidence items (h1 + hierarchy). Fall back to renderability.
+      const _statusScore = (st: string) => (st === 'present' ? 100 : st === 'partial' ? 50 : 0);
+      const _headingItems = evidence.items.filter(
+        (i) => i.category === 'heading_structure' || /heading|(^|_)h1(_|$)/i.test(i.key),
+      );
+      const _headingScore = _headingItems.length
+        ? _avgFs(..._headingItems.map((i) => _statusScore(i.status)))
+        : _fs.renderability;
       const _categoryGrades = [
-        { label: 'Crawl Accessibility',      ..._mkGrade(_retrievalState.crawlerAccessibility) },
-        { label: 'Content Depth',            ..._mkGrade(_retrievalState.extraction) },
-        { label: 'Schema & Structured Data', ..._mkGrade(_retrievalState.entity) },
-        { label: 'AI Interpretability',      ..._mkGrade(_retrievalState.llmInterpretability) },
-        { label: 'Citation Authority',       ..._mkGrade(_retrievalState.citation) },
+        { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },
+        { label: 'Content Depth',            ..._mkGrade100(_fs.content) },
+        { label: 'Technical Trust',          ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
+        { label: 'Meta Tags & Open Graph',   ..._mkGrade100(_fs.metadata) },
+        { label: 'AI Readability',           ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
+        { label: 'Heading Structure',        ..._mkGrade100(_headingScore) },
+        { label: 'Security & Trust',         ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
       ];
 
       // Derive recommendations from failed rule results (severity-mapped priority).

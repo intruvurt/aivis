@@ -67,6 +67,7 @@ import { detectAndPersistCommunities } from '../services/graphCommunityService.j
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
+import { loadMeasuredPlatformScores, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
 
 
 async function ensureCitationLedgerRowsForAudit(
@@ -1947,7 +1948,7 @@ async function runSingleJob() {
         }
         return wsum > 0 ? acc / wsum : 0;
       };
-      const _platformScores = {
+      const _estimatedPlatformScores = {
         // ChatGPT: content extraction + entity identity, with interpretability.
         chatgpt:    _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
         // Perplexity: citation/sourcing-led, then extractable content.
@@ -1957,11 +1958,30 @@ async function runSingleJob() {
         // Claude: interpretability + entity trust, attribution-cautious.
         claude:     _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
       };
-      // 'estimated' = evidence-derived per-engine readiness, not a live citation test.
-      const _platformScoresBasis = 'estimated' as const;
+
+      // Prefer REAL measured per-engine citation rates when a recent citation test
+      // exists for this URL; otherwise fall back to the evidence-derived estimate.
+      // 'measured'/'partial' = live citation data; 'estimated' = readiness model.
+      const _measuredPlatformScores = await loadMeasuredPlatformScores(job.payload.userId, scraped.url);
+      const _platformScores = _measuredPlatformScores?.scores ?? _estimatedPlatformScores;
+      const _platformScoresBasis: 'measured' | 'partial' | 'estimated' =
+        _measuredPlatformScores?.basis ?? 'estimated';
+
+      // No measured data yet → fire a gated, fire-and-forget live citation probe so
+      // future audits of this URL show real per-engine rates. Self-gates on tier +
+      // AUDIT_AUTO_CITATION_TEST + dedup, and never blocks or fails this audit.
+      if (!_measuredPlatformScores) {
+        void triggerLiveCitationMeasurement({
+          userId: job.payload.userId,
+          workspaceId: job.payload.workspaceId ?? null,
+          url: scraped.url,
+          tier: auditTier,
+        });
+      }
 
       // Map retrieval dimensions to category_grades for the frontend breakdown view.
-      const _gradeFromScore = (s: number) => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 55 ? 'C' : s >= 40 ? 'D' : 'F';
+      // Canonical CITE LEDGER grade bands (match utils/scoringEngine: A85/B70/C50/D30).
+      const _gradeFromScore = (s: number) => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
       const _mkGrade = (raw: number) => { const s = Math.round(raw * 100); return { score: s, grade: _gradeFromScore(s) }; };
       const _categoryGrades = [
         { label: 'Crawl Accessibility',      ..._mkGrade(_retrievalState.crawlerAccessibility) },

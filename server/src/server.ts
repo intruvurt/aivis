@@ -1731,10 +1731,11 @@ function normalizeJavascriptDetection(
 }
 
 function auditGradeFromScore(score: number): "A" | "B" | "C" | "D" | "F" {
+  // Canonical CITE LEDGER grade bands (A85/B70/C50/D30) — single source of truth.
   if (score >= 85) return "A";
   if (score >= 70) return "B";
-  if (score >= 55) return "C";
-  if (score >= 40) return "D";
+  if (score >= 50) return "C";
+  if (score >= 30) return "D";
   return "F";
 }
 
@@ -8922,10 +8923,11 @@ const REQUIRED_CATEGORIES: { label: string; weight: number }[] = [
 ];
 
 function scoreToGrade(score: number): "A" | "B" | "C" | "D" | "F" {
-  if (score >= 90) return "A";
-  if (score >= 75) return "B";
+  // Canonical CITE LEDGER grade bands (A85/B70/C50/D30) — single source of truth.
+  if (score >= 85) return "A";
+  if (score >= 70) return "B";
   if (score >= 50) return "C";
-  if (score >= 25) return "D";
+  if (score >= 30) return "D";
   return "F";
 }
 

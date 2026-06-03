@@ -6,8 +6,8 @@ import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 export default function PaymentSuccessPage() {
   usePageMeta({
-    title: 'Payment Successful',
-    description: 'Your AiVIS Cite Ledger plan upgrade was successful. New features are now active.',
+    title: "Payment Confirmed , You're All Set",
+    description: 'Your AiVIS plan is active and your new features are unlocked. Start auditing how AI sees your business and fixing what it misses right away.',
     path: '/payment-success',
     noIndex: true,
   });

@@ -1251,9 +1251,9 @@ export default function PricingPage() {
   const rollingPriceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
 
   usePageMeta({
-    title: 'Pricing',
+    title: 'Plans & Pricing , Free to Agency-Scale',
     description:
-      'Six plans from free detection to portfolio-scale remediation. Pick the fastest path to fix AI citation blockers with evidence-backed audits, verification, and automation.',
+      'Start free with 3 audits a month. Upgrade to get more scans, competitor comparisons, and automatic fixes , with clear evidence behind every recommendation.',
     path: '/pricing',
     ogTitle: 'AI Visibility Audit Pricing Plans',
     structuredData: [

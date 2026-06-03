@@ -18,7 +18,7 @@
  */
 
 import { randomUUID, createHmac } from "crypto";
-import { getPool } from "../services/postgresql.js";
+import { getPool, isDatabaseAvailable } from "../services/postgresql.js";
 import { safeJsonParse } from "../lib/jsonUtils.js";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -436,6 +436,11 @@ async function executeJob(job: ExportJob): Promise<void> {
 
 async function runOnce(): Promise<void> {
   if (_active >= MAX_CONCURRENT) return;
+
+  // Skip silently while the database is known-unavailable; avoids flooding logs
+  // with timeout errors every 15 s.  isDatabaseAvailable() flips back to true
+  // once the pool emits a successful 'connect' event.
+  if (!isDatabaseAvailable()) return;
 
   try {
     await ensureTableReady();

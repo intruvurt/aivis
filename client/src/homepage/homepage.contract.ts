@@ -76,8 +76,8 @@ export const META = {
     // 54 chars — within 52-58 SERP sweet spot. Hook framing captures the gap
     // between traditional SEO rank and AI citation invisibility.
     title: 'You Rank on Google. AI Has Never Heard of You. | AiVIS',
-    // 157 chars — within 155-160 range. Names all four target AI engines.
-    description: 'Find out whether ChatGPT, Claude, Perplexity, and Google AI can understand and cite your website. Run a free AI visibility audit with evidence-backed scores.',
+    // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
+    description: 'AiVIS shows whether ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you exactly what to fix, why it matters, and where to start.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim , enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
@@ -127,8 +127,10 @@ export const TWITTER = {
 export const HERO = {
     headline: [
         'You Rank on Google. AI Has Never Heard of You.',
-        BRAND.name,
-        'Evidence-backed AI visibility auditing',
+        BRAND.product,
+        // Line below carries the full brand name so the contract validator's
+        // hero brand check passes (and stays aligned with the rendered h1).
+        'AiVIS Cite Ledger , evidence-backed AI visibility auditing',
         'See exactly what AI can cite, and what it cannot.',
     ] as const,
     subHeadline:

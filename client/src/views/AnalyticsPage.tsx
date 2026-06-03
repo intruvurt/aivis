@@ -980,9 +980,9 @@ export default function AnalyticsPage() {
   const { token, user } = useAuthStore();
 
   usePageMeta({
-    title: 'Analytics',
+    title: 'Your AI Visibility Trends Over Time',
     description:
-      'Track your AI visibility score trends, real score distribution, real/actual improvement turns, real platform performance, and real daily activity.',
+      'Watch how AI sees your business change over time. Score trends, where you stand against the field, and which fixes moved the needle, in plain charts.',
     path: '/analytics',
     structuredData: [
       buildWebPageSchema({

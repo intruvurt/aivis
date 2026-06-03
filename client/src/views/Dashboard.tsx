@@ -241,9 +241,9 @@ export default function Dashboard() {
   );
 
   usePageMeta({
-    title: 'Dashboard',
+    title: 'Your AI Visibility Dashboard',
     description:
-      'Your AI visibility command center. Monitor scan usage, review recent audits, track scores, and access all AI optimization tools from one place.',
+      'Everything about how AI sees your business in one place , recent audits, current scores, scans remaining, and quick access to every tool that fixes what AI misses.',
     path: '/dashboard',
     structuredData: [
       buildWebPageSchema({

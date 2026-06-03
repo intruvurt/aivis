@@ -46,9 +46,9 @@ export default function ReferralsPage() {
   const [error, setError] = useState<string | null>(null);
 
   usePageMeta({
-    title: 'Referrals',
+    title: 'Refer Friends, Earn Audit Credits',
     description:
-      'Invite colleagues to AiVIS Cite Ledger and earn bonus scan credits with transparent AiVIS Cite Ledger-ready referral mechanics and policy links.',
+      'Share AiVIS and earn free audit credits when people you invite join. Track your referrals, rewards, and credit balance here.',
     path: '/referrals',
     structuredData: [
       buildWebPageSchema({

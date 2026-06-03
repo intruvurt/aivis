@@ -27,7 +27,7 @@ export interface PrecomputedCache {
 const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   // AI Visibility focused queries
   'ai-visibility-audit': {
-    title: 'AI Visibility Audit | AIVIS',
+    title: 'AI Visibility Audit | AiVIS',
     description:
       "Comprehensive audit of your site's machine-readability and citation-readiness for AI-generated answers.",
     summary:
@@ -51,7 +51,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 
   'entity-seo-checker': {
-    title: 'Entity SEO Checker | AIVIS',
+    title: 'Entity SEO Checker | AiVIS',
     description:
       'Verify that your primary entity is clearly defined, consistently referenced, and machine-readable.',
     summary:
@@ -74,7 +74,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 
   'schema-validation-ai': {
-    title: 'Schema Validation for AI | AIVIS',
+    title: 'Schema Validation for AI | AiVIS',
     description:
       'Detect schema.org markup errors, coverage gaps, and optimization opportunities for AI systems.',
     summary:
@@ -96,7 +96,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 
   'citation-readiness-test': {
-    title: 'Citation Readiness Test | AIVIS',
+    title: 'Citation Readiness Test | AiVIS',
     description:
       'Measure whether AI systems can quote and cite your content accurately in generated responses.',
     summary:
@@ -118,7 +118,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 
   'machine-readability-score': {
-    title: 'Machine Readability Score | AIVIS',
+    title: 'Machine Readability Score | AiVIS',
     description:
       'Get a quantified measure of how easily AI systems can read and understand your content.',
     summary:
@@ -140,7 +140,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 
   'visibility-in-claude-ai': {
-    title: 'Claude AI Visibility | AIVIS',
+    title: 'Claude AI Visibility | AiVIS',
     description: 'Check how your site appears in Claude AI training data and inference responses.',
     summary:
       "Claude's training cutoff and knowledge graph determine what it knows about your site. This checker assesses inference-time visibility.",
@@ -160,7 +160,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 
   'visibility-in-chatgpt': {
-    title: 'ChatGPT Visibility | AIVIS',
+    title: 'ChatGPT Visibility | AiVIS',
     description: "Measure your site's likelihood of appearing in ChatGPT responses.",
     summary:
       'ChatGPT uses Bing Search integration, training data, and real-time retrieval. Your visibility depends on search ranking, content quality, and entity clarity.',
@@ -180,7 +180,7 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
   },
 
   'visibility-in-google-ai-search': {
-    title: 'Google AI Overview Visibility | AIVIS',
+    title: 'Google AI Overview Visibility | AiVIS',
     description: "Check your eligibility and visibility in Google's AI-generated responses.",
     summary:
       "Google's AI Overviews pull from top search results and featured snippets. High visibility requires search ranking excellence plus clear, extractable answers.",
@@ -222,7 +222,7 @@ export function getPrecomputedCache(slug: string): PrecomputedCache | null {
 
   return {
     slug,
-    title: `${generated.intent.replace(/\b\w/g, (m) => m.toUpperCase())} | AIVIS`,
+    title: `${generated.intent.replace(/\b\w/g, (m) => m.toUpperCase())} | AiVIS`,
     description: `Focused AI visibility diagnostics for: ${generated.intent}.`,
     summary: `This query page is tuned to the intent "${generated.intent}" and helps diagnose citation blockers for that scenario.`,
     citeRefs: [],

@@ -118,9 +118,9 @@ const ringColor = (s: number) => {
 
 const SampleReport = () => {
   usePageMeta({
-    title: 'Sample Report',
+    title: 'See a Real AI Visibility Report (Sample)',
     description:
-      'See what a real AiVIS Cite Ledger AI visibility audit looks like. Score breakdown, evidence-backed findings, and priority fixes.',
+      'Preview exactly what an AiVIS audit shows before you run your own , your AI visibility score, what AI understands about you, what it misses, and the priority fixes.',
     path: '/sample-report',
   });
 

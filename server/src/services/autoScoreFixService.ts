@@ -14,7 +14,7 @@
  */
 
 import crypto from 'crypto';
-import { getPool, executeTransaction } from './postgresql.js';
+import { getPool, executeTransaction, isDatabaseAvailable } from './postgresql.js';
 import { consumePackCredits } from './scanPackCredits.js';
 import { appendCreditLedgerEvent, getCreditLedgerBalance } from './creditLedger.js';
 import {
@@ -1490,6 +1490,8 @@ export function startAutoScoreFixWorkerLoop(): void {
 
   const tick = async () => {
     if (workerRunning) return;
+    // Skip silently while DB is unavailable — avoids flooding logs every 15 s.
+    if (!isDatabaseAvailable()) return;
     workerRunning = true;
     try {
       while (true) {
@@ -1649,6 +1651,8 @@ export function startAutoScoreFixPostMergeLoop(
 
   const tick = async () => {
     if (postMergeLoopRunning) return;
+    // Skip silently while DB is unavailable — avoids flooding logs every 60 s.
+    if (!isDatabaseAvailable()) return;
     postMergeLoopRunning = true;
     const pool = getPool();
 
@@ -2100,6 +2104,8 @@ export function startAutoScoreFixExpiryLoop(): void {
   const CHECK_INTERVAL_MS = 10 * 60 * 1000; // every 10 minutes
 
   const runExpiry = async () => {
+    // Skip silently while DB is unavailable — avoids flooding logs every 10 min.
+    if (!isDatabaseAvailable()) return;
     const pool = getPool();
     try {
       // Find jobs that have passed the 49-hour threshold (1 hour grace after 48hr expiry)

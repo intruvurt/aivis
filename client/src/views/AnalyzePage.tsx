@@ -575,9 +575,9 @@ const AnalyzePage: React.FC = () => {
   const [onboardingStep, setLocalOnboardingStep] = useState(() => getOnboardingStep());
 
   usePageMeta({
-    title: 'Analyze',
+    title: 'Run an AI Visibility Audit',
     description:
-      'Run an AI visibility audit on any website. Get evidence-backed scoring and actionable recommendations.',
+      'See how AI sees any website. Run an evidence-backed audit for a 0-100 CITE LEDGER score, seven dimension grades, and prioritized fixes for what AI misses.',
     path: '/analyze',
     structuredData: [
       buildWebPageSchema({

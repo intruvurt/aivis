@@ -58,8 +58,8 @@ function formatDate(iso: string): string {
 
 export default function ChangelogPage() {
   usePageMeta({
-    title: 'Changelog',
-    description: 'A permanent ledger of every update, fix, and improvement shipped to AiVIS Cite Ledger.',
+    title: "What's New , Product Updates & Improvements",
+    description: 'Every update, fix, and new feature shipped to AiVIS , the changes that improve how we measure and grow your AI visibility, in plain dated entries.',
     path: '/changelog',
     structuredData: [
       buildWebPageSchema({

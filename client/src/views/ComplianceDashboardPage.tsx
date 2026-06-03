@@ -688,9 +688,9 @@ function ExportTab() {
 
 export default function ComplianceDashboardPage() {
   usePageMeta({
-    title: 'Compliance Dashboard',
+    title: 'Compliance & Data Controls',
     description:
-      'Audit logs, consent tracking, and GDPR data export for your AiVIS Cite Ledger account.',
+      'Manage the trust and privacy side of your account , audit logs, consent records, and one-click GDPR data export, all in plain view.',
     path: '/app/compliance-dashboard',
   });
 

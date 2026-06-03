@@ -46,9 +46,9 @@ export default function CompetitorsPage() {
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
-    title: 'Competitive Intelligence',
+    title: 'See How You Rank Against Competitors',
     description:
-      'Track competitors and monitor AI citation readiness over time. Benchmark your page against rivals, identify gaps, and keep competitor score changes on autopilot.',
+      'Find out whether AI cites your competitors instead of you. Compare scores side by side, spot the gaps that cost you citations, and track rivals automatically.',
     path: '/competitors',
     structuredData: [
       buildWebPageSchema({

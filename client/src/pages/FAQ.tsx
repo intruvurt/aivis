@@ -879,14 +879,14 @@ export default function FAQ() {
   usePageMeta({
     title: 'AiVIS Cite Ledger FAQ | Citation intelligence, plans, scoring, and platform answers',
     description:
-      'What AiVIS Cite Ledger is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
+      'Common questions about AiVIS , how the scoring works, what the results mean, what each plan includes, and what to do if your site scores low.',
     path: '/faq',
     structuredData: [
       buildWebPageSchema({
         path: '/faq',
         name: 'AiVIS Cite Ledger FAQ',
         description:
-          'What AiVIS Cite Ledger is, how citation gaps work, the AiVIS Cite Ledger, action graphs, pricing, methodology, privacy, and scoring.',
+          'Common questions about AiVIS , how the scoring works, what the results mean, what each plan includes, and what to do if your site scores low.',
       }),
       buildFaqSchema(
         allItems.map((item) => ({ question: item.question, answer: item.answer.join(' ') }))

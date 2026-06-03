@@ -39,6 +39,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1050.0",
+    "@google/genai": "^2.7.0",
     "@modelcontextprotocol/sdk": "^1.27.1",
     "@sentry/node": "^9.47.1",
     "@sentry/profiling-node": "^9.47.1",

@@ -28,8 +28,71 @@ import {
   getSubjectResolution,
 } from '../services/knowledgeGraphRepository.js';
 import { getPool, dbConfigured } from '../services/postgresql.js';
+import { langsmithEnabled } from '../services/langsmithTrace.js';
 
 const router = Router();
+
+/**
+ * GET /api/graph/pipeline-status/:auditId
+ *
+ * Returns the current LangGraph pipeline stage, progress, and a direct
+ * LangSmith trace URL for signal/agency/scorefix users.
+ * Used by the GraphProvenancePage to show real-time pipeline state.
+ */
+router.get('/pipeline-status/:auditId', authRequired, async (req: Request, res: Response) => {
+  const { auditId } = req.params;
+  if (!auditId) return res.status(400).json({ error: 'auditId required' });
+  try {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT
+         id,
+         status,
+         result->>'pipeline_stage'     AS pipeline_stage,
+         (result->>'pipeline_progress')::int AS pipeline_progress,
+         result->>'pipeline_meta'      AS pipeline_meta,
+         result->'stage_timings'       AS stage_timings,
+         result->>'langgraph_run'      AS langgraph_run,
+         (result->>'graph_nodes')::int AS graph_nodes,
+         (result->>'graph_edges')::int AS graph_edges,
+         result->>'ai_insight'         AS ai_insight,
+         visibility_score,
+         created_at,
+         updated_at
+       FROM audits
+       WHERE id = $1
+       LIMIT 1`,
+      [auditId],
+    );
+    if (!rows[0]) return res.status(404).json({ error: 'Audit not found' });
+
+    const r = rows[0];
+    const langsmithProject = process.env.LANGCHAIN_PROJECT || 'aivis';
+    const langsmithUrl = langsmithEnabled
+      ? `https://smith.langchain.com/o/default/projects/p/${encodeURIComponent(langsmithProject)}/runs?filter=eq(name,"audit:score")&tags=${encodeURIComponent(auditId)}`
+      : null;
+
+    return res.json({
+      auditId,
+      status: r.status,
+      pipelineStage: r.pipeline_stage ?? null,
+      pipelineProgress: r.pipeline_progress ?? null,
+      isLangGraphRun: r.langgraph_run === 'true',
+      langsmithEnabled,
+      langsmithUrl,
+      graphNodes: r.graph_nodes ?? 0,
+      graphEdges: r.graph_edges ?? 0,
+      aiInsight: r.ai_insight ?? null,
+      visibilityScore: r.visibility_score ?? null,
+      stageTimings: r.stage_timings ? JSON.parse(r.stage_timings as string) : {},
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    });
+  } catch (err: any) {
+    console.error('[graphRoutes] pipeline-status error:', err?.message);
+    return res.status(500).json({ error: 'Failed to fetch pipeline status' });
+  }
+});
 
 /**
  * GET /api/graph/resolutions/:scanId

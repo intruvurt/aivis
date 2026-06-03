@@ -1930,13 +1930,35 @@ async function runSingleJob() {
       // Build result payload
       const _retrievalState = buildRetrievalStateModel({ evidence, scraped, bragCoverageRatio, finalScore });
 
-      // Deterministic per-engine projection (proportional to composite score).
-      const _platformScores = {
-        chatgpt:     Math.round(Math.max(0, Math.min(100, finalScore * 0.95))),
-        perplexity:  Math.round(Math.max(0, Math.min(100, finalScore * 0.80))),
-        google_ai:   Math.round(Math.max(0, Math.min(100, finalScore * 0.90))),
-        claude:      Math.round(Math.max(0, Math.min(100, finalScore * 0.85))),
+      // Per-engine ESTIMATE, grounded in the real measured retrieval dimensions
+      // (not arbitrary coefficients). Each engine is weighted by the signals it
+      // demonstrably prioritizes. This is an evidence-derived estimate of citation
+      // READINESS per engine — NOT a live citation measurement. Real per-engine
+      // citation rates come from the citation-test pipeline (citationTester) and
+      // are surfaced separately; basis is labelled so the two are never conflated.
+      const _rs = _retrievalState;
+      const _clamp01to100 = (v: number) => Math.round(Math.max(0, Math.min(100, v * 100)));
+      const _blend = (w: Record<string, number>) => {
+        let acc = 0;
+        let wsum = 0;
+        for (const [k, weight] of Object.entries(w)) {
+          const val = (_rs as Record<string, number>)[k];
+          if (typeof val === 'number' && typeof weight === 'number') { acc += val * weight; wsum += weight; }
+        }
+        return wsum > 0 ? acc / wsum : 0;
       };
+      const _platformScores = {
+        // ChatGPT: content extraction + entity identity, with interpretability.
+        chatgpt:    _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
+        // Perplexity: citation/sourcing-led, then extractable content.
+        perplexity: _clamp01to100(_blend({ citation: 0.40, extraction: 0.30, crawlerAccessibility: 0.15, entity: 0.15 })),
+        // Google AI Overviews: index/schema + crawlability.
+        google_ai:  _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
+        // Claude: interpretability + entity trust, attribution-cautious.
+        claude:     _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
+      };
+      // 'estimated' = evidence-derived per-engine readiness, not a live citation test.
+      const _platformScoresBasis = 'estimated' as const;
 
       // Map retrieval dimensions to category_grades for the frontend breakdown view.
       const _gradeFromScore = (s: number) => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 55 ? 'C' : s >= 40 ? 'D' : 'F';
@@ -1975,6 +1997,7 @@ async function runSingleJob() {
         analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
         ai_platform_scores: _platformScores,
+        ai_platform_basis: _platformScoresBasis,
         category_grades: _categoryGrades,
         recommendations: _recommendations,
         retrieval_state: _retrievalState,

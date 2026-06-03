@@ -22306,7 +22306,7 @@ app.get("/r/:domain/:findingSlug", async (req: Request, res: Response, next: Nex
 
     const htmlPath = path.join(clientDist, "index.html");
     if (!existsSync(htmlPath)) return next();
-    let html = readFileSync(htmlPath, "utf-8");
+    let html = await readFile(htmlPath, "utf-8");
 
     const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const title = `${domainParam} — ${findingTitle} | AiVIS Cite Ledger`;

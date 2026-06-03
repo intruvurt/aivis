@@ -12,6 +12,9 @@
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import multer from 'multer';
+import { randomUUID } from 'crypto';
+import unzipper from 'unzipper';
 import { authRequired } from '../middleware/authRequired.js';
 import { LEDGER_WATCH_CONFIG, getJobById } from '../services/autoScoreFixService.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
@@ -169,6 +172,159 @@ router.get('/pr-status', async (req: Request, res: Response) => {
         console.error('[scorefix/pr-status] Error:', err?.message ?? err);
         return res.status(500).json({ error: 'PR status fetch failed', code: 'PR_STATUS_FAILED' });
     }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /api/scorefix/import/zip
+// Accept a project ZIP, extract text files (≤500, ≤1 MB each, ≤50 MB total),
+// persist as a temporary import session, return a virtual owner/repo/branch
+// the wizard can pass forward into the ScoreFix job pipeline.
+//
+// Multer stores the upload in memory (max 50 MB). File content is kept in
+// a lightweight in-process cache for the session duration (TTL 30 min).
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ZIP_MAX_BYTES = 50 * 1024 * 1024; // 50 MB
+const ZIP_MAX_FILES = 500;
+const ZIP_FILE_MAX_BYTES = 1 * 1024 * 1024; // 1 MB per file
+
+// Allowlist of text-like extensions worth including in the analysis
+const ZIP_TEXT_EXTENSIONS = new Set([
+  'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs',
+  'html', 'htm', 'css', 'scss', 'sass', 'less',
+  'json', 'jsonc', 'yaml', 'yml',
+  'md', 'mdx', 'txt', 'xml', 'svg',
+  'py', 'rb', 'php', 'go', 'java', 'kt', 'swift', 'rs',
+  'sh', 'bash', 'zsh', 'env.example',
+  'toml', 'ini', 'conf', 'config',
+]);
+
+interface ZipImportSession {
+  owner: string;
+  repo: string;
+  branch: string;
+  files: Array<{ path: string; content: string; size: number }>;
+  expiresAt: number;
+}
+
+// In-process session cache (single-instance; not replicated across workers —
+// fine for the expected use: one-shot interactive import before the job starts)
+const zipSessions = new Map<string, ZipImportSession>();
+
+// Prune expired sessions every 5 min
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of zipSessions) {
+    if (v.expiresAt < now) zipSessions.delete(k);
+  }
+}, 5 * 60_000).unref?.();
+
+export function getZipImportSession(sessionId: string): ZipImportSession | null {
+  const session = zipSessions.get(sessionId);
+  if (!session || session.expiresAt < Date.now()) return null;
+  return session;
+}
+
+const zipUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: ZIP_MAX_BYTES, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === 'application/zip' || file.originalname.endsWith('.zip')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only .zip files are accepted'));
+    }
+  },
+});
+
+router.post(
+  '/import/zip',
+  zipUpload.single('archive'),
+  async (req: Request, res: Response) => {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded. Send the archive as multipart field "archive".' });
+    }
+
+    const originalName = req.file.originalname.replace(/\.zip$/i, '').replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 64) || 'upload';
+    const sessionId = randomUUID();
+    const files: ZipImportSession['files'] = [];
+    let skipped = 0;
+
+    try {
+      const directory = await unzipper.Open.buffer(req.file.buffer);
+
+      for (const entry of directory.files) {
+        if (entry.type !== 'File') continue;
+        if (files.length >= ZIP_MAX_FILES) { skipped++; continue; }
+
+        const filePath = entry.path.replace(/\\/g, '/');
+        // Skip hidden files/dirs, __MACOSX artifacts, and node_modules
+        if (filePath.startsWith('.') || filePath.startsWith('__MACOSX') || filePath.includes('/node_modules/') || filePath.includes('/.git/')) {
+          skipped++;
+          continue;
+        }
+        const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
+        if (!ZIP_TEXT_EXTENSIONS.has(ext)) { skipped++; continue; }
+        if (entry.uncompressedSize > ZIP_FILE_MAX_BYTES) { skipped++; continue; }
+
+        try {
+          const buf = await entry.buffer();
+          const content = buf.toString('utf8');
+          files.push({ path: filePath, content, size: buf.length });
+        } catch {
+          skipped++;
+        }
+      }
+    } catch (err: any) {
+      return res.status(400).json({ error: 'Could not parse ZIP file. Make sure it is a valid .zip archive.' });
+    }
+
+    if (files.length === 0) {
+      return res.status(400).json({ error: 'ZIP contains no readable text files. Upload a project ZIP with source code.' });
+    }
+
+    zipSessions.set(sessionId, {
+      owner: '__zip__',
+      repo: originalName,
+      branch: 'main',
+      files,
+      expiresAt: Date.now() + 30 * 60_000,
+    });
+
+    return res.status(201).json({
+      sessionId,
+      owner: '__zip__',
+      repo: originalName,
+      branch: 'main',
+      fileCount: files.length,
+      skipped,
+      paths: files.map((f) => f.path),
+    });
+  }
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/scorefix/import/zip/:sessionId/tree
+// Return the file paths for a ZIP import session (file browser).
+// ─────────────────────────────────────────────────────────────────────────────
+router.get('/import/zip/:sessionId/tree', (req: Request, res: Response) => {
+  const session = getZipImportSession(req.params.sessionId);
+  if (!session) return res.status(404).json({ error: 'Session not found or expired (30 min TTL)' });
+  return res.json({ tree: session.files.map((f) => f.path), truncated: false });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/scorefix/import/zip/:sessionId/file?path=…
+// Return a single file's content from a ZIP import session.
+// ─────────────────────────────────────────────────────────────────────────────
+router.get('/import/zip/:sessionId/file', (req: Request, res: Response) => {
+  const session = getZipImportSession(req.params.sessionId);
+  if (!session) return res.status(404).json({ error: 'Session not found or expired' });
+  const filePath = String(req.query.path || '').trim();
+  if (!filePath) return res.status(400).json({ error: 'path query param is required' });
+  const file = session.files.find((f) => f.path === filePath);
+  if (!file) return res.status(404).json({ error: 'File not found in session' });
+  return res.json({ content: file.content, sha: '', size: file.size, encoding: 'utf-8' });
 });
 
 export default router;

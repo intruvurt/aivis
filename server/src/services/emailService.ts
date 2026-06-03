@@ -1556,3 +1556,103 @@ export async function sendBroadcastEmail(args: BroadcastEmailArgs, recipientEmai
   });
 }
 
+
+// ─── Public scan report email (anonymous lead capture) ────────────────────────
+
+export async function sendPublicScanReportEmail(args: {
+  email: string;
+  url: string;
+  score: number;
+}): Promise<void> {
+  const { email, url, score } = args;
+
+  const grade =
+    score >= 85 ? 'A' :
+    score >= 70 ? 'B' :
+    score >= 50 ? 'C' :
+    score >= 30 ? 'D' : 'F';
+
+  const verdict =
+    grade === 'A' ? 'citation-ready' :
+    grade === 'B' ? 'partially visible' :
+    grade === 'C' ? 'weakly visible' :
+    grade === 'D' ? 'rarely cited' :
+                    'invisible to AI';
+
+  const gradeColor =
+    grade === 'A' ? '#22ff6e' :
+    grade === 'B' ? '#7dffaf' :
+    grade === 'C' ? '#f4b860' :
+    grade === 'D' ? '#ff9b6b' :
+                    '#ff6b6b';
+
+  const scoreFixCta = score < 70
+    ? `<p style="margin:16px 0 0;">Your score is below 70. <a href="${FRONTEND_URL}/score-fix" style="color:#22d3ee;font-weight:700;">ScoreFix ($299)</a> generates the exact code changes and opens a pull request in your repo.</p>`
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Your AiVIS Cite Ledger Report</title></head>
+<body style="background:#05070f;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin:0;padding:0;">
+  <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px;">
+    <table width="560" cellpadding="0" cellspacing="0" style="background:#0d1321;border-radius:16px;border:1px solid rgba(255,255,255,0.08);overflow:hidden;">
+      <tr><td style="padding:32px 32px 24px;">
+        <p style="margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:0.2em;color:rgba(255,255,255,0.4);">CITE LEDGER SCORE</p>
+        <h1 style="margin:0;font-size:56px;font-weight:900;color:${gradeColor};line-height:1;">${score}<span style="font-size:24px;color:rgba(255,255,255,0.35)">/100</span></h1>
+        <p style="margin:4px 0 0;font-size:13px;color:rgba(255,255,255,0.55);">Grade ${grade} &nbsp;·&nbsp; ${verdict}</p>
+        ${url ? `<p style="margin:6px 0 0;font-family:monospace;font-size:11px;color:rgba(255,255,255,0.35);">${url}</p>` : ''}
+      </td></tr>
+      <tr><td style="padding:0 32px 24px;">
+        <p style="margin:0 0 12px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.7);">What this score means</p>
+        <p style="margin:0;font-size:13px;line-height:1.7;color:rgba(255,255,255,0.55);">
+          ${score >= 75
+            ? 'Your site meets most of the structural conditions AI answer engines look for. Focus on schema completeness and topical depth to reach citation-ready status.'
+            : score >= 50
+            ? 'Your site has the basics in place but structural gaps are reducing your citation probability. The most common causes: missing JSON-LD schema, shallow content, or heading hierarchy issues.'
+            : 'Your site is missing the structural signals AI answer engines need to trust and cite a source. Without them, even good content gets skipped.'}
+        </p>
+        ${scoreFixCta}
+      </td></tr>
+      <tr><td style="padding:0 32px 28px;">
+        <table cellpadding="0" cellspacing="0" width="100%"><tr>
+          <td><a href="${FRONTEND_URL}/auth?mode=signup" style="display:inline-block;background:#22ff6e;color:#000;font-weight:700;font-size:13px;padding:12px 20px;border-radius:8px;text-decoration:none;">Create free account &amp; run more audits</a></td>
+        </tr></table>
+        <p style="margin:10px 0 0;font-size:11px;color:rgba(255,255,255,0.3);">3 audits/month on the free plan. No card required.</p>
+      </td></tr>
+      <tr><td style="padding:16px 32px 24px;border-top:1px solid rgba(255,255,255,0.06);">
+        <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.25);">
+          You requested this report from <a href="${FRONTEND_URL}" style="color:rgba(255,255,255,0.4);">${FRONTEND_URL}</a>.
+          This is a one-time email. <a href="${FRONTEND_URL}/unsubscribe" style="color:rgba(255,255,255,0.4);">Unsubscribe</a>
+        </p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`;
+
+  const text = `CITE LEDGER SCORE: ${score}/100 (Grade ${grade} — ${verdict})
+${url ? `URL: ${url}\n` : ''}
+${score >= 75
+  ? 'Your site meets most citation-readiness conditions. Focus on schema completeness and topical depth.'
+  : score >= 50
+  ? 'Structural gaps are reducing your citation probability. Common causes: missing JSON-LD, shallow content, heading issues.'
+  : 'Your site is missing structural signals AI answer engines need. Scoring below 50 means most citations are going to competitors.'}
+${score < 70 ? `\nScoreFix ($299) generates the exact code fixes and opens a pull request: ${FRONTEND_URL}/score-fix` : ''}
+
+Create a free account to run more audits: ${FRONTEND_URL}/auth?mode=signup
+
+---
+${BRAND.name} · ${FRONTEND_URL}
+This is a one-time email you requested. To unsubscribe: ${FRONTEND_URL}/unsubscribe`;
+
+  if (!RESEND_KEY_VALID) {
+    console.log(`[Email] Public scan report (no RESEND_API_KEY): To: ${email} | Score: ${score} | URL: ${url}`);
+    return;
+  }
+
+  await resendSend({
+    to: email,
+    subject: `Your AI citation score: ${score}/100 (Grade ${grade})`,
+    html,
+    text,
+    headers: { 'X-Email-Type': 'public-scan-report' },
+  });
+}

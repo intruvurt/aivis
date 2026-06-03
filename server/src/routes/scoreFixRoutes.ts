@@ -308,7 +308,7 @@ router.post(
 // Return the file paths for a ZIP import session (file browser).
 // ─────────────────────────────────────────────────────────────────────────────
 router.get('/import/zip/:sessionId/tree', (req: Request, res: Response) => {
-  const session = getZipImportSession(req.params.sessionId);
+  const session = getZipImportSession(String(req.params.sessionId || ''));
   if (!session) return res.status(404).json({ error: 'Session not found or expired (30 min TTL)' });
   return res.json({ tree: session.files.map((f) => f.path), truncated: false });
 });
@@ -318,7 +318,7 @@ router.get('/import/zip/:sessionId/tree', (req: Request, res: Response) => {
 // Return a single file's content from a ZIP import session.
 // ─────────────────────────────────────────────────────────────────────────────
 router.get('/import/zip/:sessionId/file', (req: Request, res: Response) => {
-  const session = getZipImportSession(req.params.sessionId);
+  const session = getZipImportSession(String(req.params.sessionId || ''));
   if (!session) return res.status(404).json({ error: 'Session not found or expired' });
   const filePath = String(req.query.path || '').trim();
   if (!filePath) return res.status(400).json({ error: 'path query param is required' });

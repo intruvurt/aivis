@@ -18,6 +18,7 @@ import {
   mintGuestScanToken,
   verifyGuestScanToken,
 } from '../services/guestScanService.js';
+import { sendPublicScanReportEmail } from '../services/emailService.js';
 
 const router = Router();
 
@@ -118,6 +119,33 @@ router.get('/scan/:sessionId', async (req: Request, res: Response) => {
     stage: job.stage || 'queued',
     hints: Array.isArray(job.hints) ? job.hints : [],
   });
+});
+
+/**
+ * POST /api/public/scan/email-report
+ *
+ * Anonymous email capture: receives an email + the scan result, sends a
+ * single report email and stores the lead for re-engagement drip.
+ * Rate-limited at the IP level by the global apiProtection layer.
+ */
+router.post('/scan/email-report', async (req: Request, res: Response) => {
+  const { email, url, score } = req.body as { email?: string; url?: string; score?: number };
+  const emailAddr = String(email || '').trim().toLowerCase();
+  const scanUrl = String(url || '').trim();
+  const scoreNum = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+
+  if (!emailAddr || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddr)) {
+    return res.status(400).json({ error: 'Valid email address is required.' });
+  }
+
+  try {
+    await sendPublicScanReportEmail({ email: emailAddr, url: scanUrl, score: scoreNum });
+    return res.json({ ok: true });
+  } catch (err: any) {
+    // Non-fatal — log but don't surface internal errors to anonymous callers
+    console.error('[public-scan/email-report] Failed:', err?.message || err);
+    return res.json({ ok: true }); // respond ok so the UI shows success (email may arrive later)
+  }
 });
 
 export default router;

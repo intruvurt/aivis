@@ -267,7 +267,7 @@ const METHODOLOGY_COPY = {
     failures: 'The 7 most common extraction failures',
     weights: 'Dimension weights',
     introDefinition:
-      'AIVIS scores are not model opinions. They are the output of a multi-stage retrieval and validation pipeline designed so you can trace every finding back to its source.',
+      'AiVIS scores are not model opinions. They are the output of a multi-stage retrieval and validation pipeline designed so you can trace every finding back to its source.',
     introP1: 'Retrieve -> Align -> Critique -> Validate. That is BRAG.',
     introP2: 'The methodology page is the source of record for every claim made across this site.',
     faqHeading: 'Methodology FAQ',

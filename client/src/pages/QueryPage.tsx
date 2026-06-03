@@ -84,7 +84,7 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
   const pageModel = useMemo(() => {
     if (cache) {
       return {
-        title: cache.title.replace(' | AIVIS', ''),
+        title: cache.title.replace(' | AiVIS', ''),
         description: cache.description,
         insights: cache.insights,
         recommendedChecks: cache.recommendedChecks,
@@ -191,7 +191,7 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
     },
     mainEntity: {
       '@type': 'SoftwareApplication',
-      name: 'AIVIS Query',
+      name: 'AiVIS Query',
       applicationCategory: 'UtilitiesApplication',
       offers: {
         '@type': 'Offer',

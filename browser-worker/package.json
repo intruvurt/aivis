@@ -3,10 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
-    "build": "wrangler build",
-    "start": "wrangler dev"
+    "deploy": "wrangler publish",
+    "dev": "npm run dev:worker",
+    "build": "npm run build:worker",
+    "start": "npm run start:worker",
+    "dev:worker": "wrangler dev",
+    "build:worker": "wrangler build"
   },
   "devDependencies": {
     "wrangler": "^4.86.0"

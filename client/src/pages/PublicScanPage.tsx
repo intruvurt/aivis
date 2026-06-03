@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, Lock, ArrowRight, ShieldCheck, Sparkles, ClipboardPaste, Mail, Zap, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { API_URL } from '../config';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 type Phase = 'idle' | 'running' | 'done' | 'error' | 'limit';
 
@@ -45,6 +46,13 @@ function gradeColor(grade: string): string {
 }
 
 export default function PublicScanPage() {
+  usePageMeta({
+    title: 'Free AI Visibility Audit , No Account Needed',
+    description:
+      'See how AI sees your website in under a minute. Get your full 0-100 CITE LEDGER score and all seven dimension grades free, then fix what AI misses. No account required.',
+    path: '/scan',
+  });
+
   const [params] = useSearchParams();
   const [url, setUrl] = useState(() => params.get('url') || '');
   const [phase, setPhase] = useState<Phase>('idle');

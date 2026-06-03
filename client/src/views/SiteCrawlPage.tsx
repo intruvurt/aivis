@@ -195,9 +195,9 @@ export default function SiteCrawlPage() {
   const limits = getClientTierLimits(uiTier);
 
   usePageMeta({
-    title: 'Site Crawl',
+    title: 'Site-Wide AI Visibility Crawl',
     description:
-      'Crawl and audit multiple pages across your website for structural and AI citation issues.',
+      'See how AI sees your whole site. Crawl every page for the structural and citation blockers that stop AI from understanding and citing your business, then fix them.',
     path: '/site-crawl',
   });
 

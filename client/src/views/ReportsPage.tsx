@@ -739,9 +739,9 @@ export default function ReportsPage() {
   const highlightAuditId = searchParams.get('audit') || undefined;
 
   usePageMeta({
-    title: 'Reports',
+    title: 'Your AI Visibility Reports & Score History',
     description:
-      'View, compare, and share AI interpretability and citation readiness reports backed by CITE LEDGER evidence.',
+      'Track how AI sees your pages over time. Compare CITE LEDGER scores, review what AI understands and misses, and share evidence-backed citation readiness reports.',
     path: '/reports',
   });
 

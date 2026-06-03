@@ -138,6 +138,8 @@ const VoiceSearchAIAnswerOptimization2026 = React.lazy(
 );
 const PublicReportPage = React.lazy(() => import('./pages/PublicReportPage'));
 const PublicAuditShareFeedPage = React.lazy(() => import('./pages/PublicAuditShareFeedPage'));
+const CiteLedgerShareFeedPage = React.lazy(() => import('./pages/CiteLedgerShareFeedPage'));
+const FindingSharePage = React.lazy(() => import('./pages/FindingSharePage'));
 const EntityNodePage = React.lazy(() => import('./pages/EntityNodePage'));
 const CompliancePage = React.lazy(() => import('./pages/CompliancePage'));
 const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage'));
@@ -510,6 +512,13 @@ export default function App() {
             <Route path="/security" element={<SecurityPage />} />
             <Route path="/acknowledgements" element={<AcknowledgementsPage />} />
             <Route path="/share/audits" element={<PublicAuditShareFeedPage />} />
+
+            {/* ── Cite Ledger /r/ permanent share links ── */}
+            {/* /r                       → all-reports feed */}
+            {/* /r/:domain/:findingSlug  → individual finding permalink */}
+            <Route path="/r" element={<CiteLedgerShareFeedPage />} />
+            <Route path="/r/:domain/:findingSlug" element={<FindingSharePage />} />
+
             <Route path="/methodology" element={<MethodologyPage />} />
             <Route path="/determinism" element={<DeterminismExplainerPage />} />
             <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />

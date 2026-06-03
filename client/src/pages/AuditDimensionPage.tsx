@@ -156,6 +156,25 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
         <p className="text-white text-base font-medium leading-relaxed">{dim.directAnswer}</p>
       </section>
 
+      {/* ─── Quad-pipeline GraphRAG overlay ─── */}
+      <section className="mb-8 flex flex-col sm:flex-row items-start gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
+        <img
+          src="/quad-pipeline-graphrag-overlay.svg"
+          alt="Quad-pipeline GraphRAG overlay — Visibility, Intelligence, Audit, Fixes"
+          className="w-full sm:w-56 shrink-0 rounded-lg border border-white/10 bg-[rgba(13,18,16,0.7)] p-1 shadow-md shadow-black/30"
+          loading="lazy"
+        />
+        <div className="flex flex-col justify-center gap-1">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#5dcaa5]/70">
+            Quad-pipeline GraphRAG Overlay
+          </p>
+          <p className="text-sm text-slate-400 leading-relaxed">
+            Each audit dimension feeds one of four GraphRAG pipeline layers — Visibility,
+            Intelligence, Audit, and Fixes — which collectively update your Niche Authority Score.
+          </p>
+        </div>
+      </section>
+
       {/* ─── What Is X ─── */}
       <section className="mb-10" id="what-is">
         <h2 className="text-xl font-bold text-white mb-4">What Is a {dim.headline}?</h2>

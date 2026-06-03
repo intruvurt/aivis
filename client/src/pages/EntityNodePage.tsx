@@ -248,14 +248,28 @@ export default function EntityNodePage() {
         {!loading && !error && node && (
           <>
             <header className="rounded-2xl border border-white/10 bg-charcoal-deep p-6">
-              <div className="flex items-center gap-2 text-cyan-300 mb-2">
-                <Network className="w-5 h-5" />
-                <p className="text-sm font-semibold uppercase tracking-wide">Public Entity Node</p>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4 mb-4">
+                {/* Entity Resolution Pipeline icon */}
+                <img
+                  src="/entity-resolution-pipeline.svg"
+                  alt="Entity resolution pipeline"
+                  className="w-20 h-12 shrink-0 rounded-lg border border-white/10 bg-[rgba(13,18,16,0.7)] p-1 shadow-md shadow-black/30 object-contain"
+                  loading="eager"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 text-cyan-300 mb-1">
+                    <Network className="w-5 h-5" />
+                    <p className="text-sm font-semibold uppercase tracking-wide">Public Entity Node</p>
+                    <span className="ml-1 text-[10px] font-medium text-cyan-400/60 uppercase tracking-widest border border-cyan-400/20 rounded px-1.5 py-0.5">
+                      Entity Resolution Pipeline
+                    </span>
+                  </div>
+                  <h1 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-blue-400">
+                    {node.entity_name} AI Visibility Audit
+                  </h1>
+                </div>
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-blue-400">
-                {node.entity_name} AI Visibility Audit
-              </h1>
-              <p className="text-white/70 mt-3 text-sm leading-7">{node.definition}</p>
+              <p className="text-white/70 mt-1 text-sm leading-7">{node.definition}</p>
               <div className="mt-4 grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                   <p className="text-xs uppercase tracking-wide text-white/45">Visibility Score</p>

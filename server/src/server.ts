@@ -3346,6 +3346,178 @@ app.get("/api/public/audit-share-feed", async (req, res) => {
   }
 });
 
+// ── Cite Ledger /r/ share system ─────────────────────────────────────────
+// Human-readable permanent links: aivis.biz/r/{domain}/{finding-slug}
+// Endpoint A: list all public reports with their top finding for the /r feed
+// Endpoint B: resolve a single domain+finding-slug to audit + finding data
+
+function citeLedgerSlugify(input: string): string {
+  return String(input || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-{2,}/g, "-")
+    .slice(0, 96);
+}
+
+function extractDomainSlug(rawUrl: string): string {
+  try {
+    return new URL(/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`)
+      .hostname.toLowerCase()
+      .replace(/^www\./, "");
+  } catch {
+    return citeLedgerSlugify(rawUrl);
+  }
+}
+
+function priorityLabel(p: string): "critical" | "priority" | "opportunity" | "info" {
+  const s = String(p || "").toLowerCase();
+  if (s === "critical" || s === "high") return "critical";
+  if (s === "medium" || s === "priority") return "priority";
+  if (s === "low" || s === "opportunity") return "opportunity";
+  return "info";
+}
+
+interface CiteLedgerFindingCard {
+  domain: string;
+  nasScore: number;
+  findingTitle: string;
+  findingSlug: string;
+  priority: "critical" | "priority" | "opportunity" | "info";
+  shareUrl: string;
+  auditId: string;
+  createdAt: string;
+}
+
+async function buildCiteLedgerFeed(limit: number): Promise<CiteLedgerFindingCard[]> {
+  const pool = getPool();
+  const safeLimit = Math.max(1, Math.min(limit, 200));
+  const { rows } = await pool.query(
+    `SELECT
+       a.id::text AS audit_id,
+       a.url,
+       COALESCE(a.visibility_score, 0)::float8 AS nas_score,
+       a.result,
+       a.created_at
+     FROM public_report_links pr
+     INNER JOIN audits a ON a.id = pr.audit_id
+     WHERE pr.is_active = TRUE
+       AND COALESCE(a.visibility_score, 0) > 0
+     ORDER BY a.created_at DESC
+     LIMIT $1`,
+    [safeLimit * 4],
+  );
+
+  const cards: CiteLedgerFindingCard[] = [];
+  for (const row of rows) {
+    if (cards.length >= safeLimit) break;
+    const result = isRecord(row.result) ? (row.result as Record<string, unknown>) : {};
+    const recs: Array<Record<string, unknown>> = Array.isArray(result.recommendations)
+      ? (result.recommendations as Array<Record<string, unknown>>)
+      : [];
+    if (recs.length === 0) continue;
+
+    // Pick top finding: first critical/high, else first recommendation
+    const top =
+      recs.find((r) => ["critical", "high"].includes(String(r.priority || r.severity || "").toLowerCase())) ||
+      recs[0];
+
+    const domain = extractDomainSlug(String(row.url || ""));
+    const findingTitle = String(top.title || top.label || "Visibility gap detected").trim();
+    const findingSlug = citeLedgerSlugify(findingTitle);
+    if (!domain || !findingSlug) continue;
+
+    cards.push({
+      domain,
+      nasScore: Math.round(Number(row.nas_score || 0)),
+      findingTitle,
+      findingSlug,
+      priority: priorityLabel(String(top.priority || top.severity || "medium")),
+      shareUrl: `${FRONTEND_URL}/r/${encodeURIComponent(domain)}/${encodeURIComponent(findingSlug)}`,
+      auditId: String(row.audit_id),
+      createdAt: new Date(row.created_at).toISOString(),
+    });
+  }
+  return cards;
+}
+
+app.get("/api/public/r", async (req, res) => {
+  try {
+    const limit = Math.max(1, Math.min(Number.parseInt(String(req.query.limit || "50"), 10) || 50, 200));
+    const cards = await buildCiteLedgerFeed(limit);
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    return res.json({ kind: "cite_ledger_feed", count: cards.length, items: cards });
+  } catch (err) {
+    console.error("[CiteLedger /r feed]", err);
+    return res.status(500).json({ error: "Cite Ledger feed unavailable" });
+  }
+});
+
+app.get("/api/public/r/:domain/:findingSlug", async (req, res) => {
+  try {
+    const domain = citeLedgerSlugify(decodeURIComponent(String(req.params.domain || "")));
+    const findingSlug = citeLedgerSlugify(decodeURIComponent(String(req.params.findingSlug || "")));
+    if (!domain || !findingSlug) return res.status(400).json({ error: "Invalid parameters" });
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT
+         a.id::text AS audit_id,
+         a.url,
+         COALESCE(a.visibility_score, 0)::float8 AS nas_score,
+         a.result,
+         a.created_at
+       FROM public_report_links pr
+       INNER JOIN audits a ON a.id = pr.audit_id
+       WHERE pr.is_active = TRUE
+         AND LOWER(REGEXP_REPLACE(REGEXP_REPLACE(a.url, '^https?://(www\\.)?', ''), '[^a-z0-9]', '-', 'gi')) LIKE $1
+       ORDER BY a.created_at DESC
+       LIMIT 20`,
+      [`${domain}%`],
+    );
+
+    for (const row of rows) {
+      const result = isRecord(row.result) ? (row.result as Record<string, unknown>) : {};
+      const recs: Array<Record<string, unknown>> = Array.isArray(result.recommendations)
+        ? (result.recommendations as Array<Record<string, unknown>>)
+        : [];
+
+      const match = recs.find((r) => {
+        const title = String(r.title || r.label || "");
+        return citeLedgerSlugify(title) === findingSlug;
+      });
+      if (!match) continue;
+
+      const domainLabel = extractDomainSlug(String(row.url || ""));
+      const findingTitle = String(match.title || match.label || "").trim();
+      return res.json({
+        kind: "cite_ledger_finding",
+        domain: domainLabel,
+        nasScore: Math.round(Number(row.nas_score || 0)),
+        findingTitle,
+        findingSlug,
+        priority: priorityLabel(String(match.priority || match.severity || "medium")),
+        description: String(match.description || ""),
+        impact: String(match.impact || ""),
+        category: String(match.category || "visibility"),
+        shareUrl: `${FRONTEND_URL}/r/${encodeURIComponent(domainLabel)}/${encodeURIComponent(findingSlug)}`,
+        auditId: String(row.audit_id),
+        createdAt: new Date(row.created_at).toISOString(),
+        allFindings: recs.map((r) => ({
+          title: String(r.title || r.label || ""),
+          slug: citeLedgerSlugify(String(r.title || r.label || "")),
+          priority: priorityLabel(String(r.priority || r.severity || "medium")),
+        })),
+      });
+    }
+
+    return res.status(404).json({ error: "Finding not found" });
+  } catch (err) {
+    console.error("[CiteLedger /r/:domain/:findingSlug]", err);
+    return res.status(500).json({ error: "Cite Ledger finding unavailable" });
+  }
+});
+
 app.get("/api/public/audits/og-image", (req, res) => {
   const domain = sanitizeOgText(req.query.domain, "aivis.biz");
   const score = clampOgScore(req.query.score);
@@ -22073,6 +22245,85 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     return res.type("text/html").send(html);
   } catch (err: any) {
     console.warn("[reports/public] meta injection failed (serving SPA shell):", err?.message || err);
+    return next();
+  }
+});
+
+// SSR meta for Cite Ledger /r/:domain/:findingSlug permanent share links.
+// Bots get real OG tags + <noscript> summary; React SPA mounts for humans.
+app.get("/r/:domain/:findingSlug", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    if (!existsSync(clientDist)) return next();
+    const domainParam = citeLedgerSlugify(decodeURIComponent(String(req.params.domain || "")));
+    const findingSlugParam = citeLedgerSlugify(decodeURIComponent(String(req.params.findingSlug || "")));
+    if (!domainParam || !findingSlugParam) return next();
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT
+         a.url,
+         COALESCE(a.visibility_score, 0)::float8 AS nas_score,
+         a.result,
+         a.created_at
+       FROM public_report_links pr
+       INNER JOIN audits a ON a.id = pr.audit_id
+       WHERE pr.is_active = TRUE
+         AND LOWER(REGEXP_REPLACE(REGEXP_REPLACE(a.url, '^https?://(www\\.)?', ''), '[^a-z0-9]', '-', 'gi')) LIKE $1
+       ORDER BY a.created_at DESC LIMIT 20`,
+      [`${domainParam}%`],
+    );
+
+    let findingTitle = "";
+    let description = "";
+    let nasScore = 0;
+    let priorityStr = "finding";
+
+    for (const row of rows) {
+      const result = isRecord(row.result) ? (row.result as Record<string, unknown>) : {};
+      const recs: Array<Record<string, unknown>> = Array.isArray(result.recommendations)
+        ? (result.recommendations as Array<Record<string, unknown>>)
+        : [];
+      const match = recs.find((r) => citeLedgerSlugify(String(r.title || r.label || "")) === findingSlugParam);
+      if (!match) continue;
+      findingTitle = String(match.title || match.label || "").trim();
+      description = String(match.description || "").slice(0, 200);
+      nasScore = Math.round(Number(row.nas_score || 0));
+      const p = String(match.priority || match.severity || "").toLowerCase();
+      priorityStr = p === "critical" || p === "high" ? "Critical finding"
+        : p === "medium" ? "Priority finding"
+        : p === "low" ? "High opportunity"
+        : "Finding";
+      break;
+    }
+
+    if (!findingTitle) return next();
+
+    const htmlPath = path.join(clientDist, "index.html");
+    if (!existsSync(htmlPath)) return next();
+    let html = readFileSync(htmlPath, "utf-8");
+
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const title = `${domainParam} — ${findingTitle} | AiVIS Cite Ledger`;
+    const ogDesc = `${priorityStr}: ${findingTitle}. NAS ${nasScore}/100 for ${domainParam}. Evidence-backed AI citation finding from AiVIS Cite Ledger.${description ? " " + description : ""}`;
+    const canonical = `https://aivis.biz/r/${encodeURIComponent(domainParam)}/${encodeURIComponent(findingSlugParam)}`;
+    const ogImage = `https://aivis.biz/api/public/audits/og-image?domain=${encodeURIComponent(domainParam)}&score=${nasScore}`;
+
+    html = html
+      .replace(/(<title>)[^<]*/i, `$1${esc(title)}`)
+      .replace(/(<meta name="description" content=")[^"]*(")/i, `$1${esc(ogDesc)}$2`)
+      .replace(/(<meta property="og:title" content=")[^"]*(")/i, `$1${esc(title)}$2`)
+      .replace(/(<meta property="og:description" content=")[^"]*(")/i, `$1${esc(ogDesc)}$2`)
+      .replace(/(<meta property="og:url" content=")[^"]*(")/i, `$1${esc(canonical)}$2`)
+      .replace(/(<meta property="og:image" content=")[^"]*(")/i, `$1${esc(ogImage)}$2`)
+      .replace(/(<meta name="twitter:title" content=")[^"]*(")/i, `$1${esc(title)}$2`)
+      .replace(/(<meta name="twitter:description" content=")[^"]*(")/i, `$1${esc(ogDesc)}$2`);
+
+    const noscript = `<noscript><article style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:24px;color:#e2e8f0;background:#0f1612;border-radius:12px;border:1px solid rgba(255,255,255,0.1)"><p style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#5dcaa5;margin-bottom:4px">AiVIS Cite Ledger · ${esc(domainParam)}</p><h1 style="font-size:1.4rem;font-weight:700;margin:0 0 12px">${esc(findingTitle)}</h1><p style="font-size:12px;color:#94a3b8;margin:0 0 8px">${esc(priorityStr)} · NAS ${nasScore}/100</p>${description ? `<p style="font-size:14px;color:#cbd5e1;line-height:1.6">${esc(description)}</p>` : ""}<a href="https://aivis.biz/r" style="color:#5dcaa5;font-size:12px">← All reports</a></article></noscript>`;
+    html = html.replace("</body>", `${noscript}</body>`);
+
+    return res.type("text/html").send(html);
+  } catch (err: any) {
+    console.warn("[/r/:domain/:findingSlug] meta injection failed:", err?.message || err);
     return next();
   }
 });

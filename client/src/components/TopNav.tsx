@@ -643,7 +643,7 @@ export default function TopNav() {
       navHover: 'hover:bg-[#ffb830]/10 hover:text-[#ffe0a3]',
       menuBorder: 'border-[#2d4038]',
       mobileMenuBorder: 'border-[#ffb830]/45',
-      tierImage: '/resell--aivis-outputs.png',
+      tierImage: '/scorefix.png',
     },
   }[tierKey];
 
@@ -1007,7 +1007,7 @@ export default function TopNav() {
                   <img
                     src={tierTheme.tierImage}
                     alt={`${tierTheme.label} tier`}
-                    className="w-3.5 h-3.5 rounded-sm object-cover"
+                    className="w-4 h-4 rounded-full object-cover ring-1 ring-white/20"
                     loading="lazy"
                   />
                 )}
@@ -1399,7 +1399,7 @@ export default function TopNav() {
                       <img
                         src={tierTheme.tierImage}
                         alt={`${tierTheme.label} tier`}
-                        className="w-3.5 h-3.5 rounded-sm object-cover"
+                        className="w-4 h-4 rounded-full object-cover ring-1 ring-white/20"
                         loading="lazy"
                       />
                     )}

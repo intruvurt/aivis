@@ -17,11 +17,27 @@ export default function GraphProvenancePage() {
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to reports
       </Link>
-      <h1 className="mb-1 text-lg font-semibold text-white/90">Evidence Graph</h1>
-      <p className="mb-6 text-sm text-white/50">
-        Every entity and relationship extracted from this audit, each resolved to the
-        immutable cite ledger row that grounds it.
-      </p>
+
+      {/* GraphRAG architecture diagram — icon for this page */}
+      <div className="mb-5 flex items-start gap-4">
+        <img
+          src="/graphrag-architecture.svg"
+          alt="GraphRAG architecture diagram"
+          className="w-16 h-16 shrink-0 rounded-xl border border-white/10 bg-[rgba(13,18,16,0.7)] p-1 shadow-lg shadow-black/30"
+          loading="eager"
+        />
+        <div>
+          <h1 className="mb-0.5 text-lg font-semibold text-white/90">Evidence Graph</h1>
+          <p className="text-[11px] font-medium tracking-wide uppercase text-[#5dcaa5]/70">
+            GraphRAG Architecture
+          </p>
+          <p className="mt-1 text-sm text-white/50">
+            Every entity and relationship extracted from this audit, each resolved to the
+            immutable cite ledger row that grounds it.
+          </p>
+        </div>
+      </div>
+
       {auditId ? (
         <GraphProvenanceView auditId={auditId} />
       ) : (

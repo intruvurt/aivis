@@ -1882,7 +1882,7 @@ The time to fix the ranking-citation gap is now, while the window is still open 
     },
     content: `## Why We Built the Starter Tier
 
-When we launched <a href="/pricing">AiVIS Cite Ledger pricing</a>, the jump from Observer (free, 3 scans/month) to Alignment ($49/month) left a gap. Freelancers running a handful of client sites, solo founders validating product pages, and content creators optimising a personal brand all needed more than 3 scans — but not 60. They needed a paid AI model, not the free-tier fallback. And they needed the full fix plan, not a truncated summary.
+When we launched <a href="/pricing">AiVIS Cite Ledger pricing</a>, the jump from Observer (free, 3 scans/month) to Alignment ($49/month) left a gap. Freelancers running a handful of client sites, solo founders validating product pages, and content creators optimising a personal brand all needed more than 3 scans — but not 100. They needed a paid AI model, not the free-tier fallback. And they needed the full fix plan, not a truncated summary.
 
 Starter fills that gap.
 
@@ -2077,9 +2077,9 @@ AiVIS Cite Ledger uses a 5-tier model designed around usage patterns, not artifi
 | Tier | Price | Scans/mo | AI Model | Key Capability |
 |------|-------|----------|----------|----------------|
 | <a href="/pricing">Observer</a> | Free | 3 | Free models | Score + basic recs |
-| <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 15 | GPT-5 Nano | Full recs + code + exports |
-| <a href="/pricing">Alignment</a> | $49/mo | 60 | GPT-5 Nano | Competitors + keywords + crawl |
-| <a href="/pricing">Signal</a> | $149/mo | 200 | Triple-check (3 models) | Citations + multi-model consensus |
+| <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 30 | GPT-5 Nano | Full recs + code + exports |
+| <a href="/pricing">Alignment</a> | $49/mo | 100 | GPT-5 Nano | Competitors + keywords + crawl |
+| <a href="/pricing">Signal</a> | $149/mo | 400 | Triple-check (3 models) | Citations + multi-model consensus |
 | <a href="/score-fix">Score Fix</a> | $299 one-time | 250 credits | Full pipeline | Automated GitHub PRs |
 
 ## Observer — Try Before You Buy

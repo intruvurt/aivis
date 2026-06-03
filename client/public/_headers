@@ -8,6 +8,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
+  Link: <https://api.aivis.biz/.well-known/api-catalog>; rel="api-catalog", <https://aivis.biz/api-docs>; rel="service-doc", <https://api.aivis.biz/api/v1/openapi.json>; rel="service-desc"; type="application/json", <https://aivis.biz/llms.txt>; rel="describedby"; type="text/plain"
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

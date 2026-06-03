@@ -750,9 +750,21 @@ app.get("/health", (_req: Request, res: Response) => {
 });
 
 function setAgentDiscoveryLinkHeaders(res: Response) {
-  // RFC 8288 Link headers for agent/tool discovery.
-  res.append("Link", '</.well-known/api-catalog>; rel="api-catalog"');
-  res.append("Link", '</api-docs>; rel="service-doc"');
+  // RFC 8288 Link headers for agent / tool discovery (RFC 9727 §3 compliant).
+  //
+  // rel="api-catalog"   — machine-readable catalog of available APIs (IANA registered).
+  // rel="service-doc"   — human-readable API documentation.
+  // rel="service-desc"  — machine-readable service description (OpenAPI spec).
+  //                       RFC 9727 §3 distinguishes service-doc (human) from
+  //                       service-desc (machine); both should be present.
+  // rel="describedby"   — points to the JSON-LD / schema description of this resource,
+  //                       enabling semantic agents to resolve entity context.
+  // Absolute URLs: api-catalog/openapi live on api.aivis.biz; api-docs/llms.txt
+  // on aivis.biz. Absolute form avoids relative-path resolving to the wrong host.
+  res.append("Link", '<https://api.aivis.biz/.well-known/api-catalog>; rel="api-catalog"');
+  res.append("Link", '<https://aivis.biz/api-docs>; rel="service-doc"');
+  res.append("Link", '<https://api.aivis.biz/api/v1/openapi.json>; rel="service-desc"; type="application/json"');
+  res.append("Link", '<https://aivis.biz/llms.txt>; rel="describedby"; type="text/plain"');
 }
 
 function getOAuthIssuer(): string {

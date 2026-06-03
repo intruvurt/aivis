@@ -134,8 +134,13 @@ export async function triggerLiveCitationMeasurement(args: {
 }): Promise<void> {
   try {
     if (!isMeasurementEligible(args.tier)) return;
-    const apiKey = process.env.OPEN_ROUTER_API_KEY || '';
-    if (!apiKey || !args.userId || !args.url) return;
+    // First-party keys (OpenAI/Anthropic/Gemini) take priority inside the tester;
+    // OpenRouter is the fallback. Proceed if ANY provider is configured.
+    const openRouterKey = process.env.OPEN_ROUTER_API_KEY || '';
+    const hasAnyProvider =
+      openRouterKey || process.env.OPENAI_API_KEY || process.env.CLAUDE_API_KEY ||
+      process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY;
+    if (!hasAnyProvider || !args.userId || !args.url) return;
     if (await hasRecentCitationTest(args.userId, args.url)) return;
 
     const brand = (args.brandName || brandFromUrl(args.url)).trim();
@@ -153,7 +158,7 @@ export async function triggerLiveCitationMeasurement(args: {
     const testId = rows[0]?.id;
     if (!testId) return;
 
-    const results = await testMultipleQueries(queries, brand, args.url, [...CITATION_ENGINES], [], apiKey);
+    const results = await testMultipleQueries(queries, brand, args.url, [...CITATION_ENGINES], [], openRouterKey);
 
     for (const tr of results) {
       for (const r of tr.results) {

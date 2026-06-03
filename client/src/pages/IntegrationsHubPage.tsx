@@ -49,9 +49,9 @@ function baseApi(path: string): string {
 
 export default function IntegrationsHubPage() {
   usePageMeta({
-    title: 'Integrations Hub',
+    title: 'Connect AiVIS to Your Tools',
     description:
-      'Explore integrations and automation endpoints for citation tracking, competitor monitoring, brand integrity checks, and continuous operations.',
+      'Plug AiVIS into the tools you already use. Automate citation tracking, competitor monitoring, and brand checks so AI visibility runs in the background.',
     path: '/integrations',
     structuredData: [
       buildWebPageSchema({

@@ -107,9 +107,9 @@ export default function NotificationsPage() {
   const [alertsError, setAlertsError] = useState<string | null>(null);
 
   usePageMeta({
-    title: 'Notifications',
+    title: 'Your Alerts , Score Changes & Activity',
     description:
-      'Track account and platform notifications, scheduled events, and credit activity in one place.',
+      'Every AiVIS alert in one place , score changes, new findings, scheduled audits, and credit activity, so you never miss a shift in how AI sees your business.',
     path: '/notifications',
     ogTitle: 'AiVIS Cite Ledger Notifications',
   });

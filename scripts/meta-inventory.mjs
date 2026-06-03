@@ -10,9 +10,9 @@ for (const d of dirs) {
 const rows = [];
 for (const file of files) {
   const src = fs.readFileSync(file, 'utf8');
-  const m = src.match(/usePageMeta\(\{([\s\S]{0,500}?)\}\)/);
-  if (!m) continue;
-  const blk = m[1];
+  const idx = src.indexOf('usePageMeta({');
+  if (idx === -1) continue;
+  const blk = src.slice(idx, idx + 1500);
   const t = blk.match(/title:\s*['"`]([^'"`]{1,90})['"`]/);
   const p = blk.match(/path:\s*['"`]([^'"`]{1,70})['"`]/);
   const title = t ? t[1] : '(dynamic)';

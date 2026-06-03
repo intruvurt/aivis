@@ -810,10 +810,6 @@ export default function Landing() {
               <span className="ac-cyan ubar">and confuse about your brand.</span>
             </h1>
 
-            <p className="hero-sub">
-              AiVIS Cite Ledger audits website entity signals, source evidence, and content structure so a workspace member can find visibility gaps, improve citation readiness, and share clear reports backed by traceable evidence.
-            </p>
-
             <form
               className="hero-actions"
               onSubmit={handleHeroSubmit}

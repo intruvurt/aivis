@@ -243,9 +243,11 @@ export default function TierConfirmModal({
 
               {/* Footer */}
               <div className="px-6 pb-5 flex flex-col items-center gap-1.5">
-                <p className="text-[11px] text-white/25 text-center">
-                  24-hour refund window from payment date. No refund after code is pushed or PR is
-                  confirmed.
+                <p className="text-[11px] text-white/40 text-center flex items-center justify-center gap-1.5">
+                  <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  {tierKey === 'scorefix'
+                    ? 'Secure checkout. Evidence-backed fixes shipped straight to your repo.'
+                    : 'Secure checkout. Cancel anytime, no long-term contract.'}
                 </p>
                 <button
                   onClick={onClose}

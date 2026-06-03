@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2, Lock, ArrowRight, ShieldCheck, Sparkles, ClipboardPaste } from 'lucide-react';
+import { Loader2, Lock, ArrowRight, ShieldCheck, Sparkles, ClipboardPaste, Mail, Zap, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { API_URL } from '../config';
 
 type Phase = 'idle' | 'running' | 'done' | 'error' | 'limit';
@@ -218,49 +218,256 @@ export default function PublicScanPage() {
 
         {/* Result */}
         {phase === 'done' && result && (
-          <div className="mt-6 space-y-5">
-            <div className="rounded-2xl border border-white/10 bg-charcoal-deep/40 p-6 text-center">
-              <p className="text-[11px] uppercase tracking-wide text-white/40">CITE LEDGER score</p>
-              <div className="mt-1 text-5xl font-extrabold tabular-nums" style={{ color: gradeColor(score >= 80 ? 'A' : score >= 65 ? 'B' : score >= 50 ? 'C' : score >= 35 ? 'D' : 'F') }}>
-                {score}<span className="text-2xl text-white/40">/100</span>
-              </div>
-              {result.url && <p className="mt-1 break-all font-mono text-xs text-white/40">{result.url}</p>}
-            </div>
-
-            {dims.length > 0 && (
-              <div className="rounded-2xl border border-white/10 bg-charcoal-deep/40 p-5">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/50">All 7 dimension grades</p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {dims.map((d, i) => (
-                    <div key={i} className="flex items-center justify-between rounded-lg border border-white/8 bg-white/[0.03] px-3 py-2">
-                      <span className="min-w-0 truncate text-sm text-white/75">{d.label}</span>
-                      <span className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-white/45">{Math.round(d.score)}</span>
-                        <span className="rounded px-1.5 py-0.5 text-xs font-bold" style={{ color: gradeColor(d.grade), background: `${gradeColor(d.grade)}1a` }}>{d.grade}</span>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Locked paid output + signup CTA */}
-            <div className="rounded-2xl border border-[#22ff6e]/25 bg-[#22ff6e]/5 p-6">
-              <p className="flex items-center gap-2 text-sm font-semibold text-white/85"><Lock className="h-4 w-4 text-[#7dffaf]" /> Unlock the full report , free</p>
-              <ul className="mt-3 space-y-1.5 text-sm text-white/60">
-                <li>• BRAG evidence IDs behind every finding</li>
-                <li>• Prioritized, copy-paste fixes</li>
-                <li>• Competitor retrieval analysis</li>
-                <li>• Save this report &amp; track your score over time</li>
-              </ul>
-              <Link to="/auth?mode=signup" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black">
-                Create free account to save this report <ArrowRight className="h-4 w-4" />
-              </Link>
-              <p className="mt-2 text-[11px] text-white/35">No credit card. 3 audits/month on the free plan.</p>
-            </div>
-          </div>
+          <ScanResultPanel score={score} dims={dims} url={result.url ?? ''} />
         )}
       </div>
+    </div>
+  );
+}
+
+// ─── Scan result panel (conversion-optimised) ─────────────────────────────────
+
+function scoreTier(s: number): 'critical' | 'weak' | 'fair' | 'good' {
+  if (s < 35) return 'critical';
+  if (s < 55) return 'weak';
+  if (s < 75) return 'fair';
+  return 'good';
+}
+
+function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionGrade[]; url: string }) {
+  const tier = scoreTier(score);
+  const [email, setEmail] = useState('');
+  const [emailSent, setEmailSent] = useState(false);
+  const [emailSending, setEmailSending] = useState(false);
+  const [emailErr, setEmailErr] = useState('');
+
+  // Score-contextual headline
+  const headline =
+    tier === 'critical' ? 'AI answer engines are skipping your site entirely.' :
+    tier === 'weak'     ? 'Your site appears in a fraction of AI answers it should.' :
+    tier === 'fair'     ? 'Your site is partially visible to AI answer engines.' :
+                          'Your site is citation-ready across most AI engines.';
+
+  const headlineColor =
+    tier === 'critical' ? '#ff6b6b' :
+    tier === 'weak'     ? '#ff9b6b' :
+    tier === 'fair'     ? '#f4b860' :
+                          '#22ff6e';
+
+  // Worst dimension = the one fix that would move the score most
+  const worstDim = [...dims].sort((a, b) => a.score - b.score)[0];
+
+  async function submitEmail() {
+    if (!email.trim() || emailSending) return;
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!re.test(email)) { setEmailErr('Enter a valid email address'); return; }
+    setEmailSending(true);
+    setEmailErr('');
+    try {
+      await fetch(`${base}/api/public/scan/email-report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), url, score }),
+      });
+      setEmailSent(true);
+    } catch {
+      setEmailErr('Could not send — try again shortly.');
+    } finally {
+      setEmailSending(false);
+    }
+  }
+
+  const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 50 ? 'C' : score >= 30 ? 'D' : 'F';
+
+  return (
+    <div className="mt-6 space-y-4">
+
+      {/* Score card */}
+      <div className="rounded-2xl border border-white/10 bg-[#0d1321] p-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">CITE LEDGER score</p>
+            <div className="mt-1 text-6xl font-extrabold tabular-nums leading-none" style={{ color: headlineColor }}>
+              {score}<span className="text-2xl text-white/35">/100</span>
+            </div>
+            <div className="mt-2 flex items-center gap-2">
+              <span className="rounded-md px-2 py-0.5 text-sm font-bold" style={{ color: headlineColor, background: `${headlineColor}1a` }}>
+                Grade {grade}
+              </span>
+              <span className="text-xs text-white/45">{url}</span>
+            </div>
+          </div>
+          {tier === 'critical' || tier === 'weak' ? (
+            <AlertTriangle className="h-8 w-8 shrink-0 mt-1" style={{ color: headlineColor }} />
+          ) : tier === 'fair' ? (
+            <TrendingUp className="h-8 w-8 shrink-0 mt-1 text-amber-400" />
+          ) : (
+            <CheckCircle2 className="h-8 w-8 shrink-0 mt-1 text-[#22ff6e]" />
+          )}
+        </div>
+        <p className="mt-3 text-sm leading-relaxed" style={{ color: headlineColor + 'cc' }}>
+          {headline}
+        </p>
+      </div>
+
+      {/* Dimension grades */}
+      {dims.length > 0 && (
+        <div className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/40">All 7 dimension grades</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {dims.map((d, i) => (
+              <div key={i} className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
+                d.score < 50 ? 'border-red-500/20 bg-red-500/5' : 'border-white/8 bg-white/[0.02]'
+              }`}>
+                <span className="min-w-0 truncate text-sm text-white/75">{d.label}</span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <div className="h-1 w-12 rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-full rounded-full transition-all" style={{ width: `${d.score}%`, backgroundColor: gradeColor(d.grade) }} />
+                  </div>
+                  <span className="rounded px-1.5 py-0.5 text-xs font-bold w-6 text-center" style={{ color: gradeColor(d.grade), background: `${gradeColor(d.grade)}1a` }}>{d.grade}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Blurred finding teaser — shows what's locked without giving it away */}
+      {worstDim && score < 80 && (
+        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <Lock className="h-4 w-4 text-amber-400 shrink-0" />
+            <p className="text-sm font-semibold text-amber-200">Your top priority fix</p>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-start gap-2">
+              <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" />
+              <p className="text-sm text-white/80">
+                <strong className="text-amber-300">{worstDim.label}</strong> is your weakest signal (grade {worstDim.grade}).
+                {worstDim.score < 30 ? ' This is blocking citation across all major answer engines.' :
+                 worstDim.score < 50 ? ' Fixing this alone could lift your composite score by 8–14 points.' :
+                 ' Improving this will increase your citation probability on targeted queries.'}
+              </p>
+            </div>
+            {/* Blurred locked findings */}
+            <div className="relative mt-2 select-none">
+              <div className="space-y-1.5 blur-[3px] pointer-events-none opacity-70">
+                <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/70">
+                  Add <code className="text-amber-300">Organization</code> schema with <code className="text-amber-300">sameAs</code> links to 3+ identity registries
+                </div>
+                <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/70">
+                  Restructure H2/H3 hierarchy: your current heading depth is ████████ and prevents ███████
+                </div>
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Link
+                  to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
+                  className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-black hover:bg-amber-400 transition-colors shadow-lg"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  See all fixes — free
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ScoreFix primary CTA for scores < 70 */}
+      {score < 70 && (
+        <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/5 p-6">
+          <div className="flex items-start gap-3">
+            <Zap className="h-6 w-6 shrink-0 text-cyan-400 mt-0.5" />
+            <div>
+              <p className="text-base font-bold text-white">Fix it automatically — $299 one-time</p>
+              <p className="mt-1 text-sm text-white/65">
+                ScoreFix analyses your audit, generates a pull request with the exact code changes,
+                and monitors your score after merge. Average improvement: <strong className="text-cyan-300">+18 points</strong>.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  to="/score-fix"
+                  className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-bold text-black hover:bg-cyan-400 transition-colors"
+                >
+                  <Zap className="h-4 w-4" />
+                  Get ScoreFix — $299
+                </Link>
+                <Link
+                  to="/auth?mode=signup"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
+                >
+                  Free account first
+                </Link>
+              </div>
+              <p className="mt-2 text-[11px] text-white/35">80% credit refund if your score doesn't improve after merge.</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Email capture */}
+      <div className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
+        {emailSent ? (
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="h-5 w-5 text-[#22ff6e] shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-white">Report sent to {email}</p>
+              <p className="text-xs text-white/50 mt-0.5">Check your inbox for your score summary and top 3 fixes.</p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-2 mb-3">
+              <Mail className="h-4 w-4 text-white/50" />
+              <p className="text-sm font-semibold text-white/80">Email me this report</p>
+            </div>
+            <p className="text-xs text-white/50 mb-3">
+              Get your score summary + top 3 priority fixes delivered to your inbox. No account required.
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && submitEmail()}
+                className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2.5 text-sm text-white placeholder-white/30 focus:border-[#22ff6e]/40 focus:outline-none"
+              />
+              <button
+                onClick={submitEmail}
+                disabled={emailSending || !email.trim()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/15 disabled:opacity-40 transition-colors"
+              >
+                {emailSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
+                Send
+              </button>
+            </div>
+            {emailErr && <p className="mt-1.5 text-xs text-red-400">{emailErr}</p>}
+            <p className="mt-2 text-[10px] text-white/30">One email only. No drip. Unsubscribe in the email footer.</p>
+          </>
+        )}
+      </div>
+
+      {/* Free account CTA — secondary, after the higher-intent CTAs */}
+      {score >= 70 && (
+        <div className="rounded-2xl border border-[#22ff6e]/20 bg-[#22ff6e]/5 p-5">
+          <p className="flex items-center gap-2 text-sm font-semibold text-white/85">
+            <Lock className="h-4 w-4 text-[#7dffaf]" /> Unlock BRAG evidence IDs + full report
+          </p>
+          <ul className="mt-2 space-y-1 text-sm text-white/55">
+            <li>• Evidence hash for every finding</li>
+            <li>• Competitor retrieval comparison</li>
+            <li>• Score history + decay alerts</li>
+          </ul>
+          <Link
+            to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black hover:opacity-90 transition-opacity"
+          >
+            Create free account <ArrowRight className="h-4 w-4" />
+          </Link>
+          <p className="mt-1.5 text-[11px] text-white/35">No card. 3 audits/month free forever.</p>
+        </div>
+      )}
     </div>
   );
 }

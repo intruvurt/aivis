@@ -771,20 +771,39 @@ router.delete('/account', authRequired, async (req: any, res) => {
     await client.query('DELETE FROM job_queue_log WHERE entity_id IN (SELECT id FROM entities WHERE user_id = $1)', [userId]);
     await client.query('DELETE FROM entities WHERE user_id = $1', [userId]);
 
+    // ── Phase 3f: ScoreFix / VCS / credits (no user FK cascade) ──────────────
+    // auto_score_fix_jobs: PR jobs with repo references — user_id, no cascade
+    await client.query('DELETE FROM auto_score_fix_jobs WHERE user_id = $1', [userId]);
+    // vcs_tokens: encrypted GitHub/GitLab OAuth tokens stored per user
+    await client.query('DELETE FROM vcs_tokens WHERE user_id = $1', [userId]);
+    // scan_pack_credits: credit balance row — one row per user
+    await client.query('DELETE FROM scan_pack_credits WHERE user_id = $1', [userId]);
+    // credit_usage_ledger: full credit transaction log — user_id VARCHAR, no FK
+    await client.query('DELETE FROM credit_usage_ledger WHERE user_id = $1', [userId]);
+
     // ── Phase 4: License chain (no user FK) ───────────────────────────────
     await client.query(`DELETE FROM license_verifications WHERE license_id IN (SELECT id FROM licenses WHERE email = (SELECT email FROM users WHERE id = $1))`, [userId]);
     await client.query(`DELETE FROM license_activations WHERE license_id IN (SELECT id FROM licenses WHERE email = (SELECT email FROM users WHERE id = $1))`, [userId]);
     await client.query(`DELETE FROM licenses WHERE email = (SELECT email FROM users WHERE id = $1)`, [userId]);
 
     // ── Phase 5: Delete user row - ON DELETE CASCADE handles remaining 60+ tables ──
-    // Explicitly covered above: scheduled_platform_notifications, trial_email_log,
-    // rate_limit_events, verification_runs, github_app_installations, brag_trail,
-    // cite_ledger, fixpack_assets, fixpacks, audit_fixpacks, audit_rule_results,
-    // audit_evidence, audit_score_snapshots, audits, citation_niche_rankings,
-    // audit_score_timeline, alert_subscriptions, alert_notifications, fix_outcomes,
-    // badge_events, workspace_activity_log, license_verifications, license_activations,
-    // licenses, brand_mentions, mention_kpi_snapshots, serp_snapshots, drift_scores,
-    // job_queue_log, entities. (35 cleanup tables explicitly + users delete + 60+ via cascade)
+    // Explicitly covered above (39 unique tables + 1 UPDATE scrub + users delete):
+    //   Phase 2 (8): scheduled_platform_notifications, trial_email_log, rate_limit_events,
+    //     verification_runs, user_notification_preferences, notification_reads, notifications,
+    //     github_app_installations
+    //   Phase 3 (11): scans, brag_trail, cite_ledger, fixpack_assets, fixpacks, audit_fixpacks,
+    //     audit_rule_results, audit_evidence, audit_score_snapshots, audits,
+    //     citation_niche_rankings (+UPDATE security_audit_log)
+    //   Phase 3c (8): audit_score_timeline, alert_subscriptions, alert_notifications,
+    //     competitor_tracking, fix_outcomes, badge_events, workspace_activity_log,
+    //     brand_mentions
+    //   Phase 3d (2): mention_kpi_snapshots, serp_snapshots
+    //   Phase 3e (3): drift_scores, job_queue_log, entities
+    //   Phase 3f (4): auto_score_fix_jobs, vcs_tokens, scan_pack_credits, credit_usage_ledger
+    //   Phase 4 (3): license_verifications, license_activations, licenses
+    //   Phase 5 (1): users
+    // Total: 40 explicit DELETEs + 1 UPDATE scrub = 41 explicit operations
+    // remaining tables handled by ON DELETE CASCADE on users(id)
     await client.query('DELETE FROM users WHERE id = $1', [userId]);
 
     await client.query('COMMIT');

@@ -509,6 +509,8 @@ function Step2Preview({
 
 // ── Step 3: Connect Repo ──────────────────────────────────────────────────────
 
+type ImportMethod = 'github_app' | 'gitlab' | 'zip';
+
 function Step3Connect({
   token: authToken,
   onNext,
@@ -526,79 +528,66 @@ function Step3Connect({
   onScreenshotModeChange: (mode: ScreenshotMode) => void;
   screenshotCaptureEligible: boolean;
 }) {
-  const [githubToken, setGithubToken] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [connected, setConnected] = useState(false);
+  const [importMethod, setImportMethod] = useState<ImportMethod>('github_app');
+  // GitHub App state
+  const [appStatus, setAppStatus] = useState<{ installed: boolean; account?: string; installUrl?: string } | null>(null);
+  const [loadingAppStatus, setLoadingAppStatus] = useState(true);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
   const [branches, setBranches] = useState<GitHubBranch[]>([]);
   const [selectedRepo, setSelectedRepo] = useState<GitHubRepo | null>(null);
   const [selectedBranch, setSelectedBranch] = useState('');
   const [loadingRepos, setLoadingRepos] = useState(false);
   const [loadingBranches, setLoadingBranches] = useState(false);
+  // GitLab state
+  const [gitlabUrl, setGitlabUrl] = useState('');
+  const [gitlabToken, setGitlabToken] = useState('');
+  const [gitlabBranch, setGitlabBranch] = useState('main');
+  const [savingGitlab, setSavingGitlab] = useState(false);
+  // ZIP state
+  const [zipFile, setZipFile] = useState<File | null>(null);
+  const [zipUploading, setZipUploading] = useState(false);
   const [err, setErr] = useState('');
 
-  // Check if already connected
+  // Probe GitHub App installation status on mount
   useEffect(() => {
     (async () => {
+      setLoadingAppStatus(true);
       try {
-        const res = await fetch(`${apiBase()}/api/auto-score-fix/tokens`, {
+        const res = await fetch(`${apiBase()}/api/github-app/status`, {
           headers: authHeaders(authToken),
           credentials: 'include',
         });
-        if (!res.ok) return;
-        const { tokens } = await res.json();
-        if (Array.isArray(tokens) && tokens.some((t: any) => t.provider === 'github')) {
-          setConnected(true);
-          loadRepos();
-        }
-      } catch {}
+        if (!res.ok) { setAppStatus({ installed: false }); return; }
+        const data = await res.json();
+        setAppStatus({
+          installed: !!data.installed,
+          account: data.installation?.account_login,
+          installUrl: data.app?.installUrl,
+        });
+        if (data.installed) loadAppRepos();
+      } catch {
+        setAppStatus({ installed: false });
+      } finally {
+        setLoadingAppStatus(false);
+      }
     })();
   }, [authToken]);
 
-  async function loadRepos() {
+  async function loadAppRepos() {
     setLoadingRepos(true);
     setErr('');
     try {
-      const res = await fetch(`${apiBase()}/api/auto-score-fix/github/repos`, {
+      const res = await fetch(`${apiBase()}/api/github-app/repos`, {
         headers: authHeaders(authToken),
         credentials: 'include',
       });
       const data = await res.json();
-      if (!res.ok) {
-        setErr(data.error || 'Failed to load repos');
-        return;
-      }
+      if (!res.ok) { setErr(data.error || 'Failed to load repositories'); return; }
       setRepos(data.repos || []);
     } catch {
-      setErr('Network error loading repos');
+      setErr('Network error loading repositories');
     } finally {
       setLoadingRepos(false);
-    }
-  }
-
-  async function saveToken() {
-    if (!githubToken.trim()) return;
-    setSaving(true);
-    setErr('');
-    try {
-      const res = await fetch(`${apiBase()}/api/auto-score-fix/tokens`, {
-        method: 'POST',
-        headers: authHeaders(authToken),
-        credentials: 'include',
-        body: JSON.stringify({ provider: 'github', token: githubToken.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setErr(data.error || 'Failed to save token');
-        return;
-      }
-      setConnected(true);
-      setGithubToken('');
-      await loadRepos();
-    } catch {
-      setErr('Network error');
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -608,141 +597,268 @@ function Step3Connect({
     setLoadingBranches(true);
     try {
       const res = await fetch(
-        `${apiBase()}/api/auto-score-fix/github/branches?owner=${encodeURIComponent(repo.owner)}&repo=${encodeURIComponent(repo.name)}`,
+        `${apiBase()}/api/github-app/branches?owner=${encodeURIComponent(repo.owner)}&repo=${encodeURIComponent(repo.name)}`,
         { headers: authHeaders(authToken), credentials: 'include' }
       );
       const data = await res.json();
       setBranches(data.branches || []);
-    } catch {
-      setBranches([]);
-    } finally {
-      setLoadingBranches(false);
-    }
+    } catch { setBranches([]); }
+    finally { setLoadingBranches(false); }
   }
 
-  const canProceed = selectedRepo && selectedBranch;
+  async function connectGitLab() {
+    const url = gitlabUrl.trim();
+    const branch = gitlabBranch.trim() || 'main';
+    if (!url) { setErr('Enter a GitLab repository URL'); return; }
+    setSavingGitlab(true);
+    setErr('');
+    try {
+      // Extract owner/repo from URL: https://gitlab.com/owner/repo(.git)?
+      const match = url.match(/gitlab\.com\/([^/]+)\/([^/.]+)/i);
+      if (!match) { setErr('Could not parse GitLab URL. Use https://gitlab.com/owner/repo'); return; }
+      const [, owner, repo] = match;
+      // Store GitLab token server-side for use in PR creation
+      const res = await fetch(`${apiBase()}/api/auto-score-fix/tokens`, {
+        method: 'POST',
+        headers: authHeaders(authToken),
+        credentials: 'include',
+        body: JSON.stringify({ provider: 'gitlab', token: gitlabToken.trim(), owner, repo }),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        setErr(d.error || 'Failed to save GitLab token');
+        return;
+      }
+      onNext(owner, repo, branch);
+    } catch { setErr('Network error'); }
+    finally { setSavingGitlab(false); }
+  }
+
+  async function handleZipUpload() {
+    if (!zipFile) { setErr('Select a ZIP file first'); return; }
+    if (zipFile.size > 50 * 1024 * 1024) { setErr('ZIP file must be under 50 MB'); return; }
+    setZipUploading(true);
+    setErr('');
+    try {
+      const form = new FormData();
+      form.append('archive', zipFile);
+      const res = await fetch(`${apiBase()}/api/score-fix/import/zip`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` },
+        credentials: 'include',
+        body: form,
+      });
+      const data = await res.json();
+      if (!res.ok) { setErr(data.error || 'Upload failed'); return; }
+      // ZIP import creates a virtual owner/repo in the job context
+      onNext(data.owner || '__zip__', data.repo || zipFile.name.replace('.zip', ''), data.branch || 'main');
+    } catch { setErr('Network error uploading ZIP'); }
+    finally { setZipUploading(false); }
+  }
+
+  const methodTab = (method: ImportMethod, label: string, icon: React.ReactNode) => (
+    <button
+      onClick={() => { setImportMethod(method); setErr(''); }}
+      className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition-colors ${
+        importMethod === method
+          ? 'bg-white/10 text-white'
+          : 'text-white/50 hover:text-white/80'
+      }`}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+
+  const canProceedApp = importMethod === 'github_app' && selectedRepo && selectedBranch;
+  const canProceedGitlab = importMethod === 'gitlab' && gitlabUrl.trim();
+  const canProceedZip = importMethod === 'zip' && zipFile;
+  const canProceed = canProceedApp || canProceedGitlab || canProceedZip;
 
   return (
     <div className="space-y-5">
-      {!connected ? (
-        <div className="space-y-4">
-          <p className="text-sm text-white/70">
-            Connect your GitHub account to let ScoreFix create a pull request in your repo.
-          </p>
-          <div className="rounded-xl border border-white/10 bg-white/4 p-4 space-y-3">
-            <label className="block text-xs font-medium text-white/60 uppercase tracking-wider">
-              GitHub Personal Access Token
-            </label>
-            <input
-              type="password"
-              placeholder="ghp_••••••••••••••••••••"
-              value={githubToken}
-              onChange={(e) => setGithubToken(e.target.value)}
-              className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-amber-400/60 focus:outline-none"
-            />
-            <p className="text-xs text-white/40">
-              Needs <code className="text-white/60">repo</code> scope.{' '}
-              <a
-                href="https://github.com/settings/tokens/new?scopes=repo&description=AiVIS Cite Ledger+ScoreFix"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-amber-300 underline hover:no-underline"
-              >
-                Create token on GitHub
-              </a>
-            </p>
-            {err && <p className="text-xs text-red-400">{err}</p>}
-            <button
-              onClick={saveToken}
-              disabled={saving || !githubToken.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-600 disabled:opacity-50"
-            >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <GitBranch className="h-4 w-4" />
-              )}
-              {saving ? 'Connecting…' : 'Connect GitHub'}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-600/25 bg-emerald-600/8 px-3 py-2 text-sm text-emerald-300">
-            <CheckCircle2 className="h-4 w-4" />
-            GitHub connected
-          </div>
+      {/* Import method tabs */}
+      <div className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+        {methodTab('github_app', 'GitHub App', <GitBranch className="h-3.5 w-3.5" />)}
+        {methodTab('gitlab', 'GitLab', <Code2 className="h-3.5 w-3.5" />)}
+        {methodTab('zip', 'Upload ZIP', <FileText className="h-3.5 w-3.5" />)}
+      </div>
 
-          {/* Repo picker */}
-          <div className="space-y-2">
-            <label className="block text-xs font-medium uppercase tracking-wider text-white/40">
-              Repository
-            </label>
-            {loadingRepos ? (
-              <div className="flex items-center gap-2 text-sm text-white/40">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Loading repos…
-              </div>
-            ) : (
-              <div className="max-h-48 overflow-y-auto rounded-xl border border-white/10 bg-slate-950/50 divide-y divide-white/5">
-                {repos.map((repo) => (
-                  <button
-                    key={repo.id}
-                    onClick={() => selectRepo(repo)}
-                    className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-white/5 ${
-                      selectedRepo?.id === repo.id
-                        ? 'bg-amber-400/10 text-amber-200'
-                        : 'text-white/80'
-                    }`}
-                  >
-                    <span className="font-medium">{repo.full_name}</span>
-                    {repo.private && (
-                      <span className="text-xs text-white/30 border border-white/15 rounded px-1.5 py-0.5">
-                        private
-                      </span>
-                    )}
-                  </button>
-                ))}
-                {repos.length === 0 && (
-                  <p className="px-3 py-4 text-sm text-white/30 text-center">
-                    No repositories found
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Branch picker */}
-          {selectedRepo && (
-            <div className="space-y-2">
-              <label className="block text-xs font-medium uppercase tracking-wider text-white/40">
-                Branch
-              </label>
-              {loadingBranches ? (
-                <div className="flex items-center gap-2 text-sm text-white/40">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Loading branches…
+      {/* GitHub App panel */}
+      {importMethod === 'github_app' && (
+        <div className="space-y-4">
+          {loadingAppStatus ? (
+            <div className="flex items-center gap-2 text-sm text-white/50">
+              <Loader2 className="h-4 w-4 animate-spin" /> Checking GitHub connection…
+            </div>
+          ) : !appStatus?.installed ? (
+            <div className="space-y-3">
+              <p className="text-sm text-white/70">
+                Install the AiVIS ScoreFix GitHub App to grant read/write access to selected repos.
+                No broad token required — granular per-repo permissions only.
+              </p>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+                    <CheckCircle2 className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-white">Fine-grained permissions</p>
+                    <p className="text-xs text-white/50 mt-0.5">Contents (read/write) · Pull requests (write) · Metadata (read)</p>
+                  </div>
                 </div>
-              ) : (
-                <select
-                  value={selectedBranch}
-                  onChange={(e) => setSelectedBranch(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-500/15 text-cyan-400">
+                    <Lock className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-white">Revocable anytime</p>
+                    <p className="text-xs text-white/50 mt-0.5">Remove from GitHub Settings → Installations at any time</p>
+                  </div>
+                </div>
+                {err && <p className="text-xs text-red-400">{err}</p>}
+                <a
+                  href={appStatus?.installUrl || 'https://github.com/apps/aivis-auto-score-fix-pr/installations/new'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors"
                 >
-                  {branches.map((b) => (
-                    <option key={b.name} value={b.name}>
-                      {b.name}
-                      {b.protected ? ' (protected)' : ''}
-                    </option>
+                  <GitBranch className="h-4 w-4" />
+                  Install GitHub App
+                  <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                </a>
+                <p className="text-xs text-white/40 text-center">
+                  After installing, return here and refresh to continue.
+                </p>
+                <button
+                  onClick={() => { setLoadingAppStatus(true); window.location.reload(); }}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/60 hover:text-white hover:border-white/20 transition-colors"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  I installed it — refresh
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Installed — show repo + branch picker */
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                <span className="text-sm text-emerald-300">
+                  Connected as <strong>{appStatus.account}</strong>
+                </span>
+              </div>
+
+              {loadingRepos ? (
+                <div className="flex items-center gap-2 text-sm text-white/50">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Loading repositories…
+                </div>
+              ) : repos.length === 0 ? (
+                <p className="text-sm text-white/50">No repositories accessible. Check your GitHub App installation settings.</p>
+              ) : (
+                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  {repos.map((r) => (
+                    <button
+                      key={r.full_name}
+                      onClick={() => selectRepo(r)}
+                      className={`w-full flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors ${
+                        selectedRepo?.full_name === r.full_name
+                          ? 'border-amber-400/50 bg-amber-400/10 text-amber-200'
+                          : 'border-white/10 bg-white/[0.03] text-white/80 hover:border-white/20 hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <span className="font-mono text-xs">{r.full_name}</span>
+                      <span className={`text-xs ${r.private ? 'text-white/40' : 'text-emerald-400/70'}`}>
+                        {r.private ? 'private' : 'public'}
+                      </span>
+                    </button>
                   ))}
-                </select>
+                </div>
               )}
+
+              {selectedRepo && (
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-white/60 uppercase tracking-wider">Branch</label>
+                  {loadingBranches ? (
+                    <div className="flex items-center gap-2 text-xs text-white/40">
+                      <Loader2 className="h-3 w-3 animate-spin" /> Loading branches…
+                    </div>
+                  ) : (
+                    <select
+                      value={selectedBranch}
+                      onChange={(e) => setSelectedBranch(e.target.value)}
+                      className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                    >
+                      {branches.map((b) => (
+                        <option key={b.name} value={b.name}>{b.name}{b.protected ? ' 🔒' : ''}</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
+              {err && <p className="text-xs text-red-400">{err}</p>}
             </div>
           )}
+        </div>
+      )}
 
+      {/* GitLab panel */}
+      {importMethod === 'gitlab' && (
+        <div className="space-y-3">
+          <p className="text-sm text-white/70">
+            Provide your GitLab repository URL and a personal access token with <code className="text-white/60">api</code> scope.
+          </p>
+          <input
+            type="url"
+            placeholder="https://gitlab.com/your-org/your-project"
+            value={gitlabUrl}
+            onChange={(e) => setGitlabUrl(e.target.value)}
+            className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-amber-400/60 focus:outline-none"
+          />
+          <input
+            type="password"
+            placeholder="glpat-••••••••••••••••••••"
+            value={gitlabToken}
+            onChange={(e) => setGitlabToken(e.target.value)}
+            className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-amber-400/60 focus:outline-none"
+          />
+          <input
+            type="text"
+            placeholder="Branch (default: main)"
+            value={gitlabBranch}
+            onChange={(e) => setGitlabBranch(e.target.value)}
+            className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-amber-400/60 focus:outline-none"
+          />
           {err && <p className="text-xs text-red-400">{err}</p>}
         </div>
       )}
+
+      {/* ZIP upload panel */}
+      {importMethod === 'zip' && (
+        <div className="space-y-3">
+          <p className="text-sm text-white/70">
+            Upload your project as a ZIP file (max 50 MB). ScoreFix will analyse the structure and
+            apply fixes — you'll download the patched files or push via a connected repo later.
+          </p>
+          <label className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-white/15 bg-white/[0.02] p-8 cursor-pointer hover:border-white/25 transition-colors">
+            <FileText className="h-8 w-8 text-white/30" />
+            <span className="text-sm text-white/60">
+              {zipFile ? zipFile.name : 'Click to select your project.zip'}
+            </span>
+            {zipFile && (
+              <span className="text-xs text-white/40">{(zipFile.size / 1024 / 1024).toFixed(1)} MB</span>
+            )}
+            <input
+              type="file"
+              accept=".zip,application/zip"
+              className="hidden"
+              onChange={(e) => setZipFile(e.target.files?.[0] || null)}
+            />
+          </label>
+          {err && <p className="text-xs text-red-400">{err}</p>}
+        </div>
+      )}
+
 
       {/* Guardrail notice */}
       <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3 text-xs text-white/50 space-y-1">
@@ -782,14 +898,25 @@ function Step3Connect({
           Back
         </button>
         <button
-          onClick={() =>
-            canProceed && onNext(selectedRepo!.owner, selectedRepo!.name, selectedBranch)
-          }
-          disabled={!canProceed}
+          onClick={() => {
+            if (!canProceed) return;
+            if (importMethod === 'github_app' && selectedRepo) {
+              onNext(selectedRepo.owner, selectedRepo.name, selectedBranch);
+            } else if (importMethod === 'gitlab') {
+              connectGitLab();
+            } else if (importMethod === 'zip') {
+              handleZipUpload();
+            }
+          }}
+          disabled={!canProceed || zipUploading || savingGitlab}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-semibold text-black hover:bg-amber-300 disabled:opacity-40 transition-colors"
         >
-          <GitBranch className="h-4 w-4" />
-          Connect & continue
+          {(zipUploading || savingGitlab) ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <GitBranch className="h-4 w-4" />
+          )}
+          {zipUploading ? 'Uploading…' : savingGitlab ? 'Connecting…' : 'Continue'}
         </button>
       </div>
     </div>

@@ -406,6 +406,50 @@ export async function listInstallationTree(
   };
 }
 
+/**
+ * Read a single file from a repo via installation token.
+ * Returns decoded UTF-8 content + the file SHA (needed for update PUT).
+ */
+export async function getInstallationFileContent(
+  installationId: number,
+  owner: string,
+  repo: string,
+  filePath: string,
+  ref?: string,
+): Promise<{ content: string; sha: string; size: number; encoding: string }> {
+  const token = await getInstallationToken(installationId);
+  const url = ref
+    ? `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(ref)}`
+    : `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'AiVIS Cite Ledger-AutoFix-Engine/1.0',
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`[GitHubApp] Failed to read file ${filePath} (${res.status}): ${body.slice(0, 200)}`);
+  }
+
+  const data = await res.json() as {
+    content?: string;
+    sha: string;
+    size: number;
+    encoding: string;
+  };
+
+  const rawContent = data.content || '';
+  // GitHub returns base64 content with embedded newlines — strip them before decoding
+  const decoded = Buffer.from(rawContent.replace(/\n/g, ''), 'base64').toString('utf8');
+
+  return { content: decoded, sha: data.sha, size: data.size, encoding: data.encoding };
+}
+
 // ─── Webhook Signature Verification ──────────────────────────────────────────
 
 /**

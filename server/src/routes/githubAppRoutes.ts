@@ -28,6 +28,9 @@ import {
   unsuspendInstallation,
   listInstallationRepos,
   listInstallationBranches,
+  listInstallationTree,
+  getInstallationFileContent,
+  createPRViaApp,
 } from '../services/githubAppService.js';
 import { logWorkspaceActivity } from '../services/workspaceActivityService.js';
 
@@ -351,6 +354,135 @@ router.get('/branches', async (req: Request, res: Response) => {
   } catch (err: any) {
     console.error('[GitHubApp] List branches error:', err?.message);
     return res.status(500).json({ error: 'Failed to list branches' });
+  }
+});
+
+/**
+ * GET /api/github-app/tree?owner=…&repo=…&branch=…
+ *
+ * Returns the recursive file tree (blob paths only, max 500) for a repo branch.
+ */
+router.get('/tree', async (req: Request, res: Response) => {
+  const userId = String((req as any).user?.id || '');
+  const workspaceId = String(req.workspace?.id || '');
+  const owner = String(req.query.owner || '').trim();
+  const repo = String(req.query.repo || '').trim();
+  const branch = String(req.query.branch || 'main').trim();
+
+  if (!owner || !repo) {
+    return res.status(400).json({ error: 'owner and repo query params are required' });
+  }
+  if (/[^a-zA-Z0-9._-]/.test(owner) || /[^a-zA-Z0-9._-]/.test(repo)) {
+    return res.status(400).json({ error: 'Invalid owner or repo name' });
+  }
+
+  try {
+    const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+    if (!installation) {
+      return res.status(404).json({ error: 'No GitHub App installation found. Install the app first.' });
+    }
+    const result = await listInstallationTree(installation.installation_id, owner, repo, branch);
+    return res.json(result);
+  } catch (err: any) {
+    console.error('[GitHubApp] File tree error:', err?.message);
+    return res.status(500).json({ error: 'Failed to fetch repository tree' });
+  }
+});
+
+/**
+ * GET /api/github-app/file?owner=…&repo=…&path=…&branch=…
+ *
+ * Returns the decoded content + SHA of a single file.
+ * SHA is required when updating the file later (PUT to GitHub Contents API).
+ */
+router.get('/file', async (req: Request, res: Response) => {
+  const userId = String((req as any).user?.id || '');
+  const workspaceId = String(req.workspace?.id || '');
+  const owner = String(req.query.owner || '').trim();
+  const repo = String(req.query.repo || '').trim();
+  const filePath = String(req.query.path || '').trim();
+  const branch = String(req.query.branch || '').trim() || undefined;
+
+  if (!owner || !repo || !filePath) {
+    return res.status(400).json({ error: 'owner, repo, and path query params are required' });
+  }
+  if (/[^a-zA-Z0-9._-]/.test(owner) || /[^a-zA-Z0-9._-]/.test(repo)) {
+    return res.status(400).json({ error: 'Invalid owner or repo name' });
+  }
+  // Prevent path traversal
+  const normalized = filePath.replace(/\\/g, '/').replace(/\/\.\.?\//g, '/');
+  if (normalized !== filePath || filePath.startsWith('/') || filePath.includes('..')) {
+    return res.status(400).json({ error: 'Invalid file path' });
+  }
+
+  try {
+    const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+    if (!installation) {
+      return res.status(404).json({ error: 'No GitHub App installation found. Install the app first.' });
+    }
+    const file = await getInstallationFileContent(installation.installation_id, owner, repo, filePath, branch);
+    return res.json(file);
+  } catch (err: any) {
+    console.error('[GitHubApp] File read error:', err?.message);
+    return res.status(500).json({ error: 'Failed to read file content' });
+  }
+});
+
+/**
+ * POST /api/github-app/create-pr
+ *
+ * Creates a fix branch, commits one or more files, and opens a PR.
+ * Body: { owner, repo, baseBranch, title, body, files: [{path, content, operation, justification}] }
+ */
+router.post('/create-pr', requireWorkspacePermission('fix:execute'), async (req: Request, res: Response) => {
+  const userId = String((req as any).user?.id || '');
+  const workspaceId = String(req.workspace?.id || '');
+  const { owner, repo, baseBranch, title, body, files } = req.body as {
+    owner?: string;
+    repo?: string;
+    baseBranch?: string;
+    title?: string;
+    body?: string;
+    files?: Array<{ path: string; content: string; operation: 'create' | 'update'; justification: string }>;
+  };
+
+  if (!owner || !repo || !baseBranch || !title || !Array.isArray(files) || files.length === 0) {
+    return res.status(400).json({ error: 'owner, repo, baseBranch, title, and files[] are required' });
+  }
+  if (/[^a-zA-Z0-9._-]/.test(owner) || /[^a-zA-Z0-9._-]/.test(repo)) {
+    return res.status(400).json({ error: 'Invalid owner or repo name' });
+  }
+  if (files.length > 20) {
+    return res.status(400).json({ error: 'Maximum 20 files per PR' });
+  }
+
+  try {
+    const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+    if (!installation) {
+      return res.status(404).json({ error: 'No GitHub App installation found. Install the app first.' });
+    }
+
+    const result = await createPRViaApp({
+      installationId: installation.installation_id,
+      owner,
+      repo,
+      baseBranch,
+      title,
+      body: body || '',
+      files,
+    });
+
+    await logWorkspaceActivity({
+      workspaceId,
+      userId,
+      type: 'scorefix.pr.created',
+      metadata: { owner, repo, baseBranch, prNumber: result.pr_number, prUrl: result.pr_url, branch: result.branch },
+    });
+
+    return res.status(201).json(result);
+  } catch (err: any) {
+    console.error('[GitHubApp] Create PR error:', err?.message);
+    return res.status(500).json({ error: err?.message || 'Failed to create pull request' });
   }
 });
 

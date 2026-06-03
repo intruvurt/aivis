@@ -46,6 +46,23 @@ const MERCHANT_RETURN_POLICY = {
   merchantReturnLink: `${BASE_URL}/terms#refund-policy`,
 } as const;
 
+/**
+ * Shipping details for a fully digital product: zero cost, instant delivery,
+ * worldwide. Accurate for SaaS (no physical fulfillment) and clears Google's
+ * optional shippingDetails warning on each Offer.
+ */
+const DIGITAL_SHIPPING = {
+  '@type': 'OfferShippingDetails',
+  '@id': `${BASE_URL}/#digital-delivery`,
+  shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'USD' },
+  shippingDestination: { '@type': 'DefinedRegion', name: 'Worldwide' },
+  deliveryTime: {
+    '@type': 'ShippingDeliveryTime',
+    handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+    transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+  },
+} as const;
+
 // ─────────────────────────────────────────────────────────────────────────
 // SHARED @ID ANCHORS , Referenced across all micro-graphs
 // ─────────────────────────────────────────────────────────────────────────
@@ -240,6 +257,8 @@ export const landingSchema = {
       description:
         'AI visibility audit platform that scores how ChatGPT, Perplexity, Google AI and Claude read, trust, and cite a website with evidence-backed findings.',
       url: 'https://aivis.biz/',
+      // Required by Google for Product rich results. 1200x630 OG asset doubles as the product image.
+      image: [`${BASE_URL}/og-image2.png`],
       brand: { '@type': 'Brand', name: 'AiVIS Cite Ledger' },
       offers: [
         {
@@ -250,6 +269,7 @@ export const landingSchema = {
           availability: 'https://schema.org/InStock',
           description: '3 AI visibility audits per month , free forever',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+          shippingDetails: DIGITAL_SHIPPING,
         },
         {
           '@type': 'Offer',
@@ -259,6 +279,7 @@ export const landingSchema = {
           availability: 'https://schema.org/InStock',
           description: '30 audits/month with evidence-linked recommendations and exports',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+          shippingDetails: DIGITAL_SHIPPING,
         },
         {
           '@type': 'Offer',
@@ -268,6 +289,7 @@ export const landingSchema = {
           availability: 'https://schema.org/InStock',
           description: '100 audits/month with competitor tracking and citation workflows',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+          shippingDetails: DIGITAL_SHIPPING,
         },
         {
           '@type': 'Offer',
@@ -277,6 +299,7 @@ export const landingSchema = {
           availability: 'https://schema.org/InStock',
           description: '400 audits/month with triple-check AI and citation testing',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+          shippingDetails: DIGITAL_SHIPPING,
         },
         {
           '@type': 'Offer',
@@ -286,6 +309,7 @@ export const landingSchema = {
           availability: 'https://schema.org/InStock',
           description: '1500 audits/month with multi-client workspace operations and org-level controls',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+          shippingDetails: DIGITAL_SHIPPING,
         },
         {
           '@type': 'Offer',
@@ -295,6 +319,7 @@ export const landingSchema = {
           availability: 'https://schema.org/InStock',
           description: 'One-time remediation add-on with 250 repair credits and evidence-linked auto-fix workflows',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+          shippingDetails: DIGITAL_SHIPPING,
         },
       ],
       aggregateRating: {
@@ -303,7 +328,9 @@ export const landingSchema = {
         bestRating: '5',
         worstRating: '1',
         ratingCount: '1',
-        reviewCount: '0',
+        // reviewCount removed: it was 0 (invalid — Google requires positive).
+        // ratingCount stays as the aggregate count; add reviewCount back only
+        // when real written reviews exist.
       },
 
     },

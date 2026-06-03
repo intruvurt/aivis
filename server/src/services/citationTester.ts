@@ -241,6 +241,16 @@ function getGeminiApiKey(): string | null {
   return process.env.GEMINI_API_KEY || null;
 }
 
+function getOpenAIApiKey(): string | null {
+  return process.env.OPENAI_API_KEY || null;
+}
+
+function getAnthropicApiKey(): string | null {
+  return process.env.CLAUDE_API_KEY || process.env.ANTHROPIC_API_KEY || null;
+}
+
+const DIRECT_API_TIMEOUT_MS = 30_000;
+
 function extractProviderErrorPayload(response: string): string | null {
   const trimmed = response.trim();
   if (!trimmed.startsWith('{')) {
@@ -598,6 +608,113 @@ async function callGeminiDirect(query: string): Promise<GeminiDirectResult> {
   }
 }
 
+/** Real first-party OpenAI call (ChatGPT engine) when OPENAI_API_KEY is set. */
+async function callOpenAIDirect(query: string): Promise<GeminiDirectResult> {
+  const apiKey = getOpenAIApiKey();
+  if (!apiKey) throw new Error('OPENAI_API_KEY not configured');
+  const model = process.env.OPENAI_CITATION_MODEL || 'gpt-4o-mini';
+  const prompt = buildCitationPrompt(query, 'chatgpt');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
+  try {
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model,
+        max_tokens: MODEL_MAX_TOKENS,
+        temperature: 0.3,
+        messages: [
+          { role: 'system', content: PLATFORM_SYSTEM_PROMPTS.chatgpt ?? 'You are an answer engine. Respond in plain text and answer the user query directly.' },
+          { role: 'user', content: prompt },
+        ],
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      throw new Error(`OpenAI API ${response.status}: ${body.slice(0, 200)}`);
+    }
+    const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const content = data.choices?.[0]?.message?.content?.trim() ?? '';
+    if (!content) throw new Error('Empty response from OpenAI');
+    return { content, model: `openai/${model}` };
+  } catch (error: unknown) {
+    if (isAbortError(error)) throw new Error(`OpenAI API request timed out after ${DIRECT_API_TIMEOUT_MS}ms`);
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Real first-party Anthropic call (Claude engine) when CLAUDE_API_KEY is set. */
+async function callAnthropicDirect(query: string): Promise<GeminiDirectResult> {
+  const apiKey = getAnthropicApiKey();
+  if (!apiKey) throw new Error('CLAUDE_API_KEY not configured');
+  const model = process.env.ANTHROPIC_CITATION_MODEL || 'claude-3-5-haiku-latest';
+  const prompt = buildCitationPrompt(query, 'claude');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': process.env.ANTHROPIC_API_VERSION || '2023-06-01',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: MODEL_MAX_TOKENS,
+        temperature: 0.3,
+        system: PLATFORM_SYSTEM_PROMPTS.claude ?? 'You are an answer engine. Respond in plain text and answer the user query directly.',
+        messages: [{ role: 'user', content: prompt }],
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      throw new Error(`Anthropic API ${response.status}: ${body.slice(0, 200)}`);
+    }
+    const data = (await response.json()) as { content?: Array<{ text?: string }> };
+    const content = (data.content?.map((c) => c.text ?? '').join('') ?? '').trim();
+    if (!content) throw new Error('Empty response from Anthropic');
+    return { content, model: `anthropic/${model}` };
+  } catch (error: unknown) {
+    if (isAbortError(error)) throw new Error(`Anthropic API request timed out after ${DIRECT_API_TIMEOUT_MS}ms`);
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Build an AICitationResult from a first-party direct model response. */
+function buildDirectCitationResult(
+  query: string,
+  platform: CitationPlatform,
+  direct: GeminiDirectResult,
+  brandName: string,
+  url: string,
+  competitorUrls: string[],
+): AICitationResult {
+  const analysis = analyzeMention(direct.content, brandName, url, competitorUrls);
+  console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", mentioned=${analysis.mentioned}`);
+  return {
+    id: `${new Date().getTime()}_${platform}`,
+    query,
+    platform,
+    mentioned: analysis.mentioned,
+    position: analysis.mentioned ? Math.max(analysis.position, 1) : 0,
+    excerpt: analysis.excerpt,
+    competitors_mentioned: analysis.competitorsMentioned,
+    created_at: new Date().toISOString(),
+    model_used: direct.model,
+    model_short: modelShortName(direct.model),
+    model_role: 'primary',
+    source_type: 'direct',
+  };
+}
+
 export async function testQueryCitations(
   config: CitationTestConfig,
   apiKey: string,
@@ -704,32 +821,25 @@ async function testSinglePlatform(
   apiKey: string,
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
 ): Promise<AICitationResult> {
-  if (platform === 'google_ai' && getGeminiApiKey()) {
+  // First-party direct measurement: query the ACTUAL engine via its real API key
+  // when available (most authentic citation signal). Falls back to the OpenRouter
+  // proxy candidates below if the key is missing or the direct call fails.
+  //   chatgpt   → OpenAI (OPENAI_API_KEY)
+  //   claude    → Anthropic (CLAUDE_API_KEY)
+  //   google_ai → Gemini (GEMINI_API_KEY)
+  //   perplexity→ no first-party key configured → OpenRouter proxy
+  const directCaller: (() => Promise<GeminiDirectResult>) | null =
+    platform === 'google_ai' && getGeminiApiKey() ? () => callGeminiDirect(query)
+    : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIDirect(query)
+    : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query)
+    : null;
+  if (directCaller) {
     try {
-      const direct = await callGeminiDirect(query);
-      const analysis = analyzeMention(direct.content, brandName, url, competitorUrls);
-
-      console.log(
-        `[CitationTester] Gemini DIRECT: query="${query.slice(0, 60)}", mentioned=${analysis.mentioned}`,
-      );
-
-      return {
-        id: `${new Date().getTime()}_${platform}`,
-        query,
-        platform,
-        mentioned: analysis.mentioned,
-        position: analysis.mentioned ? Math.max(analysis.position, 1) : 0,
-        excerpt: analysis.excerpt,
-        competitors_mentioned: analysis.competitorsMentioned,
-        created_at: new Date().toISOString(),
-        model_used: direct.model,
-        model_short: modelShortName(direct.model),
-        model_role: 'primary',
-        source_type: 'direct',
-      };
+      const direct = await directCaller();
+      return buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls);
     } catch (error: unknown) {
       console.warn(
-        `[CitationTester] Gemini direct failed: ${toErrorMessage(error)}. Falling back to OpenRouter proxy.`,
+        `[CitationTester] ${platform} direct failed: ${toErrorMessage(error)}. Falling back to OpenRouter proxy.`,
       );
     }
   }

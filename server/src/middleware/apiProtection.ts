@@ -2,8 +2,42 @@ import type { NextFunction, Request, Response } from 'express';
 import { ipRateLimit } from './tieredRateLimiter.js';
 import { logAbusePattern } from '../lib/securityEventLogger.js';
 
+// Per-endpoint limiters
 const strictLimiter = ipRateLimit({ maxRequests: 20, windowMs: 60_000 });
 const defaultLimiter = ipRateLimit({ maxRequests: 90, windowMs: 60_000 });
+// Very tight limit for MCP tool execution (expensive operations)
+const mcpCallLimiter = ipRateLimit({ maxRequests: 10, windowMs: 60_000 });
+
+// Global per-IP ceiling across ALL endpoints — prevents spreading load across paths.
+// Keyed on IP only (no path component) so every request from the same IP counts.
+const GLOBAL_IP_CEILING = 300; // req/min total
+const globalCeilingBuckets = new Map<string, { tokens: number; lastRefill: number }>();
+
+function checkGlobalIpCeiling(ip: string): boolean {
+    const now = Date.now();
+    const refillRate = GLOBAL_IP_CEILING / 60_000;
+    let bucket = globalCeilingBuckets.get(ip);
+    if (!bucket) {
+        globalCeilingBuckets.set(ip, { tokens: GLOBAL_IP_CEILING - 1, lastRefill: now });
+        return true;
+    }
+    const elapsed = now - bucket.lastRefill;
+    bucket.tokens = Math.min(GLOBAL_IP_CEILING, bucket.tokens + elapsed * refillRate);
+    bucket.lastRefill = now;
+    if (bucket.tokens >= 1) {
+        bucket.tokens -= 1;
+        return true;
+    }
+    return false;
+}
+
+// Periodic cleanup of global ceiling buckets
+setInterval(() => {
+    const now = Date.now();
+    for (const [key, bucket] of globalCeilingBuckets) {
+        if (now - bucket.lastRefill > 10 * 60_000) globalCeilingBuckets.delete(key);
+    }
+}, 5 * 60_000).unref?.();
 
 const PUBLIC_ALLOWLIST: RegExp[] = [
     /^\/api\/health(?:\/|$)/i,
@@ -27,6 +61,11 @@ const STRICT_PATHS: RegExp[] = [
     /^\/api\/auth(?:\/|$)/i,
     /^\/api\/queue(?:\/|$)/i,
     /^\/api\/scan(?:\/|$)/i,
+    /^\/api\/python(?:\/|$)/i,  // internal Python sidecar routes must never be publicly reachable
+];
+
+const MCP_CALL_PATHS: RegExp[] = [
+    /^\/api\/mcp\/call(?:\/|$)/i,
 ];
 
 const ABUSE_LOG_DEDUPE_WINDOW_MS = 5 * 60_000;
@@ -65,11 +104,35 @@ function isStrict(pathname: string): boolean {
     return STRICT_PATHS.some((pattern) => pattern.test(pathname));
 }
 
+function isMcpCall(pathname: string): boolean {
+    return MCP_CALL_PATHS.some((pattern) => pattern.test(pathname));
+}
+
 export function enforceApiProtection(req: Request, res: Response, next: NextFunction): void {
     const pathname = String(req.originalUrl || req.path || '');
     const allowlisted = isAllowlisted(pathname);
 
-    const limiter = isStrict(pathname) ? strictLimiter : defaultLimiter;
+    // Global per-IP ceiling check runs first — catches path-spreading abuse.
+    // Allowlisted public paths (health, pricing, webhooks) are exempt.
+    if (!allowlisted) {
+        const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+        if (!checkGlobalIpCeiling(ip)) {
+            res.setHeader('Retry-After', '60');
+            res.status(429).json({
+                error: 'Too many requests. Please slow down.',
+                code: 'GLOBAL_RATE_LIMIT_EXCEEDED',
+            });
+            return;
+        }
+    }
+
+    // Select the per-endpoint limiter: MCP call > strict > default
+    const limiter = isMcpCall(pathname)
+        ? mcpCallLimiter
+        : isStrict(pathname)
+            ? strictLimiter
+            : defaultLimiter;
+
     limiter(req, res, (limitErr?: unknown) => {
         if (limitErr) {
             next(limitErr);

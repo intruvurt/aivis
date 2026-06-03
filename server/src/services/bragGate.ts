@@ -208,9 +208,13 @@ async function callPythonBragGate(input: BragGateInput): Promise<BragValidationR
             internal_key: PYTHON_CONFIG.internalKey,
         };
 
+        const bragHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (PYTHON_CONFIG.internalKey) {
+            bragHeaders['Authorization'] = `Bearer ${PYTHON_CONFIG.internalKey}`;
+        }
         const res = await fetch(buildPythonEndpoint('/validate/brag', PYTHON_CONFIG), {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: bragHeaders,
             body: JSON.stringify(body),
             signal: controller.signal,
         });

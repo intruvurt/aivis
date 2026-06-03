@@ -3,6 +3,67 @@ import type { Request, Response, NextFunction } from 'express';
 import { getRequestAuthToken } from '../lib/authSession.js';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
+
+// ── Brute-force guard for credential endpoints ────────────────────────────────
+// Tracks failed attempts per IP; lockout after threshold is reached.
+// Separate from the tiered rate-limiter so it persists across window resets.
+
+interface LockoutEntry { failures: number; lockedUntil: number; }
+const credentialFailures = new Map<string, LockoutEntry>();
+const LOCKOUT_FAILURES = 10;           // lock after N failures
+const LOCKOUT_DURATION_MS = 15 * 60_000; // 15 min lockout
+const LOCKOUT_WINDOW_MS = 10 * 60_000;   // failures counted over 10 min
+
+export function recordCredentialFailure(ip: string): void {
+  const now = Date.now();
+  const entry = credentialFailures.get(ip) ?? { failures: 0, lockedUntil: 0 };
+  // Reset counter if last failure was outside the counting window
+  if (now - entry.lockedUntil > LOCKOUT_WINDOW_MS && entry.lockedUntil === 0) {
+    entry.failures = 0;
+  }
+  entry.failures += 1;
+  if (entry.failures >= LOCKOUT_FAILURES) {
+    entry.lockedUntil = now + LOCKOUT_DURATION_MS;
+  }
+  credentialFailures.set(ip, entry);
+}
+
+export function clearCredentialFailures(ip: string): void {
+  credentialFailures.delete(ip);
+}
+
+export function isCredentialLocked(ip: string): boolean {
+  const entry = credentialFailures.get(ip);
+  if (!entry) return false;
+  if (entry.lockedUntil > Date.now()) return true;
+  if (entry.lockedUntil > 0) {
+    credentialFailures.delete(ip);  // lockout expired
+  }
+  return false;
+}
+
+/** Middleware: reject requests from locked-out IPs before hitting credential logic. */
+export function credentialBruteForceGuard(req: Request, res: Response, next: NextFunction): void {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  if (isCredentialLocked(ip)) {
+    res.status(429).json({
+      error: 'Too many failed attempts. Please try again later.',
+      code: 'CREDENTIAL_LOCKOUT',
+    });
+    return;
+  }
+  next();
+}
+
+// Periodic cleanup so the map doesn't grow forever
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of credentialFailures) {
+    if (entry.lockedUntil > 0 && now > entry.lockedUntil + LOCKOUT_DURATION_MS) {
+      credentialFailures.delete(key);
+    }
+  }
+}, 30 * 60_000).unref?.();
 import { redactSensitive, sanitizeError } from '../lib/safeLogging.js';
 import {
   logMissingToken,

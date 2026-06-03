@@ -119,9 +119,13 @@ async function callPythonIngest(
   scanId: string,
   citeRows: CiteLedgerRow[],
 ): Promise<IngestResponse> {
+  const ingestHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (PYTHON_CONFIG.internalKey) {
+    ingestHeaders['Authorization'] = `Bearer ${PYTHON_CONFIG.internalKey}`;
+  }
   const resp = await fetch(buildPythonEndpoint('/ingest', PYTHON_CONFIG), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: ingestHeaders,
     body: JSON.stringify({
       scan_id: scanId,
       cite_rows: citeRows,

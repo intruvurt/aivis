@@ -177,6 +177,40 @@ export function resetPool(): void {
   }
 }
 
+/** True when an error message is a pg-pool connection timeout (not a query error). */
+function isConnectionTimeout(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err || '');
+  return /timeout exceeded when trying to connect/i.test(msg) ||
+         /connection timeout/i.test(msg) ||
+         /ECONNREFUSED/i.test(msg) ||
+         /ENOTFOUND/i.test(msg);
+}
+
+/**
+ * Run a DB callback only when the database is believed to be available.
+ * On a connection-timeout error: marks the DB unavailable and rethrows.
+ * On any other error: rethrows without flipping the availability flag.
+ *
+ * Use this in worker loops to automatically stop hammering a dead DB:
+ *   await withDatabaseGuard(() => pool.query(...));
+ */
+export async function withDatabaseGuard<T>(fn: () => Promise<T>): Promise<T> {
+  if (!isDatabaseAvailable()) {
+    throw new Error('Database unavailable — skipping operation (self-heal in progress)');
+  }
+  try {
+    const result = await fn();
+    // A successful operation confirms the DB is alive.
+    markDatabaseAvailable();
+    return result;
+  } catch (err) {
+    if (isConnectionTimeout(err)) {
+      markDatabaseUnavailable(err);
+    }
+    throw err;
+  }
+}
+
 export function getPool(): Pool {
   if (!dbConfigured) {
     throw new Error("DATABASE_URL not configured");
@@ -243,10 +277,13 @@ export function getPool(): Pool {
         code: err.code,
         severity: err.severity,
       });
+      // Mark DB unavailable so workers back off instead of hammering a dead pool.
+      markDatabaseUnavailable(err);
     });
 
     poolInstance.on('connect', () => {
-      // Log successful connections for debugging
+      // A successful connect means DB is reachable again — clear the unavailable flag.
+      markDatabaseAvailable();
       if (process.env.DEBUG_DB_CONNECT === 'true') {
         console.log('[DB Pool] Connection established');
       }

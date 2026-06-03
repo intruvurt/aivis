@@ -14,7 +14,7 @@ import {
   forgotPassword,
   confirmResetPassword,
 } from '../controllers/authControllerFixed.js';
-import { authRequired } from '../middleware/authRequired.js';
+import { authRequired, credentialBruteForceGuard } from '../middleware/authRequired.js';
 import { getPool } from '../services/postgresql.js';
 import { createOAuthUser, getUserByEmail, updateUserById } from '../models/User.js';
 import { clearSessionCookie, setSessionCookie } from '../lib/authSession.js';
@@ -550,12 +550,13 @@ const loginValidation = [
 
 router.post(
   '/login',
+  credentialBruteForceGuard,
   loginValidation,
   login
 );
 
 // Alias for backward compatibility
-router.post('/signin', loginValidation, login);
+router.post('/signin', credentialBruteForceGuard, loginValidation, login);
 
 // EMAIL VERIFICATION - Activates account and returns token
 router.get('/verify-email', verifyEmail);
@@ -617,6 +618,7 @@ router.post('/referral/validate', validateReferral);
 // PASSWORD RESET
 router.post(
   '/forgot-password',
+  credentialBruteForceGuard,
   [
     body('email').isEmail().withMessage('Valid email is required'),
     body('captchaToken').optional().isString().withMessage('Invalid captcha token'),
@@ -626,6 +628,7 @@ router.post(
 // Alias used by AuthPage.tsx and authService.ts
 router.post(
   '/reset-password',
+  credentialBruteForceGuard,
   [
     body('email').isEmail().withMessage('Valid email is required'),
     body('captchaToken').optional().isString().withMessage('Invalid captcha token'),

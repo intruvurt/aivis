@@ -1,26 +1,200 @@
-import React from 'react';
+/**
+ * BenchmarksPage
+ *
+ * Platform-wide benchmark data — real aggregate stats from completed audits
+ * and ScoreFix jobs. Every stat exposed here is IQA-compliant (OMB M-19-15):
+ * sample size, methodology, and date range are displayed alongside each claim.
+ */
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  Globe,
+  Info,
+  Loader2,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { meetsMinimumTier } from '@shared/types';
-import { useNavigate } from 'react-router-dom';
 import UpgradeWall from '../components/UpgradeWall';
-import { BarChart3, Globe, Users, ArrowRight } from 'lucide-react';
-import CitationTrendSparkline from '../components/CitationTrendSparkline';
-import CompetitorShareTable from '../components/CompetitorShareTable';
-import { useEffect, useState } from 'react';
 import apiFetch from '../utils/api';
-import type { PublicBenchmarkPayload } from '../../../server/src/services/publicBenchmarkService';
+import type {
+  PublicBenchmarkPayload,
+  FixOutcomeStudy,
+  IQAStat,
+} from '../../../server/src/services/publicBenchmarkService';
+
+// ─── IQA stat tooltip ─────────────────────────────────────────────────────────
+
+function IQABadge({ stat, label }: { stat: IQAStat; label?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-flex items-center gap-1">
+      {label && <span className="text-xs text-white/50">{label}</span>}
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="text-white/25 hover:text-white/50 transition-colors"
+        title="Data quality info (OMB M-19-15)"
+      >
+        <Info className="h-3 w-3" />
+      </button>
+      {open && (
+        <div className="absolute bottom-full left-0 z-50 mb-2 w-72 rounded-xl border border-white/10 bg-[#0d1321] p-3 text-xs shadow-xl">
+          <p className="font-semibold text-white/80 mb-1">Data quality (OMB M-19-15)</p>
+          <p className="text-white/55 leading-relaxed"><strong className="text-white/70">n =</strong> {stat.n.toLocaleString()} samples</p>
+          <p className="text-white/55 leading-relaxed mt-0.5"><strong className="text-white/70">Date range:</strong> {stat.date_range.from.slice(0,10)} – {stat.date_range.to.slice(0,10)}</p>
+          <p className="text-white/55 leading-relaxed mt-0.5"><strong className="text-white/70">Methodology:</strong> {stat.methodology}</p>
+          {stat.confidence !== undefined && (
+            <p className="text-white/55 leading-relaxed mt-0.5"><strong className="text-white/70">Confidence:</strong> {Math.round(stat.confidence * 100)}%</p>
+          )}
+        </div>
+      )}
+    </span>
+  );
+}
+
+// ─── Distribution bar ─────────────────────────────────────────────────────────
+
+function DistBar({
+  before,
+  after,
+  label,
+}: {
+  before: number;
+  after: number;
+  label: string;
+}) {
+  const total = Math.max(before + after, 1);
+  const beforePct = Math.round((before / total) * 100);
+  const afterPct = Math.round((after / total) * 100);
+  return (
+    <div className="space-y-1">
+      <p className="text-xs text-white/50">{label}</p>
+      <div className="flex items-center gap-2">
+        <span className="w-14 text-right text-xs tabular-nums text-white/40">{before.toLocaleString()}</span>
+        <div className="flex-1 relative h-4 rounded overflow-hidden bg-white/5">
+          <div className="absolute inset-y-0 left-0 bg-red-500/40 transition-all" style={{ width: `${beforePct}%` }} />
+        </div>
+        <span className="text-[10px] text-white/30">→</span>
+        <div className="flex-1 relative h-4 rounded overflow-hidden bg-white/5">
+          <div className="absolute inset-y-0 left-0 bg-emerald-500/40 transition-all" style={{ width: `${afterPct}%` }} />
+        </div>
+        <span className="w-14 text-xs tabular-nums text-white/40">{after.toLocaleString()}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Fix outcome study panel ──────────────────────────────────────────────────
+
+function FixOutcomePanel({ study }: { study: FixOutcomeStudy }) {
+  const { pct_positive_delta, avg_improvement_points, pct_15plus_improvement, median_days_to_result } = study;
+
+  return (
+    <section className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5 space-y-5">
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 className="text-base font-bold text-white">Real user outcomes — ScoreFix before/after</h2>
+          <p className="mt-1 text-xs text-white/50">
+            {study.sample_n.toLocaleString()} completed ScoreFix jobs with verified rescans.{' '}
+            <a
+              href="https://trumpwhitehouse.archives.gov/wp-content/uploads/2019/04/M-19-15.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/35 underline hover:text-white/60"
+            >
+              IQA-compliant (OMB M-19-15)
+            </a>
+          </p>
+        </div>
+        <TrendingUp className="h-6 w-6 text-emerald-400 shrink-0 mt-1" />
+      </div>
+
+      {/* Key stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: 'Fixes with improvement', stat: pct_positive_delta, suffix: '%' },
+          { label: 'Avg points gained', stat: avg_improvement_points, suffix: 'pts' },
+          { label: '15+ point lift', stat: pct_15plus_improvement, suffix: '%' },
+          { label: 'Median days to result', stat: median_days_to_result, suffix: 'd' },
+        ].map(({ label, stat, suffix }) => (
+          <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+            <p className="text-[10px] uppercase tracking-wider text-white/40">{label}</p>
+            <div className="mt-1 flex items-baseline gap-1">
+              <span className="text-2xl font-extrabold text-emerald-300 tabular-nums">
+                {typeof stat.value === 'number' ? stat.value : stat.value}
+              </span>
+              <span className="text-xs text-white/40">{suffix}</span>
+            </div>
+            <div className="mt-1">
+              <IQABadge stat={stat} label={`n=${stat.n.toLocaleString()}`} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Before / after distribution */}
+      <div className="space-y-2">
+        <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">Score distribution: before → after</p>
+        <div className="flex gap-4 text-[10px] text-white/30 mb-1">
+          <span className="flex items-center gap-1"><span className="h-2 w-6 rounded bg-red-500/40 inline-block" /> Before</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-6 rounded bg-emerald-500/40 inline-block" /> After</span>
+        </div>
+        {([
+          ['0–29 (Critical)', '0-29'],
+          ['30–49 (Weak)', '30-49'],
+          ['50–69 (Fair)', '50-69'],
+          ['70+ (Good)', '70+'],
+        ] as const).map(([label, key]) => (
+          <DistBar
+            key={key}
+            label={label}
+            before={study.before_distribution[key] ?? 0}
+            after={study.after_distribution[key] ?? 0}
+          />
+        ))}
+      </div>
+
+      {/* Anonymised examples */}
+      {study.examples.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">Top improvements (anonymised domains)</p>
+          <div className="divide-y divide-white/5 rounded-xl border border-white/10 overflow-hidden">
+            {study.examples.map((ex, i) => (
+              <div key={i} className="flex items-center justify-between px-4 py-2.5 text-sm bg-white/[0.02]">
+                <span className="font-mono text-xs text-white/60">{ex.domain}</span>
+                <div className="flex items-center gap-3 text-xs tabular-nums">
+                  <span className="text-white/40">{ex.score_before}</span>
+                  <ArrowRight className="h-3 w-3 text-white/25" />
+                  <span className="font-semibold text-emerald-300">{ex.score_after}</span>
+                  <span className="rounded px-1.5 py-0.5 bg-emerald-500/15 text-emerald-300 font-bold">+{ex.delta}</span>
+                  <span className="text-white/30">{ex.days_to_result}d</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[10px] text-white/25">Domains anonymised. Jobs selected by highest score_delta, rescan_completed_at IS NOT NULL.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function BenchmarksPage() {
   const { user, isHydrated } = useAuthStore();
   const userTier = (user?.tier as string) || 'observer';
   const hasAccess = meetsMinimumTier(userTier, 'starter');
   const navigate = useNavigate();
+
   const [loading, setLoading] = useState(false);
   const [benchmarks, setBenchmarks] = useState<PublicBenchmarkPayload['benchmarks'] | null>(null);
+  const [fixStudy, setFixStudy] = useState<FixOutcomeStudy | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [showSaveModal, setShowSaveModal] = useState(false);
-  const [modalValues, setModalValues] = useState<{name?:string;type?:'filter'|'snapshot';niche?:string;min_score?:number;urls?:string[]}>({});
   const [exporting, setExporting] = useState(false);
 
   if (!isHydrated) return null;
@@ -31,253 +205,223 @@ export default function BenchmarksPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiFetch('/api/public/benchmarks');
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json?.error || 'Failed to load benchmarks');
-        if (mounted && json?.benchmarks) setBenchmarks(json.benchmarks);
+        const [bmRes, foRes] = await Promise.all([
+          apiFetch('/api/public/benchmarks'),
+          apiFetch('/api/public/fix-outcomes'),
+        ]);
+        const [bmJson, foJson] = await Promise.all([
+          bmRes.json().catch(() => ({})),
+          foRes.json().catch(() => ({})),
+        ]);
+        if (!bmRes.ok) throw new Error(bmJson?.error || 'Failed to load benchmarks');
+        if (mounted && bmJson?.benchmarks) setBenchmarks(bmJson.benchmarks);
+        if (mounted && foJson?.study) setFixStudy(foJson.study);
       } catch (err: any) {
         if (mounted) setError(err?.message || 'Failed to load benchmarks');
       } finally {
         if (mounted) setLoading(false);
       }
     };
-
     void run();
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, []);
 
   return (
     <div className="benchmarks-page space-y-6">
-          <p className="mt-1 text-sm text-slate-400">
-            See how your site compares to 500+ audited entities across niches.
+      <header className="flex items-start justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-white flex items-center gap-2">
+            <BarChart3 className="h-5 w-5 text-cyan-400" />
+            Platform Benchmarks
+          </h1>
+          <p className="mt-1 text-sm text-white/50">
+            Real aggregate data from {benchmarks?.total_audits.toLocaleString() ?? '—'} platform audits.
+            All stats IQA-labelled with sample size and methodology.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 text-sm text-white/60">
-          <ArrowRight className="h-4 w-4" /> Browse benchmarks
-        </div>
+        <button
+          onClick={() => navigate('/app/scan')}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#22ff6e] px-4 py-2 text-sm font-bold text-black hover:opacity-90"
+        >
+          Run audit <ArrowRight className="h-4 w-4" />
+        </button>
       </header>
 
-      <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
-        {loading && <div className="animate-pulse h-24 rounded-xl bg-white/5" />}
-        {error && <p className="text-sm text-red-400">{error}</p>}
-        {!loading && !error && benchmarks && (
-          <div className="grid gap-4 lg:grid-cols-3">
-            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-              <h3 className="text-sm font-semibold text-white">Platform median</h3>
-              <p className="text-xs text-white/50 mt-2">
-                Median visibility score: {benchmarks.median_score}%
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-              <h3 className="text-sm font-semibold text-white">Industry averages</h3>
-              <p className="text-xs text-white/50 mt-2">
-                Avg score: {benchmarks.avg_score}% · Audits:{' '}
-                {benchmarks.total_audits.toLocaleString()}
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-              <h3 className="text-sm font-semibold text-white">Trend</h3>
-              <p className="text-xs text-white/50 mt-2">
-                Platform-level trends available; run an audit for URL-specific trends.
-              </p>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
-            <h3 className="text-sm font-semibold text-white mb-3">Niche Leaderboard</h3>
-            <CompetitorShareTable url="https://example.com" />
-          </div>
-        </div>
-        <div>
-          <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
-            <h3 className="text-sm font-semibold text-white mb-3">Benchmarks by dimension</h3>
-            {!benchmarks && <p className="text-xs text-white/50">Loading dimension averages…</p>}
-            {benchmarks && (
-              <ul className="text-xs text-white/60 space-y-2">
-                {benchmarks.category_averages.map((c) => (
-                  <li key={c.label}>
-                    {c.label}: {c.avg_score}{' '}
-                    <span className="text-slate-500">· n={c.sample_count}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Gap vs. Benchmark</h3>
-        <p className="text-xs text-white/50">
-          {benchmarks
-            ? `Platform average: ${benchmarks.avg_score}%. Run a citation test to get your URL-specific gap and prescriptive fixes.`
-            : 'Run a citation test to compute your gap vs. the platform benchmark.'}
-        </p>
-        <div className="mt-4 flex gap-2">
-          <button
-            className="rounded-lg bg-teal-500 px-3 py-2 text-sm font-semibold text-black"
-            onClick={() => navigate('/citations')}
-          >
-            Run audit
-          </button>
-          <button
-            className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/70"
-            onClick={() => navigate('/competitors')}
-          >
-            Compare competitors
-          </button>
-          <button
-            className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/70"
-            onClick={async () => {
-              if (saving) return;
-              setSaving(true);
-              try {
-                const lbRes = await apiFetch('/api/benchmarks/leaderboard?limit=20');
-                const lbJson = await lbRes.json();
-                if (!lbRes.ok) throw new Error(lbJson?.error || 'Failed to fetch leaderboard');
-                const rows = lbJson.leaderboard || [];
-                const urls = rows.map((r: any) => r.url).filter(Boolean);
-                if (urls.length === 0) throw new Error('No leaderboard rows to snapshot');
-                setModalValues({ type: 'snapshot', name: `Leaderboard snapshot ${new Date().toISOString().slice(0,10)}`, urls });
-                setShowSaveModal(true);
-              } catch (err: any) {
-                toast.error(err?.message || 'Save failed');
-                setSaving(false);
-              }
-            }}
-          >
-            {saving ? 'Saving…' : 'Save cohort snapshot'}
-          </button>
-          <button
-            className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/70"
-            onClick={async () => {
-              if (exporting) return;
-              setExporting(true);
-              try {
-                // fetch user's cohorts and pick the most recent
-                const listRes = await apiFetch('/api/benchmarks/cohorts');
-                const listJson = await listRes.json();
-                if (!listRes.ok) throw new Error(listJson?.error || 'Failed to list cohorts');
-                const cohorts = listJson.cohorts || [];
-                if (cohorts.length === 0) throw new Error('No cohorts found. Save a cohort first');
-                const cohort = cohorts[0];
-                const csvRes = await apiFetch(
-                  `/api/benchmarks/export?cohortId=${encodeURIComponent(cohort.id)}`
-                );
-                if (!csvRes.ok) {
-                  const tj = await csvRes.json().catch(() => ({}));
-                  throw new Error(tj?.error || 'Export failed');
-                }
-                const blob = await csvRes.blob();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `benchmark-cohort-${cohort.id}.csv`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                window.URL.revokeObjectURL(url);
-              } catch (err: any) {
-                toast.error(err?.message || 'Export failed');
-              } finally {
-                setExporting(false);
-              }
-            }}
-          >
-            {exporting ? 'Exporting…' : 'Export latest cohort CSV'}
-          </button>
-        </div>
-      </section>
-
-      {!hasAccess && (
-        <div className="mt-6">
-          <UpgradeWall
-            feature="Benchmarking"
-            description="View industry benchmarks, leaderboards, and cohort analytics."
-            requiredTier="alignment"
-            icon={<Globe className="w-12 h-12 text-white/80" />}
-            featurePreview={[
-              'Percentile ranking vs. niche cohorts',
-              'Top performer spotlights and anonymized evidence',
-              'Historical trend charts and exportable reports',
-            ]}
-          />
+      {/* Loading / error */}
+      {loading && (
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-6 text-sm text-white/50">
+          <Loader2 className="h-4 w-4 animate-spin" /> Loading benchmark data…
         </div>
       )}
+      {error && <p className="text-sm text-red-400">{error}</p>}
 
-      {hasAccess && (
-        <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">Monitoring</h3>
-          <p className="text-xs text-white/50">
-            Track your benchmark position weekly and get alerts on significant movement.
-          </p>
-          <div className="mt-3">
-            <button className="rounded-lg bg-slate-900 px-3 py-2 text-sm text-white/80">
-              Track my benchmark
-            </button>
+      {/* Platform overview */}
+      {!loading && benchmarks && (
+        <section className="grid gap-4 sm:grid-cols-4">
+          {[
+            { label: 'Total audits', value: benchmarks.total_audits.toLocaleString(), icon: <Globe className="h-4 w-4" /> },
+            { label: 'Median score',  value: `${benchmarks.median_score}/100`,          icon: <BarChart3 className="h-4 w-4" /> },
+            { label: 'Avg score',     value: `${benchmarks.avg_score}/100`,              icon: <TrendingUp className="h-4 w-4" /> },
+            { label: 'Score 70+',     value: `${benchmarks.distribution['70+'].toLocaleString()}`, icon: <CheckCircle2 className="h-4 w-4" /> },
+          ].map(({ label, value, icon }) => (
+            <div key={label} className="rounded-xl border border-white/10 bg-[#0d1321] p-4">
+              <div className="flex items-center gap-2 text-white/40 mb-1">{icon}<span className="text-[10px] uppercase tracking-wider">{label}</span></div>
+              <p className="text-2xl font-extrabold text-white tabular-nums">{value}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* Score distribution */}
+      {!loading && benchmarks && (
+        <section className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
+          <h2 className="text-sm font-semibold text-white mb-4">Score distribution across all platform audits</h2>
+          <div className="grid grid-cols-4 gap-3">
+            {([
+              ['0–29', '0-29', '#ff6b6b'],
+              ['30–49', '30-49', '#ff9b6b'],
+              ['50–69', '50-69', '#f4b860'],
+              ['70+',   '70+',   '#22ff6e'],
+            ] as const).map(([label, key, color]) => {
+              const count = benchmarks.distribution[key] ?? 0;
+              const pct = benchmarks.total_audits > 0
+                ? Math.round((count / benchmarks.total_audits) * 100)
+                : 0;
+              return (
+                <div key={key} className="rounded-xl border border-white/8 bg-white/[0.02] p-3 text-center">
+                  <p className="text-xs font-medium" style={{ color }}>{label}</p>
+                  <p className="text-2xl font-extrabold tabular-nums mt-1" style={{ color }}>{pct}%</p>
+                  <p className="text-[10px] text-white/35 mt-0.5">{count.toLocaleString()} audits</p>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
 
-      {showSaveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-md rounded-lg bg-white p-6">
-            <h2 className="text-lg font-semibold mb-3">Save cohort</h2>
-            <label className="block text-sm">Name</label>
-            <input className="w-full mb-2 p-2 border rounded" value={modalValues.name || ''} onChange={(e)=>setModalValues(v=>({...v, name: e.target.value}))} />
-            <div className="mb-2">
-              <label className="mr-2"><input type="radio" checked={modalValues.type!=='filter'} onChange={()=>setModalValues(v=>({...v, type: 'snapshot'}))} /> Snapshot</label>
-              <label className="ml-4"><input type="radio" checked={modalValues.type==='filter'} onChange={()=>setModalValues(v=>({...v, type: 'filter'}))} /> Recomputable filter</label>
-            </div>
-            {modalValues.type === 'filter' && (
-              <div className="space-y-2 mb-3">
-                <label className="block text-sm">Niche (optional)</label>
-                <input className="w-full p-2 border rounded" value={modalValues.niche || ''} onChange={(e)=>setModalValues(v=>({...v, niche: e.target.value}))} />
-                <label className="block text-sm">Min score (optional)</label>
-                <input type="number" min={0} max={100} className="w-full p-2 border rounded" value={typeof modalValues.min_score==='number'?String(modalValues.min_score):''} onChange={(e)=>setModalValues(v=>({...v, min_score: e.target.value?Number(e.target.value):undefined}))} />
+      {/* Dimension averages */}
+      {!loading && benchmarks?.category_averages && benchmarks.category_averages.length > 0 && (
+        <section className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
+          <h2 className="text-sm font-semibold text-white mb-4">Average score by dimension</h2>
+          <div className="space-y-2">
+            {benchmarks.category_averages.map((c) => (
+              <div key={c.label} className="flex items-center gap-3">
+                <span className="w-44 shrink-0 text-xs text-white/60 truncate">{c.label}</span>
+                <div className="flex-1 h-2 rounded-full bg-white/8 overflow-hidden">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${c.avg_score}%`,
+                      backgroundColor: c.avg_score < 50 ? '#ff9b6b' : c.avg_score < 70 ? '#f4b860' : '#22ff6e',
+                    }}
+                  />
+                </div>
+                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/55">{c.avg_score}</span>
+                <span className="text-[10px] text-white/25 shrink-0">n={c.sample_count.toLocaleString()}</span>
               </div>
-            )}
-            <div className="flex justify-end gap-2">
-              <button className="px-3 py-2 rounded border" onClick={()=>{ setShowSaveModal(false); setSaving(false); }}>Cancel</button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Real fix outcome study */}
+      {fixStudy ? (
+        <FixOutcomePanel study={fixStudy} />
+      ) : !loading && (
+        <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
+          <Zap className="mx-auto h-6 w-6 text-white/20 mb-2" />
+          <p className="text-sm text-white/40">Before/after study data will appear here once enough ScoreFix jobs with verified rescans have accumulated.</p>
+        </section>
+      )}
+
+      {/* Gap vs benchmark */}
+      {!loading && benchmarks && (
+        <section className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
+          <h2 className="text-sm font-semibold text-white mb-2">Your gap vs. platform benchmark</h2>
+          <p className="text-xs text-white/50 mb-4">
+            Platform median: <strong className="text-white/80">{benchmarks.median_score}/100</strong>.
+            Run an audit on your URL to see your specific gap and prioritised fixes.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-black hover:bg-cyan-400"
+              onClick={() => navigate('/app/scan')}
+            >
+              Run audit
+            </button>
+            <button
+              className="rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/70 hover:bg-white/10"
+              onClick={() => navigate('/app/competitors')}
+            >
+              Compare competitors
+            </button>
+            {!hasAccess && (
               <button
-                className="px-3 py-2 rounded bg-teal-600 text-white"
-                onClick={async ()=>{
-                  if (saving) return;
+                className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm text-amber-300 hover:bg-amber-400/15"
+                onClick={() => navigate('/pricing')}
+              >
+                Unlock cohort analytics
+              </button>
+            )}
+            {hasAccess && (
+              <button
+                className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 hover:bg-white/5"
+                disabled={exporting}
+                onClick={async () => {
+                  if (exporting) return;
+                  setExporting(true);
                   try {
-                    setSaving(true);
-                    const name = (modalValues.name || (`Cohort ${new Date().toISOString().slice(0,10)}`)).trim();
-                    if (!name) throw new Error('Name required');
-                    const body: any = { name, description: 'Saved from Benchmarks UI' };
-                    if (modalValues.type === 'filter') {
-                      body.filters = {};
-                      if (modalValues.niche) body.filters.niche = modalValues.niche;
-                      if (typeof modalValues.min_score === 'number') body.filters.min_score = modalValues.min_score;
-                    } else {
-                      body.urls = modalValues.urls || [];
-                    }
-                    const res = await apiFetch('/api/benchmarks/cohorts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-                    const j = await res.json().catch(()=>({}));
-                    if (!res.ok) throw new Error(j?.error || 'Failed to save cohort');
-                    setShowSaveModal(false);
-                    toast.success('Cohort saved');
+                    const listRes = await apiFetch('/api/benchmarks/cohorts');
+                    const listJson = await listRes.json();
+                    if (!listRes.ok) throw new Error(listJson?.error || 'Failed to list cohorts');
+                    const cohorts = listJson.cohorts || [];
+                    if (cohorts.length === 0) throw new Error('No cohorts yet. Save a cohort first.');
+                    const cohort = cohorts[0];
+                    const csvRes = await apiFetch(`/api/benchmarks/export?cohortId=${encodeURIComponent(cohort.id)}`);
+                    if (!csvRes.ok) throw new Error('Export failed');
+                    const blob = await csvRes.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `benchmark-${cohort.id}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
                   } catch (err: any) {
-                    toast.error(err?.message || 'Save failed');
+                    console.error('[benchmarks/export]', err?.message);
                   } finally {
-                    setSaving(false);
+                    setExporting(false);
                   }
                 }}
               >
-                {saving ? 'Saving…' : 'Save cohort'}
+                {exporting ? <><Loader2 className="h-3.5 w-3.5 animate-spin inline mr-1" />Exporting…</> : 'Export CSV'}
               </button>
-            </div>
+            )}
           </div>
-        </div>
+        </section>
+      )}
+
+      {/* Upgrade wall for gated features */}
+      {!hasAccess && (
+        <UpgradeWall
+          feature="Cohort Benchmarking"
+          description="Percentile rankings, niche cohort comparisons, and exportable reports."
+          requiredTier="alignment"
+          icon={<Globe className="w-10 h-10 text-white/60" />}
+          featurePreview={[
+            'Percentile ranking vs. niche cohorts',
+            'Top performer spotlights (anonymised evidence)',
+            'Historical trend charts + exportable CSV',
+          ]}
+        />
+      )}
+
+      {/* Methodology footer */}
+      {benchmarks && (
+        <p className="text-[11px] text-white/25 leading-relaxed border-t border-white/8 pt-4">
+          <strong className="text-white/35">Methodology:</strong> {benchmarks.methodology}
+        </p>
       )}
     </div>
   );

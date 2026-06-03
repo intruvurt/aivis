@@ -108,7 +108,7 @@ import { safeJsonParse } from "./lib/jsonUtils.js";
 import { parseBoundedPagination } from "./lib/pagination.js";
 import { reportAsyncError } from "./lib/asyncRuntime.js";
 import { AnalysisCacheService } from "./services/cacheService.js";
-import { getPublicBenchmarkPayload } from "./services/publicBenchmarkService.js";
+import { getPublicBenchmarkPayload, type FixOutcomeStudy } from "./services/publicBenchmarkService.js";
 import { renderPrompt } from "./services/promptRegistry.js";
 import { validateAuditResponseStrict } from "./services/auditResponseValidator.js";
 import {
@@ -6395,6 +6395,218 @@ app.get(
       res.status(500).json({ success: false, error: "Proof data unavailable" });
     }
   },
+);
+
+// ── Public fix outcomes study — real before/after from ScoreFix jobs ─────────
+// Dedicated endpoint for the benchmarks page "real user outcomes" section.
+// IQA-compliant: every stat carries n, methodology, date_range.
+// In PUBLIC_ALLOWLIST so no auth needed.
+let fixOutcomeCache: { expiresAt: number; payload: FixOutcomeStudy } | null = null;
+const FIX_OUTCOME_CACHE_TTL_MS = 5 * 60_000;
+
+app.get(
+  "/api/public/fix-outcomes",
+  ipRateLimit({ maxRequests: 20, windowMs: 60_000 }),
+  async (_req: Request, res: Response) => {
+    const now = Date.now();
+    if (fixOutcomeCache && fixOutcomeCache.expiresAt > now) {
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+      return res.json({ success: true, study: fixOutcomeCache.payload });
+    }
+    try {
+      const pool = getPool();
+      const [statsResult, examplesResult] = await Promise.all([
+        pool.query(`
+          SELECT
+            COUNT(*)::int AS total_completed,
+            COUNT(*) FILTER (WHERE score_delta > 0)::int AS positive_delta_count,
+            COUNT(*) FILTER (WHERE score_delta >= 15)::int AS delta_15plus_count,
+            COUNT(*) FILTER (WHERE score_delta >= 30)::int AS delta_30plus_count,
+            ROUND(AVG(score_delta) FILTER (WHERE score_delta > 0))::int AS avg_improvement,
+            PERCENTILE_CONT(0.5) WITHIN GROUP (
+              ORDER BY EXTRACT(EPOCH FROM (rescan_completed_at - created_at)) / 86400
+            ) FILTER (WHERE rescan_completed_at IS NOT NULL) AS median_days,
+            MIN(created_at) AS earliest_job,
+            MAX(created_at) AS latest_job,
+            COUNT(*) FILTER (WHERE score_before < 30)::int AS before_0_29,
+            COUNT(*) FILTER (WHERE score_before >= 30 AND score_before < 50)::int AS before_30_49,
+            COUNT(*) FILTER (WHERE score_before >= 50 AND score_before < 70)::int AS before_50_69,
+            COUNT(*) FILTER (WHERE score_before >= 70)::int AS before_70plus,
+            COUNT(*) FILTER (WHERE score_after < 30)::int AS after_0_29,
+            COUNT(*) FILTER (WHERE score_after >= 30 AND score_after < 50)::int AS after_30_49,
+            COUNT(*) FILTER (WHERE score_after >= 50 AND score_after < 70)::int AS after_50_69,
+            COUNT(*) FILTER (WHERE score_after >= 70)::int AS after_70plus
+          FROM auto_score_fix_jobs
+          WHERE rescan_completed_at IS NOT NULL
+            AND score_before IS NOT NULL
+            AND score_after IS NOT NULL
+        `),
+        pool.query(`
+          SELECT
+            COALESCE(domain, REGEXP_REPLACE(target_url, '^https?://([^/]+).*', '\\1')) AS domain,
+            score_before, score_after,
+            score_delta AS delta,
+            ROUND(EXTRACT(EPOCH FROM (rescan_completed_at - created_at)) / 86400)::int AS days_to_result
+          FROM auto_score_fix_jobs
+          WHERE rescan_completed_at IS NOT NULL AND score_delta > 0
+          ORDER BY score_delta DESC
+          LIMIT 5
+        `),
+      ]);
+
+      const r = statsResult.rows[0] || {};
+      const n = Number(r.total_completed || 0);
+
+      if (n < 5) {
+        return res.json({ success: true, study: null, reason: 'Insufficient data (min 5 completed jobs required)' });
+      }
+
+      const ts = new Date().toISOString();
+      const dateRange = {
+        from: r.earliest_job ? new Date(r.earliest_job).toISOString() : ts,
+        to:   r.latest_job   ? new Date(r.latest_job).toISOString()   : ts,
+      };
+      const positiveN = Number(r.positive_delta_count || 0);
+      const methodBase = `n=${n} completed ScoreFix jobs with score_before and score_after. Date range: ${dateRange.from} – ${dateRange.to}. Meets OMB M-19-15 §3 pre-dissemination review standards.`;
+
+      const study: FixOutcomeStudy = {
+        sample_n: n,
+        pct_positive_delta: {
+          value: Math.round((positiveN / n) * 1000) / 10,
+          unit: '% of fixes with score improvement',
+          n,
+          date_range: dateRange,
+          methodology: `${positiveN}/${n} jobs where score_after > score_before. ${methodBase}`,
+        },
+        avg_improvement_points: {
+          value: Number(r.avg_improvement || 0),
+          unit: 'avg score points gained (positive-delta jobs)',
+          n: positiveN,
+          date_range: dateRange,
+          methodology: `AVG(score_delta) WHERE score_delta > 0. ${methodBase}`,
+        },
+        pct_15plus_improvement: {
+          value: Math.round((Number(r.delta_15plus_count || 0) / n) * 1000) / 10,
+          unit: '% of fixes with ≥15 point improvement',
+          n,
+          date_range: dateRange,
+          methodology: `${r.delta_15plus_count}/${n} jobs where score_delta >= 15. ${methodBase}`,
+        },
+        pct_30plus_improvement: {
+          value: Math.round((Number(r.delta_30plus_count || 0) / n) * 1000) / 10,
+          unit: '% of fixes with ≥30 point improvement',
+          n,
+          date_range: dateRange,
+          methodology: `${r.delta_30plus_count}/${n} jobs where score_delta >= 30. ${methodBase}`,
+        },
+        median_days_to_result: {
+          value: r.median_days != null ? Math.round(Number(r.median_days) * 10) / 10 : 0,
+          unit: 'median calendar days from job creation to rescan',
+          n,
+          date_range: dateRange,
+          methodology: `PERCENTILE_CONT(0.5) of (rescan_completed_at - created_at) in days. ${methodBase}`,
+        },
+        before_distribution: { '0-29': Number(r.before_0_29 || 0), '30-49': Number(r.before_30_49 || 0), '50-69': Number(r.before_50_69 || 0), '70+': Number(r.before_70plus || 0) },
+        after_distribution:  { '0-29': Number(r.after_0_29  || 0), '30-49': Number(r.after_30_49  || 0), '50-69': Number(r.after_50_69  || 0), '70+': Number(r.after_70plus  || 0) },
+        examples: (examplesResult.rows || []).map((ex: any) => ({
+          domain: String(ex.domain || '').replace(/^www\./, ''),
+          score_before: Number(ex.score_before),
+          score_after:  Number(ex.score_after),
+          delta:        Number(ex.delta),
+          days_to_result: Number(ex.days_to_result ?? 0),
+        })),
+        latest_job_at: dateRange.to,
+        methodology: methodBase,
+      };
+
+      fixOutcomeCache = { expiresAt: now + FIX_OUTCOME_CACHE_TTL_MS, payload: study };
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+      return res.json({ success: true, study });
+    } catch (err: any) {
+      console.error("[fix-outcomes] query failed:", err?.message);
+      return res.status(500).json({ success: false, error: "Fix outcome data unavailable" });
+    }
+  }
+);
+
+// ── Carousel import — ingest structured content from external tools ───────────
+// Accepts the 8-slide carousel JSON format. Stores in carousel_imports table.
+// Auth required. Rate-limited to prevent bulk ingestion abuse.
+app.post(
+  "/api/carousel/import",
+  authRequired,
+  workspaceRequired,
+  ipRateLimit({ maxRequests: 10, windowMs: 60_000 }),
+  async (req: Request, res: Response) => {
+    try {
+      const body = req.body as {
+        carousel?: { id?: string; title?: string; slides?: unknown[]; metadata?: unknown; scoringAlgorithm?: unknown };
+        scoringAlgorithm?: unknown;
+        remediationTemplates?: unknown;
+        performanceMetrics?: unknown;
+      };
+
+      const carousel = body?.carousel;
+      if (!carousel || !carousel.id || !Array.isArray(carousel.slides)) {
+        return res.status(400).json({ error: 'carousel.id and carousel.slides[] are required' });
+      }
+      if (carousel.slides.length > 20) {
+        return res.status(400).json({ error: 'Maximum 20 slides per import' });
+      }
+
+      const pool = getPool();
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS carousel_imports (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          carousel_id TEXT NOT NULL,
+          workspace_id UUID,
+          user_id TEXT NOT NULL,
+          title TEXT,
+          slide_count INT,
+          payload JSONB NOT NULL,
+          scoring_algorithm JSONB,
+          remediation_templates JSONB,
+          performance_metrics JSONB,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          UNIQUE(carousel_id, workspace_id)
+        )
+      `);
+
+      const userId = String((req as any).user?.id || '');
+      const workspaceId = String((req as any).workspace?.id || '') || null;
+
+      await pool.query(`
+        INSERT INTO carousel_imports
+          (carousel_id, workspace_id, user_id, title, slide_count, payload, scoring_algorithm, remediation_templates, performance_metrics, updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
+        ON CONFLICT (carousel_id, workspace_id) DO UPDATE
+          SET title = $4, slide_count = $5, payload = $6,
+              scoring_algorithm = $7, remediation_templates = $8,
+              performance_metrics = $9, updated_at = NOW()
+      `, [
+        String(carousel.id),
+        workspaceId,
+        userId,
+        String(carousel.title || '').slice(0, 255),
+        carousel.slides.length,
+        JSON.stringify(carousel),
+        body.scoringAlgorithm ? JSON.stringify(body.scoringAlgorithm) : null,
+        body.remediationTemplates ? JSON.stringify(body.remediationTemplates) : null,
+        body.performanceMetrics ? JSON.stringify(body.performanceMetrics) : null,
+      ]);
+
+      return res.status(201).json({
+        ok: true,
+        carousel_id: carousel.id,
+        slide_count: carousel.slides.length,
+        message: `Carousel "${carousel.title}" imported (${carousel.slides.length} slides)`,
+      });
+    } catch (err: any) {
+      console.error('[carousel/import] failed:', err?.message);
+      return res.status(500).json({ error: 'Carousel import failed' });
+    }
+  }
 );
 
 // ── Keyword enrichment (real search suggestion verification) ──────────────

@@ -2104,6 +2104,8 @@ export function startAutoScoreFixExpiryLoop(): void {
   const CHECK_INTERVAL_MS = 10 * 60 * 1000; // every 10 minutes
 
   const runExpiry = async () => {
+    // Skip silently while DB is unavailable — avoids flooding logs every 10 min.
+    if (!isDatabaseAvailable()) return;
     const pool = getPool();
     try {
       // Find jobs that have passed the 49-hour threshold (1 hour grace after 48hr expiry)

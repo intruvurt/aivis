@@ -238,9 +238,9 @@ export default function GuidePage() {
   };
 
   usePageMeta({
-    title: 'Guide • AiVIS Cite Ledger Execution Playbook',
+    title: 'Guide , How AiVIS Works, Step by Step',
     description:
-      'Step-by-step AI visibility execution playbook: baseline audit → evidence-linked fixes → retest and prove citation improvement.',
+      'A plain-language walkthrough of how AiVIS works , what it measures, what the scores mean, and how to turn findings into real improvements for your site.',
     path: '/guide',
     structuredData: [
       buildHowToSchema({

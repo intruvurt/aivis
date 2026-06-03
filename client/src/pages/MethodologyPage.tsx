@@ -594,7 +594,7 @@ export default function MethodologyPage() {
 
   usePageMeta({
     title: copy.pageTitle,
-    description: `How AiVIS Cite Ledger audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the ${BRAG_PROTOCOL_LABEL} that ground every finding in crawl-observable data.`,
+    description: 'See how AiVIS scores your site , seven categories, real page evidence, no guesswork. Every finding links to something you can verify and fix.',
     path: '/methodology',
     ogTitle: 'AiVIS Cite Ledger Methodology , CITE LEDGER & BRAG Evidence Protocol',
     ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, seven weighted dimensions, triple-check consensus, and methodology FAQ.`,

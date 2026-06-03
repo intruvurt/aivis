@@ -1253,7 +1253,7 @@ export default function PricingPage() {
   usePageMeta({
     title: 'Plans & Pricing , Free to Agency-Scale',
     description:
-      'Six plans from a free audit to portfolio-scale remediation. See how AI sees your business and fix what it misses, with evidence-backed scoring, verification, and automation.',
+      'Start free with 3 audits a month. Upgrade to get more scans, competitor comparisons, and automatic fixes , with clear evidence behind every recommendation.',
     path: '/pricing',
     ogTitle: 'AI Visibility Audit Pricing Plans',
     structuredData: [

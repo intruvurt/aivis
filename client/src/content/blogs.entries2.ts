@@ -2138,7 +2138,7 @@ Alignment is for teams and professionals who need to track competitors, research
 **What you get (everything in Starter, plus):**
 - <a href="/competitors">Competitor tracking</a> (5 competitors, auto-detection)
 - <a href="/keywords">Evidence Clusters</a> (AI citation gap research)
-- <a href="/mentions">Brand mention scanning</a> (15 free sources)
+- <a href="/brand-integrity">Brand mention scanning</a> (15 free sources)
 - Multi-page crawl (50 pages per domain)
 - <a href="/blogs/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it">Scheduled rescans</a>
 - 90-day report history

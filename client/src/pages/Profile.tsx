@@ -472,7 +472,7 @@ export default function ProfilePage() {
               <Link2 className="h-4 w-4 text-cyan-400" /> Referral Program
             </h2>
             <Link
-              to="/referrals"
+              to="/app/referrals"
               className="px-3 py-1 rounded-full border border-white/12 hover:bg-charcoal-light text-white text-xs transition"
             >
               View All

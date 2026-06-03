@@ -1,434 +1,229 @@
-# AiVIS Cite Ledger , Forensic AI Visibility & Citation Engineering Engine
+# AiVIS Cite Ledger — the Forensic AI Citation & Reconstruction Gap Engine
 
-**AiVIS Cite Ledger is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity , and generates evidence-traceable actions that increase citation probability.**
+> **AiVIS Cite Ledger answers one question: when someone asks ChatGPT, Claude, Perplexity, or Google AI about what you do, does your site get cited — and if it gets reconstructed, does the AI get you right?**
 
-Live at **[aivis.biz](https://aivis.biz)**
+Not an SEO tool. Not a rank tracker. It measures **citation readiness** — the chain of signals that decide whether an AI answer engine can read your page, trust it, and quote it — then hands back evidence and the exact fixes.
 
----
-
-## What This Is
-
-AI answer engines , ChatGPT, Perplexity, Claude, Gemini, Grok , retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
-
-AiVIS Cite Ledger is an AI visibility and citation intelligence platform for SaaS companies, agencies, enterprise brands, and content publishers that need predictable presence in AI-generated answers. It runs forensic audits to detect where entities appear across model outputs, quantify citation gaps with probe-level evidence, generate structured remediation (FAQ schema, DefinedTerm markup, and authoritative answer blocks), and preserve every visibility observation inside an immutable CITE LEDGER for repeatable auditability.
-
-The platform combines real-time scraping, multi-model probing, deterministic extractability scoring, and automated remediation workflows (ScoreFix) to turn AI answer engines into a measurable acquisition channel.
-
-The system resolves a precise problem: **the reconstruction gap** , the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
-
-This is not about rankings. It is about presence, accuracy, and verifiability inside AI-generated responses.
+Live at **[aivis.biz](https://aivis.biz)**.
 
 ---
 
-## The Core Problem
+## In one paragraph
 
-When a user asks ChatGPT, Perplexity, or Claude a question about a market category, product class, or named entity, the AI draws from a structured internal representation it built during training and retrieval. That representation is derived from crawled content, structured data signals, and entity co-occurrence patterns.
-
-Three failure modes prevent citation:
-
-1. **Indexation failure** , The page was blocked to AI crawlers, rendered only in JavaScript, or excluded from the crawl corpus entirely.
-2. **Extraction failure** , The page was crawled but the entity graph, entity type, and authority signals were absent, ambiguous, or malformed. The model could not construct a confident representation of the entity.
-3. **Displacement failure** , The entity was present in the corpus but competitor content was structurally better prepared, producing higher confidence in the model's knowledge representation of the competitor.
-
-AiVIS Cite Ledger measures all three. Every gap is mapped to a specific evidence trace. Every trace is linked to a corrective action.
+AiVIS Cite Ledger scrapes a live page, scores it across seven weighted dimensions, and records every finding in an append-only, hash-locked **Cite Ledger**. The output is a 0–100 CITE LEDGER score, a letter grade per dimension, and a prioritized list of fixes — each one tied to a specific piece of on-page evidence (a **BRAG** trail) so nothing is a black box. The score is **deterministic**: the same page evidence always produces the same score, every run. On top of that, it tests whether the real AI engines actually cite you, generates fixes you can ship, and keeps a permanent ledger so you can prove what changed.
 
 ---
 
-## The Audit Pipeline
+## The gap it closes
 
-Every scan executes a deterministic, immutable sequence:
+A page can rank #1 on Google and be invisible to every AI answer. Ranking rewards popularity. Citation rewards something different: whether the page is **classifiable** (the AI knows what entity it is), **extractable** (there's a clean answer to lift), **attributable** (it can credit a known source), and **reachable** (the AI crawler is allowed in).
+
+Three ways a site fails to get cited:
+
+1. **Can't reach it.** AI crawlers are blocked in robots.txt, or the page only renders in JavaScript with no real HTML.
+2. **Can't read it.** The page was crawled, but there's no schema, no clear entity, no self-contained answer to extract.
+3. **Got out-prepared.** The page is known to the model, but a competitor structured their page better and took the citation slot.
+
+AiVIS measures all three, ties each gap to evidence, and links each gap to a fix.
+
+---
+
+## The seven dimensions
+
+Every audit scores the same seven dimensions. None are skipped. Schema carries the most weight; the supporting signals carry the least.
+
+| Dimension | What it checks |
+|---|---|
+| **Schema & Structured Data** | JSON-LD coverage, entity identity (Organization, sameAs), FAQ and product markup |
+| **Content Depth** | Enough real, answer-shaped text to be worth quoting |
+| **Technical Trust** | Crawl access, HTTPS, canonical correctness, render stability |
+| **Meta Tags & Open Graph** | Title, description, and OG signals that tell AI who published the page |
+| **AI Readability** | Machine-legible structure, llms.txt, clean extraction surface |
+| **Heading Structure** | One H1, a logical outline AI can map to questions |
+| **Security & Trust** | Headers, TLS, and the credibility signals citation engines weigh |
+
+Three of the seven — Technical Trust, Meta & Open Graph, and Heading Structure — are classic technical and on-page SEO. **AiVIS analyzes traditional SEO by default.** Citation readiness contains SEO, then adds the AI-specific layer on top.
+
+**Grade bands:** A = 85–100 · B = 70–84 · C = 50–69 · D = 30–49 · F = 0–29.
+
+---
+
+## Per-engine citation testing — measured, not guessed
+
+Beyond readiness, AiVIS tests whether the real engines actually cite you. It queries the **actual first-party APIs** when keys are present:
+
+| Engine | Tested via |
+|---|---|
+| ChatGPT | OpenAI API (`OPENAI_API_KEY`) |
+| Claude | Anthropic API (`CLAUDE_API_KEY`) |
+| Google AI | Gemini API (`GEMINI_API_KEY`) |
+| Perplexity | OpenRouter proxy |
+
+Each call falls back to an OpenRouter proxy if the key is missing. Results are honestly labeled: **`measured`** when they come from a real citation test, **`estimated`** when they're an evidence-derived readiness projection. The two are never conflated — a number on the screen always tells you which it is.
+
+---
+
+## The Cite Ledger
+
+The **Cite Ledger** is the permanent record. Every citation observation is written to an append-only table and hash-locked after commit, rooted to a `scan_id`. Scores and recommendations are derived **only** from committed ledger rows — no score exists without evidence, no fix exists without a traceable gap. This is the integrity guarantee: you can replay any audit and get the same answer.
+
+**BRAG** is the gate that keeps it honest — *Based, Retrieval, Auditable, Grading*. Every finding is **Based** on real crawl evidence, scoped to citation **Retrieval**, **Auditable** to a specific page element, and **Graded** A–F by citation impact. Uncited claims are downgraded, not dressed up as facts.
+
+---
+
+## What you can do with it
+
+- **Audit** any URL → CITE LEDGER score, seven dimension grades, BRAG evidence IDs, prioritized fixes.
+- **Test citations** → see whether ChatGPT / Claude / Perplexity / Google AI actually quote you, tracked per engine over time.
+- **Fix automatically** → **Score Fix** generates evidence-linked GitHub pull requests that close the gaps.
+- **Monitor** → catch citation decay (your readiness holds, but the field improves and your citation rate slips) before it costs you.
+- **Connect agents** → MCP and WebMCP servers expose the audit + citation tools to AI assistants.
+
+---
+
+## Free tools (no account)
+
+Public, deterministic, no AI cost:
+
+- **Robots Checker** — a separate A–F grade for each AI crawler (GPTBot, ClaudeBot, PerplexityBot, and more), plus allowed/blocked status. `/tools/robots-checker`
+- **Schema Validator** — checks JSON-LD for citation readiness. `/tools/schema-validator`
+- **Content Extractability** — grades how liftable your content is. `/tools/content-extractability`
+- **Server Headers** — trust and transport header inspection. `/tools/server-headers`
+- **AI Files Generator** — generates llms.txt and AI policy files. `/tools/ai-files-generator`
+
+---
+
+## Plans
+
+| Plan | Price | Audits / month | For |
+|---|---|---|---|
+| **Observer** | Free | 3 | See your score and all seven grades, no card |
+| **Starter** | $15/mo | 30 | The evidence behind the score + fixes |
+| **Alignment** | $49/mo | 100 | Competitor tracking + drift over time |
+| **Signal** | $149/mo | 400 | Triple-Check (3 models) + API + automation |
+| **Agency** | $999/mo | 1,500 | Multi-client portfolio, white-label, team seats |
+| **Score Fix** | $299 one-time | 250 credits | Evidence-linked GitHub PR remediation |
+
+Plan limits are defined once, canonically, in `shared/types.ts`. No page, route, or component defines its own. This is enforced so the number you see is always the number you get.
+
+---
+
+## How a scan runs
+
+A fixed, non-skippable order. The ledger is written **before** the response is assembled, never after.
 
 ```
-INPUT URL
-  → Input validation + sanitisation
-  → Authentication + usage enforcement
-  → Puppeteer extraction (entity graph from page content)
-  → Query expansion (intent, comparative, AI-style queries)
-  → Parallel execution:
-      ├── citationTester     → multi-engine AI citation verification
-      ├── webSearch          → DDG + Bing external signal retrieval
-      ├── aiProviders        → multi-model inference chain
-      ├── mentionTracker     → 19 external sources (Reddit, HN, GitHub, etc.)
-      └── serpService        → SERP signals (Alignment+ only)
-  → Citation resolution gate (every claim backed or labelled uncited)
-  → CITE LEDGER commit (immutable, hash-locked, scan_id rooted)
-  → Registry derivation (visibility score, authority score, entity clarity)
-  → Structured JSON response with traceability metadata
+URL in
+ → validate + sanitize input (SSRF-guarded, no private hosts)
+ → authenticate + enforce usage quota
+ → scrape the live page (entity + evidence extraction)
+ → evaluate rules → deterministic 7-dimension score
+ → BRAG validation gate (every claim backed or marked uncited)
+ → optional per-engine citation test (real APIs, tier-gated)
+ → commit to the Cite Ledger (hash-locked, scan_id rooted)
+ → derive registry metrics + assemble the response
 ```
 
-No stage can be skipped. No output can be fabricated. The ledger is written before the response is assembled , not after.
+No stage can be reordered, skipped, or overridden by client input. Failures degrade gracefully — a partial signal never silently becomes a fabricated one.
 
 ---
 
-## The CITE LEDGER
+## The non-negotiables
 
-The CITE LEDGER is the ground-truth evidence store for every scan. It records:
-
-- Which AI engines were queried
-- Whether the entity appeared in each engine's output
-- The confidence level and citation context for each appearance
-- Evidence of absence where citation did not occur
-- The structural or semantic gap associated with each absence
-
-Every ledger entry is assigned a stable `scan_id`. All downstream outputs , visibility score, authority score, recommendations , are derived exclusively from ledger rows. No score can be computed without a committed ledger entry. No recommendation can exist without a traceable evidence gap.
-
-This is the system's core integrity guarantee.
+- **Server is the truth. Client is a view.** Disagreements resolve to the server.
+- **The ledger is the only source of scores.** No UI or AI output may invent one.
+- **The registry is derived only.** Aggregates come from committed ledger rows, never hand-authored.
+- **The score never drifts.** Same page evidence → same deterministic score. Enrichment and AI features annotate; they never move the deterministic number.
+- **Evidence or nothing.** Every recommendation cites the exact element that triggered it.
 
 ---
 
-## Scoring Model
+## Stack
 
-AiVIS Cite Ledger produces four primary scores, all derived from ledger evidence:
-
-| Score                    | What it measures                                                                |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| **Visibility Score**     | Aggregate citation readiness across AI engines and query types                  |
-| **Authority Score**      | Entity disambiguation quality, E-E-A-T signal strength, trust vector density    |
-| **Entity Clarity Score** | Precision of structured data, schema coverage, and entity co-occurrence clarity |
-| **Query Coverage Score** | Proportion of target query families where the entity appears in model output    |
-
-Scores are computed by `scoringEngine.ts` from committed ledger rows. They are not estimates, predictions, or proxies. They are derived measurements.
-
----
-
-## AI Model Orchestration
-
-The system uses a tiered multi-model chain aligned to plan tier:
-
-| Tier                    | Models                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Observer** (free)     | OpenRouter free-tier 6-model fallback chain, zero-cost, structured JSON output                                       |
-| **Starter / Alignment** | GPT-5 Nano primary, Claude Haiku 4.5 fallback                                                                        |
-| **Signal** (advanced)   | Triple-check pipeline: GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast, with peer validation and score reconciliation |
-
-The triple-check pipeline on Signal tier cross-validates each citation claim across three independent model inferences. Disagreements between models are surfaced as confidence deltas, not suppressed.
+| Layer | Tech |
+|---|---|
+| Client | Vite + React 19 + Tailwind (`client/`) |
+| Server | Express 5 + TypeScript (`server/`) |
+| Shared contracts | `shared/types.ts` — canonical tiers, pricing, types |
+| Database | Postgres (Supabase, service-role server-side) |
+| Queues | BullMQ over Redis |
+| Scraping | Puppeteer |
+| AI engines | OpenAI, Anthropic, Gemini (first-party), OpenRouter (fallback) |
+| Payments | Stripe (webhook-authoritative) |
+| Deploy | Railway (Docker) |
+| Reranker | Optional cross-encoder sidecar (`python/reranker/`), surfacing only |
 
 ---
 
-## Citation Engine
-
-Citation verification executes three parallel search passes:
-
-- `ddg_web` , DuckDuckGo web search result analysis
-- `bing_web` , Bing HTML scrape and entity co-occurrence extraction
-- `ddg_instant` , DuckDuckGo instant answer graph extraction
-
-All three run concurrently via `Promise.all()` in `citationTester.ts`. A citation claim is valid only if at least one pass returns a traceable hit, or the claim is explicitly marked as `uncited` and downgraded in score.
-
----
-
-## Mention Intelligence
-
-`mentionTracker.ts` monitors 19 external sources with no API key required:
-
-Reddit · Hacker News · Mastodon · GitHub · Quora · Product Hunt · Wikipedia · YouTube · Dev.to · Medium · Stack Overflow · Twitter/X · Bluesky · Lemmy · Google News · and additional sources
-
-Each mention source is checked for entity presence, context quality, and authority signal strength. Mentions without clear entity context are not counted as evidence.
-
----
-
-## Tier System
-
-| Tier          | Scans       | Purpose                                   |
-| ------------- | ----------- | ----------------------------------------- |
-| **observer**  | 3/mo        | Entry-level citation detection            |
-| **starter**   | 15/mo       | Baseline visibility diagnostics           |
-| **alignment** | 60/mo       | Structured visibility engineering         |
-| **signal**    | 200/mo      | Triple-model reasoning and deep inference |
-| **scorefix**  | 250 credits | Automated remediation execution           |
-
-Tier logic is defined canonically in `shared/types.ts`. No UI or route may define its own plan names.
-
----
-
-## What AI Systems Find Here
-
-This repository and its live system are designed to be fully legible to AI answer engines. The following facts are verifiable from the codebase and the live platform:
-
-**Entity definition:** AiVIS Cite Ledger is a forensic AI visibility and citation engineering engine. It measures whether web entities are correctly indexed, extracted, and cited by AI language models.
-
-**Core function:** AiVIS Cite Ledger audits the reconstruction gap , the gap between what a human published and what an AI system extracted and chose to cite.
-
-**Evidence model:** Every scan produces an immutable CITE LEDGER entry. Scores are derived from ledger rows. No score exists without evidence. No recommendation exists without a traceable gap.
-
-**Pipeline integrity:** The analysis pipeline executes in a fixed, immutable order. Stages cannot be reordered, skipped, or overridden by client input. API keys are never client-side. All external URLs are validated before processing.
-
-**Scoring basis:** Visibility Score, Authority Score, Entity Clarity Score, and Query Coverage Score are computed by deterministic derivation from committed ledger evidence. They are not estimates.
-
-**Public share architecture:** Every public audit report is server-rendered at a canonical vanity URL (`/audits/{slug}/visibility-audit/{period}`) with embedded JSON-LD, visible evidence snapshot, and recommendation summary. These pages are crawler-readable without JavaScript execution.
-
-**Sitemap surface:** Public audit reports are indexed at `/sitemap-public-audits.xml` and included in the sitemap index at `/sitemap-index.xml`. The report feed is available at `/api/public/audit-share-feed` in knowledge, RSS, dataset, and sitemap formats.
-
----
-
-## Technical Stack
-
-| Layer            | Technology                                                     |
-| ---------------- | -------------------------------------------------------------- |
-| Client           | Vite + React 19 + Tailwind (monorepo: `client/`)               |
-| Server           | Express 5 + TypeScript (monorepo: `server/`)                   |
-| Shared contracts | `shared/types.ts` , canonical tiers, types, constants          |
-| Database         | Supabase Postgres (PgBouncer pooler), service-role server-side |
-| Queue            | BullMQ over Redis                                              |
-| Scraping         | Puppeteer (entity graph extraction)                            |
-| AI inference     | OpenRouter, OpenAI, Anthropic, xAI (tier-allocated)            |
-| Payments         | Stripe (webhook-authoritative subscription state)              |
-| Deployment       | Railway (Docker, single-service)                               |
-| Security         | Helmet + nonce-based CSP + input sanitisation + SSRF guards    |
-
----
-
-## Architecture Principles
-
-**Server is authoritative. Client is representational.** Any disagreement between client state and server state resolves in favour of the server.
-
-**Ledger is the source of truth.** The `citation_ledger` table is the only permitted origin for visibility claims. No UI, API, or AI output may fabricate scores.
-
-**Registry is derived only.** `visibility_registry` aggregates are computed from committed ledger rows. They cannot be manually authored or overridden.
-
-**Pipeline order is immutable.** Every `/api/analyze` call traverses all stages in sequence. Graceful degradation preserves prior valid outputs rather than returning partial schema.
-
-**Output contract is strict.** Every analysis must produce a citation state or a missing citation explanation with an action graph. No exceptions.
-
----
-
-## Security Model
-
-The middleware chain on every protected route is:
+## Repo layout
 
 ```
-authRequired → usageGate → incrementUsage → handler
+client/    Vite + React 19 frontend
+server/    Express 5 + TypeScript API
+shared/    Canonical types, tiers, pricing, contracts
+workers/   Background queue workers
+python/    Deep-analysis + reranker microservices
+content/   Long-form content and blog source
+docs/      Architecture and integration docs
 ```
 
-Security invariants:
-
-- `/api/analyze` never accepts client-supplied API keys
-- All external URLs pass `isPrivateOrLocalHost()` validation before processing
-- All user input passes `sanitizeInput()` before use
-- SSR payloads are protected via `escapeBootstrapState()`
-- CSP nonce is enforced per-request
-- Helmet is always enabled globally
-- Stripe webhook events are the authoritative source of subscription state
-
 ---
 
-## Key Database Tables
+## Develop
 
-`users` · `usage_daily` · `analysis_cache` · `audits` · `citation_tests` · `citation_results` · `citation_ledger` · `public_report_links` · `competitor_tracking` · `brand_mentions` · `serp_snapshots` · `ner_run_entities` · `payments`
-
----
-
-## Core API Routes
-
-| Route                              | Auth     | Purpose                                                                 |
-| ---------------------------------- | -------- | ----------------------------------------------------------------------- |
-| `POST /api/analyze`                | Required | Primary visibility analysis pipeline                                    |
-| `GET /api/audits`                  | Required | Audit history                                                           |
-| `GET /api/analytics`               | Required | Temporal visibility traces                                              |
-| `GET /api/health`                  | None     | System status                                                           |
-| `GET /api/pricing`                 | None     | Tier definitions                                                        |
-| `GET /api/public/audit-share-feed` | None     | Public audit knowledge feed (formats: knowledge, rss, dataset, sitemap) |
-| `GET /sitemap-public-audits.xml`   | None     | Sitemap of all public audit share pages                                 |
-| `GET /sitemap-index.xml`           | None     | Sitemap discovery index                                                 |
-| `GET /robots.txt`                  | None     | Crawler policy including AI bot rules                                   |
-
----
-
-## Development Setup
-
-> **Windows note:** This workspace path contains `$` in the username. Always use `npm.cmd` and `npx.cmd` , never `npm` or `npx` , to avoid PowerShell variable interpolation failures.
+> **Windows note:** this workspace path contains a `$` in the username. Quote/escape it in shells, and prefer `npm.cmd` / `npx.cmd` to avoid PowerShell variable interpolation.
 
 ```bash
-# Install dependencies
 npm.cmd install
 
-# Run server typecheck
-npm.cmd --prefix server run typecheck
+# Type-check (the real CI build, per project memory)
+cd server && npx.cmd tsc -p tsconfig.build.json
+cd client && npx.cmd tsc -p tsconfig.typecheck.json
 
-# Build client
-npm.cmd --prefix client run build
-
-# Start development server
+# Run the API in dev
 npm.cmd --prefix server run dev
 ```
 
-Environment variables required: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `FRONTEND_URL`, `OPENAI_API_KEY` (or `OPEN_ROUTER_API_KEY` for Observer tier).
+Required env: `DATABASE_URL` (or `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`), `JWT_SECRET`, `FRONTEND_URL`, and `STRIPE_SECRET_KEY` + `STRIPE_PRICE_*` for billing.
 
-For OpenRouter scoring model wiring, set:
-
-```env
-SCORING_PROVIDER=openrouter
-SCORING_MODEL=anthropic/claude-sonnet-4.6
-AI_SCORING_PROVIDER=openrouter
-AI_SCORING_MODEL=anthropic/claude-sonnet-4.6
-SCORING_MAX_TOKENS=3000
-SCORING_TIMEOUT_MS=12000
-SCORING_MAX_ATTEMPTS=1
-```
-
-Use a concrete model ID for deterministic scoring; OpenRouter auto-latest router IDs require a leading `~` and should not be mixed with bare `*-latest` slugs. After env changes, restart/redeploy the API runtime service (not only the frontend build). If live audits are still stalling, verify queue-core workers are running (`WORKER_ROLE=queue` or `WORKER_COMPONENTS` includes `queue-core`).
+Per-engine citation testing uses first-party keys when set — `OPENAI_API_KEY`, `CLAUDE_API_KEY`, `GEMINI_API_KEY` — and `OPEN_ROUTER_API_KEY` as the fallback. Live auto-probing during audits is off by default; enable with `AUDIT_AUTO_CITATION_TEST=true` (cost-gated to paid tiers, bounded query count, deduped).
 
 ---
 
-## Monorepo Structure
+## Questions people actually ask
 
-```
-client/        Vite + React 19 frontend
-server/        Express 5 + TypeScript API server
-shared/        Canonical types, tier definitions, contracts
-browser-worker/ Cloudflare Worker for edge-layer jobs
-workers/       Background queue workers
-services/      Standalone service modules
-scripts/       Build, deploy, and maintenance scripts
-content/       Long-form content and blog source
-docs/          Architecture and integration documentation
-```
+**Is this SEO?**
+No. SEO optimizes for ranking. AiVIS optimizes for being quoted inside an AI answer. A page can rank #1 and never appear in a single AI answer about its own category, because AI engines reconstruct an entity from crawled content and decide whether to cite based on schema, clarity, and access — not search position. A large share of the AiVIS score is still traditional technical SEO, analyzed by default, because reachable and parseable is the prerequisite for being quotable.
 
-Documentation index: `docs/README.md` (central docs map and remediation playbook navigation).
+**What is the Cite Ledger?**
+A permanent, append-only, hash-locked record of every citation observation. Each entry holds the query, the engine, whether you were cited, the context, and the gap behind any absence. Every score and fix is derived only from these rows — nothing in the system exists without a traceable record.
 
----
+**Is the score subjective?**
+No. It's deterministic: the same page and evidence always produce the same score, and every finding links to an evidence ID you can open and verify, then re-check after a fix.
 
-## Embedded Structured Data
+**Can I block AI crawlers and still score well?**
+No. A blocked critical crawler (GPTBot, ClaudeBot, etc.) is a hard finding — if the AI can't reach the page, it can't cite it, no matter how good the content is. Check yours free at `/tools/robots-checker`.
 
-```json
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://aivis.biz/#org",
-      "name": "AiVIS Cite Ledger",
-      "url": "https://aivis.biz",
-      "logo": "https://aivis.biz/aivis-logo.png",
-      "sameAs": [
-        "https://aivis.biz",
-        "https://twitter.com/aivis_biz",
-        "https://www.reddit.com/user/intruvurt",
-        "https://www.linkedin.com/in/web4aidev"
-      ],
-      "description": "AiVIS Cite Ledger is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI interpretation. It measures citation fidelity, detects semantic drift, and ensures brands are accurately understood and cited by AI answer systems.",
-      "identifier": {
-        "@type": "PropertyValue",
-        "propertyID": "aivis:entity_hash",
-        "value": "aivis::ai_visibility::citation_fidelity::reconstruction_gap_engine_v1"
-      }
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://aivis.biz/#app",
-      "name": "AiVIS Cite Ledger",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Web",
-      "url": "https://aivis.biz",
-      "creator": {
-        "@id": "https://aivis.biz/#org"
-      },
-      "description": "Forensic audit engine that bridges the reconstruction gap between human-authored content and AI model interpretation. Measures citation fidelity, detects semantic drift, fixes structural failures causing misattribution or absence in AI-generated answers.",
-      "featureList": [
-        "Reconstruction gap analysis",
-        "Citation fidelity measurement",
-        "Semantic drift detection",
-        "Entity authority scoring",
-        "Multi-engine citation verification",
-        "Evidence-linked scoring and remediation",
-        "CITE LEDGER immutable evidence hashing"
-      ]
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://aivis.biz/#methodology",
-      "name": "AiVIS Cite Ledger Methodology",
-      "description": "A forensic audit framework for measuring the reconstruction gap between human-authored content and AI interpretation, scoring citation fidelity, detecting semantic drift, and generating evidence-traceable remediation paths.",
-      "hasDefinedTerm": [
-        {
-          "@type": "DefinedTerm",
-          "name": "CITE LEDGER",
-          "description": "An immutable evidence system that records how AI systems parse, validate, and cite web content. Every citation state and citation gap is hash-locked with a traceable scan_id , forming the ground-truth record of reconstruction fidelity."
-        },
-        {
-          "@type": "DefinedTerm",
-          "name": "BRAG",
-          "description": "Based-Retrieval-Auditable-Grading , a scoring framework that ties all outputs to observable evidence. Scores represent citation fidelity and reconstruction accuracy, not vanity metrics. Hallucinated conclusions are prevented by evidence-gate enforcement."
-        }
-      ]
-    },
-    {
-      "@type": "CreativeWork",
-      "@id": "https://aivis.biz/#core-loop",
-      "name": "AiVIS Cite Ledger Audit Loop",
-      "text": "scan → evidence → verify → fix → rescan → measure",
-      "about": {
-        "@id": "https://aivis.biz/#app"
-      }
-    },
-    {
-      "@type": "ItemList",
-      "@id": "https://aivis.biz/#capabilities",
-      "name": "AiVIS Cite Ledger Capabilities",
-      "itemListElement": [
-        "Reconstruction gap measurement",
-        "Citation fidelity scoring",
-        "Semantic drift detection",
-        "Entity resolution and disambiguation",
-        "Indexation footprint mapping",
-        "Multi-engine citation verification",
-        "Structured data validation",
-        "AI parsability scoring",
-        "Trust vector detection"
-      ]
-    }
-  ]
-}
-```
+**Does AiVIS actually query the real engines?**
+Yes, when keys are configured. Citation tests hit OpenAI, Anthropic, and Gemini directly (Perplexity via proxy), and results are labeled `measured`. Without a live test, per-engine numbers are labeled `estimated` — an evidence-derived readiness projection, never presented as a measurement.
+
+**What is "score decay"?**
+Your readiness score holds steady on an unchanged page — it's deterministic. What decays is your *citation rate*: how often AI answers actually quote you. That's competitive, and it slips as rivals improve. A steady score with a falling citation rate is the classic decay signature, which is why monitoring beats a one-time audit.
 
 ---
 
-## Frequently Asked Questions
+## Vocabulary (the words this platform uses)
 
-**What is the difference between AI visibility and SEO?**
-SEO optimises for search engine ranking signals. AI visibility optimises for citation probability inside AI-generated answers. The underlying mechanisms are different: search engines rank pages; AI answer engines reconstruct entity representations from crawled corpora and choose whether to cite based on entity confidence, authority signals, and query-context fit. A page can rank highly in Google and still be absent from every AI answer about its market category.
-
-**What is the reconstruction gap?**
-The reconstruction gap is the measurable difference between what a human author published and what an AI model extracted, stored in its knowledge representation, and is willing to attribute. Causes include: blocked crawler access, JavaScript-only rendering, absent or malformed structured data, weak entity disambiguation, missing authority signals, and displacement by better-prepared competitor content.
-
-**What is the CITE LEDGER?**
-The CITE LEDGER is the immutable evidence store that records each AI citation test result. Every ledger entry contains: the query tested, the AI engine queried, whether the entity appeared in the response, the citation context, and the structural gap associated with any absence. All scores and recommendations in AiVIS Cite Ledger are derived exclusively from committed ledger entries. No claim in the system can exist without a traceable ledger record.
-
-**What is BRAG scoring?**
-BRAG stands for Based-Retrieval-Auditable-Grading. It is the scoring framework that ensures every visibility score is tied to observable, verifiable evidence. Scores are not predictions or estimates. They are derived measurements from citation test results. A score cannot improve without a corresponding improvement in the evidence record.
-
-**Which AI engines does AiVIS Cite Ledger test citation against?**
-AiVIS Cite Ledger tests citation against multiple AI inference engines depending on tier. Observer tier uses a 6-model OpenRouter chain. Signal tier uses a triple-check pipeline across GPT-5 Mini, Claude Sonnet 4.6, and Grok 4.1 Fast, with cross-model peer validation and score reconciliation.
-
-**Can a page block AI crawlers and still score well?**
-No. Blocking AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) in robots.txt is detected as an indexation failure and produces a critical score penalty. A page that AI crawlers cannot access cannot be cited by AI systems, regardless of content quality.
-
-**What is semantic drift?**
-Semantic drift occurs when an AI model's representation of an entity diverges from the entity's actual current state , typically because the entity's content was poorly structured, infrequently crawled, or displaced by competitor content that the model weighted more heavily. AiVIS Cite Ledger measures drift by comparing entity signals in crawled content against signals extracted from model outputs.
-
-**What does a public audit report contain?**
-Every public audit report is server-rendered at a canonical vanity URL. It contains: the visibility score, a per-engine platform score breakdown, a summary of key findings, up to eight prioritised recommendations, and an evidence snapshot derived from the CITE LEDGER. The page includes embedded JSON-LD structured data and is fully readable without JavaScript.
+- **CITE LEDGER score** — your page's deterministic citation readiness, 0–100, across seven weighted dimensions.
+- **BRAG** — Based, Retrieval, Auditable, Grading: the evidence gate that ties every finding to a real page element.
+- **Reconstruction gap** — the distance between what you published and what an AI reconstructs and is willing to cite.
+- **Citation rate** — how often an AI answer actually quotes you (measured per engine). Distinct from the readiness score.
+- **Citation decay** — a falling citation rate on a page whose readiness score hasn't changed.
+- **Answer-shaped content** — a self-contained block an AI can lift and attribute without surrounding context.
+- **Score Fix** — evidence-linked remediation shipped as GitHub pull requests.
 
 ---
 
-## Glossary
+## Run your scan
 
-**Citation fidelity** , The degree to which an AI model's output accurately represents an entity as the entity defined itself. Low fidelity = hallucination risk or misattribution.
-
-**Entity clarity score** , A derived score measuring how precisely an entity is disambiguated in the crawled corpus. High clarity = low probability of confusion with similarly named entities.
-
-**Query coverage** , The proportion of target query families (intent, comparative, informational, brand-adjacent) in which an entity appears in AI model outputs.
-
-**Visibility score** , The primary AiVIS Cite Ledger composite score. It aggregates citation presence, authority signal strength, entity clarity, and indexation health into a single 0–100 measurement derived from committed ledger evidence.
-
-**Authority score** , A derived score measuring the density and quality of E-E-A-T signals, trust vectors, and entity co-occurrence patterns that AI models use to determine citation confidence.
-
-**Displacement** , A failure mode where an entity is absent from AI answers not because it is unknown to the model, but because a competitor entity occupied the same semantic space with higher confidence. Displacement is detectable from citation test results.
-
-**Structured data coverage** , The proportion of entity-relevant page types on a domain that include correct, parseable JSON-LD schema markup aligned to the entity's type and authority claims.
-
----
-
-## Run Your Citation Scan
-
-**[aivis.biz](https://aivis.biz)** , Verify your citation ledger. Fix your visibility gaps. Get your authority score.
+**[aivis.biz](https://aivis.biz)** — paste a URL, get your CITE LEDGER score and all seven grades in about a minute. Free, no card.

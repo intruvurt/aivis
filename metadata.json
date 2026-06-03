@@ -1,6 +1,6 @@
 {
-  "name": "AiVIS Cite Ledger - AI Visibility Audit | Evidence-Backed by CITE LEDGER",
-  "description": "AiVIS Cite Ledger measures and improves AI citation readiness using the CITE LEDGER seven-dimension framework (Schema & Structured Data 20%, Content Depth 18%, Technical Trust 15%, Meta Tags & Open Graph 15%, AI Readability 12%, Heading Structure 10%, Security & Trust 10%). Evidence-grounded audits with BRAG protocol traceability for ChatGPT, Perplexity, Google AI Overviews, and Claude.",
+  "name": "AiVIS Cite Ledger | Include Your Brand In AI Answers",
+  "description": "AiVIS.biz is a suite of citation readiness and AI interpretation verification and remediation ecosystem that allows you to include your brand in AI answers. It provides a deterministic semantic observability. Free tools and premium agentic authority and content way to create and manage citations for AI-generated content, ensuring that your brand is properly credited and recognized in the AI ecosystem.",
   "requestFramePermissions": []
 }
 

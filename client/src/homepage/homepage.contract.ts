@@ -73,8 +73,11 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    title: 'AiVIS Cite Ledger , AI Citation Readiness & Evidence',
-    description: 'AiVIS Cite Ledger measures AI citation readiness across ChatGPT, Perplexity, Claude, and Google AI , producing BRAG evidence-linked findings, prioritized fixes.',
+    // 54 chars — within 52-58 SERP sweet spot. Hook framing captures the gap
+    // between traditional SEO rank and AI citation invisibility.
+    title: 'You Rank on Google. AI Has Never Heard of You. | AiVIS',
+    // 157 chars — within 155-160 range. Names all four target AI engines.
+    description: 'Find out whether ChatGPT, Claude, Perplexity, and Google AI can understand and cite your website. Run a free AI visibility audit with evidence-backed scores.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim , enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
@@ -90,9 +93,11 @@ export const META = {
 export const OG = {
     type: 'website',
     siteName: BRAND.name,
-    // Use canonical meta title/description so title and OG remain consistent
-    title: META.title,
-    description: META.description,
+    // OG title is intentionally different from META.title:
+    //   META serves SERPs (short hook, 54 chars).
+    //   OG serves social share cards — descriptive, brand+engine coverage.
+    title: 'AiVIS | AI Visibility Audits for ChatGPT, Claude, Perplexity & Google AI',
+    description: 'AI visibility audits backed by evidence. Discover what AI systems can extract from your website and what is preventing citations.',
     url: BRAND.domain,
     locale: 'en_US',
     image: {
@@ -110,9 +115,9 @@ export const TWITTER = {
     card: 'summary_large_image',
     site: BRAND.author.twitter,
     creator: BRAND.author.twitter,
-    // Mirror canonical meta to keep title/description consistent across platforms
-    title: META.title,
-    description: META.description,
+    // Twitter cards = social context, match OG for share consistency.
+    title: OG.title,
+    description: 'Most websites are invisible to AI answer engines. Run a free audit and see exactly what AI understands, cites, and confuses about your brand.',
     image: OG.image.url,
     imageAlt: OG.image.alt,
 } as const;
@@ -121,13 +126,13 @@ export const TWITTER = {
 
 export const HERO = {
     headline: [
-        'AiVIS Cite Ledger AI Visibility Audit: See Why AI Engines Ignore Your Website',
+        'You Rank on Google. AI Has Never Heard of You.',
         BRAND.product,
         'Evidence-backed AI visibility auditing',
-        'Score your citation readiness with traceable proof.',
+        'See exactly what AI can cite, and what it cannot.',
     ] as const,
     subHeadline:
-        'AiVIS Cite Ledger measures whether answer engines can extract, trust, and cite your brand, not whether a page merely ranks.',
+        'Find out whether ChatGPT, Claude, Perplexity, and Google AI can actually understand and cite your website — then fix exactly what is stopping them.',
     description:
         'The audit scores content depth, schema, metadata, and AI readability against live page evidence, then prioritizes the fixes most likely to improve citation readiness.',
     ctaText: 'Run your free audit',

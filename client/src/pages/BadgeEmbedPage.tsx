@@ -43,15 +43,25 @@ export default function BadgeEmbedPage() {
   } | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
 
+  const [domain, setDomain] = useState('');
+  const [badgeStyle, setBadgeStyle] = useState<'svg' | 'static'>('svg');
+
   const badgeImageUrl = `${SITE_URL}/aivis-footer-badge-dofollow.png`;
   const clickUrl = `${SITE_URL}/api/badge/click${uid ? `?uid=${encodeURIComponent(uid)}` : ''}`;
   const trackPixelUrl = `${SITE_URL}/api/badge/img${uid ? `?uid=${encodeURIComponent(uid)}` : ''}`;
 
-  const snippet = useMemo(
-    () =>
-      `<!-- AiVIS Cite Ledger Visibility Badge -->\n<a href="${clickUrl}" target="_blank" rel="dofollow">\n  <img src="${badgeImageUrl}" alt="Audited by AiVIS Cite Ledger – AI Visibility Audit" width="150" height="42" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`,
-    [clickUrl, badgeImageUrl, trackPixelUrl]
-  );
+  const svgUrl = useMemo(() => {
+    const p = new URLSearchParams();
+    if (domain.trim()) p.set('domain', domain.trim());
+    return `${SITE_URL}/api/badge/svg${p.size > 0 ? `?${p}` : ''}`;
+  }, [domain]);
+
+  const snippet = useMemo(() => {
+    if (badgeStyle === 'svg') {
+      return `<!-- AiVIS Cite Ledger — AI Visibility Badge (live score) -->\n<a href="${clickUrl}" target="_blank" rel="dofollow" title="AI citation readiness audit by AiVIS Cite Ledger">\n  <img src="${svgUrl}" alt="AiVIS Cite Ledger AI visibility score" width="220" height="22" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`;
+    }
+    return `<!-- AiVIS Cite Ledger Visibility Badge -->\n<a href="${clickUrl}" target="_blank" rel="dofollow">\n  <img src="${badgeImageUrl}" alt="Audited by AiVIS Cite Ledger – AI Visibility Audit" width="150" height="42" style="border:0;" loading="lazy" />\n</a>\n<img src="${trackPixelUrl}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`;
+  }, [clickUrl, badgeImageUrl, trackPixelUrl, svgUrl, badgeStyle]);
 
   const handleCopy = useCallback(async () => {
     try {
@@ -92,27 +102,53 @@ export default function BadgeEmbedPage() {
           </p>
         </div>
 
-        {/* Badge Preview */}
-        <div className="rounded-xl border border-white/10 bg-charcoal-deep/50 p-6 mb-8">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">
-            Preview
-          </h2>
-          <div className="flex items-center justify-center rounded-lg bg-[#0d0d10] border border-white/5 p-8">
-            <a
-              href={clickUrl}
-              target="_blank"
-              rel="dofollow noopener"
-              title="AI Visibility Audit by AiVIS Cite Ledger"
+        {/* Badge style selector */}
+        <div className="rounded-xl border border-white/10 bg-charcoal-deep/50 p-6 mb-5">
+          <div className="flex items-center gap-3 mb-4">
+            <button
+              onClick={() => setBadgeStyle('svg')}
+              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${badgeStyle === 'svg' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30' : 'text-white/50 hover:text-white/80 border border-white/10'}`}
             >
-              <img
-                src="/aivis-footer-badge-dofollow.png"
-                alt="Audited by AiVIS Cite Ledger – AI Visibility Audit"
-                width={150}
-                height={42}
-                className="h-auto"
-              />
-            </a>
+              Dynamic SVG (live score)
+            </button>
+            <button
+              onClick={() => setBadgeStyle('static')}
+              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${badgeStyle === 'static' ? 'bg-white/10 text-white border border-white/20' : 'text-white/50 hover:text-white/80 border border-white/10'}`}
+            >
+              Static PNG
+            </button>
           </div>
+
+          {badgeStyle === 'svg' && (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-white/50 mb-1.5">Your domain (optional — shows live score)</label>
+                <input
+                  type="text"
+                  placeholder="yoursite.com"
+                  value={domain}
+                  onChange={(e) => setDomain(e.target.value)}
+                  className="w-full max-w-xs rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder-white/30 focus:border-cyan-400/40 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center justify-start rounded-lg bg-[#0d0d10] border border-white/5 p-4">
+                {/* eslint-disable-next-line react/jsx-no-target-blank */}
+                <a href={clickUrl} target="_blank" rel="dofollow noopener">
+                  <img src={`${svgUrl}&_t=${Date.now()}`} alt="AiVIS CITE LEDGER score" width={220} height={22} style={{ border: 0 }} />
+                </a>
+              </div>
+              <p className="text-xs text-white/35">Badge updates automatically when your score changes. Cached 6 hours.</p>
+            </div>
+          )}
+
+          {badgeStyle === 'static' && (
+            <div className="flex items-center justify-start rounded-lg bg-[#0d0d10] border border-white/5 p-6">
+              {/* eslint-disable-next-line react/jsx-no-target-blank */}
+              <a href={clickUrl} target="_blank" rel="dofollow noopener">
+                <img src="/aivis-footer-badge-dofollow.png" alt="Audited by AiVIS Cite Ledger" width={150} height={42} className="h-auto" />
+              </a>
+            </div>
+          )}
         </div>
 
         {/* Embed Code */}

@@ -44,6 +44,7 @@ const PUBLIC_ALLOWLIST: RegExp[] = [
     /^\/api\/pricing(?:\/|$)/i,
     /^\/api\/agent\/pricing(?:\/|$)/i,
     /^\/api\/public\/(?:benchmarks|insights|scan|fix-outcomes)(?:\/|$)/i,
+    /^\/api\/badge\/(?:svg|embed|img|click)(?:\/|$)/i,
     /^\/api\/feed\.xml$/i,
     /^\/api\/openapi(?:\/|$)/i,
     /^\/api\/mcp\/tools(?:\/|$)/i,

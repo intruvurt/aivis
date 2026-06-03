@@ -29,6 +29,23 @@ import {
 
 export const BASE_URL = 'https://aivis.biz';
 
+/**
+ * MerchantReturnPolicy shared across all offers.
+ * Digital SaaS subscriptions: no physical return; subscription cancels at
+ * period end, no proration refunds (standard digital-goods policy).
+ * ScoreFix one-time: 80% credit refund if the post-merge rescan does not
+ * show score improvement within 48 hours — captured in the service terms.
+ * Using MerchantReturnNotPermitted is correct for digital delivery per
+ * https://schema.org/MerchantReturnNotPermitted.
+ */
+const MERCHANT_RETURN_POLICY = {
+  '@type': 'MerchantReturnPolicy',
+  '@id': `${BASE_URL}/#return-policy`,
+  applicableCountry: 'US',
+  returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+  merchantReturnLink: `${BASE_URL}/terms#refund-policy`,
+} as const;
+
 // ─────────────────────────────────────────────────────────────────────────
 // SHARED @ID ANCHORS , Referenced across all micro-graphs
 // ─────────────────────────────────────────────────────────────────────────
@@ -232,6 +249,7 @@ export const landingSchema = {
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: '3 AI visibility audits per month , free forever',
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
         {
           '@type': 'Offer',
@@ -240,6 +258,7 @@ export const landingSchema = {
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: '30 audits/month with evidence-linked recommendations and exports',
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
         {
           '@type': 'Offer',
@@ -248,6 +267,7 @@ export const landingSchema = {
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: '100 audits/month with competitor tracking and citation workflows',
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
         {
           '@type': 'Offer',
@@ -256,6 +276,7 @@ export const landingSchema = {
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: '400 audits/month with triple-check AI and citation testing',
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
         {
           '@type': 'Offer',
@@ -264,6 +285,7 @@ export const landingSchema = {
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: '1500 audits/month with multi-client workspace operations and org-level controls',
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
         {
           '@type': 'Offer',
@@ -272,6 +294,7 @@ export const landingSchema = {
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: 'One-time remediation add-on with 250 repair credits and evidence-linked auto-fix workflows',
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
       ],
       aggregateRating: {

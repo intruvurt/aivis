@@ -1,5 +1,5 @@
 FROM node:20-alpine
-WORKDIR /app
+WORKDIR /apps
 COPY workers/publish-worker/package.json ./
 RUN npm install
 COPY workers/publish-worker/index.ts ./

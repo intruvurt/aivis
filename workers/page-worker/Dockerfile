@@ -1,5 +1,5 @@
 FROM node:20-alpine
-WORKDIR /app
+WORKDIR /apps
 COPY package.json ./
 RUN npm install
 COPY index.ts ./

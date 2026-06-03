@@ -284,7 +284,7 @@ export default function SiteCrawlPage() {
         headline="How to use Site Crawl"
         steps={[
           'Enter your root domain or a specific section URL to start the multi-page crawl.',
-          'Set max pages and depth — crawl results scale with your tier.',
+          'Set max pages and depth , crawl results scale with your tier.',
           'Review per-page SEO diagnostics: schema, canonical, heading structure, word count, and indexability.',
           'Fix the pages with the most warnings and failures first, then re-crawl to validate.',
         ]}

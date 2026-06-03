@@ -1,5 +1,5 @@
 /**
- * Citation Ledger — immutability + truth contract tests
+ * Citation Ledger , immutability + truth contract tests
  *
  * Coverage focus:
  *   1. AuditEvidenceEntry shape has all required fields (type contract)
@@ -15,7 +15,7 @@ import type { AuditEvidenceEntry, CiteEntry } from '../../../shared/types.js';
 
 // ─── Type shape tests (compile-time + runtime) ────────────────────────────────
 
-describe('AuditEvidenceEntry — truth contract', () => {
+describe('AuditEvidenceEntry , truth contract', () => {
     const VALID_SOURCE_TYPES: AuditEvidenceEntry['source_type'][] = [
         'citation_tester',
         'web_search',
@@ -93,7 +93,7 @@ describe('AuditEvidenceEntry — truth contract', () => {
     });
 });
 
-describe('CiteEntry — citation stream contract', () => {
+describe('CiteEntry , citation stream contract', () => {
     it('CiteEntry has required citation_id and created_at fields', () => {
         const cite: CiteEntry = {
             citation_id: 'cite_abc',

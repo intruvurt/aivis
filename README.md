@@ -1,6 +1,6 @@
-# AiVIS Cite Ledger — Forensic AI Visibility & Citation Engineering Engine
+# AiVIS Cite Ledger , Forensic AI Visibility & Citation Engineering Engine
 
-**AiVIS Cite Ledger is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity — and generates evidence-traceable actions that increase citation probability.**
+**AiVIS Cite Ledger is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity , and generates evidence-traceable actions that increase citation probability.**
 
 Live at **[aivis.biz](https://aivis.biz)**
 
@@ -8,13 +8,13 @@ Live at **[aivis.biz](https://aivis.biz)**
 
 ## What This Is
 
-AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Grok — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
+AI answer engines , ChatGPT, Perplexity, Claude, Gemini, Grok , retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
 
 AiVIS Cite Ledger is an AI visibility and citation intelligence platform for SaaS companies, agencies, enterprise brands, and content publishers that need predictable presence in AI-generated answers. It runs forensic audits to detect where entities appear across model outputs, quantify citation gaps with probe-level evidence, generate structured remediation (FAQ schema, DefinedTerm markup, and authoritative answer blocks), and preserve every visibility observation inside an immutable CITE LEDGER for repeatable auditability.
 
 The platform combines real-time scraping, multi-model probing, deterministic extractability scoring, and automated remediation workflows (ScoreFix) to turn AI answer engines into a measurable acquisition channel.
 
-The system resolves a precise problem: **the reconstruction gap** — the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
+The system resolves a precise problem: **the reconstruction gap** , the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
 
 This is not about rankings. It is about presence, accuracy, and verifiability inside AI-generated responses.
 
@@ -26,9 +26,9 @@ When a user asks ChatGPT, Perplexity, or Claude a question about a market catego
 
 Three failure modes prevent citation:
 
-1. **Indexation failure** — The page was blocked to AI crawlers, rendered only in JavaScript, or excluded from the crawl corpus entirely.
-2. **Extraction failure** — The page was crawled but the entity graph, entity type, and authority signals were absent, ambiguous, or malformed. The model could not construct a confident representation of the entity.
-3. **Displacement failure** — The entity was present in the corpus but competitor content was structurally better prepared, producing higher confidence in the model's knowledge representation of the competitor.
+1. **Indexation failure** , The page was blocked to AI crawlers, rendered only in JavaScript, or excluded from the crawl corpus entirely.
+2. **Extraction failure** , The page was crawled but the entity graph, entity type, and authority signals were absent, ambiguous, or malformed. The model could not construct a confident representation of the entity.
+3. **Displacement failure** , The entity was present in the corpus but competitor content was structurally better prepared, producing higher confidence in the model's knowledge representation of the competitor.
 
 AiVIS Cite Ledger measures all three. Every gap is mapped to a specific evidence trace. Every trace is linked to a corrective action.
 
@@ -56,7 +56,7 @@ INPUT URL
   → Structured JSON response with traceability metadata
 ```
 
-No stage can be skipped. No output can be fabricated. The ledger is written before the response is assembled — not after.
+No stage can be skipped. No output can be fabricated. The ledger is written before the response is assembled , not after.
 
 ---
 
@@ -70,7 +70,7 @@ The CITE LEDGER is the ground-truth evidence store for every scan. It records:
 - Evidence of absence where citation did not occur
 - The structural or semantic gap associated with each absence
 
-Every ledger entry is assigned a stable `scan_id`. All downstream outputs — visibility score, authority score, recommendations — are derived exclusively from ledger rows. No score can be computed without a committed ledger entry. No recommendation can exist without a traceable evidence gap.
+Every ledger entry is assigned a stable `scan_id`. All downstream outputs , visibility score, authority score, recommendations , are derived exclusively from ledger rows. No score can be computed without a committed ledger entry. No recommendation can exist without a traceable evidence gap.
 
 This is the system's core integrity guarantee.
 
@@ -109,9 +109,9 @@ The triple-check pipeline on Signal tier cross-validates each citation claim acr
 
 Citation verification executes three parallel search passes:
 
-- `ddg_web` — DuckDuckGo web search result analysis
-- `bing_web` — Bing HTML scrape and entity co-occurrence extraction
-- `ddg_instant` — DuckDuckGo instant answer graph extraction
+- `ddg_web` , DuckDuckGo web search result analysis
+- `bing_web` , Bing HTML scrape and entity co-occurrence extraction
+- `ddg_instant` , DuckDuckGo instant answer graph extraction
 
 All three run concurrently via `Promise.all()` in `citationTester.ts`. A citation claim is valid only if at least one pass returns a traceable hit, or the claim is explicitly marked as `uncited` and downgraded in score.
 
@@ -147,7 +147,7 @@ This repository and its live system are designed to be fully legible to AI answe
 
 **Entity definition:** AiVIS Cite Ledger is a forensic AI visibility and citation engineering engine. It measures whether web entities are correctly indexed, extracted, and cited by AI language models.
 
-**Core function:** AiVIS Cite Ledger audits the reconstruction gap — the gap between what a human published and what an AI system extracted and chose to cite.
+**Core function:** AiVIS Cite Ledger audits the reconstruction gap , the gap between what a human published and what an AI system extracted and chose to cite.
 
 **Evidence model:** Every scan produces an immutable CITE LEDGER entry. Scores are derived from ledger rows. No score exists without evidence. No recommendation exists without a traceable gap.
 
@@ -167,7 +167,7 @@ This repository and its live system are designed to be fully legible to AI answe
 | ---------------- | -------------------------------------------------------------- |
 | Client           | Vite + React 19 + Tailwind (monorepo: `client/`)               |
 | Server           | Express 5 + TypeScript (monorepo: `server/`)                   |
-| Shared contracts | `shared/types.ts` — canonical tiers, types, constants          |
+| Shared contracts | `shared/types.ts` , canonical tiers, types, constants          |
 | Database         | Supabase Postgres (PgBouncer pooler), service-role server-side |
 | Queue            | BullMQ over Redis                                              |
 | Scraping         | Puppeteer (entity graph extraction)                            |
@@ -236,7 +236,7 @@ Security invariants:
 
 ## Development Setup
 
-> **Windows note:** This workspace path contains `$` in the username. Always use `npm.cmd` and `npx.cmd` — never `npm` or `npx` — to avoid PowerShell variable interpolation failures.
+> **Windows note:** This workspace path contains `$` in the username. Always use `npm.cmd` and `npx.cmd` , never `npm` or `npx` , to avoid PowerShell variable interpolation failures.
 
 ```bash
 # Install dependencies
@@ -343,12 +343,12 @@ Documentation index: `docs/README.md` (central docs map and remediation playbook
         {
           "@type": "DefinedTerm",
           "name": "CITE LEDGER",
-          "description": "An immutable evidence system that records how AI systems parse, validate, and cite web content. Every citation state and citation gap is hash-locked with a traceable scan_id — forming the ground-truth record of reconstruction fidelity."
+          "description": "An immutable evidence system that records how AI systems parse, validate, and cite web content. Every citation state and citation gap is hash-locked with a traceable scan_id , forming the ground-truth record of reconstruction fidelity."
         },
         {
           "@type": "DefinedTerm",
           "name": "BRAG",
-          "description": "Based-Retrieval-Auditable-Grading — a scoring framework that ties all outputs to observable evidence. Scores represent citation fidelity and reconstruction accuracy, not vanity metrics. Hallucinated conclusions are prevented by evidence-gate enforcement."
+          "description": "Based-Retrieval-Auditable-Grading , a scoring framework that ties all outputs to observable evidence. Scores represent citation fidelity and reconstruction accuracy, not vanity metrics. Hallucinated conclusions are prevented by evidence-gate enforcement."
         }
       ]
     },
@@ -404,7 +404,7 @@ AiVIS Cite Ledger tests citation against multiple AI inference engines depending
 No. Blocking AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) in robots.txt is detected as an indexation failure and produces a critical score penalty. A page that AI crawlers cannot access cannot be cited by AI systems, regardless of content quality.
 
 **What is semantic drift?**
-Semantic drift occurs when an AI model's representation of an entity diverges from the entity's actual current state — typically because the entity's content was poorly structured, infrequently crawled, or displaced by competitor content that the model weighted more heavily. AiVIS Cite Ledger measures drift by comparing entity signals in crawled content against signals extracted from model outputs.
+Semantic drift occurs when an AI model's representation of an entity diverges from the entity's actual current state , typically because the entity's content was poorly structured, infrequently crawled, or displaced by competitor content that the model weighted more heavily. AiVIS Cite Ledger measures drift by comparing entity signals in crawled content against signals extracted from model outputs.
 
 **What does a public audit report contain?**
 Every public audit report is server-rendered at a canonical vanity URL. It contains: the visibility score, a per-engine platform score breakdown, a summary of key findings, up to eight prioritised recommendations, and an evidence snapshot derived from the CITE LEDGER. The page includes embedded JSON-LD structured data and is fully readable without JavaScript.
@@ -413,22 +413,22 @@ Every public audit report is server-rendered at a canonical vanity URL. It conta
 
 ## Glossary
 
-**Citation fidelity** — The degree to which an AI model's output accurately represents an entity as the entity defined itself. Low fidelity = hallucination risk or misattribution.
+**Citation fidelity** , The degree to which an AI model's output accurately represents an entity as the entity defined itself. Low fidelity = hallucination risk or misattribution.
 
-**Entity clarity score** — A derived score measuring how precisely an entity is disambiguated in the crawled corpus. High clarity = low probability of confusion with similarly named entities.
+**Entity clarity score** , A derived score measuring how precisely an entity is disambiguated in the crawled corpus. High clarity = low probability of confusion with similarly named entities.
 
-**Query coverage** — The proportion of target query families (intent, comparative, informational, brand-adjacent) in which an entity appears in AI model outputs.
+**Query coverage** , The proportion of target query families (intent, comparative, informational, brand-adjacent) in which an entity appears in AI model outputs.
 
-**Visibility score** — The primary AiVIS Cite Ledger composite score. It aggregates citation presence, authority signal strength, entity clarity, and indexation health into a single 0–100 measurement derived from committed ledger evidence.
+**Visibility score** , The primary AiVIS Cite Ledger composite score. It aggregates citation presence, authority signal strength, entity clarity, and indexation health into a single 0–100 measurement derived from committed ledger evidence.
 
-**Authority score** — A derived score measuring the density and quality of E-E-A-T signals, trust vectors, and entity co-occurrence patterns that AI models use to determine citation confidence.
+**Authority score** , A derived score measuring the density and quality of E-E-A-T signals, trust vectors, and entity co-occurrence patterns that AI models use to determine citation confidence.
 
-**Displacement** — A failure mode where an entity is absent from AI answers not because it is unknown to the model, but because a competitor entity occupied the same semantic space with higher confidence. Displacement is detectable from citation test results.
+**Displacement** , A failure mode where an entity is absent from AI answers not because it is unknown to the model, but because a competitor entity occupied the same semantic space with higher confidence. Displacement is detectable from citation test results.
 
-**Structured data coverage** — The proportion of entity-relevant page types on a domain that include correct, parseable JSON-LD schema markup aligned to the entity's type and authority claims.
+**Structured data coverage** , The proportion of entity-relevant page types on a domain that include correct, parseable JSON-LD schema markup aligned to the entity's type and authority claims.
 
 ---
 
 ## Run Your Citation Scan
 
-**[aivis.biz](https://aivis.biz)** — Verify your citation ledger. Fix your visibility gaps. Get your authority score.
+**[aivis.biz](https://aivis.biz)** , Verify your citation ledger. Fix your visibility gaps. Get your authority score.

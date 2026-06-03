@@ -13,6 +13,6 @@ if (isMainModule) {
     startFixWorker();
     startPRWorker();
 
-    process.on('SIGINT', () => { console.log('[fix-worker] SIGINT — exiting'); process.exit(0); });
-    process.on('SIGTERM', () => { console.log('[fix-worker] SIGTERM — exiting'); process.exit(0); });
+    process.on('SIGINT', () => { console.log('[fix-worker] SIGINT , exiting'); process.exit(0); });
+    process.on('SIGTERM', () => { console.log('[fix-worker] SIGTERM , exiting'); process.exit(0); });
 }

@@ -206,7 +206,7 @@ function CiteStream() {
   )
 }
 
-This runs continuously—like logs.
+This runs continuously,like logs.
 
 10. UX Behavior Shift (this is the difference)
 

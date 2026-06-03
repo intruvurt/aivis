@@ -7,13 +7,13 @@
  *
  *   [ SSE Producers ]
  *       ↓
- *   [ EventBus ]      — buffers chaos, enforces seq ordering
+ *   [ EventBus ]      , buffers chaos, enforces seq ordering
  *       ↓
- *   [ Sequencer ]     — single-writer lock gate, deduplication guard
+ *   [ Sequencer ]     , single-writer lock gate, deduplication guard
  *       ↓
- *   [ commitToReducer ] — pure bridge to scanReducer
+ *   [ commitToReducer ] , pure bridge to scanReducer
  *       ↓
- *   [ UI ]            — renders stable truth
+ *   [ UI ]            , renders stable truth
  *
  * Guarantees:
  *   - No out-of-order reducer commits (seq sort before flush)
@@ -47,7 +47,7 @@ export type BusEvent =
   | { id: string; scanId: string; seq: number; timestamp: number; type: 'SCAN_COMPLETE'; result: ScanResult }
   | { id: string; scanId: string; seq: number; timestamp: number; type: 'SCAN_ERROR'; message: string };
 
-/** Payload shape passed to `ingest()` — id/scanId/seq/timestamp are assigned by the engine. */
+/** Payload shape passed to `ingest()` , id/scanId/seq/timestamp are assigned by the engine. */
 export type BusEventPayload = Omit<BusEvent, 'id' | 'scanId' | 'seq' | 'timestamp'>;
 
 // ── Event Bus (buffer layer) ───────────────────────────────────────────────────
@@ -116,7 +116,7 @@ class Sequencer {
         commit(event);
       }
     } finally {
-      // Always release — even if a commit throws
+      // Always release , even if a commit throws
       this.activeLocks.delete(scanId);
     }
   }
@@ -126,7 +126,7 @@ class Sequencer {
 
 /**
  * Pure bridge from the sequenced event stream to the scan reducer.
- * The reducer never sees chaos — ordering and dedup are guaranteed by
+ * The reducer never sees chaos , ordering and dedup are guaranteed by
  * the layers above.
  */
 function commitToReducer(event: BusEvent, dispatch: React.Dispatch<Action>): void {
@@ -165,9 +165,9 @@ function commitToReducer(event: BusEvent, dispatch: React.Dispatch<Action>): voi
  * Public API used by ScanContext.
  *
  * Usage:
- *   engine.ingest(scanId, payload)     — assign seq + push to bus
- *   engine.flush(scanId)               — drain → sequence → commit
- *   engine.reset(scanId)               — full teardown for scan session
+ *   engine.ingest(scanId, payload)     , assign seq + push to bus
+ *   engine.flush(scanId)               , drain → sequence → commit
+ *   engine.reset(scanId)               , full teardown for scan session
  */
 export class ScanEngine {
   private readonly bus = new EventBus();
@@ -178,7 +178,7 @@ export class ScanEngine {
 
   /**
    * Assign a monotonic sequence number and push the event to the buffer.
-   * Safe to call from any producer at any time — ordering is enforced at flush.
+   * Safe to call from any producer at any time , ordering is enforced at flush.
    */
   ingest(scanId: string, payload: BusEventPayload): void {
     const seq = (this.seqCounter.get(scanId) ?? 0) + 1;
@@ -195,7 +195,7 @@ export class ScanEngine {
 
   /**
    * Drain the buffer and commit all ordered, deduplicated events to the reducer.
-   * Idempotent — safe to call on an empty buffer.
+   * Idempotent , safe to call on an empty buffer.
    */
   flush(scanId: string): void {
     const events = this.bus.drain(scanId);

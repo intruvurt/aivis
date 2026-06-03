@@ -15,13 +15,13 @@ Use this skill whenever any agent, worker, or automated pipeline touches:
 - Billing cycle entitlement resets
 - Replay or retry detection
 
-If any of the above are in scope — this skill runs first. No exceptions.
+If any of the above are in scope , this skill runs first. No exceptions.
 
 ---
 
 ## Objective
 
-Prove and enforce idempotent webhook handling under real Stripe retry and replay conditions so that no customer event — regardless of how many times Stripe delivers it — ever results in:
+Prove and enforce idempotent webhook handling under real Stripe retry and replay conditions so that no customer event , regardless of how many times Stripe delivers it , ever results in:
 
 - duplicate credits
 - duplicate DB rows
@@ -32,7 +32,7 @@ Prove and enforce idempotent webhook handling under real Stripe retry and replay
 
 ---
 
-## Core Pattern — Webhook Handler
+## Core Pattern , Webhook Handler
 
 This is the only acceptable handler shape for AiVIS Cite Ledger webhook processing.
 
@@ -41,7 +41,7 @@ import { db } from "@/lib/db";
 import Stripe from "stripe";
 
 export async function handleStripeWebhook(req: Request): Promise<Response> {
-  // STEP 1 — Verify signature using raw body
+  // STEP 1 , Verify signature using raw body
   // Never use parsed body. Signature verification requires raw bytes.
   const sig = req.headers.get("stripe-signature");
   const rawBody = await req.text();
@@ -59,7 +59,7 @@ export async function handleStripeWebhook(req: Request): Promise<Response> {
     });
   }
 
-  // STEP 2 — Idempotency check BEFORE any processing
+  // STEP 2 , Idempotency check BEFORE any processing
   const existing = await db.webhookEvents.findUnique({
     where: { stripeEventId: event.id },
   });
@@ -68,7 +68,7 @@ export async function handleStripeWebhook(req: Request): Promise<Response> {
     return Response.json({ received: true, duplicate: true }, { status: 200 });
   }
 
-  // STEP 3 — Persist event record BEFORE fulfillment
+  // STEP 3 , Persist event record BEFORE fulfillment
   // Never do fulfillment first. If the process crashes mid-fulfillment,
   // this record prevents replay from re-running completed work.
   await db.webhookEvents.create({
@@ -80,7 +80,7 @@ export async function handleStripeWebhook(req: Request): Promise<Response> {
     },
   });
 
-  // STEP 4 — Execute fulfillment logic
+  // STEP 4 , Execute fulfillment logic
   try {
     await fulfillEvent(event);
 
@@ -93,7 +93,7 @@ export async function handleStripeWebhook(req: Request): Promise<Response> {
       where: { stripeEventId: event.id },
       data: { status: "failed", errorMessage: String(err) },
     });
-    // Return 500 so Stripe retries — handler is already idempotent
+    // Return 500 so Stripe retries , handler is already idempotent
     return new Response("Fulfillment failed", { status: 500 });
   }
 
@@ -192,19 +192,19 @@ Every item must be true before the monetization layer is considered production-s
 
 ```
 ☐ Webhook signature verified on every request
-☐ Raw body used for signature verification — never parsed JSON
+☐ Raw body used for signature verification , never parsed JSON
 ☐ No client-side fulfillment of any kind
-☐ All quotas enforced server-side only — never frontend counters
-☐ Stripe secret keys in server env only — never bundled to client
+☐ All quotas enforced server-side only , never frontend counters
+☐ Stripe secret keys in server env only , never bundled to client
 ☐ Portal sessions authenticated before redirect
-☐ Usage metering writes are immutable — no client edits
-☐ Retries are safe — handler is fully idempotent
-☐ Duplicate events return 200 with duplicate: true — no mutations
-☐ Failed fulfillment returns 500 — Stripe retries safely
+☐ Usage metering writes are immutable , no client edits
+☐ Retries are safe , handler is fully idempotent
+☐ Duplicate events return 200 with duplicate: true , no mutations
+☐ Failed fulfillment returns 500 , Stripe retries safely
 ☐ UNIQUE(stripe_event_id) constraint in DB
 ☐ UNIQUE(user_id, billing_cycle_id, entitlement_type) constraint in DB
 ☐ Event state machine implemented and persisted
-☐ STRIPE_WEBHOOK_SECRET in Railway environment — not in code
+☐ STRIPE_WEBHOOK_SECRET in Railway environment , not in code
 ```
 
 ---
@@ -243,7 +243,7 @@ Run this exact sequence before every production deploy that touches billing.
 
 ---
 
-## Entitlement Drift — The Critical Risk
+## Entitlement Drift , The Critical Risk
 
 Entitlement drift means the customer's quota in Stripe does not match the actual quota enforced by AiVIS Cite Ledger systems.
 
@@ -287,7 +287,7 @@ async function consumeQuota(
   entitlementType: string,
   amount: number = 1,
 ): Promise<{ allowed: boolean; remaining: number }> {
-  // Always read from DB — never cache quota server-side
+  // Always read from DB , never cache quota server-side
   const entitlement = await db.entitlements.findFirst({
     where: {
       userId,
@@ -300,7 +300,7 @@ async function consumeQuota(
     return { allowed: false, remaining: entitlement?.quantity ?? 0 };
   }
 
-  // Atomic decrement — no race conditions
+  // Atomic decrement , no race conditions
   await db.entitlements.update({
     where: { id: entitlement.id },
     data: { quantity: { decrement: amount } },
@@ -310,13 +310,13 @@ async function consumeQuota(
 }
 ```
 
-Use this at the start of every agent execution, scan initiation, API call, and MCP tool invocation. If `allowed: false` — reject immediately, return 429 with `retry-after` header, do not execute.
+Use this at the start of every agent execution, scan initiation, API call, and MCP tool invocation. If `allowed: false` , reject immediately, return 429 with `retry-after` header, do not execute.
 
 ---
 
 ## WebMCP Agent-to-Agent Quota
 
-When agents call other agents through WebMCP, quota must be enforced at the receiving agent boundary — not the calling agent boundary.
+When agents call other agents through WebMCP, quota must be enforced at the receiving agent boundary , not the calling agent boundary.
 
 ```
 Calling Agent → WebMCP Router → Receiving Agent
@@ -357,7 +357,7 @@ AiVIS Cite Ledger monetization layer is production-grade when all of the followi
 ✓ Failed fulfillment retryable without side effects
 ```
 
-When all ten are true — AiVIS Cite Ledger stops being AI tooling.
+When all ten are true , AiVIS Cite Ledger stops being AI tooling.
 It becomes infrastructure.
 
 ---
@@ -381,8 +381,8 @@ server/src/services/controlPlane.ts          → MCP execution envelope checks i
 
 ## Related Skills
 
-- `stripe-portal/SKILL.md` — customer portal session auth
-- `rate-limiting/SKILL.md` — API route enforcement
-- `agent-quota/SKILL.md` — per-agent execution limits
-- `webmcp-routing/SKILL.md` — agent-to-agent quota enforcement
-- `gdpr-tables/SKILL.md` — data retention on billing records
+- `stripe-portal/SKILL.md` , customer portal session auth
+- `rate-limiting/SKILL.md` , API route enforcement
+- `agent-quota/SKILL.md` , per-agent execution limits
+- `webmcp-routing/SKILL.md` , agent-to-agent quota enforcement
+- `gdpr-tables/SKILL.md` , data retention on billing records

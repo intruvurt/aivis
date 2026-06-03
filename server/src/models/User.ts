@@ -151,7 +151,7 @@ export async function createUser(input: {
 /**
  * Create a user who authenticated via OAuth provider.
  * The provider has already verified the email, so is_verified is set to TRUE
- * atomically at insert time — no separate update step needed.
+ * atomically at insert time , no separate update step needed.
  */
 export async function createOAuthUser(input: {
   email: string;

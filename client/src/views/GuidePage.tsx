@@ -405,7 +405,7 @@ export default function GuidePage() {
           )}
         </section>
 
-        {/* Tool Map, Cadence, etc. — all follow the same clean, semantic, evidence-first style */}
+        {/* Tool Map, Cadence, etc. , all follow the same clean, semantic, evidence-first style */}
       </div>
     </div>
   );

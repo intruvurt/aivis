@@ -1,5 +1,5 @@
 /**
- * OCR Service — tesseract.js-powered image text extraction.
+ * OCR Service , tesseract.js-powered image text extraction.
  *
  * Provides:
  *  - Single image OCR (`ocrImageFromUrl`)
@@ -23,7 +23,7 @@ const MIN_OCR_WORD_COUNT = 3;           // Discard trivially short results
 
 // ── Raster guard ──────────────────────────────────────────────────────
 // Tesseract.js worker crashes with "Error attempting to read image" on vector
-// formats (SVG, EMF, etc.) — these are non-recoverable worker errors that
+// formats (SVG, EMF, etc.) , these are non-recoverable worker errors that
 // escape as uncaughtException and kill the server. Block them before OCR.
 const NON_RASTER_EXT = /\.(?:svg|svgz|emf|wmf|pdf|eps|ai|psd|css|js|json|html|xml|txt|webm|mp4|mov|avi|mp3|wav|ogg|eot|ttf|woff|woff2)(?:[?#].*)?$/i;
 
@@ -76,7 +76,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   });
 }
 
-/** Extract a short "context alt" from OCR text — first meaningful sentence. */
+/** Extract a short "context alt" from OCR text , first meaningful sentence. */
 function deriveContextAlt(ocrText: string): string {
   const sentences = ocrText.split(/[.!?]+/).map((s) => s.trim()).filter((s) => s.length > 10);
   if (sentences.length === 0) return ocrText.substring(0, 120).trim();
@@ -165,7 +165,7 @@ export async function ocrPageImages(
 ): Promise<OcrPageResult> {
   const start = new Date().getTime();
 
-  // Filter and resolve URLs — exclude non-raster formats before Tesseract
+  // Filter and resolve URLs , exclude non-raster formats before Tesseract
   const candidates = images
     .slice(0, MAX_IMAGES_PER_PAGE)
     .map((img) => ({ ...img, resolved: resolveImageUrl(img.src, baseUrl) }))
@@ -273,10 +273,10 @@ export function buildOcrEvidenceBlock(
     evidence[`ev_ocr_img_${i + 1}`] = `Image OCR (${altStatus}): "${img.ocrText.substring(0, 150)}..." (${img.wordCount} words, ${img.confidence}% confidence). Context-alt: "${img.contextAlt}"`;
   }
 
-  // Images with missing alt but OCR text found — strong recommendation signal
+  // Images with missing alt but OCR text found , strong recommendation signal
   const missingAltWithText = ocrResult.images.filter((i) => !i.alt && i.wordCount > 5);
   if (missingAltWithText.length > 0) {
-    evidence['ev_ocr_missing_alt'] = `${missingAltWithText.length} image(s) have readable text content but NO alt attribute — accessibility and AI citation gap. OCR-suggested alts available.`;
+    evidence['ev_ocr_missing_alt'] = `${missingAltWithText.length} image(s) have readable text content but NO alt attribute , accessibility and AI citation gap. OCR-suggested alts available.`;
   }
 
   return evidence;

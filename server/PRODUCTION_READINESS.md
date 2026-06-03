@@ -1,4 +1,4 @@
-Production Readiness Audit — End-to-End
+Production Readiness Audit , End-to-End
 
 Purpose
 - Automated checklist and lightweight orchestration to validate that the codebase is production-ready for a deployment that touches the benchmarking/cohort and public audit surface.
@@ -35,5 +35,5 @@ Optional automated flow (Windows PowerShell)
   4. Optionally run `run_export_and_compare.ps1` to compare before/after cohorts
 
 Notes
-- The script intentionally prompts before any live network action (audit trigger or cohort export) — you must supply a valid `API_TOKEN` with appropriate entitlements.
+- The script intentionally prompts before any live network action (audit trigger or cohort export) , you must supply a valid `API_TOKEN` with appropriate entitlements.
 - Running real DB migrations requires access to the production database and should be executed via your normal deployment pipeline (CI/CD) rather than this local script.

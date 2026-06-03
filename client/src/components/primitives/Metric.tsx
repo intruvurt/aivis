@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { pulseLockVariants, scoreVariants } from '../../lib/scanMotion';
 
 // Metric is the scalar truth display unit.
-// Numbers are truth objects — color encodes system state, monospace signals
+// Numbers are truth objects , color encodes system state, monospace signals
 // machine-readability.
 
 type ScoreMotion = 'stable' | 'rising' | 'falling' | 'critical';

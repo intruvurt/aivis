@@ -1,6 +1,6 @@
 /\*\*
 
-- INSTANT AUDIT FLOW — INTEGRATION STATUS
+- INSTANT AUDIT FLOW , INTEGRATION STATUS
 -
 - Zero-friction AI visibility detection, launched at /app/instant-audit
 -
@@ -98,7 +98,7 @@
 - ❌ Wire Citation Evidence
 - - Ensure findings are derived ONLY from citation_ledger (not fabricated)
 - - Every finding must link to ledger rows that prove the issue
-- - No vanity metrics — every score backed by evidence
+- - No vanity metrics , every score backed by evidence
 -
 - PRIORITY 2: Data Layer Validation
 - ──────────────────────────────────
@@ -168,7 +168,7 @@
 - EVIDENCE-FIRST PRINCIPLES (NON-NEGOTIABLE)
 -
 - ✅ Every finding links to ledger evidence
-- ✅ No fabricated metrics — all derived from citation_ledger
+- ✅ No fabricated metrics , all derived from citation_ledger
 - ✅ Deterministic pipeline: same order, every time
 - ✅ Immutable audit records: scan_id + timestamp + results hash-locked
 - ✅ Traceability: user can click any metric → see underlying ledger rows

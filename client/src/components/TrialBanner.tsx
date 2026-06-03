@@ -61,7 +61,7 @@ export default function TrialBanner() {
         <div className="w-full px-4 py-2 text-center text-sm font-medium flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600/80 to-indigo-600/80 text-white">
           <Sparkles className="w-4 h-4 shrink-0" />
           <span>
-            Try Alignment free for 14 days — unlock deeper diagnostics and remediation workflows
+            Try Alignment free for 14 days , unlock deeper diagnostics and remediation workflows
           </span>
           <button
             onClick={() => navigate('/pricing?intent=alignment-trial')}

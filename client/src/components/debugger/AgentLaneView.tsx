@@ -1,5 +1,5 @@
 /**
- * AgentLaneView.tsx — parallel cognition visualization
+ * AgentLaneView.tsx , parallel cognition visualization
  *
  * Each agent is a live "lane" showing decision bursts as colored bars.
  * Bar width = relative burst activity. Color = confidence tier.
@@ -45,7 +45,7 @@ function LaneBars({ bursts, color }: { bursts: AgentBurst[]; color: string }) {
             opacity: 0.4 + burst.confidence * 0.6,
             width: Math.max(6, (burst.durationMs / maxDur) * 40),
           }}
-          title={`${burst.eventType} — conf ${(burst.confidence * 100).toFixed(0)}% — ${burst.durationMs.toFixed(1)}ms`}
+          title={`${burst.eventType} , conf ${(burst.confidence * 100).toFixed(0)}% , ${burst.durationMs.toFixed(1)}ms`}
         />
       ))}
     </div>

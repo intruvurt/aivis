@@ -88,7 +88,7 @@ function BotTag({
 }
 
 function UpliftBar({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-[10px] text-[#ffe5c1]/30">—</span>;
+  if (value === null) return <span className="text-[10px] text-[#ffe5c1]/30">,</span>;
   const color = value > 0 ? 'bg-emerald-500' : value < 0 ? 'bg-rose-500' : 'bg-[#ffe5c1]/20';
   const absVal = Math.min(Math.abs(value), 100);
   return (
@@ -318,7 +318,7 @@ export default function ALOEEdgeInjectionPage() {
                           <UpliftBar value={page.citation_uplift} />
                         </td>
                         <td className="py-2.5 text-[#ffe5c1]/30">
-                          {page.last_tested ? new Date(page.last_tested).toLocaleDateString() : '—'}
+                          {page.last_tested ? new Date(page.last_tested).toLocaleDateString() : ','}
                         </td>
                       </tr>
                     ))}

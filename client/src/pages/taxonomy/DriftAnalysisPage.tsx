@@ -8,13 +8,13 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from "../../lib/seoSchema";
 
 export default function DriftAnalysisPage() {
   usePageMeta({
-    title: "Drift Analysis — Attribution Stability Over Time",
+    title: "Drift Analysis , Attribution Stability Over Time",
     description:
       "Drift Analysis measures how citations, entity attributions, and evidence-backed findings change between audit runs. All drift is computed from Cite Ledger baselines.",
     path: "/evidence/drift-analysis",
     structuredData: [
       buildWebPageSchema({
-        name: "Drift Analysis — Attribution Stability Over Time",
+        name: "Drift Analysis , Attribution Stability Over Time",
         description:
           "Drift Analysis measures citation decay, entity substitution, and evidence stability between audit runs.",
         path: "/evidence/drift-analysis",
@@ -44,7 +44,7 @@ export default function DriftAnalysisPage() {
     {
       title: "Evidence Structural Drift",
       description:
-        "A finding's evidence keys changed between runs. The recommendation remains, but the underlying data points shifted — indicating the page structure changed or the model reinterpreted the same content differently.",
+        "A finding's evidence keys changed between runs. The recommendation remains, but the underlying data points shifted , indicating the page structure changed or the model reinterpreted the same content differently.",
       metric: "Changed evidence keys / total evidence keys in baseline",
     },
     {

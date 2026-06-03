@@ -1,5 +1,5 @@
 /**
- * scan-worker — AiVIS Cite Ledger Citation Engine: Stage 1 — URL Scraper
+ * scan-worker , AiVIS Cite Ledger Citation Engine: Stage 1 , URL Scraper
  *
  * Consumes ANALYZE_CREATED from aivis_stream.
  * Performs real URL scraping via CF Browser Run (primary) or HTTPS fallback.
@@ -121,7 +121,7 @@ function extractEntityHints(title: string, h1s: string[], desc: string): string[
   return [...new Set(
     [title, ...h1s, desc]
       .join(" ")
-      .split(/[\s,|:–—]+/)
+      .split(/[\s,|:–,]+/)
       .map(w => w.replace(/[^\w'-]/g, "").trim())
       .filter(w => w.length > 3 && w.length < 50)
   )].slice(0, 15);
@@ -282,7 +282,7 @@ async function processAnalyzeCreated(event: Record<string, unknown>): Promise<vo
   const wordCount = countWords(html);
 
   const domain = hostname.replace(/^www\./, "");
-  const brand = title.split(/[\s|–—-]/)[0] || domain;
+  const brand = title.split(/[\s|–,-]/)[0] || domain;
   const serpSignals = await fetchSerpSignals(brand, domain);
 
   const payload = {

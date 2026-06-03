@@ -29,7 +29,7 @@ function clamp01(v: number): number {
 // ─── AI Model roster (matches multi-model inference tier) ─────────────────────
 
 const AI_MODELS = ['GPT-5', 'Claude', 'Gemini', 'Perplexity', 'Grok'] as const;
-// Small per-model citation variance — gives each engine a distinct probability
+// Small per-model citation variance , gives each engine a distinct probability
 const MODEL_VARIANCE: Record<string, number> = {
   'GPT-5':      +0.03,
   'Claude':     +0.02,
@@ -62,7 +62,7 @@ export function buildCausalityGraph(
   const heading     = getCatScore(scoring, 'heading_structure');
   const security    = getCatScore(scoring, 'security_trust');
 
-  // ── STRUCTURE nodes (outer ring — causal inputs) ───────────────────────────
+  // ── STRUCTURE nodes (outer ring , causal inputs) ───────────────────────────
   nodes.push({
     id: 'schema',
     type: 'STRUCTURE',
@@ -97,7 +97,7 @@ export function buildCausalityGraph(
     score: entityScore,
   });
 
-  // ── RETRIEVAL nodes (middle ring — signal layer) ───────────────────────────
+  // ── RETRIEVAL nodes (middle ring , signal layer) ───────────────────────────
   nodes.push({
     id: 'retrieval_rank',
     type: 'RETRIEVAL',
@@ -112,7 +112,7 @@ export function buildCausalityGraph(
     score: chunkScore,
   });
 
-  // ── TRUST nodes (middle ring — authority layer) ────────────────────────────
+  // ── TRUST nodes (middle ring , authority layer) ────────────────────────────
   const freshnessScore = clamp01(technical * 0.6 + heading * 0.4);
   nodes.push({
     id: 'freshness',
@@ -133,7 +133,7 @@ export function buildCausalityGraph(
     score: content,
   });
 
-  // ── OUTCOME nodes (right side — per-model citation results) ───────────────
+  // ── OUTCOME nodes (right side , per-model citation results) ───────────────
   // Base citation probability: prefer citationModel.citationProbability if available.
   const baseCitProb = citationModel
     ? citationModel.citationProbability / 100

@@ -1,5 +1,5 @@
 /**
- * Smoke Tests — Scan Pipeline
+ * Smoke Tests , Scan Pipeline
  * Covers: initiate, poll, validate score/dimensions/findings/BRAG evidence
  * Tier: Observer (free) + Starter (paid)
  * All tests hit real Railway-backed endpoints.
@@ -107,7 +107,7 @@ export async function runScanSmoke(): Promise<void> {
       assertField(res.body, 'scanId', 'Response body')
       assertField(res.body, 'scansRemaining', 'Response body')
       assert.ok(res.body.scanId.length > 0, 'scanId is empty string')
-      log('SCAN', `Initiated scan ${res.body.scanId} — scansRemaining: ${res.body.scansRemaining}`)
+      log('SCAN', `Initiated scan ${res.body.scanId} , scansRemaining: ${res.body.scansRemaining}`)
     },
 
     // ── Full scan completes and returns valid score
@@ -149,14 +149,14 @@ export async function runScanSmoke(): Promise<void> {
       const result = await pollScanResult(init.scanId, token)
 
       const nonPassFindings = result.findings.filter(f => f.severity !== 'pass')
-      assert.ok(nonPassFindings.length > 0, 'No non-pass findings — expected at least some')
+      assert.ok(nonPassFindings.length > 0, 'No non-pass findings , expected at least some')
 
       const withEvidence = nonPassFindings.filter(f => f.evidenceId)
       const ratio = withEvidence.length / nonPassFindings.length
 
       // BRAG requirement: ≥ 80% of non-pass findings must have evidence
       assert.ok(ratio >= 0.8,
-        `Only ${Math.round(ratio * 100)}% of findings have evidenceId — BRAG requires ≥80%`
+        `Only ${Math.round(ratio * 100)}% of findings have evidenceId , BRAG requires ≥80%`
       )
       log('SCAN', `Evidence coverage: ${withEvidence.length}/${nonPassFindings.length} findings`)
     },
@@ -167,7 +167,7 @@ export async function runScanSmoke(): Promise<void> {
       const result = await pollScanResult(init.scanId, token)
 
       assert.ok(Array.isArray(result.citeLedger), 'citeLedger missing or not an array')
-      assert.ok(result.citeLedger.length > 0, 'citeLedger is empty — expected entries')
+      assert.ok(result.citeLedger.length > 0, 'citeLedger is empty , expected entries')
 
       for (const entry of result.citeLedger.slice(0, 3)) {
         assert.ok(entry.bragId, `citeLedger entry missing bragId: ${JSON.stringify(entry)}`)
@@ -178,12 +178,12 @@ export async function runScanSmoke(): Promise<void> {
     // ── Rate limit enforcement: observer can't exceed 3 scans/month
     'scan:rate-limit returns 429 when quota exhausted': async () => {
       // This test requires a fresh observer-tier test account with 0 scans remaining
-      // If running against a seeded test account — confirm scansRemaining = 0 first
+      // If running against a seeded test account , confirm scansRemaining = 0 first
       const statusRes = await req<{ scansRemaining: number }>('/api/user/quota', { token })
       assertStatus(statusRes, 200, 'Quota check')
 
       if (statusRes.body.scansRemaining > 0) {
-        log('SCAN', `Skipping rate limit test — ${statusRes.body.scansRemaining} scans remaining`)
+        log('SCAN', `Skipping rate limit test , ${statusRes.body.scansRemaining} scans remaining`)
         return
       }
 
@@ -195,7 +195,7 @@ export async function runScanSmoke(): Promise<void> {
       assertStatus(res, 429, 'Rate limit enforcement')
       assert.ok(
         (res.body as any).upgradeUrl,
-        '429 response missing upgradeUrl — users need to know next step'
+        '429 response missing upgradeUrl , users need to know next step'
       )
     },
 
@@ -248,7 +248,7 @@ export async function runScanSmoke(): Promise<void> {
 
       // Score delta should be within 10 points (page didn't change between scans)
       const delta = Math.abs(scan1.compositeScore - scan2.compositeScore)
-      assert.ok(delta <= 10, `Score drifted ${delta} points between identical scans — check LLM variance`)
+      assert.ok(delta <= 10, `Score drifted ${delta} points between identical scans , check LLM variance`)
       log('SCAN', `Score consistency: scan1=${scan1.compositeScore} scan2=${scan2.compositeScore} delta=${delta}`)
     },
   })

@@ -56,7 +56,7 @@ const BRAND_INTEGRITY_FAQ = [
   {
     question: 'Why does brand consistency matter for AI visibility?',
     answer:
-      'AI language models learn from public text. If your brand is cited inconsistently — with variant names, wrong descriptions, or conflicting facts — models build a fragmented or inaccurate entity profile. Consistent, accurate public mentions are prerequisite for reliable AI citations.',
+      'AI language models learn from public text. If your brand is cited inconsistently , with variant names, wrong descriptions, or conflicting facts , models build a fragmented or inaccurate entity profile. Consistent, accurate public mentions are prerequisite for reliable AI citations.',
   },
   {
     question: 'Which sources are scanned for brand mentions?',
@@ -543,7 +543,7 @@ export default function BrandIntegrityPage() {
         setScanResult(data);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
 
-        // Load KPI + timeline in parallel (non-fatal — scan result already shown)
+        // Load KPI + timeline in parallel (non-fatal , scan result already shown)
         const encodedBrand = encodeURIComponent(brand);
         const [tlRes, kpiRes] = await Promise.all([
           apiFetch(`${API_URL}/api/mentions/timeline?brand=${encodedBrand}&days=30`),
@@ -1214,7 +1214,7 @@ export default function BrandIntegrityPage() {
             {mentionTimeline && mentionTimeline.length > 0 && (
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 mb-6">
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-2">
-                  Mentions — Last 30 days
+                  Mentions , Last 30 days
                 </p>
                 <div className="flex items-end gap-[2px] h-12">
                   {mentionTimeline.map((pt) => {

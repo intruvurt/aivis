@@ -8,9 +8,9 @@
  *   - Zero-cost tools (read-only lookups) pass through with no ledger write.
  *   - Insufficient balance → HTTP 402 with x402-compatible payload so autonomous
  *     agents can detect the condition and surface a recharge URL to the operator.
- *   - Deduction happens AFTER the tool succeeds (no reservation needed for credits —
+ *   - Deduction happens AFTER the tool succeeds (no reservation needed for credits ,
  *     the monthly quota slot reservation already guards concurrency).
- *   - If deduction fails post-call it is logged but does NOT roll back the result —
+ *   - If deduction fails post-call it is logged but does NOT roll back the result ,
  *     observability must never silently eat a successful tool execution.
  *
  * Free tier policy:
@@ -139,7 +139,7 @@ export type CreditGateResult =
  * the tool.  Returns `allowed: true` with the resolved cost, or `allowed: false`
  * with the 402 payload.
  *
- * This does NOT deduct credits — call `deductToolCredits` after the tool succeeds.
+ * This does NOT deduct credits , call `deductToolCredits` after the tool succeeds.
  */
 export async function checkMcpCredits(args: {
   userId: string;
@@ -148,7 +148,7 @@ export async function checkMcpCredits(args: {
 }): Promise<CreditGateResult> {
   const creditCost = getToolCreditCost(args.toolName);
 
-  // Zero-cost tool — always allowed
+  // Zero-cost tool , always allowed
   if (creditCost === 0) {
     return { allowed: true, creditCost: 0, isFreeCall: true };
   }
@@ -159,7 +159,7 @@ export async function checkMcpCredits(args: {
     if (used < MCP_OBSERVER_FREE_CALLS) {
       return { allowed: true, creditCost: 0, isFreeCall: true };
     }
-    // Exhausted free allowance — fall through to credit check
+    // Exhausted free allowance , fall through to credit check
   }
 
   const balance = await getCreditLedgerBalance(args.userId);
@@ -412,7 +412,7 @@ export function stopMcpCreditDeductionRecoveryLoop(): void {
 
 /**
  * Deduct tool-call credits from the ledger AFTER a successful execution.
- * Non-blocking on failure — logs error but does not throw.
+ * Non-blocking on failure , logs error but does not throw.
  *
  * @returns balance remaining after deduction, or null on error.
  */

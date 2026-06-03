@@ -3,11 +3,11 @@
  *
  * Single entry point that runs the full AiVIS Cite Ledger evidence pipeline in order:
  *
- *   Layer 0 — Intent Shaping     (intentShaper.ts)
- *   Layer 1 — Search Router      (searchRouter.ts)   ← multi-provider fanout
- *   Layer 2 — Context Extraction (contextExtractor.ts) ← claim decomposition
- *   Layer 3 — Entity Graph       (entityGraphBuilder.ts)
- *   Layer 4 — Evidence Scoring   (evidenceScorer.ts)
+ *   Layer 0 , Intent Shaping     (intentShaper.ts)
+ *   Layer 1 , Search Router      (searchRouter.ts)   ← multi-provider fanout
+ *   Layer 2 , Context Extraction (contextExtractor.ts) ← claim decomposition
+ *   Layer 3 , Entity Graph       (entityGraphBuilder.ts)
+ *   Layer 4 , Evidence Scoring   (evidenceScorer.ts)
  *
  * Usage
  * ─────
@@ -95,7 +95,7 @@ export interface RAGPipelineResult {
         /**
          * Optional cross-encoder relevance score for this candidate vs. the query.
          * Present only when the reranker sidecar is enabled and reachable.
-         * SURFACING ONLY — never folded into `scores`/`trust_sources`.
+         * SURFACING ONLY , never folded into `scores`/`trust_sources`.
          */
         rerank_score?: number;
     }>;
@@ -148,7 +148,7 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
     });
 
     if (search.consensus_top.length === 0) {
-        // No results — return minimal structure, preserve schema
+        // No results , return minimal structure, preserve schema
         const emptyGraph = buildEntityGraph([], input.subjectEntities ?? []);
         return {
             intent,
@@ -239,7 +239,7 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
     // Reorder source_candidates by cross-encoder relevance for UI display. This
     // runs AFTER scoreEvidence(), reads nothing back into `scores`/`graph`/
     // `trust_sources`, and degrades to the original order if the sidecar is off
-    // or unreachable — so the deterministic CITE LEDGER score never drifts.
+    // or unreachable , so the deterministic CITE LEDGER score never drifts.
     let orderedCandidates = sourceCandidates;
     try {
         const reranked = await rerankDocuments(
@@ -257,7 +257,7 @@ export async function runRAGPipeline(input: RAGPipelineInput): Promise<RAGPipeli
                 .sort((a, b) => (b.rerank_score ?? -Infinity) - (a.rerank_score ?? -Infinity));
         }
     } catch {
-        // Never let reranking affect pipeline success — keep original order.
+        // Never let reranking affect pipeline success , keep original order.
         orderedCandidates = sourceCandidates;
     }
 

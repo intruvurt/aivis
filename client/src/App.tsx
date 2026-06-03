@@ -411,7 +411,7 @@ export default function App() {
       {/* App only renders after boot is complete */}
       <React.Suspense fallback={<PageLoadingSpinner />}>
         <Routes>
-          {/* ═══ Gold Page Shell — public info/tool pages ═══ */}
+          {/* ═══ Gold Page Shell , public info/tool pages ═══ */}
           <Route element={<GoldPageShell />}>
             <Route path="/about" element={<AboutPage />} />
             <Route path="/faq" element={<FAQ />} />
@@ -446,7 +446,7 @@ export default function App() {
             <Route path="/tools/ai-files-generator" element={<AIFilesGeneratorPage />} />
           </Route>
 
-          {/* ═══ Gold Page Shell — authenticated utility pages ═══ */}
+          {/* ═══ Gold Page Shell , authenticated utility pages ═══ */}
           <Route
             element={
               <ProtectedRoute>
@@ -553,7 +553,7 @@ export default function App() {
             <Route path="/signal-tier" element={<TierPage slug="signal" />} />
             <Route path="/scorefix-tier" element={<TierPage slug="scorefix" />} />
 
-            {/* ── What-is-* ontology pages (11 — /what-is-cite-ledger handled by taxonomy above) ── */}
+            {/* ── What-is-* ontology pages (11 , /what-is-cite-ledger handled by taxonomy above) ── */}
             <Route
               path="/what-is-entity-resolution"
               element={<WhatIsTermPage slug="entity-resolution" />}
@@ -604,7 +604,7 @@ export default function App() {
             <Route path="/for-saas-companies" element={<ForUseCasePage slug="saas-companies" />} />
             <Route path="/for-publishers" element={<ForUseCasePage slug="publishers" />} />
 
-            {/* ── Why-ai-* pages (4 new — /why-ai-visibility already registered above) ── */}
+            {/* ── Why-ai-* pages (4 new , /why-ai-visibility already registered above) ── */}
             <Route
               path="/why-ai-citation-tracking"
               element={<WhyAIPage slug="citation-tracking" />}
@@ -766,7 +766,7 @@ export default function App() {
             <Route path="/reports/public/:shareId" element={<PublicReportPage />} />
             <Route path="/report/public/:shareId" element={<PublicReportPage />} />
             <Route path="/s/:mode/:shareId" element={<PublicReportPage />} />
-            {/* Direct audit share link — unauthenticated public view by audit UUID */}
+            {/* Direct audit share link , unauthenticated public view by audit UUID */}
             <Route path="/audits/:shareId/*" element={<PublicReportPage />} />
             <Route path="/payment-success" element={<PaymentSuccessPage />} />
             <Route path="/payment-canceled" element={<PaymentCanceledPage />} />
@@ -798,7 +798,7 @@ export default function App() {
             <Route path="/register" element={<Navigate to="/auth?mode=signup" replace />} />
           </Route>
 
-          {/* ═══ Free Tools (no auth required — server rate-limits) ═══ */}
+          {/* ═══ Free Tools (no auth required , server rate-limits) ═══ */}
           <Route path="/tools" element={<AppLayout />}>
             <Route index element={<ToolsHubPage />} />
             <Route path="schema-validator" element={<SchemaValidatorPage />} />
@@ -823,9 +823,9 @@ export default function App() {
             <Route path="scan" element={<AnalyzePage />} />
             <Route path="instant-audit" element={<InstantAuditFlow />} />
             <Route path="audits/:id" element={<AuditDetails />} />
-            {/* Legacy analyze path — redirect to canonical scan route */}
+            {/* Legacy analyze path , redirect to canonical scan route */}
             <Route path="analyze" element={<LegacyAnalyzeRedirect />} />
-            {/* Legacy overview — Dashboard preserved for users with audit history */}
+            {/* Legacy overview , Dashboard preserved for users with audit history */}
             <Route path="overview" element={<Dashboard />} />
             <Route path="snapshot" element={<SnapshotPage />} />
             <Route path="analytics" element={<AnalyticsPage />} />

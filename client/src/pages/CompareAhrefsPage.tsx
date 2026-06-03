@@ -33,7 +33,7 @@ export default function CompareAhrefsPage() {
             name: 'Is AiVIS Cite Ledger an Ahrefs alternative?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. Ahrefs excels at backlink intelligence and keyword rankings. AiVIS Cite Ledger is infrastructure for AI Citation Observability—it detects extraction blockers, verifies citation readiness with consensus checks, and remediates at scale. Complementary, not competitive.',
+              text: 'No. Ahrefs excels at backlink intelligence and keyword rankings. AiVIS Cite Ledger is infrastructure for AI Citation Observability,it detects extraction blockers, verifies citation readiness with consensus checks, and remediates at scale. Complementary, not competitive.',
             },
           },
           {
@@ -104,7 +104,7 @@ export default function CompareAhrefsPage() {
               semantic control begins.
             </p>
             <p className="text-white/70 leading-relaxed">
-              This comparison explains what each platform measures — and where they operate on
+              This comparison explains what each platform measures , and where they operate on
               entirely different levels. The brands that win treat AI visibility as infrastructure,
               not an afterthought.
             </p>

@@ -1,8 +1,8 @@
 /**
- * InfoTooltip — lightweight, dependency-free hover/focus tooltip.
+ * InfoTooltip , lightweight, dependency-free hover/focus tooltip.
  *
  * Wraps any trigger element and shows a positioned bubble on hover or
- * keyboard focus. Pure CSS group-hover/focus — no portal, no state, no deps.
+ * keyboard focus. Pure CSS group-hover/focus , no portal, no state, no deps.
  * Theme-aware (dark glass surface, amber-tinted border).
  *
  *   <InfoTooltip label="What this metric means">

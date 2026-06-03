@@ -2,11 +2,11 @@
  * CitationIntelligencePanel
  *
  * Consumes GET /api/citations/intelligence/overview and renders:
- *   1. Tracker headline  — "You are cited in X / Y AI responses"
- *   2. Why              — causal_insights (hypothesis + evidence + confidence)
- *   3. What Changed     — citation_coverage_time_series + signal layer deltas
- *   4. Competitor share — tracker.competitor_share
- *   5. Action path      — missing_citations + action_plan + projected vs quick-win score
+ *   1. Tracker headline  , "You are cited in X / Y AI responses"
+ *   2. Why              , causal_insights (hypothesis + evidence + confidence)
+ *   3. What Changed     , citation_coverage_time_series + signal layer deltas
+ *   4. Competitor share , tracker.competitor_share
+ *   5. Action path      , missing_citations + action_plan + projected vs quick-win score
  *
  * Alignment+ tier required (enforced server-side; client shows UpgradeWall).
  */
@@ -227,10 +227,10 @@ export default function CitationIntelligencePanel({ url }: Props) {
         requiredTier="alignment"
         icon={<Brain className="w-12 h-12 text-white/80" />}
         featurePreview={[
-          'Cited in X / Y AI responses — real citation rate across all engines',
-          'Causal insight engine — why citations are missing and what moved them',
-          'Signal layer — Cloudflare AI trust score + performance benchmarks',
-          'Action path — structured remediation plan with projected score',
+          'Cited in X / Y AI responses , real citation rate across all engines',
+          'Causal insight engine , why citations are missing and what moved them',
+          'Signal layer , Cloudflare AI trust score + performance benchmarks',
+          'Action path , structured remediation plan with projected score',
         ]}
       />
     );
@@ -311,7 +311,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
         <div className="flex items-center gap-2">
           <Brain className="h-5 w-5 text-white/50 shrink-0" />
           <span className="text-sm font-semibold text-white/80">Citation Intelligence</span>
-          {bizName && <span className="text-xs text-white/40 hidden sm:inline">— {bizName}</span>}
+          {bizName && <span className="text-xs text-white/40 hidden sm:inline">, {bizName}</span>}
         </div>
         <div className="flex items-center gap-1.5">
           {WINDOW_OPTIONS.map((opt) => (
@@ -410,7 +410,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
         <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className="h-4 w-4 text-amber-400 shrink-0" />
-            <h3 className="text-sm font-semibold text-white">Why — causal analysis</h3>
+            <h3 className="text-sm font-semibold text-white">Why , causal analysis</h3>
             <span className="ml-auto text-[10px] text-white/35">
               {causal_insights.length} insight{causal_insights.length !== 1 ? 's' : ''}
             </span>
@@ -435,7 +435,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
       <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
         <div className="flex items-center gap-2 mb-4">
           <Activity className="h-4 w-4 text-cyan-400 shrink-0" />
-          <h3 className="text-sm font-semibold text-white">What Changed — {windowDays}d window</h3>
+          <h3 className="text-sm font-semibold text-white">What Changed , {windowDays}d window</h3>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -457,7 +457,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
                         <td
                           className={`py-1 pl-2 text-right font-medium ${rateColor(p.rate_pct ?? 0)}`}
                         >
-                          {p.rate_pct !== undefined ? `${p.rate_pct.toFixed(0)}%` : '—'}
+                          {p.rate_pct !== undefined ? `${p.rate_pct.toFixed(0)}%` : ','}
                         </td>
                       </tr>
                     ))}
@@ -478,7 +478,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
                 <span
                   className={`text-3xl font-black leading-none ${(cfTrust.score ?? 0) >= 60 ? 'text-emerald-400' : (cfTrust.score ?? 0) >= 40 ? 'text-amber-400' : 'text-red-400'}`}
                 >
-                  {cfTrust.score ?? '—'}
+                  {cfTrust.score ?? ','}
                 </span>
                 <span className="text-xs text-white/35 pb-0.5">/ 100</span>
               </div>
@@ -513,7 +513,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
                   <span
                     className={`font-semibold ${(gf.lighthouse.performance ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}
                   >
-                    {gf.lighthouse.performance ?? '—'}
+                    {gf.lighthouse.performance ?? ','}
                   </span>
                 </div>
               )}
@@ -550,7 +550,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
               <div className="flex justify-between">
                 <span className="text-white/45">Business name</span>
                 <span className="text-white/80 font-medium truncate ml-2 max-w-[120px]">
-                  {bizName ?? <span className="text-white/30">—</span>}
+                  {bizName ?? <span className="text-white/30">,</span>}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -560,13 +560,13 @@ export default function CitationIntelligencePanel({ url }: Props) {
                     entity_alignment?.knowledge_graph ? 'text-emerald-400' : 'text-white/30'
                   }
                 >
-                  {entity_alignment?.knowledge_graph ? '✓ found' : '— none'}
+                  {entity_alignment?.knowledge_graph ? '✓ found' : ', none'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-white/45">GSC connections</span>
                 <span className={gscActive > 0 ? 'text-emerald-400' : 'text-white/30'}>
-                  {gscActive > 0 ? `${gscActive} active` : '— none'}
+                  {gscActive > 0 ? `${gscActive} active` : ', none'}
                 </span>
               </div>
             </div>

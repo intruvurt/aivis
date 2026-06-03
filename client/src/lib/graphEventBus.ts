@@ -26,7 +26,7 @@
 type EventMap = {
     /** A new pipeline step key arrived from SSE (e.g. "dns", "ai1", "compile") */
     step: string;
-    /** Scan completed — full AnalysisResponse available */
+    /** Scan completed , full AnalysisResponse available */
     complete: unknown;
     /** Graph node patch: a single node to add/update in the live graph */
     nodePatch: NodePatch;
@@ -64,7 +64,7 @@ class GraphEventBus {
     emit<K extends keyof EventMap>(event: K, payload: EventMap[K]): void {
         const set = this.listeners.get(event);
         if (!set || set.size === 0) return;
-        // Synchronous dispatch — no setTimeout, no microtask boundary
+        // Synchronous dispatch , no setTimeout, no microtask boundary
         for (const h of set) {
             try { h(payload); } catch (err) {
                 console.error(`[graphEventBus] Handler error for "${event}":`, err);
@@ -78,5 +78,5 @@ class GraphEventBus {
     }
 }
 
-/** Singleton bus — shared by AnalyzeCognitionView + CognitionOverlay + any future consumer */
+/** Singleton bus , shared by AnalyzeCognitionView + CognitionOverlay + any future consumer */
 export const graphEventBus = new GraphEventBus();

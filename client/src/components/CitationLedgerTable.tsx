@@ -18,7 +18,7 @@ interface CitationTestRow {
 }
 
 function formatIsoDate(iso?: string | null) {
-  if (!iso) return '—';
+  if (!iso) return ',';
   try {
     return new Date(iso).toLocaleString('en-US', {
       month: 'short',
@@ -136,10 +136,10 @@ export default function CitationLedgerTable({ url }: { url: string }) {
                   <td className="px-3 py-3 align-top font-mono text-white/70">
                     {test.summary?.mention_rate !== undefined
                       ? `${test.summary.mention_rate.toFixed(1)}%`
-                      : '—'}
+                      : ','}
                   </td>
                   <td className="px-3 py-3 align-top text-white/70">
-                    {test.summary?.total_queries ?? '—'}
+                    {test.summary?.total_queries ?? ','}
                   </td>
                 </tr>
               ))}

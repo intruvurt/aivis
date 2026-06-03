@@ -34,7 +34,7 @@ export function generateProgrammaticPages(
 
     pages.push({
       url: `/audit/${topic}/ai-visibility-${index}`,
-      title: `${query.query} — Free CITE LEDGER Audit 2026`,
+      title: `${query.query} , Free CITE LEDGER Audit 2026`,
       metaDescription: `"${query.query}" Get an instant AI visibility report for your ${topic} website. See why competitors get cited and how to beat them.`,
       h1: query.query,
       featuredQuery: query.query,

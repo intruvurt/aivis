@@ -5,7 +5,7 @@
  *
  * Purpose: Railway's load balancer drops Access-Control-Allow-Origin headers
  * from 5xx responses during deploy windows (cold-start, rolling restart).
- * This worker ensures every response — including upstream errors — carries the
+ * This worker ensures every response , including upstream errors , carries the
  * correct CORS headers so the browser never blocks on a CORS policy failure
  * while Railway is spinning up a new instance.
  *
@@ -210,7 +210,7 @@ export default {
       );
     }
 
-    // Handle OPTIONS preflight immediately — no need to hit Railway
+    // Handle OPTIONS preflight immediately , no need to hit Railway
     if (request.method === 'OPTIONS') {
       if (!corsHeaders) {
         return new Response(null, { status: 403 });
@@ -221,7 +221,7 @@ export default {
     // Resolve backend URL
     const backendBase = (env.RAILWAY_BACKEND_URL ?? '').replace(/\/+$/, '');
     if (!backendBase) {
-      // Misconfigured — return 502 with CORS so client sees the error clearly
+      // Misconfigured , return 502 with CORS so client sees the error clearly
       const errHeaders = corsHeaders ?? new Headers();
       errHeaders.set('Content-Type', 'application/json');
       return new Response(
@@ -265,7 +265,7 @@ export default {
       );
     }
 
-    // Always inject CORS headers — this is the core purpose of this worker.
+    // Always inject CORS headers , this is the core purpose of this worker.
     // On 5xx responses during Railway deploy windows, the upstream response
     // will not carry CORS headers, which would cause the browser to block the
     // error response entirely. By injecting here we ensure the client sees the

@@ -327,10 +327,10 @@ export default function AIVISSitemapCompiler(config) {
               );
               violations++;
             } else {
-              console.log(`[AIVISSitemapCompiler] ✓ ${file} — clean XML`);
+              console.log(`[AIVISSitemapCompiler] ✓ ${file} , clean XML`);
             }
           } catch (_err) {
-            // File unreadable at build time — non-fatal
+            // File unreadable at build time , non-fatal
           }
         }
       }

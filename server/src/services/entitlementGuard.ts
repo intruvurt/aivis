@@ -250,11 +250,11 @@ function buildEntitlements(tier: CanonicalTier): UserEntitlements {
 }
 
 /**
- * getUserEntitlements — single source of truth for tier + feature access.
+ * getUserEntitlements , single source of truth for tier + feature access.
  *
  * Resolves the effective tier (honouring trial, allowlist, and payment recovery)
  * then returns the full entitlement set.  Safe to call per-request; result is not
- * cached — callers may wrap with their own short-lived cache if needed.
+ * cached , callers may wrap with their own short-lived cache if needed.
  */
 export async function getUserEntitlements(user: UserLike): Promise<UserEntitlements> {
   const tier = await resolveEffectiveTier(user);
@@ -262,7 +262,7 @@ export async function getUserEntitlements(user: UserLike): Promise<UserEntitleme
 }
 
 /**
- * getUserEntitlementsById — same as getUserEntitlements but accepts only a userId.
+ * getUserEntitlementsById , same as getUserEntitlements but accepts only a userId.
  * Fetches the user row first then delegates to getUserEntitlements.
  */
 export async function getUserEntitlementsById(userId: string): Promise<UserEntitlements> {

@@ -7,13 +7,13 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function WhyAivisExistsPage() {
   usePageMeta({
-    title: 'Why AiVIS Cite Ledger Exists — The Problem Space',
+    title: 'Why AiVIS Cite Ledger Exists , The Problem Space',
     description:
       'AI answer engines hallucinate sources, merge entities, and lose citations. AiVIS Cite Ledger exists to measure these failures and make them traceable through the Cite Ledger.',
     path: '/why-aivis-exists',
     structuredData: [
       buildWebPageSchema({
-        name: 'Why AiVIS Cite Ledger Exists — The Problem Space',
+        name: 'Why AiVIS Cite Ledger Exists , The Problem Space',
         description:
           'AI answer engines hallucinate sources, merge entities, and lose citations. AiVIS Cite Ledger exists to measure these failures.',
         path: '/why-aivis-exists',
@@ -40,7 +40,7 @@ export default function WhyAivisExistsPage() {
     {
       title: 'Attribution Decay',
       description:
-        'Even when a source is correctly cited today, subsequent model retraining or context-window eviction can erase the attribution. Citations drift over time. Measuring this drift requires a baseline — which the Cite Ledger provides.',
+        'Even when a source is correctly cited today, subsequent model retraining or context-window eviction can erase the attribution. Citations drift over time. Measuring this drift requires a baseline , which the Cite Ledger provides.',
     },
     {
       title: 'Opaque Scoring',

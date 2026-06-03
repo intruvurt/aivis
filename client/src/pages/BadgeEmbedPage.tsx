@@ -20,7 +20,7 @@ export default function BadgeEmbedPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/badge',
-        name: 'Visibility Badge — AiVIS Cite Ledger',
+        name: 'Visibility Badge , AiVIS Cite Ledger',
         description:
           'Embed the AiVIS Cite Ledger visibility badge on your website to signal AI citation readiness and track impressions.',
       }),

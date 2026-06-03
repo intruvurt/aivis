@@ -179,13 +179,13 @@ Organizations still publishing for human eyes only are building for yesterday's 
 
 The operational moves that matter:
 
-1. **Audit visibility now** — measure whether machines can find you, not just whether humans can
-2. **Map the extraction flow** — from your page to an answer summary, what survives and what distorts
-3. **Engineer entity identity** — canonical naming, schema, and external corroboration
-4. **Seed credibility** — before you need it, build author and organizational presence
-5. **Test citation readiness** — actually ask ChatGPT, Claude, Perplexity what they say about you
-6. **Track synthetic share of voice** — measure whether you're getting cited, not just ranked
-7. **Build defensively** — assume your structure is legible, plan your exposure accordingly
+1. **Audit visibility now** , measure whether machines can find you, not just whether humans can
+2. **Map the extraction flow** , from your page to an answer summary, what survives and what distorts
+3. **Engineer entity identity** , canonical naming, schema, and external corroboration
+4. **Seed credibility** , before you need it, build author and organizational presence
+5. **Test citation readiness** , actually ask ChatGPT, Claude, Perplexity what they say about you
+6. **Track synthetic share of voice** , measure whether you're getting cited, not just ranked
+7. **Build defensively** , assume your structure is legible, plan your exposure accordingly
 
 ## The Bottom Line
 

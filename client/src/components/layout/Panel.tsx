@@ -1,14 +1,14 @@
 /**
- * Panel — Forensic layout panel atom.
+ * Panel , Forensic layout panel atom.
  *
  * Enforces per-variant width/overflow constraints from the grid spec.
  * Compose this inside MainGrid or standalone for partial layouts.
  *
  * Component constraints (§12):
- *   commit    — min 280px, max 336px, overflow: scroll-y
- *   graph     — min 0 (fill),  max none, overflow: hidden
- *   inspector — min 280px, max 336px, overflow: scroll-y
- *   generic   — no sizing enforcement, display: flex column
+ *   commit    , min 280px, max 336px, overflow: scroll-y
+ *   graph     , min 0 (fill),  max none, overflow: hidden
+ *   inspector , min 280px, max 336px, overflow: scroll-y
+ *   generic   , no sizing enforcement, display: flex column
  *
  * Rule (§8): This component carries no data, state, or motion.
  * Declare motion at the leaf via SCAN_MOTION from scanMotion.ts.
@@ -57,12 +57,12 @@ export function Panel({
  * and §6 commit-graph node constraints without pulling in external deps.
  * ─────────────────────────────────────────────────────────────────────────── */
 
-/** Inspector header — 72px fixed height, holds title + hash */
+/** Inspector header , 72px fixed height, holds title + hash */
 export function InspectorHeader({ children }: { children: React.ReactNode }) {
   return <div className="fl-inspector__header">{children}</div>;
 }
 
-/** Inspector primary title — 16px / 24px, truncates */
+/** Inspector primary title , 16px / 24px, truncates */
 export function InspectorTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="fl-inspector__title">{children}</h2>;
 }
@@ -77,7 +77,7 @@ export function InspectorDivider() {
   return <hr className="fl-inspector__divider" aria-hidden="true" />;
 }
 
-/** Diff line — variant controls color (add / del / meta) */
+/** Diff line , variant controls color (add / del / meta) */
 interface DiffLineProps {
   variant?: 'add' | 'del' | 'meta';
   children: React.ReactNode;
@@ -86,7 +86,7 @@ export function DiffLine({ variant = 'meta', children }: DiffLineProps) {
   return <div className={`fl-diff-line fl-diff-line--${variant}`}>{children}</div>;
 }
 
-/** Commit row — set active to apply larger node + bold label */
+/** Commit row , set active to apply larger node + bold label */
 interface CommitRowProps {
   active?: boolean;
   label: string;

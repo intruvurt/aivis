@@ -298,7 +298,7 @@ export async function createScheduledJob(input: {
   niche?: string;
   nicheKeywords?: string[];
   intervalHours: number;
-  /** Optional preset — if provided, intervalHours is derived from preset */
+  /** Optional preset , if provided, intervalHours is derived from preset */
   preset?: CitationSchedulePreset;
 }): Promise<ScheduledCitationJob> {
   const pool = getPool();

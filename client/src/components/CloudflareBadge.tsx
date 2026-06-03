@@ -44,7 +44,7 @@ export function CloudflareBadge({ className = '', variant = 'sidebar' }: Cloudfl
     );
   }
 
-  // sidebar (default) — matches CodeTrendy badge slot
+  // sidebar (default) , matches CodeTrendy badge slot
   return (
     <a
       href="https://www.cloudflare.com"
@@ -74,7 +74,7 @@ export function CloudflareBadge({ className = '', variant = 'sidebar' }: Cloudfl
   );
 }
 
-// ── Inline SVG — Cloudflare logo mark (the cloud + ray icon) ─────────────────
+// ── Inline SVG , Cloudflare logo mark (the cloud + ray icon) ─────────────────
 
 function CloudflareIcon({ size = 20 }: { size?: number }) {
   return (

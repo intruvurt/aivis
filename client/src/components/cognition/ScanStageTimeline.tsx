@@ -1,9 +1,9 @@
 /**
- * ScanStageTimeline — Vertical stage spine for the scan view.
+ * ScanStageTimeline , Vertical stage spine for the scan view.
  *
  * 10 canonical stages that map the scan pipeline to readable steps.
  * Desktop: renders as a narrow vertical rail (80px).
- * Mobile: hidden — stacked CommitGraph layout handles it.
+ * Mobile: hidden , stacked CommitGraph layout handles it.
  *
  * Stage dots:
  *   done    → green fill (completed)

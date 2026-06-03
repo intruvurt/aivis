@@ -1,4 +1,4 @@
-# SKILL: Knowledge Graph Entity Enrichment — Ingestion + Enrichment Layer
+# SKILL: Knowledge Graph Entity Enrichment , Ingestion + Enrichment Layer
 
 ## Trigger Conditions
 
@@ -109,7 +109,7 @@ If you add new code, extend these surfaces first unless there is a strong archit
 
 ---
 
-## Resolution Sources — Priority Order
+## Resolution Sources , Priority Order
 
 Run in order. Stop early only when confidence is already defensible. Log every attempted source, including misses.
 

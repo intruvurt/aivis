@@ -6,7 +6,7 @@ This document describes a hypothetical migration from Render to DigitalOcean, wh
 
 ---
 
-# DigitalOcean Migration Guide — Render → DO (Historical Reference)
+# DigitalOcean Migration Guide , Render → DO (Historical Reference)
 
 > Generated 2026-04-08. Fresh DB backup verified: [REDACTED_BACKUP_PATH] (27.4 MB, 102 tables, 52 users, 404 audits).
 
@@ -27,7 +27,7 @@ This document describes a hypothetical migration from Render to DigitalOcean, wh
 ## 2. Pre-Migration Checklist
 
 - [x] Fresh database backup ([REDACTED_BACKUP_PATH])
-- [x] Full env var reference documented (`server/.env.example` — 60+ vars)
+- [x] Full env var reference documented (`server/.env.example` , 60+ vars)
 - [x] Render-specific code identified (see §6)
 - [ ] Export all live env values from Render dashboard (both services)
 - [ ] Export Render dashboard domain/SSL config
@@ -315,8 +315,8 @@ deploy:
 
 New GitHub secrets needed:
 
-- `DO_HOST` — Droplet IP or hostname
-- `DO_SSH_KEY` — Private SSH key for deploy user
+- `DO_HOST` , Droplet IP or hostname
+- `DO_SSH_KEY` , Private SSH key for deploy user
 
 Remove old secrets:
 
@@ -327,7 +327,7 @@ Remove old secrets:
 
 ## 6. Render-Specific Code to Update
 
-These files contain Render-specific references (comments/config only — no functional changes needed for the app to run on DO):
+These files contain Render-specific references (comments/config only , no functional changes needed for the app to run on DO):
 
 | File                       | Line(s) | What                                               | Action                                                |
 | -------------------------- | ------- | -------------------------------------------------- | ----------------------------------------------------- |

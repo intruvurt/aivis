@@ -71,7 +71,7 @@ const appRules = collectGuideRules(routeMapSource, "ROUTE_GUIDES");
 
 const toolsSection = sectionBetween(
   appSource,
-  "/* ═══ Free Tools (no auth required — server rate-limits) ═══ */",
+  "/* ═══ Free Tools (no auth required , server rate-limits) ═══ */",
   "/* ═══ Authenticated App Shell ═══ */",
 );
 const appSection = sectionBetween(

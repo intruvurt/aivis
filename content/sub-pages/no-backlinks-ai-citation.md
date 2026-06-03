@@ -13,7 +13,7 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] We're a new brand with almost no backlinks — is AI citation even possible for us right now?
+## [DIRECT_ANSWER] We're a new brand with almost no backlinks , is AI citation even possible for us right now?
 
 Yes, but with a specific constraint: a brand with no backlinks can appear in AI answers if it has strong entity signals on sources that AI systems index directly, independent of backlink graphs. Wikipedia, Wikidata, Crunchbase, LinkedIn Company pages, and structured schema markup are all indexed by AI retrieval systems without requiring backlinks to your domain. A brand that appears only on its own website, however clean the schema, will have a low authority signal because AI citation systems weight cross-source verification. The path for a zero-backlink brand is: establish entity anchors on indexed platforms first, then build co-citation via earned coverage.
 
@@ -25,12 +25,12 @@ Yes, but with a specific constraint: a brand with no backlinks can appear in AI 
 
 ## [STEPS] How does a new brand with minimal backlinks establish AI citation presence?
 
-1. **Create a Wikidata entity record** — this is the highest-value zero-cost action; Wikidata is machine-readable, indexed by multiple AI systems, and requires no inbound links
-2. **Claim and complete your Google Business Profile** — even for non-local businesses, this establishes an entity record in the Google Knowledge Graph, which feeds Gemini
-3. **Create a Crunchbase profile** — particularly effective for SaaS and tech brands; Crunchbase is a high-trust entity source for AI systems evaluating company claims
-4. **Build a complete LinkedIn Company page** — LinkedIn entity records are indexed and carry authority signal; ensure name, website, and description are consistent with your schema
-5. **Publish one structured answer page** — pick your most-asked question, write a single-page definitive answer, add FAQPage schema; this gives AI systems one extractable, schema-tagged source on your own domain
-6. **Earn one press mention with brand + topic co-citation** — a single article in an industry publication that mentions your brand name alongside your primary topic claim is the minimum co-citation threshold; target this as your first backlink priority
+1. **Create a Wikidata entity record** , this is the highest-value zero-cost action; Wikidata is machine-readable, indexed by multiple AI systems, and requires no inbound links
+2. **Claim and complete your Google Business Profile** , even for non-local businesses, this establishes an entity record in the Google Knowledge Graph, which feeds Gemini
+3. **Create a Crunchbase profile** , particularly effective for SaaS and tech brands; Crunchbase is a high-trust entity source for AI systems evaluating company claims
+4. **Build a complete LinkedIn Company page** , LinkedIn entity records are indexed and carry authority signal; ensure name, website, and description are consistent with your schema
+5. **Publish one structured answer page** , pick your most-asked question, write a single-page definitive answer, add FAQPage schema; this gives AI systems one extractable, schema-tagged source on your own domain
+6. **Earn one press mention with brand + topic co-citation** , a single article in an industry publication that mentions your brand name alongside your primary topic claim is the minimum co-citation threshold; target this as your first backlink priority
 
 **Expected outcome:** AI citation presence in at least one engine within 60–90 days, driven entirely by entity anchor establishment rather than backlink accumulation.
 
@@ -57,8 +57,8 @@ Yes, but with a specific constraint: a brand with no backlinks can appear in AI 
 
 **Internal data:**
 
-- In AiVIS Cite Ledger scans of domains with Ahrefs DR < 10, brands with Wikidata records showed 3.2× higher citation rates than equivalent domains without a Wikidata record — AiVIS Cite Ledger low-authority cohort analysis, Q1 2026, n=68 domains
-- Domains with complete Crunchbase profiles showed measurably higher entity clarity scores than structurally equivalent domains without one (avg. +14 points) — same cohort
+- In AiVIS Cite Ledger scans of domains with Ahrefs DR < 10, brands with Wikidata records showed 3.2× higher citation rates than equivalent domains without a Wikidata record , AiVIS Cite Ledger low-authority cohort analysis, Q1 2026, n=68 domains
+- Domains with complete Crunchbase profiles showed measurably higher entity clarity scores than structurally equivalent domains without one (avg. +14 points) , same cohort
 
 **External citations:**
 
@@ -78,7 +78,7 @@ Yes, but with a specific constraint: a brand with no backlinks can appear in AI 
 **Correctness conditions:**
 
 - The claim that AI citation is achievable without backlinks holds for RAG-augmented systems that retrieve based on entity clarity and query relevance, not domain authority; it does not hold for systems that use backlink-weighted domain trust as a retrieval filter
-- Schema-based entity signals are necessary but may be insufficient for categories with established dominant players — backlinks and third-party citations remain tie-breakers when entity clarity is equal across competitors
+- Schema-based entity signals are necessary but may be insufficient for categories with established dominant players , backlinks and third-party citations remain tie-breakers when entity clarity is equal across competitors
 - This guidance applies to new or low-authority domains; established domains with existing backlink profiles can leverage both signals simultaneously
 
 **Edge cases:**

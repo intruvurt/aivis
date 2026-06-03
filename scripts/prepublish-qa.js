@@ -165,7 +165,7 @@ function gateSectionOrderCorrect(body) {
       return {
         gate: "section_order_correct",
         passed: false,
-        message: `[${positions[i].section}] appears before [${positions[i - 1].section}] — order must be DIRECT_ANSWER → STEPS → DECISION_TABLE → EVIDENCE`,
+        message: `[${positions[i].section}] appears before [${positions[i - 1].section}] , order must be DIRECT_ANSWER → STEPS → DECISION_TABLE → EVIDENCE`,
       };
     }
   }
@@ -215,7 +215,7 @@ function gateNoMarketingLanguage(body) {
     return {
       gate: "no_marketing_language",
       passed: true,
-      message: "DIRECT_ANSWER absent — skipped",
+      message: "DIRECT_ANSWER absent , skipped",
     };
   for (const pattern of BANNED_DIRECT_ANSWER_PATTERNS) {
     if (pattern.test(section)) {
@@ -246,14 +246,14 @@ function gateStepsPresent(body) {
     return {
       gate: "steps_present",
       passed: false,
-      message: `STEPS has ${numberedItems.length} numbered items — minimum is 3`,
+      message: `STEPS has ${numberedItems.length} numbered items , minimum is 3`,
     };
   }
   if (numberedItems.length > 7) {
     return {
       gate: "steps_present",
       passed: false,
-      message: `STEPS has ${numberedItems.length} numbered items — maximum is 7`,
+      message: `STEPS has ${numberedItems.length} numbered items , maximum is 7`,
     };
   }
   return {
@@ -277,7 +277,7 @@ function gateDecisionTablePresent(body) {
     return {
       gate: "decision_table_present",
       passed: false,
-      message: `DECISION_TABLE has ${Math.max(0, dataRows.length - 1)} data rows — minimum is 3`,
+      message: `DECISION_TABLE has ${Math.max(0, dataRows.length - 1)} data rows , minimum is 3`,
     };
   }
   return {
@@ -308,7 +308,7 @@ function gateExternalCitationsMinimum(body, required) {
     return {
       gate: "external_citations_minimum",
       passed: false,
-      message: `Found ${count} valid citation(s) — required: ${required}. Replace [CITATION REQUIRED] placeholders with real citations (Source · Author · Date · URL).`,
+      message: `Found ${count} valid citation(s) , required: ${required}. Replace [CITATION REQUIRED] placeholders with real citations (Source · Author · Date · URL).`,
     };
   }
   return {
@@ -324,7 +324,7 @@ function gateCitationFormatValid(body) {
     return {
       gate: "citation_format_valid",
       passed: true,
-      message: "EVIDENCE absent — skipped",
+      message: "EVIDENCE absent , skipped",
     };
   const potentialCitations = section.match(/^\d+\.\s+.{20,}$/gm) || [];
   const malformed = potentialCitations.filter(
@@ -364,7 +364,7 @@ function gateNoBannedHeaders(content) {
   return {
     gate: "no_banned_headers",
     passed: true,
-    message: `${headers.length} headers checked — clean`,
+    message: `${headers.length} headers checked , clean`,
   };
 }
 
@@ -375,7 +375,7 @@ function gateConstraintsPresent(body) {
       gate: "constraints_present",
       passed: false,
       message:
-        "[CONSTRAINTS] section not found — add correctness conditions, edge cases, and failure modes",
+        "[CONSTRAINTS] section not found , add correctness conditions, edge cases, and failure modes",
     };
   }
   const bullets = section.match(/^[-*]\s+/gm) || [];
@@ -383,7 +383,7 @@ function gateConstraintsPresent(body) {
     return {
       gate: "constraints_present",
       passed: false,
-      message: `CONSTRAINTS has ${bullets.length} bullet(s) — minimum is 3 (correctness conditions, edge cases, failure modes)`,
+      message: `CONSTRAINTS has ${bullets.length} bullet(s) , minimum is 3 (correctness conditions, edge cases, failure modes)`,
     };
   }
   return {
@@ -399,7 +399,7 @@ function gateNoCrossReferenceLanguage(body) {
       return {
         gate: "no_cross_reference_language",
         passed: false,
-        message: `Cross-reference language detected: matches /${pattern.source}/. Each section must be standalone — no references to prior sections.`,
+        message: `Cross-reference language detected: matches /${pattern.source}/. Each section must be standalone , no references to prior sections.`,
       };
     }
   }
@@ -416,7 +416,7 @@ function gateNoNarrativeFraming(body) {
       return {
         gate: "no_narrative_framing",
         passed: false,
-        message: `Narrative/origin framing detected: matches /${pattern.source}/. Use functional naming only — no origin stories.`,
+        message: `Narrative/origin framing detected: matches /${pattern.source}/. Use functional naming only , no origin stories.`,
       };
     }
   }
@@ -491,7 +491,7 @@ function collectFiles(target) {
 
 function printReport(report) {
   const status = report.passed ? "\u2705 PASS" : "\u274C BLOCKED";
-  console.log(`\n${status} — ${path.relative(process.cwd(), report.file)}`);
+  console.log(`\n${status} , ${path.relative(process.cwd(), report.file)}`);
   console.log(
     `   Citations: ${report.citationCount}/${report.citationsRequired} required`,
   );
@@ -533,7 +533,7 @@ function main() {
   }
 
   console.log(
-    `\nAiVIS Cite Ledger Prepublish QA Gate — checking ${files.length} file(s)\n${"\u2500".repeat(60)}`,
+    `\nAiVIS Cite Ledger Prepublish QA Gate , checking ${files.length} file(s)\n${"\u2500".repeat(60)}`,
   );
 
   const reports = files.map(validateFile);
@@ -547,12 +547,12 @@ function main() {
 
   if (blocked > 0) {
     console.log(
-      "\n\uD83D\uDEAB PUBLISH BLOCKED — resolve all \u2717 gates above before releasing.\n",
+      "\n\uD83D\uDEAB PUBLISH BLOCKED , resolve all \u2717 gates above before releasing.\n",
     );
     process.exit(1);
   }
 
-  console.log("\n\u2705 All gates passed — cleared for publish.\n");
+  console.log("\n\u2705 All gates passed , cleared for publish.\n");
   process.exit(0);
 }
 

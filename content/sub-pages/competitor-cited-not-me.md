@@ -13,9 +13,9 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] My competitor shows up every time I ask ChatGPT about [our space] — why them and not me?
+## [DIRECT_ANSWER] My competitor shows up every time I ask ChatGPT about [our space] , why them and not me?
 
-AI citation systems favor entities with a stronger combination of knowledge-anchor presence, schema consistency, and cross-source co-citation — and your competitor has accumulated more of these signals than your site currently emits. This is not about who has the better product or more traffic; it is about which entity is more machine-legible. The gap is measurable and closable: a competitor diff scan reveals the exact signals they hold that you do not.
+AI citation systems favor entities with a stronger combination of knowledge-anchor presence, schema consistency, and cross-source co-citation , and your competitor has accumulated more of these signals than your site currently emits. This is not about who has the better product or more traffic; it is about which entity is more machine-legible. The gap is measurable and closable: a competitor diff scan reveals the exact signals they hold that you do not.
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -25,12 +25,12 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 ## [STEPS] How do I run a competitor comparison and close the citation gap?
 
-1. **Run a competitor diff scan** — use AiVIS Cite Ledger Alignment tier to test your URL and your competitor's URL against the same query set and produce a side-by-side citation state comparison
-2. **Identify their schema signals you lack** — compare `Organization`, `SameAs`, `knowsAbout`, and FAQPage schema coverage between both sites
-3. **Audit their knowledge-anchor footprint** — check whether they have a Wikipedia entry, Wikidata record, Crunchbase profile, or LinkedIn Company page that you lack
-4. **Trace their co-citation sources** — find 3–5 publications that mention them alongside your shared primary topic; these are your co-citation targets
-5. **Build your gap closure roadmap** — prioritize by signal weight: schema contradictions first, knowledge anchors second, co-citations third
-6. **Re-scan monthly** — competitor signals change; your roadmap must reflect current state, not the gap from six months ago
+1. **Run a competitor diff scan** , use AiVIS Cite Ledger Alignment tier to test your URL and your competitor's URL against the same query set and produce a side-by-side citation state comparison
+2. **Identify their schema signals you lack** , compare `Organization`, `SameAs`, `knowsAbout`, and FAQPage schema coverage between both sites
+3. **Audit their knowledge-anchor footprint** , check whether they have a Wikipedia entry, Wikidata record, Crunchbase profile, or LinkedIn Company page that you lack
+4. **Trace their co-citation sources** , find 3–5 publications that mention them alongside your shared primary topic; these are your co-citation targets
+5. **Build your gap closure roadmap** , prioritize by signal weight: schema contradictions first, knowledge anchors second, co-citations third
+6. **Re-scan monthly** , competitor signals change; your roadmap must reflect current state, not the gap from six months ago
 
 **Expected outcome:** A ranked list of specific signals your competitor holds and you do not, with a prioritized action list that narrows the citation gap in 60–90 days.
 
@@ -42,10 +42,10 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 | Gap Type                              | Close First If                                 | Expected Citation Impact                                        | Effort Level                            |
 | ------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------- | --------------------------------------- |
-| Competitor has schema; you don't      | You have no schema at all                      | High — schema absence is a hard block for many citation engines | Low (1–2 days)                          |
-| Competitor has Wikipedia; you don't   | Your brand name is non-trivially notable       | High — knowledge graph presence is weighted heavily             | Medium (weeks; requires notability)     |
-| Competitor has more co-citations      | You have schema and knowledge anchors in place | Medium-High — adds authority signal layer                       | High (months; requires earned coverage) |
-| Competitor has higher authority score | You've closed the schema and anchor gaps       | Medium — improves ranking within cited entities                 | High (ongoing)                          |
+| Competitor has schema; you don't      | You have no schema at all                      | High , schema absence is a hard block for many citation engines | Low (1–2 days)                          |
+| Competitor has Wikipedia; you don't   | Your brand name is non-trivially notable       | High , knowledge graph presence is weighted heavily             | Medium (weeks; requires notability)     |
+| Competitor has more co-citations      | You have schema and knowledge anchors in place | Medium-High , adds authority signal layer                       | High (months; requires earned coverage) |
+| Competitor has higher authority score | You've closed the schema and anchor gaps       | Medium , improves ranking within cited entities                 | High (ongoing)                          |
 
 ---
 
@@ -55,7 +55,7 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 **Internal data:**
 
-- In AiVIS Cite Ledger competitor diff scans, the #1 differentiating signal between a cited competitor and an uncited brand was knowledge-anchor presence (Wikipedia or Wikidata), appearing in 68% of cases — AiVIS Cite Ledger citation ledger, Q1 2026, n=210 diff pairs
+- In AiVIS Cite Ledger competitor diff scans, the #1 differentiating signal between a cited competitor and an uncited brand was knowledge-anchor presence (Wikipedia or Wikidata), appearing in 68% of cases , AiVIS Cite Ledger citation ledger, Q1 2026, n=210 diff pairs
 
 **External citations:**
 
@@ -80,7 +80,7 @@ AI citation systems favor entities with a stronger combination of knowledge-anch
 
 **Edge cases:**
 
-- If a competitor is cited because their brand is referenced on high-authority third-party pages (Wikipedia, press coverage), schema improvements alone will not close the gap — off-site entity reinforcement is also required
+- If a competitor is cited because their brand is referenced on high-authority third-party pages (Wikipedia, press coverage), schema improvements alone will not close the gap , off-site entity reinforcement is also required
 - In rapidly evolving query spaces (new AI regulations, product launches), citation patterns can shift within weeks; a competitor gap identified today may close or widen before you implement changes
 - Some competitors may appear in AI answers via product review aggregators or comparison pages they do not control; auditing only owned content will miss these citation pathways
 

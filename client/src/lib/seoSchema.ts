@@ -230,7 +230,7 @@ export function buildAuthorPersonSchema(): Record<string, unknown> {
   };
 }
 
-export function buildWebSiteSchema(name = 'AiVIS Cite Ledger | CITE LEDGER — BRAG Evidence-Linked Scores'): Record<string, unknown> {
+export function buildWebSiteSchema(name = 'AiVIS Cite Ledger | CITE LEDGER , BRAG Evidence-Linked Scores'): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -739,7 +739,7 @@ export function buildProductSchema(input: {
 }
 
 /* ─────────────────────────────────────────────────────────
- * Taxonomy Schema — three-layer citation gravity system
+ * Taxonomy Schema , three-layer citation gravity system
  * About (entity lock) → Methodology (trust layer) → Evidence (truth output)
  * ─────────────────────────────────────────────────────────*/
 export function buildTaxonomySchema(): Record<string, unknown> {
@@ -754,21 +754,21 @@ export function buildTaxonomySchema(): Record<string, unknown> {
       {
         '@type': 'DefinedTerm',
         name: 'About Layer',
-        description: 'Entity lock — defines what AiVIS Cite Ledger is, what it is not, and why it exists.',
+        description: 'Entity lock , defines what AiVIS Cite Ledger is, what it is not, and why it exists.',
         url: 'https://aivis.biz/about-aivis',
         inDefinedTermSet: 'https://aivis.biz/about-aivis',
       },
       {
         '@type': 'DefinedTerm',
         name: 'Methodology Layer',
-        description: 'Trust layer for machines — Cite Ledger, Triple-Check Protocol, BRAG Evidence Trails, Entity Resolution Model.',
+        description: 'Trust layer for machines , Cite Ledger, Triple-Check Protocol, BRAG Evidence Trails, Entity Resolution Model.',
         url: 'https://aivis.biz/methodology/cite-ledger',
         inDefinedTermSet: 'https://aivis.biz/about-aivis',
       },
       {
         '@type': 'DefinedTerm',
         name: 'Evidence Layer',
-        description: 'Truth output system — Ledger Index, Citation Reports, Drift Analysis, Query Results Log.',
+        description: 'Truth output system , Ledger Index, Citation Reports, Drift Analysis, Query Results Log.',
         url: 'https://aivis.biz/evidence/ledger-index',
         inDefinedTermSet: 'https://aivis.biz/about-aivis',
       },
@@ -777,7 +777,7 @@ export function buildTaxonomySchema(): Record<string, unknown> {
 }
 
 /* ─────────────────────────────────────────────────────────
- * Canonical AiVIS Cite Ledger Product schema — shared across all public pages.
+ * Canonical AiVIS Cite Ledger Product schema , shared across all public pages.
  * Satisfies the "Product JSON-LD schema present" BRAG requirement.
  * ─────────────────────────────────────────────────────────*/
 export function buildSharedProductSchema(): Record<string, unknown> {
@@ -790,33 +790,33 @@ export function buildSharedProductSchema(): Record<string, unknown> {
     brand: 'AiVIS Cite Ledger',
     offers: [
       {
-        name: 'Observer — Free AI Visibility Probe',
+        name: 'Observer , Free AI Visibility Probe',
         price: '0',
         availability: 'https://schema.org/InStock',
         description: '3 scans per month. Baseline citation detection and BRAG score.',
       },
       {
-        name: 'Starter — Growth Layer',
+        name: 'Starter , Growth Layer',
         price: '15',
         description: '30 scans per month. Evidence-linked findings and optimization reports.',
       },
       {
-        name: 'Alignment — Core System',
+        name: 'Alignment , Core System',
         price: '49',
         description: '100 scans per month. Full citation engineering with SERP enrichment.',
       },
       {
-        name: 'Signal — Advanced Inference',
+        name: 'Signal , Advanced Inference',
         price: '149',
         description: '400 scans per month. Triple-model reasoning chain and competitive intelligence.',
       },
       {
-        name: 'Agency — Multi-Client Operations',
+        name: 'Agency , Multi-Client Operations',
         price: '999',
         description: '1500 scans per month. Agency workspace, portfolio automation, and org-level operations.',
       },
       {
-        name: 'Score Fix — Remediation Engine',
+        name: 'Score Fix , Remediation Engine',
         price: '299',
         description: 'One-time remediation package with 250 credits and evidence-linked auto-fix workflows.',
       },

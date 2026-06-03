@@ -104,7 +104,7 @@ const SENTIMENT_MULTIPLIER: Record<string, number> = {
 };
 
 /**
- * Recency multiplier — newer mentions are worth more because AI retrieval
+ * Recency multiplier , newer mentions are worth more because AI retrieval
  * systems (especially RAG pipelines) prioritise freshness.
  *
  * Age buckets:
@@ -115,7 +115,7 @@ const SENTIMENT_MULTIPLIER: Record<string, number> = {
  *   older  → 0.45
  */
 function recencyMultiplier(publishedAt?: string | null): number {
-  if (!publishedAt) return 0.75; // unknown age — assume ~60 days
+  if (!publishedAt) return 0.75; // unknown age , assume ~60 days
   const now = new Date().getTime();
   const pub = new Date(publishedAt).getTime();
   if (isNaN(pub)) return 0.75;
@@ -145,7 +145,7 @@ function makeEvidenceId(brand: string, mention: MentionRow): string {
  *  - Same URL seen before (exact duplicate)
  *  - Snippet too short (< 30 chars) to carry real substance
  *  - Snippet body is near-identical (normalised edit distance) to a previously
- *    seen snippet — catches syndicated / auto-duplicated content
+ *    seen snippet , catches syndicated / auto-duplicated content
  */
 function buildDuplicateDetector() {
   const seenUrls = new Set<string>();
@@ -178,7 +178,7 @@ function buildDuplicateDetector() {
 
 /**
  * Compute the MentionJuice score for a brand given its crawled mention rows.
- * This is a pure CPU function — no DB access.
+ * This is a pure CPU function , no DB access.
  */
 export function computeMentionJuice(
   brand: string,

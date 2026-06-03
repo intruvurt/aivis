@@ -224,7 +224,7 @@ export class BrandIntegrityMonitorAgent {
   }
 
   /**
-   * Detect competitor displacement — when competitors gain slots you previously held.
+   * Detect competitor displacement , when competitors gain slots you previously held.
    */
   private async detectCompetitorDisplacement(
     config: BrandConfig,
@@ -255,7 +255,7 @@ export class BrandIntegrityMonitorAgent {
   }
 
   /**
-   * Scan for hallucinations — AI systems making false claims about your brand.
+   * Scan for hallucinations , AI systems making false claims about your brand.
    */
   private async scanForHallucinations(config: BrandConfig): Promise<Partial<BrandThreat>[]> {
     const pool = getPool();

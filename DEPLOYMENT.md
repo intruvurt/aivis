@@ -119,7 +119,7 @@ npm run container:down
 ```
 
 If your host still has a legacy start command configured as
-`npm --prefix server run start`, keep it temporarily — a compatibility shim is
+`npm --prefix server run start`, keep it temporarily , a compatibility shim is
 included at `server/server/package.json` so both old and new start commands work.
 
 For Railway deployments, set `DATABASE_URL`, `REDIS_URL`, and `JWT_SECRET` in

@@ -139,13 +139,13 @@ const FAMILY_WEIGHT: Record<RuleFamily, number> = {
   indexability: 6,   // was 10
   renderability: 8,  // was 12
   metadata: 10,      // was 15
-  schema: 18,        // was 20 — structured data still critical for extraction
-  entity: 14,        // was 8  — entity clarity is a top AI-citation driver
+  schema: 18,        // was 20 , structured data still critical for extraction
+  entity: 14,        // was 8  , entity clarity is a top AI-citation driver
   content: 10,
   citation: 8,
   trust: 6,          // was 10
-  authority: 12,     // was 0  — off-page citation + on-page E-E-A-T now COUNT
-  // Bonus family — conditional, no penalty when the vertical does not apply
+  authority: 12,     // was 0  , off-page citation + on-page E-E-A-T now COUNT
+  // Bonus family , conditional, no penalty when the vertical does not apply
   ecommerce: 0,
 };
 
@@ -465,7 +465,7 @@ const RULES: RuleDef[] = [
     id: 'C03',
     family: 'crawlability',
     title: 'llms.txt present',
-    description: 'llms.txt is an optional, community-proposed advisory file (not an official standard). It provides curated context hints to AI crawlers that support it. Google AI Overviews does not use llms.txt — it relies on standard indexing signals. OpenAI, Anthropic, and Perplexity have partial adoption. Absence is not a hard failure; presence is a low-cost signal with marginal citation benefit for non-Google AI systems.',
+    description: 'llms.txt is an optional, community-proposed advisory file (not an official standard). It provides curated context hints to AI crawlers that support it. Google AI Overviews does not use llms.txt , it relies on standard indexing signals. OpenAI, Anthropic, and Perplexity have partial adoption. Absence is not a hard failure; presence is a low-cost signal with marginal citation benefit for non-Google AI systems.',
     severity: 'low',
     hardBlocker: false,
     weight: 3,
@@ -828,7 +828,7 @@ const RULES: RuleDef[] = [
   {
     id: 'CT01',
     family: 'content',
-    title: 'Word count below 300 — insufficient content',
+    title: 'Word count below 300 , insufficient content',
     description: 'Content must have at least 300 words for meaningful AI extraction.',
     severity: 'high',
     hardBlocker: false,
@@ -941,7 +941,7 @@ const RULES: RuleDef[] = [
   {
     id: 'T02',
     family: 'trust',
-    title: 'Content depth below 1000 words — low authority signal',
+    title: 'Content depth below 1000 words , low authority signal',
     description: 'Long-form content signals authority to AI platforms.',
     severity: 'medium',
     hardBlocker: false,
@@ -969,7 +969,7 @@ const RULES: RuleDef[] = [
     },
   },
 
-  // ── Ecommerce (0 base weight — only active when platform detected) ──
+  // ── Ecommerce (0 base weight , only active when platform detected) ──
   {
     id: 'EC01',
     family: 'ecommerce',
@@ -1064,7 +1064,7 @@ const RULES: RuleDef[] = [
     },
   },
 
-  // ── Authority — SERP / Knowledge Graph signals (0 base weight) ──
+  // ── Authority , SERP / Knowledge Graph signals (0 base weight) ──
   // These rules contribute bonus notes and scoring only when SERP/KG keys
   // are configured. They pass by default when evidence is absent.
   {
@@ -1079,7 +1079,7 @@ const RULES: RuleDef[] = [
     evaluate: (ev) => {
       const item = ev.get('kg_entity_confirmed');
       if (!item || item.status === 'absent' && item.confidence < 0.9) {
-        // No KG integration configured — pass silently
+        // No KG integration configured , pass silently
         return { passed: true, keys: [] };
       }
       const val = item.value as Record<string, unknown> | undefined;
@@ -1126,7 +1126,7 @@ const RULES: RuleDef[] = [
   {
     // Always-on on-page authority proxy (no SERP/KG API required). A page that
     // references zero external sources reads as isolated/low-authority to AI
-    // answer engines — exactly the "no visible primary sources / anonymous"
+    // answer engines , exactly the "no visible primary sources / anonymous"
     // weakness that inflated scores for tidy-but-uncited sites.
     id: 'AU04',
     family: 'authority',

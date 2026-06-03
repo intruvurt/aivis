@@ -7,9 +7,9 @@
  * old to catch stale decisions made by earlier, weaker detection logic.
  *
  * Detection criteria (same triple-gate used at write-time in citations.controllers):
- *  1. Negative mention context  — "could not find X", "didn't mention X", etc.
- *  2. Lacks substantive support — excerpt too short or contains no brand/host hit
- *  3. Low quality score         — claimed mention with quality_score < 15
+ *  1. Negative mention context  , "could not find X", "didn't mention X", etc.
+ *  2. Lacks substantive support , excerpt too short or contains no brand/host hit
+ *  3. Low quality score         , claimed mention with quality_score < 15
  *
  * No AI API calls are made; all checks run against the stored `excerpt` column.
  */
@@ -111,7 +111,7 @@ async function revalidateBatch(): Promise<number> {
     return updated;
 }
 
-/** Single tick handler — catches its own errors so the loop never dies. */
+/** Single tick handler , catches its own errors so the loop never dies. */
 async function tick(): Promise<void> {
     try {
         await runWithDistributedLock('locks:scheduled:citation-revalidation', async () => {

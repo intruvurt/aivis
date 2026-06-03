@@ -74,7 +74,7 @@ export async function runDeterministicAuditLayer(
   userId: string,
   scrapeResult: ScrapeResult,
   opts?: {
-    /** Pre-fetched SERP signals to inject as evidence (optional — skipped when no SERP key) */
+    /** Pre-fetched SERP signals to inject as evidence (optional , skipped when no SERP key) */
     serpEvidence?: SerpEvidenceInput;
     /** Pre-fetched Knowledge Graph entity data to inject as evidence (optional) */
     kgEvidence?: KgEvidenceInput;

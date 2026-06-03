@@ -11,7 +11,7 @@
  *   5. Insert graph claims + entity_mentions linked to citation_ledger.id
  *   6. Batch-generate conflict edges after all claims are inserted
  *
- * NEVER called per-claim — always batch-first.
+ * NEVER called per-claim , always batch-first.
  * Scan record is the traceability root for everything downstream.
  */
 
@@ -30,7 +30,7 @@ function isMissingRelationError(err: unknown): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Types (internal — not exported via shared/types to avoid coupling)
+// Types (internal , not exported via shared/types to avoid coupling)
 // ---------------------------------------------------------------------------
 
 export interface CiteLedgerRow {
@@ -171,7 +171,7 @@ async function resolveOrCreateEntity(
     return ann.rows[0].id;
   }
 
-  // New entity — insert and return UUID
+  // New entity , insert and return UUID
   const insert = await client.query<{ id: string }>(
     `INSERT INTO entities (canonical_name, type, embedding)
      VALUES ($1, $2, $3::vector)
@@ -199,7 +199,7 @@ export async function ingestEntityGraph(
   const startMs = new Date().getTime();
 
   if (citeRows.length === 0) {
-    throw new Error(`[graphIngestion] Cannot ingest — no cite ledger rows for scan ${scanId}`);
+    throw new Error(`[graphIngestion] Cannot ingest , no cite ledger rows for scan ${scanId}`);
   }
 
   const citeRowsById = new Map(citeRows.map((row) => [row.id, row]));
@@ -242,7 +242,7 @@ export async function ingestEntityGraph(
       if (claim.subject_inferred) {
         console.warn(
           `[graphIngest] subject_inferred=true for ${claim.predicate} on scan ${scanId} ` +
-          `(subject="${claim.subject_name}", object="${claim.object_value}") — ` +
+          `(subject="${claim.subject_name}", object="${claim.object_value}") , ` +
           `no org-type entity found in citation evidence; triple subject may be incorrect`,
         );
       }

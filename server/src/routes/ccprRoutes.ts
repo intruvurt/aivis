@@ -1,14 +1,14 @@
 /**
- * CCPR Routes — Citation Control Plane Runtime API
+ * CCPR Routes , Citation Control Plane Runtime API
  *
  * Routes:
- *   GET  /api/ccpr/domains              — all domain states for authenticated user
- *   GET  /api/ccpr/:domainId/state      — single domain state
- *   POST /api/ccpr/:domainId/enable     — enable continuous monitoring
- *   POST /api/ccpr/:domainId/disable    — disable continuous monitoring
- *   GET  /api/ccpr/:domainId/stream     — SSE live tick feed (EventSource-compatible)
- *   GET  /api/ccpr/:domainId/events     — recent event log (last 50)
- *   POST /api/ccpr/webhook/github       — GitHub PR merge webhook (HMAC-verified)
+ *   GET  /api/ccpr/domains              , all domain states for authenticated user
+ *   GET  /api/ccpr/:domainId/state      , single domain state
+ *   POST /api/ccpr/:domainId/enable     , enable continuous monitoring
+ *   POST /api/ccpr/:domainId/disable    , disable continuous monitoring
+ *   GET  /api/ccpr/:domainId/stream     , SSE live tick feed (EventSource-compatible)
+ *   GET  /api/ccpr/:domainId/events     , recent event log (last 50)
+ *   POST /api/ccpr/webhook/github       , GitHub PR merge webhook (HMAC-verified)
  */
 
 import { Router, Request, Response } from 'express';
@@ -33,7 +33,7 @@ const withTenant = [authRequired, resolveTenantContext];
 
 // ─── All routes behind JWT auth + tenant context (except webhook) ──────────────────
 
-// Domain list — all states for the authenticated user
+// Domain list , all states for the authenticated user
 router.get('/domains', ...withTenant, async (req: Request, res: Response): Promise<void> => {
   const userId = req.userId!;
   try {
@@ -124,7 +124,7 @@ router.get('/:domainId/stream', ...withTenant, (req: Request, res: Response): vo
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders();
 
-  // Register with sseHub — heartbeat is maintained by the hub's 25s timer.
+  // Register with sseHub , heartbeat is maintained by the hub's 25s timer.
   // handleEvent() already calls pushToUser(userId, 'ccpr:tick', tick) so every
   // CCPR event for this user lands on this SSE connection automatically.
   const removeClient = addClient(userId, res);
@@ -191,7 +191,7 @@ router.post(
         mergedAt: pr.merged_at ?? new Date().toISOString(),
       });
 
-      console.log(`[CCPR] PR_MERGED event published — PR #${prNumber} (${repoFullName})`);
+      console.log(`[CCPR] PR_MERGED event published , PR #${prNumber} (${repoFullName})`);
     }
 
     res.json({ ok: true });

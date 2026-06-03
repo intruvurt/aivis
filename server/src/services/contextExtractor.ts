@@ -1,5 +1,5 @@
 /**
- * Context Extractor — Layer 2 of the AiVIS Cite Ledger RAG Pipeline
+ * Context Extractor , Layer 2 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Deterministic, Geekflare-only extraction with format routing:
  *

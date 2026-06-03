@@ -7,13 +7,13 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function TripleCheckProtocolPage() {
   usePageMeta({
-    title: 'Triple-Check Protocol — Multi-Model Verification',
+    title: 'Triple-Check Protocol , Multi-Model Verification',
     description:
       'The Triple-Check Protocol runs three independent AI models in sequence: parallel evidence scoring and weighted score consensus. No evidence means no score.',
     path: '/methodology/triple-check-protocol',
     structuredData: [
       buildWebPageSchema({
-        name: 'Triple-Check Protocol — Multi-Model Verification',
+        name: 'Triple-Check Protocol , Multi-Model Verification',
         description:
           "The Triple-Check Protocol runs three independent AI models in sequence to ensure no single model's bias determines the audit outcome.",
         path: '/methodology/triple-check-protocol',
@@ -46,7 +46,7 @@ export default function TripleCheckProtocolPage() {
       borderColor: 'border-orange-500/20',
       bgColor: 'bg-orange-500/[0.03]',
       description:
-        'A second, independent model reviews the primary analysis. It may adjust the overall score by −15 to +10 points and add supplementary recommendations. The critique operates on the primary output — it does not re-scrape the page.',
+        'A second, independent model reviews the primary analysis. It may adjust the overall score by −15 to +10 points and add supplementary recommendations. The critique operates on the primary output , it does not re-scrape the page.',
       output: 'Score adjustment (−15 to +10), extra recommendations, critique rationale.',
     },
     {

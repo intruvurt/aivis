@@ -6,7 +6,7 @@
  * that describes: what to fix, where in the repo, and how urgently.
  *
  * Rules that have `auto_generatable = true` templates are marked
- * `canFixDeterministically = true` — they will be patched without LLM.
+ * `canFixDeterministically = true` , they will be patched without LLM.
  * All others are left to the constrained LLM rewrite step.
  */
 
@@ -22,7 +22,7 @@ export type FixIntentType =
     | 'file_update'     // Update an existing file (robots.txt unblocking)
     | 'content_rewrite' // LLM-assisted content rewrite for a body section
     | 'html_block'      // Insert an HTML content block in <body>
-    | 'insight';        // Non-actionable insight — no patch generated
+    | 'insight';        // Non-actionable insight , no patch generated
 
 export interface FixIntent {
     id: string;                        // deterministic ID: rule_id + derived suffix
@@ -35,7 +35,7 @@ export interface FixIntent {
     evidenceKeys: string[];            // which evidence items feed this fix
     description: string;
     canFixDeterministically: boolean;  // true = no LLM needed
-    expectedUpliftMin: number;         // score points — rough estimate
+    expectedUpliftMin: number;         // score points , rough estimate
     expectedUpliftMax: number;
 }
 

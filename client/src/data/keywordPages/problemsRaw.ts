@@ -6,12 +6,12 @@ import type { KeywordPage } from "./types";
  * people actually type when confused, worried, or ready to act.
  *
  * Categories:
- *   1. Raw frustration (8 pages) — closest to actual typed queries
- *   2. Problem → diagnosis (5 pages) — mid-funnel understanding
- *   3. Fix intent (4 pages) — highest-converting money keywords
- *   4. Comparison / curiosity (2 pages) — traffic builders
- *   5. Founder / builder mindset (2 pages) — target audience
- *   6. High-signal long queries (4 pages) — under-targeted gold
+ *   1. Raw frustration (8 pages) , closest to actual typed queries
+ *   2. Problem → diagnosis (5 pages) , mid-funnel understanding
+ *   3. Fix intent (4 pages) , highest-converting money keywords
+ *   4. Comparison / curiosity (2 pages) , traffic builders
+ *   5. Founder / builder mindset (2 pages) , target audience
+ *   6. High-signal long queries (4 pages) , under-targeted gold
  */
 export const problemRawPages: KeywordPage[] = [
     // ── Category 1: Raw Frustration ─────────────────────────────────────
@@ -25,10 +25,10 @@ export const problemRawPages: KeywordPage[] = [
             "Your site isn't showing in ChatGPT answers because GPTBot can't extract your content. Check crawler access, rendering, and schema in one audit.",
         primaryKeyword: "site not showing in chatgpt",
         secondaryKeyword: "ChatGPT ignoring my website",
-        hook: "You search ChatGPT for something you know your site covers — and it cites three competitors but not you. This is not a ranking problem. It is an extraction problem.",
+        hook: "You search ChatGPT for something you know your site covers , and it cites three competitors but not you. This is not a ranking problem. It is an extraction problem.",
         sections: [
             {
-                heading: "ChatGPT doesn't rank sites — it extracts from them",
+                heading: "ChatGPT doesn't rank sites , it extracts from them",
                 content: [
                     "Traditional search engines position pages in a ranked list. ChatGPT synthesizes answers by extracting fragments from crawlable pages. If GPTBot cannot access your page, or cannot parse the content once it gets there, your site does not exist in that answer.",
                     "Being indexed by Google says nothing about ChatGPT access. The two systems use different crawlers, different extraction pipelines, and different signals for source selection.",
@@ -37,7 +37,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "Three reasons your site is not included",
                 content: [
-                    "1. GPTBot is blocked. Check your robots.txt file for 'User-agent: GPTBot'. If it says 'Disallow: /' — or if your CDN blocks unknown bots — ChatGPT cannot crawl you at all.",
+                    "1. GPTBot is blocked. Check your robots.txt file for 'User-agent: GPTBot'. If it says 'Disallow: /' , or if your CDN blocks unknown bots , ChatGPT cannot crawl you at all.",
                     "2. Client-side rendering. ChatGPT's crawlers do not execute JavaScript. If your site renders in the browser, the crawler sees an empty HTML shell. Your content is invisible.",
                     "3. No structured data. Without JSON-LD (Organization, Article, FAQ), ChatGPT cannot reliably attribute extracted content to your domain. It may use the content but credit someone else.",
                 ],
@@ -45,7 +45,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "How to fix it fast",
                 content: [
-                    "Run an AiVIS Cite Ledger audit. It checks all three failure points — crawler access, rendering, and schema completeness — and tells you specifically what is broken and how to fix it.",
+                    "Run an AiVIS Cite Ledger audit. It checks all three failure points , crawler access, rendering, and schema completeness , and tells you specifically what is broken and how to fix it.",
                     "Observer tier is free. You get a score, your top 3 blockers, and exactly where the extraction pipeline breaks down for your URL.",
                 ],
             },
@@ -54,7 +54,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Does ChatGPT Plus vs free affect which sites it uses?",
                 answer:
-                    "ChatGPT Plus with browsing uses real-time GPTBot crawls. The free tier relies more on training data. Both benefit from strong extraction signals — if your site is structured correctly, it shows up in both contexts.",
+                    "ChatGPT Plus with browsing uses real-time GPTBot crawls. The free tier relies more on training data. Both benefit from strong extraction signals , if your site is structured correctly, it shows up in both contexts.",
             },
             {
                 question: "How long after fixing issues will I appear in ChatGPT?",
@@ -75,13 +75,13 @@ export const problemRawPages: KeywordPage[] = [
     {
         slug: "chatgpt-not-mentioning-my-website",
         cluster: "problems",
-        title: "ChatGPT Not Mentioning My Website — Why",
+        title: "ChatGPT Not Mentioning My Website , Why",
         metaTitle: "ChatGPT Not Mentioning My Website | AiVIS Cite Ledger",
         metaDescription:
             "ChatGPT skips sites with blocked crawlers, missing schema, or client-side rendering. Diagnose your exact block with an evidence-backed audit.",
         primaryKeyword: "chatgpt not mentioning my website",
         secondaryKeyword: "chatgpt not citing my site",
-        hook: "You know your site has the best answer. ChatGPT knows your competitors instead. The gap is structural — not about content quality.",
+        hook: "You know your site has the best answer. ChatGPT knows your competitors instead. The gap is structural , not about content quality.",
         sections: [
             {
                 heading: "Mention vs citation: what ChatGPT actually does",
@@ -135,7 +135,7 @@ export const problemRawPages: KeywordPage[] = [
         hook: "AI does not ignore your content out of preference. It ignores it because something in the extraction chain broke. Let's find exactly where.",
         sections: [
             {
-                heading: "AI doesn't read — it extracts",
+                heading: "AI doesn't read , it extracts",
                 content: [
                     "Human readers can understand poorly structured content through context and patience. AI extraction pipelines cannot. They look for specific structural signals: headings, schema markup, rendered HTML, entity metadata. If the signals are missing, the extraction yields nothing usable.",
                     "This is why technically thin but structurally sound pages often outperform rich but unstructured content in AI answers.",
@@ -144,10 +144,10 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "The full chain that must not break",
                 content: [
-                    "Step 1 — Crawler access: Your robots.txt must allow GPTBot, ClaudeBot, and PerplexityBot. Most CDN configurations block them silently.",
-                    "Step 2 — Content delivery: Content must be in the HTML server response, not assembled by JavaScript in the browser.",
-                    "Step 3 — Structure: Semantic headings, Organization/Article/FAQ JSON-LD, canonical URLs.",
-                    "Step 4 — Attribution: datePublished, author, publisher declared. Without these, the extracted fragment has no verifiable source.",
+                    "Step 1 , Crawler access: Your robots.txt must allow GPTBot, ClaudeBot, and PerplexityBot. Most CDN configurations block them silently.",
+                    "Step 2 , Content delivery: Content must be in the HTML server response, not assembled by JavaScript in the browser.",
+                    "Step 3 , Structure: Semantic headings, Organization/Article/FAQ JSON-LD, canonical URLs.",
+                    "Step 4 , Attribution: datePublished, author, publisher declared. Without these, the extracted fragment has no verifiable source.",
                 ],
             },
         ],
@@ -158,7 +158,7 @@ export const problemRawPages: KeywordPage[] = [
                     "No. Google crawling and AI extraction are independent processes with different crawlers and different structural requirements. Google can index a page that AI models cannot extract.",
             },
             {
-                question: "My content ranks well in Google but never appears in AI answers — why?",
+                question: "My content ranks well in Google but never appears in AI answers , why?",
                 answer:
                     "SEO ranking signals (backlinks, keyword relevance) are orthogonal to AI extraction signals (schema, rendering, crawler access). You can dominate Google results and still fail AI extraction entirely.",
             },
@@ -177,27 +177,27 @@ export const problemRawPages: KeywordPage[] = [
         slug: "website-never-appears-in-ai-answers",
         cluster: "problems",
         title: "My Website Never Appears in AI Answers",
-        metaTitle: "My Website Never Appears in AI Answers — Why & Fix | AiVIS Cite Ledger",
+        metaTitle: "My Website Never Appears in AI Answers , Why & Fix | AiVIS Cite Ledger",
         metaDescription:
             "If your website never appears in ChatGPT, Perplexity, or Google AI answers, the extraction pipeline is blocked. Find and fix the exact cause.",
         primaryKeyword: "website never appears in ai answers",
         secondaryKeyword: "not included in ai answers",
-        hook: "Every topic you cover. Every question you answer. None of it shows up in AI responses. This is not bad luck — it is a systematic extraction failure.",
+        hook: "Every topic you cover. Every question you answer. None of it shows up in AI responses. This is not bad luck , it is a systematic extraction failure.",
         sections: [
             {
                 heading: "What 'never appearing' tells you",
                 content: [
-                    "If your site consistently fails to appear across multiple AI systems (ChatGPT, Perplexity, Google AI, Claude), the problem is upstream. It is not about which AI you are targeting — it is about whether any AI can access and parse your content at all.",
+                    "If your site consistently fails to appear across multiple AI systems (ChatGPT, Perplexity, Google AI, Claude), the problem is upstream. It is not about which AI you are targeting , it is about whether any AI can access and parse your content at all.",
                     "The most common upstream failures are: robots.txt blocking all AI crawlers, client-side rendering with no SSR fallback, and complete absence of JSON-LD structured data.",
                 ],
             },
             {
                 heading: "Ordered priority fix list",
                 content: [
-                    "1. Robots.txt audit — verify GPTBot, ClaudeBot, PerplexityBot are all allowed. This takes five minutes and unblocks everything downstream.",
-                    "2. View Source check — right-click, View Source (not Inspect Element). If the body is empty, you need server-side rendering.",
-                    "3. JSON-LD add — one Organization schema block with name, url, sameAs links is enough to establish entity identity.",
-                    "4. Full AiVIS Cite Ledger audit — once the basics are in place, run a full extraction audit to find secondary and tertiary blockers across all seven weighted dimensions.",
+                    "1. Robots.txt audit , verify GPTBot, ClaudeBot, PerplexityBot are all allowed. This takes five minutes and unblocks everything downstream.",
+                    "2. View Source check , right-click, View Source (not Inspect Element). If the body is empty, you need server-side rendering.",
+                    "3. JSON-LD add , one Organization schema block with name, url, sameAs links is enough to establish entity identity.",
+                    "4. Full AiVIS Cite Ledger audit , once the basics are in place, run a full extraction audit to find secondary and tertiary blockers across all seven weighted dimensions.",
                 ],
             },
         ],
@@ -210,7 +210,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Does having a sitemap help AI find my content?",
                 answer:
-                    "A sitemap helps AI crawlers discover pages but does not override robots.txt restrictions or fix rendering failures. It is a secondary signal — fix access and rendering first.",
+                    "A sitemap helps AI crawlers discover pages but does not override robots.txt restrictions or fix rendering failures. It is a secondary signal , fix access and rendering first.",
             },
         ],
         internalLinks: [
@@ -237,15 +237,15 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "Content quality vs content extractability",
                 content: [
-                    "AI models do not read content the way humans do. They process structured signals — headings, schema, rendered HTML, entity declarations. A page with brilliant prose but no JSON-LD and no headings below H1 gives AI almost nothing extractable.",
+                    "AI models do not read content the way humans do. They process structured signals , headings, schema, rendered HTML, entity declarations. A page with brilliant prose but no JSON-LD and no headings below H1 gives AI almost nothing extractable.",
                     "Conversely, a page with moderate content quality but clean structure, full schema markup, and correct headings delivers a strong extraction signal. In the AI pipeline, extractability beats eloquence.",
                 ],
             },
             {
                 heading: "Making your content AI-usable",
                 content: [
-                    "Use specific, atomic statements: one verifiable claim per paragraph. Avoid long blocks of undifferentiated prose — AI models compress pages and ambiguous blocks lose precision in compression.",
-                    "Add FAQ schema for any Q&A content. FAQ is the single highest-impact schema type for AI extraction — it provides pre-segmented question-answer pairs that AI models can extract directly.",
+                    "Use specific, atomic statements: one verifiable claim per paragraph. Avoid long blocks of undifferentiated prose , AI models compress pages and ambiguous blocks lose precision in compression.",
+                    "Add FAQ schema for any Q&A content. FAQ is the single highest-impact schema type for AI extraction , it provides pre-segmented question-answer pairs that AI models can extract directly.",
                     "Declare authorship and publication date. Without Author and datePublished, extracted content lacks temporal and entity context, which reduces citation probability.",
                 ],
             },
@@ -254,7 +254,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Does word count matter for AI extraction?",
                 answer:
-                    "Content depth is a scoring dimension (20% weight). Thin content (under ~300 words) tends to extract poorly because there is not enough signal. But word count without structure is not the answer — depth and specificity matter more than length alone.",
+                    "Content depth is a scoring dimension (20% weight). Thin content (under ~300 words) tends to extract poorly because there is not enough signal. But word count without structure is not the answer , depth and specificity matter more than length alone.",
             },
             {
                 question: "Will AI use content from behind a login wall?",
@@ -281,21 +281,21 @@ export const problemRawPages: KeywordPage[] = [
             "ChatGPT fabricates or misrepresents your site when it can't find reliable entity data. Fix the structured data that gives ChatGPT the right answer.",
         primaryKeyword: "chatgpt gets my site wrong",
         secondaryKeyword: "chatgpt wrong information about my website",
-        hook: "ChatGPT describes your company incorrectly, misrepresents your services, or confuses you with someone else. This is not a model error — it is an entity signal failure on your site.",
+        hook: "ChatGPT describes your company incorrectly, misrepresents your services, or confuses you with someone else. This is not a model error , it is an entity signal failure on your site.",
         sections: [
             {
                 heading: "Why ChatGPT generates wrong information about you",
                 content: [
-                    "ChatGPT reconstructs answers from extracted signals. If your Organization schema is incomplete, your business name is inconsistent across pages, or your company lacks sameAs links to verified profiles — ChatGPT fills the gaps from its training data. Training data can be outdated, mixed up with other entities, or simply wrong.",
+                    "ChatGPT reconstructs answers from extracted signals. If your Organization schema is incomplete, your business name is inconsistent across pages, or your company lacks sameAs links to verified profiles , ChatGPT fills the gaps from its training data. Training data can be outdated, mixed up with other entities, or simply wrong.",
                     "The model is not lying. It is doing its best with incomplete extraction inputs. Fix the inputs and the outputs improve.",
                 ],
             },
             {
                 heading: "The specific signals that determine what ChatGPT says about you",
                 content: [
-                    "Organization JSON-LD: name, legalName, url — establishes canonical identity.",
-                    "sameAs links: LinkedIn, GitHub, Twitter/X, Product Hunt, Crunchbase — connects your domain to verified off-site identity.",
-                    "foundingDate and description — prevents ChatGPT from applying stale training data about similar entities.",
+                    "Organization JSON-LD: name, legalName, url , establishes canonical identity.",
+                    "sameAs links: LinkedIn, GitHub, Twitter/X, Product Hunt, Crunchbase , connects your domain to verified off-site identity.",
+                    "foundingDate and description , prevents ChatGPT from applying stale training data about similar entities.",
                     "Consistent naming: the exact same entity name across every page, in JSON-LD, in body copy, and in metadata.",
                     "AiVIS Cite Ledger audits all of these and identifies which are missing, inconsistent, or incomplete.",
                 ],
@@ -305,7 +305,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Can I report wrong information to ChatGPT?",
                 answer:
-                    "OpenAI has a feedback mechanism but no guaranteed correction timeline. The more reliable path is fixing your own extraction signals — when ChatGPT recrawls, the corrected signals flow into responses.",
+                    "OpenAI has a feedback mechanism but no guaranteed correction timeline. The more reliable path is fixing your own extraction signals , when ChatGPT recrawls, the corrected signals flow into responses.",
             },
             {
                 question: "What if ChatGPT uses correct information from an old version of my site?",
@@ -327,7 +327,7 @@ export const problemRawPages: KeywordPage[] = [
         slug: "ai-summarizing-my-site-incorrectly",
         cluster: "problems",
         title: "AI Is Summarizing My Site Incorrectly",
-        metaTitle: "AI Summarizing My Website Incorrectly — Fix It | AiVIS Cite Ledger",
+        metaTitle: "AI Summarizing My Website Incorrectly , Fix It | AiVIS Cite Ledger",
         metaDescription:
             "When AI summarizes your site incorrectly, the extraction inputs are ambiguous. Fix entity signals, schema, and content structure to get accurate AI summaries.",
         primaryKeyword: "ai summarizing my site incorrectly",
@@ -338,7 +338,7 @@ export const problemRawPages: KeywordPage[] = [
                 heading: "How AI builds a summary of your site",
                 content: [
                     "AI models construct summaries by extracting your page title, H1, meta description, Organization schema, and body content. They compress these inputs into a representation and reproduce it when asked about your business.",
-                    "If any of these signals contradict each other — or if they are missing — the summary is assembled from incomplete inputs and the result is inaccurate. The most common contradictions: H1 says one thing, meta description says another, and Organization schema says something different.",
+                    "If any of these signals contradict each other , or if they are missing , the summary is assembled from incomplete inputs and the result is inaccurate. The most common contradictions: H1 says one thing, meta description says another, and Organization schema says something different.",
                 ],
             },
             {
@@ -361,7 +361,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Can a competitors site be causing AI to misrepresent mine?",
                 answer:
-                    "Yes — entity confusion. If your competitor has stronger entity signals, AI may blend or conflate the two entities. Strengthening your own signals disambiguates the entities in the model's representation.",
+                    "Yes , entity confusion. If your competitor has stronger entity signals, AI may blend or conflate the two entities. Strengthening your own signals disambiguates the entities in the model's representation.",
             },
         ],
         internalLinks: [
@@ -389,9 +389,9 @@ export const problemRawPages: KeywordPage[] = [
                 heading: "What 'not picking up' actually means",
                 content: [
                     "There are three distinct failure modes that all look like 'AI isn't finding my pages.'",
-                    "Fail 1 — Access blocked: The crawler never reaches the page. Cause: robots.txt Disallow, CDN WAF, or rate limiting. Symptom: completely absent across all AI systems.",
-                    "Fail 2 — Content not delivered: The crawler reaches the page but gets empty HTML. Cause: client-side rendering. Symptom: AI has no content to extract.",
-                    "Fail 3 — No attribution: Content extracted but not attributed. Cause: missing schema. Symptom: AI may use your content but cite someone else, or generate a response without naming you.",
+                    "Fail 1 , Access blocked: The crawler never reaches the page. Cause: robots.txt Disallow, CDN WAF, or rate limiting. Symptom: completely absent across all AI systems.",
+                    "Fail 2 , Content not delivered: The crawler reaches the page but gets empty HTML. Cause: client-side rendering. Symptom: AI has no content to extract.",
+                    "Fail 3 , No attribution: Content extracted but not attributed. Cause: missing schema. Symptom: AI may use your content but cite someone else, or generate a response without naming you.",
                 ],
             },
             {
@@ -432,7 +432,7 @@ export const problemRawPages: KeywordPage[] = [
         title: "How Does ChatGPT Decide What Websites to Use",
         metaTitle: "How ChatGPT Decides What Websites to Use | AiVIS Cite Ledger",
         metaDescription:
-            "ChatGPT selects sources based on crawl access, extraction quality, entity clarity, and content specificity — not backlinks or domain authority.",
+            "ChatGPT selects sources based on crawl access, extraction quality, entity clarity, and content specificity , not backlinks or domain authority.",
         primaryKeyword: "how does chatgpt decide what websites to use",
         secondaryKeyword: "chatgpt source selection",
         hook: "ChatGPT does not have a whitelist of preferred sites. It uses whatever it can extract. What it can extract depends entirely on how your site is structured.",
@@ -440,10 +440,10 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "The four-stage source selection process",
                 content: [
-                    "Stage 1 — Crawl: GPTBot (and browsing) crawls candidate pages. Pages blocked by robots.txt, CDN, or rendering failures are eliminated here.",
-                    "Stage 2 — Extraction: The crawler parses the HTML. Pages with clear structure, semantic headings, and JSON-LD produce high-quality extraction. Pages without produce noise or nothing.",
-                    "Stage 3 — Attribution: The model checks for entity signals. Organization, Author, datePublished. Sources without these are used anonymously or not at all.",
-                    "Stage 4 — Selection: Among all candidate extractions for a given query, the model weighs content specificity, structural quality, and temporal recency. The most attributable, specific, extractable source wins.",
+                    "Stage 1 , Crawl: GPTBot (and browsing) crawls candidate pages. Pages blocked by robots.txt, CDN, or rendering failures are eliminated here.",
+                    "Stage 2 , Extraction: The crawler parses the HTML. Pages with clear structure, semantic headings, and JSON-LD produce high-quality extraction. Pages without produce noise or nothing.",
+                    "Stage 3 , Attribution: The model checks for entity signals. Organization, Author, datePublished. Sources without these are used anonymously or not at all.",
+                    "Stage 4 , Selection: Among all candidate extractions for a given query, the model weighs content specificity, structural quality, and temporal recency. The most attributable, specific, extractable source wins.",
                 ],
             },
             {
@@ -453,7 +453,7 @@ export const problemRawPages: KeywordPage[] = [
                     "Domain authority: Moz DA and similar metrics have no bearing on AI extraction.",
                     "Keyword density: AI models extract semantic meaning, not keyword patterns.",
                     "Social signals: Follower counts and engagement metrics are not extraction inputs.",
-                    "That means these factors also do not protect you — a high-authority site with poor extraction readiness is still skipped.",
+                    "That means these factors also do not protect you , a high-authority site with poor extraction readiness is still skipped.",
                 ],
             },
         ],
@@ -483,18 +483,18 @@ export const problemRawPages: KeywordPage[] = [
         slug: "how-ai-tools-choose-sources",
         cluster: "problems",
         title: "How Do AI Tools Choose Their Sources",
-        metaTitle: "How AI Tools Choose Their Sources — Explained | AiVIS Cite Ledger",
+        metaTitle: "How AI Tools Choose Their Sources , Explained | AiVIS Cite Ledger",
         metaDescription:
             "AI answer engines choose sources based on extraction quality, not SEO ranking. Learn the exact signals that determine whether you get cited.",
         primaryKeyword: "how do ai tools choose sources",
         secondaryKeyword: "ai source selection criteria",
-        hook: "ChatGPT, Perplexity, Gemini, and Google AI Overview all use different systems — but they share the same source selection fundamentals. Understanding them is the first step to being included.",
+        hook: "ChatGPT, Perplexity, Gemini, and Google AI Overview all use different systems , but they share the same source selection fundamentals. Understanding them is the first step to being included.",
         sections: [
             {
                 heading: "Source selection across AI answer engines",
                 content: [
                     "Different AI tools weight signals differently, but all require:  crawler access, parseable content, and attributable entity identity.",
-                    "Perplexity is the most citation-transparent — it explicitly names sources in its answers. ChatGPT with browsing cites when the crawl corpus supports it. Google AI Overview draws from the search index but applies additional extraction quality filters. Claude relies more on training data but uses ClaudeBot for real-time web access.",
+                    "Perplexity is the most citation-transparent , it explicitly names sources in its answers. ChatGPT with browsing cites when the crawl corpus supports it. Google AI Overview draws from the search index but applies additional extraction quality filters. Claude relies more on training data but uses ClaudeBot for real-time web access.",
                 ],
             },
             {
@@ -540,7 +540,7 @@ export const problemRawPages: KeywordPage[] = [
             "Sites that get cited in AI answers have stronger extraction signals: crawler access, structured data, content specificity. Here's how to close the gap.",
         primaryKeyword: "why some sites get cited in ai answers not mine",
         secondaryKeyword: "what sites get cited by ai",
-        hook: "You and a competitor cover the same topic. They get cited. You do not. The difference is structural — and it is measurable.",
+        hook: "You and a competitor cover the same topic. They get cited. You do not. The difference is structural , and it is measurable.",
         sections: [
             {
                 heading: "What citations sites have that non-cited sites don't",
@@ -553,8 +553,8 @@ export const problemRawPages: KeywordPage[] = [
                 heading: "How to close the gap",
                 content: [
                     "Run an AiVIS Cite Ledger audit on your page and your competitor's page. The competitor analysis (Alignment tier) gives you a side-by-side extraction readiness comparison.",
-                    "Identify where their structural signals are stronger. Then close each gap systematically — schema first, then rendering, then content depth.",
-                    "Citation is competitive. You are not just convincing AI to include you — you are outperforming the competitor's extraction readiness on shared topics.",
+                    "Identify where their structural signals are stronger. Then close each gap systematically , schema first, then rendering, then content depth.",
+                    "Citation is competitive. You are not just convincing AI to include you , you are outperforming the competitor's extraction readiness on shared topics.",
                 ],
             },
         ],
@@ -562,7 +562,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Is there a shortcut to get cited faster than fixing all of this?",
                 answer:
-                    "The fastest path is fixing access blockers and adding Organization + FAQ JSON-LD — two changes that can be made in an afternoon and typically produce measurable results within a crawl cycle.",
+                    "The fastest path is fixing access blockers and adding Organization + FAQ JSON-LD , two changes that can be made in an afternoon and typically produce measurable results within a crawl cycle.",
             },
             {
                 question: "Does getting cited in Perplexity make it more likely to be cited in ChatGPT?",
@@ -586,7 +586,7 @@ export const problemRawPages: KeywordPage[] = [
         title: "What Makes a Website Visible to AI Search",
         metaTitle: "What Makes a Website Visible to AI Search | AiVIS Cite Ledger",
         metaDescription:
-            "AI search visibility depends on crawler access, structured data, server-side rendering, and content extractability — not rankings or domain authority.",
+            "AI search visibility depends on crawler access, structured data, server-side rendering, and content extractability , not rankings or domain authority.",
         primaryKeyword: "what makes a website visible to ai search",
         secondaryKeyword: "ai search visibility factors",
         hook: "AI search visibility is not the same as Google search visibility. The signals are different. This is the complete picture.",
@@ -596,9 +596,9 @@ export const problemRawPages: KeywordPage[] = [
                 content: [
                     "1. Schema & Structured Data (20%): Is JSON-LD present to declare entity identity and content type?",
                     "2. Content Depth & Quality (18%): Does your page provide enough specific, verifiable claims for AI to extract something useful?",
-                    "3. Meta Tags & Open Graph (15%): Meta title, meta description, Open Graph tags — complete and consistent.",
+                    "3. Meta Tags & Open Graph (15%): Meta title, meta description, Open Graph tags , complete and consistent.",
                     "4. Technical Trust (15%): crawler accessibility, canonical reliability, stable rendering, and machine-readable delivery paths.",
-                    "5. AI Readability & Citability (12%): Can the content be parsed structurally — headings, semantic HTML, atomic claims?",
+                    "5. AI Readability & Citability (12%): Can the content be parsed structurally , headings, semantic HTML, atomic claims?",
                     "6. Heading Structure (10%): Clear H1→H2→H3 hierarchy that segments content for extraction.",
                     "7. Security & Trust (10%): Robots.txt accessibility, AI crawler allowances, author entity verification, and link diversity.",
                 ],
@@ -638,7 +638,7 @@ export const problemRawPages: KeywordPage[] = [
         slug: "how-ai-models-read-websites",
         cluster: "problems",
         title: "How Do AI Models Read Websites",
-        metaTitle: "How AI Models Read Websites — Technical Explainer | AiVIS Cite Ledger",
+        metaTitle: "How AI Models Read Websites , Technical Explainer | AiVIS Cite Ledger",
         metaDescription:
             "AI models don't read websites like humans. They extract signals from HTML: headings, schema, rendered text, and metadata. Here's the full process.",
         primaryKeyword: "how do ai models read websites",
@@ -648,11 +648,11 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "Step-by-step: how AI models access and parse a webpage",
                 content: [
-                    "Step 1 — HTTP request: The AI crawler sends an HTTP GET request with a specific user-agent (GPTBot, ClaudeBot, PerplexityBot). Your server responds with the HTML document.",
-                    "Step 2 — HTML parsing: The crawler parses the raw HTML. It looks for content in the <body>, structured data in <script type='application/ld+json'>, metadata in <head>, and heading hierarchy throughout.",
-                    "Step 3 — Content extraction: Text is extracted from semantic elements: <h1>, <h2>, <p>, <article>, <section>. Navigation, footers, and ads are typically de-weighted or discarded.",
-                    "Step 4 — Representation: The extracted content is compressed into a latent representation (for training data) or structured fragments (for real-time retrieval).",
-                    "Step 5 — Attribution: The crawler records the source URL, domain, and any entity metadata from JSON-LD.",
+                    "Step 1 , HTTP request: The AI crawler sends an HTTP GET request with a specific user-agent (GPTBot, ClaudeBot, PerplexityBot). Your server responds with the HTML document.",
+                    "Step 2 , HTML parsing: The crawler parses the raw HTML. It looks for content in the <body>, structured data in <script type='application/ld+json'>, metadata in <head>, and heading hierarchy throughout.",
+                    "Step 3 , Content extraction: Text is extracted from semantic elements: <h1>, <h2>, <p>, <article>, <section>. Navigation, footers, and ads are typically de-weighted or discarded.",
+                    "Step 4 , Representation: The extracted content is compressed into a latent representation (for training data) or structured fragments (for real-time retrieval).",
+                    "Step 5 , Attribution: The crawler records the source URL, domain, and any entity metadata from JSON-LD.",
                 ],
             },
             {
@@ -674,7 +674,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Can I see what an AI crawler sees on my page?",
                 answer:
-                    "Use 'View Source' in your browser to see the raw HTML — that is the closest approximation of what an AI crawler receives. AiVIS Cite Ledger replicates the crawl experience more precisely using a headless browser with AI crawler user-agents.",
+                    "Use 'View Source' in your browser to see the raw HTML , that is the closest approximation of what an AI crawler receives. AiVIS Cite Ledger replicates the crawl experience more precisely using a headless browser with AI crawler user-agents.",
             },
         ],
         internalLinks: [
@@ -698,14 +698,14 @@ export const problemRawPages: KeywordPage[] = [
             "Getting mentioned in ChatGPT requires GPTBot access, server-side rendering, and complete JSON-LD. Here's the full fix sequence.",
         primaryKeyword: "how to get my site mentioned in chatgpt",
         secondaryKeyword: "get website in chatgpt answers",
-        hook: "Getting your site mentioned in ChatGPT is achievable in a week. Not by paying, not by publishing more content — by fixing the three structural things GPTBot requires.",
+        hook: "Getting your site mentioned in ChatGPT is achievable in a week. Not by paying, not by publishing more content , by fixing the three structural things GPTBot requires.",
         sections: [
             {
                 heading: "The three-step fix sequence",
                 content: [
-                    "Step 1 — Unblock GPTBot. Edit your robots.txt to allow GPTBot explicitly. If you use Cloudflare, check Bot Fight Mode settings. Verify with: curl -A GPTBot https://yoursite.com/robots.txt",
-                    "Step 2 — Ensure server-side rendering. If your site is a React/Vue/Angular SPA without SSR, ChatGPT receives empty HTML. Next.js, Astro, or static pre-rendering solves this. Check with View Source.",
-                    "Step 3 — Add Organization JSON-LD. In your <head>: a single JSON-LD block with @type: Organization, name, url, sameAs links (LinkedIn, GitHub, Twitter). This gives ChatGPT a verified identity to attribute content to.",
+                    "Step 1 , Unblock GPTBot. Edit your robots.txt to allow GPTBot explicitly. If you use Cloudflare, check Bot Fight Mode settings. Verify with: curl -A GPTBot https://yoursite.com/robots.txt",
+                    "Step 2 , Ensure server-side rendering. If your site is a React/Vue/Angular SPA without SSR, ChatGPT receives empty HTML. Next.js, Astro, or static pre-rendering solves this. Check with View Source.",
+                    "Step 3 , Add Organization JSON-LD. In your <head>: a single JSON-LD block with @type: Organization, name, url, sameAs links (LinkedIn, GitHub, Twitter). This gives ChatGPT a verified identity to attribute content to.",
                 ],
             },
             {
@@ -744,7 +744,7 @@ export const problemRawPages: KeywordPage[] = [
         slug: "how-to-make-ai-cite-my-website",
         cluster: "problems",
         title: "How to Make AI Cite My Website",
-        metaTitle: "How to Make AI Cite My Website — Complete Guide | AiVIS Cite Ledger",
+        metaTitle: "How to Make AI Cite My Website , Complete Guide | AiVIS Cite Ledger",
         metaDescription:
             "AI citation requires three things: crawl access, extractable structure, and declared entity identity. Here is exactly how to achieve all three.",
         primaryKeyword: "how to make ai cite my website",
@@ -752,10 +752,10 @@ export const problemRawPages: KeywordPage[] = [
         hook: "AI citation is not luck. It is not authority. It is the output of three specific structural conditions that you can implement on any site.",
         sections: [
             {
-                heading: "The citation requirements — in order of impact",
+                heading: "The citation requirements , in order of impact",
                 content: [
                     "1. Crawl access (critical): GPTBot, ClaudeBot, and PerplexityBot must reach your page. Check robots.txt and CDN bot settings. Without this, everything else is irrelevant.",
-                    "2. Extractable content (high impact): Server-side rendered HTML, semantic headings, clear paragraph structure. AI models extract fragments — make each fragment usable independently.",
+                    "2. Extractable content (high impact): Server-side rendered HTML, semantic headings, clear paragraph structure. AI models extract fragments , make each fragment usable independently.",
                     "3. Entity attribution (high impact): Organization JSON-LD with sameAs links. Author schema on content pages. datePublished on all dated content. This is what converts extracted content into a citation.",
                 ],
             },
@@ -777,7 +777,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "What is the single highest-impact change I can make today?",
                 answer:
-                    "Check robots.txt and unblock AI crawlers. This is a five-minute edit that eliminates the most common reason sites are never cited — the crawler could never even reach the page.",
+                    "Check robots.txt and unblock AI crawlers. This is a five-minute edit that eliminates the most common reason sites are never cited , the crawler could never even reach the page.",
             },
         ],
         internalLinks: [
@@ -796,7 +796,7 @@ export const problemRawPages: KeywordPage[] = [
         title: "How to Make My Content Show in AI Results",
         metaTitle: "How to Make Content Show in AI Results | AiVIS Cite Ledger",
         metaDescription:
-            "AI results pull from extractable, attributed content. Structure your pages correctly and your content gets included — not paraphrased and credited elsewhere.",
+            "AI results pull from extractable, attributed content. Structure your pages correctly and your content gets included , not paraphrased and credited elsewhere.",
         primaryKeyword: "how to make my content show in ai results",
         secondaryKeyword: "content visibility in ai results",
         hook: "Your content is being paraphrased in AI results, credited to someone else, or simply absent. Here is how to change that.",
@@ -814,7 +814,7 @@ export const problemRawPages: KeywordPage[] = [
                 content: [
                     "First: rewrite your top three pages. Replace vague benefit statements with specific factual claims. Add or restructure headings so each H2 answers a discrete question.",
                     "Second: add FAQ schema to every page with Q&A content. Takes 15 minutes per page and is the single highest-leverage schema change for AI result inclusion.",
-                    "Third: run an AiVIS Cite Ledger audit to see the full extraction signal picture — schema coverage, rendering issues, heading structure, and metadata across all seven weighted dimensions.",
+                    "Third: run an AiVIS Cite Ledger audit to see the full extraction signal picture , schema coverage, rendering issues, heading structure, and metadata across all seven weighted dimensions.",
                 ],
             },
         ],
@@ -822,12 +822,12 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Does viral or popular content get shown in AI results more?",
                 answer:
-                    "Not from a structural standpoint. AI extraction does not use social signals, share counts, or traffic metrics. Structural readiness (schema, rendering, attribution) is what determines extraction — not virality.",
+                    "Not from a structural standpoint. AI extraction does not use social signals, share counts, or traffic metrics. Structural readiness (schema, rendering, attribution) is what determines extraction , not virality.",
             },
             {
                 question: "Will AI show my content verbatim or rewrite it?",
                 answer:
-                    "AI models typically paraphrase unless they have explicit citation instructions. FAQ schema and precise factual claims are the closest to verbatim extraction — the model lifts the Q-A pair directly.",
+                    "AI models typically paraphrase unless they have explicit citation instructions. FAQ schema and precise factual claims are the closest to verbatim extraction , the model lifts the Q-A pair directly.",
             },
         ],
         internalLinks: [
@@ -854,7 +854,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "The extraction-first content structure",
                 content: [
-                    "H1: single, clear statement of the page topic. No cleverness — clarity.",
+                    "H1: single, clear statement of the page topic. No cleverness , clarity.",
                     "H2: each heading should answer a specific question related to the H1 topic. Write H2s as if they are FAQ entries.",
                     "Paragraphs: one verifiable claim per paragraph. Atomic. Avoid compound sentences that mix two claims.",
                     "Lists: use for steps, requirements, and enumerable facts. AI models extract lists efficiently.",
@@ -900,7 +900,7 @@ export const problemRawPages: KeywordPage[] = [
         slug: "seo-vs-ai-search-difference",
         cluster: "problems",
         title: "SEO vs AI Search: What's Actually Different",
-        metaTitle: "SEO vs AI Search — What's Different & What Transfers | AiVIS Cite Ledger",
+        metaTitle: "SEO vs AI Search , What's Different & What Transfers | AiVIS Cite Ledger",
         metaDescription:
             "SEO and AI search optimization share some fundamentals but diverge on source selection criteria. Here's exactly what transfers and what doesn't.",
         primaryKeyword: "seo vs ai search what's different",
@@ -912,7 +912,7 @@ export const problemRawPages: KeywordPage[] = [
                 content: [
                     "Technical SEO: HTTPS, canonical URLs, proper status codes, clean URL structure, page speed. These are universal web quality signals that both systems value.",
                     "Structured content: Clear headings, semantic HTML, good meta descriptions. These help both Google and AI crawlers parse your content.",
-                    "Content quality: Depth, specificity, and factual accuracy matter in both systems — for different reasons. Google weights them for ranking; AI models weight them for extraction.",
+                    "Content quality: Depth, specificity, and factual accuracy matter in both systems , for different reasons. Google weights them for ranking; AI models weight them for extraction.",
                 ],
             },
             {
@@ -935,7 +935,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Is AiVIS Cite Ledger an SEO tool?",
                 answer:
-                    "AiVIS Cite Ledger is an AI extraction readiness audit tool. It overlaps with SEO on technical signals but focuses specifically on whether AI models can access, extract, and attribute your content — not on Google rankings.",
+                    "AiVIS Cite Ledger is an AI extraction readiness audit tool. It overlaps with SEO on technical signals but focuses specifically on whether AI models can access, extract, and attribute your content , not on Google rankings.",
             },
         ],
         internalLinks: [
@@ -964,14 +964,14 @@ export const problemRawPages: KeywordPage[] = [
                 content: [
                     "Traditional search: user queries Google, sees ten blue links, clicks one or more, lands on website.",
                     "AI search: user queries ChatGPT/Perplexity/Google AI, receives a synthesized answer with source citations. Many users get their answer without clicking any link.",
-                    "The content still exists on your site. AI extracted it, or extracted from a competitor, to build the answer. Your site either participated as a cited source — or was bypassed entirely.",
+                    "The content still exists on your site. AI extracted it, or extracted from a competitor, to build the answer. Your site either participated as a cited source , or was bypassed entirely.",
                 ],
             },
             {
                 heading: "Two strategies for the AI search era",
                 content: [
-                    "Strategy 1 — Be the cited source: When AI uses your content to build the answer, you appear as a source citation in Perplexity, ChatGPT, and Google AI Overview. Users who want depth click through. This is the citation optimization path.",
-                    "Strategy 2 — Target queries AI answers poorly: Find long-tail, specific, or highly personalized queries that AI consistently answers inadequately. These still drive clicks because the AI answer is insufficient.",
+                    "Strategy 1 , Be the cited source: When AI uses your content to build the answer, you appear as a source citation in Perplexity, ChatGPT, and Google AI Overview. Users who want depth click through. This is the citation optimization path.",
+                    "Strategy 2 , Target queries AI answers poorly: Find long-tail, specific, or highly personalized queries that AI consistently answers inadequately. These still drive clicks because the AI answer is insufficient.",
                     "AiVIS Cite Ledger supports Strategy 1 with extraction readiness audits and citation testing, and Strategy 2 with niche discovery tools (Alignment tier).",
                 ],
             },
@@ -1009,7 +1009,7 @@ export const problemRawPages: KeywordPage[] = [
             "SaaS products need SoftwareApplication schema, feature-specific landing pages, and clear entity identity to appear in ChatGPT product recommendations.",
         primaryKeyword: "how to make my saas show up in chatgpt",
         secondaryKeyword: "saas chatgpt visibility",
-        hook: "Someone asks ChatGPT for 'the best tool for X' — your tool does X, and ChatGPT recommends three competitors. Here is why that happens and what to fix.",
+        hook: "Someone asks ChatGPT for 'the best tool for X' , your tool does X, and ChatGPT recommends three competitors. Here is why that happens and what to fix.",
         sections: [
             {
                 heading: "How ChatGPT decides which SaaS tools to recommend",
@@ -1023,9 +1023,9 @@ export const problemRawPages: KeywordPage[] = [
                 heading: "SaaS-specific optimization steps",
                 content: [
                     "Add SoftwareApplication JSON-LD to your product home page: name, description, applicationCategory, offers/price, featureList.",
-                    "Create specific use-case landing pages for your primary categories. ChatGPT recommendation context matches against 'best tool for [specific use case]' — vague 'all-in-one' positioning extracts poorly.",
+                    "Create specific use-case landing pages for your primary categories. ChatGPT recommendation context matches against 'best tool for [specific use case]' , vague 'all-in-one' positioning extracts poorly.",
                     "Claim and complete your Product Hunt, G2, Capterra, and Crunchbase listings with consistent naming. Add sameAs links from your Organization schema to all profiles.",
-                    "Run an AiVIS Cite Ledger audit on your product pages — SaaS pages often fail on schema coverage and content specificity.",
+                    "Run an AiVIS Cite Ledger audit on your product pages , SaaS pages often fail on schema coverage and content specificity.",
                 ],
             },
         ],
@@ -1055,7 +1055,7 @@ export const problemRawPages: KeywordPage[] = [
         slug: "startup-not-mentioned-in-ai-answers",
         cluster: "problems",
         title: "Why My Startup Is Not Mentioned in AI Answers",
-        metaTitle: "Why My Startup Isn't in AI Answers — Fix It | AiVIS Cite Ledger",
+        metaTitle: "Why My Startup Isn't in AI Answers , Fix It | AiVIS Cite Ledger",
         metaDescription:
             "Startups are absent from AI answers because of weak entity signals, not weak products. Fix Organization schema, sameAs links, and content structure.",
         primaryKeyword: "startup not mentioned in ai answers",
@@ -1089,7 +1089,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "How long before a new startup starts appearing in AI answers?",
                 answer:
-                    "With all structural signals in place, real-time AI browsing tools (Perplexity, ChatGPT browsing) can pick up new content within days to weeks. Training-data incorporation takes longer — months — but structural readiness prepares you for both.",
+                    "With all structural signals in place, real-time AI browsing tools (Perplexity, ChatGPT browsing) can pick up new content within days to weeks. Training-data incorporation takes longer , months , but structural readiness prepares you for both.",
             },
         ],
         internalLinks: [
@@ -1119,14 +1119,14 @@ export const problemRawPages: KeywordPage[] = [
                 heading: "The full comparison: why that site gets cited and yours doesn't",
                 content: [
                     "ChatGPT-cited sites consistently share these five traits: (1) robots.txt explicitly allows GPTBot, (2) content is server-rendered and in the HTML response, (3) Organization and/or Article JSON-LD is present, (4) content is written in specific, verifiable statements rather than vague marketing language, (5) datePublished metadata is present on content.",
-                    "The site you are comparing yourself to probably has all five. Your site may be missing one or more — and that single gap is enough to remove you from the candidate pool.",
+                    "The site you are comparing yourself to probably has all five. Your site may be missing one or more , and that single gap is enough to remove you from the candidate pool.",
                 ],
             },
             {
                 heading: "How to find your gap vs a specific competitor",
                 content: [
                     "Run an AiVIS Cite Ledger audit on your page. Then (on Alignment tier) run a competitor audit on the page that is getting cited. The side-by-side comparison shows exactly where their extraction signals are stronger.",
-                    "In most cases, the gap is narrower than it appears. One missing schema type, one robots.txt entry, one rendering fix — and the extraction quality equalizes or surpasses.",
+                    "In most cases, the gap is narrower than it appears. One missing schema type, one robots.txt entry, one rendering fix , and the extraction quality equalizes or surpasses.",
                 ],
             },
         ],
@@ -1161,15 +1161,15 @@ export const problemRawPages: KeywordPage[] = [
             "Test if AI can read your website with manual checks (robots.txt, View Source) and an AiVIS Cite Ledger audit across all seven extraction dimensions.",
         primaryKeyword: "how to know if ai can read my website",
         secondaryKeyword: "test ai website readability",
-        hook: "You cannot see what AI sees on your site. Here is how to check — quickly, specifically, and without guessing.",
+        hook: "You cannot see what AI sees on your site. Here is how to check , quickly, specifically, and without guessing.",
         sections: [
             {
                 heading: "Manual test sequence (5 minutes)",
                 content: [
-                    "Test 1 — robots.txt: Visit yoursite.com/robots.txt. Search for GPTBot, ClaudeBot, PerplexityBot, anthropic-ai. If any say 'Disallow: /', that crawler is blocked.",
-                    "Test 2 — View Source: Right-click your page, View Source (not Inspect). Look at the <body>. If it contains mostly script tags with minimal text content, your site is client-rendered. AI cannot read it.",
-                    "Test 3 — JSON-LD check: In View Source, search for 'application/ld+json'. If not found, your site has no structured data. If found, check for @type: Organization at minimum.",
-                    "Test 4 — Meta description: In View Source, search for 'name=\"description\"'. If missing, your meta description is absent.",
+                    "Test 1 , robots.txt: Visit yoursite.com/robots.txt. Search for GPTBot, ClaudeBot, PerplexityBot, anthropic-ai. If any say 'Disallow: /', that crawler is blocked.",
+                    "Test 2 , View Source: Right-click your page, View Source (not Inspect). Look at the <body>. If it contains mostly script tags with minimal text content, your site is client-rendered. AI cannot read it.",
+                    "Test 3 , JSON-LD check: In View Source, search for 'application/ld+json'. If not found, your site has no structured data. If found, check for @type: Organization at minimum.",
+                    "Test 4 , Meta description: In View Source, search for 'name=\"description\"'. If missing, your meta description is absent.",
                 ],
             },
             {
@@ -1187,7 +1187,7 @@ export const problemRawPages: KeywordPage[] = [
                     "AiVIS Cite Ledger uses a headless Chromium browser with AI crawler user-agents to fetch pages, simulating the AI crawl experience more closely than standard tools. The rendering and extraction simulation is the closest proxy to actual GPTBot behavior.",
             },
             {
-                question: "My View Source shows some content, but not all of it — what does that mean?",
+                question: "My View Source shows some content, but not all of it , what does that mean?",
                 answer:
                     "Partial server-side rendering means some content is available to AI crawlers but some is not. The content missing from View Source is JavaScript-rendered and invisible to most AI crawlers. Run an AiVIS Cite Ledger audit to see exactly which content is and isn't extractable.",
             },
@@ -1211,13 +1211,13 @@ export const problemRawPages: KeywordPage[] = [
             "AI models rewrite and paraphrase by design. To get cited with attribution instead of paraphrased without credit, you need specific entity signals.",
         primaryKeyword: "why does ai rewrite my content instead of linking it",
         secondaryKeyword: "ai paraphrasing instead of citing",
-        hook: "Your content ends up in AI answers — rewritten and uncredited. This is technically worse than being ignored: someone else's AI answer is being built on your work.",
+        hook: "Your content ends up in AI answers , rewritten and uncredited. This is technically worse than being ignored: someone else's AI answer is being built on your work.",
         sections: [
             {
                 heading: "Why AI paraphrases instead of citing",
                 content: [
                     "AI model architecture: language models reconstruct responses from latent representations of training data. They do not look up pages and quote them. They generate text that reflects what they learned from your content, usually without explicit attribution.",
-                    "Real-time retrieval tools (ChatGPT browsing, Perplexity) are different — they do need to cite sources because they are explicitly retrieving and presenting information. But even these systems only cite sources they can attribute to a domain with entity clarity.",
+                    "Real-time retrieval tools (ChatGPT browsing, Perplexity) are different , they do need to cite sources because they are explicitly retrieving and presenting information. But even these systems only cite sources they can attribute to a domain with entity clarity.",
                 ],
             },
             {
@@ -1233,12 +1233,12 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Is there any way to prevent AI from using my content?",
                 answer:
-                    "You can block AI crawlers in robots.txt. This prevents training data collection and real-time retrieval. However, this also eliminates citation opportunities entirely. The robots exclusion decision is a tradeoff — opt out completely or optimize for cited inclusion.",
+                    "You can block AI crawlers in robots.txt. This prevents training data collection and real-time retrieval. However, this also eliminates citation opportunities entirely. The robots exclusion decision is a tradeoff , opt out completely or optimize for cited inclusion.",
             },
             {
                 question: "Can I technically claim intellectual property on AI-generated content that came from my site?",
                 answer:
-                    "This is an evolving legal area. The practical approach is to optimize for cited attribution, which gives your brand credit and drives traffic — and to use structural signals that make your domain identifiable as the source.",
+                    "This is an evolving legal area. The practical approach is to optimize for cited attribution, which gives your brand credit and drives traffic , and to use structural signals that make your domain identifiable as the source.",
             },
         ],
         internalLinks: [
@@ -1260,15 +1260,15 @@ export const problemRawPages: KeywordPage[] = [
             "AI misunderstands content when extraction signals are ambiguous. Fix headings, schema, entity declarations, and content specificity for accurate AI interpretation.",
         primaryKeyword: "how to fix content that ai misunderstands",
         secondaryKeyword: "ai misinterpreting my content",
-        hook: "AI misunderstands your content when the extraction inputs are ambiguous. Every misinterpretation has a structural cause — and a structural fix.",
+        hook: "AI misunderstands your content when the extraction inputs are ambiguous. Every misinterpretation has a structural cause , and a structural fix.",
         sections: [
             {
                 heading: "Diagnosing why AI misunderstands your content",
                 content: [
-                    "Cause 1 — Ambiguous entity: Your Organization schema is missing or incomplete. AI cannot determine whether content about 'Acme' refers to your company, a competitor with a similar name, or the fictional company from cartoons.",
-                    "Cause 2 — Mixed topics on one page: A single page covers multiple distinct topics without clear heading separation. AI extracts the page as a single bloc and the mixed content produces an incoherent summary.",
-                    "Cause 3 — Promotional language: Sentences like 'We are the leading solution for...' are extraction noise. AI models extract factual claims, not superlatives. Replace with: 'Our product does X for Y, in Z time.'",
-                    "Cause 4 — Missing temporal context: Undated content can be attributed to wrong contexts. Add datePublished even to evergreen content.",
+                    "Cause 1 , Ambiguous entity: Your Organization schema is missing or incomplete. AI cannot determine whether content about 'Acme' refers to your company, a competitor with a similar name, or the fictional company from cartoons.",
+                    "Cause 2 , Mixed topics on one page: A single page covers multiple distinct topics without clear heading separation. AI extracts the page as a single bloc and the mixed content produces an incoherent summary.",
+                    "Cause 3 , Promotional language: Sentences like 'We are the leading solution for...' are extraction noise. AI models extract factual claims, not superlatives. Replace with: 'Our product does X for Y, in Z time.'",
+                    "Cause 4 , Missing temporal context: Undated content can be attributed to wrong contexts. Add datePublished even to evergreen content.",
                 ],
             },
             {
@@ -1276,7 +1276,7 @@ export const problemRawPages: KeywordPage[] = [
                 content: [
                     "Heading fix: Each H2 should address a single, specific sub-topic. If your H2 is 'Our Features', replace it with what the feature does: 'Automated extraction audit in under 2 minutes'.",
                     "Schema fix: Add complete Organization JSON-LD with legalName and sameAs. Add Article schema with datePublished and author to content pages.",
-                    "Language fix: Replace benefit statements with specific, verifiable function descriptions. Run the page through an AiVIS Cite Ledger audit — the content depth dimension measures this.",
+                    "Language fix: Replace benefit statements with specific, verifiable function descriptions. Run the page through an AiVIS Cite Ledger audit , the content depth dimension measures this.",
                     "Entity clarity fix: Use the exact same entity name in schema, in body copy, and in meta tags. Consistency is the disambiguation signal.",
                 ],
             },
@@ -1290,7 +1290,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "How long before AI corrects its interpretation after I fix the signals?",
                 answer:
-                    "For real-time retrieval tools, the next crawl reflects your changes — days to weeks. For training-data models, interpretation updates happen on model update cycles — weeks to months.",
+                    "For real-time retrieval tools, the next crawl reflects your changes , days to weeks. For training-data models, interpretation updates happen on model update cycles , weeks to months.",
             },
         ],
         internalLinks: [

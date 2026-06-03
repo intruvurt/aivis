@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type RefObject, type PointerEvent as Rea
 /**
  * Converts a hover-reveal element into one that toggles on
  * tap (touchstart) for touch devices. Uses pointer events
- * so it works for both mouse and touch — no separate codepaths.
+ * so it works for both mouse and touch , no separate codepaths.
  *
  * Usage:
  *   const { ref, isRevealed, pointerHandlers } = useTouchHover<HTMLDivElement>();

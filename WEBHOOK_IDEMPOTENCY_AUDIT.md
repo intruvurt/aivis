@@ -58,7 +58,7 @@ async function claimStripeEventForProcessing(
 - Returns boolean: `true` if inserted, `false` if duplicate.
 - Guarantee: Exactly one claim per event.id, enforced by UNIQUE constraint.
 
-**Risk:** **NONE** — This pattern is production-ready.
+**Risk:** **NONE** , This pattern is production-ready.
 
 ---
 
@@ -80,7 +80,7 @@ if (!shouldProcess) {
 - No side effects executed.
 - Early return prevents handler dispatch.
 
-**Risk:** **NONE** — Correctly guards against duplicate processing.
+**Risk:** **NONE** , Correctly guards against duplicate processing.
 
 ---
 
@@ -147,7 +147,7 @@ export async function grantPackCreditsFromCheckoutSession(args: {
 - Returns `{ granted: false }` on replay, signaling "already processed."
 - Leverages database transaction isolation.
 
-**Risk:** **NONE** — This pattern is excellent and should be replicated to all side effects.
+**Risk:** **NONE** , This pattern is excellent and should be replicated to all side effects.
 
 ---
 
@@ -194,8 +194,8 @@ if (user?.email) {
 **Similar Issues:**
 
 - Line 933–935 (handleCheckoutCompleted): `createUserNotification` also non-blocking, also not idempotent.
-- Line 1013–1024 (handleSubscriptionCreated): `sendSubscriptionActivatedEmail` — same pattern.
-- Line 1304–1318 (handleInvoicePaymentFailed): `sendPaymentFailedEmail` — same pattern.
+- Line 1013–1024 (handleSubscriptionCreated): `sendSubscriptionActivatedEmail` , same pattern.
+- Line 1304–1318 (handleInvoicePaymentFailed): `sendPaymentFailedEmail` , same pattern.
 
 **Risk:** **CRITICAL**
 
@@ -458,11 +458,11 @@ CREATE TABLE stripe_events (
 
 **Missing states:**
 
-- `pending` — event received, claim attempted
-- `processing` — fulfillment in progress
-- `processed` — fulfillment succeeded, all side effects complete
-- `failed` — fulfillment failed, marked for retry
-- `replayed` — this is a replay of same event.id (audit trail)
+- `pending` , event received, claim attempted
+- `processing` , fulfillment in progress
+- `processed` , fulfillment succeeded, all side effects complete
+- `failed` , fulfillment failed, marked for retry
+- `replayed` , this is a replay of same event.id (audit trail)
 
 **Recommended Schema:**
 

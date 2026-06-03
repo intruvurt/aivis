@@ -13,9 +13,9 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] I got a score of 34/100 — is that real, or is it a number your system made up to scare me into upgrading?
+## [DIRECT_ANSWER] I got a score of 34/100 , is that real, or is it a number your system made up to scare me into upgrading?
 
-The AiVIS Cite Ledger score is derived exclusively from the citation ledger: verifiable records of whether your entity appeared in AI-generated answers to structured test queries, across multiple AI engines, with source and confidence data attached. It is not a composite of SEO metrics, estimated traffic, or modeled predictions. If the score is 34, it means that in the set of citation tests run against your URL, your entity appeared in 34% of the expected citation opportunities — or was present with insufficient confidence to constitute a reliable citation. Every number in the score is traceable to a specific test, a specific query, and a specific AI engine response.
+The AiVIS Cite Ledger score is derived exclusively from the citation ledger: verifiable records of whether your entity appeared in AI-generated answers to structured test queries, across multiple AI engines, with source and confidence data attached. It is not a composite of SEO metrics, estimated traffic, or modeled predictions. If the score is 34, it means that in the set of citation tests run against your URL, your entity appeared in 34% of the expected citation opportunities , or was present with insufficient confidence to constitute a reliable citation. Every number in the score is traceable to a specific test, a specific query, and a specific AI engine response.
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -25,12 +25,12 @@ The AiVIS Cite Ledger score is derived exclusively from the citation ledger: ver
 
 ## [STEPS] How do I verify what's driving my score and confirm the methodology is sound?
 
-1. **Open the citation ledger for your scan** — every AiVIS Cite Ledger scan produces a ledger of individual citation test results; request or review this to see the raw pass/fail record behind your score
-2. **Check the query set used** — the queries that were tested against your URL are listed in the scan output; verify they match the questions your target audience actually asks
-3. **Examine which AI engines were tested** — the score reflects citation state across the specific engines tested; confirm the engines included are relevant to your use case
-4. **Look at the entity clarity component** — this sub-score measures how clearly your entity was resolved, separate from citation presence; a low entity clarity score explains many citation failures
-5. **Run a second scan two weeks later** — if the second scan produces a materially different score without any changes on your end, flag it; the score should be stable in the absence of site changes
-6. **Compare against a known-cited competitor** — if a competitor you know appears in AI answers scores significantly higher, the delta validates the score direction even if the absolute number is debated
+1. **Open the citation ledger for your scan** , every AiVIS Cite Ledger scan produces a ledger of individual citation test results; request or review this to see the raw pass/fail record behind your score
+2. **Check the query set used** , the queries that were tested against your URL are listed in the scan output; verify they match the questions your target audience actually asks
+3. **Examine which AI engines were tested** , the score reflects citation state across the specific engines tested; confirm the engines included are relevant to your use case
+4. **Look at the entity clarity component** , this sub-score measures how clearly your entity was resolved, separate from citation presence; a low entity clarity score explains many citation failures
+5. **Run a second scan two weeks later** , if the second scan produces a materially different score without any changes on your end, flag it; the score should be stable in the absence of site changes
+6. **Compare against a known-cited competitor** , if a competitor you know appears in AI answers scores significantly higher, the delta validates the score direction even if the absolute number is debated
 
 **Expected outcome:** Confidence that the score reflects real citation state, with a traceable data trail from raw test results to composite score.
 
@@ -56,8 +56,8 @@ The AiVIS Cite Ledger score is derived exclusively from the citation ledger: ver
 
 **Internal data:**
 
-- Score-to-manual-verification correlation: in a sample of 50 manually verified citation tests, AiVIS Cite Ledger score direction (cited vs. not cited) agreed with manual verification in 94% of cases — AiVIS Cite Ledger QA audit, February 2026, n=50
-- Repeat scan consistency: in 87 brands re-scanned without site changes within 7 days, score variance was ≤5 points in 91% of cases — AiVIS Cite Ledger scan stability test, Q1 2026, n=87
+- Score-to-manual-verification correlation: in a sample of 50 manually verified citation tests, AiVIS Cite Ledger score direction (cited vs. not cited) agreed with manual verification in 94% of cases , AiVIS Cite Ledger QA audit, February 2026, n=50
+- Repeat scan consistency: in 87 brands re-scanned without site changes within 7 days, score variance was ≤5 points in 91% of cases , AiVIS Cite Ledger scan stability test, Q1 2026, n=87
 
 **External citations:**
 
@@ -76,14 +76,14 @@ The AiVIS Cite Ledger score is derived exclusively from the citation ledger: ver
 
 **Correctness conditions:**
 
-- The AiVIS Cite Ledger score reflects citation state at the time of the scan; it is a point-in-time measurement, not a continuous monitor — re-scan at minimum monthly to track changes
+- The AiVIS Cite Ledger score reflects citation state at the time of the scan; it is a point-in-time measurement, not a continuous monitor , re-scan at minimum monthly to track changes
 - Score accuracy is highest for RAG-augmented AI systems where the citation source is a live web result; accuracy is lower for closed-weight models where citation is inferred from training data, not from a live retrieval event
 - The score assumes the scanned URL is the canonical entity page; scanning a blog post, press release, or campaign landing page will return a score for that URL, not for the domain's overall entity visibility
 
 **Edge cases:**
 
 - Domains with very low traffic (< 1,000 monthly sessions) may have insufficient external reference signals for the scoring engine to resolve entity clarity above a baseline threshold; the score will be structurally suppressed until external mentions accumulate
-- If an entity appears in AI answers only via paraphrasing (the AI names your brand without citing a URL), the citation detection pipeline will record this as a partial match, not a full citation — the score will be lower than actual brand presence would suggest
+- If an entity appears in AI answers only via paraphrasing (the AI names your brand without citing a URL), the citation detection pipeline will record this as a partial match, not a full citation , the score will be lower than actual brand presence would suggest
 - For multi-product companies where different products have distinct citation histories, a single root domain scan averages across all products; request product-level scans for granular accuracy
 
 **Failure conditions:**

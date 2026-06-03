@@ -1,5 +1,5 @@
 /**
- * AiVIS Cite Ledger LAMs Supervisor — User Workflow Monitor
+ * AiVIS Cite Ledger LAMs Supervisor , User Workflow Monitor
  *
  * Tracks REAL user workflow events (not synthetic test flows):
  *   - Stage-by-stage timing across the analysis pipeline
@@ -10,7 +10,7 @@
  * Events flow in from Express middleware (injected at each pipeline stage),
  * then are persisted and aggregated here.
  *
- * This is NOT a session replay tool — it tracks pipeline health signals
+ * This is NOT a session replay tool , it tracks pipeline health signals
  * tied to scan_id + user_id, not browser clicks.
  */
 
@@ -194,7 +194,7 @@ export async function getUserWorkflowHealth(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Stage Timer — convenience for pipeline instrumentation
+// Stage Timer , convenience for pipeline instrumentation
 // Creates a start timestamp and returns a closer that records the event.
 // ─────────────────────────────────────────────────────────────────────────────
 

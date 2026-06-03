@@ -17,7 +17,7 @@ AiVIS Cite Ledger intentionally restricts AI bot access to proprietary code and 
 
 ## Critical: Public Audit Reports Are Crawlable
 
-**This is essential for AiVIS Cite Ledger's core feature — being cited by AI systems.**
+**This is essential for AiVIS Cite Ledger's core feature , being cited by AI systems.**
 
 ✅ **ALLOWED:** `/reports/public/:shareId` - Shared audit reports that AI systems need to cite
 ✅ **ALLOWED:** `/report/public/:shareId` - Legacy report URL format

@@ -5,12 +5,12 @@
  * All evidence is traceable to verified sources with confidence metrics.
  *
  * Layout:
- * 1. Header — Domain identity + analysis timestamp
- * 2. Score Block — Evidence Coverage metric (not generic grade)
- * 3. Evidence Summary — Counts (verified | gaps | drift signals)
- * 4. Evidence Preview — Real snippets + source URLs
- * 5. Drift Insight — Attribution issues + recommendations
- * 6. Actions — Re-analyze | View Evidence | Compare
+ * 1. Header , Domain identity + analysis timestamp
+ * 2. Score Block , Evidence Coverage metric (not generic grade)
+ * 3. Evidence Summary , Counts (verified | gaps | drift signals)
+ * 4. Evidence Preview , Real snippets + source URLs
+ * 5. Drift Insight , Attribution issues + recommendations
+ * 6. Actions , Re-analyze | View Evidence | Compare
  */
 
 import React, { useMemo, useState } from 'react';

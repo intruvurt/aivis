@@ -1,5 +1,5 @@
 """
-interpretation_verifier.py — AiVIS Cite Ledger Python Worker: Machine Interpretation Verification
+interpretation_verifier.py , AiVIS Cite Ledger Python Worker: Machine Interpretation Verification
 
 Subscribes to GAPS_DETECTED events from aivis_stream.
 Verifies machine interpretation: does each AI model correctly identify the entity
@@ -191,17 +191,17 @@ async def process_event(event: dict, r: aioredis.Redis, client: httpx.AsyncClien
     insights: list[str] = []
     if misinterpreted_count > 0:
         insights.append(
-            f"AI misidentified the entity in {misinterpreted_count}/{total} queries — "
+            f"AI misidentified the entity in {misinterpreted_count}/{total} queries , "
             "add explicit name + brand schema to disambiguate"
         )
     if ignored_count > 0:
         insights.append(
-            f"Entity not mentioned in {ignored_count}/{total} AI responses — "
+            f"Entity not mentioned in {ignored_count}/{total} AI responses , "
             "content may not be surfacing the brand clearly enough"
         )
     if paraphrased_count > 0:
         insights.append(
-            f"{paraphrased_count}/{total} responses paraphrase but don't cite by name — "
+            f"{paraphrased_count}/{total} responses paraphrase but don't cite by name , "
             "add exact product name to FAQ answers and DefinedTerm schema"
         )
 

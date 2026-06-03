@@ -80,7 +80,7 @@ async function submitBatch(
         signal: AbortSignal.timeout(15_000),
     });
 
-    // 200 = success,  202 = accepted (will process later) — both are fine
+    // 200 = success,  202 = accepted (will process later) , both are fine
     if (response.status !== 200 && response.status !== 202) {
         const text = await response.text().catch(() => "");
         throw new Error(`IndexNow ${endpoint} returned ${response.status}: ${text.slice(0, 200)}`);
@@ -90,7 +90,7 @@ async function submitBatch(
 // ─── Public API ────────────────────────────────────────────────────────────
 
 /**
- * Submit URLs to IndexNow (Bing relay — covers Bing + Yandex + Google signal).
+ * Submit URLs to IndexNow (Bing relay , covers Bing + Yandex + Google signal).
  *
  * @param urls  Absolute URLs to submit.  If omitted, reads from the sitemap.
  * @returns     Summary of what was submitted.
@@ -107,7 +107,7 @@ export async function submitToIndexNow(urls?: string[]): Promise<IndexNowResult>
     const targets = (urls && urls.length > 0) ? urls : await getUrlsFromSitemap();
 
     if (targets.length === 0) {
-        result.errors.push("No URLs to submit — sitemap not found or empty");
+        result.errors.push("No URLs to submit , sitemap not found or empty");
         return result;
     }
 

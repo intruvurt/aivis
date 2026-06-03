@@ -191,7 +191,7 @@ export interface TemporalDriftPoint {
 
 /**
  * Joins audit score timeline with simulation_runs AVP values to produce a
- * unified temporal drift view — the backbone of the Diagnose mode display.
+ * unified temporal drift view , the backbone of the Diagnose mode display.
  *
  * AVP values are matched to the nearest timeline point within a 24-hour window.
  * Falls back gracefully if simulation_runs table does not yet exist.
@@ -214,7 +214,7 @@ export async function getTemporalDriftWithAVP(
     [userId, url, days, workspaceId],
   );
 
-  // Attempt to fetch simulation AVP values — graceful if table absent
+  // Attempt to fetch simulation AVP values , graceful if table absent
   let simRows: Array<{ run_at: string; aggregate_avp: number; avp_delta: number | null }> = [];
   try {
     const result = await pool.query<{ run_at: string; aggregate_avp: number; avp_delta: number | null }>(
@@ -227,7 +227,7 @@ export async function getTemporalDriftWithAVP(
     );
     simRows = result.rows;
   } catch {
-    // simulation_runs table may not exist yet — continue without AVP
+    // simulation_runs table may not exist yet , continue without AVP
   }
 
   return timelineRows.map((tp) => {

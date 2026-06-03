@@ -8,13 +8,13 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function LedgerIndexPage() {
   usePageMeta({
-    title: 'Evidence Ledger Index — Cite Ledger Entries',
+    title: 'Evidence Ledger Index , Cite Ledger Entries',
     description:
       'The Evidence Ledger Index is a machine-crawlable reference of all Cite Ledger entry types: evidence IDs, source URLs, content hashes, and timestamps.',
     path: '/evidence/ledger-index',
     structuredData: [
       buildWebPageSchema({
-        name: 'Evidence Ledger Index — Cite Ledger Entries',
+        name: 'Evidence Ledger Index , Cite Ledger Entries',
         description:
           'Machine-crawlable reference of all Cite Ledger entry types, evidence IDs, and traceability structures.',
         path: '/evidence/ledger-index',

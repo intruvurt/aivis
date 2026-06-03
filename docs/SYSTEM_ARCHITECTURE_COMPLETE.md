@@ -17,7 +17,7 @@ AiVIS Cite Ledger shows **scores backed by cryptographic evidence**.
 
 ### USP Statement
 
-> AiVIS Cite Ledger is the only AI visibility engine where every score, every finding, every recommendation is traceable back to immutable citation evidence. The CITE LEDGER makes the algorithm transparent, auditable, and provable—so you know exactly why your entity is or isn't cited.
+> AiVIS Cite Ledger is the only AI visibility engine where every score, every finding, every recommendation is traceable back to immutable citation evidence. The CITE LEDGER makes the algorithm transparent, auditable, and provable,so you know exactly why your entity is or isn't cited.
 
 ### USP Pillars
 
@@ -104,7 +104,7 @@ STAGE 4: ENTITY EXTRACTION
 │ - Build entity signal graph (brand, product, topic)        │
 └─────────────────────────────────────────────────────────────┘
                         ↓
-STAGE 5: PARALLEL SIGNAL LAYER (Fork — all run concurrently)
+STAGE 5: PARALLEL SIGNAL LAYER (Fork , all run concurrently)
 ┌──────────────────────────────────────────────────────────────────┐
 │ 1. citationTester.ts    → Core truth engine                     │
 │    Query AI models for citation presence                        │
@@ -127,7 +127,7 @@ STAGE 5: PARALLEL SIGNAL LAYER (Fork — all run concurrently)
 │    Entity clarity + authority scores                            │
 └──────────────────────────────────────────────────────────────────┘
                         ↓
-STAGE 6: CITATION RESOLUTION GATE (Join — all results merge)
+STAGE 6: CITATION RESOLUTION GATE (Join , all results merge)
 ┌─────────────────────────────────────────────────────────────┐
 │ Every claim must satisfy: Citation-backed OR Explicitly Gap │
 │                                                             │
@@ -207,12 +207,12 @@ audit_evidence_entries
   ├─ audit_id (foreign key to audits)
   ├─ source_type (enum: html_crawl, json_ld, og_tags, ai_extraction, etc.)
   ├─ source_metadata (JSONB: timestamps, selectors, model names)
-  ├─ raw_evidence (immutable text — SHA-256 hashed)
+  ├─ raw_evidence (immutable text , SHA-256 hashed)
   ├─ raw_evidence_hash (VARCHAR 64)
   ├─ extracted_signal (interpretation of raw evidence)
   ├─ confidence_score (DECIMAL 0.0-1.0)
   ├─ interpretation (connection to findings)
-  ├─ ledger_hash (SHA-256 chain link — UNIQUE)
+  ├─ ledger_hash (SHA-256 chain link , UNIQUE)
   ├─ previous_hash (prior entry hash for chain)
   ├─ created_at (immutable timestamp)
   └─ entity_refs (JSONB array: linked entities)
@@ -679,5 +679,5 @@ AiVIS Cite Ledger is not a dashboard. It is a **deterministic evidence engine** 
 
 Every part of the system flows toward one goal: **Make the invisible visible, and make the visible verifiable.**
 
-The CITE LEDGER is the beating heart. Everything else—schema injection, meta tags, scoring algorithms, API routes—exists to serve the ledger's mission.
+The CITE LEDGER is the beating heart. Everything else,schema injection, meta tags, scoring algorithms, API routes,exists to serve the ledger's mission.
 

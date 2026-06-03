@@ -65,10 +65,10 @@ export function computeNistRmfProfile(
       evidence_id: `citation_coverage_${answerPresence.primary_entity}`,
       description:
         citationCoverageScore >= 80
-          ? `Entity appears in ${citationCoverageScore}% of tested queries—strong citation coverage.`
+          ? `Entity appears in ${citationCoverageScore}% of tested queries,strong citation coverage.`
           : citationCoverageScore >= 50
-            ? `Entity appears in ${citationCoverageScore}% of tested queries—moderate coverage, room for improvement.`
-            : `Entity appears in only ${citationCoverageScore}% of tested queries—low coverage, needs visibility improvement.`,
+            ? `Entity appears in ${citationCoverageScore}% of tested queries,moderate coverage, room for improvement.`
+            : `Entity appears in only ${citationCoverageScore}% of tested queries,low coverage, needs visibility improvement.`,
       remediation_action:
         citationCoverageScore < 60
           ? 'Increase external mentions and authority signals (press, reviews, community)'
@@ -88,10 +88,10 @@ export function computeNistRmfProfile(
       evidence_id: `on_page_${onPageScore}`,
       description:
         onPageScore >= 70
-          ? `On-page schema and structure score: ${onPageScore}/100—AI models can easily extract entity info.`
+          ? `On-page schema and structure score: ${onPageScore}/100,AI models can easily extract entity info.`
           : onPageScore >= 40
-            ? `On-page schema and structure score: ${onPageScore}/100—moderate extractability, add JSON-LD or improve meta tags.`
-            : `On-page schema and structure score: ${onPageScore}/100—low extractability, implement structured data.`,
+            ? `On-page schema and structure score: ${onPageScore}/100,moderate extractability, add JSON-LD or improve meta tags.`
+            : `On-page schema and structure score: ${onPageScore}/100,low extractability, implement structured data.`,
       remediation_action:
         onPageScore < 60
           ? 'Add JSON-LD schema, improve meta tags, enhance page structure for AI parsers'
@@ -113,10 +113,10 @@ export function computeNistRmfProfile(
       evidence_id: `validated_findings_${findingCount}`,
       description:
         findingCount >= 20
-          ? `${findingCount} validated findings—strong evidence trail for AI traceability.`
+          ? `${findingCount} validated findings,strong evidence trail for AI traceability.`
           : findingCount >= 10
-            ? `${findingCount} validated findings—moderate evidence, expand content to support more claims.`
-            : `${findingCount} validated findings—limited evidence base, add more supporting claims and citations.`,
+            ? `${findingCount} validated findings,moderate evidence, expand content to support more claims.`
+            : `${findingCount} validated findings,limited evidence base, add more supporting claims and citations.`,
       remediation_action: findingCount < 10 ? 'Expand content depth to support more verifiable claims' : undefined,
     });
     transparencyScores.push(validatedEvidenceScore);
@@ -133,10 +133,10 @@ export function computeNistRmfProfile(
       evidence_id: `integrity_${integrityPercent}`,
       description:
         integrityPercent >= 85
-          ? `Evidence integrity: ${integrityPercent}%—high confidence in recommendation backing.`
+          ? `Evidence integrity: ${integrityPercent}%,high confidence in recommendation backing.`
           : integrityPercent >= 60
-            ? `Evidence integrity: ${integrityPercent}%—moderate backing, some gaps exist.`
-            : `Evidence integrity: ${integrityPercent}%—low backing, strengthen evidence base.`,
+            ? `Evidence integrity: ${integrityPercent}%,moderate backing, some gaps exist.`
+            : `Evidence integrity: ${integrityPercent}%,low backing, strengthen evidence base.`,
       remediation_action: integrityPercent < 70 ? 'Link recommendations to specific, citable evidence' : undefined,
     });
     transparencyScores.push(Math.round(integrityPercent));
@@ -158,10 +158,10 @@ export function computeNistRmfProfile(
       evidence_id: `entity_clarity_${answerPresence.primary_entity}`,
       description:
         entityClarityScore >= 80
-          ? `Entity is clearly defined in ${entityClarityScore}% of contexts—strong interpretability.`
+          ? `Entity is clearly defined in ${entityClarityScore}% of contexts,strong interpretability.`
           : entityClarityScore >= 50
-            ? `Entity clarity at ${entityClarityScore}%—some contexts conflate or confuse with competitors.`
-            : `Entity clarity at ${entityClarityScore}%—frequently misidentified or conflated with others.`,
+            ? `Entity clarity at ${entityClarityScore}%,some contexts conflate or confuse with competitors.`
+            : `Entity clarity at ${entityClarityScore}%,frequently misidentified or conflated with others.`,
       remediation_action:
         entityClarityScore < 70
           ? 'Add distinctive brand signals, unique selling points, and clear differentiation'
@@ -180,10 +180,10 @@ export function computeNistRmfProfile(
       evidence_id: `aliases_${aliasCount}`,
       description:
         aliasCount === 0
-          ? `No variant spellings detected—entity name is consistent.`
+          ? `No variant spellings detected,entity name is consistent.`
           : aliasCount === 1
-            ? `1 recognized alias—entity identity mostly consistent.`
-            : `${aliasCount} aliases detected—entity interpretability fractured across sources.`,
+            ? `1 recognized alias,entity identity mostly consistent.`
+            : `${aliasCount} aliases detected,entity interpretability fractured across sources.`,
       remediation_action:
         aliasCount > 2
           ? 'Consolidate brand identity; establish canonical name and manage variant mentions'
@@ -208,10 +208,10 @@ export function computeNistRmfProfile(
       evidence_id: `alignment_${citationDivergence.direction}`,
       description:
         citationDivergence.direction === 'aligned'
-          ? `On-page and off-page signals agree—consistent entity identity across web.`
+          ? `On-page and off-page signals agree,consistent entity identity across web.`
           : citationDivergence.direction === 'off_page_dominant'
-            ? `Off-page authority dominates perception—external mentions override page structure.`
-            : `On-page structure dominates but weak external backing—risk of disconnected entity identity.`,
+            ? `Off-page authority dominates perception,external mentions override page structure.`
+            : `On-page structure dominates but weak external backing,risk of disconnected entity identity.`,
       remediation_action:
         directionScore < 80
           ? 'Align on-page schema with external brand identity and authority signals'
@@ -236,10 +236,10 @@ export function computeNistRmfProfile(
       evidence_id: `authority_${answerPresence.primary_entity}`,
       description:
         authorityScore >= 75
-          ? `Entity appears in ${authorityScore}% of high-authority sources—claims are reliably verifiable.`
+          ? `Entity appears in ${authorityScore}% of high-authority sources,claims are reliably verifiable.`
           : authorityScore >= 50
-            ? `Entity appears in ${authorityScore}% of high-authority sources—moderate reliability.`
-            : `Entity appears in ${authorityScore}% of high-authority sources—low reliability, seek authoritative mentions.`,
+            ? `Entity appears in ${authorityScore}% of high-authority sources,moderate reliability.`
+            : `Entity appears in ${authorityScore}% of high-authority sources,low reliability, seek authoritative mentions.`,
       remediation_action:
         authorityScore < 60
           ? 'Build authority through high-domain-authority mentions (news, industry publications, reviews)'
@@ -257,10 +257,10 @@ export function computeNistRmfProfile(
       evidence_id: `answer_presence_${answerPresence.primary_entity}`,
       description:
         answerPresenceScore >= 70
-          ? `Composite presence score: ${answerPresenceScore}%—claims are backed by multiple evidence sources.`
+          ? `Composite presence score: ${answerPresenceScore}%,claims are backed by multiple evidence sources.`
           : answerPresenceScore >= 40
-            ? `Composite presence score: ${answerPresenceScore}%—claims have some but limited backing.`
-            : `Composite presence score: ${answerPresenceScore}%—claims lack strong evidence backing.`,
+            ? `Composite presence score: ${answerPresenceScore}%,claims have some but limited backing.`
+            : `Composite presence score: ${answerPresenceScore}%,claims lack strong evidence backing.`,
       remediation_action:
         answerPresenceScore < 60
           ? 'Increase external visibility through press, reviews, community mentions, and partner coverage'
@@ -280,10 +280,10 @@ export function computeNistRmfProfile(
       evidence_id: `off_page_${offPageScore}`,
       description:
         offPageScore >= 70
-          ? `External authority signal: ${offPageScore}/100—strong off-page reputation validates claims.`
+          ? `External authority signal: ${offPageScore}/100,strong off-page reputation validates claims.`
           : offPageScore >= 40
-            ? `External authority signal: ${offPageScore}/100—moderate external backing.`
-            : `External authority signal: ${offPageScore}/100—weak external authority, build reputation.`,
+            ? `External authority signal: ${offPageScore}/100,moderate external backing.`
+            : `External authority signal: ${offPageScore}/100,weak external authority, build reputation.`,
       remediation_action:
         offPageScore < 60
           ? 'Develop external authority through partnerships, press coverage, and community engagement'
@@ -308,10 +308,10 @@ export function computeNistRmfProfile(
       evidence_id: `rejection_ratio_${reliabilityScore}`,
       description:
         reliabilityScore >= 85
-          ? `${reliabilityScore}% of claims validated—high reliability, minimal false claims.`
+          ? `${reliabilityScore}% of claims validated,high reliability, minimal false claims.`
           : reliabilityScore >= 60
-            ? `${reliabilityScore}% of claims validated—moderate reliability, ${rejectedCount} claims failed validation.`
-            : `${reliabilityScore}% of claims validated—low reliability, ${rejectedCount}/${totalClaims} claims unverifiable.`,
+            ? `${reliabilityScore}% of claims validated,moderate reliability, ${rejectedCount} claims failed validation.`
+            : `${reliabilityScore}% of claims validated,low reliability, ${rejectedCount}/${totalClaims} claims unverifiable.`,
       remediation_action:
         reliabilityScore < 70
           ? 'Review and remove unverifiable claims; ensure all statements can be traced to evidence'

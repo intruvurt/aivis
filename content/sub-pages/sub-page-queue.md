@@ -1,4 +1,4 @@
-# Sub-Page Queue — AI Visibility Decision Questions
+# Sub-Page Queue , AI Visibility Decision Questions
 
 Parent pillar: `content/pillar/rise-of-semantic-telemetry-and-death-of-traditional-visibility.md`
 Template: `content/templates/response-template.md`
@@ -27,7 +27,7 @@ QA script: `scripts/prepublish-qa.ts`
 | `qa_pending` | Citations filled, awaiting prepublish QA script pass |
 | `approved`   | All QA gates passed, cleared for publish             |
 | `published`  | Live on site                                         |
-| `blocked`    | QA gate failure — do not publish                     |
+| `blocked`    | QA gate failure , do not publish                     |
 
 ---
 
@@ -35,16 +35,16 @@ QA script: `scripts/prepublish-qa.ts`
 
 A page is blocked from publish if ANY of these gates fail:
 
-- [ ] `direct_answer_present` — Section 1 (DIRECT_ANSWER) exists and is ≤ 3 sentences
-- [ ] `steps_present` — Section 2 (STEPS) is a numbered list with 3–7 verb-first items
-- [ ] `decision_table_present` — Section 3 (DECISION_TABLE) is a Markdown table with ≥ 3 rows
-- [ ] `evidence_present` — Section 4 (EVIDENCE) section exists
-- [ ] `external_citations_minimum` — At least 1 external citation present (pillar requires 3)
-- [ ] `citation_format_valid` — Each citation contains: Source · Author · Date · URL
-- [ ] `section_order_correct` — Sections appear in order: DIRECT_ANSWER → STEPS → DECISION_TABLE → EVIDENCE
-- [ ] `no_banned_headers` — No header matches banned patterns (overview, ultimate guide, leverage, etc.)
-- [ ] `no_marketing_language` — DIRECT_ANSWER section contains no marketing superlatives
-- [ ] `cta_outcome_linked` — Any CTA names a specific result, not a feature
+- [ ] `direct_answer_present` , Section 1 (DIRECT_ANSWER) exists and is ≤ 3 sentences
+- [ ] `steps_present` , Section 2 (STEPS) is a numbered list with 3–7 verb-first items
+- [ ] `decision_table_present` , Section 3 (DECISION_TABLE) is a Markdown table with ≥ 3 rows
+- [ ] `evidence_present` , Section 4 (EVIDENCE) section exists
+- [ ] `external_citations_minimum` , At least 1 external citation present (pillar requires 3)
+- [ ] `citation_format_valid` , Each citation contains: Source · Author · Date · URL
+- [ ] `section_order_correct` , Sections appear in order: DIRECT_ANSWER → STEPS → DECISION_TABLE → EVIDENCE
+- [ ] `no_banned_headers` , No header matches banned patterns (overview, ultimate guide, leverage, etc.)
+- [ ] `no_marketing_language` , DIRECT_ANSWER section contains no marketing superlatives
+- [ ] `cta_outcome_linked` , Any CTA names a specific result, not a feature
 
 ---
 

@@ -594,7 +594,7 @@ npm test
 - ✅ Comprehensive integration tests
 - ✅ No generic tooling appearance
 
-**The platform is ready for immediate deployment.** All components are real, functional, and tested. No stubs, no generic UI, no shortcuts — pure evidence-backed AI visibility intelligence system.
+**The platform is ready for immediate deployment.** All components are real, functional, and tested. No stubs, no generic UI, no shortcuts , pure evidence-backed AI visibility intelligence system.
 
 ---
 

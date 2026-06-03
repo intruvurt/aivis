@@ -1,5 +1,5 @@
 /**
- * Entity Service — manages the `entities` table and drift score history.
+ * Entity Service , manages the `entities` table and drift score history.
  *
  * Entities are the hard anchor that binds audits, cite-ledger entries,
  * evidence items, and drift scores to a single canonical identity.
@@ -288,7 +288,7 @@ export async function getEntityVariants(entityId: string) {
 
 /**
  * Upsert a CITE-backbone evidence record for an entity.
- * `hash` is the deduplication key — duplicate hashes are silently skipped.
+ * `hash` is the deduplication key , duplicate hashes are silently skipped.
  */
 export async function upsertEntityEvidence(
     entityId: string,

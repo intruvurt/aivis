@@ -44,7 +44,7 @@ export interface EvidenceItem {
   notes: string[];
 }
 
-/** Evidence item before ID assignment — used internally by helper functions */
+/** Evidence item before ID assignment , used internally by helper functions */
 type RawEvidenceItem = Omit<EvidenceItem, 'evidence_id'>;
 
 export interface EvidenceLedger {
@@ -160,7 +160,7 @@ export function extractEvidenceFromScrapedData(
   // 30. Merchant / cart signals (HTML patterns)
   rawItems.push(ecommerceMerchantSignalsEvidence(d.html || ''));
 
-  // Assign deterministic evidence IDs — IDs exist before DB, before scoring, before BRAG gate
+  // Assign deterministic evidence IDs , IDs exist before DB, before scoring, before BRAG gate
   const items: EvidenceItem[] = rawItems.map((raw) => ({
     ...raw,
     evidence_id: generateEvidenceId(auditRunId, raw.key, raw.status),
@@ -833,7 +833,7 @@ function ecommerceBreadcrumbEvidence(sd?: StructuredData, html?: string): RawEvi
   const present = hasSchemaBreadcrumb || hasHtmlBreadcrumb;
   const notes: string[] = [];
   if (hasSchemaBreadcrumb) {
-    notes.push(`BreadcrumbList found with depth ${depth}. ${depth >= 3 ? 'Good category hierarchy.' : 'Shallow — consider deeper hierarchy.'}`);
+    notes.push(`BreadcrumbList found with depth ${depth}. ${depth >= 3 ? 'Good category hierarchy.' : 'Shallow , consider deeper hierarchy.'}`);
   } else if (hasHtmlBreadcrumb) {
     notes.push('HTML breadcrumb detected but no BreadcrumbList JSON-LD. Add schema markup for AI extractability.');
   } else {
@@ -933,7 +933,7 @@ export function buildSerpEvidenceItems(opts: {
 
     // Featured snippet
     const featuredNotes: string[] = [];
-    if (serp.hasFeaturedSnippet) featuredNotes.push('Site owns a featured snippet — highest AI citation priority signal.');
+    if (serp.hasFeaturedSnippet) featuredNotes.push('Site owns a featured snippet , highest AI citation priority signal.');
     else featuredNotes.push('No featured snippet. Structured Q&A content can help claim one.');
 
     rawItems.push({
@@ -949,7 +949,7 @@ export function buildSerpEvidenceItems(opts: {
 
     // Knowledge panel
     const kpNotes: string[] = [];
-    if (serp.hasKnowledgePanel) kpNotes.push('Knowledge panel present — entity is recognized by Google\'s Knowledge Graph.');
+    if (serp.hasKnowledgePanel) kpNotes.push('Knowledge panel present , entity is recognized by Google\'s Knowledge Graph.');
     else kpNotes.push('No knowledge panel. Adding Organization/Person schema and claiming entities can help.');
 
     rawItems.push({
@@ -1110,7 +1110,7 @@ export function buildGeekflareEvidenceItems(opts: {
         lh.first_contentful_paint_ms > 0 ? `FCP: ${lh.first_contentful_paint_ms}ms` : null,
         lh.largest_contentful_paint_ms > 0 ? `LCP: ${lh.largest_contentful_paint_ms}ms` : null,
         lh.performance < 50
-          ? 'Poor performance degrades AI crawler success rate — bots may timeout before page loads.'
+          ? 'Poor performance degrades AI crawler success rate , bots may timeout before page loads.'
           : null,
       ].filter(Boolean) as string[],
     });
@@ -1127,7 +1127,7 @@ export function buildGeekflareEvidenceItems(opts: {
         `Lighthouse SEO: ${lh.seo}/100`,
         lh.seo < 80
           ? 'Low SEO score signals missing meta, broken canonical, or unindexable content.'
-          : 'Strong Lighthouse SEO — page signals are machine-readable.',
+          : 'Strong Lighthouse SEO , page signals are machine-readable.',
       ],
     });
 
@@ -1191,7 +1191,7 @@ export function buildGeekflareEvidenceItems(opts: {
       confidence: 0.99,
       notes: [
         expired
-          ? `CRITICAL: TLS certificate is invalid or expired — AI crawlers will refuse to index this page.`
+          ? `CRITICAL: TLS certificate is invalid or expired , AI crawlers will refuse to index this page.`
           : expiringSoon
             ? `TLS certificate expires in ${tls.days_remaining} days. Renew before expiry to prevent indexing loss.`
             : `TLS valid (${tls.protocol}), ${tls.days_remaining} days remaining.`,
@@ -1220,7 +1220,7 @@ export function buildGeekflareEvidenceItems(opts: {
         `${bl.broken_count} broken links out of ${bl.total_checked} checked (${Math.round(ratio * 100)}%).`,
         bl.broken_count > 0
           ? 'Broken internal links degrade page authority and signal low maintenance to AI crawlers.'
-          : 'No broken internal links — strong content integrity.',
+          : 'No broken internal links , strong content integrity.',
       ],
     });
   }

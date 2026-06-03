@@ -32,7 +32,7 @@ Your result page can now offer two distinct "Readiness" scores:
 "Extraction Score" (Format Alignment): "Once retrieved, how likely is the model to cite your specific excerpt based on your H2/H3 and factual density?"
 
 The Weekly Tracking (Your Secret Weapon)
-The track_competitor_citations method you outlined is the "Citation Velocity" metric that every CMO wants. By automating this, you aren't just selling a dashboard—you are selling a "Perplexity Citation Growth" report.
+The track_competitor_citations method you outlined is the "Citation Velocity" metric that every CMO wants. By automating this, you aren't just selling a dashboard,you are selling a "Perplexity Citation Growth" report.
 
 The "Sonar Gap" Alert: If a competitor is cited for a query where you have equal authority but lower "Content Extractability," your platform should immediately trigger a "Sonar Gap" alert in your Alerts Center.
 

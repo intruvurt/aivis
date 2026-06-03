@@ -3,13 +3,13 @@
  *
  * REST endpoints for the graph knowledge layer.
  *
- * GET  /api/graph/resolutions/:scanId        — fetch computed resolutions for a scan
- * POST /api/graph/resolve/:scanId            — manually trigger resolution engine for a scan
- * GET  /api/graph/export/:scanId             — JSON-LD @graph export for a scan
- * GET  /api/graph/relationships/:entity      — semantic relationship edges for an entity
- * POST /api/graph/feedback/:scanId           — manually trigger graph feedback loop
- * GET  /api/graph/visibility-events/:entity  — VisibilityEvent ledger for an entity
- * GET  /api/graph/content-pages/:entity      — generated content pages for an entity
+ * GET  /api/graph/resolutions/:scanId        , fetch computed resolutions for a scan
+ * POST /api/graph/resolve/:scanId            , manually trigger resolution engine for a scan
+ * GET  /api/graph/export/:scanId             , JSON-LD @graph export for a scan
+ * GET  /api/graph/relationships/:entity      , semantic relationship edges for an entity
+ * POST /api/graph/feedback/:scanId           , manually trigger graph feedback loop
+ * GET  /api/graph/visibility-events/:entity  , VisibilityEvent ledger for an entity
+ * GET  /api/graph/content-pages/:entity      , generated content pages for an entity
  */
 
 import { Router } from 'express';
@@ -63,7 +63,7 @@ router.get(
  * POST /api/graph/resolve/:scanId
  *
  * Manually runs (or re-runs) the resolution engine for a scan.
- * Idempotent — deletes and rewrites resolution rows.
+ * Idempotent , deletes and rewrites resolution rows.
  */
 router.post(
   '/resolve/:scanId',
@@ -209,15 +209,15 @@ router.get(
  * POST /api/graph/feedback/:scanId
  *
  * Manually triggers (or re-triggers) the graph expansion feedback loop
- * for a completed scan. Idempotent — re-entrant calls for the same
+ * for a completed scan. Idempotent , re-entrant calls for the same
  * scan_id are rejected with 409.
  *
  * Body (all optional):
- *   entity          string     — primary entity name
- *   evidence_url    string     — source URL
- *   competitors     string[]   — competitor names
- *   topics          string[]   — topic clusters
- *   failure_topics  string[]   — topics where entity is absent
+ *   entity          string     , primary entity name
+ *   evidence_url    string     , source URL
+ *   competitors     string[]   , competitor names
+ *   topics          string[]   , topic clusters
+ *   failure_topics  string[]   , topics where entity is absent
  */
 router.post(
   '/feedback/:scanId',
@@ -253,7 +253,7 @@ router.post(
     }
 
     try {
-      // Run async — return 202 immediately and let caller poll
+      // Run async , return 202 immediately and let caller poll
       const resultPromise = runGraphFeedbackLoop({
         scan_id: scanId,
         entity,
@@ -274,7 +274,7 @@ router.post(
       if (winner) {
         res.json({ scan_id: scanId, status: 'complete', result: winner });
       } else {
-        // Still running — return 202
+        // Still running , return 202
         res.status(202).json({
           scan_id: scanId,
           status: 'running',

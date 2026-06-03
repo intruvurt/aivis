@@ -436,7 +436,7 @@ function ConsentTrackingTab() {
       <p className="text-xs text-white/45 mb-5 leading-relaxed">
         These records reflect your current consent status for each data category. Changes take
         effect immediately. Revoking consent for analytics or marketing only affects future data
-        collection — it does not delete previously collected data.
+        collection , it does not delete previously collected data.
       </p>
 
       {allTypes.map((type) => {
@@ -478,7 +478,7 @@ function ConsentTrackingTab() {
               )}
               {!rec && (
                 <p className="text-[10px] ui-accent-text-strong mt-1.5">
-                  No record — consent not yet captured.
+                  No record , consent not yet captured.
                 </p>
               )}
             </div>
@@ -608,7 +608,7 @@ function ExportTab() {
     {
       icon: '💳',
       label: 'Payment records',
-      detail: 'Payment IDs, amounts, currency, and status — no card numbers or PII.',
+      detail: 'Payment IDs, amounts, currency, and status , no card numbers or PII.',
     },
   ];
 

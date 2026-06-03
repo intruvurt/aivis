@@ -16,7 +16,7 @@ import { createUserNotification } from './notificationService.js';
 import { openrouterPrompt } from '../config/aiProviders.js';
 
 // Per-agent reasoning: each team agent performs a real LLM pass grounded ONLY in
-// its cite-bound citation_ledger evidence. Toggle/model via env. Best-effort —
+// its cite-bound citation_ledger evidence. Toggle/model via env. Best-effort ,
 // failure or absent evidence falls back to the deterministic stage output.
 const AGENT_REASONING_ENABLED = String(process.env.AGENT_TEAM_REASONING_ENABLED ?? 'true').toLowerCase() !== 'false';
 const AGENT_REASONING_MODEL = process.env.AGENT_TEAM_MODEL || 'google/gemini-2.5-flash-lite';
@@ -757,7 +757,7 @@ async function runAgentReasoningPass(params: {
     `You are the "${params.teamAgent.name}" agent (role: ${params.teamAgent.role}) on the "${params.team.name}" team.\n` +
     `Team goal: ${goal}\n` +
     (brand ? `Brand: ${brand}\n` : '') +
-    `Base EVERY statement only on the evidence below — each line is a committed citation_ledger row. ` +
+    `Base EVERY statement only on the evidence below , each line is a committed citation_ledger row. ` +
     `Do not invent facts, scores, or sources. If the evidence is insufficient for this stage, say so plainly.\n\n` +
     `EVIDENCE:\n${evidenceBlock}\n\n` +
     `Produce a concise, stage-specific analysis (≤120 words): what the evidence shows, the single biggest gap, ` +

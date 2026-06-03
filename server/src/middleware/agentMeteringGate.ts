@@ -105,7 +105,7 @@ export const AGENT_ACTION_PRICING: Readonly<Record<string, AgentActionPrice>> = 
   },
 } as const;
 
-/** Credit rate in USD — used for display only, not for billing logic */
+/** Credit rate in USD , used for display only, not for billing logic */
 export const AGENT_CREDIT_RATE_USD = 0.01;
 
 export interface AgentSuitePlan {
@@ -165,11 +165,11 @@ export const AGENT_SUITE_PLANS: Readonly<AgentSuitePlan[]> = [
 export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     // Only apply metering to requests that carry an agent API key header.
-    // Standard browser sessions authenticated via cookie are not metered here —
+    // Standard browser sessions authenticated via cookie are not metered here ,
     // they go through the existing usageGate / incrementUsage middleware chain.
     const agentKeyHeader = req.headers["x-aivis-agent-key"];
     if (!agentKeyHeader) {
-      // Not an agent API key request — pass through to standard auth middleware.
+      // Not an agent API key request , pass through to standard auth middleware.
       next();
       return;
     }
@@ -288,7 +288,7 @@ export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) 
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helper: hash an agent key before DB comparison.
-// Agent keys are stored hashed — never in plaintext.
+// Agent keys are stored hashed , never in plaintext.
 // ─────────────────────────────────────────────────────────────────────────────
 
 function hashAgentKey(key: string): string {

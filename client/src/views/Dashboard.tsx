@@ -217,7 +217,7 @@ function buildShareTemplatePack(args: {
     '#BrandReputation #AI #DigitalStrategy #AnswerEngine',
     '',
     'Client Update (non-technical):',
-    `Hi team — we completed a representation check for ${brandName} across ChatGPT/Perplexity.`,
+    `Hi team , we completed a representation check for ${brandName} across ChatGPT/Perplexity.`,
     'Core identity is strong, and we identified a clear brand correction path where model output was vague.',
     'Clean report + correction path:',
     readinessUrl,
@@ -394,7 +394,7 @@ export default function Dashboard() {
       const scoreText =
         typeof audit.overallScore === 'number' ? ` · ${audit.overallScore}/100 citation score` : '';
       const domain = audit.url ? domainLabel(String(audit.url)) : data.slug;
-      const shareMessage = `Workspace AI Visibility Audit — ${domain}${scoreText}\nSee how this entity is understood and cited by AI answer engines:`;
+      const shareMessage = `Workspace AI Visibility Audit , ${domain}${scoreText}\nSee how this entity is understood and cited by AI answer engines:`;
       await navigator.clipboard.writeText(`${shareMessage}\n${prettyUrl}`);
       setCopiedId(id);
       setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
@@ -445,7 +445,7 @@ export default function Dashboard() {
           headline="How the AI Command Center works"
           steps={[
             "Click 'New audit' to scan any URL. The scoring engine evaluates seven weighted dimensions: schema, content, trust, readability, security, and more.",
-            'Each audit maps findings to BRAG Evidence IDs — traceable proof of what AI answer engines see (and miss) on your page.',
+            'Each audit maps findings to BRAG Evidence IDs , traceable proof of what AI answer engines see (and miss) on your page.',
             'Hard-blocker caps flag critical gaps: missing robots.txt, blocked AI crawlers, or absent schema that prevent citation.',
             'Apply fixes directly from the report, or use Score Fix to generate automated pull requests with code patches.',
           ]}

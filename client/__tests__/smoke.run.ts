@@ -34,14 +34,14 @@ function validateEnv(): void {
 
   const url = process.env.AIVIS_API_URL!
   if (!url.startsWith('https://') && !url.startsWith('http://localhost')) {
-    console.error(`\n❌ AIVIS_API_URL must be https:// — got: ${url}`)
+    console.error(`\n❌ AIVIS_API_URL must be https:// , got: ${url}`)
     process.exit(2)
   }
 
   // Refuse to run Stripe smoke against live keys
   const stripeKey = process.env.STRIPE_TEST_SECRET
   if (stripeKey && stripeKey.startsWith('sk_live_')) {
-    console.error('\n❌ STRIPE_TEST_SECRET is a live key — smoke tests refuse to run against production Stripe')
+    console.error('\n❌ STRIPE_TEST_SECRET is a live key , smoke tests refuse to run against production Stripe')
     process.exit(2)
   }
 }
@@ -84,7 +84,7 @@ async function main(): Promise<void> {
   }
 
   console.log('\n══════════════════════════════════════════════════════════')
-  console.log('  AiVIS Cite Ledger E2E Smoke Tests — Railway-Backed')
+  console.log('  AiVIS Cite Ledger E2E Smoke Tests , Railway-Backed')
   console.log(`  Target: ${process.env.AIVIS_API_URL}`)
   console.log(`  Suites: ${selected.join(', ')}`)
   console.log(`  Time:   ${new Date().toISOString()}`)
@@ -118,8 +118,8 @@ async function main(): Promise<void> {
   console.log('──────────────────────────────────────────────────────────')
   const allPassed = Object.values(results).every(r => r === 'passed')
   console.log(allPassed
-    ? '  ✅ ALL SUITES PASSED — production-safe to deploy'
-    : '  ❌ FAILURES DETECTED — do not deploy until resolved'
+    ? '  ✅ ALL SUITES PASSED , production-safe to deploy'
+    : '  ❌ FAILURES DETECTED , do not deploy until resolved'
   )
   console.log('══════════════════════════════════════════════════════════\n')
 

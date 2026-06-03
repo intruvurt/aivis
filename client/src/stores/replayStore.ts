@@ -1,5 +1,5 @@
 /**
- * replayStore.ts — Zustand store for commit-history based cognition replay.
+ * replayStore.ts , Zustand store for commit-history based cognition replay.
  *
  * Architecture:
  *   loadCommits() populates the store with CommitNode[] + per-commit diffs.
@@ -9,7 +9,7 @@
  *   The center graph renderer reads cursor.seq to replay to that point.
  *
  * This is NOT the debug event bus (debugStore.ts).
- * This is the forensic history layer — navigable, discrete, causal.
+ * This is the forensic history layer , navigable, discrete, causal.
  */
 
 import { create } from 'zustand';

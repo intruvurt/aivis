@@ -1,5 +1,5 @@
 /**
- * SEO Components — Per-route schema injection
+ * SEO Components , Per-route schema injection
  *
  * Export all schema wrapper components for easy import
  */

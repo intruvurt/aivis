@@ -1,5 +1,5 @@
 /**
- * replayEngine.ts — Deterministic state rehydration engine.
+ * replayEngine.ts , Deterministic state rehydration engine.
  *
  * Architecture (§1 spec):
  *
@@ -77,7 +77,7 @@ function applyStep(
     cogData: CognitionData,
     currentSeq: number,
 ): ScanState {
-    // Accumulate — we work on a mutable copy of the previous state
+    // Accumulate , we work on a mutable copy of the previous state
     const nodes = new Map(prev.nodes);
     const edges = prev.edges.slice();
     const confidenceMap = new Map(prev.confidenceMap);
@@ -186,7 +186,7 @@ export class ReplayEngine {
 }
 
 // ── Singleton instance used by CognitionOverlay ───────────────────────────────
-// A single engine is sufficient — one scan active at a time.
+// A single engine is sufficient , one scan active at a time.
 
 export const replayEngine = new ReplayEngine();
 

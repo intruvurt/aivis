@@ -65,45 +65,45 @@ Stages 5–6 run concurrently (fork/join). Stages 7–8 are strictly sequential 
 
 ### 1. INPUT VALIDATION
 
-- `sanitizeInput()` — strip dangerous characters from all user-supplied fields
-- `isSafeExternalUrl()` — block private/localhost IPs, reject non-http(s) schemes
-- Zod schema validation — reject malformed payloads before any DB or AI call
+- `sanitizeInput()` , strip dangerous characters from all user-supplied fields
+- `isSafeExternalUrl()` , block private/localhost IPs, reject non-http(s) schemes
+- Zod schema validation , reject malformed payloads before any DB or AI call
 
 ### 2. AUTHENTICATION
 
-- `authRequired` middleware — validate JWT, enforce email verification
+- `authRequired` middleware , validate JWT, enforce email verification
 - Resolve user identity + canonical tier from `users` table
 
 ### 3. USAGE ENFORCEMENT
 
-- `usageGate` — check monthly scan count against `TIER_LIMITS[tier].scansPerMonth`
-- `incrementUsage` — pre-execution lock written to `usage_daily` before scan begins
+- `usageGate` , check monthly scan count against `TIER_LIMITS[tier].scansPerMonth`
+- `incrementUsage` , pre-execution lock written to `usage_daily` before scan begins
 
 ### 4. ENTITY EXTRACTION
 
-- `scraper.ts` (Puppeteer) — fetch and parse target URL
+- `scraper.ts` (Puppeteer) , fetch and parse target URL
 - Build structured entity graph from page content (brand, product, topic signals)
 
-### 5. PARALLEL SIGNAL LAYER _(fork — all run concurrently)_
+### 5. PARALLEL SIGNAL LAYER _(fork , all run concurrently)_
 
-- **citationTester** — CORE TRUTH ENGINE; queries AI models and records citation presence
-- **webSearch** — DDG + Bing HTML scrape for external validation
-- **duckDuckGoSearch** — instant answer graph extraction
-- **aiProviders** — multi-model inference via `callAIProvider()` (tier-allocated models)
-- **mentionTracker** — 19 free external sources (Reddit, HN, GitHub, etc.)
-- **serpService** — SerpAPI SERP signals _(Alignment+ only; skipped for observer/starter)_
+- **citationTester** , CORE TRUTH ENGINE; queries AI models and records citation presence
+- **webSearch** , DDG + Bing HTML scrape for external validation
+- **duckDuckGoSearch** , instant answer graph extraction
+- **aiProviders** , multi-model inference via `callAIProvider()` (tier-allocated models)
+- **mentionTracker** , 19 free external sources (Reddit, HN, GitHub, etc.)
+- **serpService** , SerpAPI SERP signals _(Alignment+ only; skipped for observer/starter)_
 
 ### 6. CITATION RESOLUTION GATE _(join)_
 
 - Every AI claim MUST be:
-  - (a) citation-backed — matched to a real web result or SERP signal, OR
-  - (b) labeled `"uncited"` — surfaced as a gap
+  - (a) citation-backed , matched to a real web result or SERP signal, OR
+  - (b) labeled `"uncited"` , surfaced as a gap
 - Uncited claims are downgraded in score and flagged in the ledger
 
 ### 7. LEDGER COMMIT _(immutable)_
 
 - Write citation records to `citation_ledger` with `scan_id` foreign key
-- Hash-lock result — no post-write mutation permitted
+- Hash-lock result , no post-write mutation permitted
 - Assigns stable `scan_id` used as traceability root for all downstream outputs
 
 ### 8. REGISTRY DERIVATION _(read-only)_
@@ -325,21 +325,21 @@ it is invalid and must be refactored or removed.
 
 ### What this layer adds
 
-The dataset pipeline now tracks **distribution + traceability** — not just storage. Every dataset entry knows:
+The dataset pipeline now tracks **distribution + traceability** , not just storage. Every dataset entry knows:
 
-1. **Visibility score** — fraction of AI probes where it was cited
-2. **Drift index** — how much the AI's response to it has changed vs. baseline
-3. **Citation probability** — derived at audit time from coverage across query patterns
-4. **Retrieval context** — which query + URL + model produced this entry
-5. **Observation history** — full timeline in `dataset_visibility` table
-6. **Citation records** — deterministic hash-locked entries in `dataset_citations`
+1. **Visibility score** , fraction of AI probes where it was cited
+2. **Drift index** , how much the AI's response to it has changed vs. baseline
+3. **Citation probability** , derived at audit time from coverage across query patterns
+4. **Retrieval context** , which query + URL + model produced this entry
+5. **Observation history** , full timeline in `dataset_visibility` table
+6. **Citation records** , deterministic hash-locked entries in `dataset_citations`
 
 ### New tables (migration 025)
 
 | Table                | Purpose                                                               |
 | -------------------- | --------------------------------------------------------------------- |
 | `dataset_visibility` | One row per visibility observation event; linked to `dataset_entries` |
-| `dataset_citations`  | Deterministic citation records; `citation_hash` UNIQUE — idempotent   |
+| `dataset_citations`  | Deterministic citation records; `citation_hash` UNIQUE , idempotent   |
 
 ### New columns on `dataset_entries` (migration 025)
 
@@ -365,7 +365,7 @@ All exported from `server/src/services/datasetPipeline.ts`:
 
 ### New BullMQ worker
 
-`server/src/workers/datasetVisibilityWorker.ts` — concurrency 16, consumes `dataset-visibility` queue.
+`server/src/workers/datasetVisibilityWorker.ts` , concurrency 16, consumes `dataset-visibility` queue.
 
 ### New API routes
 
@@ -379,8 +379,8 @@ All exported from `server/src/services/datasetPipeline.ts`:
 
 `workers/visibility-worker/` now supports:
 
-- `PUBLISHED` events — probe + drift + BRAG, optional API post
-- `DATASET_VISIBILITY_PROBE` events — always posts to `/api/dataset/visibility/record`
+- `PUBLISHED` events , probe + drift + BRAG, optional API post
+- `DATASET_VISIBILITY_PROBE` events , always posts to `/api/dataset/visibility/record`
 - KV-based drift detection (Jaccard fingerprint comparison)
 - `AIVIS_API_URL` + `AIVIS_SERVICE_KEY` env vars for direct server integration
 

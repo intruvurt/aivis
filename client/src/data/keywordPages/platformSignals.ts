@@ -88,7 +88,7 @@ function generate(p: PlatformSeed, s: SignalSeed): KeywordPage {
     faqs: [
       {
         question: `Does ${p.name} support ${s.name} natively?`,
-        answer: `${p.name} is a ${p.type} — it ${p.note}. Check the platform documentation and verify with a source-code inspection to confirm ${s.name} is present and correctly formatted.`,
+        answer: `${p.name} is a ${p.type} , it ${p.note}. Check the platform documentation and verify with a source-code inspection to confirm ${s.name} is present and correctly formatted.`,
       },
       {
         question: `How do I verify ${s.name} is working on my ${p.name} site?`,

@@ -289,7 +289,7 @@ export async function runAnalysisEngines(input: EngineComposerInput): Promise<In
   // Determine which engines this tier can run
   const engineAccess = getEnginesForTierSafe(input.tier);
 
-  // ── RAG Pipeline (Signal / agency tier) — fires in parallel ──────────────
+  // ── RAG Pipeline (Signal / agency tier) , fires in parallel ──────────────
   let ragPipelinePromise: Promise<Awaited<ReturnType<typeof runRAGPipeline>> | null> =
     Promise.resolve(null);
   if (input.tier === 'signal' || input.tier === 'agency') {

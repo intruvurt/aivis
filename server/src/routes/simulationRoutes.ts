@@ -1,5 +1,5 @@
 /**
- * Simulation Routes — /api/simulate
+ * Simulation Routes , /api/simulate
  *
  * Exposes the AI Answer Simulation Engine (AVP) as an authenticated API.
  *
@@ -9,9 +9,9 @@
  *
  * GET  /api/simulate/drift
  *   Query: url, days?
- *   Returns: TemporalDriftPoint[] — unified audit score + AVP timeline
+ *   Returns: TemporalDriftPoint[] , unified audit score + AVP timeline
  *
- * Security: authRequired on all routes. userId from JWT — no client trust.
+ * Security: authRequired on all routes. userId from JWT , no client trust.
  * Rate limiting: simulation honours tier query caps internally.
  */
 

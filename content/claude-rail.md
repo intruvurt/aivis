@@ -57,7 +57,7 @@ Because you are now using the same inference-time multi-pass evaluation that an 
 
 You don't guess: You run the exact same web_fetch logic (no JS, stripping to markdown) that Claude uses.
 
-You don't hallucinate: Your scoring is tied to the dimensions logic you provided—this is not "opinion"; it is the actual mathematical weight of the LLM's attention mechanism.
+You don't hallucinate: Your scoring is tied to the dimensions logic you provided,this is not "opinion"; it is the actual mathematical weight of the LLM's attention mechanism.
 
 Critical "Audit" Pivot for your Users:
 You should now structure your "Run Audit" result page as an "Inference Report." Instead of saying "Your score is 80," you should say:

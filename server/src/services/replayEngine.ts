@@ -1,5 +1,5 @@
 /**
- * Replay Engine — versioned pure reducers over the audit ledger.
+ * Replay Engine , versioned pure reducers over the audit ledger.
  *
  * Architecture:
  *   replay(traceId) = fold(reducer.initial(), events, reducer.apply)
@@ -128,7 +128,7 @@ const reducerV1: Reducer = {
     },
 
     apply(state: AuditProjection, event: LedgerEventRow): AuditProjection {
-        // Pure function — never mutate `state` in place.
+        // Pure function , never mutate `state` in place.
         const d = event.state_delta as Record<string, unknown>;
         const p = event.payload as Record<string, unknown>;
         const next: AuditProjection = { ...state, last_sequence: event.sequence };
@@ -269,7 +269,7 @@ const reducerV1: Reducer = {
             }
 
             default:
-                // Unknown event type — identity transition (future-proof)
+                // Unknown event type , identity transition (future-proof)
                 return next;
         }
     },
@@ -297,7 +297,7 @@ function getReducer(version: string): Reducer {
  *
  * When events span multiple reducer versions (rare upgrade scenario),
  * each event is applied by the reducer that matches its own stored version.
- * The final state uses the latest reducer's shape — cross-version compatibility
+ * The final state uses the latest reducer's shape , cross-version compatibility
  * is maintained because the state shape is additive (new fields default to null).
  */
 function foldEvents(
@@ -318,7 +318,7 @@ export async function replayTrace(
     opts?: {
         reducerVersion?: string;
         atSequence?: number;       // replay up to (inclusive) this sequence
-        useSnapshot?: boolean;     // default true — load nearest snapshot to accelerate
+        useSnapshot?: boolean;     // default true , load nearest snapshot to accelerate
     },
 ): Promise<AuditProjection> {
     const reducerVersion = opts?.reducerVersion ?? CURRENT_REDUCER_VERSION;
@@ -338,7 +338,7 @@ export async function replayTrace(
                 fromSequence = snap.sequenceAt + 1;
                 baseState = { ...(snap.state as unknown as AuditProjection) };
             } else {
-                console.warn(`[replay] Snapshot hash mismatch for trace ${traceId} — replaying from scratch`);
+                console.warn(`[replay] Snapshot hash mismatch for trace ${traceId} , replaying from scratch`);
             }
         }
     }
@@ -360,7 +360,7 @@ export async function replayAtTime(
     const version = reducerVersion ?? CURRENT_REDUCER_VERSION;
     const reducer = getReducer(version);
 
-    // No snapshot optimisation for time-scrubbing — we need exact events
+    // No snapshot optimisation for time-scrubbing , we need exact events
     const allEvents = await getLedgerEvents(traceId);
     const eventsUpToTime = allEvents.filter(e => e.ts <= atMs);
 

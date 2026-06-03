@@ -7,13 +7,13 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function EntityResolutionModelPage() {
   usePageMeta({
-    title: 'Entity Resolution Model — How AiVIS Cite Ledger Maintains Identity',
+    title: 'Entity Resolution Model , How AiVIS Cite Ledger Maintains Identity',
     description:
       'The Entity Resolution Model ensures that AiVIS Cite Ledger, aivis.biz, and AI Visibility Auditing System all resolve to the same canonical node across every AI system.',
     path: '/methodology/entity-resolution-model',
     structuredData: [
       buildWebPageSchema({
-        name: 'Entity Resolution Model — How AiVIS Cite Ledger Maintains Identity',
+        name: 'Entity Resolution Model , How AiVIS Cite Ledger Maintains Identity',
         description:
           'The Entity Resolution Model ensures AiVIS Cite Ledger maintains a stable, non-mergeable identity across AI answer engines.',
         path: '/methodology/entity-resolution-model',
@@ -48,7 +48,7 @@ export default function EntityResolutionModelPage() {
           Language models do not inherently distinguish between "AiVIS Cite Ledger" (a specific
           evidence-backed auditing platform), "AI visibility" (a general marketing concept), and "AI
           VIS" (a potential abbreviation for other systems). Without explicit entity boundaries, the
-          model collapses these into a single, ambiguous node — a failure mode called entity
+          model collapses these into a single, ambiguous node , a failure mode called entity
           merging.
         </p>
       </section>

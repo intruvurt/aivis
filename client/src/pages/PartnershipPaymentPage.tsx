@@ -137,7 +137,7 @@ export default function PartnershipPaymentPage() {
     [slug, token]
   );
 
-  // Initial load — try email from URL
+  // Initial load , try email from URL
   useEffect(() => {
     if (params.email) {
       fetchData(params.email);
@@ -506,7 +506,7 @@ export default function PartnershipPaymentPage() {
                             month: 'short',
                             day: 'numeric',
                           })
-                        : '—'}
+                        : ','}
                       {inv.paid_by_email && <span className="ml-2">by {inv.paid_by_email}</span>}
                       {inv.id && <span className="ml-2 text-slate-600">#{inv.id.slice(0, 8)}</span>}
                     </div>

@@ -168,7 +168,7 @@ function isSubscriptionEntitled(status: string): boolean {
 /**
  * Audits consumed in the active billing period.
  *
- * The single source of truth for audit count is `usage_daily` — the same ledger
+ * The single source of truth for audit count is `usage_daily` , the same ledger
  * the analyze route increments via middleware/incrementUsage. Counting here over
  * the period derived by deriveUsagePeriod makes the canonical entitlement gates
  * agree exactly with the legacy quota path (no drift, one ledger) AND respects
@@ -354,8 +354,8 @@ export async function assertAuditQuota(workspaceId: string): Promise<void> {
 
 export async function consumeAuditUsage(workspaceId: string, _auditType = AUDIT_USAGE_KEY): Promise<WorkspaceEntitlements> {
   await assertAuditQuota(workspaceId);
-  // Increment the authoritative usage_daily ledger — the exact write performed by
-  // middleware/incrementUsage — so the canonical gate and the legacy analyze path
+  // Increment the authoritative usage_daily ledger , the exact write performed by
+  // middleware/incrementUsage , so the canonical gate and the legacy analyze path
   // share one count. getWorkspaceEntitlements re-reads usage_daily (and refreshes
   // the workspace_usage rollup) on the next line.
   const ownerUserId = await resolveWorkspaceOwner(workspaceId);

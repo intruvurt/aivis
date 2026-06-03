@@ -33,7 +33,7 @@ const EVIDENCE_LAYER_DESCRIPTIONS: Readonly<Record<AuditSourceKey, string>> = {
     google_kg: 'Knowledge Graph entity existence and authority confirmation.',
     gsc: 'Search demand trends, query intent drift, and demand-to-ledger gap mapping.',
     serp: 'SERP presence and competitive citation displacement signals.',
-    geekflare: 'Technical citability — Lighthouse, load time, TLS, broken link signals.',
+    geekflare: 'Technical citability , Lighthouse, load time, TLS, broken link signals.',
 };
 
 export type AuditIssueSeverity = 'low' | 'medium' | 'high' | 'critical';
@@ -63,15 +63,15 @@ export interface FinalAuditSchema {
     verdict: string;
     metadata: {
         timestamp: string;
-        /** Neutral display labels — no vendor names exposed. Mapped from internal AuditSourceKey. */
+        /** Neutral display labels , no vendor names exposed. Mapped from internal AuditSourceKey. */
         sources_used: string[];
         source_count: number;
         minimum_sources_required: number;
         requirement_met: boolean;
     };
-    /** Active evidence layers with role descriptors — feeds citation truth identity in API responses. */
+    /** Active evidence layers with role descriptors , feeds citation truth identity in API responses. */
     evidence_layers_active: Array<{
-        /** Neutral display label — vendor name is never exposed. */
+        /** Neutral display label , vendor name is never exposed. */
         layer_id: string;
         role: string;
         description: string;
@@ -223,7 +223,7 @@ export function normalizeFinalAuditSchema(raw: any, url?: string): FinalAuditSch
         description: EVIDENCE_LAYER_DESCRIPTIONS[source],
     }));
 
-    // Use neutral display labels in all serialized output — vendor names stay internal.
+    // Use neutral display labels in all serialized output , vendor names stay internal.
     const sourcesUsedDisplay = sourcesUsed.map((s) => SOURCE_DISPLAY_LABELS[s]);
 
     return {

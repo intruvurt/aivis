@@ -1,5 +1,5 @@
 /**
- * Tenant Context Service — AiVIS Cite Ledger Multi-Tenant Isolation Layer
+ * Tenant Context Service , AiVIS Cite Ledger Multi-Tenant Isolation Layer
  *
  * The canonical isolation primitive for all multi-tenant operations.
  * Every CCPR call, agent job, and DB write that touches user data
@@ -58,7 +58,7 @@ export function getTenantLimits(tier: CanonicalTier): TenantLimits {
 // ─── Runtime Context ──────────────────────────────────────────────────────────
 
 export interface RuntimeContext {
-  /** Isolation root — workspaceId for agency plans, userId otherwise */
+  /** Isolation root , workspaceId for agency plans, userId otherwise */
   tenantId: string;
   /** Authenticated user (always the individual performing the action) */
   userId: string;
@@ -106,7 +106,7 @@ export function buildRuntimeContext(opts: {
 
 // ─── DB isolation wrapper ─────────────────────────────────────────────────────
 
-// UUID or short alphanumeric slug — nothing else passes
+// UUID or short alphanumeric slug , nothing else passes
 const SAFE_TENANT_ID_RE = /^[0-9a-f-]{8,36}$|^[a-zA-Z0-9_-]{1,64}$/i;
 
 function assertSafeTenantIdInternal(id: string): string {
@@ -120,7 +120,7 @@ function assertSafeTenantIdInternal(id: string): string {
  * Execute fn within a PostgreSQL tenant context.
  * Sets `app.current_tenant` (transaction-local, is_local=true) to enable RLS
  * on CCPR tables. is_local=true means the setting is scoped to the current
- * transaction only — never bleeds across PgBouncer pool connections.
+ * transaction only , never bleeds across PgBouncer pool connections.
  */
 export async function withTenant<T>(ctx: RuntimeContext, fn: () => Promise<T>): Promise<T> {
   const pool = getPool();
@@ -134,7 +134,7 @@ export async function withTenant<T>(ctx: RuntimeContext, fn: () => Promise<T>): 
 /**
  * Hard guard: reject any job whose tenant differs from the current context.
  * Call this in every worker loop before touching job data.
- * Fail loud, fail safe — never silently process another tenant's data.
+ * Fail loud, fail safe , never silently process another tenant's data.
  *
  * Note: If jobTenantId is null/undefined (legacy jobs pre-dating tenant_id),
  * the guard passes through. Enforce schema migration to populate tenant_id
@@ -168,7 +168,7 @@ export type TenantUsageAction =
 
 /**
  * Fire-and-forget usage event for billing isolation and tier enforcement.
- * Writes to tenant_usage_events table. Never throws — failures logged only.
+ * Writes to tenant_usage_events table. Never throws , failures logged only.
  */
 export function emitTenantUsage(
   ctx: RuntimeContext,

@@ -72,7 +72,7 @@ export async function executePipeline(input: PipelineInput): Promise<PipelineOut
       evidence = enrichEvidenceFromAnalysis(evidence, input.analysisResult);
     }
 
-    // 3+4. Evaluate SSFR rules and score deterministically — both are
+    // 3+4. Evaluate SSFR rules and score deterministically , both are
     // pure functions over `evidence` with no dependency on each other.
     // Running them concurrently eliminates the sequential wait.
     await updateRunStatus(runId, 'scoring');
@@ -81,7 +81,7 @@ export async function executePipeline(input: PipelineInput): Promise<PipelineOut
       Promise.resolve(scoreEvidence(evidence)),
     ]);
 
-    // 3b. Probabilistic citation model rank — derived from 7-dim scoring result.
+    // 3b. Probabilistic citation model rank , derived from 7-dim scoring result.
     // Pure function; runs immediately after deterministic scoring.
     const citation_model = scoreCitationModel(mapScoringResultToLedgerInput(scoring));
 

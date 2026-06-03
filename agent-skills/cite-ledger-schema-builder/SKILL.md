@@ -7,7 +7,7 @@ description: >
   Speakable, and sameAs entity disambiguation. Use this skill whenever the user
   asks to add schema markup, structured data, JSON-LD, or wants to improve how
   AI engines identify their brand or page. Also trigger when the user says their
-  schema is missing, incomplete, or failing validation — or when an AEO audit
+  schema is missing, incomplete, or failing validation , or when an AEO audit
   returns a low Schema & Structured Data score. Trigger on any mention of "schema",
   "JSON-LD", "structured data", "sameAs", "knowledge panel", "entity", or
   "Wikidata" in the context of a website or brand.
@@ -41,7 +41,7 @@ Always include WebPage + Speakable on every page alongside the primary type.
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": "https://yourdomain.com/#organization",
-  "name": "[Legal or trade name — exact, consistent across all profiles]",
+  "name": "[Legal or trade name , exact, consistent across all profiles]",
   "alternateName": "[Brand name + niche + differentiator string]",
   "description": "[One sentence canonical definition]",
   "url": "https://yourdomain.com/",
@@ -132,14 +132,14 @@ Always include WebPage + Speakable on every page alongside the primary type.
       "name": "[Exact question as it appears in the H3]",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "[Complete answer — self-contained, no pronouns without antecedents]"
+        "text": "[Complete answer , self-contained, no pronouns without antecedents]"
       }
     }
   ]
 }
 ```
 
-## @graph pattern (recommended — combine all schemas)
+## @graph pattern (recommended , combine all schemas)
 
 Wrap all schemas in a single `@graph` array in one `<script>` tag.
 This is the highest-signal pattern for entity relationship mapping:
@@ -161,13 +161,13 @@ This is the highest-signal pattern for entity relationship mapping:
 The sameAs array is the primary disambiguation tool. Rules:
 
 - Every profile listed must have matching name, description, and URL
-- Mismatches between profiles cause entity drift — verify each before including
+- Mismatches between profiles cause entity drift , verify each before including
 - Priority order: Wikipedia > Wikidata > LinkedIn > Crunchbase > Twitter/X > others
-- If Wikidata ID exists, always include it — it feeds directly into LLM training data
+- If Wikidata ID exists, always include it , it feeds directly into LLM training data
 
 ## Speakable targeting
 
-Point speakable cssSelector at the canonical entity definition block —
+Point speakable cssSelector at the canonical entity definition block ,
 the first substantive paragraph that defines what the brand/product is.
 This is the primary extraction target for AI answer engines.
 
@@ -195,7 +195,7 @@ Before outputting schema, verify:
 Always output:
 
 1. Complete `<script type="application/ld+json">` block, ready to paste
-2. Validation notes — any fields that need the user to fill in
-3. Placement instruction — where in the `<head>` to insert it
+2. Validation notes , any fields that need the user to fill in
+3. Placement instruction , where in the `<head>` to insert it
 4. Three most impactful sameAs profiles to create/verify first
 

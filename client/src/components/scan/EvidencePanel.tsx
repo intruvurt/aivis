@@ -20,7 +20,7 @@ function CitationRow({ cite }: { cite: CiteEntry }) {
       </span>
       <span className="text-sm text-white/60 flex-1 truncate">{cite.raw_evidence}</span>
       <span className="text-xs text-white/30 shrink-0 font-mono">
-        {cite.extracted_signal.split('—')[1]?.trim() ?? ''}
+        {cite.extracted_signal.split(',')[1]?.trim() ?? ''}
       </span>
     </div>
   );

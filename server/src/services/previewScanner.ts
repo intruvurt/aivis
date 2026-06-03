@@ -1,5 +1,5 @@
 /**
- * previewScanner.ts — Generates a mini audit result from deterministic
+ * previewScanner.ts , Generates a mini audit result from deterministic
  * evidence extraction + scoring. No AI call needed.
  *
  * Used by the public /api/analyze/preview endpoint to give cold visitors
@@ -13,107 +13,107 @@ import type { ScoringResult } from '../../../shared/types.js';
 
 const FINDING_DESCRIPTIONS: Record<string, { missing: string; partial: string; invalid: string }> = {
   organization_schema: {
-    missing: 'No Organization schema detected — AI cannot verify your entity identity',
-    partial: 'Organization schema is incomplete — entity signals are weak',
-    invalid: 'Organization schema is malformed — AI parsers may ignore it',
+    missing: 'No Organization schema detected , AI cannot verify your entity identity',
+    partial: 'Organization schema is incomplete , entity signals are weak',
+    invalid: 'Organization schema is malformed , AI parsers may ignore it',
   },
   json_ld_schemas: {
-    missing: 'No JSON-LD structured data found — AI cannot extract typed entities from this page',
-    partial: 'Limited structured data — only basic schema types detected',
+    missing: 'No JSON-LD structured data found , AI cannot extract typed entities from this page',
+    partial: 'Limited structured data , only basic schema types detected',
     invalid: 'Structured data is present but malformed',
   },
   title_tag: {
-    missing: 'Missing or empty title tag — AI cannot identify the page topic',
+    missing: 'Missing or empty title tag , AI cannot identify the page topic',
     partial: 'Title tag exists but is too short or too long for optimal AI extraction',
-    invalid: 'Title tag is malformed — AI parsers may misread page intent',
+    invalid: 'Title tag is malformed , AI parsers may misread page intent',
   },
   meta_description: {
-    missing: 'No meta description — AI has no summary to extract or cite',
+    missing: 'No meta description , AI has no summary to extract or cite',
     partial: 'Meta description exists but length is suboptimal for AI extraction',
     invalid: 'Meta description is malformed',
   },
   h1_heading: {
-    missing: 'No H1 heading — page purpose is unclear to AI parsers',
-    partial: 'Multiple H1 tags detected — conflicting primary topic signals',
+    missing: 'No H1 heading , page purpose is unclear to AI parsers',
+    partial: 'Multiple H1 tags detected , conflicting primary topic signals',
     invalid: 'H1 heading is present but malformed',
   },
   heading_hierarchy: {
-    missing: 'No heading structure — content is unnavigable for AI extraction',
-    partial: 'Heading hierarchy is shallow — AI may struggle to identify content sections',
+    missing: 'No heading structure , content is unnavigable for AI extraction',
+    partial: 'Heading hierarchy is shallow , AI may struggle to identify content sections',
     invalid: 'Heading hierarchy has structural issues',
   },
   robots_txt: {
-    missing: 'No robots.txt found — crawlers cannot verify access permissions',
+    missing: 'No robots.txt found , crawlers cannot verify access permissions',
     partial: 'robots.txt is incomplete',
     invalid: 'robots.txt exists but contains errors',
   },
   ai_crawler_access: {
-    missing: 'AI crawler access is not configured — bots cannot verify if they are allowed',
-    partial: 'Some AI crawlers are blocked — content is partially invisible to AI models',
+    missing: 'AI crawler access is not configured , bots cannot verify if they are allowed',
+    partial: 'Some AI crawlers are blocked , content is partially invisible to AI models',
     invalid: 'AI crawler directives are misconfigured',
   },
   llms_txt: {
-    missing: 'No llms.txt file — AI models have no machine-readable site guide',
+    missing: 'No llms.txt file , AI models have no machine-readable site guide',
     partial: 'llms.txt is present but incomplete',
     invalid: 'llms.txt is present but malformed',
   },
   og_tags: {
-    missing: 'No Open Graph tags — AI and social platforms cannot preview this page',
-    partial: 'Open Graph tags are incomplete — missing title, description, or image',
+    missing: 'No Open Graph tags , AI and social platforms cannot preview this page',
+    partial: 'Open Graph tags are incomplete , missing title, description, or image',
     invalid: 'Open Graph tags are malformed',
   },
   faq_schema: {
-    missing: 'No FAQ schema — question-answer content is invisible to AI extractors',
+    missing: 'No FAQ schema , question-answer content is invisible to AI extractors',
     partial: 'FAQ schema is incomplete',
     invalid: 'FAQ schema is malformed',
   },
   word_count: {
-    missing: 'Very thin content (under 300 words) — insufficient depth for AI citation',
-    partial: 'Content depth is moderate — may lack enough detail for comprehensive AI extraction',
+    missing: 'Very thin content (under 300 words) , insufficient depth for AI citation',
+    partial: 'Content depth is moderate , may lack enough detail for comprehensive AI extraction',
     invalid: 'Content measurement returned unexpected values',
   },
   question_headings: {
-    missing: 'No question-formatted headings — missing conversational entry points for AI',
-    partial: 'Few question headings — limited conversational hooks for AI answers',
+    missing: 'No question-formatted headings , missing conversational entry points for AI',
+    partial: 'Few question headings , limited conversational hooks for AI answers',
     invalid: 'Question heading detection issue',
   },
   sitemap: {
-    missing: 'No sitemap.xml found — AI crawlers cannot discover your content structure',
+    missing: 'No sitemap.xml found , AI crawlers cannot discover your content structure',
     partial: 'Sitemap exists but may be incomplete',
     invalid: 'Sitemap is present but contains errors',
   },
   canonical_url: {
-    missing: 'No canonical URL set — AI may index duplicate versions of this page',
+    missing: 'No canonical URL set , AI may index duplicate versions of this page',
     partial: 'Canonical URL is set but may not match the primary URL',
     invalid: 'Canonical URL is malformed',
   },
   same_as_links: {
-    missing: 'No sameAs links in schema — entity cannot be cross-referenced across platforms',
+    missing: 'No sameAs links in schema , entity cannot be cross-referenced across platforms',
     partial: 'Limited sameAs links',
     invalid: 'sameAs links are malformed',
   },
   author_entity: {
-    missing: 'No author entity in structured data — content authorship is unverifiable',
+    missing: 'No author entity in structured data , content authorship is unverifiable',
     partial: 'Author entity is incomplete',
     invalid: 'Author entity is malformed',
   },
   twitter_card: {
-    missing: 'No Twitter Card meta tags — social/AI preview is unsupported',
+    missing: 'No Twitter Card meta tags , social/AI preview is unsupported',
     partial: 'Twitter Card tags are incomplete',
     invalid: 'Twitter Card tags are malformed',
   },
   lang_attribute: {
-    missing: 'No lang attribute — AI cannot determine content language',
+    missing: 'No lang attribute , AI cannot determine content language',
     partial: 'Language attribute may be incomplete',
     invalid: 'Language attribute is malformed',
   },
   tldr_block: {
-    missing: 'No TL;DR or summary block — AI has no quick-extract passage',
+    missing: 'No TL;DR or summary block , AI has no quick-extract passage',
     partial: 'Summary block exists but is not in optimal position',
     invalid: 'Summary block detection issue',
   },
   schema_depth: {
-    missing: 'No schema type diversity — limited entity relationship signals',
+    missing: 'No schema type diversity , limited entity relationship signals',
     partial: 'Some schema types present but insufficient depth',
     invalid: 'Schema depth measurement issue',
   },
@@ -122,7 +122,7 @@ const FINDING_DESCRIPTIONS: Record<string, { missing: string; partial: string; i
 // ─── Recommendation templates per fix priority ──────────────────────────────
 
 const RECOMMENDATION_MAP: Record<string, string> = {
-  organization_schema: 'Add Organization schema (JSON-LD) to establish entity identity — this is the single highest-lift fix for AI citation readiness',
+  organization_schema: 'Add Organization schema (JSON-LD) to establish entity identity , this is the single highest-lift fix for AI citation readiness',
   json_ld_schemas: 'Add structured data (JSON-LD) with at least Organization and primary content type schemas',
   title_tag: 'Write a clear, specific title tag (30–60 chars) that declares the page\'s primary topic',
   h1_heading: 'Set one clear H1 heading that matches the page\'s core purpose and title tag',
@@ -165,11 +165,11 @@ const EVIDENCE_PRIORITY: string[] = [
 // ─── Status line generator ──────────────────────────────────────────────────
 
 function getStatusLine(score: number): string {
-  if (score >= 80) return 'Strong AI visibility — this page is well-positioned for citation';
-  if (score >= 60) return 'Moderate AI visibility — some gaps are limiting citation readiness';
-  if (score >= 40) return 'Weak AI visibility — significant structural issues are blocking citation';
-  if (score >= 20) return 'Poor AI visibility — major gaps make this page nearly invisible to AI';
-  return 'Critical AI visibility issues — AI models will struggle to read, trust, or cite this page';
+  if (score >= 80) return 'Strong AI visibility , this page is well-positioned for citation';
+  if (score >= 60) return 'Moderate AI visibility , some gaps are limiting citation readiness';
+  if (score >= 40) return 'Weak AI visibility , significant structural issues are blocking citation';
+  if (score >= 20) return 'Poor AI visibility , major gaps make this page nearly invisible to AI';
+  return 'Critical AI visibility issues , AI models will struggle to read, trust, or cite this page';
 }
 
 // ─── Main preview result builder ────────────────────────────────────────────

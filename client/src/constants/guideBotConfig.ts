@@ -1,6 +1,6 @@
 // client/src/constants/guideBotConfig.ts
 // Page-aware suggestions & greetings for the GuideBot assistant
-// Preset pools are larger than displayed — getSuggestions() rotates randomly.
+// Preset pools are larger than displayed , getSuggestions() rotates randomly.
 
 function cryptoRandomInt(maxExclusive: number): number {
   if (!Number.isFinite(maxExclusive) || maxExclusive <= 0) return 0;
@@ -237,7 +237,7 @@ const GREETINGS: Record<string, string> = {
   '/': " Hey! Paste a URL to run an audit, or try: 'track [URL] as competitor', 'test citations for [query]', 'scan mentions for [brand]', 'fetch robots.txt for [URL]'. What would you like to do?",
   '/app': " Hey! Paste a URL to run an audit, or try: 'track [URL] as competitor', 'test citations for [query]', 'scan mentions for [brand]', 'fetch robots.txt for [URL]'. What would you like to do?",
   '/app/analytics': " Looking at your trends? I can explain what the charts mean or help you spot patterns.",
-  '/app/competitors': " Tracking competitors? I can help you add one — just say 'track example.com as competitor'.",
+  '/app/competitors': " Tracking competitors? I can help you add one , just say 'track example.com as competitor'.",
   '/app/citations': " Citation tracking lets you see if AI platforms mention your site. Try 'test citations for [your brand]'!",
   '/app/reverse-engineer': " The reverse engineer tools let you decode AI answers. Want a walkthrough?",
   '/pricing': " Comparing plans? I can break down exactly what each tier gives you.",
@@ -252,7 +252,7 @@ const GREETINGS: Record<string, string> = {
 };
 
 const DEFAULT_GREETING =
-  " Hi! I'm BIX — your AiVIS Cite Ledger platform agent. Send me a URL to audit, ask any platform question, open a support ticket, or tell me what to do!";
+  " Hi! I'm BIX , your AiVIS Cite Ledger platform agent. Send me a URL to audit, ask any platform question, open a support ticket, or tell me what to do!";
 
 export function getGreeting(path: string): string {
   return GREETINGS[path] || GREETINGS[path.replace(/^\/app/, '')] || DEFAULT_GREETING;
@@ -290,7 +290,7 @@ const PROACTIVE_HINTS: Record<string, string[]> = {
   ],
   '/app/reports': [
     'Export reports as PDF to share progress with stakeholders.',
-    'Share links let anyone view your audit — no login needed.',
+    'Share links let anyone view your audit , no login needed.',
   ],
   '/app/score-fix': [
     'ScoreFix generates pull requests to fix AI visibility blockers automatically.',
@@ -302,7 +302,7 @@ const PROACTIVE_HINTS: Record<string, string[]> = {
   ],
   '/guide': [
     'Following the guide? I can clarify any step in more detail.',
-    'Start with Section 1 — baseline setup — for the best results.',
+    'Start with Section 1 , baseline setup , for the best results.',
   ],
   '/insights': [
     'These playbooks are built from real audit data across thousands of scans.',

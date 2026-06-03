@@ -48,12 +48,12 @@ const FAQ_ITEMS = [
 
 export default function WhatIsCiteLedgerPage() {
   usePageMeta({
-    title: 'What Is CITE LEDGER — Structured Attribution System by AiVIS Cite Ledger',
+    title: 'What Is CITE LEDGER , Structured Attribution System by AiVIS Cite Ledger',
     description: CANONICAL_DEFINITION,
     path: '/what-is-cite-ledger',
     structuredData: [
       buildWebPageSchema({
-        name: 'What Is CITE LEDGER — Structured Attribution System by AiVIS Cite Ledger',
+        name: 'What Is CITE LEDGER , Structured Attribution System by AiVIS Cite Ledger',
         description: CANONICAL_DEFINITION,
         path: '/what-is-cite-ledger',
       }),
@@ -63,7 +63,7 @@ export default function WhatIsCiteLedgerPage() {
         { name: 'What Is CITE LEDGER', path: '/what-is-cite-ledger' },
       ]),
       buildFaqSchema(FAQ_ITEMS, { path: '/what-is-cite-ledger' }),
-      /* ── DefinedTerm schema — machine-readable definition ── */
+      /* ── DefinedTerm schema , machine-readable definition ── */
       {
         '@context': 'https://schema.org',
         '@type': 'DefinedTerm',
@@ -83,7 +83,7 @@ export default function WhatIsCiteLedgerPage() {
     <PublicPageFrame
       icon={Database}
       title="What Is CITE LEDGER"
-      subtitle="The definitive reference for CITE LEDGER — the structured attribution system that powers AiVIS Cite Ledger audits."
+      subtitle="The definitive reference for CITE LEDGER , the structured attribution system that powers AiVIS Cite Ledger audits."
       backTo="/about-aivis"
     >
       {/* ─── Canonical definition (must appear first) ─────────── */}
@@ -151,7 +151,7 @@ export default function WhatIsCiteLedgerPage() {
       <section className="mb-10">
         <h2 className="text-2xl font-bold text-white mb-4">Why CITE LEDGER Exists</h2>
         <p className="text-slate-300 leading-relaxed mb-4">
-          AI answer engines — ChatGPT, Perplexity, Google AI Overviews, Claude — do not rank pages.
+          AI answer engines , ChatGPT, Perplexity, Google AI Overviews, Claude , do not rank pages.
           They extract facts, merge entities, and synthesize answers. Whether your content gets
           cited depends on structural extractability, not domain authority.
         </p>

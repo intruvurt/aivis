@@ -208,7 +208,7 @@ export const ALIGNMENT_PRIMARY = normalizeAiProvider(auditModelChain[0]);
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
 // Ordered by guardrail compatibility first, then JSON-output reliability.
-// Google/Gemma :free models are placed last — they 404 on accounts with strict
+// Google/Gemma :free models are placed last , they 404 on accounts with strict
 // OpenRouter data-policy settings (https://openrouter.ai/settings/privacy).
 // Non-Google providers (NVIDIA, MiniMax, OpenAI-OSS) are tried first.
 // Verified against OpenRouter /models?q=:free on 2026-05-04.
@@ -241,7 +241,7 @@ export const FREE_PROVIDERS: AiProvider[] = [
     displayName: 'Nemotron 3 Nano 30B (Free)',
     label: 'Nemotron 3 Nano 30B',
   },
-  // Google Gemma :free models — placed last; require lenient data-policy settings
+  // Google Gemma :free models , placed last; require lenient data-policy settings
   {
     provider: 'openrouter',
     model: 'google/gemma-4-31b-it:free',
@@ -518,7 +518,7 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
     };
 
     // Create AbortController so the actual HTTP request is cancelled when the
-    // pipeline budget expires — prevents ghost connections from leaking.
+    // pipeline budget expires , prevents ghost connections from leaking.
     const ac = new AbortController();
 
     if (provider === 'openrouter') {
@@ -723,7 +723,7 @@ export interface TripleCheckConsensus {
   divergenceIndex: number;
   /** Qualitative label derived from divergenceIndex */
   agreementLabel: 'strong' | 'moderate' | 'weak' | 'contested';
-  /** Raw per-model results — stored in audit snapshot for provability */
+  /** Raw per-model results , stored in audit snapshot for provability */
   modelResults: TripleCheckModelResult[];
   /** Total wall-clock ms including parallel overhead */
   totalElapsedMs: number;
@@ -828,7 +828,7 @@ export async function callSignalTripleCheck(
   const succeeded = results.filter((r) => r.ok && r.score !== null);
   const successScores = succeeded.map((r) => r.score as number);
 
-  // Weighted consensus — fall back to equal weights if partial failure
+  // Weighted consensus , fall back to equal weights if partial failure
   let consensusScore = 0;
   if (succeeded.length > 0) {
     const totalWeight = succeeded.reduce((s, _, i) => s + (TRIPLE_CHECK_WEIGHTS[i] ?? (1 / succeeded.length)), 0);

@@ -11,7 +11,7 @@
  * the real DOM. If not, the patch is returned as a standalone snippet
  * (suitable for appending to <head> / inserting before </head>).
  *
- * "Deterministic first, AI second." — no LLM is ever called from this file.
+ * "Deterministic first, AI second." , no LLM is ever called from this file.
  */
 
 import * as cheerio from 'cheerio';
@@ -37,7 +37,7 @@ export interface DeterministicPatch {
     diff: FileDiff;
     /** One-sentence reason shown in the PR body */
     justification: string;
-    /** Validation result — callers should discard if !valid */
+    /** Validation result , callers should discard if !valid */
     validation: ValidationResult;
     is_deterministic: true;
 }
@@ -280,7 +280,7 @@ export function buildDeterministicPatch(
             }
 
             case 'file_update': {
-                // e.g. source_ai_crawler_access — unblock existing robots.txt
+                // e.g. source_ai_crawler_access , unblock existing robots.txt
                 if (intent.ruleId === 'source_ai_crawler_access') {
                     after = buildRobotsTxt(targetUrl, before || undefined);
                     operation = before ? 'update' : 'create';

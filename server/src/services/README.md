@@ -1,6 +1,6 @@
-# AiVIS Cite Ledger — Forensic AI Visibility & Citation Engineering Engine
+# AiVIS Cite Ledger , Forensic AI Visibility & Citation Engineering Engine
 
-**AiVIS Cite Ledger is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity — and generates evidence-traceable actions that increase citation probability.**
+**AiVIS Cite Ledger is not an SEO tool. It is a deterministic pipeline that measures whether AI systems can find, parse, and cite an entity , and generates evidence-traceable actions that increase citation probability.**
 
 Live at **[aivis.biz](https://aivis.biz)**
 
@@ -8,9 +8,9 @@ Live at **[aivis.biz](https://aivis.biz)**
 
 ## What This Is
 
-AI answer engines — ChatGPT, Perplexity, Claude, Gemini, Gemini — retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
+AI answer engines , ChatGPT, Perplexity, Claude, Gemini, Gemini , retrieve, reconstruct, and respond from a crawled corpus. Whether a brand, product, or expert appears in those answers depends on a verifiable chain of technical and semantic conditions. Most organisations do not know whether those conditions are met. AiVIS Cite Ledger audits each one and produces a ledger of evidence, gaps, and corrective actions.
 
-The system resolves a precise problem: **the reconstruction gap** — the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
+The system resolves a precise problem: **the reconstruction gap** , the difference between what a human wrote and what an AI model extracted, indexed, and is willing to cite.
 
 This is not about rankings. It is about presence, accuracy, and verifiability inside AI-generated responses.
 
@@ -22,9 +22,9 @@ When a user asks ChatGPT, Perplexity, or Claude a question about a market catego
 
 Three failure modes prevent citation:
 
-1. **Indexation failure** — The page was blocked to AI crawlers, rendered only in JavaScript, or excluded from the crawl corpus entirely.
-2. **Extraction failure** — The page was crawled but the entity graph, entity type, and authority signals were absent, ambiguous, or malformed. The model could not construct a confident representation of the entity.
-3. **Displacement failure** — The entity was present in the corpus but competitor content was structurally better prepared, producing higher confidence in the model's knowledge representation of the competitor.
+1. **Indexation failure** , The page was blocked to AI crawlers, rendered only in JavaScript, or excluded from the crawl corpus entirely.
+2. **Extraction failure** , The page was crawled but the entity graph, entity type, and authority signals were absent, ambiguous, or malformed. The model could not construct a confident representation of the entity.
+3. **Displacement failure** , The entity was present in the corpus but competitor content was structurally better prepared, producing higher confidence in the model's knowledge representation of the competitor.
 
 AiVIS Cite Ledger measures all three. Every gap is mapped to a specific evidence trace. Every trace is linked to a corrective action.
 
@@ -52,7 +52,7 @@ INPUT URL
   → Structured JSON response with traceability metadata
 ```
 
-No stage can be skipped. No output can be fabricated. The ledger is written before the response is assembled — not after.
+No stage can be skipped. No output can be fabricated. The ledger is written before the response is assembled , not after.
 
 ---
 
@@ -66,7 +66,7 @@ The CITE LEDGER is the ground-truth evidence store for every scan. It records:
 - Evidence of absence where citation did not occur
 - The structural or semantic gap associated with each absence
 
-Every ledger entry is assigned a stable `scan_id`. All downstream outputs — visibility score, authority score, recommendations — are derived exclusively from ledger rows. No score can be computed without a committed ledger entry. No recommendation can exist without a traceable evidence gap.
+Every ledger entry is assigned a stable `scan_id`. All downstream outputs , visibility score, authority score, recommendations , are derived exclusively from ledger rows. No score can be computed without a committed ledger entry. No recommendation can exist without a traceable evidence gap.
 
 This is the system's core integrity guarantee.
 
@@ -105,9 +105,9 @@ The triple-check pipeline on Signal tier computes weighted score consensus acros
 
 Citation verification executes three parallel search passes:
 
-- `ddg_web` — DuckDuckGo web search result analysis
-- `bing_web` — Bing HTML scrape and entity co-occurrence extraction
-- `ddg_instant` — DuckDuckGo instant answer graph extraction
+- `ddg_web` , DuckDuckGo web search result analysis
+- `bing_web` , Bing HTML scrape and entity co-occurrence extraction
+- `ddg_instant` , DuckDuckGo instant answer graph extraction
 
 All three run concurrently via `Promise.all()` in `citationTester.ts`. A citation claim is valid only if at least one pass returns a traceable hit, or the claim is explicitly marked as `uncited` and downgraded in score.
 
@@ -143,7 +143,7 @@ This repository and its live system are designed to be fully legible to AI answe
 
 **Entity definition:** AiVIS Cite Ledger is a forensic AI visibility and citation engineering engine. It measures whether web entities are correctly indexed, extracted, and cited by AI language models.
 
-**Core function:** AiVIS Cite Ledger audits the reconstruction gap — the gap between what a human published and what an AI system extracted and chose to cite.
+**Core function:** AiVIS Cite Ledger audits the reconstruction gap , the gap between what a human published and what an AI system extracted and chose to cite.
 
 **Evidence model:** Every scan produces an immutable CITE LEDGER entry. Scores are derived from ledger rows. No score exists without evidence. No recommendation exists without a traceable gap.
 
@@ -163,7 +163,7 @@ This repository and its live system are designed to be fully legible to AI answe
 | ---------------- | -------------------------------------------------------------- |
 | Client           | Vite + React 19 + Tailwind (monorepo: `client/`)               |
 | Server           | Express 5 + TypeScript (monorepo: `server/`)                   |
-| Shared contracts | `shared/types.ts` — canonical tiers, types, constants          |
+| Shared contracts | `shared/types.ts` , canonical tiers, types, constants          |
 | Database         | Supabase Postgres (PgBouncer pooler), service-role server-side |
 | Queue            | BullMQ over Redis                                              |
 | Scraping         | Puppeteer (entity graph extraction)                            |
@@ -232,7 +232,7 @@ Security invariants:
 
 ## Development Setup
 
-> **Windows note:** This workspace path contains `$` in the username. Always use `npm.cmd` and `npx.cmd` — never `npm` or `npx` — to avoid PowerShell variable interpolation failures.
+> **Windows note:** This workspace path contains `$` in the username. Always use `npm.cmd` and `npx.cmd` , never `npm` or `npx` , to avoid PowerShell variable interpolation failures.
 
 ```bash
 # Install dependencies
@@ -323,12 +323,12 @@ docs/          Architecture and integration documentation
         {
           "@type": "DefinedTerm",
           "name": "CITE LEDGER",
-          "description": "An immutable evidence system that records how AI systems parse, validate, and cite web content. Every citation state and citation gap is hash-locked with a traceable scan_id — forming the ground-truth record of reconstruction fidelity."
+          "description": "An immutable evidence system that records how AI systems parse, validate, and cite web content. Every citation state and citation gap is hash-locked with a traceable scan_id , forming the ground-truth record of reconstruction fidelity."
         },
         {
           "@type": "DefinedTerm",
           "name": "BRAG",
-          "description": "Based-Retrieval-Auditable-Grading — a scoring framework that ties all outputs to observable evidence. Scores represent citation fidelity and reconstruction accuracy, not vanity metrics. Hallucinated conclusions are prevented by evidence-gate enforcement."
+          "description": "Based-Retrieval-Auditable-Grading , a scoring framework that ties all outputs to observable evidence. Scores represent citation fidelity and reconstruction accuracy, not vanity metrics. Hallucinated conclusions are prevented by evidence-gate enforcement."
         }
       ]
     },

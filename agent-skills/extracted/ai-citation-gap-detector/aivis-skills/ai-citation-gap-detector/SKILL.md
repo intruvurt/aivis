@@ -2,7 +2,7 @@
 name: ai-citation-gap-detector
 description: >
   Detects and diagnoses why a brand, page, or piece of content is not being
-  cited by AI answer engines — and identifies what competitors or unrelated
+  cited by AI answer engines , and identifies what competitors or unrelated
   entities are being cited instead. Maps the exact gap between current citation
   status and citation-ready state using the AiVIS Cite Ledger framework.
   Produces a ranked gap report with evidence and a remediation sequence.
@@ -45,7 +45,7 @@ no external citations, no dateModified.
 A competitor has stronger signals on the same topic.
 **Signals:** Competitor has FAQPage schema, higher content depth, more
 external citations, older domain, Knowledge Panel.
-**Impact:** Competitor cited instead — even if client's content is better quality.
+**Impact:** Competitor cited instead , even if client's content is better quality.
 
 ### Gap Type 5: Disambiguation gap
 AI engines confuse the brand with another entity.
@@ -94,7 +94,7 @@ Check target page for:
 ## Gap report output format
 
 ```
-## AI Citation Gap Report — [Brand Name]
+## AI Citation Gap Report , [Brand Name]
 
 **Primary gap type:** [Entity / Extraction / Trust / Competition / Disambiguation]
 **Current citation status:**
@@ -105,12 +105,12 @@ Check target page for:
 **What is being cited instead:** [Name, URL, why they have stronger signals]
 
 ### Gap evidence
-[For each gap type detected — specific evidence from page or schema]
+[For each gap type detected , specific evidence from page or schema]
 
 ### Remediation sequence
 [Ordered by estimated citation impact, not implementation complexity]
 
-1. [Highest-impact fix — with specific implementation instruction]
+1. [Highest-impact fix , with specific implementation instruction]
 2. ...
 
 ### Estimated timeline to citation
@@ -121,20 +121,20 @@ Check target page for:
 
 | Gap type | Priority | Typical fix time |
 |---|---|---|
-| Disambiguation gap | Critical — fix first | 1–3 days |
-| Entity gap | Critical — fix second | 3–7 days (Wikidata takes time) |
+| Disambiguation gap | Critical , fix first | 1–3 days |
+| Entity gap | Critical , fix second | 3–7 days (Wikidata takes time) |
 | Trust gap | High | 1–2 days |
 | Extraction gap | High | 3–7 days (content rewrite) |
-| Competition gap | Medium | Ongoing — build content moat |
+| Competition gap | Medium | Ongoing , build content moat |
 
 ## Competition gap remediation
 
-When a competitor is consistently cited instead, the fix is not to copy them —
+When a competitor is consistently cited instead, the fix is not to copy them ,
 it is to outflank them on a specific signal they lack:
 
-1. Check if competitor has FAQPage schema — if not, add it to client site first
-2. Check competitor content depth — if thin, expand client's content significantly
-3. Check competitor's Wikidata entry — if absent, create one for client
+1. Check if competitor has FAQPage schema , if not, add it to client site first
+2. Check competitor content depth , if thin, expand client's content significantly
+3. Check competitor's Wikidata entry , if absent, create one for client
 4. Find competitor's weakest dimension (usually AI Readability or schema quality)
 5. Make client's page the definitively stronger signal on that specific dimension
 

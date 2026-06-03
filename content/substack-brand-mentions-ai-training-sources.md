@@ -74,7 +74,7 @@ AiVIS Cite Ledger finds Quora mentions via a `site:quora.com "your brand"` searc
 
 Product Hunt is a launch and discovery platform. For SaaS, developer tools, and consumer products, a Product Hunt presence signals that your brand exists in the product ecosystem, not just the content ecosystem. AI models that index Product Hunt pages will associate your brand with your product category.
 
-AiVIS Cite Ledger itself is listed on Product Hunt — [check it out here](https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit). That listing is part of the same trust signal this article describes: an independent product directory confirming the brand exists outside its own domain.
+AiVIS Cite Ledger itself is listed on Product Hunt , [check it out here](https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit). That listing is part of the same trust signal this article describes: an independent product directory confirming the brand exists outside its own domain.
 
 ---
 
@@ -147,7 +147,7 @@ The fix isn't to spam these platforms. It's to create genuine presence where you
 2. Ship something worth discussing on Hacker News
 3. Maintain an active GitHub presence if you're technical
 4. Write substantive Quora answers in your expertise area
-5. Get your product on [Product Hunt](https://www.producthunt.com/) if you're launching something — this is exactly what [AiVIS Cite Ledger did](https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit) to establish product ecosystem presence
+5. Get your product on [Product Hunt](https://www.producthunt.com/) if you're launching something , this is exactly what [AiVIS Cite Ledger did](https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit) to establish product ecosystem presence
 
 These aren't SEO hacks. They're real presence signals that both humans and AI models interpret as credibility.
 

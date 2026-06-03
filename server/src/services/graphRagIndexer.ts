@@ -1,5 +1,5 @@
 /**
- * graphRagIndexer.ts — native Postgres GraphRAG indexing (evidence-bound).
+ * graphRagIndexer.ts , native Postgres GraphRAG indexing (evidence-bound).
  *
  * For a completed audit, extracts a knowledge graph (nodes + edges) STRICTLY
  * from that audit's cite-ledger rows and persists it into the graph_* tables.
@@ -7,7 +7,7 @@
  * Hard-bind guarantee: every node/edge is written with cite_ledger_id (FK ->
  * citation_ledger.id) and evidence_hash. Any extracted element whose
  * evidence_id does not resolve to a real cite row for this audit is REJECTED,
- * never inserted — so the graph can never contain unprovenanced data.
+ * never inserted , so the graph can never contain unprovenanced data.
  *
  * High-class tiers (signal/agency/scorefix) run extraction on the real
  * first-party Anthropic API (CLAUDE_API_KEY) when available; all other tiers
@@ -150,7 +150,7 @@ export async function indexAuditGraph(
 ): Promise<IndexAuditGraphResult> {
   const pool = getPool();
 
-  // 1. Load this audit's cite-ledger rows — the ONLY admissible evidence.
+  // 1. Load this audit's cite-ledger rows , the ONLY admissible evidence.
   const { rows: citeRows } = await pool.query<CiteRow>(
     `SELECT cl.id, cl.evidence_hash, cl.raw_evidence, cl.extracted_signal, cl.source_type
        FROM citation_ledger cl
@@ -209,7 +209,7 @@ export async function indexAuditGraph(
   const nodes: ExtractedNode[] = Array.isArray(parsed?.nodes) ? parsed!.nodes! : [];
   const edges: ExtractedEdge[] = Array.isArray(parsed?.edges) ? parsed!.edges! : [];
 
-  // 4. Upsert nodes — reject any whose evidence_id does not resolve (hard-bind).
+  // 4. Upsert nodes , reject any whose evidence_id does not resolve (hard-bind).
   const nodeIdByNorm = new Map<string, number>();
   const embedTargets: Array<{ id: number; text: string }> = [];
   let nodeCount = 0;
@@ -223,7 +223,7 @@ export async function indexAuditGraph(
     }
     const cite = evMap.get(String(n?.evidence_id || ''));
     if (!cite) {
-      rejected += 1; // unprovenanced — never insert
+      rejected += 1; // unprovenanced , never insert
       continue;
     }
     const label = String(n?.label || '').trim();
@@ -261,7 +261,7 @@ export async function indexAuditGraph(
     }
   }
 
-  // 5. Upsert edges — both endpoints must resolve to inserted nodes, and the
+  // 5. Upsert edges , both endpoints must resolve to inserted nodes, and the
   //    edge itself must carry a resolvable evidence_id.
   let edgeCount = 0;
   for (const e of edges) {
@@ -295,7 +295,7 @@ export async function indexAuditGraph(
     }
   }
 
-  // 6. Semantic embeddings — write a vector(1536) per node so the graph supports
+  // 6. Semantic embeddings , write a vector(1536) per node so the graph supports
   //    real vector retrieval (not just relational traversal). Best-effort and
   //    non-fatal: embedText falls back to a deterministic local vector when no
   //    embedding key is set, and pgvector may be absent on some hosts.
@@ -334,7 +334,7 @@ export interface GraphSemanticHit {
  * Semantic vector retrieval over the cite-bound graph. Embeds the query and
  * returns the nearest graph_nodes by cosine distance, each resolved to its
  * citation_ledger receipt. Optionally scoped to one audit. This is the retrieval
- * half of "Native Postgres GraphRAG" — proven, not schema-only.
+ * half of "Native Postgres GraphRAG" , proven, not schema-only.
  */
 export async function searchGraphBySimilarity(
   query: string,

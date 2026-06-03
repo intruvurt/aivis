@@ -108,7 +108,7 @@ function detectCitationGaps(
                 `How does ${entity} work?`,
                 `${entity} explained`,
             ],
-            authority_gap_description: `Quotability index is ${(quotability * 100).toFixed(0)}% — content is too sparse or unstructured for AI models to extract citable blocks.`,
+            authority_gap_description: `Quotability index is ${(quotability * 100).toFixed(0)}% , content is too sparse or unstructured for AI models to extract citable blocks.`,
             estimated_uplift: Math.round((0.5 - quotability) * 60),
             evidence_source: 'citation_engine.quotability_index',
             score_penalty: Math.round((0.5 - quotability) * 30),
@@ -150,7 +150,7 @@ function detectCitationGaps(
                 `${entity} definition`,
                 `What does ${entity} do`,
             ],
-            authority_gap_description: 'Structured schema markup (FAQ, HowTo, DefinedTerm) is absent — AI models cannot ground the entity from page structure alone.',
+            authority_gap_description: 'Structured schema markup (FAQ, HowTo, DefinedTerm) is absent , AI models cannot ground the entity from page structure alone.',
             estimated_uplift: sections.length === 0 ? 25 : 15,
             evidence_source: 'citation_engine.citable_sections',
             score_penalty: sections.length === 0 ? 20 : 10,
@@ -278,7 +278,7 @@ function detectEntityGaps(
 // ── Main export ──────────────────────────────────────────────────────────────
 
 /**
- * detectVisibilityGaps() — convert engine analysis to structured gap graph.
+ * detectVisibilityGaps() , convert engine analysis to structured gap graph.
  *
  * INVARIANT: Every gap has:
  * - missing citation sources

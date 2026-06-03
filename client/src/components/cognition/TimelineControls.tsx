@@ -1,8 +1,8 @@
 /**
- * TimelineControls.tsx — Bottom panel: dual-mode scrubber (§7).
+ * TimelineControls.tsx , Bottom panel: dual-mode scrubber (§7).
  *
  * Two interaction modes:
- *   Seq mode: continuous range input — drag to replay any frame
+ *   Seq mode: continuous range input , drag to replay any frame
  *   Commit mode: step back / step forward between discrete commits
  *
  * Scrub events are debounced to 16ms (one rAF tick) to avoid recomputing
@@ -48,7 +48,7 @@ export default function TimelineControls() {
   const trackRectRef = useRef<{ left: number; width: number } | null>(null);
   const [hoverPreview, setHoverPreview] = useState<{ index: number; leftPct: number } | null>(null);
 
-  // Derived values hoisted above any hook that references them in dep arrays — prevents TDZ
+  // Derived values hoisted above any hook that references them in dep arrays , prevents TDZ
   const cursorSeq = Number.isFinite(cursor.seq) ? cursor.seq : 0;
   const currentIdx = commits.findIndex((c) => c.seq === cursorSeq);
   const currentCommit = currentIdx >= 0 ? commits[currentIdx] : null;
@@ -271,7 +271,7 @@ export default function TimelineControls() {
               {(commits[hoverPreview.index]?.hash ?? '--------').slice(0, 8)}
             </div>
           )}
-          {/* Range input covers full hit area — transparent overlay */}
+          {/* Range input covers full hit area , transparent overlay */}
           <input
             type="range"
             className="tc-range"

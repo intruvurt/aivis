@@ -1,13 +1,13 @@
 /**
  * AI image generation via OpenRouter (single key, no extra provider account).
  *
- * Default model: FLUX.1 Schnell — fastest/cheapest, for blog + at-scale visuals.
+ * Default model: FLUX.1 Schnell , fastest/cheapest, for blog + at-scale visuals.
  * Override with IMAGE_GEN_MODEL (e.g. `openai/gpt-image-1` for premium marketing
  * assets, `ideogram/ideogram-v2` for text-in-image). The call goes through the
  * standard /chat/completions endpoint with image modality; the generated image
  * comes back as a data URL in choices[0].message.images[].image_url.url.
  *
- * Returns the image inline (data URL) — no object-store dependency for v1. Every
+ * Returns the image inline (data URL) , no object-store dependency for v1. Every
  * call is metered via model telemetry. Never throws into the caller's flow.
  */
 import axios from 'axios';
@@ -29,7 +29,7 @@ export interface GenerateImageInput {
 export interface GenerateImageResult {
   success: boolean;
   model: string;
-  /** data:image/...;base64,... — directly usable as <img src>. */
+  /** data:image/...;base64,... , directly usable as <img src>. */
   dataUrl?: string;
   error?: string;
 }

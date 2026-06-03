@@ -1,5 +1,5 @@
 /**
- * LangSmith tracing — single shared sink for the two LangChain keys.
+ * LangSmith tracing , single shared sink for the two LangChain keys.
  *
  * Railway provides two keys (LANGCHAIN_API_KEY and the legacy LANG_CHAIN_KEY);
  * either enables tracing. This module is the one place that reads them so every

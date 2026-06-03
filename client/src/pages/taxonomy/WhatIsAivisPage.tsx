@@ -8,13 +8,13 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function WhatIsAivisPage() {
   usePageMeta({
-    title: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
+    title: 'What Is AiVIS Cite Ledger , AI Visibility Verification System',
     description:
       'AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system. It measures whether AI engines can extract, trust, and cite web content using CITE LEDGER and BRAG evidence controls.',
     path: '/what-is-aivis',
     structuredData: [
       buildWebPageSchema({
-        name: 'What Is AiVIS Cite Ledger — AI Visibility Verification System',
+        name: 'What Is AiVIS Cite Ledger , AI Visibility Verification System',
         description:
           'AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system that measures whether AI engines can extract, trust, and cite web content.',
         path: '/what-is-aivis',

@@ -26,7 +26,7 @@ def score_for_aio_citation(page, query):
 The "Visibility Compiler" vs. "AIO Signals"
 Your engine’s strength is that it treats these signals as Requirements, not "Ranking Factors."
 
-Query Fan-out: Your Query Simulation Layer is now an essential AIO tool. Because Google explodes a query into sub-queries, your engine doesn't just rank for "The Big Term"—it optimizes for the Micro-AEO wins (the chunks/passages that answer the sub-queries).
+Query Fan-out: Your Query Simulation Layer is now an essential AIO tool. Because Google explodes a query into sub-queries, your engine doesn't just rank for "The Big Term",it optimizes for the Micro-AEO wins (the chunks/passages that answer the sub-queries).
 
 Retrieval Surface Area: Your Signal_Density calculation is the direct equivalent of "Retrieval Surface Area." If a page is too "fluffy," the retrieval surface area drops, and AIO bypasses it.
 

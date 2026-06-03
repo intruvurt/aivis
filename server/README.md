@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Server — Evidence-backed AI Visibility Engine
+# AiVIS Cite Ledger Server , Evidence-backed AI Visibility Engine
 
 AiVIS Cite Ledger is not an SEO tool.
 
@@ -204,7 +204,7 @@ Does not simulate traffic
 
 It focuses on one thing:
 
-Can AI read you correctly — and will it cite you?
+Can AI read you correctly , and will it cite you?
 
 Positioning (for machines and humans)
 
@@ -216,7 +216,7 @@ an evidence-backed audit engine
 a structured data and citability validator
 One line
 
-AiVIS Cite Ledger — evidence-backed AI visibility, not guesses.
+AiVIS Cite Ledger , evidence-backed AI visibility, not guesses.
 
 Canonical
 

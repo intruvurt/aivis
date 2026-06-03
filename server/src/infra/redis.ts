@@ -14,7 +14,7 @@ let evictionCheckStarted = false;
 
 const MAX_RETRIES = 3;
 
-// ── End listeners — fired when Redis drops after connected ────────────────────
+// ── End listeners , fired when Redis drops after connected ────────────────────
 const _endListeners: Array<() => void> = [];
 
 /**

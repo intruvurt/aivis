@@ -16,10 +16,10 @@ import { useWorkspaceStore } from '../stores/workspaceStore';
 // ---------------------------------------------------------------------------
 // Design tokens (mirrors CSS vars in globals / tailwind config)
 //
-//   --accent        #c8a96e   warm amber — primary interactive colour
-//   --accent-light  #f0e4c8   pale amber — text on dark accent bg
-//   --accent-dark   #1a1208   near-black warm — text on amber buttons
-//   --accent-hover  #2e2415   very dark amber — hover borders
+//   --accent        #c8a96e   warm amber , primary interactive colour
+//   --accent-light  #f0e4c8   pale amber , text on dark accent bg
+//   --accent-dark   #1a1208   near-black warm , text on amber buttons
+//   --accent-hover  #2e2415   very dark amber , hover borders
 //
 // All formerly-green classes (#22ff6e / #dfffe9 / #08110c / #2d4038)
 // are replaced with the amber palette below.
@@ -136,7 +136,7 @@ function UtilPill({ to, children }: { to: string; children: React.ReactNode }) {
         'px-3 py-1.5',
         'text-[12px] font-medium tracking-[0.01em]',
         'text-[color:var(--text-dim)]',
-        // Subtle hover — slightly warm dark border, text lifts to primary
+        // Subtle hover , slightly warm dark border, text lifts to primary
         'transition hover:border-[#2e2415] hover:text-[color:var(--text)]',
       ].join(' ')}
     >
@@ -231,7 +231,7 @@ export default function AppShell() {
       <div
         className={`aivis-theme-shell shell-${appTheme} flex h-[100dvh] flex-col overflow-hidden bg-[var(--shell-bg)] text-[color:var(--text)]`}
       >
-        {/* Skip-to-content — amber accent, dark text */}
+        {/* Skip-to-content , amber accent, dark text */}
         <a
           href="#main-content"
           className={[
@@ -262,7 +262,7 @@ export default function AppShell() {
           style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
           <div className="mx-auto flex min-h-14 w-full max-w-[1400px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-            {/* Left — menu + surface label */}
+            {/* Left , menu + surface label */}
             <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
@@ -286,7 +286,7 @@ export default function AppShell() {
               </span>
             </div>
 
-            {/* Centre — section nav pills */}
+            {/* Centre , section nav pills */}
             <nav className="hidden items-center gap-1.5 lg:flex">
               <NavPill to="/app/scan">Audit</NavPill>
               <NavPill to="/app/evidence">Evidence</NavPill>
@@ -294,7 +294,7 @@ export default function AppShell() {
               <NavPill to="/app/pipeline">Pipeline</NavPill>
             </nav>
 
-            {/* Right — utility pills */}
+            {/* Right , utility pills */}
             <div className="flex items-center gap-1.5">
               <UtilPill to="/app/help">
                 <span className="hidden sm:inline">Help</span>
@@ -372,7 +372,7 @@ export default function AppShell() {
 
         <PrimaryActionChips />
 
-        {/* Email verification reminder — warm amber tone, matches accent palette */}
+        {/* Email verification reminder , warm amber tone, matches accent palette */}
         {verificationReminderVisible ? (
           <div
             className={[

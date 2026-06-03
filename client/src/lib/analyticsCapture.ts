@@ -1,5 +1,5 @@
 /**
- * Real Analytics Capture — Production-Grade User Behavior Tracking
+ * Real Analytics Capture , Production-Grade User Behavior Tracking
  * 
  * Every captured event maps to determin scoring signals:
  * - engagement

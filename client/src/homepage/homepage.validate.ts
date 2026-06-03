@@ -1,5 +1,5 @@
 /**
- * HOMEPAGE VALIDATION ENGINE — drift detection
+ * HOMEPAGE VALIDATION ENGINE , drift detection
  *
  * Validates internal consistency of the homepage contract and cross-checks
  * that schema output and meta output agree with the contract.

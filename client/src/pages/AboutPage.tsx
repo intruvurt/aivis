@@ -156,7 +156,7 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'What is BRAG and why is it used?',
     answer:
-      "BRAG is our fact-checker. It only reports what we can actually verify on your page—no guessing. If we cannot confirm something is there or working correctly, we mark it as missing and don't include it in the score or fix recommendations. This keeps our results reproducible and honest instead of speculative.",
+      "BRAG is our fact-checker. It only reports what we can actually verify on your page,no guessing. If we cannot confirm something is there or working correctly, we mark it as missing and don't include it in the score or fix recommendations. This keeps our results reproducible and honest instead of speculative.",
   },
   {
     question: 'Who is this platform built for?',
@@ -166,12 +166,12 @@ const ABOUT_FAQ_ITEMS = [
   {
     question: 'How does AiVIS Cite Ledger differ from traditional SEO tools?',
     answer:
-      'Traditional SEO tools measure search-engine ranking signals like backlinks and keyword density. AiVIS Cite Ledger measures citation readiness for AI answer systems — whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract and trust your content. These are different signal sets: schema completeness, entity clarity, factual density, and structured heading hierarchy matter more for AI citation than raw backlink count.',
+      'Traditional SEO tools measure search-engine ranking signals like backlinks and keyword density. AiVIS Cite Ledger measures citation readiness for AI answer systems , whether ChatGPT, Perplexity, Google AI Overviews, and Claude can extract and trust your content. These are different signal sets: schema completeness, entity clarity, factual density, and structured heading hierarchy matter more for AI citation than raw backlink count.',
   },
   {
     question: 'What AI platforms does AiVIS Cite Ledger test against?',
     answer:
-      'We test against ChatGPT, Perplexity, Google AI Overviews, and Claude—the most common AI systems people use for answers. You get a separate score for each platform plus an overall citation readiness score. Our most advanced tier includes triple-checking across different AI models to eliminate guessing.',
+      'We test against ChatGPT, Perplexity, Google AI Overviews, and Claude,the most common AI systems people use for answers. You get a separate score for each platform plus an overall citation readiness score. Our most advanced tier includes triple-checking across different AI models to eliminate guessing.',
   },
   {
     question: 'How long does an audit take?',
@@ -219,7 +219,7 @@ const ABOUT_LONGFORM_SECTIONS = [
 const ABOUT_STRUCTURED_DATA = [
   buildOrganizationSchema(),
   buildSoftwareApplicationSchema({
-    name: 'AiVIS Cite Ledger — AI Visibility & Citation Engine',
+    name: 'AiVIS Cite Ledger , AI Visibility & Citation Engine',
     description:
       'AiVIS Cite Ledger is an evidence-backed AI visibility engine that measures whether answer systems can extract, trust, and cite web content. It detects citation presence, explains absence, and outputs structured fix paths tied to verifiable crawl evidence.',
     applicationCategory: 'BusinessApplication',
@@ -249,23 +249,23 @@ const ABOUT_STRUCTURED_DATA = [
     brand: 'AiVIS Cite Ledger',
     offers: [
       {
-        name: 'Observer — Free AI Visibility Probe',
+        name: 'Observer , Free AI Visibility Probe',
         price: '0',
         availability: 'https://schema.org/InStock',
         description: `${observerLimits.auditsPerMonth} scans per month. Baseline citation detection and BRAG score.`,
       },
       {
-        name: 'Starter — Growth Layer',
+        name: 'Starter , Growth Layer',
         price: String(PRICING.starter.billing.monthly),
         description: `${starterLimits.auditsPerMonth} scans per month. Structured visibility optimization and evidence reports.`,
       },
       {
-        name: 'Alignment — Core System',
+        name: 'Alignment , Core System',
         price: String(PRICING.alignment.billing.monthly),
         description: `${alignmentLimits.auditsPerMonth} scans per month. Full citation engineering with SERP enrichment.`,
       },
       {
-        name: 'Signal — Advanced Inference',
+        name: 'Signal , Advanced Inference',
         price: String(PRICING.signal.billing.monthly),
         description: `${signalLimits.auditsPerMonth} scans per month. Triple-model reasoning chain and competitive intelligence.`,
       },
@@ -1222,7 +1222,7 @@ export default function AboutPage() {
                 back to the original crawl evidence.
               </p>
               <p>
-                The BRAG gate — AiVIS Cite Ledger's zero-hallucination evidence gate — then
+                The BRAG gate , AiVIS Cite Ledger's zero-hallucination evidence gate , then
                 evaluates the crawl findings against a fixed rubric. The score starts at 100 and
                 decrements for each confirmed gap. Critical findings (missing product schema, absent
                 canonical URL, response time above three seconds) each cost 15 points. High-priority
@@ -1260,7 +1260,7 @@ export default function AboutPage() {
                 what a page is about. Content depth gives them enough signal to trust and extract
                 specific claims. Entity clarity (clear organization name, product names, service
                 descriptions, authorship) reduces attribution ambiguity. Each of these signals is
-                measurable, fixable, and verifiable — which is exactly what the BRAG protocol
+                measurable, fixable, and verifiable , which is exactly what the BRAG protocol
                 enforces.
               </p>
               <h3 className="text-base font-semibold text-white/80 mt-4">

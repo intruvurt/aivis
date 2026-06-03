@@ -18,12 +18,12 @@ import { buildWebPageSchema, buildBreadcrumbSchema, buildFaqSchema } from '../li
 const stages = [
   {
     number: 1,
-    name: 'Extraction — Signal Capture',
+    name: 'Extraction , Signal Capture',
     icon: FileSearch,
     tone: 'border-cyan-400/20 bg-cyan-400/[0.04]',
     accentText: 'text-cyan-300',
     protocol:
-      'The target URL is fetched through a three-step fallback pipeline: HTTP fetch, headless Puppeteer (with JavaScript execution), and cloud-based browser rendering. The full HTML is parsed into structured fields — title, meta tags, headings, links, images, JSON-LD blocks, robots.txt directives, llms.txt content, and sitemap entries. Each extracted field becomes a typed evidence item in the evidence ledger.',
+      'The target URL is fetched through a three-step fallback pipeline: HTTP fetch, headless Puppeteer (with JavaScript execution), and cloud-based browser rendering. The full HTML is parsed into structured fields , title, meta tags, headings, links, images, JSON-LD blocks, robots.txt directives, llms.txt content, and sitemap entries. Each extracted field becomes a typed evidence item in the evidence ledger.',
     pipelineFunctions: [
       {
         fn: 'scrapeWebsite()',
@@ -83,12 +83,12 @@ const stages = [
   },
   {
     number: 2,
-    name: 'Verification — Evidence Binding',
+    name: 'Verification , Evidence Binding',
     icon: ShieldCheck,
     tone: 'border-orange-400/20 bg-orange-400/[0.04]',
     accentText: 'text-orange-300',
     protocol:
-      'The extracted evidence ledger is scored through a deterministic rule engine — evaluateRules() runs 30 rules across 11 families — before any AI model is invoked. Each rule references specific evidence keys from the ledger. computeScore() computes family-level scores and applies hard blocker caps. The scored evidence and manifest are then injected into the AI prompt, which explicitly requires the model to cite evidence IDs for every recommendation. After AI analysis, each recommendation undergoes post-AI verification: its cited evidence IDs are validated against the manifest, and a proof_score is computed per recommendation.',
+      'The extracted evidence ledger is scored through a deterministic rule engine , evaluateRules() runs 30 rules across 11 families , before any AI model is invoked. Each rule references specific evidence keys from the ledger. computeScore() computes family-level scores and applies hard blocker caps. The scored evidence and manifest are then injected into the AI prompt, which explicitly requires the model to cite evidence IDs for every recommendation. After AI analysis, each recommendation undergoes post-AI verification: its cited evidence IDs are validated against the manifest, and a proof_score is computed per recommendation.',
     pipelineFunctions: [
       {
         fn: 'evaluateRules()',
@@ -133,7 +133,7 @@ const stages = [
   },
   {
     number: 3,
-    name: 'Consistency — Drift Validation',
+    name: 'Consistency , Drift Validation',
     icon: GitCompare,
     tone: 'border-emerald-400/20 bg-emerald-400/[0.04]',
     accentText: 'text-emerald-300',
@@ -143,7 +143,7 @@ const stages = [
       {
         fn: 'buildAuditPeerReviewPrompt()',
         file: 'promptRegistry.ts',
-        desc: 'AI2 critique prompt — score_adjustment range −15 to +10',
+        desc: 'AI2 critique prompt , score_adjustment range −15 to +10',
       },
       {
         fn: 'callAIProvider() [AI2]',
@@ -201,7 +201,7 @@ const enforcementItems = [
   {
     label: 'Dual-write persistence',
     detail:
-      'The complete audit result — score, evidence manifest, recommendations, and pipeline metadata — is written to both Redis (7-day TTL) and PostgreSQL for durable storage.',
+      'The complete audit result , score, evidence manifest, recommendations, and pipeline metadata , is written to both Redis (7-day TTL) and PostgreSQL for durable storage.',
     fn: 'AnalysisCacheService.set() → cacheService.ts',
   },
   {
@@ -239,7 +239,7 @@ const faqItems = [
   {
     question: 'What happens if one of the three models fails during analysis?',
     answer:
-      'The pipeline degrades gracefully. If AI2 fails, the AI1 score is preserved without peer adjustment. If AI3 fails, the AI1 + AI2 consensus result is returned. The evidence manifest and deterministic rule scores are never affected by AI model failures — they are computed before any model is invoked. The response always includes pipeline stage completion flags so consumers know exactly which stages completed.',
+      'The pipeline degrades gracefully. If AI2 fails, the AI1 score is preserved without peer adjustment. If AI3 fails, the AI1 + AI2 consensus result is returned. The evidence manifest and deterministic rule scores are never affected by AI model failures , they are computed before any model is invoked. The response always includes pipeline stage completion flags so consumers know exactly which stages completed.',
   },
   {
     question: 'Can the AI models override evidence that was not found during extraction?',
@@ -254,12 +254,12 @@ const faqItems = [
   {
     question: 'Is the Triple-Check Methodology available on all plans?',
     answer:
-      'The full three-stage pipeline is available on the Signal tier ($149/mo) and with the Score Fix add-on ($299 one-time). Starter and Alignment tiers receive Stage 1 (Extraction) and Stage 2 (Verification) with single-model AI analysis. All tiers receive deterministic rule scoring and the full evidence manifest — the Triple-Check adds multi-model consensus validation on top of that foundation.',
+      'The full three-stage pipeline is available on the Signal tier ($149/mo) and with the Score Fix add-on ($299 one-time). Starter and Alignment tiers receive Stage 1 (Extraction) and Stage 2 (Verification) with single-model AI analysis. All tiers receive deterministic rule scoring and the full evidence manifest , the Triple-Check adds multi-model consensus validation on top of that foundation.',
   },
   {
     question: 'How does AiVIS Cite Ledger ensure the Triple-Check pipeline is reproducible?',
     answer:
-      'Every audit result includes the evidence_manifest, pipeline stage completion flags, model identifiers, and integrity metadata (buildAnalysisIntegrity). The complete result is persisted to both Redis and PostgreSQL. Re-auditing the same URL produces a new extraction against the current page state, and score deltas are computed against the stored baseline — not against a re-calculated reconstruction.',
+      'Every audit result includes the evidence_manifest, pipeline stage completion flags, model identifiers, and integrity metadata (buildAnalysisIntegrity). The complete result is persisted to both Redis and PostgreSQL. Re-auditing the same URL produces a new extraction against the current page state, and score deltas are computed against the stored baseline , not against a re-calculated reconstruction.',
   },
 ] as const;
 
@@ -269,16 +269,16 @@ export default function TripleCheckMethodologyPage() {
   usePageMeta({
     title: 'Triple-Check Methodology | AiVIS Cite Ledger Verification Protocol',
     description:
-      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol — Extraction, Verification, Consistency — that validates audit findings against crawl-observable evidence and computes weighted score consensus across three independent AI models.',
+      'The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol , Extraction, Verification, Consistency , that validates audit findings against crawl-observable evidence and computes weighted score consensus across three independent AI models.',
     path: '/triple-check-methodology',
-    ogTitle: 'Triple-Check Methodology — AiVIS Cite Ledger Verification Protocol',
+    ogTitle: 'Triple-Check Methodology , AiVIS Cite Ledger Verification Protocol',
     ogDescription:
       'Three-stage verification protocol: Extraction (signal capture), Verification (evidence binding), Consistency (multi-model drift validation). Each stage maps to named functions in the AiVIS Cite Ledger pipeline.',
     ogType: 'article',
     structuredData: [
       buildWebPageSchema({
         path: '/triple-check-methodology',
-        name: 'Triple-Check Methodology — AiVIS Cite Ledger Verification Protocol',
+        name: 'Triple-Check Methodology , AiVIS Cite Ledger Verification Protocol',
         description:
           'Three-stage verification protocol mapping Extraction, Verification, and Consistency stages to named pipeline functions. Includes enforcement constraints, graceful degradation rules, and structured FAQ.',
         speakableCssSelectors: [
@@ -314,8 +314,8 @@ export default function TripleCheckMethodologyPage() {
         <p className="text-sm text-white/75 leading-relaxed">
           <span className="font-semibold text-cyan-400">Why Triple-Check Matters:</span> A single AI
           model's audit can reflect that model's specific blindspots or training biases. Three
-          independent models—with different architectures, training data, and reasoning
-          patterns—provide consensus-based validation. This protocol ensures that every
+          independent models,with different architectures, training data, and reasoning
+          patterns,provide consensus-based validation. This protocol ensures that every
           recommendation is grounded in evidence captured from your actual page, not shaped by a
           single model's interpretation.
         </p>
@@ -334,7 +334,7 @@ export default function TripleCheckMethodologyPage() {
             The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol that
             validates every audit finding against crawl-observable evidence. Stage 1 captures
             signals from the target URL. Stage 2 binds those signals to deterministic rules and AI
-            analysis. Stage 3 runs multi-model consensus — three independent AI models score,
+            analysis. Stage 3 runs multi-model consensus , three independent AI models score,
             critique, and validate the audit to reduce single-model bias. Each stage maps to named
             functions in the AiVIS Cite Ledger pipeline and produces independently verifiable outputs.
           </p>
@@ -568,17 +568,17 @@ export default function TripleCheckMethodologyPage() {
               <span
                 className={`text-sm self-center ${row.s1 ? 'text-emerald-400' : 'text-white/20'}`}
               >
-                {row.s1 ? '✓' : '—'}
+                {row.s1 ? '✓' : ','}
               </span>
               <span
                 className={`text-sm self-center ${row.s2 ? 'text-emerald-400' : 'text-white/20'}`}
               >
-                {row.s2 ? '✓' : '—'}
+                {row.s2 ? '✓' : ','}
               </span>
               <span
                 className={`text-sm self-center ${row.s3 ? 'text-emerald-400' : 'text-white/20'}`}
               >
-                {row.s3 ? '✓' : '—'}
+                {row.s3 ? '✓' : ','}
               </span>
             </div>
           ))}
@@ -616,7 +616,7 @@ export default function TripleCheckMethodologyPage() {
             to="/methodology"
             className="flex items-center gap-2 text-sm text-orange-300 hover:text-orange-200 transition-colors"
           >
-            <ArrowRight className="h-3.5 w-3.5" /> Full scoring methodology — CITE LEDGER &amp; BRAG
+            <ArrowRight className="h-3.5 w-3.5" /> Full scoring methodology , CITE LEDGER &amp; BRAG
             protocol
           </Link>
           <Link

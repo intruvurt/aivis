@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Python Workers — Multi-service container
+# AiVIS Cite Ledger Python Workers , Multi-service container
 # Uses CMD to select which worker to run via WORKER env var
 # Default: citation_readiness_worker
 
@@ -21,14 +21,14 @@ RUN chown -R aivis:aivis /app
 
 USER aivis
 
-# Health check — verifies Python env is functional
+# Health check , verifies Python env is functional
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
   CMD python -c "import redis, httpx; print('ok')"
 
 # WORKER env selects which worker to start:
 #   citation_readiness_worker | authority_density_worker |
 #   interpretation_verifier   | query_builder            |
-#   scrubber_replay (CLI only — do not use as container CMD)
+#   scrubber_replay (CLI only , do not use as container CMD)
 ENV WORKER=citation_readiness_worker
 
 CMD ["sh", "-c", "python ${WORKER}.py"]

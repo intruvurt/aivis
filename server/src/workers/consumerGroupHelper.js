@@ -2,7 +2,7 @@ import { redis } from "./redis.js";
 
 /**
  * Ensure consumer group exists safely
- * (Redis throws if group already exists — we swallow that)
+ * (Redis throws if group already exists , we swallow that)
  */
 export async function ensureConsumerGroup(stream, group) {
   try {

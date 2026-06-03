@@ -1,6 +1,6 @@
-# AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed Findings
+# AiVIS Cite Ledger , AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-01 — 438 public routes
+# Auto-generated 2026-06-01 , 438 public routes
 
 User-agent: *
 Allow: /
@@ -485,7 +485,7 @@ Disallow: /verify-email
 # Sub-sitemaps (for large-scale URL discovery):
 Sitemap: https://aivis.biz/sitemap-index.xml
 
-# AI crawlers — allow full access
+# AI crawlers , allow full access
 User-agent: GPTBot
 Allow: /
 

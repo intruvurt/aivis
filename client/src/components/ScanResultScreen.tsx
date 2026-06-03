@@ -1,15 +1,15 @@
 /**
- * ScanResultScreen — Full-page post-scan audit result view.
+ * ScanResultScreen , Full-page post-scan audit result view.
  *
  * Sections (top → bottom):
- *  1. Top bar       — URL anchor, live dot, timestamp  (trust signal)
- *  2. Hero          — Score ring + AI engine citation status chips
- *  3. Blockers row  — Grade pill + hard-blocker callouts
- *  4. Dimensions    — score-out-of-weight cards (9/20 pts format)
- *  5. Issues        — severity-triaged, color-coded, badge-labeled
- *  6. Fix list      — ranked with estimated point impact
- *  7. BRAG evidence — keyed BRAG-ID findings tied to live page
- *  8. Bottom bar    — Re-scan | Export PDF | Upgrade CTA
+ *  1. Top bar       , URL anchor, live dot, timestamp  (trust signal)
+ *  2. Hero          , Score ring + AI engine citation status chips
+ *  3. Blockers row  , Grade pill + hard-blocker callouts
+ *  4. Dimensions    , score-out-of-weight cards (9/20 pts format)
+ *  5. Issues        , severity-triaged, color-coded, badge-labeled
+ *  6. Fix list      , ranked with estimated point impact
+ *  7. BRAG evidence , keyed BRAG-ID findings tied to live page
+ *  8. Bottom bar    , Re-scan | Export PDF | Upgrade CTA
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -126,7 +126,7 @@ function extractShareSlugFromPath(pathOrUrl: string): string {
 
 function buildVanityShareUrl(origin: string, slug: string): string {
   const safeOrigin = origin.replace(/\/$/, '');
-  // NOTE: do NOT use `/r/<slug>` — that route is the referral redirect
+  // NOTE: do NOT use `/r/<slug>` , that route is the referral redirect
   // (ReferralRedirect), so unauthenticated viewers never reach the report.
   // `/reports/public/<slug>` is the dedicated public report route that resolves
   // the slug via /api/public/audits/:slug with no auth.
@@ -172,12 +172,12 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
   organization_schema: {
     why: 'AI models use Organization schema to verify entity identity before attributing any claim.',
     consequence:
-      'Without it, AI cannot confirm this is a real, named organisation — citation trust drops.',
+      'Without it, AI cannot confirm this is a real, named organisation , citation trust drops.',
   },
   json_ld_schemas: {
     why: 'JSON-LD is the primary machine-readable signal AI crawlers use to extract entities and facts.',
     consequence:
-      'No JSON-LD means AI must guess meaning from raw text — accuracy and citation rate drop.',
+      'No JSON-LD means AI must guess meaning from raw text , accuracy and citation rate drop.',
   },
   faq_schema: {
     why: 'FAQ schema creates structured Q&A pairs that AI can extract verbatim for answer blocks.',
@@ -185,24 +185,24 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
       'Competitors with FAQ schema get quoted directly in AI answers instead of this page.',
   },
   author_entity: {
-    why: 'AI weighting systems favour authored content — a named, verifiable author signals trustworthy source.',
+    why: 'AI weighting systems favour authored content , a named, verifiable author signals trustworthy source.',
     consequence: 'Anonymous content is down-ranked for citation; AI prefers attributable claims.',
   },
   same_as_links: {
     why: 'sameAs links connect this entity to trusted knowledge graphs (Wikidata, LinkedIn, Crunchbase).',
-    consequence: 'Without sameAs, AI cannot cross-reference the entity — it remains unverified.',
+    consequence: 'Without sameAs, AI cannot cross-reference the entity , it remains unverified.',
   },
   llms_txt: {
     why: 'llms.txt tells AI crawlers explicitly what content is available and citable.',
     consequence:
-      "Without it, AI must infer what's safe to cite — coverage gaps appear in AI answers.",
+      "Without it, AI must infer what's safe to cite , coverage gaps appear in AI answers.",
   },
   ai_crawler_access: {
     why: 'If GPTBot, ClaudeBot, or PerplexityBot are blocked, those systems cannot index the content.',
     consequence: "Blocked AI crawlers = zero chance of appearing in that AI system's answers.",
   },
   robots_txt: {
-    why: 'A missing or malformed robots.txt creates uncertainty — AI crawlers may skip the domain.',
+    why: 'A missing or malformed robots.txt creates uncertainty , AI crawlers may skip the domain.',
     consequence: 'Ambiguous crawl permissions reduce indexing confidence across all AI systems.',
   },
   title_tag: {
@@ -212,10 +212,10 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
   },
   meta_description: {
     why: 'AI uses the meta description as a summary candidate for answer synthesis.',
-    consequence: 'No description means AI generates its own summary — often less accurate.',
+    consequence: 'No description means AI generates its own summary , often less accurate.',
   },
   h1_heading: {
-    why: 'The H1 is the strongest on-page entity signal after schema — AI aligns topic identity to it.',
+    why: 'The H1 is the strongest on-page entity signal after schema , AI aligns topic identity to it.',
     consequence: 'Missing or mismatched H1 creates entity confusion; AI citation confidence drops.',
   },
   heading_hierarchy: {
@@ -225,10 +225,10 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
   word_count: {
     why: 'AI models prefer pages with sufficient depth to extract confident, citable answers.',
     consequence:
-      'Thin content is treated as low-authority — AI cites deeper competitor pages instead.',
+      'Thin content is treated as low-authority , AI cites deeper competitor pages instead.',
   },
   question_headings: {
-    why: 'Question-format headings directly match AI query patterns — they are extraction targets.',
+    why: 'Question-format headings directly match AI query patterns , they are extraction targets.',
     consequence: 'Without them, AI cannot find a pre-structured answer; citation frequency drops.',
   },
   tldr_block: {
@@ -237,16 +237,16 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
       'AI answer engines strongly prefer pages with a clear definition or summary up top.',
   },
   external_links: {
-    why: 'AI models give higher trust weight to pages that cite sources — it signals research quality.',
+    why: 'AI models give higher trust weight to pages that cite sources , it signals research quality.',
     consequence: 'Pages with zero external citations are treated as low-authority by AI systems.',
   },
   canonical_url: {
     why: 'Canonical URLs prevent AI from fragmenting authority across duplicate pages.',
     consequence:
-      'Without canonical tags, citation authority is split — AI confidence in the domain drops.',
+      'Without canonical tags, citation authority is split , AI confidence in the domain drops.',
   },
   sitemap: {
-    why: 'Sitemaps improve AI crawler coverage — pages not in the sitemap may never be indexed.',
+    why: 'Sitemaps improve AI crawler coverage , pages not in the sitemap may never be indexed.',
     consequence: 'Key pages may be invisible to AI systems that rely on sitemaps for discovery.',
   },
   og_tags: {
@@ -254,22 +254,22 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
     consequence: 'Missing OG tags reduce the quality of AI citations and answer card displays.',
   },
   performance: {
-    why: 'Slow pages increase AI crawler timeout rates — content may not be fully indexed.',
+    why: 'Slow pages increase AI crawler timeout rates , content may not be fully indexed.',
     consequence:
       'High load times correlate with incomplete AI indexing and reduced citation coverage.',
   },
   image_alt_coverage: {
-    why: 'Alt text extends semantic coverage — AI uses it to understand page context more fully.',
+    why: 'Alt text extends semantic coverage , AI uses it to understand page context more fully.',
     consequence: 'Images without alt text represent missed entity signals that AI cannot read.',
   },
   link_diversity: {
     why: "Diverse internal linking signals content authority and helps AI map the site's knowledge graph.",
     consequence:
-      'Poor link diversity leaves topical authority concentrated — AI citation scope is narrow.',
+      'Poor link diversity leaves topical authority concentrated , AI citation scope is narrow.',
   },
   schema_depth: {
     why: 'Deep schema (nested entities, typed properties) lets AI extract precise, attributed facts.',
-    consequence: 'Shallow schema produces vague entity signals — AI citation confidence is low.',
+    consequence: 'Shallow schema produces vague entity signals , AI citation confidence is low.',
   },
 };
 
@@ -309,7 +309,7 @@ function parseImpactPts(raw?: string, priority?: string): number {
 }
 
 function fmtTimestamp(iso?: string): string {
-  if (!iso) return '—';
+  if (!iso) return ',';
   try {
     return new Date(iso).toLocaleString('en-US', {
       month: 'short',
@@ -1304,7 +1304,7 @@ function AIBehaviorSimulation({
 }
 
 // ─── Competitor Citation Theft ─────────────────────────────────────────────────
-// Shows which domains are being cited INSTEAD of the target — for every gap query.
+// Shows which domains are being cited INSTEAD of the target , for every gap query.
 
 function CompetitorCitationTheft({
   gaps,
@@ -1400,7 +1400,7 @@ function BragRow({
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
-            {/* BRAG key identifier — the differentiated trust layer */}
+            {/* BRAG key identifier , the differentiated trust layer */}
             <span className="text-[10px] font-mono text-[#22ff6e]/80 bg-[#22ff6e]/8 border border-[#22ff6e]/20 px-1.5 py-0.5 rounded">
               {finding.brag_id}
             </span>
@@ -1453,7 +1453,7 @@ function BragRow({
                   </span>
                 ))}
               </div>
-              {/* AI citation impact — the differentiated layer */}
+              {/* AI citation impact , the differentiated layer */}
               {finding.evidence_keys
                 .map((k) => AI_CITATION_IMPACT[k])
                 .filter(Boolean)
@@ -1741,7 +1741,7 @@ function PlainSummary({
           variants={summaryItem}
         >
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#22ff6e]/60 mb-3">
-            What To Do First — Highest Impact Actions
+            What To Do First , Highest Impact Actions
           </p>
           <div className="space-y-3">
             {topFixes.map((fix, i) => (
@@ -1831,7 +1831,7 @@ function PlainSummary({
                     className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${val >= 70 ? 'bg-emerald-400' : val >= 40 ? 'bg-amber-400' : 'bg-red-400'}`}
                   />
                   <div>
-                    <span className="text-sm font-semibold text-white/85">{name} — </span>
+                    <span className="text-sm font-semibold text-white/85">{name} , </span>
                     <span className="text-sm text-white/55">{desc}</span>
                   </div>
                 </div>
@@ -1920,7 +1920,7 @@ function CitationDivergenceCard({ divergence }: { divergence: CitationDivergence
           <p className="text-sm font-semibold text-white/80">
             {isOffPageDominant
               ? 'Off-page authority is overriding on-page gaps'
-              : 'Strong structure — build the external footprint next'}
+              : 'Strong structure , build the external footprint next'}
           </p>
         </div>
         <span className={`shrink-0 text-xs font-bold px-2 py-1 rounded-md border ${badgeColor}`}>
@@ -2115,7 +2115,7 @@ export default function ScanResultScreen({
     claude: 0,
   };
 
-  // Hard blockers — prefer BRAG findings flagged as hard blockers, fall back to high-priority recs
+  // Hard blockers , prefer BRAG findings flagged as hard blockers, fall back to high-priority recs
   const bragFindings = result.brag_validation?.findings ?? [];
   const hardBlockers =
     bragFindings.filter((f) => f.is_hard_blocker).length > 0
@@ -2137,7 +2137,7 @@ export default function ScanResultScreen({
   const strategic = result.strategic_breakdown;
   const masterSystem = strategic?.master_system;
 
-  // Issues — sorted: critical → high → medium → low
+  // Issues , sorted: critical → high → medium → low
   const SEV_ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
   const issues = [...(result.evidence_fix_plan?.issues ?? [])].sort(
     (a, b) =>
@@ -2145,7 +2145,7 @@ export default function ScanResultScreen({
       (SEV_ORDER[b.severity as keyof typeof SEV_ORDER] ?? 3)
   );
 
-  // Fixes — sorted by priority
+  // Fixes , sorted by priority
   const fixes = [...(result.recommendations ?? [])].sort((a, b) => {
     const o = { high: 0, medium: 1, low: 2 };
     return (o[a.priority as keyof typeof o] ?? 2) - (o[b.priority as keyof typeof o] ?? 2);
@@ -2259,7 +2259,7 @@ export default function ScanResultScreen({
     ts,
   ]);
 
-  // Export handler — download a clean, professionally-structured JSON report
+  // Export handler , download a clean, professionally-structured JSON report
   // (curated audit fields only; raw URL lists, page HTML, and telemetry omitted).
   const handleExport = () => {
     const report = buildAuditExport(result as unknown as Record<string, unknown>);
@@ -2273,7 +2273,7 @@ export default function ScanResultScreen({
     toast.success('JSON report downloaded');
   };
 
-  // Share handler — generates a PUBLIC report link. Never copies the current
+  // Share handler , generates a PUBLIC report link. Never copies the current
   // app page URL (e.g. /app/scan) as a "share link", and never reports success
   // unless a real public link was produced.
   const handleShare = async () => {
@@ -2281,7 +2281,7 @@ export default function ScanResultScreen({
 
     // A public link requires a persisted audit. Blank/incomplete results have no id.
     if (!resolvedId || !result.url) {
-      toast.error('This report isn’t saved yet — finish a scan before sharing.');
+      toast.error('This report isn’t saved yet , finish a scan before sharing.');
       return;
     }
 
@@ -2336,10 +2336,10 @@ export default function ScanResultScreen({
     const shareScore = Math.round(Number(result.visibility_score || 0));
     let shareHost = String(result.url || '');
     try { shareHost = new URL(result.url || '').hostname.replace(/^www\./, ''); } catch { /* keep raw */ }
-    const shareMessage = `${shareHost} scored ${shareScore}/100 on AiVIS Cite Ledger — AI citation readiness audit.`;
+    const shareMessage = `${shareHost} scored ${shareScore}/100 on AiVIS Cite Ledger , AI citation readiness audit.`;
     const clipboardPayload = `${shareMessage}\n${shareUrl}`;
 
-    // Copy to clipboard directly (no OS share sheet — that opened a dialog users
+    // Copy to clipboard directly (no OS share sheet , that opened a dialog users
     // didn't ask for). The link's own social/crawler preview is server-rendered.
     let ok = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
@@ -2406,7 +2406,7 @@ export default function ScanResultScreen({
     }
 
     setProofCopiedKey(cardKey);
-    toast.success('Proof query copied — paste it into ChatGPT or Perplexity');
+    toast.success('Proof query copied , paste it into ChatGPT or Perplexity');
     setTimeout(() => {
       setProofCopiedKey((current) => (current === cardKey ? null : current));
     }, 1800);
@@ -2495,11 +2495,11 @@ export default function ScanResultScreen({
               <p className="text-sm font-semibold text-[#ffe7c2]">
                 {score === 0
                   ? 'This page returned no extractable evidence'
-                  : 'Partial result — some signals could not be verified'}
+                  : 'Partial result , some signals could not be verified'}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#ffe6c3]/75">
                 {score === 0
-                  ? 'The audit finished, but no citable content could be extracted from this URL. That usually means the page blocked the crawler, served no server-rendered HTML, or returned an error — so the zeros below reflect missing evidence, not a verified score of zero. Re-scan, or confirm the page is publicly reachable.'
+                  ? 'The audit finished, but no citable content could be extracted from this URL. That usually means the page blocked the crawler, served no server-rendered HTML, or returned an error , so the zeros below reflect missing evidence, not a verified score of zero. Re-scan, or confirm the page is publicly reachable.'
                   : 'The pipeline ran in a degraded mode, so some evidence sections are incomplete. The scores shown are based only on the signals that could be verified.'}
               </p>
               {analysisCoverage.missingSections.length > 0 && (
@@ -2711,7 +2711,7 @@ export default function ScanResultScreen({
         </div>
       </div>
 
-      {/* ─── 2. HERO — Score ring + Engine chips ────────────────────────── */}
+      {/* ─── 2. HERO , Score ring + Engine chips ────────────────────────── */}
       <div className="relative isolate overflow-hidden rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] shadow-[0_18px_36px_rgba(0,0,0,0.24)]">
         {/* Decorative gradient-mesh accent (inline SVG, theme-aware to score band) */}
         <svg
@@ -2761,7 +2761,7 @@ export default function ScanResultScreen({
               </p>
               <InfoTooltip
                 icon
-                label="Estimated likelihood each AI engine extracts and cites this page. High ≥ 70 · Fragmented 40–69 · Low < 40. Derived from page structure, schema, and evidence — not live per-engine queries."
+                label="Estimated likelihood each AI engine extracts and cites this page. High ≥ 70 · Fragmented 40–69 · Low < 40. Derived from page structure, schema, and evidence , not live per-engine queries."
               />
             </div>
             {(Object.entries(engines) as [string, number][]).map(([key, val]) => (
@@ -2770,11 +2770,11 @@ export default function ScanResultScreen({
           </div>
         </div>
 
-        {/* Hard-blocker callouts — directly under grade pill */}
+        {/* Hard-blocker callouts , directly under grade pill */}
         {hardBlockers.length > 0 && (
           <div className="px-5 py-4 border-t border-white/8 bg-red-500/[0.04]">
             <p className="text-[10px] font-bold uppercase tracking-widest text-red-400/70 mb-2">
-              Hard blockers — capping your score
+              Hard blockers , capping your score
             </p>
             <div className="space-y-1.5">
               {hardBlockers.map((b, i) => (
@@ -2825,7 +2825,7 @@ export default function ScanResultScreen({
       {/* ─── TECHNICAL SECTIONS (shown only in technical mode) ───────── */}
       {viewMode === 'technical' && (
         <>
-          {/* Citation divergence — always shown at top of technical view when non-aligned */}
+          {/* Citation divergence , always shown at top of technical view when non-aligned */}
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />
           )}
@@ -3261,7 +3261,7 @@ export default function ScanResultScreen({
               </summary>
               <div className="mt-3 space-y-2">
                 <p className="text-[11px] text-white/45 font-mono leading-relaxed">
-                  Every audit produces one deterministic score — same page state, same result every
+                  Every audit produces one deterministic score , same page state, same result every
                   time. Seven evidence-backed dimensions are each tested independently and weighted
                   by their impact on AI citation probability.
                 </p>
@@ -3277,7 +3277,7 @@ export default function ScanResultScreen({
                   ))}
                 </div>
                 <p className="text-[10px] text-white/25 font-mono mt-1">
-                  A score below 53 with zero schema coverage is automatically capped — schema is a
+                  A score below 53 with zero schema coverage is automatically capped , schema is a
                   prerequisite for AI citation.
                 </p>
               </div>
@@ -3288,7 +3288,7 @@ export default function ScanResultScreen({
           {issues.length > 0 && (
             <Section
               icon={AlertTriangle}
-              title="Issues — Severity Triage"
+              title="Issues , Severity Triage"
               access={{ requiredTier: 'alignment', unlocked: canSeeIssues }}
               badge={`${issues.length} issues`}
             >
@@ -3352,7 +3352,7 @@ export default function ScanResultScreen({
           {bragFindings.length > 0 && (
             <Section
               icon={Shield}
-              title="BRAG Evidence — Verified Findings"
+              title="BRAG Evidence , Verified Findings"
               access={{ requiredTier: 'alignment', unlocked: canSeeBrag }}
               badge={`${bragFindings.length} findings · ${result.brag_validation?.root_hash ? 'chain verified' : 'unverified'}`}
             >
@@ -3640,7 +3640,7 @@ export default function ScanResultScreen({
             JSON
           </button>
 
-          {/* Evidence Graph — every entity resolves to its cite receipt */}
+          {/* Evidence Graph , every entity resolves to its cite receipt */}
           {(auditId || result.audit_id) && (
             <Link
               to={`/app/graph/${encodeURIComponent(String(auditId || result.audit_id))}`}
@@ -3652,7 +3652,7 @@ export default function ScanResultScreen({
             </Link>
           )}
 
-          {/* Upgrade CTA — shown when below alignment */}
+          {/* Upgrade CTA , shown when below alignment */}
           {!atLeast(tier, 'alignment') && (
             <MotionLink
               to="/pricing"
@@ -3677,7 +3677,7 @@ export default function ScanResultScreen({
           )}
         </div>
 
-        {/* Registry learning — what prior scans of this domain already taught the
+        {/* Registry learning , what prior scans of this domain already taught the
             platform. Additive context, bound to prior scans; never changes score. */}
         {result.learned_priors && result.learned_priors.prior_scans > 0 &&
           (result.learned_priors.authorities.length > 0 ||
@@ -3711,7 +3711,7 @@ export default function ScanResultScreen({
               {result.learned_priors.fix_patterns.length > 0 && (
                 <p className="mt-2.5 text-[11px] text-white/45">
                   {result.learned_priors.fix_patterns.length} proven fix pattern
-                  {result.learned_priors.fix_patterns.length === 1 ? '' : 's'} available — the fix engine
+                  {result.learned_priors.fix_patterns.length === 1 ? '' : 's'} available , the fix engine
                   reuses high-success remediations instead of regenerating from scratch.
                 </p>
               )}

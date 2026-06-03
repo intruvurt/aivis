@@ -1,5 +1,5 @@
 /**
- * AUDIT OUTPUT TYPES — Shared Contract for Enterprise Audit Engine
+ * AUDIT OUTPUT TYPES , Shared Contract for Enterprise Audit Engine
  *
  * These types define the output format for the hardened audit system.
  * Used across server (audit generation) and client (display/export).

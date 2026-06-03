@@ -4,7 +4,7 @@
  * GET /api/heatmap?url=<url>
  *
  * Returns HeatmapSurface derived strictly from citation_results + citation_tests.
- * Auth required. No client-side aggregation — all computation is server-side.
+ * Auth required. No client-side aggregation , all computation is server-side.
  */
 
 import { Router } from 'express';

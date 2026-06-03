@@ -312,7 +312,7 @@ export default function ProfilePage() {
                 <p className="text-lg font-bold">
                   {typeof limits.competitors === 'number' && limits.competitors > 0
                     ? limits.competitors
-                    : limits.competitors === 0 ? '—' : '∞'}
+                    : limits.competitors === 0 ? ',' : '∞'}
                 </p>
                 <p className="text-[10px] uppercase tracking-wide text-white/50">Competitors</p>
               </div>
@@ -345,7 +345,7 @@ export default function ProfilePage() {
             </div>
             {tierKey === 'scorefix' || tierKey === 'agency' ? (
               <p className={`mt-4 text-xs font-medium ${tc.text} opacity-70`}>
-                Max tier — full pipeline active
+                Max tier , full pipeline active
               </p>
             ) : tierKey === 'signal' ? (
               <Link

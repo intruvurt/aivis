@@ -593,7 +593,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.4 }}
     >
-      {/* Escape — back to dashboard */}
+      {/* Escape , back to dashboard */}
       {showBack && (
         <div className="absolute top-4 right-5 z-10">
           <Link
@@ -632,7 +632,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
             AI Visibility Audit
           </div>
           <p className="text-[11px] text-white/45 font-mono">
-            See if AI answer engines cite you — and exactly why they don&apos;t
+            See if AI answer engines cite you , and exactly why they don&apos;t
           </p>
         </div>
 
@@ -730,7 +730,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
 
         {/* Score hint */}
         <p className="text-[10px] font-mono text-white/30 text-center">
-          schema · content · trust · citations — seven weighted dimensions · scored out of 100
+          schema · content · trust · citations , seven weighted dimensions · scored out of 100
         </p>
       </div>
     </motion.div>
@@ -1015,7 +1015,7 @@ function CognitionOverlay({
     const data = buildCognitionData(result);
     setCognData(data);
 
-    // Load deterministic engine — builds all snapshots O(n)
+    // Load deterministic engine , builds all snapshots O(n)
     replayEngine.load(data);
 
     const { commitNodes, diffs } = buildReplayData(data);
@@ -1790,7 +1790,7 @@ function CognitionOverlay({
               >
                 {readinessSnapshot.citationCoverage != null
                   ? `${Math.round(readinessSnapshot.citationCoverage)}`
-                  : '—'}
+                  : ','}
               </div>
             </div>
             <div className="rounded border border-white/10 bg-white/[0.03] px-2 py-1">
@@ -1800,7 +1800,7 @@ function CognitionOverlay({
               >
                 {readinessSnapshot.entityClarity != null
                   ? `${Math.round(readinessSnapshot.entityClarity)}`
-                  : '—'}
+                  : ','}
               </div>
             </div>
             <div className="rounded border border-white/10 bg-white/[0.03] px-2 py-1">
@@ -1810,7 +1810,7 @@ function CognitionOverlay({
               >
                 {readinessSnapshot.authorityAlign != null
                   ? `${Math.round(readinessSnapshot.authorityAlign)}`
-                  : '—'}
+                  : ','}
               </div>
             </div>
           </div>
@@ -1986,7 +1986,7 @@ function CognitionOverlay({
             </button>
           </>
         }
-        // Hide timeline during scan — scrubbing is for post-scan replay
+        // Hide timeline during scan , scrubbing is for post-scan replay
         hideTimeline={scanning && !result}
         // Stage-primary desktop layout
         stageMode
@@ -2036,13 +2036,13 @@ export interface AnalyzeCognitionViewProps {
   step: string;
   /** Animated progress percent from SSE stream */
   progressPercent?: number;
-  /** AnalysisResponse — undefined/null until scan completes */
+  /** AnalysisResponse , undefined/null until scan completes */
   result: AnalysisResponse | null;
   /** Error message if scan failed */
   error: string | null;
   /** Called when user submits a URL in the idle input */
   onSubmit: (input: { kind: 'url'; url: string } | { kind: 'upload'; files: File[] }) => void;
-  /** Called when the user clicks "new scan" — parent should clear its result state */
+  /** Called when the user clicks "new scan" , parent should clear its result state */
   onReset?: () => void;
   /** Optional replay exit action (e.g. switch back to results tab) */
   onExitReplay?: () => void;

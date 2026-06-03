@@ -12,7 +12,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       "AI models assign authority to entities, not domains. This guide explains how trust is built inside AI systems and which signals change it.",
     gapStatement:
       "Domain authority is a search metric. AI authority is an entity metric. They measure different things and require different fixes.",
-    hook: "A Moz Domain Authority of 80 does not guarantee AI citation. An unknown brand with three precise, well-structured entity anchors can outperform a legacy domain in AI answer engines. This guide explains how AI models build entity trust — and how to engineer it deliberately.",
+    hook: "A Moz Domain Authority of 80 does not guarantee AI citation. An unknown brand with three precise, well-structured entity anchors can outperform a legacy domain in AI answer engines. This guide explains how AI models build entity trust , and how to engineer it deliberately.",
     evidenceGaps: [
       {
         aiState: "AI knows your domain exists but cannot categorise your brand accurately",
@@ -20,7 +20,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         fix: "Establish entity anchors: Wikidata entry, Wikipedia notable mention, and explicit Organization JSON-LD with detailed description",
       },
       {
-        aiState: "AI treats your brand as low-confidence — uses hedging language in answers",
+        aiState: "AI treats your brand as low-confidence , uses hedging language in answers",
         correctState: "AI cites your brand with direct attribution and no hedging",
         fix: "Increase cross-source citation density: press mentions, case studies on third-party sites, professional directory listings",
       },
@@ -38,7 +38,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         heading: "How AI Models Represent Entities Internally",
         content: [
           "During training and retrieval, AI models build entity representations from co-occurrence patterns: sources that consistently describe your brand using similar attributes cluster together into an internal entity model.",
-          "If sources describe your brand inconsistently — different product categories, varying feature lists, conflicting founding dates — the model's internal entity representation is fragmented. Fragmented entities get hedged citations or are omitted.",
+          "If sources describe your brand inconsistently , different product categories, varying feature lists, conflicting founding dates , the model's internal entity representation is fragmented. Fragmented entities get hedged citations or are omitted.",
           "The practical implication: audit every major source where your brand is described (press, directories, partner sites, analyst reports) and standardise the entity description. Consistency across sources is the highest-leverage authority signal.",
         ],
       },
@@ -48,7 +48,7 @@ export const authoritySignalsPages: EvidencePage[] = [
           "Step 1: Establish your canonical entity description. Write a 2–3 sentence brand description using entity-precise language: category, capability, differentiation, founding context. This is your entity seed.",
           "Step 2: Deploy it consistently. Your website Organization JSON-LD, LinkedIn About section, Crunchbase description, and press kit should all use this seed description, not variations.",
           "Step 3: Seek third-party coverage using this description. When you brief journalists, analysts, or partners, use the canonical description. This increases co-occurrence frequency of consistent attributes.",
-          "Step 4: Create entity anchors in open knowledge bases. A Wikidata entry requires no notability threshold. Wikipedia requires demonstrated notability — pursue this once press coverage exists.",
+          "Step 4: Create entity anchors in open knowledge bases. A Wikidata entry requires no notability threshold. Wikipedia requires demonstrated notability , pursue this once press coverage exists.",
         ],
       },
     ],
@@ -56,7 +56,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       {
         question: "What is an entity anchor for AI visibility?",
         answer:
-          "An entity anchor is a presence in an authoritative open knowledge source — Wikipedia, Wikidata, or a major industry registry — that AI models use to ground their understanding of your brand entity.",
+          "An entity anchor is a presence in an authoritative open knowledge source , Wikipedia, Wikidata, or a major industry registry , that AI models use to ground their understanding of your brand entity.",
       },
       {
         question: "How does inconsistent brand description hurt AI authority?",
@@ -92,10 +92,10 @@ export const authoritySignalsPages: EvidencePage[] = [
     title: "Domain Authority vs. AI Trust: What Actually Drives Citations",
     metaTitle: "Domain Authority vs AI Entity Trust | AiVIS Cite Ledger",
     metaDescription:
-      "Domain authority measures backlink graphs. AI trust measures entity precision. This guide explains which metric matters for AI citations — and which does not.",
+      "Domain authority measures backlink graphs. AI trust measures entity precision. This guide explains which metric matters for AI citations , and which does not.",
     gapStatement:
       "High-DA brands are surprised by poor AI citation. Low-DA newcomers earn strong citations. The metric that explains this is entity trust, not domain authority.",
-    hook: "Marketers have spent a decade building domain authority. AI answer engines do not use it as a citation signal. This guide explains why entity trust is the metric that determines whether AI includes you — and how to measure the difference.",
+    hook: "Marketers have spent a decade building domain authority. AI answer engines do not use it as a citation signal. This guide explains why entity trust is the metric that determines whether AI includes you , and how to measure the difference.",
     evidenceGaps: [
       {
         aiState: "High-DA site receives hedged or absent AI citations",
@@ -109,7 +109,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         content: [
           "Domain Authority (Moz) and Domain Rating (Ahrefs) measure the quantity and quality of backlinks pointing to a domain. These metrics correlate with search engine ranking probability because search algorithms weight backlink signals.",
           "AI answer engines do not query a backlink graph at inference time. They use training data co-occurrences, retrieval augmentation over indexed sources, and structured entity signals. Backlink count is not a direct input to any of these.",
-          "The correlation that confuses practitioners: high-DA sites often have more press coverage, more consistent brand descriptions across the web, and more entity anchor sources. These factors do drive AI citation — but they are the cause of high DA, not DA itself.",
+          "The correlation that confuses practitioners: high-DA sites often have more press coverage, more consistent brand descriptions across the web, and more entity anchor sources. These factors do drive AI citation , but they are the cause of high DA, not DA itself.",
         ],
       },
       {
@@ -125,7 +125,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         content: [
           "DA-thinking asks: 'How do I get more backlinks?' Entity-thinking asks: 'How do I make AI models represent my brand more accurately?'",
           "Practical shift: instead of guest posting for backlinks, pursue press coverage that includes your canonical entity description. Instead of building link velocity, build entity anchor density.",
-          "Both DA and entity trust matter — but for different channels. DA for search. Entity trust for AI. Most visibility strategies in 2024–2025 are over-indexed on DA and under-indexed on entity trust.",
+          "Both DA and entity trust matter , but for different channels. DA for search. Entity trust for AI. Most visibility strategies in 2024–2025 are over-indexed on DA and under-indexed on entity trust.",
         ],
       },
     ],
@@ -138,7 +138,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       {
         question: "Should I stop building backlinks and focus on entity trust?",
         answer:
-          "No — build both in parallel. Backlinks serve search visibility. Entity trust serves AI citation. Both channels matter for total digital visibility.",
+          "No , build both in parallel. Backlinks serve search visibility. Entity trust serves AI citation. Both channels matter for total digital visibility.",
       },
     ],
     internalLinks: [
@@ -188,7 +188,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         content: [
           "Run the same five questions across ChatGPT, Claude, Perplexity, and Gemini: 'What is [brand]?', 'What does [brand] do?', 'Who are [brand]'s customers?', 'What makes [brand] different from [competitor]?', 'When was [brand] founded?'",
           "Document every response verbatim. Create a comparison table: question → what AI said → what is accurate → deviation type. Deviations fall into: omission (capability not mentioned), commission (fabricated attribute), confusion (competitor attribute assigned), and drift (outdated fact).",
-          "Prioritise fixing commissions and confusions first — these actively harm trust. Omissions are lower priority unless the omitted capability is your primary value proposition.",
+          "Prioritise fixing commissions and confusions first , these actively harm trust. Omissions are lower priority unless the omitted capability is your primary value proposition.",
         ],
       },
       {
@@ -237,7 +237,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       "Not all social proof is an AI signal. Reviews, case studies, and press mentions have different citation weights. This guide shows which formats AI engines extract.",
     gapStatement:
       "Most social proof is designed for human persuasion. AI citation requires machine-readable social proof in formats that structured extraction can process.",
-    hook: "Testimonials on a landing page rarely influence AI citation. A structured case study with named entities, verifiable outcomes, and Review schema influences AI citation directly. Social proof is a citation signal — but only when structured correctly.",
+    hook: "Testimonials on a landing page rarely influence AI citation. A structured case study with named entities, verifiable outcomes, and Review schema influences AI citation directly. Social proof is a citation signal , but only when structured correctly.",
     evidenceGaps: [
       {
         aiState: "AI describes your brand without mentioning customer use cases or industries",
@@ -290,7 +290,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       {
         question: "Can anonymised case studies still be cited by AI?",
         answer:
-          "Rarely. AI citation requires named entity attribution. 'A leading SaaS company' is too ambiguous. Get explicit permission to name customers — even first-name-plus-title attribution is significantly more extractable than anonymous.",
+          "Rarely. AI citation requires named entity attribution. 'A leading SaaS company' is too ambiguous. Get explicit permission to name customers , even first-name-plus-title attribution is significantly more extractable than anonymous.",
       },
     ],
     internalLinks: [
@@ -312,8 +312,8 @@ export const authoritySignalsPages: EvidencePage[] = [
     metaDescription:
       "Entity drift happens when AI models have accurate information about an older version of your brand. This guide diagnoses and fixes temporal entity gaps.",
     gapStatement:
-      "Entity drift is not a hallucination — it is accurate information about who you used to be. The fix is evidence displacement, not correction.",
-    hook: "After a rebrand, pivot, acquisition, or product launch, AI models frequently continue describing the pre-change version of your entity. This is entity drift — and unlike hallucinations, the AI is not wrong about history. The fix is creating enough new evidence to displace the old state as the dominant reference.",
+      "Entity drift is not a hallucination , it is accurate information about who you used to be. The fix is evidence displacement, not correction.",
+    hook: "After a rebrand, pivot, acquisition, or product launch, AI models frequently continue describing the pre-change version of your entity. This is entity drift , and unlike hallucinations, the AI is not wrong about history. The fix is creating enough new evidence to displace the old state as the dominant reference.",
     evidenceGaps: [
       {
         aiState: "AI describes your brand using product names that were retired or renamed",
@@ -330,7 +330,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       {
         heading: "Understanding Temporal Entity State",
         content: [
-          "AI models have training cutoffs. Even with retrieval augmentation, older content can dominate if it has higher citation density than newer content. Your rebrand may be five months old — but if the pre-rebrand state was cited for five years, it still dominates.",
+          "AI models have training cutoffs. Even with retrieval augmentation, older content can dominate if it has higher citation density than newer content. Your rebrand may be five months old , but if the pre-rebrand state was cited for five years, it still dominates.",
           "Entity drift is not a model error. The model is accurately representing the historical dominant state of your entity. The fix is evidence displacement: creating enough new, authoritative, structured evidence to make the current state statistically dominant.",
           "Time required for displacement depends on the gap between old evidence density and new. A minor product rename may resolve in weeks. A full brand pivot in a competitive category may take 6–18 months of sustained evidence creation.",
         ],
@@ -338,7 +338,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       {
         heading: "Diagnosing Your Drift Severity",
         content: [
-          "Drift severity is the proportion of AI responses that reference the outdated state. If 4 of 5 AI systems describe the old positioning, severity is high. If 1 of 5, severity is low — and normal retrieval refresh may resolve it without intervention.",
+          "Drift severity is the proportion of AI responses that reference the outdated state. If 4 of 5 AI systems describe the old positioning, severity is high. If 1 of 5, severity is low , and normal retrieval refresh may resolve it without intervention.",
           "Document the oldest and newest dated references to your brand that AI models seem to be drawing from. Ask AI systems: 'When did [brand] change its focus to [current category]?' The answer reveals the model's temporal state.",
           "High drift severity requires active evidence displacement. Low drift severity may require only: adding dateModified to all key pages, updating Organization JSON-LD description, and waiting for retrieval refresh.",
         ],
@@ -347,7 +347,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         heading: "Evidence Displacement Strategy",
         content: [
           "Create a 'state change anchor': a dedicated page (About, Our Story, Changelog) explicitly describing the transition from old to new state, with datePublished and dateModified schema. This gives AI models a structured reference for the transition event.",
-          "Increase new-state content density: publish new posts, case studies, and product pages under the new positioning. Volume matters for displacement — thin new content cannot displace dense old content.",
+          "Increase new-state content density: publish new posts, case studies, and product pages under the new positioning. Volume matters for displacement , thin new content cannot displace dense old content.",
           "Pursue third-party coverage of the new state. Press coverage is the highest-weight evidence for entity state change. One article from a credible outlet describing your new positioning can outweigh dozens of outdated blog posts.",
         ],
       },
@@ -356,7 +356,7 @@ export const authoritySignalsPages: EvidencePage[] = [
       {
         question: "How long does it take for AI models to update my brand description after a change?",
         answer:
-          "Variable. Some AI retrieval indexes refresh weekly. Model training cutoffs mean full re-training happens less frequently — sometimes annually. Retrieval-augmented systems update faster. Expect 30–180 days for meaningful displacement.",
+          "Variable. Some AI retrieval indexes refresh weekly. Model training cutoffs mean full re-training happens less frequently , sometimes annually. Retrieval-augmented systems update faster. Expect 30–180 days for meaningful displacement.",
       },
       {
         question: "Should I delete old content that AI is citing incorrectly?",

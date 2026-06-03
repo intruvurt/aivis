@@ -24,7 +24,7 @@ export async function loadCanonicalScoreCiteRows(
   );
 
   if (rows.length === 0) {
-    throw new Error(`[scoringWorker] No cite ledger rows for scan ${scanId} — cannot create score snapshot`);
+    throw new Error(`[scoringWorker] No cite ledger rows for scan ${scanId} , cannot create score snapshot`);
   }
 
   return rows;

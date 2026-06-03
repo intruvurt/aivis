@@ -1,5 +1,5 @@
 """
-citation_readiness_worker.py — AiVIS Cite Ledger Python Worker: Citation Readiness Analysis
+citation_readiness_worker.py , AiVIS Cite Ledger Python Worker: Citation Readiness Analysis
 
 Subscribes to Redis Stream SCAN_DONE events.
 Performs deep citation readiness analysis on page HTML:
@@ -14,7 +14,7 @@ Emits CITATION_READINESS_SCORED event back to aivis_stream.
 
 Security:
   - URL validated via urllib.parse + ipaddress module (SSRF prevention)
-  - No API keys embedded in code — all from environment
+  - No API keys embedded in code , all from environment
   - HTML content capped at 200KB for processing
   - Redis consumer group for reliable delivery
 """
@@ -93,7 +93,7 @@ def validate_url(url: str) -> tuple[bool, str]:
             if addr in network:
                 return False, "private_ip"
     except ValueError:
-        pass  # Not a raw IP — need DNS check
+        pass  # Not a raw IP , need DNS check
 
     # DNS resolution check
     try:
@@ -273,7 +273,7 @@ def compute_readiness_score(checks: dict) -> tuple[float, str, list[str]]:
     if checks["ai_extractable"]:
         score += 0.10
     else:
-        gaps.append("Content appears JS-gated — AI crawlers cannot extract text without JS execution")
+        gaps.append("Content appears JS-gated , AI crawlers cannot extract text without JS execution")
 
     # AI access (20% weight)
     all_bots_allowed = all([
@@ -292,7 +292,7 @@ def compute_readiness_score(checks: dict) -> tuple[float, str, list[str]]:
     if checks["llms_txt_allows_ai"]:
         score += 0.05
     elif checks["llms_txt_found"]:
-        gaps.append("llms.txt found but appears to restrict AI access — review directives")
+        gaps.append("llms.txt found but appears to restrict AI access , review directives")
 
     # Content density bonus
     if checks["schema_density"] > 1.0:

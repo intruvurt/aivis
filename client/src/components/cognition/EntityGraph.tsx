@@ -1,5 +1,5 @@
 /**
- * EntityGraph.tsx — Raw WebGL2 force-directed graph renderer.
+ * EntityGraph.tsx , Raw WebGL2 force-directed graph renderer.
  *
  * Architecture:
  *   Physics  → CPU Verlet (O(n²) repulsion + spring edges). Fast to ~2k nodes.
@@ -7,7 +7,7 @@
  *   Tooltip  → Single DOM <div>, positioned from canvas-to-CSS coords on hover.
  *   Lookup   → O(1) edge spring via simMap (avoids per-frame sim.find()).
  *
- * No third-party graph library. The graph engine is ONLY a renderer —
+ * No third-party graph library. The graph engine is ONLY a renderer ,
  * all state is owned by the caller (CognitionOverlay) and the replayStore.
  *
  * Streaming updates: callers swap `nodes`/`edges` props; sync effects
@@ -37,8 +37,8 @@ const NODE_RGB: Record<string, readonly [number, number, number]> = {
   keyword: [0.545, 0.361, 0.973],
   claim: [0.58, 0.635, 0.722],
   // answer-presence phase
-  query: [0.976, 0.788, 0.118], // amber — test query
-  gap: [0.996, 0.388, 0.388], // red   — detected gap
+  query: [0.976, 0.788, 0.118], // amber , test query
+  gap: [0.996, 0.388, 0.388], // red   , detected gap
 };
 const STATUS_RGB: Partial<Record<string, readonly [number, number, number]>> = {
   confirmed: [0.133, 0.773, 0.369],
@@ -136,7 +136,7 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Physics state (mutable refs — never trigger re-renders)
+  // Physics state (mutable refs , never trigger re-renders)
   const simRef = useRef<SimNode[]>([]);
   const simMapRef = useRef(new Map<string, SimNode>());
   const edgesRef = useRef<CognitionEdge[]>([]);
@@ -161,7 +161,7 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
   const nodeSizeBufRef = useRef<WebGLBuffer | null>(null);
   const nodeResLocRef = useRef<WebGLUniformLocation | null>(null);
 
-  // Pre-allocated typed arrays — reused every frame, never reallocated
+  // Pre-allocated typed arrays , reused every frame, never reallocated
   const edgeArr = useRef(new Float32Array(MAX_EDGES * 4));
   const nodePosArr = useRef(new Float32Array(MAX_NODES * 2));
   const nodeColArr = useRef(new Float32Array(MAX_NODES * 3));
@@ -367,7 +367,7 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
     edgeBufRef.current = edgeBuf;
     edgeResLocRef.current = gl.getUniformLocation(edgeProg, 'u_res');
 
-    // Node VAO — 3 separate attribute buffers
+    // Node VAO , 3 separate attribute buffers
     const nodeVao = gl.createVertexArray()!;
     const nPosBuf = gl.createBuffer()!;
     const nColBuf = gl.createBuffer()!;
@@ -441,7 +441,7 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
             sim[j].vy += fy;
           }
         }
-        // Hooke springs — O(1) lookup via simMap
+        // Hooke springs , O(1) lookup via simMap
         const smap = simMapRef.current;
         for (const e of edgs) {
           const s = smap.get(e.source),
@@ -572,7 +572,7 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
       gl.deleteBuffer(nodeSizeBufRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // state via refs only — intentionally no deps
+  }, []); // state via refs only , intentionally no deps
 
   // ── JSX ──────────────────────────────────────────────────────────────────
   return (
@@ -597,7 +597,7 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
         style={{ display: 'block', width: '100%', height: '100%', position: 'relative', zIndex: 1 }}
       />
 
-      {/* Single DOM tooltip — repositioned on hover, never re-mounted */}
+      {/* Single DOM tooltip , repositioned on hover, never re-mounted */}
       {tooltip && (
         <div
           className="pointer-events-none absolute font-mono text-[12px] leading-relaxed z-10"

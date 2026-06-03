@@ -1,4 +1,4 @@
-# AiVIS Reranker Service — pinned for reproducible production builds.
+# AiVIS Reranker Service , pinned for reproducible production builds.
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
 sentence-transformers==3.1.1

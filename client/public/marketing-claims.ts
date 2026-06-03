@@ -22,15 +22,15 @@ export const MARKETING_CLAIMS = {
   // ── Core identity ────────────────────────────────────────────────────────
   methodology:
     `${BRAG_ACRONYM} (${BRAG_EXPANSION}): every score traces to a scraped evidence ID. ` +
-    `Deterministic semantic telemetry means results are exact — not sampled, not approximated.`,
+    `Deterministic semantic telemetry means results are exact , not sampled, not approximated.`,
 
   bragPitch:
     `${BRAG_ACRONYM} is the audit layer under everything. Retrieved sources, alignment checks, ` +
-    `interpretation verification, and a three-model critique loop — before any result or recommendation ships.`,
+    `interpretation verification, and a three-model critique loop , before any result or recommendation ships.`,
 
   differentiator:
     `Other platforms tell you if your brand appeared. AIVIS tells you how the model is reading ` +
-    `your entity — then opens the PR to fix it.`,
+    `your entity , then opens the PR to fix it.`,
 
   // ── Model allocation ─────────────────────────────────────────────────────
   modelAllocation:
@@ -50,7 +50,7 @@ export const MARKETING_CLAIMS = {
     `with interpretation verification, act via automated fix PRs, and prove it with the Cite Ledger.`,
 
   compareRole:
-    `Compare is a citation positioning snapshot — where your entity is cited relative to category ` +
+    `Compare is a citation positioning snapshot , where your entity is cited relative to category ` +
     `peers across AI engines, grounded in Cite Ledger history, not a point-in-time guess.`,
 
   methodologyRole:
@@ -64,15 +64,15 @@ export const MARKETING_CLAIMS = {
   // ── Four-pillar feature claims ───────────────────────────────────────────
   semanticTelemetry:
     `Deterministic semantic telemetry means AIVIS doesn't sample or approximate. Every measurement ` +
-    `is exact — resolved against the engine's actual interpretation of your entity at query time.`,
+    `is exact , resolved against the engine's actual interpretation of your entity at query time.`,
 
   interpretationVerification:
     `Citation preparation without verification is half the job. AIVIS confirms the AI engine is ` +
-    `interpreting your prepared content as intended — closing the loop before you publish.`,
+    `interpreting your prepared content as intended , closing the loop before you publish.`,
 
   agentPRs:
     `When a citation gap or structural issue is detected, AIVIS doesn't stop at a recommendation. ` +
-    `An automated agent opens a repo PR with the fix — schema markup, entity disambiguation, structured claim correction.`,
+    `An automated agent opens a repo PR with the fix , schema markup, entity disambiguation, structured claim correction.`,
 
   citeLedger:
     `Cite Ledger is your immutable record of citation events: which engine cited you, which source ` +
@@ -81,11 +81,11 @@ export const MARKETING_CLAIMS = {
   // ── UI tooltips / feature card one-liners ────────────────────────────────
   tooltips: {
     citeLedger:
-      `Immutable citation history. Every engine, every source, every event — timestamped and ${BRAG_ACRONYM}-linked.`,
+      `Immutable citation history. Every engine, every source, every event , timestamped and ${BRAG_ACRONYM}-linked.`,
     semanticTelemetry:
       `Exact, not estimated. How the model is reading your entity right now.`,
     agentPRs:
-      `From gap detected to repo PR opened — no manual handoff required.`,
+      `From gap detected to repo PR opened , no manual handoff required.`,
     interpretationVerification:
       `Prepared for citation. Confirmed as intended. Then published.`,
   },
@@ -103,7 +103,7 @@ export const MARKETING_CLAIMS = {
 
   heroSubhead:
     `Ranking is a Google signal. Citation is an entity trust signal. They are not the same problem. ` +
-    `AIVIS measures how AI engines read your brand — deterministically — prepares your content, ` +
+    `AIVIS measures how AI engines read your brand , deterministically , prepares your content, ` +
     `verifies the model interprets it correctly, and opens the fix PR automatically. ` +
     `Every result logged to Cite Ledger. Every score backed by ${BRAG_ACRONYM}.`,
 } as const;

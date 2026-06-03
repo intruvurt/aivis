@@ -501,7 +501,7 @@ function backgroundWithTimeout<T>(
 ): void {
   const timer = setTimeout(() => {
     console.warn(
-      `[Background] ${label} exceeded ${timeoutMs}ms deadline — abandoned`,
+      `[Background] ${label} exceeded ${timeoutMs}ms deadline , abandoned`,
     );
   }, timeoutMs);
   promise
@@ -941,7 +941,7 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
 //   3. No trailing slash (except root "/")
 //   4. Strips unfilled SearchAction template variable (?url={target_url})
 // Runs BEFORE CORS so redirect responses still carry correct CORS headers.
-// Skips /api/*, /.well-known/*, /assets/* — no canonicalization for those.
+// Skips /api/*, /.well-known/*, /assets/* , no canonicalization for those.
 app.use((req: Request, res: Response, next: NextFunction) => {
   const p = req.path;
   // Skip API, internal, and static asset paths
@@ -2013,7 +2013,7 @@ function renderPublicAuditHtml(args: {
       {
         "@type": "Question",
         "name": "How can I improve my visibility score quickly?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Add Organization and FAQ JSON-LD, ensure pages have H1 and canonical links, expose evidence with clear anchor text, and add a public sitemap—these quick fixes typically move the needle fast." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Add Organization and FAQ JSON-LD, ensure pages have H1 and canonical links, expose evidence with clear anchor text, and add a public sitemap,these quick fixes typically move the needle fast." }
       },
       {
         "@type": "Question",
@@ -2075,7 +2075,7 @@ function renderPublicAuditHtml(args: {
       .map(
         (it, idx) =>
           `<li id="evidence-${escapeHtmlInline(it.id)}">` +
-          `<strong>${escapeHtmlInline(it.title)}</strong> — ${escapeHtmlInline(it.status)}. ` +
+          `<strong>${escapeHtmlInline(it.title)}</strong> , ${escapeHtmlInline(it.status)}. ` +
           `<a href="/evidence/${encodeURIComponent(String(it.id))}">View ledger entry</a>` +
           `</li>`,
       )
@@ -2903,7 +2903,7 @@ if (IS_PRODUCTION) {
   });
 }
 
-// Response compression (gzip/brotli) — skip for SSE streams (event-stream) and webhooks
+// Response compression (gzip/brotli) , skip for SSE streams (event-stream) and webhooks
 app.use(
   compression({
     filter: (req, res) => {
@@ -2998,7 +2998,7 @@ app.use(
 );
 app.use('/api/traces', traceRoutes);
 app.get("/api/pricing", getPricingInfo);
-// Agent pricing table — publicly accessible, machine-readable pricing for AI agents
+// Agent pricing table , publicly accessible, machine-readable pricing for AI agents
 // Agents read this before initiating a session to pre-compute credit costs per action
 app.get("/api/agent/pricing", (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=3600");
@@ -3025,7 +3025,7 @@ app.get("/api/agent/pricing", (_req, res) => {
 });
 app.use("/api/graph", graphRoutes);
 
-// RSS 2.0 feed — publicly accessible (no auth required)
+// RSS 2.0 feed , publicly accessible (no auth required)
 // Consumed by LLM ingestion surfaces and search engine crawlers
 app.get("/api/feed.xml", async (req, res) => {
   try {
@@ -4518,7 +4518,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
     // ── Consecutive-day streak (independent 30-day window, range-agnostic) ─
     // Uses a dedicated query so the range filter on `audits` never truncates it.
     // Grace period: if the user hasn't scanned yet today, the streak is still
-    // alive — we start counting from yesterday instead of today.
+    // alive , we start counting from yesterday instead of today.
     let streakDays = 0;
     {
       const streakResult = await pool.query(
@@ -6130,7 +6130,7 @@ app.get(
   },
 );
 
-// ── Public live findings — anonymised aggregate patterns from audit DB ──────
+// ── Public live findings , anonymised aggregate patterns from audit DB ──────
 app.get(
   "/api/public/insights",
   ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
@@ -11909,7 +11909,7 @@ app.get(
               return;
             }
           }
-        } catch { /* Redis unavailable — fall through to 404 */ }
+        } catch { /* Redis unavailable , fall through to 404 */ }
       }
       return res.status(404).json({
         error: "Audit progress stream not found",
@@ -14287,7 +14287,7 @@ app.get(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Public audit by UUID — unauthenticated, used by share links (/audits/:id)
+// Public audit by UUID , unauthenticated, used by share links (/audits/:id)
 // ─────────────────────────────────────────────────────────────────────────────
 app.get(
   "/api/public/audits/id/:auditId",
@@ -14407,7 +14407,7 @@ app.get(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Preview scan — public, no auth, returns a mini audit result
+// Preview scan , public, no auth, returns a mini audit result
 // ─────────────────────────────────────────────────────────────────────────────
 app.post(
   "/api/analyze/preview",
@@ -14467,7 +14467,7 @@ app.post(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Streaming scan — public, no auth, Server-Sent Events
+// Streaming scan , public, no auth, Server-Sent Events
 // GET /api/analyze/stream?url=<encoded-url>
 // ─────────────────────────────────────────────────────────────────────────────
 app.get(
@@ -14690,7 +14690,7 @@ app.get(
       emitEnriched(event);
     };
 
-    // Keep-alive heartbeat — prevents Cloudflare/Railway proxy from closing
+    // Keep-alive heartbeat , prevents Cloudflare/Railway proxy from closing
     // idle SSE connections before runScan emits its terminal event.
     const heartbeat = setInterval(() => {
       if (streamClosed) return;
@@ -14929,7 +14929,7 @@ app.post(
       await bindTimelineOwner(requestId, ownerUserId).catch(() => undefined);
       res.setHeader("X-Audit-Request-Id", requestId);
 
-      // Deterministic ledger context — serialises all writes for this trace.
+      // Deterministic ledger context , serialises all writes for this trace.
       // requestId is the trace_id; all writes are fire-and-forget after res.json().
       const ledger = createAnalysisLedgerContext(requestId);
       const citationGuideReferenceIds = getCitationGuideReferenceIds();
@@ -14985,7 +14985,7 @@ app.post(
       const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";
 
       if (noLocalAuditWorker) {
-        console.error("[analyze] Worker pool unavailable — rejecting request", {
+        console.error("[analyze] Worker pool unavailable , rejecting request", {
           request_id: requestId,
           requested_mode: requestedAnalyzeMode,
           worker_role: workerStatus.role,
@@ -15506,10 +15506,10 @@ app.post(
 
       // ── Evidence-first guardrail ──
       // If evidence extraction yielded zero "present" items, no scoring can be
-      // evidence-derived. Return score 0 immediately — no exceptions.
+      // evidence-derived. Return score 0 immediately , no exceptions.
       const presentEvidence = evidenceLedger.items.filter(i => i.status === 'present');
       if (presentEvidence.length === 0) {
-        console.warn(`[${requestId}] Evidence-first guardrail: 0 present evidence items — returning score 0`);
+        console.warn(`[${requestId}] Evidence-first guardrail: 0 present evidence items , returning score 0`);
         pipelineStages.push({
           stage: 'ai_analysis', status: 'skipped', note: 'No evidence to score',
         });
@@ -15571,7 +15571,7 @@ app.post(
         const ai1 = isscorefixTier ? SCOREFIX_AI1 : SIGNAL_AI1;
         // Include paid-tier fallbacks so a primary model timeout does not skip
         // straight to deterministic.  AI2/AI3 (triple-check critique stages)
-        // are NOT suitable fallbacks for AI1 — they use different prompts.
+        // are NOT suitable fallbacks for AI1 , they use different prompts.
         const ai1Fallbacks = PROVIDERS.filter((p) => p.model !== ai1.model);
         providers = [ai1, ...ai1Fallbacks, ...getPaidNonOpenRouterFallbacks()];
       } else if (isFree) {
@@ -15603,7 +15603,7 @@ app.post(
         usePythonPayload: boolean;
       } = { ocrData: null, crossCheck: null, usePythonPayload: false };
 
-      // Default body snippet — recomputed after OCR validation if Python fallback activates
+      // Default body snippet , recomputed after OCR validation if Python fallback activates
       let bodySnippet: string = (sd.body || "").substring(0, 2000);
       let ocrFallbackApplied = false;
 
@@ -16518,7 +16518,7 @@ app.post(
           .map((img) => img.ocrText)
           .join("\n\n")
           .substring(0, 3000);
-        bodySnippet = `${(sd.body || "").substring(0, 1200)}\n\n[OCR-EXTRACTED IMAGE CONTENT — validated by Python cross-check at ${ocrValidationResult.crossCheck?.evidence_quality ?? 0}% quality]:\n${ocrTextBlock}`;
+        bodySnippet = `${(sd.body || "").substring(0, 1200)}\n\n[OCR-EXTRACTED IMAGE CONTENT , validated by Python cross-check at ${ocrValidationResult.crossCheck?.evidence_quality ?? 0}% quality]:\n${ocrTextBlock}`;
         ocrFallbackApplied = true;
         evidenceManifest["ev_body"] = bodySnippet.substring(0, 500);
         console.log(
@@ -17464,7 +17464,7 @@ For each recommendation:
         typeof tripleCheckResult.ai2_adjustment === "number"
       ) {
         // AI2 peer critique can only LOWER the evidence-anchored score, never inflate it.
-        // The LLM must not generate the score — it may only identify missing evidence that
+        // The LLM must not generate the score , it may only identify missing evidence that
         // warrants a penalty. Positive nudges are forbidden per the no-sycophancy invariant.
         const boundedAi2Adjustment = Math.max(
           -8,
@@ -17484,7 +17484,7 @@ For each recommendation:
 
       // Guardrail: AI models may only reduce the evidence-anchored score, never inflate it.
       // The evidence-anchored score is the ceiling. AI2/AI3 can only detect missing evidence
-      // that lowers the score — never apply optimism or positive overrides.
+      // that lowers the score , never apply optimism or positive overrides.
       if (tripleCheckResult.enabled && isTripleCheck) {
         const minAllowed = clampScore(evidenceAnchoredScore - 8);
         const maxAllowed = evidenceAnchoredScore; // AI cannot inflate beyond evidence-derived score
@@ -17903,7 +17903,7 @@ For each recommendation:
         });
       }
 
-      // ── BRAG Validation Gate — single source of truth for scoring ──
+      // ── BRAG Validation Gate , single source of truth for scoring ──
       // Every finding (rule engine + AI recommendations) must pass through
       // the BRAG gate to earn a BRAG ID. Only BRAG-validated findings surface
       // to the user. Score is derived purely from validated findings:
@@ -17932,7 +17932,7 @@ For each recommendation:
           },
         });
 
-        // BRAG-derived score IS the final visibility score — evidence is the single source of truth.
+        // BRAG-derived score IS the final visibility score , evidence is the single source of truth.
         // The AI-derived score (evidenceAnchoredScore) is kept for diagnostics only.
         if (bragValidation) {
           finalVisibilityScore = Math.round(bragValidation.derived_score);
@@ -17941,7 +17941,7 @@ For each recommendation:
           // The rule engine is more conservative and must win when it asserts a hard cap.
           if (ruleSnapshot.scoreCap !== null && finalVisibilityScore > ruleSnapshot.scoreCap) {
             console.warn(
-              `[${requestId}] BRAG score (${finalVisibilityScore}) exceeds rule engine hard cap (${ruleSnapshot.scoreCap}) — clamping`,
+              `[${requestId}] BRAG score (${finalVisibilityScore}) exceeds rule engine hard cap (${ruleSnapshot.scoreCap}) , clamping`,
             );
             finalVisibilityScore = ruleSnapshot.scoreCap;
           }
@@ -18435,7 +18435,7 @@ For each recommendation:
               /* non-fatal */
             }
 
-            // Find shared signals — use word-boundary matching and exclude own brand
+            // Find shared signals , use word-boundary matching and exclude own brand
             const analyzedKeywordsLower = topicalKeywords.map((k) =>
               k.toLowerCase(),
             );
@@ -18448,7 +18448,7 @@ For each recommendation:
             const sharedBrands = brandEntities.filter((b) => {
               if (!b || typeof b !== "string") return false;
               const bLow = b.toLowerCase();
-              // Skip the user's own brand name — not a competitor signal
+              // Skip the user's own brand name , not a competitor signal
               if (
                 userBrandName &&
                 (bLow === userBrandName ||
@@ -19976,7 +19976,7 @@ Return ONLY valid JSON:
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Intelligence Analysis endpoint — modular engine pipeline (Phase 1)
+// Intelligence Analysis endpoint , modular engine pipeline (Phase 1)
 // Runs Citation + Trust + Entity engines concurrently, writes AuditEvidenceEntry
 // rows to citation_ledger (truth contract), then assembles response.
 // Observer/Starter fall back to legacy /api/analyze (scored by brag gate).
@@ -20360,7 +20360,7 @@ app.post("/api/admin/indexnow/submit", adminLimiter, async (req, res) => {
   }
 });
 
-// ─── Admin: Audit paid-tier users (Signal/Alignment) — identify freeloaders ──
+// ─── Admin: Audit paid-tier users (Signal/Alignment) , identify freeloaders ──
 app.get("/api/admin/tier-audit", adminLimiter, async (req, res) => {
   if (!requireAdminKey(req, res)) return;
 
@@ -21629,7 +21629,7 @@ app.get("/sitemap-index.xml", async (_req, res) => {
 // ── Themed sub-sitemap endpoints ─────────────────────────────────────────────
 // Serve the pregenerated split sitemaps produced by prerender-routes.mjs.
 // These are static files so they get a 1-hour cache. No dynamic fallback
-// needed — the sitemap-index.xml fallback above covers bootstrapping.
+// needed , the sitemap-index.xml fallback above covers bootstrapping.
 for (const sub of ["sitemap-core.xml", "sitemap-blogs.xml", "sitemap-keywords.xml"]) {
   app.get(`/${sub}`, async (_req, res) => {
     res.type("application/xml");
@@ -21748,7 +21748,7 @@ if (existsSync(clientDist)) {
 
 // ── Internal Worker API ───────────────────────────────────────────────────────
 // These routes are called by stream workers via X-Worker-Secret header.
-// Never exposed to the public — no authRequired middleware.
+// Never exposed to the public , no authRequired middleware.
 const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET ?? "";
 
 function requireWorkerSecret(req: Request, res: Response): boolean {
@@ -21887,7 +21887,7 @@ app.post("/api/internal/worker/publish-page", express.json({ limit: "64kb" }), a
     // Persist each remediation page to citation_tests table
     const pages = Array.isArray(remediationPages) ? remediationPages : [];
     if (pages.length === 0) {
-      console.warn(`[worker/publish-page] scanId=${scanId} received 0 pages — contract mismatch or empty worker output`);
+      console.warn(`[worker/publish-page] scanId=${scanId} received 0 pages , contract mismatch or empty worker output`);
     }
     for (const page of pages.slice(0, 20)) {
       await pool.query(
@@ -21916,7 +21916,7 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
     return res.status(400).json({ error: "scanId, userId required" });
   }
   if (!entityName || String(entityName).trim() === "") {
-    console.warn(`[worker/brand-mention] scanId=${scanId} received blank entityName — contract mismatch`);
+    console.warn(`[worker/brand-mention] scanId=${scanId} received blank entityName , contract mismatch`);
   }
   try {
     const pool = getPool();
@@ -21934,7 +21934,7 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
 });
 
 // Server-rendered META for shared public reports. The share URL is the SPA route
-// /reports/public/:slug — without this, crawlers (GPTBot, ClaudeBot, PerplexityBot,
+// /reports/public/:slug , without this, crawlers (GPTBot, ClaudeBot, PerplexityBot,
 // Grok, Twitterbot, Slack/Discord/WhatsApp scrapers) only ever see the generic
 // homepage shell, so the shared card shows no score and no custom message. We
 // inject the real score, a custom share message, report JSON-LD, and a <noscript>
@@ -21972,8 +21972,8 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     const weakest = ranked[ranked.length - 1];
     const band = score >= 80 ? "Strong" : score >= 65 ? "Good" : score >= 50 ? "Moderate" : "Needs work";
 
-    const title = `${host} — CITE LEDGER ${score}/100 · AI Citation Audit`;
-    const parts = [`${host} scored ${score}/100 (${band}) on AiVIS Cite Ledger — AI citation readiness across seven dimensions.`];
+    const title = `${host} , CITE LEDGER ${score}/100 · AI Citation Audit`;
+    const parts = [`${host} scored ${score}/100 (${band}) on AiVIS Cite Ledger , AI citation readiness across seven dimensions.`];
     if (strongest?.label) parts.push(`Strongest: ${strongest.label} (${strongest.grade}).`);
     if (weakest?.label && weakest !== strongest) parts.push(`Weakest: ${weakest.label} (${weakest.grade}).`);
     parts.push("Evidence-backed, BRAG-linked findings.");
@@ -21982,7 +21982,7 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     const ogImage = `https://aivis.biz/api/public/audits/og-image?token=${encodeURIComponent(slug)}`;
 
     // Pull real citation-ledger rows for this audit so the public page can show
-    // actual evidence hashes — proving the immutable ledger is real, not marketing copy.
+    // actual evidence hashes , proving the immutable ledger is real, not marketing copy.
     const { rows: ledgerRows } = await pool.query<{
       id: string;
       evidence_hash: string | null;
@@ -22029,7 +22029,7 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
       .replace(/(<meta name="twitter:image" content=")[^"]*(")/i, `$1${esc(ogImage)}$2`);
 
     // Build the ledger-evidence panel shown to crawlers and no-JS visitors.
-    // Real hash values prove the immutable ledger exists — not marketing copy.
+    // Real hash values prove the immutable ledger exists , not marketing copy.
     const ledgerPanel = ledgerRows.length > 0
       ? `<section id="cite-ledger-evidence" style="font-family:monospace;font-size:11px;color:#94a3b8;background:#05070f;border-top:1px solid rgba(255,255,255,0.07);padding:20px 24px;margin:0">` +
         `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
@@ -22047,7 +22047,7 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
           const cited = r.cited ? "yes" : "no";
           return `<tr>` +
             `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
-            `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : "—"}</td>` +
+            `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : ","}</td>` +
             `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
             `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
             `</tr>`;
@@ -22215,7 +22215,7 @@ function startHttpServer() {
 
 // Graceful shutdown
 async function shutdown(signal: string) {
-  console.log(`[${signal}] Shutting down — stopping background loops`);
+  console.log(`[${signal}] Shutting down , stopping background loops`);
   stopTrialExpiryLoop();
   stopRescanLoop();
   stopFrontierRecoveryLoop();
@@ -22238,7 +22238,7 @@ async function shutdown(signal: string) {
   if (_httpServer) {
     await new Promise<void>((resolve) => {
       const timer = setTimeout(() => {
-        console.warn("[Shutdown] HTTP server did not close in 10s — forcing drain");
+        console.warn("[Shutdown] HTTP server did not close in 10s , forcing drain");
         resolve();
       }, 10_000);
       _httpServer!.close(() => {
@@ -22281,7 +22281,7 @@ function isOcrWorkerError(err: unknown): boolean {
  * Detect recoverable client-socket errors. A client disconnecting from a
  * long-lived response (SSE progress streams, downloads) can produce a
  * write-after-end / broken-pipe / reset. These are scoped to a single dead
- * connection and must NEVER take down the whole API process — which is exactly
+ * connection and must NEVER take down the whole API process , which is exactly
  * what happened when an audit-progress SSE write raced a disconnect.
  */
 function isRecoverableSocketError(err: unknown): boolean {
@@ -22298,7 +22298,7 @@ function isRecoverableSocketError(err: unknown): boolean {
 process.on("uncaughtException", (e) => {
   if (isTransientDbDisconnect(e)) {
     console.error(
-      "[uncaughtException] Transient DB disconnect detected — resetting pool and continuing:",
+      "[uncaughtException] Transient DB disconnect detected , resetting pool and continuing:",
       e,
     );
     resetPool();
@@ -22326,7 +22326,7 @@ process.on("uncaughtException", (e) => {
 process.on("unhandledRejection", (reason) => {
   if (isTransientDbDisconnect(reason)) {
     console.error(
-      "[unhandledRejection] Transient DB disconnect detected — resetting pool and continuing:",
+      "[unhandledRejection] Transient DB disconnect detected , resetting pool and continuing:",
       reason,
     );
     resetPool();
@@ -22367,7 +22367,7 @@ process.on("unhandledRejection", (reason) => {
     return;
   }
   console.error(
-    "[unhandledRejection] Unhandled promise rejection — initiating shutdown:",
+    "[unhandledRejection] Unhandled promise rejection , initiating shutdown:",
     reason,
   );
   if (process.env.SENTRY_DSN)
@@ -22417,11 +22417,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
   // ── Worker role gating ──────────────────────────────────────────────────
   // WORKER_ROLE controls which background processes this container starts.
-  //   web        (default) — HTTP server + lightweight maintenance loops only
-  //   api                 — legacy alias of web
-  //   queue                — all Redis queue consumers + shared loops
-  //   automation           — AI-driven background loops + shared loops
-  //   fix                  — fix/PR workers + queue-core audit workers + shared loops
+  //   web        (default) , HTTP server + lightweight maintenance loops only
+  //   api                 , legacy alias of web
+  //   queue                , all Redis queue consumers + shared loops
+  //   automation           , AI-driven background loops + shared loops
+  //   fix                  , fix/PR workers + queue-core audit workers + shared loops
   // Enables clean role-splitting on Railway without multiple Dockerfiles.
   const rawWorkerRole = String(process.env.WORKER_ROLE || "web").trim().toLowerCase();
   const normalizedWorkerRole = rawWorkerRole === "api" ? "web" : rawWorkerRole;
@@ -22560,7 +22560,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     });
   }
 
-  // Validate FRONTEND_URL at startup — a missing or schemeless value causes malformed OAuth redirects
+  // Validate FRONTEND_URL at startup , a missing or schemeless value causes malformed OAuth redirects
   const _frontendUrlVal = String(process.env.FRONTEND_URL || '').trim();
   if (NODE_ENV === 'production') {
     if (!_frontendUrlVal) {
@@ -22751,7 +22751,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   }
 
   // Seed validated citation-remediation fix patterns into the dataset evidence
-  // registry. Idempotent — uses ON CONFLICT DO NOTHING so safe on every deploy.
+  // registry. Idempotent , uses ON CONFLICT DO NOTHING so safe on every deploy.
   if (databaseReady) {
     void measureStartupPhase(
       "validated_fix_catalog_seed",
@@ -22760,7 +22760,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     )
       .then((n) => {
         if (n > 0) console.log(`[Startup] Seeded ${n} validated fix patterns into dataset registry`);
-        else console.log('[Startup] Validated fix catalog already current — no new entries');
+        else console.log('[Startup] Validated fix catalog already current , no new entries');
       })
       .catch((err: Error) => {
         console.warn('[Startup] Validated fix seeder error (non-fatal):', err.message);
@@ -23689,11 +23689,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   console.log(
     `[WorkerCapabilities] Snapshot: ${JSON.stringify(Array.from(workerCapabilitySnapshots.values()))}`,
   );
-  console.log(`[Startup] Bootstrap complete in ${startupTotalDurationMs}ms — background initialization complete`);
+  console.log(`[Startup] Bootstrap complete in ${startupTotalDurationMs}ms , background initialization complete`);
 
   // Self-heal: if we booted with the database unavailable (e.g. a DB restart or
   // an ECONNRESET during migrations), keep probing and restart into a clean boot
-  // once it recovers — instead of staying degraded until a manual redeploy.
+  // once it recovers , instead of staying degraded until a manual redeploy.
   startDatabaseSelfHealLoop();
 })();
 

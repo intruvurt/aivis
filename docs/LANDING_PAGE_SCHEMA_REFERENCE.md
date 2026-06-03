@@ -136,7 +136,7 @@
           "price": "0",
           "priceCurrency": "USD",
           "availability": "https://schema.org/InStock",
-          "description": "3 AI visibility audits per month — free forever"
+          "description": "3 AI visibility audits per month , free forever"
         },
         {
           "@type": "Offer",
@@ -195,7 +195,7 @@
           "name": "What is AiVIS Cite Ledger and what does it audit?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "AiVIS Cite Ledger measures AI visibility — how well AI answer engines like ChatGPT, Perplexity, Google AI and Claude can read, extract, trust and cite your page content. It fetches your live page and scores six evidence-backed categories."
+            "text": "AiVIS Cite Ledger measures AI visibility , how well AI answer engines like ChatGPT, Perplexity, Google AI and Claude can read, extract, trust and cite your page content. It fetches your live page and scores six evidence-backed categories."
           }
         },
         {
@@ -203,7 +203,7 @@
           "name": "How is AI visibility different from traditional SEO?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Traditional SEO targets keyword rankings and backlinks. AI answer engines synthesize responses from structured content — thin structure, missing schema or poor heading hierarchy means you get skipped, regardless of domain authority."
+            "text": "Traditional SEO targets keyword rankings and backlinks. AI answer engines synthesize responses from structured content , thin structure, missing schema or poor heading hierarchy means you get skipped, regardless of domain authority."
           }
         }
         // ... more FAQ items
@@ -271,8 +271,8 @@ NEW (clear signal):
 
 ### For Frontend
 
-- Landing page is **self-contained** — no dependency on other pages
-- Each page builder is **focused** — one semantic layer per builder
+- Landing page is **self-contained** , no dependency on other pages
+- Each page builder is **focused** , one semantic layer per builder
 - New pages can be added **without affecting landing schema**
 - Schema stays **under 200 lines JSON-LD**
 

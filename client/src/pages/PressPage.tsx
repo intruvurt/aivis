@@ -57,7 +57,7 @@ const FEATURED_POSTS = [
     platform: 'DEV.to',
     title: 'I Audited 500+ Websites. JSON-LD Is the #1 Factor for AI Citation.',
     description:
-      'The exact JSON-LD templates that get websites cited by ChatGPT, Perplexity, Claude, and Google AI Overview — with copy-paste code and validation steps.',
+      'The exact JSON-LD templates that get websites cited by ChatGPT, Perplexity, Claude, and Google AI Overview , with copy-paste code and validation steps.',
     url: 'https://dev.to/aivisbiz/i-audited-500-websites-json-ld-is-the-1-factor-for-ai-citation-29m4',
   },
   {
@@ -65,7 +65,7 @@ const FEATURED_POSTS = [
     platform: 'Substack',
     title: 'Best Startup Launch Platforms for AI Visibility and Authority in 2026',
     description:
-      'The 10 platforms that still convert founder work into real visibility — and why AI readability now matters as much as human attention.',
+      'The 10 platforms that still convert founder work into real visibility , and why AI readability now matters as much as human attention.',
     url: 'https://dobleduche.substack.com/p/best-startup-launch-platforms-for',
   },
   {
@@ -90,7 +90,7 @@ const FEATURED_POSTS = [
     platform: 'LinkedIn',
     title: 'AiVIS Cite Ledger audits how AI systems read a website',
     description:
-      'Founder post walking through the origin story — why most websites are invisible to AI answer engines and how AiVIS Cite Ledger was built to surface the structural gaps they miss.',
+      'Founder post walking through the origin story , why most websites are invisible to AI answer engines and how AiVIS Cite Ledger was built to surface the structural gaps they miss.',
     url: 'https://www.linkedin.com/posts/web4aidev_aivis-audits-how-ai-systems-read-a-website-share-7447000684455071745-tDOK',
   },
 ];

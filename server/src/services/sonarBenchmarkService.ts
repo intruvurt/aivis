@@ -691,7 +691,7 @@ export async function buildSonarBenchmark(
 }
 
 /**
- * Get query fan-out patterns — which queries generate the most citation hits.
+ * Get query fan-out patterns , which queries generate the most citation hits.
  * Feeds the "Sonar Query Patterns" section of the benchmark library.
  */
 export async function getSonarQueryPatterns(limit = 50): Promise<SonarQueryFanOut[]> {
@@ -730,7 +730,7 @@ export async function getSonarQueryPatterns(limit = 50): Promise<SonarQueryFanOu
 }
 
 /**
- * Single domain lookup — returns velocity + industry classification.
+ * Single domain lookup , returns velocity + industry classification.
  */
 export async function getDomainVelocity(domain: string): Promise<DomainCitationVelocity | null> {
   try {

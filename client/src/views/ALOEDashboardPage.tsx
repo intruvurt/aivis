@@ -341,7 +341,7 @@ export default function ALOEDashboardPage() {
             id: `live-${idx}`,
             prompt: prompt || String(queries[idx]?.query || queries[idx] || `Prompt ${idx + 1}`),
             status,
-            position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '—',
+            position: status === 'top' ? '#1' : status === 'partial' ? '#3' : ',',
             competitors: 0,
             action: String(
               row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'
@@ -381,7 +381,7 @@ export default function ALOEDashboardPage() {
         return;
       }
     } catch {
-      // swallow — user sees button return to idle
+      // swallow , user sees button return to idle
     } finally {
       setRunning(false);
     }
@@ -427,7 +427,7 @@ export default function ALOEDashboardPage() {
           : opportunity.impact === 'medium'
             ? 'partial'
             : 'top';
-      const position = status === 'top' ? '#1' : status === 'partial' ? '#3' : '—';
+      const position = status === 'top' ? '#1' : status === 'partial' ? '#3' : ',';
       return {
         id: `${opportunity.prompt_id}-${index}`,
         prompt: opportunity.prompt_text,
@@ -660,8 +660,8 @@ export default function ALOEDashboardPage() {
         <div className="mb-6 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-5 py-3">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="text-sm text-emerald-300">
-            Pipeline started — run ID{' '}
-            <code className="font-mono text-[#f4b860]">{runJob.pipeline_run_id}</code> — Stages:{' '}
+            Pipeline started , run ID{' '}
+            <code className="font-mono text-[#f4b860]">{runJob.pipeline_run_id}</code> , Stages:{' '}
             {runJob.stages?.join(' → ')}
           </span>
         </div>

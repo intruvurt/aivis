@@ -1,7 +1,7 @@
 /**
  * CitationRankScore Service
  *
- * Computes a probabilistic "Citation Rank Score" (0–100) — the likelihood
+ * Computes a probabilistic "Citation Rank Score" (0–100) , the likelihood
  * that a given brand/URL appears, and at what position, when AI models respond
  * to a set of real user queries.
  *
@@ -18,8 +18,8 @@
  *                         × 100
  *   Clamped to [0, 100].
  *
- * Tier gate: Signal (tier ≥ signal) — uses up to 3 models per query.
- *            Alignment — uses 1 model per query (primary only).
+ * Tier gate: Signal (tier ≥ signal) , uses up to 3 models per query.
+ *            Alignment , uses 1 model per query (primary only).
  */
 
 import crypto from 'crypto';
@@ -89,7 +89,7 @@ function buildRankQueryPrompt(brand: string, url: string, query: string): string
 
 Provide a direct, helpful answer. At the end of your response, include a section titled "Notable sources / tools:" and list any relevant brands, tools, products, websites, or resources in ranked order (most relevant first, numbered 1 to 20).
 
-If "${brand}" (${url}) is relevant to this query, include it where it genuinely belongs in your list — do not force-include it if it is not relevant.
+If "${brand}" (${url}) is relevant to this query, include it where it genuinely belongs in your list , do not force-include it if it is not relevant.
 
 Be honest and factual. Do not invent rankings.`;
 }
@@ -135,7 +135,7 @@ function detectBrandPosition(
                 return { position: listPosition, excerpt };
             }
         } else {
-            // Non-list line — check if brand is mentioned
+            // Non-list line , check if brand is mentioned
             const lineNorm = normalizeName(line);
             if (
                 firstMentionIdx === -1 &&
@@ -217,7 +217,7 @@ export async function computeCitationRankScore(
                     },
                 });
             } catch {
-                // Model unavailable — record as not found
+                // Model unavailable , record as not found
                 response = '';
             }
 

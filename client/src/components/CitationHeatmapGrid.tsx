@@ -40,9 +40,9 @@ const ENGINES: CitationEngine[] = ['chatgpt', 'perplexity', 'claude', 'google_ai
 // ─── Cell state → color ───────────────────────────────────────────────────────
 
 function cellBg(cell: HeatmapCell): string {
-  if (!cell.cited) return '#030712'; // absent — dark
-  if (cell.citationCount === 1 || cell.confidence < 50) return '#431407'; // weak — dim orange
-  return '#ea580c'; // strong — bright orange
+  if (!cell.cited) return '#030712'; // absent , dark
+  if (cell.citationCount === 1 || cell.confidence < 50) return '#431407'; // weak , dim orange
+  return '#ea580c'; // strong , bright orange
 }
 
 function cellBorder(cell: HeatmapCell): string {
@@ -139,7 +139,7 @@ const HeatmapGridRow = memo(function HeatmapGridRow({
       }}
       onClick={() => row.gapAction && onGapClick(row)}
     >
-      {/* Query label — fixed width */}
+      {/* Query label , fixed width */}
       <div
         style={{
           width: 240,
@@ -327,7 +327,7 @@ function CellTooltip({ state }: { state: TooltipState }) {
       {cell.cited ? (
         <>
           <div style={{ color: '#4ade80', marginBottom: 4 }}>
-            ✓ Cited {cell.citationCount}× — {cell.confidence}% confidence
+            ✓ Cited {cell.citationCount}× , {cell.confidence}% confidence
           </div>
           {cell.lastSeenAt && (
             <div style={{ color: '#6b7280', marginBottom: 4, fontSize: 11 }}>
@@ -529,7 +529,7 @@ export const CitationHeatmapGrid: React.FC<CitationHeatmapGridProps> = ({ url })
         </div>
       </div>
 
-      {/* Grid rows — scrollable, memoized */}
+      {/* Grid rows , scrollable, memoized */}
       <div
         style={{
           maxHeight: 480,

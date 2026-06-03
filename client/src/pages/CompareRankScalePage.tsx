@@ -18,7 +18,7 @@ export default function CompareRankScalePage() {
         headline:
           'AiVIS Cite Ledger vs RankScale: AI Citation Observability Infrastructure vs AI-Enhanced SEO',
         description:
-          'RankScale optimizes for search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure for answer engines—it detects extraction blockers, verifies, and remediates. Different channels, different infrastructure.',
+          'RankScale optimizes for search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure for answer engines,it detects extraction blockers, verifies, and remediates. Different channels, different infrastructure.',
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
         datePublished: '2026-03-24',
@@ -33,7 +33,7 @@ export default function CompareRankScalePage() {
             name: 'Is AiVIS Cite Ledger a RankScale alternative?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. RankScale optimizes for search engine rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure for answer engines—it detects extraction blockers, verifies readiness with consensus checks, and remediates at scale. Different optimization channels.',
+              text: 'No. RankScale optimizes for search engine rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure for answer engines,it detects extraction blockers, verifies readiness with consensus checks, and remediates at scale. Different optimization channels.',
             },
           },
           {
@@ -41,7 +41,7 @@ export default function CompareRankScalePage() {
             name: 'What is the difference between AI-enhanced SEO and AI Citation Observability Infrastructure?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AI-enhanced SEO uses AI to generate content for search rankings. AiVIS Cite Ledger is infrastructure for AI answer engines—it detects extraction failures, verifies readiness, and remediates evidence-backed fixes. One is a tool for search. The other is infrastructure for the answer layer.',
+              text: 'AI-enhanced SEO uses AI to generate content for search rankings. AiVIS Cite Ledger is infrastructure for AI answer engines,it detects extraction failures, verifies readiness, and remediates evidence-backed fixes. One is a tool for search. The other is infrastructure for the answer layer.',
             },
           },
         ],
@@ -100,7 +100,7 @@ export default function CompareRankScalePage() {
               semantic control begins.
             </p>
             <p className="text-white/70 leading-relaxed">
-              This comparison explains what each platform measures — and where they operate on
+              This comparison explains what each platform measures , and where they operate on
               entirely different levels. The brands that win treat AI visibility as infrastructure,
               not an afterthought.
             </p>

@@ -9,7 +9,7 @@
  * ActionNode. Gaps without an action are rejected as non-compliant.
  *
  * The output satisfies:
- *   output.citations[] OR output.action_plan[] — BOTH must be present
+ *   output.citations[] OR output.action_plan[] , BOTH must be present
  *   for the output to be compliant.
  */
 
@@ -310,7 +310,7 @@ export function simulateVisibilityUplift(
 // ── Main export ──────────────────────────────────────────────────────────────
 
 /**
- * compileActionGraph() — convert VisibilityGaps into an ordered ActionGraph.
+ * compileActionGraph() , convert VisibilityGaps into an ordered ActionGraph.
  *
  * INVARIANT: Every gap produces at least one action.
  * Gaps with zero actions are a compiler violation and will throw.

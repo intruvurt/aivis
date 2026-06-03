@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, Sparkles, ArrowRight, Lock } from 'lucide-react';
 
-// Tier metadata scoped to the confirm flow — defines what users see before committing
+// Tier metadata scoped to the confirm flow , defines what users see before committing
 const TIER_META: Record<
   string,
   {
@@ -206,7 +206,7 @@ export default function TierConfirmModal({
                           Start with a free 14-day trial
                         </p>
                         <p className="text-xs text-white/45 leading-relaxed">
-                          Full Alignment access — deeper diagnostics, expanded evidence traces, and
+                          Full Alignment access , deeper diagnostics, expanded evidence traces, and
                           remediation workflows. No credit card required.
                         </p>
                       </div>

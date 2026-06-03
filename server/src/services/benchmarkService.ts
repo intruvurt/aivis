@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import { getPool } from './postgresql.js';
 import { normalizeAuditResult } from './auditResultNormalization.js';
 
-/** SHA-256 hash of a URL — ensures no raw URLs leak into the public proof table */
+/** SHA-256 hash of a URL , ensures no raw URLs leak into the public proof table */
 function hashUrl(url: string): string {
   return createHash('sha256').update(url.toLowerCase().trim()).digest('hex');
 }
@@ -103,7 +103,7 @@ export async function trackScoreImprovement(
     const latestNormalized = normalizeAuditResult(latestAudit?.result);
 
     if (delta < 10) {
-      // Improvement doesn't meet threshold — remove existing row if regression
+      // Improvement doesn't meet threshold , remove existing row if regression
       await pool.query(
         `DELETE FROM score_improvements WHERE user_id = $1 AND url_hash = $2`,
         [userId, urlHash],
@@ -111,7 +111,7 @@ export async function trackScoreImprovement(
       return;
     }
 
-    // Upsert — one row per user+URL
+    // Upsert , one row per user+URL
     await pool.query(
       `INSERT INTO score_improvements
          (
@@ -183,7 +183,7 @@ export interface PublicBenchmarkData {
 }
 
 /**
- * Returns anonymised benchmark aggregates — no URLs, no user IDs, no PII.
+ * Returns anonymised benchmark aggregates , no URLs, no user IDs, no PII.
  */
 export async function getPublicBenchmarkData(): Promise<PublicBenchmarkData> {
   const pool = getPool();

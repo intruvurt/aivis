@@ -10,17 +10,17 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "why-ai-doesnt-cite-my-website",
         cluster: "problems",
         title: "Why AI Doesn't Cite My Website",
-        metaTitle: "Why AI Doesn't Cite My Website — Diagnosis | AiVIS Cite Ledger",
+        metaTitle: "Why AI Doesn't Cite My Website , Diagnosis | AiVIS Cite Ledger",
         metaDescription:
             "AI answer engines skip your site because they cannot extract, trust, or attribute your content. Diagnose exactly why with an evidence-backed audit.",
         primaryKeyword: "why ai doesn't cite my website",
         secondaryKeyword: "ai citation failure",
-        hook: "Your content exists. Your site is indexed. But when someone asks ChatGPT, Perplexity, or Gemini a question you clearly answer — your site is nowhere in the response. Here is why, and what to fix.",
+        hook: "Your content exists. Your site is indexed. But when someone asks ChatGPT, Perplexity, or Gemini a question you clearly answer , your site is nowhere in the response. Here is why, and what to fix.",
         sections: [
             {
                 heading: "AI citation is not the same as search ranking",
                 content: [
-                    "Traditional search engines rank pages by relevance and authority signals. AI answer engines extract fragments from pages and reconstruct answers. A page can rank #1 in Google and still never appear in an AI-generated answer — because the extraction fails silently.",
+                    "Traditional search engines rank pages by relevance and authority signals. AI answer engines extract fragments from pages and reconstruct answers. A page can rank #1 in Google and still never appear in an AI-generated answer , because the extraction fails silently.",
                     "Citation requires three conditions: the AI crawler can access your page, the content can be extracted into a usable representation, and the extracted claims can be attributed back to your domain. If any of these breaks, you are invisible to AI answers.",
                 ],
             },
@@ -38,7 +38,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "How to diagnose citation failure",
                 content: [
                     "Run an AiVIS Cite Ledger audit on your URL. The audit crawls your page exactly as AI models do, evaluates six extraction-readiness dimensions, and identifies which signals are present, missing, or broken.",
-                    "Each finding includes a BRAG Evidence ID that traces the issue to the specific crawl observation. Fixes are prioritized by impact — start with the highest-confidence, highest-impact issues.",
+                    "Each finding includes a BRAG Evidence ID that traces the issue to the specific crawl observation. Fixes are prioritized by impact , start with the highest-confidence, highest-impact issues.",
                 ],
             },
         ],
@@ -67,7 +67,7 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "how-to-fix-ai-search-visibility",
         cluster: "problems",
         title: "How to Fix AI Search Visibility",
-        metaTitle: "How to Fix AI Search Visibility — Step by Step | AiVIS Cite Ledger",
+        metaTitle: "How to Fix AI Search Visibility , Step by Step | AiVIS Cite Ledger",
         metaDescription:
             "Fix your AI search visibility with evidence-backed audits. Identify extraction failures, add missing signals, and make your content citable by AI answer engines.",
         primaryKeyword: "how to fix ai search visibility",
@@ -84,7 +84,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Step 2: Fix access and technical blockers",
                 content: [
-                    "Check robots.txt for GPTBot, ClaudeBot, and PerplexityBot blocks. Verify server-side rendering is enabled. Confirm HTTPS is enforced and canonical URLs are set. These are floor-level requirements — if AI crawlers cannot access your content, nothing else matters.",
+                    "Check robots.txt for GPTBot, ClaudeBot, and PerplexityBot blocks. Verify server-side rendering is enabled. Confirm HTTPS is enforced and canonical URLs are set. These are floor-level requirements , if AI crawlers cannot access your content, nothing else matters.",
                 ],
             },
             {
@@ -126,12 +126,12 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "why-chatgpt-ignores-my-site",
         cluster: "problems",
         title: "Why ChatGPT Ignores My Website",
-        metaTitle: "Why ChatGPT Ignores My Website — Fix It | AiVIS Cite Ledger",
+        metaTitle: "Why ChatGPT Ignores My Website , Fix It | AiVIS Cite Ledger",
         metaDescription:
             "ChatGPT skips your site because GPTBot can't extract your content. Diagnose blocked crawlers, missing schema, and rendering issues with an evidence-backed audit.",
         primaryKeyword: "why chatgpt ignores my website",
         secondaryKeyword: "chatgpt can't find my site",
-        hook: "ChatGPT with browsing and SearchGPT use GPTBot to crawl and extract content. If GPTBot cannot access, parse, or attribute your page, ChatGPT will cite someone else — or hallucinate.",
+        hook: "ChatGPT with browsing and SearchGPT use GPTBot to crawl and extract content. If GPTBot cannot access, parse, or attribute your page, ChatGPT will cite someone else , or hallucinate.",
         sections: [
             {
                 heading: "How ChatGPT decides what to cite",
@@ -185,7 +185,7 @@ export const problemExtendedPages: KeywordPage[] = [
             "Perplexity cites sources with clear entity identity and extractable claims. If your brand is missing, diagnose the extraction failure with an evidence-backed audit.",
         primaryKeyword: "perplexity doesn't mention my brand",
         secondaryKeyword: "perplexity ai citation",
-        hook: "Perplexity is one of the most citation-heavy AI answer engines — it explicitly links to sources. If your brand is never cited, the problem is not relevance. It is extraction readiness.",
+        hook: "Perplexity is one of the most citation-heavy AI answer engines , it explicitly links to sources. If your brand is never cited, the problem is not relevance. It is extraction readiness.",
         sections: [
             {
                 heading: "How Perplexity selects sources",
@@ -233,12 +233,12 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "how-to-get-cited-by-ai-models",
         cluster: "problems",
         title: "How to Get Cited by AI Answer Models",
-        metaTitle: "How to Get Cited by AI Models — Evidence-Backed Guide | AiVIS Cite Ledger",
+        metaTitle: "How to Get Cited by AI Models , Evidence-Backed Guide | AiVIS Cite Ledger",
         metaDescription:
             "AI models cite content they can extract and trust. Learn the structural requirements for citation by ChatGPT, Perplexity, Gemini, and Claude.",
         primaryKeyword: "how to get cited by ai models",
         secondaryKeyword: "ai model citation requirements",
-        hook: "AI citation is not earned through authority alone. It is earned through extraction readiness — providing the structural signals AI models need to extract, attribute, and reproduce your content.",
+        hook: "AI citation is not earned through authority alone. It is earned through extraction readiness , providing the structural signals AI models need to extract, attribute, and reproduce your content.",
         sections: [
             {
                 heading: "The three requirements for AI citation",
@@ -257,7 +257,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "What does not help with AI citation",
                 content: [
-                    "Backlink volume has no direct effect on AI extraction. Social media followers do not affect citation eligibility. Domain age is not a factor. Keyword density is irrelevant — AI models extract semantic meaning, not keyword matches.",
+                    "Backlink volume has no direct effect on AI extraction. Social media followers do not affect citation eligibility. Domain age is not a factor. Keyword density is irrelevant , AI models extract semantic meaning, not keyword matches.",
                     "Focus on extraction readiness: clear structure, declared identity, and verifiable claims.",
                 ],
             },
@@ -266,7 +266,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 question: "Is there a guaranteed way to be cited by AI?",
                 answer:
-                    "No. Citation depends on query relevance, competitive content, and model behavior. AiVIS Cite Ledger measures structural readiness — providing the signals AI models need. The probability increases significantly, but no tool can guarantee citation.",
+                    "No. Citation depends on query relevance, competitive content, and model behavior. AiVIS Cite Ledger measures structural readiness , providing the signals AI models need. The probability increases significantly, but no tool can guarantee citation.",
             },
             {
                 question: "Which AI models are most likely to cite sources?",
@@ -297,7 +297,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Why AI models get company information wrong",
                 content: [
-                    "AI models reconstruct answers from extracted fragments. If your site lacks Organization schema, the model cannot reliably identify your company name, location, founding date, or services. It fills the gaps with training data — which may be outdated, incorrect, or confused with similarly-named entities.",
+                    "AI models reconstruct answers from extracted fragments. If your site lacks Organization schema, the model cannot reliably identify your company name, location, founding date, or services. It fills the gaps with training data , which may be outdated, incorrect, or confused with similarly-named entities.",
                     "Entity confusion is one of the most common AI extraction failures. Without clear JSON-LD declaring who you are, AI models may attribute your claims to a competitor or merge your identity with another business.",
                 ],
             },
@@ -319,7 +319,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 question: "Can I force AI models to correct wrong information?",
                 answer:
-                    "You cannot directly edit AI model outputs. But you can fix the extraction inputs — the signals on your site that AI models use to generate answers. When the inputs are clear, the outputs follow.",
+                    "You cannot directly edit AI model outputs. But you can fix the extraction inputs , the signals on your site that AI models use to generate answers. When the inputs are clear, the outputs follow.",
             },
             {
                 question: "How do I know if AI is confusing my brand with another?",
@@ -340,7 +340,7 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "how-to-audit-ai-answer-readiness",
         cluster: "problems",
         title: "How to Audit AI Answer Readiness",
-        metaTitle: "How to Audit AI Answer Readiness — Complete Guide | AiVIS Cite Ledger",
+        metaTitle: "How to Audit AI Answer Readiness , Complete Guide | AiVIS Cite Ledger",
         metaDescription:
             "Audit whether AI models can extract and cite your content. Seven evidence-backed dimensions, BRAG protocol, and actionable fix recommendations.",
         primaryKeyword: "audit ai answer readiness",
@@ -399,7 +399,7 @@ export const problemExtendedPages: KeywordPage[] = [
             "Google AI Overviews extract from pages with clear structure and entity signals. If your content is skipped, diagnose extraction failures with AiVIS Cite Ledger.",
         primaryKeyword: "google ai overview skips my content",
         secondaryKeyword: "google ai overview optimization",
-        hook: "Google AI Overviews synthesize answers from multiple sources. If your content never appears — even when you rank organically — the extraction pipeline is failing.",
+        hook: "Google AI Overviews synthesize answers from multiple sources. If your content never appears , even when you rank organically , the extraction pipeline is failing.",
         sections: [
             {
                 heading: "How Google AI Overview selects sources",
@@ -411,7 +411,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Why your content gets skipped",
                 content: [
-                    "Missing FAQ or HowTo schema — AI Overview heavily favors structured Q&A content. No clear entity identity — without Organization schema, your claims are harder to attribute. Vague headings — generic H2 tags like 'Our Services' do not help AI segment and extract specific claims. Content is too promotional — AI Overview prefers informational, factual content over marketing copy.",
+                    "Missing FAQ or HowTo schema , AI Overview heavily favors structured Q&A content. No clear entity identity , without Organization schema, your claims are harder to attribute. Vague headings , generic H2 tags like 'Our Services' do not help AI segment and extract specific claims. Content is too promotional , AI Overview prefers informational, factual content over marketing copy.",
                 ],
             },
             {
@@ -476,7 +476,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Test with an extraction-focused audit",
                 content: [
-                    "Traditional SEO tools test for ranking signals. AiVIS Cite Ledger tests for extraction readiness — whether AI models can access, parse, and cite your content. The audit scores seven weighted dimensions and provides specific code-level fixes.",
+                    "Traditional SEO tools test for ranking signals. AiVIS Cite Ledger tests for extraction readiness , whether AI models can access, parse, and cite your content. The audit scores seven weighted dimensions and provides specific code-level fixes.",
                 ],
             },
         ],
@@ -505,12 +505,12 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "why-ai-misquotes-my-content",
         cluster: "problems",
         title: "Why AI Misquotes My Content",
-        metaTitle: "Why AI Misquotes My Content — Fix Extraction Errors | AiVIS Cite Ledger",
+        metaTitle: "Why AI Misquotes My Content , Fix Extraction Errors | AiVIS Cite Ledger",
         metaDescription:
             "AI misquotes happen when extraction is partial or entity attribution fails. Diagnose and fix the structural causes with an evidence-backed audit.",
         primaryKeyword: "ai misquotes my content",
         secondaryKeyword: "ai misattribution fix",
-        hook: "AI is not trying to misquote you. It is reconstructing an answer from compressed fragments — and if the extraction was incomplete or ambiguous, the reconstruction is wrong.",
+        hook: "AI is not trying to misquote you. It is reconstructing an answer from compressed fragments , and if the extraction was incomplete or ambiguous, the reconstruction is wrong.",
         sections: [
             {
                 heading: "How AI misquotation happens",
@@ -536,7 +536,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 question: "Can I correct a misquote in AI output?",
                 answer:
-                    "You cannot directly edit model outputs. But you can fix the extraction inputs on your site — the structural signals the model uses to generate the answer. Improved inputs lead to improved outputs over time.",
+                    "You cannot directly edit model outputs. But you can fix the extraction inputs on your site , the structural signals the model uses to generate the answer. Improved inputs lead to improved outputs over time.",
             },
             {
                 question: "Is misquotation more common with some AI models?",
@@ -562,13 +562,13 @@ export const problemExtendedPages: KeywordPage[] = [
             "AI confuses your brand with competitors because your entity signals are missing or ambiguous. Fix entity disambiguation with structured data and clear identity.",
         primaryKeyword: "fix entity confusion ai",
         secondaryKeyword: "ai entity disambiguation",
-        hook: "When AI answers attribute your work to someone else — or confuse your brand with a similarly-named entity — the root cause is almost always missing or incomplete entity signals on your site.",
+        hook: "When AI answers attribute your work to someone else , or confuse your brand with a similarly-named entity , the root cause is almost always missing or incomplete entity signals on your site.",
         sections: [
             {
                 heading: "What entity confusion looks like",
                 content: [
                     "AI says your competitor founded the product you built. AI merges information about two companies with similar names. AI attributes your blog post to a different author. AI states incorrect founding date, location, or service offerings.",
-                    "All of these are entity disambiguation failures. The model could not reliably determine which entity to attribute claims to, so it guessed — incorrectly.",
+                    "All of these are entity disambiguation failures. The model could not reliably determine which entity to attribute claims to, so it guessed , incorrectly.",
                 ],
             },
             {
@@ -589,12 +589,12 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 question: "How many sameAs links do I need?",
                 answer:
-                    "Include every verified profile: LinkedIn, GitHub, Twitter/X, Wikipedia, Product Hunt, Crunchbase. More sameAs links provide stronger entity signals. Quality matters more than quantity — only link to profiles you control.",
+                    "Include every verified profile: LinkedIn, GitHub, Twitter/X, Wikipedia, Product Hunt, Crunchbase. More sameAs links provide stronger entity signals. Quality matters more than quantity , only link to profiles you control.",
             },
             {
                 question: "Can entity confusion affect my competitors too?",
                 answer:
-                    "Yes. Entity confusion is bidirectional — if AI confuses you with a competitor, it may also confuse the competitor with you. Fixing your entity signals benefits clarity for both.",
+                    "Yes. Entity confusion is bidirectional , if AI confuses you with a competitor, it may also confuse the competitor with you. Fixing your entity signals benefits clarity for both.",
             },
         ],
         internalLinks: [
@@ -615,19 +615,19 @@ export const problemExtendedPages: KeywordPage[] = [
             "AI models attribute your claims to competitors when your entity signals are weaker than theirs. Diagnose and fix attribution failures with AiVIS Cite Ledger.",
         primaryKeyword: "ai attributes content to competitors",
         secondaryKeyword: "ai competitor attribution",
-        hook: "You wrote the content. A competitor gets the citation. This happens when your entity identity is weaker than your competitor's — and AI models default to the source with clearer attribution signals.",
+        hook: "You wrote the content. A competitor gets the citation. This happens when your entity identity is weaker than your competitor's , and AI models default to the source with clearer attribution signals.",
         sections: [
             {
                 heading: "Attribution is a competition",
                 content: [
                     "When multiple sources cover the same topic, AI models must decide which source to cite. The model evaluates extraction quality, entity clarity, and structural reliability. If your competitor has Organization schema, dated content, and clear authorship while you have none, the model attributes the shared knowledge to them.",
-                    "This is not plagiarism by AI. It is competitive extraction — the source with stronger signals wins the attribution.",
+                    "This is not plagiarism by AI. It is competitive extraction , the source with stronger signals wins the attribution.",
                 ],
             },
             {
                 heading: "Signals that determine attribution priority",
                 content: [
-                    "Organization schema with sameAs links to verified profiles. datePublished property — earlier publication dates can establish priority. Author Person schema with credentials. Domain-level trust signals (HTTPS, consistent canonical URLs). Content specificity — more specific claims are harder to attribute to a generic source.",
+                    "Organization schema with sameAs links to verified profiles. datePublished property , earlier publication dates can establish priority. Author Person schema with credentials. Domain-level trust signals (HTTPS, consistent canonical URLs). Content specificity , more specific claims are harder to attribute to a generic source.",
                 ],
             },
             {
@@ -662,17 +662,17 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "how-to-optimize-for-ai-answer-engines",
         cluster: "problems",
         title: "How to Optimize for AI Answer Engines",
-        metaTitle: "How to Optimize for AI Answer Engines — AEO Guide | AiVIS Cite Ledger",
+        metaTitle: "How to Optimize for AI Answer Engines , AEO Guide | AiVIS Cite Ledger",
         metaDescription:
             "Answer engine optimization (AEO) requires extraction readiness, not just ranking signals. Learn the structural requirements for ChatGPT, Perplexity, and Gemini.",
         primaryKeyword: "optimize for ai answer engines",
         secondaryKeyword: "answer engine optimization",
-        hook: "Answer engine optimization is not traditional SEO with a new name. AI answer engines extract, compress, and reconstruct — not rank. Optimization means making your content extraction-ready.",
+        hook: "Answer engine optimization is not traditional SEO with a new name. AI answer engines extract, compress, and reconstruct , not rank. Optimization means making your content extraction-ready.",
         sections: [
             {
                 heading: "AEO vs SEO: what actually changed",
                 content: [
-                    "SEO optimizes for position in a ranked list. AEO optimizes for inclusion in a synthesized answer. The inputs are different: AI models care about extraction quality, entity clarity, and claim specificity — not backlink profiles, keyword density, or domain authority.",
+                    "SEO optimizes for position in a ranked list. AEO optimizes for inclusion in a synthesized answer. The inputs are different: AI models care about extraction quality, entity clarity, and claim specificity , not backlink profiles, keyword density, or domain authority.",
                     "A page can be perfectly optimized for SEO and completely invisible to AI answer engines. The two disciplines overlap on structural basics (headings, metadata) but diverge on what matters for extraction.",
                 ],
             },
@@ -724,7 +724,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Extraction vs attribution",
                 content: [
-                    "AI models can extract text from any HTML page. But extraction is not citation. Citation requires attribution — the model must know who published the content, when, and in what context. JSON-LD structured data provides this attribution layer.",
+                    "AI models can extract text from any HTML page. But extraction is not citation. Citation requires attribution , the model must know who published the content, when, and in what context. JSON-LD structured data provides this attribution layer.",
                     "Without Organization schema, the model cannot determine the publisher. Without datePublished, it cannot establish temporal priority. Without author metadata, it cannot attribute claims to a specific person or entity.",
                 ],
             },
@@ -777,7 +777,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "View source, not inspect element",
                 content: [
-                    "The first test is simple: right-click your page and select 'View Source' (not Inspect Element). If the HTML body is mostly empty — just a <div id='root'></div> and script tags — your site is client-rendered. AI crawlers see that empty shell, not your actual content.",
+                    "The first test is simple: right-click your page and select 'View Source' (not Inspect Element). If the HTML body is mostly empty , just a <div id='root'></div> and script tags , your site is client-rendered. AI crawlers see that empty shell, not your actual content.",
                     "Inspect Element shows the DOM after JavaScript execution. View Source shows what the server delivers. AI crawlers receive the server's response.",
                 ],
             },
@@ -791,7 +791,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "Run an extraction-focused audit",
                 content: [
                     "Manual checks cover the basics. For a comprehensive extraction readiness assessment, run an AiVIS Cite Ledger audit. The audit crawls your page via headless browser (simulating AI crawler behavior), evaluates all seven extraction dimensions, and reports specific findings with evidence IDs.",
-                    "Each finding tells you exactly what is missing and how to fix it — no guesswork, no generic advice.",
+                    "Each finding tells you exactly what is missing and how to fix it , no guesswork, no generic advice.",
                 ],
             },
         ],
@@ -872,7 +872,7 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "how-to-fix-ai-extraction-failures",
         cluster: "problems",
         title: "How to Fix AI Extraction Failures",
-        metaTitle: "Fix AI Extraction Failures — Diagnosis & Code Fixes | AiVIS Cite Ledger",
+        metaTitle: "Fix AI Extraction Failures , Diagnosis & Code Fixes | AiVIS Cite Ledger",
         metaDescription:
             "AI extraction failures happen when crawlers can't access, parse, or attribute your content. Diagnose and fix each failure type with evidence-backed guidance.",
         primaryKeyword: "fix ai extraction failures",
@@ -891,7 +891,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Prioritizing fixes by impact",
                 content: [
-                    "Access failures block everything downstream — fix them first. Rendering failures have the second-highest impact since they eliminate all content delivery. Parsing and attribution failures are fixable incrementally and typically produce measurable score improvements within one audit cycle.",
+                    "Access failures block everything downstream , fix them first. Rendering failures have the second-highest impact since they eliminate all content delivery. Parsing and attribution failures are fixable incrementally and typically produce measurable score improvements within one audit cycle.",
                 ],
             },
             {
@@ -936,7 +936,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "How Claude accesses web content",
                 content: [
-                    "Claude uses two pathways: pre-trained knowledge (from its training corpus) and real-time web access via ClaudeBot. The training corpus captures a snapshot of the web — if your content was not well-structured at the time of training, Claude's base knowledge may be incomplete or incorrect.",
+                    "Claude uses two pathways: pre-trained knowledge (from its training corpus) and real-time web access via ClaudeBot. The training corpus captures a snapshot of the web , if your content was not well-structured at the time of training, Claude's base knowledge may be incomplete or incorrect.",
                     "ClaudeBot respects robots.txt directives. If your robots.txt blocks Anthropic's crawler (User-agent: ClaudeBot or User-agent: anthropic-ai), Claude cannot access your content for real-time responses.",
                 ],
             },
@@ -978,7 +978,7 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "how-to-improve-ai-citation-readiness",
         cluster: "problems",
         title: "How to Improve AI Citation Readiness",
-        metaTitle: "Improve AI Citation Readiness — Actionable Guide | AiVIS Cite Ledger",
+        metaTitle: "Improve AI Citation Readiness , Actionable Guide | AiVIS Cite Ledger",
         metaDescription:
             "Citation readiness means your content provides the structural signals AI needs to extract, attribute, and cite. Improve it with structured data, clear content, and BRAG-backed fixes.",
         primaryKeyword: "improve ai citation readiness",
@@ -998,13 +998,13 @@ export const problemExtendedPages: KeywordPage[] = [
                     "2. Add Article/BlogPosting schema with datePublished, author, and publisher to every content page.",
                     "3. Add FAQ schema for any page with Q&A content. AI models heavily favor structured Q&A for direct extraction.",
                     "4. Ensure your H1 clearly states the page topic and H2/H3 headings match common search queries.",
-                    "5. Write atomic claims — one verifiable statement per paragraph. AI extracts fragments, not essays.",
+                    "5. Write atomic claims , one verifiable statement per paragraph. AI extracts fragments, not essays.",
                 ],
             },
             {
                 heading: "Measuring improvement",
                 content: [
-                    "Run an AiVIS Cite Ledger audit before and after changes. The stored baseline enables precise delta tracking — you can see exactly which fixes improved which dimensions and by how much.",
+                    "Run an AiVIS Cite Ledger audit before and after changes. The stored baseline enables precise delta tracking , you can see exactly which fixes improved which dimensions and by how much.",
                     "Signal tier adds citation testing: direct measurement of whether your brand appears in AI answers across ChatGPT, Perplexity, Gemini, and other models.",
                 ],
             },
@@ -1034,12 +1034,12 @@ export const problemExtendedPages: KeywordPage[] = [
         slug: "why-ai-answers-ignore-small-businesses",
         cluster: "problems",
         title: "Why AI Answers Ignore Small Businesses",
-        metaTitle: "Why AI Ignores Small Businesses — Fix It | AiVIS Cite Ledger",
+        metaTitle: "Why AI Ignores Small Businesses , Fix It | AiVIS Cite Ledger",
         metaDescription:
             "AI doesn't ignore small businesses by design. It ignores any site with weak extraction signals. Small businesses can compete by fixing structural readiness.",
         primaryKeyword: "ai answers ignore small businesses",
         secondaryKeyword: "small business ai visibility",
-        hook: "AI answer engines do not have a bias against small businesses. They have a bias toward structurally strong content. Most small business sites lack the extraction signals AI needs — and that is fixable.",
+        hook: "AI answer engines do not have a bias against small businesses. They have a bias toward structurally strong content. Most small business sites lack the extraction signals AI needs , and that is fixable.",
         sections: [
             {
                 heading: "Why small businesses are disproportionately affected",
@@ -1051,14 +1051,14 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "What small businesses can fix today",
                 content: [
-                    "1. Check robots.txt — many hosted platforms block AI crawlers by default. 2. Add Organization JSON-LD with business name, address, sameAs, and founding date. 3. Add FAQ schema for your most common customer questions. 4. Write specific service descriptions instead of generic marketing copy. 5. Run an AiVIS Cite Ledger audit to identify your highest-impact fixes.",
+                    "1. Check robots.txt , many hosted platforms block AI crawlers by default. 2. Add Organization JSON-LD with business name, address, sameAs, and founding date. 3. Add FAQ schema for your most common customer questions. 4. Write specific service descriptions instead of generic marketing copy. 5. Run an AiVIS Cite Ledger audit to identify your highest-impact fixes.",
                 ],
             },
             {
                 heading: "The advantage of being specific",
                 content: [
                     "Small businesses often have a natural advantage: specificity. A local plumber who writes detailed answers to specific plumbing questions can be more citable than a national directory with generic listings. AI models prefer specific, verifiable claims over broad generalities.",
-                    "The key is providing those specific claims in a structure AI can extract — headings, schema, and clean HTML.",
+                    "The key is providing those specific claims in a structure AI can extract , headings, schema, and clean HTML.",
                 ],
             },
         ],

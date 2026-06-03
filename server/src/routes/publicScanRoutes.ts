@@ -1,5 +1,5 @@
 /**
- * publicScanRoutes.ts — anonymous "first audit, no account" flow.
+ * publicScanRoutes.ts , anonymous "first audit, no account" flow.
  *
  *   POST /api/public/scan          { url } → { sessionId, token } (one free audit/IP/day)
  *   GET  /api/public/scan/:id?t=…  → { state, progress, stage, result? }
@@ -51,7 +51,7 @@ router.post('/scan', async (req: Request, res: Response) => {
     const quota = await consumeGuestQuota(ip);
     if (!quota.allowed) {
       return res.status(429).json({
-        error: "You've used your free audit. Create a free account to run more — no card required.",
+        error: "You've used your free audit. Create a free account to run more , no card required.",
         code: 'GUEST_LIMIT_REACHED',
         resetSeconds: quota.resetSeconds,
         signupUrl: '/auth?mode=signup',

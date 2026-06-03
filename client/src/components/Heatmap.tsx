@@ -26,7 +26,7 @@ const Layer = ({ label, score, refs, explanation, icon = '•' }) => {
         }`}
         onClick={() => setExpanded(!expanded)}
       >
-        <div className="semantic-layer__toggle">{evidenceCount ? (expanded ? '▼' : '▶') : '—'}</div>
+        <div className="semantic-layer__toggle">{evidenceCount ? (expanded ? '▼' : '▶') : ','}</div>
 
         <div>
           <div className="semantic-layer__label">

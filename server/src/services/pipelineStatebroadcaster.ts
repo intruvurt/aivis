@@ -1,5 +1,5 @@
 /**
- * Pipeline state broadcaster — NO-OP (Supabase Realtime removed).
+ * Pipeline state broadcaster , NO-OP (Supabase Realtime removed).
  *
  * This used to broadcast analysis stage updates to a Supabase Realtime channel.
  * The platform no longer uses Supabase. Live audit progress is delivered to the
@@ -15,7 +15,7 @@ export async function broadcastStageUpdate(
   _duration?: number,
   _error?: string,
 ): Promise<void> {
-  /* no-op — progress is delivered via the SSE timeline stream */
+  /* no-op , progress is delivered via the SSE timeline stream */
 }
 
 export async function broadcastPartialResults(

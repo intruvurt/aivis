@@ -1,5 +1,5 @@
 /**
- * Rescan Queue Worker — BullMQ consumer for scheduled-rescans queue.
+ * Rescan Queue Worker , BullMQ consumer for scheduled-rescans queue.
  *
  * Consumes jobs produced by scheduledRescanService (via enqueueRescanJob) and
  * executes them with full retry semantics, backoff, and observability.
@@ -39,13 +39,13 @@ async function processRescanJob(
   const { rescanId, userId, workspaceId, url, tier, frequency } = job.data;
   const pool = getPool();
 
-  // Re-verify tier access at execution time — tier may have changed since enqueue
+  // Re-verify tier access at execution time , tier may have changed since enqueue
   if (!hasFeatureAccess(tier, 'scheduledRescans')) {
     await pool.query(
       `UPDATE scheduled_rescans SET enabled = FALSE, updated_at = NOW() WHERE id = $1`,
       [rescanId],
     );
-    // Do not throw — this is expected on tier downgrade; no retry needed
+    // Do not throw , this is expected on tier downgrade; no retry needed
     return;
   }
 
@@ -93,7 +93,7 @@ export function startRescanQueueWorker(analyzeInternally: AnalyzeInternally): vo
 
   const connection = getBullMQConnection();
   if (!connection) {
-    console.warn('[rescanWorker] Redis unavailable — rescan queue worker not started');
+    console.warn('[rescanWorker] Redis unavailable , rescan queue worker not started');
     return;
   }
 

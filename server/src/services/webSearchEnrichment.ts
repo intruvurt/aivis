@@ -12,11 +12,11 @@ export type PromptEnrichment = {
 
 const DEFAULT_MODEL = process.env.OPENROUTER_WEB_SEARCH_MODEL || 'google/gemini-2.5-flash';
 
-// Validate plugin ID at module load — must be a safe identifier string.
+// Validate plugin ID at module load , must be a safe identifier string.
 // OpenRouter's legacy plugin path uses 'web-search'; the newer server tool ID is 'openrouter:web_search'.
 const _rawPluginId = process.env.OPENROUTER_WEB_SEARCH_PLUGIN_ID || 'web-search';
 if (!_rawPluginId || !/^[\w:.-]+$/.test(_rawPluginId)) {
-    console.warn(`[WebSearchEnrichment] Invalid OPENROUTER_WEB_SEARCH_PLUGIN_ID value "${_rawPluginId}" — enrichment calls will likely fail`);
+    console.warn(`[WebSearchEnrichment] Invalid OPENROUTER_WEB_SEARCH_PLUGIN_ID value "${_rawPluginId}" , enrichment calls will likely fail`);
 }
 const WEB_SEARCH_PLUGIN_ID = _rawPluginId;
 
@@ -26,7 +26,7 @@ const WEB_SEARCH_MAX_RESULTS = Math.min(
 );
 
 // Enrichment-only prompt: this output is never used as deterministic scoring truth.
-// Anti-hallucination constraints are mandatory — only use URLs confirmed in actual search results.
+// Anti-hallucination constraints are mandatory , only use URLs confirmed in actual search results.
 const DEFAULT_SEARCH_PROMPT = [
     'Return top pages that are being cited or ranked for the query.',
     'Prioritize pages that:',
@@ -73,7 +73,7 @@ const ENRICHMENT_SCHEMA = {
 } as const;
 
 /**
- * Pass 1 schema — retrieval only. The model returns raw URLs + snippets found in
+ * Pass 1 schema , retrieval only. The model returns raw URLs + snippets found in
  * actual search results. This intermediate result becomes the grounding context for
  * pass 2, preventing pass 2 from inventing sources from training memory.
  */
@@ -128,7 +128,7 @@ async function verifyCompetitorPages(urls: string[]): Promise<string[]> {
             const res = await axios.head(url, {
                 timeout: 2_500,
                 maxRedirects: 3,
-                // Never throw on non-2xx — we want to inspect the status ourselves.
+                // Never throw on non-2xx , we want to inspect the status ourselves.
                 validateStatus: () => true,
             });
             return res.status >= 200 && res.status < 300 ? url : null;
@@ -211,12 +211,12 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
     }
 
     // ── PASS 2: SYNTHESIS ─────────────────────────────────────────────────────
-    // Reasoning-only pass — NO web-search plugin. The model must synthesise
+    // Reasoning-only pass , NO web-search plugin. The model must synthesise
     // exclusively from the context retrieved in pass 1. This prevents the model
     // from fabricating citations it "remembers" from training data.
     const retrievedContext = retrievalResult && (retrievalResult.retrievedPages || []).length > 0
         ? [
-              'Retrieved pages (from live search — use ONLY these as sources):',
+              'Retrieved pages (from live search , use ONLY these as sources):',
               ...(retrievalResult.retrievedPages).map(
                   (p, i) => `[${i + 1}] URL: ${p.url}\n    Snippet: ${p.snippet}`,
               ),
@@ -238,7 +238,7 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
         '- Only include URLs in competitorPages that appear verbatim in the Retrieved pages list above.',
         '- Do not cite any URL that does not appear in the retrieved results.',
         '- discoveredQueries must be practical, AI-answer-oriented query variants for the brand/topics.',
-        '- citationPatterns must describe structural content patterns (e.g. "definition-first answer", "step-by-step guide") — not URLs.',
+        '- citationPatterns must describe structural content patterns (e.g. "definition-first answer", "step-by-step guide") , not URLs.',
         '- If a claim is not supported by the retrieved results, omit it entirely.',
     ].join('\n');
 
@@ -262,7 +262,7 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
             10_000,
             undefined,
             ENRICHMENT_SCHEMA,
-            [], // NO plugins — reasoning-only pass
+            [], // NO plugins , reasoning-only pass
         );
 
         const parseResult = safeJsonParse<PromptEnrichment>(String(pass2Content || '{}'));
@@ -280,7 +280,7 @@ export async function enrichPromptIntelligenceWithWebSearch(args: {
         // ── SOURCE VERIFICATION LAYER ─────────────────────────────────────────
         // HEAD-fetch each candidate to confirm it returns HTTP 2xx.
         // Catches hallucinated page paths on real domains ("openai.com/invented-path").
-        // Falls back to unverified list on network error — enrichment is never blocked.
+        // Falls back to unverified list on network error , enrichment is never blocked.
         const verifiedPages = rawCompetitorPages.length > 0
             ? await verifyCompetitorPages(rawCompetitorPages).catch((err: any) => {
                 console.warn('[WebSearchEnrichment] URL verification failed (non-fatal):', err?.message);

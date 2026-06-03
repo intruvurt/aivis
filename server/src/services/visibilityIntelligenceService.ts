@@ -466,7 +466,7 @@ export async function ingestExtractionPayload(params: {
   technicalGateFailureFlag?: TechnicalGateFlag;
   /** Optional spam flags detected upstream before ingest */
   spamFlagsTriggered?: SpamFlagKey[];
-  /** Optional pass/fail map for weighted signals — derived from extraction if omitted */
+  /** Optional pass/fail map for weighted signals , derived from extraction if omitted */
   signalPassMap?: Partial<Record<string, boolean>>;
 }): Promise<{
   trace_id: string;
@@ -479,7 +479,7 @@ export async function ingestExtractionPayload(params: {
   const brand = normalizeText(params.brand || domain.split('.')[0] || 'brand');
 
   // Derive signal pass map from contract if not provided by caller.
-  // These are heuristic approximations — callers with richer context should provide explicit maps.
+  // These are heuristic approximations , callers with richer context should provide explicit maps.
   const signalPassMap = params.signalPassMap ?? {
     query_language_alignment: contract.entities.length >= 2,
     structured_data_present: false, // requires HTML parse context; default pessimistic

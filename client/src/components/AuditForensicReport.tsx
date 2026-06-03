@@ -1,5 +1,5 @@
 /**
- * AuditForensicReport — post-scan forensic results view.
+ * AuditForensicReport , post-scan forensic results view.
  *
  * This is the primary results surface after a scan completes.
  * It replaces ComprehensiveAnalysis + TextSummaryView entirely.
@@ -116,13 +116,13 @@ function scoreToVerdict(score: number): { short: string; color: string } {
   if (score >= 80) return { short: 'Strong Citation Readiness', color: 'text-emerald-300' };
   if (score >= 60) return { short: 'Moderate Citation Readiness', color: 'text-teal-300' };
   if (score >= 40)
-    return { short: 'Structurally Diffuse — Extraction Gaps', color: 'text-yellow-300' };
+    return { short: 'Structurally Diffuse , Extraction Gaps', color: 'text-yellow-300' };
   if (score >= 20) return { short: 'Low Compression Reliability', color: 'text-orange-300' };
   return { short: 'Critical Extraction Failure', color: 'text-red-400' };
 }
 
 /* ─── Category weight map ────────────────────────────────────────────── */
-// Canonical weights — must stay in sync with scoring engine
+// Canonical weights , must stay in sync with scoring engine
 const CATEGORY_WEIGHT_MAP: Record<string, number> = {
   'Schema & Structured Data': 20,
   'Content Depth': 18,
@@ -800,7 +800,7 @@ export default function AuditForensicReport({
         <Section icon={Shield} title="Evidence-Backed Findings">
           <UpgradeWall
             feature="Evidence Panel"
-            description="Every finding linked to a specific page element, schema gap, or content deficit — with proof, AI consequence, and the exact fix."
+            description="Every finding linked to a specific page element, schema gap, or content deficit , with proof, AI consequence, and the exact fix."
             requiredTier="alignment"
             featurePreview={[
               `${evidenceIssues.length} evidence-backed issues identified`,
@@ -889,7 +889,7 @@ export default function AuditForensicReport({
       {canSeeCitationTracking && citationEvidence.length > 0 && (
         <Section
           icon={Eye}
-          title="Citation Presence — Query Results"
+          title="Citation Presence , Query Results"
           badge={`${answerPresence?.mentions_found ?? 0}/${answerPresence?.queries_tested ?? 0} found`}
         >
           <div className="overflow-x-auto -mx-1">
@@ -919,8 +919,8 @@ export default function AuditForensicReport({
                     <td className="py-2 pr-3 text-white/65 max-w-[200px]">
                       <span className="truncate block">{ev.query}</span>
                     </td>
-                    <td className="py-2 pr-3 text-white/40 text-xs">{ev.intent || '—'}</td>
-                    <td className="py-2 pr-3 text-white/40 text-xs">{ev.source || '—'}</td>
+                    <td className="py-2 pr-3 text-white/40 text-xs">{ev.intent || ','}</td>
+                    <td className="py-2 pr-3 text-white/40 text-xs">{ev.source || ','}</td>
                     <td className="py-2 text-center">
                       {ev.mentioned ? (
                         <CheckCircle2 className="h-4 w-4 text-emerald-400 mx-auto" />
@@ -937,7 +937,7 @@ export default function AuditForensicReport({
       )}
 
       {!canSeeCitationTracking && citationEvidence.length > 0 && (
-        <Section icon={Eye} title="Citation Presence — Query Results">
+        <Section icon={Eye} title="Citation Presence , Query Results">
           <UpgradeWall
             feature="Citation Tracking Table"
             description="See exactly which queries your entity was cited in, which AI systems mentioned you, and where the gaps are."

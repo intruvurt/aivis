@@ -3,9 +3,9 @@
 > **Source of truth for cross-page terminology.**
 > All sub-pages and pillar pages must use these exact definitions verbatim.
 > Do not paraphrase, synonym-substitute, or reframe these terms.
-> If a term needs updating, update this file first — then propagate to all pages.
+> If a term needs updating, update this file first , then propagate to all pages.
 
-_Version: 1.0 — Last updated: May 2026_
+_Version: 1.0 , Last updated: May 2026_
 _Enforced by: `content/templates/response-template.md` Architecture Rule 4_
 
 ---
@@ -104,11 +104,11 @@ _Enforced by: `content/templates/response-template.md` Architecture Rule 4_
 
 ## Cross-Page Consistency Rules
 
-1. **Use the functional name only** — never a synonym
+1. **Use the functional name only** , never a synonym
 2. **Paste the exact definition** when first introducing a term on a new page
-3. **Do not add qualifiers** that change meaning (e.g., "real-time citation scoring system" — invalid; "advanced entity clarity score" — invalid)
-4. **Abbreviations** — only `RAG system` is an approved abbreviation (for retrieval-augmented generation system); all other terms are written in full
-5. **Updates** — any definition change must be versioned here first, then propagated across all pages before release
+3. **Do not add qualifiers** that change meaning (e.g., "real-time citation scoring system" , invalid; "advanced entity clarity score" , invalid)
+4. **Abbreviations** , only `RAG system` is an approved abbreviation (for retrieval-augmented generation system); all other terms are written in full
+5. **Updates** , any definition change must be versioned here first, then propagated across all pages before release
 
 ---
 

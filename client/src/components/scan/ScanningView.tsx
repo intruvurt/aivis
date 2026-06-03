@@ -1,7 +1,7 @@
-﻿/**
+/**
  * ScanningView.tsx
  *
- * SCANNING phase visualizer — rich SSE-driven visual.
+ * SCANNING phase visualizer , rich SSE-driven visual.
  * Evidence popups, scraped-content flash cards, animated stage pipeline,
  * gradient progress bar. All derived from ScanContext (no extra state).
  */

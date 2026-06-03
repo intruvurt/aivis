@@ -15,7 +15,7 @@
     },
     {
       "id": "citation-hash-determinism",
-      "description": "citation_hash must be computed via computeCitationHash() — never hardcoded or derived from random data",
+      "description": "citation_hash must be computed via computeCitationHash() , never hardcoded or derived from random data",
       "severity": "error",
       "pattern": {
         "file_glob": "server/src/**/*.ts",
@@ -35,7 +35,7 @@
     },
     {
       "id": "user-id-from-session",
-      "description": "user_id in visibility tables must come from authenticated session — never from request body for user-facing routes",
+      "description": "user_id in visibility tables must come from authenticated session , never from request body for user-facing routes",
       "severity": "warning",
       "pattern": {
         "file_glob": "server/src/controllers/dataset.controllers.ts",

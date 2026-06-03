@@ -4,7 +4,7 @@
 // The canonical server is server/src/server.ts (compiled to dist/server/src/server.js).
 // This file is an outer development shell with only 2 routes mounted.
 // It is NOT included in the server tsconfig (rootDir includes src/ only).
-// Do NOT run this file in production — it bypasses the full citation pipeline.
+// Do NOT run this file in production , it bypasses the full citation pipeline.
 //
 import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";

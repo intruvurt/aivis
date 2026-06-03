@@ -7,7 +7,7 @@ import {
   type InferenceState,
 } from '../../lib/scanMotion';
 
-// EntityRow represents a node in the reality map — a first-class entity, not a
+// EntityRow represents a node in the reality map , a first-class entity, not a
 // text row. Left border encodes system state. Score is secondary metadata.
 // inferenceState drives the motion layer: drift for uncertainty, snap for resolution.
 

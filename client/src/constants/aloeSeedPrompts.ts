@@ -1,12 +1,12 @@
 /**
- * ALOE Seed Prompts — Discovery Layer
+ * ALOE Seed Prompts , Discovery Layer
  *
  * Extracted from the "7 Claude Prompts to Rank on LLMs" framework.
  * These are the canonical starting templates for the ALOE prompt
  * expansion engine. Users fill in their own [tokens] before the
  * system runs them through citation testing.
  *
- * Source: r/AISearchAnalytics — "Prompts to start tracking in your
+ * Source: r/AISearchAnalytics , "Prompts to start tracking in your
  * AI visibility dashboard"
  */
 

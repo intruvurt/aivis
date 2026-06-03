@@ -33,7 +33,7 @@ export default function AgentCrewPage() {
         </div>
         <p className="mt-2 text-sm text-white/70">
           Turn audit evidence into clear next steps for your brand, site, and source authority.
-          Agent Crew automation is in closed beta — request access from your workspace settings.
+          Agent Crew automation is in closed beta , request access from your workspace settings.
         </p>
       </section>
 

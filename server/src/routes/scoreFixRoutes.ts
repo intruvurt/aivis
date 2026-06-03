@@ -1,14 +1,14 @@
 /**
- * Score Fix — Continuous Evidence Repair Routes
+ * Score Fix , Continuous Evidence Repair Routes
  *
  * These routes are the execution interface for the Score Fix tier's
  * always-on ledger repair system. All routes require:
  *   authRequired → requireScoreFixTier
  *
  * Routes:
- *   POST /api/scorefix/run         — trigger a repair cycle for a URL
- *   GET  /api/scorefix/ledger-sync — return current ledger drift state
- *   GET  /api/scorefix/pr-status   — return open/merged PR statuses
+ *   POST /api/scorefix/run         , trigger a repair cycle for a URL
+ *   GET  /api/scorefix/ledger-sync , return current ledger drift state
+ *   GET  /api/scorefix/pr-status   , return open/merged PR statuses
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';

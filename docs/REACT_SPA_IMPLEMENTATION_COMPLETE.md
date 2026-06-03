@@ -1,4 +1,4 @@
-# React SPA Schema Implementation — Complete Reference
+# React SPA Schema Implementation , Complete Reference
 
 **Status:** ✅ Architecture implemented and validated  
 **Date:** 2026-04-19  
@@ -36,11 +36,11 @@ Function-based builders in React encouraged **runtime graph concatenation**, whi
 
 **Exports:**
 
-- `landingSchema` — complete, independent landing page graph (~170 lines JSON-LD)
-- `methodologySchema` — complete, independent methodology graph (~100 lines JSON-LD)
-- `vocabularySchema` — complete, independent guide/vocabulary graph (~200 lines JSON-LD)
-- `datasetSchema` — complete, independent dataset graph (~80 lines JSON-LD)
-- `SHARED_IDS` — 7 stable `@ids` linking all graphs (org, founder, website, app, method, terms, dataset)
+- `landingSchema` , complete, independent landing page graph (~170 lines JSON-LD)
+- `methodologySchema` , complete, independent methodology graph (~100 lines JSON-LD)
+- `vocabularySchema` , complete, independent guide/vocabulary graph (~200 lines JSON-LD)
+- `datasetSchema` , complete, independent dataset graph (~80 lines JSON-LD)
+- `SHARED_IDS` , 7 stable `@ids` linking all graphs (org, founder, website, app, method, terms, dataset)
 
 **Each schema is COMPLETE and INDEPENDENT:**
 
@@ -111,16 +111,16 @@ export const landingSchema = {
 
 **Entities:**
 
-- Organization (#org) — canonical identity
-- Person (#founder) — human authority
-- WebSite (#website) — portal
-- SoftwareApplication (#app) — product
-- WebPage — current page
-- BreadcrumbList — navigation
-- ItemList — pricing options
-- Product — e-commerce schema
-- AggregateRating — social proof
-- FAQPage — common questions
+- Organization (#org) , canonical identity
+- Person (#founder) , human authority
+- WebSite (#website) , portal
+- SoftwareApplication (#app) , product
+- WebPage , current page
+- BreadcrumbList , navigation
+- ItemList , pricing options
+- Product , e-commerce schema
+- AggregateRating , social proof
+- FAQPage , common questions
 
 **Used by:** Landing.tsx page
 
@@ -135,13 +135,13 @@ export const landingSchema = {
 
 **Entities:**
 
-- Organization (#org) — lean reference
-- WebSite (#website) — lean reference
-- CreativeWork (#method) — BRAG definition + CITE LEDGER explanation
-- DefinedTermSet (#terms) — reference to guide
-- WebPage — current page
-- BreadcrumbList — navigation
-- FAQPage — methodology-specific FAQ
+- Organization (#org) , lean reference
+- WebSite (#website) , lean reference
+- CreativeWork (#method) , BRAG definition + CITE LEDGER explanation
+- DefinedTermSet (#terms) , reference to guide
+- WebPage , current page
+- BreadcrumbList , navigation
+- FAQPage , methodology-specific FAQ
 
 **Key content:** Defines BRAG scoring framework, CITE LEDGER structure, audit process
 
@@ -158,9 +158,9 @@ export const landingSchema = {
 
 **Entities:**
 
-- Organization (#org) — lean reference
-- WebSite (#website) — lean reference
-- DefinedTermSet (#terms) — full vocabulary with 7 terms:
+- Organization (#org) , lean reference
+- WebSite (#website) , lean reference
+- DefinedTermSet (#terms) , full vocabulary with 7 terms:
   1. BRAG
   2. CITE LEDGER
   3. AI Visibility
@@ -168,8 +168,8 @@ export const landingSchema = {
   5. Citation Readiness
   6. AEO
   7. Evidence Stack
-- WebPage — current page
-- BreadcrumbList — navigation
+- WebPage , current page
+- BreadcrumbList , navigation
 
 **Key content:** Defines all 7 core terms with descriptions and @ids
 
@@ -186,11 +186,11 @@ export const landingSchema = {
 
 **Entities:**
 
-- Organization (#org) — lean reference
-- WebSite (#website) — lean reference
-- Dataset (#dataset) — public audits with API endpoint and distributions
-- WebPage — current page
-- BreadcrumbList — navigation
+- Organization (#org) , lean reference
+- WebSite (#website) , lean reference
+- Dataset (#dataset) , public audits with API endpoint and distributions
+- WebPage , current page
+- BreadcrumbList , navigation
 
 **Key content:** Machine-readable data access, API docs, format specs, no marketing
 
@@ -412,7 +412,7 @@ Even if React hydration runs and re-renders:
 
 ## Key Insight: Static vs. Dynamic
 
-**Old mistake:** We were thinking in terms of GraphQL resolvers or API builders—returning partial data that gets composed at runtime. This is wrong for **static schema injection into HTML**.
+**Old mistake:** We were thinking in terms of GraphQL resolvers or API builders,returning partial data that gets composed at runtime. This is wrong for **static schema injection into HTML**.
 
 **Correct model:** We're thinking in terms of **static HTML artifacts that happen to be generated in JavaScript**. Each route gets a complete, stable schema object that's injected into the HTML `<head>` and never changes.
 

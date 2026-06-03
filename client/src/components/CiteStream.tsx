@@ -1,7 +1,7 @@
 /**
  * CITE STREAM - Raw truth feed component
  *
- * This runs continuously—like logs. Shows all cites as they arrive.
+ * This runs continuously,like logs. Shows all cites as they arrive.
  * Pure visibility into the ledger state.
  */
 

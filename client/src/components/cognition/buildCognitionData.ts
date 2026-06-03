@@ -5,7 +5,7 @@
  * nodes, edges, and an ordered commit timeline.
  *
  * Rules:
- *  - No randomness in commit ordering — always reproducible for the
+ *  - No randomness in commit ordering , always reproducible for the
  *    same analysis result (time scrubber must be deterministic).
  *  - Nodes are revealed in the same commit sequence every time.
  *  - Cap counts to keep the graph readable (max ~35 nodes).
@@ -420,7 +420,7 @@ export function buildScanningCommits(
 // Generates ephemeral nodes that spawn during the scan pipeline so the center
 // graph is "thinking" (not empty) while real data hasn't arrived yet.
 //
-// Nodes have no real labels — they represent signal extraction in progress.
+// Nodes have no real labels , they represent signal extraction in progress.
 // They are replaced wholesale when buildCognitionData() runs on result.
 
 const SCAN_PHASE_NODES: Array<{

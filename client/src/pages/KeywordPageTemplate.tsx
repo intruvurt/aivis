@@ -35,7 +35,7 @@ export default function KeywordPageTemplate() {
   return <KeywordPageContent page={page} meta={meta} basePath={basePath} />;
 }
 
-/* ── Inner component (hooks are safe here — always rendered) ── */
+/* ── Inner component (hooks are safe here , always rendered) ── */
 function KeywordPageContent({
   page,
   meta,

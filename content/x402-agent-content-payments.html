@@ -8,7 +8,7 @@
     </title>
     <meta
       name="description"
-      content="AiVIS Cite Ledger implements the x402 protocol so AI agents can pay for platform access with micropayments at the HTTP layer — no subscription sign-up, no API key provisioning, no human in the loop."
+      content="AiVIS Cite Ledger implements the x402 protocol so AI agents can pay for platform access with micropayments at the HTTP layer , no subscription sign-up, no API key provisioning, no human in the loop."
     />
     <meta name="author" content="AiVIS Cite Ledger" />
     <meta name="robots" content="index, follow" />
@@ -45,7 +45,7 @@
         "@type": "TechArticle",
         "@id": "https://aivis.biz/blog/x402-agent-content-payments",
         "headline": "How AI Agents Pay for Content Using x402: AiVIS Cite Ledger Payment Infrastructure",
-        "description": "AiVIS Cite Ledger implements the x402 protocol so AI agents can pay for platform access with micropayments at the HTTP layer — no subscription sign-up, no API key provisioning, no human in the loop.",
+        "description": "AiVIS Cite Ledger implements the x402 protocol so AI agents can pay for platform access with micropayments at the HTTP layer , no subscription sign-up, no API key provisioning, no human in the loop.",
         "datePublished": "2026-04-29T00:00:00Z",
         "dateModified": "2026-04-29T00:00:00Z",
         "author": {
@@ -101,7 +101,7 @@
             "name": "What is the x402 protocol?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "x402 is an open protocol that revives HTTP status code 402 Payment Required to enable machine-to-machine micropayments at the HTTP layer. When a server returns a 402 response, it includes payment terms in the WWW-Authenticate header. The client — typically an AI agent — pays the stated amount on-chain and retries the request with a payment proof header. The server verifies the proof and serves the content."
+              "text": "x402 is an open protocol that revives HTTP status code 402 Payment Required to enable machine-to-machine micropayments at the HTTP layer. When a server returns a 402 response, it includes payment terms in the WWW-Authenticate header. The client , typically an AI agent , pays the stated amount on-chain and retries the request with a payment proof header. The server verifies the proof and serves the content."
             }
           },
           {
@@ -139,7 +139,7 @@
           AI agents cannot do either of those things without a human setting it
           up first. The x402 protocol changes that. AiVIS Cite Ledger now implements x402 so
           an AI agent can hit a payable endpoint, receive payment terms in the
-          HTTP response, settle on-chain, and get the content it needs — without
+          HTTP response, settle on-chain, and get the content it needs , without
           a single human action required to make it work.
         </p>
 
@@ -158,7 +158,7 @@
           The x402 protocol provides that mechanism. It defines how a server
           communicates payment terms in a 402 response and how a client proves
           payment on the next request. The entire exchange happens at the HTTP
-          layer using existing infrastructure — no side channel, no separate
+          layer using existing infrastructure , no side channel, no separate
           payment dashboard, no human touchpoint required.
         </p>
 
@@ -205,13 +205,13 @@
           <code>X402_PRICE_CHECKOUT</code> and
           <code>X402_PRICE_SCAN_PACK</code> environment variables. The
           facilitator converts the USD price to a USDC amount at the time of
-          settlement. Prices are deterministic per route — an agent querying the
+          settlement. Prices are deterministic per route , an agent querying the
           same endpoint always receives the same payment terms.
         </p>
 
         <p>
-          Per-action metered pricing for individual API calls — audit triggers,
-          citation tests, analytics retrievals — is the next increment of this
+          Per-action metered pricing for individual API calls , audit triggers,
+          citation tests, analytics retrievals , is the next increment of this
           system. Each action has a natural credit cost already defined in the
           AiVIS Cite Ledger usage model. The x402 layer will expose those costs as on-chain
           payment increments so agents can pay per operation rather than per
@@ -247,7 +247,7 @@
           <code>metered</code> in your Stripe dashboard, a subscription item for
           each API key holder, and server-side usage reporting via the Stripe
           <code>usage_records</code> API after each action. AiVIS Cite Ledger supports both
-          models simultaneously — Stripe for subscriptions, x402 for autonomous
+          models simultaneously , Stripe for subscriptions, x402 for autonomous
           agent micropayments.
         </p>
 

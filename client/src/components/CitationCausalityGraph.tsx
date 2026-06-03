@@ -6,7 +6,7 @@
  * Renders a directed causal graph:  CAUSE → RETRIEVAL → TRUST → CITATION OUTCOME
  *
  * Layout: column-based swimlane (left-to-right tiers) drawn on a pure SVG
- * canvas — no external force-graph library required.
+ * canvas , no external force-graph library required.
  *
  * Visual language
  *  ─ Background:  #050810  (deep navy black)

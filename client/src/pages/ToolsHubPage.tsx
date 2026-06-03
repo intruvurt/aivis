@@ -76,7 +76,7 @@ const WORKSPACE_FEATURES: ToolCard[] = [
   {
     title: 'Visibility Audit',
     description:
-      'Scan your website to find exactly why AI systems are or are not citing you — then get specific steps to fix it.',
+      'Scan your website to find exactly why AI systems are or are not citing you , then get specific steps to fix it.',
     to: '/app/scan',
     icon: Globe,
     access: 'Workspace',

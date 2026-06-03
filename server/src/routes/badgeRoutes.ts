@@ -1,5 +1,5 @@
 // server/src/routes/badgeRoutes.ts
-// Dofollow backlink badge — impression tracking + click redirect
+// Dofollow backlink badge , impression tracking + click redirect
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import crypto from 'crypto';
@@ -32,7 +32,7 @@ function extractDomain(referer: string | undefined): string | null {
  * embed snippet's <img> tag. This endpoint fires as a secondary hidden pixel.
  */
 router.get('/img', async (req: Request, res: Response) => {
-  // Fire-and-forget tracking — don't block the response
+  // Fire-and-forget tracking , don't block the response
   const referer = req.headers.referer || req.headers.referrer as string | undefined;
   const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '';
   const ua = req.headers['user-agent'] || '';
@@ -58,7 +58,7 @@ router.get('/img', async (req: Request, res: Response) => {
       [ownerId, referer || null, extractDomain(referer), hashIp(ip), ua.slice(0, 512)],
     );
   } catch {
-    // Non-critical — don't crash on tracking failure
+    // Non-critical , don't crash on tracking failure
   }
 });
 
@@ -151,7 +151,7 @@ router.get('/embed', (req: Request, res: Response) => {
 
   const snippet = `<!-- AiVIS Cite Ledger Visibility Badge -->
 <a href="${clickHref}" target="_blank" rel="dofollow" title="AI Visibility Audit by AiVIS Cite Ledger">
-  <img src="${badgeSrc}" alt="Audited by AiVIS Cite Ledger — AI visibility audit and fix platform" width="150" height="42" style="border:0;" loading="lazy" />
+  <img src="${badgeSrc}" alt="Audited by AiVIS Cite Ledger , AI visibility audit and fix platform" width="150" height="42" style="border:0;" loading="lazy" />
 </a>
 <img src="${trackSrc}" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;" aria-hidden="true" />`;
 

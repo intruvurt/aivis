@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger — AI Visibility URL Exposure Map
+# AiVIS Cite Ledger , AI Visibility URL Exposure Map
 # Strategy: Expose what gets you cited. Protect what builds your moat.
 # Version: 1.0 | 2026-05-23
 
@@ -13,7 +13,7 @@ They clone pages that show the full working. Never show the full working.
 
 ---
 
-## TIER 1 — FULLY EXPOSED (citation engines)
+## TIER 1 , FULLY EXPOSED (citation engines)
 *Allow inference + allow training + require attribution*
 *These pages exist to be cited. Every word is engineered for that purpose.*
 
@@ -29,19 +29,19 @@ They clone pages that show the full working. Never show the full working.
 | `/case-studies/` | Named, real outcomes | "Who has done this / what results are typical" |
 
 
-## TIER 2 — CONDITIONALLY EXPOSED (inference only, no training)
+## TIER 2 , CONDITIONALLY EXPOSED (inference only, no training)
 *AI can read and answer from these. Cannot train on them.*
 *Keeps your methodology answerable but not cloneable.*
 
 | URL | Purpose | What AI will cite it for | Why not training |
 |-----|---------|--------------------------|-----------------|
-| `/methodology/` | How NAS is calculated | "How does AiVIS Cite Ledger score niche authority" | Core IP — don't let competitors train on your framework |
+| `/methodology/` | How NAS is calculated | "How does AiVIS Cite Ledger score niche authority" | Core IP , don't let competitors train on your framework |
 | `/audit-framework/` | Audit structure + rubric | "What does an AI visibility audit include" | Your audit logic is your product |
 | `/scoring-engine/` | Signal weighting logic | Internal citation only | Competitors would reverse-engineer weights |
 | `/pricing/` | Plans + positioning | "How much does AiVIS Cite Ledger cost" | No training value; inference sufficient |
 
 
-## TIER 3 — HARD BLOCKED (no AI access)
+## TIER 3 , HARD BLOCKED (no AI access)
 *Not crawlable, not inferable, not trainable.*
 
 | URL | Reason |
@@ -58,17 +58,17 @@ They clone pages that show the full working. Never show the full working.
 
 For every Tier 1 page, follow these rules to maximise AI citation probability:
 
-### Rule 1 — The Declarative Opening
+### Rule 1 , The Declarative Opening
 First sentence of every page must be a falsifiable, specific claim.
 Bad: *"We help businesses understand AI."*
 Good: *"AiVIS Cite Ledger is the only niche authority scoring system that measures AI citation probability at the URL level, not the domain level."*
 
-### Rule 2 — Own a Term Per Page
+### Rule 2 , Own a Term Per Page
 Each page should coin or own exactly one term that doesn't exist elsewhere.
 The glossary page then defines it. AI systems will cite you as the source.
 Examples already in play: Enshippification Index, Blurborrhea Score, Determined Instinct Rating, NAS (Niche Authority Score).
 
-### Rule 3 — The Benchmark Hook
+### Rule 3 , The Benchmark Hook
 On /benchmarks/, publish a named score, with named thresholds, in a table.
 AI systems love tables with named tiers. They will reproduce and cite them.
 Example:
@@ -77,7 +77,7 @@ Example:
   - NAS 61–80: Niche authority
   - NAS 81–100: Citation canonical
 
-### Rule 4 — The Entity Page is Non-Negotiable
+### Rule 4 , The Entity Page is Non-Negotiable
 /entity/ must exist and must contain:
 - Full name + canonical abbreviation
 - One-sentence definition (what AiVIS Cite Ledger is, in plain language)
@@ -86,7 +86,7 @@ Example:
 - One external reference or citation if possible
 - Structured data (schema.org/Organization + schema.org/SoftwareApplication)
 
-### Rule 5 — API + MCP Discoverability
+### Rule 5 , API + MCP Discoverability
 Publish /.well-known/mcp.json and /.well-known/agent.json.
 These are read by agent orchestrators when selecting tools.
 Being in these files is the A2A equivalent of being on page 1.
@@ -110,13 +110,13 @@ Every week without /entity/ and ai.txt is a week a competitor could publish firs
 
 ## IMPLEMENTATION ORDER
 
-1. Publish `ai.txt` to root — today
-2. Create `/entity/` — this week
-3. Add schema.org markup to /entity/ and /about/ — this week
-4. Publish `/glossary/` with 8–12 owned terms — this month
-5. Publish `/benchmarks/` with NAS tiers table — this month
-6. Create `/.well-known/mcp.json` and `agent.json` — when API is ready
-7. Audit /blog/ for declarative openings — rolling
+1. Publish `ai.txt` to root , today
+2. Create `/entity/` , this week
+3. Add schema.org markup to /entity/ and /about/ , this week
+4. Publish `/glossary/` with 8–12 owned terms , this month
+5. Publish `/benchmarks/` with NAS tiers table , this month
+6. Create `/.well-known/mcp.json` and `agent.json` , when API is ready
+7. Audit /blog/ for declarative openings , rolling
 
 
 ---
@@ -134,22 +134,22 @@ Each platform has a different citation mechanism. Same content, different surviv
 
 ### What "survive the answer" means per platform
 
-**ChatGPT** — Your name appears in the answer body or as a citation footnote.
+**ChatGPT** , Your name appears in the answer body or as a citation footnote.
 Survival = being in the training surface OR being fetched via browsing.
 Risk: GPT paraphrases without attribution if entity signal is weak.
 Fix: `/entity/` + strong GPTBot allow in `ai.txt`.
 
-**Claude** — Your URL appears in a citation tag inline with the answer.
+**Claude** , Your URL appears in a citation tag inline with the answer.
 Survival = being fetched and attributed in the same response.
 Risk: Claude skips citation if the page doesn't open with a clear claim.
 Fix: Every page opens with one falsifiable sentence. No throat-clearing.
 
-**Perplexity** — Your domain appears in the visible source panel.
+**Perplexity** , Your domain appears in the visible source panel.
 Survival = being one of the 3–6 sources Perplexity shows users.
 Risk: Slow pages get deprioritised. Generic content gets outcompeted.
 Fix: Sub-2s load time + author + date on every page + PerplexityBot fully open.
 
-**Google AI Mode** — Your content is quoted or paraphrased in the AI Overview.
+**Google AI Mode** , Your content is quoted or paraphrased in the AI Overview.
 Survival = being in Google's grounding source set (not just ranked in organic).
 Risk: Pages without schema.org markup rarely make the grounding set.
 Fix: Organization + SoftwareApplication + DefinedTerm schema on all key pages.

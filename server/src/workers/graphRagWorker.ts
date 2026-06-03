@@ -1,5 +1,5 @@
 /**
- * GraphRAG Worker — BullMQ consumer
+ * GraphRAG Worker , BullMQ consumer
  *
  * Consumes graph indexing jobs and persists graph_nodes / graph_edges from
  * canonical citation_ledger evidence. This makes GraphRAG execution explicit in
@@ -24,7 +24,7 @@ let workerInstance: Worker<GraphRagJobData> | null = null;
 export function startGraphRagWorker(): void {
   const connection = getBullMQConnection();
   if (!connection) {
-    console.log('[GraphRagWorker] Redis not configured — worker disabled');
+    console.log('[GraphRagWorker] Redis not configured , worker disabled');
     return;
   }
   if (workerInstance) return;
@@ -40,7 +40,7 @@ export function startGraphRagWorker(): void {
           const c = await detectAndPersistCommunities(job.data.auditRunId).catch(() => ({ communities: 0, summarized: 0 }));
           communities = c.communities;
         }
-        // Per-audit structured outcome — a completed job that produced an EMPTY
+        // Per-audit structured outcome , a completed job that produced an EMPTY
         // graph (zero nodes) is a silent product failure for Signal-tier GraphRAG,
         // so surface it at WARN, not just success metrics.
         const line = JSON.stringify({

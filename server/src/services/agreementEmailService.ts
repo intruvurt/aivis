@@ -18,7 +18,7 @@ async function resendSend(payload: {
   attachments?: Array<{ filename: string; content: string }>;
 }): Promise<void> {
   if (!RESEND_KEY_VALID) {
-    console.error(`[AgreementEmail] RESEND_API_KEY is missing or invalid — email NOT delivered. To: ${payload.to} | Subject: ${payload.subject}`);
+    console.error(`[AgreementEmail] RESEND_API_KEY is missing or invalid , email NOT delivered. To: ${payload.to} | Subject: ${payload.subject}`);
     throw new Error('Email service is not configured. Please contact support if you are not receiving emails.');
   }
 
@@ -165,7 +165,7 @@ export async function sendAgreementOtpEmail(email: string, code: string, slug: s
     accentGradient: 'linear-gradient(135deg,#c8a96e,#9f7f47)',
   });
 
-  // Let errors propagate — the caller (agreementRoutes.ts) catches and returns a 502
+  // Let errors propagate , the caller (agreementRoutes.ts) catches and returns a 502
   // with a user-facing message. Swallowing the error here was causing silent failures
   // where the API returned { sent: true } but no email was ever delivered.
   await resendSend({ to: email, subject, html: emailHtml, text: textBody });

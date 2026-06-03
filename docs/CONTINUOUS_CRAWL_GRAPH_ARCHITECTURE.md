@@ -82,25 +82,25 @@ Output is a bounded priority queue consumed by workers.
 
 ## Minimal Production Rollout Plan
 
-### Phase 1 — Input Starvation Elimination
+### Phase 1 , Input Starvation Elimination
 
 - startup bootstrap from sitemap + existing tracked pages
 - periodic seed worker enqueues crawl jobs every interval
 - log explicit starvation diagnostics when candidate set is empty
 
-### Phase 2 — Competitor Self-Seeding
+### Phase 2 , Competitor Self-Seeding
 
 - auto-discover competitor domains/pages from overlap signals
 - auto-create monitoring rows with tier-aware limits
 - schedule immediate first-pass checks
 
-### Phase 3 — Trend and AI Discovery
+### Phase 3 , Trend and AI Discovery
 
 - inject trend-derived synthetic nodes
 - use constrained AI discovery for additional candidate suggestions
 - require provenance tags and confidence floors
 
-### Phase 4 — Feedback Optimization
+### Phase 4 , Feedback Optimization
 
 - reinforce paths producing citation-backed wins
 - down-rank repeatedly uncited/low-yield paths

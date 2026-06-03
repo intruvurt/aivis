@@ -1,5 +1,5 @@
 """
-authority_density_worker.py — AiVIS Cite Ledger Python Worker: Content Authority Density
+authority_density_worker.py , AiVIS Cite Ledger Python Worker: Content Authority Density
 
 Subscribes to ENTITIES_RESOLVED events from aivis_stream.
 Analyzes page content for E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) signals.
@@ -48,7 +48,7 @@ logging.basicConfig(level=logging.INFO, format="[%(name)s] %(levelname)s %(messa
 logger = logging.getLogger("authority-density-worker")
 
 # ── Authority signal vocabulary ────────────────────────────────────────────────
-# Words that signal domain expertise and authority — AI models prioritize content with these
+# Words that signal domain expertise and authority , AI models prioritize content with these
 AUTHORITY_MARKERS = {
     # expertise
     "according to", "research shows", "studies indicate", "evidence suggests",
@@ -176,11 +176,11 @@ def compute_authority_density(
     total = min(density_score + eeat_score * 0.5 + co_occur_bonus, 1.0)
 
     if density < 1.0:
-        recs.append("Low authority signal density — add expert quotes, citations, and data references")
+        recs.append("Low authority signal density , add expert quotes, citations, and data references")
     if eeat_score < 0.5:
-        recs.append("E-E-A-T signals weak — add author byline, publication date, and credentials")
+        recs.append("E-E-A-T signals weak , add author byline, publication date, and credentials")
     if entity_co_occurrences < 3:
-        recs.append("Entity co-occurrence low — mention your brand alongside related industry entities more frequently")
+        recs.append("Entity co-occurrence low , mention your brand alongside related industry entities more frequently")
 
     label = "high" if total >= 0.6 else ("medium" if total >= 0.35 else "low")
     return round(total, 3), label, recs

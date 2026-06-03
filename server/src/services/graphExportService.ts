@@ -188,7 +188,7 @@ export async function buildGraphExport(scan_id: string): Promise<JsonLdGraphExpo
     return {
         '@context': 'https://schema.org',
         '@type': 'Dataset',
-        name: `AiVIS Cite Ledger Graph Export — Scan ${scan_id}`,
+        name: `AiVIS Cite Ledger Graph Export , Scan ${scan_id}`,
         description: `Structured knowledge graph of entity relationships, visibility events, and content pages derived from AiVIS Cite Ledger scan ${scan_id}.`,
         url: `${SITE_URL}/api/graph/export/${scan_id}`,
         dateModified: new Date().toISOString(),
@@ -204,7 +204,7 @@ export async function buildGraphExport(scan_id: string): Promise<JsonLdGraphExpo
 
 /**
  * Build a compact summary graph for embedding in page <head> JSON-LD.
- * Excludes visibility event detail — only entities + relationships.
+ * Excludes visibility event detail , only entities + relationships.
  */
 export async function buildEmbeddableGraphSnippet(
     entity: string,

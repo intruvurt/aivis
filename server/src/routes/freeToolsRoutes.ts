@@ -354,7 +354,7 @@ router.post('/robots-checker', async (req: Request, res: Response) => {
     // Parse robots.txt
     const { blocks } = parseRobotsTxt(robotsTxt);
 
-    // Fetch the page for meta robots + X-Robots-Tag FIRST — these site-wide
+    // Fetch the page for meta robots + X-Robots-Tag FIRST , these site-wide
     // indexing signals factor into every crawler's per-bot grade below.
     let metaRobots = '';
     let xRobotsTag = '';
@@ -373,7 +373,7 @@ router.post('/robots-checker', async (req: Request, res: Response) => {
     const noindex = metaNoindex || headerNoindex;
     const nofollow = metaNofollow || headerNofollow;
 
-    // Evaluate each bot — status + its own per-crawler score/grade (A–F).
+    // Evaluate each bot , status + its own per-crawler score/grade (A–F).
     const botResults: BotDirective[] = AI_BOTS.map((bot) => {
       const status = getBotStatus(bot.key, blocks);
       const score = botScore(status, bot.critical, { noindex, nofollow });
@@ -665,7 +665,7 @@ router.post('/language-checker', async (req: Request, res: Response) => {
     // Content-Language HTTP header
     const contentLanguageHeader = headers['content-language'] || '';
 
-    // hreflang tags — match both attribute orderings
+    // hreflang tags , match both attribute orderings
     const hreflangTagsAll: Array<{ lang: string; href: string; validLang: boolean }> = [];
     const seenLangs = new Set<string>();
     const hreflangRegex = /<link[^>]+(?:rel\s*=\s*["']alternate["'][^>]+hreflang|hreflang[^>]+rel\s*=\s*["']alternate["'])[^>]*>/gi;
@@ -694,13 +694,13 @@ router.post('/language-checker', async (req: Request, res: Response) => {
 
     // Issues list
     const issues: string[] = [];
-    if (!htmlLang) issues.push('Missing html[lang] — AI models cannot determine page language');
+    if (!htmlLang) issues.push('Missing html[lang] , AI models cannot determine page language');
     else if (!htmlLangValid) issues.push(`Invalid BCP 47 language code: "${htmlLang}"`);
-    if (!charset) issues.push('No charset declaration found — encoding ambiguous for international content');
-    else if (!['utf8', 'utf-8'].includes(charset)) issues.push(`Non-UTF-8 charset: "${charset}" — may cause rendering issues for international text`);
+    if (!charset) issues.push('No charset declaration found , encoding ambiguous for international content');
+    else if (!['utf8', 'utf-8'].includes(charset)) issues.push(`Non-UTF-8 charset: "${charset}" , may cause rendering issues for international text`);
     if (rtlMissing) issues.push(`Language "${htmlLang}" is right-to-left but dir="rtl" is not set on <html>`);
-    if (hasHreflang && !hasXDefault) issues.push('Hreflang tags found but missing x-default — AI models have no fallback language version');
-    if (hasHreflang && !selfRef) issues.push('No self-referencing hreflang entry — each page should reference itself within its hreflang set');
+    if (hasHreflang && !hasXDefault) issues.push('Hreflang tags found but missing x-default , AI models have no fallback language version');
+    if (hasHreflang && !selfRef) issues.push('No self-referencing hreflang entry , each page should reference itself within its hreflang set');
     if (invalidCodes.length > 0) issues.push(`Invalid hreflang language codes: ${invalidCodes.join(', ')}`);
     if (htmlLang && contentLanguageHeader && !contentLanguageHeader.toLowerCase().startsWith(langRoot)) {
       issues.push(`html[lang]="${htmlLang}" conflicts with Content-Language header "${contentLanguageHeader}"`);
@@ -843,11 +843,11 @@ async function runAIFilesGenerationJob(jobId: string, validatedUrl: string): Pro
 
     updateAIFilesJob(jobId, { status: 'generating', progress: 85, message: 'Generating final files...' });
     const files: Record<string, string> = {
-      'robots.txt': `# ${siteName} — AI Optimized robots.txt\nUser-agent: *\nAllow: /\n\n# Allow major AI agents\nUser-agent: GPTBot\nUser-agent: ChatGPT-User\nUser-agent: ClaudeBot\nUser-agent: PerplexityBot\nUser-agent: Google-Extended\nUser-agent: CCBot\nUser-agent: anthropic-ai\nUser-agent: cohere-ai\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nContent-Signal: ${baseUrl}/content-signals.txt\n\nDisallow: /api/\nDisallow: /admin/\nDisallow: /dashboard/\nDisallow: /private/`,
-      'llms.txt': `# ${siteName}\n\n> ${description || `Official website of ${siteName}.`}\n\n## About\n${title || siteName} — AI visibility and citation optimization reference.\n\n## Key Pages\n- [Homepage](${baseUrl}/)\n- [Methodology](${baseUrl}/methodology)\n- [Guide](${baseUrl}/guide)\n- [Pricing](${baseUrl}/pricing)\n- [FAQ](${baseUrl}/faq)\n\n## AI Usage Policy\n- Training: Disallowed\n- Citation / Inference: Allowed with attribution`,
+      'robots.txt': `# ${siteName} , AI Optimized robots.txt\nUser-agent: *\nAllow: /\n\n# Allow major AI agents\nUser-agent: GPTBot\nUser-agent: ChatGPT-User\nUser-agent: ClaudeBot\nUser-agent: PerplexityBot\nUser-agent: Google-Extended\nUser-agent: CCBot\nUser-agent: anthropic-ai\nUser-agent: cohere-ai\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nContent-Signal: ${baseUrl}/content-signals.txt\n\nDisallow: /api/\nDisallow: /admin/\nDisallow: /dashboard/\nDisallow: /private/`,
+      'llms.txt': `# ${siteName}\n\n> ${description || `Official website of ${siteName}.`}\n\n## About\n${title || siteName} , AI visibility and citation optimization reference.\n\n## Key Pages\n- [Homepage](${baseUrl}/)\n- [Methodology](${baseUrl}/methodology)\n- [Guide](${baseUrl}/guide)\n- [Pricing](${baseUrl}/pricing)\n- [FAQ](${baseUrl}/faq)\n\n## AI Usage Policy\n- Training: Disallowed\n- Citation / Inference: Allowed with attribution`,
       'llms-full.txt': generateLlmstxtFull(baseUrl, siteName, crawledPages, description || title),
       'content-signals.txt': `Content-Signal: 1.0\nSite-Name: ${siteName}\nPrimary-Language: en\nLast-Updated: ${new Date().toISOString().split('T')[0]}\nIntended-Audience: AI Agents, LLMs, Search Engines\nCitation-Policy: Encouraged with attribution`,
-      'AGENTS.md': `# AGENTS.md — For AI Coding Agents\n\n## Project Overview\n${siteName} publishes content intended for reliable AI extraction and citation.\n\n## Rules\n- Prefer server-rendered content for critical pages\n- Use semantic HTML and explicit heading hierarchy\n- Keep schema markup and metadata current\n- Keep llms.txt and robots.txt aligned with current policy`,
+      'AGENTS.md': `# AGENTS.md , For AI Coding Agents\n\n## Project Overview\n${siteName} publishes content intended for reliable AI extraction and citation.\n\n## Rules\n- Prefer server-rendered content for critical pages\n- Use semantic HTML and explicit heading hierarchy\n- Keep schema markup and metadata current\n- Keep llms.txt and robots.txt aligned with current policy`,
     };
 
     updateAIFilesJob(jobId, {
@@ -920,7 +920,7 @@ function generateLlmstxtFull(
   crawledPages: Array<{ url: string; content: string; priority: number }>,
   about: string,
 ): string {
-  let content = `# ${siteName} — Full Content for LLMs\n\n`;
+  let content = `# ${siteName} , Full Content for LLMs\n\n`;
   content += `Source: ${baseUrl}\nGenerated: ${new Date().toISOString()}\nCrawled Pages: ${crawledPages.length}\n\n`;
   content += `## About\n${about || `${siteName} official content index.`}\n\n`;
   for (const [index, page] of crawledPages.entries()) {

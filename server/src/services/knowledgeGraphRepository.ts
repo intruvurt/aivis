@@ -5,7 +5,7 @@
  *
  * Provides five canonical access functions that wrap the underlying
  * pg pool with proper typings and consistent error handling.
- * These are intentionally thin — business logic lives in the calling
+ * These are intentionally thin , business logic lives in the calling
  * service (graphIngestionService, graphResolutionService, etc.).
  *
  * Tables touched: scans, entities, claims, claim_clusters,
@@ -212,7 +212,7 @@ export async function linkClaimToCluster(
     try {
         await client.query('BEGIN');
 
-        // Prefer the stored procedure — a single round-trip, race-safe upsert.
+        // Prefer the stored procedure , a single round-trip, race-safe upsert.
         let clusterId: string;
         try {
             const { rows } = await client.query<{ id: string }>(
@@ -221,7 +221,7 @@ export async function linkClaimToCluster(
             );
             clusterId = rows[0].id;
         } catch (err: unknown) {
-            // Procedure absent — fall back to explicit upsert
+            // Procedure absent , fall back to explicit upsert
             const code = (err as { code?: string }).code;
             if (code !== '42883' /* undefined_function */ && code !== '42P01') throw err;
 
@@ -238,7 +238,7 @@ export async function linkClaimToCluster(
             clusterId = rows[0].id;
         }
 
-        // Insert cluster member — silently ignore duplicates
+        // Insert cluster member , silently ignore duplicates
         await client.query(
             `INSERT INTO cluster_members (cluster_id, claim_id)
              VALUES ($1, $2)
@@ -336,7 +336,7 @@ const CONFLICT_CONFIDENCE_FLOOR = 0.5;
  * indicating unresolved or contradicted evidence.
  *
  * Results are ordered by confidence ascending so the weakest signals appear
- * first — callers can truncate at a reasonable count for display or triage.
+ * first , callers can truncate at a reasonable count for display or triage.
  */
 export async function getConflictsForScan(scanId: string): Promise<ConflictingClaimRow[]> {
     if (!isDatabaseAvailable()) return [];

@@ -1,5 +1,5 @@
 /**
- * HOMEPAGE SCHEMA GENERATOR — locked to homepage.contract.ts
+ * HOMEPAGE SCHEMA GENERATOR , locked to homepage.contract.ts
  *
  * Produces JSON-LD structured data arrays using ONLY values from the contract.
  * Reuses the existing seoSchema.ts builders for format consistency.
@@ -61,7 +61,7 @@ export const HOMEPAGE_FAQ_ITEMS = [
     },
     {
         q: 'What is the Agency tier and who is it for?',
-        a: 'The Agency tier (1500 audits/month) is built for visibility operations teams, SEO agencies, and consultancies running multi-client citation monitoring. It provides the full signal pipeline with multi-workspace orchestration, bulk scan throughput, and priority model access — all traceable to the same CITE LEDGER evidence standard.',
+        a: 'The Agency tier (1500 audits/month) is built for visibility operations teams, SEO agencies, and consultancies running multi-client citation monitoring. It provides the full signal pipeline with multi-workspace orchestration, bulk scan throughput, and priority model access , all traceable to the same CITE LEDGER evidence standard.',
     },
 ] as const;
 
@@ -88,7 +88,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         '@id': 'https://aivis.biz/#topic-coverage-clusters',
-        name: 'AiVIS Cite Ledger topic coverage — entity foundation, citation operations, and deterministic visibility measurement',
+        name: 'AiVIS Cite Ledger topic coverage , entity foundation, citation operations, and deterministic visibility measurement',
         description:
             'Homepage discovery clusters that organize AiVIS around entity foundation, citation operations, and deterministic visibility measurement.',
         isPartOf: {
@@ -148,7 +148,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
 
     const homepageWebPageSchema = buildWebPageSchema({
         path: '/',
-        name: 'AiVIS Cite Ledger — entity foundation, citation operations, and deterministic visibility measurement',
+        name: 'AiVIS Cite Ledger , entity foundation, citation operations, and deterministic visibility measurement',
         description:
             'AiVIS Cite Ledger organizes homepage discovery around entity foundation, citation operations, and deterministic visibility measurement so the visible page and JSON-LD reinforce the same proof surfaces.',
         mainEntityId: SOFTWARE_APPLICATION_ID,
@@ -402,7 +402,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
 
     const schemas: Record<string, unknown>[] = [
         homepageOrganizationSchema,
-        buildWebSiteSchema('AiVIS Cite Ledger — Find Out If AI Actually Cites Your Site'),
+        buildWebSiteSchema('AiVIS Cite Ledger , Find Out If AI Actually Cites Your Site'),
         homepageWebPageSchema,
         homepageWebApplicationSchema,
         homepageSoftwareApplicationSchema,

@@ -3,7 +3,7 @@
  *
  * The truth engine for the public scan surface.
  *
- * All UI is derived from AppState — no scattered hooks, no parallel state.
+ * All UI is derived from AppState , no scattered hooks, no parallel state.
  * Components are dumb renderers; this machine owns every transition.
  */
 

@@ -4,13 +4,13 @@
  * Pure, deterministic classification of an inbound email into one triage
  * category (Priority 1..8 from the ops spec). No I/O, no side effects, fully
  * testable. The side-effects layer (Slack alert, ticket, ack, routing) consumes
- * a TriageDecision separately — see emailTriageSideEffects.ts.
+ * a TriageDecision separately , see emailTriageSideEffects.ts.
  *
  * Portability note: this is a plain function with no platform or framework
  * dependency. It runs identically in a Cloudflare Email Worker (after parsing
  * the raw MIME), in the Node server, or in a test. Mailbox concepts in the
  * original spec (folders, labels, stars, retention) are NOT actions a classifier
- * performs — they are expressed here as intent fields (label, retentionDays,
+ * performs , they are expressed here as intent fields (label, retentionDays,
  * primaryInbox) for a downstream mailbox layer (Gmail filters or Gmail API).
  *
  * Rule order: first matching rule wins. Rules are evaluated in the order below.
@@ -37,8 +37,8 @@ export type TriageAction =
   | 'send_ack'         // send an acknowledgement reply
   | 'mark_important'   // intent flag for the mailbox layer
   | 'keep_inbox'       // intent flag: keep in primary inbox
-  | 'reject'           // bounce (setReject) — phishing/fake invoice
-  | 'drop';            // accept and do not forward — newsletters/marketing
+  | 'reject'           // bounce (setReject) , phishing/fake invoice
+  | 'drop';            // accept and do not forward , newsletters/marketing
 
 export interface TriageDecision {
   priority: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
@@ -52,7 +52,7 @@ export interface TriageDecision {
   /** Mailbox-layer retention hint in days, or null for indefinite. */
   retentionDays: number | null;
   actions: TriageAction[];
-  /** Which rule(s)/signals matched — for auditability and tuning. */
+  /** Which rule(s)/signals matched , for auditability and tuning. */
   reasons: string[];
 }
 

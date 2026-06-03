@@ -1395,7 +1395,7 @@ export default function EntityFingerprintPanel() {
                       )}
                       {entry.reason && (
                         <span className="text-[10px] text-white/25 truncate hidden sm:block">
-                          — {entry.reason}
+                          , {entry.reason}
                         </span>
                       )}
                     </div>

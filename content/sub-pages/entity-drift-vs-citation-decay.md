@@ -23,13 +23,13 @@ They are different failure modes. Entity drift means AI systems are changing or 
 
 ## [STEPS] How do I diagnose whether I have drift, decay, or both?
 
-1. **Establish an entity baseline** — capture your canonical brand definition, category labels, and claim boundaries from authoritative pages and references.
-2. **Run interpretation checks** — test whether AI systems describe your entity consistently across equivalent prompt families.
-3. **Track citation trendlines** — measure inclusion rate over recurring fixed query sets across multiple scan cycles.
-4. **Classify failure pattern** — tag as drift when description changes incorrectly, decay when inclusion drops, or compound when both occur.
-5. **Apply mode-specific fixes** — run entity disambiguation and schema reinforcement for drift; run authority and extractability reinforcement for decay.
-6. **Re-validate on fixed windows** — compare outcomes at equal intervals to separate temporary model volatility from persistent degradation.
-7. **Set automated alerts** — trigger notifications for drift spikes and sustained decay thresholds so correction starts before pipeline impact expands.
+1. **Establish an entity baseline** , capture your canonical brand definition, category labels, and claim boundaries from authoritative pages and references.
+2. **Run interpretation checks** , test whether AI systems describe your entity consistently across equivalent prompt families.
+3. **Track citation trendlines** , measure inclusion rate over recurring fixed query sets across multiple scan cycles.
+4. **Classify failure pattern** , tag as drift when description changes incorrectly, decay when inclusion drops, or compound when both occur.
+5. **Apply mode-specific fixes** , run entity disambiguation and schema reinforcement for drift; run authority and extractability reinforcement for decay.
+6. **Re-validate on fixed windows** , compare outcomes at equal intervals to separate temporary model volatility from persistent degradation.
+7. **Set automated alerts** , trigger notifications for drift spikes and sustained decay thresholds so correction starts before pipeline impact expands.
 
 **Expected outcome after completing steps:** A precise diagnosis separating meaning distortion from inclusion decline, with remediation workstreams aligned to the actual failure mode.
 
@@ -55,13 +55,13 @@ They are different failure modes. Entity drift means AI systems are changing or 
 
 **Internal data:**
 
-- AiVIS Cite Ledger diagnostic logs show cases where citation rate falls without major identity distortion, indicating decay can occur independently of drift — AiVIS Cite Ledger telemetry review, Q1 2026, n=370 entity timelines.
-- Separate remediation paths for drift and decay reduced time-to-stabilization compared with blended generic fixes — AiVIS Cite Ledger remediation operations dataset, April 2026, n=64 intervention cycles.
+- AiVIS Cite Ledger diagnostic logs show cases where citation rate falls without major identity distortion, indicating decay can occur independently of drift , AiVIS Cite Ledger telemetry review, Q1 2026, n=370 entity timelines.
+- Separate remediation paths for drift and decay reduced time-to-stabilization compared with blended generic fixes , AiVIS Cite Ledger remediation operations dataset, April 2026, n=64 intervention cycles.
 
 **External citations:**
 
-1. The same LLM service can show substantial behavior changes across versions, supporting explicit drift monitoring over time — arXiv · Chen, Lingjiao; Zaharia, Matei; Zou, James · July 18, 2023 (revised October 31, 2023) · https://arxiv.org/abs/2307.09009
-2. AI risk governance requires ongoing mapping, measurement, and management processes rather than one-time checks — NIST · National Institute of Standards and Technology · Released January 26, 2023 · https://www.nist.gov/itl/ai-risk-management-framework
+1. The same LLM service can show substantial behavior changes across versions, supporting explicit drift monitoring over time , arXiv · Chen, Lingjiao; Zaharia, Matei; Zou, James · July 18, 2023 (revised October 31, 2023) · https://arxiv.org/abs/2307.09009
+2. AI risk governance requires ongoing mapping, measurement, and management processes rather than one-time checks , NIST · National Institute of Standards and Technology · Released January 26, 2023 · https://www.nist.gov/itl/ai-risk-management-framework
 
 **Methodology note:** Drift is scored from description consistency tests while decay is scored from citation inclusion trendlines on fixed prompt sets.
 

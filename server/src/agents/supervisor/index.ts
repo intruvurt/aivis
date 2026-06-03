@@ -1,5 +1,5 @@
 /**
- * AiVIS Cite Ledger LAMs Supervisor — Main Orchestrator
+ * AiVIS Cite Ledger LAMs Supervisor , Main Orchestrator
  *
  * This is the single entry point for the supervisor pipeline.
  * Call `intercept()` with the raw LLM output + scan context before
@@ -15,7 +15,7 @@
  *   7. Return SupervisorResult with sanitized output
  *
  * The supervisor NEVER blocks the response pipeline if it
- * exceeds its latency budget — it degrades gracefully.
+ * exceeds its latency budget , it degrades gracefully.
  */
 
 import {
@@ -58,7 +58,7 @@ export { DEFAULT_SUPERVISOR_CONFIG };
 export type { InterceptionContext, SupervisorResult, SupervisorConfig, ScoreSnapshot };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// One-time bootstrap — call at server startup
+// One-time bootstrap , call at server startup
 // ─────────────────────────────────────────────────────────────────────────────
 
 let bootstrapped = false;
@@ -77,7 +77,7 @@ export async function bootstrapSupervisor(): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Interception — main entry point
+// Interception , main entry point
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function intercept(
@@ -107,7 +107,7 @@ export async function intercept(
     ? detectHallucinations(claims, validationResults, crawledData, config.hallucinationThreshold)
     : [];
 
-  // Persist flags (non-blocking — failure must not abort the response)
+  // Persist flags (non-blocking , failure must not abort the response)
   persistHallucinationFlags(hallucinationFlags).catch((e: unknown) =>
     console.error('[Supervisor] flag persist failed:', e instanceof Error ? e.message : e),
   );
@@ -236,7 +236,7 @@ function computeVerdict(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Graceful intercept — wraps intercept() with a latency guard
+// Graceful intercept , wraps intercept() with a latency guard
 // Returns original output if supervisor exceeds budget
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -259,7 +259,7 @@ export async function interceptWithFallback(
     sanitizedOutput: ctx.rawLlmOutput,
     auditEntryId: 'timeout',
     processingMs: timeoutMs,
-    verdict: 'clean', // fallback — don't block user
+    verdict: 'clean', // fallback , don't block user
   };
 
   const timeout = new Promise<SupervisorResult>((resolve) =>

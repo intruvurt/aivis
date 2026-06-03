@@ -107,13 +107,13 @@ aloeAutofixRouter.post('/:issueId', authRequired, async (req: Request, res: Resp
     if (!issue.cite_ledger_id) {
       return res.status(422).json({
         error: 'no_cite_evidence',
-        message: 'Cannot create fix — issue has no canonical cite evidence reference.',
+        message: 'Cannot create fix , issue has no canonical cite evidence reference.',
       });
     }
     if (!issue.fingerprint) {
       return res.status(422).json({
         error: 'no_issue_fingerprint',
-        message: 'Cannot create fix — issue has no deterministic issue fingerprint.',
+        message: 'Cannot create fix , issue has no deterministic issue fingerprint.',
       });
     }
 

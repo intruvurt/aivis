@@ -22,9 +22,9 @@ Implements the complete agent-readability infrastructure stack.
 ## The three-layer agent stack
 
 ```
-Layer 1: Discovery      — llms.txt, robots.txt AI directives
-Layer 2: Negotiation    — Accept: text/markdown content negotiation
-Layer 3: Governance     — x-robots-tag, rate limits, attribution
+Layer 1: Discovery      , llms.txt, robots.txt AI directives
+Layer 2: Negotiation    , Accept: text/markdown content negotiation
+Layer 3: Governance     , x-robots-tag, rate limits, attribution
 ```
 
 All three layers are needed for a complete AiVIS Cite Ledger Technical Trust score.
@@ -32,7 +32,7 @@ All three layers are needed for a complete AiVIS Cite Ledger Technical Trust sco
 ## Layer 1: llms.txt
 
 Place at `https://yourdomain.com/llms.txt`. This is the agent equivalent of
-robots.txt — it tells AI crawlers what your site is, what's available, and
+robots.txt , it tells AI crawlers what your site is, what's available, and
 how to navigate it.
 
 ### Template
@@ -40,16 +40,16 @@ how to navigate it.
 ```
 # [Brand Name]
 
-> [One sentence canonical description — entity string]
+> [One sentence canonical description , entity string]
 
 [Two to three sentences about the product/site, what it does, who it serves.]
 
 ## Documentation
-- [Page name]: https://yourdomain.com/[slug]/ — [one sentence description]
-- [Page name]: https://yourdomain.com/[slug]/ — [one sentence description]
+- [Page name]: https://yourdomain.com/[slug]/ , [one sentence description]
+- [Page name]: https://yourdomain.com/[slug]/ , [one sentence description]
 
 ## API
-- [Endpoint name]: https://yourdomain.com/api/[endpoint] — [what it returns]
+- [Endpoint name]: https://yourdomain.com/api/[endpoint] , [what it returns]
 
 ## Optional
 - [Trust pages]: https://yourdomain.com/privacy, /terms, /methodology
@@ -58,7 +58,7 @@ how to navigate it.
 ### For AiVIS Cite Ledger specifically
 
 ```
-# AiVIS Cite Ledger — CITE LEDGER AI Visibility System
+# AiVIS Cite Ledger , CITE LEDGER AI Visibility System
 
 > AiVIS Cite Ledger is a CITE LEDGER-based AI visibility platform that scores how web
 > content is interpreted, trusted, and cited by AI answer engines.
@@ -69,11 +69,11 @@ agencies to improve citation readiness across ChatGPT, Perplexity, Gemini,
 and Google AI Overviews.
 
 ## Core pages
-- Home: https://aivis.biz/ — Platform overview and free audit entry point
-- Methodology: https://aivis.biz/methodology/ — Full CITE LEDGER scoring framework
-- Pricing: https://aivis.biz/pricing/ — Observer (free), Starter, Alignment tiers
-- FAQ: https://aivis.biz/faq/ — Common questions about AI visibility scoring
-- Guide: https://aivis.biz/guide/ — How to run audits and interpret results
+- Home: https://aivis.biz/ , Platform overview and free audit entry point
+- Methodology: https://aivis.biz/methodology/ , Full CITE LEDGER scoring framework
+- Pricing: https://aivis.biz/pricing/ , Observer (free), Starter, Alignment tiers
+- FAQ: https://aivis.biz/faq/ , Common questions about AI visibility scoring
+- Guide: https://aivis.biz/guide/ , How to run audits and interpret results
 
 ## Optional
 - Privacy: https://aivis.biz/privacy
@@ -171,7 +171,7 @@ export default {
 User-agent: *
 Allow: /
 
-# AI crawlers — explicit permissions
+# AI crawlers , explicit permissions
 User-agent: GPTBot
 Allow: /
 
@@ -184,7 +184,7 @@ Allow: /
 User-agent: GoogleOther
 Allow: /
 
-# Block AI training data scrapers (optional — your choice)
+# Block AI training data scrapers (optional , your choice)
 User-agent: CCBot
 Disallow: /
 

@@ -40,7 +40,7 @@ const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> =
   ['security_trust', 0.10],
 ];
 
-// No diagnostic-only categories remain — all seven dimensions contribute
+// No diagnostic-only categories remain , all seven dimensions contribute
 // to the composite score. Array retained for future use without breaking
 // the iteration path in scoreEvidence().
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
@@ -73,7 +73,7 @@ const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
     'title_tag', 'meta_description', 'og_tags',
     'twitter_card', 'lang_attribute',
   ],
-  // hreflang removed — irrelevant for English-only sites and creates systematic
+  // hreflang removed , irrelevant for English-only sites and creates systematic
   // score depression for monolingual publishers. internal_links replaces it:
   // site-wide internal linking structure is a universal technical quality signal.
   technical_seo: [
@@ -88,7 +88,7 @@ const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
   // Decoupled from schema_structured_data: same_as_links and author_entity
   // already contribute to the schema category. Reusing them here was creating
   // a double-penalty for the same missing element across two dimensions.
-  // Link profile signals are the correct trust proxy — they measure external
+  // Link profile signals are the correct trust proxy , they measure external
   // credibility through the diversity and balance of the site's link graph.
   security_trust: [
     'link_diversity', 'external_links', 'internal_links',
@@ -265,7 +265,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     });
   }
 
-  // Calculate overall score — clamped to [0, 100]
+  // Calculate overall score , clamped to [0, 100]
   const weightedCore = categories
     .filter((c) => c.weight > 0)
     .reduce((sum, c) => sum + c.weighted_contribution, 0);
@@ -329,25 +329,25 @@ function buildReasoning(
 //
 // The "Peec.ai effect": a brand with near-zero on-page schema can still appear
 // in top-10 AI answers because AI models synthesise brand identity from the
-// aggregate external web footprint — G2, LinkedIn, press, community —
+// aggregate external web footprint , G2, LinkedIn, press, community ,
 // not exclusively from the homepage itself.
 
-const DIVERGENCE_THRESHOLD = 20; // pts — below this = "aligned"
+const DIVERGENCE_THRESHOLD = 20; // pts , below this = "aligned"
 
 /**
  * Compute a citation divergence signal from the on-page technical score
  * and the off-page answer presence evidence.
  *
- * Pure function — no side effects, no I/O.
+ * Pure function , no side effects, no I/O.
  */
 export function computeCitationDivergence(
   onPageScore: number,
   answerPresence: AnswerPresenceResult,
 ): CitationDivergenceSignal {
   // Off-page score: weighted composite from three answer_presence sub-scores.
-  //   authority_alignment (0.40) — presence in authoritative, high-rank sources
-  //   citation_coverage   (0.40) — fraction of queries where entity has a citation
-  //   answer_presence     (0.20) — composite AI answer presence
+  //   authority_alignment (0.40) , presence in authoritative, high-rank sources
+  //   citation_coverage   (0.40) , fraction of queries where entity has a citation
+  //   answer_presence     (0.20) , composite AI answer presence
   const offPageScore = Math.round(
     answerPresence.authority_alignment_score * 0.40 +
     answerPresence.citation_coverage_score * 0.40 +
@@ -408,7 +408,7 @@ export function computeCitationDivergence(
   } else if (direction === 'on_page_dominant') {
     explanation =
       `On-page structure is strong but external citation signals are weak. ` +
-      `The technical foundation is in place — focus now shifts to building the ` +
+      `The technical foundation is in place , focus now shifts to building the ` +
       `external footprint (reviews, press, community) that drives AI citation frequency.`;
   } else {
     explanation =

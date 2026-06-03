@@ -133,7 +133,7 @@ function isoWeekKey(input: Date): string {
   return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
-/** Biweekly edition key — groups into 2-week windows */
+/** Biweekly edition key , groups into 2-week windows */
 function biweeklyKey(input: Date): string {
   const weekKey = isoWeekKey(input);
   const [year, weekPart] = weekKey.split('-W');
@@ -190,7 +190,7 @@ export function buildNewsletterEmailPayload(input: {
 // ─── Curated niche content engine ─────────────────────────────────────────────
 // Rotates through topic pools to deliver fresh, valuable content each edition.
 // Content is organised around AI visibility, AEO, citation readiness, and
-// practical implementation — no fluff, no generic marketing copy.
+// practical implementation , no fluff, no generic marketing copy.
 
 const FRONTEND_URL_NL = (process.env.FRONTEND_URL || 'https://aivis.biz').split(',')[0].trim().replace(/\/+$/, '');
 
@@ -205,12 +205,12 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
   {
     topic: 'AEO fundamentals',
     insights: [
-      'Answer Engine Optimization (AEO) is not a replacement for SEO — it is a stricter, higher standard that demands extractable, citation-ready content.',
+      'Answer Engine Optimization (AEO) is not a replacement for SEO , it is a stricter, higher standard that demands extractable, citation-ready content.',
       'AI models like ChatGPT, Claude, and Perplexity evaluate schema quality, entity clarity, and answer-block depth before citation eligibility.',
       'Sites with zero structured data are invisible to AI answer engines even when they rank #1 on Google SERPs.',
     ],
     tips: [
-      'Add FAQPage and HowTo schema to your highest-intent pages — these are prioritised by LLMs for answer extraction.',
+      'Add FAQPage and HowTo schema to your highest-intent pages , these are prioritised by LLMs for answer extraction.',
       'Audit your robots.txt: blocking AI crawlers (GPTBot, ClaudeBot, PerplexityBot) drops you from training and retrieval pipelines.',
       'Run an AiVIS Cite Ledger audit on your top 5 landing pages to identify exactly which extraction signals are missing.',
     ],
@@ -225,12 +225,12 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
     insights: [
       'JSON-LD is the only schema format consumed by all 4 major AI answer engines (ChatGPT, Claude, Perplexity, Google AI Overviews).',
       'Websites with Organisation + Person + Article schema see 2-3× higher citation rates in LLM-generated answers.',
-      'Microdata and RDFa are parsed inconsistently by LLMs — migrate to JSON-LD for reliable extraction.',
+      'Microdata and RDFa are parsed inconsistently by LLMs , migrate to JSON-LD for reliable extraction.',
     ],
     tips: [
       'Every page should have at minimum: Organisation, WebSite, and the primary content schema (Article, Product, FAQPage, etc.).',
       'Validate your JSON-LD with Google\'s Rich Results Test and check AiVIS Cite Ledger schema category score for AI-specific gaps.',
-      'Add author schema (Person with sameAs links) to every article — this directly impacts E-E-A-T scoring in AI systems.',
+      'Add author schema (Person with sameAs links) to every article , this directly impacts E-E-A-T scoring in AI systems.',
     ],
     reads: [
       `JSON-LD blueprint for AI citation → ${FRONTEND_URL_NL}/blogs/json-ld-blueprint-for-ai-citation-2026`,
@@ -246,9 +246,9 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
       'Companies that actively monitor AI mentions catch citation drops 2-3 weeks before they impact pipeline.',
     ],
     tips: [
-      'Set up citation tests for your top 10 target queries — track which AI models mention you and which don\'t.',
+      'Set up citation tests for your top 10 target queries , track which AI models mention you and which don\'t.',
       'Strengthen your entity graph: ensure your brand appears consistently across Wikipedia, Crunchbase, LinkedIn, and industry directories.',
-      'Publish original research and data — LLMs strongly prefer citing primary sources over derivative content.',
+      'Publish original research and data , LLMs strongly prefer citing primary sources over derivative content.',
     ],
     reads: [
       `Brand mentions across AI training sources → ${FRONTEND_URL_NL}/blogs/brand-mentions-ai-training-sources`,
@@ -261,11 +261,11 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
     insights: [
       'AI systems crawl Author.about, social profiles, and byline metadata to assess whether your content meets the authority threshold for citation.',
       'Sites without clear author attribution see 40%+ lower citation rates in LLM outputs compared to bylined content.',
-      'E-E-A-T is no longer just a Google ranking signal — it is a citation eligibility filter that LLMs use to decide whether to include your source.',
+      'E-E-A-T is no longer just a Google ranking signal , it is a citation eligibility filter that LLMs use to decide whether to include your source.',
     ],
     tips: [
       'Add Person schema with sameAs links to LinkedIn, Twitter, and any industry profiles for every content author.',
-      'Include specific credentials, years of experience, and domain expertise in your author bios — vague bios are ignored by LLMs.',
+      'Include specific credentials, years of experience, and domain expertise in your author bios , vague bios are ignored by LLMs.',
       'Publish consistently under the same author entities; scattered, anonymous content fragments your authority signal.',
     ],
     reads: [
@@ -278,12 +278,12 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
     topic: 'Geo signals & local visibility',
     insights: [
       'LLMs exclude location-vague sources from location-specific queries at higher rates than traditional search engines.',
-      'Multi-region sites without hreflang + geo schema see AI visibility fragmentation — different models surface different regional variants.',
+      'Multi-region sites without hreflang + geo schema see AI visibility fragmentation , different models surface different regional variants.',
       'Localised landing pages with venue-specific FAQPage schema see 2-3× citation improvement over generic national pages.',
     ],
     tips: [
       'Add PostalAddress and LocalBusiness schema to every location page, including lat/long coordinates.',
-      'Use hreflang tags correctly across all language and region variants — AI crawlers respect these for regional disambiguation.',
+      'Use hreflang tags correctly across all language and region variants , AI crawlers respect these for regional disambiguation.',
       'Test your local queries in AiVIS Cite Ledger citation testing to see which AI models surface your regional pages vs. competitors.',
     ],
     reads: [
@@ -300,7 +300,7 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
       'Model updates from OpenAI, Anthropic, and Google can shift citation eligibility without any changes to your site.',
     ],
     tips: [
-      'Re-audit your key pages at least biweekly to catch score drift early — use AiVIS Cite Ledger scheduled rescans if available on your plan.',
+      'Re-audit your key pages at least biweekly to catch score drift early , use AiVIS Cite Ledger scheduled rescans if available on your plan.',
       'Track competitor scores alongside your own to identify when gap changes are driven by your improvements vs. their deterioration.',
       'When your score drops without site changes, check the AiVIS Cite Ledger changelog and AI model update announcements for systemic shifts.',
     ],
@@ -313,14 +313,14 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
   {
     topic: 'SEO vs AEO: the real differences',
     insights: [
-      'A page can rank #1 for all keywords on Google and still be completely invisible in AI-generated answers — ranking ≠ extraction.',
-      'Backlink volume, keyword density, and domain authority do not guarantee AI extractability — structure and schema quality are what matter.',
+      'A page can rank #1 for all keywords on Google and still be completely invisible in AI-generated answers , ranking ≠ extraction.',
+      'Backlink volume, keyword density, and domain authority do not guarantee AI extractability , structure and schema quality are what matter.',
       'AI search is replacing 30-40% of traditional informational queries: if your strategy is SEO-only, you are invisible for a growing share of discovery.',
     ],
     tips: [
-      'Map your top 20 organic keywords and test whether AI models cite you for those queries — the overlap is often shockingly low.',
+      'Map your top 20 organic keywords and test whether AI models cite you for those queries , the overlap is often shockingly low.',
       'Treat AI visibility as a parallel channel: track it with the same rigor you apply to Google Search Console data.',
-      'Prioritise pages where you rank well on Google but score poorly on AiVIS Cite Ledger — those are your highest-leverage improvement targets.',
+      'Prioritise pages where you rank well on Google but score poorly on AiVIS Cite Ledger , those are your highest-leverage improvement targets.',
     ],
     reads: [
       `Why traditional SEO fails for AI visibility → ${FRONTEND_URL_NL}/blogs/why-traditional-seo-tactics-fail-for-ai-visibility`,
@@ -331,14 +331,14 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
   {
     topic: 'Competitor intelligence',
     insights: [
-      'Your AI visibility score has no value in isolation — it only matters relative to the competitors your audience is comparing you against.',
+      'Your AI visibility score has no value in isolation , it only matters relative to the competitors your audience is comparing you against.',
       'Competitor gap analysis reveals which structural improvements give you the largest citation advantage for shared query spaces.',
       'The first mover in AI visibility wins disproportionately: LLMs develop citation habits that persist across model updates.',
     ],
     tips: [
       'Add your top 3 competitors in AiVIS Cite Ledger competitor tracking and monitor score movement weekly.',
       'Focus on categories where competitors score higher: schema, content depth, and meta tags are the most actionable gaps.',
-      'Use the reverse engineering tool to decompile AI answers for your target queries — see exactly which sources get cited and why.',
+      'Use the reverse engineering tool to decompile AI answers for your target queries , see exactly which sources get cited and why.',
     ],
     reads: [
       `Reverse engineering AI models → ${FRONTEND_URL_NL}/blogs/reverse-engineer-ai-models`,
@@ -351,7 +351,7 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
 /**
  * Select content for an edition. Uses the edition key to deterministically
  * rotate through the content pool so each biweekly edition gets different topics.
- * The content block selected depends on the edition number — no randomness,
+ * The content block selected depends on the edition number , no randomness,
  * fully reproducible, no duplicate risk.
  */
 function selectEditionContent(editionKey: string, _tier: NewsletterTier): {

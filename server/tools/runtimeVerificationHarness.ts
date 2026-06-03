@@ -304,7 +304,7 @@ async function runReadOnlyHarness(): Promise<void> {
   }
 
   emitPhase('readonly:complete', 'PASS', 'read-only verification completed');
-  console.log('[runtime-harness] PASS — read-only stream/contract checks validated');
+  console.log('[runtime-harness] PASS , read-only stream/contract checks validated');
 }
 
 async function runFullHarness(): Promise<void> {
@@ -384,7 +384,7 @@ async function runFullHarness(): Promise<void> {
   emitPhase('full:stream-contracts', 'PASS', `validated ${streamEvents.length} stream events`);
 
   emitPhase('full:complete', 'PASS', 'full runtime verification completed');
-  console.log('[runtime-harness] PASS — runtime contracts validated end-to-end');
+  console.log('[runtime-harness] PASS , runtime contracts validated end-to-end');
 }
 
 async function main(): Promise<void> {

@@ -12,11 +12,11 @@
 // Hard-blocker rule: if Schema & Structured Data = 0, composite is capped at 52.
 //
 // Grade tiers:
-//   85–100 A — Elite   (consistently cited across answer engines)
-//   70–84  B — Ready   (citation-ready, minor gaps only)
-//   50–69  C — Partial (cited on low-competition queries only)
-//   30–49  D — Blocked (structural extraction barriers present)
-//   0–29   F — Invisible (critical failures, not practically citable)
+//   85–100 A , Elite   (consistently cited across answer engines)
+//   70–84  B , Ready   (citation-ready, minor gaps only)
+//   50–69  C , Partial (cited on low-competition queries only)
+//   30–49  D , Blocked (structural extraction barriers present)
+//   0–29   F , Invisible (critical failures, not practically citable)
 
 export type ScoreResult = {
   contentDepth: number;
@@ -54,7 +54,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     technicalSeo: 0,
     technicalTrust: 0,
     securityTrust: 0,
-    // Legacy aliases kept for backward compat — derived from canonical dims
+    // Legacy aliases kept for backward compat , derived from canonical dims
     crawlability: 0,
     indexability: 0,
     schemaPresence: 0,
@@ -79,7 +79,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     // Section-level explanatory depth (headings > 3 signals structure)
     if ((contentData.headingStructure?.totalHeadings ?? 0) >= 5) contentDepth += 15;
     else if ((contentData.headingStructure?.totalHeadings ?? 0) >= 3) contentDepth += 8;
-    // No thin/promotional padding — proxy: word count + contact signals
+    // No thin/promotional padding , proxy: word count + contact signals
     if (contentData.hasContact) contentDepth += 15;
     // External citations referenced
     if (contentData.externalLinks > 0) contentDepth += 15;
@@ -106,7 +106,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     // Concise factual statements extractable without context
     if ((contentData.entitySignals?.length ?? 0) >= 3) aiReadability += 25;
     else if ((contentData.entitySignals?.length ?? 0) >= 1) aiReadability += 12;
-    // Low passive filler ratio — proxy: high word count + structured headings
+    // Low passive filler ratio , proxy: high word count + structured headings
     if (contentData.wordCount >= 500 && (contentData.headingStructure?.totalHeadings ?? 0) >= 3) aiReadability += 20;
     // FAQ-style sections present
     if (technicalData.schema.hasFaqSchema) aiReadability += 15;
@@ -158,7 +158,7 @@ export const calculateScores = (allEvidence: any[], discoveryData: any, technica
     if ((contentData.externalLinks ?? 0) > 2) securityTrust += 10;
     scores.securityTrust = Math.min(100, securityTrust);
 
-    // ── Composite score — canonical 7-dim weights ─────────────────────────
+    // ── Composite score , canonical 7-dim weights ─────────────────────────
     // Aligned with services/scoringEngine.ts and UI/FAQ published weights.
     let composite =
       scores.schemaCoverage   * 0.20 +  // Schema & Structured Data

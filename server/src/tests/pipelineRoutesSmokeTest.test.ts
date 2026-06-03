@@ -157,7 +157,7 @@ describe('POST /api/pipeline/:id/approve', () => {
 
 // ─── Tests: /rescan endpoint status gating ────────────────────────────────────
 
-describe('POST /api/pipeline/:id/rescan — status gating', () => {
+describe('POST /api/pipeline/:id/rescan , status gating', () => {
   let app: express.Express;
 
   beforeEach(async () => {
@@ -219,7 +219,7 @@ describe('POST /api/pipeline/:id/rescan — status gating', () => {
 
 // ─── Tests: UnifiedScanEngine shadow mode ────────────────────────────────────
 
-describe('runUnifiedScan — shadow mode no-fake-data enforcement', () => {
+describe('runUnifiedScan , shadow mode no-fake-data enforcement', () => {
   beforeEach(() => {
     vi.resetModules();
   });

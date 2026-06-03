@@ -1,5 +1,5 @@
 /**
- * Billing reconciliation — monetization-leakage detection (spec §4).
+ * Billing reconciliation , monetization-leakage detection (spec §4).
  *
  * AiVIS bills flat-rate subscriptions (not token-metered), so the reconciliation
  * is entitlement ↔ payment rather than usage-tokens ↔ invoice-lines:
@@ -9,7 +9,7 @@
  *   - paying_no_entitlement: active subscription but user.tier downgraded to
  *     observer → under-delivery / state drift.
  *
- * One-time ScoreFix (credit-based) is excluded — it has no recurring subscription.
+ * One-time ScoreFix (credit-based) is excluded , it has no recurring subscription.
  * Runs on a 6-hour poll (the spec's fallback cadence). Threshold severities follow
  * the spec: warning >0.5%, high >1%, critical >2%.
  */
@@ -21,9 +21,9 @@ const RECURRING_PAID_TIERS = ['starter', 'alignment', 'signal', 'agency'];
 export interface BillingReconciliationReport {
   generatedAt: string;
   totalRecurringPaidUsers: number;
-  entitledNoPayment: number;   // paid tier with a Stripe footprint but no active billing — REAL leakage
+  entitledNoPayment: number;   // paid tier with a Stripe footprint but no active billing , REAL leakage
   payingNoEntitlement: number; // active subscription, observer tier
-  manualGrants: number;        // paid tier, no Stripe footprint ever — intentional comp/founder, NOT leakage
+  manualGrants: number;        // paid tier, no Stripe footprint ever , intentional comp/founder, NOT leakage
   gapCount: number;
   gapPercent: number;          // 0..100, computed over billable users only (excludes manualGrants)
   severity: 'ok' | 'warning' | 'high' | 'critical';
@@ -96,7 +96,7 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
            AND NOT (u.trial_ends_at IS NOT NULL AND u.trial_ends_at > NOW())
            AND NOT EXISTS (SELECT 1 FROM active_billing b WHERE b.user_id = u.id)
            -- Real leakage only: the account must have SOME Stripe footprint (a
-           -- customer/subscription id, or any payments/subscriptions row — even
+           -- customer/subscription id, or any payments/subscriptions row , even
            -- terminal). Paid-tier accounts with zero Stripe footprint are
            -- intentional comps/manual grants, counted separately, not leakage.
            AND (
@@ -177,7 +177,7 @@ export async function reconcileEntitlementBilling(): Promise<BillingReconciliati
     const totalRecurringPaidUsers = Number(totalRes.rows[0]?.c || 0);
 
     // Severity reflects genuine billing drift only. Manual grants/comps (no Stripe
-    // footprint ever) are excluded from both numerator and denominator — they are an
+    // footprint ever) are excluded from both numerator and denominator , they are an
     // intentional product state, not monetization leakage.
     const gapCount = entitledNoPayment + payingNoEntitlement;
     const billableUsers = Math.max(0, totalRecurringPaidUsers - manualGrants);

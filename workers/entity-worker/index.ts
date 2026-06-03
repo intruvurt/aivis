@@ -1,5 +1,5 @@
 /**
- * entity-worker — AiVIS Cite Ledger Citation Engine: Stage 2 — Entity Resolution
+ * entity-worker , AiVIS Cite Ledger Citation Engine: Stage 2 , Entity Resolution
  *
  * Consumes SCAN_DONE from aivis_stream.
  * Resolves entities via Google Knowledge Graph API.
@@ -165,7 +165,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
 
   // Derive brand name: prefer KP title from SERP, else page title first word
   const domain = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } })();
-  const brandSeed = title.split(/[\s|–—]/)[0]?.trim() || domain;
+  const brandSeed = title.split(/[\s|–,]/)[0]?.trim() || domain;
 
   // Primary entity lookup + collision detection
   const [primaryResults, collisionResults] = await Promise.all([

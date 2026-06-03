@@ -48,7 +48,7 @@ export default function CompareProfoundPage() {
       </h1>
       <p className="text-xl text-gray-700 dark:text-gray-300 mb-8 leading-relaxed">
         Profound is consultative narrative analysis.{' '}
-        <strong>AiVIS Cite Ledger is AI Citation Observability Infrastructure</strong>—a
+        <strong>AiVIS Cite Ledger is AI Citation Observability Infrastructure</strong>,a
         self-service Detect-Verify-Remediate engine for developers who want immediate,
         evidence-backed fixes without consulting overhead.
       </p>
@@ -71,7 +71,7 @@ export default function CompareProfoundPage() {
           begins.
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          This comparison explains what each platform measures — and where they operate on entirely
+          This comparison explains what each platform measures , and where they operate on entirely
           different levels. The brands that win treat AI visibility as infrastructure, not an
           afterthought.
         </p>

@@ -1,5 +1,5 @@
 /**
- * SCHEMA REGISTRY — Static per-route micro-graphs
+ * SCHEMA REGISTRY , Static per-route micro-graphs
  *
  * ARCHITECTURE (React SPA correct pattern):
  * - Each route is an independent crawl unit (Google sees per-snapshot state)
@@ -30,7 +30,7 @@ import {
 export const BASE_URL = 'https://aivis.biz';
 
 // ─────────────────────────────────────────────────────────────────────────
-// SHARED @ID ANCHORS — Referenced across all micro-graphs
+// SHARED @ID ANCHORS , Referenced across all micro-graphs
 // ─────────────────────────────────────────────────────────────────────────
 
 const SHARED_IDS = {
@@ -98,7 +98,7 @@ export const landingSchema = {
       },
       sameAs: [...ORGANIZATION_SAME_AS],
       areaServed: 'Worldwide',
-      slogan: 'BRAG Evidence-Linked Scores — Get Cited Fixes',
+      slogan: 'BRAG Evidence-Linked Scores , Get Cited Fixes',
     },
 
     // Founder (human authority)
@@ -186,25 +186,25 @@ export const landingSchema = {
           '@type': 'ListItem',
           position: 2,
           url: 'https://aivis.biz/pricing#starter',
-          name: 'Starter – 15 audits/month',
+          name: 'Starter – 30 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 3,
           url: 'https://aivis.biz/pricing#alignment',
-          name: 'Alignment (Core) – 60 audits/month',
+          name: 'Alignment (Core) – 100 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 4,
           url: 'https://aivis.biz/pricing#signal',
-          name: 'Signal (Pro) – 200 audits/month',
+          name: 'Signal (Pro) – 400 audits/month',
         },
         {
           '@type': 'ListItem',
           position: 5,
           url: 'https://aivis.biz/pricing#agency',
-          name: 'Agency (VaaS) – 1000 audits/month',
+          name: 'Agency (VaaS) – 1500 audits/month',
         },
         {
           '@type': 'ListItem',
@@ -231,7 +231,7 @@ export const landingSchema = {
           price: '0',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '3 AI visibility audits per month — free forever',
+          description: '3 AI visibility audits per month , free forever',
         },
         {
           '@type': 'Offer',
@@ -239,7 +239,7 @@ export const landingSchema = {
           price: '15',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '15 audits/month with evidence-linked recommendations and exports',
+          description: '30 audits/month with evidence-linked recommendations and exports',
         },
         {
           '@type': 'Offer',
@@ -247,7 +247,7 @@ export const landingSchema = {
           price: '49',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '60 audits/month with competitor tracking and citation workflows',
+          description: '100 audits/month with competitor tracking and citation workflows',
         },
         {
           '@type': 'Offer',
@@ -255,7 +255,7 @@ export const landingSchema = {
           price: '149',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '200 audits/month with triple-check AI and citation testing',
+          description: '400 audits/month with triple-check AI and citation testing',
         },
         {
           '@type': 'Offer',
@@ -263,7 +263,7 @@ export const landingSchema = {
           price: '599',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '1000 audits/month with multi-client workspace operations and org-level controls',
+          description: '1500 audits/month with multi-client workspace operations and org-level controls',
         },
         {
           '@type': 'Offer',

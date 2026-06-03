@@ -26,7 +26,7 @@ const ROBOTS_FAQ = [
   },
   {
     question: "What is the canonical tag and does it affect AI citations?",
-    answer: "The canonical tag (<link rel='canonical'>) signals which version of a page is the authoritative URL when multiple versions exist. AI crawlers generally respect canonical URLs, meaning a page declared as a duplicate will typically not receive direct citations — the canonical version will. If your site has pagination, print versions, or tracking-parameter URLs generating duplicate content, proper canonicalization ensures AI citation authority consolidates on your primary page rather than being split or attributed to a non-preferred URL.",
+    answer: "The canonical tag (<link rel='canonical'>) signals which version of a page is the authoritative URL when multiple versions exist. AI crawlers generally respect canonical URLs, meaning a page declared as a duplicate will typically not receive direct citations , the canonical version will. If your site has pagination, print versions, or tracking-parameter URLs generating duplicate content, proper canonicalization ensures AI citation authority consolidates on your primary page rather than being split or attributed to a non-preferred URL.",
   },
 ];
 
@@ -179,7 +179,7 @@ export default function RobotsCheckerPage() {
               "Pay attention to critical bots like GPTBot and ClaudeBot",
               "Update your robots.txt to allow the crawlers you want citing you",
             ]}
-            benefit="If AI crawlers are blocked, your content can never appear in AI-generated answers — even if it's the best source."
+            benefit="If AI crawlers are blocked, your content can never appear in AI-generated answers , even if it's the best source."
             accentClass="text-cyan-400 border-cyan-500/30 bg-cyan-500/[0.06]"
             defaultCollapsed
           />
@@ -358,7 +358,7 @@ export default function RobotsCheckerPage() {
               engines: GPTBot and ChatGPT-User (OpenAI / ChatGPT), ClaudeBot and Claude-SearchBot (Anthropic),
               Google-Extended (Gemini), PerplexityBot (Perplexity AI), YouBot (You.com), Applebot-Extended
               (Apple Intelligence), Amazonbot (Amazon Alexa), cohere-ai (Cohere), Meta-ExternalAgent and
-              Meta-ExternalFetcher (Meta AI), Bytespider (ByteDance), Diffbot, and CCBot (Common Crawl — the
+              Meta-ExternalFetcher (Meta AI), Bytespider (ByteDance), Diffbot, and CCBot (Common Crawl , the
               training corpus used by most open-weight models). A site that blocks any of these crawlers cannot
               appear in that AI engine&apos;s answers, regardless of content quality.
             </p>
@@ -366,7 +366,7 @@ export default function RobotsCheckerPage() {
               There are three possible access states for each crawler:{" "}
               <strong className="text-white">Allowed</strong> (explicit or implicit permission to crawl all paths),{" "}
               <strong className="text-white">Blocked</strong> (a Disallow rule matches the crawler&apos;s user-agent), and{" "}
-              <strong className="text-white">Not specified</strong> (no robot rules exist for this crawler — technically
+              <strong className="text-white">Not specified</strong> (no robot rules exist for this crawler , technically
               allowed by convention but not guaranteed). Explicitly allowed is always the safest and
               highest-signal state.
             </p>
@@ -374,7 +374,7 @@ export default function RobotsCheckerPage() {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">Failing Example — F grade</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">Failing Example , F grade</p>
               <p className="text-sm text-white/70 leading-relaxed">
                 A robots.txt containing{" "}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">User-agent: GPTBot</code>{" "}
@@ -387,11 +387,11 @@ export default function RobotsCheckerPage() {
               <ul className="text-xs text-rose-300/80 space-y-1 list-disc pl-4">
                 <li>Blocking ChatGPT, Gemini, and Perplexity eliminates citations from the three largest AI answer engines</li>
                 <li>Wildcard <code className="text-xs">User-agent: *</code> with Disallow blocks all crawlers including AI</li>
-                <li>No meta robots tag fallback — browser renders content but AI cannot access it</li>
+                <li>No meta robots tag fallback , browser renders content but AI cannot access it</li>
               </ul>
             </div>
             <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">Passing Example — A grade</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">Passing Example , A grade</p>
               <p className="text-sm text-white/70 leading-relaxed">
                 A robots.txt that explicitly lists each AI crawler with{" "}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">Allow: /</code>, plus{" "}
@@ -400,9 +400,9 @@ export default function RobotsCheckerPage() {
                 by content quality and structured data, not by access restrictions.
               </p>
               <ul className="text-xs text-emerald-300/80 space-y-1 list-disc pl-4">
-                <li>Explicit Allow per crawler — no ambiguity about crawl permissions</li>
-                <li>Meta robots index/follow on HTML pages — belt-and-suspenders approach</li>
-                <li>X-Robots-Tag header absent or set to allow — headers don&apos;t override permissions</li>
+                <li>Explicit Allow per crawler , no ambiguity about crawl permissions</li>
+                <li>Meta robots index/follow on HTML pages , belt-and-suspenders approach</li>
+                <li>X-Robots-Tag header absent or set to allow , headers don&apos;t override permissions</li>
               </ul>
             </div>
           </div>
@@ -412,7 +412,7 @@ export default function RobotsCheckerPage() {
             <dl className="space-y-4 text-sm">
               <div>
                 <dt className="text-white/85 font-medium">Remove per-bot Disallow rules for AI crawlers</dt>
-                <dd className="text-white/60 mt-1">If your robots.txt has individual <code className="text-xs bg-white/10 px-1 rounded">User-agent: GPTBot / Disallow: /</code> entries, remove or convert them to <code className="text-xs bg-white/10 px-1 rounded">Allow: /</code>. Each AI engine must be enabled separately — removing a wildcard block is not enough.</dd>
+                <dd className="text-white/60 mt-1">If your robots.txt has individual <code className="text-xs bg-white/10 px-1 rounded">User-agent: GPTBot / Disallow: /</code> entries, remove or convert them to <code className="text-xs bg-white/10 px-1 rounded">Allow: /</code>. Each AI engine must be enabled separately , removing a wildcard block is not enough.</dd>
               </div>
               <div>
                 <dt className="text-white/85 font-medium">Check X-Robots-Tag response headers</dt>

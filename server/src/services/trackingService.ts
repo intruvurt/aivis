@@ -19,7 +19,7 @@ export type TrackingModelResponse = {
   model: string;
   text: string;
   /** 'ai' means a real LLM produced this text.
-   *  'serp' means it is SERP snippet data (not an AI answer) — used only for
+   *  'serp' means it is SERP snippet data (not an AI answer) , used only for
    *  SERP-presence scoring, never for AI citation detection. */
   source_type: 'ai' | 'serp';
 };
@@ -792,7 +792,7 @@ export async function computeRunInsightsForUser(userId: string, runId: string): 
   }>();
 
   for (const row of rows) {
-    // Skip SERP-fallback rows — they carry search-snippet text, not AI answers,
+    // Skip SERP-fallback rows , they carry search-snippet text, not AI answers,
     // and should never contribute to AI visibility or citation score calculations.
     if (row.model === 'serp-fallback') continue;
 
@@ -1001,7 +1001,7 @@ export async function discoverCompetitorsForRun(runId: string, projectId: string
         avgPosition,
       });
     } catch {
-      // Soft-fail per competitor — never poison the run
+      // Soft-fail per competitor , never poison the run
     }
   }
 }
@@ -1296,7 +1296,7 @@ export async function runEntityExtractionForRun(runId: string, _projectId: strin
   if (!runRes.rowCount) return;
   const domain = normalizeDomain(String(runRes.rows[0].domain));
 
-  // Fetch AI-model results (exclude serp-fallback) — cap at 25 for cost control
+  // Fetch AI-model results (exclude serp-fallback) , cap at 25 for cost control
   const resultsRes = await getPool().query(
     `SELECT id, query_id, model, raw_response
      FROM tracking_results
@@ -1317,7 +1317,7 @@ export async function runEntityExtractionForRun(runId: string, _projectId: strin
         entity: validated,
       });
     } catch {
-      // soft-fail per result — never poison the run
+      // soft-fail per result , never poison the run
     }
   }
 }
@@ -1373,7 +1373,7 @@ export async function getEntityClarityForRun(userId: string, runId: string): Pro
     (recognition_rate * 0.4 + category_consistency * 0.3 + description_consistency * 0.2 + avg_confidence * 0.1) * 100,
   );
 
-  // Authority signals from run metrics — exclude serp-fallback rows which store
+  // Authority signals from run metrics , exclude serp-fallback rows which store
   // SERP snippet text (not AI answers) and always have mentioned=false/cited=false
   // to avoid misleadingly deflating the rates.
   const metricsRes = await getPool().query(
@@ -1417,36 +1417,36 @@ export async function getEntityClarityForRun(userId: string, runId: string): Pro
   const insights: string[] = [];
 
   if (recognition_rate < 0.4) {
-    insights.push('AI models fail to recognize your entity in most queries — your brand signal is too weak.');
+    insights.push('AI models fail to recognize your entity in most queries , your brand signal is too weak.');
   } else if (recognition_rate < 0.7) {
-    insights.push('AI sometimes recognizes you, but inconsistently — entity clarity needs strengthening.');
+    insights.push('AI sometimes recognizes you, but inconsistently , entity clarity needs strengthening.');
   }
 
   if (all_categories.length >= 3) {
     const top3 = all_categories.slice(0, 3).map((c) => `"${c.category}"`).join(', ');
-    insights.push(`AI categorizes you as ${all_categories.length} different things: ${top3} — models are unsure what you are.`);
+    insights.push(`AI categorizes you as ${all_categories.length} different things: ${top3} , models are unsure what you are.`);
   } else if (category_consistency < 0.6 && all_categories.length > 1) {
-    insights.push(`Your category is split between "${all_categories[0]?.category}" and "${all_categories[1]?.category}" — models disagree on what you do.`);
+    insights.push(`Your category is split between "${all_categories[0]?.category}" and "${all_categories[1]?.category}" , models disagree on what you do.`);
   }
 
   if (description_consistency < 0.3) {
-    insights.push('Your product description drifts significantly across AI responses — no consistent signal.');
+    insights.push('Your product description drifts significantly across AI responses , no consistent signal.');
   } else if (description_consistency < 0.6) {
-    insights.push('Description consistency is moderate — AI describes you differently depending on the query.');
+    insights.push('Description consistency is moderate , AI describes you differently depending on the query.');
   }
 
   if (citation_rate > 0.3 && recognition_rate < 0.5) {
-    insights.push('You are being cited, but AI doesn\'t understand what you are — citation without entity clarity.');
+    insights.push('You are being cited, but AI doesn\'t understand what you are , citation without entity clarity.');
   }
 
   if (mention_rate > 0.6 && citation_rate < 0.2) {
-    insights.push('AI mentions you frequently but rarely cites you — you are known but not trusted enough to link.');
+    insights.push('AI mentions you frequently but rarely cites you , you are known but not trusted enough to link.');
   }
 
   if (entity_clarity_score >= 75) {
-    insights.push('Strong entity clarity — models understand and consistently describe your product.');
+    insights.push('Strong entity clarity , models understand and consistently describe your product.');
   } else if (entity_clarity_score >= 50) {
-    insights.push('Moderate entity clarity — recognizable but inconsistent. Strengthen structured entity signals.');
+    insights.push('Moderate entity clarity , recognizable but inconsistent. Strengthen structured entity signals.');
   }
 
   return {

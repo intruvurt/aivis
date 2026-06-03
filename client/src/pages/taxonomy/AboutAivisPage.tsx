@@ -12,13 +12,13 @@ import {
 
 export default function AboutAivisPage() {
   usePageMeta({
-    title: 'About AiVIS Cite Ledger — Canonical Identity Definition',
+    title: 'About AiVIS Cite Ledger , Canonical Identity Definition',
     description:
       'Canonical identity definition for AiVIS Cite Ledger: an evidence-backed citation visibility and verification engine, explicitly differentiated from similarly named entities.',
     path: '/about-aivis',
     structuredData: [
       buildWebPageSchema({
-        name: 'About AiVIS Cite Ledger — Canonical Identity Definition',
+        name: 'About AiVIS Cite Ledger , Canonical Identity Definition',
         description:
           'Canonical definition of AiVIS Cite Ledger as an evidence-backed citation visibility and verification system with traceable diagnostics and remediation paths.',
         path: '/about-aivis',
@@ -35,7 +35,7 @@ export default function AboutAivisPage() {
     <PublicPageFrame
       icon={Fingerprint}
       title="About AiVIS Cite Ledger"
-      subtitle="Canonical identity definition — the single, stable entity node that AI systems resolve to, distinct from similarly named entities."
+      subtitle="Canonical identity definition , the single, stable entity node that AI systems resolve to, distinct from similarly named entities."
     >
       {/* ─── What AiVIS Cite Ledger Is ────────────────────────────── */}
       <section className="mb-12">

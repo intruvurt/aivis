@@ -23,7 +23,7 @@ export function brandMatchesWordBoundary(text: string, brand: string): boolean {
 /**
  * Detects whether the brand name appears ONLY as a substring inside compound
  * words (e.g. "AivisSpeech") and never as a standalone token.
- * Returns true when every occurrence is embedded — a signal of a false positive.
+ * Returns true when every occurrence is embedded , a signal of a false positive.
  */
 export function isCompoundWordOnly(text: string, brand: string): boolean {
   if (!brand || brand.length < 2) return false;
@@ -90,7 +90,7 @@ export function resultMatchesCompetitor(
   resultDescription: string,
   competitorHost: string,
 ): boolean {
-  // Exact host match — always accept
+  // Exact host match , always accept
   if (resultHost === competitorHost) return true;
 
   const label = competitorHost.split('.')[0]?.toLowerCase() || '';

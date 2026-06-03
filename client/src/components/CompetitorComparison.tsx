@@ -623,7 +623,7 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
                       <td key={`${comp.url}-${row.category}`} className="px-4 py-3 text-white/80">
                         {typeof row.competitor_scores[comp.nickname] === 'number'
                           ? row.competitor_scores[comp.nickname]
-                          : '—'}
+                          : ','}
                       </td>
                     ))}
                   </tr>

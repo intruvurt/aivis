@@ -4,7 +4,7 @@
  * Safe test endpoint for validating Stripe webhook idempotency without
  * hitting production Stripe directly. Generates a real HMAC-signed
  * Stripe-compatible header so the production webhook handler verifies
- * the event normally — no signature bypass, no env mutation per request.
+ * the event normally , no signature bypass, no env mutation per request.
  *
  * PRODUCTION: These routes are NEVER mounted when NODE_ENV=production
  * (enforced by the dynamic import guard in paymentRoutes.ts).
@@ -18,7 +18,7 @@ const router = Router();
 
 const STAGING_ENABLED = process.env.WEBHOOK_STAGING_ENABLED === 'true';
 
-// Capture (or establish) the signing secret once at module load — never per-request.
+// Capture (or establish) the signing secret once at module load , never per-request.
 // Mutating process.env inside a request handler is a race condition: a concurrent
 // real webhook could read the overwritten secret mid-flight.
 const STAGING_FALLBACK_SECRET = 'whsec_staging_local_test_never_use_in_production';
@@ -80,7 +80,7 @@ router.post('/replay', (req: Request, res: Response) => {
   (req as any).rawBody = Buffer.from(rawBody);
   req.body = (req as any).rawBody;
 
-  // Generate a real HMAC-signed Stripe signature header — no env mutation.
+  // Generate a real HMAC-signed Stripe signature header , no env mutation.
   (req.headers as any)['stripe-signature'] = buildStripeSignatureHeader(rawBody);
 
   // Call the real webhook handler

@@ -200,7 +200,7 @@ router.post('/:slug/request-otp', async (req: Request, res: Response) => {
     const result = await requestOtp(req.params.slug as string, parsed.data.party);
     if (!result.ok) return res.status(400).json({ error: result.error });
 
-    // Send OTP email — awaited so we can surface delivery failures to the user
+    // Send OTP email , awaited so we can surface delivery failures to the user
     const otpResult = result as { ok: boolean; email: string; otp: string };
     try {
       await sendOtpEmail(otpResult.email, otpResult.otp, req.params.slug as string, parsed.data.party);

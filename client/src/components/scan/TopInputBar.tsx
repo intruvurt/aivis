@@ -14,7 +14,7 @@ export function TopInputBar() {
   const { state, dispatch, startScan } = useScan();
   const [value, setValue] = useState('');
 
-  // Strict visibility gate — unmount outside these two phases
+  // Strict visibility gate , unmount outside these two phases
   if (state.phase !== 'IDLE' && state.phase !== 'INPUT_FOCUSED') return null;
 
   const handleSubmit = (e: React.FormEvent) => {

@@ -1,9 +1,9 @@
 /**
- * PublicScanPage — the "first audit, no account" experience.
+ * PublicScanPage , the "first audit, no account" experience.
  *
  * Fulfills the homepage promise: an anonymous visitor pastes a URL, watches the
  * real audit run, and sees their composite CITE LEDGER score + all seven
- * dimension grades — BEFORE any signup wall. Paid-only output (BRAG evidence IDs,
+ * dimension grades , BEFORE any signup wall. Paid-only output (BRAG evidence IDs,
  * competitor analysis, prioritized fixes) is teased and gated behind a free
  * account. Backed by POST/GET /api/public/scan (one free audit per IP/day).
  */
@@ -25,7 +25,7 @@ interface ScanResult {
 const base = (API_URL || '').replace(/\/+$/, '');
 
 const STAGE_COPY: Record<string, string> = {
-  queued: 'Queued — waiting for a worker…',
+  queued: 'Queued , waiting for a worker…',
   crawl: 'Reading your page…',
   fetch: 'Fetching rendered content…',
   extract: 'Extracting entities & signals…',
@@ -107,7 +107,7 @@ export default function PublicScanPage() {
           } else if (data.state === 'failed') {
             stopPolling(); setPhase('error'); setError(data.error || 'The audit failed. Please try again.');
           }
-        } catch { /* transient — keep polling */ }
+        } catch { /* transient , keep polling */ }
       }, 2000);
     } catch {
       setPhase('error'); setError('Could not reach the audit service. Check your connection and retry.');
@@ -133,7 +133,7 @@ export default function PublicScanPage() {
           AiVIS Cite Ledger
         </Link>
         <h1 className="mt-3 text-2xl font-bold sm:text-3xl">
-          Free AI citation audit <span className="text-[#7dffaf]">— no account required</span>
+          Free AI citation audit <span className="text-[#7dffaf]">, no account required</span>
         </h1>
         <p className="mt-1 text-sm text-white/55">
           Your full CITE LEDGER score and all seven dimension grades. One free audit, then create a
@@ -192,7 +192,7 @@ export default function PublicScanPage() {
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/8">
               <div className="h-full rounded-full bg-gradient-to-r from-[#22ff6e] to-[#f4b860] transition-all duration-500" style={{ width: `${progress}%` }} />
             </div>
-            <p className="mt-2 text-[11px] text-white/35">Running the real evidence pipeline — usually 30–60 seconds.</p>
+            <p className="mt-2 text-[11px] text-white/35">Running the real evidence pipeline , usually 30–60 seconds.</p>
           </div>
         )}
 
@@ -209,7 +209,7 @@ export default function PublicScanPage() {
           <div className="mt-6 rounded-2xl border border-[#22ff6e]/25 bg-[#22ff6e]/5 p-6 text-center">
             <ShieldCheck className="mx-auto h-8 w-8 text-[#7dffaf]" />
             <h2 className="mt-2 text-lg font-bold">You've used your free audit</h2>
-            <p className="mt-1 text-sm text-white/60">Create a free account to run more audits — no credit card required.</p>
+            <p className="mt-1 text-sm text-white/60">Create a free account to run more audits , no credit card required.</p>
             <Link to="/auth?mode=signup" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black">
               Create free account <ArrowRight className="h-4 w-4" />
             </Link>
@@ -246,7 +246,7 @@ export default function PublicScanPage() {
 
             {/* Locked paid output + signup CTA */}
             <div className="rounded-2xl border border-[#22ff6e]/25 bg-[#22ff6e]/5 p-6">
-              <p className="flex items-center gap-2 text-sm font-semibold text-white/85"><Lock className="h-4 w-4 text-[#7dffaf]" /> Unlock the full report — free</p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-white/85"><Lock className="h-4 w-4 text-[#7dffaf]" /> Unlock the full report , free</p>
               <ul className="mt-3 space-y-1.5 text-sm text-white/60">
                 <li>• BRAG evidence IDs behind every finding</li>
                 <li>• Prioritized, copy-paste fixes</li>

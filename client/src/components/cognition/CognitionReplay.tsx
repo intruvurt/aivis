@@ -1,9 +1,9 @@
 /**
- * CognitionReplay.tsx — Assembled 3-panel cognition map.
+ * CognitionReplay.tsx , Assembled 3-panel cognition map.
  *
  * Assembles the full system inside MainGrid:
  *   LEFT   → CommitGraph   (history spine)
- *   CENTER → graphSlot     (WebGL / CausalityGraph — caller provides)
+ *   CENTER → graphSlot     (WebGL / CausalityGraph , caller provides)
  *   RIGHT  → CommitInspector
  *   BOTTOM → TimelineControls
  *
@@ -36,7 +36,7 @@ export function useCursorSync() {
 
   useEffect(() => {
     if (events.length === 0) return;
-    // Find first event at or beyond cursor.seq — if none, clamp to last
+    // Find first event at or beyond cursor.seq , if none, clamp to last
     const idx = events.findIndex((e) => e.seq >= cursor.seq);
     setReplayIndex(idx >= 0 ? idx : events.length - 1);
   }, [cursor.seq, events, setReplayIndex]);
@@ -125,7 +125,7 @@ function CognitionTopBar({
 
 interface CognitionReplayProps {
   /**
-   * Center panel — typically CausalityGraph or a WebGL renderer.
+   * Center panel , typically CausalityGraph or a WebGL renderer.
    * Receives cursor changes via useCursorSync (auto-wired when provided).
    * Omit to render the default placeholder.
    */
@@ -136,12 +136,12 @@ interface CognitionReplayProps {
   /**
    * Activates stage-primary desktop layout (fl-shell--stage).
    * Desktop: narrow stage rail + graph + deepview panel.
-   * Mobile: ignored — stacked layout applies.
+   * Mobile: ignored , stacked layout applies.
    */
   stageMode?: boolean;
-  /** Narrow left stage-timeline rail (80px) — desktop only in stageMode */
+  /** Narrow left stage-timeline rail (80px) , desktop only in stageMode */
   stageRail?: React.ReactNode;
-  /** Contextual evidence panel below graph — desktop only in stageMode */
+  /** Contextual evidence panel below graph , desktop only in stageMode */
   stagePanel?: React.ReactNode;
   /** Optional controls rendered on the top bar (e.g. exit/back nav) */
   topBarActions?: React.ReactNode;

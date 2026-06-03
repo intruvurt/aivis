@@ -10,10 +10,10 @@
  * - Use unique consumerId per worker instance (scale with process ID)
  *
  * ❌ DON'T:
- * - Use xread(..., "$") — loses all prior events
- * - Use xread(..., "0") — reprocesses entire history on restart
- * - Skip ACK — causes infinite retry loops
- * - Block without timeout — can hang indefinitely
+ * - Use xread(..., "$") , loses all prior events
+ * - Use xread(..., "0") , reprocesses entire history on restart
+ * - Skip ACK , causes infinite retry loops
+ * - Block without timeout , can hang indefinitely
  */
 
 import type { Logger } from 'pino';
@@ -104,7 +104,7 @@ export class ExampleStreamWorker {
       } catch (err: unknown) {
         const e = err as { message?: string };
         console.error(`[ExampleStreamWorker] Loop error: ${e?.message || String(err)}`);
-        // Continue loop even on error — don't crash the worker
+        // Continue loop even on error , don't crash the worker
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
     }
@@ -121,7 +121,7 @@ export class ExampleStreamWorker {
       // STEP 1: Parse and validate
       const payload = this.parseMessage(message);
       if (!payload) {
-        // Invalid message — send to DLQ
+        // Invalid message , send to DLQ
         if (this.consumer) {
           await this.consumer.sendToDLQ(message.id, new Error('Invalid payload'));
         }

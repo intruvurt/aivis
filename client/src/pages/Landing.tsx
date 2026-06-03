@@ -42,7 +42,7 @@ const DIMS = [
     icon: '🗂️',
     wt: 'Primary weight',
     name: 'Schema & Structured Data',
-    desc: 'JSON-LD coverage, schema type accuracy, and entity linkage. The most commonly broken signal — and the one with the highest citation impact. Missing or malformed schema is reason number one AI skips your page.',
+    desc: 'JSON-LD coverage, schema type accuracy, and entity linkage. The most commonly broken signal , and the one with the highest citation impact. Missing or malformed schema is reason number one AI skips your page.',
     bar: 100,
   },
   {
@@ -50,7 +50,7 @@ const DIMS = [
     icon: '📝',
     wt: 'Primary weight',
     name: 'Content Depth',
-    desc: 'Word count, topical coverage, answer density, and cite-worthiness signals. AI models synthesize from pages that genuinely answer questions — not pages that gesture at them in 200 words.',
+    desc: 'Word count, topical coverage, answer density, and cite-worthiness signals. AI models synthesize from pages that genuinely answer questions , not pages that gesture at them in 200 words.',
     bar: 90,
   },
   {
@@ -74,7 +74,7 @@ const DIMS = [
     icon: '🤖',
     wt: 'Core weight',
     name: 'AI Readability',
-    desc: "llms.txt presence, machine-readable formatting, semantic clarity, and extraction surface. The emerging standard for declaring how AI systems should access your content — most sites don't have it.",
+    desc: "llms.txt presence, machine-readable formatting, semantic clarity, and extraction surface. The emerging standard for declaring how AI systems should access your content , most sites don't have it.",
     bar: 60,
   },
   {
@@ -82,7 +82,7 @@ const DIMS = [
     icon: '📐',
     wt: 'Supporting weight',
     name: 'Heading Structure',
-    desc: 'H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity. AI models parse headings to map your content — broken hierarchy means broken retrieval, full stop.',
+    desc: 'H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity. AI models parse headings to map your content , broken hierarchy means broken retrieval, full stop.',
     bar: 50,
   },
   {
@@ -90,7 +90,7 @@ const DIMS = [
     icon: '🛡️',
     wt: 'Supporting weight',
     name: 'Security & Trust Signals',
-    desc: 'Security headers, DNSSEC, and entity verification signals. Citation engines weight source credibility — these are the background checks they run before deciding whether to cite you at all.',
+    desc: 'Security headers, DNSSEC, and entity verification signals. Citation engines weight source credibility , these are the background checks they run before deciding whether to cite you at all.',
     bar: 50,
   },
 ];
@@ -104,49 +104,49 @@ const BRAG = [
   {
     char: 'R',
     word: 'Retrieval',
-    desc: 'The audit focuses entirely on citation retrieval — the specific chain of signals that determines whether an AI model includes your content in its generated answer.',
+    desc: 'The audit focuses entirely on citation retrieval , the specific chain of signals that determines whether an AI model includes your content in its generated answer.',
   },
   {
     char: 'A',
     word: 'Auditable',
-    desc: 'Every finding links to a traceable evidence ID — a specific heading, schema block, meta tag, or content section you can open and verify yourself, right now.',
+    desc: 'Every finding links to a traceable evidence ID , a specific heading, schema block, meta tag, or content section you can open and verify yourself, right now.',
   },
   {
     char: 'G',
     word: 'Grading',
-    desc: "Findings are graded A–D by citation impact. If a dimension grades C or lower, it's suppressing your citation probability. Fix the D's first — they're the loudest silence.",
+    desc: "Findings are graded A–D by citation impact. If a dimension grades C or lower, it's suppressing your citation probability. Fix the D's first , they're the loudest silence.",
   },
 ];
 
 const EVIDENCE = [
   {
     id: 'BRAG-SC-001',
-    finding: 'Organization schema present — legalName, @id, and sameAs populated and anchored',
+    finding: 'Organization schema present , legalName, @id, and sameAs populated and anchored',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-CD-007',
-    finding: 'Answer-first content block detected — methodology, score dimensions, and remediation outputs are stated in crawlable page text',
+    finding: 'Answer-first content block detected , methodology, score dimensions, and remediation outputs are stated in crawlable page text',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-HS-003',
-    finding: 'Single H1 with H2/H3 hierarchy detected — page outline maps product definition, evidence model, methodology, pricing, and FAQ sections',
+    finding: 'Single H1 with H2/H3 hierarchy detected , page outline maps product definition, evidence model, methodology, pricing, and FAQ sections',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-AR-002',
-    finding: 'llms.txt discovery file published — AI retrieval workflows receive canonical methodology, pricing, guide, and interface links',
+    finding: 'llms.txt discovery file published , AI retrieval workflows receive canonical methodology, pricing, guide, and interface links',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-MT-004',
-    finding: 'Canonical tag present and self-referencing correctly — no ambiguity for attribution',
+    finding: 'Canonical tag present and self-referencing correctly , no ambiguity for attribution',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-TT-011',
-    finding: 'HTTPS enforced, HSTS header confirmed — technical trust baseline passes',
+    finding: 'HTTPS enforced, HSTS header confirmed , technical trust baseline passes',
     grade: 'B' as DimGrade,
   },
 ];
@@ -154,23 +154,23 @@ const EVIDENCE = [
 const FAQS = [
   {
     q: 'What exactly is AiVIS Cite Ledger?',
-    a: 'AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system. It measures how AI models — ChatGPT, Perplexity, Claude, and Google AI — interpret, trust, and cite your web content. The result is a 0–100 CITE LEDGER score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes.',
+    a: 'AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system. It measures how AI models , ChatGPT, Perplexity, Claude, and Google AI , interpret, trust, and cite your web content. The result is a 0–100 CITE LEDGER score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes.',
   },
   {
     q: 'How is this different from Semrush, Ahrefs, or Clearscope?',
-    a: 'Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS Cite Ledger audits citation readiness — the specific signals that determine whether AI answer engines retrieve and cite your content. A page can rank #1 on Google and be completely invisible to AI answer synthesis.',
+    a: 'Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS Cite Ledger audits citation readiness , the specific signals that determine whether AI answer engines retrieve and cite your content. A page can rank #1 on Google and be completely invisible to AI answer synthesis.',
   },
   {
     q: 'What is BRAG and how does it make findings trustworthy?',
-    a: 'BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page — a specific heading, schema block, meta tag, or content section — each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes.',
+    a: 'BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page , a specific heading, schema block, meta tag, or content section , each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes.',
   },
   {
     q: 'Is the free tier genuinely useful, or just a teaser?',
-    a: 'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades — so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
+    a: 'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades , so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
   },
   {
     q: "My sitemap isn't showing correctly in GSC or Bing. Can AiVIS help?",
-    a: 'AiVIS audits the Technical Trust dimension, which includes crawlability, robots.txt integrity, and canonical accuracy — all of which affect sitemap indexing and explain discrepancies between GSC and Bing. The Robots Checker tool surfaces conflicts that block both traditional crawlers and AI agents.',
+    a: 'AiVIS audits the Technical Trust dimension, which includes crawlability, robots.txt integrity, and canonical accuracy , all of which affect sitemap indexing and explain discrepancies between GSC and Bing. The Robots Checker tool surfaces conflicts that block both traditional crawlers and AI agents.',
   },
 ];
 
@@ -194,7 +194,7 @@ const PRICING_CARDS: Array<{
     desc: 'Full dimension scoring with no card required. The clearest free tier in AI citation tooling.',
     feats: [`${CANONICAL_PRICING.observer.limits.scans} audits per month`, 'All 7 dimension scores', 'Composite CITE LEDGER score', 'Public share links'],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
-    cta: 'Start Free — No Card',
+    cta: 'Start Free , No Card',
     plan: 'observer',
     ghost: true,
   },
@@ -220,7 +220,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.alignment.billing.monthly),
     period: '/mo',
     featured: true,
-    desc: "For teams that need to see what competitors are doing right — and what you're doing wrong.",
+    desc: "For teams that need to see what competitors are doing right , and what you're doing wrong.",
     feats: [
       `${CANONICAL_PRICING.alignment.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
@@ -320,7 +320,7 @@ export default function Landing() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  /* score animation — trigger once after mount */
+  /* score animation , trigger once after mount */
   useEffect(() => {
     if (scoreStarted.current) return;
     scoreStarted.current = true;
@@ -626,12 +626,12 @@ export default function Landing() {
     .p-feats{list-style:none;display:grid;gap:8px;margin-bottom:22px;flex:1}
     .p-feat{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--text-muted);line-height:1.5}
     .p-feat::before{content:'✓';color:var(--emerald);font-weight:700;font-size:10px;flex-shrink:0;margin-top:1px}
-    .p-miss::before{content:'—';color:var(--text-dim)}
+    .p-miss::before{content:',';color:var(--text-dim)}
     .p-cta{display:block;width:100%;padding:10px 14px;border-radius:var(--r-sm);font-family:var(--fd);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;border:none;text-decoration:none;transition:all .2s}
     .p-cta-p{background:var(--cyan);color:#05070f}.p-cta-p:hover{background:var(--cyan-light);box-shadow:0 4px 18px rgba(6,182,212,.3)}
     .p-cta-g{background:transparent;border:1px solid var(--border);color:var(--text-muted)}.p-cta-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
     .p-trial-note{margin-top:8px;text-align:center;font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.01em}
-    /* WHO IT'S FOR — big, obvious audience typography */
+    /* WHO IT'S FOR , big, obvious audience typography */
     .aud-sec{padding:clamp(48px,8vw,104px) clamp(16px,4vw,48px);text-align:center;border-top:1px solid var(--border)}
     .aud-kicker{font-family:var(--fm);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px}
     .aud-h2{font-family:var(--fd);font-weight:800;font-size:clamp(30px,5.6vw,68px);line-height:1.04;letter-spacing:-.02em;color:var(--text);max-width:1120px;margin:0 auto}
@@ -670,7 +670,7 @@ export default function Landing() {
     .cta-submit:active{transform:translateY(0)}
     .cta-note{font-family:var(--fm);font-size:10.5px;color:var(--text-dim)}
 
-    /* Subtle, themed tooltip — fade + rise on hover/focus. Applied via [data-tip]. */
+    /* Subtle, themed tooltip , fade + rise on hover/focus. Applied via [data-tip]. */
     [data-tip]{position:relative}
     [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(4px);background:#0b1220;color:#e6f6ff;border:1px solid rgba(6,182,212,.35);padding:5px 9px;border-radius:7px;font-family:var(--fm);font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.02em;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .18s ease,transform .18s ease;z-index:60}
     [data-tip]::before{content:'';position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(4px);border:5px solid transparent;border-top-color:rgba(6,182,212,.45);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60}
@@ -795,10 +795,10 @@ export default function Landing() {
               BRAG Evidence Framework · CITE LEDGER
             </div>
 
-            {/* TL;DR summary block — short, answer-first summary for AI/snippet extraction */}
+            {/* TL;DR summary block , short, answer-first summary for AI/snippet extraction */}
             <div className="tldr" role="region" aria-label="TL;DR summary" style={{marginBottom:12}}>
               <p style={{fontSize:16, color:'#e6f6ff', lineHeight:1.4, maxWidth:720}}>
-                TL;DR: AiVIS Cite Ledger audits whether major AI models can extract and cite your website — producing traceable BRAG evidence and prioritized fixes to turn invisibility into attribution.
+                TL;DR: AiVIS Cite Ledger audits whether major AI models can extract and cite your website , producing traceable BRAG evidence and prioritized fixes to turn invisibility into attribution.
               </p>
             </div>
 
@@ -827,7 +827,7 @@ export default function Landing() {
                 value={siteUrl}
                 onChange={(e) => setSiteUrl(e.target.value)}
               />
-              <button type="submit" className="btn-p" data-tip="Paste a URL — full CITE LEDGER score in ~60s">
+              <button type="submit" className="btn-p" data-tip="Paste a URL , full CITE LEDGER score in ~60s">
                 Audit my site
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path
@@ -879,7 +879,7 @@ export default function Landing() {
                   <div className="ac-dot" style={{ background: '#f59e0b', opacity: 0.6 }} />
                   <div className="ac-dot" style={{ background: '#10b981', opacity: 0.6 }} />
                 </div>
-                <div className="ac-url-bar">yoursite.com — CITE LEDGER Audit</div>
+                <div className="ac-url-bar">yoursite.com , CITE LEDGER Audit</div>
               </div>
               <div className="ac-body">
                 <div className="ac-score-row">
@@ -949,13 +949,13 @@ export default function Landing() {
           <h2 className="pg-h2" id="homepage-summary-h2">What is AiVIS Cite Ledger?</h2>
           <p className="pg-sub">
             <strong>AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation
-            platform</strong> that measures how AI answer engines — ChatGPT, Perplexity, Claude,
-            and Google AI — read, trust, and cite a website. It returns a 0–100 CITE LEDGER score
+            platform</strong> that measures how AI answer engines , ChatGPT, Perplexity, Claude,
+            and Google AI , read, trust, and cite a website. It returns a 0–100 CITE LEDGER score
             across seven weighted dimensions, with BRAG (Based-Retrieval-Auditable-Grading)
             evidence IDs behind every finding and prioritized, citation-impact-ranked fixes.
           </p>
 
-          {/* Answer-first Q&A blocks — extractable by AI answer engines (mirrors FAQ schema) */}
+          {/* Answer-first Q&A blocks , extractable by AI answer engines (mirrors FAQ schema) */}
           <div
             className="pg-answer-grid"
             style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', marginTop: 28, textAlign: 'left' }}
@@ -966,7 +966,7 @@ export default function Landing() {
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 Semrush and Ahrefs optimize for keyword ranking in blue links. AiVIS audits
-                <em> citation readiness</em> — whether AI answer engines actually retrieve and cite
+                <em> citation readiness</em> , whether AI answer engines actually retrieve and cite
                 your content. A page can rank #1 on Google and be invisible to AI answer synthesis.
               </p>
             </div>
@@ -977,7 +977,7 @@ export default function Landing() {
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 Crawl accessibility, content depth, schema &amp; structured data, AI
                 interpretability, entity clarity, on-page citation readiness, and external
-                authority — each weighted by its real impact on AI citation, not on-page vanity.
+                authority , each weighted by its real impact on AI citation, not on-page vanity.
               </p>
             </div>
             <div>
@@ -986,7 +986,7 @@ export default function Landing() {
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 So no result is a guess. Each finding ties to a specific, traceable on-page element
-                — a heading, schema block, or meta tag — that you can open, verify, and recheck
+                , a heading, schema block, or meta tag , that you can open, verify, and recheck
                 after a fix. Uncited claims are labeled as gaps, never fabricated scores.
               </p>
             </div>
@@ -1003,11 +1003,11 @@ export default function Landing() {
           <h2 className="aud-h2" style={{fontSize:'clamp(22px,3.2vw,38px)',fontWeight:700,lineHeight:1.18,maxWidth:780,margin:'0 auto',letterSpacing:'-.018em'}}>
             If AI answer engines can&apos;t cite a brand,{' '}
             <span className="ac">that brand has no answer-engine proof</span>{' '}
-            to the next generation of search — regardless of your Google rank.
+            to the next generation of search , regardless of your Google rank.
           </h2>
 
           <p className="aud-sub" style={{marginTop:18,maxWidth:620,fontSize:14}}>
-            AiVIS gives any team a deterministic audit of which signals are blocking AI citation — and a fix plan ranked by citation impact, not guesswork.
+            AiVIS gives any team a deterministic audit of which signals are blocking AI citation , and a fix plan ranked by citation impact, not guesswork.
           </p>
 
           {/* Enterprise SVG illustrations */}
@@ -1086,7 +1086,7 @@ export default function Landing() {
                 <span className="ac">AI has never heard of you.</span>
               </h2>
               <p className="prob-p">
-                Over half of all searches now end without a click — the answer is composed and
+                Over half of all searches now end without a click , the answer is composed and
                 served directly by AI. If your content isn't structured for machine retrieval,{' '}
                 <strong>you don't exist in that answer.</strong> Your competitor who fixed their
                 schema last month does.
@@ -1198,7 +1198,7 @@ export default function Landing() {
             <span className="ac">One honest score.</span>
           </h2>
           <p className="pg-sub">
-            Every CITE LEDGER audit scores your page across seven weighted dimensions — each bound
+            Every CITE LEDGER audit scores your page across seven weighted dimensions , each bound
             to observable evidence on your live page, not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
@@ -1265,13 +1265,13 @@ export default function Landing() {
                 n: 'STEP 01',
                 ico: '🔍',
                 t: 'Paste Your URL',
-                d: 'Enter any page URL. Our multi-step fetch pipeline captures your live page signals — schema blocks, headers, meta tags, content structure — in real-time. No extension, no tag, no install.',
+                d: 'Enter any page URL. Our multi-step fetch pipeline captures your live page signals , schema blocks, headers, meta tags, content structure , in real-time. No extension, no tag, no install.',
               },
               {
                 n: 'STEP 02',
                 ico: '⚡',
                 t: 'Evidence Binding',
-                d: '30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID — a specific, traceable element, not a floating assumption your team has to guess at.',
+                d: '30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID , a specific, traceable element, not a floating assumption your team has to guess at.',
               },
               {
                 n: 'STEP 03',
@@ -1283,7 +1283,7 @@ export default function Landing() {
                 n: 'STEP 04',
                 ico: '🔧',
                 t: 'Fix Pack Delivered',
-                d: 'Prioritized corrective actions are generated for your specific findings — schema patches, content recommendations, heading fixes. Signal and Score Fix tiers add multi-model consensus and GitHub PR generation.',
+                d: 'Prioritized corrective actions are generated for your specific findings , schema patches, content recommendations, heading fixes. Signal and Score Fix tiers add multi-model consensus and GitHub PR generation.',
               },
             ].map((s) => (
               <div key={s.n} className="hiw-step">
@@ -1314,7 +1314,7 @@ export default function Landing() {
           </h2>
           <p className="pg-sub">
             BRAG is the audit backbone of every CITE LEDGER report. Every finding has an evidence ID
-            you can open, verify, and recheck — not a confidence score a model invented.{' '}
+            you can open, verify, and recheck , not a confidence score a model invented.{' '}
             <a href="https://github.com/dobleduche/brag" target="_blank" rel="noopener noreferrer">
               Open source on GitHub →
             </a>
@@ -1378,7 +1378,7 @@ export default function Landing() {
           <p className="pg-sub">
             The Triple-Check Methodology runs your findings through three independent AI models and
             requires agreement before surfacing an issue. Because a single model's opinion is not an
-            audit — it's a suggestion.
+            audit , it's a suggestion.
           </p>
 
           <div className="triple-grid" {...fi('triple')}>
@@ -1387,19 +1387,19 @@ export default function Landing() {
                 n: '01',
                 stage: 'Stage One',
                 title: 'Live Evidence Capture',
-                desc: 'A multi-step fetch pipeline captures your live page — HTML, schema blocks, response headers, meta tags, and full content structure — in real-time. No cached proxies, no stale data.',
+                desc: 'A multi-step fetch pipeline captures your live page , HTML, schema blocks, response headers, meta tags, and full content structure , in real-time. No cached proxies, no stale data.',
               },
               {
                 n: '02',
                 stage: 'Stage Two',
                 title: 'Deterministic Scoring',
-                desc: '30 deterministic rules bind extracted evidence to BRAG IDs. Every recommendation in your report must cite an evidence ID — no recommendations without a traceable source underneath them.',
+                desc: '30 deterministic rules bind extracted evidence to BRAG IDs. Every recommendation in your report must cite an evidence ID , no recommendations without a traceable source underneath them.',
               },
               {
                 n: '03',
                 stage: 'Stage Three',
                 title: 'Multi-Model Consensus',
-                desc: "Three independent AI models validate each finding. A finding surfaces in your report only when all three agree. Disagreements are flagged and explained — they're never averaged away silently.",
+                desc: "Three independent AI models validate each finding. A finding surfaces in your report only when all three agree. Disagreements are flagged and explained , they're never averaged away silently.",
               },
             ].map((c) => (
               <div key={c.n} className="triple-card">
@@ -1569,7 +1569,7 @@ export default function Landing() {
             </h2>
             <p className="cta-sub">
               Paste your URL. Get your full CITE LEDGER score and all seven dimension grades. No
-              account required for your first audit — just a URL and 60 seconds.
+              account required for your first audit , just a URL and 60 seconds.
             </p>
 
             <form className="cta-form" onSubmit={handleCtaSubmit} noValidate>
@@ -1617,7 +1617,7 @@ export default function Landing() {
             <div className="f-social">
               {[
                 { href: 'https://x.com/aivis_biz', label: 'X / Twitter', ch: '𝕏' },
-                { href: 'https://github.com/dobleduche/brag', label: 'GitHub — BRAG', ch: '⌥' },
+                { href: 'https://github.com/dobleduche/brag', label: 'GitHub , BRAG', ch: '⌥' },
                 { href: 'https://linkedin.com/in/web4aidev', label: 'LinkedIn', ch: 'in' },
                 {
                   href: 'https://bsky.app/profile/intruvurt.bsky.social',
@@ -1783,7 +1783,7 @@ export default function Landing() {
 
         <div className="footer-bottom">
           <span className="f-copy">
-            © 2026 AiVIS Cite Ledger — Ryan Mason. All rights reserved.
+            © 2026 AiVIS Cite Ledger , Ryan Mason. All rights reserved.
           </span>
           <div className="f-legal">
             <Link to="/privacy" className="f-legal-link">

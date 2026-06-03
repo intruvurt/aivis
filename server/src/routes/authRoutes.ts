@@ -53,12 +53,12 @@ function getApiBase(req: express.Request): string {
 function getFrontendBase(req: express.Request): string {
   const envVal = String(process.env.FRONTEND_URL || process.env.CLIENT_URL || '').trim();
   const explicit = envVal.replace(/\/+$/, '');
-  // Only trust the explicit value if it has a valid http(s):// scheme — guard against
+  // Only trust the explicit value if it has a valid http(s):// scheme , guard against
   // misconfigured env vars like 'aivis.biz' (no scheme) or 'aivis.biz.https' (mangled)
   if (explicit && /^https?:\/\//i.test(explicit)) return explicit;
   if (explicit && process.env.NODE_ENV === 'production') {
     console.error(
-      `[Auth] FRONTEND_URL "${explicit}" has no http(s):// scheme — falling back to req-derived base. ` +
+      `[Auth] FRONTEND_URL "${explicit}" has no http(s):// scheme , falling back to req-derived base. ` +
       'Fix this by setting FRONTEND_URL=https://aivis.biz in your environment.'
     );
   }
@@ -114,7 +114,7 @@ function buildFrontendAuthRedirect(req: express.Request, params: Record<string, 
     for (const [key, value] of Object.entries(params)) {
       if (value) authUrl.searchParams.set(key, value);
     }
-    // Ensure redirect always goes to our frontend — never allow open redirects
+    // Ensure redirect always goes to our frontend , never allow open redirects
     if (authUrl.origin !== new URL(base).origin) {
       return new URL('/auth', base).toString();
     }
@@ -124,14 +124,14 @@ function buildFrontendAuthRedirect(req: express.Request, params: Record<string, 
   try {
     return buildUrl(getFrontendBase(req));
   } catch (urlErr) {
-    // Hard fallback: derive origin directly from the request — never let a URL
+    // Hard fallback: derive origin directly from the request , never let a URL
     // construction failure leave the user stranded or expose a broken redirect
     console.error('[Auth] buildFrontendAuthRedirect URL construction failed, using req-origin fallback:', urlErr);
     const safeBase = `${req.protocol}://${req.hostname}`;
     try {
       return buildUrl(safeBase);
     } catch {
-      // Absolute last resort — just send to /auth on the same origin without params
+      // Absolute last resort , just send to /auth on the same origin without params
       return `${safeBase}/auth`;
     }
   }
@@ -256,7 +256,7 @@ router.get('/google/callback', async (req, res) => {
     let referralAttached = false;
 
     if (!user) {
-      // createOAuthUser creates with is_verified=TRUE atomically — no race condition
+      // createOAuthUser creates with is_verified=TRUE atomically , no race condition
       user = await createOAuthUser({ email, name: displayName });
 
       const referralCode = normalizeReferralCodeInput(String(state.ref || ''));
@@ -272,7 +272,7 @@ router.get('/google/callback', async (req, res) => {
         }
       }
     } else if (!user.is_verified) {
-      // Existing user verified their email ownership via Google OAuth — mark verified
+      // Existing user verified their email ownership via Google OAuth , mark verified
       const updated = await updateUserById(user.id, { is_verified: true });
       if (!updated) throw new Error('Failed to mark OAuth user as verified');
       user = updated;
@@ -464,7 +464,7 @@ router.get('/github/callback', async (req, res) => {
     let referralAttached = false;
 
     if (!user) {
-      // createOAuthUser creates with is_verified=TRUE atomically — no race condition
+      // createOAuthUser creates with is_verified=TRUE atomically , no race condition
       user = await createOAuthUser({ email, name: displayName });
 
       const referralCode = normalizeReferralCodeInput(String(state.ref || ''));
@@ -480,7 +480,7 @@ router.get('/github/callback', async (req, res) => {
         }
       }
     } else if (!user.is_verified) {
-      // Existing user verified their email ownership via GitHub OAuth — mark verified
+      // Existing user verified their email ownership via GitHub OAuth , mark verified
       const updated = await updateUserById(user.id, { is_verified: true });
       if (!updated) throw new Error('Failed to mark OAuth user as verified');
       user = updated;
@@ -756,7 +756,7 @@ router.delete('/account', authRequired, async (req: any, res) => {
     await client.query('DELETE FROM workspace_activity_log WHERE user_id = $1', [userId]);
 
     // ── Phase 3d: Social listening + SERP data ────────────────────────────────
-    // brand_mentions has no user FK — must delete explicitly before users row
+    // brand_mentions has no user FK , must delete explicitly before users row
     await client.query('DELETE FROM brand_mentions WHERE user_id = $1', [userId]);
     // mention_kpi_snapshots has direct user_id FK (ON DELETE CASCADE), belt-and-suspenders
     await client.query('DELETE FROM mention_kpi_snapshots WHERE user_id = $1', [userId]);

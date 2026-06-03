@@ -1,8 +1,8 @@
 /* ========================= Product Definition (LOCKED) ========================= */
 /**
- * AIVIS — AI Citation Truth Engine
+ * AIVIS , AI Citation Truth Engine
  *
- * SYSTEM OF RECORD: Whether AI models can cite you — with immutable ledger
+ * SYSTEM OF RECORD: Whether AI models can cite you , with immutable ledger
  * evidence, not vanity analytics.
  *
  * CORE PIPELINE (canonical order, non-negotiable):
@@ -16,10 +16,10 @@
  *   GSC         → demand + intent drift (query decline, topic shift, demand gaps)
  *
  * 4-PART MOAT (what competitors cannot replicate):
- *   1. Deterministic execution  — same pipeline, same stage order, every time
- *   2. Immutable citation ledger — claims are audit-traceable after the fact
- *   3. Derived registry only     — no fabricated scores; all metrics from ledger rows
- *   4. Evidence-tied remediation — actions come from gaps, not generic advice
+ *   1. Deterministic execution  , same pipeline, same stage order, every time
+ *   2. Immutable citation ledger , claims are audit-traceable after the fact
+ *   3. Derived registry only     , no fabricated scores; all metrics from ledger rows
+ *   4. Evidence-tied remediation , actions come from gaps, not generic advice
  *
  * NOT ABOUT:
  *   - Rankings, backlinks, or traditional SEO
@@ -33,19 +33,19 @@
  * and system prompts. Do not duplicate or redefine elsewhere.
  */
 export const AIVIS_POSITIONING = {
-  core_statement: 'AIVIS is the system of record for whether AI models can cite you — with immutable ledger evidence, not vanity analytics.',
+  core_statement: 'AIVIS is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',
   tagline: 'Not where you rank. Whether AI will quote you at all.',
   product_class: 'AI Citation Truth Engine',
   evidence_layers: {
-    cloudflare: 'Behavior + traffic physics layer — AI crawler detection, cache hit/latency reliability, trust gate scoring.',
-    geekflare: 'Technical citability layer — Lighthouse, load time, TLS, broken links as AI-crawl readiness signals.',
-    serp_kg: 'Authority + entity validation layer — SERP presence and Knowledge Graph entity confirmation.',
-    gsc: 'Demand + intent drift layer — query decline, topic shift, demand-to-ledger gap mapping.',
+    cloudflare: 'Behavior + traffic physics layer , AI crawler detection, cache hit/latency reliability, trust gate scoring.',
+    geekflare: 'Technical citability layer , Lighthouse, load time, TLS, broken links as AI-crawl readiness signals.',
+    serp_kg: 'Authority + entity validation layer , SERP presence and Knowledge Graph entity confirmation.',
+    gsc: 'Demand + intent drift layer , query decline, topic shift, demand-to-ledger gap mapping.',
   } as const,
   moat: [
     'Deterministic execution: same pipeline, same stage order, every time.',
     'Immutable citation ledger: every claim is audit-traceable after the fact.',
-    'Derived registry only: no fabricated scores — all metrics computed from committed ledger rows.',
+    'Derived registry only: no fabricated scores , all metrics computed from committed ledger rows.',
     'Evidence-tied remediation: every fix action is traceable to a specific ledger gap.',
   ] as const,
   operating_model: [
@@ -56,10 +56,10 @@ export const AIVIS_POSITIONING = {
     'Action layer: generate fix actions linked to ledger evidence',
   ] as const,
   gtm_use_cases: [
-    'Pre-launch AI readiness audit — technical + entity + citation baseline before publish',
-    'Post-publish citation verification — confirm whether models actually cite you after launch',
-    'Competitive displacement watch — surface where competitors are cited and you are not',
-    'Always-on score repair (Scorefix) — recurring retention loop tied to citation decay',
+    'Pre-launch AI readiness audit , technical + entity + citation baseline before publish',
+    'Post-publish citation verification , confirm whether models actually cite you after launch',
+    'Competitive displacement watch , surface where competitors are cited and you are not',
+    'Always-on score repair (Scorefix) , recurring retention loop tied to citation decay',
   ] as const,
 } as const;
 
@@ -110,12 +110,12 @@ const UI_DISPLAY_NAMES: Readonly<Record<UiTier, string>> = {
 };
 
 const TIER_POSITIONING: Readonly<Record<CanonicalTier, string>> = {
-  observer: 'free citation probe — see whether AI systems can parse and cite your page; immutable ledger record included',
-  starter: 'full citation audit — complete evidence scan with prioritized fix actions tied to ledger gaps',
-  alignment: 'structured citation engineering — turn evidence failures into citation-ready pages with step-by-step ledger-backed fixes',
-  signal: 'triple-verified citation truth — triple-check consensus across 3 AI models with peer validation and score reconciliation',
-  agency: 'multi-client citation operations — bulk evidence scanning, org-level citation registries, white-label ledger reports',
-  scorefix: 'continuous citation repair — automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
+  observer: 'free citation probe , see whether AI systems can parse and cite your page; immutable ledger record included',
+  starter: 'full citation audit , complete evidence scan with prioritized fix actions tied to ledger gaps',
+  alignment: 'structured citation engineering , turn evidence failures into citation-ready pages with step-by-step ledger-backed fixes',
+  signal: 'triple-verified citation truth , triple-check consensus across 3 AI models with peer validation and score reconciliation',
+  agency: 'multi-client citation operations , bulk evidence scanning, org-level citation registries, white-label ledger reports',
+  scorefix: 'continuous citation repair , automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
 };
 
 const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
@@ -226,7 +226,7 @@ export type TierLimitView = {
 // auditsPerMonth/reports MUST equal PRICING[tier].limits.scans. PRICING is declared
 // later in this module (TDZ forbids referencing it here), so these literals are kept
 // in lockstep by hand and verified by the pricing-contract test. Do NOT put a price
-// (15/49/149) in auditsPerMonth — that was the prior drift bug (Signal showed 200/wrong).
+// (15/49/149) in auditsPerMonth , that was the prior drift bug (Signal showed 200/wrong).
 export const CLIENT_TIER_LIMITS: Readonly<Record<UiTier, TierLimitView>> = {
   observer: { label: 'Observer', auditsPerMonth: 3, reports: 3, scoreHistory: false, publicShareReports: true, tamAgent: 'none', remediation: 'none' },
   starter: { label: 'Starter', auditsPerMonth: 30, reports: 30, scoreHistory: true, publicShareReports: true, tamAgent: 'basic', remediation: 'guided' },
@@ -299,7 +299,7 @@ export interface TierLimits {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
- * PRICING CONTRACT — SINGLE SOURCE OF TRUTH
+ * PRICING CONTRACT , SINGLE SOURCE OF TRUTH
  * ──────────────────────────────────────────────────────────────────────────
  * Every number that appears in UI, checkout, Stripe, PayPal, or limit
  * enforcement MUST be derived from this object. If a price or limit exists
@@ -338,7 +338,7 @@ export const PRICING = {
     name: 'Score Fix',
     billing: { monthly: 299, yearly: 0, yearlyDiscount: 0 },
     credits: 250,
-    /** Output range (code lines) varies by issue complexity — internal only */
+    /** Output range (code lines) varies by issue complexity , internal only */
     output: { low: 1000, medium: 700, high: 400 },
     // ScoreFix grants a 250-audit allowance (usable within the 30-day re-audit
     // window). This is the single source of truth for both TIER_LIMITS and the
@@ -667,7 +667,7 @@ export interface Recommendation {
   resources?: string[];
   /** BRAG: IDs of scraped evidence fields that justify this recommendation */
   evidence_ids?: string[];
-  /** BRAG validation gate ID — only present if this recommendation passed the gate */
+  /** BRAG validation gate ID , only present if this recommendation passed the gate */
   brag_id?: string;
   /** Consequence framing: what happens if user ignores this (survival language) */
   consequenceStatement?: string;
@@ -1166,7 +1166,7 @@ export interface AnalysisResponse {
   }>;
   /**
    * Cross-scan registry learning surfaced from prior scans of this domain.
-   * Additive context only — never folded into the deterministic score (no drift).
+   * Additive context only , never folded into the deterministic score (no drift).
    */
   learned_priors?: {
     domain: string;
@@ -1236,9 +1236,9 @@ export interface AnalysisResponse {
   strict_rubric?: StrictRubricSystem;
   /** BRAG: scrape method pipeline info and badge */
   scrape_info?: BragScrapeInfo;
-  /** BRAG validation gate result — cite ledger + validated findings */
+  /** BRAG validation gate result , cite ledger + validated findings */
   brag_validation?: BragValidationResult;
-  /** Pipeline execution state — ordered stages and score derivation source */
+  /** Pipeline execution state , ordered stages and score derivation source */
   pipeline_state?: PipelineState;
   /** User-supplied findability goal strings */
   findability_goals?: string[];
@@ -1250,7 +1250,7 @@ export interface AnalysisResponse {
     score_adjustment: number;
   };
   /**
-   * Answer presence pipeline result — evidence that the entity appears (or is
+   * Answer presence pipeline result , evidence that the entity appears (or is
    * absent) in AI-generated answers and search results.
    * Steps 1-7 from the extraction → query → test → ledger → gap spec.
    */
@@ -1281,7 +1281,7 @@ export interface AnalysisResponse {
   /** Pipeline-generated strategic operating model and action map */
   strategic_breakdown?: StrategicBreakdown;
   /**
-   * Citation divergence signal — measures the gap between on-page technical
+   * Citation divergence signal , measures the gap between on-page technical
    * score and actual off-page citation behavior.
    *
    * A high positive delta means the brand is being cited (off-page authority,
@@ -1294,7 +1294,7 @@ export interface AnalysisResponse {
   /** NIST AI RMF Trustworthiness Profile (tier >= alignment only) */
   nist_rmf_profile?: NistRmfProfile;
   /**
-   * CorrelationConsensus — Bayesian entity match confidence and pre-sanitization
+   * CorrelationConsensus , Bayesian entity match confidence and pre-sanitization
    * evidence trail. Shows what raw entity aliases/associations were found before
    * resolving to the canonical entity, with BF score confirming the match.
    */
@@ -1897,7 +1897,7 @@ export const META_TAG_CHAR_REQUIREMENTS = {
 /** Source that produced the BRAG finding */
 export type BragFindingSource = 'rule' | 'ai' | 'python';
 
-/** A single validated BRAG finding — the atomic unit of truth. */
+/** A single validated BRAG finding , the atomic unit of truth. */
 export interface BragFinding {
   /** Deterministic BRAG ID: BRAG-{source}-{sha256_12} */
   brag_id: string;
@@ -1943,13 +1943,13 @@ export interface CiteLedgerEntry {
 
 /* ── Pipeline State ─────────────────────────────────────────────────────────── */
 
-/** Sequential pipeline stages — each must complete before the next starts */
+/** Sequential pipeline stages , each must complete before the next starts */
 export type PipelineStageName =
   | 'scrape'          // Fetch + render page
   | 'evidence'        // Extract evidence ledger items
   | 'rules'           // Run 30-rule deterministic engine
   | 'ai_analysis'     // AI model(s) produce category grades + recommendations
-  | 'brag_gate'       // BRAG validation gate — score derivation + cite ledger
+  | 'brag_gate'       // BRAG validation gate , score derivation + cite ledger
   | 'finalize';       // Assemble response
 
 export interface PipelineStageRecord {
@@ -1984,9 +1984,9 @@ export interface BragValidationResult {
   url: string;
   /** When the gate ran */
   validated_at: string;
-  /** Validated findings — only these surface to the user */
+  /** Validated findings , only these surface to the user */
   findings: BragFinding[];
-  /** Claims that failed validation — suppressed from user view */
+  /** Claims that failed validation , suppressed from user view */
   rejected_count: number;
   /** Cryptographic hash chain for tamper detection */
   cite_ledger: CiteLedgerEntry[];
@@ -2092,7 +2092,7 @@ export interface GapItem {
 
 /**
  * Full result of the answer presence pipeline (Steps 1-7 from spec).
- * All scores derived ONLY from observed QueryEvidence — no synthetic metrics.
+ * All scores derived ONLY from observed QueryEvidence , no synthetic metrics.
  */
 /**
  * Citation Divergence Signal
@@ -2102,11 +2102,11 @@ export interface GapItem {
  *
  * This is the "Peec.ai effect": a brand with near-zero on-page schema can still
  * appear in top-10 AI answers because AI models synthesize brand identity from
- * the aggregate external web footprint — G2 reviews, LinkedIn, press coverage,
- * community discussion — not exclusively from the homepage itself.
+ * the aggregate external web footprint , G2 reviews, LinkedIn, press coverage,
+ * community discussion , not exclusively from the homepage itself.
  */
 export interface CitationDivergenceSignal {
-  /** On-page technical score — schema, structure, meta, AI extractability */
+  /** On-page technical score , schema, structure, meta, AI extractability */
   on_page_score: number;
   /**
    * Off-page citation behavior score (0-100), derived from:
@@ -2144,7 +2144,7 @@ export interface CitationDivergenceSignal {
    */
   dominant_signal: 'external_authority' | 'structured_data' | 'content_quality' | 'mixed';
   /**
-   * Interpretive note for the scoring model — explains to the user why the
+   * Interpretive note for the scoring model , explains to the user why the
    * composite score may not reflect real citation behavior.
    */
   scoring_context?: string;
@@ -2159,7 +2159,7 @@ export interface AnswerPresenceResult {
   queries_tested: number;
   /** Number of queries where entity was mentioned */
   mentions_found: number;
-  /** Full citation ledger — every query result, positive or negative */
+  /** Full citation ledger , every query result, positive or negative */
   evidence: QueryEvidence[];
   /** Gaps where entity should appear but does not */
   gaps: GapItem[];
@@ -2215,13 +2215,13 @@ export interface NistRmfFinding {
  * Only returned for tier >= 'alignment' due to governance reporting overhead.
  */
 export interface NistRmfProfile {
-  /** NIST RMF Pillar 1: Transparency (Citation Fidelity) — 0-100 */
+  /** NIST RMF Pillar 1: Transparency (Citation Fidelity) , 0-100 */
   transparency_score: number;
-  /** NIST RMF Pillar 2: Interpretability (Entity Consistency) — 0-100 */
+  /** NIST RMF Pillar 2: Interpretability (Entity Consistency) , 0-100 */
   interpretability_score: number;
-  /** NIST RMF Pillar 3: Reliability (Claim Verification) — 0-100 */
+  /** NIST RMF Pillar 3: Reliability (Claim Verification) , 0-100 */
   reliability_score: number;
-  /** Composite trustworthiness score: average of three pillars — 0-100 */
+  /** Composite trustworthiness score: average of three pillars , 0-100 */
   composite_trustworthiness_score: number;
   /** Detailed findings per pillar (sorted by score, descending) */
   findings: NistRmfFinding[];
@@ -2587,11 +2587,11 @@ export interface CitableSection {
 
 /**
  * Preset schedules for citation monitoring.
- *   - `2x_month`  — twice monthly, ~15 days apart  (360 interval_hours)
- *   - `4x_month`  — four times monthly, ~7.5 days apart (180 interval_hours)
- *   - `weekly`    — once a week (168 interval_hours)
- *   - `daily`     — once a day  (24 interval_hours, Signal tier only)
- *   - `custom`    — user-defined interval_hours
+ *   - `2x_month`  , twice monthly, ~15 days apart  (360 interval_hours)
+ *   - `4x_month`  , four times monthly, ~7.5 days apart (180 interval_hours)
+ *   - `weekly`    , once a week (168 interval_hours)
+ *   - `daily`     , once a day  (24 interval_hours, Signal tier only)
+ *   - `custom`    , user-defined interval_hours
  */
 export type CitationSchedulePreset = '2x_month' | '4x_month' | 'weekly' | 'daily' | 'custom';
 
@@ -2611,7 +2611,7 @@ export interface ScheduledCitationJob {
   niche?: string;
   niche_keywords: string[];
   interval_hours: number;
-  /** Convenience preset — if set, interval_hours is derived from CITATION_PRESET_HOURS */
+  /** Convenience preset , if set, interval_hours is derived from CITATION_PRESET_HOURS */
   preset?: CitationSchedulePreset;
   is_active: boolean;
   last_run_at?: string;
@@ -3325,7 +3325,7 @@ export const DATASET_VERTICALS: Readonly<Record<DatasetVertical, {
   },
   citation_remediation: {
     name: 'Citation Remediation',
-    description: 'Validated fixes for structured data, JSON-LD schema, entity clarity, and AI citation probability — seeded from production audit evidence',
+    description: 'Validated fixes for structured data, JSON-LD schema, entity clarity, and AI citation probability , seeded from production audit evidence',
     primarySources: ['schema.org', 'google.com/search/docs', 'aivis.biz'],
     schemaType: 'HowTo',
   },
@@ -3372,7 +3372,7 @@ export interface DatasetEntry {
   // ── Visibility Layer (migration 025) ──────────────────────────────────────
   /** AiVIS Cite Ledger visibility score derived from live retrieval signals (0–100) */
   visibility_score?: number | null;
-  /** Semantic drift index — measures meaning shift over time (0–1) */
+  /** Semantic drift index , measures meaning shift over time (0–1) */
   drift_index?: number | null;
   /** Probability this entry is cited by an LLM in the wild (0–1) */
   citation_probability?: number | null;
@@ -3548,7 +3548,7 @@ export interface DatasetAuditProof {
 // ── Audit evidence ledger entry (written by intelligence engines) ────────────
 
 /**
- * AuditEvidenceEntry — the canonical truth object.
+ * AuditEvidenceEntry , the canonical truth object.
  *
  * This is the ONLY valid shape for evidence written to the citation ledger.
  * Every engine output (citation_engine, trust_layer, entity_graph, ai_provider,
@@ -3562,13 +3562,13 @@ export interface AuditEvidenceEntry {
   // ── Auto-generated (excluded from create input) ──────────────────────────
   /** UUID primary key */
   id: string;
-  /** SHA-256 of raw_evidence — immutable proof of capture */
+  /** SHA-256 of raw_evidence , immutable proof of capture */
   raw_evidence_hash: string;
-  /** SHA-256(previous_hash + raw_evidence_hash) — chain link */
+  /** SHA-256(previous_hash + raw_evidence_hash) , chain link */
   ledger_hash: string;
-  /** ISO 8601 — write-once, never updated */
+  /** ISO 8601 , write-once, never updated */
   created_at: string;
-  /** ISO 8601 — last status change only (not content) */
+  /** ISO 8601 , last status change only (not content) */
   updated_at: string;
 
   // ── Required on create ───────────────────────────────────────────────────
@@ -3580,7 +3580,7 @@ export interface AuditEvidenceEntry {
   source_type: 'citation_engine' | 'trust_layer' | 'entity_graph' | 'ai_provider' | 'mention_tracker' | 'serp_service' | 'rule_engine';
   /** Engine-specific metadata (e.g. section heading, signal name) */
   source_metadata: Record<string, unknown>;
-  /** Verbatim text or JSON that was observed — immutable after write */
+  /** Verbatim text or JSON that was observed , immutable after write */
   raw_evidence: string;
   /** Concise machine-readable signal label */
   extracted_signal: string;
@@ -3757,14 +3757,14 @@ export interface CiteEntry {
    */
   reliability_score: number;
   /**
-   * Citation Handle — sha256(evidence_key + source + stable_value + html_hash).
+   * Citation Handle , sha256(evidence_key + source + stable_value + html_hash).
    * Present only when reliability_score ≥ 0.98.
    * Resolves back to the original rendered HTML snapshot for full auditability.
    */
   citation_handle: string | null;
   /**
    * SHA-256 of the raw HTML at capture time.
-   * Immutable upstream anchor — ties the cite to a specific page render.
+   * Immutable upstream anchor , ties the cite to a specific page render.
    */
   source_html_hash: string;
 
@@ -3820,7 +3820,7 @@ export interface CausalityNode {
   label: string;
   /** Normalized 0–1 influence score for this node */
   score: number;
-  /** Set only for OUTCOME nodes — the AI model name */
+  /** Set only for OUTCOME nodes , the AI model name */
   model?: string;
 }
 
@@ -3838,7 +3838,7 @@ export interface CausalityEdge {
   model?: string;
 }
 
-/** Complete citation causality graph — nodes + directed causal edges. */
+/** Complete citation causality graph , nodes + directed causal edges. */
 export interface CausalityGraph {
   nodes: CausalityNode[];
   edges: CausalityEdge[];
@@ -3995,7 +3995,7 @@ export const CITATION_ENGINES: CitationEngine[] = ['chatgpt', 'perplexity', 'cla
 
 /**
  * One cell in the Query × Engine surface.
- * Derived strictly from citation_results rows — no client-side computation.
+ * Derived strictly from citation_results rows , no client-side computation.
  */
 export interface HeatmapCell {
   engine: CitationEngine;
@@ -4013,7 +4013,7 @@ export interface HeatmapCell {
 
 /**
  * Corrective action tied to a dark or dim cell.
- * Generated server-side from gap analysis — never fabricated.
+ * Generated server-side from gap analysis , never fabricated.
  */
 export interface HeatmapGapAction {
   query: string;
@@ -4065,7 +4065,7 @@ export interface HeatmapSurface {
  * The claim engine treats disagreement as signal tension, not failure.
  * Every factual assertion (from AI models, SERP, scrape, etc.) reduces to an
  * atomic Claim. Claims are grouped into clusters by subject + predicate, then
- * resolved probabilistically via softmax — contradictions degrade certainty
+ * resolved probabilistically via softmax , contradictions degrade certainty
  * rather than collapsing the entire output to zero.
  *
  * Pipeline:
@@ -4074,7 +4074,7 @@ export interface HeatmapSurface {
  * ────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Atomic claim — the fundamental unit of the probabilistic scoring model.
+ * Atomic claim , the fundamental unit of the probabilistic scoring model.
  * Every factual assertion about an entity must reduce to this shape before
  * entering the conflict resolution pipeline.
  */
@@ -4101,7 +4101,7 @@ export interface Claim {
     text: string;
     /** Character offsets [start, end] in the source document */
     position: [number, number];
-    /** How the value was derived — affects evidenceQuality weight */
+    /** How the value was derived , affects evidenceQuality weight */
     matchType: 'exact' | 'fuzzy' | 'inferred';
   };
 }
@@ -4203,7 +4203,7 @@ export interface ClaimCluster {
   claims: Claim[];
 }
 
-/** Directed edge in the conflict graph — both endpoints are Claim ids */
+/** Directed edge in the conflict graph , both endpoints are Claim ids */
 export interface ConflictEdge {
   a: string;
   b: string;
@@ -4231,9 +4231,9 @@ export interface ResolutionCandidate {
 
 /**
  * Resolution status thresholds applied to the top candidate probability:
- *   VERIFIED       — probability ≥ 0.75
- *   DEGRADED       — probability 0.40–0.75
- *   CONTRADICTORY  — probability < 0.40 with high spread across candidates
+ *   VERIFIED       , probability ≥ 0.75
+ *   DEGRADED       , probability 0.40–0.75
+ *   CONTRADICTORY  , probability < 0.40 with high spread across candidates
  */
 export type ResolutionStatus = 'VERIFIED' | 'DEGRADED' | 'CONTRADICTORY';
 
@@ -4250,7 +4250,7 @@ export interface ClaimResolution {
 
 /**
  * The final output of the claim conflict resolver for a complete analysis run.
- * Composite score never collapses to zero on contradiction — degraded certainty
+ * Composite score never collapses to zero on contradiction , degraded certainty
  * is preserved and surfaced through status_summary.
  */
 export interface ClaimResolutionResult {
@@ -4323,7 +4323,7 @@ export interface QuerySimulationResult {
    */
   cross_model_overlap: number;
   /**
-   * AI Visibility Probability (AVP) — 0–1.
+   * AI Visibility Probability (AVP) , 0–1.
    * Fraction of models that cited the primary entity, weighted by distortion.
    * This is the core metric: what is the probability that an AI answer engine
    * will include this entity in response to a relevant query?
@@ -4357,7 +4357,7 @@ export interface SimulationRunResult {
   /** Failed model calls across all queries */
   failed_model_calls: number;
   /**
-   * Aggregate AVP across all queries — the headline metric.
+   * Aggregate AVP across all queries , the headline metric.
    * Average of per-query citation_probability values.
    */
   aggregate_avp: number;
@@ -4392,7 +4392,7 @@ export interface SimulationRunResult {
 //   trust      → freshness, redundancy, cross-source alignment
 //   outcome    → verified per-model citation results
 
-/** Structural Evidence — how well AI systems can parse and chunk this content */
+/** Structural Evidence , how well AI systems can parse and chunk this content */
 export interface StructuralEvidence {
   type: 'structural';
   /** H1 nesting depth (1 = correct single H1, >1 = fragmented) */
@@ -4415,7 +4415,7 @@ export interface StructuralEvidence {
   internal_link_count: number;
 }
 
-/** Entity Evidence — named entity resolution quality and consistency */
+/** Entity Evidence , named entity resolution quality and consistency */
 export interface EntityEvidence {
   type: 'entity';
   /** Primary named entity this entry is anchored to */
@@ -4432,7 +4432,7 @@ export interface EntityEvidence {
   kg_resolution_confidence: number;
 }
 
-/** Claim Evidence — factual claim verifiability and support chain */
+/** Claim Evidence , factual claim verifiability and support chain */
 export interface ClaimEvidence {
   type: 'claim';
   /** The specific factual claim (verbatim or normalized) */
@@ -4449,7 +4449,7 @@ export interface ClaimEvidence {
   confidence: number;
 }
 
-/** Retrieval Evidence — semantic retrieval signals from query-document matching */
+/** Retrieval Evidence , semantic retrieval signals from query-document matching */
 export interface RetrievalEvidence {
   type: 'retrieval';
   /** The query used to probe retrieval */
@@ -4462,7 +4462,7 @@ export interface RetrievalEvidence {
   competitor_overlap: number;
 }
 
-/** Trust Evidence — freshness, redundancy, and cross-source alignment */
+/** Trust Evidence , freshness, redundancy, and cross-source alignment */
 export interface TrustEvidence {
   type: 'trust';
   /** 0–1 freshness (1 = recently updated; 0 = stale/outdated) */
@@ -4475,7 +4475,7 @@ export interface TrustEvidence {
   freshness_decay_days: number;
 }
 
-/** Citation Outcome — verified result from a specific AI model for a specific query */
+/** Citation Outcome , verified result from a specific AI model for a specific query */
 export interface CitationOutcome {
   type: 'outcome';
   /** AI model identifier */
@@ -4493,7 +4493,7 @@ export interface CitationOutcome {
 }
 
 /**
- * CiteLedgerProofEntry — the canonical simulation-grade proof object.
+ * CiteLedgerProofEntry , the canonical simulation-grade proof object.
  *
  * Every entry must be re-runnable in a "what would this LLM do?" simulation.
  * Every field must contribute to a citation probability model.
@@ -4511,7 +4511,7 @@ export interface CiteLedgerProofEntry {
   domainId: string;
   /** Semantic chunk identifier within the document */
   chunkId: string;
-  /** SHA-256 of the chunk content — idempotency key, unique constraint */
+  /** SHA-256 of the chunk content , idempotency key, unique constraint */
   content_hash: string;
   /** Structural parsing signals */
   structural: StructuralEvidence;

@@ -369,7 +369,7 @@ Cites → Score (graph compressed) → Issues (cite clusters) → Fixes (justifi
        (everything traceable to raw evidence)
 ```
 
-The UI is no longer a viewer—it is a **live interpreter of the Cite Ledger**.
+The UI is no longer a viewer,it is a **live interpreter of the Cite Ledger**.
 
 ---
 

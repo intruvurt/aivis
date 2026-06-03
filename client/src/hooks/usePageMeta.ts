@@ -144,7 +144,7 @@ function scriptContainsSchemaType(script: HTMLScriptElement, schemaType: string)
 }
 
 function dedupeSchemaTypeScripts(schemaType: string): void {
-  // Never remove the permanent static homepage schema (data-static-schema) — it
+  // Never remove the permanent static homepage schema (data-static-schema) , it
   // must always remain in the DOM for JS-rendering crawlers/auditors. Deduping
   // here (e.g. FAQPage) was silently deleting it, which is why the audit kept
   // reading Schema = 0 even though the static JSON-LD is served.
@@ -415,7 +415,7 @@ export function usePageMeta({
       setMeta('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
     }
 
-    // Canonical URL — strip trailing slashes for consistency (Google treats /path and /path/ as distinct URLs)
+    // Canonical URL , strip trailing slashes for consistency (Google treats /path and /path/ as distinct URLs)
     const normalizedPath = path && path !== '/' ? path.replace(/\/+$/, '') : path;
     const canonicalUrl = !normalizedPath || normalizedPath === '/' ? BASE_URL : `${BASE_URL}${normalizedPath}`;
     setCanonical(canonicalUrl);

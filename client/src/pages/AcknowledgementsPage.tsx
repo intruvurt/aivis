@@ -58,7 +58,7 @@ const coreDeps = [
   },
   {
     name: 'node-postgres (pg)',
-    role: 'PostgreSQL client for Node.js — connection pooling and parameterized queries against the platform database',
+    role: 'PostgreSQL client for Node.js , connection pooling and parameterized queries against the platform database',
     url: 'https://node-postgres.com',
     license: 'MIT',
   },
@@ -95,7 +95,7 @@ const coreDeps = [
   },
   {
     name: 'Lucide React',
-    role: 'Icon set used throughout the UI — fully tree-shaken at build time',
+    role: 'Icon set used throughout the UI , fully tree-shaken at build time',
     url: 'https://lucide.dev',
     license: 'ISC',
   },
@@ -242,7 +242,7 @@ const researchers: Array<{ name: string; contribution: string; date?: string }> 
 
 export default function AcknowledgementsPage() {
   usePageMeta({
-    title: 'Acknowledgements — AiVIS Cite Ledger',
+    title: 'Acknowledgements , AiVIS Cite Ledger',
     description:
       'Credits for the open-source libraries, third-party providers, industry standards, and security researchers that make the AiVIS Cite Ledger evidence platform possible.',
     path: '/acknowledgements',
@@ -289,7 +289,7 @@ export default function AcknowledgementsPage() {
             </p>
             <p className="mt-3">
               Every entry below represents a real runtime dependency or referenced standard in the
-              production system — not marketing copy. Versions are listed where materially relevant.
+              production system , not marketing copy. Versions are listed where materially relevant.
             </p>
           </section>
 
@@ -437,8 +437,8 @@ export default function AcknowledgementsPage() {
               <Heart className="w-5 h-5 text-red-400/70" /> Built on BRAG
             </h2>
             <p>
-              The evidence framework that powers every AiVIS Cite Ledger audit — BRAG — originally
-              developed as a belligerent anti-guessing RAG gate — is open source and available for
+              The evidence framework that powers every AiVIS Cite Ledger audit , BRAG , originally
+              developed as a belligerent anti-guessing RAG gate , is open source and available for
               adaptation. {extLink('https://github.com/dobleduche/brag', 'Explore BRAG on GitHub')}{' '}
               to understand the evidence-trailing methodology or customise it for your own audit use
               case.

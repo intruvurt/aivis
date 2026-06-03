@@ -16,7 +16,7 @@ const SCHEMA_FAQ = [
   {
     question: 'Does schema markup directly cause AI citations?',
     answer:
-      "Schema markup does not directly cause citations — but it significantly increases extraction confidence. AI answer engines use structured data as disambiguation and verification signals when determining if a page's claim is reliable enough to cite. A page with FAQPage schema expressing the same content as a competitor's unstructured paragraph will typically score higher on extraction confidence. The benefit is most measurable for entity-rich content: business information, product details, pricing, how-to instructions, and question-answer pairs.",
+      "Schema markup does not directly cause citations , but it significantly increases extraction confidence. AI answer engines use structured data as disambiguation and verification signals when determining if a page's claim is reliable enough to cite. A page with FAQPage schema expressing the same content as a competitor's unstructured paragraph will typically score higher on extraction confidence. The benefit is most measurable for entity-rich content: business information, product details, pricing, how-to instructions, and question-answer pairs.",
   },
   {
     question: 'What does the schema validator check specifically?',
@@ -31,7 +31,7 @@ const SCHEMA_FAQ = [
   {
     question: 'Why does OpenGraph data affect AI visibility?',
     answer:
-      'OpenGraph metadata is used by AI platforms for link preview extraction and social entity resolution. When Perplexity, ChatGPT with browsing, and similar AI systems evaluate a page, they use og:title and og:description as secondary evidence for entity name and topic categorization — especially when the main content is difficult to parse. Missing og:image reduces the probability of platform-level link previews being generated, which limits the social distribution signals that contribute to authority scoring over time.',
+      'OpenGraph metadata is used by AI platforms for link preview extraction and social entity resolution. When Perplexity, ChatGPT with browsing, and similar AI systems evaluate a page, they use og:title and og:description as secondary evidence for entity name and topic categorization , especially when the main content is difficult to parse. Missing og:image reduces the probability of platform-level link previews being generated, which limits the social distribution signals that contribute to authority scoring over time.',
   },
 ];
 
@@ -183,7 +183,7 @@ export default function SchemaValidatorPage() {
               'Check the issues list for missing or malformed markup',
               'Add recommended schema types to boost AI citation readiness',
             ]}
-            benefit="Structured data is how AI models identify your content type, authorship, and key facts — the building blocks of citation."
+            benefit="Structured data is how AI models identify your content type, authorship, and key facts , the building blocks of citation."
             accentClass="text-violet-400 border-violet-500/30 bg-violet-500/[0.06]"
             defaultCollapsed
           />
@@ -382,8 +382,8 @@ export default function SchemaValidatorPage() {
             <p className="text-sm text-white/75 leading-relaxed">
               This tool evaluates nine categories of machine-readable structured data signals
               embedded in a webpage&apos;s HTML: Organization, Article, FAQ, HowTo, Product,
-              Breadcrumb, WebSite, WebPage, and Person schemas. AI language models — including
-              ChatGPT, Gemini, Perplexity, and Claude — use structured data to identify authorship,
+              Breadcrumb, WebSite, WebPage, and Person schemas. AI language models , including
+              ChatGPT, Gemini, Perplexity, and Claude , use structured data to identify authorship,
               classify content type, extract entity relationships, and assess citation confidence. A
               page without JSON-LD schema forces AI systems to infer everything from raw text, which
               increases the probability of misattribution, partial citations, or being skipped
@@ -393,7 +393,7 @@ export default function SchemaValidatorPage() {
               Letter grades reflect schema coverage density and correctness. An{' '}
               <strong className="text-white">A grade</strong> means broad schema coverage with all
               required properties present. An <strong className="text-white">F grade</strong>{' '}
-              indicates no detectable structured data — the page relies entirely on AI
+              indicates no detectable structured data , the page relies entirely on AI
               natural-language inference, making authoritative citation unlikely. Grades B through D
               represent partial implementations with missing required fields, incomplete author
               declarations, or schema blocks that exist but lack the properties AI parsers need to
@@ -404,7 +404,7 @@ export default function SchemaValidatorPage() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">
-                Failing Example — F grade
+                Failing Example , F grade
               </p>
               <p className="text-sm text-white/70 leading-relaxed">
                 A product page with no JSON-LD. No{' '}
@@ -416,14 +416,14 @@ export default function SchemaValidatorPage() {
                 structured product page instead.
               </p>
               <ul className="text-xs text-rose-300/80 space-y-1 list-disc pl-4">
-                <li>No Organization or author identity — entity is unresolvable</li>
-                <li>No FAQPage — AI cannot extract Q&amp;A pairs for featured snippets</li>
-                <li>Missing BreadcrumbList — AI cannot determine topic hierarchy</li>
+                <li>No Organization or author identity , entity is unresolvable</li>
+                <li>No FAQPage , AI cannot extract Q&amp;A pairs for featured snippets</li>
+                <li>Missing BreadcrumbList , AI cannot determine topic hierarchy</li>
               </ul>
             </div>
             <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                Passing Example — A grade
+                Passing Example , A grade
               </p>
               <p className="text-sm text-white/70 leading-relaxed">
                 The same page with{' '}
@@ -436,13 +436,13 @@ export default function SchemaValidatorPage() {
                 links to authoritative profiles, and a{' '}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">FAQPage</code> for
                 common questions. AI models extract brand name, price range, and FAQ answers from
-                structured sources — dramatically increasing citation accuracy and snippet
+                structured sources , dramatically increasing citation accuracy and snippet
                 frequency.
               </p>
               <ul className="text-xs text-emerald-300/80 space-y-1 list-disc pl-4">
-                <li>Organization with sameAs — entity unambiguously identified</li>
-                <li>FAQPage — Q&amp;A pairs directly extractable</li>
-                <li>BreadcrumbList + Article — content type and hierarchy machine-readable</li>
+                <li>Organization with sameAs , entity unambiguously identified</li>
+                <li>FAQPage , Q&amp;A pairs directly extractable</li>
+                <li>BreadcrumbList + Article , content type and hierarchy machine-readable</li>
               </ul>
             </div>
           </div>

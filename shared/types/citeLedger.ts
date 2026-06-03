@@ -2,7 +2,7 @@
  * CITE LEDGER - Constitutional Truth Layer
  *
  * Every insight, score, and fix in AIVIS must ultimately resolve back to
- * immutable cite entries. This is not a feature—it's the foundational
+ * immutable cite entries. This is not a feature,it's the foundational
  * evidence graph that makes the entire platform auditable, provable, and trustworthy.
  */
 
@@ -93,7 +93,7 @@ export interface EntityReference {
 /**
  * REGISTRY ENTRY - Pattern library derived from cite entries
  *
- * NOT raw data storage—learned patterns from cite ledger.
+ * NOT raw data storage,learned patterns from cite ledger.
  * Each registry entry is backed by cite IDs for full traceability.
  */
 export interface RegistryEntry {

@@ -1,5 +1,5 @@
 /**
- * DatasetPublicPage — Public landing page for /dataset.
+ * DatasetPublicPage , Public landing page for /dataset.
  *
  * Schema: Dataset + BreadcrumbList
  * AEO: Direct answer first, dataset description, citation readiness context
@@ -52,7 +52,7 @@ function buildDatasetSchema(): Record<string, unknown> {
 
 export default function DatasetPublicPage() {
   usePageMeta({
-    title: 'AiVIS Cite Ledger Citation Readiness Dataset — AI Visibility Benchmark Data',
+    title: 'AiVIS Cite Ledger Citation Readiness Dataset , AI Visibility Benchmark Data',
     description:
       'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot. Available via API to Signal and Agency tier subscribers.',
     path: '/dataset',
@@ -76,7 +76,7 @@ export default function DatasetPublicPage() {
     <PublicPageFrame
       icon={Database}
       title="AiVIS Cite Ledger Citation Readiness Dataset"
-      subtitle="Weekly-updated AI visibility benchmark — 500+ entities × seven weighted dimensions"
+      subtitle="Weekly-updated AI visibility benchmark , 500+ entities × seven weighted dimensions"
       backTo="/"
     >
       {/* Direct answer */}
@@ -88,7 +88,7 @@ export default function DatasetPublicPage() {
           <Link to="/audit-methodology" className="text-emerald-400 hover:underline font-medium">
             AiVIS Cite Ledger AI visibility audit methodology
           </Link>
-          —the seven weighted dimensions citation readiness framework. Each entity record includes
+          ,the seven weighted dimensions citation readiness framework. Each entity record includes
           entity clarity, schema coverage, parsability, trust vector, and displacement scores.
         </p>
       </section>
@@ -161,7 +161,7 @@ export default function DatasetPublicPage() {
             to="/signal-tier"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-orange-500/30 text-orange-400 hover:bg-white/5 text-sm transition-colors"
           >
-            Signal tier — API included <ArrowRight className="w-3.5 h-3.5" />
+            Signal tier , API included <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/pricing"
@@ -176,7 +176,7 @@ export default function DatasetPublicPage() {
       <section className="mb-6 p-4 rounded-lg border border-white/10 text-sm text-slate-500">
         <p>
           <strong className="text-slate-400">License:</strong> Creative Commons Attribution 4.0 (CC
-          BY 4.0). Attribution required: "AiVIS Cite Ledger Citation Readiness Dataset — aivis.biz".
+          BY 4.0). Attribution required: "AiVIS Cite Ledger Citation Readiness Dataset , aivis.biz".
         </p>
       </section>
     </PublicPageFrame>

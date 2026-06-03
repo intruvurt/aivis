@@ -181,7 +181,7 @@ router.get('/co-occurrences', requireSignal, getCoOccurrencesHandler);
 router.post('/co-occurrences', requireSignal, runCoOccurrenceCheckHandler);
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CITATION RANK SCORE (Signal) — probabilistic AI model citation coverage
+// CITATION RANK SCORE (Signal) , probabilistic AI model citation coverage
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Compute citation rank score across AI models for a set of queries
@@ -194,7 +194,7 @@ router.get('/rank-score/snapshot', requireSignal, getCitationRankSnapshotHandler
 router.get('/rank-score/history', requireSignal, getCitationRankHistoryHandler);
 
 // ─────────────────────────────────────────────────────────────────────────────
-// EXISTENCE MAPPING — 8-step answer space probe (Alignment+)
+// EXISTENCE MAPPING , 8-step answer space probe (Alignment+)
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Full existence test: identity extract → typed queries → AI probes → ledger → score → actions

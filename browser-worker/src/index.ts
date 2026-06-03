@@ -545,7 +545,7 @@ export async function runRetrieval(
       event.grade = gradeRetrieval(event);
       results.push(event);
     } catch {
-      // Skip failed fetches — retrieval is best-effort
+      // Skip failed fetches , retrieval is best-effort
     }
   }
 
@@ -980,7 +980,7 @@ async function handleRetrieve(request: Request, env: Env): Promise<Response> {
       const events = await runRetrieval(env, op, brand, maxResults);
       allEvents.push(...events);
     } catch {
-      // Continue — one failing operator must not abort the run
+      // Continue , one failing operator must not abort the run
     }
   }
 

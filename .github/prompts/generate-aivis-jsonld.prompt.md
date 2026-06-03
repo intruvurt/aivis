@@ -27,19 +27,19 @@ Emit four production-ready JSON-LD schema blocks that improve AI visibility and 
 
 ## Workflow
 
-1. **Fetch and audit the homepage** — Retrieve live HTML, inspect for brand signals, schema.org markup, and AI visibility signals (structured data, metadata, heading hierarchy).
+1. **Fetch and audit the homepage** , Retrieve live HTML, inspect for brand signals, schema.org markup, and AI visibility signals (structured data, metadata, heading hierarchy).
 
-2. **Extract evidence** — Document what you observe: title, description, branding, support contacts, social links. Mark anything not verifiable as **[PLACEHOLDER: ...]**.
+2. **Extract evidence** , Document what you observe: title, description, branding, support contacts, social links. Mark anything not verifiable as **[PLACEHOLDER: ...]**.
 
 3. **Build four blocks in order:**
-   - **SoftwareApplication** — Describe the product/tool being promoted (if applicable). Include application category, description, offers, and ratings if available.
-   - **Organization** — Represent the company/entity. Include legal name, URL, logo, contact, social profiles, founding date.
-   - **FAQPage** — Provide 6–8 Q&A pairs focused on AI visibility, citation readiness, and answer engine optimization (AEO). Use questions real users ask about the topic, not marketing.
-   - **WebSite with SearchAction** — Enable sitelink search box in SERP. Specify target query endpoint if searchable.
+   - **SoftwareApplication** , Describe the product/tool being promoted (if applicable). Include application category, description, offers, and ratings if available.
+   - **Organization** , Represent the company/entity. Include legal name, URL, logo, contact, social profiles, founding date.
+   - **FAQPage** , Provide 6–8 Q&A pairs focused on AI visibility, citation readiness, and answer engine optimization (AEO). Use questions real users ask about the topic, not marketing.
+   - **WebSite with SearchAction** , Enable sitelink search box in SERP. Specify target query endpoint if searchable.
 
-4. **Use stable `@id` values** — Base all `@id` anchors on the canonical homepage URL (e.g., `https://example.com/#organization`).
+4. **Use stable `@id` values** , Base all `@id` anchors on the canonical homepage URL (e.g., `https://example.com/#organization`).
 
-5. **Placeholder protocol** — If a required property has no verifiable value, use:
+5. **Placeholder protocol** , If a required property has no verifiable value, use:
    ```json
    "property": "[PLACEHOLDER: Provide your <description here>]"
    ```

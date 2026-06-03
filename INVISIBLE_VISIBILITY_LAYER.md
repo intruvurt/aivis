@@ -212,11 +212,11 @@ if (result.spa_visibility_report) {
 
 ## Why "Invisible"?
 
-1. **No DOM instrumentation** — server-side analysis only
-2. **No performance cost** — piggybacks on existing scrape
-3. **No user action required** — automatic detection
-4. **Transparent to page structure** — reads what AI crawlers read
-5. **Evidence-grounded** — linked to observable citation behavior
+1. **No DOM instrumentation** , server-side analysis only
+2. **No performance cost** , piggybacks on existing scrape
+3. **No user action required** , automatic detection
+4. **Transparent to page structure** , reads what AI crawlers read
+5. **Evidence-grounded** , linked to observable citation behavior
 
 The layer exists "invisibly" in the background, measuring real visibility impact without altering page behavior or user experience.
 

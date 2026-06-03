@@ -7,31 +7,31 @@ All notable changes to this project will be documented in this file.
 ### ✨ Added
 
 #### Seven-Dimension Scoring Engine
-- **Security & trust dimension** — new seventh scoring category at 10% weight, evaluating HTTPS enforcement, certificate validity, HSTS presence, CSP configuration, and mixed-content signals
-- **Hard-blocker caps** — missing robots.txt caps score at 30, blocked AI crawlers at 35, missing organization schema at 50, missing title tag at 40, missing JSON-LD at 50
-- **Fix class taxonomy** — evidence keys map to nine fix classes: CONTENT_REWRITE, HEADING_RESTRUCTURE, SCHEMA_INSERT, SCHEMA_REPAIR, META_REWRITE, CRAWLABILITY_REPAIR, TECHNICAL_CONFIG_PATCH, INTERNAL_LINK_PATCH, LLMS_TXT_CREATE
+- **Security & trust dimension** , new seventh scoring category at 10% weight, evaluating HTTPS enforcement, certificate validity, HSTS presence, CSP configuration, and mixed-content signals
+- **Hard-blocker caps** , missing robots.txt caps score at 30, blocked AI crawlers at 35, missing organization schema at 50, missing title tag at 40, missing JSON-LD at 50
+- **Fix class taxonomy** , evidence keys map to nine fix classes: CONTENT_REWRITE, HEADING_RESTRUCTURE, SCHEMA_INSERT, SCHEMA_REPAIR, META_REWRITE, CRAWLABILITY_REPAIR, TECHNICAL_CONFIG_PATCH, INTERNAL_LINK_PATCH, LLMS_TXT_CREATE
 
 #### Platform Capabilities Documented in llms.txt
-- **Site crawl** — multi-page domain audit at `/app/site-crawl` with per-page SEO diagnostics (2–220 pages by tier, max depth 4)
-- **MCP and WebMCP server** — JSON-RPC 2.0 with 15+ tools at `/.well-known/mcp.json` and `/.well-known/webmcp.json` (Alignment+)
-- **OAuth 2.0 and External API v1** — RFC 6749 auth flow, API key (`avis_*`) and token (`avist_*`) authentication, three scopes (Alignment+)
-- **Google Search Console integration** — OAuth property sync, keyword snapshots, query opportunity analysis (Alignment+)
-- **Self-healing automation** — manual, assisted, and autonomous fix modes with multi-channel alerts (Alignment+/Signal+)
-- **Pipeline orchestration** — scan → score → classify → fixpacks with approval workflow and rescan verification (Alignment+)
-- **Portfolio and agency management** — multi-project tracking, daily automation, bulk-fix jobs (Alignment+/Signal+)
-- **Growth engine** — lead generation, outreach preview, viral snippet generation, daily digest (Alignment+)
-- **Citation rank scoring** — niche authority, co-occurrence analysis, drop alerts (Signal+)
-- **Datasets pipeline** — training data ingestion, annotation, synthesis (Signal+)
-- **Deploy verification hooks** — auto-rescan on deployment with score delta tracking (all tiers)
-- **Free public tools** — schema validator, robots checker, content extractability grader (no auth required)
-- **Multi-workspace and organizations** — RBAC (member/admin/owner), invitations, activity logs (Starter+)
+- **Site crawl** , multi-page domain audit at `/app/site-crawl` with per-page SEO diagnostics (2–220 pages by tier, max depth 4)
+- **MCP and WebMCP server** , JSON-RPC 2.0 with 15+ tools at `/.well-known/mcp.json` and `/.well-known/webmcp.json` (Alignment+)
+- **OAuth 2.0 and External API v1** , RFC 6749 auth flow, API key (`avis_*`) and token (`avist_*`) authentication, three scopes (Alignment+)
+- **Google Search Console integration** , OAuth property sync, keyword snapshots, query opportunity analysis (Alignment+)
+- **Self-healing automation** , manual, assisted, and autonomous fix modes with multi-channel alerts (Alignment+/Signal+)
+- **Pipeline orchestration** , scan → score → classify → fixpacks with approval workflow and rescan verification (Alignment+)
+- **Portfolio and agency management** , multi-project tracking, daily automation, bulk-fix jobs (Alignment+/Signal+)
+- **Growth engine** , lead generation, outreach preview, viral snippet generation, daily digest (Alignment+)
+- **Citation rank scoring** , niche authority, co-occurrence analysis, drop alerts (Signal+)
+- **Datasets pipeline** , training data ingestion, annotation, synthesis (Signal+)
+- **Deploy verification hooks** , auto-rescan on deployment with score delta tracking (all tiers)
+- **Free public tools** , schema validator, robots checker, content extractability grader (no auth required)
+- **Multi-workspace and organizations** , RBAC (member/admin/owner), invitations, activity logs (Starter+)
 
 ### 🔄 Changed
-- **llms.txt** — comprehensive update adding 15 feature sections, expanded pricing details, new FAQ entries for deterministic scoring, MCP server, self-healing, and site crawl
-- **Scoring dimension count** — updated from six to seven across all documentation (llms.txt, FAQ, citation context)
-- **Pricing section** — enriched with per-tier crawl limits, feature access, and export formats
-- **Answer engine citation context** — expanded framing list with MCP, API, self-healing, pipeline, and deploy verification
-- **Bot identification** — documented scraper user-agent (`ai-visible-engine-bot/1.0`) and 30+ AI crawler checks
+- **llms.txt** , comprehensive update adding 15 feature sections, expanded pricing details, new FAQ entries for deterministic scoring, MCP server, self-healing, and site crawl
+- **Scoring dimension count** , updated from six to seven across all documentation (llms.txt, FAQ, citation context)
+- **Pricing section** , enriched with per-tier crawl limits, feature access, and export formats
+- **Answer engine citation context** , expanded framing list with MCP, API, self-healing, pipeline, and deploy verification
+- **Bot identification** , documented scraper user-agent (`ai-visible-engine-bot/1.0`) and 30+ AI crawler checks
 
 ---
 
@@ -40,11 +40,11 @@ All notable changes to this project will be documented in this file.
 ### ✨ Added
 
 #### Starter Tier ($15/mo)
-- **New paid tier** between Observer (free) and Alignment ($49/mo) — 15 scans/month, paid AI model (GPT-5 Nano), all recommendations with implementation code, content highlights, PDF export, shareable links, force-refresh, 30-day report history, 25 stored audits, 14-day cache
+- **New paid tier** between Observer (free) and Alignment ($49/mo) , 15 scans/month, paid AI model (GPT-5 Nano), all recommendations with implementation code, content highlights, PDF export, shareable links, force-refresh, 30-day report history, 25 stored audits, 14-day cache
 - **Annual billing** at $140/yr (~22% discount)
 - **Stripe integration** for Starter monthly and yearly subscriptions via lookup keys
-- **Tier-specific result stripping** — `stripStarterResult()` keeps full recommendations, implementation code, content highlights, and evidence manifest; strips keyword intelligence and deep evidence artifacts
-- **5-tier model** — observer (free) → starter ($15) → alignment ($49) → signal ($149) → scorefix ($299 one-time)
+- **Tier-specific result stripping** , `stripStarterResult()` keeps full recommendations, implementation code, content highlights, and evidence manifest; strips keyword intelligence and deep evidence artifacts
+- **5-tier model** , observer (free) → starter ($15) → alignment ($49) → signal ($149) → scorefix ($299 one-time)
 
 #### UI Updates
 - **Starter pricing card** on Landing page with teal-400 theme and 7 feature highlights
@@ -54,7 +54,7 @@ All notable changes to this project will be documented in this file.
 - **Brand palette** with teal/emerald gradient for Starter tier
 
 #### Evidence Trail Fix
-- **BRAG evidence preservation** — `stripObserverResult()` and `stripAlignmentResult()` now preserve `evidence_ids`, `verified_evidence_count`, `total_evidence_refs`, and `evidence_benchmark` fields on recommendations
+- **BRAG evidence preservation** , `stripObserverResult()` and `stripAlignmentResult()` now preserve `evidence_ids`, `verified_evidence_count`, `total_evidence_refs`, and `evidence_benchmark` fields on recommendations
 - **Evidence manifest** retained for all paid tiers including Starter
 
 #### Content
@@ -62,11 +62,11 @@ All notable changes to this project will be documented in this file.
 - Updated structured data (JSON-LD) with Starter in ItemList, SoftwareApplication, and Product schemas
 
 ### 🔄 Changed
-- **Tier hierarchy renumbered** — observer=0, starter=1, alignment=2, signal=3, scorefix=4. Legacy aliases preserved (free=0, core=2, premium=3)
-- **CanonicalTier type** expanded in `shared/types.ts`, `server/src/types.ts` — 'starter' added to union
-- **TIER_LIMITS, PRICING, CANONICAL_TIER_PRICING** — all include Starter with appropriate limits
-- **Model routing** — Starter uses same paid model allocation as Alignment (GPT-5 Nano primary)
-- **Admin tools** — set-tier and email preview support all 5 tiers
+- **Tier hierarchy renumbered** , observer=0, starter=1, alignment=2, signal=3, scorefix=4. Legacy aliases preserved (free=0, core=2, premium=3)
+- **CanonicalTier type** expanded in `shared/types.ts`, `server/src/types.ts` , 'starter' added to union
+- **TIER_LIMITS, PRICING, CANONICAL_TIER_PRICING** , all include Starter with appropriate limits
+- **Model routing** , Starter uses same paid model allocation as Alignment (GPT-5 Nano primary)
+- **Admin tools** , set-tier and email preview support all 5 tiers
 - **ALLOWED_TIERS** in payment routes includes 'starter'
 - **Scheduled rescan** model selection includes 'starter'
 
@@ -77,14 +77,14 @@ All notable changes to this project will be documented in this file.
 ### ✨ Added
 
 #### Audit Progress UX
-- **Smooth progress bar animation** — added CSS transitions (`duration-700 ease-out`) so the bar animates fluidly between SSE progress ticks instead of jumping
-- **Enhanced pipeline step indicators** — active step now shows cyan glow border, subtle scale, staggered entry delays, and a "running" label with pulse animation
-- **Soft browsing prompt** — floating notification appears during audits ("Feel free to continue browsing — you'll be notified when it's complete"), auto-dismisses after 10 seconds or on click outside, uses slide-in animation
+- **Smooth progress bar animation** , added CSS transitions (`duration-700 ease-out`) so the bar animates fluidly between SSE progress ticks instead of jumping
+- **Enhanced pipeline step indicators** , active step now shows cyan glow border, subtle scale, staggered entry delays, and a "running" label with pulse animation
+- **Soft browsing prompt** , floating notification appears during audits ("Feel free to continue browsing , you'll be notified when it's complete"), auto-dismisses after 10 seconds or on click outside, uses slide-in animation
 
 #### Notifications
-- **`audit_completed` event type** — formally added to notification type system and category map for proper preference filtering
-- **Notification destination routing** — all notification links now navigate directly to the correct `/app/*` routes, preventing query-param loss through redirect chains
-- **Audit context linking** — clicking an audit-completed notification (dropdown or notifications page) navigates directly to the specific audit report
+- **`audit_completed` event type** , formally added to notification type system and category map for proper preference filtering
+- **Notification destination routing** , all notification links now navigate directly to the correct `/app/*` routes, preventing query-param loss through redirect chains
+- **Audit context linking** , clicking an audit-completed notification (dropdown or notifications page) navigates directly to the specific audit report
 
 ### 🐛 Fixed
 - Progress bar had no CSS transition, causing it to snap between percentage values

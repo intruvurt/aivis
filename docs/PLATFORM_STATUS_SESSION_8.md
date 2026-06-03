@@ -1,12 +1,12 @@
-# AiVIS Cite Ledger Platform Status — Enterprise Transform Complete (Session 8)
+# AiVIS Cite Ledger Platform Status , Enterprise Transform Complete (Session 8)
 
 ## Executive Summary
 
 AiVIS Cite Ledger has completed a comprehensive enterprise transformation across three layers:
 
-1. **Operational Correctness** — Pricing accuracy, access control, citation preservation ✅
-2. **Architectural Clarity** — React SPA patterns, consistent schema, Type-safe infrastructure ✅
-3. **Competitive Moat** — Enterprise audit engine with evidence binding, deterministic scoring, collision detection ✅
+1. **Operational Correctness** , Pricing accuracy, access control, citation preservation ✅
+2. **Architectural Clarity** , React SPA patterns, consistent schema, Type-safe infrastructure ✅
+3. **Competitive Moat** , Enterprise audit engine with evidence binding, deterministic scoring, collision detection ✅
 
 ## Session 8 Deliverables
 
@@ -40,14 +40,14 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
    - Confidence scoring calibrated by source type (HTML: 0.95, SERP: 0.75, Inference: 0.3)
 
 3. **8 Audit Dimensions** (with evidence binding)
-   - Entity Resolution — Does AI see this as a distinct entity?
-   - Indexation — On which surfaces is this indexed?
-   - Semantic Consistency — Does entity meaning stay consistent?
-   - Citation Likelihood — Will LLMs cite this source?
-   - Structured Data — Is schema.org + JSON-LD complete?
-   - Distributed Signals — Reinforced across Reddit, HN, directories?
-   - AI Parsability — Can LLMs easily extract what/who/when?
-   - Trust Vectors — Authority, freshness, legal compliance signals?
+   - Entity Resolution , Does AI see this as a distinct entity?
+   - Indexation , On which surfaces is this indexed?
+   - Semantic Consistency , Does entity meaning stay consistent?
+   - Citation Likelihood , Will LLMs cite this source?
+   - Structured Data , Is schema.org + JSON-LD complete?
+   - Distributed Signals , Reinforced across Reddit, HN, directories?
+   - AI Parsability , Can LLMs easily extract what/who/when?
+   - Trust Vectors , Authority, freshness, legal compliance signals?
 
 4. **Collision Detection Foundation**
    - Flags entity name ambiguities
@@ -83,7 +83,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
   - Used by both server (generation) and client (display/export)
   - CITE LEDGER compatible structure
 
-## Platform Architecture — Current State
+## Platform Architecture , Current State
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -112,15 +112,15 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 ├─────────────────────────────────────────────────────────────┤
 │                                                               │
 │  NEW: Enterprise Audit Engine                               │
-│  ├─ buildEnterpriseAudit() — Entry point                    │
-│  ├─ EnterpriseAuditBuilder — Construct response             │
-│  ├─ EvidenceLedger — Manage E1-E∞ IDs                       │
-│  └─ 8 Dimension Types — Scoring logic                       │
+│  ├─ buildEnterpriseAudit() , Entry point                    │
+│  ├─ EnterpriseAuditBuilder , Construct response             │
+│  ├─ EvidenceLedger , Manage E1-E∞ IDs                       │
+│  └─ 8 Dimension Types , Scoring logic                       │
 │                                                               │
 │  EXISTING: Analysis Pipeline                                │
-│  ├─ callAIProvider() — Multi-model AI execution             │
-│  ├─ scraper.ts — Puppeteer content extraction               │
-│  └─ securityMiddleware.ts — Helmet + CSP                    │
+│  ├─ callAIProvider() , Multi-model AI execution             │
+│  ├─ scraper.ts , Puppeteer content extraction               │
+│  └─ securityMiddleware.ts , Helmet + CSP                    │
 │                                                               │
 │  EXISTING: Auth + Access Control                            │
 │  ├─ authRequired middleware                                  │
@@ -147,7 +147,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Feature Matrix — What Works Now
+## Feature Matrix , What Works Now
 
 ### ✅ COMPLETE & DEPLOYED
 
@@ -293,9 +293,9 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 ### Modified (3 files)
 
-1. `client/index.html` — Added privacy policy link in head
-2. `client/src/pages/Landing.tsx` — Enhanced hero copy (enterprise positioning)
-3. `client/public/manifest.webmanifest` — App description updated
+1. `client/index.html` , Added privacy policy link in head
+2. `client/src/pages/Landing.tsx` , Enhanced hero copy (enterprise positioning)
+3. `client/public/manifest.webmanifest` , App description updated
 
 ### Total Code Impact
 

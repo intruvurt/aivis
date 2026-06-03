@@ -1,9 +1,9 @@
 /**
- * LiveAuditProgress — full-surface real-time SSE progress overlay.
+ * LiveAuditProgress , full-surface real-time SSE progress overlay.
  *
  * Rendered during an active audit (loading=true). Consumes the live
  * `progress` step/percent, the streamed `artifacts` snapshot, and the
- * `timelineEvents` that AnalyzePage already tracks — and turns them into a
+ * `timelineEvents` that AnalyzePage already tracks , and turns them into a
  * legible, color-coded, animated scanning surface:
  *
  *   • Procedural canvas flow-field backdrop that reacts to progress.
@@ -180,7 +180,7 @@ function FlowFieldBackdrop({ percent, active }: { percent: number; active: boole
     const draw = () => {
       t += 0.0016;
       const p = percentRef.current / 100;
-      // fade trails — darker fade = longer streaks at high progress
+      // fade trails , darker fade = longer streaks at high progress
       ctx.fillStyle = `rgba(6,10,8,${0.12 + 0.05 * (1 - p)})`;
       ctx.fillRect(0, 0, width, height);
 
@@ -438,7 +438,7 @@ export default function LiveAuditProgress({
             <span className="break-all font-mono text-[#7dffaf]">{host || 'your page'}</span>
           </h2>
           <p className="mt-1 text-xs text-white/45">
-            Streaming evidence in real time — this usually takes 30–60 seconds.
+            Streaming evidence in real time , this usually takes 30–60 seconds.
           </p>
         </div>
 
@@ -463,19 +463,19 @@ export default function LiveAuditProgress({
               <MetricTile
                 icon={FileText}
                 label="Title"
-                value={artifacts?.title ? 'Found' : '—'}
+                value={artifacts?.title ? 'Found' : ','}
                 ok={artifacts?.title ? true : undefined}
               />
               <MetricTile
                 icon={ShieldCheck}
                 label="Robots"
-                value={artifacts?.robots?.present ? 'Present' : artifacts?.robots ? 'Missing' : '—'}
+                value={artifacts?.robots?.present ? 'Present' : artifacts?.robots ? 'Missing' : ','}
                 ok={artifacts?.robots?.present}
               />
               <MetricTile
                 icon={Boxes}
                 label="Schemas"
-                value={schemaCount > 0 ? `${schemaCount}` : artifacts?.structuredData ? '0' : '—'}
+                value={schemaCount > 0 ? `${schemaCount}` : artifacts?.structuredData ? '0' : ','}
                 ok={schemaCount > 0 ? true : artifacts?.structuredData ? false : undefined}
               />
               <MetricTile
@@ -486,7 +486,7 @@ export default function LiveAuditProgress({
                     ? `${liveCiteCount}`
                     : evidenceCount > 0
                       ? `${evidenceCount}`
-                      : '—'
+                      : ','
                 }
                 ok={(liveCiteCount ?? 0) > 0 || evidenceCount > 0 ? true : undefined}
               />

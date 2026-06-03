@@ -1,7 +1,7 @@
 /**
  * ExecutionViewport.tsx
  *
- * The core system surface. Switches between phase views — no overlap, no mixing.
+ * The core system surface. Switches between phase views , no overlap, no mixing.
  * Each phase renders exactly one component. Nothing else.
  */
 
@@ -15,7 +15,7 @@ export function ExecutionViewport() {
   switch (state.phase) {
     case 'IDLE':
     case 'INPUT_FOCUSED':
-      // Input state: the viewport is empty — TopInputBar is the surface
+      // Input state: the viewport is empty , TopInputBar is the surface
       return null;
 
     case 'SCANNING':

@@ -122,7 +122,7 @@ export function validateMetaTag(content: string): ValidationResult {
 
     // Check for placeholder
     if (content.includes('Write a') || content.includes('Your Page') || content.includes('Concise page')) {
-        warnings.push('Meta tag content appears to be a placeholder — fill in real content before merging');
+        warnings.push('Meta tag content appears to be a placeholder , fill in real content before merging');
     }
 
     // Meta description length
@@ -177,7 +177,7 @@ export function validateFilePath(filePath: string): ValidationResult {
     // Check extension
     const ext = filePath.includes('.') ? '.' + filePath.split('.').pop()!.toLowerCase() : '';
     if (ext && !SAFE_EXTENSIONS.has(ext)) {
-        warnings.push(`Extension ${ext} is unusual for auto-generated fixes — confirm this is intended`);
+        warnings.push(`Extension ${ext} is unusual for auto-generated fixes , confirm this is intended`);
     }
 
     // No hidden system files
@@ -216,12 +216,12 @@ export function validateContentRewrite(
     const origWords = original.split(/\s+/).length;
     const newWords = rewritten.split(/\s+/).length;
     if (newWords > origWords * 2.5) {
-        warnings.push(`Rewritten content is ${Math.round(newWords / origWords * 100)}% the length of the original — review for bloat`);
+        warnings.push(`Rewritten content is ${Math.round(newWords / origWords * 100)}% the length of the original , review for bloat`);
     }
 
     // Not identical to original (no-op rewrite)
     if (original.trim() === rewritten.trim()) {
-        warnings.push('Content rewrite is identical to original — no change made');
+        warnings.push('Content rewrite is identical to original , no change made');
     }
 
     return errors.length > 0 ? fail(errors, warnings) : ok(warnings);

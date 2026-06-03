@@ -5,19 +5,19 @@
  *   State(t) = R(S₀, E₁…Eₙ, V)
  *
  * Invariants enforced here:
- *   (A) Total order — sequence is strictly monotonic per trace_id (DB UNIQUE + CTE)
- *   (B) Functional purity — state_delta is caller-computed, never touched here
- *   (C) Versioned reduction — reducer_version is part of event identity + hash
- *   (D) Hash chain — event_hash = sha256(type+payload+state_delta+version+parent_hash)
+ *   (A) Total order , sequence is strictly monotonic per trace_id (DB UNIQUE + CTE)
+ *   (B) Functional purity , state_delta is caller-computed, never touched here
+ *   (C) Versioned reduction , reducer_version is part of event identity + hash
+ *   (D) Hash chain , event_hash = sha256(type+payload+state_delta+version+parent_hash)
  *
  * Write path:
- *   appendLedgerEvent()       — single event, returns committed row
- *   appendLedgerEventBatch()  — multiple events in one TX (same trace)
+ *   appendLedgerEvent()       , single event, returns committed row
+ *   appendLedgerEventBatch()  , multiple events in one TX (same trace)
  *
  * Read path:
- *   getLedgerEvents()         — ordered slice for replay
- *   verifyChain()             — integrity check (O(n) — use sparingly)
- *   getLatestHash()           — O(1) head-of-chain lookup
+ *   getLedgerEvents()         , ordered slice for replay
+ *   verifyChain()             , integrity check (O(n) , use sparingly)
+ *   getLatestHash()           , O(1) head-of-chain lookup
  */
 
 import { createHash } from 'crypto';
@@ -64,7 +64,7 @@ export interface LedgerEventRow {
  *   (parent_hash ?? '')
  * )
  *
- * '\x00' is the field separator — cannot appear in JSON or semver strings.
+ * '\x00' is the field separator , cannot appear in JSON or semver strings.
  */
 export function computeEventHash(
     event_type: string,
@@ -118,7 +118,7 @@ function uuidv7(): string {
  * concurrent writes for the same trace_id are serialised by the DB.
  * The UNIQUE(trace_id, sequence) constraint acts as the final guard.
  *
- * parent_hash is fetched inside the same TX — no race condition.
+ * parent_hash is fetched inside the same TX , no race condition.
  */
 export async function appendLedgerEvent(input: {
     traceId: string;
@@ -201,7 +201,7 @@ export async function appendLedgerEvent(input: {
 // ─── Write: batch (same trace, same TX) ───────────────────────────────────────
 /**
  * Appends multiple events for the same trace in one transaction.
- * Events are applied in array order — each one chains off the previous.
+ * Events are applied in array order , each one chains off the previous.
  * Useful during the audit.completed finalization step.
  */
 export async function appendLedgerEventBatch(
@@ -215,7 +215,7 @@ export async function appendLedgerEventBatch(
 ): Promise<LedgerEventRow[]> {
     const results: LedgerEventRow[] = [];
     for (const e of events) {
-        // Sequential — each awaits the previous so parent_hash is current.
+        // Sequential , each awaits the previous so parent_hash is current.
         // eslint-disable-next-line no-await-in-loop
         const row = await appendLedgerEvent({ traceId, ...e });
         results.push(row);
@@ -272,7 +272,7 @@ export async function getLatestHash(traceId: string): Promise<string | null> {
 // ─── Integrity: chain verification ───────────────────────────────────────────
 /**
  * Walks the event chain and verifies every event_hash.
- * O(n) — only call during audit/debug flows, never in hot paths.
+ * O(n) , only call during audit/debug flows, never in hot paths.
  *
  * Returns { valid: true } or { valid: false, brokenAtSequence: number, reason: string }
  */

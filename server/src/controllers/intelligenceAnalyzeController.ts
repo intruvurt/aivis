@@ -222,7 +222,7 @@ export async function intelligenceAnalyzeHandler(
 
     // ====================================================================
     // RECORD CITE LEDGER ENTRIES FROM EVIDENCE EXTRACTED BY ENGINES
-    // AuditEvidenceEntry is the ONLY valid truth object — nothing reaches
+    // AuditEvidenceEntry is the ONLY valid truth object , nothing reaches
     // the response unless it passes through createAuditEvidenceEntry().
     // ====================================================================
     if (savedAuditId) {
@@ -314,12 +314,12 @@ export async function intelligenceAnalyzeHandler(
         }
       } catch (err) {
         console.warn(`[${requestId}] Failed to record cite entries:`, err);
-        // Non-critical — audit is already saved
+        // Non-critical , audit is already saved
       }
     }
 
     // ====================================================================
-    // TRUTH ARBITRATION — no score reaches the response without signal validation
+    // TRUTH ARBITRATION , no score reaches the response without signal validation
     // ====================================================================
 
     const signalLayer: SignalLayer = {
@@ -330,7 +330,7 @@ export async function intelligenceAnalyzeHandler(
     const arbitrated = arbitrate(signalLayer);
 
     // ====================================================================
-    // CITATION EVOLUTION ENGINE — gap detection + action graph (alignment+)
+    // CITATION EVOLUTION ENGINE , gap detection + action graph (alignment+)
     // ====================================================================
 
     let citationEvolution: CitationEvolutionResult | null = null;
@@ -345,9 +345,9 @@ export async function intelligenceAnalyzeHandler(
         const msg = err instanceof Error ? err.message : String(err);
         if (msg.startsWith('NON_COMPLIANT_OUTPUT')) {
           console.error(`[${requestId}] Citation integrity violation:`, msg);
-          // Non-compliant outputs must not be delivered — return 500
+          // Non-compliant outputs must not be delivered , return 500
           res.status(500).json({
-            error: 'Citation integrity violation — output lacks evidence backing',
+            error: 'Citation integrity violation , output lacks evidence backing',
             code: 'NON_COMPLIANT_OUTPUT',
             request_id: requestId,
           });

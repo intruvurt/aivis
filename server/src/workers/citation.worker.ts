@@ -13,6 +13,6 @@ if (isMainModule) {
     void bootstrapScheduler();
     startCitationRevalidationLoop();
 
-    process.on('SIGINT', () => { console.log('[citation-worker] SIGINT — exiting'); process.exit(0); });
-    process.on('SIGTERM', () => { console.log('[citation-worker] SIGTERM — exiting'); process.exit(0); });
+    process.on('SIGINT', () => { console.log('[citation-worker] SIGINT , exiting'); process.exit(0); });
+    process.on('SIGTERM', () => { console.log('[citation-worker] SIGTERM , exiting'); process.exit(0); });
 }

@@ -1,7 +1,7 @@
 /* ── Evidence Cluster System Types ──────────────────────────────────────────
  *
  * AiVIS Cite Ledger is a forensic AI visibility engine. These pages are "Evidence Clusters"
- * — not keyword clusters. Each page addresses a specific gap between what a
+ * , not keyword clusters. Each page addresses a specific gap between what a
  * brand offers and what AI engines report, report wrong, or omit entirely.
  *
  * Three pillars:
@@ -81,7 +81,7 @@ export const EVIDENCE_CLUSTER_META: Record<EvidenceCluster, EvidenceClusterMeta>
     label: "Authority Signals",
     pillarTitle: "Defining AI Authority: How Models Build Trust",
     description:
-      "AI models assign trust to entities — not domains. These guides explain how to build, repair, and defend entity authority so AI systems cite you accurately.",
+      "AI models assign trust to entities , not domains. These guides explain how to build, repair, and defend entity authority so AI systems cite you accurately.",
     basePath: "/authority-signals",
   },
   "ai-visibility-engineering": {

@@ -185,8 +185,8 @@ export function getCitationVerdict(score: number): { label: string; color: strin
 // ── Execution class badges ──────────────────────────────────────────
 
 export function getExecutionBadge(cls: string): { label: string; cn: string } {
-    if (cls === 'LIVE') return { label: 'CITE LEDGER — Live Pipeline', cn: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300' };
-    if (cls === 'DETERMINISTIC_FALLBACK') return { label: 'CITE LEDGER — Evidence Scoring', cn: 'border-amber-500/35 bg-amber-500/10 text-amber-300' };
+    if (cls === 'LIVE') return { label: 'CITE LEDGER , Live Pipeline', cn: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300' };
+    if (cls === 'DETERMINISTIC_FALLBACK') return { label: 'CITE LEDGER , Evidence Scoring', cn: 'border-amber-500/35 bg-amber-500/10 text-amber-300' };
     if (cls === 'SCRAPE_ONLY') return { label: 'SCRAPE-ONLY', cn: 'border-red-500/35 bg-red-500/10 text-red-300' };
     return { label: 'UPLOAD', cn: 'border-cyan-500/35 bg-cyan-500/10 text-cyan-300' };
 }

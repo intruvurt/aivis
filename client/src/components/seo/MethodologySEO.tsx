@@ -1,5 +1,5 @@
 /**
- * MethodologySEO — Injects methodology page micro-graph
+ * MethodologySEO , Injects methodology page micro-graph
  *
  * Usage:
  * <MethodologySEO>

@@ -407,7 +407,7 @@ Never expose private report internals by simply sharing internal audit IDs.
 
 ### Required server environment variables
 
-- `DATABASE_URL` - Supabase PostgreSQL connection string (PgBouncer pooler — `sslmode=require` enforced automatically)
+- `DATABASE_URL` - Supabase PostgreSQL connection string (PgBouncer pooler , `sslmode=require` enforced automatically)
 - `JWT_SECRET` - JWT signing secret
 - `OPEN_ROUTER_API_KEY` or `OPEN_ROUTER_API_KEY` - provider auth
 

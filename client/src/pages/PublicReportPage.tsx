@@ -155,7 +155,7 @@ export default function PublicReportPage() {
         {
           '@type': 'Review',
           '@id': reviewId,
-          reviewBody: `AI Visibility audit for ${domain} — scored ${audit.visibility_score} out of 100.`,
+          reviewBody: `AI Visibility audit for ${domain} , scored ${audit.visibility_score} out of 100.`,
           author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
           itemReviewed: { '@type': 'WebSite', url: audit.url, name: domain },
           reviewRating: {
@@ -408,7 +408,7 @@ export default function PublicReportPage() {
     return sorted[0] ?? null;
   }, [reportResult]);
 
-  // BRAG deduction breakdown — maps severity → points
+  // BRAG deduction breakdown , maps severity → points
   const BRAG_SEVERITY_WEIGHTS: Record<string, number> = {
     critical: 15,
     high: 8,
@@ -789,7 +789,7 @@ export default function PublicReportPage() {
                   <span className="text-amber-400 text-base mt-0.5">⚠</span>
                   <div>
                     <p className="text-sm font-medium text-amber-300">
-                      Provider scoring timed out — deterministic fallback active
+                      Provider scoring timed out , deterministic fallback active
                     </p>
                     <p className="text-xs text-white/55 mt-1">
                       Conservative scoring can produce a result 10–20 points below what a live AI
@@ -821,7 +821,7 @@ export default function PublicReportPage() {
               {scoreDelta != null && Math.abs(scoreDelta) >= 10 && (
                 <div className="rounded-xl border border-violet-400/20 bg-violet-500/8 px-4 py-3">
                   <p className="text-sm font-medium text-violet-200">
-                    Module average ({categoryAvg}) vs final score ({audit.visibility_score}) —{' '}
+                    Module average ({categoryAvg}) vs final score ({audit.visibility_score}) ,{' '}
                     {Math.abs(scoreDelta)}-point gap
                   </p>
                   <p className="text-xs text-white/55 mt-1">
@@ -837,7 +837,7 @@ export default function PublicReportPage() {
               {bragDeductions && bragDeductions.rows.length > 0 && (
                 <div>
                   <p className="text-xs uppercase tracking-wide text-white/40 mb-2">
-                    BRAG gate deductions — 100 − {Math.round(bragDeductions.totalDeducted)} ={' '}
+                    BRAG gate deductions , 100 − {Math.round(bragDeductions.totalDeducted)} ={' '}
                     {audit.visibility_score}
                   </p>
                   <div className="rounded-xl border border-white/8 overflow-hidden">

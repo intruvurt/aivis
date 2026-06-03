@@ -1,4 +1,4 @@
-// SampleReport — public page showing a realistic sample audit
+// SampleReport , public page showing a realistic sample audit
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { getScoreColor, getScoreBand } from '../utils/scoreUtils';
@@ -10,8 +10,8 @@ const SAMPLE = {
   status_line: 'Significant AI visibility gaps detected',
   scanned_at: '2026-01-15T10:30:00Z',
   hard_blockers: [
-    'robots.txt blocks GPTBot and ClaudeBot — score capped at 30',
-    'No Organization schema — entity identity unverifiable',
+    'robots.txt blocks GPTBot and ClaudeBot , score capped at 30',
+    'No Organization schema , entity identity unverifiable',
   ],
   categories: [
     {
@@ -60,27 +60,27 @@ const SAMPLE = {
   findings: [
     {
       id: 'SSFR-S-001',
-      text: 'No Organization schema detected — AI cannot verify your entity identity.',
+      text: 'No Organization schema detected , AI cannot verify your entity identity.',
       severity: 'critical' as const,
     },
     {
       id: 'SSFR-S-003',
-      text: 'robots.txt blocks GPTBot and ClaudeBot — content invisible to major AI models.',
+      text: 'robots.txt blocks GPTBot and ClaudeBot , content invisible to major AI models.',
       severity: 'critical' as const,
     },
     {
       id: 'SSFR-S-005',
-      text: 'No FAQ schema — question-answer pairs not machine-extractable.',
+      text: 'No FAQ schema , question-answer pairs not machine-extractable.',
       severity: 'high' as const,
     },
     {
       id: 'SSFR-F-002',
-      text: 'Missing llms.txt — AI crawlers have no structured summary of your site.',
+      text: 'Missing llms.txt , AI crawlers have no structured summary of your site.',
       severity: 'high' as const,
     },
     {
       id: 'SSFR-F-004',
-      text: 'Heading hierarchy uses generic labels — AI cannot infer topic authority.',
+      text: 'Heading hierarchy uses generic labels , AI cannot infer topic authority.',
       severity: 'medium' as const,
     },
     {
@@ -90,12 +90,12 @@ const SAMPLE = {
     },
     {
       id: 'SSFR-R-003',
-      text: 'Missing Open Graph image — social sharing and AI previews show no visual.',
+      text: 'Missing Open Graph image , social sharing and AI previews show no visual.',
       severity: 'low' as const,
     },
     {
       id: 'SSFR-F-006',
-      text: 'No TL;DR or summary block at page start — AI extraction starts with noise.',
+      text: 'No TL;DR or summary block at page start , AI extraction starts with noise.',
       severity: 'low' as const,
     },
   ],
@@ -162,7 +162,7 @@ const SampleReport = () => {
         {SAMPLE.hard_blockers.length > 0 && (
           <div className="rounded-2xl border border-red-400/20 bg-red-500/8 p-5 mb-8">
             <h2 className="text-sm font-bold text-red-400 uppercase tracking-wider mb-3">
-              Hard Blockers — Score Capped
+              Hard Blockers , Score Capped
             </h2>
             <div className="space-y-2">
               {SAMPLE.hard_blockers.map((b, i) => (

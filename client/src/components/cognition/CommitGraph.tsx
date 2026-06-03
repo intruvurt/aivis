@@ -1,5 +1,5 @@
 /**
- * CommitGraph.tsx — Left panel: SVG commit history with branch lanes.
+ * CommitGraph.tsx , Left panel: SVG commit history with branch lanes.
  *
  * Visual rules (from spec §3):
  *   vertical flow = time (top → bottom)
@@ -8,7 +8,7 @@
  *   edges = parent → child relationships
  *   cross-branch lines = merges / branch creation
  *
- * Performance: virtualized — only renders rows inside the scroll viewport.
+ * Performance: virtualized , only renders rows inside the scroll viewport.
  */
 
 import React, { useMemo, useRef, useCallback, useState } from 'react';

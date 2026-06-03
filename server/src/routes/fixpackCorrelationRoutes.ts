@@ -38,7 +38,7 @@ const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunctio
 
 /**
  * GET /api/dataset/fixpack-correlation/stats
- * Public endpoint — returns platform-wide aggregate stats.
+ * Public endpoint , returns platform-wide aggregate stats.
  */
 router.get('/fixpack-correlation/stats', async (_req: Request, res: Response) => {
   try {

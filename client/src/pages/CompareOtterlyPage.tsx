@@ -51,7 +51,7 @@ export default function CompareOtterlyPage() {
         Otterly helped popularize mention tracking in AI search. However,{' '}
         <strong>AiVIS Cite Ledger</strong> is infrastructure-grade: it detects extraction blockers,
         verifies citation readiness with triple-check consensus, and automates remediation
-        workflows. You don't just see mentions—you control extraction and measure impact.
+        workflows. You don't just see mentions,you control extraction and measure impact.
       </p>
 
       <section className="mb-8 rounded-xl border border-indigo-200/60 dark:border-white/10 bg-indigo-50 dark:bg-white/[0.03] p-5">
@@ -72,7 +72,7 @@ export default function CompareOtterlyPage() {
           begins.
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          This comparison explains what each platform measures — and where they operate on entirely
+          This comparison explains what each platform measures , and where they operate on entirely
           different levels. The brands that win treat AI visibility as infrastructure, not an
           afterthought.
         </p>

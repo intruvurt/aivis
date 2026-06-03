@@ -1,5 +1,5 @@
 /**
- * TruthArbiterService — the single source of final output truth.
+ * TruthArbiterService , the single source of final output truth.
  *
  * ARCHITECTURAL RULE (from AGENTS.md):
  *   No UI, API, or AI response may fabricate visibility scores, authority
@@ -14,11 +14,11 @@
  *   mention signals             ─┘
  *
  * Validity classification:
- *   CONFIRMED   — claim is backed by ≥1 citation source + no negative NER
- *   PROBABLE    — claim is backed by SERP or mention signals but no direct citation
- *   UNCITED     — claim exists only in AI inference; surfaced as gap
- *   DISPUTED    — claim contradicted by another signal layer; score penalty applied
- *   REJECTED    — claim fails structural validation (no source, hallucination markers)
+ *   CONFIRMED   , claim is backed by ≥1 citation source + no negative NER
+ *   PROBABLE    , claim is backed by SERP or mention signals but no direct citation
+ *   UNCITED     , claim exists only in AI inference; surfaced as gap
+ *   DISPUTED    , claim contradicted by another signal layer; score penalty applied
+ *   REJECTED    , claim fails structural validation (no source, hallucination markers)
  */
 
 export type ValidityClass = 'CONFIRMED' | 'PROBABLE' | 'UNCITED' | 'DISPUTED' | 'REJECTED';
@@ -56,7 +56,7 @@ export interface MentionSignal {
 }
 
 export interface ArbitratedResult {
-    /** Final validity classification — ONLY this is written to ledger/response */
+    /** Final validity classification , ONLY this is written to ledger/response */
     validity: ValidityClass;
     /**
      * Final confidence score (0–100).

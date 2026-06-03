@@ -65,7 +65,7 @@ const TOPICS: TopicSeed[] = [
     hookTemplate: (m) => `${m.name} uses ${m.crawlerUA} to access web content. If your site blocks this crawler or renders content client-side, ${m.name} cannot read or cite you.`,
     sections: (m) => [
       { heading: `How ${m.name} Accesses Your Content`, content: [
-        `${m.name} sends ${m.crawlerUA} to fetch your pages. This crawler reads raw HTML — it does not execute JavaScript or wait for client-side rendering. What appears in View Source is what ${m.name} sees.`,
+        `${m.name} sends ${m.crawlerUA} to fetch your pages. This crawler reads raw HTML , it does not execute JavaScript or wait for client-side rendering. What appears in View Source is what ${m.name} sees.`,
         `Check your robots.txt for rules that block ${m.crawlerUA}. A single Disallow rule can make your entire site invisible to ${m.name}.`,
       ]},
       { heading: "Common Access Blockers", content: [
@@ -81,7 +81,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "why-it-ignores-my-site",
     titleTemplate: (m) => `Why Does ${m.name} Ignore My Website?`,
-    metaTitleTemplate: (m) => `Why ${m.name} Ignores My Website — Root Causes | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Why ${m.name} Ignores My Website , Root Causes | AiVIS Cite Ledger`,
     descTemplate: (m) => `${m.name} skips your site because of crawl blocks, missing structured data, or weak entity signals. Diagnose the exact cause.`,
     hookTemplate: (m) => `If ${m.name} never mentions your website in its answers, one or more extraction barriers are preventing citation. The most common causes are crawl access blocks, missing structured data, and weak entity signals.`,
     sections: (m) => [
@@ -125,7 +125,7 @@ const TOPICS: TopicSeed[] = [
     titleTemplate: (m) => `How to Configure robots.txt for ${m.name}?`,
     metaTitleTemplate: (m) => `robots.txt Configuration for ${m.name} (${m.crawlerUA}) | AiVIS Cite Ledger`,
     descTemplate: (m) => `Allow or configure ${m.crawlerUA} access in your robots.txt. Control what ${m.name} can crawl and cite from your website.`,
-    hookTemplate: (m) => `Your robots.txt controls whether ${m.crawlerUA} — the crawler behind ${m.name} — can access your content. A misconfigured robots.txt is the most common reason sites are invisible to ${m.name}.`,
+    hookTemplate: (m) => `Your robots.txt controls whether ${m.crawlerUA} , the crawler behind ${m.name} , can access your content. A misconfigured robots.txt is the most common reason sites are invisible to ${m.name}.`,
     sections: (m) => [
       { heading: `Allowing ${m.crawlerUA} in robots.txt`, content: [
         `To allow ${m.name} to crawl your site, add: User-agent: ${m.crawlerUA} / Allow: / to your robots.txt. If you have a blanket Disallow rule, ${m.crawlerUA} will be blocked even if you want citations.`,
@@ -165,7 +165,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "entity-disambiguation",
     titleTemplate: (m) => `How to Fix Entity Confusion in ${m.name}?`,
-    metaTitleTemplate: (m) => `Fix Entity Confusion — Stop ${m.name} from Misidentifying Your Brand | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Fix Entity Confusion , Stop ${m.name} from Misidentifying Your Brand | AiVIS Cite Ledger`,
     descTemplate: (m) => `${m.name} confuses your brand with competitors or unrelated entities? Fix disambiguation with Organization schema and entity anchoring.`,
     hookTemplate: (m) => `When ${m.name} confuses your brand with another entity, it's because your site lacks clear entity disambiguation signals. Organization schema, sameAs links, and consistent naming fix this.`,
     sections: (m) => [
@@ -186,12 +186,12 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "freshness-and-updates",
     titleTemplate: (m) => `How Does ${m.name} Handle Content Freshness?`,
-    metaTitleTemplate: (m) => `Content Freshness — How ${m.name} Decides If Your Content Is Current | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Content Freshness , How ${m.name} Decides If Your Content Is Current | AiVIS Cite Ledger`,
     descTemplate: (m) => `${m.name} prioritizes fresh content for time-sensitive queries. Learn which freshness signals matter and how to maintain them.`,
     hookTemplate: (m) => `${m.name} uses dateModified, datePublished, and crawl-frequency signals to determine whether your content is fresh enough to cite. Stale content gets replaced by newer sources.`,
     sections: (m) => [
       { heading: "Freshness Signals for AI Citation", content: [
-        `${m.name} checks Article schema dateModified to determine content age. Pages without dateModified are assumed to be their original publication date — potentially years old.`,
+        `${m.name} checks Article schema dateModified to determine content age. Pages without dateModified are assumed to be their original publication date , potentially years old.`,
         `For time-sensitive topics, ${m.name} strongly prefers recently updated content. Keep dateModified accurate (only update when content actually changes).`,
       ]},
       { heading: "Maintaining Citation Currency", content: [
@@ -207,7 +207,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "scoring-factors",
     titleTemplate: (m) => `What Factors Affect My ${m.name} Visibility Score?`,
-    metaTitleTemplate: (m) => `${m.name} Visibility Scoring — Key Factors for Citation | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `${m.name} Visibility Scoring , Key Factors for Citation | AiVIS Cite Ledger`,
     descTemplate: (m) => `The technical and content factors that determine whether ${m.name} cites your website. Audit your visibility across all scoring dimensions.`,
     hookTemplate: (m) => `Your visibility in ${m.name} depends on measurable factors: crawl access, structured data completeness, content depth, entity clarity, and technical hygiene. AiVIS Cite Ledger audits all of them.`,
     sections: (m) => [
@@ -228,7 +228,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "vs-google-search",
     titleTemplate: (m) => `${m.name} vs Google: How Content Requirements Differ`,
-    metaTitleTemplate: (m) => `${m.name} vs Google — Different Content Requirements for Visibility | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `${m.name} vs Google , Different Content Requirements for Visibility | AiVIS Cite Ledger`,
     descTemplate: (m) => `${m.name} and Google evaluate content differently. What ranks in Google may be invisible to ${m.name}. Understand the key differences.`,
     hookTemplate: (m) => `Ranking #1 in Google does not guarantee citation in ${m.name}. The two systems have different crawlers, different content requirements, and different citation logic.`,
     sections: (m) => [

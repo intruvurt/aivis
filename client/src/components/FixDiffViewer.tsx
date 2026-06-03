@@ -1,5 +1,5 @@
 /**
- * FixDiffViewer.tsx — Before/after diff viewer for Auto Score Fix file changes.
+ * FixDiffViewer.tsx , Before/after diff viewer for Auto Score Fix file changes.
  *
  * Shows each file change as a tabbed, color-coded line diff.
  * Deterministic patches get a blue "Auto" badge; LLM patches get a purple "AI" badge.
@@ -104,7 +104,7 @@ function FileDiffPanel({ diff, path, isDeterministic, warnings }: {
   if (!diff) {
     return (
       <div className="rounded-md border border-neutral-700 bg-neutral-900 p-4 text-sm text-neutral-500">
-        Diff not available — the job may still be generating or diffs were not captured.
+        Diff not available , the job may still be generating or diffs were not captured.
       </div>
     );
   }

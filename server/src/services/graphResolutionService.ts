@@ -31,7 +31,7 @@ import { getPool } from './postgresql.js';
 const LAMBDA = 0.005;          // temporal decay constant (3-month half-life ≈ 0.00231)
 const SUPPORTS_BONUS = 0.20;   // weight multiplier bonus per SUPPORTS edge
 const CONFLICTS_PENALTY = 0.30; // weight multiplier penalty per CONFLICTS edge
-const MIN_WEIGHT = 0.01;       // floor — no claim weight goes to zero
+const MIN_WEIGHT = 0.01;       // floor , no claim weight goes to zero
 const SOFTMAX_TEMPERATURE = 1.0;
 
 // ---------------------------------------------------------------------------
@@ -284,7 +284,7 @@ async function upsertResolutions(
 /**
  * Run the resolution engine for all clusters produced by a given scan.
  *
- * Safe to call multiple times (idempotent — deletes + rewrites resolution rows).
+ * Safe to call multiple times (idempotent , deletes + rewrites resolution rows).
  *
  * Usage:
  *   const result = await runResolution({ scanId });
@@ -321,7 +321,7 @@ export async function runResolution(input: {
 }
 
 /**
- * Fetch computed resolutions for a scan (read path — for UI + API).
+ * Fetch computed resolutions for a scan (read path , for UI + API).
  *
  * Returns clusters ordered by predicate, candidates by probability DESC.
  */
@@ -369,7 +369,7 @@ export async function getResolutionsForScan(
       value: row.value,
       probability: row.probability,
       support: row.support,
-      claimCount: 0, // not stored — would need a join
+      claimCount: 0, // not stored , would need a join
     });
   }
 

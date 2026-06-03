@@ -1,5 +1,5 @@
 /**
- * Registry learning — cross-scan priors fed into the next scan.
+ * Registry learning , cross-scan priors fed into the next scan.
  *
  * The forensic pipeline writes per-scan derived state into authority_registry
  * (which sources align with / cite a domain) and autoScoreFixService writes
@@ -14,7 +14,7 @@
  *     engine reuses high-success patches instead of regenerating.
  *
  * IMPORTANT: priors are ADDITIVE CONTEXT. They are never folded into the
- * deterministic rule score — same page evidence → same score, no drift. Priors
+ * deterministic rule score , same page evidence → same score, no drift. Priors
  * annotate the result and steer remediation/authority surfacing only, and every
  * prior is bound to the prior scans it was learned from (auditable).
  *

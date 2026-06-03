@@ -1,5 +1,5 @@
 /**
- * Smoke Tests — Public API + MCP Agent-to-Agent
+ * Smoke Tests , Public API + MCP Agent-to-Agent
  * Covers: API key auth, quota enforcement, rate limits,
  *         MCP tool calls, agent-to-agent WebMCP routing,
  *         incremental quota consumption
@@ -15,7 +15,7 @@ import {
 
 export async function runAPISmoke(): Promise<void> {
 
-  await runSuite('Public API — Key Auth + Quota', {
+  await runSuite('Public API , Key Auth + Quota', {
 
     // ── API key auth works
     'api:valid key returns 200 on analyze endpoint': async () => {
@@ -37,11 +37,11 @@ export async function runAPISmoke(): Promise<void> {
       assertStatus(res, 401, 'Missing API key')
       assert.ok(
         (res.body as any).error || (res.body as any).message,
-        '401 response missing error message — clients need to know why'
+        '401 response missing error message , clients need to know why'
       )
     },
 
-    // ── Wrong API key → 401 (not 403 — don't confirm key existence)
+    // ── Wrong API key → 401 (not 403 , don't confirm key existence)
     'api:invalid key returns 401 not 403': async () => {
       const res = await req('/api/v1/analyze', {
         method: 'POST',
@@ -88,7 +88,7 @@ export async function runAPISmoke(): Promise<void> {
       const res = await req('/api/v1/quota', { apiKey: CONFIG.apiKey })
       assertStatus(res, 200, 'Quota endpoint')
 
-      // Standard rate limit headers — at least one set must be present
+      // Standard rate limit headers , at least one set must be present
       const hasStandardHeaders =
         res.headers.get('x-ratelimit-limit') ||
         res.headers.get('ratelimit-limit') ||
@@ -96,7 +96,7 @@ export async function runAPISmoke(): Promise<void> {
 
       assert.ok(
         hasStandardHeaders,
-        'No rate limit headers in response — clients cannot self-throttle'
+        'No rate limit headers in response , clients cannot self-throttle'
       )
     },
 
@@ -124,7 +124,7 @@ export async function runAPISmoke(): Promise<void> {
       assertStatus(res, 422, 'Invalid URL rejection')
       assert.ok(
         (res.body as any).error,
-        '422 missing error field — client needs to know what was wrong'
+        '422 missing error field , client needs to know what was wrong'
       )
     },
 
@@ -136,7 +136,7 @@ export async function runAPISmoke(): Promise<void> {
         { apiKey: CONFIG.apiKey }
       )
       if (quotaRes.body.quota.remaining > 0) {
-        log('API', `Skipping exhaustion test — ${quotaRes.body.quota.remaining} remaining`)
+        log('API', `Skipping exhaustion test , ${quotaRes.body.quota.remaining} remaining`)
         return
       }
 
@@ -148,7 +148,7 @@ export async function runAPISmoke(): Promise<void> {
       assertStatus(res, 429, 'Quota exhaustion')
       assert.ok(
         (res.body as any).upgradeUrl,
-        '429 missing upgradeUrl — users stuck with no path forward'
+        '429 missing upgradeUrl , users stuck with no path forward'
       )
     },
   })
@@ -173,7 +173,7 @@ interface MCPToolCallResponse {
 
 export async function runMCPSmoke(): Promise<void> {
   if (!CONFIG.mcpToken) {
-    console.log('\n  ⚠ Skipping MCP smoke tests — MCP_TEST_TOKEN not set')
+    console.log('\n  ⚠ Skipping MCP smoke tests , MCP_TEST_TOKEN not set')
     return
   }
 
@@ -203,7 +203,7 @@ export async function runMCPSmoke(): Promise<void> {
       log('MCP', `aivis_audit: score=${result.compositeScore} quotaConsumed=${res.body.quotaConsumed}`)
     },
 
-    // ── MCP tool: aivis_score — lightweight score-only call
+    // ── MCP tool: aivis_score , lightweight score-only call
     'mcp:aivis_score returns score without full finding set': async () => {
       const res = await req<MCPToolCallResponse>('/api/mcp/tools/call', {
         method: 'POST',
@@ -222,11 +222,11 @@ export async function runMCPSmoke(): Promise<void> {
       // aivis_score should be cheaper than aivis_audit
       assert.ok(
         res.body.quotaConsumed <= 1,
-        `aivis_score consumed ${res.body.quotaConsumed} — should be ≤1`
+        `aivis_score consumed ${res.body.quotaConsumed} , should be ≤1`
       )
     },
 
-    // ── MCP tool: aivis_cite_ledger — CITE LEDGER check only
+    // ── MCP tool: aivis_cite_ledger , CITE LEDGER check only
     'mcp:aivis_cite_ledger returns ledger entries': async () => {
       const res = await req<MCPToolCallResponse>('/api/mcp/tools/call', {
         method: 'POST',
@@ -269,10 +269,10 @@ export async function runMCPSmoke(): Promise<void> {
         { apiKey: CONFIG.apiKey }
       )
 
-      // Scan quota unchanged — MCP uses API quota
+      // Scan quota unchanged , MCP uses API quota
       assert.equal(
         afterApi.body.quota.scans, scansBefore,
-        'MCP call debited scan quota — should debit API quota only'
+        'MCP call debited scan quota , should debit API quota only'
       )
       assert.equal(
         afterApi.body.quota.api, apiBefore - 1,

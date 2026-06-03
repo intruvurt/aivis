@@ -1,5 +1,5 @@
 /**
- * Citation Worker — Processes citation result persistence jobs
+ * Citation Worker , Processes citation result persistence jobs
  *
  * Consumes CitationResultData from queue, applies supervisory enforcement,
  * and writes to citation_results + citation_prompt_ledger tables.
@@ -27,7 +27,7 @@ let isRunning = false;
  * Process a single citation result persistence job
  *
  * Steps:
- * 1. Supervisor gate (REQUIRED — fail-closed)
+ * 1. Supervisor gate (REQUIRED , fail-closed)
  * 2. INSERT citation_results (with ON CONFLICT for idempotency)
  * 3. INSERT citation_prompt_ledger
  * 4. Mark job complete
@@ -43,7 +43,7 @@ export async function processCitationJobOnce(): Promise<void> {
   const { citationTestId, userId, url, query, platform, mentioned, position, excerpt } = payload;
 
   try {
-    // 1. SUPERVISOR GATE — fail-closed
+    // 1. SUPERVISOR GATE , fail-closed
     const decision = await supervisorIntercept({
       traceId: payload.traceId || `citation-persist:${jobId}`,
       userId,
@@ -188,7 +188,7 @@ export async function stopCitationWorker(): Promise<void> {
 }
 
 /**
- * Health check — is worker running?
+ * Health check , is worker running?
  */
 export function isCitationWorkerRunning(): boolean {
   return isRunning;

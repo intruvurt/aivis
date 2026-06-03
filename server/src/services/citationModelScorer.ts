@@ -7,7 +7,7 @@
  * retrieval, citation probability, stability, final rank, grade, and an
  * eligibility gate.
  *
- * This is a predictive layer — not a replacement for the deterministic
+ * This is a predictive layer , not a replacement for the deterministic
  * scoreEvidence() function. It is called *after* scoreEvidence() and
  * its outputs are appended to the audit JSON under citation_model_rank.
  */

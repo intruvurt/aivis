@@ -112,24 +112,24 @@ function categoryToDimensionScores(categoryGrades: CategoryGradeLike[] = []): Pa
 }
 
 function mapDimensionFix(dimension: CitationDimensionKey, score: number, evidenceRef?: string): string {
-  // BRAG compliance: each fix must answer 3 questions —
+  // BRAG compliance: each fix must answer 3 questions ,
   //   (1) What exactly is wrong?  (2) Where is the evidence?  (3) What specific action?
   const gap: Record<CitationDimensionKey, string> = {
     entity_clarity: 'Entity identity is ambiguous or inconsistent across title, H1, and OG tags.',
-    answer_density: 'Page lacks direct answer blocks — AI cannot extract clean Q→A spans.',
-    structured_data: 'Structured data coverage is incomplete or absent — AI cannot resolve entity context from schema.',
+    answer_density: 'Page lacks direct answer blocks , AI cannot extract clean Q→A spans.',
+    structured_data: 'Structured data coverage is incomplete or absent , AI cannot resolve entity context from schema.',
     trust_architecture: 'Trust signals are weak: missing publish dates, credential anchors, or primary-source references.',
-    content_query_alignment: 'Page sections do not map cleanly to query intents — coverage gaps prevent full answer extraction.',
-    topical_authority_depth: 'Topical cluster is thin — insufficient internal links and topic breadth for deep authority signal.',
+    content_query_alignment: 'Page sections do not map cleanly to query intents , coverage gaps prevent full answer extraction.',
+    topical_authority_depth: 'Topical cluster is thin , insufficient internal links and topic breadth for deep authority signal.',
     noise_to_signal: 'Page chrome (CTA blocks, navigation, filler) dilutes substantive answer density.',
     technical_crawl_integrity: 'Crawl or indexability issues are blocking or degrading AI discovery of page content.',
     citation_surface_area: 'Insufficient discrete attributable facts and evidence-linked claims reduce citation surface.',
     offpage_visibility_footprint: 'Off-page entity mentions and reputable backlinks are too sparse for authority triangulation.',
   };
   const evidenceLocator: Record<CitationDimensionKey, string> = {
-    entity_clarity: 'title, og:title, h1 — check name consistency; Organization schema sameAs field',
-    answer_density: 'h2/h3 section leads and FAQ schema entries — measure direct answer block count',
-    structured_data: 'JSON-LD blocks — verify Organization, FAQ, Article, and sameAs presence',
+    entity_clarity: 'title, og:title, h1 , check name consistency; Organization schema sameAs field',
+    answer_density: 'h2/h3 section leads and FAQ schema entries , measure direct answer block count',
+    structured_data: 'JSON-LD blocks , verify Organization, FAQ, Article, and sameAs presence',
     trust_architecture: 'meta dateModified, byline, About page, outbound reference links',
     content_query_alignment: 'goal_alignment.coverage and topical_keywords match against search intent',
     topical_authority_depth: 'internal link graph depth and primary_topics breadth',

@@ -1,13 +1,13 @@
 /**
- * ScoreFixWizard — 7-step conversion flow
+ * ScoreFixWizard , 7-step conversion flow
  *
- * Step 1  Impact First      — gap summary from audit, not a bug list
- * Step 2  Fix Preview       — what exactly changes (schema, content, meta)
- * Step 3  Connect Repo      — GitHub token + repo/branch selection
- * Step 4  Executing         — job submission + live-polling progress
- * Step 5  Diff Approval     — file-by-file diff, approve or reject
- * Step 6  Deploy            — merge PR on GitHub, then trigger rescan
- * Step 7  Results           — before → after score + real improvement numbers
+ * Step 1  Impact First      , gap summary from audit, not a bug list
+ * Step 2  Fix Preview       , what exactly changes (schema, content, meta)
+ * Step 3  Connect Repo      , GitHub token + repo/branch selection
+ * Step 4  Executing         , job submission + live-polling progress
+ * Step 5  Diff Approval     , file-by-file diff, approve or reject
+ * Step 6  Deploy            , merge PR on GitHub, then trigger rescan
+ * Step 7  Results           , before → after score + real improvement numbers
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -898,7 +898,7 @@ function Step4Execute({
           {done && (
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-300 animate-pulse">
               <CheckCircle2 className="inline-block h-4 w-4 mr-1.5 align-text-bottom" />
-              Pull request ready — reviewing diff…
+              Pull request ready , reviewing diff…
             </div>
           )}
 
@@ -1209,7 +1209,7 @@ function Step6Deploy({
             Open pull request
           </a>
         ) : (
-          <p className="text-sm text-white/50">PR URL not available — check your GitHub repo.</p>
+          <p className="text-sm text-white/50">PR URL not available , check your GitHub repo.</p>
         )}
         <ol className="space-y-1 text-sm text-white/60 list-decimal list-inside">
           <li>Review the diff in your PR</li>

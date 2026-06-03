@@ -64,7 +64,7 @@ export default function ChangelogPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/changelog',
-        name: 'Changelog — AiVIS Cite Ledger',
+        name: 'Changelog , AiVIS Cite Ledger',
         description:
           'A permanent ledger of every update, fix, and improvement shipped to AiVIS Cite Ledger.',
       }),

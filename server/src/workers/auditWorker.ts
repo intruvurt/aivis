@@ -620,7 +620,7 @@ function buildRetrievalStateModel(input: {
   const entity = clamp01(schemaCount > 0 ? Math.min(1, schemaCount / 8) : 0);
 
   // ── Citation Authority ───────────────────────────────────────────────────────
-  // Previously this was wired to bragCoverageRatio — the fraction of our OWN BRAG
+  // Previously this was wired to bragCoverageRatio , the fraction of our OWN BRAG
   // findings that passed internal validation. That is a pipeline-integrity metric
   // (~1.0 whenever findings validate) and has nothing to do with the page's actual
   // citation authority, so it reported 100 even when canonical/schema/meta were all
@@ -638,7 +638,7 @@ function buildRetrievalStateModel(input: {
   const hasExternalAuthority = externalLinks > 0;
   const hasTitle = typeof sdata.title === 'string' && sdata.title.trim().length > 0;
   const citation = clamp01(
-    Number(hasCanonical) * 0.30 +        // attribution anchor — the URL an engine cites to
+    Number(hasCanonical) * 0.30 +        // attribution anchor , the URL an engine cites to
     Number(hasSchemaIdentity) * 0.30 +   // machine-readable entity identity
     Number(hasCitableSnippet) * 0.20 +   // the snippet text an engine quotes
     Number(hasExternalAuthority) * 0.10 +// outbound authority/reference signals
@@ -687,7 +687,7 @@ function buildArtifactReceiptEvents(input: {
   const evidence = input.evidence;
   const retrieval = input.retrievalState;
 
-  // Extract origin safely — source may be empty or a relative path during
+  // Extract origin safely , source may be empty or a relative path during
   // early pipeline stages when the scrape has not yet completed.
   let sourceOrigin = '';
   try {
@@ -705,7 +705,7 @@ function buildArtifactReceiptEvents(input: {
       assessment: scraped?.data?.meta?.description ? 'clear semantic alignment' : 'missing description signal',
     },
     {
-      // RobotsInfo has no `present` field — `fetched` is true only when
+      // RobotsInfo has no `present` field , `fetched` is true only when
       // robots.txt actually returned content (404/error => fetched:false).
       artifact: 'robots_txt',
       value: robots?.fetched ? 'present' : 'missing',
@@ -1142,7 +1142,7 @@ async function runSingleJob() {
       JSON.stringify({ stage, traceId, jobId: String(job.id), url: job.payload.url, elapsedMs, ...fields }),
     );
     // Append to the queryable execution-trace table. Fire-and-forget and
-    // non-fatal — observability must never block or fail the audit pipeline.
+    // non-fatal , observability must never block or fail the audit pipeline.
     void getPool()
       .query(
         `INSERT INTO audit_execution_trace (trace_id, job_id, url, stage, elapsed_ms, fields)
@@ -1201,7 +1201,7 @@ async function runSingleJob() {
       }));
       const cached = await getLatestAuditForDomain(job.payload.userId, job.payload.url, job.payload.workspaceId);
       // CRITICAL: only reuse a HEALTHY prior audit. A previous blank/degraded
-      // result (score 0, success:false, or zero evidence) must NOT be re-served —
+      // result (score 0, success:false, or zero evidence) must NOT be re-served ,
       // doing so short-circuits the scrape, fail-fast, scoring, and deterministic
       // fallback below, perpetuating the blank. If the cache is unhealthy, fall
       // through to a full fresh audit.
@@ -1362,13 +1362,13 @@ async function runSingleJob() {
         (sd.headings?.h1?.length || 0) + (sd.headings?.h2?.length || 0) + (sd.headings?.h3?.length || 0);
       // Machine-readable / public-file signals an AI crawler relies on. A
       // client-rendered SPA can have an empty body yet still expose robots.txt,
-      // llms.txt, sitemap.xml, JSON-LD, title and meta — all real, scorable
+      // llms.txt, sitemap.xml, JSON-LD, title and meta , all real, scorable
       // evidence. Count them so we never discard a site that genuinely has an
       // AI-discoverable surface.
       const titleLen = String(sd.title || '').trim().length;
       const metaLen = String(sd.meta?.description || '').trim().length;
       const linkCount = Number(sd.links?.internal || 0) + Number(sd.links?.external || 0);
-      // robots.txt has no `present` flag — `fetched` is true only when the file
+      // robots.txt has no `present` flag , `fetched` is true only when the file
       // actually returned content (404/error => fetched:false). llms.txt and
       // sitemap.xml expose an explicit `present` boolean.
       const hasRobots = Boolean(sd.robots?.fetched);
@@ -1538,7 +1538,7 @@ async function runSingleJob() {
       }));
 
       // Registry learning: load cross-scan priors for this domain (known
-      // authorities + proven fix patterns). ADDITIVE CONTEXT ONLY — never folded
+      // authorities + proven fix patterns). ADDITIVE CONTEXT ONLY , never folded
       // into the deterministic rule score, so identical evidence → identical
       // score (no drift). Used to steer the signal model + surfaced on the result.
       let learnedPriors: DomainLearnedPriors | null = null;
@@ -1643,7 +1643,7 @@ async function runSingleJob() {
         });
       } catch (bragErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} BRAG validation FAILED (non-fatal — score ${finalScore} still delivered): ${bragErr?.message || bragErr}`,
+          `[audit-worker] trace=${traceId} BRAG validation FAILED (non-fatal , score ${finalScore} still delivered): ${bragErr?.message || bragErr}`,
         );
         bragValidation = {
           audit_id: auditRunId,
@@ -1704,7 +1704,7 @@ async function runSingleJob() {
         }
       }
 
-      // 5. SUPERVISOR ENFORCEMENT GATE — fail-closed
+      // 5. SUPERVISOR ENFORCEMENT GATE , fail-closed
       // Before persisting audit results, verify tier, quota, and policy compliance
       const decision = await supervisorIntercept({
         traceId,
@@ -1761,7 +1761,7 @@ async function runSingleJob() {
         });
       } catch (ledgerErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} canonical citation_ledger persistence FAILED (non-fatal — score ${finalScore} still delivered): ${ledgerErr?.message || ledgerErr}`,
+          `[audit-worker] trace=${traceId} canonical citation_ledger persistence FAILED (non-fatal , score ${finalScore} still delivered): ${ledgerErr?.message || ledgerErr}`,
         );
         auditTrace('CITATION_LEDGER_DEGRADED', {
           reason: String(ledgerErr?.message || ledgerErr).slice(0, 200),
@@ -1775,7 +1775,7 @@ async function runSingleJob() {
       // commit so score lineage can reference immutable citation rows.
       // ── NON-FATAL: these are SECONDARY persistence side-effects. The score is
       // already computed above; a failed write here (missing table/column, RLS,
-      // transient DB error) must NEVER reset the score to 0 and blank the result —
+      // transient DB error) must NEVER reset the score to 0 and blank the result ,
       // which is exactly what the outer catch did before (SCORE_COMPUTED:50 → UI:0).
       try {
         await persistRuleResults(auditRunId, ruleResults);
@@ -1798,7 +1798,7 @@ async function runSingleJob() {
         }
       } catch (persistErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} secondary persistence FAILED (non-fatal — score ${finalScore} still delivered): ${persistErr?.message || persistErr}`,
+          `[audit-worker] trace=${traceId} secondary persistence FAILED (non-fatal , score ${finalScore} still delivered): ${persistErr?.message || persistErr}`,
         );
         auditTrace('SECONDARY_PERSIST_DEGRADED', {
           reason: String(persistErr?.message || persistErr).slice(0, 200),
@@ -1812,7 +1812,7 @@ async function runSingleJob() {
       // ── NON-FATAL: this is SECONDARY (graph/cite-ledger) storage. The audit has
       // already been fully scored above. A failure here (e.g. a missing scans/
       // claims/cluster_members table, or a transient graph error) must NEVER blank
-      // the user's scored result — it previously threw and aborted the whole audit
+      // the user's scored result , it previously threw and aborted the whole audit
       // via failAuditJob. Degrade gracefully and still deliver the real score.
       try {
         await runCiteLedgerPipeline({
@@ -1834,7 +1834,7 @@ async function runSingleJob() {
         await appendForensicScanEvent(scanId, 'scan:complete', { scanId, auditRunId });
       } catch (graphErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} graph/cite-ledger persistence FAILED (non-fatal — score still delivered): ${graphErr?.message || graphErr}`,
+          `[audit-worker] trace=${traceId} graph/cite-ledger persistence FAILED (non-fatal , score still delivered): ${graphErr?.message || graphErr}`,
         );
         auditTrace('GRAPH_PERSIST_DEGRADED', {
           reason: String(graphErr?.message || graphErr).slice(0, 200),
@@ -2073,7 +2073,7 @@ async function runSingleJob() {
       }
       // Partial degradation is only allowed when we DID capture real evidence.
       // CRITICAL: preserve a score that was already computed. Zeroing it here is
-      // what turned a real SCORE_COMPUTED:50 into a UI 0/100 — a secondary failure
+      // what turned a real SCORE_COMPUTED:50 into a UI 0/100 , a secondary failure
       // (persist/BRAG/graph) must never erase the user's actual result.
       const hadComputedScore = Number(finalScore) > 0;
       if (!hadComputedScore) {
@@ -2097,7 +2097,7 @@ async function runSingleJob() {
       };
     }
 
-    // ── Answer presence (deterministic, DuckDuckGo-based — zero AI dependency) ──
+    // ── Answer presence (deterministic, DuckDuckGo-based , zero AI dependency) ──
     // Previously only the synchronous analyze path produced answer_presence, so
     // queued (default) scans never got off-page citation evidence or citation
     // divergence. Wire it into the worker here. Bounded + non-fatal so it never
@@ -2329,7 +2329,7 @@ async function runSingleJob() {
       score: finalScore,
     });
 
-    // User-facing completion notification (bell) — so users who ran the audit in
+    // User-facing completion notification (bell) , so users who ran the audit in
     // the background, or navigated away, learn it finished and can open the report.
     {
       let notifHost = String(scraped.url || '');
@@ -2337,7 +2337,7 @@ async function runSingleJob() {
       void createUserNotification({
         userId: job.payload.userId,
         eventType: 'audit_completed',
-        title: `Audit complete — ${notifHost} scored ${finalScore}/100`,
+        title: `Audit complete , ${notifHost} scored ${finalScore}/100`,
         message: `Your AI citation readiness audit finished with ${finalResult.brag_findings_count || 0} evidence-backed findings. Open the report to review.`,
         metadata: { audit_id: auditRunId, url: scraped.url, score: finalScore },
       }).catch(() => undefined);
@@ -2411,7 +2411,7 @@ export function startAuditWorkerLoop() {
   void prewarmBrowser().catch(() => undefined);
   workerInterval = setInterval(async () => {
     // Continuous liveness proof for the audit-queue gate + user-facing activity
-    // surface — emitted every tick whether or not jobs are available.
+    // surface , emitted every tick whether or not jobs are available.
     markQueueHeartbeat('audit-queue', obsWorkerId);
     while (active < concurrency) {
       active += 1;

@@ -17,7 +17,7 @@ export default function CompareSemrushPage() {
         headline:
           'AiVIS Cite Ledger vs Semrush: AI Citation Observability Infrastructure vs SEO Rankings',
         description:
-          'Semrush tracks search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure—it detects extraction blockers, verifies with consensus checks, and remediates evidence-backed fixes. Different layers entirely.',
+          'Semrush tracks search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure,it detects extraction blockers, verifies with consensus checks, and remediates evidence-backed fixes. Different layers entirely.',
         author: { '@id': 'https://aivis.biz/#author' },
         publisher: { '@id': 'https://aivis.biz/#organization' },
         datePublished: '2026-03-24',
@@ -32,7 +32,7 @@ export default function CompareSemrushPage() {
             name: 'Is AiVIS Cite Ledger a Semrush alternative?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. Semrush measures search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure—it detects extraction readiness, verifies with consensus checks, and remediates at scale. Complementary, not competitive.',
+              text: 'No. Semrush measures search rankings. AiVIS Cite Ledger is AI Citation Observability Infrastructure,it detects extraction readiness, verifies with consensus checks, and remediates at scale. Complementary, not competitive.',
             },
           },
           {
@@ -56,7 +56,7 @@ export default function CompareSemrushPage() {
             name: 'What is the difference between SEO tools and AI Citation Observability Infrastructure?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'SEO tools optimize for search engine rankings. AiVIS Cite Ledger is infrastructure for AI answer engines—it detects extraction blockers, verifies readiness, and remediates. Different optimization channels, different measurement layers.',
+              text: 'SEO tools optimize for search engine rankings. AiVIS Cite Ledger is infrastructure for AI answer engines,it detects extraction blockers, verifies readiness, and remediates. Different optimization channels, different measurement layers.',
             },
           },
         ],
@@ -111,7 +111,7 @@ export default function CompareSemrushPage() {
               semantic control begins.
             </p>
             <p className="text-white/70 leading-relaxed">
-              This comparison explains what each platform measures — and where they operate on
+              This comparison explains what each platform measures , and where they operate on
               entirely different levels. The brands that win treat AI visibility as infrastructure,
               not an afterthought.
             </p>

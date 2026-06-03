@@ -2,13 +2,13 @@ import React, { useCallback, useState } from 'react';
 import { Lightbulb, ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
 
 /* ────────────────────────────────────────────────────────────────────
- * FeatureInstruction — highlighted "How to use" banner for tool pages.
+ * FeatureInstruction , highlighted "How to use" banner for tool pages.
  * Drop it at the top of any feature/tool page.
  *
  *   <FeatureInstruction
  *     headline="Run your first citation test"
  *     steps={["Enter a URL", "Pick query type", "Review results"]}
- *     benefit="See exactly where AI platforms cite — or skip — your pages."
+ *     benefit="See exactly where AI platforms cite , or skip , your pages."
  *   />
  * ────────────────────────────────────────────────────────────────── */
 
@@ -40,7 +40,7 @@ export default function FeatureInstruction({
 
   return (
     <div className={`rounded-xl border px-4 py-3 sm:px-5 sm:py-4 ${accentClass} transition-all`}>
-      {/* Header row — always visible */}
+      {/* Header row , always visible */}
       <button
         type="button"
         onClick={toggle}
@@ -58,7 +58,7 @@ export default function FeatureInstruction({
         )}
       </button>
 
-      {/* Body — collapsible */}
+      {/* Body , collapsible */}
       {!collapsed && (
         <div className="mt-3 space-y-2.5">
           <ol className="list-none space-y-1.5 pl-0.5">
@@ -83,7 +83,7 @@ export default function FeatureInstruction({
 }
 
 /* ────────────────────────────────────────────────────────────────────
- * InfoTip — inline info icon with hover tooltip
+ * InfoTip , inline info icon with hover tooltip
  *
  *   <InfoTip text="This score reflects cross-platform citation readiness." />
  * ────────────────────────────────────────────────────────────────── */
@@ -127,7 +127,7 @@ export function InfoTip({ text, className = '' }: { text: string; className?: st
 }
 
 /* ────────────────────────────────────────────────────────────────────
- * ButtonTooltip — wraps an action button with a richer tooltip
+ * ButtonTooltip , wraps an action button with a richer tooltip
  *
  *   <ButtonTooltip tip="Download full audit as JSON for import into your CI pipeline.">
  *     <button>...</button>

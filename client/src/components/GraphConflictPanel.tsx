@@ -2,7 +2,7 @@
  * GraphConflictPanel
  *
  * Surfaces low-confidence claims from the knowledge graph for a completed scan.
- * A "conflict" is any claim whose confidence fell below the resolution floor (0.5) —
+ * A "conflict" is any claim whose confidence fell below the resolution floor (0.5) ,
  * meaning competing claims exist and the system could not achieve a verified verdict.
  *
  * These are the exact rows driving the CONTRADICTORY / DEGRADED cluster statuses
@@ -45,7 +45,7 @@ function shortSource(url: string): string {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// Resolution drawer (lazy — opens on demand per conflict row)
+// Resolution drawer (lazy , opens on demand per conflict row)
 // ────────────────────────────────────────────────────────────────────────────
 
 function ResolutionDrawer({ subjectId, predicate }: { subjectId: string; predicate: string }) {
@@ -61,7 +61,7 @@ function ResolutionDrawer({ subjectId, predicate }: { subjectId: string; predica
       setResolution(data);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load resolution';
-      // 404 = no cluster yet — expected for fresh conflicts
+      // 404 = no cluster yet , expected for fresh conflicts
       setError(
         msg.includes('404') || msg.includes('No cluster')
           ? 'No resolution cluster exists yet for this predicate.'
@@ -96,7 +96,7 @@ function ResolutionDrawer({ subjectId, predicate }: { subjectId: string; predica
   return (
     <div className="mt-2 space-y-1.5">
       <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-2">
-        Resolution candidates — {resolution.resolutions.length} total
+        Resolution candidates , {resolution.resolutions.length} total
       </p>
       {resolution.resolutions.map((r) => (
         <div
@@ -209,7 +209,7 @@ function ConflictRow({ conflict }: { conflict: GraphConflict }) {
 // ────────────────────────────────────────────────────────────────────────────
 
 interface GraphConflictPanelProps {
-  /** Full analysis result — used to extract the scan_id */
+  /** Full analysis result , used to extract the scan_id */
   result: AnalysisResponse;
   className?: string;
 }
@@ -302,7 +302,7 @@ export default function GraphConflictPanel({ result, className = '' }: GraphConf
               <span className="text-xs font-medium text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full">
                 {conflicts.length} conflict{conflicts.length !== 1 ? 's' : ''}
               </span>
-              <span className="text-xs text-slate-500">— confidence below 50% threshold</span>
+              <span className="text-xs text-slate-500">, confidence below 50% threshold</span>
             </div>
             <div className="space-y-2">
               {conflicts.map((c) => (

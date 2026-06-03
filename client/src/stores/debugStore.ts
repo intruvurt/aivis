@@ -5,10 +5,10 @@
  *
  * Architecture:
  *   Scan Engine (production)
- *     ↓ tapEvent() — zero-interference shadow projection
+ *     ↓ tapEvent() , zero-interference shadow projection
  *   Debug Event Bus
  *     ↓
- *   debugStore (Zustand) — time-indexed graph + agent lanes + conflict detection
+ *   debugStore (Zustand) , time-indexed graph + agent lanes + conflict detection
  *     ↓
  *   DebuggerApp (React + Canvas)
  *

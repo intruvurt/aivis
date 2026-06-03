@@ -8,7 +8,7 @@ Protocol: Deterministic fetch (No JS reliance) → Verification Output.
 
 The Evidence Ledger: Every element extracted receives a unique BRAG_ID (e.g., ev_h1_1). If it lacks an ID, it is statistically invisible to the AI pipeline.
 
-The Truth Constraint: If the logic cannot resolve the Entity from the HTML structure alone, the score is mathematically capped at 50%—no amount of keyword optimization can recover that loss.
+The Truth Constraint: If the logic cannot resolve the Entity from the HTML structure alone, the score is mathematically capped at 50%,no amount of keyword optimization can recover that loss.
 
 Phase 2: The Logic Engine (Inference & Scoring)
 Instead of averaging scores, we use Gatekeeper Logic.

@@ -1,21 +1,21 @@
 /**
- * Evidence Scorer — Layer 4 of the AiVIS Cite Ledger RAG Pipeline
+ * Evidence Scorer , Layer 4 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Produces dynamic, multi-dimensional scores for each entity in the graph.
  * This is the product layer. Raw evidence is turned into monetisable signal.
  *
  * Score dimensions
  * ─────────────────
- *   visibility_score      — overall composite (0–100)
- *   source_credibility    — weighted average credibility of citing sources
- *   recency_score         — velocity-weighted freshness of evidence
- *   consensus_score       — cross-source agreement ratio
- *   contradiction_penalty — deduction for contested claims
- *   momentum_score        — acceleration of mention velocity
- *   hype_index            — ratio of opinion/announcement to stat claims
- *   risk_score            — proportion of risk-type claims
+ *   visibility_score      , overall composite (0–100)
+ *   source_credibility    , weighted average credibility of citing sources
+ *   recency_score         , velocity-weighted freshness of evidence
+ *   consensus_score       , cross-source agreement ratio
+ *   contradiction_penalty , deduction for contested claims
+ *   momentum_score        , acceleration of mention velocity
+ *   hype_index            , ratio of opinion/announcement to stat claims
+ *   risk_score            , proportion of risk-type claims
  *
- * All scores derive entirely from ledger/graph data — no AI inference.
+ * All scores derive entirely from ledger/graph data , no AI inference.
  * This guarantees reproducibility and traceability per the AGENTS.md invariant.
  */
 
@@ -149,7 +149,7 @@ function generateActions(scores: Omit<EntityScore, 'actions' | 'visibility_score
             label: 'Earn coverage on high-authority publication (TechCrunch, Forbes, etc.)',
             impact_estimate: 10,
             priority: 'high',
-            evidence_gap: `Average source credibility ${(scores.source_credibility * 100).toFixed(0)}% — below threshold`,
+            evidence_gap: `Average source credibility ${(scores.source_credibility * 100).toFixed(0)}% , below threshold`,
         });
     }
 

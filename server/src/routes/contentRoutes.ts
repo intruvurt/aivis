@@ -338,7 +338,7 @@ function buildDeterministicPromptIntelligenceReport(args: {
     prompt_output_causality: causality.slice(0, fastLimit),
     optimized_prompt_rewrite: buildPromptRewrite(args.brand, args.prompt, args.url),
     content_blueprint_generation: {
-      opening_block: `${args.brand} must answer the query in the opening line. Define the specific use case. Attach one verifiable proof point the model can cite — not a claim it has to infer.`,
+      opening_block: `${args.brand} must answer the query in the opening line. Define the specific use case. Attach one verifiable proof point the model can cite , not a claim it has to infer.`,
 
       sections: Array.from(new Set(sections)).slice(0, args.mode === 'deep' ? 10 : 5),
       faq: faq.slice(0, args.mode === 'deep' ? 6 : 3),

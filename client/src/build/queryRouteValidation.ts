@@ -8,7 +8,7 @@
  * 4. No private/localhost URLs
  * 5. Canonical uniqueness across homepage + query pages
  *
- * Runs at buildStart — fails build if any violations found.
+ * Runs at buildStart , fails build if any violations found.
  */
 
 import { type Plugin } from 'vite';
@@ -37,7 +37,7 @@ async function loadQueriesJson(): Promise<any[]> {
         const queries = JSON.parse(content);
         return Array.isArray(queries) ? queries : [];
     } catch (err) {
-        throw new Error('Failed to load queries.json — ensure build generates it first');
+        throw new Error('Failed to load queries.json , ensure build generates it first');
     }
 }
 

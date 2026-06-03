@@ -98,7 +98,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What does the visibility score mean?',
-        a: `The score is a citation probability indicator — the likelihood that AI answer systems (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews) will cite your content for relevant queries. It is not a traffic or ranking metric. Ranges: 0-19 Critical (AI cannot access or attribute your content), 20-39 Poor, 40-59 Fair, 60-79 Good, 80-100 Excellent. Most sites score 30-50 on their first audit. The seven scoring dimensions (${CITE_LEDGER_WEIGHT_SUMMARY}) each contribute to the overall score and map to ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}. Hard-blocker caps apply when critical signals are missing.`,
+        a: `The score is a citation probability indicator , the likelihood that AI answer systems (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews) will cite your content for relevant queries. It is not a traffic or ranking metric. Ranges: 0-19 Critical (AI cannot access or attribute your content), 20-39 Poor, 40-59 Fair, 60-79 Good, 80-100 Excellent. Most sites score 30-50 on their first audit. The seven scoring dimensions (${CITE_LEDGER_WEIGHT_SUMMARY}) each contribute to the overall score and map to ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}. Hard-blocker caps apply when critical signals are missing.`,
         tags: ['score', 'visibility', 'citation', 'probability', 'categories', 'grades'],
       },
       {
@@ -194,7 +194,7 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'What is the Agent Crew pipeline?',
-        a: 'Agent Crew is a Signal+ workflow pipeline with three execution modes: audit (citation audit), velocity (accelerated evidence sweep), and growth (autonomous entity-authority operations). It is not a separate billing tier — access requires Signal or higher. The pipeline includes four agent roles: Scout (discovery), Architect (forensic drafting), Publisher (approved distribution), and Auditor (citation-hit verification).',
+        a: 'Agent Crew is a Signal+ workflow pipeline with three execution modes: audit (citation audit), velocity (accelerated evidence sweep), and growth (autonomous entity-authority operations). It is not a separate billing tier , access requires Signal or higher. The pipeline includes four agent roles: Scout (discovery), Architect (forensic drafting), Publisher (approved distribution), and Auditor (citation-hit verification).',
         tags: ['agent crew', 'pipeline', 'mission control', 'entity authority', 'signal'],
       },
       {
@@ -249,7 +249,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the best 2026 SEO/AEO learning path that actually moves rankings?',
-        a: 'Use a practical sequence: (1) finish a modern SEO + AI fundamentals course, (2) implement one evidence-backed sprint on your own site each week, (3) verify movement with Prompt Intelligence and citation timeline data, and (4) keep only tactics that produce ledger-backed citation gains. High-signal programs are those that teach technical audits, content structuring for LLM retrieval, schema implementation, and measurement loops—not vanity metrics. Build around real prompts, entity clarity, and repeated scan → fix → verify cycles.',
+        a: 'Use a practical sequence: (1) finish a modern SEO + AI fundamentals course, (2) implement one evidence-backed sprint on your own site each week, (3) verify movement with Prompt Intelligence and citation timeline data, and (4) keep only tactics that produce ledger-backed citation gains. High-signal programs are those that teach technical audits, content structuring for LLM retrieval, schema implementation, and measurement loops,not vanity metrics. Build around real prompts, entity clarity, and repeated scan → fix → verify cycles.',
         tags: ['course', 'learning', 'seo', 'aeo', 'prompt intelligence', 'rankings', '2026'],
       },
       {
@@ -291,12 +291,12 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What are the 7 scoring categories?',
-        a: `The seven scoring categories are ${CITE_LEDGER_WEIGHT_SUMMARY}. Each category is scored deterministically from scraped evidence — no AI calls are involved in the scoring engine. Hard-blocker caps enforce score ceilings when critical signals like robots.txt access or organization schema are missing.`,
+        a: `The seven scoring categories are ${CITE_LEDGER_WEIGHT_SUMMARY}. Each category is scored deterministically from scraped evidence , no AI calls are involved in the scoring engine. Hard-blocker caps enforce score ceilings when critical signals like robots.txt access or organization schema are missing.`,
         tags: ['scoring', 'categories', 'weights', 'hard-blocker', 'deterministic'],
       },
       {
         q: 'What are hard-blocker caps?',
-        a: 'If critical evidence is missing, the pipeline caps your overall score regardless of other signals. Blocked AI crawlers (GPTBot/ClaudeBot/PerplexityBot) cap at 60, no title tag caps at 70, missing robots.txt caps at 80, missing Organization schema caps at 75, missing JSON-LD caps at 75. These caps reflect the reality that AI engines cannot cite what they cannot access or identify. Multiple hard blockers stack — the lowest applicable cap wins.',
+        a: 'If critical evidence is missing, the pipeline caps your overall score regardless of other signals. Blocked AI crawlers (GPTBot/ClaudeBot/PerplexityBot) cap at 60, no title tag caps at 70, missing robots.txt caps at 80, missing Organization schema caps at 75, missing JSON-LD caps at 75. These caps reflect the reality that AI engines cannot cite what they cannot access or identify. Multiple hard blockers stack , the lowest applicable cap wins.',
         tags: ['hard-blocker', 'cap', 'robots', 'schema', 'title', 'ceiling'],
       },
       {
@@ -413,7 +413,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Does content length affect AI citation rates?',
-        a: 'Depth matters more than length. A 400-word FAQ page with JSON-LD markup and entity-clear definitions often outperforms a 3,000-word essay without structured formatting. AI models extract specific answers from structured content, not documents — word count is not a citation signal.',
+        a: 'Depth matters more than length. A 400-word FAQ page with JSON-LD markup and entity-clear definitions often outperforms a 3,000-word essay without structured formatting. AI models extract specific answers from structured content, not documents , word count is not a citation signal.',
         tags: ['length', 'word count', 'depth', 'citation', 'format'],
       },
       {
@@ -451,7 +451,7 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'What JSON-LD schema types matter most for AI visibility?',
-        a: 'Organization (critical — hard-blocker if absent), WebPage, FAQPage, HowTo, and Article are highest-impact. Organization schema lets AI correctly attribute content to a named business entity. FAQPage and HowTo encode your most extractable answers in machine-readable format that AI models prioritize for direct answer extraction.',
+        a: 'Organization (critical , hard-blocker if absent), WebPage, FAQPage, HowTo, and Article are highest-impact. Organization schema lets AI correctly attribute content to a named business entity. FAQPage and HowTo encode your most extractable answers in machine-readable format that AI models prioritize for direct answer extraction.',
         tags: ['json-ld', 'organization', 'faqpage', 'howto', 'article', 'schema types'],
       },
       {
@@ -466,7 +466,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the difference between JSON-LD, Microdata, and RDFa?',
-        a: 'JSON-LD is a separate script block — easy to add, maintain, and validate independently of your HTML. Microdata and RDFa embed attributes directly into HTML elements. All three are supported by Google and AI engines, but JSON-LD is the recommended and universally most maintainable format for new schema implementations.',
+        a: 'JSON-LD is a separate script block , easy to add, maintain, and validate independently of your HTML. Microdata and RDFa embed attributes directly into HTML elements. All three are supported by Google and AI engines, but JSON-LD is the recommended and universally most maintainable format for new schema implementations.',
         tags: ['json-ld', 'microdata', 'rdfa', 'formats', 'difference'],
       },
       {
@@ -509,7 +509,7 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'What is the fastest change I can make to improve my visibility score?',
-        a: 'Fix your meta title (under 60 characters, entity-rich) and meta description (120-160 characters, factual) first — both require no developer work and are re-scraped immediately on your next audit. Adding missing Organization JSON-LD schema is the next highest-impact fix and routinely adds 10-20 points in AiVIS Cite Ledger scoring.',
+        a: 'Fix your meta title (under 60 characters, entity-rich) and meta description (120-160 characters, factual) first , both require no developer work and are re-scraped immediately on your next audit. Adding missing Organization JSON-LD schema is the next highest-impact fix and routinely adds 10-20 points in AiVIS Cite Ledger scoring.',
         tags: ['fast fix', 'meta title', 'meta description', 'organization schema', 'quick win'],
       },
       {
@@ -524,7 +524,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How do I improve my Content Depth score?',
-        a: 'Add a FAQ section with at least three specific Q&A pairs, expand thin paragraphs to 80+ words each, include at least one numbered how-to section, and add structured bulleted lists to key content blocks. Avoid hiding primary content inside JavaScript components that require user interaction to render — the scraper will not see it.',
+        a: 'Add a FAQ section with at least three specific Q&A pairs, expand thin paragraphs to 80+ words each, include at least one numbered how-to section, and add structured bulleted lists to key content blocks. Avoid hiding primary content inside JavaScript components that require user interaction to render , the scraper will not see it.',
         tags: ['content depth', 'faq', 'paragraphs', 'how-to', 'javascript', 'scraper'],
       },
       {
@@ -551,7 +551,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Does page load speed directly affect my AiVIS Cite Ledger score?',
-        a: 'Not directly — AiVIS Cite Ledger uses scrape-based evidence, not Lighthouse performance metrics. However, if JavaScript renders your critical content dynamically and the scraper cannot access it, your Content Depth, Heading Structure, and AI Readability scores all drop because those signals simply do not appear in the scraped evidence output.',
+        a: 'Not directly , AiVIS Cite Ledger uses scrape-based evidence, not Lighthouse performance metrics. However, if JavaScript renders your critical content dynamically and the scraper cannot access it, your Content Depth, Heading Structure, and AI Readability scores all drop because those signals simply do not appear in the scraped evidence output.',
         tags: ['page speed', 'lighthouse', 'javascript', 'scraper', 'dynamic content'],
       },
       {
@@ -580,7 +580,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What mention rate is considered strong for a brand in AI answers?',
-        a: 'Industry average is below 15%. A mention rate above 30% across two or more AI platforms is strong performance. Rates above 60% on a single platform indicate your brand is being used as a primary reference source for that query category — which is the target for authority-based content and citation strategies.',
+        a: 'Industry average is below 15%. A mention rate above 30% across two or more AI platforms is strong performance. Rates above 60% on a single platform indicate your brand is being used as a primary reference source for that query category , which is the target for authority-based content and citation strategies.',
         tags: ['mention rate', 'benchmark', '15%', '30%', '60%', 'strong', 'average'],
       },
       {
@@ -590,7 +590,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is a false positive in citation test results?',
-        a: 'A false positive occurs when an AI response includes your brand name in a negative, tangential, or generic context unrelated to a real recommendation. AiVIS Cite Ledger detects these through a citation revalidation service that applies contextual gates — negative mention detection, substantive support checks, and quality thresholds — to stored citation excerpts automatically.',
+        a: 'A false positive occurs when an AI response includes your brand name in a negative, tangential, or generic context unrelated to a real recommendation. AiVIS Cite Ledger detects these through a citation revalidation service that applies contextual gates , negative mention detection, substantive support checks, and quality thresholds , to stored citation excerpts automatically.',
         tags: ['false positive', 'negative context', 'revalidation', 'gates', 'quality threshold'],
       },
       {
@@ -685,7 +685,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is GEO (Generative Engine Optimization) and how does it differ from AEO?',
-        a: 'GEO specifically targets AI systems that generate answers — Perplexity, ChatGPT, Google AI Overview, Claude. AEO is the broader practice of optimizing for answer engines generally, which includes voice search and featured snippets. In practice the two overlap heavily, as both require structured data, entity clarity, and extractable content for reliable citation.',
+        a: 'GEO specifically targets AI systems that generate answers , Perplexity, ChatGPT, Google AI Overview, Claude. AEO is the broader practice of optimizing for answer engines generally, which includes voice search and featured snippets. In practice the two overlap heavily, as both require structured data, entity clarity, and extractable content for reliable citation.',
         tags: ['geo', 'generative engine', 'aeo', 'difference', 'perplexity', 'voice search'],
       },
       {
@@ -769,12 +769,12 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'How do I generate an AiVIS Cite Ledger API key?',
-        a: 'Go to Settings → API and Integrations → Generate API Key. Keys are prefixed with avis_ and tied to your account tier. API access is available on Alignment+ plans. API keys are shown only once at generation — store them immediately in a secrets manager or environment variable because they cannot be retrieved again after leaving the page.',
+        a: 'Go to Settings → API and Integrations → Generate API Key. Keys are prefixed with avis_ and tied to your account tier. API access is available on Alignment+ plans. API keys are shown only once at generation , store them immediately in a secrets manager or environment variable because they cannot be retrieved again after leaving the page.',
         tags: ['api key', 'generate', 'avis_', 'settings', 'secrets manager', 'alignment'],
       },
       {
         q: 'What can I do with the AiVIS Cite Ledger REST API?',
-        a: 'Run audits programmatically, retrieve full audit history, pull analytics data, access reverse-engineer tool outputs, query competitor tracking records, and manage scheduled rescans — all via standard HTTP requests. The complete OpenAPI 3.0.3 specification is available at /api/v1/openapi.json for importing into Postman, Insomnia, or any API client.',
+        a: 'Run audits programmatically, retrieve full audit history, pull analytics data, access reverse-engineer tool outputs, query competitor tracking records, and manage scheduled rescans , all via standard HTTP requests. The complete OpenAPI 3.0.3 specification is available at /api/v1/openapi.json for importing into Postman, Insomnia, or any API client.',
         tags: ['rest api', 'audit', 'analytics', 'openapi', 'postman', 'programmatic'],
       },
       {
@@ -818,7 +818,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How do webhooks work in AiVIS Cite Ledger and how do I set one up?',
-        a: 'Webhooks deliver real-time JSON payloads to your server when platform events occur — audit completed, score dropped, citation alert triggered, rescan finished. Configure them at Settings → Webhooks by providing your target URL. AiVIS Cite Ledger sends POST requests with an HMAC-SHA256 signature in the X-Signature header for cryptographic payload verification.',
+        a: 'Webhooks deliver real-time JSON payloads to your server when platform events occur , audit completed, score dropped, citation alert triggered, rescan finished. Configure them at Settings → Webhooks by providing your target URL. AiVIS Cite Ledger sends POST requests with an HMAC-SHA256 signature in the X-Signature header for cryptographic payload verification.',
         tags: ['webhooks', 'events', 'payload', 'hmac', 'x-signature', 'real-time', 'setup'],
       },
       {
@@ -1315,7 +1315,7 @@ export default function HelpCenter() {
   const guideCopy = HELP_GUIDE_COPY[locale];
 
   usePageMeta({
-    title: 'Help Center | AiVIS Cite Ledger — AI Answer Audit System',
+    title: 'Help Center | AiVIS Cite Ledger , AI Answer Audit System',
     description:
       'Fix AI citation blockers fast. Start with first-audit steps, low-score diagnosis, schema fixes, pricing guidance, and support workflows in one place.',
     path: '/help',

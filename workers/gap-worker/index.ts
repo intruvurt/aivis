@@ -1,10 +1,10 @@
 /**
- * gap-worker — AiVIS Cite Ledger Citation Engine: Stage 3 — Citation Gap Analysis
+ * gap-worker , AiVIS Cite Ledger Citation Engine: Stage 3 , Citation Gap Analysis
  *
  * Consumes ENTITIES_RESOLVED from aivis_stream.
  * For each entity, fires multi-model AI citation probes via OpenRouter.
  * Models probed (parallel): chatgpt, perplexity, claude, google_ai.
- * Detects which queries fail to cite the entity — those are the citation gaps.
+ * Detects which queries fail to cite the entity , those are the citation gaps.
  * Emits GAPS_DETECTED with per-engine citation breakdown + top gap queries.
  *
  * Security:
@@ -28,7 +28,7 @@ const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3 });
 const rlRedis = new Redis(REDIS_URL, { maxRetriesPerRequest: 2 });
 
 // ── Probe models ──────────────────────────────────────────────────────────────
-// These are the citation engines AiVIS Cite Ledger tests against — maps to HeatmapSurface engines
+// These are the citation engines AiVIS Cite Ledger tests against , maps to HeatmapSurface engines
 const PROBE_MODELS: { engine: string; modelId: string }[] = [
   { engine: "chatgpt",   modelId: "openai/gpt-4o-mini" },
   { engine: "perplexity", modelId: "perplexity/sonar" },

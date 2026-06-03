@@ -1,14 +1,14 @@
 /**
- * answerPresenceService.ts — Answer Presence Pipeline
+ * answerPresenceService.ts , Answer Presence Pipeline
  *
  * Spec (§2 pipeline):
- *   STEP 1  Identity Extraction  — primary entity, aliases, structured data
- *   STEP 2  Query Generation     — direct / intent / comparative / long-tail
- *   STEP 3  Parallel Testing     — DDG search per query, brand detection
- *   STEP 4  Citation Ledger      — evidence entry per query result
- *   STEP 5  Authority Mapping    — source rank correlation
- *   STEP 6  Gap Detection        — content / citation / authority / entity gaps
- *   STEP 7  Evidence Scoring     — all scores derived ONLY from observed data
+ *   STEP 1  Identity Extraction  , primary entity, aliases, structured data
+ *   STEP 2  Query Generation     , direct / intent / comparative / long-tail
+ *   STEP 3  Parallel Testing     , DDG search per query, brand detection
+ *   STEP 4  Citation Ledger      , evidence entry per query result
+ *   STEP 5  Authority Mapping    , source rank correlation
+ *   STEP 6  Gap Detection        , content / citation / authority / entity gaps
+ *   STEP 7  Evidence Scoring     , all scores derived ONLY from observed data
  *
  * Determinism guarantee:
  *   Same URL + same HTML → same queries → same evidence (source order stable).
@@ -40,7 +40,7 @@ type QueryIntent = 'direct' | 'intent' | 'comparative' | 'longtail';
 interface GeneratedQuery {
   text: string;
   intent: QueryIntent;
-  /** Why this query was generated — shown in debugger commit inspector */
+  /** Why this query was generated , shown in debugger commit inspector */
   rationale: string;
 }
 
@@ -188,18 +188,18 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
   const $ = cheerio.load(html);
   const candidates: string[] = [];
 
-  // og:site_name — most reliable single source
+  // og:site_name , most reliable single source
   const ogSiteName = $('meta[property="og:site_name"]').attr('content')?.trim();
   if (ogSiteName) candidates.push(ogSiteName);
 
-  // title tag — strip separators and domain suffix
+  // title tag , strip separators and domain suffix
   const title = $('title').text().trim();
   if (title) {
-    const cleaned = title.split(/[|–—\-·]/)[0].trim();
+    const cleaned = title.split(/[|–,\-·]/)[0].trim();
     if (cleaned && cleaned.length < 60) candidates.push(cleaned);
   }
 
-  // h1 — first non-empty h1
+  // h1 , first non-empty h1
   const h1 = $('h1').first().text().trim();
   if (h1 && h1.length < 80) candidates.push(h1);
 
@@ -300,17 +300,17 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
   queries.push({
     text: `what is ${name}`,
     intent: 'direct',
-    rationale: 'Core identity query — tests whether AI knows this entity exists',
+    rationale: 'Core identity query , tests whether AI knows this entity exists',
   });
   queries.push({
     text: `${name} review`,
     intent: 'direct',
-    rationale: 'Reputation query — tests review site citation presence',
+    rationale: 'Reputation query , tests review site citation presence',
   });
   queries.push({
     text: `${name} ${domain}`,
     intent: 'direct',
-    rationale: 'Combined brand+domain query — tests direct association',
+    rationale: 'Combined brand+domain query , tests direct association',
   });
 
   // ── B. Intent-based queries from cleaned category language, not raw hero slogans.
@@ -319,12 +319,12 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
   queries.push({
     text: `best ${category} tools`,
     intent: 'intent',
-    rationale: `Intent query from normalized category: "${category}" — tests category presence`,
+    rationale: `Intent query from normalized category: "${category}" , tests category presence`,
   });
   queries.push({
     text: `how to improve AI citation visibility`,
     intent: 'intent',
-    rationale: 'Problem-solving query — tests solution-space presence',
+    rationale: 'Problem-solving query , tests solution-space presence',
   });
   if (h1Texts[1]) {
     const secondary = sanitizeQueryPhrase(h1Texts[1]);
@@ -341,37 +341,37 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
   queries.push({
     text: `${name} vs competitors`,
     intent: 'comparative',
-    rationale: 'Comparative query — tests competitive citation presence',
+    rationale: 'Comparative query , tests competitive citation presence',
   });
   queries.push({
     text: `${name} alternative`,
     intent: 'comparative',
-    rationale: 'Alternative query — tests category authority',
+    rationale: 'Alternative query , tests category authority',
   });
 
   // ── D. Long-tail AI-style queries
   queries.push({
     text: `is ${name} legitimate`,
     intent: 'longtail',
-    rationale: 'Trust query — tests presence on trust/review aggregators',
+    rationale: 'Trust query , tests presence on trust/review aggregators',
   });
   queries.push({
     text: `${name} pricing`,
     intent: 'longtail',
-    rationale: 'Commercial intent query — tests product page indexing',
+    rationale: 'Commercial intent query , tests product page indexing',
   });
   if (schemaTypes.includes('SoftwareApplication') || schemaTypes.includes('WebApplication')) {
     queries.push({
       text: `${name} app features`,
       intent: 'longtail',
-      rationale: 'SoftwareApplication schema detected — product feature query',
+      rationale: 'SoftwareApplication schema detected , product feature query',
     });
   }
   if (schemaTypes.includes('Organization') || schemaTypes.includes('Corporation')) {
     queries.push({
       text: `${name} company`,
       intent: 'longtail',
-      rationale: 'Organization schema detected — entity disambiguation query',
+      rationale: 'Organization schema detected , entity disambiguation query',
     });
   }
 
@@ -711,7 +711,7 @@ function computeScores(
     ? Math.round(topEvidence.reduce((s, e) => s + e.citation_strength, 0) / topEvidence.length * 100)
     : 0;
 
-  // Composite answer presence score — weighted average
+  // Composite answer presence score , weighted average
   const answer_presence_score = Math.round(
     citation_coverage_score * 0.4 +
     entity_clarity_score * 0.3 +
@@ -738,7 +738,7 @@ export interface AnswerPresenceOpts {
  * Run the full answer presence pipeline.
  *
  * Deterministic: same (html, domain) always produces the same queries.
- * All evidence derived from actual search results — zero synthetic scores.
+ * All evidence derived from actual search results , zero synthetic scores.
  *
  * Designed to be called fire-and-forget after the main audit pipeline
  * (attach result to response as `answer_presence`).
@@ -763,7 +763,7 @@ export async function runAnswerPresenceAnalysis(
     resolvedBrand,
   ].filter(Boolean);
 
-  // STEP 3: Parallel answer testing — all queries in one Promise.all
+  // STEP 3: Parallel answer testing , all queries in one Promise.all
   // Cap concurrency at 6 to be respectful to search engines
   const CONCURRENCY = 6;
   const evidence: QueryEvidence[] = [];
@@ -776,7 +776,7 @@ export async function runAnswerPresenceAnalysis(
     evidence.push(...results);
   }
 
-  // STEP 4: Citation ledger is the evidence array itself — each entry is traceable
+  // STEP 4: Citation ledger is the evidence array itself , each entry is traceable
 
   // STEP 5+6: Authority mapping + gap detection
   const gaps = detectGaps(identity, queries, evidence);

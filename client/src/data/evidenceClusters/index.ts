@@ -47,7 +47,7 @@ export function getEvidencePagesByCluster(cluster: EvidenceCluster): EvidencePag
   });
 }
 
-/** All three pillar (core) pages — used for cross-pillar navigation. */
+/** All three pillar (core) pages , used for cross-pillar navigation. */
 export function getPillarPages(): EvidencePage[] {
   return ALL_EVIDENCE_PAGES.filter((p) => p.pillar === "core");
 }

@@ -1,11 +1,11 @@
 /**
- * StageDeepView — Contextual evidence panel for the active scan stage.
+ * StageDeepView , Contextual evidence panel for the active scan stage.
  *
  * Switches its content based on the selected stage, showing
  * the most relevant data from AnalysisResponse for that step.
  * Lives in the fl-deepview slot below the graph on desktop.
  *
- * Each sub-panel reads directly from AnalysisResponse — no derived
+ * Each sub-panel reads directly from AnalysisResponse , no derived
  * state, no AI interpretation. Evidence-bound output only.
  */
 
@@ -554,7 +554,7 @@ function ScorePanel({ result }: { result: AnalysisResponse | null }) {
         <Row
           key={g.label}
           k={g.label.toLowerCase()}
-          v={`${g.score} — ${g.grade}`}
+          v={`${g.score} , ${g.grade}`}
           status={g.grade === 'A' || g.grade === 'B' ? 'pass' : g.grade === 'C' ? 'warn' : 'fail'}
         />
       ))}

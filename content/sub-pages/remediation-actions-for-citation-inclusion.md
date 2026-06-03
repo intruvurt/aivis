@@ -23,13 +23,13 @@ The most reliable gains usually come from a combined sequence: entity consistenc
 
 ## [STEPS] How do I prioritize remediation so citation inclusion improves fastest?
 
-1. **Rank displaced clusters by commercial intent** — start where exclusion has the highest pipeline cost.
-2. **Harden entity consistency first** — align canonical naming, schema identity fields, and cross-page category language.
-3. **Improve answer extractability next** — add explicit answer blocks for high-value prompts and remove ambiguity in key sections.
-4. **Close coverage gaps by prompt family** — publish or update pages so each priority intent cluster maps to a clear, citation-eligible asset.
-5. **Reinforce external authority signals** — secure credible co-citations that support core category claims.
-6. **Execute controlled re-tests** — run fixed query sets after each remediation batch to verify inclusion deltas.
-7. **Lock in winning patterns** — standardize successful page structures and schema patterns across adjacent assets.
+1. **Rank displaced clusters by commercial intent** , start where exclusion has the highest pipeline cost.
+2. **Harden entity consistency first** , align canonical naming, schema identity fields, and cross-page category language.
+3. **Improve answer extractability next** , add explicit answer blocks for high-value prompts and remove ambiguity in key sections.
+4. **Close coverage gaps by prompt family** , publish or update pages so each priority intent cluster maps to a clear, citation-eligible asset.
+5. **Reinforce external authority signals** , secure credible co-citations that support core category claims.
+6. **Execute controlled re-tests** , run fixed query sets after each remediation batch to verify inclusion deltas.
+7. **Lock in winning patterns** , standardize successful page structures and schema patterns across adjacent assets.
 
 **Expected outcome after completing steps:** A prioritized remediation program that produces measurable citation inclusion gains with verifiable evidence by intent cluster.
 
@@ -55,13 +55,13 @@ The most reliable gains usually come from a combined sequence: entity consistenc
 
 **Internal data:**
 
-- AiVIS Cite Ledger remediation cycles that combined identity, extractability, and authority actions produced larger inclusion gains than schema-only or content-only interventions — AiVIS Cite Ledger comparative remediation analysis, Q1 2026, n=88 domains.
-- Programs that prioritized commercial-intent displacement clusters improved business-relevant inclusion faster than programs optimizing broad informational sets first — AiVIS Cite Ledger impact scoring review, April 2026, n=34 active workstreams.
+- AiVIS Cite Ledger remediation cycles that combined identity, extractability, and authority actions produced larger inclusion gains than schema-only or content-only interventions , AiVIS Cite Ledger comparative remediation analysis, Q1 2026, n=88 domains.
+- Programs that prioritized commercial-intent displacement clusters improved business-relevant inclusion faster than programs optimizing broad informational sets first , AiVIS Cite Ledger impact scoring review, April 2026, n=34 active workstreams.
 
 **External citations:**
 
-1. Retrieval-augmented generation effectiveness depends on coordinated retrieval, generation, and augmentation design, supporting multi-factor remediation over isolated fixes — arXiv · Gao, Yunfan; Xiong, Yun; et al. · December 18, 2023 (revised March 27, 2024) · https://arxiv.org/abs/2312.10997
-2. Search systems evaluate pages through combined crawling, indexing, metadata, and quality/relevance signals, supporting layered remediation sequencing — Google Search Central · Google Search Central Team · Last updated December 18, 2025 · https://developers.google.com/search/docs/fundamentals/how-search-works
+1. Retrieval-augmented generation effectiveness depends on coordinated retrieval, generation, and augmentation design, supporting multi-factor remediation over isolated fixes , arXiv · Gao, Yunfan; Xiong, Yun; et al. · December 18, 2023 (revised March 27, 2024) · https://arxiv.org/abs/2312.10997
+2. Search systems evaluate pages through combined crawling, indexing, metadata, and quality/relevance signals, supporting layered remediation sequencing , Google Search Central · Google Search Central Team · Last updated December 18, 2025 · https://developers.google.com/search/docs/fundamentals/how-search-works
 
 **Methodology note:** Inclusion improvement is measured on fixed query sets with before/after scans and action logs mapped to each remediation batch.
 

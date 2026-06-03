@@ -189,7 +189,7 @@ export default function ALOEPageLevelPage() {
     <AppPageFrame
       icon={BarChart3}
       title="Page-Level Extractability"
-      subtitle="See which pages AI can extract and cite — and what's blocking each section from being used in answers"
+      subtitle="See which pages AI can extract and cite , and what's blocking each section from being used in answers"
       maxWidthClass="max-w-5xl"
     >
       {detail ? (

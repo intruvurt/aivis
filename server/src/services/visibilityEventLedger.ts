@@ -3,14 +3,14 @@
  *
  * Immutable VisibilityEvent persistence layer for the AiVIS Cite Ledger pipeline.
  *
- * Records every LLM probe result as structured data — transforming
+ * Records every LLM probe result as structured data , transforming
  * one-time model responses into a durable retrieval behavior record.
  *
  * ARCHITECTURE RULE (AGENTS.md §1):
  *   - Every event must be traceable to a scan_id
  *   - Once written, rows are never mutated (append-only)
  *   - cited_sources and missing_sources MUST reference real retrieved
- *     evidence — never synthetic values
+ *     evidence , never synthetic values
  *
  * Each VisibilityEvent captures:
  *   - which prompt was used
@@ -48,7 +48,7 @@ export interface VisibilityEvent {
     /** 1-based rank if entity appeared in answer, null if absent */
     position_rank: number | null;
     entity_present: boolean;
-    /** raw answer text — stored for future re-analysis */
+    /** raw answer text , stored for future re-analysis */
     raw_answer?: string;
 }
 
@@ -128,7 +128,7 @@ export async function writeVisibilityEvent(event: VisibilityEvent): Promise<stri
 
 /**
  * Persist multiple VisibilityEvents in a single transaction batch.
- * Skips individual rows that fail validation — never throws.
+ * Skips individual rows that fail validation , never throws.
  */
 export async function bulkWriteVisibilityEvents(
     events: VisibilityEvent[],
@@ -156,14 +156,14 @@ async function emitCitationFailureRssEvent(
     try {
         const pool = getPool();
         const title = `Citation failure: "${entity}" absent from ${model} response`;
-        const description = `Probe prompt: "${prompt.slice(0, 200)}" — ${entity} was not cited by ${model}.`;
+        const description = `Probe prompt: "${prompt.slice(0, 200)}" , ${entity} was not cited by ${model}.`;
         await pool.query(
             `INSERT INTO rss_events (event_type, title, description, entity, scan_id)
              VALUES ('citation_failure', $1, $2, $3, $4)`,
             [title, description, entity, scan_id],
         );
     } catch {
-        // supplementary — swallow
+        // supplementary , swallow
     }
 }
 
@@ -216,7 +216,7 @@ export async function getVisibilityEventsForScan(
 }
 
 /**
- * Compute entity presence rate across all probes — proportion of prompts
+ * Compute entity presence rate across all probes , proportion of prompts
  * where the entity was cited. Used by gap detection and scoring engines.
  */
 export async function computeEntityPresenceRate(
@@ -246,7 +246,7 @@ export async function computeEntityPresenceRate(
 }
 
 /**
- * Return the top sources cited in responses about an entity — competitors
+ * Return the top sources cited in responses about an entity , competitors
  * that consistently appear when this entity is missing.
  */
 export async function getTopCitedCompetitors(

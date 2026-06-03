@@ -236,7 +236,7 @@ async function ensureForensicAlertsRealtimeReadiness(): Promise<void> {
     `)
     .catch(() => undefined);
 
-  // (Supabase Realtime publication wiring removed — forensic alerts surface via
+  // (Supabase Realtime publication wiring removed , forensic alerts surface via
   // the API + polling, not a logical-replication publication.)
 }
 

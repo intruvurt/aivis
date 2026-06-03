@@ -43,7 +43,7 @@
   <Route path="/compare/:slug" element={<CompareOtterlyPage />} />
   ```
 - **Signal**: No server-side rendering, no static HTML output per route
-- **Confidence**: 99% — code inspection is deterministic
+- **Confidence**: 99% , code inspection is deterministic
 - **Impact**: Routes only exist in JavaScript bundle, not HTML
 
 ### Cite 2: usePageMeta Client-Side Injection
@@ -59,7 +59,7 @@
   }, [metadata, citeLedger]);
   ```
 - **Signal**: Metadata is injected **inside useEffect**, which runs **after** DOM renders
-- **Confidence**: 100% — function signature confirmed
+- **Confidence**: 100% , function signature confirmed
 - **Impact**: Client-side injection happens after prerender snapshot
 
 ### Cite 3: Prerender Validator Crawls Static HTML
@@ -70,7 +70,7 @@
   - `Expected exactly 1 H1, found 0`
   - `Missing cite-ledger script block`
 - **Signal**: Validator crawls pre-JS HTML (static shell), not rendered DOM
-- **Confidence**: 95% — error patterns confirm static HTML parsing
+- **Confidence**: 95% , error patterns confirm static HTML parsing
 - **Impact**: usePageMeta hooks' work is invisible to prerender validator
 
 ### Cite 4: Homepage ≠ Child Routes
@@ -81,7 +81,7 @@
   - Homepage has `<title>` tag in HTML
   - Child routes render into `<div id="root">` only (no per-route markup)
 - **Signal**: Index.html is the shell for all routes; child routes are pure JavaScript
-- **Confidence**: 100% — SPA architecture standard
+- **Confidence**: 100% , SPA architecture standard
 - **Impact**: Static validation cannot see per-route metadata for child routes
 
 ### Cite 5: ValidationSuccess = Hardcoded Routes Only
@@ -89,7 +89,7 @@
 - **Source**: Build logs and prerender validation results
 - **Evidence**: Only `/`, `/pricing`, `/methodology` pass validation
 - **Signal**: These are the only routes with static/special-cased HTML output
-- **Confidence**: 98% — reproducible pattern across all failed builds
+- **Confidence**: 98% , reproducible pattern across all failed builds
 - **Impact**: Confirms validator works when routes have static HTML; fails when SPA-only
 
 ---

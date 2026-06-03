@@ -3,7 +3,7 @@
 - Integration Guide: Live Pipeline Visualization
 -
 - This system transforms your UI from a "final-results viewer" into a
-- "pipeline projection" — every UI element reflects an execution stage.
+- "pipeline projection" , every UI element reflects an execution stage.
 -
 - CORE PRINCIPLE:
 - Backend emits stage → Frontend projects emergence

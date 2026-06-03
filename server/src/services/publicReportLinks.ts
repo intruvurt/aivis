@@ -12,7 +12,7 @@ export type PublicReportTokenPayload = {
   exp: number;
 };
 
-/** @deprecated Expiration days are no longer used — all share links are permanent. */
+/** @deprecated Expiration days are no longer used , all share links are permanent. */
 function normalizeShareLinkExpirationDays(value: unknown): number {
   return 0;
 }
@@ -121,7 +121,7 @@ function verifyLegacyPublicReportToken(token: string): PublicReportTokenPayload 
 
   const payload = JSON.parse(base64UrlDecode(payloadPart)) as PublicReportTokenPayload;
   if (!payload?.auditId || typeof payload.auditId !== 'string') return null;
-  // Share links are now permanent — exp claim is ignored
+  // Share links are now permanent , exp claim is ignored
   return payload;
 }
 
@@ -143,7 +143,7 @@ export function verifyPublicReportToken(token: string): PublicReportTokenPayload
     const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
     const payload = JSON.parse(plaintext) as PublicReportTokenPayload;
     if (!payload?.auditId || typeof payload.auditId !== 'string') return null;
-    // Share links are now permanent — exp claim is ignored
+    // Share links are now permanent , exp claim is ignored
     return payload;
   } catch {
     return null;
@@ -170,7 +170,7 @@ export async function createOrRefreshPublicReportLink(args: {
     throw new Error('Public report signing secret is not configured');
   }
 
-  // All share links are permanent — no expiration
+  // All share links are permanent , no expiration
   const exp = Math.floor(new Date().getTime() / 1000) + 60 * 60 * 24 * 36500; // ~100 years
   const token = signPublicReportToken({ auditId: args.auditId, exp });
   const expiresAt: string | null = null;
@@ -244,7 +244,7 @@ export async function resolvePublicReportReference(reference: string): Promise<{
   if (!match?.audit_id) return null;
 
   const expiresAt = match.expires_at ? new Date(match.expires_at).toISOString() : null;
-  // Share links are now permanent — expiry checks removed
+  // Share links are now permanent , expiry checks removed
 
   await pool.query(
     `UPDATE public_report_links

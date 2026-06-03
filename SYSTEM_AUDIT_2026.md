@@ -1,8 +1,8 @@
-# AiVIS Cite Ledger Complete System Audit — January 2026
+# AiVIS Cite Ledger Complete System Audit , January 2026
 
 ## "Actually Runnable" Platform Assessment
 
-**TL;DR**: Platform has solid foundation (webhook idempotency, quota enforcement, auth) but multiple features are **aspirational only** (declared in tier gates but unimplemented). The `/api/user/refresh` 403 blocker is **not in the refresh endpoint itself** — it's likely upstream middleware or missing token in request.
+**TL;DR**: Platform has solid foundation (webhook idempotency, quota enforcement, auth) but multiple features are **aspirational only** (declared in tier gates but unimplemented). The `/api/user/refresh` 403 blocker is **not in the refresh endpoint itself** , it's likely upstream middleware or missing token in request.
 
 ---
 
@@ -20,7 +20,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 2. Verifies token with `verifyUserToken()`
 3. Loads user from DB
 4. Returns `{ success: true, token, user }` if all succeed
-5. **Never returns 403** — only success=false for missing/invalid tokens
+5. **Never returns 403** , only success=false for missing/invalid tokens
 
 ### Likely Root Causes
 
@@ -35,10 +35,10 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ### Recommendation
 
-1. **Check browser DevTools Network tab** — does request include `Authorization` header?
-2. **Check JWT token** — call `decode` on the token value; is it expired?
-3. **Check user email verification status** — query `SELECT is_verified FROM users WHERE id = ?`
-4. **If still blocked after above** — check server logs for `[/api/user/refresh]` error message
+1. **Check browser DevTools Network tab** , does request include `Authorization` header?
+2. **Check JWT token** , call `decode` on the token value; is it expired?
+3. **Check user email verification status** , query `SELECT is_verified FROM users WHERE id = ?`
+4. **If still blocked after above** , check server logs for `[/api/user/refresh]` error message
 
 ---
 
@@ -75,7 +75,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 | 2 report deliveries | maxReportDeliveries: 2  | ⚠️ PARTIAL  | Gate declared, no delivery service implementation          |
 | 25 audit history    | maxStoredAudits: 25     | ✅ YES      | Enforced in DB queries                                     |
 
-**Status**: ⚠️ **MOSTLY IMPLEMENTED** — Shareable links + report delivery need routes.
+**Status**: ⚠️ **MOSTLY IMPLEMENTED** , Shareable links + report delivery need routes.
 
 ---
 
@@ -88,15 +88,15 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 | 1 API key         | maxApiKeys: 1               | ✅ YES              | `/api/features/api-keys` create/list/revoke                                               |
 | 500 API req/month | maxApiRequestsPerMonth: 500 | ✅ YES              | MCP quota enforced at `POST /api/mcp/call` (line ~1850)                                   |
 | 1 competitor      | competitors: 1              | ✅ YES              | `/api/competitors` gate requires alignment+                                               |
-| Auto PR fixes     | hasAutoFixPR: true          | ⚠️ **ASPIRATIONAL** | **No MCP flow implemented** — scorefix owns this, not alignment                           |
-| Mention digests   | hasMentionDigests: true     | ⚠️ **ASPIRATIONAL** | **No email delivery service** — `mentionTracker.ts` collects data but no digest scheduler |
+| Auto PR fixes     | hasAutoFixPR: true          | ⚠️ **ASPIRATIONAL** | **No MCP flow implemented** , scorefix owns this, not alignment                           |
+| Mention digests   | hasMentionDigests: true     | ⚠️ **ASPIRATIONAL** | **No email delivery service** , `mentionTracker.ts` collects data but no digest scheduler |
 | Niche discovery   | hasNicheDiscovery: true     | ⚠️ **ASPIRATIONAL** | Gate declared; service stub exists but **no real discovery algorithm**                    |
 | Scheduled rescans | hasScheduledRescans: true   | ⚠️ **ASPIRATIONAL** | Service declared (`scheduledRescanService.ts`); **no cron/queue implementation**          |
 | Team workspaces   | hasTeamWorkspaces: true     | ⚠️ **ASPIRATIONAL** | Workspace concept exists; **no team member management**                                   |
 | 30-day cache      | cacheDays: 30               | ✅ YES              | Redis TTL enforced                                                                        |
 | 50 audit history  | maxStoredAudits: 50         | ✅ YES              | Enforced in DB queries                                                                    |
 
-**Status**: ⚠️ **MOSTLY ASPIRATIONAL** — Only API access, multi-page, competitor tracking are real. Auto PR, digests, niche discovery, scheduled rescans, team workspaces are declared but unimplemented.
+**Status**: ⚠️ **MOSTLY ASPIRATIONAL** , Only API access, multi-page, competitor tracking are real. Auto PR, digests, niche discovery, scheduled rescans, team workspaces are declared but unimplemented.
 
 ---
 
@@ -117,7 +117,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 | 1000 audit history   | maxStoredAudits: 1000        | ✅ YES              | Enforced in DB queries                                                                         |
 | 10 API keys          | maxApiKeys: 10               | ✅ YES              | `/api/features/api-keys` allows 10 per tier                                                    |
 
-**Status**: ⚠️ **MOSTLY ASPIRATIONAL** — Only core quotas + competitors + multi-page are real. Triple-check declared but untested. Alerts, automation, white-label, batch all need implementation.
+**Status**: ⚠️ **MOSTLY ASPIRATIONAL** , Only core quotas + competitors + multi-page are real. Triple-check declared but untested. Alerts, automation, white-label, batch all need implementation.
 
 ---
 
@@ -134,7 +134,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 | Custom domain       | hasCustomDomain: true         | ⚠️ **ASPIRATIONAL** | **No reverse proxy or subdomain logic**         |
 | Org branding        | hasOrgBranding: true          | ⚠️ **ASPIRATIONAL** | **No branding service**                         |
 
-**Status**: ❌ **MOSTLY ASPIRATIONAL** — Only quotas are real. Agency dashboard, team management, custom domains, org branding all unimplemented.
+**Status**: ❌ **MOSTLY ASPIRATIONAL** , Only quotas are real. Agency dashboard, team management, custom domains, org branding all unimplemented.
 
 ---
 
@@ -149,7 +149,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 | Ledger watch mode        | hasLedgerWatchMode: true        | ⚠️ **ASPIRATIONAL** | **No 6-hour loop** for continuous monitoring                                                             |
 | Evidence delta tracking  | hasEvidenceDeltaTracking: true  | ⚠️ **ASPIRATIONAL** | **No delta computation** between repair cycles                                                           |
 
-**Status**: ⚠️ **PARTIAL** — MCP server skeleton exists, but no actual GitHub PR submission, batch looping, or continuous monitoring.
+**Status**: ⚠️ **PARTIAL** , MCP server skeleton exists, but no actual GitHub PR submission, batch looping, or continuous monitoring.
 
 ---
 
@@ -199,7 +199,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 ### Client-Side Quotas (NOT AUTHORITATIVE) ⚠️
 
 - JavaScript tracks usage in state
-- **Server is source of truth** — client UI can be wrong
+- **Server is source of truth** , client UI can be wrong
 - Client should call `GET /api/user/refresh` before rendering usage to sync
 
 ---
@@ -208,12 +208,12 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ### Honest Assessment
 
-**Observer** — ✅ Fully aligned with tier
+**Observer** , ✅ Fully aligned with tier
 
 - 3 scans, ledger, basic export
 - Everything promised works
 
-**Starter** — ⚠️ Partially aligned
+**Starter** , ⚠️ Partially aligned
 
 - **Move out of Starter** (too high):
   - Shareable links → Observer (just auth URL + JSON export)
@@ -224,7 +224,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
   - HTML export
   - 8 pages per scan
 
-**Alignment** — ❌ Over-promised
+**Alignment** , ❌ Over-promised
 
 - **Move to Signal+** (too complex for $49):
   - Auto PR fixes (scorefix only; remove from Alignment)
@@ -239,7 +239,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
   - Competitor comparison
   - Basic alert settings (without Slack/Discord)
 
-**Signal** — ⚠️ Mix of real + aspirational
+**Signal** , ⚠️ Mix of real + aspirational
 
 - **Real features** ✅
   - 200 scans/month
@@ -253,7 +253,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
   - Alert integrations (remove until Slack/Discord is built)
   - Batch remediation (scorefix-only; remove from Signal)
 
-**Agency** — ⚠️ Mostly aspirational
+**Agency** , ⚠️ Mostly aspirational
 
 - **Actual use case**: Teams with unlimited quota + white-label needs
 - **Remove**:
@@ -263,7 +263,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
   - Team members (no invite system)
 - **What Agency should actually be**: "Observer/Starter unlimiteds + white-label when that's ready"
 
-**ScoreFix** — ⚠️ Partially implemented
+**ScoreFix** , ⚠️ Partially implemented
 
 - MCP tools exist but **no GitHub PR submission**
 - **Recommendation**: Move to Alignment as "PR generation" (with caveat that GitHub integration will be added in Jan 2026)
@@ -293,25 +293,25 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ### Path to "Actually Runnable Production"
 
-**Phase 1 (Immediate)** — Fix tier promises:
+**Phase 1 (Immediate)** , Fix tier promises:
 
 - [ ] Demote aspirational features (auto PR, digests, niche discovery, team workspaces, white-label)
 - [ ] Market Observer + Starter only (until Alignment features are real)
 - [ ] Document that ScoreFix is "MCP tools ready; GitHub PR submission Q1 2026"
 
-**Phase 2 (1-2 weeks)** — Ship high-impact:
+**Phase 2 (1-2 weeks)** , Ship high-impact:
 
 - [ ] Scheduled rescans (BullMQ + date-based queue)
 - [ ] Mention digests (BullMQ + email scheduler)
 - [ ] Triple-check testing (end-to-end test with 3 models)
 
-**Phase 3 (Q1 2026)** — Ship credibility features:
+**Phase 3 (Q1 2026)** , Ship credibility features:
 
 - [ ] GitHub PR submission (ScoreFix)
 - [ ] Team invites + workspace roles
 - [ ] Niche discovery algorithm
 
-**Phase 4 (Q2 2026)** — Ship premium features:
+**Phase 4 (Q2 2026)** , Ship premium features:
 
 - [ ] White-label (CSS injection + custom domain)
 - [ ] Zapier bridge
@@ -465,8 +465,8 @@ scorefix ($299)  [one-time, credits-based]
 
 **To be "actually runnable for real"**, either:
 
-1. **Option A**: Ship aspirational features (4-8 weeks) — scheduled rescans, digests, PR submission, team workspaces
-2. **Option B**: Demote tiers to honest features only (1 week) — remove aspirational features from Alignment/Signal, market as Observer+Starter only until Q1 ships
+1. **Option A**: Ship aspirational features (4-8 weeks) , scheduled rescans, digests, PR submission, team workspaces
+2. **Option B**: Demote tiers to honest features only (1 week) , remove aspirational features from Alignment/Signal, market as Observer+Starter only until Q1 ships
 
 **User's quote**: "What should be honestly gated and what should be changed to a different tier immediately?"
 

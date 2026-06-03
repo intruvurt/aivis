@@ -283,7 +283,7 @@ router.get('/status', async (req: Request, res: Response) => {
       ).catch(() => ({ rows: [{ total_audits: 0, total_pages: 0 }] }))
       : Promise.resolve({ rows: [{ total_audits: 0, total_pages: 0 }] });
 
-    // Brand/org profile completeness — drives onboarding guidance + white-label personalization
+    // Brand/org profile completeness , drives onboarding guidance + white-label personalization
     const brandingPromise = dbConfigured
       ? getBranding(req.user!.id, req.workspace!.id).catch(() => null)
       : Promise.resolve(null);

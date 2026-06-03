@@ -250,7 +250,7 @@ function loadBlogContentMap() {
 function loadKeywordPageMap() {
   const map = new Map();
   const duplicates = new Set();
-  // Each entry: { file, routeCluster } — routeCluster is the URL prefix
+  // Each entry: { file, routeCluster } , routeCluster is the URL prefix
   const clusterFiles = [
     { file: 'platforms', routeCluster: 'platforms' },
     { file: 'problems', routeCluster: 'problems' },
@@ -368,10 +368,10 @@ const prerenderFooterLinksHtml = publicFooterLinkConfig.prerenderLinks
   )
   .join('\n\t\t');
 
-// ── Prerendered footer for all pages — satisfies Google OAuth branding requirements ──
+// ── Prerendered footer for all pages , satisfies Google OAuth branding requirements ──
 const PRERENDER_FOOTER = `<footer style="max-width:840px;margin:32px auto 0;padding:24px 20px;border-top:1px solid rgba(0,0,0,0.10);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6b7280;font-size:13px;line-height:1.6;">
-	<p style="margin:0 0 8px;font-weight:600;color:#111827;">AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed by CITE LEDGER</p>
-	<p style="margin:0 0 12px;">AiVIS Cite Ledger is an AI visibility and citation readiness platform that audits how AI answer engines — ChatGPT, Perplexity, Google AI Overviews, and Claude — read, interpret, and cite your website. Every finding is tied to verifiable on-page evidence through BRAG (Based-Retrieval-Auditable-Grading) evidence identifiers.</p>
+	<p style="margin:0 0 8px;font-weight:600;color:#111827;">AiVIS Cite Ledger , AI Visibility Audit | Evidence-Backed by CITE LEDGER</p>
+	<p style="margin:0 0 12px;">AiVIS Cite Ledger is an AI visibility and citation readiness platform that audits how AI answer engines , ChatGPT, Perplexity, Google AI Overviews, and Claude , read, interpret, and cite your website. Every finding is tied to verifiable on-page evidence through BRAG (Based-Retrieval-Auditable-Grading) evidence identifiers.</p>
 	<nav style="margin:0 0 12px;" aria-label="Footer links">
 		${prerenderFooterLinksHtml}
 		<a href="mailto:support@aivis.biz" style="color:#1d4ed8;">Contact</a>
@@ -426,10 +426,10 @@ const HOME_EXTRA_HEAD = `
 const routes = [
   {
     path: '/',
-    title: 'AiVIS Cite Ledger | AI Visibility Audit — Evidence-Linked Scores',
+    title: 'AiVIS Cite Ledger | AI Visibility Audit , Evidence-Linked Scores',
     description:
       'AiVIS Cite Ledger analyzes whether AI systems like ChatGPT, Perplexity AI, Google AI Overviews, and Claude can correctly read, interpret, and cite your website. Every result is tied to real on-page evidence, not assumptions.',
-    ogTitle: 'AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed by CITE LEDGER',
+    ogTitle: 'AiVIS Cite Ledger , AI Visibility Audit | Evidence-Backed by CITE LEDGER',
     ogDescription:
       'AiVIS Cite Ledger analyzes whether AI systems like ChatGPT, Perplexity AI, Google AI Overviews, and Claude can correctly read, interpret, and cite your website. Evidence-backed findings and prioritized fixes.',
     extraHead: HOME_EXTRA_HEAD,
@@ -475,17 +475,17 @@ const routes = [
     title: 'AiVIS Cite Ledger Methodology | CITE LEDGER & BRAG Evidence Protocol',
     description:
       'How AiVIS Cite Ledger audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data.',
-    ogTitle: 'AiVIS Cite Ledger Methodology — CITE LEDGER & BRAG Evidence Protocol',
+    ogTitle: 'AiVIS Cite Ledger Methodology , CITE LEDGER & BRAG Evidence Protocol',
     ogDescription:
       'CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ.',
     ogType: 'article',
   },
   {
     path: '/white-paper',
-    title: 'AI Citation Readiness & CITE LEDGER Framework — White Paper | AiVIS Cite Ledger',
+    title: 'AI Citation Readiness & CITE LEDGER Framework , White Paper | AiVIS Cite Ledger',
     description:
       'The CITE LEDGER white paper: seven-dimension scoring model, BRAG evidence protocol, and infrastructure for verifiable citation-ready web content. Version 1.0, May 2026.',
-    ogTitle: 'AI Citation Readiness White Paper — CITE LEDGER Framework',
+    ogTitle: 'AI Citation Readiness White Paper , CITE LEDGER Framework',
     ogDescription:
       'Defines the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure. Bridges traditional SEO and retrieval-augmented generation requirements.',
     ogType: 'article',
@@ -927,7 +927,7 @@ const routes = [
     description:
       'Public license verification page for validating AI Visibility license keys and status.',
   },
-  /* Removed: duplicate /privacy and /terms entries — originals above (lines ~542, ~547) */
+  /* Removed: duplicate /privacy and /terms entries , originals above (lines ~542, ~547) */
   {
     path: '/changelog',
     title: 'Changelog | AI Visibility Platform',
@@ -1038,16 +1038,16 @@ const routes = [
   },
   {
     path: '/blogs/ai-visibility-starter-tier-evidence-backed-ai-audits-from-15',
-    title: 'AI Visibility Starter Tier — Evidence-Backed AI Audits from $15 | AI Visibility Blogs',
+    title: 'AI Visibility Starter Tier , Evidence-Backed AI Audits from $15 | AI Visibility Blogs',
     description:
-      'Introducing the AI Visibility Starter tier: 15 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links — all for $15/month.',
+      'Introducing the AI Visibility Starter tier: 15 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links , all for $15/month.',
     ogType: 'article',
   },
   {
     path: '/blogs/why-every-ai-visibility-audit-needs-an-evidence-trail',
     title: 'Why Every AI Visibility Audit Needs an Evidence Trail | AI Visibility Blogs',
     description:
-      'AI audits without evidence are opinions. The BRAG evidence framework links every recommendation to structural proof — here is why that matters and how it works.',
+      'AI audits without evidence are opinions. The BRAG evidence framework links every recommendation to structural proof , here is why that matters and how it works.',
     ogType: 'article',
   },
   {
@@ -1055,7 +1055,7 @@ const routes = [
     title:
       'Choosing the Right AI Visibility Plan: Observer vs Starter vs Alignment | AI Visibility Blogs',
     description:
-      'A practical comparison of AI Visibility tiers — what each plan includes, who it is for, and how to decide which level of AI visibility auditing you need.',
+      'A practical comparison of AI Visibility tiers , what each plan includes, who it is for, and how to decide which level of AI visibility auditing you need.',
     ogType: 'article',
   },
   {
@@ -1389,19 +1389,19 @@ const routes = [
   // Problems Extended cluster (query-first, question-oriented pages)
   {
     path: '/problems/why-ai-doesnt-cite-my-website',
-    title: "Why AI Doesn't Cite My SaaS and webApp — Diagnosis | AiVIS Cite Ledger",
+    title: "Why AI Doesn't Cite My SaaS and webApp , Diagnosis | AiVIS Cite Ledger",
     description:
       'AI answer engines skip your SaaS and webApp because they cannot extract (SPA-JS heavy site - bad for AI scrapinmg, ), trust, or attribute your content. Diagnose exactly why with an evidence-backed audit.',
   },
   {
     path: '/problems/how-to-fix-ai-search-visibility',
-    title: 'How to Fix AI Search Visibility — Step-by-Step | AiVIS Cite Ledger',
+    title: 'How to Fix AI Search Visibility , Step-by-Step | AiVIS Cite Ledger',
     description:
       'Your site is invisible to AI answer engines. Follow this step-by-step diagnostic to identify extraction failures and fix them with evidence.',
   },
   {
     path: '/problems/why-chatgpt-ignores-my-site',
-    title: 'Why ChatGPT Ignores My Site — Root Causes | AiVIS Cite Ledger',
+    title: 'Why ChatGPT Ignores My Site , Root Causes | AiVIS Cite Ledger',
     description:
       'ChatGPT does not cite your site even though you rank well in Google. Here is why, and what structural changes fix it.',
   },
@@ -1413,7 +1413,7 @@ const routes = [
   },
   {
     path: '/problems/how-to-get-cited-by-ai-models',
-    title: 'How to Get Cited by AI Models — Evidence-Based Guide | AiVIS Cite Ledger',
+    title: 'How to Get Cited by AI Models , Evidence-Based Guide | AiVIS Cite Ledger',
     description:
       'AI citation is not luck. It requires crawl access, extractable structure, and attributable claims. Here is exactly how to earn it.',
   },
@@ -1463,7 +1463,7 @@ const routes = [
     path: '/problems/how-to-optimize-for-ai-answer-engines',
     title: 'How to Optimize for AI Answer Engines | AiVIS Cite Ledger',
     description:
-      'AI answer engines do not rank pages — they extract fragments. Optimization means making your content structurally extractable.',
+      'AI answer engines do not rank pages , they extract fragments. Optimization means making your content structurally extractable.',
   },
   {
     path: '/problems/why-structured-data-matters-for-ai-citations',
@@ -1510,19 +1510,19 @@ const routes = [
   // Problems Raw cluster (frustrated-searcher query-bank pages)
   {
     path: '/problems/site-not-showing-in-chatgpt',
-    title: 'My Site Is Not Showing in ChatGPT — Why & Fix | AiVIS Cite Ledger',
+    title: 'My Site Is Not Showing in ChatGPT , Why & Fix | AiVIS Cite Ledger',
     description:
       'If your site is not appearing in ChatGPT answers, crawl access, rendering, or entity signals are blocking extraction. Diagnose with an evidence-backed audit.',
   },
   {
     path: '/problems/chatgpt-not-mentioning-my-website',
-    title: 'ChatGPT Not Mentioning My Website — Root Causes | AiVIS Cite Ledger',
+    title: 'ChatGPT Not Mentioning My Website , Root Causes | AiVIS Cite Ledger',
     description:
       'ChatGPT skips sites with weak entity signals, blocked crawlers, or thin content. Find out exactly why with a BRAG evidence audit.',
   },
   {
     path: '/problems/ai-ignores-my-website-content',
-    title: 'AI Ignores My Website Content — Diagnosis Guide | AiVIS Cite Ledger',
+    title: 'AI Ignores My Website Content , Diagnosis Guide | AiVIS Cite Ledger',
     description:
       'When AI models ignore your content, extraction barriers are present. Identify JavaScript rendering blocks, missing schema, and crawler denials.',
   },
@@ -1540,7 +1540,7 @@ const routes = [
   },
   {
     path: '/problems/chatgpt-gets-my-site-wrong',
-    title: 'ChatGPT Gets My Site Wrong — Fix AI Misrepresentation | AiVIS Cite Ledger',
+    title: 'ChatGPT Gets My Site Wrong , Fix AI Misrepresentation | AiVIS Cite Ledger',
     description:
       'Inaccurate AI summaries stem from weak entity signals and stale training data. Correct them with authoritative structured data at the source.',
   },
@@ -1552,7 +1552,7 @@ const routes = [
   },
   {
     path: '/problems/ai-not-picking-up-my-pages',
-    title: 'AI Not Picking Up My Pages — Extraction Failures | AiVIS Cite Ledger',
+    title: 'AI Not Picking Up My Pages , Extraction Failures | AiVIS Cite Ledger',
     description:
       'Pages that AI models do not pick up are failing at crawl access, rendering, or schema. Identify the failure layer with an evidence audit.',
   },
@@ -1582,7 +1582,7 @@ const routes = [
   },
   {
     path: '/problems/how-ai-models-read-websites',
-    title: 'How AI Models Read Websites — Technical Breakdown | AiVIS Cite Ledger',
+    title: 'How AI Models Read Websites , Technical Breakdown | AiVIS Cite Ledger',
     description:
       'AI models read raw HTML, not rendered browser pages. Understand the full five-step extraction pipeline and what blocks each stage.',
   },
@@ -1612,7 +1612,7 @@ const routes = [
   },
   {
     path: '/problems/seo-vs-ai-search-difference',
-    title: 'SEO vs AI Search — What Is Actually Different | AiVIS Cite Ledger',
+    title: 'SEO vs AI Search , What Is Actually Different | AiVIS Cite Ledger',
     description:
       'SEO and AI search optimization are not the same discipline. Understand the structural differences and which signals matter for each.',
   },
@@ -2036,21 +2036,21 @@ const routes = [
   // ── Taxonomy: About layer ──────────────────────────────────────────────
   {
     path: '/about-aivis',
-    title: 'About AiVIS Cite Ledger — Canonical Entity Definition | AiVIS Cite Ledger',
+    title: 'About AiVIS Cite Ledger , Canonical Entity Definition | AiVIS Cite Ledger',
     description:
       'AiVIS Cite Ledger is an evidence-backed AI visibility auditing system. It evaluates whether AI answer engines can read, extract, and correctly cite web content using the Cite Ledger, BRAG evidence trails, and deterministic SSFR rules.',
     ogType: 'article',
   },
   {
     path: '/what-is-aivis',
-    title: 'What Is AiVIS Cite Ledger — AI Visibility Auditing Explained | AiVIS Cite Ledger',
+    title: 'What Is AiVIS Cite Ledger , AI Visibility Auditing Explained | AiVIS Cite Ledger',
     description:
       'AiVIS Cite Ledger audits whether AI answer engines like ChatGPT, Perplexity, Claude, and Gemini can correctly read, extract, and cite your web content. Scores are grounded in the Cite Ledger evidence chain.',
   },
   {
     path: '/why-aivis-exists',
     title:
-      'Why AiVIS Cite Ledger Exists — The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
+      'Why AiVIS Cite Ledger Exists , The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
     description:
       'AI answer engines hallucinate citations, merge distinct entities, and assign scores without traceable evidence. AiVIS Cite Ledger exists to make AI visibility measurable, reproducible, and auditable.',
   },
@@ -2058,7 +2058,7 @@ const routes = [
   // ── Taxonomy: Methodology layer ────────────────────────────────────────
   {
     path: '/methodology/cite-ledger',
-    title: 'Cite Ledger — How AiVIS Cite Ledger Records Evidence | AiVIS Cite Ledger',
+    title: 'Cite Ledger , How AiVIS Cite Ledger Records Evidence | AiVIS Cite Ledger',
     description:
       'CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that tracks how AI models interpret, reference, and cite web content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude.',
     ogType: 'article',
@@ -2066,26 +2066,26 @@ const routes = [
   {
     path: '/what-is-cite-ledger',
     title:
-      'What Is CITE LEDGER — Structured Attribution System by AiVIS Cite Ledger | AiVIS Cite Ledger',
+      'What Is CITE LEDGER , Structured Attribution System by AiVIS Cite Ledger | AiVIS Cite Ledger',
     description:
       'CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that tracks how AI models interpret, reference, and cite web content across answer engines like ChatGPT, Perplexity, Google AI Overviews, and Claude.',
     ogType: 'article',
   },
   {
     path: '/methodology/triple-check-protocol',
-    title: 'Triple-Check Protocol — Multi-Model AI Verification | AiVIS Cite Ledger',
+    title: 'Triple-Check Protocol , Multi-Model AI Verification | AiVIS Cite Ledger',
     description:
       'The Triple-Check Protocol runs three independent AI models in sequence: deep analysis, peer critique with bounded score adjustment, and a validation gate that confirms or overrides the final score.',
   },
   {
     path: '/methodology/brag-evidence-trails',
-    title: 'BRAG Evidence Trails — Verifiable Finding Identity | AiVIS Cite Ledger',
+    title: 'BRAG Evidence Trails , Verifiable Finding Identity | AiVIS Cite Ledger',
     description:
       'Every AiVIS Cite Ledger finding receives a BRAG ID generated deterministically from its source and content hash. The BRAG trail links the finding to its evidence, the Cite Ledger entry, and the pipeline stage that produced it.',
   },
   {
     path: '/methodology/entity-resolution-model',
-    title: 'Entity Resolution Model — Stable AI Identity | AiVIS Cite Ledger',
+    title: 'Entity Resolution Model , Stable AI Identity | AiVIS Cite Ledger',
     description:
       'The AiVIS Cite Ledger Entity Resolution Model enforces canonical name lock, domain binding, definition anchoring, and negative boundary rules so AI systems resolve AiVIS Cite Ledger as a distinct, non-mergeable entity.',
   },
@@ -2093,25 +2093,25 @@ const routes = [
   // ── Taxonomy: Evidence layer ───────────────────────────────────────────
   {
     path: '/evidence/ledger-index',
-    title: 'Evidence Ledger Index — Entry Type Catalogue | AiVIS Cite Ledger',
+    title: 'Evidence Ledger Index , Entry Type Catalogue | AiVIS Cite Ledger',
     description:
       'Browse the six Cite Ledger entry types by pipeline stage: scrape observations, evidence extractions, rule evaluations, AI analysis findings, BRAG gate decisions, and finalization records.',
   },
   {
     path: '/evidence/citation-reports',
-    title: 'Citation Reports — Grouped Evidence Outputs | AiVIS Cite Ledger',
+    title: 'Citation Reports , Grouped Evidence Outputs | AiVIS Cite Ledger',
     description:
       'Citation reports group Cite Ledger evidence by outcome: correctly cited content, missing citations, and entity merge detections. Each report traces back through BRAG trails to the originating finding.',
   },
   {
     path: '/evidence/drift-analysis',
-    title: 'Drift Analysis — Attribution Stability Over Time | AiVIS Cite Ledger',
+    title: 'Drift Analysis , Attribution Stability Over Time | AiVIS Cite Ledger',
     description:
       'Drift analysis measures four types of attribution instability: citation decay, entity substitution, evidence structural drift, and score regression. Each metric is computed from sequential Cite Ledger snapshots.',
   },
   {
     path: '/evidence/query-results-log',
-    title: 'Query Results Log — Raw SERP and AI Traces | AiVIS Cite Ledger',
+    title: 'Query Results Log , Raw SERP and AI Traces | AiVIS Cite Ledger',
     description:
       'The Query Results Log stores raw SERP snapshots and AI answer traces with no interpretation layer. Each entry records query, engine, raw response, rank position, cited URL, entity match, and Cite Ledger reference.',
   },
@@ -2232,7 +2232,7 @@ const NOINDEX_EXACT_PATHS = new Set([
 const NOINDEX_VARIANT_PREFIXES = ['/blogs/'];
 const GENERATED_ROUTE_FLOOR = 100;
 
-// SPA routes that render client-side only — skip schema validation but still prerender shell
+// SPA routes that render client-side only , skip schema validation but still prerender shell
 const SPA_ONLY_PATTERNS = [
   // Content routes (blog, docs, guides) - including index routes
   '/blog',
@@ -2407,7 +2407,7 @@ function shouldNoindexPath(pathname) {
 }
 
 function isCitableRoute(pathname) {
-  // SPA routes render client-side only — skip schema validation
+  // SPA routes render client-side only , skip schema validation
   if (isSpaRoute(pathname)) return false;
 
   const normalizedPath = normalizeRoutePath(pathname);
@@ -2566,7 +2566,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
       'https://relaxstart.com/startup/ai-visibility-intelligence-platform',
     ],
     areaServed: 'Worldwide',
-    slogan: 'BRAG Evidence-Linked Scores — Get Cited Fixes',
+    slogan: 'BRAG Evidence-Linked Scores , Get Cited Fixes',
   };
 
   const websiteSchema = {
@@ -2872,7 +2872,7 @@ function buildCiteLedgerBlock(canonicalUrl, pageTitle) {
 
 const routeSpecificEnrichment = {
   '/': {
-    tldr: 'AiVIS Cite Ledger is the CITE LEDGER for AI answers. It audits how AI answer engines — ChatGPT, Perplexity, Claude, and Google AI — read, trust, and cite your website. Enter any URL to get a 0–100 score with BRAG evidence-linked findings, category grades, and prioritized fixes.',
+    tldr: 'AiVIS Cite Ledger is the CITE LEDGER for AI answers. It audits how AI answer engines , ChatGPT, Perplexity, Claude, and Google AI , read, trust, and cite your website. Enter any URL to get a 0–100 score with BRAG evidence-linked findings, category grades, and prioritized fixes.',
     sections: [
       {
         heading: 'What is CITE LEDGER',
@@ -3431,7 +3431,7 @@ const routeSpecificEnrichment = {
         ],
         listItems: [
           'GDPR data subject rights: export, correction, and deletion requests honored within 30 days.',
-          'No client-provided API keys accepted on the analysis endpoint — credentials stay server-side.',
+          'No client-provided API keys accepted on the analysis endpoint , credentials stay server-side.',
           'URL validation blocks private and localhost targets in production to prevent SSRF.',
           'All user inputs pass through DOMPurify and Zod schemas before persistence.',
         ],
@@ -3600,7 +3600,7 @@ const routeSpecificEnrichment = {
           {
             question: 'What is the AiVIS Cite Ledger workflow loop?',
             answer:
-              'Baseline audit, evidence-based remediation via Score Fix, re-audit validation, and ongoing competitor tracking — a continuous AI visibility operations cycle.',
+              'Baseline audit, evidence-based remediation via Score Fix, re-audit validation, and ongoing competitor tracking , a continuous AI visibility operations cycle.',
           },
         ])
       );
@@ -4124,7 +4124,7 @@ function prerenderHtml(route) {
     `<script type="application/ld+json">\n      {\n        "@context": "https://schema.org",\n        "@type": "WebPage",\n        "@id": "${canonicalUrl}#webpage",\n        "name": "${escapeJson(route.title)}",\n        "url": "${canonicalUrl}",\n        "description": "${escapeJson(normalizedDescription)}",\n        "isPartOf": { "@id": "https://aivis.biz/#website" },\n        "about": { "@id": "https://aivis.biz/#software-application" },\n        "publisher": { "@id": "https://aivis.biz/#organization" },\n        "inLanguage": "en-US",\n        "dateModified": "${BUILD_DATE}",\n        "primaryImageOfPage": {\n          "@type": "ImageObject",\n          "url": "https://aivis.biz/og-image2.png"\n        }\n      }\n    </script>`
   );
 
-  // Always strip the base FAQPage — it's homepage-specific content baked into
+  // Always strip the base FAQPage , it's homepage-specific content baked into
   // baseHtml. Every route that needs its own FAQPage injects it via buildExtraHead.
   // Without this, inner pages that add a route-specific FAQPage end up with two
   // blocks (base + route-specific), which Google rejects as "Duplicate field FAQPage".
@@ -4681,10 +4681,10 @@ console.log(
 // faster when sitemaps are grouped by content type.
 //
 // Sub-sitemaps generated here:
-//   sitemap-core.xml      — landing, docs, tools, methodology, misc public pages
-//   sitemap-blogs.xml     — all /blogs/* routes, /white-paper
-//   sitemap-queries.xml  — /compare /platforms /problems /signals /industries
-//   sitemap-entities.xml  — dynamic DB-backed entities (served by the server)
+//   sitemap-core.xml      , landing, docs, tools, methodology, misc public pages
+//   sitemap-blogs.xml     , all /blogs/* routes, /white-paper
+//   sitemap-queries.xml  , /compare /platforms /problems /signals /industries
+//   sitemap-entities.xml  , dynamic DB-backed entities (served by the server)
 //
 // The index sits at /sitemap-index.xml and is the canonical discovery point
 // for both search bots and AI crawlers (Sitemap: line in robots.txt).
@@ -4816,9 +4816,9 @@ for (const p of publicRoutes) {
 }
 
 const robotsLines = [
-  '# AiVIS Cite Ledger — AI Visibility Audit | Evidence-Backed Findings',
+  '# AiVIS Cite Ledger , AI Visibility Audit | Evidence-Backed Findings',
   '# https://aivis.biz',
-  `# Auto-generated ${today} — ${publicRoutes.length} public routes`,
+  `# Auto-generated ${today} , ${publicRoutes.length} public routes`,
   '',
   'User-agent: *',
   'Allow: /',
@@ -4866,7 +4866,7 @@ const robotsLines = [
   '# Sub-sitemaps (for large-scale URL discovery):',
   'Sitemap: https://aivis.biz/sitemap-index.xml',
   '',
-  '# AI crawlers — allow full access',
+  '# AI crawlers , allow full access',
   'User-agent: GPTBot',
   'Allow: /',
   '',

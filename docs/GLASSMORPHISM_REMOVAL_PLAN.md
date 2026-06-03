@@ -1,4 +1,4 @@
-# UI/UX Overhaul — Glassmorphism Removal & Implementation Schedule
+# UI/UX Overhaul , Glassmorphism Removal & Implementation Schedule
 
 ## Status: CRITICAL CLEANUP PHASE
 
@@ -115,7 +115,7 @@
 ## Build & Verification Checklist
 
 After each phase:
-- [ ] Run `npm.cmd run build` (client) — must complete with zero errors
+- [ ] Run `npm.cmd run build` (client) , must complete with zero errors
 - [ ] Verify no console errors in browser dev tools
 - [ ] Test on mobile (iOS Safari, Chrome)
 - [ ] Verify contrast ratio ≥ 4.5:1 (WCAG AA) on all text

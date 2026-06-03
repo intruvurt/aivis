@@ -1,9 +1,9 @@
 /**
- * Real-time Analysis Service — NO-OP shim (Supabase Realtime removed).
+ * Real-time Analysis Service , NO-OP shim (Supabase Realtime removed).
  *
  * Live pipeline/audit progress is delivered through the server-sent-events
  * timeline stream (useCiteLedgerStream / AnalyzePage's openTimelineStream) and
- * the queue progress SSE — not Supabase Realtime. This module keeps its public
+ * the queue progress SSE , not Supabase Realtime. This module keeps its public
  * types and the `realtimeAnalysis.subscribeToRun(...)` contract so existing
  * hooks compile and run, but it no longer opens any Supabase channel.
  */

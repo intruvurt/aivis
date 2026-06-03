@@ -63,7 +63,7 @@ export interface CitationEvolutionResult {
     missing_citations: string[];
     /** Actions to remediate missing citations */
     action_plan: ActionNode[];
-    /** Compliance marker — output is VALID only if this is true */
+    /** Compliance marker , output is VALID only if this is true */
     is_compliant: boolean;
     generated_at: string;
     /** Scan request ID for traceability */
@@ -130,7 +130,7 @@ function extractMissingCitations(gaps: VisibilityGap[]): string[] {
     const citations = new Set<string>();
     for (const gap of gaps) {
         for (const platform of gap.missing_platforms) {
-            citations.add(`${platform}: "${gap.entity}" — citation absent`);
+            citations.add(`${platform}: "${gap.entity}" , citation absent`);
         }
         for (const query of gap.missing_query_patterns.slice(0, 2)) {
             citations.add(`query: "${query}" → entity not surfaced`);
@@ -150,7 +150,7 @@ function extractExistingCitations(analysis: IntelligenceAnalysisResponse): strin
         const sections = citationData.citable_sections as Array<Record<string, unknown>>;
         for (const s of sections) {
             if (s.section_heading) {
-                citations.push(`section: "${s.section_heading}" — confidence ${((s.confidence as number ?? 0.5) * 100).toFixed(0)}%`);
+                citations.push(`section: "${s.section_heading}" , confidence ${((s.confidence as number ?? 0.5) * 100).toFixed(0)}%`);
             }
         }
     }
@@ -169,7 +169,7 @@ function extractExistingCitations(analysis: IntelligenceAnalysisResponse): strin
     if (entityData?.primary_entity) {
         const entity = entityData.primary_entity as Record<string, unknown>;
         if (entity.canonical_name) {
-            citations.push(`entity: "${entity.canonical_name}" recognized — confidence ${((entity.confidence as number ?? 0.8) * 100).toFixed(0)}%`);
+            citations.push(`entity: "${entity.canonical_name}" recognized , confidence ${((entity.confidence as number ?? 0.8) * 100).toFixed(0)}%`);
         }
     }
 
@@ -211,7 +211,7 @@ export function runCitationEvolutionEngine(
     if (gapResult.gaps.length > 0) {
         actionGraph = compileActionGraph(gapResult, baseScore);
     } else {
-        // No gaps = healthy entity — build empty action graph
+        // No gaps = healthy entity , build empty action graph
         actionGraph = {
             entity: gapResult.entity,
             domain: gapResult.domain,
@@ -224,7 +224,7 @@ export function runCitationEvolutionEngine(
         };
     }
 
-    // Stage 3: Visibility plan — map each action to a visibility term
+    // Stage 3: Visibility plan , map each action to a visibility term
     const visibilityPlan: CitationEvolutionPlanItem[] = actionGraph.actions.map((action) => ({
         action,
         visibility_term: mapActionToVisibilityTerm(action),
@@ -266,7 +266,7 @@ export function runCitationEvolutionEngine(
     };
 
     // Stage 6: Enforce citation integrity contract
-    // This is the structural enforcement layer — throws if output is non-compliant
+    // This is the structural enforcement layer , throws if output is non-compliant
     enforceCitationIntegrity(result);
 
     // Mark compliant only after passing the check

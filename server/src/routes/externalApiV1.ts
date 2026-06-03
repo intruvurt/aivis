@@ -218,7 +218,7 @@ async function enforceMonthlyQuota(req: Request, res: Response, next: NextFuncti
     res.setHeader('X-RateLimit-Quota-Remaining', String(Math.max(0, quota - used)));
     next();
   } catch (err) {
-    console.error('[API Quota] Failed to check quota — failing closed:', err);
+    console.error('[API Quota] Failed to check quota , failing closed:', err);
     return res.status(503).json({
       error: 'Service temporarily unavailable',
       code: 'QUOTA_CHECK_FAILED',

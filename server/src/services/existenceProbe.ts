@@ -2,13 +2,13 @@
  * existenceProbe.ts
  * ─────────────────────────────────────────────────────────────────────────────
  * Core Step 3 engine. Takes a single query + entity context and tests whether
- * the brand appears when it should — across web search and AI answer systems.
+ * the brand appears when it should , across web search and AI answer systems.
  *
  * Mental model: we are NOT searching for the brand.
  * We are asking: "Does this entity appear in the answer to a query where it
  * should legitimately be present?" and collecting evidence.
  *
- * Each probe run returns a ProbeResult — a single atomic evidence record that
+ * Each probe run returns a ProbeResult , a single atomic evidence record that
  * can be fed directly into the citation_ledger via forensicPipeline.
  */
 
@@ -313,7 +313,7 @@ function probeAIFallback(
         excerpt: null,
         competitorsInstead: [],
         confidence: 0,
-        absenceReason: 'AI probe failed — no response from model',
+        absenceReason: 'AI probe failed , no response from model',
         rawResponse,
     };
 }

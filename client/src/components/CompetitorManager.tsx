@@ -166,7 +166,7 @@ export default function CompetitorManager({
 
       const response = await apiFetch(`${API_URL}/api/competitors`);
       if (response.status === 401) {
-        setError('Session expired — please sign in again.');
+        setError('Session expired , please sign in again.');
         return;
       }
 
@@ -240,7 +240,7 @@ export default function CompetitorManager({
         }),
       });
       if (response.status === 401) {
-        setError('Session expired — please sign in again.');
+        setError('Session expired , please sign in again.');
         return;
       }
 
@@ -309,7 +309,7 @@ export default function CompetitorManager({
         headers: {},
       });
       if (response.status === 401) {
-        setError('Session expired — please sign in again.');
+        setError('Session expired , please sign in again.');
         return;
       }
 

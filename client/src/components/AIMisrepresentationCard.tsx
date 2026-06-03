@@ -32,7 +32,7 @@ interface ProblemStatement {
   label: string;
   headline: string;
   detail: string;
-  /** Canonical failure type — drives styling + CTA copy */
+  /** Canonical failure type , drives styling + CTA copy */
   type: 'displacement' | 'contradiction' | 'fragmentation' | 'absence' | 'partial';
   /** Evidence trace items shown below headline */
   evidence: string[];
@@ -47,7 +47,7 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
   const platforms = result.ai_platform_scores;
   const entity = ap?.primary_entity || result.brand_entities?.[0] || 'your brand';
 
-  // — 1. Displacement: competitor cited, entity is not ——————————————————————
+  // , 1. Displacement: competitor cited, entity is not ,,,,,,,,,,,,,,,,,,,,,,
   if (competitor?.match_reasons?.length && ap && ap.citation_coverage_score < 40) {
     const evidence: string[] = [
       `Citation coverage: ${ap.citation_coverage_score}%`,
@@ -63,13 +63,13 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
       headline: `AI systems are citing another source where "${entity}" should appear.`,
       detail:
         'Alternative sources are winning the answer slot that belongs to your entity. ' +
-        'This is not a ranking problem — it is a replacement problem. Fixing it requires ' +
+        'This is not a ranking problem , it is a replacement problem. Fixing it requires ' +
         'entity clarity, citation reinforcement, and structural authority signals.',
       evidence,
     };
   }
 
-  // — 2. Contradiction: multi-model disagreement ————————————————————————————
+  // , 2. Contradiction: multi-model disagreement ,,,,,,,,,,,,,,,,,,,,,,,,,,,,
   if (cr && cr.blocker_count >= 2) {
     const worstPlatform = getWorstPlatform(platforms);
     const evidence: string[] = [
@@ -87,14 +87,14 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
       headline: `AI systems disagree on what "${entity}" is or does.`,
       detail:
         'Different AI engines produce conflicting descriptions of your entity. ' +
-        'This creates instability in citations — each model reaches a different ' +
+        'This creates instability in citations , each model reaches a different ' +
         'conclusion, and none can safely include you as authoritative. Fix the ' +
         'signal contradictions before optimising for visibility.',
       evidence,
     };
   }
 
-  // — 3. Fragmentation: entity split across interpretations  ————————————————
+  // , 3. Fragmentation: entity split across interpretations  ,,,,,,,,,,,,,,,,
   if (ap && ap.entity_clarity_score < 35) {
     const evidence: string[] = [
       `Entity clarity: ${ap.entity_clarity_score}%`,
@@ -116,7 +116,7 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
     };
   }
 
-  // — 4. Absence: citation coverage is zero ————————————————————————————————
+  // , 4. Absence: citation coverage is zero ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
   if (ap && ap.citation_coverage_score === 0) {
     const missedPlatforms = getMissedPlatforms(platforms);
     const evidence: string[] = [
@@ -140,7 +140,7 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
     };
   }
 
-  // — 5. Partial: below threshold but not zero ——————————————————————————————
+  // , 5. Partial: below threshold but not zero ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
   if (ap && ap.answer_presence_score < 50) {
     const evidence: string[] = [
       `Answer presence score: ${ap.answer_presence_score}%`,
@@ -155,7 +155,7 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
       headline: `"${entity}" appears in fewer than half of relevant AI answers.`,
       detail:
         'AI systems are inconsistently including your entity. Some queries surface it; ' +
-        'most do not. This is the tipping-point state — small structural improvements ' +
+        'most do not. This is the tipping-point state , small structural improvements ' +
         'can push citation probability above threshold and lock in stable visibility.',
       evidence,
     };
@@ -251,7 +251,7 @@ export function AIMisrepresentationCard({ result, targetUrl }: Props) {
         </span>
       </div>
 
-      {/* Headline — the single dominant statement */}
+      {/* Headline , the single dominant statement */}
       <p className={`text-sm font-semibold leading-snug mb-3 ${styles.headlineColor}`}>
         {problem.headline}
       </p>

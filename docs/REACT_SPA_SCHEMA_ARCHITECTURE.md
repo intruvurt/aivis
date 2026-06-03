@@ -1,4 +1,4 @@
-# React SPA Schema Architecture — Correct Pattern
+# React SPA Schema Architecture , Correct Pattern
 
 **Status:** ✅ Implemented  
 **Date:** 2026-04-19  

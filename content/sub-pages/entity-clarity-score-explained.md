@@ -13,9 +13,9 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] My scan shows an entity clarity score of 22 — what does that actually measure?
+## [DIRECT_ANSWER] My scan shows an entity clarity score of 22 , what does that actually measure?
 
-Entity clarity score measures how confidently an AI citation system can resolve "who you are" as a distinct, unambiguous entity — separate from how frequently you are cited. A score of 22 means the system encountered significant ambiguity when attempting to identify your entity: contradictory schema, missing knowledge-anchor signals, or a name/domain combination that resolves to multiple entities or to none with certainty. Citation engines will not cite entities they cannot confidently identify. Your entity clarity score must be above approximately 50 before citation presence can reliably improve, because citation is downstream of entity resolution.
+Entity clarity score measures how confidently an AI citation system can resolve "who you are" as a distinct, unambiguous entity , separate from how frequently you are cited. A score of 22 means the system encountered significant ambiguity when attempting to identify your entity: contradictory schema, missing knowledge-anchor signals, or a name/domain combination that resolves to multiple entities or to none with certainty. Citation engines will not cite entities they cannot confidently identify. Your entity clarity score must be above approximately 50 before citation presence can reliably improve, because citation is downstream of entity resolution.
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -25,12 +25,12 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 
 ## [STEPS] How do I improve my entity clarity score?
 
-1. **Resolve all schema contradictions first** — entity clarity is degraded most by inconsistency: the same entity described differently in different places; audit `Organization.name`, `Organization.url`, and `Organization.logo` across every page
-2. **Establish a single canonical brand name form** — pick one variant ("AiVIS Cite Ledger", not "aivis" or "AI VIS" or "AiVIS Cite Ledger") and enforce it consistently in schema, About page copy, press mentions, and all knowledge-anchor profiles
-3. **Create or claim your Wikidata entity** — Wikidata is the most machine-readable knowledge anchor; a Wikidata entry with correct `instance of`, `official website`, and `industry` properties directly feeds entity resolution in multiple AI systems
-4. **Ensure your `SameAs` array is populated and accurate** — link to every active knowledge-anchor profile; broken or outdated `SameAs` links are scored as contradictions
-5. **Verify Google Knowledge Panel accuracy** — the Knowledge Panel is a direct signal source for Gemini and indirectly for other systems; claim and correct any inaccuracies
-6. **Add `knowsAbout` and `hasOfferCatalog` schema** — these signal topical domain, which helps the system understand what space your entity operates in, reducing misclassification
+1. **Resolve all schema contradictions first** , entity clarity is degraded most by inconsistency: the same entity described differently in different places; audit `Organization.name`, `Organization.url`, and `Organization.logo` across every page
+2. **Establish a single canonical brand name form** , pick one variant ("AiVIS Cite Ledger", not "aivis" or "AI VIS" or "AiVIS Cite Ledger") and enforce it consistently in schema, About page copy, press mentions, and all knowledge-anchor profiles
+3. **Create or claim your Wikidata entity** , Wikidata is the most machine-readable knowledge anchor; a Wikidata entry with correct `instance of`, `official website`, and `industry` properties directly feeds entity resolution in multiple AI systems
+4. **Ensure your `SameAs` array is populated and accurate** , link to every active knowledge-anchor profile; broken or outdated `SameAs` links are scored as contradictions
+5. **Verify Google Knowledge Panel accuracy** , the Knowledge Panel is a direct signal source for Gemini and indirectly for other systems; claim and correct any inaccuracies
+6. **Add `knowsAbout` and `hasOfferCatalog` schema** , these signal topical domain, which helps the system understand what space your entity operates in, reducing misclassification
 
 **Expected outcome:** Entity clarity score above 50 within 30–60 days of implementing all steps, unblocking downstream citation improvement.
 
@@ -56,8 +56,8 @@ Entity clarity score measures how confidently an AI citation system can resolve 
 
 **Internal data:**
 
-- Brands with entity clarity scores below 35 showed near-zero citation presence rates (< 8%) across all tested AI engines — AiVIS Cite Ledger citation ledger, Q1 2026, n=310 citation tests
-- Brands that improved entity clarity score from below 35 to above 50 showed an average citation presence improvement of +31 percentage points in subsequent scans — AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=41 brands
+- Brands with entity clarity scores below 35 showed near-zero citation presence rates (< 8%) across all tested AI engines , AiVIS Cite Ledger citation ledger, Q1 2026, n=310 citation tests
+- Brands that improved entity clarity score from below 35 to above 50 showed an average citation presence improvement of +31 percentage points in subsequent scans , AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=41 brands
 
 **External citations:**
 

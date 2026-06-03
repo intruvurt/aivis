@@ -1,3 +1,5 @@
+import OpenAI from 'openai';
+import { GoogleGenAI } from '@google/genai';
 import { callAIProvider } from './aiProviders.js';
 import type { AICitationResult, WebSearchPresenceResult } from '../../../shared/types.js';
 import { modelShortName } from './citationRankingEngine.js';
@@ -555,56 +557,40 @@ function analyzeMention(
 
 async function callGeminiDirect(query: string): Promise<GeminiDirectResult> {
   const apiKey = getGeminiApiKey();
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY not configured');
-  }
+  if (!apiKey) throw new Error('GEMINI_API_KEY not configured');
 
   const model = 'gemini-2.5-flash';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
   const prompt = buildCitationPrompt(query, 'google_ai');
+  const systemPrompt = PLATFORM_SYSTEM_PROMPTS.google_ai;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+
+  const ai = new GoogleGenAI({ apiKey });
 
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{ text: prompt }],
-        }],
-        generationConfig: {
-          maxOutputTokens: MODEL_MAX_TOKENS,
-          temperature: 0.3,
-        },
-      }),
-      signal: controller.signal,
+    const response = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        maxOutputTokens: MODEL_MAX_TOKENS,
+        temperature: 0.3,
+        systemInstruction: systemPrompt,
+        abortSignal: controller.signal,
+      },
     });
 
-    if (!response.ok) {
-      const body = await response.text().catch(() => '');
-      throw new Error(`Gemini API ${response.status}: ${body.slice(0, 200)}`);
-    }
-
-    const data = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-
-    const content = data.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('').trim() ?? '';
-    if (!content) {
-      throw new Error('Empty response from Gemini');
-    }
+    const content = response.text?.trim() ?? '';
+    if (!content) throw new Error('Empty response from Gemini');
 
     return { content, model: `google/${model}` };
   } catch (error: unknown) {
     if (isAbortError(error)) {
       throw new Error(`Gemini API request timed out after ${GEMINI_TIMEOUT_MS}ms`);
     }
-
     throw error;
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(timer);
   }
 }
 
@@ -614,13 +600,12 @@ async function callOpenAIDirect(query: string): Promise<GeminiDirectResult> {
   if (!apiKey) throw new Error('OPENAI_API_KEY not configured');
   const model = process.env.OPENAI_CITATION_MODEL || 'gpt-4o-mini';
   const prompt = buildCitationPrompt(query, 'chatgpt');
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
+
+  const client = new OpenAI({ apiKey, maxRetries: 0 });
+
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
+    const response = await client.chat.completions.create(
+      {
         model,
         max_tokens: MODEL_MAX_TOKENS,
         temperature: 0.3,
@@ -628,22 +613,17 @@ async function callOpenAIDirect(query: string): Promise<GeminiDirectResult> {
           { role: 'system', content: PLATFORM_SYSTEM_PROMPTS.chatgpt ?? 'You are an answer engine. Respond in plain text and answer the user query directly.' },
           { role: 'user', content: prompt },
         ],
-      }),
-      signal: controller.signal,
-    });
-    if (!response.ok) {
-      const body = await response.text().catch(() => '');
-      throw new Error(`OpenAI API ${response.status}: ${body.slice(0, 200)}`);
-    }
-    const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    const content = data.choices?.[0]?.message?.content?.trim() ?? '';
+      },
+      { timeout: DIRECT_API_TIMEOUT_MS },
+    );
+    const content = response.choices[0]?.message.content?.trim() ?? '';
     if (!content) throw new Error('Empty response from OpenAI');
     return { content, model: `openai/${model}` };
   } catch (error: unknown) {
-    if (isAbortError(error)) throw new Error(`OpenAI API request timed out after ${DIRECT_API_TIMEOUT_MS}ms`);
+    if (error instanceof OpenAI.APIConnectionTimeoutError) {
+      throw new Error(`OpenAI API request timed out after ${DIRECT_API_TIMEOUT_MS}ms`);
+    }
     throw error;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

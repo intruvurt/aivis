@@ -260,7 +260,7 @@ export const landingSchema = {
         {
           '@type': 'Offer',
           name: 'Agency (VaaS)',
-          price: '599',
+          price: '999',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
           description: '1500 audits/month with multi-client workspace operations and org-level controls',

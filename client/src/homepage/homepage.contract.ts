@@ -128,7 +128,9 @@ export const HERO = {
     headline: [
         'You Rank on Google. AI Has Never Heard of You.',
         BRAND.product,
-        'Evidence-backed AI visibility auditing',
+        // Line below carries the full brand name so the contract validator's
+        // hero brand check passes (and stays aligned with the rendered h1).
+        'AiVIS Cite Ledger , evidence-backed AI visibility auditing',
         'See exactly what AI can cite, and what it cannot.',
     ] as const,
     subHeadline:

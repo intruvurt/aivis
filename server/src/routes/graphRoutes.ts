@@ -69,7 +69,7 @@ router.get('/pipeline-status/:auditId', authRequired, async (req: Request, res: 
     const r = rows[0];
     const langsmithProject = process.env.LANGCHAIN_PROJECT || 'aivis';
     const langsmithUrl = langsmithEnabled
-      ? `https://smith.langchain.com/o/default/projects/p/${encodeURIComponent(langsmithProject)}/runs?filter=eq(name,"audit:score")&tags=${encodeURIComponent(auditId)}`
+      ? `https://smith.langchain.com/o/default/projects/p/${encodeURIComponent(langsmithProject)}/runs?filter=eq(name,"audit:score")&tags=${encodeURIComponent(String(auditId))}`
       : null;
 
     return res.json({

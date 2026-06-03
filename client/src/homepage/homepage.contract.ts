@@ -127,7 +127,7 @@ export const TWITTER = {
 export const HERO = {
     headline: [
         'You Rank on Google. AI Has Never Heard of You.',
-        BRAND.product,
+        BRAND.name,
         'Evidence-backed AI visibility auditing',
         'See exactly what AI can cite, and what it cannot.',
     ] as const,

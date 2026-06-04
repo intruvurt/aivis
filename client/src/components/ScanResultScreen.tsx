@@ -3362,11 +3362,11 @@ export default function ScanResultScreen({
                   {result.brag_validation && (
                     <div className="flex flex-wrap items-center gap-3 mb-4 px-3 py-2 rounded-lg bg-white/[0.025] border border-white/8">
                       <span className="text-[10px] text-white/35 font-mono">
-                        audit: {result.brag_validation.audit_id.slice(0, 12)}…
+                        audit: {(result.brag_validation.audit_id || '—').slice(0, 12)}…
                       </span>
                       <span className="text-white/15">·</span>
                       <span className="text-[10px] text-white/35 font-mono">
-                        root: {result.brag_validation.root_hash.slice(0, 16)}…
+                        root: {(result.brag_validation.root_hash || '—').slice(0, 16)}…
                       </span>
                       <span className="text-white/15">·</span>
                       <span className="text-[10px] text-white/35">

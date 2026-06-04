@@ -3896,6 +3896,129 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 046 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 047: orphaned graph-expansion + cloudflare tables ──
+        // Mirrors migrations/014_cloudflare_visibility_signals.sql and the still-
+        // orphaned tables from migrations/019_graph_expansion_pipeline.sql
+        // (entity_relationships, content_pages, rss_events). visibility_events from
+        // 019 is already created inline above, so it is intentionally NOT repeated.
+        // These four tables are read/written by live code with NO CREATE anywhere
+        // (cloudflareMetricsService.ts, entityRelationshipEngine.ts,
+        // graphExportService.ts, contentExpansionEngine.ts, rssFeedService.ts,
+        // visibilityEventLedger.ts) — same orphaned-table class of bug as inc046.
+        // Deviations from the .sql spec, required by the inline schema on prod:
+        //   • entity_relationships.from/to_entity_id are TEXT (inline entities.id is
+        //     TEXT, not UUID — a UUID FK would fail the type match), matching the
+        //     inline drift_scores → entities(id) pattern.
+        //   • No Supabase-style RLS (prod has no `auth` schema; enforced app-side).
+        // content_pages is created before rss_events for its page_id FK.
+        try {
+          const inc047: string[] = [
+            `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
+            `CREATE TABLE IF NOT EXISTS cloudflare_metrics (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+               workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
+               url TEXT NOT NULL,
+               url_hash TEXT NOT NULL,
+               requests INTEGER NOT NULL DEFAULT 0,
+               cached_requests INTEGER NOT NULL DEFAULT 0,
+               cache_hit_rate DOUBLE PRECISION NOT NULL DEFAULT 0,
+               ai_crawler_hits INTEGER NOT NULL DEFAULT 0,
+               human_hits INTEGER NOT NULL DEFAULT 0,
+               edge_bytes BIGINT NOT NULL DEFAULT 0,
+               origin_bytes BIGINT NOT NULL DEFAULT 0,
+               avg_ttfb_ms INTEGER,
+               source JSONB NOT NULL DEFAULT '{}'::jsonb,
+               observed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               CONSTRAINT chk_cloudflare_metrics_url_hash_format CHECK (url_hash ~ '^[0-9a-f]{64}$')
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_url_hash_observed ON cloudflare_metrics (url_hash, observed_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_workspace_observed ON cloudflare_metrics (workspace_id, observed_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_user_observed ON cloudflare_metrics (user_id, observed_at DESC)`,
+            `CREATE TABLE IF NOT EXISTS entity_relationships (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               from_entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+               to_entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+               relationship_type TEXT NOT NULL
+                 CHECK (relationship_type IN (
+                   'mentions','competes_with','explains','fails_at',
+                   'improves','is_part_of','replaces'
+                 )),
+               strength DOUBLE PRECISION NOT NULL DEFAULT 0.5
+                 CHECK (strength >= 0 AND strength <= 1),
+               evidence_url TEXT,
+               scan_id UUID REFERENCES scans(id) ON DELETE SET NULL,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS entity_relationships_dedup ON entity_relationships (from_entity_id, to_entity_id, relationship_type)`,
+            `CREATE INDEX IF NOT EXISTS entity_relationships_from_idx ON entity_relationships (from_entity_id, relationship_type)`,
+            `CREATE INDEX IF NOT EXISTS entity_relationships_to_idx ON entity_relationships (to_entity_id, relationship_type)`,
+            `CREATE INDEX IF NOT EXISTS entity_relationships_scan_idx ON entity_relationships (scan_id) WHERE scan_id IS NOT NULL`,
+            `CREATE TABLE IF NOT EXISTS content_pages (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               scan_id UUID REFERENCES scans(id) ON DELETE SET NULL,
+               entity TEXT NOT NULL,
+               page_type TEXT NOT NULL
+                 CHECK (page_type IN ('definition','comparison','failure_state','evidence')),
+               title TEXT NOT NULL,
+               slug TEXT NOT NULL UNIQUE,
+               html_body TEXT,
+               jsonld JSONB,
+               internal_links TEXT[] NOT NULL DEFAULT '{}',
+               gap_ids TEXT[] NOT NULL DEFAULT '{}',
+               status TEXT NOT NULL DEFAULT 'draft'
+                 CHECK (status IN ('draft','published','archived')),
+               indexed_at TIMESTAMPTZ,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS content_pages_entity_idx ON content_pages (entity)`,
+            `CREATE INDEX IF NOT EXISTS content_pages_type_status_idx ON content_pages (page_type, status)`,
+            `CREATE INDEX IF NOT EXISTS content_pages_slug_idx ON content_pages (slug)`,
+            `CREATE TABLE IF NOT EXISTS rss_events (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               event_type TEXT NOT NULL
+                 CHECK (event_type IN (
+                   'gap_discovered','citation_failure',
+                   'page_published','graph_updated'
+                 )),
+               title TEXT NOT NULL,
+               description TEXT NOT NULL,
+               link TEXT,
+               entity TEXT,
+               scan_id UUID REFERENCES scans(id) ON DELETE SET NULL,
+               page_id UUID REFERENCES content_pages(id) ON DELETE CASCADE,
+               emitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS rss_events_emitted_idx ON rss_events (emitted_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS rss_events_type_idx ON rss_events (event_type, emitted_at DESC)`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc047Hash = computePatchHash(inc047);
+          const inc047Applied = await isPatchVersionApplied(client, inc047Hash);
+          if (inc047Applied) {
+            console.log(`[DB] Incremental patch 047 skipped , already applied`);
+          } else {
+            let ok047 = 0;
+            let fail047 = 0;
+            for (const stmt of inc047) {
+              try {
+                await client.query(stmt);
+                ok047++;
+              } catch (stmtErr: any) {
+                fail047++;
+                console.warn(`[DB] Inc047 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc047Hash);
+            console.log(`[DB] Incremental patch 047 complete: ${ok047} applied, ${fail047} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 047 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

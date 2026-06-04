@@ -425,6 +425,15 @@ export function computeCitationDivergence(
       `score (${offPageScore}/100) better reflects how often this brand appears in AI answers. ` +
       `Both scores are useful: on-page shows what to fix structurally; off-page shows ` +
       `the citation reality AI systems are operating with today.`;
+  } else if (direction === 'on_page_dominant') {
+    scoringContext =
+      `The technical score (${onPageScore}/100) reflects strong on-page citation readiness , ` +
+      `clean structure, schema, and extractable evidence , but it is not an authority score. ` +
+      `A separate citation-presence score (${offPageScore}/100) shows how often this brand ` +
+      `actually appears in live AI answers today, which is lower. Strong structure removes the ` +
+      `technical blockers to citation; it does not by itself manufacture the external authority ` +
+      `(press, reviews, community mentions, knowledge-graph presence) that drives citation frequency. ` +
+      `Read the ${onPageScore} as "what you've built" and the ${offPageScore} as "the citation reality today."`;
   }
 
   return {

@@ -1506,8 +1506,10 @@ function PlainSummary({
   analysisCoverage,
   touchpoints,
   evidenceVerdict,
+  scoringContext,
 }: {
   score: number;
+  scoringContext?: string;
   band: ReturnType<typeof getScoreBand>;
   domain: string;
   hardBlockers: string[];
@@ -1637,6 +1639,11 @@ function PlainSummary({
             Measures page-level extractability, trust, and evidence consistency. It is not a total
             brand-awareness score.
           </p>
+          {scoringContext && (
+            <p className="mt-2 text-[11px] leading-relaxed text-amber-200/70 border-l-2 border-amber-300/30 pl-2.5">
+              {scoringContext}
+            </p>
+          )}
           <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">
               Platform Average
@@ -2115,15 +2122,13 @@ export default function ScanResultScreen({
     claude: 0,
   };
 
-  // Hard blockers , prefer BRAG findings flagged as hard blockers, fall back to high-priority recs
+  // Hard blockers are deterministic, evidence-gated findings the rule engine flags
+  // is_hard_blocker (each caps the score: >=1 -> 79, >=3 -> 59). Do NOT synthesize
+  // them from high-priority recommendations: that fabricates a "capping your score"
+  // panel even when the engine found none. An uncapped score above 79 (e.g. 85)
+  // mathematically implies zero real hard blockers, so the panel must not claim a cap.
   const bragFindings = result.brag_validation?.findings ?? [];
-  const hardBlockers =
-    bragFindings.filter((f) => f.is_hard_blocker).length > 0
-      ? bragFindings.filter((f) => f.is_hard_blocker).map((f) => f.title)
-      : (result.recommendations ?? [])
-          .filter((r) => r.priority === 'high')
-          .slice(0, 3)
-          .map((r) => r.title);
+  const hardBlockers = bragFindings.filter((f) => f.is_hard_blocker).map((f) => f.title);
 
   // Citation divergence signal
   const divergence = result.citation_divergence ?? null;
@@ -2815,6 +2820,7 @@ export default function ScanResultScreen({
             analysisCoverage={analysisCoverage}
             touchpoints={touchpoints}
             evidenceVerdict={evidenceVerdict}
+            scoringContext={divergence?.scoring_context}
           />
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />

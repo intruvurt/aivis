@@ -398,7 +398,11 @@ FIX: For all public marketing, product, and content pages: remove no-store from 
 
 // ── Seeder Function ────────────────────────────────────────────────────────────
 
-const SEED_AUDIT_ID = 'validated_fix_catalog_v1';
+// Logical catalog marker. NOTE: this is NOT a real audit id — it must never be
+// written to source_audit_id (a UUID column with an FK to audits). It's used only
+// to namespace the source_dedupe_key so catalog rows are identifiable/idempotent.
+const SEED_CATALOG_TAG = 'validated_fix_catalog_v1';
+const SEED_DEDUPE_PREFIX = 'vfc1:';
 const SEED_USER_ID = '00000000-0000-0000-0000-000000000000'; // system user sentinel
 
 /**
@@ -409,12 +413,21 @@ const SEED_USER_ID = '00000000-0000-0000-0000-000000000000'; // system user sent
 export async function seedValidatedFixes(): Promise<number> {
   let inserted = 0;
 
+  // Catalog rows have source_audit_id = NULL, so the regular
+  // (user_id, source_audit_id, source_dedupe_key) partial unique index does not
+  // apply. Ensure a NULL-safe partial unique index for idempotent re-seeding.
+  await pool.query(
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_entries_catalog_dedupe
+       ON dataset_entries(user_id, source_dedupe_key)
+       WHERE source_audit_id IS NULL AND source_dedupe_key IS NOT NULL`,
+  ).catch(() => { /* non-fatal; insert is still ON CONFLICT-guarded */ });
+
   for (const fix of VALIDATED_FIXES) {
-    const dedupeKey = crypto
+    const dedupeKey = SEED_DEDUPE_PREFIX + crypto
       .createHash('sha256')
-      .update(`${SEED_AUDIT_ID}|${fix.id}`, 'utf8')
+      .update(`${SEED_CATALOG_TAG}|${fix.id}`, 'utf8')
       .digest('hex')
-      .slice(0, 64);
+      .slice(0, 58); // prefix(5) + 58 hex = 63 chars, within VARCHAR(128)
 
     const content = fix.content.trim();
     const auditHash = crypto
@@ -430,10 +443,10 @@ export async function seedValidatedFixes(): Promise<number> {
             tags, human_reviewed)
          VALUES ($1, 'citation_remediation', 'audited', 'real',
                  'https://aivis.biz', $2, $3,
-                 $4, $5, $6, $7, $8,
-                 $9, true)
-         ON CONFLICT (user_id, source_audit_id, source_dedupe_key)
-           WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL
+                 $4, $5, $6, NULL, $7,
+                 $8, true)
+         ON CONFLICT (user_id, source_dedupe_key)
+           WHERE source_audit_id IS NULL AND source_dedupe_key IS NOT NULL
          DO NOTHING
          RETURNING id`,
         [
@@ -443,7 +456,6 @@ export async function seedValidatedFixes(): Promise<number> {
           JSON.stringify(fix.labels),
           0.95,
           auditHash,
-          SEED_AUDIT_ID,
           dedupeKey,
           JSON.stringify([fix.labels.fix_type, fix.labels.category, fix.labels.severity]),
         ],
@@ -464,8 +476,9 @@ export async function seedValidatedFixes(): Promise<number> {
 export async function getSeededFixCount(): Promise<number> {
   try {
     const res = await pool.query(
-      `SELECT COUNT(*) AS n FROM dataset_entries WHERE source_audit_id = $1 AND user_id = $2`,
-      [SEED_AUDIT_ID, SEED_USER_ID],
+      `SELECT COUNT(*) AS n FROM dataset_entries
+       WHERE source_audit_id IS NULL AND user_id = $1 AND source_dedupe_key LIKE $2`,
+      [SEED_USER_ID, SEED_DEDUPE_PREFIX + '%'],
     );
     return Number(res.rows[0]?.n ?? 0);
   } catch {

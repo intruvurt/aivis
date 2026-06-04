@@ -234,8 +234,13 @@ export async function indexAuditGraph(
     const nl = normLabel(label);
     try {
       const { rows } = await pool.query<{ id: string }>(
+        // Race-safe: the parent citation_ledger row can be removed by the 6h
+        // cleanup (ON DELETE CASCADE) between evMap read and this insert. Guarding
+        // with WHERE EXISTS makes the insert a no-op instead of throwing an FK
+        // violation (which Postgres logs even though we catch it app-side).
         `INSERT INTO graph_nodes (cite_ledger_id, evidence_hash, scan_id, node_type, label, norm_label, properties)
-         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+         SELECT $1, $2, $3, $4, $5, $6, $7::jsonb
+         WHERE EXISTS (SELECT 1 FROM citation_ledger WHERE id = $1)
          ON CONFLICT (cite_ledger_id, node_type, norm_label)
          DO UPDATE SET label = EXCLUDED.label
          RETURNING id`,
@@ -283,8 +288,11 @@ export async function indexAuditGraph(
     }
     try {
       await pool.query(
+        // Race-safe (see graph_nodes above): skip if the citation_ledger parent
+        // was removed between read and write rather than throwing an FK violation.
         `INSERT INTO graph_edges (cite_ledger_id, evidence_hash, source_node_id, target_node_id, edge_type, weight, properties)
-         VALUES ($1, $2, $3, $4, $5, $6, '{}'::jsonb)
+         SELECT $1, $2, $3, $4, $5, $6, '{}'::jsonb
+         WHERE EXISTS (SELECT 1 FROM citation_ledger WHERE id = $1)
          ON CONFLICT (source_node_id, target_node_id, edge_type)
          DO UPDATE SET weight = EXCLUDED.weight`,
         [cite.id, cite.evidence_hash, sId, tId, type, typeof e?.weight === 'number' ? clamp01(e.weight, 1) : 1.0],

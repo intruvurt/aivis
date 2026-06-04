@@ -40,6 +40,16 @@ const SOURCES: Array<{ name: string; url?: string }> = [
 const ssl = { rejectUnauthorized: false };
 const dest = new Pool({ connectionString: DEST_URL, max: 4, ssl, connectionTimeoutMillis: 20_000, statement_timeout: 120_000 });
 
+// Stable entities (PK-dedupable, not per-scan surrogates): copied in full so
+// audits' workspace_id/organization_id FKs resolve. NOT registered as scope
+// roots — they exist for FK resolution only, and must not broaden child scope.
+const ROOT_FULL = new Set(['organizations', 'workspaces']);
+
+// Unsalvageable: these reference cite_ledger / per-scan graph rows we deliberately
+// don't copy (non-dedupable surrogate UUIDs), so every insert FK-fails. Skip them
+// rather than spray FK-violation warnings; the evidence is reconstructable.
+const SKIP_TABLES = new Set(['audit_score_citation_refs', 'graph_edges', 'graph_community_membership']);
+
 interface FK { col: string; parentTable: string; parentCol: string; }
 
 async function listTables(p: pg.Pool): Promise<string[]> {
@@ -134,6 +144,7 @@ async function main() {
       const srcTables = new Set(await listTables(sp));
       for (const t of order) {
         if (!srcTables.has(t)) continue;
+        if (SKIP_TABLES.has(t)) continue;
         const sCols = await columns(sp, t);
         const dCols = new Set(await columns(dest, t));
         const cols = sCols.filter((c) => dCols.has(c));
@@ -147,7 +158,7 @@ async function main() {
 
         // Which FK columns can bring a row into scope (parent is a scoped table)?
         const scopingFks = tableFks.filter((f) => accepted.has(f.parentTable) || f.parentTable === 'audits' || f.parentTable === 'users');
-        const isRoot = t === 'audits' || t === 'users';
+        const isRoot = t === 'audits' || t === 'users' || ROOT_FULL.has(t);
         if (!isRoot && scopingFks.length === 0) continue; // not reachable from any new root
 
         const colList = cols.map((c) => `"${c}"`).join(',');
@@ -162,6 +173,7 @@ async function main() {
           let inScope = false;
           if (t === 'users') inScope = single ? newUserIds.has(String(row[single])) : false;
           else if (t === 'audits') inScope = single ? newAuditIds.has(String(row[single])) : false;
+          else if (ROOT_FULL.has(t)) inScope = true; // copy all stable entities (PK-dedup skips existing)
           else inScope = scopingFks.some((f) => {
             const v = row[f.col]; if (v == null) return false; const sv = String(v);
             if (f.parentTable === 'audits') return newAuditIds.has(sv);
@@ -177,7 +189,9 @@ async function main() {
             catch (e: any) { console.log(`    warn ${t}: ${String(e.message).slice(0, 90)}`); }
           } else ins++;
         }
-        if (single && acc.size) accepted.set(t, new Set([...(accepted.get(t) || []), ...acc]));
+        // ROOT_FULL tables exist for FK resolution only — do NOT register them as
+        // accepted parents, or workspace-scoped child tables would broaden scope.
+        if (single && acc.size && !ROOT_FULL.has(t)) accepted.set(t, new Set([...(accepted.get(t) || []), ...acc]));
         if (ins > 0) { console.log(`  ${DRY_RUN ? 'would copy' : 'copied'} ${t}: ${ins}${userFkCols.length ? ` (remap:${userFkCols.join(',')})` : ''}`); grandIns += ins; }
       }
     } catch (e: any) { console.log(`  ${src.name} FAILED: ${String(e.message).slice(0, 140)}`); }

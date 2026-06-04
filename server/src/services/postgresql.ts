@@ -6,6 +6,7 @@ import { createHash } from "crypto";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { IS_PRODUCTION } from "../config/runtime.js";
+import { getTenantWorkspaceId } from "./requestContext.js";
 
 const { Pool: PgPool } = pg;
 
@@ -208,6 +209,38 @@ export async function withDatabaseGuard<T>(fn: () => Promise<T>): Promise<T> {
       markDatabaseUnavailable(err);
     }
     throw err;
+  }
+}
+
+/**
+ * Run `fn` inside a transaction that carries the current request's workspace as a
+ * transaction-local GUC (`app.current_workspace_id`), which the workspace-scoped
+ * RLS policies key off. Use this for tenant-scoped reads/writes once RLS
+ * enforcement is enabled (restricted DB role).
+ *
+ * SET LOCAL semantics: the GUC is scoped to THIS transaction only, so it can never
+ * leak across pooled requests. If no workspace is bound (background job, superuser
+ * op), the GUC is left unset and the defensive policy stays permissive.
+ */
+export async function withTenantConnection<T>(
+  fn: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  const workspaceId = getTenantWorkspaceId();
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    if (workspaceId) {
+      // set_config(name, value, is_local=true) === SET LOCAL — transaction-scoped.
+      await client.query("SELECT set_config('app.current_workspace_id', $1, true)", [workspaceId]);
+    }
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    try { await client.query("ROLLBACK"); } catch { /* preserve original error */ }
+    throw err;
+  } finally {
+    client.release();
   }
 }
 

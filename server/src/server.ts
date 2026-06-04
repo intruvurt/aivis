@@ -149,6 +149,7 @@ import { assessUrlRisk } from "./services/threatIntel.js";
 import { buildCitationParityAudit } from "./services/citationParityAudit.js";
 import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
+import { bindTenantRls } from "./services/requestContext.js";
 import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
@@ -1051,6 +1052,11 @@ applySecurityMiddleware(app);
 
 // Add request logging for diagnostics (tracks all requests)
 app.use(createRequestLogger());
+
+// Open a request-scoped tenant store (AsyncLocalStorage) for RLS enforcement.
+// Must run before route handlers / resolveTenantContext so the workspace context
+// is available to withTenantConnection(). No-op until enforcement is enabled.
+app.use(bindTenantRls);
 
 const STRICT_STARTUP_ENV_RAW = String(
   process.env.STRICT_STARTUP_ENV || "",

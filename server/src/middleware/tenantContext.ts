@@ -13,6 +13,7 @@
 
 import type { Request, Response, NextFunction } from 'express';
 import { buildRuntimeContext, ensureTenantUsageTable } from '../services/tenantContext.js';
+import { setTenantStore } from '../services/requestContext.js';
 import type { CanonicalTier } from '../../../shared/types.js';
 
 // Bootstrap usage table once per process lifetime
@@ -49,6 +50,10 @@ export function resolveTenantContext(
 
   req.tenantId = ctx.tenantId;
   req.runtimeCtx = ctx;
+
+  // Publish into the request-scoped store so withTenantConnection() can apply the
+  // workspace as a transaction-local GUC for RLS enforcement.
+  setTenantStore(workspaceId, userId);
 
   next();
 }

@@ -1293,9 +1293,14 @@ export async function persistScoreSnapshot(
     'final',
   ];
 
-  const citeRows = await loadCanonicalScoreCiteRows(client, auditRunId);
-
   try {
+    // NOTE: must stay INSIDE the try. Acquiring the client (pool.connect) and
+    // then running any query before the try begins leaks the connection if that
+    // query throws — the finally{ client.release() } below would never run.
+    // 20 such leaks exhaust the pool and every worker then fails with
+    // "timeout exceeded when trying to connect".
+    const citeRows = await loadCanonicalScoreCiteRows(client, auditRunId);
+
     await client.query('BEGIN');
 
     await client.query(

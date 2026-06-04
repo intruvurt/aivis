@@ -1711,6 +1711,81 @@ That is the practical argument for third-party tool calling on AiVIS Cite Ledger
   },
   {
     slug: 'your-website-is-not-competing-for-clicks-anymore',
+    content: `For twenty years your website competed for clicks. It fought to appear in a list, win the scan, and earn the visit. That contest still exists, but it is no longer the one that decides your visibility. Your site is now competing to be included, to be the source a machine extracts, trusts, and names when it assembles an answer that the user reads without ever clicking anything.
+
+The internet is quietly splitting between websites that are merely online and websites that are actually interpretable, and that difference is where attention is leaking. The old contest, ranking to earn a visit, has not disappeared, but it now sits beside a newer and faster-growing one that most sites have not noticed they entered.
+
+The shift is easy to underestimate because the old contest is still visible and the new one is not. You can watch your rankings. You cannot watch the moment an answer engine considered your page, found it unreadable, and cited someone else instead. So teams keep optimizing the contest they can see while quietly losing the one they cannot, and by the time the revenue effect shows up, the cause is several steps removed from anything their dashboards report.
+
+## The contest changed under your feet
+
+A click is a human action. Inclusion is a machine decision. Those are different events with different rules, and almost everything the industry built was tuned for the first. When someone asks an answer engine a question, the system retrieves candidate sources, synthesizes a response, and presents it directly. OpenAI's description of ChatGPT Search at https://openai.com/index/introducing-chatgpt-search/ makes the mechanic explicit: the product selects and attributes sources rather than returning a list for a person to choose from. The user reads the answer. Most of the time, no click happens at all.
+
+In that world, ranking to win a click is solving for an event that increasingly does not occur. The visit you optimized for has been replaced, for a growing share of queries, by an answer the user never had to leave to receive. Being the source inside that answer is the visibility now. Being on a list the user never sees is not. The contest moved from winning the click to winning the inclusion, and inclusion runs on rules the click never had.
+
+## Why ranking no longer guarantees visibility
+
+The hardest thing for experienced teams to accept is that a page can rank beautifully and be completely invisible to answer engines. Ranking and inclusion are driven by different signals. Ranking responds to authority, links, and relevance to a query. Inclusion responds to whether a machine can extract your claim, identify you as its source, and trust it enough to repeat it. You can be excellent at the first and absent from the second, and the second is increasingly where attention lives.
+
+This is why structural clarity now matters as much as authority. A high-authority page whose substance a machine cannot cleanly read is not included, because inclusion requires legibility the ranking system never demanded. The page that wins is not always the most authoritative one; it is the one the machine can actually use. That reorders the competitive landscape in ways that surprise incumbents, because the advantages they accumulated for the click contest do not automatically transfer to the inclusion contest.
+
+## Inclusion is a comprehension problem
+
+At its core, being included is about whether a machine comprehends your page well enough to use it safely. That breaks into a few questions the engine is effectively asking. Can it understand what the page is about. Can it trust the source. Can it extract a specific claim without distorting it. Can it confirm the claim is grounded. None of these is a traffic question. They are comprehension, trust, structure, and source-selection questions, and they decide inclusion before traffic ever enters the picture.
+
+Reframing visibility this way is clarifying, because it tells you what to actually work on. You are not trying to attract more clicks to a page. You are trying to make a page a machine can comprehend, trust, extract from, and choose. Those are structural properties you can engineer deliberately, and they are largely invisible to, and unaddressed by, the click-era playbook. The work is real, but it is different work than the work you have been doing.
+
+## Machine readability is the new baseline
+
+The foundational requirement is machine readability: your content has to exist in a form a machine can parse before it can comprehend anything. That means substance present as plain text rather than locked in images or rendered late by scripts, and meaning expressed explicitly through structured data rather than left to inference from layout. The vocabulary for that explicit layer lives at https://schema.org, and Google's guidance on implementing it is at https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data.
+
+Without machine readability, nothing downstream is possible. An engine that cannot parse your page cannot comprehend it, cannot extract from it, and cannot include it, no matter how good the underlying content is for a human. This is why machine readability is not an advanced optimization but a baseline, the price of entry to the inclusion contest. Pages that fail it are not competing badly; they are not competing at all, because they never become candidates the machine can consider.
+
+## Extractability and citation readiness
+
+Beyond readability, the page has to be extractable and citation-ready. Extractability means your key claims exist as self-contained statements a machine can lift without distortion, rather than as information smeared across narrative that only resolves if read in full. Citation readiness adds the trust layer: a resolvable identity, grounded claims, and corroboration that let a cautious engine repeat your statement with your name attached. Together, machine readability, extractability, and citation readiness are the new core metrics, and they have almost nothing to do with traffic.
+
+These metrics are unfamiliar precisely because the click era never needed them. Nobody measured whether a claim survived extraction or whether an entity resolved cleanly, because a human reader handled all of that effortlessly. The machine does not, so these properties moved from irrelevant to decisive. Teams that start measuring and engineering them are competing in the contest that now matters; teams that keep measuring only traffic are scoring themselves on a game whose stakes have shifted.
+
+## A proper AI audit tests real prompts
+
+You cannot tell whether you are being included by looking at your own analytics, because an answer that excluded you produced no trace. The only way to know is to test the way the contest is actually run: by posing the prompts your audience uses and watching what the engines do. A proper AI visibility audit tests across prompt types, branded prompts about you specifically, category prompts about your space, and non-branded prompts describing the problem you solve, because each reveals a different facet of your inclusion.
+
+Branded prompts show whether the engine knows you and describes you accurately. Category prompts show whether you appear among the recognized players in your space. Non-branded, problem-shaped prompts show whether you get discovered by people who do not yet know you, which is the hardest and most valuable inclusion to win. Testing only one type gives a distorted picture; testing all three across multiple engines gives you the real shape of your presence, which is the only honest basis for improving it.
+
+## Source selection is the final gate
+
+Even when a page is readable, extractable, and trustworthy, the engine still performs a source-selection step, choosing among qualified candidates which to actually cite. This is where corroboration, entity strength, and clarity break ties. Two pages can both be usable, and the one with the cleaner identity and stronger external grounding wins the citation. Source selection is the final gate, and it rewards the sources that have invested in being unambiguous and well-corroborated over those that are merely adequate.
+
+Understanding this gate matters because it explains why being good enough is not always enough. Inclusion is competitive; you are selected against other qualified sources, not merely evaluated in isolation. The work of strengthening entity clarity and corroboration is the work of winning that final selection, of being not just includable but preferred. In a contest for inclusion, preference is the prize, and preference goes to the source the machine is most confident about.
+
+## Why early movers compound
+
+There is a compounding dynamic that rewards starting now. Trust signals, corroboration, entity strength, a track record of accurate, well-structured content, accumulate over time, and the sources that earn them early keep getting selected, which reinforces their standing. An answer engine that has repeatedly found you readable, trustworthy, and correct reaches for you by default, and that default is hard for a latecomer to displace. Early investment in inclusion compounds into a durable advantage.
+
+The flip side is that waiting is not neutral. While you delay, competitors who started accumulate the trust and corroboration that make them the default source, and the gap widens rather than holds. This is the opposite of the click contest, where you could often buy your way back into relevance with budget. Inclusion advantage is built slowly and cannot be sprinted, which means the cost of starting late is not just lost time but a compounding deficit against whoever started early.
+
+## What this means for how you work
+
+Practically, competing for inclusion changes where effort goes. Instead of chasing more keywords and more clicks, you invest in making your most important pages machine-readable, your key claims extractable, your identity resolvable, and your assertions grounded. Instead of measuring only traffic, you measure inclusion, by testing real prompts across engines and tracking whether you are present and preferred. The work shifts from attracting visits to being usable by the systems that now stand between your audience and your content.
+
+This is not a rejection of everything that came before. Rankings and clicks still matter for the share of attention that still flows through lists. But they are now one channel among several, and the fastest-growing channel runs through inclusion. Allocating effort as if the click contest were still the whole game is the strategic error of the moment, and reallocating some of that effort toward inclusion is how you stay visible as the balance keeps shifting.
+
+## The cost of staying merely online
+
+The internet is dividing into sites that are merely online and sites that are interpretable, and the gap between them is where attention quietly drains. A merely-online site can look completely healthy, good design, decent rankings, real traffic, while being structurally invisible to the answer layer. Nothing about its appearance warns it. The leak is silent, showing up first as a slow erosion of qualified demand that no traffic dashboard attributes to the real cause.
+
+Becoming interpretable is the work of closing that gap: making the site legible, extractable, trustworthy, and selectable to machines, not just attractive to humans. It is unglamorous, structural work, and it is increasingly the difference between a site that participates in modern discovery and one that is slowly bypassed despite doing everything the old playbook asked. The choice is not really optional anymore; it is just a question of whether you make it deliberately or discover it the hard way.
+
+## The advantage hiding in the shift
+
+It is worth ending on the optimistic reading, because the inclusion contest is not only a threat. It is also the most level the discovery field has been in a long time. The click contest rewarded accumulated advantage, big budgets, deep backlink profiles, years of domain authority, in ways that were hard for a smaller player to overcome. The inclusion contest rewards legibility, clarity, and trustworthiness, which a focused smaller team can build deliberately and relatively quickly. A modest, honest site with clean structure and a clear entity can be cited alongside a brand many times its size, because the machine is not asking who is biggest. It is asking who it can read, trust, and use.
+
+That reframing should change how you feel about the work. The structural properties that win inclusion are within reach for almost anyone willing to do them, which means the contest is winnable rather than rigged. The incumbents are not automatically ahead here; many of them are sitting on exactly the click-era assumptions that make them invisible to the answer layer, which is an opening for anyone who moves first. The same shift that quietly bypasses the unprepared rewards the prepared, and preparation is structural work, not spend. Seeing the inclusion contest as an opportunity rather than only a risk is what separates the teams that lean into it from the ones that resent it until they are bypassed.
+
+## The bottom line
+
+Your website is not competing for clicks anymore. It is competing to be included, to be the source a machine comprehends, trusts, extracts from, and selects when it answers a question the user never had to click to receive. That contest runs on machine readability, extractability, citation readiness, entity clarity, and corroboration, none of which the click-era playbook was built to provide, and it rewards early movers with compounding advantage. Test your real prompts across answer engines, find out whether you are included or bypassed, and start the structural work of becoming interpretable. Run your site through a citation-readiness audit and see, with evidence, which contest you are actually winning, and which one you did not realize you had already entered.`,
     path: '/blogs/your-website-is-not-competing-for-clicks-anymore',
     title: 'Your Website Is Not Competing for Clicks Anymore. It Is Competing to Be Included.',
     description:

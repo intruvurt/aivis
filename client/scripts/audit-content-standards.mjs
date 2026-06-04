@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const clientRoot = path.resolve(scriptDir, '..');
@@ -68,86 +70,6 @@ function normalizeText(text) {
     .trim();
 }
 
-function extractTopLevelObjects(source, arrayToken, endToken) {
-  const startIndex = source.indexOf(arrayToken);
-  if (startIndex === -1) return [];
-  const endIndex = endToken ? source.indexOf(endToken, startIndex) : source.length;
-  const segment = source.slice(startIndex, endIndex === -1 ? source.length : endIndex);
-
-  const objects = [];
-  let depth = 0;
-  let objectStart = -1;
-  let quote = null;
-  let escaped = false;
-
-  for (let i = 0; i < segment.length; i += 1) {
-    const char = segment[i];
-
-    if (quote) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (char === '\\') {
-        escaped = true;
-        continue;
-      }
-      if (char === quote) {
-        quote = null;
-      }
-      continue;
-    }
-
-    if (char === "'" || char === '"' || char === '`') {
-      quote = char;
-      continue;
-    }
-
-    if (char === '{') {
-      if (depth === 0) objectStart = i;
-      depth += 1;
-      continue;
-    }
-
-    if (char === '}') {
-      depth -= 1;
-      if (depth === 0 && objectStart !== -1) {
-        objects.push(segment.slice(objectStart, i + 1));
-        objectStart = -1;
-      }
-    }
-  }
-
-  return objects;
-}
-
-function extractStringField(chunk, key) {
-  const patterns = [
-    new RegExp(`${key}:\\s*'([^']*)'`),
-    new RegExp(`${key}:\\s*"([^"]*)"`),
-    new RegExp(`${key}:\\s*` + '`([\\s\\S]*?)`'),
-  ];
-
-  for (const pattern of patterns) {
-    const match = chunk.match(pattern);
-    if (match) return match[1];
-  }
-
-  return '';
-}
-
-function extractArrayField(chunk, key) {
-  const match = chunk.match(new RegExp(`${key}:\\s*\\[([\\s\\S]*?)\\]`));
-  if (!match) return [];
-  return Array.from(match[1].matchAll(/['"]([^'"]+)['"]/g)).map((item) => item[1]);
-}
-
-function countExternalSourceObjects(chunk) {
-  const match = chunk.match(/externalSources:\s*\[([\s\S]*?)\]\s*,/);
-  if (!match) return 0;
-  return Array.from(match[1].matchAll(/url:\s*['"][^'"]+['"]/g)).length;
-}
-
 function firstReadableParagraph(content) {
   const blocks = String(content || '')
     .replace(/\r/g, '')
@@ -182,40 +104,39 @@ function extractExternalUrls(text) {
   });
 }
 
-function parseStaticBlogs() {
-  const source = readFile('src/content/blogs.ts');
-  const chunks = extractTopLevelObjects(
-    source,
-    'const STATIC_BLOG_ENTRIES: BlogEntry[] = [',
-    'const normalizedGeneratedEntries'
+/**
+ * Load the REAL merged blog corpus the app ships.
+ *
+ * Previously this script hand-scraped `blogs.ts` with a brace/quote scanner.
+ * That missed two things the runtime merge in blogs.ts actually does:
+ *   1. `STATIC_BLOG_ENTRIES_PART2` (blogs.entries2.ts) was never read at all.
+ *   2. `BLOG_STYLE_REFRESH` content injected by slug was invisible, so refreshed
+ *      posts were under-counted (and inline backticks truncated the scrape).
+ *
+ * We now bundle the pure-data module graph with esbuild (already a devDep) and
+ * import the resolved `BLOG_ENTRIES` export — the exact array the site renders.
+ */
+async function loadBlogEntries() {
+  const result = await build({
+    entryPoints: [path.join(clientRoot, 'src/content/blogs.ts')],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+
+  const tmpFile = path.join(
+    os.tmpdir(),
+    `aivis-blog-corpus-${process.pid}-${Date.now()}.mjs`
   );
-
-  return chunks
-    .map((chunk) => ({
-      slug: extractStringField(chunk, 'slug'),
-      title: extractStringField(chunk, 'title'),
-      path: extractStringField(chunk, 'path'),
-      category: extractStringField(chunk, 'category'),
-      publishedAt: extractStringField(chunk, 'publishedAt'),
-      tags: extractArrayField(chunk, 'tags'),
-      keywords: extractArrayField(chunk, 'keywords'),
-      relatedPostSlugs: extractArrayField(chunk, 'relatedPostSlugs'),
-      externalSourceCount: countExternalSourceObjects(chunk),
-      sourceMediumUrl: extractStringField(chunk, 'sourceMediumUrl'),
-      content: extractStringField(chunk, 'content'),
-      sourceType: 'static',
-    }))
-    .filter((entry) => entry.slug);
-}
-
-function parseGeneratedBlogs() {
-  const source = readFile('src/content/blogReady.generated.ts');
-  const match = source.match(/export const BLOG_READY_GENERATED_ENTRIES = (\[[\s\S]*\]);/);
-  if (!match) return [];
-
-  const normalizedJson = match[1].replace(/,\s*([}\]])/g, '$1');
-  const parsed = JSON.parse(normalizedJson);
-  return parsed.map((entry) => ({ ...entry, sourceType: 'generated' }));
+  fs.writeFileSync(tmpFile, result.outputFiles[0].text, 'utf8');
+  try {
+    const mod = await import(pathToFileURL(tmpFile).href);
+    return mod.BLOG_ENTRIES.map((entry) => ({ ...entry, sourceType: 'live' }));
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
 }
 
 function scoreFallbackLinks(entry, allEntries) {
@@ -260,9 +181,7 @@ function auditBlogs(entries) {
     const lead = firstReadableParagraph(content);
     const leadWords = countWords(lead);
     const externalSources = new Set(extractExternalUrls(content));
-    const explicitExternalSourceCount = Number(
-      entry.externalSourceCount || entry.externalSources?.length || 0
-    );
+    const explicitExternalSourceCount = Number(entry.externalSources?.length || 0);
     const authoredInternalLinks = (entry.relatedPostSlugs || []).length;
     const runtimeInternalLinks = scoreFallbackLinks(entry, entries);
     const externalSourceCount = Math.max(externalSources.size, explicitExternalSourceCount);
@@ -360,7 +279,7 @@ function printSection(title) {
   console.log('-'.repeat(title.length));
 }
 
-const blogEntries = [...parseStaticBlogs(), ...parseGeneratedBlogs()];
+const blogEntries = await loadBlogEntries();
 const blogAudit = auditBlogs(blogEntries);
 const pageAudit = auditPages();
 const driftAudit = auditDrift();

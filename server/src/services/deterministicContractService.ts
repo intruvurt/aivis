@@ -143,6 +143,24 @@ export async function ensureDeterministicContractTables(): Promise<void> {
     await safeExec(`CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_run_id ON ingestion_jobs(run_id)`);
     await safeExec(`ALTER TABLE extracted_entities ADD COLUMN IF NOT EXISTS run_id UUID`);
     await safeExec(`CREATE INDEX IF NOT EXISTS idx_extracted_entities_run_id ON extracted_entities(run_id)`);
+    // citations lives in the bootstrap CREATE batch, which is skipped on
+    // already-initialized / restored DBs. Ensure it exists before ALTER so this
+    // contract bootstrap is order-independent and never emits the repeating
+    // `relation "citations" does not exist` startup error. Canonical definition
+    // mirrors postgresql.ts (and incremental patch 045).
+    await safeExec(`CREATE TABLE IF NOT EXISTS citations (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      analysis_run_id UUID REFERENCES analysis_runs(id) ON DELETE SET NULL,
+      extracted_entity_id UUID REFERENCES extracted_entities(id) ON DELETE SET NULL,
+      url_hash TEXT NOT NULL,
+      source TEXT,
+      target_entity TEXT,
+      mention_count INT NOT NULL DEFAULT 1,
+      confidence DOUBLE PRECISION,
+      context JSONB,
+      run_id UUID,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
     await safeExec(`ALTER TABLE citations ADD COLUMN IF NOT EXISTS run_id UUID`);
     await safeExec(`CREATE INDEX IF NOT EXISTS idx_citations_run_id ON citations(run_id)`);
 

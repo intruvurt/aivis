@@ -3688,6 +3688,106 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 044 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 045: dataset pipeline + citations restore repair ──
+        // dataset_entries, dataset_citations and citations live in the bootstrap
+        // CREATE batch, which is skipped on already-initialized / restored
+        // databases. A DB restored from a snapshot taken before they were added
+        // (or where the bootstrap batch aborted partway) lacks them, producing
+        // repeating `relation "dataset_entries"/"citations" does not exist`
+        // errors and silently dropping every dataset-capture insert. Recreate
+        // them idempotently here so they exist even though the main patch hash is
+        // already applied. The vertical CHECK is widened to the full DatasetVertical
+        // enum (see datasetPipeline.ts) — the previous 3-value constraint did not
+        // match the application and would have rejected citation_remediation /
+        // ecommerce_visibility rows even once the table existed.
+        try {
+          const inc045: string[] = [
+            `CREATE TABLE IF NOT EXISTS dataset_entries (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL,
+               vertical VARCHAR(30) NOT NULL CHECK (vertical IN ('ai_governance','incident_response','agentic_interaction','citation_remediation','ecommerce_visibility')),
+               stage VARCHAR(20) NOT NULL DEFAULT 'ingested' CHECK (stage IN ('ingested','annotated','synthesized','audited')),
+               origin VARCHAR(12) NOT NULL DEFAULT 'real' CHECK (origin IN ('real','synthetic')),
+               source_url TEXT NOT NULL DEFAULT '',
+               title TEXT NOT NULL DEFAULT '',
+               content TEXT NOT NULL DEFAULT '',
+               labels JSONB NOT NULL DEFAULT '{}'::jsonb,
+               ground_truth JSONB,
+               audit_hash VARCHAR(64),
+               provenance_jsonld JSONB,
+               confidence FLOAT NOT NULL DEFAULT 0,
+               human_reviewed BOOLEAN NOT NULL DEFAULT FALSE,
+               tags TEXT[] NOT NULL DEFAULT '{}',
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`,
+            `ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_dedupe_key VARCHAR(128)`,
+            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_user ON dataset_entries(user_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_vertical ON dataset_entries(vertical)`,
+            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_stage ON dataset_entries(stage)`,
+            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_origin ON dataset_entries(origin)`,
+            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_audit_hash ON dataset_entries(audit_hash) WHERE audit_hash IS NOT NULL`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_entries_audit_dedupe_unique ON dataset_entries(user_id, source_audit_id, source_dedupe_key) WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL`,
+            `CREATE TABLE IF NOT EXISTS dataset_citations (
+               id                  UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+               dataset_entry_id    UUID         NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
+               user_id             UUID         NOT NULL,
+               retrieval_event_id  TEXT         NOT NULL DEFAULT '',
+               citation_hash       TEXT         NOT NULL,
+               authority_weight    FLOAT        NOT NULL DEFAULT 0,
+               source_url          TEXT         NOT NULL DEFAULT '',
+               model_id            TEXT,
+               vertical            VARCHAR(30),
+               created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+               CONSTRAINT uq_dataset_citations_hash UNIQUE (citation_hash)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_dc_entry      ON dataset_citations(dataset_entry_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_dc_user       ON dataset_citations(user_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_dc_retrieval  ON dataset_citations(retrieval_event_id)`,
+            `CREATE TABLE IF NOT EXISTS citations (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               analysis_run_id UUID REFERENCES analysis_runs(id) ON DELETE SET NULL,
+               extracted_entity_id UUID REFERENCES extracted_entities(id) ON DELETE SET NULL,
+               url_hash TEXT NOT NULL,
+               source TEXT,
+               target_entity TEXT,
+               mention_count INT NOT NULL DEFAULT 1,
+               confidence DOUBLE PRECISION,
+               context JSONB,
+               run_id UUID,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `ALTER TABLE citations ADD COLUMN IF NOT EXISTS run_id UUID`,
+            `CREATE INDEX IF NOT EXISTS idx_citations_url_hash ON citations(url_hash)`,
+            `CREATE INDEX IF NOT EXISTS idx_citations_source ON citations(source)`,
+            `CREATE INDEX IF NOT EXISTS idx_citations_target_entity ON citations(target_entity)`,
+            `CREATE INDEX IF NOT EXISTS idx_citations_run_id ON citations(run_id)`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc045Hash = computePatchHash(inc045);
+          const inc045Applied = await isPatchVersionApplied(client, inc045Hash);
+          if (inc045Applied) {
+            console.log(`[DB] Incremental patch 045 skipped , already applied`);
+          } else {
+            let ok045 = 0;
+            let fail045 = 0;
+            for (const stmt of inc045) {
+              try {
+                await client.query(stmt);
+                ok045++;
+              } catch (stmtErr: any) {
+                fail045++;
+                console.warn(`[DB] Inc045 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc045Hash);
+            console.log(`[DB] Incremental patch 045 complete: ${ok045} applied, ${fail045} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 045 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent
@@ -7578,7 +7678,7 @@ export async function runMigrations(): Promise<void> {
       CREATE TABLE IF NOT EXISTS dataset_entries (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL,
-        vertical VARCHAR(30) NOT NULL CHECK (vertical IN ('ai_governance','incident_response','agentic_interaction')),
+        vertical VARCHAR(30) NOT NULL CHECK (vertical IN ('ai_governance','incident_response','agentic_interaction','citation_remediation','ecommerce_visibility')),
         stage VARCHAR(20) NOT NULL DEFAULT 'ingested' CHECK (stage IN ('ingested','annotated','synthesized','audited')),
         origin VARCHAR(12) NOT NULL DEFAULT 'real' CHECK (origin IN ('real','synthetic')),
         source_url TEXT NOT NULL DEFAULT '',

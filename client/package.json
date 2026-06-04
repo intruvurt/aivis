@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build:validate": "node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\"",
+    "build:validate": "node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\" && node ../tools/build-step-runner.mjs pwa.validate \"node ./scripts/validate-pwa.mjs\"",
     "audit:content": "node ./scripts/audit-content-standards.mjs",
     "build:app": "node ../tools/build-step-runner.mjs vite.build \"vite build\"",
     "build:prerender": "node ../tools/build-step-runner.mjs prerender.routes \"node ./scripts/prerender-routes.mjs\"",
@@ -45,6 +45,7 @@
     "validate:jsonld": "node ./scripts/validate-jsonld.mjs",
     "validate:sitemap": "node ./scripts/validate-sitemap.mjs",
     "validate:extractability": "node ./scripts/validate-extractability.mjs",
+    "validate:pwa": "node ./scripts/validate-pwa.mjs",
     "validate:agent-files": "node ./scripts/validate-agent-files.mjs"
   },
   "dependencies": {

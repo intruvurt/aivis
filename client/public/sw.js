@@ -1,10 +1,17 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker (safe, non-invasive)
 
-const SW_VERSION = 'aivis-sw-v2';
+const SW_VERSION = 'aivis-sw-v3';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
-const PRECACHE_URLS = ['/', '/manifest.webmanifest', '/offline.html'];
+const PRECACHE_URLS = [
+  '/',
+  '/manifest.webmanifest',
+  '/offline.html',
+  '/pwa-icons/icon-192.png',
+  '/pwa-icons/icon-512.png',
+  '/pwa-icons/maskable-512.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -50,6 +57,18 @@ function isExternalRequest(requestUrl) {
   }
 }
 
+function shouldRuntimeCache(request) {
+  try {
+    const url = new URL(request.url);
+    if (url.origin !== self.location.origin) return false;
+    if (url.pathname.startsWith('/api/')) return false;
+    if (request.destination === 'document') return true;
+    return ['script', 'style', 'image', 'font', 'manifest'].includes(request.destination);
+  } catch {
+    return false;
+  }
+}
+
 function offlineResponse(message = 'Offline or unavailable') {
   return new Response(message, {
     status: 503,
@@ -74,7 +93,7 @@ self.addEventListener('fetch', (event) => {
             return new Response('Invalid service worker response', { status: 502 });
           }
 
-          if (response.status < 400) {
+          if (response.status < 400 && shouldRuntimeCache(request)) {
             const clone = response.clone();
             caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => undefined);
           }
@@ -109,7 +128,7 @@ self.addEventListener('fetch', (event) => {
             return new Response('Invalid service worker response', { status: 502 });
           }
 
-          if (response.status < 400) {
+          if (response.status < 400 && shouldRuntimeCache(request)) {
             const clone = response.clone();
             caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => undefined);
           }

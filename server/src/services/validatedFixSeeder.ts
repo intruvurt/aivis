@@ -457,7 +457,10 @@ export async function seedValidatedFixes(): Promise<number> {
           0.95,
           auditHash,
           dedupeKey,
-          JSON.stringify([fix.labels.fix_type, fix.labels.category, fix.labels.severity]),
+          // tags is a Postgres text[] column. Pass a JS array so node-postgres
+          // serializes it to a proper array literal ({a,b,c}); JSON.stringify would
+          // emit ["a","b","c"], which Postgres rejects as a malformed array literal.
+          [fix.labels.fix_type, fix.labels.category, fix.labels.severity],
         ],
       );
       if ((res.rowCount ?? 0) > 0) inserted += 1;

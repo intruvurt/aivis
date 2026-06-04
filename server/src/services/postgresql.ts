@@ -3826,6 +3826,14 @@ export async function runMigrations(): Promise<void> {
         // best-effort enablement each boot; never block startup if AGE is absent
         // (it is not in the standard Railway Postgres build).
         try {
+          // Pre-check availability so we don't trigger a server-side ERROR log on
+          // images that don't ship AGE (e.g. the standard Railway Postgres build).
+          const ageAvail = await client.query(
+            `SELECT 1 FROM pg_available_extensions WHERE name = 'age' LIMIT 1`,
+          );
+          if ((ageAvail.rowCount ?? 0) === 0) {
+            throw new Error('extension "age" is not available on this Postgres image');
+          }
           await client.query(`CREATE EXTENSION IF NOT EXISTS age`);
           await client.query(`LOAD 'age'`);
           await client.query(`SET search_path = ag_catalog, "$user", public`);

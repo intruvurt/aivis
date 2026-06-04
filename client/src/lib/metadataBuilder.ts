@@ -13,6 +13,38 @@
 
 export const BASE_URL = 'https://aivis.biz';
 
+/**
+ * Site-wide meta keywords (110+ on-topic terms for AI visibility / GEO / AEO /
+ * citation). Emitted as <meta name="keywords"> on every prerendered page and in
+ * the static shell (client/index.html). Keep terms relevant — irrelevant
+ * stuffing is the only real downside of the keywords tag.
+ */
+export const SITE_KEYWORDS = [
+    'AiVIS', 'AiVIS Cite Ledger', 'AI visibility', 'AI visibility platform', 'AI visibility audit',
+    'AI citation audit', 'AI citation readiness', 'AI citation tracking', 'AI citation monitoring', 'cite ledger',
+    'generative engine optimization', 'GEO', 'GEO tool', 'answer engine optimization', 'AEO', 'AEO tool',
+    'AI SEO', 'AI SEO tool', 'AI SEO software', 'LLM SEO', 'AI search optimization', 'AI search visibility',
+    'generative search optimization', 'generative search rankings', 'AI answer presence', 'answer inclusion',
+    'share of voice AI', 'brand visibility in AI', 'AI brand monitoring', 'get cited by AI', 'rank in AI answers',
+    'appear in AI search', 'ChatGPT SEO', 'ChatGPT citations', 'optimize for ChatGPT', 'Perplexity SEO',
+    'Perplexity citations', 'Claude citations', 'Claude SEO', 'Google AI Overviews', 'Google AI Mode',
+    'AI Overviews optimization', 'SGE optimization', 'Gemini citations', 'Bing Copilot', 'Copilot citations',
+    'DeepSeek', 'Grok', 'Meta AI', 'Mistral', 'You.com', 'Arc Search', 'AI search engine optimization',
+    'GPTBot', 'PerplexityBot', 'ClaudeBot', 'Google-Extended', 'OAI-SearchBot', 'AI crawler access',
+    'bot access optimization', 'retrieval augmented generation', 'RAG', 'RAG visibility', 'LLM retrieval',
+    'semantic search optimization', 'entity SEO', 'entity optimization', 'entity disambiguation',
+    'knowledge graph optimization', 'brand entity', 'schema markup', 'structured data', 'JSON-LD', 'FAQ schema',
+    'Organization schema', 'llms.txt', 'robots.txt optimization', 'canonical tags', 'meta tags optimization',
+    'Open Graph', 'content depth', 'heading structure', 'AI readability', 'machine readable content',
+    'citation-ready content', 'answer blocks', 'structured answers', 'citation frequency', 'citation divergence',
+    'query coverage', 'prompt visibility', 'hallucination detection', 'source authority', 'trust signals',
+    'E-E-A-T', 'evidence-based SEO', 'BRAG', 'technical SEO', 'on-page SEO', 'off-page SEO',
+    'content optimization for AI', 'content marketing AI', 'digital marketing AI', 'SaaS SEO', 'agency SEO',
+    'enterprise AI visibility', 'increase AI citations', 'improve AI visibility', 'AI traffic', 'LLM traffic',
+    'zero-click search', 'AI search rankings', 'website AI audit', 'AI readiness score', 'competitor AI analysis',
+    'AI competitor tracking',
+].join(', ');
+
 export interface MetadataBase {
     title: string;
     description: string;
@@ -55,6 +87,8 @@ export interface SemanticTelemetryProfile {
 export interface FullPageMetadata extends MetadataBase, SocialMetadata {
     type: 'homepage' | 'query' | 'article' | 'page';
     route: string;
+    /** Optional per-page keywords override; falls back to SITE_KEYWORDS. */
+    keywords?: string;
     semanticTelemetry?: SemanticTelemetryProfile;
 }
 
@@ -252,6 +286,7 @@ export function generateMetaTagsHtml(meta: FullPageMetadata): string {
         `<meta name="viewport" content="width=device-width, initial-scale=1">`,
         `<title>${escapeHtml(meta.title)}</title>`,
         `<meta name="description" content="${escapeHtml(meta.description)}">`,
+        `<meta name="keywords" content="${escapeHtml(meta.keywords || SITE_KEYWORDS)}">`,
         `<link rel="canonical" href="${escapeHtml(meta.canonical)}">`,
 
         // Open Graph

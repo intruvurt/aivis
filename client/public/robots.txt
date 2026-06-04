@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger , AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-01 , 438 public routes
+# Auto-generated 2026-06-04 , 451 public routes
 
 User-agent: *
 Allow: /
@@ -21,6 +21,7 @@ Allow: /ai-visibility-score
 Allow: /alignment-tier
 Allow: /analyze
 Allow: /answer-presence
+Allow: /answers
 Allow: /api-docs
 Allow: /audit-methodology
 Allow: /badge
@@ -102,12 +103,14 @@ Allow: /privacy
 Allow: /problems
 Allow: /prompt-intelligence
 Allow: /query
+Allow: /r
 Allow: /referrals
 Allow: /reports
 Allow: /research/ai-citation-patterns-2026
 Allow: /reverse-engineer
 Allow: /robots-checker
 Allow: /sample-report
+Allow: /sample-reports
 Allow: /scan
 Allow: /schema-validator
 Allow: /score-fix
@@ -176,15 +179,21 @@ Allow: /blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters
 Allow: /blog/aeo/mention-juice-score-source-credibility-ai-visibility-2026
 Allow: /blog/aeo/sonar-benchmark-2026-citation-velocity-across-industries
 Allow: /blog/aeo/ten-ways-to-get-cited-by-ai-systems
+Allow: /blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy
 Allow: /blog/aeo/the-quiet-shift-why-websites-now-need-to-be-read-by-ai
+Allow: /blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours
 Allow: /blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform
+Allow: /blog/aeo/what-is-llms-txt-does-your-site-need-one
 Allow: /blog/aeo/why-ai-doesnt-cite-websites
+Allow: /blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations
 Allow: /blog/aeo/your-website-can-rank-and-still-disappear
 Allow: /blog/aeo/your-website-is-not-competing-for-clicks-anymore
 Allow: /blog/aeo/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site
+Allow: /blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently
 Allow: /blog/ai-search/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web
 Allow: /blog/case-study/from-invisible-to-cited-case-study-brand-citation-growth
 Allow: /blog/case-study/the-hallucination-gap-why-your-brand-isnt-being-cited
+Allow: /blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones
 Allow: /blog/comparison/hubspot-ops-to-aivis-verification-loop-migration-map
 Allow: /blog/comparison/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era
 Allow: /blog/eeat/building-author-authority-for-citations-e-e-a-t-in-ai-era
@@ -212,7 +221,11 @@ Allow: /blog/implementation/team-workspaces-how-aivis-handles-multi-client-agenc
 Allow: /blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering
 Allow: /blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved
 Allow: /blog/playbook/authority-first-social-operating-set-for-ai-citation-teams
+Allow: /blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it
+Allow: /blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation
+Allow: /blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation
 Allow: /blog/seo/why-traditional-seo-tactics-fail-for-ai-visibility
+Allow: /blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity
 Allow: /blog/strategy/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility
 Allow: /blog/strategy/ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure
 Allow: /blog/strategy/aivis-starter-tier-evidence-backed-ai-audits-from-15
@@ -253,6 +266,7 @@ Allow: /blog/technology/the-visibility-ledger-every-ai-answer-is-a-data-point
 Allow: /blog/technology/webmcp-is-the-protocol-seo-aeo-geo-never-had
 Allow: /blog/technology/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine
 Allow: /blog/technology/why-every-ai-visibility-audit-needs-an-evidence-trail
+Allow: /blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later
 Allow: /blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you
 Allow: /blogs/7-step-implementation-roadmap-audit-to-live-citations-30-days
 Allow: /blogs/ai-visibility-starter-tier-evidence-backed-ai-audits-from-15

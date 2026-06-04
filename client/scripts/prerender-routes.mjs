@@ -1,5 +1,8 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
 
 const distDir = path.resolve(process.cwd(), 'dist');
 const indexPath = path.join(distDir, 'index.html');
@@ -17,222 +20,73 @@ const pricingTemplatePath = path.resolve(
 );
 
 // ── Blog content loader ──────────────────────────────────────────────
-// Reads blogs.ts and blogReady.generated.ts at build time so each blog
-// prerenders with unique article content instead of generic boilerplate.
-function loadBlogContentMap() {
+// Loads the REAL merged blog corpus the app ships so each blog prerenders
+// with the exact article content the React app renders.
+//
+// This previously hand-scraped blogs.ts / blogs.entries2.ts with a brittle
+// regex. That approach had two defects that produced thin/empty prerendered
+// HTML (which is what crawlers and answer engines actually read):
+//   1. It never applied the `BLOG_STYLE_REFRESH` override map, so refreshed
+//      posts (whose body is injected by slug) were truncated or empty.
+//   2. The non-greedy backtick regex truncated any content containing an
+//      inline backtick at the first backtick.
+//
+// We now bundle the pure-data module graph with esbuild (already a devDep)
+// and import the resolved `BLOG_ENTRIES` export — the exact array the site
+// renders, with the refresh map already merged in. This mirrors the approach
+// in scripts/audit-content-standards.mjs and keeps prerender in sync with
+// what the app actually renders.
+async function loadBlogContentMap() {
   const blogsPath = path.resolve(process.cwd(), 'src/content/blogs.ts');
-  const generatedPath = path.resolve(process.cwd(), 'src/content/blogReady.generated.ts');
-  const entries2Path = path.resolve(process.cwd(), 'src/content/blogs.entries2.ts');
   const map = new Map();
+
+  const result = await build({
+    entryPoints: [blogsPath],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+
+  const tmpFile = path.join(os.tmpdir(), `aivis-prerender-corpus-${process.pid}-${Date.now()}.mjs`);
+  fs.writeFileSync(tmpFile, result.outputFiles[0].text, 'utf8');
+
+  let entries;
+  try {
+    const mod = await import(pathToFileURL(tmpFile).href);
+    entries = mod.BLOG_ENTRIES;
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+
+  if (!Array.isArray(entries)) {
+    throw new Error('[prerender] BLOG_ENTRIES export not found in bundled blogs.ts');
+  }
+
   const duplicates = new Set();
-  const slugSource = new Map();
-
-  function extractField(block, fieldName) {
-    for (const q of ["'", '"']) {
-      const r = new RegExp(fieldName + `:\\s*\\n?\\s*${q}([^${q}]*)${q}`);
-      const m = block.match(r);
-      if (m) return m[1];
+  for (const entry of entries) {
+    if (!entry?.slug) continue;
+    if (map.has(entry.slug)) {
+      duplicates.add(String(entry.slug));
+      continue;
     }
-    return '';
-  }
-  function extractNumber(block, fieldName) {
-    const m = block.match(new RegExp(fieldName + ':\\s*(\\d+)'));
-    return m ? parseInt(m[1]) : 0;
-  }
-  function extractStringArray(block, fieldName) {
-    const m = block.match(new RegExp(fieldName + ':\\s*\\[([\\s\\S]*?)\\]'));
-    if (!m) return [];
-    return [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1]);
-  }
-  function extractExternalSources(block) {
-    const m = block.match(/externalSources:\s*\[([\s\S]*?)\]\s*,/);
-    if (!m) return [];
-
-    return [...m[1].matchAll(/\{([\s\S]*?)\}/g)]
-      .map((entry) => {
-        const sourceBlock = entry[1];
-        return {
-          title: extractField(sourceBlock, 'title'),
-          url: extractField(sourceBlock, 'url'),
-          publisher: extractField(sourceBlock, 'publisher'),
-          author: extractField(sourceBlock, 'author'),
-          publishedAt: extractField(sourceBlock, 'publishedAt'),
-          note: extractField(sourceBlock, 'note'),
-        };
-      })
-      .filter((source) => source.title && source.url);
-  }
-  function extractAuthorName(block) {
-    const m = block.match(/author:\s*\{[^}]*?name:\s*'([^']*)'/s);
-    return m ? m[1] : 'AiVIS Cite Ledger Team';
-  }
-  function extractFeaturedImageUrl(block) {
-    const m = block.match(/featuredImage:\s*\{[\s\S]*?url:\s*['"](https?:[^'"]*)['"]/);
-    return m ? m[1] : '';
-  }
-  function extractContent(block) {
-    const m = block.match(/content:\s*`([\s\S]*?)`/);
-    return m ? m[1].trim() : '';
-  }
-  function parseGeneratedEntriesFallback(raw) {
-    const entries = [];
-    const slugPattern = /(?:"slug"|slug):\s*["']([^"']+)["']/g;
-    const slugPositions = [];
-    let match;
-    while ((match = slugPattern.exec(raw)) !== null) {
-      slugPositions.push({ slug: match[1], index: match.index });
-    }
-
-    for (let i = 0; i < slugPositions.length; i++) {
-      const { slug, index } = slugPositions[i];
-      const endIndex = i + 1 < slugPositions.length ? slugPositions[i + 1].index : raw.length;
-      const block = raw.slice(index, endIndex);
-      const content = extractContent(block);
-      entries.push({
-        slug,
-        title: extractField(block, 'title'),
-        description: extractField(block, 'description') || extractField(block, 'excerpt'),
-        excerpt: extractField(block, 'excerpt') || extractField(block, 'description'),
-        keyPoints: extractStringArray(block, 'keyPoints'),
-        externalSources: extractExternalSources(block),
-        author: { name: extractAuthorName(block) },
-        publishedAt: extractField(block, 'publishedAt'),
-        readMinutes: extractNumber(block, 'readMinutes') || 5,
-        category: extractField(block, 'category'),
-        tags: extractStringArray(block, 'tags'),
-        content,
-        featuredImage: { url: extractFeaturedImageUrl(block) },
-      });
-    }
-
-    return entries;
-  }
-
-  // Parse generated file (JSON-like)
-  if (fs.existsSync(generatedPath)) {
-    try {
-      const raw = fs.readFileSync(generatedPath, 'utf8').replace(/^\uFEFF/, '');
-      const jsonStr = raw
-        .replace(/^\/\*[\s\S]*?\*\/\s*export\s+const\s+\w+\s*=\s*/, '')
-        .replace(/;\s*$/, '');
-      let entries;
-      try {
-        entries = JSON.parse(jsonStr);
-      } catch {
-        entries = parseGeneratedEntriesFallback(raw);
-        console.warn('[prerender] Falling back to block parser for blogReady.generated.ts');
-      }
-      for (const e of entries) {
-        if (map.has(e.slug) && slugSource.get(e.slug) === 'generated') {
-          duplicates.add(String(e.slug));
-          continue;
-        }
-        map.set(e.slug, {
-          title: e.title || '',
-          description: e.description || e.excerpt || '',
-          excerpt: e.excerpt || e.description || '',
-          keyPoints: e.keyPoints || [],
-          externalSources: e.externalSources || [],
-          authorName: e.author?.name || 'AiVIS Cite Ledger Team',
-          publishedAt: e.publishedAt || '',
-          readMinutes: e.readMinutes || 5,
-          category: e.category || '',
-          tags: e.tags || [],
-          contentPreview: (e.content || '').slice(0, 2000),
-          featuredImageUrl: e.featuredImage?.url || '',
-        });
-        slugSource.set(e.slug, 'generated');
-      }
-    } catch (err) {
-      console.warn('[prerender] Warning: could not parse blogReady.generated.ts:', err.message);
-    }
-  }
-
-  // Parse blogs.ts using block splitting
-  if (fs.existsSync(blogsPath)) {
-    try {
-      const raw = fs.readFileSync(blogsPath, 'utf8');
-      const arrayStart = raw.indexOf('STATIC_BLOG_ENTRIES');
-      if (arrayStart === -1) throw new Error('STATIC_BLOG_ENTRIES not found');
-      // Only slice the first STATIC_BLOG_ENTRIES array (part1); part2 is in entries2.ts
-      const part1End = raw.indexOf('STATIC_BLOG_ENTRIES_PART2');
-      const text = raw.slice(arrayStart, part1End > arrayStart ? part1End : raw.length);
-      const slugPattern = /slug:\s*'([^']+)'/g;
-      const slugPositions = [];
-      let sm;
-      while ((sm = slugPattern.exec(text)) !== null) {
-        slugPositions.push({ slug: sm[1], index: sm.index });
-      }
-      for (let i = 0; i < slugPositions.length; i++) {
-        const { slug, index } = slugPositions[i];
-        if (map.has(slug)) {
-          if (slugSource.get(slug) === 'static') {
-            duplicates.add(String(slug));
-          }
-          continue;
-        }
-        const endIndex = i + 1 < slugPositions.length ? slugPositions[i + 1].index : text.length;
-        const block = text.slice(index, endIndex);
-        const content = extractContent(block);
-        map.set(slug, {
-          title: extractField(block, 'title'),
-          description: extractField(block, 'description') || extractField(block, 'excerpt'),
-          excerpt: extractField(block, 'excerpt') || extractField(block, 'description'),
-          keyPoints: extractStringArray(block, 'keyPoints'),
-          externalSources: extractExternalSources(block),
-          authorName: extractAuthorName(block),
-          publishedAt: extractField(block, 'publishedAt'),
-          readMinutes: extractNumber(block, 'readMinutes') || 5,
-          category: extractField(block, 'category'),
-          tags: extractStringArray(block, 'tags'),
-          contentPreview: content.slice(0, 2000),
-          featuredImageUrl: extractFeaturedImageUrl(block),
-        });
-        slugSource.set(slug, 'static');
-      }
-    } catch (err) {
-      console.warn('[prerender] Warning: could not parse blogs.ts:', err.message);
-    }
-  }
-
-  // Parse blogs.entries2.ts (STATIC_BLOG_ENTRIES_PART2)
-  if (fs.existsSync(entries2Path)) {
-    try {
-      const raw = fs.readFileSync(entries2Path, 'utf8');
-      const arrayStart = raw.indexOf('STATIC_BLOG_ENTRIES_PART2');
-      if (arrayStart === -1) throw new Error('STATIC_BLOG_ENTRIES_PART2 not found');
-      const text = raw.slice(arrayStart);
-      const slugPattern = /slug:\s*'([^']+)'/g;
-      const slugPositions = [];
-      let sm2;
-      while ((sm2 = slugPattern.exec(text)) !== null) {
-        slugPositions.push({ slug: sm2[1], index: sm2.index });
-      }
-      for (let i = 0; i < slugPositions.length; i++) {
-        const { slug, index } = slugPositions[i];
-        if (map.has(slug)) continue;
-        const endIndex = i + 1 < slugPositions.length ? slugPositions[i + 1].index : text.length;
-        const block = text.slice(index, endIndex);
-        const content = extractContent(block);
-        map.set(slug, {
-          title: extractField(block, 'title'),
-          description: extractField(block, 'description') || extractField(block, 'excerpt'),
-          excerpt: extractField(block, 'excerpt') || extractField(block, 'description'),
-          keyPoints: extractStringArray(block, 'keyPoints'),
-          externalSources: extractExternalSources(block),
-          authorName: extractAuthorName(block),
-          publishedAt: extractField(block, 'publishedAt'),
-          readMinutes: extractNumber(block, 'readMinutes') || 5,
-          category: extractField(block, 'category'),
-          tags: extractStringArray(block, 'tags'),
-          contentPreview: content.slice(0, 2000),
-          featuredImageUrl: extractFeaturedImageUrl(block),
-        });
-        slugSource.set(slug, 'entries2');
-      }
-    } catch (err) {
-      console.warn('[prerender] Warning: could not parse blogs.entries2.ts:', err.message);
-    }
+    map.set(entry.slug, {
+      title: entry.title || '',
+      description: entry.description || entry.excerpt || '',
+      excerpt: entry.excerpt || entry.description || '',
+      keyPoints: entry.keyPoints || [],
+      externalSources: (entry.externalSources || []).filter(
+        (source) => source?.title && source?.url
+      ),
+      authorName: entry.author?.name || 'AiVIS Cite Ledger Team',
+      publishedAt: entry.publishedAt || '',
+      readMinutes: entry.readMinutes || 5,
+      category: entry.category || '',
+      tags: entry.tags || [],
+      contentPreview: entry.content || '',
+      featuredImageUrl: entry.featuredImage?.url || '',
+    });
   }
 
   if (duplicates.size > 0) {
@@ -324,7 +178,7 @@ function loadKeywordPageMap() {
   return map;
 }
 
-const blogContentMap = loadBlogContentMap();
+const blogContentMap = await loadBlogContentMap();
 const keywordPageMap = loadKeywordPageMap();
 
 if (!fs.existsSync(indexPath)) {
@@ -3833,7 +3687,7 @@ function renderBlogBody(route, canonicalUrl) {
     ? `<section aria-labelledby="article-body" style="margin:24px 0;">
 					<h2 id="article-body" style="font-size:20px;margin:0 0 12px;">Article</h2>
 					${contentToHtml(meta.contentPreview)}
-					<p style="margin:18px 0 0;color:#6b7280;font-style:italic;">This is a preview. Enable JavaScript for the full interactive reading experience with related articles and discussion.</p>
+					<p style="margin:18px 0 0;color:#6b7280;font-style:italic;">Enable JavaScript for the full interactive reading experience with related articles and discussion.</p>
 				</section>`
     : '';
 

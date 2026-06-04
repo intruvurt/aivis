@@ -403,7 +403,28 @@ FIX: For all public marketing, product, and content pages: remove no-store from 
 // to namespace the source_dedupe_key so catalog rows are identifiable/idempotent.
 const SEED_CATALOG_TAG = 'validated_fix_catalog_v1';
 const SEED_DEDUPE_PREFIX = 'vfc1:';
-const SEED_USER_ID = '00000000-0000-0000-0000-000000000000'; // system user sentinel
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function resolveSeedUserId(): Promise<string> {
+  const configuredUserId = String(process.env.VALIDATED_FIX_SEED_USER_ID || '').trim();
+  if (!configuredUserId || configuredUserId === NIL_UUID) {
+    throw new Error('VALIDATED_FIX_SEED_USER_ID must be set to a real users.id value');
+  }
+  if (!UUID_RE.test(configuredUserId)) {
+    throw new Error('VALIDATED_FIX_SEED_USER_ID must be a valid non-nil UUID');
+  }
+
+  const user = await pool.query(
+    `SELECT id FROM users WHERE id = $1 LIMIT 1`,
+    [configuredUserId],
+  );
+  if (!user.rows[0]) {
+    throw new Error('VALIDATED_FIX_SEED_USER_ID does not match an existing users.id row');
+  }
+
+  return configuredUserId;
+}
 
 /**
  * Seeds all validated fix patterns into dataset_entries.
@@ -412,6 +433,7 @@ const SEED_USER_ID = '00000000-0000-0000-0000-000000000000'; // system user sent
  */
 export async function seedValidatedFixes(): Promise<number> {
   let inserted = 0;
+  const seedUserId = await resolveSeedUserId();
 
   // Catalog rows have source_audit_id = NULL, so the regular
   // (user_id, source_audit_id, source_dedupe_key) partial unique index does not
@@ -450,7 +472,7 @@ export async function seedValidatedFixes(): Promise<number> {
          DO NOTHING
          RETURNING id`,
         [
-          SEED_USER_ID,
+          seedUserId,
           fix.title,
           content,
           JSON.stringify(fix.labels),
@@ -478,10 +500,11 @@ export async function seedValidatedFixes(): Promise<number> {
  */
 export async function getSeededFixCount(): Promise<number> {
   try {
+    const seedUserId = await resolveSeedUserId();
     const res = await pool.query(
       `SELECT COUNT(*) AS n FROM dataset_entries
        WHERE source_audit_id IS NULL AND user_id = $1 AND source_dedupe_key LIKE $2`,
-      [SEED_USER_ID, SEED_DEDUPE_PREFIX + '%'],
+      [seedUserId, SEED_DEDUPE_PREFIX + '%'],
     );
     return Number(res.rows[0]?.n ?? 0);
   } catch {

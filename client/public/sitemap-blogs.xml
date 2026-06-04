@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://aivis.biz/blog/strategy/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother</loc><lastmod>2025-11-21</lastmod><changefreq>monthly</changefreq><priority>0.71</priority></url>
-  <url><loc>https://aivis.biz/blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era</loc><lastmod>2026-01-11</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
-  <url><loc>https://aivis.biz/blog/strategy/the-old-saas-model-was-simple</loc><lastmod>2026-01-26</lastmod><changefreq>monthly</changefreq><priority>0.84</priority></url>
-  <url><loc>https://aivis.biz/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage</loc><lastmod>2026-05-27</lastmod><changefreq>monthly</changefreq><priority>0.86</priority></url>
-  <url><loc>https://aivis.biz/blog/strategy/your-real-competitors-arent-who-you-think</loc><lastmod>2025-11-21</lastmod><changefreq>monthly</changefreq><priority>0.60</priority></url>
   <url><loc>https://aivis.biz/blog/ai-search/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web</loc><lastmod>2026-04-19</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://aivis.biz/blog/eeat/eeat-blueprint-17-trust-signals-google-ai-citation</loc><lastmod>2025-11-27</lastmod><changefreq>monthly</changefreq><priority>0.83</priority></url>
   <url><loc>https://aivis.biz/blog/implementation/google-search-operators-citation-discovery-instruments</loc><lastmod>2026-04-19</lastmod><changefreq>monthly</changefreq><priority>0.72</priority></url>
@@ -95,5 +90,10 @@
   <url><loc>https://aivis.biz/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later</loc><lastmod>2025-12-19</lastmod><changefreq>monthly</changefreq><priority>0.64</priority></url>
   <url><loc>https://aivis.biz/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours</loc><lastmod>2026-05-30</lastmod><changefreq>monthly</changefreq><priority>0.83</priority></url>
   <url><loc>https://aivis.biz/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones</loc><lastmod>2026-02-17</lastmod><changefreq>monthly</changefreq><priority>0.82</priority></url>
+  <url><loc>https://aivis.biz/blog/strategy/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother</loc><lastmod>2025-11-21</lastmod><changefreq>monthly</changefreq><priority>0.71</priority></url>
+  <url><loc>https://aivis.biz/blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era</loc><lastmod>2026-01-11</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://aivis.biz/blog/strategy/the-old-saas-model-was-simple</loc><lastmod>2026-01-26</lastmod><changefreq>monthly</changefreq><priority>0.84</priority></url>
+  <url><loc>https://aivis.biz/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage</loc><lastmod>2026-05-27</lastmod><changefreq>monthly</changefreq><priority>0.86</priority></url>
+  <url><loc>https://aivis.biz/blog/strategy/your-real-competitors-arent-who-you-think</loc><lastmod>2025-11-21</lastmod><changefreq>monthly</changefreq><priority>0.60</priority></url>
   <url><loc>https://aivis.biz/blog</loc><lastmod>2026-05-04</lastmod><changefreq>weekly</changefreq><priority>0.66</priority></url>
 </urlset>

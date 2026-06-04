@@ -3821,6 +3821,81 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 045 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 046: user agent deployments + execution trace ──
+        // Mirrors migrations/034_user_agent_deployments.sql for already-initialized
+        // databases, MINUS the Supabase-style auth.uid() RLS policies (this runs on
+        // self-managed Postgres with no `auth` schema; RLS is enforced app-side, the
+        // same way the sibling user_agent_teams table is). userAgentService.ts polls
+        // user_agents on a schedule, so its absence floods logs with
+        // `relation "user_agents" does not exist`.
+        try {
+          const inc046: string[] = [
+            `CREATE TABLE IF NOT EXISTS user_agents (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               name TEXT NOT NULL,
+               blueprint_key TEXT NOT NULL CHECK (blueprint_key IN ('competitor-monitor', 'citation-guardian', 'brand-sentinel')),
+               description TEXT,
+               config JSONB NOT NULL DEFAULT '{}'::jsonb,
+               status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'error')),
+               last_run_at TIMESTAMPTZ,
+               next_run_at TIMESTAMPTZ,
+               metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_user_agents_user_created ON user_agents(user_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_user_agents_due ON user_agents(next_run_at ASC) WHERE status = 'active' AND next_run_at IS NOT NULL`,
+            `CREATE TABLE IF NOT EXISTS agent_executions (
+               id BIGSERIAL PRIMARY KEY,
+               user_agent_id UUID NOT NULL REFERENCES user_agents(id) ON DELETE CASCADE,
+               audit_id UUID REFERENCES audits(id) ON DELETE SET NULL,
+               status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'completed', 'failed')),
+               output_summary TEXT,
+               evidence_hashes TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+               ran_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               completed_at TIMESTAMPTZ,
+               metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_executions_agent_ran ON agent_executions(user_agent_id, ran_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_agent_executions_audit ON agent_executions(audit_id) WHERE audit_id IS NOT NULL`,
+            `CREATE OR REPLACE FUNCTION touch_user_agents_updated_at()
+             RETURNS TRIGGER AS $$
+             BEGIN
+               NEW.updated_at = NOW();
+               RETURN NEW;
+             END;
+             $$ LANGUAGE plpgsql`,
+            `DROP TRIGGER IF EXISTS trg_user_agents_updated_at ON user_agents`,
+            `CREATE TRIGGER trg_user_agents_updated_at
+               BEFORE UPDATE ON user_agents
+               FOR EACH ROW
+               EXECUTE FUNCTION touch_user_agents_updated_at()`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc046Hash = computePatchHash(inc046);
+          const inc046Applied = await isPatchVersionApplied(client, inc046Hash);
+          if (inc046Applied) {
+            console.log(`[DB] Incremental patch 046 skipped , already applied`);
+          } else {
+            let ok046 = 0;
+            let fail046 = 0;
+            for (const stmt of inc046) {
+              try {
+                await client.query(stmt);
+                ok046++;
+              } catch (stmtErr: any) {
+                fail046++;
+                console.warn(`[DB] Inc046 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc046Hash);
+            console.log(`[DB] Incremental patch 046 complete: ${ok046} applied, ${fail046} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 046 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

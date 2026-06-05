@@ -380,7 +380,7 @@ export default function DatasetStudioPage() {
       const d = await r.json();
       if (d.success) {
         toast.success(
-          `${d.results?.filter((x: { success: boolean }) => x.success).length ?? 0} entries audited`
+          `${d.audited ?? d.proofs?.length ?? 0} entries audited`
         );
         loadEntries();
         loadSummaries();

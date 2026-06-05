@@ -206,6 +206,21 @@ export default function Footer() {
             © {currentYear} AiVIS Cite Ledger. All rights reserved.
           </p>
         </div>
+
+        <div className="border-t border-[color:var(--border)] py-4">
+          <p className="text-[11px] leading-relaxed text-[color:var(--text-muted)]">
+            <a
+              href="https://www.activesearchresults.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[color:var(--text-dim)] transition-colors hover:text-[#22ff6e]"
+            >
+              Active Search Results (ASR)
+            </a>{' '}
+            is an independent Internet Search Engine using a proprietary page ranking
+            technology with Millions of popular Web sites indexed.
+          </p>
+        </div>
       </div>
     </footer>
   );

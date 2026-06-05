@@ -80,9 +80,30 @@ const requireSignalOrHigher = async (req: Request, res: Response, next: NextFunc
         (req as any).user.tier = entitlements.tier;
         next();
     } catch (error) {
-        next(error);
+        // Entitlement resolution runs several DB queries; a transient DB
+        // disconnect here must NOT masquerade as a 500 on a gated route.
+        // Surface it as a retryable 503 and log the real cause for diagnosis.
+        const message = error instanceof Error ? error.message : String(error || '');
+        console.error('[datasetRoutes] requireSignalOrHigher entitlement resolution failed:', message);
+        if (isTransientDbDisconnect(error)) {
+            return res.status(503).json({
+                error: 'Entitlement service temporarily unavailable. Please retry.',
+                code: 'ENTITLEMENTS_TEMPORARILY_UNAVAILABLE',
+                retryable: true,
+            });
+        }
+        return res.status(503).json({
+            error: 'Unable to verify plan entitlements. Please retry.',
+            code: 'ENTITLEMENTS_UNRESOLVED',
+            retryable: true,
+        });
     }
 };
+
+function isTransientDbDisconnect(err: unknown): boolean {
+    const message = err instanceof Error ? err.message : String(err || '');
+    return /EDBHANDLEREXITED|connection to database closed|Connection terminated unexpectedly|ECONNRESET|57P01|08P01/i.test(message);
+}
 
 // Read-only metadata (available to all authenticated)
 router.get('/verticals', getVerticals);

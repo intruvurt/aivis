@@ -129,7 +129,7 @@ export function startDatabaseSelfHealLoop(): void {
         if (recovered) {
           console.warn(
             "[DB] Self-heal: database recovered after a degraded start. Restarting to " +
-              "initialize DB-backed workers and gates against the healthy database...",
+            "initialize DB-backed workers and gates against the healthy database...",
           );
           if (selfHealTimer) clearInterval(selfHealTimer);
           selfHealTimer = null;
@@ -182,9 +182,9 @@ export function resetPool(): void {
 function isConnectionTimeout(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err || '');
   return /timeout exceeded when trying to connect/i.test(msg) ||
-         /connection timeout/i.test(msg) ||
-         /ECONNREFUSED/i.test(msg) ||
-         /ENOTFOUND/i.test(msg);
+    /connection timeout/i.test(msg) ||
+    /ECONNREFUSED/i.test(msg) ||
+    /ENOTFOUND/i.test(msg);
 }
 
 /**
@@ -261,16 +261,16 @@ export function getPool(): Pool {
     }
 
     const poolMin = Number.parseInt(process.env.DB_POOL_MIN || "2", 10);  // was 8 — low min avoids thundering-herd on restart
-    const poolMax = Number.parseInt(process.env.DB_POOL_MAX || "20", 10); // was 30 — Supabase free/pro cap is 60; leave headroom
+    const poolMax = Number.parseInt(process.env.DB_POOL_MAX || "10", 10); // was 30 — Supabase free/pro cap is 60; leave headroom
     const poolIdleTimeoutMillis = Number.parseInt(process.env.DB_POOL_IDLE_TIMEOUT_MS || "45000", 10);
-    const poolConnectionTimeoutMillis = Number.parseInt(process.env.DB_POOL_CONNECTION_TIMEOUT_MS || "8000", 10);
+    const poolConnectionTimeoutMillis = Number.parseInt(process.env.DB_POOL_CONNECTION_TIMEOUT_MS || "30000", 10);
 
     const poolConfig: any = {
       connectionString,
       max: Number.isFinite(poolMax) ? poolMax : 30,
       min: Number.isFinite(poolMin) ? poolMin : 8,
       idleTimeoutMillis: Number.isFinite(poolIdleTimeoutMillis) ? poolIdleTimeoutMillis : 45_000,
-      connectionTimeoutMillis: Number.isFinite(poolConnectionTimeoutMillis) ? poolConnectionTimeoutMillis : 8_000,
+      connectionTimeoutMillis: Number.isFinite(poolConnectionTimeoutMillis) ? poolConnectionTimeoutMillis : 30_000,
       statement_timeout: 120_000, // 2 minutes for queries (was 30s, too short for large scans)
       allowExitOnIdle: false, // Keep pool alive even if idle
       application_name: 'aivis-server',
@@ -8508,7 +8508,7 @@ export async function runMigrations(): Promise<void> {
       }
 
       if (attempt < maxRetries) {
-        const delayMs = Math.min(1000 * Math.pow(2, attempt - 1), 15000);
+        const delayMs = Math.min(1000 * Math.pow(2, attempt - 1), 10000);
         console.log(`[DB] Retrying in ${delayMs}ms...`);
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }

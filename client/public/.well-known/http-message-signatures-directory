@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kid": "7ZoMDeYCvKrIY-d6EQL2bDuVzF-GiGphzoaTy2gMbnQ",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "E4XiNxsKXw29bGhUBCuJ1jMKooTsZoOsMxcGzCfq6Q8",
+      "use": "sig",
+      "nbf": 1780617600
+    }
+  ]
+}

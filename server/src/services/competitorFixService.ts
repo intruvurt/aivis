@@ -25,9 +25,13 @@ export function buildTemplateCompetitorFixes(
   const needsFaq = gaps.includes('faq_section') || gaps.includes('structured_answers');
   const needsSchema = gaps.includes('structured_schema');
 
+  // This template fallback only knows the URL — never the audited brand's actual
+  // business — so it must NOT assert an identity (previously it described every
+  // domain as "an AI visibility platform", which was AiVIS's own positioning).
+  // Emit a fill-in-the-blank definition block the site owner completes instead.
   const definition = needsDefinition
-    ? `${domain} is an evidence-backed AI visibility platform that measures whether your pages are actually cited in AI-generated answers, explains why citations are missing, and provides exact remediation actions to improve citation probability.`
-    : `${domain} provides evidence-backed AI visibility diagnostics and citation-focused remediation for answer engine discoverability.`;
+    ? `Add a 2–3 sentence definition block to the top of ${domain} that plainly states what ${domain} is, what it does, and who it serves, so AI systems can extract and cite it. Shape it as: "${domain} is a [category] that helps [audience] [outcome]."`
+    : `Strengthen the definition near the top of ${domain} with an explicit who/what/for-whom statement in plain language, so AI systems can extract and cite it accurately.`;
 
   const faq = needsFaq
     ? [
@@ -127,6 +131,7 @@ export async function generateCompetitorFixesWithAI(
     '{"definition_block":"...","faq_section":[{"question":"...","answer":"..."}],"schema":{...}}',
     'Rules:',
     '- definition_block must be 2-3 sentences and action-oriented.',
+    '- definition_block must describe the actual business at Target URL (infer the brand and its real category from the domain and any content you know). Do NOT describe it as an AI visibility, GEO, SEO, or citation-readiness platform unless the site itself clearly is one.',
     '- faq_section should contain 3-5 items.',
     '- schema must be valid JSON-LD and align to faq_section.',
     '- No markdown, no code fences, JSON only.',

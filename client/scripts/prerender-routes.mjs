@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
 
 const distDir = path.resolve(process.cwd(), 'dist');
 const indexPath = path.join(distDir, 'index.html');
@@ -4394,10 +4395,41 @@ for (const route of routes) {
     fs.mkdirSync(targetDir, { recursive: true });
     const targetPath = route.path === '/' ? indexPath : path.join(targetDir, 'index.html');
     fs.writeFileSync(targetPath, html, 'utf8');
+
+    // Markdown-for-Agents variant served by functions/_middleware.js when a
+    // client sends `Accept: text/markdown`. Sits next to index.html as
+    // index.md so the Pages Function can resolve it from the request path.
+    const markdown = htmlToMarkdown(html, {
+      title: route.title,
+      description: route.description,
+    });
+    const markdownPath =
+      route.path === '/'
+        ? path.join(distDir, 'index.md')
+        : path.join(targetDir, 'index.md');
+    fs.writeFileSync(markdownPath, markdown, 'utf8');
+
     console.log(
-      `[prerender] ✅ wrote ${targetPath} (${jsonLdValidation.blockCount} JSON-LD blocks)`
+      `[prerender] ✅ wrote ${targetPath} (+ index.md, ${jsonLdValidation.blockCount} JSON-LD blocks)`
     );
   }
+}
+
+// Homepage Markdown-for-Agents variant. '/' is in PRERENDER_SKIP so the loop
+// above never emits its index.md, but the Vite-built dist/index.html ships rich
+// static homepage content. Convert that to dist/index.md so functions/_middleware.js
+// can serve markdown for the most-cited route.
+if (fs.existsSync(indexPath)) {
+  const homeHtml = fs.readFileSync(indexPath, 'utf8');
+  const homeTitle = (homeHtml.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
+  const homeDescription =
+    (homeHtml.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i) || [])[1] || '';
+  const homeMarkdown = htmlToMarkdown(homeHtml, {
+    title: homeTitle,
+    description: homeDescription,
+  });
+  fs.writeFileSync(path.join(distDir, 'index.md'), homeMarkdown, 'utf8');
+  console.log(`[prerender] ✅ wrote ${path.join(distDir, 'index.md')} (homepage markdown)`);
 }
 
 // VALIDATION GATE 4: Check all canonicals are unique

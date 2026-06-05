@@ -167,3 +167,7 @@ ts-errors.txt
 tsc-errors.txt
 tsc-out.txt
 build-output.txt
+
+# Web Bot Auth signing private key — NEVER commit (public directory is published, private stays a secret)
+WEB_BOT_AUTH_PRIVATE_KEY.local.json
+*.local.json

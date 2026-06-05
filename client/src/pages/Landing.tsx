@@ -1754,7 +1754,7 @@ export default function Landing() {
             <ul className="f-links">
               <li>
                 <Link to="/about" className="f-link">
-                  About Ryan Mason
+                  About AiVIS Cite Ledger
                 </Link>
               </li>
               <li>
@@ -1783,7 +1783,7 @@ export default function Landing() {
 
         <div className="footer-bottom">
           <span className="f-copy">
-            © 2026 AiVIS Cite Ledger , Ryan Mason. All rights reserved.
+            © 2026 AiVIS Cite Ledger (AVCL). Founded by Ryan Mason. All rights reserved.
           </span>
           <div className="f-legal">
             <Link to="/privacy" className="f-legal-link">

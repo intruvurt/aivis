@@ -604,10 +604,50 @@ function buildProofQuery(
   return null;
 }
 
+function firstSentence(text: string, maxLen = 240): string {
+  const clean = String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return '';
+  const match = clean.match(/^.*?[.!?](\s|$)/);
+  let sentence = (match ? match[0] : clean).trim();
+  if (sentence.length > maxLen) {
+    sentence = sentence.slice(0, maxLen - 1).replace(/\s+\S*$/, '') + '…';
+  }
+  return sentence;
+}
+
+// Build the "add this to your homepage" snippet from the AUDITED site's own
+// content — never from AiVIS's positioning. Describing every audited brand as
+// an "AI visibility platform" was a templating bug; the suggestion must reflect
+// what the scanned brand actually is, or give honest guidance when no
+// self-description was extracted.
 function buildFixSnippet(result: AnalysisResponse, brand: string): string {
-  const topicA = String(result.topical_keywords?.[0] || '').trim() || 'AI visibility';
-  const topicB = String(result.topical_keywords?.[1] || '').trim() || 'citation readiness';
-  return `${brand} is a ${topicA} platform that helps teams structure content so it can be understood, extracted, and cited by AI systems across ${topicB} workflows.`;
+  const di = result.domain_intelligence;
+  const ownDescription = firstSentence(
+    di?.page_description ||
+      di?.open_graph?.description ||
+      di?.entity_clarity_excerpt ||
+      ''
+  );
+
+  if (ownDescription) {
+    const safeBrand = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const alreadyNamesBrand =
+      Boolean(brand) && new RegExp(`\\b${safeBrand}\\b`, 'i').test(ownDescription);
+    // Lead with the brand so the sentence is self-contained and citation-ready.
+    return alreadyNamesBrand ? ownDescription : `${brand} — ${ownDescription}`;
+  }
+
+  const category = String(
+    di?.primary_topics?.[0] || result.topical_keywords?.[0] || ''
+  ).trim();
+
+  // No usable self-description was extracted. Give actionable guidance instead
+  // of fabricating an identity for the brand.
+  return category
+    ? `Add a clear one-sentence description to ${brand}'s homepage stating what ${brand} does in ${category} and who it serves, so AI systems can extract and cite it.`
+    : `Add a clear one-sentence description of ${brand} (what it is, what it does, and who it serves) to the homepage and About page, so AI systems can extract and cite it accurately.`;
 }
 
 function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTriggerCard[] {

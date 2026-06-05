@@ -9,6 +9,7 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
   Link: <https://api.aivis.biz/.well-known/api-catalog>; rel="api-catalog", <https://aivis.biz/api-docs>; rel="service-doc", <https://api.aivis.biz/api/v1/openapi.json>; rel="service-desc"; type="application/json", <https://aivis.biz/llms.txt>; rel="describedby"; type="text/plain"
+  Vary: Accept
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -27,6 +28,11 @@
 /content-signals.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
+
+/.well-known/http-message-signatures-directory
+  Content-Type: application/http-message-signatures-directory+json
+  Cache-Control: public, max-age=86400
+  Access-Control-Allow-Origin: *
 
 /headers-health.html
   Cache-Control: no-store

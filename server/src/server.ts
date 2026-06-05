@@ -3692,8 +3692,14 @@ v1AuditAliasRouter.use((req, _res, next) => {
 v1AuditAliasRouter.use(auditQueueRoutes);
 app.use("/api/v1/audit", v1AuditAliasRouter);
 
-app.use("/api/v1", externalApiV1);
+// openApiSpec exposes the public, unauthenticated GET /api/v1/openapi.json. It
+// MUST be mounted before externalApiV1, whose router-level apiKeyAuth (see
+// externalApiV1.ts) otherwise intercepts every /api/v1/* request and returns
+// 401 before the spec route runs — breaking the rel="service-desc" Link header
+// advertised on the homepage (RFC 9727 §3 requires the service description to
+// be fetchable by agents without credentials).
 app.use("/api/v1", openApiSpec);
+app.use("/api/v1", externalApiV1);
 app.use("/api/oauth", oauthRoutes);
 app.use("/api/mcp", mcpServer);
 app.use("/api/webmcp", webMcpRouter);

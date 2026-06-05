@@ -105,7 +105,7 @@ export const OG = {
         type: 'image/png',
         width: 1200,
         height: 630,
-        alt: 'AiVIS.biz citation audit showing a 0-to-100 visibility score, six category grades, and evidence-linked fixes for ChatGPT, Perplexity, Claude, and Google AI based on your actual live page',
+        alt: 'AiVIS.biz citation audit showing a 0-to-100 visibility score, seven category grades, and evidence-linked fixes for ChatGPT, Perplexity, Claude, and Google AI based on your actual live page',
     },
 } as const;
 

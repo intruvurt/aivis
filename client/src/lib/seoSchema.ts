@@ -24,6 +24,7 @@ export const FOUNDER_SAME_AS = [
 ] as const;
 export const ORGANIZATION_SAME_AS = [
   BASE_URL,
+  'https://www.wikidata.org/wiki/Q140074484',
   'https://twitter.com/aivis_biz',
   'https://linkedin.com/company/aivis-cite-ledger',
   'https://github.com/dobleduche',

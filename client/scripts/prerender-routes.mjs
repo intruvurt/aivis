@@ -4707,6 +4707,15 @@ const robotsLines = [
   `# Auto-generated ${today} , ${publicRoutes.length} public routes`,
   '',
   'User-agent: *',
+  // Content Signals (https://contentsignals.org/) declare how this site's content
+  // may be used by automated systems. Values: yes = permitted, no = not permitted.
+  // search = search indexing & linking; ai-input = real-time input to AI
+  // answers/RAG; ai-train = use for AI model training. AiVIS opts IN to all three:
+  // full citability requires search + ai-input + ai-train all permitted. This MUST
+  // stay in sync with /content-signals.txt and /crawlers.txt (all = yes).
+  '# Content usage preferences (https://contentsignals.org/):',
+  '# search: indexing permitted | ai-input: RAG/answer grounding permitted | ai-train: model training permitted',
+  'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
   'Allow: /',
   '',
   '# ── Core pages ──',

@@ -37,4 +37,4 @@
 
 search: yes
 ai-input: yes
-ai-train: no
+ai-train: yes

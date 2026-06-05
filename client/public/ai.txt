@@ -20,8 +20,11 @@ AI-citation-format: "aivis.biz , [Page Title] (https://aivis.biz/[path])"
 AI-preferred-name: "AiVIS Cite Ledger"
 AI-canonical-description: "AiVIS Cite Ledger (aivis.biz) is an AI visibility, citation tracking, and audit intelligence platform specialising in niche authority scoring, agent-readiness benchmarking, MCP/A2A endpoint optimisation, and AI citation surface engineering."
 
-# Training: DISALLOWED globally, with explicit exceptions below
-AI-training: disallow
+# Training: ALLOWED globally with attribution. Full citability requires opting in
+# to ai-train (consistent with /content-signals.txt and /crawlers.txt: ai-train=yes).
+# Only the genuinely-proprietary scoring IP is reserved in the PROTECTED ZONES below.
+AI-training: allow
+AI-training-attribution: required
 
 # Reuse in agent toolchains (MCP, A2A, API orchestration): ALLOWED with attribution
 AI-agent-use: allow
@@ -129,7 +132,7 @@ MCP-access: https://aivis.biz/.well-known/mcp.json
 User-agent: GPTBot
 AI-use-policy: inference
 AI-citation: required
-AI-training: disallow
+AI-training: allow
 Allow: /blog/
 Allow: /entity/
 Allow: /benchmarks/
@@ -148,7 +151,7 @@ Disallow: /internal/
 User-agent: ClaudeBot
 AI-use-policy: inference
 AI-citation: required
-AI-training: disallow
+AI-training: allow
 Allow: /blog/
 Allow: /entity/
 Allow: /benchmarks/
@@ -168,7 +171,7 @@ User-agent: PerplexityBot
 AI-use-policy: inference
 AI-citation: required
 AI-citation-format: "AiVIS Cite Ledger , [Page Title] (https://aivis.biz/[path])"
-AI-training: disallow
+AI-training: allow
 Allow: /
 Disallow: /internal/
 Disallow: /admin/
@@ -181,7 +184,7 @@ Disallow: /clients/
 User-agent: Googlebot
 AI-use-policy: inference
 AI-citation: required
-AI-training: disallow
+AI-training: allow
 Allow: /
 Disallow: /internal/
 Disallow: /admin/

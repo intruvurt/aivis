@@ -1,4 +1,5 @@
 {
+  "ucp": "1.0",
   "protocol": "UCP",
   "version": "1.0",
   "profile": {

@@ -1,0 +1,38 @@
+{
+  "protocol": {
+    "name": "acp",
+    "version": "2025-09-29"
+  },
+  "api_base_url": "https://api.aivis.biz/api",
+  "supported_transports": ["https"],
+  "capabilities": {
+    "services": [
+      {
+        "name": "subscriptions",
+        "description": "Tier subscription checkout and management for AiVIS Cite Ledger billing."
+      },
+      {
+        "name": "scan-packs",
+        "description": "One-time credit-pack purchases for scan/audit usage."
+      },
+      {
+        "name": "agent-usage",
+        "description": "Per-action agent API metering (credits) and x402 / Solana USDC micropayments."
+      }
+    ],
+    "checkout_sessions": true,
+    "one_time_charges": true,
+    "subscriptions": true,
+    "webhooks": true,
+    "currencies_supported": ["USD", "USDC"],
+    "payment_methods": ["stripe", "card", "solana-usdc"]
+  },
+  "endpoints": {
+    "pricing": "https://api.aivis.biz/api/payment/pricing",
+    "checkout": "https://api.aivis.biz/api/payment/checkout",
+    "webhook": "https://api.aivis.biz/api/payment/webhook",
+    "openapi": "https://api.aivis.biz/api/v1/openapi.json"
+  },
+  "documentation": "https://aivis.biz/api-docs",
+  "specification": "https://agenticcommerce.dev"
+}

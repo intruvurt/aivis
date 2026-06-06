@@ -3913,6 +3913,7 @@ app.get("/.well-known/ucp", (_req, res) => {
   res.type("application/json");
   res.setHeader("Cache-Control", "public, max-age=300");
   return res.json({
+    ucp: "1.0",
     protocol: "UCP",
     version: "1.0",
     profile: {

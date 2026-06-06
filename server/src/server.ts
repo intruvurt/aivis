@@ -151,6 +151,7 @@ import { buildCitationParityAudit } from "./services/citationParityAudit.js";
 import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
+import { bindTraceContext, enrichTraceContext, getTraceString } from "./services/traceContext.js";
 import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
@@ -531,6 +532,13 @@ function normalizeOrigin(origin: string): string {
 }
 
 const app = express();
+
+// Law 6: Observability Before Features
+// Bind trace context FIRST (before all other middleware) so every request, job,
+// and operation carries trace_id, span_id, audit_id, tenant_id, worker_id.
+// Without a trace, the event does not exist.
+app.use(bindTraceContext);
+
 const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
     // Keep CORS checks aligned with the universal handler below so blocked origins
@@ -552,9 +560,11 @@ const corsOptions = {
     'X-Service-Key',
     'x-workspace-id',
     'x-request-id',
+    'x-trace-id',
     'X-Forwarded-For',
+    'traceparent',
   ],
-  exposedHeaders: ['X-Total-Count'],
+  exposedHeaders: ['X-Total-Count', 'x-trace-id', 'x-span-id'],
   optionsSuccessStatus: 204,
   maxAge: 86400,
 };

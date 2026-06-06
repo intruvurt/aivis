@@ -305,6 +305,7 @@
     "keywords": "Keywords",
     "queryGaps": "Query Gaps",
     "answerPresence": "AI Answer Check",
+    "llmTracker": "Live LLM Tracker",
     "reverseEngineer": "Reverse-Engineer Answers",
     "brandIntegrity": "Brand Integrity",
     "agentCrew": "AI Agents",

@@ -46,6 +46,7 @@ const GuidePage = React.lazy(() => import('./views/GuidePage'));
 const ReverseEngineerPage = React.lazy(() => import('./views/ReverseEngineerPage'));
 const PromptIntelligencePage = React.lazy(() => import('./views/PromptIntelligencePage'));
 const AnswerPresencePage = React.lazy(() => import('./views/AnswerPresencePage'));
+const LlmTrackerPage = React.lazy(() => import('./views/LlmTrackerPage'));
 const BrandIntegrityPage = React.lazy(() => import('./views/BrandIntegrityPage'));
 const ScoreFixPage = React.lazy(() => import('./views/ScoreFixPage'));
 const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage'));
@@ -856,6 +857,7 @@ export default function App() {
             <Route path="reverse-engineer" element={<ReverseEngineerPage />} />
             <Route path="prompt-intelligence" element={<PromptIntelligencePage />} />
             <Route path="answer-presence" element={<AnswerPresencePage />} />
+            <Route path="llm-tracker" element={<LlmTrackerPage />} />
             <Route path="brand-integrity" element={<BrandIntegrityPage />} />
             <Route path="score-fix" element={<Navigate to="/score-fix" replace />} />
             <Route path="site-crawl" element={<SiteCrawlPage />} />

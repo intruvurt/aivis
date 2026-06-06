@@ -4243,6 +4243,59 @@ export interface HeatmapSurface {
   totalQueries: number;
 }
 
+/* ── Live LLM Tracker ───────────────────────────────────────────────────────
+ *
+ * A clickgiant-style per-prompt × engine tracking table built strictly from
+ * citation_results + visibility_events. Each row is one prompt measured on one
+ * AI engine, surfacing rank, sentiment, visibility, the brands the engine named,
+ * and the sources it cited. No fabrication — every field is derived from stored
+ * measurement rows.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+export type TrackerSentiment = 'positive' | 'neutral' | 'negative' | 'absent';
+
+export interface LlmTrackerRow {
+  /** The prompt/query that was measured */
+  prompt: string;
+  /** Which AI engine answered */
+  engine: CitationEngine;
+  /** Whether the tracked entity was cited/mentioned in the answer */
+  cited: boolean;
+  /** Best (lowest) position the entity held in the answer; null when uncited */
+  rank: number | null;
+  /** Deterministic heuristic sentiment of the answer toward the entity */
+  sentiment: TrackerSentiment;
+  /** 0–100 visibility/confidence for this prompt+engine pair */
+  visibility: number;
+  /** Brands/competitors the engine named for this prompt, most frequent first */
+  topBrands: string[];
+  /** Count of distinct brands the engine named */
+  brandCount: number;
+  /** Sources (domains/URLs) the engine cited for this prompt */
+  topSources: string[];
+  /** Most recent representative excerpt */
+  excerpt: string | null;
+  /** Movement vs the previous test for this pair */
+  movement: 'gained' | 'lost' | 'stable';
+}
+
+export interface LlmTrackerSurface {
+  entity: string;
+  url: string;
+  rows: LlmTrackerRow[];
+  generatedAt: string;
+  /** Distinct prompts tracked */
+  totalPrompts: number;
+  /** Rows where the entity was cited */
+  citedRows: number;
+  /** Mean visibility across all rows (0–100) */
+  meanVisibility: number;
+  /** Engines covered, in display order */
+  engines: CitationEngine[];
+  /** Whether any data was available (false → never run a citation test) */
+  hasData: boolean;
+}
+
 /* ── Probabilistic Claim Engine ─────────────────────────────────────────────
  *
  * The claim engine treats disagreement as signal tension, not failure.

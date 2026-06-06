@@ -110,6 +110,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         items: [
             { to: "/app/prompt-intelligence", labelKey: "sidebar.queryGaps", iconName: "Brain", minTier: "alignment" },
             { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
+            { to: "/app/llm-tracker", labelKey: "sidebar.llmTracker", iconName: "Activity", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
             { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", minTier: "alignment" },
             { to: "/app/crosspage-visibility-forge", labelKey: "sidebar.cpvf", iconName: "Layers", minTier: "alignment" },

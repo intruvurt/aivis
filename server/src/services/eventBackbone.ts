@@ -11,7 +11,8 @@ type BackboneEventName =
     | 'citation.job.completed'
     | 'citation.job.failed'
     | 'citation.ledger.updated'
-    | 'heatmap.surface.built';
+    | 'heatmap.surface.built'
+    | 'llm_tracker.surface.built';
 
 type BaseBackbonePayload = {
     userId?: string;

@@ -7,7 +7,7 @@ import { Router, Request, Response } from 'express';
 
 const router = Router();
 
-const OPENAPI_SPEC = {
+export const OPENAPI_SPEC = {
   openapi: '3.0.3',
   info: {
     title: 'AiVIS Cite Ledger API',

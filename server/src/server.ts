@@ -325,7 +325,7 @@ import {
 } from "./services/publicEntityNodes.js";
 import trialRoutes from "./routes/trialRoutes.js";
 import ogRoutes from "./routes/ogRoutes.js";
-import openApiSpec from "./routes/openApiSpec.js";
+import openApiSpec, { OPENAPI_SPEC } from "./routes/openApiSpec.js";
 import oauthRoutes from "./routes/oauthRoutes.js";
 import mcpServer from "./routes/mcpServer.js";
 import webMcpRouter from "./routes/webMcp.js";
@@ -3710,6 +3710,13 @@ app.use("/api/v1/audit", v1AuditAliasRouter);
 // advertised on the homepage (RFC 9727 §3 requires the service description to
 // be fetchable by agents without credentials).
 app.use("/api/v1", openApiSpec);
+// MPP (Machine Payment Protocol) discovery + RFC: also serve the OpenAPI document
+// (with x-payment-info on payable operations) at the origin root /openapi.json.
+app.get("/openapi.json", (_req: Request, res: Response) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.json(OPENAPI_SPEC);
+});
 app.use("/api/v1", externalApiV1);
 app.use("/api/oauth", oauthRoutes);
 app.use("/api/mcp", mcpServer);

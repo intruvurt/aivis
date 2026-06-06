@@ -433,6 +433,16 @@ async function resolveSeedUserId(): Promise<string> {
  */
 export async function seedValidatedFixes(): Promise<number> {
   let inserted = 0;
+
+  // The validated-fix catalog seed is OPTIONAL , it attributes seed rows to a
+  // specific real user. When VALIDATED_FIX_SEED_USER_ID is not configured, skip
+  // cleanly (no noisy startup error). Genuine misconfiguration (nil/invalid UUID
+  // or a non-existent user) still surfaces via resolveSeedUserId() below.
+  if (!String(process.env.VALIDATED_FIX_SEED_USER_ID || '').trim()) {
+    console.log('[ValidatedFixSeeder] VALIDATED_FIX_SEED_USER_ID not set , skipping optional catalog seed.');
+    return 0;
+  }
+
   const seedUserId = await resolveSeedUserId();
 
   // Catalog rows have source_audit_id = NULL, so the regular

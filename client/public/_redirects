@@ -1,3 +1,6 @@
+# Agent-discovery docs served by the API origin (must precede the SPA catch-all).
+/openapi.json   https://api.aivis.biz/openapi.json   302
+
 /app/*     /index.html   200
 /analyze   /index.html   200
 /auth      /index.html   200

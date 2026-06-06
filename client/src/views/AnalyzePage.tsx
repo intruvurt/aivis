@@ -2440,10 +2440,11 @@ function _LegacyRender_UNUSED(props: {
 
           <div className="hidden lg:block mt-6 overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)]">
             <img
-              src="/analyze.png"
+              src="/analyze.webp"
               alt="AI visibility analyze workflow preview"
               className="h-44 w-full object-cover object-center opacity-90"
               loading="lazy"
+              decoding="async"
             />
           </div>
 

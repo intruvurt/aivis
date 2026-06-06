@@ -153,8 +153,9 @@ const defaultPreferences: UserPreferences = {
   bixWebDataEnabled: true,
   bixVerbosity: 'concise' as const,
 
-  // Evidence Widget
-  showEvidenceWidget: true,
+  // Evidence Widget , OFF by default. It renders globally (incl. the homepage),
+  // so defaulting it on covered the hero for new visitors. Opt-in via Settings.
+  showEvidenceWidget: false,
   evidenceWidgetMode: 'context' as const,
   evidenceWidgetCanvasEnabled: true,
   evidenceWidgetSticky: true,

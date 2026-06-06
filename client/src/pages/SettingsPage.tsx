@@ -1663,6 +1663,18 @@ const SettingsPage: React.FC = () => {
                   }}
                 />
               </SettingRow>
+              <SettingRow
+                label="Evidence Widget"
+                description="Show the floating evidence/context widget overlay. Off by default (it does not cover page content unless you enable it)."
+              >
+                <Toggle
+                  checked={s.showEvidenceWidget}
+                  onChange={(v) => {
+                    s.setShowEvidenceWidget(v);
+                    notifySaved();
+                  }}
+                />
+              </SettingRow>
             </SettingsPanel>
           )}
 

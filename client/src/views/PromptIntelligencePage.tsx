@@ -32,6 +32,7 @@ import apiFetch from '../utils/api';
 import { API_URL } from '../config';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import { COMPETITOR_PROMPT_MAP } from '../content/competitorPromptMap';
+import SemanticQueryPanel from '../components/SemanticQueryPanel';
 
 interface PromptMappingHint {
   prompt: string;
@@ -553,6 +554,25 @@ export default function PromptIntelligencePage() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        {/* Semantic Query Operator Library — compact, entity pre-filled from latest result */}
+        <section className="mb-8">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-white/85">Semantic Search Operators</h2>
+            <a
+              href="/app/semantic-queries"
+              className="text-xs text-[#f4b860] hover:underline"
+            >
+              View full library →
+            </a>
+          </div>
+          <SemanticQueryPanel
+            entity={urlInput}
+            compact
+            showInputs={false}
+            showRunButton
+          />
         </section>
 
         <form onSubmit={handleAnalyze} className="mb-8">

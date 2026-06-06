@@ -575,9 +575,9 @@ export default function ALOEDashboardPage() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { n: 1, to: '/app/aloe/gaps', label: 'Citation Gaps', desc: 'See exactly which queries and signals are blocking your citations, ranked by impact.' },
-            { n: 2, to: '/app/aloe/auto-optimize', label: 'Auto-Optimize', desc: 'Apply evidence-linked fixes automatically and re-test in a continuous loop.' },
-            { n: 3, to: '/app/aloe/pages', label: 'Page Readability', desc: 'Check that AI crawlers can actually read and extract each page (not JS-gated).' },
-            { n: 4, to: '/app/aloe/edge', label: 'Edge Schema Injection', desc: 'Deploy AnswerPacks and schema blocks at the edge to target specific AI engines.' },
+            { n: 2, to: '/app/aloe/pages', label: 'Page Readability', desc: 'Check that AI crawlers can actually read and extract each page (not JS-gated).' },
+            { n: 3, to: '/app/aloe/edge', label: 'Edge Schema Injection', desc: 'Deploy AnswerPacks and schema blocks at the edge to target specific AI engines.' },
+            { n: 4, to: '/app/llm-tracker', label: 'Live LLM Tracker', desc: 'Per-prompt citation tracking across all AI engines — rank, sentiment, visibility.' },
           ].map((stage) => (
             <Link
               key={stage.to}
@@ -978,10 +978,10 @@ export default function ALOEDashboardPage() {
               <ControlPill label="Mode" value="Autonomous" tone="warning" />
             </div>
             <Link
-              to="/app/aloe/auto-optimize"
+              to="/app/aloe/gaps"
               className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
             >
-              Open controls <ArrowRight className="h-3.5 w-3.5" />
+              View citation gaps <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </SectionCard>
 

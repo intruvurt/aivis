@@ -9,7 +9,6 @@ import { Link, useLocation } from 'react-router-dom';
 const STAGES = [
   { to: '/app/home', label: 'ALOE Overview' },
   { to: '/app/aloe/gaps', label: 'Citation Gaps' },
-  { to: '/app/aloe/auto-optimize', label: 'Auto-Optimize' },
   { to: '/app/aloe/pages', label: 'Page Readability' },
   { to: '/app/aloe/edge', label: 'Edge Schema Injection' },
 ];

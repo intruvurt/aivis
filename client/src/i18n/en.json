@@ -306,6 +306,7 @@
     "queryGaps": "Query Gaps",
     "answerPresence": "AI Answer Check",
     "llmTracker": "Live LLM Tracker",
+    "semanticQueries": "Semantic Query Library",
     "reverseEngineer": "Reverse-Engineer Answers",
     "brandIntegrity": "Brand Integrity",
     "agentCrew": "AI Agents",
@@ -349,7 +350,6 @@
     "aloe": "AUTO-OPTIMIZE (ALOE)",
     "aloeDashboard": "ALOE Overview",
     "aloeGaps": "Citation Gaps",
-    "aloeAutoOptimize": "Auto-Optimize",
     "aloePages": "Page Readability",
     "aloeEdge": "Edge Schema Injection"
   },

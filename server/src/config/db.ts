@@ -1,8 +1,6 @@
+// DEPRECATED: Use getPool() from services/postgresql.ts. Kept only for legacy callers.
+// All env vars are injected by Railway in production; dotenv/.env never needed here.
 import pg from 'pg';
-import dotenv from 'dotenv';
-import path from 'path';
-
-dotenv.config({ path: path.resolve(process.cwd(), "../.env") });
 
 const { Pool } = pg;
 const PG_URI = process.env.PG_URI || process.env.DATABASE_URL || '';

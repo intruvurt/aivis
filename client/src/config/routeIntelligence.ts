@@ -111,6 +111,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/prompt-intelligence", labelKey: "sidebar.queryGaps", iconName: "Brain", minTier: "alignment" },
             { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
             { to: "/app/llm-tracker", labelKey: "sidebar.llmTracker", iconName: "Activity", minTier: "alignment" },
+            { to: "/app/semantic-queries", labelKey: "sidebar.semanticQueries", iconName: "Layers", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
             { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", minTier: "alignment" },
             { to: "/app/crosspage-visibility-forge", labelKey: "sidebar.cpvf", iconName: "Layers", minTier: "alignment" },
@@ -129,7 +130,6 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         items: [
             { to: "/app/home", labelKey: "sidebar.aloeDashboard", iconName: "Zap", minTier: "alignment" },
             { to: "/app/aloe/gaps", labelKey: "sidebar.aloeGaps", iconName: "Brain", minTier: "alignment" },
-            { to: "/app/aloe/auto-optimize", labelKey: "sidebar.aloeAutoOptimize", iconName: "Activity", minTier: "alignment" },
             { to: "/app/aloe/pages", labelKey: "sidebar.aloePages", iconName: "BarChart3", minTier: "alignment" },
             { to: "/app/aloe/edge", labelKey: "sidebar.aloeEdge", iconName: "Layers", minTier: "alignment" },
         ],

@@ -601,8 +601,13 @@ app.get("/api/health", (_req: Request, res: Response) => {
 
 
 app.get("/api/health/scoring", (_req: Request, res: Response) => {
-  const llmKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
-  const llmModel = process.env.SIGNAL_AI1 || process.env.ALIGNMENT_PRIMARY || process.env.OPENROUTER_MODEL;
+  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+  const llmModel =
+    process.env.AI_SCORING_MODEL ||
+    process.env.SCORING_MODEL ||
+    process.env.SIGNAL_AI1 ||
+    process.env.ALIGNMENT_PRIMARY ||
+    process.env.OPENROUTER_MODEL;
   const llmTimeout = Number(process.env.AI_PROVIDER_TIMEOUT_MS || 30000);
   const scoringEnabled = String(process.env.SCORING_ENABLED ?? "true").toLowerCase() !== "false";
   const fallbackMode = String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() === "true";
@@ -610,9 +615,9 @@ app.get("/api/health/scoring", (_req: Request, res: Response) => {
   const llmStatus = !llmKey
     ? "missing_key"
     : !llmModel
-      ? "invalid_response"
+      ? "missing_model"
       : !Number.isFinite(llmTimeout) || llmTimeout <= 0
-        ? "invalid_response"
+        ? "invalid_config"
         : "ok";
 
   const ok = llmStatus === "ok";
@@ -646,8 +651,14 @@ app.get("/api/health/analyze", async (_req: Request, res: Response) => {
     redis = "unavailable";
   }
 
-  const llmKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
-  const llmModel = String(process.env.SIGNAL_AI1 || process.env.ALIGNMENT_PRIMARY || process.env.OPENROUTER_MODEL || "").trim();
+  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+  const llmModel = String(
+    process.env.AI_SCORING_MODEL ||
+    process.env.SCORING_MODEL ||
+    process.env.SIGNAL_AI1 ||
+    process.env.ALIGNMENT_PRIMARY ||
+    process.env.OPENROUTER_MODEL || ""
+  ).trim();
   const scoringEnabled = String(process.env.SCORING_ENABLED ?? "true").toLowerCase() !== "false";
   const scoringIssues: string[] = [];
   if (!llmKey) scoringIssues.push("missing_api_key");
@@ -2373,7 +2384,7 @@ function assertCriticalEnvForProduction(): void {
   if (!IS_PRODUCTION) return;
 
   const hasAiProviderKey = Boolean(
-    process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY,
+    process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY,
   );
   const missing: string[] = [];
 
@@ -5920,7 +5931,7 @@ async function computeHealthStatus() {
     api_keys: exposeInternalHealth
       ? {
         openrouter: !!(
-          process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
+          process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
         ),
         exa: !!process.env.EXA_API_KEY,
         deepseek: !!process.env.DEEPSEEK_API_KEY,
@@ -8701,7 +8712,7 @@ async function validateUrl(urlString: string): Promise<{
 
 function getServerApiKey(): string | null {
   return (
-    process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null
+    process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null
   );
 }
 
@@ -17419,7 +17430,7 @@ For each recommendation:
             elapsedMs: new Date().getTime() - startTime,
             budgetMs: aiBudgetMs,
             providerDiagnostics: {
-              apiKeyMissing: !(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY),
+              apiKeyMissing: !(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY),
               responseEmpty: msg.includes("returned null") || msg.includes("empty"),
               jsonParseFailed: msg.includes("json parse failed") || msg.includes("unterminated"),
               timedOut: msg.includes("timed out") || msg.includes("timeout") || msg.includes("deadline"),
@@ -23075,8 +23086,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   const missingVars: string[] = [];
   if (!process.env.DATABASE_URL) missingVars.push("DATABASE_URL");
   if (!process.env.JWT_SECRET) missingVars.push("JWT_SECRET");
-  if (!(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY))
-    missingVars.push("OPEN_ROUTER_API_KEY");
+  if (!(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY))
+    missingVars.push("OPENROUTER_API_KEY (or OPEN_ROUTER_API_KEY)");
   if (missingVars.length && NODE_ENV === "production") {
     const missingText = missingVars.join(", ");
     if (STRICT_STARTUP_ENV_ENABLED) {
@@ -23094,7 +23105,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     );
   }
   const scoringEnvDiagnostics = (() => {
-    const keyPresent = Boolean(process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
+    const keyPresent = Boolean(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
     const model = String(
       process.env.SCORING_MODEL ||
       process.env.AI_SCORING_MODEL ||
@@ -23468,7 +23479,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             : FREE_PROVIDERS.slice(0, 2);
 
       const apiKey =
-        process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
+        process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
       if (!apiKey) {
         console.error(`[rescan-internal] OPEN_ROUTER_API_KEY not set, skipping rescan url=${targetUrl}`);
         return null;

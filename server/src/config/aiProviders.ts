@@ -11,7 +11,8 @@ import {
 } from '../constants/citationGuideRegistry.js';
 
 // Uses env vars already loaded by server.ts (import 'dotenv/config')
-const OPEN_ROUTER_API_KEY = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+// Railway uses OPENROUTER_API_KEY; legacy code used OPEN_ROUTER_API_KEY — accept both.
+const OPEN_ROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || '';
 // Strip trailing /v1 suffix , ollamaPrompt/analyzeWithOllama append /api/generate directly
 const OLLAMA_BASE_URL_RAW = process.env.OLLAMA_BASE_URL || '';

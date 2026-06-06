@@ -212,6 +212,95 @@ export class AnalysisCacheService {
   }
 
   /**
+   * Stale-while-revalidate: returns { cached, stale } where `cached` is the
+   * result (if any) and `stale` indicates the caller should trigger a
+   * background refresh. This enables instant responses from cache while
+   * asynchronously refreshing stale data.
+   *
+   * Returns:
+   *   { cached: null,   stale: false } — no cache entry exists
+   *   { cached: <data>, stale: false } — fresh cache hit
+   *   { cached: <data>, stale: true  } — stale cache hit (serve + refresh)
+   */
+  static async getWithStale(url: string): Promise<{ cached: CacheValue | null; stale: boolean }> {
+    const identity = buildCacheIdentity(url);
+    const now = Date.now();
+
+    // Try Redis first
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        const raw = await redis.get(identity.redisKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as CacheValue;
+          const analyzedAtMs = new Date(String(parsed.analyzed_at || '')).getTime();
+          const cacheStatus = String(parsed.cache_status || '').trim().toLowerCase();
+          const isStale =
+            cacheStatus === 'stale' ||
+            cacheStatus === 'expired' ||
+            cacheStatus === 'invalidated' ||
+            (Number.isFinite(analyzedAtMs) && analyzedAtMs <= now - CACHE_STALE_AFTER_MS);
+
+          return { cached: parsed, stale: isStale };
+        }
+      } catch (error: any) {
+        console.error('[Cache] Redis getWithStale error:', error.message);
+      }
+    }
+
+    // Fallback to PostgreSQL
+    try {
+      const pool = getPool();
+      const result = await pool.query(
+        `SELECT result, analyzed_at, status, expires_at
+           FROM analysis_cache
+          WHERE url_hash = $1
+          LIMIT 1`,
+        [identity.urlHash],
+      );
+
+      if (result.rows.length > 0) {
+        const data = result.rows[0];
+        const expiresAtMs = new Date(data.expires_at).getTime();
+        const analyzedAtMs = new Date(data.analyzed_at).getTime();
+
+        if (data.status === 'invalidated') {
+          return { cached: null, stale: false };
+        }
+
+        const isExpired = Number.isFinite(expiresAtMs) && expiresAtMs <= now;
+        const isStale =
+          data.status === 'stale' ||
+          data.status === 'expired' ||
+          isExpired ||
+          (Number.isFinite(analyzedAtMs) && analyzedAtMs <= now - CACHE_STALE_AFTER_MS);
+
+        const cacheValue: CacheValue = {
+          ...data.result,
+          analyzed_at: data.analyzed_at,
+          cache_status: isStale ? 'stale' : 'fresh',
+        };
+
+        // Update hit count
+        void pool.query(
+          `UPDATE analysis_cache
+              SET hit_count = COALESCE(hit_count, 0) + 1,
+                  last_accessed_at = NOW(),
+                  updated_at = NOW()
+            WHERE url_hash = $1`,
+          [identity.urlHash],
+        );
+
+        return { cached: cacheValue, stale: isStale };
+      }
+    } catch (error: any) {
+      console.error('[Cache] PostgreSQL getWithStale error:', error.message);
+    }
+
+    return { cached: null, stale: false };
+  }
+
+  /**
    * Clear all cache (Redis and PostgreSQL)
    */
   static async clearAll(): Promise<void> {

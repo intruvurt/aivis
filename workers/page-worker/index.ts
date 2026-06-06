@@ -10,7 +10,7 @@
  * Emits PAGE_GENERATED with full remediation content + schema markup.
  *
  * Security:
- *   - OPEN_ROUTER_API_KEY read from env only
+ *   - OPENROUTER_API_KEY read from env only
  *   - userId + scanId on all events (multitenancy)
  *   - Generated content length capped at 2000 chars per item
  */
@@ -21,7 +21,7 @@ const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
 const STREAM_KEY = process.env.STREAM_KEY || "aivis_stream";
 const CONSUMER_GROUP = "workers-page";
 const CONSUMER_ID = `page-${process.env.HOSTNAME || "local"}-${process.pid}`;
-const OPEN_ROUTER_API_KEY = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 // Use a lightweight model for content generation , cost-efficient
 const CONTENT_MODEL = "openai/gpt-4o-mini";
@@ -68,7 +68,7 @@ async function generateFAQForGap(
   entityName: string,
   enginesMissing: string[],
 ): Promise<FAQItem[]> {
-  if (!OPEN_ROUTER_API_KEY) {
+  if (!OPENROUTER_API_KEY) {
     // Fallback: structured template without AI
     return buildTemplateFAQ(query, entityName, enginesMissing);
   }
@@ -98,7 +98,7 @@ async function generateFAQForGap(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
         "X-Title": "AiVIS Cite Ledger Content Generation",
       },
@@ -259,7 +259,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     addressable_gaps: topGaps.length,
     total_estimated_lift: remediationPages.reduce((s, p) => s + p.estimated_lift, 0),
     generatedAt: new Date().toISOString(),
-    ai_content_used: OPEN_ROUTER_API_KEY.length > 0,
+    ai_content_used: OPENROUTER_API_KEY.length > 0,
   };
 
   await redis.xadd(STREAM_KEY, "*", "data", JSON.stringify({
@@ -301,7 +301,7 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
 
 async function run(): Promise<never> {
   await ensureGroup();
-  console.log(`[page-worker] consumer=${CONSUMER_ID} aiContentAvailable=${OPEN_ROUTER_API_KEY.length > 0}`);
+  console.log(`[page-worker] consumer=${CONSUMER_ID} aiContentAvailable=${OPENROUTER_API_KEY.length > 0}`);
 
   const pending = await redis.xreadgroup(
     "GROUP", CONSUMER_GROUP, CONSUMER_ID, "COUNT", "50", "STREAMS", STREAM_KEY, "0"

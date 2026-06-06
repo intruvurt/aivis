@@ -397,7 +397,7 @@ export async function generateFixPlan(input: AutoScoreFixJobInput): Promise<Auto
   const raw = await callAIProvider({
     providerInput: SIGNAL_AI1.model,
     prompt: promptConfig.prompt,
-    apiKey: process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
+    apiKey: process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '',
     opts: {
       systemPrompt: promptConfig.systemPrompt,
       max_tokens: 4000,

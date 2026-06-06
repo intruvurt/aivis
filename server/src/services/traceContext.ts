@@ -38,7 +38,7 @@ export interface TraceContext {
 const traceStorage = new AsyncLocalStorage<TraceContext>();
 
 /** Express middleware: extract/generate trace context for the request. Mount EARLY. */
-export function bindTraceContext(req: Request, _res: Response, next: NextFunction): void {
+export function bindTraceContext(req: Request, res: Response, next: NextFunction): void {
   const traceId =
     (req.headers['x-trace-id'] as string) ||
     (req.headers['traceparent'] as string)?.split('-')[1] || // OpenTelemetry W3C format

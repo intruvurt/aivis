@@ -472,9 +472,9 @@ export async function runSimulation(args: RunSimulationArgs): Promise<Simulation
         tier,
     } = args;
 
-    const apiKey = (process.env.OPEN_ROUTER_API_KEY ?? process.env.OPEN_ROUTER_API_KEY ?? '').trim();
+    const apiKey = (process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTER_API_KEY ?? '').trim();
     if (!apiKey) {
-        throw new Error('Simulation unavailable: OPEN_ROUTER_API_KEY is not configured');
+        throw new Error('Simulation unavailable: OPENROUTER_API_KEY is not configured');
     }
     const providers = TIER_MODELS[tier] ?? TIER_MODELS.observer;
     const modelsUsed = providers.map((p) => p.label ?? p.displayName ?? p.model);

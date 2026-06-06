@@ -17,6 +17,12 @@ import { createHash } from 'crypto';
 import { getPool } from './postgresql.js';
 import { resolveEntity, recordDriftScore, upsertEntityVariant } from './entityService.js';
 import {
+  runWithTraceContext,
+  enrichTraceContext,
+  getTraceContext,
+  type TraceContext,
+} from './traceContext.js';
+import {
   enqueueCiteLedgerPipelineJob,
   type CiteLedgerPipelineJobData,
 } from '../infra/queues/citeLedgerQueue.js';
@@ -94,7 +100,7 @@ async function getCanonicalCitationLedgerColumns(): Promise<Set<string>> {
 
 async function updateAuditPipelineStatus(
   auditRunId: string,
-  status: 'queued' | 'processing' | 'completed' | 'failed',
+  status: 'queued' | 'processing' | 'completed' | 'failed' | 'skipped_non_forensic',
   details?: Record<string, unknown>,
 ): Promise<void> {
   const pool = getPool();
@@ -380,29 +386,121 @@ export async function runCiteLedgerPipeline(opts: {
   evidenceCount: number;
   scoreSource: string;
   brandName?: string;
+  // Law 1/2 forensic enforcement (optional, defaults preserve prior behavior).
+  includedInLedger?: boolean;
+  suitableForScoring?: boolean;
+  forensicStatus?: 'FORENSIC' | 'NON_FORENSIC';
+  provenance?: 'PRODUCTION' | 'SYNTHETIC';
+  syntheticReason?: string;
 }): Promise<void> {
+  // Law 6 — pick up the active request's trace so the job carries it across
+  // the queue boundary into the cite-ledger worker.
+  const trace = getTraceContext();
+  const jobData: CiteLedgerPipelineJobData = {
+    ...opts,
+    traceId: trace?.trace_id,
+    spanId: trace?.span_id,
+    tenantId: trace?.tenant_id ?? opts.userId ?? null,
+  };
+
   await updateAuditPipelineStatus(opts.auditRunId, 'queued', {
     queue: 'bullmq:cite-ledger',
     score: opts.score,
     evidence_count: opts.evidenceCount,
+    trace_id: jobData.traceId ?? null,
+    forensic_status: opts.forensicStatus ?? null,
+    included_in_ledger: opts.includedInLedger ?? true,
   }).catch(() => undefined);
 
-  const queued = await enqueueCiteLedgerPipelineJob(opts);
+  const queued = await enqueueCiteLedgerPipelineJob(jobData);
   if (queued) return;
 
   // Redis unavailable , process inline to preserve pipeline behavior.
-  await processCiteLedgerPipeline(opts);
+  await processCiteLedgerPipeline(jobData);
 }
 
 export async function processCiteLedgerPipeline(
   opts: CiteLedgerPipelineJobData,
 ): Promise<void> {
+  // Law 6 — bind trace context for the duration of this job so any structured
+  // log / downstream call inherits trace_id, span_id, tenant_id, worker_id,
+  // audit_id automatically via AsyncLocalStorage.
+  const ctx: TraceContext = {
+    trace_id: opts.traceId ?? cryptoRandom(),
+    span_id: cryptoRandom(),
+    audit_id: opts.auditRunId,
+    tenant_id: opts.tenantId ?? opts.userId ?? null,
+    worker_id: 'cite-ledger-worker',
+    started_at: new Date().toISOString(),
+  };
+
+  return runWithTraceContext(ctx, async () => {
+    return processCiteLedgerPipelineInner(opts);
+  });
+}
+
+function cryptoRandom(): string {
+  // crypto is imported at top of file via createHash; randomUUID lives on the same module.
+  // Use a tiny local fallback so we never throw if randomUUID is unavailable.
   try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const nodeCrypto = require('node:crypto') as typeof import('node:crypto');
+    return nodeCrypto.randomUUID();
+  } catch {
+    return `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+async function processCiteLedgerPipelineInner(
+  opts: CiteLedgerPipelineJobData,
+): Promise<void> {
+  try {
+    // ── Law 1/2 enforcement gate ───────────────────────────────────────────
+    // If the caller stamped this run as non-forensic OR explicitly flagged
+    // it as synthetic / not-suitable-for-scoring / not-included-in-ledger,
+    // do NOT write a drift_score row. Surface a deterministic, observable
+    // status instead of silently ledgering synthetic data.
+    const SYNTHETIC_SCORE_SOURCES = new Set([
+      'preview', 'ai_fallback', 'deterministic_fallback',
+    ]);
+    const scoreSourceIsSynthetic = SYNTHETIC_SCORE_SOURCES.has(opts.scoreSource);
+    const includedInLedger = opts.includedInLedger ?? !scoreSourceIsSynthetic;
+    const suitableForScoring = opts.suitableForScoring ?? !scoreSourceIsSynthetic;
+    const isNonForensic = opts.forensicStatus === 'NON_FORENSIC';
+    const isSynthetic = opts.provenance === 'SYNTHETIC' || scoreSourceIsSynthetic;
+    if (!includedInLedger || !suitableForScoring || isNonForensic || isSynthetic) {
+      await updateAuditPipelineStatus(opts.auditRunId, 'skipped_non_forensic', {
+        reason: opts.syntheticReason ?? (
+          isNonForensic ? 'NON_FORENSIC: required evidence component missing'
+            : isSynthetic ? `SYNTHETIC: ${opts.syntheticReason ?? 'unspecified'}`
+              : 'NOT INCLUDED IN LEDGER: caller-flagged'
+        ),
+        forensic_status: opts.forensicStatus ?? 'NON_FORENSIC',
+        provenance: opts.provenance ?? 'SYNTHETIC',
+        score_source: opts.scoreSource,
+        included_in_ledger: false,
+        suitable_for_scoring: false,
+        trace_id: opts.traceId ?? null,
+      }).catch(() => undefined);
+      console.warn(
+        `[cite-ledger] SKIP non-forensic/synthetic write: audit=${opts.auditRunId} ` +
+        `score_source=${opts.scoreSource} provenance=${opts.provenance ?? 'SYNTHETIC'} ` +
+        `forensic_status=${opts.forensicStatus ?? 'NON_FORENSIC'}`,
+      );
+      return;
+    }
+
     await updateAuditPipelineStatus(opts.auditRunId, 'processing', {
       mode: 'inline',
       score: opts.score,
       evidence_count: opts.evidenceCount,
+      trace_id: opts.traceId ?? null,
     }).catch(() => undefined);
+
+    // Enrich the active trace with audit_id (best-effort — already set above
+    // when we bound the context, but keep this for downstream callers that
+    // may inspect getTraceContext()).
+    enrichTraceContext({ audit_id: opts.auditRunId });
 
     // 1. Resolve entity
     const entityId = await resolveEntity(

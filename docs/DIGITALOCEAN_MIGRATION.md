@@ -73,7 +73,7 @@ Export ALL of these from Render dashboard. The full reference is in `server/.env
 DATABASE_URL          # Postgres connection string (Neon or new DO Postgres)
 JWT_SECRET            # Auth tokens break if this changes
 FRONTEND_URL          # CORS + email links + Stripe redirects
-OPEN_ROUTER_API_KEY   # AI provider auth (or OPEN_ROUTER_API_KEY)
+OPENROUTER_API_KEY   # AI provider auth (or OPENROUTER_API_KEY)
 ```
 
 ### Payments (Stripe)

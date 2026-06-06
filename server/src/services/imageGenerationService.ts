@@ -13,7 +13,7 @@
 import axios from 'axios';
 import { recordModelInvocation } from './modelTelemetry.js';
 
-const OPEN_ROUTER_API_KEY = process.env.OPEN_ROUTER_API_KEY || '';
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || '';
 const DEFAULT_IMAGE_MODEL = process.env.IMAGE_GEN_MODEL || 'black-forest-labs/flux-1.1-schnell';
 const IMAGE_GEN_TIMEOUT_MS = Math.max(15_000, Number(process.env.IMAGE_GEN_TIMEOUT_MS || 60_000));
 
@@ -62,8 +62,8 @@ export async function generateImage(input: GenerateImageInput): Promise<Generate
   const model = String(input.model || DEFAULT_IMAGE_MODEL).trim();
   const prompt = String(input.prompt || '').trim().slice(0, 1500);
 
-  if (!OPEN_ROUTER_API_KEY) {
-    return { success: false, model, error: 'Image generation is not configured (missing OPEN_ROUTER_API_KEY).' };
+  if (!OPENROUTER_API_KEY) {
+    return { success: false, model, error: 'Image generation is not configured (missing OPENROUTER_API_KEY).' };
   }
   if (!prompt) {
     return { success: false, model, error: 'A prompt is required.' };
@@ -81,7 +81,7 @@ export async function generateImage(input: GenerateImageInput): Promise<Generate
       },
       {
         headers: {
-          Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
+          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
           'HTTP-Referer': 'https://aivis.biz',
           'X-Title': 'AiVIS Cite Ledger',
           'Content-Type': 'application/json',

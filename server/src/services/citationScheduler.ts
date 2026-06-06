@@ -18,7 +18,7 @@ import { runWithDistributedLock } from './distributedLock.js';
 import { publishCCPREvent } from './citationControlPlane.js';
 
 function getServerApiKey(): string | null {
-  return process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
+  return process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || null;
 }
 
 // ─── In-memory job registry ───────────────────────────────────────────────────

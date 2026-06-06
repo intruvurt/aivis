@@ -1065,6 +1065,28 @@ async function runSingleJob() {
   if (!job) return;
   const traceId = String(job.payload.traceId || job.id);
 
+  // Law 6 — bind trace context for the rest of this job's lifetime so every
+  // downstream call (scraper, scorer, runCiteLedgerPipeline, etc.) inherits
+  // trace_id, span_id, audit_id, tenant_id, worker_id automatically.
+  const { runWithTraceContext } = await import('../services/traceContext.js');
+  return runWithTraceContext(
+    {
+      trace_id: traceId,
+      span_id: `${traceId}.${Date.now().toString(36)}`,
+      audit_id: String((job as any).payload?.auditRunId || job.id),
+      tenant_id: (job as any).payload?.userId ?? null,
+      worker_id: 'audit-worker',
+      started_at: new Date().toISOString(),
+    },
+    () => runSingleJobInner(job, traceId),
+  );
+}
+
+async function runSingleJobInner(
+  job: NonNullable<Awaited<ReturnType<typeof claimNextAuditJob>>>,
+  traceId: string,
+) {
+
   // Best-effort cite-event taxonomy emitter. Streams cite:add / score:update /
   // issue:add / scan:progress frames to the client timeline via the shared scan
   // event stream (keyed by the session id the client is subscribed to). Never

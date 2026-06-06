@@ -673,7 +673,7 @@ export function getAvailableProviders(): AiProviderConfig[] {
   const available: AiProviderConfig[] = [];
 
   // For OpenRouter, we'll use the auditModelChain models
-  if (process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY) {
+  if (process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY) {
     for (const modelId of auditModelChain) {
       available.push(normalizeAiProvider(modelId));
     }
@@ -793,7 +793,7 @@ export async function callSignalTripleCheck(
       try {
         const raw = await callAIProvider({
           providerInput: provider,
-          apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+          apiKey: process.env.OPENROUTER_API_KEY || '',
           prompt: userPrompt,
           opts: {
             systemPrompt,

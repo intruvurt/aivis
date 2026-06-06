@@ -11,6 +11,18 @@ export interface CiteLedgerPipelineJobData {
   evidenceCount: number;
   scoreSource: string;
   brandName?: string;
+  // Law 1/2 enforcement flags — when false, the pipeline records a
+  // skipped_non_forensic status and does NOT write a drift_score row.
+  // Default (undefined) preserves prior behavior: included.
+  includedInLedger?: boolean;
+  suitableForScoring?: boolean;
+  forensicStatus?: 'FORENSIC' | 'NON_FORENSIC';
+  provenance?: 'PRODUCTION' | 'SYNTHETIC';
+  syntheticReason?: string;
+  // Law 6 — trace propagation across the queue boundary.
+  traceId?: string;
+  spanId?: string;
+  tenantId?: string | null;
 }
 
 let instance: Queue<CiteLedgerPipelineJobData> | null = null;

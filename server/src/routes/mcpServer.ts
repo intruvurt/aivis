@@ -1049,8 +1049,8 @@ const executors: Record<string, ToolExecutor> = {
       tier === 'signal' || tier === 'agency' || tier === 'scorefix' ? 'signal' : 'alignment';
 
     const apiKey =
-      process.env.OPEN_ROUTER_API_KEY ||
-      process.env.OPEN_ROUTER_API_KEY ||
+      process.env.OPENROUTER_API_KEY ||
+      process.env.OPENROUTER_API_KEY ||
       null;
     if (!apiKey) throw new Error('AI provider not configured on the server');
 

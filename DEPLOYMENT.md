@@ -75,7 +75,7 @@ railway init
 1. Add environment variables:
 
 ```bash
-railway variables set OPEN_ROUTER_API_KEY=your_key_here
+railway variables set OPENROUTER_API_KEY=your_key_here
 railway variables set PORT=3001
 railway variables set NODE_ENV=production
 ```

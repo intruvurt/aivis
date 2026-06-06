@@ -8,7 +8,7 @@
  * Emits GAPS_DETECTED with per-engine citation breakdown + top gap queries.
  *
  * Security:
- *   - OPEN_ROUTER_API_KEY read from env only
+ *   - OPENROUTER_API_KEY read from env only
  *   - userId + scanId enforced for multitenancy
  *   - Per-userId rate limit: max 1 gap scan per 60s
  *   - Response content capped; no raw AI output logged
@@ -20,7 +20,7 @@ const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
 const STREAM_KEY = process.env.STREAM_KEY || "aivis_stream";
 const CONSUMER_GROUP = "workers-gap";
 const CONSUMER_ID = `gap-${process.env.HOSTNAME || "local"}-${process.pid}`;
-const OPEN_ROUTER_API_KEY = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const RATE_LIMIT_WINDOW_MS = 60_000;
 
@@ -127,7 +127,7 @@ async function probeModel(
   entityName: string,
   domain: string,
 ): Promise<CitationProbeResult> {
-  if (!OPEN_ROUTER_API_KEY) {
+  if (!OPENROUTER_API_KEY) {
     return { engine, query, cited: false, confidence: "low", response_snippet: "", latency_ms: 0, error: "no_api_key" };
   }
 
@@ -146,7 +146,7 @@ async function probeModel(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
         "X-Title": "AiVIS Cite Ledger Citation Probe",
       },
@@ -236,7 +236,7 @@ async function simulateVisibilityQuery(
   url: string,
   cpernCoherenceScore: number,
 ): Promise<VisibilitySimulationQueryResult> {
-  if (!OPEN_ROUTER_API_KEY) {
+  if (!OPENROUTER_API_KEY) {
     return {
       query,
       retrieval_decision: "marginal",
@@ -286,7 +286,7 @@ async function simulateVisibilityQuery(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
         "X-Title": "AiVIS Cite Ledger Visibility Simulator",
       },
@@ -473,7 +473,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     engine_breakdown: engineBreakdown,
     probes_run: allProbes.length,
     queries_tested: queries.length,
-    openrouter_available: OPEN_ROUTER_API_KEY.length > 0,
+    openrouter_available: OPENROUTER_API_KEY.length > 0,
     analyzedAt: new Date().toISOString(),
   };
 
@@ -544,7 +544,7 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
 
 async function run(): Promise<never> {
   await ensureGroup();
-  console.log(`[gap-worker] consumer=${CONSUMER_ID} openrouterAvailable=${OPEN_ROUTER_API_KEY.length > 0}`);
+  console.log(`[gap-worker] consumer=${CONSUMER_ID} openrouterAvailable=${OPENROUTER_API_KEY.length > 0}`);
 
   const pending = await redis.xreadgroup(
     "GROUP", CONSUMER_GROUP, CONSUMER_ID, "COUNT", "50", "STREAMS", STREAM_KEY, "0"

@@ -40,7 +40,7 @@ app.set("trust proxy", 1);
 /* -------------------- FRONTEND ORIGINS -------------------- */
 const FRONTEND_URL =
   process.env.VITE_FRONTEND_URL ||
-  "https://aivis.biz,http://localhost:5173,http://localhost:3000,http://localhost:4565";
+  "https://aivis.biz";
 
 const ALLOWED_ORIGINS = String(FRONTEND_URL)
   .split(",")
@@ -51,7 +51,7 @@ const ALLOWED_ORIGINS = String(FRONTEND_URL)
 if (process.env.SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
-    environment: process.env.NODE_ENV || "development",
+    environment: process.env.NODE_ENV || "production",
     tracesSampleRate: 0.2, // 🔥 reduce cost
   });
 }
@@ -194,7 +194,7 @@ app.post(
             provider: PROVIDERS[0].provider,
             model: PROVIDERS[0].model,
             prompt,
-            apiKey: process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',  // guarded: never assert undefined as string
+            apiKey: process.env.OPENROUTER_API_KEY || '';  // guarded: never assert undefined as string
           });
 
           const parsed = safeJsonParse(aiRaw);

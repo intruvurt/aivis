@@ -186,7 +186,7 @@ npm.cmd --prefix server run dev
 
 Required env: `DATABASE_URL` (or `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`), `JWT_SECRET`, `FRONTEND_URL`, and `STRIPE_SECRET_KEY` + `STRIPE_PRICE_*` for billing.
 
-Per-engine citation testing uses first-party keys when set — `OPENAI_API_KEY`, `CLAUDE_API_KEY`, `GEMINI_API_KEY` — and `OPEN_ROUTER_API_KEY` as the fallback. Live auto-probing during audits is off by default; enable with `AUDIT_AUTO_CITATION_TEST=true` (cost-gated to paid tiers, bounded query count, deduped).
+Per-engine citation testing uses first-party keys when set — `OPENAI_API_KEY`, `CLAUDE_API_KEY`, `GEMINI_API_KEY` — and `OPENROUTER_API_KEY` as the fallback. Live auto-probing during audits is off by default; enable with `AUDIT_AUTO_CITATION_TEST=true` (cost-gated to paid tiers, bounded query count, deduped).
 
 ---
 

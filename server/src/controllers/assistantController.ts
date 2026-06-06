@@ -1235,7 +1235,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
 
     console.log(`[Assistant] User ${user.id} (${tier}) - "${message.slice(0, 80)}…"`);
 
-    const apiKey = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+    const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '';
     const hasOpenRouter = !!apiKey;
     const hasOllama = !!process.env.OLLAMA_BASE_URL;
 

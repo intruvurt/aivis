@@ -73,7 +73,7 @@ The `workers/visibility-worker/` processes Upstash Redis stream events from `aiv
 
 | Var                        | Required | Purpose                                                |
 | -------------------------- | -------- | ------------------------------------------------------ |
-| `OPEN_ROUTER_API_KEY`      | Yes      | OpenRouter API key for AI probes                       |
+| `OPENROUTER_API_KEY`      | Yes      | OpenRouter API key for AI probes                       |
 | `OPEN_ROUTER_MODEL`        | No       | Model override (default: openai/gpt-4o-mini)           |
 | `UPSTASH_REDIS_REST_URL`   | Yes      | Upstash stream URL                                     |
 | `UPSTASH_REDIS_REST_TOKEN` | Yes      | Upstash auth token                                     |

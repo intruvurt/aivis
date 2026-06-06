@@ -52,7 +52,7 @@ module.exports = {
       env_production: {
         NODE_ENV: "production",
         VITE_ENV: "production",
-        RUN_BACKGROUND_LOOPS: "false",
+        RUN_BACKGROUND_LOOPS: "true",
       },
     },
 

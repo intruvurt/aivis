@@ -13,7 +13,7 @@ type WorkerScheduledController = {
 };
 
 type Env = {
-  OPEN_ROUTER_API_KEY: string;
+  OPENROUTER_API_KEY: string;
   OPEN_ROUTER_MODEL?: string;
   OPEN_ROUTER_BASE_URL?: string;
   UPSTASH_REDIS_REST_URL: string;
@@ -307,7 +307,7 @@ async function probe(query: string, env: Env): Promise<string | null> {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${env.OPEN_ROUTER_API_KEY}`,
+        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
         "HTTP-Referer": "https://aivis.biz",
         "X-Title": "AiVIS Cite Ledger Visibility Worker"
       },
@@ -631,7 +631,7 @@ async function runCycle(env: Env): Promise<{ processed: number; cursor: string; 
 }
 
 function requireEnv(env: Env): void {
-  const required = ["OPEN_ROUTER_API_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"];
+  const required = ["OPENROUTER_API_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"];
   for (const key of required) {
     const val = env[key as keyof Env];
     if (typeof val !== "string" || val.trim().length === 0) {

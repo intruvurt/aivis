@@ -114,7 +114,7 @@ async function runExtraction(prompt: string, tier?: string): Promise<string> {
     provider: 'openrouter',
     model: aiModels.gemini, // google/gemini-2.5-flash-lite
     prompt,
-    apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+    apiKey: process.env.OPENROUTER_API_KEY || '',
     endpoint: OPENROUTER_ENDPOINT,
     opts: { max_tokens: 4000, temperature: 0.1, timeoutMs: 30_000, retryOnTimeout: true },
   });

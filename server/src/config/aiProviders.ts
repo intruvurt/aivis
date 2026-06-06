@@ -11,8 +11,8 @@ import {
 } from '../constants/citationGuideRegistry.js';
 
 // Uses env vars already loaded by server.ts (import 'dotenv/config')
-// Railway uses OPENROUTER_API_KEY; legacy code used OPEN_ROUTER_API_KEY — accept both.
-const OPEN_ROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+// Railway uses OPENROUTER_API_KEY; legacy code used OPENROUTER_API_KEY — accept both.
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || '';
 // Strip trailing /v1 suffix , ollamaPrompt/analyzeWithOllama append /api/generate directly
 const OLLAMA_BASE_URL_RAW = process.env.OLLAMA_BASE_URL || '';
@@ -20,7 +20,7 @@ const OLLAMA_BASE_URL = OLLAMA_BASE_URL_RAW.replace(/\/v1\/?$/i, '').replace(/\/
 const OLLAMA_FALLBACK_BASE_URL_RAW = process.env.OLLAMA_FALLBACK_URL || process.env.OLLAMA_FALLBACK_BASE_URL || '';
 const OLLAMA_FALLBACK_BASE_URL = OLLAMA_FALLBACK_BASE_URL_RAW.replace(/\/v1\/?$/i, '').replace(/\/$/, '');
 
-if (OPEN_ROUTER_API_KEY) {
+if (OPENROUTER_API_KEY) {
   console.log('[AI Providers]  OpenRouter API key configured');
 } else {
   console.warn(
@@ -449,9 +449,9 @@ export const openrouterPrompt = async (
   plugins?: Array<Record<string, unknown>>,
   tools?: Array<Record<string, unknown>>,
 ): Promise<any> => {
-  if (!OPEN_ROUTER_API_KEY) {
+  if (!OPENROUTER_API_KEY) {
     throw new Error(
-      'OpenRouter API key not configured. Please add OPEN_ROUTER_API_KEY to the root .env file or use Ollama instead.'
+      'OpenRouter API key not configured. Please add OPENROUTER_API_KEY to the root .env file or use Ollama instead.'
     );
   }
 
@@ -562,7 +562,7 @@ export const openrouterPrompt = async (
       requestBody,
       {
         headers: {
-          Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
+          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
           'HTTP-Referer': 'https://aivis.biz',
           'X-Title': 'AiVIS Cite Ledger',
           'Content-Type': 'application/json',
@@ -716,7 +716,7 @@ export const openrouterPrompt = async (
 
     if (status === 401) {
       throw new Error(
-        'OpenRouter authentication failed (401). Your API key may be invalid or expired. Please verify OPEN_ROUTER_API_KEY in the root .env file.'
+        'OpenRouter authentication failed (401). Your API key may be invalid or expired. Please verify OPENROUTER_API_KEY in the root .env file.'
       );
     }
 
@@ -1109,9 +1109,9 @@ export const ollamaPrompt = async (
 
 // Legacy function for backward compatibility
 export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
-  if (!OPEN_ROUTER_API_KEY) {
+  if (!OPENROUTER_API_KEY) {
     throw new Error(
-      'OpenRouter API key not configured. Please add OPEN_ROUTER_API_KEY to the root .env file.'
+      'OpenRouter API key not configured. Please add OPENROUTER_API_KEY to the root .env file.'
     );
   }
 
@@ -1133,7 +1133,7 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
       },
       {
         headers: {
-          Authorization: `Bearer ${OPEN_ROUTER_API_KEY}`,
+          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
         },
         timeout: 30000,
@@ -1157,7 +1157,7 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
 
     if (status === 401) {
       throw new Error(
-        'OpenRouter authentication failed (401). Your API key in OPEN_ROUTER_API_KEY may be invalid.'
+        'OpenRouter authentication failed (401). Your API key in OPENROUTER_API_KEY may be invalid.'
       );
     }
 

@@ -455,7 +455,7 @@ curl http://localhost:3001/api/audits/:auditId \
 - ✅ **Multi-tenant isolation:** WHERE user_id + workspace_id on all queries
 - ✅ **Tier validation:** usageGate enforces monthly limits
 - ✅ **Rate limiting:** heavyActionLimiter prevents abuse
-- ✅ **No API key exposure:** Server-only OPEN_ROUTER_API_KEY
+- ✅ **No API key exposure:** Server-only OPENROUTER_API_KEY
 - ✅ **SQL injection prevention:** Parameterized queries ($1, $2)
 - ✅ **CORS security:** Proper CORS headers
 - ✅ **Cryptographic integrity:** SHA-256 evidence ledger chain

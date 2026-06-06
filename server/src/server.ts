@@ -148,6 +148,9 @@ import { runCryptoScan } from "./services/cryptoScanner.js";
 import { runPrivateExposureScan } from "./services/privateExposureScanService.js";
 import { assessUrlRisk } from "./services/threatIntel.js";
 import { buildCitationParityAudit } from "./services/citationParityAudit.js";
+import { buildAuditApiResponse, normalizeFinalAuditSchema } from "./services/auditFormatter.js";
+import { GraphRAGTelemetry } from "./services/graphRAGTelemetry.js";
+import { AgentCrewOrchestrator } from "./agents/crewOrchestrator.js";
 import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
@@ -799,6 +802,19 @@ app.get("/health", (_req: Request, res: Response) => {
     success: true,
     status: "alive",
     ready: true,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// ── System telemetry: Graph RAG + Agent Crew health ─────────────────────────
+app.get("/api/health/graph-rag", authRequired, (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    graphRAG: GraphRAGTelemetry.snapshot(),
+    agentCrew: {
+      running: AgentCrewOrchestrator.running,
+      agents: AgentCrewOrchestrator.health(),
+    },
     timestamp: new Date().toISOString(),
   });
 });
@@ -3047,8 +3063,13 @@ if (IS_PRODUCTION) {
     res.on("finish", () => {
       const duration = new Date().getTime() - start;
       const userId = (req as any).user?.id || (req as any).mcpUserId || "-";
+      // Law 6 — enrich the active trace with tenant_id once auth is resolved
+      // so downstream structured logs / queue jobs inherit it via AsyncLocalStorage.
+      if (userId && userId !== "-") {
+        try { enrichTraceContext({ tenant_id: String(userId) }); } catch { /* trace optional */ }
+      }
       console.log(
-        `[audit] ${req.method} ${req.path} ip=${clientIp} auth=${authType} uid=${userId} status=${res.statusCode} ${duration}ms ua="${ua.slice(0, 120)}"`,
+        `[audit] ${req.method} ${req.path} ip=${clientIp} auth=${authType} uid=${userId} status=${res.statusCode} ${duration}ms ua="${ua.slice(0, 120)}" ${getTraceString()}`,
       );
     });
     next();
@@ -22889,6 +22910,9 @@ async function shutdown(signal: string) {
   void stopCiteLedgerWorker();
   void stopGraphRagWorker();
   stopExtractionCacheCleanupLoop();
+  GraphRAGTelemetry.stop();
+  void GraphRAGTelemetry.flush();
+  void AgentCrewOrchestrator.stop();
 
   // Close HTTP server first so no new connections are accepted while we drain.
   if (_httpServer) {
@@ -24285,6 +24309,13 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     progressTracker.startSync(5000); // Sync metrics every 5 seconds
     console.log('[WorkerProgress] Tracker initialized and syncing');
+
+    // ── Graph RAG Telemetry ─────────────────────────────────────────────────
+    await GraphRAGTelemetry.init();
+
+    // ── Agent Crew Orchestrator ─────────────────────────────────────────────
+    AgentCrewOrchestrator.start();
+
     if (runAutomationLoops) {
       startScheduler();
       startSelfHealingLoop();

@@ -251,6 +251,19 @@ const TOPICS: TopicSeed[] = [
 /* ── Generator ──────────────────────────────────────────────────────── */
 
 function generate(m: ModelSeed, t: TopicSeed): KeywordPage {
+  // Contextual internal links: each page links to 2 sibling topics for the SAME
+  // model (building a per-model hub), plus topic-relevant signal guides and the
+  // audit CTA. This deepens internal linking beyond the generic cluster auto-fill.
+  const idx = TOPICS.indexOf(t);
+  const sib1 = TOPICS[(idx + 1) % TOPICS.length];
+  const sib2 = TOPICS[(idx + 2) % TOPICS.length];
+  const internalLinks = [
+    { label: sib1.titleTemplate(m), to: `/models/${m.slug}-${sib1.slugSuffix}` },
+    { label: sib2.titleTemplate(m), to: `/models/${m.slug}-${sib2.slugSuffix}` },
+    { label: `robots.txt for ${m.crawlerUA}`, to: "/signals/robots-txt" },
+    { label: "JSON-LD signal guide", to: "/signals/json-ld" },
+    { label: `Audit your ${m.name} visibility`, to: "/app/analyze" },
+  ];
   return {
     slug: `${m.slug}-${t.slugSuffix}`,
     cluster: "models",
@@ -262,11 +275,7 @@ function generate(m: ModelSeed, t: TopicSeed): KeywordPage {
     hook: t.hookTemplate(m),
     sections: t.sections(m),
     faqs: t.faqs(m),
-    internalLinks: [
-      { label: "Run an AI visibility audit", to: "/app/analyze" },
-      { label: "robots.txt configuration", to: "/signals/robots-txt" },
-      { label: "JSON-LD signal guide", to: "/signals/json-ld" },
-    ],
+    internalLinks,
     ctaText: `Check visibility for ${m.name}`,
     ctaLink: "/app/analyze",
   };

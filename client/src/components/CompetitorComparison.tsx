@@ -373,7 +373,7 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-charcoal/90 p-5 sm:p-6">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">Start here</p>
+        <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">Out-cite this competitor in four moves</p>
         <div className="mt-3 grid gap-3 md:grid-cols-4">
           {[
             'Set the baseline URL and keep the comparison target stable.',

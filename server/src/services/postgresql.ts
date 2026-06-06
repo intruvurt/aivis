@@ -7959,6 +7959,54 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_dataset_audit_proofs_entry ON dataset_audit_proofs(entry_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_dataset_audit_proofs_hash ON dataset_audit_proofs(audit_hash)`);
 
+      /* ── Full Domain / Full Website Audit ── */
+      _q(`
+      CREATE TABLE IF NOT EXISTS domain_audit_runs (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL,
+        workspace_id UUID,
+        root_url TEXT NOT NULL,
+        root_host TEXT NOT NULL DEFAULT '',
+        status VARCHAR(16) NOT NULL DEFAULT 'discovering' CHECK (status IN ('discovering','scanning','aggregating','complete','failed')),
+        max_pages INT NOT NULL DEFAULT 5,
+        max_depth INT NOT NULL DEFAULT 2,
+        discovered_count INT NOT NULL DEFAULT 0,
+        scanned_count INT NOT NULL DEFAULT 0,
+        site_score INT,
+        entity_resolution_score INT,
+        summary JSONB,
+        error TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        completed_at TIMESTAMPTZ
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_user ON domain_audit_runs(user_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_status ON domain_audit_runs(status)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_created ON domain_audit_runs(created_at DESC)`);
+
+      _q(`
+      CREATE TABLE IF NOT EXISTS domain_audit_pages (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        run_id UUID NOT NULL REFERENCES domain_audit_runs(id) ON DELETE CASCADE,
+        url TEXT NOT NULL,
+        depth INT NOT NULL DEFAULT 0,
+        is_homepage BOOLEAN NOT NULL DEFAULT FALSE,
+        weight FLOAT NOT NULL DEFAULT 1,
+        status VARCHAR(12) NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','scanned','failed')),
+        score INT,
+        entity_clarity INT,
+        findings JSONB,
+        evidence_summary JSONB,
+        error TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (run_id, url)
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_run ON domain_audit_pages(run_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_status ON domain_audit_pages(status)`);
+
       // ── Migration 025: Dataset Visibility Distribution + Traceability Layer ──
       _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS visibility_score       FLOAT`);
       _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS drift_index            FLOAT`);

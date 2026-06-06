@@ -810,6 +810,35 @@ export default function PublicReportPage() {
                 </p>
               </div>
 
+              {/* Detailed findings , derived from the page's actual scraped content */}
+              {groundedFindings.length > 0 && (
+                <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-4 space-y-3">
+                  <p className="text-xs uppercase tracking-wide text-emerald-200/80">
+                    Detailed findings , from your page's actual content
+                  </p>
+                  {groundedSummary && (
+                    <p className="text-sm text-white/70 whitespace-pre-line">{groundedSummary}</p>
+                  )}
+                  <ul className="space-y-2">
+                    {groundedFindings.map((f, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <span
+                          className={
+                            f.status === 'missing'
+                              ? 'mt-1.5 h-2 w-2 shrink-0 rounded-full bg-rose-400'
+                              : f.status === 'partial'
+                                ? 'mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-400'
+                                : 'mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-400'
+                          }
+                          aria-hidden="true"
+                        />
+                        <span className="text-white/80">{f.statement}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {/* Deterministic fallback warning */}
               {isDeterministicFallback && (
                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 flex items-start gap-3">

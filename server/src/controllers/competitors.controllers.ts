@@ -1366,3 +1366,33 @@ export async function autoDiscoverCompetitors(req: Request, res: Response) {
     return res.status(500).json({ error: 'Failed to discover competitors' });
   }
 }
+
+/* ── POST /api/competitors/live-comparison ──────────────────────────────────
+ * Scans your site + ad-hoc competitor URLs live (no pre-stored audits needed)
+ * and returns a real, deterministic side-by-side comparison. */
+export async function runLiveCompetitorComparison(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const rawYour = String(req.body?.yourUrl || '').trim();
+    if (!rawYour) return res.status(400).json({ error: 'yourUrl is required' });
+    const yourNorm = normalizePublicHttpUrl(rawYour);
+    if (!yourNorm.ok) return res.status(400).json({ error: yourNorm.error, code: 'INVALID_URL' });
+
+    const rawCompetitors: unknown = req.body?.competitorUrls;
+    const competitorList = Array.isArray(rawCompetitors) ? rawCompetitors : [];
+    const competitorUrls: string[] = [];
+    for (const c of competitorList.slice(0, 3)) {
+      const n = normalizePublicHttpUrl(String(c || '').trim());
+      if (n.ok && n.url !== yourNorm.url) competitorUrls.push(n.url);
+    }
+
+    const { runLiveComparison } = await import('../services/competitors/liveComparison.js');
+    const comparison = await runLiveComparison(yourNorm.url, competitorUrls);
+    return res.json({ success: true, comparison });
+  } catch (err: any) {
+    console.error('[Competitors] Live comparison error:', err?.message);
+    return res.status(500).json({ error: 'Failed to run comparison' });
+  }
+}

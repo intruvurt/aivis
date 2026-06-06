@@ -3877,6 +3877,130 @@ export interface GroundingValidation {
   errors: string[];
 }
 
+// ─── Live Competitor Comparison ────────────────────────────────────────────
+
+export interface LiveComparisonSite {
+  url: string;
+  host: string;
+  ok: boolean;
+  visibilityScore: number;
+  entityClarity: number;
+  schemaTypes: number;
+  hasOrganization: boolean;
+  sameAsCount: number;
+  hasLlmsTxt: boolean;
+  hasAiTxt: boolean;
+  hasRobots: boolean;
+  error?: string;
+}
+
+export interface LiveComparisonRow {
+  feature: string;
+  /** Display value per site, index 0 = your site, then competitors in order. */
+  values: string[];
+  /** Index of the winning site, or -1 for a tie/none. */
+  winnerIndex: number;
+  /** Plain-language, actionable tip. */
+  tip: string;
+}
+
+export interface LiveComparisonResult {
+  yourSite: LiveComparisonSite;
+  competitors: LiveComparisonSite[];
+  rows: LiveComparisonRow[];
+  insights: string;
+}
+
+// ─── Full Domain / Full Website Audit ──────────────────────────────────────
+
+export type DomainAuditStatus =
+  | 'discovering'
+  | 'scanning'
+  | 'aggregating'
+  | 'complete'
+  | 'failed';
+
+export interface DomainAuditOptions {
+  /** Max pages to scan (tier-capped server-side). */
+  maxPages?: number;
+  /** Max crawl depth from the root. */
+  maxDepth?: number;
+}
+
+export interface DomainAuditPageResult {
+  url: string;
+  depth: number;
+  isHomepage: boolean;
+  weight: number;
+  status: 'queued' | 'scanned' | 'failed';
+  score: number | null;
+  entityClarity: number | null;
+  /** Grounded, value-bearing findings for this page (GroundedFinding shape). */
+  findings: GroundedFinding[];
+  error?: string | null;
+}
+
+export interface DomainEntityConsistency {
+  /** Distinct brand/entity names seen across pages (lower = more consistent). */
+  brandNames: string[];
+  /** Distinct Organization @id values found. */
+  organizationIds: string[];
+  /** Pages exposing Organization schema / sameAs. */
+  pagesWithOrganization: number;
+  pagesWithSameAs: number;
+  /** 0–100: how consistent the entity identity is across the site. */
+  consistencyScore: number;
+  issues: string[];
+}
+
+export interface DomainAuditSummary {
+  rootUrl: string;
+  rootHost: string;
+  siteScore: number;
+  entityResolutionScore: number;
+  pagesScanned: number;
+  /** Per-page readiness for the heatmap. */
+  heatmap: Array<{ url: string; score: number; status: 'ready' | 'partial' | 'weak'; isHomepage: boolean }>;
+  entityConsistency: DomainEntityConsistency;
+  /** Plain-language executive summary. */
+  executiveSummary: string;
+  /** Best-effort external brand-mention signals (non-fatal; absent if unavailable). */
+  externalMentions?: {
+    brandName: string;
+    platforms: Array<{ platform: string; found: boolean; count: number; topUrl?: string; note?: string }>;
+    recommendations: string[];
+  };
+  /** Site-level prioritized remediation, simplest language. */
+  remediation: Array<{
+    priority: 'critical' | 'high' | 'medium';
+    title: string;
+    detail: string;
+    pages: string[];
+    /** The CITE LEDGER dimension this fix targets (when applicable). */
+    dimension?: string;
+    /** Real, copy-paste fix snippet for this gap. */
+    fix?: { language: string; filename: string; code: string };
+  }>;
+}
+
+export interface DomainAuditRun {
+  id: string;
+  rootUrl: string;
+  rootHost: string;
+  status: DomainAuditStatus;
+  maxPages: number;
+  maxDepth: number;
+  discoveredCount: number;
+  scannedCount: number;
+  siteScore: number | null;
+  entityResolutionScore: number | null;
+  summary: DomainAuditSummary | null;
+  error: string | null;
+  createdAt: string;
+  completedAt: string | null;
+  pages?: DomainAuditPageResult[];
+}
+
 /** Final scan summary included with SCAN_COMPLETED */
 export interface ScanSummary {
   url: string;

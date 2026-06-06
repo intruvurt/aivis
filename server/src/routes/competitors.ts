@@ -13,6 +13,7 @@ import {
   scanCompetitor,
   updateCompetitorMonitoring,
   autoDiscoverCompetitors,
+  runLiveCompetitorComparison,
 } from '../controllers/competitors.controllers.js';
 
 const router = Router();
@@ -39,8 +40,11 @@ router.post('/', createCompetitor);
 // Delete a competitor
 router.delete('/:id', deleteCompetitor);
 
-// Get comparison analysis
+// Get comparison analysis (pre-stored competitors)
 router.get('/comparison', getCompetitorComparison);
+
+// Live ad-hoc comparison: scan your site + typed competitor URLs on the fly
+router.post('/live-comparison', runLiveCompetitorComparison);
 
 // Generate competitor-driven page fixes
 router.post('/generate-fix', generateCompetitorFixes);

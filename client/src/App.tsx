@@ -52,6 +52,7 @@ const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage'));
 const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage'));
 const PipelinePage = React.lazy(() => import('./views/PipelinePage'));
 const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage'));
+const DomainAuditPage = React.lazy(() => import('./views/DomainAuditPage'));
 const ForensicWorkbenchPage = React.lazy(() => import('./views/ForensicWorkbenchPage'));
 const ALOEDashboardPage = React.lazy(() => import('./views/ALOEDashboardPage'));
 const ALOEGapIntelligencePage = React.lazy(() => import('./views/ALOEGapIntelligencePage'));
@@ -860,6 +861,7 @@ export default function App() {
             <Route path="ai-site-crawl" element={<AiSiteCrawlPage />} />
             <Route path="pipeline" element={<PipelinePage />} />
             <Route path="dataset" element={<DatasetStudioPage />} />
+            <Route path="domain-audit" element={<DomainAuditPage />} />
             <Route path="forensic-workbench" element={<ForensicWorkbenchPage />} />
             <Route path="fixpack-correlation" element={<FixpackCorrelationPage />} />
             <Route path="benchmarks" element={<AiVisibilityBenchmark />} />

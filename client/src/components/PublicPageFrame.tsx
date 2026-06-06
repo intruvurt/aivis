@@ -14,6 +14,11 @@ interface PublicPageFrameProps {
   routeSummary?: string;
   citationSources?: string[];
   showStandardBlocks?: boolean;
+  /**
+   * Answer-first, page-specific explainer. When omitted it is derived from the
+   * page's own title + summary so it is never identical across pages.
+   */
+  startHere?: { heading?: string; answer?: string };
 }
 
 export default function PublicPageFrame({
@@ -26,6 +31,7 @@ export default function PublicPageFrame({
   routeSummary,
   citationSources,
   showStandardBlocks = true,
+  startHere,
 }: PublicPageFrameProps) {
   const location = useLocation();
   const canonical = `https://aivis.biz${location.pathname || '/'}`;
@@ -51,38 +57,22 @@ export default function PublicPageFrame({
           <DocsPolicyTooltipRail compact />
         </div>
 
+        {/* Answer-first, page-specific lead. Derived from this page's own title +
+            summary so it is unique per page (no shared "Start Here" boilerplate). */}
         <section
-          id="public-start-here"
-          data-ui-block="first-visit-explainer"
+          id="public-page-lead"
+          data-ui-block="answer-first-explainer"
           className="mb-6 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6"
         >
           <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
-            Start Here
+            {startHere?.heading || `What ${title} does`}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-white/75">
-            If this is your first visit, begin with the summary first, then open methodology for
-            definitions, and only then move into deeper operator tools.
+            {startHere?.answer ||
+              routeSummary ||
+              subtitle ||
+              `${title} shows what AI answer engines extract, trust, and cite for this topic, and the exact gaps to fix.`}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs text-white/70">
-            <span
-              title="High-level plain-language route intent"
-              className="rounded-full border border-white/15 px-2.5 py-1"
-            >
-              Step 1: Understand this page
-            </span>
-            <span
-              title="Definitions and scoring logic"
-              className="rounded-full border border-white/15 px-2.5 py-1"
-            >
-              Step 2: Review methodology
-            </span>
-            <span
-              title="Run the workflow with your own data"
-              className="rounded-full border border-white/15 px-2.5 py-1"
-            >
-              Step 3: Execute with real inputs
-            </span>
-          </div>
         </section>
 
         {showStandardBlocks && (

@@ -325,7 +325,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
                 <X className="w-3.5 h-3.5" />
               </button>
               <p className="text-[10px] uppercase tracking-wider text-[#22ff6e]/85 font-semibold">
-                Start here
+                Paste a URL to see what AI gets wrong
               </p>
               <p className="mt-1 text-xs leading-relaxed text-white/78">
                 Run your first audit by pasting a URL. You will immediately see what AI understood,

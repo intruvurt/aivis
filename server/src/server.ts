@@ -359,6 +359,7 @@ import badgeRoutes from "./routes/badgeRoutes.js";
 import trackingRoutes from "./routes/trackingRoutes.js";
 import visibilityIntelligenceRoutes from "./routes/visibilityIntelligenceRoutes.js";
 import datasetRoutes from "./routes/datasetRoutes.js";
+import domainAuditRoutes from "./routes/domainAuditRoutes.js";
 import extensionRoutes from "./routes/extensionRoutes.js";
 import ecommerceRoutes from "./routes/ecommerceRoutes.js";
 import fixpackCorrelationRoutes from "./routes/fixpackCorrelationRoutes.js";
@@ -375,6 +376,7 @@ import {
 import { startTaskWorker } from "./services/agentTaskService.js";
 import { startUserAgentWorker } from "./services/userAgentService.js";
 import { startAuditWorkerLoop } from "./workers/auditWorker.js";
+import { startDomainAuditWorker } from "./workers/domainAuditWorker.js";
 import { startFixWorker } from "./workers/fixWorker.js";
 import { startCompetitorFixWorker } from "./workers/competitorFixWorker.js";
 import { startTrackingWorker } from "./workers/trackingWorker.js";
@@ -3723,6 +3725,7 @@ app.use("/api/cloudflare", cloudflareRoutes);
 app.use("/api/tracking", trackingRoutes);
 app.use("/api/visibility-intelligence", visibilityIntelligenceRoutes);
 app.use("/api/dataset", datasetRoutes);
+app.use("/api/domain-audit", domainAuditRoutes);
 app.use("/api/extension", extensionRoutes);
 app.use("/api/dataset", fixpackCorrelationRoutes);
 app.use("/api/ecommerce", ecommerceRoutes);
@@ -24116,7 +24119,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startCiteLedgerWorker();
       startCitationWorker();
       startRescanQueueWorker(analyzeInternally);
-      console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/graphrag/citation/cite-ledger/rescan)');
+      startDomainAuditWorker();
+      console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/graphrag/citation/cite-ledger/rescan/domain-audit)');
       console.log("[AuditQueue] Redis queue worker loop started");
     } else if (!redisAvailable) {
       console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');

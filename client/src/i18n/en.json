@@ -314,6 +314,7 @@
     "forensicWorkbench": "Forensics",
     "siteCrawl": "Site Crawl",
     "aiSiteCrawl": "AI Site Crawl",
+    "domainAudit": "Full Domain Audit",
     "nicheDiscovery": "Niche Discovery",
     "schemaValidator": "Schema Validator",
     "contentExtractability": "Content Extractability",

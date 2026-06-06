@@ -57,6 +57,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/reports", labelKey: "sidebar.reports", iconName: "FileText" },
             { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap" },
             { to: "/app/site-crawl", labelKey: "sidebar.siteCrawl", iconName: "Globe" },
+            { to: "/app/domain-audit", labelKey: "sidebar.domainAudit", iconName: "Globe" },
             { to: "/app/ai-site-crawl", labelKey: "sidebar.aiSiteCrawl", iconName: "Network", minTier: "alignment" },
         ],
     },

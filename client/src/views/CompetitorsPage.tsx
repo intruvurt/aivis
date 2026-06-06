@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useAnalysisStore } from '../stores/analysisStore';
 import CompetitorManager from '../components/CompetitorManager';
 import CompetitorComparison from '../components/CompetitorComparison';
+import LiveCompetitorComparison from '../components/LiveCompetitorComparison';
 import UpgradeWall from '../components/UpgradeWall';
 import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import { ArrowRight, ChevronDown, Globe, Sparkles } from 'lucide-react';
@@ -307,6 +308,9 @@ export default function CompetitorsPage() {
                 )}
               </div>
             </section>
+
+            {/* Interactive live comparison , type any competitor URLs, scan now */}
+            <LiveCompetitorComparison defaultYourUrl={comparisonUrl} />
 
             {comparisonUrl ? (
               <section className="space-y-6">

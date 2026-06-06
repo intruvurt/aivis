@@ -3,6 +3,7 @@ import { createHash, randomInt } from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import { sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
 import { mapExistence } from '../services/existenceMapper.js';
+import { generateBixInsights } from '../services/bixInsightService.js';
 import { generateQueries, prioritizeQueries } from '../services/queryGenerator.js';
 import { testMultipleQueries, calculateCitationSummary, buildCitationPrompt, excerptHasSubstantiveSupport, containsNegativeMentionContext } from '../services/citationTester.js';
 import type { CitationTest, AICitationResult } from '../../../shared/types.js';
@@ -2361,6 +2362,12 @@ async function runCitationTestAsync(
     );
 
     console.log(`[CitationTest ${testId}] Completed successfully`);
+
+    // Bix Visibility Analyst: turn citation gained/lost movement into user-facing
+    // alerts with BRAG evidence IDs (non-fatal, fire-and-forget).
+    void generateBixInsights(userId, url).catch((bixErr: any) =>
+      console.warn('[CitationTest] Bix insight generation failed (non-fatal):', bixErr?.message),
+    );
 
     // Record trend snapshot for sparkline (non-fatal)
     try {

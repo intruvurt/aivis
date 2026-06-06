@@ -8357,6 +8357,17 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_scans_created ON scans (created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`);
 
+      // ⚠️ SCHEMA COLLISION — DO NOT TRUST THIS DEFINITION. The Entity OS Core
+      // block (search "CREATE TABLE IF NOT EXISTS entities" ~line 1674) creates
+      // `entities` FIRST with an INCOMPATIBLE shape: name NOT NULL, entity_type
+      // (not `type`), embedding vector(1536) (not 768). Because that runs first,
+      // this CREATE IF NOT EXISTS is a silent NO-OP and the graph layer below
+      // (graphIngestionService INSERT INTO entities(canonical_name,type,embedding))
+      // FAILS at runtime on every audit (NOT NULL `name`, missing `type`, 768≠1536
+      // vector dim) — caught as GRAPH_PERSIST_DEGRADED in auditWorker. The two
+      // subsystems CANNOT share one pgvector column (768 vs 1536); the real fix is
+      // a dedicated `graph_entities` table + repointed FKs. Until then graph
+      // ingestion (claims/clusters/resolutions) does not populate.
       // entities: canonical entity registry with optional vector embeddings
       _q(`
       CREATE TABLE IF NOT EXISTS entities (

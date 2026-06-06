@@ -13,6 +13,7 @@
  */
 
 import { getPool } from './postgresql.js';
+import { filterPlatformEntities } from './platformEntityGuard.js';
 
 // ─── Entity OS Core types ─────────────────────────────────────────────────────
 
@@ -103,7 +104,10 @@ export async function getUserEntities(userId: string): Promise<EntityOsRecord[]>
          FROM entities WHERE user_id = $1 ORDER BY created_at DESC`,
         [userId],
     );
-    return rows;
+    // Law 7 separation boundary: never surface platform-owned entities
+    // (aivis.biz et al) in a user-facing entity list, even if one became
+    // associated with this user_id. See platformEntityGuard.
+    return filterPlatformEntities(rows);
 }
 
 // ─── Drift score tracking ─────────────────────────────────────────────────────
@@ -412,7 +416,9 @@ export async function findSimilarEntities(
              LIMIT $2`,
             [JSON.stringify(embedding), limit],
         );
-        return rows;
+        // Law 7 separation: cross-tenant similarity scan — never surface
+        // platform-owned entities to users. See platformEntityGuard.
+        return filterPlatformEntities(rows);
     } catch {
         return [];
     }
@@ -496,7 +502,11 @@ export async function searchPotentialEntityConflicts(args: {
         [normalizedName, normalizedDomain, args.excludeEntityId ?? null, limit],
     );
 
-    return rows;
+    // Law 7 separation boundary: this is a cross-tenant scan (not user-scoped),
+    // so platform-owned entities (aivis.biz et al) could otherwise surface to a
+    // user as a "collision" or "competitor". Strip them — platform identity data
+    // is never the user's concern. See platformEntityGuard.
+    return filterPlatformEntities(rows);
 }
 
 /**

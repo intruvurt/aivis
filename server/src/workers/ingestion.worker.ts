@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/bootstrapEnv.js'; // loads dotenv + normalizes env aliases (must be first)
 import { pathToFileURL } from 'url';
 import { startRawDocumentWorker } from './rawDocument.worker.js';
 

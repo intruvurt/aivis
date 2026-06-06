@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/bootstrapEnv.js'; // loads dotenv + normalizes env aliases (must be first)
 import { pathToFileURL } from 'url';
 import { bootstrapScheduler } from '../services/citationScheduler.js';
 import { startCitationRevalidationLoop } from '../services/citationRevalidationService.js';

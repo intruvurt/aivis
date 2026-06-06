@@ -1,5 +1,5 @@
 // server/src/server.ts
-import "dotenv/config";
+import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
 import type { Request, Response, NextFunction } from "express";
 
 // Extend Request to carry the raw body buffer for webhook signature verification

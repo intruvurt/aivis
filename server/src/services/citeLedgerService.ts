@@ -15,7 +15,7 @@
 
 import { createHash } from 'crypto';
 import { getPool } from './postgresql.js';
-import { resolveEntity, recordDriftScore } from './entityService.js';
+import { resolveEntity, recordDriftScore, upsertEntityVariant } from './entityService.js';
 import {
   enqueueCiteLedgerPipelineJob,
   type CiteLedgerPipelineJobData,
@@ -414,6 +414,29 @@ export async function processCiteLedgerPipeline(
     // 2. Anchor existing cite_ledger + evidence rows to this entity
     await anchorCiteLedgerToEntity(opts.auditRunId, entityId);
     await anchorEvidenceToEntity(opts.auditRunId, entityId);
+
+    // 2b. Law 7 — alias capture. Record the surface names this audit observed
+    // (brand name + URL host) as entity_variants so the canonical entity
+    // accumulates its alias set over time (e.g. "Nova AI" / "NovaAI" /
+    // nova.ai → one canonical ent-{domain}). Identity metadata only — this
+    // never touches the deterministic score (no-drift safe). Dupes are
+    // skipped via ON CONFLICT DO NOTHING inside upsertEntityVariant.
+    try {
+      const surfaceNames = new Set<string>();
+      if (opts.brandName && opts.brandName.trim()) surfaceNames.add(opts.brandName.trim());
+      try {
+        const host = new URL(opts.url).hostname.replace(/^www\./, '');
+        if (host) surfaceNames.add(host);
+      } catch { /* opts.url may be a bare domain; fall through */ }
+      if (opts.domain && opts.domain.trim()) surfaceNames.add(opts.domain.trim().replace(/^www\./, ''));
+      for (const surfaceName of surfaceNames) {
+        await upsertEntityVariant(entityId, {
+          surface_name: surfaceName,
+          source_url: opts.url,
+          confidence: 0.9,
+        }).catch(() => undefined);
+      }
+    } catch { /* variant capture is best-effort, never blocks the pipeline */ }
 
     // 3. Query prior drift scores before writing the current snapshot.
     const pool = getPool();

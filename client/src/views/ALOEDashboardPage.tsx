@@ -542,8 +542,8 @@ export default function ALOEDashboardPage() {
   return (
     <AppPageFrame
       icon={Zap}
-      title="AiVIS Cite Ledger Command Center"
-      subtitle="Start here to find citation blockers, apply fixes, and verify improvement in one workflow."
+      title="ALOE , Auto-Optimization Engine"
+      subtitle="ALOE finds what's blocking your AI citations, fixes it, and verifies the lift , across four stages. Start here, then drill into any stage below."
       maxWidthClass="max-w-7xl"
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -564,6 +564,36 @@ export default function ALOEDashboardPage() {
         </div>
       }
     >
+      {/* ALOE stage hub , explains the engine + links to each stage */}
+      <section className="mb-6 rounded-2xl border border-white/10 bg-[#0f0f0f]/55 p-5">
+        <p className="text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/45">How ALOE works , 4 stages</p>
+        <p className="mt-1 text-sm text-[#ffe5c1]/70">
+          ALOE (Auto-Layer Optimization Engine) turns an audit into action: it finds the gaps stopping
+          AI engines from citing you, applies fixes, checks each page is readable to AI crawlers, and
+          can deploy schema at the edge , then re-tests to confirm the lift.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { n: 1, to: '/app/aloe/gaps', label: 'Citation Gaps', desc: 'See exactly which queries and signals are blocking your citations, ranked by impact.' },
+            { n: 2, to: '/app/aloe/auto-optimize', label: 'Auto-Optimize', desc: 'Apply evidence-linked fixes automatically and re-test in a continuous loop.' },
+            { n: 3, to: '/app/aloe/pages', label: 'Page Readability', desc: 'Check that AI crawlers can actually read and extract each page (not JS-gated).' },
+            { n: 4, to: '/app/aloe/edge', label: 'Edge Schema Injection', desc: 'Deploy AnswerPacks and schema blocks at the edge to target specific AI engines.' },
+          ].map((stage) => (
+            <Link
+              key={stage.to}
+              to={stage.to}
+              className="group rounded-xl border border-white/10 bg-black/20 p-3.5 transition-colors hover:border-[#f4b860]/35"
+            >
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f4b860]/15 text-xs font-bold text-[#f4b860]">{stage.n}</span>
+                <span className="text-sm font-semibold text-[#fff3df] group-hover:text-[#ffe5c1]">{stage.label}</span>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#ffe5c1]/55">{stage.desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="mb-6 overflow-hidden rounded-[28px] border border-[#f4b860]/20 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-6">
         <div className="grid gap-6 lg:grid-cols-[1.4fr_0.9fr]">
           <div>

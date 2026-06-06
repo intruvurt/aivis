@@ -379,6 +379,29 @@ export interface ScrapeResult {
 
     /** OCR results from page images (populated post-scrape) */
     ocrData?: import('./ocrService.js').OcrPageResult;
+
+    /**
+     * Cloudflare Markdown for Agents probe result.
+     * Checks whether the origin supports Accept: text/markdown content negotiation
+     * (Cloudflare AI Crawl Control feature). Positive = real edge-level AI signal.
+     */
+    cfMarkdownAgents?: {
+      supported: boolean;
+      /** Content-Signal response header value (e.g. "ai-train=yes, search=yes, ai-input=yes") */
+      contentSignalHeader?: string;
+      /** Parsed content signals from the CF header */
+      signals?: {
+        aiTrain?: string;   // 'yes' | 'no'
+        search?: string;
+        aiInput?: string;
+      };
+      /** x-markdown-tokens from CF response */
+      markdownTokens?: number;
+      /** x-original-tokens from CF response */
+      originalTokens?: number;
+      /** Whether JSON-LD blocks were preserved in the markdown output */
+      jsonLdPreserved?: boolean;
+    };
   };
 }
 
@@ -690,6 +713,73 @@ async function fetchContentSignals(origin: string): Promise<NonNullable<ScrapeRe
     return { fetched: true, present, raw, signals };
   } catch {
     return { fetched: false, present: false };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/**
+ * Probe Cloudflare Markdown for Agents support via Accept: text/markdown.
+ * https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/
+ *
+ * When a Cloudflare zone has AI Crawl Control enabled, requesting with
+ * Accept: text/markdown triggers edge-side HTML→Markdown conversion and adds:
+ *   Content-Type: text/markdown
+ *   Content-Signal: ai-train=yes, search=yes, ai-input=yes
+ *   x-markdown-tokens: <estimated token count>
+ *   x-original-tokens: <original HTML token count>
+ *
+ * This is a direct AI readability signal: the site has opted into structured
+ * machine-readable delivery for AI crawlers. 4-second timeout; never throws.
+ */
+async function fetchCfMarkdownAgents(url: string): Promise<NonNullable<ScrapeResult['data']['cfMarkdownAgents']>> {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 4000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'Accept': 'text/markdown',
+        'User-Agent': 'ai-visible-engine-bot/1.0',
+      },
+    });
+
+    const contentType = res.headers.get('content-type') || '';
+    const supported = contentType.includes('text/markdown');
+
+    if (!supported) {
+      return { supported: false };
+    }
+
+    // Parse Content-Signal header
+    const contentSignalHeader = res.headers.get('content-signal') || undefined;
+    const signals: NonNullable<ScrapeResult['data']['cfMarkdownAgents']>['signals'] = {};
+    if (contentSignalHeader) {
+      for (const part of contentSignalHeader.split(',')) {
+        const [k, v] = part.trim().split('=').map((s) => s.trim().toLowerCase());
+        if (k === 'ai-train') signals.aiTrain = v;
+        else if (k === 'search') signals.search = v;
+        else if (k === 'ai-input') signals.aiInput = v;
+      }
+    }
+
+    const markdownTokens = Number(res.headers.get('x-markdown-tokens')) || undefined;
+    const originalTokens = Number(res.headers.get('x-original-tokens')) || undefined;
+
+    // Check if JSON-LD was preserved (CF appends it as a fenced json block)
+    const body = await res.text().catch(() => '');
+    const jsonLdPreserved = /```json[\s\S]*?"@context"/.test(body);
+
+    return {
+      supported: true,
+      contentSignalHeader,
+      signals: Object.keys(signals).length > 0 ? signals : undefined,
+      markdownTokens: Number.isFinite(markdownTokens) ? markdownTokens : undefined,
+      originalTokens: Number.isFinite(originalTokens) ? originalTokens : undefined,
+      jsonLdPreserved,
+    };
+  } catch {
+    return { supported: false };
   } finally {
     clearTimeout(t);
   }
@@ -1339,18 +1429,20 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
     const data = parseHtml(html, url);
 
     try {
-      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult] = await Promise.all([
+      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
         fetchRobotsForOrigin(new URL(url).origin),
         fetchLlmsTxt(new URL(url).origin),
         fetchSitemap(new URL(url).origin),
         fetchAiTxt(new URL(url).origin),
         fetchContentSignals(new URL(url).origin),
+        fetchCfMarkdownAgents(url),
       ]);
       data.robots = robotsResult;
       data.llmsTxt = llmsResult;
       data.sitemap = sitemapResult;
       data.aiTxt = aiTxtResult;
       data.contentSignals = contentSignalsResult;
+      data.cfMarkdownAgents = cfMarkdownResult;
 
       // Compute per-crawler access from robots data
       if (robotsResult.fetched && robotsResult.rules) {
@@ -1586,18 +1678,20 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const enrichParsedData = async (data: ScrapeResult['data']) => {
     try {
-      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult] = await Promise.all([
+      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
         fetchRobotsForOrigin(parsedUrl.origin),
         fetchLlmsTxt(parsedUrl.origin),
         fetchSitemap(parsedUrl.origin),
         fetchAiTxt(parsedUrl.origin),
         fetchContentSignals(parsedUrl.origin),
+        fetchCfMarkdownAgents(parsedUrl.href),
       ]);
       data.robots = robotsResult;
       data.llmsTxt = llmsResult;
       data.sitemap = sitemapResult;
       data.aiTxt = aiTxtResult;
       data.contentSignals = contentSignalsResult;
+      data.cfMarkdownAgents = cfMarkdownResult;
 
       if (robotsResult.fetched && robotsResult.rules) {
         const crawlers = ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bytespider', 'FacebookBot', 'Meta-ExternalAgent', 'Cohere-ai', 'YouBot', 'BingPreview', 'bingbot', 'AdIdxBot', 'MicrosoftPreview', 'BingVideoPreview', 'OAI-SearchBot', 'DuckAssistBot', 'PhindBot'];

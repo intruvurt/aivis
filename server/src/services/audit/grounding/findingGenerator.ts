@@ -49,7 +49,7 @@ const WEIGHT_BY_CATEGORY = new Map<ScoringCategory, number>(
  * while still reporting newly-added checks (ai.txt, content-signals) to the user.
  */
 const FINDING_EXTRA_KEYS: Partial<Record<ScoringCategory, string[]>> = {
-  ai_readability: ['ai_txt', 'content_signals'],
+  ai_readability: ['ai_txt', 'content_signals', 'cf_markdown_agents'],
 };
 
 function hostOf(url: string): string {
@@ -149,6 +149,16 @@ function describeKey(
       const s = (v && typeof v === 'object' ? v : {}) as { search?: string; aiInput?: string; aiTrain?: string };
       const parts = [s.search && `search=${s.search}`, s.aiInput && `ai-input=${s.aiInput}`, s.aiTrain && `ai-train=${s.aiTrain}`].filter(Boolean);
       return { have: `content-signals (${parts.join(', ') || 'declared'})` };
+    }
+    case 'cf_markdown_agents': {
+      if (!ok) return { gap: 'Cloudflare Markdown for Agents not enabled (edge HTML→Markdown conversion unavailable)' };
+      const cf = (v && typeof v === 'object' ? v : {}) as { contentSignal?: string; aiTrain?: string; aiInput?: string; markdownTokens?: number; jsonLdPreserved?: boolean };
+      const parts: string[] = [];
+      if (cf.aiTrain) parts.push(`ai-train=${cf.aiTrain}`);
+      if (cf.aiInput) parts.push(`ai-input=${cf.aiInput}`);
+      if (cf.markdownTokens) parts.push(`${cf.markdownTokens} tokens`);
+      if (cf.jsonLdPreserved) parts.push('JSON-LD preserved');
+      return { have: `Cloudflare Markdown for Agents enabled${parts.length ? ` (${parts.join(', ')})` : ''}` };
     }
     case 'sitemap':
       return ok ? { have: 'a sitemap' } : { gap: 'no sitemap' };

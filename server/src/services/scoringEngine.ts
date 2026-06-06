@@ -83,7 +83,7 @@ export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
   // pairs that AI models extract directly for citation. Its presence is the
   // single strongest individual AI-readability signal beyond crawler access.
   ai_readability: [
-    'llms_txt', 'ai_crawler_access', 'faq_schema',
+    'llms_txt', 'ai_crawler_access', 'faq_schema', 'cf_markdown_agents',
   ],
   // Decoupled from schema_structured_data: same_as_links and author_entity
   // already contribute to the schema category. Reusing them here was creating
@@ -123,6 +123,7 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   hreflang: 'TECHNICAL_CONFIG_PATCH',
   llms_txt: 'LLMS_TXT_CREATE',
   ai_crawler_access: 'CRAWLABILITY_REPAIR',
+  cf_markdown_agents: 'TECHNICAL_CONFIG_PATCH',
   internal_links: 'INTERNAL_LINK_PATCH',
   link_diversity: 'INTERNAL_LINK_PATCH',
 };

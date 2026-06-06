@@ -118,6 +118,20 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     cs?.signals ? { ...cs.signals } : undefined
   ));
 
+  // Cloudflare Markdown for Agents — edge HTML→Markdown conversion support
+  const cfMd = d.cfMarkdownAgents;
+  items.push(ev('source', 'cf_markdown_agents', cfMd?.supported ?? false,
+    cfMd?.supported ? 'present' : 'missing',
+    'scraper', 1.0,
+    cfMd?.supported ? {
+      contentSignal: cfMd.contentSignalHeader,
+      aiTrain: cfMd.signals?.aiTrain,
+      aiInput: cfMd.signals?.aiInput,
+      markdownTokens: cfMd.markdownTokens,
+      jsonLdPreserved: cfMd.jsonLdPreserved,
+    } : undefined
+  ));
+
   // ════════ SIGNAL family ════════
   // Signal: structural markers, schema consistency, meta coherence
 

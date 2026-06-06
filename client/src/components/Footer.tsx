@@ -33,10 +33,12 @@ export default function Footer() {
           <div className="col-span-1 sm:col-span-4 lg:col-span-2 lg:pr-8">
             <div className="mb-4 flex items-center gap-2.5">
               <img
-                src="/aivis-logo.png"
+                src="/aivis-logo.webp"
                 alt="AiVIS Cite Ledger"
                 width="32"
                 height="32"
+                loading="lazy"
+                decoding="async"
                 className="h-8 w-8 rounded-lg object-contain"
               />
               <span className="text-lg font-bold tracking-tight text-[color:var(--text)]">

@@ -2196,6 +2196,16 @@ export default function ScanResultScreen({
     return (o[a.priority as keyof typeof o] ?? 2) - (o[b.priority as keyof typeof o] ?? 2);
   });
 
+  // Grounded findings from deterministic evidence (domain_intelligence path)
+  const groundedFindings: Array<{ dimension: string; dimensionLabel?: string; status: string; statement: string; weight?: number }> =
+    Array.isArray((result.domain_intelligence as any)?.grounded_findings)
+      ? (result.domain_intelligence as any).grounded_findings
+      : [];
+  const groundedSummary: string | null =
+    typeof (result.domain_intelligence as any)?.grounded_summary === 'string'
+      ? (result.domain_intelligence as any).grounded_summary
+      : null;
+
   // Metadata
   const isLive = !result.cached;
   const domain = getDomain(result.url ?? '');
@@ -3391,6 +3401,48 @@ export default function ScanResultScreen({
                   requiredTier="starter"
                 />
               )}
+            </Section>
+          )}
+
+          {/* ─── 6b. GROUNDED DIMENSION ANALYSIS ───────────────────────────── */}
+          {groundedFindings.length > 0 && (
+            <Section
+              icon={Activity}
+              title="Cite Ledger Dimension Analysis"
+              badge={`${groundedFindings.length} dimensions · deterministic`}
+              access={{ requiredTier: 'observer', unlocked: true }}
+            >
+              {groundedSummary && (
+                <p className="text-sm text-white/60 mb-4 whitespace-pre-line leading-relaxed">
+                  {groundedSummary}
+                </p>
+              )}
+              <div className="space-y-2">
+                {groundedFindings.map((f, i) => {
+                  const statusColor =
+                    f.status === 'present'
+                      ? 'border-emerald-400/20 bg-emerald-500/5 text-emerald-300'
+                      : f.status === 'partial'
+                        ? 'border-amber-400/20 bg-amber-500/5 text-amber-300'
+                        : 'border-red-400/20 bg-red-500/5 text-red-300';
+                  const statusDot =
+                    f.status === 'present' ? 'bg-emerald-400' : f.status === 'partial' ? 'bg-amber-400' : 'bg-red-400';
+                  return (
+                    <div key={i} className={`rounded-xl border px-3 py-2.5 ${statusColor}`}>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot}`} />
+                        <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">
+                          {f.dimensionLabel || f.dimension}
+                        </span>
+                        {typeof f.weight === 'number' && (
+                          <span className="text-[9px] opacity-40 ml-auto">{f.weight}%</span>
+                        )}
+                      </div>
+                      <p className="text-xs leading-relaxed opacity-85">{f.statement}</p>
+                    </div>
+                  );
+                })}
+              </div>
             </Section>
           )}
 

@@ -48,6 +48,7 @@ import { getScoreBand } from '../utils/scoreUtils';
 import { apiFetch } from '../utils/api';
 import { buildAuditExport } from '../utils/auditExport';
 import InfoTooltip from './ui/InfoTooltip';
+import { CiteLedgerLayers } from './CiteLedgerLayers';
 
 const MotionLink = motion(Link);
 
@@ -2849,6 +2850,26 @@ export default function ScanResultScreen({
           </div>
         )}
       </div>
+
+      {/* ─── 2b. CITE LEDGER FOUR-LAYER TELEMETRY ──────────────────────── */}
+      <CiteLedgerLayers
+        input={{
+          overallScore: result.visibility_score ?? 0,
+          citationModelRank: result.citation_model_rank,
+          answerPresence: result.answer_presence
+            ? {
+                answer_presence_score: result.answer_presence.answer_presence_score,
+                gaps: result.answer_presence.gaps?.map((g: any) => ({
+                  query: g.query,
+                  competitor_mentioned: g.dominant_sources?.[0] ?? undefined,
+                })),
+                mentions_found: result.answer_presence.mentions_found,
+                queries_tested: result.answer_presence.queries_tested,
+              }
+            : undefined,
+          groundedFindings: groundedFindings.length > 0 ? groundedFindings : undefined,
+        }}
+      />
 
       {/* ─── VIEW MODE TOGGLE ─────────────────────────────────────────── */}
       {viewMode === 'summary' && (

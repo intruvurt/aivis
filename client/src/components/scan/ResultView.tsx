@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { ScorePanel } from './ScorePanel';
 import { EvidencePanel } from './EvidencePanel';
+import { CiteLedgerLayers } from '../CiteLedgerLayers';
 import { useScan } from '../../context/ScanContext';
 import { apiFetch } from '../../utils/api';
 import CitationCausalityGraph from '../CitationCausalityGraph';
@@ -162,6 +163,19 @@ export function ResultView({ result }: Props) {
       <div className="rounded-2xl border border-white/10 bg-[#111827]/60 p-4 text-left shadow-2xl shadow-black/30 sm:p-8">
         {/* Score panel (fixed schema) */}
         <ScorePanel overall={result.score} scores={scores} />
+
+        {/* Four-layer Cite Ledger telemetry */}
+        <div className="mt-4 mb-2">
+          <CiteLedgerLayers
+            input={{
+              overallScore: result.score,
+              citationModelRank: (result as any).citation_model_rank,
+              groundedFindings: Array.isArray(result.grounded_findings)
+                ? result.grounded_findings
+                : undefined,
+            }}
+          />
+        </div>
 
         {/* Citation Causality Graph , rendered when server provides the graph */}
         {result.causality_graph && result.causality_graph.nodes.length > 0 && (

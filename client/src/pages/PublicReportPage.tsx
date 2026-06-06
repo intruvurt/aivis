@@ -455,8 +455,17 @@ export default function PublicReportPage() {
       },
       {
         label: 'Entity Integrity',
-        value:
-          findGrade(/entity|identity|consistency|disambiguation/i) ?? Math.max(0, baseScore - 4),
+        // Prefer the deterministic, evidence-derived entity clarity score
+        // (Organization/Person schema + sameAs/Wikidata). Only fall back to the
+        // category-grade/overall heuristic when the deterministic value is absent.
+        value: (() => {
+          const det = Number(
+            (reportResult as { domain_intelligence?: { entity_clarity_score?: number } })
+              ?.domain_intelligence?.entity_clarity_score,
+          );
+          if (Number.isFinite(det) && det > 0) return Math.max(0, Math.min(100, det));
+          return findGrade(/entity|identity|consistency|disambiguation/i) ?? Math.max(0, baseScore - 4);
+        })(),
       },
       {
         label: 'Semantic Compression',
@@ -486,6 +495,24 @@ export default function PublicReportPage() {
       },
     ];
   }, [audit?.visibility_score, reportResult?.category_grades]);
+
+  // Grounded, value-bearing findings derived from the page's ACTUAL scraped
+  // evidence (deterministic, target-specific). Present on new audits.
+  const groundedFindings = useMemo(() => {
+    const di = (reportResult as {
+      domain_intelligence?: {
+        grounded_findings?: Array<{ dimensionLabel?: string; status?: string; statement?: string }>;
+      };
+    })?.domain_intelligence;
+    return Array.isArray(di?.grounded_findings)
+      ? di!.grounded_findings!.filter((f) => typeof f?.statement === 'string')
+      : [];
+  }, [reportResult]);
+  const groundedSummary = useMemo(() => {
+    const di = (reportResult as { domain_intelligence?: { grounded_summary?: string } })
+      ?.domain_intelligence;
+    return typeof di?.grounded_summary === 'string' ? di.grounded_summary : null;
+  }, [reportResult]);
 
   useEffect(() => {
     try {

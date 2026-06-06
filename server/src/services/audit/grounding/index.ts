@@ -14,16 +14,20 @@
 import type { SSFREvidenceItem } from '../../../../../shared/types.js';
 import { generateGroundedFindings, type GroundedFinding } from './findingGenerator.js';
 import { validateGrounding, type GroundingValidation } from './groundingValidator.js';
+import { computeEntityClarity, type EntityClarityResult } from './entityClarity.js';
 
 export * from './findingGenerator.js';
 export * from './selfReferenceGuard.js';
 export * from './groundingValidator.js';
+export * from './entityClarity.js';
 
 export interface GroundedAudit {
   targetUrl: string;
   findings: GroundedFinding[];
   /** Deterministic, value-bearing narrative built from the findings. */
   summary: string;
+  /** Deterministic per-page Entity Clarity score from real scraped evidence. */
+  entityClarity: EntityClarityResult;
   validation: GroundingValidation;
 }
 
@@ -59,7 +63,8 @@ export function buildGroundedAudit(
   narrativeTexts: Array<string | undefined> = [],
 ): GroundedAudit {
   const findings = generateGroundedFindings(targetUrl, evidence);
+  const entityClarity = computeEntityClarity(targetUrl, evidence);
   const validation = validateGrounding(targetUrl, evidence, findings, narrativeTexts);
   const summary = buildSummary(targetUrl, findings);
-  return { targetUrl, findings, summary, validation };
+  return { targetUrl, findings, summary, entityClarity, validation };
 }

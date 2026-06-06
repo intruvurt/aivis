@@ -427,6 +427,7 @@ import {
   enrichEvidenceFromAnalysis,
 } from "./services/evidenceExtractor.js";
 import { scoreEvidence, computeCitationDivergence } from "./services/scoringEngine.js";
+import { computeEntityClarity, buildGroundedAudit } from "./services/audit/grounding/index.js";
 import { buildPreviewResult } from "./services/previewScanner.js";
 import { runScan } from "./services/scanOrchestrator.js";
 import { appendScanEvent, readScanEvents } from "./services/scanEventStream.js";
@@ -16362,10 +16363,22 @@ app.post(
       if (citationStrengths) {
         domainIntelligence.citation_strength = citationStrengths;
       }
-      if (clarity) {
-        domainIntelligence.entity_clarity_score = clarity.score;
-        if (clarity.excerpt)
-          domainIntelligence.entity_clarity_excerpt = clarity.excerpt;
+      // Deterministic entity clarity + grounded findings from REAL scraped evidence
+      // (Organization/Person schema, sameAs links incl. Wikidata, structured data).
+      // Replaces the prior text-heuristic clarity and the thin/LLM report narrative
+      // with value-bearing, target-grounded statements. Additive + non-fatal.
+      const ssfrEvidenceForGrounding = extractEvidenceFromScrape(scraped);
+      const detEntityClarity = computeEntityClarity(scraped.url, ssfrEvidenceForGrounding);
+      domainIntelligence.entity_clarity_score = detEntityClarity.score;
+      if (clarity?.excerpt) domainIntelligence.entity_clarity_excerpt = clarity.excerpt;
+      try {
+        const groundedAudit = buildGroundedAudit(scraped.url, ssfrEvidenceForGrounding);
+        (domainIntelligence as Record<string, unknown>).grounded_summary = groundedAudit.summary;
+        (domainIntelligence as Record<string, unknown>).grounded_findings = groundedAudit.findings;
+        (domainIntelligence as Record<string, unknown>).entity_clarity_detail = groundedAudit.entityClarity;
+        (domainIntelligence as Record<string, unknown>).grounding_validation = groundedAudit.validation;
+      } catch (err) {
+        console.warn(`[${requestId}] grounded findings generation failed (non-fatal):`, (err as Error)?.message);
       }
       if (sentiment) {
         (contentAnalysis as any).review_sentiment = sentiment;

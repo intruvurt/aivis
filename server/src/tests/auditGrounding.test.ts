@@ -6,6 +6,7 @@ import {
   scanForSelfReferences,
   validateGrounding,
   sanitizeNarrative,
+  computeEntityClarity,
 } from '../services/audit/grounding/index.js';
 
 function ev(key: string, value: unknown, status: SSFREvidenceItem['status'], family: SSFREvidenceItem['family'] = 'source'): SSFREvidenceItem {
@@ -79,6 +80,41 @@ describe('self-reference guard', () => {
   it('sanitizes self tokens for foreign targets only', () => {
     expect(sanitizeNarrative('https://acme-widgets.com/', 'Built by AiVIS Cite Ledger')).not.toMatch(/AiVIS/);
     expect(sanitizeNarrative('https://aivis.biz/', 'Built by AiVIS Cite Ledger')).toMatch(/AiVIS/);
+  });
+});
+
+describe('deterministic entity clarity', () => {
+  it('scores LOW for a bare site with no entity signals (not a constant 100)', () => {
+    const bare: SSFREvidenceItem[] = [
+      ev('organization_schema', false, 'missing'),
+      ev('author_entity', false, 'missing'),
+      ev('same_as_links', [], 'missing'),
+      ev('json_ld_schemas', [], 'missing', 'signal'),
+    ];
+    const r = computeEntityClarity('https://bare-site.example/', bare);
+    expect(r.score).toBeLessThan(20);
+    expect(r.signals.organizationSchema).toBe(false);
+    expect(r.statement).toContain('bare-site.example');
+  });
+
+  it('scores HIGH for a fully-anchored entity (Org + author + 5 sameAs incl. Wikidata)', () => {
+    const anchored: SSFREvidenceItem[] = [
+      ev('organization_schema', true, 'present'),
+      ev('author_entity', true, 'present'),
+      ev('same_as_links', [
+        'https://www.wikidata.org/wiki/Q1', 'https://x.com/a', 'https://linkedin.com/company/a',
+        'https://github.com/a', 'https://dev.to/a',
+      ], 'present'),
+      ev('json_ld_schemas', ['Organization', 'WebSite'], 'present', 'signal'),
+    ];
+    const r = computeEntityClarity('https://anchored.example/', anchored);
+    expect(r.score).toBeGreaterThanOrEqual(90);
+    expect(r.signals.hasWikidata).toBe(true);
+  });
+
+  it('is deterministic (identical evidence → identical score)', () => {
+    const e: SSFREvidenceItem[] = [ev('organization_schema', true, 'present'), ev('same_as_links', ['https://x.com/a'], 'present')];
+    expect(computeEntityClarity('https://x.example/', e).score).toBe(computeEntityClarity('https://x.example/', e).score);
   });
 });
 

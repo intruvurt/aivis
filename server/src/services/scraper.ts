@@ -57,7 +57,11 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       return {
         primaryMethods: ['playwright'],
         confirmMethods: [],
-        fallbackMethods: ['http_fetch'],
+        // When Playwright is unavailable/flaky, escalate to alternative JS
+        // renderers (Geekflare / Cloudflare browser) BEFORE giving up to a thin
+        // HTTP read , otherwise JS-rendered pages return 0 words. These no-op
+        // safely when their API keys aren't configured.
+        fallbackMethods: ['cf_browser_run', 'geekflare_scrape', 'http_fetch'],
         allowThinHttpFallback: true,
         httpTimeoutMs: 8000,
       };
@@ -109,7 +113,8 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
       return {
         primaryMethods: ['playwright'],
         confirmMethods: [],
-        fallbackMethods: ['http_fetch'],
+        // Same render-recovery escalation as observer (see note above).
+        fallbackMethods: ['cf_browser_run', 'geekflare_scrape', 'http_fetch'],
         allowThinHttpFallback: true,
         httpTimeoutMs: 8000,
       };

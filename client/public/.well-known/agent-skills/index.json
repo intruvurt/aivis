@@ -1,0 +1,35 @@
+{
+  "$schema": "https://agentskills.io/schemas/agent-skills-index-v0.2.0.json",
+  "version": "0.2.0",
+  "generated_at": "2026-06-06T00:00:00Z",
+  "skills": [
+    {
+      "name": "AiVIS Cite Ledger API OpenAPI",
+      "type": "openapi",
+      "description": "Machine-readable OpenAPI description for audit, citation, analytics, and visibility APIs.",
+      "url": "https://api.aivis.biz/api/v1/openapi.json",
+      "sha256": "81ce8868d133b36d436c0b7fa186a58265e1ed39547061532ed8e91b8c888c6b"
+    },
+    {
+      "name": "AiVIS Cite Ledger MCP Tools",
+      "type": "mcp",
+      "description": "Model Context Protocol tool listing and invocation endpoints for AiVIS Cite Ledger analysis workflows.",
+      "url": "https://api.aivis.biz/.well-known/mcp/server-card.json",
+      "sha256": "48f04e88df6d890752fa46480d9fe34669dacada832fb4a71dd0fd8e75d9dd3e"
+    },
+    {
+      "name": "AiVIS Cite Ledger API Documentation",
+      "type": "documentation",
+      "description": "Human-readable API docs for authentication, OAuth, webhooks, and endpoint usage.",
+      "url": "https://aivis.biz/api-docs",
+      "sha256": "d8747ca83a0d3d063e1f56f454ccb7a8acea239c9a444f4593df59b49d851095"
+    },
+    {
+      "name": "AiVIS Cite Ledger Stripe Idempotency Skill",
+      "type": "skill",
+      "description": "Operational hardening guide for Stripe webhook idempotency, replay safety, and entitlement integrity.",
+      "url": "https://github.com/intruvurt/aivis/blob/main/agent-skills/skills/user/stripe-idempotency/SKILL.md",
+      "sha256": "4d91a171d72cdcf71bd2b18709283e3ab72620530b7df9bcc71f3dcd14bbd871"
+    }
+  ]
+}

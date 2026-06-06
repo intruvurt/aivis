@@ -1,0 +1,78 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "AiVIS Cite Ledger",
+  "version": "1.0.0",
+  "description": "Evidence-backed AI visibility agent. Audits how AI answer engines (ChatGPT, Perplexity, Claude, Google AI) read, trust, and cite websites, then returns deterministic, evidence-linked findings and prioritized fixes.",
+  "url": "https://api.aivis.biz/api/mcp",
+  "preferredTransport": "JSONRPC",
+  "supportedInterfaces": [
+    {
+      "url": "https://api.aivis.biz/api/mcp",
+      "transport": "JSONRPC"
+    }
+  ],
+  "additionalInterfaces": [
+    {
+      "url": "https://api.aivis.biz/api/mcp",
+      "transport": "JSONRPC"
+    }
+  ],
+  "provider": {
+    "organization": "AiVIS Cite Ledger",
+    "url": "https://aivis.biz"
+  },
+  "iconUrl": "https://aivis.biz/aivis-logo.png",
+  "documentationUrl": "https://aivis.biz/api-docs",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json", "text/markdown"],
+  "securitySchemes": {
+    "apiKey": {
+      "type": "http",
+      "scheme": "bearer",
+      "description": "AiVIS API key (avis_*) from Settings -> API Keys, sent as Authorization: Bearer <key>."
+    }
+  },
+  "security": [{ "apiKey": [] }],
+  "skills": [
+    {
+      "id": "visibility-audit",
+      "name": "AI Visibility Audit",
+      "description": "Audit a URL for AI citation readiness across seven weighted dimensions (schema, content depth, technical trust, meta tags, AI readability, heading structure, security) and return an evidence-linked score with prioritized fixes.",
+      "tags": ["ai-visibility", "audit", "citation-readiness", "schema"],
+      "examples": ["Audit https://example.com for AI citation readiness"]
+    },
+    {
+      "id": "citation-test",
+      "name": "Citation Testing",
+      "description": "Test whether AI answer engines actually cite or mention an entity for given queries, using search-grounded model retrieval.",
+      "tags": ["citation", "answer-presence", "perplexity"],
+      "examples": ["Does ChatGPT cite example.com for 'best ai visibility tool'?"]
+    },
+    {
+      "id": "competitor-comparison",
+      "name": "Competitor Comparison",
+      "description": "Compare your site against competitor URLs across visibility, entity clarity, structured data, and AI-policy files, with a winner per dimension.",
+      "tags": ["competitors", "benchmark"],
+      "examples": ["Compare example.com against competitor1.com and competitor2.com"]
+    },
+    {
+      "id": "domain-audit",
+      "name": "Full Domain Audit",
+      "description": "Crawl and audit a whole site, returning a weighted site score, entity-resolution score, citation-readiness heatmap, and site-level remediation with copy-paste fixes.",
+      "tags": ["domain", "site-audit", "heatmap"],
+      "examples": ["Run a full domain audit on example.com"]
+    },
+    {
+      "id": "remediation",
+      "name": "Remediation Planning",
+      "description": "Generate prioritized, evidence-linked fixes (schema/JSON-LD, meta tags, llms.txt, robots.txt) with ready-to-paste code for the gaps found in an audit.",
+      "tags": ["remediation", "fixes", "schema", "json-ld"],
+      "examples": ["Give me the schema fix for example.com's missing Organization markup"]
+    }
+  ]
+}

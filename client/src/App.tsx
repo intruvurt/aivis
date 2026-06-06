@@ -822,6 +822,7 @@ export default function App() {
             <Route path="content-extractability" element={<ContentExtractabilityPage />} />
             <Route path="server-headers" element={<ServerHeadersPage />} />
             <Route path="language-checker" element={<LanguageCheckerPage />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           {/* ═══ Authenticated App Shell ═══ */}
@@ -900,6 +901,9 @@ export default function App() {
             <Route path="agent-crew" element={<AgentCrewPage />} />
             <Route path="ai-terminal" element={<AiVISTerminalPage />} />
             <Route path="debugger" element={<DebuggerPage />} />{' '}
+            {/* In-shell 404: unknown /app/* paths keep the workspace sidebar shell
+                instead of flipping the user out to the public layout. */}
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           <Route path="/audit/:id" element={<LegacyAuditRedirect />} />

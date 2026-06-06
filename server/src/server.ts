@@ -788,6 +788,14 @@ function buildOAuthAuthorizationServerMetadata() {
     scopes_supported: ["read:audits", "read:analytics", "write:audits"],
     token_endpoint_auth_methods_supported: ["client_secret_post"],
     code_challenge_methods_supported: ["plain"],
+    // auth.md agent-registration block , how an agent obtains client credentials.
+    agent_auth: {
+      register_uri: `${issuer}/api/oauth/clients`,
+      documentation_uri: "https://aivis.biz/auth.md",
+      identity_types_supported: ["oauth_client"],
+      credential_types_supported: ["client_secret"],
+      revocation_uri: `${issuer}/api/oauth/revoke`,
+    },
   };
 }
 
@@ -3765,6 +3773,12 @@ app.get("/.well-known/mcp.json", (_req, res) => {
   res.json({
     schema_version: "1.0.0",
     name: "aivis",
+    serverInfo: {
+      name: "aivis",
+      version: "1.0.0",
+      title: "AiVIS Cite Ledger",
+    },
+    server_card: "https://aivis.biz/.well-known/mcp/server-card.json",
     display_name: "AiVIS Cite Ledger -> evidence-backed site analysis for AI answers",
     description:
       "Audit, measure, and improve how AI answer engines see your website. Tools for visibility scoring, citation testing, competitor comparison, and remediation planning.",
@@ -3812,6 +3826,40 @@ app.get("/.well-known/mcp/server-card.json", (_req, res) => {
           "Use an API key (avis_*) from your AiVIS Cite Ledger dashboard under Settings -> API Keys.",
       },
     },
+  });
+});
+
+// A2A Agent Card (A2A protocol , agent-to-agent discovery)
+app.get("/.well-known/agent-card.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const mcpUrl = "https://api.aivis.biz/api/mcp";
+  return res.json({
+    protocolVersion: "0.3.0",
+    name: "AiVIS Cite Ledger",
+    version: "1.0.0",
+    description:
+      "Evidence-backed AI visibility agent. Audits how AI answer engines read, trust, and cite websites, then returns deterministic, evidence-linked findings and prioritized fixes.",
+    url: mcpUrl,
+    preferredTransport: "JSONRPC",
+    supportedInterfaces: [{ url: mcpUrl, transport: "JSONRPC" }],
+    additionalInterfaces: [{ url: mcpUrl, transport: "JSONRPC" }],
+    provider: { organization: "AiVIS Cite Ledger", url: "https://aivis.biz" },
+    iconUrl: "https://aivis.biz/aivis-logo.png",
+    documentationUrl: "https://aivis.biz/api-docs",
+    capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: false },
+    defaultInputModes: ["text/plain", "application/json"],
+    defaultOutputModes: ["application/json", "text/markdown"],
+    securitySchemes: {
+      apiKey: { type: "http", scheme: "bearer", description: "AiVIS API key (avis_*) as Authorization: Bearer <key>." },
+    },
+    security: [{ apiKey: [] }],
+    skills: [
+      { id: "visibility-audit", name: "AI Visibility Audit", description: "Audit a URL for AI citation readiness across seven weighted dimensions and return an evidence-linked score with prioritized fixes.", tags: ["ai-visibility", "audit", "citation-readiness"] },
+      { id: "citation-test", name: "Citation Testing", description: "Test whether AI answer engines actually cite or mention an entity for given queries using search-grounded retrieval.", tags: ["citation", "answer-presence"] },
+      { id: "competitor-comparison", name: "Competitor Comparison", description: "Compare your site against competitor URLs across visibility, entity clarity, and structured data.", tags: ["competitors", "benchmark"] },
+      { id: "domain-audit", name: "Full Domain Audit", description: "Crawl and audit a whole site, returning a weighted site score, heatmap, and site-level remediation.", tags: ["domain", "site-audit"] },
+      { id: "remediation", name: "Remediation Planning", description: "Generate prioritized, evidence-linked fixes with ready-to-paste code for gaps found in an audit.", tags: ["remediation", "fixes"] },
+    ],
   });
 });
 
@@ -3892,22 +3940,24 @@ app.get("/.well-known/ucp", (_req, res) => {
       subscriptions: true,
       customer_portal: true,
       webhooks: true,
-      currencies_supported: ["USD"],
-      payment_methods: ["stripe", "card"],
+      currencies_supported: ["USD", "USDC"],
+      payment_methods: ["stripe", "card", "solana-usdc"],
     },
     endpoints: {
       pricing: `${issuer}/api/payment/pricing`,
+      solana_create_payment: `${issuer}/api/payment/solana/create`,
+      solana_verify_payment: `${issuer}/api/payment/solana/verify`,
       checkout: `${issuer}/api/payment/checkout`,
       stripe_checkout: `${issuer}/api/payment/stripe`,
       scan_pack_checkout: `${issuer}/api/payment/scan-pack/checkout`,
       customer_portal: `${issuer}/api/payment/portal`,
       subscription_status: `${issuer}/api/payment/subscription`,
       webhook: `${issuer}/api/payment/webhook`,
-      openapi: `${issuer}/openapi.json`,
+      openapi: `${issuer}/api/v1/openapi.json`,
       documentation: `${frontend}/api-docs`,
     },
     schemas: {
-      openapi: `${issuer}/openapi.json`,
+      openapi: `${issuer}/api/v1/openapi.json`,
       payment_discovery_draft: "https://paymentauth.org/draft-payment-discovery-00.txt",
       ucp_specification: "https://ucp.dev/specification/overview/",
     },
@@ -3915,35 +3965,51 @@ app.get("/.well-known/ucp", (_req, res) => {
 });
 
 // Agent/API discovery catalog for HTTP Link relation targets.
-app.get("/.well-known/api-catalog", (_req, res) => {
-  res.type("application/json");
-  res.setHeader("Cache-Control", "public, max-age=300");
-  return res.json({
-    version: "1.0",
-    generated_at: new Date().toISOString(),
-    resources: [
+// RFC 9727 API Catalog , a linkset (RFC 9264) for automated API discovery.
+// Content-Type MUST be application/linkset+json; each member uses "anchor" (the
+// API) plus link relations service-desc (OpenAPI), service-doc (docs), status
+// (health). See RFC 9727 Appendix A.
+function buildApiCatalogLinkset() {
+  return {
+    linkset: [
       {
-        rel: "service-doc",
-        href: "https://aivis.biz/api-docs",
-        title: "AiVIS Cite Ledger API Documentation",
-      },
-      {
-        rel: "service-desc",
-        href: "https://api.aivis.biz/api/v1/openapi.json",
-        title: "OpenAPI 3.0.3 Service Description",
-      },
-      {
-        rel: "mcp",
-        href: "https://api.aivis.biz/.well-known/mcp.json",
-        title: "MCP discovery document",
-      },
-      {
-        rel: "webmcp",
-        href: "https://api.aivis.biz/.well-known/webmcp.json",
-        title: "WebMCP discovery document",
+        anchor: "https://api.aivis.biz/api/v1",
+        "service-desc": [
+          {
+            href: "https://api.aivis.biz/api/v1/openapi.json",
+            type: "application/json",
+            title: "AiVIS Cite Ledger OpenAPI 3.0.3 service description",
+          },
+        ],
+        "service-doc": [
+          {
+            href: "https://aivis.biz/api-docs",
+            type: "text/html",
+            title: "AiVIS Cite Ledger API documentation",
+          },
+        ],
+        status: [
+          {
+            href: "https://api.aivis.biz/api/health",
+            type: "application/json",
+            title: "AiVIS Cite Ledger API health endpoint",
+          },
+        ],
+        // Optional related discovery documents (non-RFC-9727 relations, ignored
+        // by strict consumers but useful for agents).
+        "describedby": [
+          { href: "https://api.aivis.biz/.well-known/mcp.json", type: "application/json", title: "MCP discovery document" },
+          { href: "https://api.aivis.biz/.well-known/webmcp.json", type: "application/json", title: "WebMCP discovery document" },
+        ],
       },
     ],
-  });
+  };
+}
+
+app.get("/.well-known/api-catalog", (_req, res) => {
+  res.type("application/linkset+json");
+  res.setHeader("Cache-Control", "public, max-age=300");
+  return res.send(JSON.stringify(buildApiCatalogLinkset()));
 });
 
 app.use("/api/badge", badgeRoutes);

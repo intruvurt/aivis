@@ -1,0 +1,40 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://api.aivis.biz/api/v1",
+      "service-desc": [
+        {
+          "href": "https://api.aivis.biz/api/v1/openapi.json",
+          "type": "application/json",
+          "title": "AiVIS Cite Ledger OpenAPI 3.0.3 service description"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://aivis.biz/api-docs",
+          "type": "text/html",
+          "title": "AiVIS Cite Ledger API documentation"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://api.aivis.biz/api/health",
+          "type": "application/json",
+          "title": "AiVIS Cite Ledger API health endpoint"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://api.aivis.biz/.well-known/mcp.json",
+          "type": "application/json",
+          "title": "MCP discovery document"
+        },
+        {
+          "href": "https://api.aivis.biz/.well-known/webmcp.json",
+          "type": "application/json",
+          "title": "WebMCP discovery document"
+        }
+      ]
+    }
+  ]
+}

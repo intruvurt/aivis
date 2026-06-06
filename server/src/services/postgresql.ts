@@ -8007,6 +8007,31 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_run ON domain_audit_pages(run_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_status ON domain_audit_pages(status)`);
 
+      /* ── Solana USDC agent payments (x402 settlement) ── */
+      _q(`
+      CREATE TABLE IF NOT EXISTS solana_payments (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID,
+        service VARCHAR(64) NOT NULL DEFAULT '',
+        amount_atomic BIGINT NOT NULL,
+        amount_usd NUMERIC(12,4) NOT NULL,
+        memo TEXT NOT NULL,
+        recipient TEXT NOT NULL,
+        usdc_mint TEXT NOT NULL,
+        network VARCHAR(64) NOT NULL DEFAULT 'solana-mainnet',
+        status VARCHAR(12) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','expired','failed')),
+        signature TEXT,
+        credits_granted INT NOT NULL DEFAULT 0,
+        verified_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 minutes')
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_solana_payments_user ON solana_payments(user_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_solana_payments_status ON solana_payments(status)`);
+      // Idempotency: a given on-chain signature can settle at most one payment.
+      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_solana_payments_signature_unique ON solana_payments(signature) WHERE signature IS NOT NULL`);
+
       // ── Migration 025: Dataset Visibility Distribution + Traceability Layer ──
       _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS visibility_score       FLOAT`);
       _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS drift_index            FLOAT`);

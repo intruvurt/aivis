@@ -1,6 +1,12 @@
 {
   "schema_version": "1.0.0",
   "name": "aivis_cite_ledger",
+  "serverInfo": {
+    "name": "aivis_cite_ledger",
+    "version": "1.0.0",
+    "title": "AiVIS Cite Ledger"
+  },
+  "server_card": "https://aivis.biz/.well-known/mcp/server-card.json",
   "display_name": "AiVIS Cite Ledger",
   "description": "Evidence-backed AI visibility audit and citation ledger tools for analyzing entity presence, citations, and remediation opportunities.",
   "url": "https://api.aivis.biz/api/mcp",

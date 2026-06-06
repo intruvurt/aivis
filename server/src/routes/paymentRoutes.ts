@@ -125,6 +125,60 @@ router.get('/subscription', authRequired, getCurrentSubscription);
 router.post('/start-trial', authRequired, startFreeTrial);
 
 // ============================================================================
+// SOLANA USDC AGENT PAYMENTS (x402 settlement) , receive-only on-chain verify
+// ============================================================================
+
+// Create a pending USDC payment request. Auth optional: a userId (if present)
+// receives credits on confirmation; anonymous agents get a verifiable receipt.
+router.post("/solana/create", async (req: express.Request, res: express.Response) => {
+  try {
+    const { service, amountUsd } = (req.body || {}) as { service?: string; amountUsd?: number };
+    if (!amountUsd || Number(amountUsd) <= 0) {
+      return res.status(400).json({ error: "amountUsd (> 0) is required" });
+    }
+    const { createSolanaPayment } = await import("../services/solanaPaymentService.js");
+    const payment = await createSolanaPayment({
+      userId: (req as any)?.user?.id ?? null,
+      service: String(service || "agent_payment"),
+      amountUsd: Number(amountUsd),
+    });
+    return res.status(201).json({ success: true, payment });
+  } catch (err: any) {
+    console.error("[Solana] create payment error:", err?.message);
+    return res.status(500).json({ error: "Failed to create payment" });
+  }
+});
+
+// Verify a submitted transaction signature settles the payment (idempotent).
+router.post("/solana/verify", async (req: express.Request, res: express.Response) => {
+  try {
+    const { paymentId, signature } = (req.body || {}) as { paymentId?: string; signature?: string };
+    if (!paymentId || !signature) {
+      return res.status(400).json({ error: "paymentId and signature are required" });
+    }
+    const { verifySolanaPayment } = await import("../services/solanaPaymentService.js");
+    const result = await verifySolanaPayment({ paymentId: String(paymentId), signature: String(signature) });
+    return res.status(result.success ? 200 : 402).json(result);
+  } catch (err: any) {
+    console.error("[Solana] verify payment error:", err?.message);
+    return res.status(500).json({ error: "Verification failed" });
+  }
+});
+
+// Payment status lookup.
+router.get("/solana/:paymentId", async (req: express.Request, res: express.Response) => {
+  try {
+    const { getSolanaPayment } = await import("../services/solanaPaymentService.js");
+    const payment = await getSolanaPayment(String(req.params.paymentId));
+    if (!payment) return res.status(404).json({ error: "Payment not found" });
+    return res.json({ success: true, payment });
+  } catch (err: any) {
+    console.error("[Solana] get payment error:", err?.message);
+    return res.status(500).json({ error: "Failed to load payment" });
+  }
+});
+
+// ============================================================================
 
 // Webhook staging is a non-production-only route. Keep it out of the
 // production route graph so a misconfigured WEBHOOK_STAGING_ENABLED flag cannot

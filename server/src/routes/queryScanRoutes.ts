@@ -9,6 +9,7 @@
 import { Router, Request, Response } from "express";
 import { authRequired } from "../middleware/authRequired.js";
 import { agentMeteringGate } from "../middleware/agentMeteringGate.js";
+import { x402Gate } from "../middleware/x402Gate.js";
 import { intelligenceAnalyzeHandler } from "../controllers/intelligenceAnalyzeController.js";
 import { getPool } from "../services/postgresql.js";
 
@@ -41,6 +42,9 @@ declare global {
 router.post(
   "/query-scan",
   authRequired,
+  // x402 agent micropayment gate , OFF unless X402_ENABLED=true. When enabled,
+  // returns a spec-compliant 402 with payment requirements (payTo = your wallet).
+  x402Gate("audit_trigger"),
   agentMeteringGate("audit_trigger"),
   async (req: Request, res: Response) => {
     const { url, query_slug, query_intent, priority } = req.body || {};

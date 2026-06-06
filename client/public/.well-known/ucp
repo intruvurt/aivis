@@ -1,0 +1,40 @@
+{
+  "protocol": "UCP",
+  "version": "1.0",
+  "profile": {
+    "name": "AiVIS Cite Ledger Commerce Profile",
+    "description": "Subscription and scan-pack checkout capabilities for AiVIS Cite Ledger billing endpoints."
+  },
+  "services": [
+    { "name": "subscriptions", "description": "Tier subscription checkout and management" },
+    { "name": "scan-packs", "description": "One-time credit pack purchases for scan usage" },
+    { "name": "customer-portal", "description": "Billing portal session creation" }
+  ],
+  "capabilities": {
+    "checkout_sessions": true,
+    "one_time_charges": true,
+    "subscriptions": true,
+    "customer_portal": true,
+    "webhooks": true,
+    "currencies_supported": ["USD", "USDC"],
+    "payment_methods": ["stripe", "card", "solana-usdc"]
+  },
+  "endpoints": {
+    "pricing": "https://api.aivis.biz/api/payment/pricing",
+    "solana_create_payment": "https://api.aivis.biz/api/payment/solana/create",
+    "solana_verify_payment": "https://api.aivis.biz/api/payment/solana/verify",
+    "checkout": "https://api.aivis.biz/api/payment/checkout",
+    "stripe_checkout": "https://api.aivis.biz/api/payment/stripe",
+    "scan_pack_checkout": "https://api.aivis.biz/api/payment/scan-pack/checkout",
+    "customer_portal": "https://api.aivis.biz/api/payment/portal",
+    "subscription_status": "https://api.aivis.biz/api/payment/subscription",
+    "webhook": "https://api.aivis.biz/api/payment/webhook",
+    "openapi": "https://api.aivis.biz/api/v1/openapi.json",
+    "documentation": "https://aivis.biz/api-docs"
+  },
+  "schemas": {
+    "openapi": "https://api.aivis.biz/api/v1/openapi.json",
+    "payment_discovery_draft": "https://paymentauth.org/draft-payment-discovery-00.txt",
+    "ucp_specification": "https://ucp.dev/specification/overview/"
+  }
+}

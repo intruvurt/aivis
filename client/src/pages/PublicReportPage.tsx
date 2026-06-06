@@ -514,6 +514,25 @@ export default function PublicReportPage() {
     return typeof di?.grounded_summary === 'string' ? di.grounded_summary : null;
   }, [reportResult]);
 
+  // Real extracted page facts (surfaces the scraped numbers , word count, headings,
+  // links, images , so the audit shows the data it actually measured).
+  const pageFacts = useMemo(() => {
+    const ca = (reportResult as { content_analysis?: Record<string, unknown> })?.content_analysis;
+    const ts = (reportResult as { technical_signals?: Record<string, unknown> })?.technical_signals;
+    if (!ca && !ts) return null;
+    const h = (ca?.headings ?? {}) as { h1?: number; h2?: number; h3?: number };
+    return {
+      wordCount: Number(ca?.word_count ?? 0),
+      h1: Number(h.h1 ?? 0),
+      h2: Number(h.h2 ?? 0),
+      h3: Number(h.h3 ?? 0),
+      links: Number(ts?.link_count ?? 0),
+      images: Number(ts?.image_count ?? 0),
+      https: Boolean(ts?.https_enabled),
+      loadMs: Number(ts?.response_time_ms ?? (ca as { lcp_ms?: number })?.lcp_ms ?? 0),
+    };
+  }, [reportResult]);
+
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem('aivis_public_evidence_lead_email');
@@ -810,6 +829,38 @@ export default function PublicReportPage() {
                 </p>
               </div>
 
+              {/* Real extracted page facts , the numbers the audit actually measured */}
+              {pageFacts && (
+                <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+                  <p className="mb-2 text-xs uppercase tracking-wide text-white/45">What we measured on this page</p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    {[
+                      { label: 'Words', value: pageFacts.wordCount.toLocaleString() },
+                      { label: 'H1', value: pageFacts.h1 },
+                      { label: 'H2', value: pageFacts.h2 },
+                      { label: 'H3', value: pageFacts.h3 },
+                      { label: 'Links', value: pageFacts.links },
+                      { label: 'Images', value: pageFacts.images },
+                      ...(pageFacts.loadMs > 0
+                        ? [{ label: 'Load', value: `${(pageFacts.loadMs / 1000).toFixed(1)}s` }]
+                        : []),
+                      { label: 'HTTPS', value: pageFacts.https ? 'Yes' : 'No' },
+                    ].map((f) => (
+                      <div key={f.label} className="rounded-lg border border-white/8 bg-black/20 px-2 py-2 text-center">
+                        <p className="text-[10px] uppercase tracking-wide text-white/40">{f.label}</p>
+                        <p className="mt-0.5 text-lg font-semibold text-white">{f.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  {pageFacts.wordCount === 0 && (
+                    <p className="mt-2 text-xs text-amber-300/80">
+                      0 words extracted , this page likely renders its content with JavaScript that AI
+                      crawlers don't execute. Server-render or pre-render the page so AI can read it.
+                    </p>
+                  )}
+                </div>
+              )}
+
               {/* Detailed findings , derived from the page's actual scraped content */}
               {groundedFindings.length > 0 && (
                 <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-4 space-y-3">
@@ -966,7 +1017,16 @@ export default function PublicReportPage() {
               {platformScores && (
                 <div>
                   <p className="text-xs uppercase tracking-wide text-white/40 mb-2">
-                    Platform citation readiness
+                    Per-model citation readiness
+                  </p>
+                  <p className="mb-2 text-xs leading-relaxed text-white/50">
+                    These are <strong className="text-white/70">different</strong> from your{' '}
+                    {audit.visibility_score}/100 score above. The score measures your page's{' '}
+                    <em>structural</em> readiness (schema, metadata, content, crawlability). The
+                    numbers below estimate how likely <em>each</em> AI engine is to cite you given
+                    that structure plus how each model retrieves. A strong structure can still score
+                    lower on a model that relies more on training data than live retrieval , that's
+                    expected, not an error.
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
                     {(

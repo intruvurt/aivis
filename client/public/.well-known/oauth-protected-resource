@@ -1,0 +1,7 @@
+{
+  "resource": "https://api.aivis.biz/api",
+  "authorization_servers": ["https://api.aivis.biz", "https://aivis.biz"],
+  "scopes_supported": ["read:audits", "read:analytics", "write:audits"],
+  "bearer_methods_supported": ["header"],
+  "resource_documentation": "https://aivis.biz/api-docs"
+}

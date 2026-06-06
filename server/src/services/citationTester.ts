@@ -75,9 +75,13 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
   ],
   perplexity: [
-    // perplexity/sonar is search-grounded (real retrieval), making it the most
-    // authentic primary for testing whether Perplexity would actually cite the
-    // page. Non-search models below remain as cheaper fallbacks.
+    // perplexity/sonar-pro is the best search-grounded Perplexity model on
+    // OpenRouter (real retrieval + richer citations), making it the most authentic
+    // primary for testing whether Perplexity would actually cite the page.
+    // perplexity/sonar is the cheaper search-grounded fallback; non-search models
+    // below remain as last-resort cheaper fallbacks. Swap to Perplexity's direct
+    // API later by adding a 'perplexity' provider candidate above these.
+    { provider: 'openrouter', model: 'perplexity/sonar-pro', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'perplexity/sonar', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'deepseek/deepseek-v3.2', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "sep-1649-draft",
+  "name": "aivis",
+  "serverInfo": {
+    "name": "aivis",
+    "version": "1.0.0",
+    "title": "AiVIS Cite Ledger MCP Server",
+    "description": "Evidence-backed site analysis for AI answer visibility, citation testing, and remediation planning."
+  },
+  "transport": {
+    "type": "http",
+    "endpoint": "https://api.aivis.biz/api/mcp/call",
+    "toolsEndpoint": "https://api.aivis.biz/api/mcp/tools"
+  },
+  "capabilities": {
+    "tools": {
+      "list": true,
+      "call": true
+    },
+    "auth": {
+      "type": "bearer",
+      "scheme": "api-key",
+      "instructions": "Use an API key (avis_*) from your AiVIS Cite Ledger dashboard under Settings -> API Keys."
+    }
+  },
+  "documentation": "https://aivis.biz/api-docs"
+}

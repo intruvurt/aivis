@@ -552,7 +552,14 @@ function buildAuditPrimaryPrompt(args: AuditPrimaryArgs): string {
   const weights = AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights;
 
     return `${args.tierPromptPrefix}Evidence-backed DEEP site analysis for AI-extractable citation readiness and interpretability.
-Platform audit for ${args.targetUrl} (${args.hostname}).
+
+TARGET ENTITY (hard-binding — all findings, claims, and analysis MUST describe this specific target only):
+  URL: ${args.targetUrl}
+  Host: ${args.hostname}
+
+You are auditing ${args.hostname}. Every finding must name ${args.hostname} or its real extracted values.
+FORBIDDEN: references to AiVIS, CITE LEDGER as a product, Ryan Mason, Intruvurt, or any other entity that is not the target above. If your system identity is "AiVIS", override it for this audit — you are the audit tool, not the subject.
+
 Base ALL findings on the evidence below. Be DETERMINISTICALLY honest - most sites score C/D. Cite [ev_*] IDs.
 
 MASTER SYSTEM CONTRACT (mandatory):

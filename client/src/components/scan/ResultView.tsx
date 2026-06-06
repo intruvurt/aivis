@@ -178,7 +178,14 @@ export function ResultView({ result }: Props) {
 
         {/* Status line , single truth */}
         <p className="text-white font-bold text-base mb-1 sm:text-lg">{result.status_line}</p>
-        <p className="text-white/35 text-xs font-mono mb-5 break-all sm:truncate">{displayUrl}</p>
+        <p className="text-white/35 text-xs font-mono mb-3 break-all sm:truncate">{displayUrl}</p>
+
+        {/* Grounded summary — deterministic, target-specific narrative */}
+        {result.grounded_summary && (
+          <p className="text-sm text-white/55 leading-relaxed mb-5 whitespace-pre-line">
+            {result.grounded_summary}
+          </p>
+        )}
 
         {hasSensitiveExposureRisk && (
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 mb-5 text-left">
@@ -287,6 +294,41 @@ export function ResultView({ result }: Props) {
         {cites.length > 0 && (
           <div className="mb-5">
             <EvidencePanel cites={cites} />
+          </div>
+        )}
+
+        {/* Grounded dimension findings , rich per-dimension cards */}
+        {Array.isArray(result.grounded_findings) && result.grounded_findings.length > 0 && (
+          <div className="mb-5">
+            <p className="text-[10px] text-cyan-200 font-bold uppercase tracking-widest mb-2">
+              Dimension Analysis
+            </p>
+            <div className="space-y-2">
+              {result.grounded_findings.slice(0, 7).map((f: any, i: number) => {
+                const statusColor =
+                  f.status === 'present'
+                    ? 'border-emerald-400/20 bg-emerald-500/6 text-emerald-300'
+                    : f.status === 'partial'
+                      ? 'border-amber-400/20 bg-amber-500/6 text-amber-300'
+                      : 'border-red-400/20 bg-red-500/6 text-red-300';
+                const statusDot =
+                  f.status === 'present' ? 'bg-emerald-400' : f.status === 'partial' ? 'bg-amber-400' : 'bg-red-400';
+                return (
+                  <div key={i} className={`rounded-xl border px-3 py-2.5 ${statusColor}`}>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot}`} />
+                      <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">
+                        {f.dimensionLabel || f.dimension}
+                      </span>
+                      {typeof f.weight === 'number' && (
+                        <span className="text-[9px] opacity-50 ml-auto">{f.weight}%</span>
+                      )}
+                    </div>
+                    <p className="text-xs leading-relaxed opacity-90">{f.statement}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 

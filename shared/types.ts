@@ -3877,6 +3877,26 @@ export interface GroundingValidation {
   errors: string[];
 }
 
+// ─── Model-Specific Citation Analysis ──────────────────────────────────────
+
+export interface ModelCitationGap {
+  label: string;
+  severity: 'critical' | 'high' | 'medium';
+  remediation: string;
+}
+
+export interface ModelCitationResult {
+  model: 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
+  name: string;
+  /** How this model retrieves/cites (plain language). */
+  retrieval: string;
+  /** 0-100 model-specific citation readiness, from real page evidence. */
+  score: number;
+  crawlerAccess: 'allowed' | 'blocked' | 'unknown';
+  strengths: string[];
+  gaps: ModelCitationGap[];
+}
+
 // ─── Live Competitor Comparison ────────────────────────────────────────────
 
 export interface LiveComparisonSite {

@@ -1,6 +1,8 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { useEffectiveTheme } from '../stores/settingsStore';
 import DocsPolicyTooltipRail from './DocsPolicyTooltipRail';
+import ALOEStageNav from './ALOEStageNav';
 
 interface AppPageFrameProps {
   icon?: React.ReactNode | React.ElementType;
@@ -21,6 +23,9 @@ export default function AppPageFrame({
 }: AppPageFrameProps) {
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
+  const { pathname } = useLocation();
+  // ALOE surface: show reciprocal stage navigation on the Overview + all stages.
+  const isAloeRoute = pathname === '/app/home' || pathname.startsWith('/app/aloe');
   const renderedIcon = React.isValidElement(icon)
     ? icon
     : typeof icon === 'function' || typeof icon === 'object'
@@ -99,6 +104,7 @@ export default function AppPageFrame({
         </div>
       </section>
 
+      {isAloeRoute && <ALOEStageNav />}
       {children}
     </div>
   );

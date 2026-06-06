@@ -15,11 +15,14 @@ import type { SSFREvidenceItem } from '../../../../../shared/types.js';
 import { generateGroundedFindings, type GroundedFinding } from './findingGenerator.js';
 import { validateGrounding, type GroundingValidation } from './groundingValidator.js';
 import { computeEntityClarity, type EntityClarityResult } from './entityClarity.js';
+import { analyzeAllModels } from '../modelCitationProfiles.js';
+import type { ModelCitationResult } from '../../../../../shared/types.js';
 
 export * from './findingGenerator.js';
 export * from './selfReferenceGuard.js';
 export * from './groundingValidator.js';
 export * from './entityClarity.js';
+export * from '../modelCitationProfiles.js';
 
 export interface GroundedAudit {
   targetUrl: string;
@@ -28,6 +31,8 @@ export interface GroundedAudit {
   summary: string;
   /** Deterministic per-page Entity Clarity score from real scraped evidence. */
   entityClarity: EntityClarityResult;
+  /** Per-model (ChatGPT/Perplexity/Claude/Google AI) citation analysis + fixes. */
+  modelAnalysis: ModelCitationResult[];
   validation: GroundingValidation;
 }
 
@@ -64,7 +69,8 @@ export function buildGroundedAudit(
 ): GroundedAudit {
   const findings = generateGroundedFindings(targetUrl, evidence);
   const entityClarity = computeEntityClarity(targetUrl, evidence);
+  const modelAnalysis = analyzeAllModels(evidence);
   const validation = validateGrounding(targetUrl, evidence, findings, narrativeTexts);
   const summary = buildSummary(targetUrl, findings);
-  return { targetUrl, findings, summary, entityClarity, validation };
+  return { targetUrl, findings, summary, entityClarity, modelAnalysis, validation };
 }

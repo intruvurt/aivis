@@ -16453,6 +16453,7 @@ app.post(
         (domainIntelligence as Record<string, unknown>).grounded_summary = groundedAudit.summary;
         (domainIntelligence as Record<string, unknown>).grounded_findings = groundedAudit.findings;
         (domainIntelligence as Record<string, unknown>).entity_clarity_detail = groundedAudit.entityClarity;
+        (domainIntelligence as Record<string, unknown>).model_analysis = groundedAudit.modelAnalysis;
         (domainIntelligence as Record<string, unknown>).grounding_validation = groundedAudit.validation;
       } catch (err) {
         console.warn(`[${requestId}] grounded findings generation failed (non-fatal):`, (err as Error)?.message);

@@ -306,6 +306,29 @@ export interface ScrapeResult {
       freshestMod?: string;
       sitemapUrls?: string[];
     };
+    /** /ai.txt , per-agent AI usage policy (training/inference/citation) */
+    aiTxt?: {
+      fetched: boolean;
+      present: boolean;
+      raw?: string;
+      parsed?: {
+        aiTraining?: string;        // 'allow' | 'disallow' | mixed
+        aiUsePolicy?: string;       // e.g. 'inference'
+        citationRequired: boolean;
+        directiveCount: number;
+      };
+    };
+    /** /content-signals.txt , Content Signals declaration (search/ai-input/ai-train) */
+    contentSignals?: {
+      fetched: boolean;
+      present: boolean;
+      raw?: string;
+      signals?: {
+        search?: string;            // 'yes' | 'no'
+        aiInput?: string;           // 'yes' | 'no'
+        aiTrain?: string;           // 'yes' | 'no'
+      };
+    };
 
     questionH2Count?: number;
     questionH2s?: string[];
@@ -578,6 +601,88 @@ async function fetchLlmsTxt(origin: string): Promise<{
         sections: sectionHeadings,
       },
     };
+  } catch {
+    return { fetched: false, present: false };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/**
+ * Fetch /ai.txt , the per-agent AI usage policy file (training/inference/citation).
+ * Real, target-grounded signal for the AI Readability dimension. 4s timeout; never throws.
+ */
+async function fetchAiTxt(origin: string): Promise<NonNullable<ScrapeResult['data']['aiTxt']>> {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 4000);
+  const target = `${origin.replace(/\/$/, '')}/ai.txt`;
+  try {
+    const res = await fetch(target, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
+    });
+    if (!res.ok) return { fetched: true, present: false };
+    const raw = (await res.text()).slice(0, 8000);
+
+    // Collect every AI-training directive; if values disagree, report 'mixed'.
+    const trainingValues = (raw.match(/^\s*AI-training:\s*(\w+)/gim) || [])
+      .map((l) => l.split(':')[1].trim().toLowerCase());
+    const uniqueTraining = [...new Set(trainingValues)];
+    const aiTraining =
+      uniqueTraining.length === 0 ? undefined : uniqueTraining.length === 1 ? uniqueTraining[0] : 'mixed';
+
+    const usePolicyMatch = raw.match(/^\s*AI-use-policy:\s*([\w-]+)/im);
+    const aiUsePolicy = usePolicyMatch ? usePolicyMatch[1].trim().toLowerCase() : undefined;
+
+    const citationRequired = /^\s*AI-citation:\s*required/im.test(raw);
+    const directiveCount = (raw.match(/^\s*AI-[\w-]+:/gim) || []).length;
+
+    return {
+      fetched: true,
+      present: true,
+      raw,
+      parsed: { aiTraining, aiUsePolicy, citationRequired, directiveCount },
+    };
+  } catch {
+    return { fetched: false, present: false };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/**
+ * Fetch /content-signals.txt , the Content Signals declaration
+ * (search / ai-input / ai-train = yes|no). Real, target-grounded signal.
+ * 4s timeout; never throws.
+ */
+async function fetchContentSignals(origin: string): Promise<NonNullable<ScrapeResult['data']['contentSignals']>> {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 4000);
+  const target = `${origin.replace(/\/$/, '')}/content-signals.txt`;
+  try {
+    const res = await fetch(target, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
+    });
+    if (!res.ok) return { fetched: true, present: false };
+    const raw = (await res.text()).slice(0, 8000);
+
+    // Directive form "search: yes" and inline "Content-Signal: search=yes, ..."
+    const readSignal = (name: string): string | undefined => {
+      const direct = raw.match(new RegExp(`^\\s*${name}\\s*:\\s*(yes|no)`, 'im'));
+      if (direct) return direct[1].toLowerCase();
+      const inline = raw.match(new RegExp(`${name}\\s*=\\s*(yes|no)`, 'i'));
+      return inline ? inline[1].toLowerCase() : undefined;
+    };
+
+    const signals = {
+      search: readSignal('search'),
+      aiInput: readSignal('ai-input'),
+      aiTrain: readSignal('ai-train'),
+    };
+    const present = Boolean(signals.search || signals.aiInput || signals.aiTrain);
+
+    return { fetched: true, present, raw, signals };
   } catch {
     return { fetched: false, present: false };
   } finally {
@@ -1229,14 +1334,18 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
     const data = parseHtml(html, url);
 
     try {
-      const [robotsResult, llmsResult, sitemapResult] = await Promise.all([
+      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult] = await Promise.all([
         fetchRobotsForOrigin(new URL(url).origin),
         fetchLlmsTxt(new URL(url).origin),
         fetchSitemap(new URL(url).origin),
+        fetchAiTxt(new URL(url).origin),
+        fetchContentSignals(new URL(url).origin),
       ]);
       data.robots = robotsResult;
       data.llmsTxt = llmsResult;
       data.sitemap = sitemapResult;
+      data.aiTxt = aiTxtResult;
+      data.contentSignals = contentSignalsResult;
 
       // Compute per-crawler access from robots data
       if (robotsResult.fetched && robotsResult.rules) {
@@ -1472,14 +1581,18 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const enrichParsedData = async (data: ScrapeResult['data']) => {
     try {
-      const [robotsResult, llmsResult, sitemapResult] = await Promise.all([
+      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult] = await Promise.all([
         fetchRobotsForOrigin(parsedUrl.origin),
         fetchLlmsTxt(parsedUrl.origin),
         fetchSitemap(parsedUrl.origin),
+        fetchAiTxt(parsedUrl.origin),
+        fetchContentSignals(parsedUrl.origin),
       ]);
       data.robots = robotsResult;
       data.llmsTxt = llmsResult;
       data.sitemap = sitemapResult;
+      data.aiTxt = aiTxtResult;
+      data.contentSignals = contentSignalsResult;
 
       if (robotsResult.fetched && robotsResult.rules) {
         const crawlers = ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bytespider', 'FacebookBot', 'Meta-ExternalAgent', 'Cohere-ai', 'YouBot', 'BingPreview', 'bingbot', 'AdIdxBot', 'MicrosoftPreview', 'BingVideoPreview', 'OAI-SearchBot', 'DuckAssistBot', 'PhindBot'];

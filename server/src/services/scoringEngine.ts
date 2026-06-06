@@ -30,7 +30,7 @@ import {
 // Aligned with UI/FAQ, HelpCenter, and masterSystemProfile.ts.
 // security_trust is now a scored composite dimension, not diagnostic-only.
 
-const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
+export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
   ['schema_structured_data', 0.20],
   ['content_depth', 0.18],
   ['technical_seo', 0.15],
@@ -45,7 +45,7 @@ const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> =
 // the iteration path in scoreEvidence().
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
 
-const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
+export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
   schema_structured_data: 'Schema & Structured Data',
   content_depth: 'Content Depth',
   technical_seo: 'Technical Trust',
@@ -57,7 +57,7 @@ const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
 
 // ─── Evidence key → category mapping ────────────────────────────────────────
 
-const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
+export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
   content_depth: [
     'word_count', 'question_headings', 'tldr_block',
     'external_links', 'image_alt_coverage',

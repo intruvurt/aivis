@@ -6,6 +6,7 @@ export const AUTHOR_ID = `${BASE_URL}/#author`;
 export const FOUNDER_ID = `${BASE_URL}/#founder-ryan-mason`;
 export const MARKETING_MANAGER_ID = `${BASE_URL}/#marketing-kayla-richardson`;
 export const FOUNDER_SAME_AS = [
+  'https://www.wikidata.org/wiki/Q140074864',
   'https://linkedin.com/in/web4aidev',
   'https://orcid.org/0009-0008-3844-4738',
   'https://twitter.com/dobleduche',

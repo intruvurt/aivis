@@ -1,0 +1,234 @@
+/**
+ * Deterministic Grounded Finding Generator
+ *
+ * Produces per-dimension, value-bearing findings built ENTIRELY from the
+ * target's real extracted evidence. Every clause is interpolated from the
+ * scrape (host, schema @types, title text, blocked crawler names, llms/ai.txt/
+ * content-signals state), so a finding is structurally incapable of describing
+ * AiVIS when the target is some other site — it can only describe the bytes we
+ * actually fetched.
+ *
+ * This is the PRIMARY user-facing narrative source. It is fully deterministic
+ * (identical evidence → identical findings) and contains no model output.
+ *
+ * Reuses the canonical category map from scoringEngine.ts so findings never
+ * drift from the score.
+ */
+
+import type {
+  SSFREvidenceItem,
+  ScoringCategory,
+  SSFREvidenceStatus,
+} from '../../../../../shared/types.js';
+import {
+  CATEGORY_EVIDENCE_KEYS,
+  CATEGORY_DISPLAY_NAMES,
+  CORE_CATEGORY_WEIGHTS,
+} from '../../scoringEngine.js';
+
+export interface GroundedFinding {
+  dimension: ScoringCategory;
+  dimensionLabel: string;
+  weight: number;
+  status: 'present' | 'partial' | 'missing';
+  /** Specific, value-bearing, target-grounded sentence. */
+  statement: string;
+  /** Evidence keys that anchor this finding (must exist in this run). */
+  evidenceKeys: string[];
+  /** Real extracted values, for the UI/expandable detail + validation. */
+  values: Record<string, unknown>;
+}
+
+const WEIGHT_BY_CATEGORY = new Map<ScoringCategory, number>(
+  CORE_CATEGORY_WEIGHTS.map(([cat, w]) => [cat, Math.round(w * 100)]),
+);
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
+
+function asArray(v: unknown): unknown[] {
+  return Array.isArray(v) ? v : [];
+}
+
+function isPresent(s: SSFREvidenceStatus): boolean {
+  return s === 'present';
+}
+
+/**
+ * Per-key clause builder. Returns a short, real-value-bearing phrase, or null
+ * if the key is unknown. Splits into "have" (positive) and "gap" (missing)
+ * so the category sentence can read naturally.
+ */
+function describeKey(
+  item: SSFREvidenceItem,
+): { have?: string; gap?: string } {
+  const v = item.value;
+  const ok = isPresent(item.status);
+
+  switch (item.evidence_key) {
+    case 'json_ld_schemas': {
+      const types = asArray(v).map(String).filter(Boolean);
+      return types.length
+        ? { have: `${types.length} JSON-LD type${types.length === 1 ? '' : 's'} (${types.slice(0, 6).join(', ')})` }
+        : { gap: 'no JSON-LD structured data' };
+    }
+    case 'organization_schema':
+      return ok ? { have: 'Organization/LocalBusiness schema' } : { gap: 'no Organization schema (entity resolution signals missing)' };
+    case 'same_as_links': {
+      const links = asArray(v).map(String);
+      return links.length
+        ? { have: `${links.length} sameAs entity link${links.length === 1 ? '' : 's'}` }
+        : { gap: 'no sameAs entity links' };
+    }
+    case 'author_entity':
+      return ok ? { have: 'author/Person entity' } : { gap: 'no author entity' };
+    case 'faq_schema':
+      return ok ? { have: 'FAQPage schema' } : { gap: 'no FAQ schema' };
+    case 'schema_depth':
+      return ok ? undefined : { gap: 'shallow schema graph (no @id/relationship depth)' };
+    case 'title_tag':
+      return typeof v === 'string' && v.trim()
+        ? { have: `title "${v.trim().slice(0, 70)}"` }
+        : { gap: 'no <title>' };
+    case 'meta_description':
+      return typeof v === 'string' && v.trim()
+        ? (ok ? { have: 'a meta description' } : { gap: 'a weak meta description (length out of 50–160)' })
+        : { gap: 'no meta description' };
+    case 'og_tags': {
+      const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+      const missing = ['title', 'description', 'image'].filter((k) => !o[k]);
+      return missing.length ? { gap: `incomplete Open Graph (missing og:${missing.join(', og:')})` } : { have: 'complete Open Graph tags' };
+    }
+    case 'twitter_card':
+      return ok ? undefined : { gap: 'no Twitter card' };
+    case 'lang_attribute':
+      return ok ? undefined : { gap: 'no <html lang>' };
+    case 'h1_heading': {
+      const h1s = asArray(v);
+      if (h1s.length === 1) return { have: 'a single H1' };
+      if (h1s.length === 0) return { gap: 'no H1' };
+      return { gap: `${h1s.length} H1 tags (should be 1)` };
+    }
+    case 'heading_hierarchy': {
+      const o = (v && typeof v === 'object' ? v : {}) as { h1?: number; h2?: number; h3?: number };
+      return ok ? { have: `heading outline (H1×${o.h1 ?? 0}, H2×${o.h2 ?? 0}, H3×${o.h3 ?? 0})` } : { gap: 'thin heading hierarchy' };
+    }
+    case 'robots_txt':
+      return ok ? { have: 'a robots.txt' } : { gap: 'no robots.txt' };
+    case 'ai_crawler_access': {
+      const access = (v && typeof v === 'object' ? v : {}) as Record<string, boolean>;
+      const blocked = Object.entries(access).filter(([, allowed]) => allowed === false).map(([name]) => name);
+      if (Object.keys(access).length === 0) return { gap: 'AI crawler access undetermined (no robots rules)' };
+      return blocked.length
+        ? { gap: `blocks ${blocked.length} AI crawler${blocked.length === 1 ? '' : 's'} (${blocked.slice(0, 6).join(', ')})` }
+        : { have: 'all major AI crawlers allowed' };
+    }
+    case 'llms_txt':
+      return ok ? { have: 'an llms.txt' } : { gap: 'no llms.txt' };
+    case 'ai_txt': {
+      if (!ok) return { gap: 'no ai.txt AI-usage policy' };
+      const p = (v && typeof v === 'object' ? v : {}) as { aiTraining?: string };
+      return { have: p.aiTraining ? `an ai.txt (AI-training: ${p.aiTraining})` : 'an ai.txt policy' };
+    }
+    case 'content_signals': {
+      if (!ok) return { gap: 'no content-signals.txt declaration' };
+      const s = (v && typeof v === 'object' ? v : {}) as { search?: string; aiInput?: string; aiTrain?: string };
+      const parts = [s.search && `search=${s.search}`, s.aiInput && `ai-input=${s.aiInput}`, s.aiTrain && `ai-train=${s.aiTrain}`].filter(Boolean);
+      return { have: `content-signals (${parts.join(', ') || 'declared'})` };
+    }
+    case 'sitemap':
+      return ok ? { have: 'a sitemap' } : { gap: 'no sitemap' };
+    case 'canonical_url':
+      return ok ? { have: 'a canonical URL' } : { gap: 'no canonical URL' };
+    case 'performance':
+      return ok ? undefined : { gap: 'weak performance signals' };
+    case 'internal_links':
+      return ok ? undefined : { gap: 'sparse internal linking' };
+    case 'word_count':
+      return typeof v === 'number' && v > 0
+        ? (ok ? { have: `${v} words of body content` } : { gap: `thin content (${v} words)` })
+        : { gap: 'no crawlable body text' };
+    case 'question_headings':
+      return ok ? { have: 'question-style headings' } : undefined;
+    case 'tldr_block':
+      return ok ? { have: 'a TL;DR/answer block' } : { gap: 'no TL;DR/answer block' };
+    case 'external_links':
+      return ok ? undefined : { gap: 'no outbound citations' };
+    case 'image_alt_coverage':
+      return ok ? undefined : { gap: 'low image alt-text coverage' };
+    case 'link_diversity':
+      return ok ? undefined : { gap: 'low link diversity' };
+    default:
+      return {};
+  }
+}
+
+/**
+ * Generate one grounded finding per CITE LEDGER dimension from the target's
+ * real evidence. Findings whose category has no evidence in this run are
+ * skipped (never fabricated).
+ */
+export function generateGroundedFindings(
+  targetUrl: string,
+  evidence: SSFREvidenceItem[],
+): GroundedFinding[] {
+  const host = hostOf(targetUrl);
+  const byKey = new Map<string, SSFREvidenceItem>();
+  for (const item of evidence) {
+    // Keep the highest-signal item per key (present > partial > others).
+    const existing = byKey.get(item.evidence_key);
+    if (!existing || isPresent(item.status)) byKey.set(item.evidence_key, item);
+  }
+
+  const findings: GroundedFinding[] = [];
+
+  for (const [dimension, keys] of Object.entries(CATEGORY_EVIDENCE_KEYS) as [ScoringCategory, string[]][]) {
+    const items = keys.map((k) => byKey.get(k)).filter((i): i is SSFREvidenceItem => Boolean(i));
+    if (items.length === 0) continue; // never invent a finding without evidence
+
+    const have: string[] = [];
+    const gaps: string[] = [];
+    const values: Record<string, unknown> = {};
+    const evidenceKeys: string[] = [];
+
+    for (const item of items) {
+      evidenceKeys.push(item.evidence_key);
+      values[item.evidence_key] = item.value;
+      const { have: h, gap } = describeKey(item);
+      if (h) have.push(h);
+      if (gap) gaps.push(gap);
+    }
+
+    const presentCount = items.filter((i) => isPresent(i.status)).length;
+    const status: GroundedFinding['status'] =
+      presentCount === items.length ? 'present' : presentCount === 0 ? 'missing' : 'partial';
+
+    const label = CATEGORY_DISPLAY_NAMES[dimension];
+    const haveClause = have.length ? `${host} has ${have.join(', ')}` : `${host} exposes no signals for this dimension`;
+    const gapClause = gaps.length ? `. Gaps: ${gaps.join('; ')}.` : '.';
+    const statement = `${label} , ${haveClause}${gapClause}`;
+
+    findings.push({
+      dimension,
+      dimensionLabel: label,
+      weight: WEIGHT_BY_CATEGORY.get(dimension) ?? 0,
+      status,
+      statement,
+      evidenceKeys,
+      values,
+    });
+  }
+
+  // Highest-weight, most-broken dimensions first (actionability ordering).
+  findings.sort((a, b) => {
+    const sev = (f: GroundedFinding) => (f.status === 'missing' ? 2 : f.status === 'partial' ? 1 : 0);
+    return sev(b) - sev(a) || b.weight - a.weight;
+  });
+
+  return findings;
+}

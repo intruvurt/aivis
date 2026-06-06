@@ -2411,6 +2411,8 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     },
     sameAs: [
       'https://aivis.biz',
+      'https://www.wikidata.org/wiki/Q140074484',
+      'https://www.linkedin.com/company/aivis-cite-ledger',
       'https://x.com/dobleduche',
       'https://twitter.com/aivis_biz',
       'https://www.linkedin.com/in/web4aidev',
@@ -2525,6 +2527,8 @@ function buildRouteIdentitySchemas() {
     },
     sameAs: [
       'https://aivis.biz',
+      'https://www.wikidata.org/wiki/Q140074484',
+      'https://www.linkedin.com/company/aivis-cite-ledger',
       'https://x.com/aivis_biz',
       'https://twitter.com/aivis_biz',
       'https://github.com/dobleduche/brag',
@@ -2554,7 +2558,29 @@ function buildRouteIdentitySchemas() {
     },
   };
 
-  return [organizationSchema, websiteSchema].map((schema) => jsonLdScript(schema)).join('\n');
+  // Founder Person node , defines the #author entity that organizationSchema and
+  // blog/article schemas reference by @id. Without this node the @id reference is
+  // dangling on non-homepage routes, leaving the per-page micro-graph incomplete.
+  // sameAs anchors the founder identity (Wikidata first for entity resolution).
+  const founderSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': 'https://aivis.biz/#author',
+    name: 'Ryan Mason',
+    jobTitle: 'Founder, AiVIS Cite Ledger',
+    worksFor: { '@id': 'https://aivis.biz/#organization' },
+    url: 'https://aivis.biz',
+    sameAs: [
+      'https://www.wikidata.org/wiki/Q140074864',
+      'https://linkedin.com/in/web4aidev',
+      'https://orcid.org/0009-0008-3844-4738',
+      'https://github.com/dobleduche',
+      'https://dev.to/aivisbiz',
+      'https://www.producthunt.com/@intruvurt',
+    ],
+  };
+
+  return [organizationSchema, websiteSchema, founderSchema].map((schema) => jsonLdScript(schema)).join('\n');
 }
 
 function removeJsonLdByType(html, schemaType) {

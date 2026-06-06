@@ -102,6 +102,22 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   const llmsPresent = d.llmsTxt?.present ?? false;
   items.push(ev('source', 'llms_txt', llmsPresent, llmsPresent ? 'present' : 'missing'));
 
+  // ai.txt , per-agent AI usage policy (training/inference/citation)
+  const aiTxt = d.aiTxt;
+  items.push(ev('source', 'ai_txt', aiTxt?.parsed ?? aiTxt?.present ?? false,
+    aiTxt?.present ? 'present' : 'missing',
+    'scraper', 1.0,
+    aiTxt?.parsed ? { aiTraining: aiTxt.parsed.aiTraining, citationRequired: aiTxt.parsed.citationRequired } : undefined
+  ));
+
+  // content-signals.txt , Content Signals declaration (search/ai-input/ai-train)
+  const cs = d.contentSignals;
+  items.push(ev('source', 'content_signals', cs?.signals ?? cs?.present ?? false,
+    cs?.present ? 'present' : 'missing',
+    'scraper', 1.0,
+    cs?.signals ? { ...cs.signals } : undefined
+  ));
+
   // ════════ SIGNAL family ════════
   // Signal: structural markers, schema consistency, meta coherence
 

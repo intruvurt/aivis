@@ -69,7 +69,7 @@ function freshnessFromTimestamp(timestampMs: number): number {
 async function ensureEntity(client: PoolClient, canonicalName: string): Promise<string> {
     const existing = await client.query<{ id: string; embedding_text: string | null }>(
         `SELECT id, embedding::text AS embedding_text
-         FROM entities
+         FROM graph_entities
          WHERE lower(canonical_name) = lower($1)
          ORDER BY created_at ASC
          LIMIT 1`,
@@ -84,7 +84,7 @@ async function ensureEntity(client: PoolClient, canonicalName: string): Promise<
                 const embedded = await embedText(canonicalName);
                 const vector = normalizeVectorDimensions(embedded.embedding);
                 await client.query(
-                    `UPDATE entities SET embedding = $2::vector WHERE id = $1`,
+                    `UPDATE graph_entities SET embedding = $2::vector WHERE id = $1`,
                     [row.id, toVectorLiteral(vector)],
                 );
             } catch (err) {
@@ -103,7 +103,7 @@ async function ensureEntity(client: PoolClient, canonicalName: string): Promise<
     }
 
     const inserted = await client.query<{ id: string }>(
-        `INSERT INTO entities (canonical_name, type, embedding)
+        `INSERT INTO graph_entities (canonical_name, type, embedding)
          VALUES ($1, 'concept', $2::vector)
          RETURNING id`,
         [canonicalName, vectorLiteral],

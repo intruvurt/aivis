@@ -150,7 +150,7 @@ async function callPythonIngest(
 
 /**
  * Resolve an entity name + embedding to a canonical entity UUID.
- * Searches the `entities` table for the nearest neighbor;
+ * Searches the `graph_entities` table for the nearest neighbor;
  * if similarity is above the threshold, reuse that entity.
  * Otherwise, insert a new row and return its UUID.
  */
@@ -165,7 +165,7 @@ async function resolveOrCreateEntity(
   // ANN search: find closest entity within similarity threshold
   const ann = await client.query<{ id: string; similarity: number }>(
     `SELECT id, 1 - (embedding <=> $1::vector) AS similarity
-     FROM entities
+     FROM graph_entities
      ORDER BY embedding <=> $1::vector
      LIMIT 1`,
     [embeddingLiteral],
@@ -177,7 +177,7 @@ async function resolveOrCreateEntity(
 
   // New entity , insert and return UUID
   const insert = await client.query<{ id: string }>(
-    `INSERT INTO entities (canonical_name, type, embedding)
+    `INSERT INTO graph_entities (canonical_name, type, embedding)
      VALUES ($1, $2, $3::vector)
      RETURNING id`,
     [name, type, embeddingLiteral],

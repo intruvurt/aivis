@@ -16,6 +16,7 @@ import type {
   ScoringCategory,
   ScoringResult,
   CategoryScore,
+  ScoreFactor,
   FixClass,
   CitationDivergenceSignal,
   AnswerPresenceResult,
@@ -176,28 +177,70 @@ function buildEvidenceMap(evidence: SSFREvidenceItem[]): Map<string, SSFREvidenc
   return map;
 }
 
+/**
+ * Compute a category's 0–100 score AND its per-factor lineage (Law 3).
+ *
+ * Each evidence key is a factor. The category score is the
+ * confidence-weighted mean of factor status scores. We expose every factor's
+ * normalized weight (within the category) and its contribution to the category
+ * score; contributions sum to score_0_100 (modulo integer rounding), so the
+ * score is reproducible and diffable down to the signal. Pure/deterministic —
+ * identical evidence always yields identical lineage (no-drift safe).
+ */
 function computeCategoryScore(
   keys: string[],
   evidenceMap: Map<string, SSFREvidenceItem>,
-): number {
+): { score: number; factors: ScoreFactor[] } {
   let weightedSum = 0;
   let totalWeight = 0;
+
+  // First pass: raw status score + confidence weight per factor.
+  const raw: Array<{
+    factor: string;
+    status: SSFREvidenceStatus;
+    score: number;
+    confidence: number;
+    confidenceWeight: number;
+  }> = [];
 
   for (const key of keys) {
     const item = evidenceMap.get(key);
     if (!item) {
+      // Missing evidence still occupies weight 1 at score 0 (penalizes absence).
+      raw.push({ factor: key, status: 'missing', score: 0, confidence: 0, confidenceWeight: 1 });
       weightedSum += 0;
       totalWeight += 1;
       continue;
     }
 
-    const confidenceWeight = Math.max(0.1, clampConfidence(item.confidence));
-    weightedSum += statusScore(item.status) * confidenceWeight;
+    const confidence = clampConfidence(item.confidence);
+    const confidenceWeight = Math.max(0.1, confidence);
+    const score = statusScore(item.status);
+    raw.push({ factor: key, status: item.status, score, confidence, confidenceWeight });
+    weightedSum += score * confidenceWeight;
     totalWeight += confidenceWeight;
   }
 
-  if (totalWeight <= 0) return 0;
-  return Math.round(weightedSum / totalWeight);
+  if (totalWeight <= 0) {
+    return { score: 0, factors: [] };
+  }
+
+  const score = Math.round(weightedSum / totalWeight);
+
+  // Second pass: normalized weight + contribution to the category score.
+  const factors: ScoreFactor[] = raw.map((r) => {
+    const weight = r.confidenceWeight / totalWeight;
+    return {
+      factor: r.factor,
+      status: r.status,
+      score_0_100: r.score,
+      confidence: Math.round(r.confidence * 1000) / 1000,
+      weight: Math.round(weight * 1000) / 1000,
+      contribution: Math.round(r.score * weight * 100) / 100,
+    };
+  });
+
+  return { score, factors };
 }
 
 // ─── Main scoring function ──────────────────────────────────────────────────
@@ -228,7 +271,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
       }
     }
 
-    const rawScore = computeCategoryScore(keys, evidenceMap);
+    const { score: rawScore, factors } = computeCategoryScore(keys, evidenceMap);
 
     categories.push({
       category,
@@ -238,6 +281,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
       evidence_keys: evidenceKeys,
       fix_classes: Array.from(fixClasses),
       reasoning: buildReasoning(category, rawScore, evidenceKeys, evidenceMap),
+      factors,
     });
   }
 
@@ -254,7 +298,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
       }
     }
 
-    const rawScore = computeCategoryScore(keys, evidenceMap);
+    const { score: rawScore, factors } = computeCategoryScore(keys, evidenceMap);
     categories.push({
       category,
       score_0_100: rawScore,
@@ -263,6 +307,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
       evidence_keys: [...keys],
       fix_classes: Array.from(fixClasses),
       reasoning: buildReasoning(category, rawScore, keys, evidenceMap),
+      factors,
     });
   }
 

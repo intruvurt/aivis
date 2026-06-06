@@ -424,6 +424,7 @@ import { loadEvidenceForRun, extractEvidenceFromScrapedData } from "./services/a
 import { evaluateRules, computeScore as computeRuleScore, persistRuleResults, persistScoreSnapshot } from "./services/audit/ruleEngine.js";
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from "./services/bragGate.js";
 import { runCiteLedgerPipeline } from "./services/citeLedgerService.js";
+import { buildAuditProvenance } from "./services/audit/forensicProvenance.js";
 import { runAnswerPresenceAnalysis } from "./services/answerPresenceService.js";
 import {
   extractEvidenceFromScrape,
@@ -590,6 +591,33 @@ app.get("/api/cors-check", (req: Request, res: Response) => {
 });
 
 // Keep platform liveness probes independent from downstream middleware/runtime state.
+
+// Railway health checks: root-level probes.
+// /health   → deployment fingerprint + status
+// /ready    → readiness for traffic (liveness only, not dependency checks)
+// /live     → basic liveness
+app.get('/health', (_req: Request, res: Response) => {
+  res.status(200).json(DEPLOYMENT_FINGERPRINT);
+});
+
+app.get('/ready', (_req: Request, res: Response) => {
+  // Readiness probe: just liveness, not dependency checks.
+  // In production, this gates traffic; do not block on downstream services.
+  res.status(200).json({
+    status: 'ready',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/live', (_req: Request, res: Response) => {
+  // Liveness probe: heartbeat only.
+  res.status(200).json({
+    status: 'alive',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Detailed API health endpoints (legacy + new specialized checks)
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
@@ -1087,7 +1115,19 @@ const STRICT_STARTUP_ENV_RAW = String(
 const STRICT_STARTUP_ENV_ENABLED = ["1", "true", "yes", "on"].includes(
   STRICT_STARTUP_ENV_RAW,
 );
-const PORT = Number(process.env.PORT) || 10000;
+// Railway provisions PORT at runtime; respect it. Fallback to 3000 for local dev.
+const PORT = Number(process.env.PORT) || 3000;
+
+/** Forensic-telemetry deployment fingerprint for determinism traceability. */
+const DEPLOYMENT_FINGERPRINT = {
+  status: 'ok',
+  commit_sha: process.env.RAILWAY_GIT_COMMIT_SHA || process.env.GIT_SHA || 'unknown',
+  build_time: process.env.BUILD_TIME || new Date().toISOString(),
+  version: process.env.APP_VERSION || '1.0.0',
+  environment: process.env.NODE_ENV || 'development',
+  railway: Boolean(process.env.RAILWAY_ENVIRONMENT),
+  timestamp: new Date().toISOString(),
+};
 let PUBLIC_REPORT_SIGNING_SECRET =
   process.env.PUBLIC_REPORT_SIGNING_SECRET || process.env.JWT_SECRET || "";
 if (!PUBLIC_REPORT_SIGNING_SECRET && process.env.NODE_ENV === "production") {
@@ -18110,6 +18150,13 @@ For each recommendation:
         const partial = attachTruthSignals({
           visibility_score: deterministicFinalScore,
           score_source: "deterministic_fallback" as const,
+          // Law 2: this is a deterministic fallback (AI providers unavailable).
+          // Stamp it SYNTHETIC so it is labeled everywhere and excluded from
+          // scoring/ledger — it must never masquerade as a production audit.
+          provenance: buildAuditProvenance({
+            scoreSource: "deterministic_fallback",
+            syntheticReason: "AI providers unavailable; deterministic fallback result",
+          }),
           ai_platform_scores: derivePlatformScores(
             deterministicFinalScore,
             sd,

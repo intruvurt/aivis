@@ -106,7 +106,7 @@ async function getEntitiesForScan(scan_id: string): Promise<EntityRow[]> {
     try {
         const result = await pool.query(
             `SELECT DISTINCT e.id, e.canonical_name, e.type
-             FROM entities e
+             FROM graph_entities e
              JOIN entity_relationships er
                ON (er.from_entity_id = e.id OR er.to_entity_id = e.id)
              WHERE er.scan_id = $1
@@ -214,7 +214,7 @@ export async function buildEmbeddableGraphSnippet(
     try {
         // Get entity ID
         const entityRow = await pool.query(
-            `SELECT id, canonical_name, type FROM entities WHERE LOWER(canonical_name) = LOWER($1) LIMIT 1`,
+            `SELECT id, canonical_name, type FROM graph_entities WHERE LOWER(canonical_name) = LOWER($1) LIMIT 1`,
             [entity],
         );
         if (!entityRow.rows.length) {
@@ -227,7 +227,7 @@ export async function buildEmbeddableGraphSnippet(
         const relRows = await pool.query(
             `SELECT er.relationship_type, te.canonical_name AS to_canonical, er.strength
              FROM entity_relationships er
-             JOIN entities te ON te.id = er.to_entity_id
+             JOIN graph_entities te ON te.id = er.to_entity_id
              WHERE er.from_entity_id = $1
              ORDER BY er.strength DESC
              LIMIT 20`,

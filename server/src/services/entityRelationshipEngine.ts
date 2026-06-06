@@ -66,14 +66,14 @@ async function resolveEntityId(canonical_name: string): Promise<string | null> {
     try {
         // Try to find existing entity
         const existing = await pool.query(
-            `SELECT id FROM entities WHERE LOWER(canonical_name) = LOWER($1) LIMIT 1`,
+            `SELECT id FROM graph_entities WHERE LOWER(canonical_name) = LOWER($1) LIMIT 1`,
             [name],
         );
         if (existing.rows.length > 0) return existing.rows[0].id as string;
 
         // Insert new entity node
         const inserted = await pool.query(
-            `INSERT INTO entities (canonical_name, type)
+            `INSERT INTO graph_entities (canonical_name, type)
              VALUES ($1, 'concept')
              ON CONFLICT DO NOTHING
              RETURNING id`,
@@ -83,7 +83,7 @@ async function resolveEntityId(canonical_name: string): Promise<string | null> {
 
         // Race: another concurrent insert won , fetch the winner
         const fallback = await pool.query(
-            `SELECT id FROM entities WHERE LOWER(canonical_name) = LOWER($1) LIMIT 1`,
+            `SELECT id FROM graph_entities WHERE LOWER(canonical_name) = LOWER($1) LIMIT 1`,
             [name],
         );
         return fallback.rows[0]?.id ?? null;
@@ -268,8 +268,8 @@ export async function getEntityRelationships(
             ? `SELECT er.id, fe.canonical_name AS from_canonical, te.canonical_name AS to_canonical,
                       er.relationship_type, er.strength, er.evidence_url, er.scan_id, er.created_at
                FROM entity_relationships er
-               JOIN entities fe ON fe.id = er.from_entity_id
-               JOIN entities te ON te.id = er.to_entity_id
+               JOIN graph_entities fe ON fe.id = er.from_entity_id
+               JOIN graph_entities te ON te.id = er.to_entity_id
                WHERE LOWER(fe.canonical_name) = LOWER($1)
                  AND er.relationship_type = ANY($2::text[])
                ORDER BY er.strength DESC, er.created_at DESC
@@ -277,8 +277,8 @@ export async function getEntityRelationships(
             : `SELECT er.id, fe.canonical_name AS from_canonical, te.canonical_name AS to_canonical,
                       er.relationship_type, er.strength, er.evidence_url, er.scan_id, er.created_at
                FROM entity_relationships er
-               JOIN entities fe ON fe.id = er.from_entity_id
-               JOIN entities te ON te.id = er.to_entity_id
+               JOIN graph_entities fe ON fe.id = er.from_entity_id
+               JOIN graph_entities te ON te.id = er.to_entity_id
                WHERE LOWER(fe.canonical_name) = LOWER($1)
                ORDER BY er.strength DESC, er.created_at DESC
                LIMIT 200`;
@@ -303,8 +303,8 @@ export async function getRelationshipsForScan(
             `SELECT er.id, fe.canonical_name AS from_canonical, te.canonical_name AS to_canonical,
                     er.relationship_type, er.strength, er.evidence_url, er.scan_id, er.created_at
              FROM entity_relationships er
-             JOIN entities fe ON fe.id = er.from_entity_id
-             JOIN entities te ON te.id = er.to_entity_id
+             JOIN graph_entities fe ON fe.id = er.from_entity_id
+             JOIN graph_entities te ON te.id = er.to_entity_id
              WHERE er.scan_id = $1
              ORDER BY er.strength DESC`,
             [scan_id],

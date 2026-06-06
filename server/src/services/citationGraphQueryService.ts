@@ -51,7 +51,7 @@ export async function getInfluenceSummary(limit = 20): Promise<InfluenceSummaryR
             COALESCE(SUM(COALESCE(c.confidence, 0) * COALESCE(c.domain_authority, 0) * COALESCE(c.freshness, 0)), 0)::float AS influence_score,
             MAX(c.created_at)::text AS last_seen_at,
             COUNT(DISTINCT COALESCE(c.source_url, ''))::int AS source_count
-         FROM entities e
+         FROM graph_entities e
          LEFT JOIN claims c ON c.subject_id = e.id
          GROUP BY e.id, e.canonical_name
          HAVING COUNT(c.id) > 0
@@ -70,7 +70,7 @@ export async function getEntityInfluenceTopology(entityId: string, limit = 80): 
     const pool = getPool();
 
     const entityResult = await pool.query<{ id: string; canonical_name: string }>(
-        `SELECT id, canonical_name FROM entities WHERE id = $1 LIMIT 1`,
+        `SELECT id, canonical_name FROM graph_entities WHERE id = $1 LIMIT 1`,
         [entityId],
     );
     if (!entityResult.rowCount || !entityResult.rows[0]) return null;

@@ -26,6 +26,7 @@ import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/a
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
+import { buildAuditProvenance } from '../services/audit/forensicProvenance.js';
 import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
 import {
   startIngestionJob,
@@ -2031,6 +2032,21 @@ async function runSingleJob() {
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
+        // Law 1: forensic provenance built from the real audit bundle. If any
+        // required component is absent the stamp becomes NON_FORENSIC and is
+        // flagged not-suitable-for-scoring. Additive/informational here;
+        // ledger/scoring writers honor provenance.included_in_ledger downstream.
+        provenance: buildAuditProvenance({
+          scoreSource: 'evidence',
+          bundle: {
+            audit_id: auditRunId,
+            evidence_bundle: evidence?.items,
+            raw_capture: scraped?.data,
+            model_output: _recommendations,
+            brag_chain: bragValidation,
+            hash: bragValidation?.root_hash,
+          },
+        }),
         ai_platform_scores: _platformScores,
         ai_platform_basis: _platformScoresBasis,
         category_grades: _categoryGrades,

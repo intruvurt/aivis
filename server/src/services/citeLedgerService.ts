@@ -916,7 +916,7 @@ export async function getEvidenceLedgerProjectionForAudit(
                   c.source_url,
                   c.created_at::text
            FROM claims c
-           LEFT JOIN entities e ON e.id = c.subject_id
+           LEFT JOIN graph_entities e ON e.id = c.subject_id
            WHERE c.scan_id = $1
            ORDER BY c.created_at ASC
            LIMIT 200`,

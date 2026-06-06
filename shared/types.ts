@@ -1095,8 +1095,58 @@ export interface StrategicBreakdown {
   generated_at: string;
 }
 
+/**
+ * Law 1 (No Audit Without Evidence) + Law 2 (Synthetic Must Never Masquerade
+ * As Production). The components every forensic audit must produce. If any is
+ * missing the audit is NON_FORENSIC and must not be silently treated as real.
+ */
+export const REQUIRED_FORENSIC_COMPONENTS = [
+  'audit_id',
+  'evidence_bundle',
+  'raw_capture',
+  'model_output',
+  'brag_chain',
+  'hash',
+] as const;
+export type ForensicComponent = (typeof REQUIRED_FORENSIC_COMPONENTS)[number];
+
+export type ForensicStatus = 'FORENSIC' | 'NON_FORENSIC';
+/** PRODUCTION = real captured audit. SYNTHETIC = fallback/mock/simulated. */
+export type EvidenceProvenance = 'PRODUCTION' | 'SYNTHETIC';
+
+/**
+ * Canonical, verbatim labels that MUST accompany any synthetic result in every
+ * surface (UI, API, exports, PDFs). Do not paraphrase — these strings are the
+ * contract that prevents synthetic output from masquerading as production.
+ */
+export const SYNTHETIC_LABELS = [
+  'SYNTHETIC',
+  'NOT SUITABLE FOR SCORING',
+  'NOT INCLUDED IN LEDGER',
+] as const;
+
+/**
+ * Provenance + forensic-status stamp attached to every audit result.
+ * `suitable_for_scoring` and `included_in_ledger` are false whenever the result
+ * is synthetic or non-forensic — downstream scoring/ledger writes MUST honor them.
+ */
+export interface AuditProvenance {
+  provenance: EvidenceProvenance;
+  forensic_status: ForensicStatus;
+  /** Components from REQUIRED_FORENSIC_COMPONENTS that were absent (drives NON_FORENSIC). */
+  missing_components: ForensicComponent[];
+  /** Human-readable reason a result is synthetic (e.g. "all AI providers failed; deterministic fallback"). */
+  synthetic_reason: string | null;
+  suitable_for_scoring: boolean;
+  included_in_ledger: boolean;
+  /** Verbatim labels to render wherever the result appears (empty for clean production results). */
+  labels: string[];
+}
+
 export interface AnalysisResponse {
   visibility_score: number;
+  /** Law 1/2 provenance + forensic-status stamp. Absent only on legacy cached payloads. */
+  provenance?: AuditProvenance;
   /** Top-level score derivation source for UI transparency across preview/cache/live paths. */
   score_source?:
   | 'preview'
@@ -3086,6 +3136,27 @@ export type ScoringCategory =
   | 'security_trust';
 
 /** A single scored category with evidence-backed reasoning. */
+/**
+ * Per-factor score lineage (Law 3: every score must be explainable).
+ * One entry per evidence key that feeds a category. The `contribution`
+ * values within a category sum to that category's `score_0_100`, making every
+ * score reproducible and diffable down to the individual signal.
+ */
+export interface ScoreFactor {
+  /** The evidence key this factor is derived from (e.g. "schema_depth"). */
+  factor: string;
+  /** Evidence status that produced the factor score. */
+  status: 'present' | 'partial' | 'missing' | 'invalid';
+  /** This factor's own 0–100 score (status → 100/50/10/0). */
+  score_0_100: number;
+  /** Confidence of the underlying evidence item (0–1). */
+  confidence: number;
+  /** Normalized weight of this factor WITHIN its category (0–1, sums to 1). */
+  weight: number;
+  /** This factor's contribution to the category score_0_100 (factors sum to it). */
+  contribution: number;
+}
+
 export interface CategoryScore {
   category: ScoringCategory;
   score_0_100: number;
@@ -3094,6 +3165,8 @@ export interface CategoryScore {
   evidence_keys: string[];
   fix_classes: FixClass[];
   reasoning: string;
+  /** Law 3 lineage: per-evidence-key breakdown; contributions sum to score_0_100. */
+  factors?: ScoreFactor[];
 }
 
 /** The full deterministic score breakdown for one audit. */

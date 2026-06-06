@@ -3906,9 +3906,11 @@ export async function runMigrations(): Promise<void> {
         // graphExportService.ts, contentExpansionEngine.ts, rssFeedService.ts,
         // visibilityEventLedger.ts) — same orphaned-table class of bug as inc046.
         // Deviations from the .sql spec, required by the inline schema on prod:
-        //   • entity_relationships.from/to_entity_id are TEXT (inline entities.id is
-        //     TEXT, not UUID — a UUID FK would fail the type match), matching the
-        //     inline drift_scores → entities(id) pattern.
+        //   • entity_relationships.from/to_entity_id are TEXT and reference the
+        //     Graph Knowledge Layer's graph_entities(id) (TEXT) — NOT the Entity OS
+        //     `entities` table. The graph layer resolves nodes by canonical_name
+        //     (see entityRelationshipEngine.resolveEntityId), so its edges belong to
+        //     graph_entities. On existing DBs inc048 repoints this FK.
         //   • No Supabase-style RLS (prod has no `auth` schema; enforced app-side).
         // content_pages is created before rss_events for its page_id FK.
         try {
@@ -3938,8 +3940,8 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_user_observed ON cloudflare_metrics (user_id, observed_at DESC)`,
             `CREATE TABLE IF NOT EXISTS entity_relationships (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-               from_entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
-               to_entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+               from_entity_id TEXT REFERENCES graph_entities(id) ON DELETE CASCADE,
+               to_entity_id TEXT REFERENCES graph_entities(id) ON DELETE CASCADE,
                relationship_type TEXT NOT NULL
                  CHECK (relationship_type IN (
                    'mentions','competes_with','explains','fails_at',
@@ -4017,6 +4019,145 @@ export async function runMigrations(): Promise<void> {
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 047 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Incremental patch 048: split graph entity registry into graph_entities ──
+        // The Graph Knowledge Layer (claims/claim_clusters/entity_edges/
+        // entity_relationships) previously FK-referenced the Entity OS `entities`
+        // table, whose shape (name NOT NULL, entity_type, vector(1536)) is
+        // INCOMPATIBLE with the graph layer's inserts (canonical_name, type,
+        // vector(768)). The collision made graphIngestionService fail on every
+        // audit (swallowed as GRAPH_PERSIST_DEGRADED), so the graph layer never
+        // populated. This patch creates the dedicated graph_entities table and
+        // repoints every graph FK to it. The graph tables have never populated, so
+        // the FK swap operates on empty data and is safe. The Entity OS `entities`
+        // table is left untouched.
+        try {
+          const inc048: string[] = [
+            `CREATE EXTENSION IF NOT EXISTS vector`,
+            `CREATE TABLE IF NOT EXISTS graph_entities (
+               id             TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
+               canonical_name TEXT        NOT NULL,
+               type           TEXT,
+               embedding      vector(768),
+               created_at     TIMESTAMPTZ DEFAULT now()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_graph_entities_name ON graph_entities (canonical_name)`,
+            // Repoint each graph FK from entities → graph_entities. Introspect the
+            // existing constraint name (Postgres auto-names vary), drop it, re-add
+            // pointing at graph_entities. Guarded so a fresh DB (already pointing at
+            // graph_entities) is a no-op.
+            `DO $repoint_claims$
+             DECLARE cname text;
+             BEGIN
+               IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='claims') THEN
+                 SELECT con.conname INTO cname
+                 FROM pg_constraint con
+                 JOIN pg_class rel ON rel.oid = con.conrelid
+                 JOIN pg_class fref ON fref.oid = con.confrelid
+                 JOIN pg_attribute att ON att.attrelid = con.conrelid AND att.attnum = ANY(con.conkey)
+                 WHERE con.contype='f' AND rel.relname='claims' AND att.attname='subject_id' AND fref.relname='entities'
+                 LIMIT 1;
+                 IF cname IS NOT NULL THEN
+                   EXECUTE format('ALTER TABLE claims DROP CONSTRAINT %I', cname);
+                   EXECUTE 'ALTER TABLE claims ADD CONSTRAINT claims_subject_id_fkey FOREIGN KEY (subject_id) REFERENCES graph_entities(id) ON DELETE SET NULL';
+                 END IF;
+               END IF;
+             END
+             $repoint_claims$`,
+            `DO $repoint_clusters$
+             DECLARE cname text;
+             BEGIN
+               IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='claim_clusters') THEN
+                 SELECT con.conname INTO cname
+                 FROM pg_constraint con
+                 JOIN pg_class rel ON rel.oid = con.conrelid
+                 JOIN pg_class fref ON fref.oid = con.confrelid
+                 JOIN pg_attribute att ON att.attrelid = con.conrelid AND att.attnum = ANY(con.conkey)
+                 WHERE con.contype='f' AND rel.relname='claim_clusters' AND att.attname='subject_id' AND fref.relname='entities'
+                 LIMIT 1;
+                 IF cname IS NOT NULL THEN
+                   EXECUTE format('ALTER TABLE claim_clusters DROP CONSTRAINT %I', cname);
+                   EXECUTE 'ALTER TABLE claim_clusters ADD CONSTRAINT claim_clusters_subject_id_fkey FOREIGN KEY (subject_id) REFERENCES graph_entities(id) ON DELETE CASCADE';
+                 END IF;
+               END IF;
+             END
+             $repoint_clusters$`,
+            `DO $repoint_edges$
+             DECLARE cname text;
+             BEGIN
+               IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='entity_edges' AND column_name='from_entity') THEN
+                 FOR cname IN
+                   SELECT con.conname
+                   FROM pg_constraint con
+                   JOIN pg_class rel ON rel.oid = con.conrelid
+                   JOIN pg_class fref ON fref.oid = con.confrelid
+                   JOIN pg_attribute att ON att.attrelid = con.conrelid AND att.attnum = ANY(con.conkey)
+                   WHERE con.contype='f' AND rel.relname='entity_edges' AND att.attname IN ('from_entity','to_entity') AND fref.relname='entities'
+                 LOOP
+                   EXECUTE format('ALTER TABLE entity_edges DROP CONSTRAINT %I', cname);
+                 END LOOP;
+                 IF NOT EXISTS (
+                   SELECT 1 FROM pg_constraint con
+                   JOIN pg_class rel ON rel.oid = con.conrelid
+                   JOIN pg_attribute att ON att.attrelid = con.conrelid AND att.attnum = ANY(con.conkey)
+                   WHERE con.contype='f' AND rel.relname='entity_edges' AND att.attname='from_entity'
+                 ) THEN
+                   EXECUTE 'ALTER TABLE entity_edges ADD CONSTRAINT entity_edges_from_entity_fkey FOREIGN KEY (from_entity) REFERENCES graph_entities(id) ON DELETE CASCADE';
+                   EXECUTE 'ALTER TABLE entity_edges ADD CONSTRAINT entity_edges_to_entity_fkey FOREIGN KEY (to_entity) REFERENCES graph_entities(id) ON DELETE CASCADE';
+                 END IF;
+               END IF;
+             END
+             $repoint_edges$`,
+            `DO $repoint_rels$
+             DECLARE cname text;
+             BEGIN
+               IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='entity_relationships') THEN
+                 FOR cname IN
+                   SELECT con.conname
+                   FROM pg_constraint con
+                   JOIN pg_class rel ON rel.oid = con.conrelid
+                   JOIN pg_class fref ON fref.oid = con.confrelid
+                   JOIN pg_attribute att ON att.attrelid = con.conrelid AND att.attnum = ANY(con.conkey)
+                   WHERE con.contype='f' AND rel.relname='entity_relationships' AND att.attname IN ('from_entity_id','to_entity_id') AND fref.relname='entities'
+                 LOOP
+                   EXECUTE format('ALTER TABLE entity_relationships DROP CONSTRAINT %I', cname);
+                 END LOOP;
+                 IF NOT EXISTS (
+                   SELECT 1 FROM pg_constraint con
+                   JOIN pg_class rel ON rel.oid = con.conrelid
+                   JOIN pg_attribute att ON att.attrelid = con.conrelid AND att.attnum = ANY(con.conkey)
+                   WHERE con.contype='f' AND rel.relname='entity_relationships' AND att.attname='from_entity_id'
+                 ) THEN
+                   EXECUTE 'ALTER TABLE entity_relationships ADD CONSTRAINT entity_relationships_from_entity_id_fkey FOREIGN KEY (from_entity_id) REFERENCES graph_entities(id) ON DELETE CASCADE';
+                   EXECUTE 'ALTER TABLE entity_relationships ADD CONSTRAINT entity_relationships_to_entity_id_fkey FOREIGN KEY (to_entity_id) REFERENCES graph_entities(id) ON DELETE CASCADE';
+                 END IF;
+               END IF;
+             END
+             $repoint_rels$`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc048Hash = computePatchHash(inc048);
+          const inc048Applied = await isPatchVersionApplied(client, inc048Hash);
+          if (inc048Applied) {
+            console.log(`[DB] Incremental patch 048 skipped , already applied`);
+          } else {
+            let ok048 = 0;
+            let fail048 = 0;
+            for (const stmt of inc048) {
+              try {
+                await client.query(stmt);
+                ok048++;
+              } catch (stmtErr: any) {
+                fail048++;
+                console.warn(`[DB] Inc048 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc048Hash);
+            console.log(`[DB] Incremental patch 048 complete: ${ok048} applied, ${fail048} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 048 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
@@ -8357,34 +8498,29 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_scans_created ON scans (created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`);
 
-      // ⚠️ SCHEMA COLLISION — DO NOT TRUST THIS DEFINITION. The Entity OS Core
-      // block (search "CREATE TABLE IF NOT EXISTS entities" ~line 1674) creates
-      // `entities` FIRST with an INCOMPATIBLE shape: name NOT NULL, entity_type
-      // (not `type`), embedding vector(1536) (not 768). Because that runs first,
-      // this CREATE IF NOT EXISTS is a silent NO-OP and the graph layer below
-      // (graphIngestionService INSERT INTO entities(canonical_name,type,embedding))
-      // FAILS at runtime on every audit (NOT NULL `name`, missing `type`, 768≠1536
-      // vector dim) — caught as GRAPH_PERSIST_DEGRADED in auditWorker. The two
-      // subsystems CANNOT share one pgvector column (768 vs 1536); the real fix is
-      // a dedicated `graph_entities` table + repointed FKs. Until then graph
-      // ingestion (claims/clusters/resolutions) does not populate.
-      // entities: canonical entity registry with optional vector embeddings
+      // graph_entities: the Graph Knowledge Layer's own entity registry. This is
+      // INTENTIONALLY SEPARATE from the Entity OS `entities` table (~line 1674):
+      // that one is name+domain+user_id with a vector(1536) embedding, while the
+      // graph layer needs canonical_name+type with a vector(768) embedding. The two
+      // cannot share one pgvector column, so they live in distinct tables. All graph
+      // FKs (claims.subject_id, claim_clusters.subject_id, entity_edges.from/to,
+      // entity_relationships.from/to_entity_id) reference graph_entities(id).
       _q(`
-      CREATE TABLE IF NOT EXISTS entities (
+      CREATE TABLE IF NOT EXISTS graph_entities (
         id             TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
         canonical_name TEXT        NOT NULL,
         type           TEXT,
         embedding      vector(768),
         created_at     TIMESTAMPTZ DEFAULT now()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_entities_name ON entities (canonical_name)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_graph_entities_name ON graph_entities (canonical_name)`);
 
       // claims: atomic SPO truth units extracted per scan
       _q(`
       CREATE TABLE IF NOT EXISTS claims (
         id               UUID              PRIMARY KEY DEFAULT gen_random_uuid(),
         scan_id          UUID              REFERENCES scans(id) ON DELETE CASCADE,
-        subject_id       TEXT              REFERENCES entities(id) ON DELETE SET NULL,
+        subject_id       TEXT              REFERENCES graph_entities(id) ON DELETE SET NULL,
         predicate        TEXT              NOT NULL,
         object_value     TEXT,
         object_raw       TEXT,
@@ -8480,8 +8616,8 @@ export async function runMigrations(): Promise<void> {
         ) THEN
           CREATE TABLE entity_edges (
             id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-            from_entity TEXT        NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
-            to_entity   TEXT        NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+            from_entity TEXT        NOT NULL REFERENCES graph_entities(id) ON DELETE CASCADE,
+            to_entity   TEXT        NOT NULL REFERENCES graph_entities(id) ON DELETE CASCADE,
             relation    TEXT,
             weight      REAL        DEFAULT 1.0,
             created_at  TIMESTAMPTZ DEFAULT now()
@@ -8518,7 +8654,7 @@ export async function runMigrations(): Promise<void> {
       _q(`
       CREATE TABLE IF NOT EXISTS claim_clusters (
         id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-        subject_id  TEXT        REFERENCES entities(id) ON DELETE CASCADE,
+        subject_id  TEXT        REFERENCES graph_entities(id) ON DELETE CASCADE,
         predicate   TEXT        NOT NULL,
         created_at  TIMESTAMPTZ DEFAULT now(),
         UNIQUE (subject_id, predicate)

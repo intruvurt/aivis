@@ -422,6 +422,9 @@ export function ScanProvider({ children }: { children: ReactNode }) {
                 },
                 timeline: acc.timeline,
                 causality_graph: s.causality_graph as CausalityGraph | undefined,
+                grounded_summary: s.grounded_summary,
+                grounded_findings: s.grounded_findings,
+                grounding_validation: s.grounding_validation,
               };
               engine.ingest(sid, {
                 type: 'STAGE_UPDATE',

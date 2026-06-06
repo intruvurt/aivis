@@ -114,8 +114,11 @@ router.get('/entries', requireSignalOrHigher, listEntries);
 router.post('/ingest', requireSignalOrHigher, ingest);
 router.post('/annotate/:id', requireSignalOrHigher, annotate);
 router.post('/synthesize', requireSignalOrHigher, synthesize);
-router.post('/audit/:id', requireSignalOrHigher, audit);
+// IMPORTANT: register the specific /audit/batch route BEFORE the parameterized
+// /audit/:id, otherwise Express matches `batch` as :id → auditEntry('batch') →
+// `WHERE id = 'batch'` against a UUID column → Postgres 22P02 → 500.
 router.post('/audit/batch', requireSignalOrHigher, auditBatch);
+router.post('/audit/:id', requireSignalOrHigher, audit);
 router.patch('/review/:id', requireSignalOrHigher, review);
 router.get('/proof/:id', requireSignalOrHigher, getProof);
 router.delete('/entries/:id', requireSignalOrHigher, removeEntry);

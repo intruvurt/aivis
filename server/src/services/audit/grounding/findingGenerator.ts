@@ -43,6 +43,15 @@ const WEIGHT_BY_CATEGORY = new Map<ScoringCategory, number>(
   CORE_CATEGORY_WEIGHTS.map(([cat, w]) => [cat, Math.round(w * 100)]),
 );
 
+/**
+ * Display-only evidence keys surfaced in a dimension's finding but NOT part of
+ * the scored CATEGORY_EVIDENCE_KEYS. Keeps the deterministic score unchanged
+ * while still reporting newly-added checks (ai.txt, content-signals) to the user.
+ */
+const FINDING_EXTRA_KEYS: Partial<Record<ScoringCategory, string[]>> = {
+  ai_readability: ['ai_txt', 'content_signals'],
+};
+
 function hostOf(url: string): string {
   try {
     return new URL(url).host;
@@ -90,7 +99,7 @@ function describeKey(
     case 'faq_schema':
       return ok ? { have: 'FAQPage schema' } : { gap: 'no FAQ schema' };
     case 'schema_depth':
-      return ok ? undefined : { gap: 'shallow schema graph (no @id/relationship depth)' };
+      return ok ? {} : { gap: 'shallow schema graph (no @id/relationship depth)' };
     case 'title_tag':
       return typeof v === 'string' && v.trim()
         ? { have: `title "${v.trim().slice(0, 70)}"` }
@@ -105,9 +114,9 @@ function describeKey(
       return missing.length ? { gap: `incomplete Open Graph (missing og:${missing.join(', og:')})` } : { have: 'complete Open Graph tags' };
     }
     case 'twitter_card':
-      return ok ? undefined : { gap: 'no Twitter card' };
+      return ok ? {} : { gap: 'no Twitter card' };
     case 'lang_attribute':
-      return ok ? undefined : { gap: 'no <html lang>' };
+      return ok ? {} : { gap: 'no <html lang>' };
     case 'h1_heading': {
       const h1s = asArray(v);
       if (h1s.length === 1) return { have: 'a single H1' };
@@ -146,23 +155,23 @@ function describeKey(
     case 'canonical_url':
       return ok ? { have: 'a canonical URL' } : { gap: 'no canonical URL' };
     case 'performance':
-      return ok ? undefined : { gap: 'weak performance signals' };
+      return ok ? {} : { gap: 'weak performance signals' };
     case 'internal_links':
-      return ok ? undefined : { gap: 'sparse internal linking' };
+      return ok ? {} : { gap: 'sparse internal linking' };
     case 'word_count':
       return typeof v === 'number' && v > 0
         ? (ok ? { have: `${v} words of body content` } : { gap: `thin content (${v} words)` })
         : { gap: 'no crawlable body text' };
     case 'question_headings':
-      return ok ? { have: 'question-style headings' } : undefined;
+      return ok ? { have: 'question-style headings' } : {};
     case 'tldr_block':
       return ok ? { have: 'a TL;DR/answer block' } : { gap: 'no TL;DR/answer block' };
     case 'external_links':
-      return ok ? undefined : { gap: 'no outbound citations' };
+      return ok ? {} : { gap: 'no outbound citations' };
     case 'image_alt_coverage':
-      return ok ? undefined : { gap: 'low image alt-text coverage' };
+      return ok ? {} : { gap: 'low image alt-text coverage' };
     case 'link_diversity':
-      return ok ? undefined : { gap: 'low link diversity' };
+      return ok ? {} : { gap: 'low link diversity' };
     default:
       return {};
   }
@@ -188,7 +197,13 @@ export function generateGroundedFindings(
   const findings: GroundedFinding[] = [];
 
   for (const [dimension, keys] of Object.entries(CATEGORY_EVIDENCE_KEYS) as [ScoringCategory, string[]][]) {
-    const items = keys.map((k) => byKey.get(k)).filter((i): i is SSFREvidenceItem => Boolean(i));
+    // Scored items drive status (parity with the deterministic score); extra
+    // items are display-only (e.g. ai.txt/content-signals) and never affect status.
+    const scoredItems = keys.map((k) => byKey.get(k)).filter((i): i is SSFREvidenceItem => Boolean(i));
+    const extraItems = (FINDING_EXTRA_KEYS[dimension] ?? [])
+      .map((k) => byKey.get(k))
+      .filter((i): i is SSFREvidenceItem => Boolean(i));
+    const items = [...scoredItems, ...extraItems];
     if (items.length === 0) continue; // never invent a finding without evidence
 
     const have: string[] = [];
@@ -204,9 +219,10 @@ export function generateGroundedFindings(
       if (gap) gaps.push(gap);
     }
 
-    const presentCount = items.filter((i) => isPresent(i.status)).length;
+    const statusBasis = scoredItems.length ? scoredItems : items;
+    const presentCount = statusBasis.filter((i) => isPresent(i.status)).length;
     const status: GroundedFinding['status'] =
-      presentCount === items.length ? 'present' : presentCount === 0 ? 'missing' : 'partial';
+      presentCount === statusBasis.length ? 'present' : presentCount === 0 ? 'missing' : 'partial';
 
     const label = CATEGORY_DISPLAY_NAMES[dimension];
     const haveClause = have.length ? `${host} has ${have.join(', ')}` : `${host} exposes no signals for this dimension`;

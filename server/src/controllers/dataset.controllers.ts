@@ -27,6 +27,14 @@ const VALID_VERTICALS = new Set<string>(Object.keys(DATASET_VERTICALS));
 const VALID_STAGES = new Set<string>(['ingested', 'annotated', 'synthesized', 'audited']);
 const VALID_ORIGINS = new Set<string>(['real', 'synthetic']);
 
+// dataset_entries.id is a UUID column. A non-UUID :id (e.g. a route-shadow
+// collision or a malformed client value) reaches Postgres as `WHERE id = 'x'`
+// and throws 22P02 → 500. Reject bad ids at the edge with a clean 400 instead.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isUuid(v: unknown): v is string {
+    return typeof v === 'string' && UUID_RE.test(v);
+}
+
 /* ── GET /api/dataset/verticals ───────────────────────────── */
 export async function getVerticals(_req: Request, res: Response) {
     return res.json({ success: true, verticals: DATASET_VERTICALS });
@@ -128,6 +136,7 @@ export async function annotate(req: Request, res: Response) {
 
         const entryId = req.params.id as string;
         if (!entryId) return res.status(400).json({ error: 'Entry ID required' });
+        if (!isUuid(entryId)) return res.status(400).json({ error: 'Invalid entry ID', code: 'INVALID_ENTRY_ID' });
 
         const entry = await annotateEntry(entryId, userId);
         return res.json({ success: true, entry });
@@ -170,6 +179,7 @@ export async function audit(req: Request, res: Response) {
 
         const entryId = req.params.id as string;
         if (!entryId) return res.status(400).json({ error: 'Entry ID required' });
+        if (!isUuid(entryId)) return res.status(400).json({ error: 'Invalid entry ID', code: 'INVALID_ENTRY_ID' });
 
         const proof = await auditEntry(entryId, userId);
         return res.json({ success: true, proof });
@@ -208,6 +218,7 @@ export async function review(req: Request, res: Response) {
 
         const entryId = req.params.id as string;
         if (!entryId) return res.status(400).json({ error: 'Entry ID required' });
+        if (!isUuid(entryId)) return res.status(400).json({ error: 'Invalid entry ID', code: 'INVALID_ENTRY_ID' });
 
         const { ground_truth } = req.body || {};
         const gt = (typeof ground_truth === 'object' && ground_truth !== null) ? ground_truth : undefined;
@@ -229,6 +240,7 @@ export async function getProof(req: Request, res: Response) {
 
         const entryId = req.params.id as string;
         if (!entryId) return res.status(400).json({ error: 'Entry ID required' });
+        if (!isUuid(entryId)) return res.status(400).json({ error: 'Invalid entry ID', code: 'INVALID_ENTRY_ID' });
 
         const proof = await getAuditProof(entryId, userId);
         if (!proof) return res.status(404).json({ error: 'Audit proof not found' });
@@ -247,6 +259,7 @@ export async function removeEntry(req: Request, res: Response) {
 
         const entryId = req.params.id as string;
         if (!entryId) return res.status(400).json({ error: 'Entry ID required' });
+        if (!isUuid(entryId)) return res.status(400).json({ error: 'Invalid entry ID', code: 'INVALID_ENTRY_ID' });
 
         const deleted = await deleteEntry(entryId, userId);
         if (!deleted) return res.status(404).json({ error: 'Entry not found' });

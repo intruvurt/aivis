@@ -73,6 +73,10 @@ export interface ScanResult {
   sonar_score?:    number;
   timeline?:       TimelineEvent[];
   causality_graph?: CausalityGraph;
+  /** Grounded layer , deterministic, target-specific narrative + findings + validation */
+  grounded_summary?:     string;
+  grounded_findings?:    import('@shared/types').GroundedFinding[];
+  grounding_validation?: import('@shared/types').GroundingValidation;
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────

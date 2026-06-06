@@ -3844,6 +3844,39 @@ export interface CausalityGraph {
   edges: CausalityEdge[];
 }
 
+/**
+ * Grounded audit layer DTOs , deterministic, target-specific findings produced
+ * by server/src/services/audit/grounding. Every clause is interpolated from the
+ * target's real scrape, so findings can never describe AiVIS for a foreign target.
+ */
+export interface GroundedFinding {
+  dimension: string;
+  dimensionLabel: string;
+  weight: number;
+  status: 'present' | 'partial' | 'missing';
+  /** Specific, value-bearing, target-grounded sentence. */
+  statement: string;
+  /** Evidence keys anchoring this finding (present in the run). */
+  evidenceKeys: string[];
+  /** Real extracted values for UI detail + validation. */
+  values: Record<string, unknown>;
+}
+
+export interface GroundingValidation {
+  valid: boolean;
+  targetHost: string;
+  isSelfTarget: boolean;
+  /** True when a foreign-target narrative leaked AiVIS self-references. */
+  contaminationFlag: boolean;
+  matchedSelfTokens: string[];
+  /** Which AI-policy/discovery files were actually evaluated. */
+  checkedFiles: Record<string, boolean>;
+  findingCount: number;
+  anchoredFindingCount: number;
+  warnings: string[];
+  errors: string[];
+}
+
 /** Final scan summary included with SCAN_COMPLETED */
 export interface ScanSummary {
   url: string;
@@ -3928,6 +3961,12 @@ export interface ScanSummary {
   critical_gap_count?: number;
   /** Actual entity names extracted from structured data (vs generic family labels) */
   entity_names?: string[];
+  /** Grounded layer , deterministic, value-bearing narrative built from real evidence */
+  grounded_summary?: string;
+  /** Grounded layer , per-dimension, target-specific findings */
+  grounded_findings?: GroundedFinding[];
+  /** Grounded layer , anti-contamination + evidence-anchoring verdict */
+  grounding_validation?: GroundingValidation;
 }
 
 /** Deterministic stage machine for live scan replay */

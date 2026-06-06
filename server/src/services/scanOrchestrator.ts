@@ -13,6 +13,7 @@ import crypto from 'node:crypto';
 import { scrapeWebsite } from './scraper.js';
 import { extractEvidenceFromScrape } from './evidenceExtractor.js';
 import { scoreEvidence } from './scoringEngine.js';
+import { buildGroundedAudit, sanitizeNarrative } from './audit/grounding/index.js';
 import { scoreCitationModel, mapScoringResultToLedgerInput } from './citationModelScorer.js';
 import { buildCausalityGraph } from './citationCausalityGraph.js';
 import { buildPreviewResult } from './previewScanner.js';
@@ -1219,6 +1220,24 @@ export async function runScan(
     // ── Stage 6: Finalise ─────────────────────────────────────────────────────
     const preview = buildPreviewResult(url, evidence, scoring);
 
+    // ── Stage 6b: Grounding layer ─────────────────────────────────────────────
+    // Deterministic, target-specific findings built from the real evidence for
+    // THIS url. Replaces the thin/templated preview narrative with value-bearing
+    // statements and guards against AiVIS self-contamination on foreign targets.
+    const grounded = buildGroundedAudit(url, evidence, [
+        preview.status_line,
+        preview.recommendation,
+        ...preview.findings,
+    ]);
+    // User-facing findings/recommendation prefer the grounded, value-bearing
+    // statements; fall back to the (sanitized) preview text if grounding is empty.
+    const userFindings = grounded.findings.length
+        ? grounded.findings.slice(0, 5).map((f) => f.statement)
+        : preview.findings.map((f) => sanitizeNarrative(url, f));
+    const userRecommendation = grounded.findings.length
+        ? grounded.findings[0].statement
+        : sanitizeNarrative(url, preview.recommendation);
+
     // ── Business identity extraction ─────────────────────────────────────────
     const businessIdentity = extractBusinessIdentity(scrapeResult.data, url);
 
@@ -1252,10 +1271,13 @@ export async function runScan(
             entity_count: entities.length,
             processing_ms: new Date().getTime() - startMs,
             status_line: preview.status_line,
-            findings: preview.findings,
-            recommendation: preview.recommendation,
+            findings: userFindings,
+            recommendation: userRecommendation,
             hard_blockers: preview.hard_blockers,
             scanned_at: preview.scanned_at,
+            grounded_summary: grounded.summary,
+            grounded_findings: grounded.findings,
+            grounding_validation: grounded.validation,
             citation_model_rank: citationModel,
             causality_graph: causalityGraph,
             business_identity: businessIdentity,

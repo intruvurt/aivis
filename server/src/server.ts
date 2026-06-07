@@ -176,6 +176,7 @@ import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
 import { billingUsageGate, consumeBillingAuditUsage } from "./middleware/billingEntitlementGate.js";
 import { enforceApiProtection } from "./middleware/apiProtection.js";
+import { x402PaymentGate, logPaymentEvents, verifyX402Payment } from "./middleware/x402PaymentGate.js";
 import { csrfSessionGuard } from "./middleware/csrfGuard.js";
 import { executionSupervisorGuard } from "./middleware/executionSupervisorGuard.js";
 import { handleAssistantMessage } from "./controllers/assistantController.js";
@@ -4162,6 +4163,72 @@ app.get("/.well-known/dns-aid", (_req, res) => {
     authorization_server: `${frontend}/.well-known/oauth-authorization-server`,
     documentation_uri: `${frontend}/auth.md`,
     support_uri: "mailto:support@aivis.biz",
+  });
+});
+
+// x402 Payment Protocol discovery endpoint (RFC x402 / Universal Commerce Protocol)
+// Enables AI agents to discover payment capabilities and methods
+app.get("/.well-known/x402", logPaymentEvents(), (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
+  const facilitator = process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator";
+  const walletAddress = process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS || "";
+  const enabled = process.env.X402_ENABLED === "true";
+
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    // x402 Payment Protocol discovery document
+    protocol: "x402",
+    version: "2.11.0",
+    enabled,
+    description: "Universal Commerce Protocol payment support for AiVIS Cite Ledger API",
+    service_uri: apiBase,
+    payment_facilitator: facilitator,
+    merchant_wallet: walletAddress,
+    supported_chains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm").split(","),
+    pricing: {
+      model: "per_request",
+      currency: "microcredits",
+      cost_per_request: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+      description: "Cost to access protected endpoints without OAuth bearer token",
+    },
+    payment_methods: [
+      {
+        type: "blockchain",
+        chains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm").split(","),
+        description: "Pay with cryptocurrency via x402 protocol",
+        facilitator,
+      },
+      {
+        type: "credit_card",
+        endpoint: `${apiBase}/billing/stripe`,
+        description: "Purchase credit pack via Stripe",
+      },
+      {
+        type: "oauth",
+        endpoint: `${apiBase}/.well-known/oauth-authorization-server`,
+        description: "Register OAuth client for free/subscription tier access",
+      },
+    ],
+    endpoints: [
+      {
+        path: "/api/v1/audit",
+        method: "POST",
+        requires_payment: !enabled,
+        cost_microcredits: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+        oauth_alternative: true,
+      },
+      {
+        path: "/api/v1/analyze",
+        method: "POST",
+        requires_payment: !enabled,
+        cost_microcredits: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+        oauth_alternative: true,
+      },
+    ],
+    documentation: "https://x402.org",
+    learn_more: "https://aivis.biz/api-docs",
   });
 });
 

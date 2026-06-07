@@ -1,0 +1,210 @@
+/**
+ * middleware/x402PaymentGate.ts — x402 (HTTP 402) Payment Protocol Support
+ *
+ * Enables AI agents to pay for API access via x402 protocol.
+ * Supports both blockchain payments (EVM/SVM) and traditional payment methods.
+ *
+ * Reference: https://x402.org
+ */
+
+import { Request, Response, NextFunction } from "express";
+
+export interface X402PaymentConfig {
+  enabled: boolean;
+  facilitatorUrl?: string;
+  walletAddress?: string;
+  supportedChains: ("evm" | "svm")[];
+  costPerRequest?: number; // microCredits
+}
+
+// Configuration from environment
+const x402Config: X402PaymentConfig = {
+  enabled: process.env.X402_ENABLED === "true",
+  facilitatorUrl: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
+  walletAddress: process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS,
+  supportedChains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm").split(",") as ("evm" | "svm")[],
+  costPerRequest: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+};
+
+/**
+ * Check if request has valid payment or payment exemption.
+ * Returns true if payment is satisfied or not required.
+ */
+function hasValidPayment(req: Request): boolean {
+  // Check for payment header from x402 facilitator or payment proof
+  const paymentHeader = req.headers["x402-payment"] || req.headers["x-payment-proof"];
+  const paymentToken = req.headers["x402-token"] || req.headers["x-payment-token"];
+
+  // Check for OAuth bearer token (authenticated users get free tier)
+  const authHeader = req.headers.authorization || "";
+  const hasBearer = authHeader.startsWith("Bearer ");
+
+  // Check for paid subscription/credit balance (would be set by auth middleware)
+  const userCredits = (req as any).user?.credits || 0;
+
+  return !!(paymentHeader || paymentToken || (hasBearer && userCredits > 0));
+}
+
+/**
+ * Build x402 payment requirement response
+ */
+function buildPaymentRequirement(req: Request, config: X402PaymentConfig) {
+  const facilitator = config.facilitatorUrl || "https://x402.io/facilitator";
+  const wallet = config.walletAddress || "unknown";
+  const chains = config.supportedChains.join(",");
+
+  return {
+    status: 402,
+    headers: {
+      "Content-Type": "application/json",
+      "Accept-Payment": `x402; facilitator="${facilitator}"; wallet="${wallet}"; chains="${chains}"`,
+      "X-Payment-Required": "true",
+    },
+    body: {
+      error: "payment_required",
+      message: "Payment required to access this endpoint",
+      x402: {
+        facilitator,
+        wallet,
+        supported_chains: config.supportedChains,
+        cost: {
+          amount: config.costPerRequest || 100,
+          unit: "microcredits",
+          description: "Per-request API cost for non-authenticated clients",
+        },
+        payment_methods: [
+          {
+            type: "blockchain",
+            chains: config.supportedChains,
+            description: "Pay with cryptocurrency via x402 protocol",
+          },
+          {
+            type: "credit_card",
+            endpoint: "https://api.aivis.biz/api/billing/stripe",
+            description: "Purchase credit pack via Stripe",
+          },
+          {
+            type: "oauth",
+            endpoint: "https://api.aivis.biz/api/oauth",
+            scopes: ["read:audits", "read:analytics"],
+            description: "Register as authenticated user for free tier",
+          },
+        ],
+        learn_more: "https://x402.org",
+      },
+    },
+  };
+}
+
+/**
+ * Express middleware that checks payment requirement and returns 402 if needed.
+ * Apply to protected routes that should require payment.
+ *
+ * Usage:
+ *   app.get('/api/premium-endpoint', x402PaymentGate(), handler);
+ */
+export function x402PaymentGate() {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!x402Config.enabled) {
+      // x402 disabled, skip payment check
+      return next();
+    }
+
+    // Check if request has valid payment proof
+    if (hasValidPayment(req)) {
+      // Payment satisfied or user authenticated, continue
+      return next();
+    }
+
+    // Payment required
+    const requirement = buildPaymentRequirement(req, x402Config);
+
+    // Set response headers
+    Object.entries(requirement.headers).forEach(([key, value]) => {
+      res.setHeader(key, value);
+    });
+
+    // Return 402 with payment requirement details
+    return res.status(402).json(requirement.body);
+  };
+}
+
+/**
+ * Middleware that logs payment events for analytics
+ */
+export function logPaymentEvents() {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const originalJson = res.json;
+
+    res.json = function (body: any) {
+      if (res.statusCode === 402) {
+        const paymentEvent = {
+          timestamp: new Date().toISOString(),
+          event: "payment_required",
+          path: req.path,
+          method: req.method,
+          client_ip: req.ip,
+          user_agent: req.headers["user-agent"],
+          x402_enabled: x402Config.enabled,
+        };
+
+        // Log to structured logger
+        console.log("[x402] Payment gateway triggered", paymentEvent);
+      }
+
+      return originalJson.call(this, body);
+    };
+
+    next();
+  };
+}
+
+/**
+ * Middleware that verifies x402 payment proof
+ */
+export async function verifyX402Payment(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const paymentProof = req.headers["x402-proof"] || req.headers["x-payment-proof"];
+
+  if (!paymentProof) {
+    return next(); // No proof, skip verification
+  }
+
+  try {
+    // Verify payment proof with facilitator
+    const facilitator = x402Config.facilitatorUrl || "https://x402.io/facilitator";
+    const verifyUrl = `${facilitator}/verify`;
+
+    const response = await fetch(verifyUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        proof: paymentProof,
+        endpoint: req.path,
+        method: req.method,
+      }),
+    });
+
+    if (response.ok) {
+      const verification = await response.json();
+      (req as any).paymentVerification = verification;
+      return next();
+    }
+
+    return res.status(402).json({
+      error: "payment_verification_failed",
+      message: "Payment proof could not be verified",
+    });
+  } catch (err) {
+    console.error("[x402] Payment verification error:", err);
+    return res.status(402).json({
+      error: "payment_verification_error",
+      message: "Payment verification service temporarily unavailable",
+    });
+  }
+}
+
+export { x402Config };

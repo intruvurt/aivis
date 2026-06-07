@@ -37,6 +37,24 @@ dig _a2a._agents.aivis.biz SVCB +short
 
 See [DNS-AID Setup Guide](https://github.com/intruvurt/aivis/blob/main/docs/DNS-AID-SETUP.md) for configuring these records at your DNS provider.
 
+### x402 Payment Protocol Discovery
+
+Agents can pay per-request for API access without registration via the x402 protocol:
+
+```bash
+# Discover x402 payment configuration
+curl https://aivis.biz/.well-known/x402 | jq .
+
+# Extract merchant wallet and payment facilitator
+curl https://aivis.biz/.well-known/x402 | jq '.merchant_wallet, .payment_facilitator'
+```
+
+**Cost:** 100 microcredits per API request (~$0.001-0.01)
+
+**Supported Chains:** EVM (Ethereum, Polygon, Arbitrum, Optimism), SVM (Solana)
+
+See [Agent Discovery Guide](https://github.com/intruvurt/aivis/blob/main/docs/AGENT-DISCOVERY.md) for x402 implementation details.
+
 ## Register a client
 
 OAuth client registration is account-scoped and requires an Alignment plan or

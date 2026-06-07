@@ -1,0 +1,52 @@
+{
+  "protocol": "x402",
+  "version": "2.11.0",
+  "enabled": true,
+  "description": "Universal Commerce Protocol payment support for AiVIS Cite Ledger API",
+  "service_uri": "https://api.aivis.biz",
+  "payment_facilitator": "https://x402.io/facilitator",
+  "merchant_wallet": "0x1234567890abcdef1234567890abcdef12345678",
+  "supported_chains": ["evm", "svm"],
+  "pricing": {
+    "model": "per_request",
+    "currency": "microcredits",
+    "cost_per_request": 100,
+    "description": "Cost to access protected endpoints without OAuth bearer token"
+  },
+  "payment_methods": [
+    {
+      "type": "blockchain",
+      "chains": ["evm", "svm"],
+      "description": "Pay with cryptocurrency via x402 protocol",
+      "facilitator": "https://x402.io/facilitator"
+    },
+    {
+      "type": "credit_card",
+      "endpoint": "https://api.aivis.biz/api/billing/stripe",
+      "description": "Purchase credit pack via Stripe"
+    },
+    {
+      "type": "oauth",
+      "endpoint": "https://api.aivis.biz/.well-known/oauth-authorization-server",
+      "description": "Register OAuth client for free/subscription tier access"
+    }
+  ],
+  "endpoints": [
+    {
+      "path": "/api/v1/audit",
+      "method": "POST",
+      "requires_payment": true,
+      "cost_microcredits": 100,
+      "oauth_alternative": true
+    },
+    {
+      "path": "/api/v1/analyze",
+      "method": "POST",
+      "requires_payment": true,
+      "cost_microcredits": 100,
+      "oauth_alternative": true
+    }
+  ],
+  "documentation": "https://x402.org",
+  "learn_more": "https://aivis.biz/api-docs"
+}

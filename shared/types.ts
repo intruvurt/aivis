@@ -654,6 +654,29 @@ export function validateAIPlatformScores(scores: AIPlatformScores): boolean {
 export type RecommendationPriority = 'high' | 'medium' | 'low';
 export type RecommendationDifficulty = 'easy' | 'medium' | 'hard';
 
+/**
+ * Remediation confidence tier — answers the reviewer critique that "autonomous
+ * remediation is high-risk … generating PR-ready fixes without confidence
+ * scoring, rollback, and approval workflows can create customer liability."
+ *
+ *   'suggestion'      — model-generated hint with no evidence anchor or with
+ *                       only a weak heuristic match. UI must label as advisory
+ *                       and never present a one-click apply / open-PR flow.
+ *   'draft_patch'     — evidence-anchored (≥1 valid evidence_id) AND survived
+ *                       the BRAG validation gate (brag_id present). Safe to
+ *                       surface as a draft change set; requires explicit human
+ *                       review before merge.
+ *   'verified_patch'  — draft_patch criteria + the optional `verified_*`
+ *                       guards below are satisfied (a deterministic post-fix
+ *                       rescan or explicit human/automation approval was
+ *                       recorded). Only this tier may auto-open a PR.
+ *
+ * The tier is COMPUTED deterministically from the other Recommendation fields
+ * via `computeRemediationTier()` (see server/src/services/remediationConfidence.ts).
+ * It is never freely assigned by an LLM.
+ */
+export type RemediationTier = 'suggestion' | 'draft_patch' | 'verified_patch';
+
 export interface Recommendation {
   id?: string;
   priority: RecommendationPriority;
@@ -681,6 +704,18 @@ export interface Recommendation {
    * When present, this is displayed verbatim as a copy-pasteable fix.
    */
   suggested_content?: string;
+  /**
+   * Deterministic confidence tier — see RemediationTier. Computed by
+   * computeRemediationTier(); never set freely by an LLM. Renderers MUST
+   * gate one-click / open-PR affordances on `verified_patch` only.
+   */
+  remediation_tier?: RemediationTier;
+  /** Numeric 0..1 the tier was derived from (for audit + diffability). */
+  remediation_confidence?: number;
+  /** Set true once a deterministic post-fix rescan has confirmed the fix. */
+  verified_by_rescan?: boolean;
+  /** Set true once a human (or trusted automation) has approved auto-apply. */
+  verified_by_approval?: boolean;
 }
 
 /* ========================= Content & structural analysis ========================= */

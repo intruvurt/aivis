@@ -6,6 +6,15 @@ export function registerServiceWorkerSafe(): void {
   if (!("serviceWorker" in navigator)) return;
   if (!import.meta.env.PROD) return;
 
+  // Skip SW registration in crawler / headless-renderer contexts. Googlebot's
+  // Web Rendering Service explicitly rejects serviceWorker.register() and
+  // surfaces the rejection as a "JavaScript console message" warning in GSC's
+  // URL Inspection tool. Skipping cleanly avoids that false-positive AND
+  // prevents the wasted register attempt during prerender/crawl.
+  const ua = navigator.userAgent || "";
+  const isCrawler = /bot|crawler|spider|crawling|googlebot|bingbot|slurp|duckduckbot|baiduspider|yandex|sogou|exabot|facebot|ia_archiver|prerender|headlesschrome/i.test(ua);
+  if (isCrawler) return;
+
   const promptToReload = (registration: ServiceWorkerRegistration) => {
     const waiting = registration.waiting;
     if (!waiting) return;
@@ -46,6 +55,10 @@ export function registerServiceWorkerSafe(): void {
           window.location.reload();
         });
       })
-      .catch((err) => console.warn("[PWA] Service worker registration failed", err));
+      .catch((err) => {
+        // Suppress in production — common in restricted contexts (private
+        // browsing, some embedded webviews, crawler renderers). Keep dev-visible.
+        if (!import.meta.env.PROD) console.warn("[PWA] Service worker registration failed", err);
+      });
   });
 }

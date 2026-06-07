@@ -229,7 +229,7 @@ const PRERENDER_FOOTER = `<footer style="max-width:840px;margin:32px auto 0;padd
 	<p style="margin:0 0 12px;">AiVIS Cite Ledger is an AI visibility and citation readiness platform that audits how AI answer engines , ChatGPT, Perplexity, Google AI Overviews, and Claude , read, interpret, and cite your website. Every finding is tied to verifiable on-page evidence through BRAG (Based-Retrieval-Auditable-Grading) evidence identifiers.</p>
 	<nav style="margin:0 0 12px;" aria-label="Footer links">
 		${prerenderFooterLinksHtml}
-		<a href="mailto:support@aivis.biz" style="color:#1d4ed8;">Contact</a>
+		<!--email_off--><a href="mailto:support@aivis.biz" style="color:#1d4ed8;">Contact</a><!--/email_off-->
 	</nav>
 	<p style="margin:0;font-size:11px;color:#9ca3af;">&copy; ${new Date().getFullYear()} AiVIS Cite Ledger. All rights reserved.</p>
 </footer>`;
@@ -3871,9 +3871,25 @@ function renderRouteBody(route, canonicalUrl) {
 	</body>`;
 }
 
+// Cloudflare Pages serves prerendered HTML at the trailing-slash form
+// (e.g. /pricing/index.html → https://aivis.biz/pricing/). Emitting canonicals
+// in the no-slash form caused CF to 308-redirect the canonical target,
+// producing "Canonicals: Non-Indexable Canonical" on 10 of 13 pages in the
+// Screaming Frog crawl. Normalize every non-home canonical to trailing-slash
+// so canonical == served URL exactly. Home stays as 'https://aivis.biz/'.
+function toCanonicalUrl(pathOrAlias) {
+  if (!pathOrAlias || pathOrAlias === '/') return 'https://aivis.biz/';
+  const trimmed = pathOrAlias.startsWith('/') ? pathOrAlias : `/${pathOrAlias}`;
+  // Don't add trailing slash to paths that already have one, or to paths
+  // ending in a file extension (preserve .pdf/.xml/.json/.html targets).
+  if (trimmed.endsWith('/')) return `https://aivis.biz${trimmed}`;
+  if (/\.[a-z0-9]{2,5}$/i.test(trimmed)) return `https://aivis.biz${trimmed}`;
+  return `https://aivis.biz${trimmed}/`;
+}
+
 function prerenderHtml(route) {
   if (route.path === '/pricing' && fs.existsSync(pricingTemplatePath)) {
-    const canonicalUrl = `https://aivis.biz${route.path}`;
+    const canonicalUrl = toCanonicalUrl(route.path);
     const templateHtml = fs.readFileSync(pricingTemplatePath, 'utf8');
     const enrichment = routeSpecificEnrichment[route.path];
     const extraHead = [enrichment?.buildExtraHead?.(canonicalUrl, route), route.extraHead]
@@ -3889,7 +3905,7 @@ function prerenderHtml(route) {
   }
 
   if (route.path === '/methodology' && fs.existsSync(methodologyTemplatePath)) {
-    const canonicalUrl = `https://aivis.biz${route.path === '/' ? '' : route.path}`;
+    const canonicalUrl = toCanonicalUrl(route.path);
     const templateHtml = fs.readFileSync(methodologyTemplatePath, 'utf8');
     const enrichment = routeSpecificEnrichment[route.path];
     const extraHead = [enrichment?.buildExtraHead?.(canonicalUrl, route), route.extraHead]
@@ -3905,7 +3921,7 @@ function prerenderHtml(route) {
   }
 
   const canonicalPath = resolveCanonicalPath(route.path);
-  const canonicalUrl = `https://aivis.biz${canonicalPath === '/' ? '' : canonicalPath}`;
+  const canonicalUrl = toCanonicalUrl(canonicalPath);
   const noindex = shouldNoindexPath(route.path);
   const robotsContent = noindex
     ? 'noindex, follow'
@@ -4569,14 +4585,19 @@ const indexableSitemapPaths = Array.from(
   )
 );
 
+// Use toCanonicalUrl() so every sitemap entry matches the URL form Cloudflare
+// Pages actually serves (trailing slash for routes, raw path for files with
+// extensions). The previous no-slash form caused 305 sitemap URLs to 308-
+// redirect, wasting Google's crawl budget and tripping "non-indexable
+// canonical" because canonical href ≠ served URL ≠ sitemap loc.
 const sitemapEntries = indexableSitemapPaths.map((routePath) => {
   const { changefreq } = sitemapMeta(routePath);
-  const loc = `https://aivis.biz${routePath}`;
+  const loc = toCanonicalUrl(routePath);
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 });
 
 const assetSitemapEntries = INDEXED_PUBLIC_ASSETS.map((asset) => {
-  const loc = `https://aivis.biz${asset.path}`;
+  const loc = toCanonicalUrl(asset.path);
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${asset.changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 });
 
@@ -4623,7 +4644,7 @@ function buildSitemapIndex(sitemapLines) {
 
 function toSitemapEntry(r) {
   const { changefreq } = sitemapMeta(r.path);
-  const loc = `${SITEMAP_BASE}${r.path}`;
+  const loc = toCanonicalUrl(r.path);
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 }
 

@@ -335,53 +335,12 @@ export const landingSchema = {
 
     },
 
-    // FAQPage (homepage FAQ)
-    {
-      '@type': 'FAQPage',
-      '@id': SHARED_IDS.org + '#faq',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'What does AiVIS Cite Ledger measure?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'AiVIS Cite Ledger measures whether AI answer systems can cite your entity with traceable evidence. It does not measure traffic or keyword rank; it measures cited vs uncited presence tied to ledger records.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'What is entity authority in AiVIS Cite Ledger?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Entity authority is the consistency and trust score of your brand identity across structured data, source references, and answer-engine citations. Higher authority means AI systems are more likely to attribute answers to your domain.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'How is every claim verified?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Every claim must resolve to a citation-backed ledger row or be labeled uncited. Registry metrics and recommendations are derived from committed citation ledger records only.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'How does the agency tier differ from Signal?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Signal focuses on advanced monitoring and diagnostics. Agency adds multi-client workspace scope and higher audit volume while preserving ledger-backed evidence traceability.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Can I prove improvements after fixes?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. Re-scans compare ledger outcomes over time so you can verify citation velocity, resolved gaps, and confidence deltas for the same query clusters.',
-          },
-        },
-      ],
-    },
+    // FAQPage (homepage FAQ) — REMOVED 2026-06-06.
+    // The canonical FAQPage node with @id 'https://aivis.biz/#faq' lives in
+    // the static index.html @graph (see memory/schema-jsonld-sources.md).
+    // Emitting it here too created a duplicate FAQPage entity in the
+    // runtime-rendered page, which GSC's Rich Results test surfaces as
+    // 'Duplicate field "FAQPage"'. Static index.html is the single source.
   ],
 } as const;
 

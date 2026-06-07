@@ -33,7 +33,7 @@ let workerRunning = false;
 /**
  * Process a single probe job
  */
-async function processProbeJob(job: Bull.Job<ProbeQueueJob>): Promise<unknown> {
+async function processProbeJob(job: any): Promise<unknown> {
   const { id, type, input, scanId, maxRetries } = job.data;
 
   try {
@@ -159,10 +159,10 @@ export function stopProbeQueueWorker() {
 export async function enqueuePresenceProbe(
   input: ProbePresenceInput,
   scanId?: string,
-): Promise<Bull.Job<ProbeQueueJob> | null> {
+): Promise<any | null> {
   if (!probeQueue) return null;
 
-  const job: ProbeQueueJob = {
+  const jobData = {
     id: `probe-${Date.now()}`,
     type: 'presence',
     input,
@@ -171,7 +171,7 @@ export async function enqueuePresenceProbe(
     maxRetries: 3,
   };
 
-  return probeQueue.add(job, {
+  return probeQueue.add('probe', jobData, {
     attempts: 3,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: true,
@@ -184,10 +184,10 @@ export async function enqueuePresenceProbe(
 export async function enqueuePersistenceProbe(
   input: ProbePersistenceInput,
   scanId?: string,
-): Promise<Bull.Job<ProbeQueueJob> | null> {
+): Promise<any | null> {
   if (!probeQueue) return null;
 
-  const job: ProbeQueueJob = {
+  const jobData = {
     id: `probe-${Date.now()}`,
     type: 'persistence',
     input,
@@ -196,7 +196,7 @@ export async function enqueuePersistenceProbe(
     maxRetries: 3,
   };
 
-  return probeQueue.add(job, {
+  return probeQueue.add('probe', jobData, {
     attempts: 3,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: true,

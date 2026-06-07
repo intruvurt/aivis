@@ -22,6 +22,7 @@ import {
   type KgEvidenceInput,
   type GeekflareEvidenceInput,
 } from './evidenceLedger.js';
+import { extractEvidenceFromScrape } from '../evidenceExtractor.js';
 import {
   evaluateRules,
   computeScore,
@@ -39,6 +40,7 @@ import {
   type Fixpack,
   type BRAGTrailEntry,
 } from './fixpackGenerator.js';
+import { buildGroundedAudit, type GroundedAudit } from './grounding/index.js';
 import { getPool } from '../postgresql.js';
 import type { ScrapeResult } from '../scraper.js';
 
@@ -51,6 +53,7 @@ export interface DeterministicResult {
   fixpacks: Fixpack[];
   bragTrail: BRAGTrailEntry[];
   frameworkDetected: string;
+  groundedAudit?: GroundedAudit;
 }
 
 export interface DeterministicResponseAdditions {
@@ -65,6 +68,9 @@ export interface DeterministicResponseAdditions {
   rules_failed: number;
   fixpack_count: number;
   framework_detected: string;
+  grounded_findings?: GroundedAudit['findings'];
+  grounding_summary?: string;
+  grounding_validation?: GroundedAudit['validation'];
 }
 
 // ─── Main orchestrator ────────────────────────────────────────────────────────
@@ -121,7 +127,16 @@ export async function runDeterministicAuditLayer(
   // 7. Build BRAG trail
   const bragTrail = buildBRAGTrail(fixpacks, ruleResults);
 
-  // 8. Persist everything (best-effort, non-blocking within the pipeline)
+  // 8. Generate grounded findings from real evidence (target-grounded, anti-contamination)
+  let groundedAudit: GroundedAudit | undefined;
+  try {
+    const ssfrEvidence = extractEvidenceFromScrape(scrapeResult);
+    groundedAudit = buildGroundedAudit(scrapeResult.url, ssfrEvidence);
+  } catch (err: any) {
+    console.error(`[DeterministicPipeline] Grounded audit generation failed (non-fatal):`, err?.message);
+  }
+
+  // 9. Persist everything (best-effort, non-blocking within the pipeline)
   await persistAll(auditRunId, userId, scrapeResult.url, ledger, ruleResults, scoreSnapshot, fixpacks, bragTrail, framework);
 
   return {
@@ -131,6 +146,7 @@ export async function runDeterministicAuditLayer(
     fixpacks,
     bragTrail,
     frameworkDetected: framework,
+    groundedAudit,
   };
 }
 
@@ -151,6 +167,10 @@ export function buildDeterministicResponseAdditions(
     rules_failed: result.ruleResults.filter((r) => !r.passed).length,
     fixpack_count: result.fixpacks.length,
     framework_detected: result.frameworkDetected,
+    // Grounded findings (target-specific, evidence-anchored, no self-contamination)
+    grounded_findings: result.groundedAudit?.findings,
+    grounding_summary: result.groundedAudit?.summary,
+    grounding_validation: result.groundedAudit?.validation,
   };
 }
 

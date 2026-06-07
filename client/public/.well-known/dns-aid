@@ -1,0 +1,37 @@
+{
+  "service_name": "aivis-cite-ledger",
+  "version": "1.0",
+  "description": "AiVIS Cite Ledger - AI Visibility and Citation Discovery Service",
+  "service_uri": "https://api.aivis.biz",
+  "dns_names": [
+    {
+      "name": "_index._agents.aivis.biz",
+      "priority": 1,
+      "weight": 100,
+      "svcb_params": {
+        "alpn": ["h2", "h3"],
+        "endpoint": "api.aivis.biz:443",
+        "ech": null
+      }
+    },
+    {
+      "name": "_a2a._agents.aivis.biz",
+      "priority": 1,
+      "weight": 100,
+      "svcb_params": {
+        "alpn": ["h2", "h3"],
+        "endpoint": "api.aivis.biz:443",
+        "ech": null
+      }
+    }
+  ],
+  "capabilities": {
+    "protocols": ["oauth2", "oauth2_client_credentials", "bearer_token"],
+    "transports": ["https"],
+    "dnssec_signed": false
+  },
+  "oauth_resource": "https://api.aivis.biz/api",
+  "authorization_server": "https://aivis.biz/.well-known/oauth-authorization-server",
+  "documentation_uri": "https://aivis.biz/auth.md",
+  "support_uri": "mailto:support@aivis.biz"
+}

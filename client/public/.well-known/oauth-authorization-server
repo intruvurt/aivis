@@ -15,5 +15,6 @@
     "identity_types_supported": ["oauth_client"],
     "credential_types_supported": ["client_secret"],
     "revocation_uri": "https://api.aivis.biz/api/oauth/revoke"
-  }
+  },
+  "dns_aid_discovery": "https://aivis.biz/.well-known/dns-aid"
 }

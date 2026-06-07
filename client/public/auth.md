@@ -16,9 +16,26 @@ bearer access token on each request.
 | Protected resource metadata (RFC 9728) | `https://aivis.biz/.well-known/oauth-protected-resource` |
 | Authorization server metadata (RFC 8414) | `https://aivis.biz/.well-known/oauth-authorization-server` |
 | OpenID Connect discovery | `https://aivis.biz/.well-known/openid-configuration` |
+| DNS for AI Discovery metadata (RFC 9460) | `https://aivis.biz/.well-known/dns-aid` |
+| DNS SRV/SVCB Service Discovery | `_index._agents.aivis.biz` / `_a2a._agents.aivis.biz` (SVCB records) |
 | API catalog (RFC 9727) | `https://aivis.biz/.well-known/api-catalog` |
 | OpenAPI service description | `https://api.aivis.biz/api/v1/openapi.json` |
 | JWKS | `https://api.aivis.biz/.well-known/jwks.json` |
+
+### DNS-Based Service Discovery (DNS-AID)
+
+Agents can discover the AiVIS API via DNS SVCB records (RFC 9460):
+
+```bash
+# Query for service index
+dig _index._agents.aivis.biz SVCB +short
+# Returns: 1 api.aivis.biz alpn=h2,h3 endpoint=api.aivis.biz:443
+
+# Query for agent-to-agent communication
+dig _a2a._agents.aivis.biz SVCB +short
+```
+
+See [DNS-AID Setup Guide](https://github.com/intruvurt/aivis/blob/main/docs/DNS-AID-SETUP.md) for configuring these records at your DNS provider.
 
 ## Register a client
 

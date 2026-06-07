@@ -5,7 +5,7 @@
  * Handles retries, dead-letter, and telemetry integration.
  */
 
-import Bull from 'bull';
+import { Queue, Worker } from 'bullmq';
 import { getRedis } from '../infra/redis.js';
 import { perplexityProbeService } from '../telemetry/perplexityProbeService.js';
 import {
@@ -20,8 +20,8 @@ if (!redis) {
 }
 
 const probeQueue = redis
-  ? new Bull<ProbeQueueJob>('probe-queue', {
-      redis: {
+  ? new Queue<ProbeQueueJob>('probe-queue', {
+      connection: {
         host: process.env.REDIS_HOST || 'localhost',
         port: Number(process.env.REDIS_PORT || 6379),
       },
@@ -108,6 +108,8 @@ async function sendToDeadLetter(jobData: ProbeQueueJob, reason: string) {
 /**
  * Start the probe queue worker
  */
+let probeWorker: Worker<ProbeQueueJob> | null = null;
+
 export function startProbeQueueWorker() {
   if (!probeQueue) {
     console.log('[ProbeQueueWorker] Disabled (Redis unavailable)');
@@ -117,17 +119,23 @@ export function startProbeQueueWorker() {
   if (workerRunning) return;
   workerRunning = true;
 
-  probeQueue.process(1, processProbeJob); // Concurrency=1 for serial execution
+  probeWorker = new Worker<ProbeQueueJob>('probe-queue', processProbeJob, {
+    connection: {
+      host: process.env.REDIS_HOST || 'localhost',
+      port: Number(process.env.REDIS_PORT || 6379),
+    },
+    concurrency: 1,
+  });
 
-  probeQueue.on('active', (job) => {
+  probeWorker.on('active', (job) => {
     console.log(`[ProbeQueueWorker] Job ${job.id} started`);
   });
 
-  probeQueue.on('completed', (job, result) => {
+  probeWorker.on('completed', (job, result) => {
     console.log(`[ProbeQueueWorker] Job ${job.id} completed`);
   });
 
-  probeQueue.on('failed', (job, err) => {
+  probeWorker.on('failed', (job, err) => {
     console.error(`[ProbeQueueWorker] Job ${job.id} failed:`, String(err));
   });
 
@@ -138,8 +146,9 @@ export function startProbeQueueWorker() {
  * Stop the probe queue worker
  */
 export function stopProbeQueueWorker() {
-  if (!probeQueue) return;
-  probeQueue.close();
+  if (!probeWorker || !probeQueue) return;
+  void probeWorker.close();
+  void probeQueue.close();
   workerRunning = false;
   console.log('[ProbeQueueWorker] Stopped');
 }

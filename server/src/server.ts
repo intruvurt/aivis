@@ -960,6 +960,7 @@ function getOAuthIssuer(): string {
 
 function buildOAuthAuthorizationServerMetadata() {
   const issuer = getOAuthIssuer();
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
   return {
     issuer,
     authorization_endpoint: `${issuer}/api/oauth/authorize`,
@@ -979,17 +980,22 @@ function buildOAuthAuthorizationServerMetadata() {
       credential_types_supported: ["client_secret"],
       revocation_uri: `${issuer}/api/oauth/revoke`,
     },
+    // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
+    dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
   };
 }
 
 function buildOAuthProtectedResourceMetadata() {
   const issuer = getOAuthIssuer();
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
   return {
     // RFC 9728 protected resource identifier
     resource: `${issuer}/api`,
     // RFC 9728: list OAuth/OIDC authorization server issuers trusted for this resource
     authorization_servers: [issuer],
     scopes_supported: ["read:audits", "read:analytics", "write:audits"],
+    // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
+    dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
   };
 }
 
@@ -4105,6 +4111,58 @@ app.get("/.well-known/openid-configuration", (_req, res) => {
 app.get("/.well-known/oauth-protected-resource", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   return res.json(buildOAuthProtectedResourceMetadata());
+});
+
+// DNS for AI Discovery (DNS-AID) metadata (RFC 9460 SVCB/HTTPS service discovery)
+// Enables agents to discover this service via DNS-AID SVCB/HTTPS records.
+// Requires corresponding SVCB records:
+//   _index._agents.aivis.biz 3600 IN SVCB 1 api.aivis.biz (alpn=h2,h3 endpoint=api.aivis.biz:443)
+//   _a2a._agents.aivis.biz 3600 IN SVCB 1 api.aivis.biz (alpn=h2,h3 endpoint=api.aivis.biz:443)
+app.get("/.well-known/dns-aid", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
+  const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
+
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    // DNS-AID service discovery document
+    service_name: "aivis-cite-ledger",
+    version: "1.0",
+    description: "AiVIS Cite Ledger - AI Visibility and Citation Discovery Service",
+    service_uri: apiBase,
+    dns_names: [
+      {
+        name: "_index._agents.aivis.biz",
+        priority: 1,
+        weight: 100,
+        svcb_params: {
+          alpn: ["h2", "h3"],
+          endpoint: "api.aivis.biz:443",
+          ech: null,
+        },
+      },
+      {
+        name: "_a2a._agents.aivis.biz",
+        priority: 1,
+        weight: 100,
+        svcb_params: {
+          alpn: ["h2", "h3"],
+          endpoint: "api.aivis.biz:443",
+          ech: null,
+        },
+      },
+    ],
+    capabilities: {
+      protocols: ["oauth2", "oauth2_client_credentials", "bearer_token"],
+      transports: ["https"],
+      dnssec_signed: false, // DNSSEC must be configured at DNS provider
+    },
+    oauth_resource: `${apiBase}/api`,
+    authorization_server: `${frontend}/.well-known/oauth-authorization-server`,
+    documentation_uri: `${frontend}/auth.md`,
+    support_uri: "mailto:support@aivis.biz",
+  });
 });
 
 // JWKS endpoint for auth metadata discovery.

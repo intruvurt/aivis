@@ -230,7 +230,7 @@ const standards = [
   },
   {
     name: 'MCP (Anthropic)',
-    note: 'Protocol that lets AI tools use AiVIS as a resource',
+    note: 'Protocol that lets AI tools use AiVIS.biz as a resource',
     url: 'https://modelcontextprotocol.io',
   },
 ];
@@ -440,7 +440,7 @@ export default function AcknowledgementsPage() {
               The evidence framework that powers every AiVIS Cite Ledger audit , BRAG , originally
               developed as a belligerent anti-guessing RAG gate , is open source and available for
               adaptation. {extLink('https://github.com/dobleduche/brag', 'Explore BRAG on GitHub')}{' '}
-              to understand the evidence-trailing methodology or customise it for your own audit use
+              to understand the evidence-trailing methodology or customize it for your own app use
               case.
             </p>
             <p className="mt-3">

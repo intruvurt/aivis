@@ -136,7 +136,11 @@ export function startProbeQueueWorker() {
   });
 
   probeWorker.on('failed', (job, err) => {
-    console.error(`[ProbeQueueWorker] Job ${job.id} failed:`, String(err));
+    if (job) {
+      console.error(`[ProbeQueueWorker] Job ${job.id} failed:`, String(err));
+    } else {
+      console.error(`[ProbeQueueWorker] Worker failed:`, String(err));
+    }
   });
 
   console.log('[ProbeQueueWorker] Started (concurrency=1)');
@@ -162,16 +166,16 @@ export async function enqueuePresenceProbe(
 ): Promise<any | null> {
   if (!probeQueue) return null;
 
-  const jobData = {
+  const jobData: ProbeQueueJob = {
     id: `probe-${Date.now()}`,
-    type: 'presence',
+    type: 'presence' as const,
     input,
     scanId,
     retries: 0,
     maxRetries: 3,
   };
 
-  return probeQueue.add('probe', jobData, {
+  return probeQueue.add('probe', jobData as any, {
     attempts: 3,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: true,
@@ -187,16 +191,16 @@ export async function enqueuePersistenceProbe(
 ): Promise<any | null> {
   if (!probeQueue) return null;
 
-  const jobData = {
+  const jobData: ProbeQueueJob = {
     id: `probe-${Date.now()}`,
-    type: 'persistence',
+    type: 'persistence' as const,
     input,
     scanId,
     retries: 0,
     maxRetries: 3,
   };
 
-  return probeQueue.add('probe', jobData, {
+  return probeQueue.add('probe', jobData as any, {
     attempts: 3,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: true,

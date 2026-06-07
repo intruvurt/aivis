@@ -138,7 +138,7 @@ export async function triggerLiveCitationMeasurement(args: {
     // OpenRouter is the fallback. Proceed if ANY provider is configured.
     const openRouterKey = process.env.OPENROUTER_API_KEY || '';
     const hasAnyProvider =
-      openRouterKey || process.env.OPENAI_API_KEY || process.env.CLAUDE_API_KEY ||
+      openRouterKey || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY ||
       process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY;
     if (!hasAnyProvider || !args.userId || !args.url) return;
     if (await hasRecentCitationTest(args.userId, args.url)) return;

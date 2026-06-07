@@ -10,7 +10,7 @@
  * never inserted , so the graph can never contain unprovenanced data.
  *
  * High-class tiers (signal/agency/scorefix) run extraction on the real
- * first-party Anthropic API (CLAUDE_API_KEY) when available; all other tiers
+ * first-party Anthropic API (ANTHROPIC_API_KEY) when available; all other tiers
  * use the OpenRouter chain. Embeddings + Leiden community detection are layered
  * in subsequent increments.
  */

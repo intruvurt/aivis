@@ -21,7 +21,7 @@
  *   LANGCHAIN_API_KEY   — LangSmith API key (starts with ls__)
  *   LANGCHAIN_PROJECT   — project name (default: aivis)
  *   OPENAI_API_KEY      — used for AI insight on signal/agency tiers
- *   CLAUDE_API_KEY      — preferred over OpenAI when both present
+ *   ANTHROPIC_API_KEY      — preferred over OpenAI when both present
  */
 
 import { StateGraph, END, Annotation } from '@langchain/langgraph';
@@ -35,22 +35,22 @@ import { isHighClassTier } from './aiProviders.js';
 
 const AuditState = Annotation.Root({
   // Inputs
-  url:         Annotation<string>(),
-  auditRunId:  Annotation<string>(),
-  tier:        Annotation<string>(),
-  userId:      Annotation<string>(),
+  url: Annotation<string>(),
+  auditRunId: Annotation<string>(),
+  tier: Annotation<string>(),
+  userId: Annotation<string>(),
   workspaceId: Annotation<string | null>(),
 
   // Stage completion flags + timing
-  stageDone:    Annotation<Record<string, boolean>>({ default: () => ({}), reducer: (p, n) => ({ ...p, ...n }) }),
+  stageDone: Annotation<Record<string, boolean>>({ default: () => ({}), reducer: (p, n) => ({ ...p, ...n }) }),
   stageTimings: Annotation<Record<string, number>>({ default: () => ({}), reducer: (p, n) => ({ ...p, ...n }) }),
 
   // Scored outputs (filled by the existing pipeline via DB)
-  visibilityScore:  Annotation<number | null>({ default: () => null, reducer: (_p, n) => n }),
-  grade:            Annotation<string | null>({ default: () => null, reducer: (_p, n) => n }),
-  dimensionScores:  Annotation<Record<string, number>>({ default: () => ({}), reducer: (_p, n) => n }),
-  graphNodes:       Annotation<number>({ default: () => 0, reducer: (_p, n) => n }),
-  graphEdges:       Annotation<number>({ default: () => 0, reducer: (_p, n) => n }),
+  visibilityScore: Annotation<number | null>({ default: () => null, reducer: (_p, n) => n }),
+  grade: Annotation<string | null>({ default: () => null, reducer: (_p, n) => n }),
+  dimensionScores: Annotation<Record<string, number>>({ default: () => ({}), reducer: (_p, n) => n }),
+  graphNodes: Annotation<number>({ default: () => 0, reducer: (_p, n) => n }),
+  graphEdges: Annotation<number>({ default: () => 0, reducer: (_p, n) => n }),
 
   // AI-generated insight (signal/agency tiers)
   aiInsight: Annotation<string>({ default: () => '', reducer: (_p, n) => n }),
@@ -281,8 +281,8 @@ async function generateAIInsight(
     const weakest = Object.entries(dims).sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'unknown';
     const prompt = `CITE LEDGER audit for ${url}: score ${score}/100, grade ${grade}. Weakest dimension: ${weakest}. One sentence (≤20 words), primary citation risk, no filler.`;
 
-    const model = process.env.CLAUDE_API_KEY
-      ? new ChatAnthropic({ apiKey: process.env.CLAUDE_API_KEY, model: 'claude-haiku-4-5-20251014', maxTokens: 80 })
+    const model = process.env.ANTHROPIC_API_KEY
+      ? new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-haiku-4-5-20251014', maxTokens: 80 })
       : new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini', maxTokens: 80 });
 
     const resp = await model.invoke([{ role: 'user', content: prompt }]);
@@ -296,20 +296,20 @@ async function generateAIInsight(
 
 function buildAuditGraph() {
   return new StateGraph(AuditState)
-    .addNode('init',          initNode)
-    .addNode('crawl_trace',   crawlTraceNode)
+    .addNode('init', initNode)
+    .addNode('crawl_trace', crawlTraceNode)
     .addNode('extract_trace', extractTraceNode)
-    .addNode('evidence_trace',evidenceTraceNode)
-    .addNode('score',         scoreNode)
-    .addNode('graphrag_trace',graphRagTraceNode)
+    .addNode('evidence_trace', evidenceTraceNode)
+    .addNode('score', scoreNode)
+    .addNode('graphrag_trace', graphRagTraceNode)
     .addNode('persist_trace', persistTraceNode)
-    .addEdge('__start__',     'init')
-    .addEdge('init',          'crawl_trace')
-    .addEdge('crawl_trace',   'extract_trace')
+    .addEdge('__start__', 'init')
+    .addEdge('init', 'crawl_trace')
+    .addEdge('crawl_trace', 'extract_trace')
     .addEdge('extract_trace', 'evidence_trace')
-    .addEdge('evidence_trace','score')
-    .addEdge('score',         'graphrag_trace')
-    .addEdge('graphrag_trace','persist_trace')
+    .addEdge('evidence_trace', 'score')
+    .addEdge('score', 'graphrag_trace')
+    .addEdge('graphrag_trace', 'persist_trace')
     .addEdge('persist_trace', END)
     .compile();
 }

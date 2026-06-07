@@ -32,15 +32,15 @@ AiVIS measures all three, ties each gap to evidence, and links each gap to a fix
 
 Every audit scores the same seven dimensions. None are skipped. Schema carries the most weight; the supporting signals carry the least.
 
-| Dimension | What it checks |
-|---|---|
+| Dimension                    | What it checks                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------- |
 | **Schema & Structured Data** | JSON-LD coverage, entity identity (Organization, sameAs), FAQ and product markup |
-| **Content Depth** | Enough real, answer-shaped text to be worth quoting |
-| **Technical Trust** | Crawl access, HTTPS, canonical correctness, render stability |
-| **Meta Tags & Open Graph** | Title, description, and OG signals that tell AI who published the page |
-| **AI Readability** | Machine-legible structure, llms.txt, clean extraction surface |
-| **Heading Structure** | One H1, a logical outline AI can map to questions |
-| **Security & Trust** | Headers, TLS, and the credibility signals citation engines weigh |
+| **Content Depth**            | Enough real, answer-shaped text to be worth quoting                              |
+| **Technical Trust**          | Crawl access, HTTPS, canonical correctness, render stability                     |
+| **Meta Tags & Open Graph**   | Title, description, and OG signals that tell AI who published the page           |
+| **AI Readability**           | Machine-legible structure, llms.txt, clean extraction surface                    |
+| **Heading Structure**        | One H1, a logical outline AI can map to questions                                |
+| **Security & Trust**         | Headers, TLS, and the credibility signals citation engines weigh                 |
 
 Three of the seven — Technical Trust, Meta & Open Graph, and Heading Structure — are classic technical and on-page SEO. **AiVIS analyzes traditional SEO by default.** Citation readiness contains SEO, then adds the AI-specific layer on top.
 
@@ -52,12 +52,12 @@ Three of the seven — Technical Trust, Meta & Open Graph, and Heading Structure
 
 Beyond readiness, AiVIS tests whether the real engines actually cite you. It queries the **actual first-party APIs** when keys are present:
 
-| Engine | Tested via |
-|---|---|
-| ChatGPT | OpenAI API (`OPENAI_API_KEY`) |
-| Claude | Anthropic API (`CLAUDE_API_KEY`) |
-| Google AI | Gemini API (`GEMINI_API_KEY`) |
-| Perplexity | OpenRouter proxy |
+| Engine     | Tested via                          |
+| ---------- | ----------------------------------- |
+| ChatGPT    | OpenAI API (`OPENAI_API_KEY`)       |
+| Claude     | Anthropic API (`ANTHROPIC_API_KEY`) |
+| Google AI  | Gemini API (`GEMINI_API_KEY`)       |
+| Perplexity | OpenRouter proxy                    |
 
 Each call falls back to an OpenRouter proxy if the key is missing. Results are honestly labeled: **`measured`** when they come from a real citation test, **`estimated`** when they're an evidence-derived readiness projection. The two are never conflated — a number on the screen always tells you which it is.
 
@@ -67,7 +67,7 @@ Each call falls back to an OpenRouter proxy if the key is missing. Results are h
 
 The **Cite Ledger** is the permanent record. Every citation observation is written to an append-only table and hash-locked after commit, rooted to a `scan_id`. Scores and recommendations are derived **only** from committed ledger rows — no score exists without evidence, no fix exists without a traceable gap. This is the integrity guarantee: you can replay any audit and get the same answer.
 
-**BRAG** is the gate that keeps it honest — *Based, Retrieval, Auditable, Grading*. Every finding is **Based** on real crawl evidence, scoped to citation **Retrieval**, **Auditable** to a specific page element, and **Graded** A–F by citation impact. Uncited claims are downgraded, not dressed up as facts.
+**BRAG** is the gate that keeps it honest — _Based, Retrieval, Auditable, Grading_. Every finding is **Based** on real crawl evidence, scoped to citation **Retrieval**, **Auditable** to a specific page element, and **Graded** A–F by citation impact. Uncited claims are downgraded, not dressed up as facts.
 
 ---
 
@@ -95,14 +95,14 @@ Public, deterministic, no AI cost:
 
 ## Plans
 
-| Plan | Price | Audits / month | For |
-|---|---|---|---|
-| **Observer** | Free | 3 | See your score and all seven grades, no card |
-| **Starter** | $15/mo | 30 | The evidence behind the score + fixes |
-| **Alignment** | $49/mo | 100 | Competitor tracking + drift over time |
-| **Signal** | $149/mo | 400 | Triple-Check (3 models) + API + automation |
-| **Agency** | $999/mo | 1,500 | Multi-client portfolio, white-label, team seats |
-| **Score Fix** | $299 one-time | 250 credits | Evidence-linked GitHub PR remediation |
+| Plan          | Price         | Audits / month | For                                             |
+| ------------- | ------------- | -------------- | ----------------------------------------------- |
+| **Observer**  | Free          | 3              | See your score and all seven grades, no card    |
+| **Starter**   | $15/mo        | 30             | The evidence behind the score + fixes           |
+| **Alignment** | $49/mo        | 100            | Competitor tracking + drift over time           |
+| **Signal**    | $149/mo       | 400            | Triple-Check (3 models) + API + automation      |
+| **Agency**    | $999/mo       | 1,500          | Multi-client portfolio, white-label, team seats |
+| **Score Fix** | $299 one-time | 250 credits    | Evidence-linked GitHub PR remediation           |
 
 Plan limits are defined once, canonically, in `shared/types.ts`. No page, route, or component defines its own. This is enforced so the number you see is always the number you get.
 
@@ -140,18 +140,18 @@ No stage can be reordered, skipped, or overridden by client input. Failures degr
 
 ## Stack
 
-| Layer | Tech |
-|---|---|
-| Client | Vite + React 19 + Tailwind (`client/`) |
-| Server | Express 5 + TypeScript (`server/`) |
-| Shared contracts | `shared/types.ts` — canonical tiers, pricing, types |
-| Database | Postgres (Supabase, service-role server-side) |
-| Queues | BullMQ over Redis |
-| Scraping | Puppeteer |
-| AI engines | OpenAI, Anthropic, Gemini (first-party), OpenRouter (fallback) |
-| Payments | Stripe (webhook-authoritative) |
-| Deploy | Railway (Docker) |
-| Reranker | Optional cross-encoder sidecar (`python/reranker/`), surfacing only |
+| Layer            | Tech                                                                |
+| ---------------- | ------------------------------------------------------------------- |
+| Client           | Vite + React 19 + Tailwind (`client/`)                              |
+| Server           | Express 5 + TypeScript (`server/`)                                  |
+| Shared contracts | `shared/types.ts` — canonical tiers, pricing, types                 |
+| Database         | Postgres (Supabase, service-role server-side)                       |
+| Queues           | BullMQ over Redis                                                   |
+| Scraping         | Puppeteer                                                           |
+| AI engines       | OpenAI, Anthropic, Gemini (first-party), OpenRouter (fallback)      |
+| Payments         | Stripe (webhook-authoritative)                                      |
+| Deploy           | Railway (Docker)                                                    |
+| Reranker         | Optional cross-encoder sidecar (`python/reranker/`), surfacing only |
 
 ---
 
@@ -186,7 +186,7 @@ npm.cmd --prefix server run dev
 
 Required env: `DATABASE_URL` (or `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`), `JWT_SECRET`, `FRONTEND_URL`, and `STRIPE_SECRET_KEY` + `STRIPE_PRICE_*` for billing.
 
-Per-engine citation testing uses first-party keys when set — `OPENAI_API_KEY`, `CLAUDE_API_KEY`, `GEMINI_API_KEY` — and `OPENROUTER_API_KEY` as the fallback. Live auto-probing during audits is off by default; enable with `AUDIT_AUTO_CITATION_TEST=true` (cost-gated to paid tiers, bounded query count, deduped).
+Per-engine citation testing uses first-party keys when set — `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` — and `OPENROUTER_API_KEY` as the fallback. Live auto-probing during audits is off by default; enable with `AUDIT_AUTO_CITATION_TEST=true` (cost-gated to paid tiers, bounded query count, deduped).
 
 ---
 
@@ -208,7 +208,7 @@ No. A blocked critical crawler (GPTBot, ClaudeBot, etc.) is a hard finding — i
 Yes, when keys are configured. Citation tests hit OpenAI, Anthropic, and Gemini directly (Perplexity via proxy), and results are labeled `measured`. Without a live test, per-engine numbers are labeled `estimated` — an evidence-derived readiness projection, never presented as a measurement.
 
 **What is "score decay"?**
-Your readiness score holds steady on an unchanged page — it's deterministic. What decays is your *citation rate*: how often AI answers actually quote you. That's competitive, and it slips as rivals improve. A steady score with a falling citation rate is the classic decay signature, which is why monitoring beats a one-time audit.
+Your readiness score holds steady on an unchanged page — it's deterministic. What decays is your _citation rate_: how often AI answers actually quote you. That's competitive, and it slips as rivals improve. A steady score with a falling citation rate is the classic decay signature, which is why monitoring beats a one-time audit.
 
 ---
 

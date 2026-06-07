@@ -59,7 +59,7 @@ export function ComprehensiveScoreDisplay({
               letterSpacing: '0.05em',
             }}
           >
-            Citation Probability
+            Answer Inclusion Probability
           </p>
           <h2
             style={{
@@ -129,7 +129,7 @@ export function ComprehensiveScoreDisplay({
               color: COLORS.text.secondary,
             }}
           >
-            Technical SEO (Mandatory SOP)
+            Technical SEO (Mandatory Standards)
           </p>
           <span
             style={{
@@ -172,7 +172,7 @@ export function ComprehensiveScoreDisplay({
               marginBottom: SPACING.md,
             }}
           >
-            Impact Summary
+            Visibility Impact Summary
           </p>
           <div
             style={{
@@ -183,7 +183,7 @@ export function ComprehensiveScoreDisplay({
           >
             <div>
               <p style={{ color: COLORS.text.muted, fontSize: TYPOGRAPHY.bodyXs.size }}>
-                Best case (perfect SEO + citations)
+                Best Outcome (perfect SEO + citation readiness)
               </p>
               <p
                 style={{
@@ -482,7 +482,7 @@ export function BlockerCard({
               marginTop: SPACING.xs,
             }}
           >
-            Average impact: +{registryInfo.averageImpact} pts
+            Average Impact: +{registryInfo.averageImpact} pts
           </p>
         </div>
       )}

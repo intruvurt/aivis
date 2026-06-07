@@ -11,7 +11,7 @@ interface PageQASectionProps {
 /** Reusable collapsible Q&A accordion for all tool/feature pages.
  *  Renders visible FAQ content that AI answer engines can extract and cite.
  *  Wire `items` to `buildFaqSchema` in `usePageMeta` for JSON-LD injection. */
-export default function PageQASection({ items, heading = "Frequently asked questions", className = "" }: PageQASectionProps) {
+export default function PageQASection({ items, heading = "Frequently Asked Questions", className = "" }: PageQASectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
@@ -21,7 +21,7 @@ export default function PageQASection({ items, heading = "Frequently asked quest
     >
       <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{heading}</h2>
       <p className="mt-1 text-sm text-slate-400">
-        Factual answers to common questions about this feature , structured for AI extraction.
+        Factual answers to common questions about this feature.
       </p>
       <div className="mt-5 space-y-2">
         {items.map((item, idx) => {

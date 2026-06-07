@@ -252,7 +252,7 @@ function getOpenAIApiKey(): string | null {
 }
 
 function getAnthropicApiKey(): string | null {
-  return process.env.CLAUDE_API_KEY || process.env.ANTHROPIC_API_KEY || null;
+  return process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY || null;
 }
 
 const DIRECT_API_TIMEOUT_MS = 30_000;
@@ -631,10 +631,10 @@ async function callOpenAIDirect(query: string): Promise<GeminiDirectResult> {
   }
 }
 
-/** Real first-party Anthropic call (Claude engine) when CLAUDE_API_KEY is set. */
+/** Real first-party Anthropic call (Claude engine) when ANTHROPIC_API_KEY is set. */
 async function callAnthropicDirect(query: string): Promise<GeminiDirectResult> {
   const apiKey = getAnthropicApiKey();
-  if (!apiKey) throw new Error('CLAUDE_API_KEY not configured');
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
   const model = process.env.ANTHROPIC_CITATION_MODEL || 'claude-3-5-haiku-latest';
   const prompt = buildCitationPrompt(query, 'claude');
   const controller = new AbortController();
@@ -809,14 +809,14 @@ async function testSinglePlatform(
   // when available (most authentic citation signal). Falls back to the OpenRouter
   // proxy candidates below if the key is missing or the direct call fails.
   //   chatgpt   → OpenAI (OPENAI_API_KEY)
-  //   claude    → Anthropic (CLAUDE_API_KEY)
+  //   claude    → Anthropic (ANTHROPIC_API_KEY)
   //   google_ai → Gemini (GEMINI_API_KEY)
   //   perplexity→ no first-party key configured → OpenRouter proxy
   const directCaller: (() => Promise<GeminiDirectResult>) | null =
     platform === 'google_ai' && getGeminiApiKey() ? () => callGeminiDirect(query)
-    : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIDirect(query)
-    : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query)
-    : null;
+      : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIDirect(query)
+        : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query)
+          : null;
   if (directCaller) {
     try {
       const direct = await directCaller();

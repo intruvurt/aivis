@@ -515,15 +515,15 @@ export const openrouterPrompt = async (
       modelLower.startsWith('anthropic/') || modelLower.startsWith('google/');
     const systemMessage = supportsExplicitCacheBreakpoint
       ? {
-          role: 'system',
-          content: [
-            {
-              type: 'text',
-              text: systemContent,
-              cache_control: { type: 'ephemeral' },
-            },
-          ],
-        }
+        role: 'system',
+        content: [
+          {
+            type: 'text',
+            text: systemContent,
+            cache_control: { type: 'ephemeral' },
+          },
+        ],
+      }
       : { role: 'system', content: systemContent };
 
     const requestBody: Record<string, unknown> = {
@@ -906,14 +906,14 @@ export const deepseekPrompt = async (
 };
 
 // ── Native Anthropic Messages API (real Anthropic, NOT OpenRouter) ──
-// Gated to high-class tiers (signal / agency / scorefix) via CLAUDE_API_KEY.
+// Gated to high-class tiers (signal / agency / scorefix) via ANTHROPIC_API_KEY.
 // Bypasses OpenRouter entirely , direct, first-party, no routing/data-policy
 // timeouts. Use for the premium GraphRAG + summarization paths.
-const CLAUDE_API_KEY = process.env.CLAUDE_API_KEY || '';
+const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const ANTHROPIC_API_VERSION = process.env.ANTHROPIC_API_VERSION || '2023-06-01';
 
 export function hasNativeAnthropic(): boolean {
-  return CLAUDE_API_KEY.trim().length > 0;
+  return ANTHROPIC_API_KEY.trim().length > 0;
 }
 
 /** Map an OpenRouter slug to a native Anthropic model id. */
@@ -933,8 +933,8 @@ export const anthropicNativePrompt = async (
   timeoutMs?: number,
   abortSignal?: AbortSignal,
 ): Promise<string> => {
-  if (!CLAUDE_API_KEY) {
-    throw new Error('Native Anthropic API key (CLAUDE_API_KEY) not configured');
+  if (!ANTHROPIC_API_KEY) {
+    throw new Error('Native Anthropic API key (ANTHROPIC_API_KEY) not configured');
   }
   const effectiveTimeout = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
   try {
@@ -949,7 +949,7 @@ export const anthropicNativePrompt = async (
       },
       {
         headers: {
-          'x-api-key': CLAUDE_API_KEY,
+          'x-api-key': ANTHROPIC_API_KEY,
           'anthropic-version': ANTHROPIC_API_VERSION,
           'content-type': 'application/json',
         },
@@ -1002,7 +1002,7 @@ export const anthropicNativePrompt = async (
     if (!status && /canceled|abort|aborted/i.test(msg)) {
       throw new Error(`Anthropic request timed out after ${effectiveTimeout}ms`);
     }
-    if (status === 401) throw new Error('Anthropic authentication failed (401). Verify CLAUDE_API_KEY.');
+    if (status === 401) throw new Error('Anthropic authentication failed (401). Verify ANTHROPIC_API_KEY.');
     if (status === 429) throw new Error('Anthropic rate limit exceeded (429).');
     throw new Error(msg);
   }

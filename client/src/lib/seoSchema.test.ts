@@ -31,8 +31,8 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
 
     expect(sameAs).toContain('https://twitter.com/aivis_biz');
     expect(sameAs).toContain('https://linkedin.com/in/web4aidev');
-    expect(sameAs).toContain('https://www.reddit.com/user/renomase');
-    expect(sameAs).toContain('https://github.com/intruvurt');
+    expect(sameAs).toContain('https://www.reddit.com/user/intruvurt');
+    expect(sameAs).toContain('https://github.com/dobleduche');
   });
 
   it('should have proper founder ID anchoring', () => {

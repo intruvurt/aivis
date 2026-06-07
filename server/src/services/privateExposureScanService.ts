@@ -76,7 +76,7 @@ const CREDENTIAL_PATTERNS: Array<{ name: string; regex: RegExp; severity: Privat
   { name: 'stripe_live', regex: /\bsk_live_[A-Za-z0-9]{8,}\b/g, severity: 'critical' },
   { name: 'stripe_test', regex: /\bsk_test_[A-Za-z0-9]{8,}\b/g, severity: 'high' },
   { name: 'publishable_live', regex: /\bpk_live_[A-Za-z0-9]{8,}\b/g, severity: 'high' },
-  { name: 'google_api_key', regex: /\bAIza[0-9A-Za-z\-_]{16,}\b/g, severity: 'high' },
+  { name: 'gemini_api_key', regex: /\bAIza[0-9A-Za-z\-_]{16,}\b/g, severity: 'high' },
   { name: 'bearer_literal', regex: /Bearer\s+[A-Za-z0-9._~+/-]{24,}/gi, severity: 'high' },
   { name: 'aws_key', regex: /\bAKIA[0-9A-Z]{16}\b/g, severity: 'critical' },
 ];

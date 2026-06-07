@@ -29,11 +29,11 @@ import {
 export const HOMEPAGE_FAQ_ITEMS = [
     {
         q: 'What is AiVIS Cite Ledger?',
-        a: 'AiVIS Cite Ledger is a citation-readiness audit tool that models how answer engines are likely to retrieve and cite your pages using observable web evidence. It produces a 0-to-100 diagnostic score from crawlable content, structured data, and trust signals, then maps the highest-impact fixes. It does not use private ranking telemetry from AI platforms.',
+        a: 'AiVIS Cite Ledger is a citation readiness audit tool that models how answer engines are likely to retrieve and cite your pages using observable web evidence. It produces a 0-to-100 diagnostic score from crawlable content, structured data, and trust signals, then maps the highest impact fixes. It does not use private ranking telemetry from AI platforms.',
     },
     {
-        q: 'Does AiVIS directly query ChatGPT or Perplexity internal ranking systems?',
-        a: 'No. AiVIS does not access internal ranking systems, private citation logs, or proprietary platform telemetry from ChatGPT, Perplexity, Claude, Gemini, or Google AI Overviews. It computes diagnostics from observable retrieval behavior and verifiable on-page evidence.',
+        q: 'Does AiVIS.biz directly query ChatGPT or Perplexity internal ranking systems?',
+        a: 'No. AiVIS.biz does not access internal ranking systems, private citation logs, or proprietary platform telemetry from ChatGPT, Perplexity, Claude, Gemini, or Google AI Overviews. It computes diagnostics from observable retrieval behavior and verifiable on-page evidence.',
     },
     {
         q: 'What makes AiVIS Cite Ledger(AiVIS.biz) different from other AI visibility and AI citation interpretation verification tools?',

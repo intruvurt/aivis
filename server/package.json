@@ -35,7 +35,8 @@
     "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run",
     "db:migrate:canonical:policy": "tsx tools/validateCanonicalMigrationPolicy.ts",
     "smoke:analyze:e2e": "tsx tools/smokeAnalyzeCompilerE2E.ts",
-    "audit:routes:coverage": "tsx tools/generateRouteCoverageMatrix.ts"
+    "audit:routes:coverage": "tsx tools/generateRouteCoverageMatrix.ts",
+    "test:robustness": "vitest run src/tests/citationRobustness.ci.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.102.0",

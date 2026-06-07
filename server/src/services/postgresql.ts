@@ -4236,6 +4236,86 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 049 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 050: GraphRAG telemetry schema repair (resolve bootstrap collisions) ──
+        // The bootstrap schema creates entity_nodes / entity_edges for analyze_jobs (with entity_type / job_id).
+        // Patch 049 tries to create different tables for telemetry (with type / from_entity / to_entity),
+        // but they're skipped because tables already exist. This patch:
+        // 1. Adds missing telemetry columns to the existing entity_nodes
+        // 2. Renames the old analyze_jobs entity_edges to entity_edges_analyze_jobs so patch 049's
+        //    new entity_edges can be created
+        // 3. Creates telemetry_events if it doesn't exist
+        try {
+          const inc050: string[] = [
+            // Add missing telemetry columns to existing entity_nodes (bootstrap schema)
+            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS type TEXT DEFAULT 'concept'`,
+            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS canonical_url TEXT`,
+            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS presence_score DOUBLE PRECISION DEFAULT 0`,
+            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS persistence_score DOUBLE PRECISION DEFAULT 1.0`,
+            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS mentions INTEGER DEFAULT 0`,
+            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NOW()`,
+            // Create indexes for the new columns (helps GraphRAG queries)
+            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_type ON entity_nodes(type)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_presence_score ON entity_nodes(presence_score DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_persistence_score ON entity_nodes(persistence_score DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_last_seen ON entity_nodes(last_seen DESC)`,
+            // Rename old entity_edges (bootstrap, keyed to analyze_jobs) to free the name for new telemetry edges
+            `ALTER TABLE IF EXISTS entity_edges RENAME TO entity_edges_analyze_jobs`,
+            // Create the new entity_edges for GraphRAG telemetry
+            `CREATE TABLE IF NOT EXISTS entity_edges (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               from_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
+               to_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
+               type TEXT NOT NULL CHECK (type IN ('mentions', 'co_occurs', 'competes')),
+               weight DOUBLE PRECISION DEFAULT 1.0,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE(from_entity, to_entity, type)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
+            // Create telemetry_events if it doesn't exist (patch 049 CREATE TABLE IF NOT EXISTS would be skipped)
+            `CREATE TABLE IF NOT EXISTS telemetry_events (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               type TEXT NOT NULL CHECK (type IN ('presence_probe', 'persistence_probe', 'graph_update', 'remediation')),
+               url TEXT NOT NULL,
+               telemetry_id TEXT UNIQUE NOT NULL,
+               entity_id TEXT,
+               data JSONB DEFAULT '{}',
+               brag JSONB,
+               score DOUBLE PRECISION,
+               timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_telemetry_id ON telemetry_events(telemetry_id)`,
+          ];
+
+          await ensurePatchVersionTable(client);
+          const inc050Hash = computePatchHash(inc050);
+          const inc050Applied = await isPatchVersionApplied(client, inc050Hash);
+
+          if (inc050Applied) {
+            console.log(`[DB] Incremental patch 050 skipped, already applied`);
+          } else {
+            let ok050 = 0;
+            let fail050 = 0;
+            for (const stmt of inc050) {
+              try {
+                await client.query(stmt);
+                ok050++;
+              } catch (stmtErr: any) {
+                fail050++;
+                console.warn(`[DB] Inc050 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc050Hash);
+            console.log(`[DB] Incremental patch 050 complete: ${ok050} applied, ${fail050} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 050 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

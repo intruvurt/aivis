@@ -29,7 +29,7 @@
 
 ---
 
-### ✅ Phase 2: Homepage Content Design (COMPLETE)
+### ✅ Phase 2a: Homepage Content Design (COMPLETE)
 
 **Output:** Comprehensive before/after guide for 7 major sections
 
@@ -50,6 +50,64 @@
 **File Location:** `memory/PHASE_2_HOMEPAGE_CONTENT_REWRITES.md`
 
 **Commit:** `6f943975` — Create Phase 2 homepage content rewrite guide
+
+---
+
+### ✅ Phase 2b: Homepage Code Implementation (COMPLETE)
+
+**Landing.tsx Implementation:**
+- ✅ DIMS array (lines 39–96): Updated 7 dimension descriptions with bold opening claims
+- ✅ BRAG array (lines 98–119): Updated 4 component descriptions
+- ✅ FAQS array (lines 154–175): Updated 6 Q&A pairs with bold claims; replaced 5th question
+- ✅ PRICING_CARDS array (lines 177–273): Updated 5 tier descriptions
+- ✅ TypeScript type-check passed (apostrophe escaping fixed)
+
+**Deployed:** Landing.tsx v2.0 live (commit a0567d92)
+
+**File Location:** `client/src/pages/Landing.tsx`
+
+**Commit:** `a0567d92` — Update Landing.tsx with inverted pyramid content
+
+---
+
+### ⏳ Phase 2c: Citation Accuracy Testing (PENDING)
+
+**Testing Protocol Created:** `memory/PHASE_2_TESTING_PROTOCOL.md`
+
+**Test Cases (8 queries):**
+1. T1: "What is the CITE LEDGER Score?" → bold claim (32 words)
+2. T2: "How is AiVIS different from SEO tools?" → bold claim (30 words)
+3. T3: "What are the 7 dimensions?" → bold claim (40 words)
+4. T4: "What is BRAG?" → bold claim (38 words)
+5. T5: "How does AiVIS run an audit?" → bold claim + steps
+6. T6: "What pricing tier should I choose?" → bold claim per tier
+7. T7: "What is BRAG-based grading?" → bold claim (32 words)
+8. T8: "Why rank high but get no AI citations?" → new FAQ (30 words)
+
+**Measurement Methodology:**
+- **Baseline** (pre-rewrite): Query homepage with old content
+- **Deploy** (verification): Ensure Landing.tsx changes live
+- **Post-rewrite** (post-deployment): Query homepage with new content
+- **Metrics:**
+  - Citation Match Rate (% of models citing exact bold claim)
+  - Verbatim Rate (% quoting bold claim word-for-word)
+  - Model Agreement (% across ChatGPT, Claude, Perplexity)
+  - Section Precision (H2 section vs. generic page)
+
+**Success Criteria:**
+- ✅ PASS: Citation Match +≥20pts, Verbatim +≥15pts, Model Agreement +2 consistent
+- ⚠️  WARN: Improvement <10pts or mixed results
+- ❌ FAIL: Any metric regresses >5pts
+
+**Expected Improvement:**
+- Citation Match Rate: +30–70% (if bold claims are highly retrievable)
+- Verbatim Rate: +20–60%
+- Model Agreement: +40–90%
+- Law 1/2 Detection: +15–40%
+
+**Commit:** `33f12498` — Create Phase 2 testing protocol for citation accuracy measurement
+
+**Status:** Ready to execute baseline measurements
 
 ---
 

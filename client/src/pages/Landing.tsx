@@ -42,7 +42,7 @@ const DIMS = [
     icon: '🗂️',
     wt: 'Primary weight',
     name: 'Schema & Structured Data',
-    desc: 'JSON-LD coverage, schema type accuracy, and entity linkage. The most commonly broken signal , and the one with the highest citation impact. Missing or malformed schema is reason number one AI skips your page.',
+    desc: 'Schema & Structured Data (JSON-LD) coverage, schema type accuracy, and entity linkage represent the single highest-impact signal for AI citation—because it tells models what your page is actually about. Missing or malformed schema is reason #1 why AI skips your page entirely.',
     bar: 100,
   },
   {
@@ -50,7 +50,7 @@ const DIMS = [
     icon: '📝',
     wt: 'Primary weight',
     name: 'Content Depth',
-    desc: 'Word count, topical coverage, answer density, and cite-worthiness signals. AI models synthesize from pages that genuinely answer questions , not pages that gesture at them in 200 words.',
+    desc: 'Content Depth measures word count, topical coverage, answer density, and cite-worthiness signals—because AI models synthesize answers from pages that genuinely answer questions, not pages that gesture at them in 200 words.',
     bar: 90,
   },
   {
@@ -58,7 +58,7 @@ const DIMS = [
     icon: '🔒',
     wt: 'High weight',
     name: 'Technical Trust',
-    desc: "HTTPS enforcement, crawlability, robots.txt integrity, and speed signals. If a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.",
+    desc: "Technical Trust includes HTTPS enforcement, crawlability, robots.txt integrity, speed signals, and sitemap quality—because if a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.",
     bar: 75,
   },
   {
@@ -66,7 +66,7 @@ const DIMS = [
     icon: '🏷️',
     wt: 'High weight',
     name: 'Meta Tags & Open Graph',
-    desc: 'Title accuracy, description quality, OG completeness, and canonical correctness. These signals shape how AI models identify and attribute a source before they ever read the body of your page.',
+    desc: 'Meta Tags & Open Graph metadata (title accuracy, description quality, canonical correctness, OG image) shape how AI models identify and attribute a source—before they ever read the body text.',
     bar: 75,
   },
   {
@@ -74,7 +74,7 @@ const DIMS = [
     icon: '🤖',
     wt: 'Core weight',
     name: 'AI Readability',
-    desc: "llms.txt presence, machine-readable formatting, semantic clarity, and extraction surface. The emerging standard for declaring how AI systems should access your content , most sites don't have it.",
+    desc: 'AI Readability measures llms.txt and ai.txt presence, machine-readable formatting, semantic clarity, and extraction surface—the emerging standard for explicitly declaring how AI systems should access your content.',
     bar: 60,
   },
   {
@@ -82,7 +82,7 @@ const DIMS = [
     icon: '📐',
     wt: 'Supporting weight',
     name: 'Heading Structure',
-    desc: 'H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity. AI models parse headings to map your content , broken hierarchy means broken retrieval, full stop.',
+    desc: 'Heading Structure scores H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity—because AI models parse headings to map your content. Broken hierarchy means broken retrieval, full stop.',
     bar: 50,
   },
   {
@@ -90,7 +90,7 @@ const DIMS = [
     icon: '🛡️',
     wt: 'Supporting weight',
     name: 'Security & Trust Signals',
-    desc: 'Security headers, DNSSEC, and entity verification signals. Citation engines weight source credibility , these are the background checks they run before deciding whether to cite you at all.',
+    desc: 'Security & Trust signals include security headers (HSTS, CSP), DNSSEC, entity verification, and brand identity signals—because citation engines weight source credibility before deciding whether to cite you at all.',
     bar: 50,
   },
 ];
@@ -99,22 +99,22 @@ const BRAG = [
   {
     char: 'B',
     word: 'Based',
-    desc: 'Every finding is based on real, crawl-observable evidence from your live page. Nothing is assumed. Nothing is synthesized from thin air.',
+    desc: 'Every finding is derived from real, crawl-observable evidence from your live page in this run. Nothing is assumed. Nothing is synthesized from training data. We extracted it, you can verify it.',
   },
   {
     char: 'R',
     word: 'Retrieval',
-    desc: 'The audit focuses entirely on citation retrieval , the specific chain of signals that determines whether an AI model includes your content in its generated answer.',
+    desc: 'The audit focuses entirely on citation retrieval—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." Specifically: will ChatGPT, Claude, Perplexity, or Google AI cite this page?',
   },
   {
     char: 'A',
     word: 'Auditable',
-    desc: 'Every finding links to a traceable evidence ID , a specific heading, schema block, meta tag, or content section you can open and verify yourself, right now.',
+    desc: 'Every finding includes a traceable evidence ID. Open it, and you see the exact schema block, heading, meta tag, or content section that triggered the finding. You can verify it yourself, right now. No waiting for support, no guessing.',
   },
   {
     char: 'G',
     word: 'Grading',
-    desc: "Findings are graded A–D by citation impact. If a dimension grades C or lower, it's suppressing your citation probability. Fix the D's first , they're the loudest silence.",
+    desc: "Findings are graded A–D by citation impact. A = doesn't block citation. D = actively suppresses it. Fix the D's first. They're the loudest silence.",
   },
 ];
 
@@ -154,23 +154,23 @@ const EVIDENCE = [
 const FAQS = [
   {
     q: 'What exactly is AiVIS Cite Ledger?',
-    a: 'AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system. It measures how AI models , ChatGPT, Perplexity, Claude, and Google AI , interpret, trust, and cite your web content. The result is a 0–100 CITE LEDGER score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes.',
+    a: 'AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system that measures how AI models (ChatGPT, Perplexity, Claude, Google AI) interpret, trust, and cite your web content. The result: a 0–100 CITE LEDGER Score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes. Every finding traces back to a real element on your page.',
   },
   {
     q: 'How is this different from Semrush, Ahrefs, or Clearscope?',
-    a: 'Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS Cite Ledger audits citation readiness , the specific signals that determine whether AI answer engines retrieve and cite your content. A page can rank #1 on Google and be completely invisible to AI answer synthesis.',
+    a: 'Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS audits citation readiness—the specific signals that determine whether AI answer engines retrieve and cite your content. The gap is real. A page can rank #1 on Google and be completely invisible to AI answer synthesis.',
   },
   {
     q: 'What is BRAG and how does it make findings trustworthy?',
-    a: 'BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page , a specific heading, schema block, meta tag, or content section , each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes.',
+    a: 'BRAG (Based-Retrieval-Auditable-Grading) ties every audit finding to a real, verifiable element on your page—a specific heading, schema block, meta tag, or content section—each carrying a unique evidence ID that you can open and audit immediately. You can open the element, verify the finding, and recheck it after a fix. No black boxes, no waiting.',
   },
   {
     q: 'Is the free tier genuinely useful, or just a teaser?',
-    a: 'The Observer (free) plan gives you a full composite CITE LEDGER score and all seven dimension letter grades , so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
+    a: 'The Observer (free) plan gives you a full composite CITE LEDGER Score and all seven dimension letter grades—so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
   },
   {
-    q: "My sitemap isn't showing correctly in GSC or Bing. Can AiVIS help?",
-    a: 'AiVIS audits the Technical Trust dimension, which includes crawlability, robots.txt integrity, and canonical accuracy , all of which affect sitemap indexing and explain discrepancies between GSC and Bing. The Robots Checker tool surfaces conflicts that block both traditional crawlers and AI agents.',
+    q: "My site ranks #1 for my target keyword. Why would I need citation readiness?",
+    a: "Traditional search ranking and AI citation readiness are different surfaces. Ranking #1 doesn't guarantee citation in AI answers because AI models use different signals: schema depth, content specificity, entity verification, temporal consistency, and trustworthiness markers. Citation readiness requires optimizing for how AI discovers and cites sources.",
   },
 ];
 
@@ -191,7 +191,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.observer.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: 'Full dimension scoring with no card required. The clearest free tier in AI citation tooling.',
+    desc: 'Get the full CITE LEDGER Score and all seven dimension grades with zero friction. No card, no signup wall. Perfect for understanding where you stand.',
     feats: [`${CANONICAL_PRICING.observer.limits.scans} audits per month`, 'All 7 dimension scores', 'Composite CITE LEDGER score', 'Public share links'],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
     cta: 'Start Free , No Card',
@@ -203,7 +203,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.starter.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: 'For founders and solo operators who need the evidence behind the score, not just the number.',
+    desc: 'For founders and solo operators who need the evidence behind the score. See the BRAG evidence IDs, understand exactly what changed, track improvements over time.',
     feats: [
       `${CANONICAL_PRICING.starter.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
@@ -220,7 +220,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.alignment.billing.monthly),
     period: '/mo',
     featured: true,
-    desc: "For teams that need to see what competitors are doing right , and what you're doing wrong.",
+    desc: "For teams that need to see what competitors are doing right—and what you're doing wrong. Multi-site audit, historical tracking, direct competitor comparison.",
     feats: [
       `${CANONICAL_PRICING.alignment.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
@@ -238,7 +238,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.signal.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: "Multi-model Triple-Check consensus. For agencies who can't afford single-model opinions.",
+    desc: "For agencies and teams that can't afford single-model opinions. Triple-Check consensus across ChatGPT, Claude, and Perplexity. Know which model will cite you.",
     feats: [
       `${CANONICAL_PRICING.signal.limits.scans} audits per month`,
       'Full Triple-Check (3 models)',
@@ -256,7 +256,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.scorefix.billing.monthly),
     period: ' one-time',
     featured: false,
-    desc: 'Full remediation. Evidence-backed fixes built and shipped to your GitHub repo.',
+    desc: "For when you're serious about fixing this. We audit your top URL deeply, identify root causes, and generate evidence-backed fixes as GitHub PRs. Implementation included.",
     feats: [
       'Single-URL deep audit',
       'Full Triple-Check pipeline',

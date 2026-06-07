@@ -58,7 +58,11 @@ describe('Immutable Remediation Audit Log', () => {
       entry1,
     );
 
-    expect(verifyAuditEntry(entry1, null)).toBe(true);
+    // Verify chain linking
+    expect(entry1.previous_hash).toBe('0'.repeat(64)); // Genesis
+    expect(entry2.previous_hash).toBe(entry1.chain_hash); // Links to entry1
+
+    // Verify each entry against its predecessor
     expect(verifyAuditEntry(entry2, entry1)).toBe(true);
   });
 

@@ -41,6 +41,8 @@ import {
   type BRAGTrailEntry,
 } from './fixpackGenerator.js';
 import { buildGroundedAudit, type GroundedAudit } from './grounding/index.js';
+import { buildDeterminismManifest, type DeterminismManifest } from '../determinismManifests.js';
+import { buildEvidenceArtifact, type EvidenceArtifact } from '../evidenceArtifacts.js';
 import { getPool } from '../postgresql.js';
 import type { ScrapeResult } from '../scraper.js';
 
@@ -54,6 +56,8 @@ export interface DeterministicResult {
   bragTrail: BRAGTrailEntry[];
   frameworkDetected: string;
   groundedAudit?: GroundedAudit;
+  determinismManifest?: DeterminismManifest; // Law 7: reproducibility proof
+  evidenceArtifacts?: EvidenceArtifact[]; // Law 8: evidence integrity
 }
 
 export interface DeterministicResponseAdditions {
@@ -71,6 +75,9 @@ export interface DeterministicResponseAdditions {
   grounded_findings?: GroundedAudit['findings'];
   grounding_summary?: string;
   grounding_validation?: GroundedAudit['validation'];
+  // Law 7: Entity Resolution + Law 8: Audit Events
+  determinism_manifest?: DeterminismManifest;
+  evidence_artifacts?: EvidenceArtifact[];
 }
 
 // ─── Main orchestrator ────────────────────────────────────────────────────────
@@ -136,7 +143,89 @@ export async function runDeterministicAuditLayer(
     console.error(`[DeterministicPipeline] Grounded audit generation failed (non-fatal):`, err?.message);
   }
 
-  // 9. Persist everything (best-effort, non-blocking within the pipeline)
+  // 9. Build determinism manifest (Law 7: answer "can I reproduce this?" question)
+  let determinismManifest: DeterminismManifest | undefined;
+  try {
+    // Note: In production, these versions should come from package.json/git/config
+    determinismManifest = buildDeterminismManifest({
+      auditId: auditRunId,
+      commitSha: process.env.GIT_COMMIT_SHA || 'unknown',
+      scoringVersion: scoreSnapshot.scoreVersion || '3.2.1',
+      ruleConfigHash: 'builtin', // would hash actual rule config in production
+      evidenceExtractionVersion: '2.1.0',
+      entityResolutionVersion: '1.0.0',
+      groundingVersion: '1.1.0',
+      auditTimestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    console.error(`[DeterministicPipeline] Determinism manifest failed (non-fatal):`, err?.message);
+  }
+
+  // 10. Build evidence artifacts (Law 8: SHA256 integrity of scraped content)
+  const evidenceArtifacts: EvidenceArtifact[] = [];
+  try {
+    // Capture raw HTML
+    if (scrapeResult.data.html) {
+      evidenceArtifacts.push(
+        buildEvidenceArtifact(auditRunId, 'raw_html', scrapeResult.data.html, {
+          storageUri: `audit:${auditRunId}:raw_html`,
+          sourceUrl: scrapeResult.url,
+          contentType: 'text/html',
+        }),
+      );
+    }
+    // Capture structured data
+    if (scrapeResult.data.structuredData) {
+      evidenceArtifacts.push(
+        buildEvidenceArtifact(auditRunId, 'structured_data', JSON.stringify(scrapeResult.data.structuredData), {
+          storageUri: `audit:${auditRunId}:structured_data`,
+          sourceUrl: scrapeResult.url,
+          contentType: 'application/json',
+        }),
+      );
+    }
+    // Capture AI policy files
+    if (scrapeResult.data.robots?.fetched && scrapeResult.data.robots.raw) {
+      evidenceArtifacts.push(
+        buildEvidenceArtifact(auditRunId, 'robots_txt', scrapeResult.data.robots.raw, {
+          storageUri: `audit:${auditRunId}:robots_txt`,
+          sourceUrl: `${new URL(scrapeResult.url).origin}/robots.txt`,
+          contentType: 'text/plain',
+        }),
+      );
+    }
+    if (scrapeResult.data.llmsTxt?.raw) {
+      evidenceArtifacts.push(
+        buildEvidenceArtifact(auditRunId, 'llms_txt', scrapeResult.data.llmsTxt.raw, {
+          storageUri: `audit:${auditRunId}:llms_txt`,
+          sourceUrl: `${new URL(scrapeResult.url).origin}/llms.txt`,
+          contentType: 'text/plain',
+        }),
+      );
+    }
+    if (scrapeResult.data.aiTxt?.raw) {
+      evidenceArtifacts.push(
+        buildEvidenceArtifact(auditRunId, 'ai_txt', scrapeResult.data.aiTxt.raw, {
+          storageUri: `audit:${auditRunId}:ai_txt`,
+          sourceUrl: `${new URL(scrapeResult.url).origin}/ai.txt`,
+          contentType: 'text/plain',
+        }),
+      );
+    }
+    if (scrapeResult.data.contentSignals?.raw) {
+      evidenceArtifacts.push(
+        buildEvidenceArtifact(auditRunId, 'content_signals', scrapeResult.data.contentSignals.raw, {
+          storageUri: `audit:${auditRunId}:content_signals`,
+          sourceUrl: `${new URL(scrapeResult.url).origin}/content-signals.txt`,
+          contentType: 'text/plain',
+        }),
+      );
+    }
+  } catch (err: any) {
+    console.error(`[DeterministicPipeline] Evidence artifacts failed (non-fatal):`, err?.message);
+  }
+
+  // 11. Persist everything (best-effort, non-blocking within the pipeline)
   await persistAll(auditRunId, userId, scrapeResult.url, ledger, ruleResults, scoreSnapshot, fixpacks, bragTrail, framework);
 
   return {
@@ -147,6 +236,8 @@ export async function runDeterministicAuditLayer(
     bragTrail,
     frameworkDetected: framework,
     groundedAudit,
+    determinismManifest,
+    evidenceArtifacts: evidenceArtifacts.length > 0 ? evidenceArtifacts : undefined,
   };
 }
 
@@ -171,6 +262,9 @@ export function buildDeterministicResponseAdditions(
     grounded_findings: result.groundedAudit?.findings,
     grounding_summary: result.groundedAudit?.summary,
     grounding_validation: result.groundedAudit?.validation,
+    // Law 7: Entity Resolution + Law 8: Remediation Accountability
+    determinism_manifest: result.determinismManifest,
+    evidence_artifacts: result.evidenceArtifacts,
   };
 }
 

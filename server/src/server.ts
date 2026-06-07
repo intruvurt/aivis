@@ -23214,8 +23214,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     const redisUrl = String(process.env.REDIS_URL || "").trim();
     if (!redisUrl) {
-      console.error("[Startup] FATAL: REDIS_URL is required in production for queue workers and streaming integrity.");
-      process.exit(1);
+      console.warn("[Startup] WARNING: REDIS_URL not configured. Disabling queue workers, automation loops, and fix workers.");
+      console.warn("[Startup] API will continue to serve requests. Set REDIS_URL and restart to enable workers.");
+      // Force API-only mode (web) when Redis is unavailable
+      process.env.WORKER_ROLE = "web";
     }
   }
 

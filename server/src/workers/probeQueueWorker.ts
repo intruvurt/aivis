@@ -166,14 +166,14 @@ export async function enqueuePresenceProbe(
 ): Promise<any | null> {
   if (!probeQueue) return null;
 
-  const jobData: ProbeQueueJob = {
+  const jobData = {
     id: `probe-${Date.now()}`,
     type: 'presence' as const,
     input,
     scanId,
     retries: 0,
     maxRetries: 3,
-  };
+  } as ProbeQueueJob;
 
   return probeQueue.add('probe', jobData as any, {
     attempts: 3,
@@ -191,14 +191,14 @@ export async function enqueuePersistenceProbe(
 ): Promise<any | null> {
   if (!probeQueue) return null;
 
-  const jobData: ProbeQueueJob = {
+  const jobData = {
     id: `probe-${Date.now()}`,
     type: 'persistence' as const,
     input,
     scanId,
     retries: 0,
     maxRetries: 3,
-  };
+  } as ProbeQueueJob;
 
   return probeQueue.add('probe', jobData as any, {
     attempts: 3,

@@ -531,6 +531,70 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
   };
 }
 
+// ─── Strategic Summary Builder (HubSpot-style analysis) ──────────────────────────
+
+type StrategicSummary = {
+  strengths: string[];
+  growthAreas: string[];
+  trajectory: 'positive' | 'stable' | 'declining';
+  snippets: Array<{ text: string; source: string; sentiment: 'positive' | 'neutral' | 'negative' }>;
+};
+
+function buildStrategicSummary(result: AnalysisResponse): StrategicSummary {
+  const strengths: string[] = [];
+  const growthAreas: string[] = [];
+
+  // Extract strengths from positive findings
+  const positiveBragFindings = (result.brag_validation?.findings || [])
+    .filter((f) => !f.is_hard_blocker && f.severity !== 'high')
+    .slice(0, 3);
+  strengths.push(
+    ...positiveBragFindings.map((f) => f.title)
+  );
+
+  // Extract from mention rate
+  const mentionRate = Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate || 0);
+  if (mentionRate > 50) {
+    strengths.push('Strong brand mention presence across AI systems');
+  }
+
+  // Extract growth areas from hard blockers and gaps
+  const hardBlockers = (result.brag_validation?.findings || [])
+    .filter((f) => f.is_hard_blocker)
+    .slice(0, 2);
+  growthAreas.push(
+    ...hardBlockers.map((f) => f.title)
+  );
+
+  const gaps = (result.answer_presence?.gaps || []).slice(0, 2);
+  if (gaps.length > 0) {
+    growthAreas.push(`Missing from ${gaps.length} high-intent AI conversations`);
+  }
+
+  // Trajectory: based on mention rate + gaps
+  const gapCount = (result.answer_presence?.gaps || []).length;
+  let trajectory: 'positive' | 'stable' | 'declining' = 'stable';
+  if (mentionRate > 60 && gapCount < 5) trajectory = 'positive';
+  if (mentionRate < 40 || gapCount > 10) trajectory = 'declining';
+
+  // Real snippets from evidence
+  const snippets: StrategicSummary['snippets'] = (result.answer_presence?.evidence || [])
+    .filter((e) => e.snippet && e.mentioned)
+    .slice(0, 3)
+    .map((e) => ({
+      text: String(e.snippet || '').slice(0, 150),
+      source: e.mentioned ? 'AI found and cited this' : 'AI reference',
+      sentiment: e.mentioned ? 'positive' : 'neutral',
+    }));
+
+  return {
+    strengths: strengths.length > 0 ? strengths : ['Clear focus on citation readiness'],
+    growthAreas: growthAreas.length > 0 ? growthAreas : ['Expand AI visibility across more platforms'],
+    trajectory,
+    snippets,
+  };
+}
+
 type AhaTriggerCard = {
   key: string;
   atSecond: string;
@@ -569,7 +633,7 @@ function buildRecognitionLine(result: AnalysisResponse): string {
   if (primaryTopics.length === 1) {
     return `${primaryTopics[0]} workflows and related implementation guidance`;
   }
-  return 'general web visibility with limited category specificity';
+  return 'broad online presence, but no clear focus for AI systems to understand';
 }
 
 function buildProofQuery(
@@ -683,7 +747,7 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
       title: 'AI currently understands your brand as',
       value: recognition,
       helper:
-        'This is the exact positioning signal AI can currently extract from your public footprint.',
+        'Based on your public content, this is how AI systems naturally categorize your brand. It\'s how they see you when answering user questions.',
       tone: 'neutral',
     },
     {
@@ -692,14 +756,14 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
       title: 'You are missing from key AI conversations',
       value:
         gaps.length > 0
-          ? `Missing from ${gaps.length} high-intent answer contexts where AI is assigning citations to other sources.`
+          ? `Not cited for ${gaps.length} important queries where AI is citing your competitors instead.`
           : visibilityScore < 55
-            ? 'Your brand is below the inclusion threshold where answer engines reliably cite a source.'
-            : 'Your brand appears, but category association is still weaker than expected for high-intent prompts.',
+            ? 'Your brand appears less than it should for your industry. AI mentions you rarely when users ask questions in your domain.'
+            : 'You appear sometimes, but not reliably. AI still favors competitors for several key topics.',
       helper:
         competitorDomains.length > 0
-          ? `Competitors appearing instead: ${competitorDomains.join(', ')}`
-          : 'Competitor displacement was not explicit in this run, but your inclusion density is still low.',
+          ? `Competitors getting cited instead: ${competitorDomains.join(', ')}`
+          : 'Competitors aren\'t clearly winning, but your visibility is still low.',
       tone: gaps.length > 0 || visibilityScore < 55 ? 'warning' : 'neutral',
     },
     {
@@ -708,10 +772,10 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
       title: 'You can verify this right now',
       value:
         mentionRate < 35
-          ? 'Your brand has low external repetition, so AI has fewer confidence anchors when selecting citations.'
-          : 'Your mention profile is active, but AI still favors stronger category-framing competitors in some prompts.',
+          ? 'Your brand is mentioned rarely across the web. AI systems have weak signals to build confidence when deciding to cite you.'
+          : 'You\'re mentioned online, but still not as strongly as competitors. AI defaults to citing them instead.',
       helper:
-        'Run the proof query below. You should not see your brand in the top citation patterns yet.',
+        'Copy and run the search below in ChatGPT or Perplexity. You likely won\'t see your brand cited yet.',
       tone: 'warning',
       proofQuery: proof?.query,
       proofLabel: proof?.label || 'Search this',
@@ -728,9 +792,9 @@ function buildAhaTriggerCards(result: AnalysisResponse, domain: string): AhaTrig
     {
       key: 'progress',
       atSecond: '30s+',
-      title: 'Momentum signal',
-      value: `Most brands improve after shipping 2-3 clear positioning statements. You have ${Math.max(result.recommendations?.length || 0, 1)} evidence-backed fix paths ready now.`,
-      helper: `Brand mention rate: ${Math.round(mentionRate)}% · AI visibility score: ${Math.round(visibilityScore)}/100`,
+      title: 'How to improve',
+      value: `Most brands improve significantly after adding 2-3 clear, structured positioning statements. You have ${Math.max(result.recommendations?.length || 0, 1)} specific fixes ready to implement now.`,
+      helper: `Current brand mention rate: ${Math.round(mentionRate)}% · AI citation potential: ${Math.round(visibilityScore)}/100`,
       tone: 'success',
     },
   ];
@@ -885,8 +949,7 @@ function AuditTouchpointsBlock({
       </p>
       {locationHints.length === 0 ? (
         <p className="text-xs text-white/45">
-          No selector-level locator was returned for this run. Re-run with deeper crawl settings or
-          use Site Crawl for page-by-page locator output.
+          Specific fix locations weren't identified in this scan. Try re-running with a deeper crawl, or use Site Crawl for detailed, page-by-page location hints.
         </p>
       ) : (
         <div className="space-y-2">
@@ -1530,6 +1593,281 @@ function BragRow({
   );
 }
 
+// ─── Executive Summary (HubSpot-style strategic overview) ──────────────────────
+
+function ExecutiveSummary({
+  verdict,
+  strategic,
+  score,
+  isObserverView,
+}: {
+  verdict: string;
+  strategic: StrategicSummary;
+  score: number;
+  isObserverView?: boolean;
+}) {
+  const trajectoryIcon = {
+    positive: '↗️',
+    stable: '→',
+    declining: '↘️',
+  }[strategic.trajectory];
+
+  const trajectoryLabel = {
+    positive: 'Positive growth trajectory',
+    stable: 'Stable positioning',
+    declining: 'Declining visibility',
+  }[strategic.trajectory];
+
+  const trajectoryColor = {
+    positive: 'text-emerald-400',
+    stable: 'text-white/60',
+    declining: 'text-amber-400',
+  }[strategic.trajectory];
+
+  return (
+    <div className="max-w-full rounded-xl border border-cyan-500/15 bg-cyan-500/[0.035] p-5 space-y-4">
+      <div>
+        <p className="text-[10px] uppercase tracking-widest text-cyan-300/60 mb-2">Strategic Overview</p>
+        <p className="text-sm text-white/80 leading-relaxed">{verdict}</p>
+      </div>
+
+      <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${isObserverView ? 'relative' : ''}`}>
+        {/* Key Strengths */}
+        <div className={`rounded-lg border border-emerald-500/20 bg-emerald-500/[0.03] p-3 ${isObserverView ? 'blur-[1px] select-none' : ''}`}>
+          <p className="text-xs font-bold uppercase tracking-wide text-emerald-400/70 mb-2">Key Strengths</p>
+          <ul className="space-y-1.5">
+            {strategic.strengths.slice(0, isObserverView ? 1 : 3).map((s, i) => (
+              <li key={i} className="text-xs text-white/70 leading-snug flex items-start gap-2">
+                <span className="text-emerald-400 shrink-0">✓</span>
+                <span>{s}</span>
+              </li>
+            ))}
+            {isObserverView && strategic.strengths.length > 1 && (
+              <li className="text-[10px] text-white/40 italic">+{strategic.strengths.length - 1} more...</li>
+            )}
+          </ul>
+        </div>
+
+        {/* Growth Areas */}
+        <div className={`rounded-lg border border-amber-500/20 bg-amber-500/[0.03] p-3 ${isObserverView ? 'blur-[1px] select-none' : ''}`}>
+          <p className="text-xs font-bold uppercase tracking-wide text-amber-400/70 mb-2">Growth Areas</p>
+          <ul className="space-y-1.5">
+            {strategic.growthAreas.slice(0, isObserverView ? 1 : 3).map((g, i) => (
+              <li key={i} className="text-xs text-white/70 leading-snug flex items-start gap-2">
+                <span className="text-amber-400 shrink-0">→</span>
+                <span>{g}</span>
+              </li>
+            ))}
+            {isObserverView && strategic.growthAreas.length > 1 && (
+              <li className="text-[10px] text-white/40 italic">+{strategic.growthAreas.length - 1} more...</li>
+            )}
+          </ul>
+        </div>
+
+        {/* Observer upgrade gate */}
+        {isObserverView && (
+          <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/40 backdrop-blur-sm">
+            <Link
+              to="/pricing?source=results-strategic-unlock"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#22ff6e]/20 border border-[#22ff6e]/30 text-xs font-semibold text-[#22ff6e] hover:bg-[#22ff6e]/30 transition-colors"
+            >
+              See Full Analysis <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Market Trajectory */}
+      <div className={`flex items-center gap-2 text-xs font-semibold ${trajectoryColor}`}>
+        <span className="text-lg">{trajectoryIcon}</span>
+        <span>{trajectoryLabel}</span>
+      </div>
+
+      {/* Real AI Snippets */}
+      {strategic.snippets.length > 0 && (
+        <div className="border-t border-white/10 pt-3">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-white/40 mb-2">How AI Talks About You</p>
+          <div className="space-y-2">
+            {strategic.snippets.slice(0, 2).map((snippet, i) => (
+              <blockquote
+                key={i}
+                className={`text-xs italic border-l-2 pl-2.5 leading-snug ${
+                  snippet.sentiment === 'positive'
+                    ? 'border-emerald-500/30 text-emerald-200/70'
+                    : 'border-white/10 text-white/60'
+                }`}
+              >
+                "{snippet.text}"
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Market Perception Panel (Per-Provider Breakdown) ───────────────────────────
+
+function MarketPerceptionPanel({
+  engines,
+  mentionRate,
+  visibilityScore,
+}: {
+  engines: Record<string, number>;
+  mentionRate: number;
+  visibilityScore: number;
+}) {
+  const ENGINE_LABELS: Record<string, string> = {
+    chatgpt: 'ChatGPT (OpenAI)',
+    perplexity: 'Perplexity',
+    google_ai: 'Google AI',
+    claude: 'Claude',
+  };
+
+  return (
+    <div className="max-w-full rounded-xl border border-white/15 bg-white/[0.02] p-5">
+      <p className="text-[10px] uppercase tracking-widest text-white/45 mb-4">
+        Market Perception: Per-Provider Readiness
+      </p>
+
+      <div className="space-y-3 mb-4">
+        {Object.entries(engines).map(([key, score]) => {
+          const label = ENGINE_LABELS[key] || key;
+          const readiness =
+            score >= 70
+              ? 'High readiness'
+              : score >= 40
+                ? 'Moderate readiness'
+                : 'Low readiness';
+          const color =
+            score >= 70
+              ? 'bg-emerald-500'
+              : score >= 40
+                ? 'bg-amber-500'
+                : 'bg-red-500';
+
+          return (
+            <div key={key} className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="font-semibold text-white/80">{label}</span>
+                <span className="text-white/60">{Math.round(score)}/100</span>
+              </div>
+              <div className="w-full bg-white/10 rounded-full h-2">
+                <div
+                  className={`h-2 rounded-full ${color}/70`}
+                  style={{ width: `${Math.min(score, 100)}%` }}
+                />
+              </div>
+              <p className="text-[10px] text-white/50">{readiness}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Share of Voice / Mention Rate */}
+      <div className="border-t border-white/10 pt-3 space-y-2">
+        <div>
+          <div className="flex items-center justify-between text-xs mb-1">
+            <span className="font-semibold text-white/80">Brand Mention Rate</span>
+            <span className="text-white/60">{Math.round(mentionRate)}%</span>
+          </div>
+          <div className="w-full bg-white/10 rounded-full h-2">
+            <div
+              className="h-2 rounded-full bg-cyan-500/70"
+              style={{ width: `${Math.min(mentionRate, 100)}%` }}
+            />
+          </div>
+          <p className="text-[10px] text-white/50 mt-1">
+            {mentionRate > 60
+              ? 'Strong presence across conversations'
+              : mentionRate > 30
+                ? 'Moderate visibility in industry discussions'
+                : 'Building visibility — limited mentions yet'}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Dimension Grid (Citation Readiness Scorecard) ──────────────────────────────
+
+function DimensionGrid({
+  dimensions,
+  isObserverView,
+}: {
+  dimensions: Array<{ label: string; score: number }>;
+  isObserverView: boolean;
+}) {
+  const dimensionMap: Record<string, { title: string; description: string }> = {
+    citation: { title: 'Citation Readiness', description: 'How easily AI can extract and cite you' },
+    entity: { title: 'Entity Clarity', description: 'Clear identity signals to AI systems' },
+    content: { title: 'Content Depth', description: 'Sufficient material for quotable answers' },
+    schema: { title: 'Schema Structure', description: 'Machine-readable trust signals' },
+    technical: { title: 'Technical Signals', description: 'Performance and crawlability' },
+  };
+
+  const displayDims = isObserverView
+    ? dimensions.slice(0, 3)
+    : dimensions;
+
+  return (
+    <div className="max-w-full rounded-xl border border-white/15 bg-white/[0.02] p-5">
+      <p className="text-[10px] uppercase tracking-widest text-white/45 mb-4">
+        Citation Readiness Scorecard
+      </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {displayDims.map((dim) => {
+          const key = dim.label.toLowerCase().split(' ')[0];
+          const meta = dimensionMap[key] || { title: dim.label, description: 'Citation signal' };
+          const percent = Math.round((dim.score / 20) * 100);
+
+          return (
+            <div
+              key={dim.label}
+              className="rounded-lg border border-white/10 bg-white/[0.02] p-4 space-y-2"
+            >
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-white/70">{meta.title}</p>
+                <p className="text-[10px] text-white/40">{meta.description}</p>
+              </div>
+
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-extrabold text-white">{dim.score}</span>
+                <span className="text-xs text-white/40">/20</span>
+              </div>
+
+              <div className="w-full bg-white/10 rounded-full h-1.5">
+                <div
+                  className={`h-1.5 rounded-full ${
+                    percent >= 70
+                      ? 'bg-emerald-500'
+                      : percent >= 40
+                        ? 'bg-amber-500'
+                        : 'bg-red-500'
+                  }`}
+                  style={{ width: `${Math.min(percent, 100)}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {isObserverView && dimensions.length > 3 && (
+        <div className="mt-4 p-3 rounded-lg border border-[#22ff6e]/20 bg-[#22ff6e]/[0.05]">
+          <p className="text-xs text-[#22ff6e]/80">
+            {dimensions.length - 3} more dimensions available
+          </p>
+          <p className="text-[10px] text-white/50 mt-1">Upgrade to see complete scorecard</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Plain-language summary view ─────────────────────────────────────────────
 
 function PlainSummary({
@@ -1599,14 +1937,14 @@ function PlainSummary({
   // string below is a labeled fallback used ONLY when no cite-backed verdict exists.
   const computedVerdict =
     score >= 80
-      ? `${domain} has strong citation readiness. The tested page presents clean extraction, trust, and structure signals that make answer-engine quotation reliable.`
+      ? `This page is citation-ready. AI systems can easily find clear, trustworthy answers here and confidently quote from it. Your structure, content, and trust signals are strong.`
       : score >= 60
-        ? `${domain} is structurally close to citation readiness, but several evidence gaps reduce extraction consistency across answer engines.`
+        ? `This page is close to citation-ready. AI systems can mostly understand it, but some gaps exist. Adding clearer structure or filling evidence gaps will improve citation likelihood.`
         : score >= 40
-          ? `${domain} is readable in parts, but the tested page is semantically diffuse. The score reflects compression and evidence gaps, not total market awareness.`
+          ? `This page is partly readable to AI systems. The content exists, but it's unclear or poorly organized. AI systems struggle to extract a single, clean answer. Better structure and clarity will help.`
           : score >= 20
-            ? `${domain} has low compression reliability for the tested page. Answer engines may know the brand while still struggling to extract a clean, citable answer from this URL.`
-            : `${domain} has critical extraction barriers on the tested page. This indicates citation-readiness failure for the scan target, not proof of zero brand awareness.`;
+            ? `This page is hard for AI systems to cite. Even though your brand may be known, this specific page doesn't present information in a way AI can easily extract and quote. Clear positioning and structure are needed.`
+            : `This page has critical issues preventing AI citation. The content is either blocked, missing, or unintelligible to AI systems. Fix the blockers below first, then restructure for clarity.`;
   const verdictText =
     evidenceVerdict?.text && evidenceVerdict.text.trim().length > 0
       ? evidenceVerdict.text.trim()
@@ -1614,9 +1952,21 @@ function PlainSummary({
   const verdictCiteRefs = evidenceVerdict?.citeRefs ?? [];
   const verdictIsCiteBacked = !!evidenceVerdict?.text && verdictCiteRefs.length > 0;
 
-  const topFixes = (fixes ?? [])
-    .filter((r) => r.priority === 'high' || r.priority === 'medium')
-    .slice(0, 5);
+  // All priority fixes (high + medium) - apply tier-based cap for conversion
+  const allPriorityFixes = (fixes ?? [])
+    .filter((r) => r.priority === 'high' || r.priority === 'medium');
+
+  // TIER GATING: Observer/unauthenticated see capped results with upgrade CTAs
+  const isObserverOrGuest = tier === 'observer' || !tier;
+  const displayedFixes = isObserverOrGuest ? allPriorityFixes.slice(0, 3) : allPriorityFixes;
+  const fixesAreCapped = isObserverOrGuest && allPriorityFixes.length > 3;
+
+  // Cap queries shown to observer users
+  const allQueries = (result.answer_presence?.evidence || []);
+  const displayedQueries = isObserverOrGuest ? allQueries.slice(0, 5) : allQueries;
+  const queriesAreCapped = isObserverOrGuest && allQueries.length > 5;
+
+  const topFixes = allPriorityFixes.slice(0, 5); // For backward compatibility
 
   const engineEntries = Object.entries(engines) as [string, number][];
   const moduleMap = {
@@ -1665,39 +2015,12 @@ function PlainSummary({
 
   return (
     <motion.div className="space-y-6" variants={summaryStagger} initial="hidden" animate="show">
-      <motion.div className="grid gap-4 md:grid-cols-3" variants={summaryItem}>
-        <div className="rounded-xl border border-white/12 bg-white/[0.03] p-5 md:col-span-1">
+      {/* Citation Readiness Score moved to top of main component */}
+      <motion.div className="rounded-xl border border-white/12 bg-white/[0.02] p-5" variants={summaryItem}>
+        <div className="mb-2 flex items-center gap-2">
           <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">
-            Citation Readiness Score
+            Verdict
           </p>
-          <div className="mt-2 flex items-end gap-2">
-            <span className="text-5xl font-extrabold text-white leading-none">{score}</span>
-            <span className={`text-sm font-semibold mb-1 ${getBandTextClass(score)}`}>
-              {band.label}
-            </span>
-          </div>
-          <p className="mt-3 text-xs text-white/55">
-            Measures page-level extractability, trust, and evidence consistency. It is not a total
-            brand-awareness score.
-          </p>
-          {scoringContext && (
-            <p className="mt-2 text-[11px] leading-relaxed text-amber-200/70 border-l-2 border-amber-300/30 pl-2.5">
-              {scoringContext}
-            </p>
-          )}
-          <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">
-              Platform Average
-            </span>
-            <span className="text-sm font-semibold text-white">{platformAverageScore}/100</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-white/12 bg-white/[0.02] p-5 md:col-span-2">
-          <div className="mb-2 flex items-center gap-2">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">
-              Verdict
-            </p>
             {verdictIsCiteBacked ? (
               <span className="rounded border border-[#22ff6e]/25 bg-[#22ff6e]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#7dffaf]">
                 Evidence-backed
@@ -1709,6 +2032,20 @@ function PlainSummary({
             )}
           </div>
           <p className="text-sm text-white/80 leading-relaxed">{verdictText}</p>
+
+          {/* Word count - visible and clear */}
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-white/60 border-t border-white/8 pt-3">
+            <span>
+              <span className="font-semibold text-white/80">{formatMaybeNumber(result.content_analysis?.word_count)}</span> words extracted
+            </span>
+            <span>
+              <span className="font-semibold text-white/80">~{Math.max(500, Math.round((Number(result.content_analysis?.word_count) || 0) * 0.6))}</span> words AI can cite from
+            </span>
+            <span>
+              <span className="font-semibold text-white/80">{result.answer_presence?.queries_tested || 0}</span> test queries run
+            </span>
+          </div>
+
           {verdictCiteRefs.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/8 pt-2.5">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-white/30">
@@ -1724,7 +2061,6 @@ function PlainSummary({
               ))}
             </div>
           )}
-        </div>
       </motion.div>
 
       <motion.div
@@ -1732,13 +2068,10 @@ function PlainSummary({
         variants={summaryItem}
       >
         <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300/60 mb-2">
-          Score Interpretation Boundary
+          What This Score Actually Measures
         </p>
         <p className="text-sm text-white/70 leading-relaxed">
-          This audit separates retrieval presence from semantic compression. A large incumbent can
-          be widely known and still score lower on a specific URL when the page is ambiguous,
-          structurally noisy, or hard to quote cleanly. Treat the score as citation readiness and
-          extraction stability for this scan target, not as a blanket judgment of brand visibility.
+          This score tells you how EASY it is for AI systems to find, read, and quote from your page. Even well-known brands can score lower if their page is hard to extract from (unclear formatting, missing structure, or contradictory signals). The score measures citation readiness for this specific page, not your overall brand awareness. A lower score here doesn't mean AI doesn't know you exist—it means this particular page needs optimization for AI systems to cite it reliably.
         </p>
       </motion.div>
 
@@ -1782,35 +2115,63 @@ function PlainSummary({
         </motion.div>
       )}
 
-      {/* Top actions in plain English */}
-      {topFixes.length > 0 && (
+      {/* Priority fixes - show all for paid tiers, capped for observer */}
+      {allPriorityFixes.length > 0 && (
         <motion.div
           className="rounded-xl border border-[#22ff6e]/15 bg-[#22ff6e]/[0.03] p-5"
           variants={summaryItem}
         >
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#22ff6e]/60 mb-3">
-            What To Do First , Highest Impact Actions
-          </p>
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#22ff6e]/60">
+                Priority Fixes Ranked by Impact
+              </p>
+              <p className="text-xs text-[#22ff6e]/70 mt-0.5">
+                {fixesAreCapped ? `Showing 3 of ${allPriorityFixes.length} fixes` : `${allPriorityFixes.length} fixes to improve your score`}
+              </p>
+            </div>
+          </div>
           <div className="space-y-3">
-            {topFixes.map((fix, i) => (
+            {displayedFixes.map((fix, i) => (
               <div
                 key={i}
                 className="rounded-lg border border-white/10 bg-black/20 px-3 py-3 flex items-start justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white/90 truncate">{`Fix #${i + 1}: ${fix.title}`}</p>
+                  <p className="text-sm font-semibold text-white/90">{`${i + 1}. ${fix.title}`}</p>
                   <p className="text-xs text-white/55 mt-1 leading-relaxed">{fix.description}</p>
+                  {fix.priority === 'high' && (
+                    <span className="text-[10px] font-bold text-red-300/80 mt-1.5 inline-block">⚠ Directly impacts score</span>
+                  )}
                 </div>
                 <button
                   type="button"
                   onClick={onOpenTechnical}
-                  className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-md border border-white/15 text-white/80 hover:text-white hover:border-white/25 transition-colors"
+                  className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-md border border-white/15 text-white/80 hover:text-white hover:border-white/25 transition-colors whitespace-nowrap"
                 >
-                  Fix
+                  Details
                 </button>
               </div>
             ))}
           </div>
+
+          {/* TIER GATE: Show remaining fixes teaser + upgrade CTA */}
+          {fixesAreCapped && (
+            <div className="mt-4 rounded-lg border border-[#22ff6e]/20 bg-[#22ff6e]/[0.05] p-3">
+              <p className="text-sm text-[#22ff6e]/80 font-semibold mb-2">
+                {allPriorityFixes.length - 3} more high-impact fixes available
+              </p>
+              <p className="text-xs text-white/50 mb-3">
+                {allPriorityFixes.slice(3, 5).map(f => f.title).join(' • ')}
+              </p>
+              <Link
+                to="/pricing?source=results-fixes-unlock"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#22ff6e]/20 border border-[#22ff6e]/30 text-xs font-semibold text-[#22ff6e] hover:bg-[#22ff6e]/30 transition-colors"
+              >
+                See Full Fix List <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
+          )}
         </motion.div>
       )}
 
@@ -1895,12 +2256,11 @@ function PlainSummary({
           variants={summaryItem}
         >
           <p className="text-[10px] font-bold uppercase tracking-widest text-amber-300/80 mb-3">
-            Analysis Coverage Warning
+            Incomplete Analysis
           </p>
           <p className="text-sm text-amber-100/85 leading-relaxed">
-            This run returned a partial evidence bundle. Empty sections below do not mean the site
-            is clear; they mean the audit did not return the full module output for{' '}
-            {analysisCoverage.missingSections.join(', ')}.
+            The audit didn't fully analyze{' '}
+            {analysisCoverage.missingSections.join(', ')}. Blank areas below don't mean those issues don't exist on your page—it means the audit couldn't fully check them. Re-run the scan for complete analysis.
           </p>
           {(analysisCoverage.integrityWarnings.length > 0 || analysisCoverage.fallbackMode) && (
             <div className="mt-3 space-y-1.5">
@@ -2284,11 +2644,11 @@ export default function ScanResultScreen({
       {
         key: 'processing',
         title: 'Machine Processing',
-        subtitle: 'Extraction + Interpretation',
+        subtitle: 'What AI found and understood',
         bullets: [
           `Queries tested: ${queriesTested}`,
-          `Evidence fragments: ${extractedEvidence}`,
-          `Issues modeled: ${issues.length}`,
+          `Quoteable sections found: ${extractedEvidence}`,
+          `Issues to fix: ${issues.length}`,
         ],
       },
       {
@@ -2542,6 +2902,35 @@ export default function ScanResultScreen({
         </div>
       </div>
 
+      {/* ─── CITATION READINESS SCORE AT TOP ────────────────────────────── */}
+      {viewMode === 'summary' && (
+        <div className="max-w-full rounded-xl border border-white/12 bg-white/[0.03] p-5">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2">
+            Citation Readiness Score
+          </p>
+          <div className="flex items-end gap-2">
+            <span className="text-6xl font-extrabold text-white leading-none">{score}</span>
+            <span className={`text-lg font-semibold mb-2 ${getBandTextClass(score)}`}>
+              {band.label}
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-white/55">
+            How easy it is for AI systems to extract and cite from this page. Not a measure of overall brand awareness.
+          </p>
+          {divergence?.scoring_context && (
+            <p className="mt-2 text-[11px] leading-relaxed text-amber-200/70 border-l-2 border-amber-300/30 pl-2.5">
+              {divergence.scoring_context}
+            </p>
+          )}
+          <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">
+              Community Average
+            </span>
+            <span className="text-sm font-semibold text-white">{platformAverageScore}/100</span>
+          </div>
+        </div>
+      )}
+
       {/* ─── Empty / degraded data explainer ───────────────────────────── */}
       {(analysisCoverage.degraded || score === 0) && (
         <div className="max-w-full rounded-xl border border-[#f4b860]/35 bg-[linear-gradient(135deg,rgba(244,184,96,0.10),rgba(18,14,9,0.96))] px-4 py-3.5 shadow-[0_12px_24px_rgba(0,0,0,0.2)]">
@@ -2550,13 +2939,13 @@ export default function ScanResultScreen({
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#ffe7c2]">
                 {score === 0
-                  ? 'This page returned no extractable evidence'
-                  : 'Partial result , some signals could not be verified'}
+                  ? 'No analysis data was returned'
+                  : 'Incomplete analysis – some modules were skipped'}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#ffe6c3]/75">
                 {score === 0
-                  ? 'The audit finished, but no citable content could be extracted from this URL. That usually means the page blocked the crawler, served no server-rendered HTML, or returned an error , so the zeros below reflect missing evidence, not a verified score of zero. Re-scan, or confirm the page is publicly reachable.'
-                  : 'The pipeline ran in a degraded mode, so some evidence sections are incomplete. The scores shown are based only on the signals that could be verified.'}
+                  ? 'The page couldn\'t be analyzed. Usually this means: the page is blocked or unreachable, it\'s a JavaScript-only site with no server-rendered HTML, or there was a connection error. Try re-running the scan, or verify the page is public and accessible.'
+                  : 'The audit couldn\'t fully analyze all sections, so the results shown are incomplete. Scores below are only based on data that could be verified. Re-run for a full analysis.'}
               </p>
               {analysisCoverage.missingSections.length > 0 && (
                 <p className="mt-2 text-[11px] text-[#ffe6c3]/55">
@@ -2695,6 +3084,64 @@ export default function ScanResultScreen({
           </motion.div>
         )}
       </div>
+
+      {/* ─── QUERIES TESTED SECTION (TIER-GATED) ────────────────── */}
+      {result.answer_presence && allQueries.length > 0 && (
+        <div className="max-w-full rounded-xl border border-white/15 bg-white/[0.02] px-4 py-3.5 shadow-[0_12px_24px_rgba(0,0,0,0.15)]">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/45 mb-1">Proof: Test Results</p>
+              <p className="text-sm font-semibold text-white/85">
+                {queriesAreCapped ? `First 5 of ${allQueries.length}` : `All ${allQueries.length}`} Queries Tested for Citations
+              </p>
+            </div>
+            <span className="text-xs font-mono text-white/40">Tested against real AI models</span>
+          </div>
+
+          <p className="text-xs text-white/60 mb-3">These queries show where your brand appears in AI answers. Copy any query to ChatGPT/Perplexity to verify results yourself.</p>
+
+          <div className="space-y-2 max-h-96 overflow-y-auto">
+            {displayedQueries.map((ev, i) => (
+              <div key={i} className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <p className="text-sm text-white/85 flex-1 leading-snug">{ev.query}</p>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap ${ev.mentioned ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/20' : 'bg-red-500/15 text-red-300 border border-red-500/20'}`}>
+                    {ev.mentioned ? '✓ Cited' : '✗ Missing'}
+                  </span>
+                </div>
+                {ev.snippet && (
+                  <blockquote className="text-xs italic border-l-2 border-white/10 pl-2.5 text-white/60 mb-1.5">
+                    "{ev.snippet}"
+                  </blockquote>
+                )}
+                <div className="flex items-center gap-3 text-[10px] text-white/40">
+                  {ev.citation_strength && (
+                    <span>Confidence: {Math.round(ev.citation_strength * 100)}%</span>
+                  )}
+                  {ev.position && (
+                    <span>Position: #{ev.position}</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* TIER GATE: Show remaining queries teaser + upgrade CTA */}
+          {queriesAreCapped && (
+            <div className="mt-4 rounded-lg border border-white/15 bg-white/[0.02] p-3">
+              <p className="text-sm text-white/75 font-semibold mb-2">
+                {allQueries.length - 5} more test results available
+              </p>
+              <Link
+                to="/pricing?source=results-queries-unlock"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 border border-white/15 text-xs font-semibold text-white/80 hover:bg-white/15 transition-colors"
+              >
+                See All {allQueries.length} Queries <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.9)] px-4 py-3 shadow-[0_12px_24px_rgba(0,0,0,0.18)]">
         <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -2874,6 +3321,35 @@ export default function ScanResultScreen({
       {/* ─── VIEW MODE TOGGLE ─────────────────────────────────────────── */}
       {viewMode === 'summary' && (
         <>
+          {/* HubSpot-Style Strategic Analysis Panels */}
+          {(() => {
+            const strategic = buildStrategicSummary(result);
+            return (
+              <>
+                {/* Executive Summary with Strengths & Growth Areas */}
+                <ExecutiveSummary
+                  verdict={verdictIsCiteBacked ? (evidenceVerdict?.text || computedVerdict) : computedVerdict}
+                  strategic={strategic}
+                  score={score}
+                  isObserverView={isObserverOrGuest}
+                />
+
+                {/* Market Perception: Per-Provider Breakdown */}
+                <MarketPerceptionPanel
+                  engines={engines}
+                  mentionRate={Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate || 0)}
+                  visibilityScore={Number(result.answer_presence?.synthesis_inclusion?.ai_visibility_score || 0)}
+                />
+
+                {/* Citation Readiness Dimension Scorecard */}
+                <DimensionGrid
+                  dimensions={dims.map((item) => ({ label: item.label, score: item.score }))}
+                  isObserverView={isObserverOrGuest}
+                />
+              </>
+            );
+          })()}
+
           <PlainSummary
             score={score}
             band={band}

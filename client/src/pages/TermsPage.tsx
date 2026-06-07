@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PRICING } from '../../../shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
@@ -282,27 +283,27 @@ export default function TermsPage() {
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>
                 <strong className="text-white">Observer (Free):</strong>{' '}
-                {TIER_LIMITS.observer.scansPerMonth} monthly scans with core audit capabilities.
+                {PRICING.observer.limits.scans} monthly scans with core audit capabilities.
               </li>
               <li>
                 <strong className="text-white">
                   Starter (${PRICING.starter.billing.monthly}/mo):
                 </strong>{' '}
-                {TIER_LIMITS.starter.scansPerMonth} scans per month. Full recommendations with
+                {PRICING.starter.limits.scans} scans per month. Full recommendations with
                 implementation code, PDF exports, shareable links, and content highlights.
               </li>
               <li>
                 <strong className="text-white">
                   Alignment (${PRICING.alignment.billing.monthly}/mo):
                 </strong>{' '}
-                {TIER_LIMITS.alignment.scansPerMonth} scans per month. Expanded allowance, exports,
+                {PRICING.alignment.limits.scans} scans per month. Expanded allowance, exports,
                 force refresh, competitor tracking, mention digests.
               </li>
               <li>
                 <strong className="text-white">
                   Signal (${PRICING.signal.billing.monthly}/mo):
                 </strong>{' '}
-                {TIER_LIMITS.signal.scansPerMonth} scans per month. Full platform access including
+                {PRICING.signal.limits.scans} scans per month. Full platform access including
                 triple-check workflows, citation testing, team workspaces, API, webhooks, and
                 scheduled rescans.
               </li>
@@ -310,17 +311,17 @@ export default function TermsPage() {
                 <strong className="text-white">
                   Agency (${PRICING.agency.billing.monthly}/mo):
                 </strong>{' '}
-                {TIER_LIMITS.agency.scansPerMonth} scans per month. Multi-client orchestration,
+                {PRICING.agency.limits.scans} scans per month. Multi-client orchestration,
                 higher API and webhook limits, white-label-capable reporting surfaces, and
                 portfolio-scale evidence operations.
               </li>
               <li>
                 <strong className="text-white">
-                  Score Fix (${PRICING.scorefix.billing.monthly} one-time per pack):
+                  Score Fix ($
+                  {PRICING.scorefix.billing.monthly} one-time per pack):
                 </strong>{' '}
-                {PRICING.scorefix.credits}
-                remediation credits with automated GitHub PR generation, evidence-linked pull
-                request generation, and batch operations. Credits do not expire monthly.
+                Unlimited remediation credits with automated GitHub PR generation, evidence-linked
+                pull request generation, and batch operations. Credits do not expire monthly.
               </li>
             </ul>
             <p className="mt-2">

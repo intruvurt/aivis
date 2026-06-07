@@ -107,6 +107,7 @@ export default function PublicReportPage() {
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceTeaserItem | null>(null);
   const [lastStatusCode, setLastStatusCode] = useState<number | null>(null);
   const [payloadIncomplete, setPayloadIncomplete] = useState(false);
+  const [showOnlyNonAivis, setShowOnlyNonAivis] = useState(false);
 
   const resolvedEntitySlug = useMemo(() => {
     if (entitySlug) return entitySlug;
@@ -798,6 +799,39 @@ export default function PublicReportPage() {
               )}
             </div>
 
+            {/* ── PROMINENT SCORE HEADER (MOVED TO TOP) ── */}
+            <div className="rounded-3xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 to-emerald-600/10 p-8 mb-6">
+              <p className="text-xs uppercase tracking-widest text-emerald-200/70 mb-3">AI Citation Readiness Score</p>
+              <div className="flex items-baseline gap-4 mb-4">
+                <span className="text-7xl font-bold text-white">{audit.visibility_score}</span>
+                <span className="text-2xl text-emerald-300/80">/100</span>
+              </div>
+              <p className="text-sm text-white/70">{audit.url}</p>
+              {audit.result?.geekflare?.lighthouse && (
+                <div className="mt-4 pt-4 border-t border-emerald-400/20">
+                  <p className="text-xs uppercase tracking-wide text-emerald-200/70 mb-3">Lighthouse Metrics</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    {audit.result.geekflare.lighthouse.performance !== undefined && (
+                      <div className="rounded-lg bg-black/30 p-3">
+                        <p className="text-xs text-white/50 uppercase tracking-wide">Performance</p>
+                        <p className={`text-2xl font-bold mt-1 ${(audit.result.geekflare.lighthouse.performance ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                          {audit.result.geekflare.lighthouse.performance ?? '—'}
+                        </p>
+                      </div>
+                    )}
+                    {audit.result.geekflare.lighthouse.seo !== undefined && (
+                      <div className="rounded-lg bg-black/30 p-3">
+                        <p className="text-xs text-white/50 uppercase tracking-wide">SEO</p>
+                        <p className={`text-2xl font-bold mt-1 ${(audit.result.geekflare.lighthouse.seo ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                          {audit.result.geekflare.lighthouse.seo ?? '—'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* ── Score Intelligence Panel ── */}
             <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5 space-y-4">
               <h2 className="text-base font-semibold text-white/90">
@@ -1254,10 +1288,31 @@ export default function PublicReportPage() {
             {Array.isArray(reportResult.recommendations) &&
               reportResult.recommendations.length > 0 && (
                 <div className="space-y-3">
-                  <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400">
-                    Recommended Fixes
-                  </h2>
-                  <RecommendationList recommendations={reportResult.recommendations} />
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400">
+                      Recommended Fixes
+                    </h2>
+                    <button
+                      onClick={() => setShowOnlyNonAivis(!showOnlyNonAivis)}
+                      className={`text-xs px-3 py-1 rounded-lg border transition-colors ${
+                        showOnlyNonAivis
+                          ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30'
+                          : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'
+                      }`}
+                    >
+                      {showOnlyNonAivis ? '✓ Real Results Only' : 'Show All'}
+                    </button>
+                  </div>
+                  <RecommendationList
+                    recommendations={reportResult.recommendations.filter(
+                      (rec) => !showOnlyNonAivis || !String(rec?.title || '').toLowerCase().includes('aivis')
+                    )}
+                  />
+                  {showOnlyNonAivis && reportResult.recommendations.filter((rec) => !String(rec?.title || '').toLowerCase().includes('aivis')).length === 0 && (
+                    <p className="text-sm text-white/50 py-4 text-center">
+                      All recommendations are from the AiVIS audit methodology. No external tools detected.
+                    </p>
+                  )}
                 </div>
               )}
 

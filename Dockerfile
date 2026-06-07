@@ -44,6 +44,7 @@ RUN groupadd --system aivis && useradd --system --gid aivis --create-home aivis
 
 ENV NODE_ENV=production
 ENV HTTP_PORT=3000
+ENV PORT=3000
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 COPY --from=builder /app/server/dist /app/server/dist

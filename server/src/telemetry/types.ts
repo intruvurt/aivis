@@ -7,7 +7,7 @@ import { z } from 'zod';
 export const BRAGChainSchema = z.object({
   based: z.object({
     source: z.record(z.string(), z.any()),
-    fingerprint: z.string(),
+    fingerprint: z.number().or(z.string()),
   }),
   retrieval: z.object({
     query: z.record(z.string(), z.any()),
@@ -75,4 +75,35 @@ export interface ProbeQueueJob {
   auditId?: string;
   retries: number;
   maxRetries: number;
+}
+
+export interface TelemetryEvent {
+  id: string;
+  type: 'presence_probe' | 'persistence_probe' | 'graph_update' | 'remediation';
+  entity_id?: string;
+  url: string;
+  telemetry_id: string;
+  timestamp: Date;
+  data: Record<string, unknown>;
+  brag?: BRAGChain;
+  score?: number;
+}
+
+export interface EntityNode {
+  id: string;
+  name: string;
+  type: string;
+  canonical_url: string;
+  embeddings?: number[];
+  last_seen: Date;
+  presence_score: number;
+  persistence_score: number;
+  mentions: number;
+}
+
+export interface GraphEdge {
+  from: string;
+  to: string;
+  type: 'mentions' | 'co_occurs' | 'competes';
+  weight: number;
 }

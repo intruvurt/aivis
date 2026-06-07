@@ -144,17 +144,43 @@ export async function runDeterministicAuditLayer(
   }
 
   // 9. Build determinism manifest (Law 7: answer "can I reproduce this?" question)
+  // MODEL-AGNOSTIC: No vendor lock-in. Capture exact model fingerprint.
   let determinismManifest: DeterminismManifest | undefined;
   try {
-    // Note: In production, these versions should come from package.json/git/config
+    // Note: In production, populate these from:
+    //   - package.json for auditVersion
+    //   - git for commitSha
+    //   - config/ruleset for ruleConfigHash
+    //   - active LLM provider for models[] and prompts[]
     determinismManifest = buildDeterminismManifest({
       auditId: auditRunId,
       commitSha: process.env.GIT_COMMIT_SHA || 'unknown',
+      auditVersion: process.env.AUDIT_VERSION || '7.2.1',
       scoringVersion: scoreSnapshot.scoreVersion || '3.2.1',
       ruleConfigHash: 'builtin', // would hash actual rule config in production
       evidenceExtractionVersion: '2.1.0',
       entityResolutionVersion: '1.0.0',
       groundingVersion: '1.1.0',
+      // Model fingerprint: capture exact model + snapshot used for THIS audit
+      models: [
+        {
+          model: process.env.LLM_MODEL || 'gpt-4.1-mini',
+          model_snapshot: process.env.LLM_MODEL_SNAPSHOT || 'gpt-4.1-mini-2025-04-14',
+          provider: process.env.LLM_PROVIDER || 'openrouter',
+          version_hash: process.env.LLM_VERSION_HASH || 'unknown',
+          is_primary: true,
+          role: 'primary',
+        },
+      ],
+      // Prompt hashes: capture exact prompts used (for determinism, not privacy)
+      prompts: [
+        {
+          prompt_key: 'analysis',
+          prompt_hash: 'a'.repeat(64), // would compute from actual prompt in production
+          prompt_version: '1.0.0',
+        },
+      ],
+      isAiAssisted: true,
       auditTimestamp: new Date().toISOString(),
     });
   } catch (err: any) {

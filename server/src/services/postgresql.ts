@@ -4160,6 +4160,82 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 048 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 049: GraphRAG telemetry schema (entities + events) ────
+        // Supports presence/persistence probes, entity graph tracking, and remediation pipelines.
+        // Dual-persists with in-memory graph (fast) + PostgreSQL (durable).
+        try {
+          const inc049: string[] = [
+            `CREATE TABLE IF NOT EXISTS telemetry_events (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               type TEXT NOT NULL CHECK (type IN ('presence_probe', 'persistence_probe', 'graph_update', 'remediation')),
+               url TEXT NOT NULL,
+               telemetry_id TEXT UNIQUE NOT NULL,
+               entity_id TEXT,
+               data JSONB DEFAULT '{}',
+               brag JSONB,
+               score DOUBLE PRECISION,
+               timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_telemetry_id ON telemetry_events(telemetry_id)`,
+
+            `CREATE TABLE IF NOT EXISTS entity_nodes (
+               id TEXT PRIMARY KEY,
+               name TEXT NOT NULL,
+               type TEXT DEFAULT 'concept',
+               canonical_url TEXT,
+               presence_score DOUBLE PRECISION DEFAULT 0,
+               persistence_score DOUBLE PRECISION DEFAULT 1.0,
+               mentions INTEGER DEFAULT 0,
+               last_seen TIMESTAMPTZ DEFAULT NOW(),
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_name ON entity_nodes(name)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_presence ON entity_nodes(presence_score DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_persistence ON entity_nodes(persistence_score DESC)`,
+
+            `CREATE TABLE IF NOT EXISTS entity_edges (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               from_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
+               to_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
+               type TEXT NOT NULL CHECK (type IN ('mentions', 'co_occurs', 'competes')),
+               weight DOUBLE PRECISION DEFAULT 1.0,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE(from_entity, to_entity, type)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
+          ];
+
+          await ensurePatchVersionTable(client);
+          const inc049Hash = computePatchHash(inc049);
+          const inc049Applied = await isPatchVersionApplied(client, inc049Hash);
+
+          if (inc049Applied) {
+            console.log(`[DB] Incremental patch 049 skipped, already applied`);
+          } else {
+            let ok049 = 0;
+            let fail049 = 0;
+            for (const stmt of inc049) {
+              try {
+                await client.query(stmt);
+                ok049++;
+              } catch (stmtErr: any) {
+                fail049++;
+                console.warn(`[DB] Inc049 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc049Hash);
+            console.log(`[DB] Incremental patch 049 complete: ${ok049} applied, ${fail049} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 049 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

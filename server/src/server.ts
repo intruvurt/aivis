@@ -152,6 +152,7 @@ import { buildAuditApiResponse, normalizeFinalAuditSchema, type AudienceRole } f
 import { GraphRAGTelemetry } from "./services/graphRAGTelemetry.js";
 import { AgentCrewOrchestrator } from "./agents/crewOrchestrator.js";
 import { startProbeQueueWorker, stopProbeQueueWorker, enqueuePresenceProbe, enqueuePersistenceProbe, getProbeQueueStats } from "./workers/probeQueueWorker.js";
+import { graphRAGTelemetryService } from "./telemetry/graphRAGTelemetryService.js";
 
 // ── Helper: Map user tier to audience role for voice-specific explanations ────
 function inferAudienceRole(userTier: string | undefined): AudienceRole {
@@ -19329,6 +19330,32 @@ For each recommendation:
       };
       res.json(responsePayload);
 
+      // ── Fire telemetry probes (non-blocking) ───────────────────────────────
+      // After audit completes successfully, record presence/persistence telemetry
+      (async () => {
+        try {
+          // Extract target entities from the audit result
+          const targetEntities = [
+            (result as any).url || '',
+            ...(Array.isArray((result as any).brand_entities) ? ((result as any).brand_entities as string[]) : []),
+          ].filter(Boolean);
+
+          if (targetEntities.length > 0) {
+            await graphRAGTelemetryService.runFullAudit(
+              targetUrl,
+              targetEntities,
+              requestId,
+            );
+            console.log(`[GraphRAGTelemetry] Probes fired for audit ${requestId}`);
+          }
+        } catch (telemetryErr: any) {
+          console.warn(
+            `[GraphRAGTelemetry] Probe firing failed (non-fatal) for audit ${requestId}:`,
+            telemetryErr?.message,
+          );
+        }
+      })();
+
       // Fire audit-complete notification (non-blocking)
       {
         const notifUserId = String((req as any).user?.id || "");
@@ -23111,6 +23138,7 @@ async function shutdown(signal: string) {
   GraphRAGTelemetry.stop();
   void GraphRAGTelemetry.flush();
   void AgentCrewOrchestrator.stop();
+  await graphRAGTelemetryService.shutdown();
 
   // Close HTTP server first so no new connections are accepted while we drain.
   if (_httpServer) {
@@ -24523,6 +24551,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       console.warn('[Workers] Probe queue worker disabled (Redis unavailable)');
     } else {
       console.log(`[Workers] Probe queue worker skipped (role=${workerRole})`);
+    }
+
+    // ── GraphRAG Telemetry Service ───────────────────────────────────────────
+    if (databaseReady) {
+      await graphRAGTelemetryService.init();
+      console.log('[GraphRAGTelemetry] Service initialized');
+    } else {
+      console.warn('[GraphRAGTelemetry] Service init skipped (database unavailable)');
     }
 
     if (runAutomationLoops) {

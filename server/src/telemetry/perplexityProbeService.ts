@@ -231,11 +231,13 @@ export class PerplexityProbeService {
   }
 
   /**
-   * Hash input for fingerprinting
+   * Hash input for fingerprinting (numeric checksum)
    */
-  private _hashInput(input: Record<string, unknown>): string {
+  private _hashInput(input: Record<string, unknown>): number {
     const content = JSON.stringify(input, Object.keys(input).sort());
-    return createHash('sha256').update(content).digest('hex');
+    const sha = createHash('sha256').update(content).digest('hex');
+    // Convert first 8 hex chars to unsigned 32-bit int
+    return Math.abs(parseInt(sha.substring(0, 8), 16));
   }
 
   /**

@@ -1636,14 +1636,23 @@ export default function TopNav() {
               {t('nav.pricing')}
             </Link>
 
-            {!hasSession && (
-              <Link
-                to="/auth?mode=signin"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-white/60 hover:text-white rounded-lg transition-colors font-medium"
-              >
-                {t('nav.logIn')}
-              </Link>
+            {!isAuthenticated && (
+              <div className="pt-2 border-t border-white/10 space-y-2">
+                <Link
+                  to="/auth?mode=signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition"
+                >
+                  {t('nav.checkAiPresence', 'Check AI Presence')}
+                </Link>
+                <Link
+                  to="/auth?mode=signin"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-2 px-3 py-2 text-sm text-white/60 hover:text-white rounded-lg transition-colors font-medium border border-white/10 hover:border-white/20"
+                >
+                  {t('nav.logIn')}
+                </Link>
+              </div>
             )}
           </div>
         </div>

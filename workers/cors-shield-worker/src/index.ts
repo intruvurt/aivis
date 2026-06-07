@@ -218,14 +218,29 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    // Resolve backend URL
-    const backendBase = (env.RAILWAY_BACKEND_URL ?? '').replace(/\/+$/, '');
+    // Resolve backend URL — normalize and validate
+    let backendBase = (env.RAILWAY_BACKEND_URL ?? '').trim().replace(/\/+$/, '');
+    // Auto-fix missing scheme (common misconfiguration)
+    if (backendBase && !backendBase.startsWith('http://') && !backendBase.startsWith('https://')) {
+      backendBase = `https://${backendBase}`;
+    }
     if (!backendBase) {
-      // Misconfigured , return 502 with CORS so client sees the error clearly
       const errHeaders = corsHeaders ?? new Headers();
       errHeaders.set('Content-Type', 'application/json');
       return new Response(
         JSON.stringify({ error: 'Gateway misconfigured: RAILWAY_BACKEND_URL not set' }),
+        { status: 502, headers: errHeaders },
+      );
+    }
+
+    // Validate the resolved backend URL before constructing the proxy request
+    try {
+      new URL(backendBase);
+    } catch {
+      const errHeaders = corsHeaders ?? new Headers();
+      errHeaders.set('Content-Type', 'application/json');
+      return new Response(
+        JSON.stringify({ error: 'Gateway misconfigured: RAILWAY_BACKEND_URL is not a valid URL', value: backendBase }),
         { status: 502, headers: errHeaders },
       );
     }
@@ -235,19 +250,31 @@ export default {
     const backendUrl = `${backendBase}${url.pathname}${url.search}`;
 
     // Forward request, stripping the incoming Host so Railway uses its own
-    const proxyRequest = new Request(backendUrl, {
-      method: request.method,
-      headers: (() => {
-        const h = new Headers(request.headers);
-        // Let Cloudflare set the correct Host for the backend
-        h.delete('host');
-        // Forward the original host so Railway can log/route correctly
-        h.set('X-Forwarded-Host', url.hostname);
-        return h;
-      })(),
-      body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
-      redirect: 'manual',
-    });
+    let proxyRequest: Request;
+    try {
+      proxyRequest = new Request(backendUrl, {
+        method: request.method,
+        headers: (() => {
+          const h = new Headers(request.headers);
+          h.delete('host');
+          h.set('X-Forwarded-Host', url.hostname);
+          return h;
+        })(),
+        body: ['GET', 'HEAD'].includes(request.method) ? null : request.body,
+        redirect: 'manual',
+      });
+    } catch (err) {
+      const errHeaders = corsHeaders ?? new Headers();
+      errHeaders.set('Content-Type', 'application/json');
+      return new Response(
+        JSON.stringify({
+          error: 'Gateway: failed to construct proxy request',
+          detail: err instanceof Error ? err.message : String(err),
+          backendUrl,
+        }),
+        { status: 502, headers: errHeaders },
+      );
+    }
 
     let upstream: Response;
     try {

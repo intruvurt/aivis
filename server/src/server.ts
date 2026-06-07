@@ -23298,66 +23298,74 @@ function startHttpServer() {
     server.setMaxListeners(0);
 
     // Validate Stripe configuration on startup
-    import("./config/stripeConfig.js").then(({ validateStripeConfig }) => {
-      const validation = validateStripeConfig();
-      if (!validation.isValid) {
-        console.error(
-          "[Stripe] Configuration invalid - missing prices:\n  " +
-          validation.missingPrices.join("\n  "),
-        );
-      }
-      if (validation.warnings.length) {
-        console.warn(
-          "[Stripe] Configuration warnings:\n  " +
-          validation.warnings.join("\n  "),
-        );
-      }
-      if (validation.isValid && validation.warnings.length === 0) {
-        console.log("[Stripe] Configuration validated ✓");
-      }
-    });
+    import("./config/stripeConfig.js")
+      .then(({ validateStripeConfig }) => {
+        const validation = validateStripeConfig();
+        if (!validation.isValid) {
+          console.error(
+            "[Stripe] Configuration invalid - missing prices:\n  " +
+            validation.missingPrices.join("\n  "),
+          );
+        }
+        if (validation.warnings.length) {
+          console.warn(
+            "[Stripe] Configuration warnings:\n  " +
+            validation.warnings.join("\n  "),
+          );
+        }
+        if (validation.isValid && validation.warnings.length === 0) {
+          console.log("[Stripe] Configuration validated ✓");
+        }
+      })
+      .catch((err) => {
+        console.warn("[Stripe] Configuration validation failed (non-fatal):", err instanceof Error ? err.message : String(err));
+      });
 
     if (NODE_ENV === "development") {
-      import("./config/stripeConfig.js").then(({ default: STRIPE_PRICING }) => {
-        const driftErrors: string[] = [];
-        const check = (label: string, actual: number, expected: number) => {
-          if (actual !== expected)
-            driftErrors.push(`${label}: got ${actual}, expected ${expected}`);
-        };
-        check(
-          "alignment monthly cents",
-          STRIPE_PRICING.alignment?.amountCents,
-          PRICING.alignment.billing.monthly * 100,
-        );
-        check(
-          "alignment yearly cents",
-          STRIPE_PRICING.alignment?.yearlyAmountCents,
-          PRICING.alignment.billing.yearly * 100,
-        );
-        check(
-          "signal monthly cents",
-          STRIPE_PRICING.signal?.amountCents,
-          PRICING.signal.billing.monthly * 100,
-        );
-        check(
-          "signal yearly cents",
-          STRIPE_PRICING.signal?.yearlyAmountCents,
-          PRICING.signal.billing.yearly * 100,
-        );
-        check(
-          "scorefix monthly cents",
-          STRIPE_PRICING.scorefix?.amountCents,
-          PRICING.scorefix.billing.monthly * 100,
-        );
-        if (driftErrors.length) {
-          console.error(
-            "[Pricing Drift] Stripe config does not match PRICING contract:\n  " +
-            driftErrors.join("\n  "),
+      import("./config/stripeConfig.js")
+        .then(({ default: STRIPE_PRICING }) => {
+          const driftErrors: string[] = [];
+          const check = (label: string, actual: number, expected: number) => {
+            if (actual !== expected)
+              driftErrors.push(`${label}: got ${actual}, expected ${expected}`);
+          };
+          check(
+            "alignment monthly cents",
+            STRIPE_PRICING.alignment?.amountCents,
+            PRICING.alignment.billing.monthly * 100,
           );
-        } else {
-          console.log("[Pricing] All Stripe amounts match PRICING contract ✓");
-        }
-      });
+          check(
+            "alignment yearly cents",
+            STRIPE_PRICING.alignment?.yearlyAmountCents,
+            PRICING.alignment.billing.yearly * 100,
+          );
+          check(
+            "signal monthly cents",
+            STRIPE_PRICING.signal?.amountCents,
+            PRICING.signal.billing.monthly * 100,
+          );
+          check(
+            "signal yearly cents",
+            STRIPE_PRICING.signal?.yearlyAmountCents,
+            PRICING.signal.billing.yearly * 100,
+          );
+          check(
+            "scorefix monthly cents",
+            STRIPE_PRICING.scorefix?.amountCents,
+            PRICING.scorefix.billing.monthly * 100,
+          );
+          if (driftErrors.length) {
+            console.error(
+              "[Pricing Drift] Stripe config does not match PRICING contract:\n  " +
+              driftErrors.join("\n  "),
+            );
+          } else {
+            console.log("[Pricing] All Stripe amounts match PRICING contract ✓");
+          }
+        })
+        .catch((err) => {
+          console.warn("[Pricing] Pricing drift check failed (non-fatal):", err instanceof Error ? err.message : String(err));
+        });
     }
   });
 

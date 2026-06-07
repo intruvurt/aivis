@@ -148,9 +148,21 @@ import { runCryptoScan } from "./services/cryptoScanner.js";
 import { runPrivateExposureScan } from "./services/privateExposureScanService.js";
 import { assessUrlRisk } from "./services/threatIntel.js";
 import { buildCitationParityAudit } from "./services/citationParityAudit.js";
-import { buildAuditApiResponse, normalizeFinalAuditSchema } from "./services/auditFormatter.js";
+import { buildAuditApiResponse, normalizeFinalAuditSchema, type AudienceRole } from "./services/auditFormatter.js";
 import { GraphRAGTelemetry } from "./services/graphRAGTelemetry.js";
 import { AgentCrewOrchestrator } from "./agents/crewOrchestrator.js";
+
+// ── Helper: Map user tier to audience role for voice-specific explanations ────
+function inferAudienceRole(userTier: string | undefined): AudienceRole {
+  const tier = String(userTier || "observer").toLowerCase();
+  if (tier === "founder" || tier === "startup") return "founder";
+  if (tier === "agency" || tier === "enterprise") return "agency";
+  if (tier === "freelancer") return "freelancer";
+  if (tier === "developer" || tier === "engineer") return "developer";
+  if (tier === "observer" || tier === "free") return "generic";
+  // Default: infer from workspace metadata (fallback to generic)
+  return "generic";
+}
 import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
@@ -15891,9 +15903,16 @@ app.post(
             ...(cachedNistProfile ? { nist_rmf_profile: cachedNistProfile } : {}),
             text_summary: cachedTextSummary,
           };
-          return res.json(
-            applyTierResultStripping(cachedPayload, normalizedRequestTier),
-          );
+
+          // ── Enrich cached response with causal context + voice ───────────────────
+          const cachedAudience = inferAudienceRole((req as any).user?.tier);
+          const cachedEnriched = buildAuditApiResponse(cachedPayload, 'full', true, cachedAudience);
+          const cachedResponse = {
+            ...applyTierResultStripping(cachedEnriched, normalizedRequestTier),
+            causal_context: cachedEnriched.causalContext,
+            voice_explanations: cachedEnriched.voiceExplanations,
+          };
+          return res.json(cachedResponse);
         }
         console.log(
           `[${requestId}] Skipping cached result for ${cacheKey} (score: ${cachedScore}, reason: ${cacheDecision.reason}) - will re-analyze`,
@@ -19192,10 +19211,18 @@ For each recommendation:
         ...(nistRmfProfile ? { nist_rmf_profile: nistRmfProfile } : {}),
         text_summary: textSummary,
       };
-      const responsePayload = applyTierResultStripping(
-        fullPayload,
-        normalizedRequestTier,
-      );
+
+      // ── Build response with causal context + voice-specific explanations ────────
+      const audience = inferAudienceRole((req as any).user?.tier);
+      const enrichedResponse = buildAuditApiResponse(fullPayload, 'full', false, audience);
+
+      // Merge enriched response with tier-stripped payload
+      const responsePayload = {
+        ...applyTierResultStripping(enrichedResponse, normalizedRequestTier),
+        // Preserve causal context and voice explanations even after tier stripping
+        causal_context: enrichedResponse.causalContext,
+        voice_explanations: enrichedResponse.voiceExplanations,
+      };
       res.json(responsePayload);
 
       // Fire audit-complete notification (non-blocking)

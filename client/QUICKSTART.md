@@ -41,7 +41,7 @@ npm install
 3. **Update `.env.local`:**
 
    ```env
-   OPEN_ROUTER_API_KEY=your_actual_api_key_here
+   OPENROUTER_API_KEY=your_actual_api_key_here
    PORT=3001
    FRONTEND_URL=https://aivis.biz
    NODE_ENV=development
@@ -109,7 +109,7 @@ npm install
 
 **Solution:**
 
-- Verify `.env.local` has correct `OPEN_ROUTER_API_KEY`
+- Verify `.env.local` has correct `OPENROUTER_API_KEY`
 - Restart the server: `npm run dev:server`
 
 ### Issue: "Port already in use"

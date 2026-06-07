@@ -13,7 +13,7 @@ const router = express.Router();
 const SCHEMA_DEADLINE_MS = 30_000;
 const MAX_INPUT_CHARS = 8_000;
 
-const getApiKey = () => process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+const getApiKey = () => process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '';
 
 function withDeadline<T>(promise: Promise<T>, label: string, ms = SCHEMA_DEADLINE_MS): Promise<T> {
   return new Promise<T>((resolve, reject) => {

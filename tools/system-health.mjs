@@ -7,7 +7,7 @@ const report = {
   bixEnabled: process.env.BIX_ENABLED !== "false",
   redisConfigured: Boolean(process.env.REDIS_URL || process.env.REDIS_HOST),
   openRouterConfigured: Boolean(
-    process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY,
+    process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY,
   ),
   dbConfigured: Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL),
 };

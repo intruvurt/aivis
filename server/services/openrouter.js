@@ -199,7 +199,7 @@ function handleError(error) {
  */
 export async function analyzeUrlWithOpenRouter(url, apiKey, scrapedData) {
   if (!apiKey || apiKey === "PLACEHOLDER_API_KEY") {
-    throw new Error("Valid OpenRouter API key is required. Set OPEN_ROUTER_API_KEY on the server.");
+    throw new Error("Valid OpenRouter API key is required. Set OPENROUTER_API_KEY on the server.");
   }
 
   const analysisPrompt = buildAnalysisPrompt(url, scrapedData);

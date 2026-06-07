@@ -57,7 +57,7 @@ Set these in Railway dashboard under **Variables**:
 
 - `DATABASE_URL` - PostgreSQL connection string from Railway
 - `JWT_SECRET` - Session signing key (auto-generated if not set)
-- `OPEN_ROUTER_API_KEY` - AI provider API key
+- `OPENROUTER_API_KEY` - AI provider API key
 - `DATABASE_CA_CERT` - **CRITICAL**: PostgreSQL self-signed certificate content
 
 ### CORS & Network

@@ -34,8 +34,8 @@ function modelFor(provider: Provider): string {
 
 function headersFor(provider: Provider): Record<string, string> {
   if (provider === "openrouter") {
-    const key = process.env.OPEN_ROUTER_API_KEY;
-    if (!key) throw new Error("Missing OPEN_ROUTER_API_KEY");
+    const key = process.env.OPENROUTER_API_KEY;
+    if (!key) throw new Error("Missing OPENROUTER_API_KEY");
     return {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
@@ -70,7 +70,7 @@ export async function pickProvider(): Promise<Provider> {
   if (pref === "ollama") return "ollama";
 
   // In hosted environments, prefer OpenRouter immediately when a key is present.
-  if (process.env.OPEN_ROUTER_API_KEY && process.env.PREFER_LOCAL_LLM !== "true") {
+  if (process.env.OPENROUTER_API_KEY && process.env.PREFER_LOCAL_LLM !== "true") {
     return "openrouter";
   }
 

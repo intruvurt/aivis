@@ -75,7 +75,7 @@ async function generateSyntheticQueries(entry: DatasetEntry, graphSummary: strin
     const raw = await callAIProvider({
         provider: provider.provider,
         model: provider.model,
-        apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+        apiKey: process.env.OPENROUTER_API_KEY || '',
         prompt,
         opts: { max_tokens: 1200, responseFormat: 'json_object', timeoutMs: 20_000 },
     }).catch(() => '[]');
@@ -156,7 +156,7 @@ async function simulateSingleQuery(
     const raw = await callAIProvider({
         provider: provider.provider,
         model: provider.model,
-        apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+        apiKey: process.env.OPENROUTER_API_KEY || '',
         prompt: simulationPrompt,
         opts: { max_tokens: 1000, responseFormat: 'json_object', timeoutMs: 25_000 },
     }).catch(() => '{}');

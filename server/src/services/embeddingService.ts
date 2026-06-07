@@ -9,7 +9,7 @@ export interface EmbeddingResult {
 }
 
 const OPENAI_KEY = process.env.OPENAI_API_KEY || '';
-const OPENROUTER_KEY = process.env.OPEN_ROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '';
 
 const OPENAI_BASE_URL = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
 const OPENROUTER_BASE_URL = (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
@@ -112,7 +112,7 @@ async function embedViaOpenRouter(text: string): Promise<EmbeddingResult> {
  * Primary embedding API used by Entity OS.
  * Preference order:
  * 1) OPENAI_API_KEY
- * 2) OPEN_ROUTER_API_KEY / OPEN_ROUTER_API_KEY
+ * 2) OPENROUTER_API_KEY / OPENROUTER_API_KEY
  * 3) deterministic fallback embedding (keeps pipeline online)
  */
 export async function embedText(text: string): Promise<EmbeddingResult> {

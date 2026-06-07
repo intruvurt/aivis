@@ -5,7 +5,7 @@
  * Usage:
  *   node --import ./dist/server/src/instrument.js dist/server/src/server.js
  */
-// Normalize env var aliases (e.g. OPENROUTER_API_KEY ↔ OPEN_ROUTER_API_KEY)
+// Normalize env var aliases (e.g. OPENROUTER_API_KEY ↔ OPENROUTER_API_KEY)
 // before ANY module reads process.env. --import runs this ahead of the app.
 import './config/bootstrapEnv.js';
 import * as Sentry from '@sentry/node';

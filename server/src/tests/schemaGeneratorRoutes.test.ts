@@ -34,7 +34,7 @@ describe('POST /api/schema-generator/generate', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuthTier.value = 'alignment';
-    process.env.OPEN_ROUTER_API_KEY = 'test-key';
+    process.env.OPENROUTER_API_KEY = 'test-key';
   });
 
   it('returns 403 for observer tier', async () => {

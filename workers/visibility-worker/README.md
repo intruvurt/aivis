@@ -16,7 +16,7 @@ This worker consumes `PUBLISHED` events from an input Redis stream, probes OpenR
 
 Set these in Cloudflare Worker settings (or via Wrangler):
 
-- `OPEN_ROUTER_API_KEY`
+- `OPENROUTER_API_KEY`
 - `UPSTASH_REDIS_REST_URL`
 - `UPSTASH_REDIS_REST_TOKEN`
 

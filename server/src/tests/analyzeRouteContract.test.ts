@@ -207,7 +207,7 @@ describe('POST /api/analyze route-level fallback contract', () => {
 
     beforeAll(async () => {
         process.env.NODE_ENV = 'test';
-        process.env.OPEN_ROUTER_API_KEY = 'test-open-router-key';
+        process.env.OPENROUTER_API_KEY = 'test-open-router-key';
         process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK = 'true';
         process.env.RUN_BACKGROUND_LOOPS = 'false';
         process.env.RUN_WORKERS = 'false';

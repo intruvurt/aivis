@@ -139,7 +139,7 @@ describe('Citation Routes', () => {
     authState.userId = 'user_cite_1';
     authState.tier = 'signal';
     // Default: mock environment with API key
-    process.env.OPEN_ROUTER_API_KEY = 'test-key-for-citations';
+    process.env.OPENROUTER_API_KEY = 'test-key-for-citations';
     // Default: all pool.query calls return empty rows
     mockQuery.mockResolvedValue({ rows: [] });
     // Default: background runCitationTestAsync should complete quickly without crashing
@@ -228,8 +228,8 @@ describe('Citation Routes', () => {
     });
 
     it('returns 503 when API key is missing', async () => {
-      delete process.env.OPEN_ROUTER_API_KEY;
-      delete process.env.OPEN_ROUTER_API_KEY;
+      delete process.env.OPENROUTER_API_KEY;
+      delete process.env.OPENROUTER_API_KEY;
 
       const app = makeApp();
       const res = await request(app)

@@ -118,7 +118,7 @@ export async function generateCompetitorFixesWithAI(
   gaps: string[],
   competitorFormat: string
 ): Promise<CompetitorFixPayload | null> {
-  const apiKey = process.env.OPEN_ROUTER_API_KEY || '';
+  const apiKey = process.env.OPENROUTER_API_KEY || '';
   if (!apiKey) return null;
 
   const provider = PROVIDERS.find((p) => p.provider === 'openrouter') || PROVIDERS[0];

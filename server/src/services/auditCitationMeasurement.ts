@@ -136,7 +136,7 @@ export async function triggerLiveCitationMeasurement(args: {
     if (!isMeasurementEligible(args.tier)) return;
     // First-party keys (OpenAI/Anthropic/Gemini) take priority inside the tester;
     // OpenRouter is the fallback. Proceed if ANY provider is configured.
-    const openRouterKey = process.env.OPEN_ROUTER_API_KEY || '';
+    const openRouterKey = process.env.OPENROUTER_API_KEY || '';
     const hasAnyProvider =
       openRouterKey || process.env.OPENAI_API_KEY || process.env.CLAUDE_API_KEY ||
       process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY;

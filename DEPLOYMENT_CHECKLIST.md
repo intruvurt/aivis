@@ -11,9 +11,9 @@
 DATABASE_URL=postgresql://user:password@host:5432/dbname
 
 # AI Provider (REQUIRED for all features)
-OPEN_ROUTER_API_KEY=sk-or-v1-xxxxx
+OPENROUTER_API_KEY=sk-or-v1-xxxxx
 # OR
-OPEN_ROUTER_API_KEY=sk-or-v1-xxxxx
+OPENROUTER_API_KEY=sk-or-v1-xxxxx
 
 # Server Config
 PORT=3001
@@ -240,7 +240,7 @@ Verify these routes work:
 ## 7. Security Checklist
 
 ✅ DATABASE_URL not exposed in frontend
-✅ OPEN_ROUTER_API_KEY not exposed in frontend
+✅ OPENROUTER_API_KEY not exposed in frontend
 ✅ JWT tokens stored in localStorage with httpOnly consideration
 ✅ CORS configured for production domain
 ✅ Rate limiting enabled (30 requests/min in production)
@@ -295,7 +295,7 @@ Verify these routes work:
 
 ### **Issue: "AI provider key not configured"**
 
-**Fix:** Set OPEN_ROUTER_API_KEY or OPEN_ROUTER_API_KEY in server/.env
+**Fix:** Set OPENROUTER_API_KEY or OPENROUTER_API_KEY in server/.env
 
 ### **Issue: "CORS error from frontend"**
 

@@ -1141,8 +1141,18 @@ const STRICT_STARTUP_ENV_RAW = String(
 const STRICT_STARTUP_ENV_ENABLED = ["1", "true", "yes", "on"].includes(
   STRICT_STARTUP_ENV_RAW,
 );
-// Railway provisions PORT at runtime; respect it. Fallback to 3000 for local dev.
-const HTTP_PORT = Number(process.env.HTTP_PORT || process.env.PORT || 3000);
+// HTTP server port: use HTTP_PORT if set, otherwise check if PORT is reasonable
+// (Railway sometimes injects PORT=5432 from PostgreSQL, which we must avoid).
+// Valid HTTP ports are typically 3000-9999; reject low numbers like 5432.
+const HTTP_PORT = (() => {
+  const httpPort = process.env.HTTP_PORT ? Number(process.env.HTTP_PORT) : null;
+  if (httpPort && httpPort > 1024 && httpPort < 65535) return httpPort;
+
+  const port = process.env.PORT ? Number(process.env.PORT) : null;
+  if (port && port > 1024 && port < 65535 && port !== 5432) return port;
+
+  return 3000; // Fallback for local dev
+})();
 
 /** Forensic-telemetry deployment fingerprint for determinism traceability. */
 const DEPLOYMENT_FINGERPRINT = {

@@ -156,8 +156,10 @@ export function verifyAuditEntry(
     return false; // Previous hash does not match — chain broken
   }
 
+  // Note: content_hash was computed with id: '' (not the actual id), so reconstruct
+  // with empty id to verify it matches. The id is metadata, not part of content.
   const expectedContentHash = computeContentHash({
-    id: entry.id,
+    id: '', // IMPORTANT: use empty id, same as buildRemediationAuditEntry
     audit_id: entry.audit_id,
     recommendation_id: entry.recommendation_id,
     action_type: entry.action_type,

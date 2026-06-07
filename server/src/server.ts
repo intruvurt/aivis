@@ -154,7 +154,7 @@ import { AgentCrewOrchestrator } from "./agents/crewOrchestrator.js";
 import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
-import { bindTraceContext, enrichTraceContext, getTraceString } from "./services/traceContext.js";
+import { bindTraceContext, enrichTraceContext, getTraceString, getTraceContext, runWithTraceContext } from "./services/traceContext.js";
 import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
@@ -18911,6 +18911,11 @@ For each recommendation:
             tierAtAnalysis: normalizedRequestTier,
           });
 
+          // Enrich trace context with audit_id for observability (Law 6)
+          if (dbAuditId) {
+            enrichTraceContext({ audit_id: dbAuditId, tenant_id: userId });
+          }
+
           const autoSeedCandidates = discoverHighIntentMonitoringUrlsFromScrape(sd, targetUrl);
           if (autoSeedCandidates.length > 0 && workspaceId) {
             const autoSeedOutcome = await autoSeedScheduledRescans({
@@ -19352,10 +19357,19 @@ For each recommendation:
 
           // ── Background deterministic audit layer (fire-and-forget) ──
           if (dbAuditId && scraped) {
+            const traceCtx = getTraceContext();
             backgroundWithTimeout(
               `deterministic:${requestId}`,
-              runDeterministicAuditLayer(dbAuditId, userId, scraped).then(
-                async (deterministicResult) => {
+              (async () => {
+                // Run within the original request's trace context (Law 6)
+                return runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, async () => {
+                  const deterministicResult = await runDeterministicAuditLayer(dbAuditId, userId, scraped);
                   if (deterministicResult) {
                     const additions =
                       buildDeterministicResponseAdditions(deterministicResult);
@@ -19369,60 +19383,79 @@ For each recommendation:
                       );
                     });
                   }
-                },
-              ),
+                });
+              })(),
             );
           }
 
           // ── Background SSFR evidence + rule engine + fixpack generation ──
           if (dbAuditId && scraped) {
+            const traceCtx = getTraceContext();
             backgroundWithTimeout(
               `ssfr:${requestId}`,
               (async () => {
-                const ssfrEvidence = extractEvidenceFromScrape(scraped);
-                const enriched = enrichEvidenceFromAnalysis(
-                  ssfrEvidence,
-                  result as any,
-                );
-                const ruleResults = evaluateSSFRRules(enriched);
-                const fixpacks = generateFixpacks(
-                  ruleResults,
-                  enriched,
-                  targetUrl,
-                );
-                const pool = getPool();
-                await persistSSFRResults(
-                  pool,
-                  dbAuditId!,
-                  enriched,
-                  ruleResults,
-                  fixpacks,
-                );
-                const summary = buildSSFRSummary(ruleResults);
-                console.log(
-                  `[${requestId}] SSFR pipeline complete: ${summary.passed_rules}/${summary.total_rules} rules passed, ${fixpacks.length} fixpacks, cap=${summary.effective_score_cap ?? "none"}`,
-                );
+                return runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, async () => {
+                  const ssfrEvidence = extractEvidenceFromScrape(scraped);
+                  const enriched = enrichEvidenceFromAnalysis(
+                    ssfrEvidence,
+                    result as any,
+                  );
+                  const ruleResults = evaluateSSFRRules(enriched);
+                  const fixpacks = generateFixpacks(
+                    ruleResults,
+                    enriched,
+                    targetUrl,
+                  );
+                  const pool = getPool();
+                  await persistSSFRResults(
+                    pool,
+                    dbAuditId!,
+                    enriched,
+                    ruleResults,
+                    fixpacks,
+                  );
+                  const summary = buildSSFRSummary(ruleResults);
+                  console.log(
+                    `[${requestId}] SSFR pipeline complete: ${summary.passed_rules}/${summary.total_rules} rules passed, ${fixpacks.length} fixpacks, cap=${summary.effective_score_cap ?? "none"}`,
+                  );
+                });
               })(),
             );
           }
 
           // ── Background Python deep analysis + cryptographic evidence ledger ──
           if (dbAuditId && scraped) {
+            const traceCtx = getTraceContext();
+
             // Persist rule engine results + score snapshot (fire-and-forget)
             backgroundWithTimeout(
               `rule-engine:${requestId}`,
               (async () => {
-                await persistRuleResults(dbAuditId!, ruleResults);
-                await persistScoreSnapshot(
-                  dbAuditId!,
-                  userId,
-                  targetUrl,
-                  ruleSnapshot,
-                  undefined,
-                );
-                console.log(
-                  `[${requestId}] Rule engine persisted: score=${ruleSnapshot.finalScore}, blockers=${ruleSnapshot.hardBlockerCount}, cap=${ruleSnapshot.scoreCap ?? "none"}`,
-                );
+                return runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, async () => {
+                  await persistRuleResults(dbAuditId!, ruleResults);
+                  await persistScoreSnapshot(
+                    dbAuditId!,
+                    userId,
+                    targetUrl,
+                    ruleSnapshot,
+                    undefined,
+                  );
+                  console.log(
+                    `[${requestId}] Rule engine persisted: score=${ruleSnapshot.finalScore}, blockers=${ruleSnapshot.hardBlockerCount}, cap=${ruleSnapshot.scoreCap ?? "none"}`,
+                  );
+                });
               })(),
             );
 
@@ -19431,12 +19464,20 @@ For each recommendation:
               backgroundWithTimeout(
                 `brag-trail:${requestId}`,
                 (async () => {
-                  const pool = getPool();
-                  await persistBragTrail(pool, dbAuditId!, bragValidation!);
-                  await persistCiteLedger(pool, dbAuditId!, bragValidation!.cite_ledger);
-                  console.log(
-                    `[${requestId}] BRAG trail persisted: ${bragValidation!.finding_count} findings, root_hash=${bragValidation!.root_hash.slice(0, 12)}…`,
-                  );
+                  return runWithTraceContext(traceCtx || {
+                    trace_id: requestId,
+                    span_id: randomUUID(),
+                    audit_id: dbAuditId,
+                    tenant_id: userId,
+                    started_at: new Date().toISOString(),
+                  }, async () => {
+                    const pool = getPool();
+                    await persistBragTrail(pool, dbAuditId!, bragValidation!);
+                    await persistCiteLedger(pool, dbAuditId!, bragValidation!.cite_ledger);
+                    console.log(
+                      `[${requestId}] BRAG trail persisted: ${bragValidation!.finding_count} findings, root_hash=${bragValidation!.root_hash.slice(0, 12)}…`,
+                    );
+                  });
                 })(),
               );
             }
@@ -19446,7 +19487,13 @@ For each recommendation:
               const domain = (() => { try { return new URL(targetUrl).hostname; } catch { return targetUrl; } })();
               backgroundWithTimeout(
                 `cite-ledger:${requestId}`,
-                runCiteLedgerPipeline({
+                runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, () => runCiteLedgerPipeline({
                   userId,
                   domain,
                   url: targetUrl,
@@ -19454,7 +19501,7 @@ For each recommendation:
                   score: finalVisibilityScore,
                   evidenceCount: presentEvidenceCount,
                   scoreSource: pipelineScoreSource,
-                }),
+                })),
               );
             }
 
@@ -19464,17 +19511,26 @@ For each recommendation:
               const domain = (() => { try { return new URL(targetUrl).hostname; } catch { return targetUrl; } })();
               // Mark answer_presence as pending; set to ready when complete
               (fullPayload as Record<string, unknown>).answer_presence_status = 'pending';
+              const traceCtx = getTraceContext();
               backgroundWithTimeout(
                 `answer-presence:${requestId}`,
-                runAnswerPresenceAnalysis({
-                  url: targetUrl,
-                  domain,
-                  html: (scraped.data?.html || scraped.data?.body || '') as string,
-                  brandName: (fullPayload as Record<string, unknown>)?.brand_entities
-                    ? ((fullPayload as Record<string, unknown>).brand_entities as string[])[0]
-                    : undefined,
-                  scrapeResult: scraped,
-                }).then((result) => {
+                (async () => {
+                  return runWithTraceContext(traceCtx || {
+                    trace_id: requestId,
+                    span_id: randomUUID(),
+                    audit_id: dbAuditId,
+                    tenant_id: userId,
+                    started_at: new Date().toISOString(),
+                  }, () => runAnswerPresenceAnalysis({
+                    url: targetUrl,
+                    domain,
+                    html: (scraped.data?.html || scraped.data?.body || '') as string,
+                    brandName: (fullPayload as Record<string, unknown>)?.brand_entities
+                      ? ((fullPayload as Record<string, unknown>).brand_entities as string[])[0]
+                      : undefined,
+                    scrapeResult: scraped,
+                  }));
+                })().then((result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;
                   (fullPayload as Record<string, unknown>).answer_presence_status = 'ready';
 

@@ -151,6 +151,7 @@ import { buildCitationParityAudit } from "./services/citationParityAudit.js";
 import { buildAuditApiResponse, normalizeFinalAuditSchema, type AudienceRole } from "./services/auditFormatter.js";
 import { GraphRAGTelemetry } from "./services/graphRAGTelemetry.js";
 import { AgentCrewOrchestrator } from "./agents/crewOrchestrator.js";
+import { startProbeQueueWorker, stopProbeQueueWorker, enqueuePresenceProbe, enqueuePersistenceProbe, getProbeQueueStats } from "./workers/probeQueueWorker.js";
 
 // ── Helper: Map user tier to audience role for voice-specific explanations ────
 function inferAudienceRole(userTier: string | undefined): AudienceRole {
@@ -828,6 +829,109 @@ app.get("/api/health/graph-rag", authRequired, (_req: Request, res: Response) =>
       agents: AgentCrewOrchestrator.health(),
     },
     timestamp: new Date().toISOString(),
+  });
+});
+
+// ── Perplexity Probe API ────────────────────────────────────────────────────
+/**
+ * POST /api/probe/presence
+ * Enqueue a presence probe (is entity/claim present?)
+ */
+app.post("/api/probe/presence", authRequired, async (req: Request, res: Response) => {
+  const { url, target_entities, content_snippet, scanId } = req.body || {};
+
+  if (!url || !Array.isArray(target_entities) || target_entities.length === 0) {
+    return res.status(400).json({
+      error: "Missing required: url, target_entities (array)",
+      code: "INVALID_INPUT",
+    });
+  }
+
+  try {
+    const job = await enqueuePresenceProbe(
+      { url, target_entities, content_snippet },
+      scanId,
+    );
+
+    if (!job) {
+      return res.status(503).json({
+        error: "Probe queue unavailable",
+        code: "QUEUE_UNAVAILABLE",
+      });
+    }
+
+    res.status(202).json({
+      ok: true,
+      job_id: job.id,
+      status: "queued",
+      message: "Presence probe enqueued",
+    });
+  } catch (err: any) {
+    console.error("[Probe API] Presence enqueue failed:", err?.message);
+    res.status(500).json({
+      error: "Failed to enqueue probe",
+      code: "PROBE_ENQUEUE_FAILED",
+      details: err?.message,
+    });
+  }
+});
+
+/**
+ * POST /api/probe/persistence
+ * Enqueue a persistence probe (detect drift vs historical)
+ */
+app.post("/api/probe/persistence", authRequired, async (req: Request, res: Response) => {
+  const { url, current, historical_brag, scanId } = req.body || {};
+
+  if (!url || !current) {
+    return res.status(400).json({
+      error: "Missing required: url, current",
+      code: "INVALID_INPUT",
+    });
+  }
+
+  try {
+    const job = await enqueuePersistenceProbe(
+      { url, current, historical_brag },
+      scanId,
+    );
+
+    if (!job) {
+      return res.status(503).json({
+        error: "Probe queue unavailable",
+        code: "QUEUE_UNAVAILABLE",
+      });
+    }
+
+    res.status(202).json({
+      ok: true,
+      job_id: job.id,
+      status: "queued",
+      message: "Persistence probe enqueued",
+    });
+  } catch (err: any) {
+    console.error("[Probe API] Persistence enqueue failed:", err?.message);
+    res.status(500).json({
+      error: "Failed to enqueue probe",
+      code: "PROBE_ENQUEUE_FAILED",
+      details: err?.message,
+    });
+  }
+});
+
+/**
+ * GET /api/health/probes
+ * Check probe queue status
+ */
+app.get("/api/health/probes", authRequired, async (_req: Request, res: Response) => {
+  const stats = await getProbeQueueStats();
+
+  res.json({
+    ok: true,
+    probes: {
+      queue: stats || { disabled: "Redis unavailable" },
+      timestamp: new Date().toISOString(),
+    },
   });
 });
 
@@ -23003,6 +23107,7 @@ async function shutdown(signal: string) {
   void stopCiteLedgerWorker();
   void stopGraphRagWorker();
   stopExtractionCacheCleanupLoop();
+  stopProbeQueueWorker();
   GraphRAGTelemetry.stop();
   void GraphRAGTelemetry.flush();
   void AgentCrewOrchestrator.stop();
@@ -24410,6 +24515,15 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     // ── Agent Crew Orchestrator ─────────────────────────────────────────────
     AgentCrewOrchestrator.start();
+
+    // ── Perplexity Probe Queue Worker ────────────────────────────────────────
+    if (redisAvailable && runQueueWorkers) {
+      startProbeQueueWorker();
+    } else if (!redisAvailable) {
+      console.warn('[Workers] Probe queue worker disabled (Redis unavailable)');
+    } else {
+      console.log(`[Workers] Probe queue worker skipped (role=${workerRole})`);
+    }
 
     if (runAutomationLoops) {
       startScheduler();

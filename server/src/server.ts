@@ -1142,7 +1142,7 @@ const STRICT_STARTUP_ENV_ENABLED = ["1", "true", "yes", "on"].includes(
   STRICT_STARTUP_ENV_RAW,
 );
 // Railway provisions PORT at runtime; respect it. Fallback to 3000 for local dev.
-const PORT = Number(process.env.PORT) || 3000;
+const HTTP_PORT = Number(process.env.HTTP_PORT || process.env.PORT || 3000);
 
 /** Forensic-telemetry deployment fingerprint for determinism traceability. */
 const DEPLOYMENT_FINGERPRINT = {
@@ -22862,8 +22862,8 @@ function ensureHttpServerStarted() {
 }
 
 function startHttpServer() {
-  const server = app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://0.0.0.0:${PORT} (${NODE_ENV})`);
+  const server = app.listen(HTTP_PORT, "0.0.0.0", () => {
+    console.log(`Server running on http://0.0.0.0:${HTTP_PORT} (${NODE_ENV})`);
     _httpServer = server;
     // Prevent MaxListenersExceededWarning from BullMQ + graceful-shutdown
     // attaching multiple 'close' listeners across restarts.

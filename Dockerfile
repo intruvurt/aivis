@@ -43,7 +43,7 @@ WORKDIR /app
 RUN groupadd --system aivis && useradd --system --gid aivis --create-home aivis
 
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV HTTP_PORT=3000
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 COPY --from=builder /app/server/dist /app/server/dist
@@ -64,6 +64,6 @@ EXPOSE 3000
 USER aivis
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -fsS "http://localhost:${PORT}/api/health" || exit 1
+  CMD curl -fsS "http://localhost:${HTTP_PORT}/api/health" || exit 1
 
 CMD ["node", "--import", "./server/dist/server/src/instrument.js", "server/dist/server/src/server.js"]

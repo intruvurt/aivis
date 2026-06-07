@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0.0",
+  "name": "aivis-a2a-discovery",
+  "display_name": "AiVIS Agent-to-Agent Communication",
+  "description": "Agent-to-agent discovery and communication protocol for AiVIS Cite Ledger. Enables autonomous agents to discover, authenticate, and interact with AiVIS services without human intervention.",
+  "service_uri": "https://api.aivis.biz",
+  "api_base": "https://api.aivis.biz/api",
+  "a2a_enabled": true,
+  "discovery_methods": [
+    {
+      "method": "dns-aid",
+      "description": "RFC 9460 DNS SVCB service discovery",
+      "endpoint": "/.well-known/dns-aid",
+      "priority": 1,
+      "latency_ms": 5,
+      "notes": "Zero-trust DNS-based discovery, no HTTP required"
+    },
+    {
+      "method": "http-oauth",
+      "description": "RFC 8414 OAuth 2.0 authorization server metadata",
+      "endpoint": "/.well-known/oauth-authorization-server",
+      "priority": 2,
+      "latency_ms": 50,
+      "notes": "Standard HTTP discovery with bearer token support"
+    },
+    {
+      "method": "x402-payment",
+      "description": "x402 Universal Commerce Protocol payment discovery",
+      "endpoint": "/.well-known/x402",
+      "priority": 3,
+      "latency_ms": 50,
+      "notes": "Autonomous blockchain payment discovery"
+    }
+  ],
+  "authentication_methods": [
+    {
+      "type": "bearer_token",
+      "scheme": "oauth2",
+      "endpoint": "https://api.aivis.biz/api/oauth/token",
+      "grant_types": ["authorization_code"],
+      "scopes": ["read:audits", "read:analytics", "write:audits"],
+      "description": "OAuth 2.0 bearer token authentication"
+    },
+    {
+      "type": "x402_blockchain",
+      "chains": ["evm", "svm"],
+      "facilitator": "https://x402.io/facilitator",
+      "description": "Blockchain micropayments via x402 protocol"
+    },
+    {
+      "type": "api_key",
+      "scheme": "bearer",
+      "description": "Legacy API key authentication (avis_* keys)"
+    }
+  ],
+  "a2a_endpoints": [
+    {
+      "path": "/api/v1/audit",
+      "method": "POST",
+      "description": "Audit a URL for AI citation readiness",
+      "authentication": ["bearer_token", "x402_blockchain"],
+      "request_schema": {
+        "url": "string (required)",
+        "deep_audit": "boolean (optional, default: false)"
+      },
+      "response_schema": {
+        "score": "number (0-100)",
+        "dimensions": "object",
+        "remediation": "array"
+      }
+    },
+    {
+      "path": "/api/v1/analyze",
+      "method": "POST",
+      "description": "Analyze content and return visibility metrics",
+      "authentication": ["bearer_token", "x402_blockchain"],
+      "request_schema": {
+        "url": "string (required)",
+        "content": "string (optional)"
+      },
+      "response_schema": {
+        "entities": "array",
+        "citations": "array",
+        "confidence": "number"
+      }
+    },
+    {
+      "path": "/api/v1/audits",
+      "method": "GET",
+      "description": "List audit history",
+      "authentication": ["bearer_token"],
+      "query_params": {
+        "limit": "number (default: 100)",
+        "offset": "number (default: 0)"
+      }
+    },
+    {
+      "path": "/api/oauth/clients",
+      "method": "POST",
+      "description": "Register new OAuth client for A2A communication",
+      "authentication": ["bearer_token"],
+      "request_schema": {
+        "name": "string (required)",
+        "redirect_uris": "array (required)"
+      },
+      "response_schema": {
+        "client_id": "string",
+        "client_secret": "string"
+      }
+    }
+  ],
+  "payment_methods": [
+    {
+      "type": "blockchain",
+      "chains": ["evm", "svm"],
+      "facilitator": "https://x402.io/facilitator",
+      "cost_per_request": 100,
+      "unit": "microcredits",
+      "description": "Pay for API access with cryptocurrency"
+    },
+    {
+      "type": "credit_card",
+      "endpoint": "https://api.aivis.biz/api/billing/stripe",
+      "description": "Purchase credit packs via Stripe"
+    },
+    {
+      "type": "subscription",
+      "endpoint": "https://api.aivis.biz/api/billing/subscription",
+      "tiers": ["starter", "professional", "enterprise"],
+      "description": "Monthly subscription plans"
+    }
+  ],
+  "network_requirements": {
+    "protocol": "HTTPS",
+    "alpn": ["h2", "h3"],
+    "port": 443,
+    "tls_version_min": "1.3",
+    "dns_based_discovery": {
+      "enabled": true,
+      "records": [
+        "_index._agents.aivis.biz SVCB",
+        "_a2a._agents.aivis.biz SVCB"
+      ]
+    }
+  },
+  "rate_limiting": {
+    "authenticated": {
+      "requests_per_minute": 60,
+      "burst_size": 100
+    },
+    "unauthenticated": {
+      "requests_per_minute": 10,
+      "burst_size": 15
+    },
+    "x402_payment": {
+      "requests_per_minute": 1000,
+      "burst_size": 2000
+    }
+  },
+  "reliability_sla": {
+    "uptime_guarantee": "99.9%",
+    "response_time_p99": "500ms",
+    "health_check": "https://api.aivis.biz/health"
+  },
+  "compliance": {
+    "standards": [
+      "RFC 9460 (DNS SVCB/HTTPS)",
+      "RFC 8414 (OAuth 2.0 Authorization Server Metadata)",
+      "RFC 9728 (OAuth 2.0 Protected Resource Metadata)",
+      "x402.org (Universal Commerce Protocol)"
+    ],
+    "dnssec_signed": false,
+    "data_residency": "US"
+  },
+  "monitoring": {
+    "health_endpoint": "https://api.aivis.biz/health",
+    "metrics_endpoint": "https://api.aivis.biz/metrics",
+    "status_page": "https://status.aivis.biz"
+  },
+  "support": {
+    "documentation": "https://aivis.biz/api-docs",
+    "auth_guide": "https://aivis.biz/auth.md",
+    "support_email": "support@aivis.biz",
+    "github": "https://github.com/intruvurt/aivis"
+  },
+  "provider": {
+    "organization": "AiVIS",
+    "url": "https://aivis.biz",
+    "contact": "support@aivis.biz"
+  }
+}

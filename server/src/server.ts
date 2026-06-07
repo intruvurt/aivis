@@ -4088,6 +4088,141 @@ app.get("/.well-known/agent-card.json", (_req, res) => {
   });
 });
 
+// A2A (Agent-to-Agent) Discovery Metadata
+// Provides comprehensive discovery for autonomous agents including auth, payment, and endpoint details
+app.get("/.well-known/a2a.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
+
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    schema_version: "1.0.0",
+    name: "aivis-a2a-discovery",
+    display_name: "AiVIS Agent-to-Agent Communication",
+    description:
+      "Agent-to-agent discovery and communication protocol for AiVIS Cite Ledger. Enables autonomous agents to discover, authenticate, and interact with AiVIS services without human intervention.",
+    service_uri: apiBase,
+    api_base: `${apiBase}/api`,
+    a2a_enabled: true,
+    discovery_methods: [
+      {
+        method: "dns-aid",
+        description: "RFC 9460 DNS SVCB service discovery",
+        endpoint: "/.well-known/dns-aid",
+        priority: 1,
+        latency_ms: 5,
+        notes: "Zero-trust DNS-based discovery, no HTTP required",
+      },
+      {
+        method: "http-oauth",
+        description: "RFC 8414 OAuth 2.0 authorization server metadata",
+        endpoint: "/.well-known/oauth-authorization-server",
+        priority: 2,
+        latency_ms: 50,
+        notes: "Standard HTTP discovery with bearer token support",
+      },
+      {
+        method: "x402-payment",
+        description: "x402 Universal Commerce Protocol payment discovery",
+        endpoint: "/.well-known/x402",
+        priority: 3,
+        latency_ms: 50,
+        notes: "Autonomous blockchain payment discovery",
+      },
+    ],
+    authentication_methods: [
+      {
+        type: "bearer_token",
+        scheme: "oauth2",
+        endpoint: `${apiBase}/api/oauth/token`,
+        grant_types: ["authorization_code"],
+        scopes: ["read:audits", "read:analytics", "write:audits"],
+        description: "OAuth 2.0 bearer token authentication",
+      },
+      {
+        type: "x402_blockchain",
+        chains: ["evm", "svm"],
+        facilitator: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
+        description: "Blockchain micropayments via x402 protocol",
+      },
+    ],
+    a2a_endpoints: [
+      {
+        path: "/api/v1/audit",
+        method: "POST",
+        description: "Audit a URL for AI citation readiness",
+        authentication: ["bearer_token", "x402_blockchain"],
+        request_schema: {
+          url: "string (required)",
+          deep_audit: "boolean (optional, default: false)",
+        },
+      },
+      {
+        path: "/api/v1/analyze",
+        method: "POST",
+        description: "Analyze content and return visibility metrics",
+        authentication: ["bearer_token", "x402_blockchain"],
+        request_schema: {
+          url: "string (required)",
+          content: "string (optional)",
+        },
+      },
+    ],
+    payment_methods: [
+      {
+        type: "blockchain",
+        chains: ["evm", "svm"],
+        facilitator: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
+        cost_per_request: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+        unit: "microcredits",
+        description: "Pay for API access with cryptocurrency",
+      },
+      {
+        type: "credit_card",
+        endpoint: `${apiBase}/api/billing/stripe`,
+        description: "Purchase credit packs via Stripe",
+      },
+      {
+        type: "subscription",
+        endpoint: `${apiBase}/api/billing/subscription`,
+        description: "Monthly subscription plans",
+      },
+    ],
+    network_requirements: {
+      protocol: "HTTPS",
+      alpn: ["h2", "h3"],
+      port: 443,
+      tls_version_min: "1.3",
+      dns_based_discovery: {
+        enabled: true,
+        records: ["_index._agents.aivis.biz SVCB", "_a2a._agents.aivis.biz SVCB"],
+      },
+    },
+    compliance: {
+      standards: [
+        "RFC 9460 (DNS SVCB/HTTPS)",
+        "RFC 8414 (OAuth 2.0 Authorization Server Metadata)",
+        "RFC 9728 (OAuth 2.0 Protected Resource Metadata)",
+        "x402.org (Universal Commerce Protocol)",
+      ],
+      dnssec_signed: false,
+    },
+    support: {
+      documentation: `${frontend}/api-docs`,
+      auth_guide: `${frontend}/auth.md`,
+      support_email: "support@aivis.biz",
+      github: "https://github.com/intruvurt/aivis",
+    },
+    provider: {
+      organization: "AiVIS",
+      url: frontend,
+      contact: "support@aivis.biz",
+    },
+  });
+});
+
 // OAuth 2.0 Authorization Server Metadata (RFC 8414)
 app.get("/.well-known/oauth-authorization-server", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);

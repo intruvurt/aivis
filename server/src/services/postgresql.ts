@@ -4316,6 +4316,68 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 050 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 051: entity_edges + telemetry_events (no FK, TEXT ids) ──
+        // Patch 050 failed to create entity_edges because the FK constraint
+        // (from_entity TEXT REFERENCES entity_nodes(id)) is invalid when entity_nodes.id
+        // is UUID type. GraphRAGTelemetryService uses TEXT canonical ids (e.g. "my_entity"),
+        // not UUIDs. Create entity_edges WITHOUT FK constraints so both systems coexist.
+        // Also create telemetry_events with nullable telemetry_id to match _persistEvent INSERT.
+        try {
+          const inc051: string[] = [
+            `CREATE TABLE IF NOT EXISTS entity_edges (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               from_entity TEXT NOT NULL,
+               to_entity TEXT NOT NULL,
+               type TEXT NOT NULL DEFAULT 'co_occurs',
+               weight DOUBLE PRECISION DEFAULT 1.0,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE(from_entity, to_entity, type)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
+            `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
+            `CREATE TABLE IF NOT EXISTS telemetry_events (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               type TEXT NOT NULL,
+               url TEXT NOT NULL,
+               telemetry_id UUID,
+               entity_id TEXT,
+               data JSONB DEFAULT '{}',
+               brag JSONB,
+               score DOUBLE PRECISION,
+               timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_ts ON telemetry_events(timestamp DESC)`,
+          ];
+
+          await ensurePatchVersionTable(client);
+          const inc051Hash = computePatchHash(inc051);
+          const inc051Applied = await isPatchVersionApplied(client, inc051Hash);
+
+          if (inc051Applied) {
+            console.log(`[DB] Incremental patch 051 skipped, already applied`);
+          } else {
+            let ok051 = 0;
+            let fail051 = 0;
+            for (const stmt of inc051) {
+              try {
+                await client.query(stmt);
+                ok051++;
+              } catch (stmtErr: any) {
+                fail051++;
+                console.warn(`[DB] Inc051 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc051Hash);
+            console.log(`[DB] Incremental patch 051 complete: ${ok051} applied, ${fail051} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 051 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

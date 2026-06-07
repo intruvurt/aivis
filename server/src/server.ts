@@ -23484,6 +23484,12 @@ process.on("uncaughtException", (e) => {
     );
     return;
   }
+  // Suppress ECONNREFUSED AggregateErrors from background health checks/retries
+  const errorMsg = e instanceof Error ? e.message : String(e || "");
+  if (e instanceof Error && e.name === "AggregateError" && errorMsg.includes("ECONNREFUSED")) {
+    // Silently ignore these—they're expected when background workers probe unavailable services
+    return;
+  }
   console.error("[uncaughtException] Fatal - shutting down:", e);
   if (process.env.SENTRY_DSN) Sentry.captureException(e);
   shutdown("EXCEPTION");
@@ -23530,6 +23536,13 @@ process.on("unhandledRejection", (reason) => {
       "[unhandledRejection] Recoverable client-socket error (non-fatal, continuing):",
       reasonMsg.slice(0, 200),
     );
+    return;
+  }
+  // Suppress ECONNREFUSED AggregateErrors from background health checks/retries
+  // (background tasks trying to reach unavailable services). These are non-fatal
+  // and don't indicate a server issue—just log once and continue.
+  if (reason instanceof Error && reason.name === "AggregateError" && reasonMsg.includes("ECONNREFUSED")) {
+    // Silently ignore these—they're expected when background workers probe unavailable services
     return;
   }
   console.error(

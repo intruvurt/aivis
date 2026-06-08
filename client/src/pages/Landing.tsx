@@ -98,8 +98,9 @@ const DIMS = [
     icon: '🛍️',
     wt: 'Core weight',
     name: 'Product Schema & Ecommerce',
-    desc: 'Product Schema & Ecommerce Structure (conditional) measures Schema.org/Product coverage, pricing/offer validity, availability signals, review schema completeness, and catalog coherence—because AI shopping queries require structured product data to retrieve, compare, and recommend your products.',
+    desc: '[BETA] Product Schema & Ecommerce Structure (conditional, experimental) measures Schema.org/Product coverage, pricing/offer validity, availability signals, review schema completeness, and catalog coherence—because AI shopping queries require structured product data to retrieve, compare, and recommend your products.',
     bar: 65,
+    beta: true,
   },
 ];
 

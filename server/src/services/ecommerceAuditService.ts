@@ -3,9 +3,15 @@
  *
  * Orchestrates product schema validation and ecommerce-specific findings
  * Integrates with main audit pipeline via CategoryScore contributions
+ *
+ * STATUS: BETA / EXPERIMENTAL
+ * - Feature flag: ECOMMERCE_SCHEMA_VALIDATION
+ * - Target GA: Q3 2026
+ * - Feedback: Enabled for Starter tier and above during beta
  */
 
 import { productSchemaValidator } from './productSchemaValidator.js';
+import { isFeatureEnabled, hasFeatureAccess } from '../config/featureFlags.js';
 import type { AuditFinding, CategoryScore, ScoreFactor } from '../../../shared/types';
 
 export interface EcommerceAuditResult {
@@ -21,13 +27,50 @@ export class EcommerceAuditService {
   /**
    * Audit page for ecommerce/product schema quality
    * Returns contribution to overall CITE LEDGER score
+   *
+   * BETA: Feature flagged. Returns neutral result if not enabled.
    */
   async auditEcommerce(
     structuredData: Record<string, any>[],
     htmlContent: string,
     pageUrl: string,
-    traceId: string
+    traceId: string,
+    userTier?: string
   ): Promise<EcommerceAuditResult> {
+    // Check feature flag
+    const featureEnabled = isFeatureEnabled('ECOMMERCE_SCHEMA_VALIDATION');
+    const hasAccess =
+      !userTier || hasFeatureAccess('ECOMMERCE_SCHEMA_VALIDATION', userTier);
+
+    if (!featureEnabled || !hasAccess) {
+      // Return neutral result if feature not enabled or user lacks access
+      return {
+        isEcommerce: false,
+        productCount: 0,
+        dimensionScore: 0,
+        findings: [
+          {
+            id: 'BETA-FEATURE-001',
+            grade: 'A',
+            category: 'System',
+            title: 'Product Schema audit (beta) not available in your plan',
+            evidence:
+              'The Product Schema & Ecommerce dimension is currently in beta and available to Starter tier and above.',
+            remediation: 'Upgrade your plan to access ecommerce audits.',
+            impact: 'informational',
+          },
+        ],
+        scoreFactors: [],
+        categoryScore: {
+          category: 'Ecommerce Schema',
+          score: 0,
+          weight: 0,
+          contributions: [],
+          applicability: 'not-applicable',
+        },
+      };
+    }
+
     // Run product schema validator
     const productResult = productSchemaValidator.detectAndValidateProducts(
       structuredData,

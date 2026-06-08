@@ -1,5 +1,14 @@
 # Product Schema & Ecommerce Structure Dimension
 
+⚠️ **STATUS: BETA / EXPERIMENTAL**
+- **Launch Date**: June 8, 2026
+- **Target GA**: Q3 2026 (September 30, 2026)
+- **Availability**: Starter tier and above (during beta)
+- **Feature Flag**: `ECOMMERCE_SCHEMA_VALIDATION`
+- **Feedback**: Report issues and suggestions via [feedback form]
+
+---
+
 ## Overview
 
 The **Product Schema & Ecommerce Structure** dimension (conditional, 8th dimension) audits how well ecommerce sites structure product data for AI shopping queries, recommendation engines, and comparison platforms.

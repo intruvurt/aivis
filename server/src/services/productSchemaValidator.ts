@@ -1,6 +1,12 @@
 /**
  * Product Schema & Ecommerce Structure Validator
  *
+ * ⚠️ STATUS: EXPERIMENTAL / BETA
+ * - Feature gated via ECOMMERCE_SCHEMA_VALIDATION flag
+ * - Available to Starter tier and above during beta
+ * - Target GA: Q3 2026
+ * - Feedback: Use in-app feedback for issues/suggestions
+ *
  * Validates:
  * - Schema.org Product type presence and correctness
  * - Pricing/offer data structure

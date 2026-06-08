@@ -2,7 +2,6 @@
  * Ecommerce Audit Service
  *
  * Orchestrates product schema validation and ecommerce-specific findings
- * Integrates with main audit pipeline via CategoryScore contributions
  *
  * STATUS: BETA / EXPERIMENTAL
  * - Feature flag: ECOMMERCE_SCHEMA_VALIDATION
@@ -12,15 +11,19 @@
 
 import { productSchemaValidator } from './productSchemaValidator.js';
 import { isFeatureEnabled, hasFeatureAccess } from '../config/featureFlags.js';
-import type { AuditFinding, CategoryScore, ScoreFactor } from '../../../shared/types.js';
+import type { AuditFinding } from '../../../shared/types/audit.js';
 
 export interface EcommerceAuditResult {
   isEcommerce: boolean;
   productCount: number;
   dimensionScore: number;
   findings: AuditFinding[];
-  scoreFactors: ScoreFactor[];
-  categoryScore: CategoryScore;
+  scoreFactors: Array<{
+    factor: string;
+    weight: number;
+    contribution: number;
+    status: 'present' | 'partial' | 'missing';
+  }>;
 }
 
 export class EcommerceAuditService {
@@ -51,23 +54,15 @@ export class EcommerceAuditService {
         findings: [
           {
             id: 'BETA-FEATURE-001',
-            grade: 'A',
             category: 'System',
             title: 'Product Schema audit (beta) not available in your plan',
-            evidence:
+            description:
               'The Product Schema & Ecommerce dimension is currently in beta and available to Starter tier and above.',
-            remediation: 'Upgrade your plan to access ecommerce audits.',
-            impact: 'informational',
+            severity: 'info',
+            evidenceIds: [],
           },
         ],
         scoreFactors: [],
-        categoryScore: {
-          category: 'Ecommerce Schema',
-          score: 0,
-          weight: 0,
-          contributions: [],
-          applicability: 'not-applicable',
-        },
       };
     }
 
@@ -86,63 +81,44 @@ export class EcommerceAuditService {
         dimensionScore: 100,
         findings: [],
         scoreFactors: [],
-        categoryScore: {
-          category: 'Ecommerce Schema',
-          score: 0,
-          weight: 0,
-          contributions: [],
-          applicability: 'not-applicable',
-        },
       };
     }
 
-    // Build score factors for per-factor lineage (Law 3)
-    const scoreFactors: ScoreFactor[] = [
+    // Build score factors for per-factor lineage
+    const scoreFactors: EcommerceAuditResult['scoreFactors'] = [
       {
         factor: 'product_schema_presence',
         weight: 0.3,
         contribution: productResult.score * 0.3,
-        signal: `${productResult.productCount} product(s) detected`,
+        status: productResult.score > 70 ? 'present' : 'partial',
       },
       {
         factor: 'pricing_availability_completeness',
         weight: 0.25,
-        contribution: this.assessPricingCompleteness(productResult.findings) * 0.25,
-        signal: 'Price and availability data coverage',
+        contribution:
+          this.assessPricingCompleteness(productResult.findings) * 0.25,
+        status: 'present',
       },
       {
         factor: 'review_rating_signals',
         weight: 0.2,
         contribution: this.assessReviewSignals(productResult.findings) * 0.2,
-        signal: 'Aggregate rating and review schema',
+        status: 'present',
       },
       {
         factor: 'product_identifier_consistency',
         weight: 0.15,
-        contribution: this.assessIdentifierConsistency(productResult.findings) * 0.15,
-        signal: 'SKU/GTIN presence and consistency',
+        contribution:
+          this.assessIdentifierConsistency(productResult.findings) * 0.15,
+        status: 'present',
       },
       {
         factor: 'catalog_structure_coherence',
         weight: 0.1,
         contribution: this.assessCatalogStructure(productResult.findings) * 0.1,
-        signal: 'Breadcrumb and category hierarchy',
+        status: 'partial',
       },
     ];
-
-    const categoryScore: CategoryScore = {
-      category: 'Ecommerce Schema',
-      score: productResult.score,
-      weight: 0.15, // 15% weight in overall score (optional dimension)
-      contributions: scoreFactors,
-      applicability: 'conditional', // Only applies to ecommerce sites
-      conditionMet: true,
-      evidence: {
-        isEcommerce: true,
-        productCount: productResult.productCount,
-        confidence: productResult.confidence,
-      },
-    };
 
     return {
       isEcommerce: true,
@@ -150,7 +126,6 @@ export class EcommerceAuditService {
       dimensionScore: productResult.score,
       findings: productResult.findings,
       scoreFactors,
-      categoryScore,
     };
   }
 
@@ -163,10 +138,12 @@ export class EcommerceAuditService {
     estimatedImpact: number;
     implementationSteps: string[];
   }> {
-    const critical = findings.filter((f) => f.impact === 'critical');
-    const high = findings.filter((f) => f.impact === 'high');
-    const medium = findings.filter((f) => f.impact === 'medium');
-    const low = findings.filter((f) => f.impact === 'low' || !f.impact);
+    const critical = findings.filter((f) => f.severity === 'critical');
+    const high = findings.filter((f) => f.severity === 'high');
+    const medium = findings.filter((f) => f.severity === 'medium');
+    const low = findings.filter(
+      (f) => f.severity === 'low' || !f.severity
+    );
 
     const plan: Array<{
       priority: 'critical' | 'high' | 'medium' | 'low';
@@ -177,7 +154,7 @@ export class EcommerceAuditService {
 
     if (critical.length > 0) {
       plan.push({
-        priority: 'critical' as const,
+        priority: 'critical',
         issues: critical,
         estimatedImpact: 0.35,
         implementationSteps: [
@@ -192,7 +169,7 @@ export class EcommerceAuditService {
 
     if (high.length > 0) {
       plan.push({
-        priority: 'high' as const,
+        priority: 'high',
         issues: high,
         estimatedImpact: 0.25,
         implementationSteps: [
@@ -207,7 +184,7 @@ export class EcommerceAuditService {
 
     if (medium.length > 0) {
       plan.push({
-        priority: 'medium' as const,
+        priority: 'medium',
         issues: medium,
         estimatedImpact: 0.2,
         implementationSteps: [
@@ -222,7 +199,7 @@ export class EcommerceAuditService {
 
     if (low.length > 0) {
       plan.push({
-        priority: 'low' as const,
+        priority: 'low',
         issues: low,
         estimatedImpact: 0.1,
         implementationSteps: [

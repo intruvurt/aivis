@@ -18,12 +18,12 @@
  * - Cross-platform product data consistency
  */
 
-import type { AuditFinding, DimensionScore } from '../../../shared/types.js';
+import type { AuditFinding } from '../../../shared/types/audit.js';
 
 export interface ProductSchemaResult {
   score: number;
   grade: 'A' | 'B' | 'C' | 'D';
-  findings: AuditFinding[];
+  findings: Array<AuditFinding & { grade?: 'A' | 'B' | 'C' | 'D' }>;
   confidence: number;
   isEcommerce: boolean;
   productCount: number;

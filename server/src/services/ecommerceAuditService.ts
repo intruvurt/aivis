@@ -12,7 +12,7 @@
 
 import { productSchemaValidator } from './productSchemaValidator.js';
 import { isFeatureEnabled, hasFeatureAccess } from '../config/featureFlags.js';
-import type { AuditFinding, CategoryScore, ScoreFactor } from '../../../shared/types';
+import type { AuditFinding, CategoryScore, ScoreFactor } from '../../../shared/types.js';
 
 export interface EcommerceAuditResult {
   isEcommerce: boolean;
@@ -168,7 +168,12 @@ export class EcommerceAuditService {
     const medium = findings.filter((f) => f.impact === 'medium');
     const low = findings.filter((f) => f.impact === 'low' || !f.impact);
 
-    const plan = [];
+    const plan: Array<{
+      priority: 'critical' | 'high' | 'medium' | 'low';
+      issues: AuditFinding[];
+      estimatedImpact: number;
+      implementationSteps: string[];
+    }> = [];
 
     if (critical.length > 0) {
       plan.push({

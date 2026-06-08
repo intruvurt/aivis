@@ -18,7 +18,7 @@
  * - Cross-platform product data consistency
  */
 
-import type { AuditFinding, DimensionScore } from '../../../shared/types';
+import type { AuditFinding, DimensionScore } from '../../../shared/types.js';
 
 export interface ProductSchemaResult {
   score: number;
@@ -185,7 +185,7 @@ class ProductSchemaValidator {
    * Validate individual product schema completeness
    */
   private validateSingleProduct(
-    product: ProductSchemaData,
+    product: Partial<ProductSchemaData> & Record<string, any>,
     pageUrl: string
   ): { completeness: number; structural: number; semantic: number; findings: AuditFinding[] } {
     const findings: AuditFinding[] = [];

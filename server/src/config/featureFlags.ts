@@ -80,7 +80,7 @@ export function hasFeatureAccess(
 ): boolean {
   if (!isFeatureEnabled(flagKey)) return false;
 
-  const flag = FEATURE_FLAGS[flagKey];
+  const flag = FEATURE_FLAGS[flagKey] as any;
   if (!flag.requiredTierOrBetter) return true; // No tier restriction
 
   const tierHierarchy = ['observer', 'starter', 'alignment', 'signal', 'scorefix'];

@@ -23,7 +23,7 @@ import type { AuditFinding } from '../../../shared/types/audit.js';
 export interface ProductSchemaResult {
   score: number;
   grade: 'A' | 'B' | 'C' | 'D';
-  findings: Array<AuditFinding & { grade?: 'A' | 'B' | 'C' | 'D' }>;
+  findings: AuditFinding[];
   confidence: number;
   isEcommerce: boolean;
   productCount: number;
@@ -104,14 +104,13 @@ class ProductSchemaValidator {
     if (productCount === 0) {
       findings.push({
         id: 'EC-PROD-001',
-        grade: 'D',
         category: 'Product Schema',
         title: 'No Product schema found on ecommerce page',
-        evidence:
-          'Page appears to be ecommerce but contains no Schema.org/Product structured data. AI cannot extract product identity, price, or availability.',
-        remediation:
-          'Add Schema.org/Product JSON-LD to every product page with @type, name, url, image, description, sku, offers, and aggregateRating.',
+        description:
+          'Page appears to be ecommerce but contains no Schema.org/Product structured data. AI cannot extract product identity, price, or availability. Fix: Add Schema.org/Product JSON-LD to every product page with @type, name, url, image, description, sku, offers, and aggregateRating.',
+        severity: 'critical',
         impact: 'critical',
+        evidenceIds: [],
       });
       return {
         score: 15,
@@ -125,7 +124,7 @@ class ProductSchemaValidator {
 
     // Validate each product
     const validationResults = products.map((product) =>
-      this.validateSingleProduct(product, pageUrl)
+      this.validateSingleProduct(product as ProductSchemaData, pageUrl)
     );
 
     // Aggregate scores
@@ -147,27 +146,26 @@ class ProductSchemaValidator {
       (avgCompleteness * 0.4 + avgStructural * 0.35 + avgSemantic * 0.25) * 100
     );
 
-    // Add success findings if above threshold
+    // Add summary findings based on score threshold
     if (score >= 80) {
       findings.push({
         id: 'EC-PROD-010',
-        grade: 'A',
         category: 'Product Schema',
         title: `${productCount} product(s) with comprehensive schema coverage`,
-        evidence: `All product pages include proper Schema.org/Product types with price, availability, and review data.`,
-        remediation: 'No action required—maintain current schema coverage.',
+        description: `All product pages include proper Schema.org/Product types with price, availability, and review data.`,
+        severity: 'info',
         impact: 'positive',
+        evidenceIds: [],
       });
     } else if (score >= 60) {
       findings.push({
         id: 'EC-PROD-011',
-        grade: 'B',
         category: 'Product Schema',
         title: `${productCount} product(s) with partial schema coverage`,
-        evidence: `Product schema is present but missing critical fields like pricing or availability.`,
-        remediation:
-          'Add missing offer, availability, and rating data to complete product schema.',
+        description: `Product schema is present but missing critical fields like pricing or availability. Add missing offer, availability, and rating data to complete product schema.`,
+        severity: 'medium',
         impact: 'high',
+        evidenceIds: [],
       });
     }
 
@@ -185,7 +183,7 @@ class ProductSchemaValidator {
    * Validate individual product schema completeness
    */
   private validateSingleProduct(
-    product: Partial<ProductSchemaData> & Record<string, any>,
+    product: ProductSchemaData & Record<string, any>,
     pageUrl: string
   ): { completeness: number; structural: number; semantic: number; findings: AuditFinding[] } {
     const findings: AuditFinding[] = [];
@@ -195,7 +193,7 @@ class ProductSchemaValidator {
 
     // === COMPLETENESS CHECKS ===
     const hasName = !!product.name;
-    const hasUrl = !!product.url || pageUrl;
+    const hasUrl = !!product.url || !!pageUrl;
     const hasImage = Array.isArray(product.image)
       ? product.image.length > 0
       : !!product.image;
@@ -224,120 +222,129 @@ class ProductSchemaValidator {
     if (!hasName) {
       findings.push({
         id: 'EC-STRUCT-001',
-        grade: 'D',
         category: 'Product Schema Structure',
         title: 'Product missing name field',
-        evidence: 'Product schema lacks @type or name property required for AI identification.',
-        remediation: 'Add "name" property with clear product name.',
+        description:
+          'Product schema lacks name property required for AI identification. Fix: Add "name" property with clear product name.',
+        severity: 'critical',
         impact: 'critical',
+        evidenceIds: [],
       });
     }
 
     if (!hasOffers) {
       findings.push({
         id: 'EC-STRUCT-002',
-        grade: 'D',
         category: 'Product Schema Structure',
         title: 'Product missing offers/pricing',
-        evidence: 'No "offers" object found. AI cannot determine price, currency, or availability.',
-        remediation:
-          'Add offers array with @type:Offer, price, priceCurrency, and availability.',
+        description:
+          'No "offers" object found. AI cannot determine price, currency, or availability. Fix: Add offers array with @type:Offer, price, priceCurrency, and availability.',
+        severity: 'critical',
         impact: 'critical',
+        evidenceIds: [],
       });
     }
 
     if (hasOffers && !hasPrice) {
       findings.push({
         id: 'EC-STRUCT-003',
-        grade: 'C',
         category: 'Product Schema Structure',
         title: 'Offer missing price value',
-        evidence: 'Offer object exists but "price" field is empty.',
-        remediation: 'Ensure every offer includes a numeric price and priceCurrency.',
+        description:
+          'Offer object exists but "price" field is empty. Fix: Ensure every offer includes a numeric price and priceCurrency.',
+        severity: 'high',
         impact: 'high',
+        evidenceIds: [],
       });
     }
 
     if (hasOffers && !hasAvailability) {
       findings.push({
         id: 'EC-STRUCT-004',
-        grade: 'C',
         category: 'Product Schema Structure',
         title: 'Offer missing availability information',
-        evidence:
-          'Offer object lacks "availability" property (InStock, OutOfStock, BackOrder, etc.).',
-        remediation:
-          'Add availability property using Schema.org ItemAvailability values.',
+        description:
+          'Offer object lacks "availability" property (InStock, OutOfStock, BackOrder, etc.). Fix: Add availability property using Schema.org ItemAvailability values.',
+        severity: 'high',
         impact: 'high',
+        evidenceIds: [],
       });
     }
 
     if (!hasImage) {
       findings.push({
         id: 'EC-STRUCT-005',
-        grade: 'B',
         category: 'Product Schema Structure',
         title: 'Product missing image URLs',
-        evidence: 'No image URLs in product schema. AI cannot generate rich previews.',
-        remediation: 'Add image array with at least one high-quality product image URL.',
+        description:
+          'No image URLs in product schema. AI cannot generate rich previews. Fix: Add image array with at least one high-quality product image URL.',
+        severity: 'medium',
         impact: 'medium',
+        evidenceIds: [],
       });
     }
 
-    structural = Math.max(0, 1 - findings.filter((f) => f.grade === 'D').length * 0.3);
+    const criticalStructuralCount = findings.filter(
+      (f) => f.severity === 'critical' || f.severity === 'high'
+    ).length;
+    structural = Math.max(0, 1 - criticalStructuralCount * 0.3);
 
     // === SEMANTIC CHECKS ===
     if (!hasIdentifier) {
       findings.push({
         id: 'EC-SEM-001',
-        grade: 'C',
         category: 'Product Schema Semantics',
         title: 'Product lacks SKU or GTIN identifier',
-        evidence: 'No sku or gtin provided. AI cannot track product across platforms.',
-        remediation: 'Add sku (internal) or gtin (global) identifier for product tracking.',
+        description:
+          'No sku or gtin provided. AI cannot track product across platforms. Fix: Add sku (internal) or gtin (global) identifier for product tracking.',
+        severity: 'medium',
         impact: 'medium',
+        evidenceIds: [],
       });
     }
 
     if (!hasRating) {
       findings.push({
         id: 'EC-SEM-002',
-        grade: 'B',
         category: 'Product Schema Semantics',
         title: 'Product missing aggregateRating',
-        evidence: 'No review or rating data. AI has no credibility signals for product.',
-        remediation:
-          'Add aggregateRating with ratingValue (1-5) and ratingCount from real reviews.',
+        description:
+          'No review or rating data. AI has no credibility signals for product. Fix: Add aggregateRating with ratingValue (1-5) and ratingCount from real reviews.',
+        severity: 'low',
         impact: 'medium',
+        evidenceIds: [],
       });
     }
 
     if (hasRating && !hasReviews) {
       findings.push({
         id: 'EC-SEM-003',
-        grade: 'B',
         category: 'Product Schema Semantics',
         title: 'Rating present but no individual reviews linked',
-        evidence: 'aggregateRating exists but review array is missing or empty.',
-        remediation:
-          'Add review array with individual Review objects including author, datePublished, and ratingValue.',
+        description:
+          'aggregateRating exists but review array is missing or empty. Fix: Add review array with individual Review objects including author, datePublished, and ratingValue.',
+        severity: 'low',
         impact: 'medium',
+        evidenceIds: [],
       });
     }
 
     if (hasDescription && product.description!.length < 50) {
       findings.push({
         id: 'EC-SEM-004',
-        grade: 'C',
         category: 'Product Schema Semantics',
         title: 'Product description too brief',
-        evidence: `Product description is only ${product.description!.length} chars. AI needs >100 chars for semantic understanding.`,
-        remediation: 'Expand product description to 100+ characters with key features and benefits.',
+        description: `Product description is only ${product.description!.length} chars. AI needs >100 chars for semantic understanding. Fix: Expand product description to 100+ characters with key features and benefits.`,
+        severity: 'medium',
         impact: 'medium',
+        evidenceIds: [],
       });
     }
 
-    semantic = Math.max(0, 1 - findings.filter((f) => f.grade !== 'A').length * 0.15);
+    const nonInfoSemanticCount = findings.filter(
+      (f) => f.severity !== 'info' && f.severity !== 'critical' && f.severity !== 'high'
+    ).length;
+    semantic = Math.max(0, 1 - nonInfoSemanticCount * 0.15);
 
     return {
       completeness,

@@ -3,7 +3,17 @@
  * Control experimental and beta features without code changes
  */
 
-export const FEATURE_FLAGS = {
+interface FeatureFlag {
+  enabled: boolean;
+  beta: boolean;
+  experimental: boolean;
+  description: string;
+  launchDate: string | null;
+  targetGADate: string | null;
+  requiredTierOrBetter?: string;
+}
+
+export const FEATURE_FLAGS: Record<string, FeatureFlag> = {
   // Ecommerce dimension - BETA
   // Enable product schema validation for ecommerce audits
   // Status: Experimental, testing with select users
@@ -66,7 +76,7 @@ export const FEATURE_FLAGS = {
 /**
  * Check if a feature is enabled
  */
-export function isFeatureEnabled(flagKey: keyof typeof FEATURE_FLAGS): boolean {
+export function isFeatureEnabled(flagKey: string): boolean {
   const flag = FEATURE_FLAGS[flagKey];
   return flag?.enabled ?? false;
 }
@@ -74,14 +84,11 @@ export function isFeatureEnabled(flagKey: keyof typeof FEATURE_FLAGS): boolean {
 /**
  * Check if user tier has access to feature (during beta)
  */
-export function hasFeatureAccess(
-  flagKey: keyof typeof FEATURE_FLAGS,
-  userTier: string
-): boolean {
+export function hasFeatureAccess(flagKey: string, userTier: string): boolean {
   if (!isFeatureEnabled(flagKey)) return false;
 
-  const flag = FEATURE_FLAGS[flagKey] as any;
-  if (!flag.requiredTierOrBetter) return true; // No tier restriction
+  const flag = FEATURE_FLAGS[flagKey];
+  if (!flag?.requiredTierOrBetter) return true; // No tier restriction
 
   const tierHierarchy = ['observer', 'starter', 'alignment', 'signal', 'scorefix'];
   const userTierIndex = tierHierarchy.indexOf(userTier);
@@ -93,7 +100,7 @@ export function hasFeatureAccess(
 /**
  * Get feature metadata
  */
-export function getFeatureMetadata(flagKey: keyof typeof FEATURE_FLAGS) {
+export function getFeatureMetadata(flagKey: string): FeatureFlag | undefined {
   return FEATURE_FLAGS[flagKey];
 }
 

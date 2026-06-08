@@ -1,25 +1,45 @@
 # AiVIS Cite Ledger Security.txt (RFC 9116)
+
 Contact: mailto:security@aivis.biz
 Contact: https://aivis.biz/help
+
 Expires: 2027-04-30T23:59:59Z
+
 Canonical: https://aivis.biz/.well-known/security.txt
+
 Policy: https://aivis.biz/terms
 Acknowledgments: https://aivis.biz/help
+
 Preferred-Languages: en
 
 # Scope
-# Applies to https://aivis.biz and related AiVIS Cite Ledger-managed subdomains.
+
+# Applies to https://aivis.biz and AiVIS-managed subdomains.
 
 # Responsible Disclosure
+
 # Please include:
+
 # - Vulnerability description
+
 # - Reproduction steps
+
 # - Impact assessment
-# - Optional contact details for follow-up
+
+# - Optional contact information for follow-up
 
 # Response Targets
-# - Acknowledgment: within 24 hours
-# - Initial assessment: within 7 days
 
-# Privacy
-# GDPR requests: mailto:legal@aivis.biz
+# - Acknowledgment within 24 hours
+
+# - Initial assessment within 7 days
+
+# Privacy Requests
+
+# GDPR and privacy inquiries:
+
+# mailto:legal@aivis.biz
+
+# AiVIS Cite Ledger
+
+# AiVIS Cite Ledger is an evidence-backed AI visibility platform that measures citations in AI answers, preserves immutable citation evidence and delivers reproducible remediation guidance.

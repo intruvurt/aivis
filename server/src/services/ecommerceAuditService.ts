@@ -26,6 +26,13 @@ export interface EcommerceAuditResult {
   }>;
 }
 
+type FixPlanItem = {
+  priority: 'critical' | 'high' | 'medium' | 'low';
+  issues: AuditFinding[];
+  estimatedImpact: number;
+  implementationSteps: string[];
+};
+
 export class EcommerceAuditService {
   /**
    * Audit page for ecommerce/product schema quality
@@ -37,7 +44,7 @@ export class EcommerceAuditService {
     structuredData: Record<string, any>[],
     htmlContent: string,
     pageUrl: string,
-    traceId: string,
+    _traceId: string,
     userTier?: string
   ): Promise<EcommerceAuditResult> {
     // Check feature flag
@@ -132,12 +139,7 @@ export class EcommerceAuditService {
   /**
    * Generate prioritized remediation plan for ecommerce issues
    */
-  generateFixPlan(findings: AuditFinding[]): Array<{
-    priority: 'critical' | 'high' | 'medium' | 'low';
-    issues: AuditFinding[];
-    estimatedImpact: number;
-    implementationSteps: string[];
-  }> {
+  generateFixPlan(findings: AuditFinding[]): FixPlanItem[] {
     const critical = findings.filter((f) => f.severity === 'critical');
     const high = findings.filter((f) => f.severity === 'high');
     const medium = findings.filter((f) => f.severity === 'medium');
@@ -145,12 +147,7 @@ export class EcommerceAuditService {
       (f) => f.severity === 'low' || !f.severity
     );
 
-    const plan: Array<{
-      priority: 'critical' | 'high' | 'medium' | 'low';
-      issues: AuditFinding[];
-      estimatedImpact: number;
-      implementationSteps: string[];
-    }> = [];
+    const plan: FixPlanItem[] = [];
 
     if (critical.length > 0) {
       plan.push({
@@ -246,7 +243,7 @@ export class EcommerceAuditService {
   /**
    * Assess catalog structure and hierarchy
    */
-  private assessCatalogStructure(findings: AuditFinding[]): number {
+  private assessCatalogStructure(_findings: AuditFinding[]): number {
     // This would check for breadcrumb schema, category hierarchy, etc.
     // For now, return baseline
     return 0.7;

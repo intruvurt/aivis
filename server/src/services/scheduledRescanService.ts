@@ -14,6 +14,7 @@ import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier }
 import { computeFrontierPriority, getFrontierQueue } from '../infra/queues/frontierQueue.js';
 import { runWithDistributedLock } from './distributedLock.js';
 import { processDueInterpretationDriftSnapshots } from './interpretationDriftService.js';
+import { workerRetryBackoff } from './workerRetryBackoff.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -1017,8 +1018,25 @@ export function startCompetitorAutopilotLoop(
     return;
   }
 
-  console.log(' Competitor autopilot loop started (10-min interval)');
+  // Register workers with exponential backoff config
+  workerRetryBackoff.registerWorker('competitor_autopilot_loop', {
+    initialDelayMs: 1000,
+    maxDelayMs: 60000,
+    multiplier: 2,
+  });
+  workerRetryBackoff.registerWorker('competitor_discovery_loop', {
+    initialDelayMs: 1000,
+    maxDelayMs: 60000,
+    multiplier: 2,
+  });
+
+  console.log('[competitor-autopilot] Competitor autopilot loop started (10-min interval, exponential backoff enabled)');
   competitorIntervalId = setInterval(async () => {
+    // Check if we're in backoff period; if so, skip this iteration
+    if (!workerRetryBackoff.canRetry('competitor_autopilot_loop')) {
+      return;
+    }
+
     try {
       await runWithDistributedLock('locks:scheduled:competitor-autopilot', async () => {
         const count = await processDueCompetitorAutopilot(analyzeInternally);
@@ -1027,8 +1045,11 @@ export function startCompetitorAutopilotLoop(
         }
         return count;
       }, { ttlMs: 9 * 60 * 1000 });
+      // Success: reset backoff
+      workerRetryBackoff.recordSuccess('competitor_autopilot_loop');
     } catch (err: any) {
-      console.error(`[competitor-autopilot] Loop iteration failed: ${err?.message || err}`);
+      const delayMs = workerRetryBackoff.recordFailure('competitor_autopilot_loop');
+      console.error(`[competitor-autopilot] Loop iteration failed: ${err?.message || err} (backing off for ${Math.round(delayMs)}ms)`);
     }
   }, withLoopJitter(10 * 60 * 1000));
 
@@ -1042,14 +1063,22 @@ export function startCompetitorAutopilotLoop(
 
   // Auto-discovery: find and add niche competitors from audit history every 6 hours.
   discoveryIntervalId = setInterval(async () => {
+    // Check if we're in backoff period; if so, skip this iteration
+    if (!workerRetryBackoff.canRetry('competitor_discovery_loop')) {
+      return;
+    }
+
     try {
       await runWithDistributedLock('locks:scheduled:competitor-discovery', async () => {
         const added = await processCompetitorAutoDiscovery();
         if (added > 0) console.log(`[competitor-discovery] Auto-added ${added} niche competitor(s)`);
         return added;
       }, { ttlMs: 5 * 60 * 1000 });
+      // Success: reset backoff
+      workerRetryBackoff.recordSuccess('competitor_discovery_loop');
     } catch (err: any) {
-      console.error(`[competitor-discovery] Loop iteration failed: ${err?.message || err}`);
+      const delayMs = workerRetryBackoff.recordFailure('competitor_discovery_loop');
+      console.error(`[competitor-discovery] Loop iteration failed: ${err?.message || err} (backing off for ${Math.round(delayMs)}ms)`);
     }
   }, withLoopJitter(6 * 60 * 60 * 1000));
 
@@ -1079,16 +1108,36 @@ export function startRescanLoop(
     return;
   }
 
-  console.log(' Scheduled rescan loop started (5-min interval)');
+  // Register workers with exponential backoff config: 1s to 60s with 2x multiplier
+  workerRetryBackoff.registerWorker('scheduled_rescan_loop', {
+    initialDelayMs: 1000,
+    maxDelayMs: 60000,
+    multiplier: 2,
+  });
+  workerRetryBackoff.registerWorker('interpretation_drift_loop', {
+    initialDelayMs: 1000,
+    maxDelayMs: 60000,
+    multiplier: 2,
+  });
+
+  console.log('[rescan] Scheduled rescan loop started (5-min interval, exponential backoff enabled)');
   rescanIntervalId = setInterval(async () => {
+    // Check if we're in backoff period; if so, skip this iteration
+    if (!workerRetryBackoff.canRetry('scheduled_rescan_loop')) {
+      return;
+    }
+
     try {
       await runWithDistributedLock('locks:scheduled:rescans', async () => {
         const count = await processDueRescans(analyzeInternally, hooks);
         if (count > 0) console.log(`[rescan] Processed ${count} scheduled rescans`);
         return count;
       }, { ttlMs: 4 * 60 * 1000 });
+      // Success: reset backoff
+      workerRetryBackoff.recordSuccess('scheduled_rescan_loop');
     } catch (err: any) {
-      console.error(`[rescan] Loop iteration failed: ${err?.message || err}`);
+      const delayMs = workerRetryBackoff.recordFailure('scheduled_rescan_loop');
+      console.error(`[rescan] Loop iteration failed: ${err?.message || err} (backing off for ${Math.round(delayMs)}ms)`);
     }
   }, withLoopJitter(5 * 60 * 1000));
 
@@ -1101,6 +1150,11 @@ export function startRescanLoop(
   // Weekly interpretation drift snapshots: evaluate latest completed audits and
   // persist one snapshot per URL when due, respecting per-tier weekly caps.
   interpretationDriftIntervalId = setInterval(async () => {
+    // Check if we're in backoff period; if so, skip this iteration
+    if (!workerRetryBackoff.canRetry('interpretation_drift_loop')) {
+      return;
+    }
+
     try {
       await runWithDistributedLock(
         'locks:scheduled:interpretation-drift',
@@ -1115,8 +1169,11 @@ export function startRescanLoop(
         },
         { ttlMs: 4 * 60 * 1000 },
       );
+      // Success: reset backoff
+      workerRetryBackoff.recordSuccess('interpretation_drift_loop');
     } catch (err: any) {
-      console.error(`[interpretation-drift] Loop iteration failed: ${err?.message || err}`);
+      const delayMs = workerRetryBackoff.recordFailure('interpretation_drift_loop');
+      console.error(`[interpretation-drift] Loop iteration failed: ${err?.message || err} (backing off for ${Math.round(delayMs)}ms)`);
     }
   }, withLoopJitter(6 * 60 * 60 * 1000));
 

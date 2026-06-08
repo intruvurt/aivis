@@ -22785,7 +22785,7 @@ app.use((err: any, req: any, res: any, _next: any) => {
 });
 
 // Serve compiled frontend (single-service)
-const clientDist = path.resolve(process.cwd(), "dist/client");
+const clientDist = path.resolve(process.cwd(), "client/dist");
 if (existsSync(clientDist)) {
   // Hashed assets get immutable cache; everything else gets short cache with revalidation
   app.use(

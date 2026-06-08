@@ -632,7 +632,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
             AI Visibility Audit
           </div>
           <p className="text-[11px] text-white/45 font-mono">
-            See if AI answer engines cite you , and exactly why they don&apos;t
+            See exactly which AI engines cite you — and why they don&apos;t
           </p>
         </div>
 
@@ -730,7 +730,10 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
 
         {/* Score hint */}
         <p className="text-[10px] font-mono text-white/30 text-center">
-          schema · content · trust · citations , seven weighted dimensions · scored out of 100
+          schema · content · trust · citations · authority · technical · entity · 7 weighted dimensions · scored out of 100
+        </p>
+        <p className="text-[9px] font-mono text-white/18 text-center -mt-5">
+          + product schema dimension for ecommerce · NIST RMF profiling · forensic evidence ledger
         </p>
       </div>
     </motion.div>
@@ -1790,7 +1793,7 @@ function CognitionOverlay({
               >
                 {readinessSnapshot.citationCoverage != null
                   ? `${Math.round(readinessSnapshot.citationCoverage)}`
-                  : ','}
+                  : '–'}
               </div>
             </div>
             <div className="rounded border border-white/10 bg-white/[0.03] px-2 py-1">
@@ -1800,7 +1803,7 @@ function CognitionOverlay({
               >
                 {readinessSnapshot.entityClarity != null
                   ? `${Math.round(readinessSnapshot.entityClarity)}`
-                  : ','}
+                  : '–'}
               </div>
             </div>
             <div className="rounded border border-white/10 bg-white/[0.03] px-2 py-1">
@@ -1810,7 +1813,7 @@ function CognitionOverlay({
               >
                 {readinessSnapshot.authorityAlign != null
                   ? `${Math.round(readinessSnapshot.authorityAlign)}`
-                  : ','}
+                  : '–'}
               </div>
             </div>
           </div>

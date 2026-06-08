@@ -121,22 +121,22 @@ const BRAG = [
 const EVIDENCE = [
   {
     id: 'BRAG-SC-001',
-    finding: 'Organization schema present , legalName, @id, and sameAs populated and anchored',
+    finding: 'Organization schema present—legalName, @id, and sameAs populated and anchored',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-CD-007',
-    finding: 'Answer-first content block detected , methodology, score dimensions, and remediation outputs are stated in crawlable page text',
+    finding: 'Answer-first content block detected—methodology, score dimensions, and remediation outputs are stated in crawlable page text',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-HS-003',
-    finding: 'Single H1 with H2/H3 hierarchy detected , page outline maps product definition, evidence model, methodology, pricing, and FAQ sections',
+    finding: 'Single H1 with H2/H3 hierarchy detected—page outline maps product definition, evidence model, methodology, pricing, and FAQ sections',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-AR-002',
-    finding: 'llms.txt discovery file published , AI retrieval workflows receive canonical methodology, pricing, guide, and interface links',
+    finding: 'llms.txt discovery file published, AI retrieval workflows receive canonical methodology, pricing, guide, and interface links',
     grade: 'A' as DimGrade,
   },
   {
@@ -146,7 +146,7 @@ const EVIDENCE = [
   },
   {
     id: 'BRAG-TT-011',
-    finding: 'HTTPS enforced, HSTS header confirmed , technical trust baseline passes',
+    finding: 'HTTPS enforced, HSTS header confirmed, technical trust baseline passes',
     grade: 'B' as DimGrade,
   },
 ];
@@ -194,7 +194,7 @@ const PRICING_CARDS: Array<{
     desc: 'Get the full CITE LEDGER Score and all seven dimension grades with zero friction. No card, no signup wall. Perfect for understanding where you stand.',
     feats: [`${CANONICAL_PRICING.observer.limits.scans} audits per month`, 'All 7 dimension scores', 'Composite CITE LEDGER score', 'Public share links'],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
-    cta: 'Start Free , No Card',
+    cta: 'Start Free, No Card',
     plan: 'observer',
     ghost: true,
   },
@@ -879,7 +879,7 @@ export default function Landing() {
                   <div className="ac-dot" style={{ background: '#f59e0b', opacity: 0.6 }} />
                   <div className="ac-dot" style={{ background: '#10b981', opacity: 0.6 }} />
                 </div>
-                <div className="ac-url-bar">yoursite.com , CITE LEDGER Audit</div>
+                <div className="ac-url-bar">yoursite.com – CITE LEDGER Audit</div>
               </div>
               <div className="ac-body">
                 <div className="ac-score-row">
@@ -949,8 +949,8 @@ export default function Landing() {
           <h2 className="pg-h2" id="homepage-summary-h2">What is AiVIS Cite Ledger?</h2>
           <p className="pg-sub">
             <strong>AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation
-            platform</strong> that measures how AI answer engines , ChatGPT, Perplexity, Claude,
-            and Google AI , read, trust, and cite a website. It returns a 0–100 CITE LEDGER score
+            platform</strong> that measures how AI answer engines (ChatGPT, Perplexity, Claude,
+            and Google AI) read, trust, and cite a website. It returns a 0–100 CITE LEDGER score
             across seven weighted dimensions, with BRAG (Based-Retrieval-Auditable-Grading)
             evidence IDs behind every finding and prioritized, citation-impact-ranked fixes.
           </p>
@@ -1265,7 +1265,7 @@ export default function Landing() {
                 n: 'STEP 01',
                 ico: '🔍',
                 t: 'Paste Your URL',
-                d: 'Enter any page URL. Our multi-step fetch pipeline captures your live page signals , schema blocks, headers, meta tags, content structure , in real-time. No extension, no tag, no install.',
+                d: 'Enter any page URL. Our multi-step fetch pipeline captures your live page signals—schema blocks, headers, meta tags, content structure—in real-time. No extension, no tag, no install.',
               },
               {
                 n: 'STEP 02',
@@ -1387,7 +1387,7 @@ export default function Landing() {
                 n: '01',
                 stage: 'Stage One',
                 title: 'Live Evidence Capture',
-                desc: 'A multi-step fetch pipeline captures your live page , HTML, schema blocks, response headers, meta tags, and full content structure , in real-time. No cached proxies, no stale data.',
+                desc: 'A multi-step fetch pipeline captures your live page—HTML, schema blocks, response headers, meta tags, and full content structure—in real-time. No cached proxies, no stale data.',
               },
               {
                 n: '02',

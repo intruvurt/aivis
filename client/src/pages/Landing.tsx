@@ -93,6 +93,14 @@ const DIMS = [
     desc: 'Security & Trust signals include security headers (HSTS, CSP), DNSSEC, entity verification, and brand identity signals—because citation engines weight source credibility before deciding whether to cite you at all.',
     bar: 50,
   },
+  {
+    color: '#ec4899',
+    icon: '🛍️',
+    wt: 'Core weight',
+    name: 'Product Schema & Ecommerce',
+    desc: 'Product Schema & Ecommerce Structure (conditional) measures Schema.org/Product coverage, pricing/offer validity, availability signals, review schema completeness, and catalog coherence—because AI shopping queries require structured product data to retrieve, compare, and recommend your products.',
+    bar: 65,
+  },
 ];
 
 const BRAG = [
@@ -148,6 +156,21 @@ const EVIDENCE = [
     id: 'BRAG-TT-011',
     finding: 'HTTPS enforced, HSTS header confirmed, technical trust baseline passes',
     grade: 'B' as DimGrade,
+  },
+  {
+    id: 'BRAG-EC-001',
+    finding: 'Product schema detected with complete pricing, availability, and review data across all product pages',
+    grade: 'A' as DimGrade,
+  },
+  {
+    id: 'BRAG-EC-002',
+    finding: 'Product SKU/GTIN identifiers present and consistent across platform—enables cross-platform product matching for AI shopping queries',
+    grade: 'A' as DimGrade,
+  },
+  {
+    id: 'BRAG-EC-003',
+    finding: 'Aggregate rating schema includes review count and date—AI can assess recency and credibility of product reviews',
+    grade: 'A' as DimGrade,
   },
 ];
 

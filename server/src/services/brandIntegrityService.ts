@@ -9,6 +9,7 @@ import { getPool } from './postgresql.js';
 import { BrandIntegrityMonitorAgent } from '../agents/brandIntegrity/monitorAgent.js';
 import { canAutoRemediate } from '../agents/brandIntegrity/threatClassifier.js';
 import type { BrandConfig, BrandThreat, CanonicalFact } from '../../../shared/types.js';
+import { workerRetryBackoff } from './workerRetryBackoff.js';
 
 let loopRunning = false;
 let loopIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -70,13 +71,24 @@ export function startBrandIntegrityLoop(): void {
     return;
   }
 
-  console.log('[BrandIntegrity] 24/7 supervisor loop started (interval: 5 min)');
+  console.log('[BrandIntegrity] 24/7 supervisor loop started (interval: 5 min, exponential backoff enabled)');
+
+  // Register worker with exponential backoff config: 1s to 60s with 2x multiplier
+  workerRetryBackoff.registerWorker('brand_integrity_loop', {
+    initialDelayMs: 1000,
+    maxDelayMs: 60000,
+    multiplier: 2,
+  });
 
   const BASE_TICK_MS = 5 * 60 * 1000; // 5 minutes
 
   const tick = async () => {
     if (loopRunning) {
-      console.log('[BrandIntegrity] Previous cycle still running, skipping');
+      return;
+    }
+
+    // Check if we're in backoff period; if so, wait before retrying
+    if (!workerRetryBackoff.canRetry('brand_integrity_loop')) {
       return;
     }
 
@@ -155,8 +167,11 @@ export function startBrandIntegrityLoop(): void {
           // Continue to next user instead of crashing the loop
         }
       }
+      // Success: reset backoff on completion of full cycle
+      workerRetryBackoff.recordSuccess('brand_integrity_loop');
     } catch (err) {
-      console.error('[BrandIntegrity] Loop error:', err);
+      const delayMs = workerRetryBackoff.recordFailure('brand_integrity_loop');
+      console.error('[BrandIntegrity] Loop error:', err, `(backing off for ${Math.round(delayMs)}ms)`);
     } finally {
       loopRunning = false;
     }

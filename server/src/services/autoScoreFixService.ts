@@ -35,6 +35,7 @@ import type { SSFRRuleResult, SSFREvidenceItem } from '../../../shared/types.js'
 import { publishCCPREvent } from './citationControlPlane.js';
 import { fetchScreenshot } from './geekflareService.js';
 import { persistRemoteScreenshot } from './screenshotArtifactStore.js';
+import { workerRetryBackoff, sleep } from './workerRetryBackoff.js';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -1486,12 +1487,25 @@ export function startAutoScoreFixWorkerLoop(): void {
     return;
   }
 
+  // Register worker with exponential backoff config: 1s to 60s with 2x multiplier
+  workerRetryBackoff.registerWorker('autoscorefix_worker', {
+    initialDelayMs: 1000,
+    maxDelayMs: 60000,
+    multiplier: 2,
+  });
+
   const CHECK_INTERVAL_MS = 15 * 1000;
 
   const tick = async () => {
     if (workerRunning) return;
     // Skip silently while DB is unavailable — avoids flooding logs every 15 s.
     if (!isDatabaseAvailable()) return;
+
+    // Check if we're in backoff period; if so, wait before retrying
+    if (!workerRetryBackoff.canRetry('autoscorefix_worker')) {
+      return;
+    }
+
     workerRunning = true;
     try {
       while (true) {
@@ -1499,8 +1513,11 @@ export function startAutoScoreFixWorkerLoop(): void {
         if (!jobId) break;
         await processAutoScoreFixJob(jobId);
       }
+      // Success: reset backoff on completion of full cycle
+      workerRetryBackoff.recordSuccess('autoscorefix_worker');
     } catch (err: any) {
-      console.error('[AutoScoreFix] Worker loop error:', err?.message || err);
+      const delayMs = workerRetryBackoff.recordFailure('autoscorefix_worker');
+      console.error('[AutoScoreFix] Worker loop error:', err?.message || err, `(backing off for ${Math.round(delayMs)}ms)`);
     } finally {
       workerRunning = false;
     }
@@ -1510,7 +1527,7 @@ export function startAutoScoreFixWorkerLoop(): void {
   _asfWorkerIntervalId = setInterval(() => {
     void tick();
   }, CHECK_INTERVAL_MS);
-  console.log('[AutoScoreFix] Worker loop started (interval: 15s)');
+  console.log('[AutoScoreFix] Worker loop started (interval: 15s, exponential backoff enabled)');
 }
 
 let _asfWorkerIntervalId: ReturnType<typeof setInterval> | null = null;

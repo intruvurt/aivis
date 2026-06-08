@@ -827,7 +827,7 @@ export default function Landing() {
                 value={siteUrl}
                 onChange={(e) => setSiteUrl(e.target.value)}
               />
-              <button type="submit" className="btn-p" data-tip="Paste a URL , full CITE LEDGER score in ~60s">
+              <button type="submit" className="btn-p" data-tip="Paste a URL · full CITE LEDGER score in ~60s" title="Audit my site and get your CITE LEDGER score in ~60s">
                 Audit my site
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path

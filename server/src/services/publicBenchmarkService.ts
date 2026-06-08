@@ -239,7 +239,7 @@ export async function getPublicBenchmarkPayload(
       // Top 5 anonymised examples sorted by delta descending
       pool.query(`
         SELECT
-          COALESCE(domain, REGEXP_REPLACE(target_url, '^https?://([^/]+).*', '\\1')) AS domain,
+          REGEXP_REPLACE(target_url, '^https?://([^/]+).*', '\\1') AS domain,
           score_before,
           score_after,
           score_delta                                                                             AS delta,

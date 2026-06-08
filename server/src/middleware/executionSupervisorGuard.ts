@@ -27,9 +27,17 @@ export async function executionSupervisorGuard(req: Request, res: Response, next
 
   const user = (req as any).user;
   const mcpUser = (req as any).mcpUserId;
+  const userId = user?.id || mcpUser;
+
+  // Skip supervisor enforcement for unauthenticated requests (no valid user ID)
+  if (!userId) {
+    next();
+    return;
+  }
+
   const ctx: ExecutionContext = {
     traceId,
-    userId: String(user?.id || mcpUser || 'anonymous'),
+    userId: String(userId),
     workspaceId: String((req as any).workspaceId || (req as any).mcpWorkspaceId || '' || null),
     action: `${req.method.toUpperCase()} ${req.path}`,
     source: req.path.startsWith('/api/mcp') ? 'mcp' : 'http',

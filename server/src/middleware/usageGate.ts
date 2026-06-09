@@ -1,16 +1,36 @@
 import type { Request, Response, NextFunction } from 'express';
 import { pool } from '../services/postgresql.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types.js';
+import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 
-/** Returns the next tier up the upgrade ladder, defaulting to 'alignment' for edge cases. */
-function nextUpgradeTier(currentTier: string): string {
-  const ladder = ['observer', 'starter', 'alignment', 'signal', 'scorefix', 'agency'];
-  const idx = ladder.indexOf(currentTier.toLowerCase());
-  if (idx >= 0 && idx < ladder.length - 1) return ladder[idx + 1];
-  // Fallback: always push toward alignment (best value for observer/unknown tiers)
-  return 'alignment';
+// Tier upgrade ladder — observer → starter → alignment → signal → scorefix → agency
+const UPGRADE_LADDER: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'scorefix', 'agency'];
+
+/** Returns the next tier up the ladder. Never falls off the end. */
+function nextUpgradeTier(currentTier: string): CanonicalTier {
+  const idx = UPGRADE_LADDER.indexOf(currentTier.toLowerCase() as CanonicalTier);
+  if (idx >= 0 && idx < UPGRADE_LADDER.length - 1) return UPGRADE_LADDER[idx + 1];
+  return 'alignment'; // safe default for unknown/already-top tiers
+}
+
+/**
+ * Build a human-readable upgrade CTA sourced from the canonical PRICING object.
+ * Scan counts are read from PRICING, not hardcoded — no drift possible.
+ */
+function buildUpgradeCta(currentTier: string, currentLimit: number, suggestedTier: CanonicalTier): string {
+  const targetPricing = PRICING[suggestedTier as keyof typeof PRICING];
+  const targetScans = targetPricing?.limits?.scans;
+  const targetPrice = (targetPricing as any)?.billing?.monthly;
+
+  const scansLabel = typeof targetScans === 'number' ? `${targetScans} scans/month` : 'more scans';
+  const priceLabel = typeof targetPrice === 'number' && targetPrice > 0 ? ` ($${targetPrice}/mo)` : '';
+  const tierLabel = suggestedTier.charAt(0).toUpperCase() + suggestedTier.slice(1);
+
+  if (currentTier === 'observer') {
+    return `You've used all ${currentLimit} free scans. Upgrade to ${tierLabel}${priceLabel} for ${scansLabel}.`;
+  }
+  return `Quota reached (${currentLimit} scans/month). Upgrade to ${tierLabel}${priceLabel} for ${scansLabel}.`;
 }
 
 function getAllowlistedEmails(): Set<string> {
@@ -88,9 +108,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
       resetAt,
       requiredPlan: suggestedTier,
       upgradeUrl: `/pricing?tier=${suggestedTier}#plans`,
-      upgrade_cta: normalizedTier === 'observer'
-        ? `You've used all ${monthlyLimit} free scans. Try Alignment for ${15} scans/month.`
-        : `Upgrade to ${suggestedTier} for more scans and advanced features.`,
+      upgrade_cta: buildUpgradeCta(normalizedTier, monthlyLimit, suggestedTier),
       tier: normalizedTier,
       pack_credits_available: 0,
     });

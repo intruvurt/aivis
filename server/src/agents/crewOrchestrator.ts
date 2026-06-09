@@ -81,6 +81,10 @@ function initHealth(role: AgentRole): AgentHealth {
 }
 
 async function pollRedisQueue(): Promise<void> {
+  // Skip poll cycle if no agents are registered yet (supervisor loads async —
+  // agents will be present by the second or third poll tick).
+  if (_agents.size === 0) return;
+
   const redis = getRedis();
   if (!redis) return;
 
@@ -171,15 +175,19 @@ export const AgentCrewOrchestrator = {
     if (_started) return;
     _started = true;
 
-    // Register built-in agents (lazy import to avoid circular deps)
+    // Register built-in agents via async import (circular-dep safe).
+    // The log below fires synchronously before this import resolves, so agent
+    // count will read 0 here — that is expected. By the second poll tick
+    // (~5s) agents are registered and the poll guard above will pass.
     void import('./supervisor/index.js')
       .then((mod: Record<string, unknown>) => {
         if (typeof mod.registerSupervisorAgent === 'function') {
           (mod.registerSupervisorAgent as (o: typeof AgentCrewOrchestrator) => void)(AgentCrewOrchestrator);
+          console.log(`[AgentCrew] Supervisor agent registered (${_agents.size} total)`);
         }
       })
       .catch(() => {
-        console.log('[AgentCrew] Supervisor agent module not available');
+        console.warn('[AgentCrew] Supervisor agent module not available — crew running without supervisor');
       });
 
     const redis = getRedis();
@@ -195,7 +203,9 @@ export const AgentCrewOrchestrator = {
       _pollTimer.unref();
     }
 
-    console.log(`[AgentCrew] Started (polling every ${POLL_INTERVAL_MS / 1000}s, ${_agents.size} agents registered)`);
+    // Agent count reads 0 here because supervisor registration is async above.
+    // This is normal — agents self-register within the first poll interval.
+    console.log(`[AgentCrew] Started (polling every ${POLL_INTERVAL_MS / 1000}s, agents loading async)`);
   },
 
   /**

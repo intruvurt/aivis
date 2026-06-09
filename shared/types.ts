@@ -9,11 +9,20 @@
  *   URL input → evidence scan → citation resolution → immutable ledger commit
  *   → derived registry computation → action graph
  *
- * EVIDENCE LAYERS (each API feeds one coherent truth ledger):
+ * EVIDENCE LAYERS — data source taxonomy (4 external APIs, each feeds the ledger):
  *   Cloudflare  → behavior + traffic physics (AI crawler detection, cache trust)
  *   Geekflare   → technical citability (Lighthouse, TLS, load time, broken links)
  *   SERP + KG   → authority/entity validation (SERP presence, KG entity existence)
  *   GSC         → demand + intent drift (query decline, topic shift, demand gaps)
+ *
+ * SCORING CATEGORIES — the engine's 7 weighted dimensions (derived from ledger rows):
+ *   Schema & Structured Data (20%) | Content Depth (18%) | Technical Trust (15%)
+ *   Meta Tags & OG (15%)           | AI Readability (12%) | Heading Structure (10%)
+ *   Security & Trust (10%)
+ *
+ * The "4 layers" above are INPUT taxonomy (data sources).
+ * The "7 categories" are OUTPUT taxonomy (scoring dimensions).
+ * They are complementary, not contradictory. Do not conflate them.
  *
  * 4-PART MOAT (what competitors cannot replicate):
  *   1. Deterministic execution  , same pipeline, same stage order, every time

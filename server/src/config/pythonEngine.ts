@@ -7,6 +7,21 @@ export type PythonEngineConfig = {
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:3002';
 
+// Emit a single startup warning if we fall back to loopback in production.
+// On Railway, PYTHON_SERVICE_URL must point to the internal service hostname
+// (e.g. http://python.railway.internal:3002) — loopback will always fail.
+if (
+  !process.env.PYTHON_SERVICE_URL &&
+  (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT)
+) {
+  console.warn(
+    '[PythonEngine] PYTHON_SERVICE_URL is not set. Falling back to 127.0.0.1:3002 — ' +
+    'this will fail on Railway. Set PYTHON_SERVICE_URL to the internal service URL ' +
+    '(e.g. http://python.railway.internal:3002). ' +
+    'Graph ingestion and BRAG validation will degrade until this is corrected.',
+  );
+}
+
 function normalizeUrl(url: string): string {
   return String(url || '').trim().replace(/\/+$/, '');
 }

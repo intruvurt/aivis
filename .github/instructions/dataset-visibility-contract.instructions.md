@@ -8,7 +8,7 @@ applyTo: >
   shared/types.ts
 ---
 
-# Dataset Visibility Contract , Enforcement Rules
+# Dataset Visibility Contract, Enforcement Rules
 
 ## Non-negotiable invariants
 
@@ -36,7 +36,7 @@ When calling `INSERT INTO dataset_entries` or `UPDATE dataset_entries`, the foll
 `rowToEntry()` in `datasetPipeline.ts` MUST map all new visibility columns:
 
 - `visibility_score`, `drift_index`, `citation_probability`, `last_visibility_update`, `prepub_visibility_score`, `retrieval_context`
-- Never return `undefined` for these , use `null` as the sentinel
+- Never return `undefined` for these, use `null` as the sentinel
 
 ## Pre-publication simulator contract
 
@@ -69,7 +69,7 @@ When provided, it MUST:
 
 `auditEntry()` MUST:
 
-1. Compute `citation_hash = SHA-256(entryId | source_url | query)` , deterministic, stable across re-runs
+1. Compute `citation_hash = SHA-256(entryId | source_url | query)`, deterministic, stable across re-runs
 2. Write `visibility_score`, `drift_index`, `citation_probability` to the entry at audit time
 3. Insert into `dataset_citations` (idempotent via unique constraint on `citation_hash`)
 
@@ -89,5 +89,5 @@ Any code that triggers a visibility observation asynchronously MUST use `enqueue
 ## Security rules
 
 - `POST /api/dataset/visibility/record` is gated by `X-Service-Key` header
-- Never expose `user_id` from URL params , always derive from authenticated session or validated service payload
+- Never expose `user_id` from URL params, always derive from authenticated session or validated service payload
 - All input to `recordVisibilityObservation()` MUST be sanitized (no raw user strings → SQL)

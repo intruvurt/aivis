@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      How AiVIS Cite Ledger Exposes a Live MCP Server So AI Agents Can Find and Use It
+      How AiVIS Cite Ledger Exposes a Live MCP Server So AI Agents Can Find and
+      Use It
     </title>
     <meta
       name="description"
@@ -129,7 +130,8 @@
     <article>
       <header>
         <h1>
-          How AiVIS Cite Ledger Exposes a Live MCP Server So AI Agents Can Find and Use It
+          How AiVIS Cite Ledger Exposes a Live MCP Server So AI Agents Can Find
+          and Use It
         </h1>
         <p>Published April 29, 2026 · AiVIS Cite Ledger Engineering</p>
       </header>
@@ -137,20 +139,20 @@
       <section>
         <p>
           Most APIs expect a human to read the docs, copy an API key, and write
-          integration code. AI agents cannot do that. AiVIS Cite Ledger now publishes its
-          entire tool surface through a live Model Context Protocol server so
-          that AI agents can discover the platform, authenticate, and start
-          calling tools the same way a human developer would , except they never
-          have to open a browser to do it.
+          integration code. AI agents cannot do that. AiVIS Cite Ledger now
+          publishes its entire tool surface through a live Model Context
+          Protocol server so that AI agents can discover the platform,
+          authenticate, and start calling tools the same way a human developer
+          would, except they never have to open a browser to do it.
         </p>
 
         <h2>What RFC 8288 Link Headers Do Here</h2>
         <p>
-          Every HTTP response from AiVIS Cite Ledger now includes a Link header following
-          RFC 8288. That header points to the MCP server card at
-          <code>/.well-known/mcp.json</code>. An agent that hits any AiVIS Cite Ledger
-          endpoint and reads the response headers will find the discovery path
-          without needing prior knowledge of the platform structure.
+          Every HTTP response from AiVIS Cite Ledger now includes a Link header
+          following RFC 8288. That header points to the MCP server card at
+          <code>/.well-known/mcp.json</code>. An agent that hits any AiVIS Cite
+          Ledger endpoint and reads the response headers will find the discovery
+          path without needing prior knowledge of the platform structure.
         </p>
 
         <p>
@@ -164,8 +166,8 @@
         <p>
           The server card at <code>/.well-known/mcp.json</code> identifies the
           server name, version, and available transport. It describes the
-          authentication mechanism , OAuth 2.0 bearer tokens using the OIDC
-          discovery endpoint at <code>/.well-known/openid-configuration</code> ,
+          authentication mechanism, OAuth 2.0 bearer tokens using the OIDC
+          discovery endpoint at <code>/.well-known/openid-configuration</code>,
           and links to the full tool manifest. An agent reading this document
           has everything it needs to begin an authenticated session.
         </p>
@@ -190,9 +192,10 @@
 
         <p>
           Agents that consume this index can build a capability map of the
-          entire AiVIS Cite Ledger platform without reading a single line of documentation.
-          The index is machine-authored from the live route manifest so it stays
-          synchronized with what the server actually accepts.
+          entire AiVIS Cite Ledger platform without reading a single line of
+          documentation. The index is machine-authored from the live route
+          manifest so it stays synchronized with what the server actually
+          accepts.
         </p>
 
         <h2>How Authentication Works for Agents</h2>
@@ -219,7 +222,7 @@
           programmatically without a human in the loop. The MCP server makes
           that possible. The agent discovers the tool, authenticates, invokes
           the audit, receives the CITE LEDGER evidence record, and incorporates
-          the findings directly into its output , all in a single session.
+          the findings directly into its output, all in a single session.
         </p>
 
         <p>
@@ -241,47 +244,47 @@
         <h2>Discovery Endpoints Summary</h2>
         <ul>
           <li>
-            <strong>RFC 8288 Link header</strong> , emitted on all responses,
+            <strong>RFC 8288 Link header</strong>, emitted on all responses,
             points to <code>/.well-known/mcp.json</code>
           </li>
           <li>
-            <strong>MCP server card</strong> ,
+            <strong>MCP server card</strong>,
             <code>/.well-known/mcp.json</code>
           </li>
           <li>
-            <strong>WebMCP server card</strong> ,
+            <strong>WebMCP server card</strong>,
             <code>/.well-known/webmcp.json</code>
           </li>
           <li>
-            <strong>OIDC discovery</strong> ,
+            <strong>OIDC discovery</strong>,
             <code>/.well-known/openid-configuration</code>
           </li>
-          <li><strong>JWKS</strong> , <code>/.well-known/jwks.json</code></li>
+          <li><strong>JWKS</strong>, <code>/.well-known/jwks.json</code></li>
           <li>
-            <strong>OAuth AS metadata</strong> ,
+            <strong>OAuth AS metadata</strong>,
             <code>/.well-known/oauth-authorization-server</code>
           </li>
           <li>
-            <strong>Protected resource metadata</strong> ,
+            <strong>Protected resource metadata</strong>,
             <code>/.well-known/oauth-protected-resource</code>
           </li>
           <li>
-            <strong>Agent skills index</strong> ,
+            <strong>Agent skills index</strong>,
             <code>/.well-known/agent-skills/index.json</code>
           </li>
-          <li><strong>UCP profile</strong> , <code>/.well-known/ucp</code></li>
+          <li><strong>UCP profile</strong>, <code>/.well-known/ucp</code></li>
           <li>
-            <strong>API catalog</strong> , <code>/.well-known/api-catalog</code>
+            <strong>API catalog</strong>, <code>/.well-known/api-catalog</code>
           </li>
         </ul>
 
         <p>
           All of these endpoints are live, machine-readable, and linked from the
           root HTTP response. No separate configuration or documentation lookup
-          is needed for an agent to bootstrap a full AiVIS Cite Ledger integration session.
+          is needed for an agent to bootstrap a full AiVIS Cite Ledger
+          integration session.
         </p>
       </section>
     </article>
   </body>
 </html>
-

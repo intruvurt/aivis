@@ -7,36 +7,36 @@ https://yourbrand.com
 "[ Brand Name ] + [ Niche ] + [ Differentiator ]"
 Audit date: April 28, 2026  ·  Confidential
  
-SECTION 1 , BRAND IDENTITY
+SECTION 1, BRAND IDENTITY
 
 Brand name	[ Exact legal or trade name ]
 Primary URL	[ https://yourbrand.com ]
 Niche / vertical	[ Single-phrase vertical, e.g. AI visibility SaaS ]
-Entity string	[ Brand name + niche + differentiator , verbatim in H1, title, JSON-LD ]
-Description (1 sentence)	[ The canonical definition , first paragraph of homepage ]
+Entity string	[ Brand name + niche + differentiator, verbatim in H1, title, JSON-LD ]
+Description (1 sentence)	[ The canonical definition, first paragraph of homepage ]
 Primary differentiator	[ What makes this brand unambiguously distinct ]
 
-SECTION 2 , LEGAL & REGISTRY VERIFICATION
+SECTION 2, LEGAL & REGISTRY VERIFICATION
 
 Legal entity name	[ Registered company name ]
 Registry link	[ State / Companies House / national registry URL ]
 Founding date	[ YYYY-MM-DD ]
 Trademark registration	[ USPTO / EUIPO / WIPO registration number + link ]
 Trademark class	[ Nice classification number ]
-WHOIS registration date	[ Must match founding date , discrepancy = red flag ]
+WHOIS registration date	[ Must match founding date, discrepancy = red flag ]
 Domain registrar	[ Registrar name ]
 
 LEGAL VERIFICATION CHECKLIST
 
-○	WHOIS checked , domain age matches claimed founding date
+○	WHOIS checked, domain age matches claimed founding date
 ○	Trademark confirmed active in correct class
 ○	Business registry entry matches brand name exactly
 ○	No conflicting trademark registrations found
 ○	Registrant information is consistent with brand identity
 
-SECTION 3 , STRUCTURED DATA & ENTITY PROFILES
+SECTION 3, STRUCTURED DATA & ENTITY PROFILES
 
-Wikidata ID	[ Q number , e.g. Q12345678 ]
+Wikidata ID	[ Q number, e.g. Q12345678 ]
 Wikipedia article	[ URL or 'not present' ]
 Google Knowledge Panel	[ URL or 'claimed / unclaimed / absent' ]
 LinkedIn URL	[ linkedin.com/company/brand ]
@@ -60,21 +60,21 @@ SCHEMA & ENTITY CHECKLIST
 ○	All sameAs profiles have matching name, description, and URL
 ○	Wikidata entry created or verified with correct typed properties
 
-SECTION 4 , AI ENGINE CITATION FIDELITY AUDIT
+SECTION 4, AI ENGINE CITATION FIDELITY AUDIT
 
 # Purpose: measure not just whether AI cites the brand but HOW ACCURATELY it reconstructs
-# the entity , catching misattribution, merged identities, and semantic drift.
+# the entity, catching misattribution, merged identities, and semantic drift.
 
 Query used: "What is [ Brand Name ]? What do they do and what is their website?"
 
 ChatGPT status	[ confirmed / misattributed / absent / not checked ]
-ChatGPT , what it returned	[ Exact description returned + URL cited ]
-ChatGPT , sources cited	[ URLs Perplexity / ChatGPT cited as sources ]
+ChatGPT, what it returned	[ Exact description returned + URL cited ]
+ChatGPT, sources cited	[ URLs Perplexity / ChatGPT cited as sources ]
 Perplexity status	[ confirmed / misattributed / absent / not checked ]
-Perplexity , what it returned	[ Exact description returned + URL cited ]
-Perplexity , sources cited	[ List of citation URLs pulled from results ]
+Perplexity, what it returned	[ Exact description returned + URL cited ]
+Perplexity, sources cited	[ List of citation URLs pulled from results ]
 Gemini status	[ confirmed / misattributed / absent / not checked ]
-Gemini , what it returned	[ Exact description returned + URL cited ]
+Gemini, what it returned	[ Exact description returned + URL cited ]
 Audit date	April 28, 2026
 Next audit date	[ Schedule re-audit 4 weeks after remediation ]
 
@@ -86,16 +86,16 @@ QUERY PROTOCOL CHECKLIST
 ○	Citation source URLs pulled from Perplexity results and logged
 ○	Google Knowledge Graph API checked for entity type and description
 ○	Results screenshotted and timestamped for evidence record
-○	Baseline documented , all engine results before remediation
+○	Baseline documented, all engine results before remediation
 
-SECTION 5 , SEMANTIC DRIFT & DISAMBIGUATION ANALYSIS
+SECTION 5, SEMANTIC DRIFT & DISAMBIGUATION ANALYSIS
 
 # Semantic drift = progressive distortion of entity meaning across AI model outputs.
 # Document the reconstruction gap: what the brand IS vs what AI models reconstruct it as.
 
 Conflicting entities found	[ Name, URL, niche of each entity causing AI reconstruction failure ]
 Drift pattern	[ Wrong description / wrong URL / merged identities / niche misattribution ]
-Reconstruction gap	[ What the brand actually is vs what AI models reconstruct it as , verbatim ]
+Reconstruction gap	[ What the brand actually is vs what AI models reconstruct it as, verbatim ]
 Source of drift	[ Which cited pages inject incorrect signals into the AI reconstruction chain ]
 Keyword overlap identified	[ Shared terms that amplify semantic drift on client pages ]
 Remediation priority	[ Ordered list of fixes ranked by highest citation fidelity impact first ]
@@ -103,15 +103,15 @@ Remediation priority	[ Ordered list of fixes ranked by highest citation fidelity
 SEMANTIC DRIFT & DISAMBIGUATION CHECKLIST
 
 ○	Conflicting entities named and documented with URLs
-○	Reconstruction gap documented , exact AI output vs accurate brand description
-○	Semantic drift scored , how far AI descriptions deviate from canonical entity truth
-○	Perplexity citation sources identified , these are the pages feeding the drift
+○	Reconstruction gap documented, exact AI output vs accurate brand description
+○	Semantic drift scored, how far AI descriptions deviate from canonical entity truth
+○	Perplexity citation sources identified, these are the pages feeding the drift
 ○	Keyword overlap on client pages identified and flagged as drift amplifiers
 ○	Anchor text checked for unintentional disambiguation signals
 ○	Schema conflicts on competing entity pages checked
-○	Negative space audit complete , no unanchored topical overlap remains
+○	Negative space audit complete, no unanchored topical overlap remains
 
-SECTION 6 , REMEDIATION PRIORITY ORDER
+SECTION 6, REMEDIATION PRIORITY ORDER
 
 ○	1. Create or claim Wikidata entry with correct typed properties (instance of, official website, founded, industry)
 ○	2. Implement full Organization / SoftwareApplication JSON-LD with complete sameAs array on homepage
@@ -119,10 +119,10 @@ SECTION 6 , REMEDIATION PRIORITY ORDER
 ○	4. Ensure all sameAs profiles have identical name, description, and URL
 ○	5. Add canonical tag, Open Graph, Twitter Card if missing
 ○	6. Submit homepage for Google Search Console re-indexing after changes
-○	7. Address keyword overlap , add niche context anchors near conflicting terms on client pages
+○	7. Address keyword overlap, add niche context anchors near conflicting terms on client pages
 ○	8. Re-run full AI query protocol 2–4 weeks post-remediation and document delta
 
-SECTION 7 , CITATION FIDELITY SCORE SUMMARY
+SECTION 7, CITATION FIDELITY SCORE SUMMARY
 
 Legal signals	Entity profiles	AI citation status
 [ ] / 4

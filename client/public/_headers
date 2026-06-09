@@ -17,7 +17,7 @@
 /pwa-icons/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Static media + fonts , long cache for repeat-visit speed (free Cache Rules
+# Static media + fonts, long cache for repeat-visit speed (free Cache Rules
 # equivalent). Content-addressed /assets/* is already immutable above; these
 # cover root-level images/fonts that otherwise get a short default TTL.
 /images/*

@@ -9,10 +9,10 @@ lxml>=5.0,<6.0
 textstat>=0.7,<1.0
 httpx>=0.28,<1.0
 
-# Redis streams (async) , required by all stream workers
+# Redis streams (async), required by all stream workers
 redis>=5.0,<6.0
 
-# AI SDK , OpenRouter-compatible endpoint (interpretation_verifier)
+# AI SDK, OpenRouter-compatible endpoint (interpretation_verifier)
 openai>=1.30,<2.0
 
 # Environment config

@@ -185,7 +185,7 @@ class OcrCrossCheckRequest(BaseModel):
 
 
 class BragValidateRequest(BaseModel):
-    """BRAG Validation Gate , validate all findings against evidence."""
+    """BRAG Validation Gate, validate all findings against evidence."""
     audit_id: str
     url: str
     evidence_items: list[dict[str, Any]] = Field(default_factory=list)
@@ -517,7 +517,7 @@ async def compare_fingerprints(req: FingerprintCompareRequest):
 
 
 # ---------------------------------------------------------------------------
-# OCR Cross-Check , validates OCR-extracted image text against scraped body
+# OCR Cross-Check, validates OCR-extracted image text against scraped body
 # ---------------------------------------------------------------------------
 
 @app.post("/analyze/ocr-crosscheck")
@@ -587,7 +587,7 @@ async def ocr_crosscheck(req: OcrCrossCheckRequest):
     elif overlap_ratio > 0.1:
         evidence_quality += 25
     else:
-        evidence_quality += 10  # Low overlap , OCR may be noise
+        evidence_quality += 10  # Low overlap, OCR may be noise
 
     # Bonus: unique meaningful content found by OCR
     if unique_ocr_count > 20:
@@ -645,7 +645,7 @@ async def ocr_crosscheck(req: OcrCrossCheckRequest):
 
 
 # ---------------------------------------------------------------------------
-# BRAG Validation Gate , single source of truth for scoring
+# BRAG Validation Gate, single source of truth for scoring
 # ---------------------------------------------------------------------------
 
 @app.post("/validate/brag")

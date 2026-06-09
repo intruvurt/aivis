@@ -1,17 +1,17 @@
 """
-query_builder.py , AiVIS Cite Ledger Python Worker: Semantic Query Builder
+query_builder.py, AiVIS Cite Ledger Python Worker: Semantic Query Builder
 
 Standalone utility + stream worker (handles ENTITIES_RESOLVED events).
 Builds semantically rich, citation-optimized query sets for AI model probing.
 
 Query types generated:
-  1. Intent queries     , "what is [entity]?", "how does [entity] work?"
-  2. Comparative        , "[entity] vs alternatives", "best [category] like [entity]"
-  3. Definition         , "define [concept]", "[entity] explained"
-  4. Problem-solution   , "how to [solve problem] with [entity]"
-  5. Use-case           , "[entity] for [use case]"
-  6. Feature-specific   , "[entity] [feature] review"
-  7. Credibility        , "is [entity] trustworthy?", "[entity] reviews"
+  1. Intent queries    , "what is [entity]?", "how does [entity] work?"
+  2. Comparative       , "[entity] vs alternatives", "best [category] like [entity]"
+  3. Definition        , "define [concept]", "[entity] explained"
+  4. Problem-solution  , "how to [solve problem] with [entity]"
+  5. Use-case          , "[entity] for [use case]"
+  6. Feature-specific  , "[entity] [feature] review"
+  7. Credibility       , "is [entity] trustworthy?", "[entity] reviews"
 
 Queries are ranked by citation potential score:
   - Higher score = more likely an AI answer engine will cite the entity
@@ -112,7 +112,7 @@ def build_queries(
         query=f"what is {entity_name}?",
         intent_type="what_is",
         citation_potential=QUERY_TYPE_WEIGHTS["what_is"],
-        rationale="Direct entity definition , highest citation probability in AI answer engines",
+        rationale="Direct entity definition, highest citation probability in AI answer engines",
     ))
     queries.append(BuiltQuery(
         query=f"{entity_name} explained",
@@ -202,7 +202,7 @@ def build_queries(
         query=f"{entity_name} pricing",
         intent_type="feature_specific",
         citation_potential=QUERY_TYPE_WEIGHTS["feature_specific"] - 0.05,
-        rationale="Pricing queries cite official pages , good schema boosts citation",
+        rationale="Pricing queries cite official pages, good schema boosts citation",
     ))
 
     # ── 7. Credibility queries ──

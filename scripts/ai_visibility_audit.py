@@ -37,7 +37,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
-# [C12] Neutral UA , no external repo dependency
+# [C12] Neutral UA, no external repo dependency
 USER_AGENT = "BRAG-AI-Visibility-Audit/2.1 (ai-visibility-audit-bot)"
 TIMEOUT = 20
 
@@ -295,7 +295,7 @@ def audit_html(
         else:
             external += 1
 
-    # [C4] Strip <script>/<style> before word count , parser already ignores
+    # [C4] Strip <script>/<style> before word count, parser already ignores
     # their content in handle_data, so re-strip from the raw string for safety
     clean = re.sub(r"<(script|style)[^>]*>.*?</(script|style)>", " ", html, flags=re.DOTALL | re.IGNORECASE)
     text_only = re.sub(r"<[^>]+>", " ", clean)
@@ -369,7 +369,7 @@ def _pct(pages: List[UrlAudit], pred) -> float:
 
 
 def score(audits: List[UrlAudit], robots_ok: bool, llms_ok: bool) -> Dict[str, object]:
-    # [C3] Return type is Dict[str, object] , mixes int and float
+    # [C3] Return type is Dict[str, object], mixes int and float
     success_pages = [a for a in audits if a.status and 200 <= a.status < 300]
     if not success_pages:
         return {
@@ -382,7 +382,7 @@ def score(audits: List[UrlAudit], robots_ok: bool, llms_ok: bool) -> Dict[str, o
             "template_total_pages": 0,
         }
 
-    # [C6] Ratio-weighted scoring , partial credit for partial compliance
+    # [C6] Ratio-weighted scoring, partial credit for partial compliance
     technical: float = 20.0
     technical += round(10 * _pct(success_pages, lambda a: bool(a.title)))
     technical += round(10 * _pct(success_pages, lambda a: bool(a.meta_description)))

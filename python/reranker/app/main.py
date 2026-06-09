@@ -1,4 +1,4 @@
-"""AiVIS Reranker Service , FastAPI cross-encoder reranking microservice.
+"""AiVIS Reranker Service, FastAPI cross-encoder reranking microservice.
 
 Called from the Node.js backend over HTTP to reorder already-retrieved
 candidates by query relevance. Node degrades gracefully if this service is
@@ -7,7 +7,7 @@ unavailable (falls back to the original retrieval order).
 IMPORTANT (no-drift constraint): this service only REORDERS candidates and
 annotates them with a relevance score. It must never be folded into the
 deterministic CITE LEDGER score. Reranking affects evidence surfacing/ordering
-only , same page evidence still yields the same deterministic score.
+only, same page evidence still yields the same deterministic score.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ async def lifespan(_app: FastAPI):
     # Warm the default model on startup to avoid first-request cold starts.
     try:
         _load_model(settings.default_model)
-    except Exception as exc:  # noqa: BLE001 , never block startup on warmup
+    except Exception as exc:  # noqa: BLE001, never block startup on warmup
         logger.error("Startup model warmup failed (will retry on first request): {}", exc)
     yield
 
@@ -82,7 +82,7 @@ app.add_middleware(
 )
 
 
-# ── Auth , shared secret matching the Node backend ────────────────────────────────
+# ── Auth, shared secret matching the Node backend ────────────────────────────────
 def require_internal_key(x_internal_key: Optional[str] = Header(default=None)) -> None:
     if settings.internal_key and x_internal_key != settings.internal_key:
         raise HTTPException(status_code=403, detail="Invalid internal key")

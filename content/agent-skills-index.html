@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      The AiVIS Cite Ledger Agent Skills Index: How AI Agents Map Platform Capabilities
-      Without Reading Docs
+      The AiVIS Cite Ledger Agent Skills Index: How AI Agents Map Platform
+      Capabilities Without Reading Docs
     </title>
     <meta
       name="description"
-      content="AiVIS Cite Ledger publishes a machine-readable agent skills index at a well-known URL. AI agents consume it to build a complete capability map of every action the platform supports , tier-gated, structured, and always synchronized with live routes."
+      content="AiVIS Cite Ledger publishes a machine-readable agent skills index at a well-known URL. AI agents consume it to build a complete capability map of every action the platform supports, tier-gated, structured, and always synchronized with live routes."
     />
     <meta name="author" content="AiVIS Cite Ledger" />
     <meta name="robots" content="index, follow" />
@@ -43,7 +43,7 @@
         "@type": "TechArticle",
         "@id": "https://aivis.biz/blog/agent-skills-index",
         "headline": "The AiVIS Cite Ledger Agent Skills Index: How AI Agents Map Platform Capabilities Without Reading Docs",
-        "description": "AiVIS Cite Ledger publishes a machine-readable agent skills index so AI agents can discover every available action with parameters, tier requirements, and example calls , no documentation reading required.",
+        "description": "AiVIS Cite Ledger publishes a machine-readable agent skills index so AI agents can discover every available action with parameters, tier requirements, and example calls, no documentation reading required.",
         "datePublished": "2026-04-29T00:00:00Z",
         "dateModified": "2026-04-29T00:00:00Z",
         "author": {
@@ -106,20 +106,20 @@
     <article>
       <header>
         <h1>
-          The AiVIS Cite Ledger Agent Skills Index: How AI Agents Map Platform Capabilities
-          Without Reading Docs
+          The AiVIS Cite Ledger Agent Skills Index: How AI Agents Map Platform
+          Capabilities Without Reading Docs
         </h1>
         <p>Published April 29, 2026 · AiVIS Cite Ledger Engineering</p>
       </header>
 
       <section>
         <p>
-          An AI agent trying to use AiVIS Cite Ledger should not have to parse documentation
-          pages to figure out what it can do. It should be able to fetch a
-          structured document that lists every available action with the exact
-          parameters each action needs. AiVIS Cite Ledger now publishes that document at a
-          well-known URL and keeps it synchronized with the live route manifest
-          so it never goes out of date.
+          An AI agent trying to use AiVIS Cite Ledger should not have to parse
+          documentation pages to figure out what it can do. It should be able to
+          fetch a structured document that lists every available action with the
+          exact parameters each action needs. AiVIS Cite Ledger now publishes
+          that document at a well-known URL and keeps it synchronized with the
+          live route manifest so it never goes out of date.
         </p>
 
         <h2>Where the Skills Index Lives</h2>
@@ -128,15 +128,15 @@
           <code>/.well-known/agent-skills/index.json</code>. The MCP server card
           at <code>/.well-known/mcp.json</code> links to it. The RFC 8288 Link
           header on every response points to the MCP server card. Following that
-          chain from any AiVIS Cite Ledger response leads an agent to the full capability
-          listing in three HTTP requests.
+          chain from any AiVIS Cite Ledger response leads an agent to the full
+          capability listing in three HTTP requests.
         </p>
 
         <p>
           The document is served without authentication. Any agent or crawler
           can read it before obtaining a token. This lets agents pre-compute
-          whether AiVIS Cite Ledger has the capabilities they need before investing in an
-          authentication flow.
+          whether AiVIS Cite Ledger has the capabilities they need before
+          investing in an authentication flow.
         </p>
 
         <h2>What Each Skill Entry Contains</h2>
@@ -151,9 +151,9 @@
 
         <p>
           Agents that consume this structure can build a local capability map
-          that answers questions like: "Which AiVIS Cite Ledger tools can I use with my
-          current tier token?" and "What inputs does the citation test tool
-          require before I can call it?" , without any prompt engineering or
+          that answers questions like: "Which AiVIS Cite Ledger tools can I use
+          with my current tier token?" and "What inputs does the citation test
+          tool require before I can call it?", without any prompt engineering or
           documentation lookup.
         </p>
 
@@ -186,11 +186,11 @@
 
         <h3>Mention Scanning</h3>
         <p>
-          Skills for triggering a scan across the 19 external sources that AiVIS Cite Ledger
-          monitors without requiring API keys: Reddit, Hacker News, Mastodon,
-          GitHub, Quora, Product Hunt, Wikipedia, YouTube, Dev.to, Medium, Stack
-          Overflow, Twitter/X, Bluesky, Lemmy, Google News, and others.
-          Alignment tier required.
+          Skills for triggering a scan across the 19 external sources that AiVIS
+          Cite Ledger monitors without requiring API keys: Reddit, Hacker News,
+          Mastodon, GitHub, Quora, Product Hunt, Wikipedia, YouTube, Dev.to,
+          Medium, Stack Overflow, Twitter/X, Bluesky, Lemmy, Google News, and
+          others. Alignment tier required.
         </p>
 
         <h3>Analytics Retrieval</h3>
@@ -235,9 +235,9 @@
         <p>
           The skills index is generated from the live route manifest. Every
           route that exposes a skill annotation is included automatically. When
-          new routes are added to the AiVIS Cite Ledger server the index reflects them
-          without a manual update step. Agents that cache the index should treat
-          it as a versioned document and check the
+          new routes are added to the AiVIS Cite Ledger server the index
+          reflects them without a manual update step. Agents that cache the
+          index should treat it as a versioned document and check the
           <code>Last-Modified</code> header on re-fetch to detect when the
           capability surface has changed.
         </p>
@@ -245,4 +245,3 @@
     </article>
   </body>
 </html>
-

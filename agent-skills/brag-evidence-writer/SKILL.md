@@ -1,7 +1,7 @@
 ---
 name: brag-evidence-writer
 description: >
-  Rewrites or generates web content using the AiVIS Cite Ledger BRAG protocol ,
+  Rewrites or generates web content using the AiVIS Cite Ledger BRAG protocol,
   Based-Retrieval-Auditable-Grading. Transforms vague, promotional, or
   AI-invisible content into concise, factual, extraction-ready copy that
   AI answer engines can parse, verify, and cite. Produces direct answer blocks,
@@ -23,9 +23,9 @@ evidence protocol.
 
 Every content unit must answer three questions simultaneously:
 
-1. **What exactly is wrong / what exactly is this** , specific, not general
-2. **Where is the evidence** , observable, verifiable from the page
-3. **What specific action/fact** , implementable or quotable without context
+1. **What exactly is wrong / what exactly is this**, specific, not general
+2. **Where is the evidence**, observable, verifiable from the page
+3. **What specific action/fact**, implementable or quotable without context
 
 Content that fails any of these three is not BRAG-compliant and will be
 deprioritized or skipped by AI answer engines during extraction.
@@ -34,10 +34,10 @@ deprioritized or skipped by AI answer engines during extraction.
 
 ### Rule 1: Replace promotional phrasing with factual statements
 
-| Before (promotional)                               | After (BRAG-compliant)                                                                                                  |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Before (promotional)                               | After (BRAG-compliant)                                                                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | "Our powerful platform transforms your visibility" | "AiVIS Cite Ledger returns a 0–100 visibility score across seven weighted dimensions"                                               |
-| "Industry-leading AI readability analysis"         | "AI readability is scored on direct answer block density, factual claim specificity, and passive filler ratio"          |
+| "Industry-leading AI readability analysis"         | "AI readability is scored on direct answer block density, factual claim specificity, and passive filler ratio"                      |
 | "We help you get found by AI"                      | "Pages scoring below 50 on the AiVIS Cite Ledger composite have structural extraction barriers that prevent consistent AI citation" |
 
 ### Rule 2: Every claim must be specific and verifiable
@@ -48,7 +48,7 @@ Good: "Pages with complete JSON-LD schema (Organization + WebPage + Speakable) s
 Bad: "We've helped hundreds of companies improve AI visibility."
 Good: "AiVIS Cite Ledger audits measure citation readiness across ChatGPT, Perplexity, Gemini, and Google AI Overviews using seven independently scored dimensions."
 
-### Rule 3: Direct answer blocks , Q then A within two sentences
+### Rule 3: Direct answer blocks, Q then A within two sentences
 
 This is the highest-value AI readability signal. Structure:
 
@@ -57,7 +57,7 @@ This is the highest-value AI readability signal. Structure:
 [Product] measures [specific thing] by [specific method]. [One sentence of supporting detail with a specific fact or number.]
 ```
 
-The answer must be self-contained , an AI engine must be able to quote it
+The answer must be self-contained, an AI engine must be able to quote it
 without needing surrounding context.
 
 ### Rule 4: Entity definition paragraph (canonical block)
@@ -88,7 +88,7 @@ AI answer engines weight pages more heavily that include:
 
 When writing methodology content, always name the steps and give each a label.
 Unnamed steps ("first we do X, then Y") score lower than labeled steps
-("Phase 1: Extraction , Phase 2: Alignment , Phase 3: Validation").
+("Phase 1: Extraction, Phase 2: Alignment, Phase 3: Validation").
 
 ## Content types and templates
 
@@ -98,7 +98,7 @@ Unnamed steps ("first we do X, then Y") score lower than labeled steps
 # [Specific, non-generic H1 that includes brand name + primary function]
 
 [Brand] is a [specific category] that [verb + what it does] for [audience].
-[Specific differentiator]. [Named output or metric , what the user gets].
+[Specific differentiator]. [Named output or metric, what the user gets].
 
 [Second paragraph: how it works in one to two sentences with a named method or framework.]
 ```
@@ -106,7 +106,7 @@ Unnamed steps ("first we do X, then Y") score lower than labeled steps
 ### 2. Feature section (extraction-ready)
 
 ```markdown
-## [Feature name , specific, not "Powerful Analytics"]
+## [Feature name, specific, not "Powerful Analytics"]
 
 [Feature name] [does specific thing] by [named method].
 [One concrete output: what the user receives, in measurable terms].
@@ -117,7 +117,7 @@ Unnamed steps ("first we do X, then Y") score lower than labeled steps
 ### 3. FAQ block (highest citability format)
 
 ```markdown
-### [Exact question a user would type , include primary term]
+### [Exact question a user would type, include primary term]
 
 [Direct answer in one to two sentences. Self-contained. No "as mentioned above" or "it depends".]
 [Optional: one sentence of supporting evidence or context.]
@@ -130,9 +130,9 @@ Unnamed steps ("first we do X, then Y") score lower than labeled steps
 
 [Brand/feature] operates in [N] stages:
 
-**Stage 1: [Named stage] ,** [What happens, specifically. Input → output.]
-**Stage 2: [Named stage] ,** [What happens. What the system checks for.]
-**Stage 3: [Named stage] ,** [What is produced. How it is validated.]
+**Stage 1: [Named stage],** [What happens, specifically. Input → output.]
+**Stage 2: [Named stage],** [What happens. What the system checks for.]
+**Stage 3: [Named stage],** [What is produced. How it is validated.]
 
 [One paragraph summarizing the full cycle and why this sequence matters.]
 ```

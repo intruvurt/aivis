@@ -1,4 +1,4 @@
-"""BRAG Validation Gate , deterministic claim validator.
+"""BRAG Validation Gate, deterministic claim validator.
 
 Every finding (AI-generated or rule-engine) must pass through this gate
 to earn a BRAG ID. The gate cross-checks each claim against actual
@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 # ---------------------------------------------------------------------------
-# Severity weight map , points deducted per severity level
+# Severity weight map, points deducted per severity level
 # ---------------------------------------------------------------------------
 
 SEVERITY_WEIGHTS: dict[str, float] = {
@@ -335,7 +335,7 @@ class BragValidator:
             matched_evidence = self._find_evidence_by_keywords(title, evidence_by_key)
 
         if not matched_evidence:
-            return None  # No evidence , suppress this recommendation
+            return None  # No evidence, suppress this recommendation
 
         primary = matched_evidence[0]
         evidence_snapshot = _canonical_json({
@@ -387,7 +387,7 @@ class BragValidator:
                 "evidence_value": str(word_count),
                 "confidence": 1.0,
                 "family": "content",
-                "remediation": f"Page has {word_count} words , below minimum for AI extraction.",
+                "remediation": f"Page has {word_count} words, below minimum for AI extraction.",
             })
 
         # Title length validation

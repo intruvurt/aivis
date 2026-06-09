@@ -2,7 +2,7 @@
 
 Receives raw HTML/text from the Node orchestrator and returns:
 - Semantic chunks with embeddings
-- Resolved entity candidates (by name, not UUID , Node owns DB writes)
+- Resolved entity candidates (by name, not UUID, Node owns DB writes)
 - Extracted claims per chunk (SPO triples with weights)
 
 Node side handles all DB writes (entities, claims, clusters, edges).
@@ -33,7 +33,7 @@ OPENAI_EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-s
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 EMBEDDING_DIM = 768  # matches schema (text-embedding-3-small supports truncation)
 
-# OpenRouter , used for all LLM inference calls (matching the rest of the stack).
+# OpenRouter, used for all LLM inference calls (matching the rest of the stack).
 # Embeddings remain on direct OpenAI because OpenRouter does not proxy embeddings.
 OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", os.getenv("OPENROUTER_API_KEY", ""))
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -155,14 +155,14 @@ async def _embed_texts(texts: list[str]) -> list[list[float]]:
                 json={"model": OPENAI_EMBEDDING_MODEL, "input": texts, "dimensions": EMBEDDING_DIM},
             )
         if resp.status_code != 200:
-            logger.warning("Embedding API error %s , using fallback", resp.status_code)
+            logger.warning("Embedding API error %s, using fallback", resp.status_code)
             return [_hash_embed(t) for t in texts]
 
         data = resp.json()["data"]
         # API returns them in order
         return [item["embedding"] for item in sorted(data, key=lambda x: x["index"])]
     except Exception as exc:
-        logger.warning("Embedding request failed: %s , using fallback", exc)
+        logger.warning("Embedding request failed: %s, using fallback", exc)
         return [_hash_embed(t) for t in texts]
 
 
@@ -190,7 +190,7 @@ def _hash_embed(text: str, dim: int = EMBEDDING_DIM) -> list[float]:
 
 
 def _extract_text(html: str, text: str) -> str:
-    """Return clean text , prefer provided text, fall back to HTML strip."""
+    """Return clean text, prefer provided text, fall back to HTML strip."""
     if text.strip():
         return re.sub(r"\s+", " ", text).strip()
     # Lightweight HTML strip (no BeautifulSoup dependency here)
@@ -217,7 +217,7 @@ def _chunk_text(text: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# NLP entity + claim extraction (regex heuristics , no LLM dependency)
+# NLP entity + claim extraction (regex heuristics, no LLM dependency)
 # Uses spaCy if available, degrades gracefully without it.
 # ---------------------------------------------------------------------------
 
@@ -240,7 +240,7 @@ _PREDICATE_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     ("ceoName",       "ceo is",       re.compile(r"(?:ceo|chief executive)[:\s]+([A-Z][a-z]+ [A-Z][a-z]+)", re.IGNORECASE)),
     ("headquarters",  "based in",     re.compile(r"(?:based|headquartered|located)\s+in\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.IGNORECASE)),
     ("employeeCount", "employees",    re.compile(r"(\d[\d,]+)\s+employees", re.IGNORECASE)),
-    # Broad catch-all , kept last; lowest base confidence
+    # Broad catch-all, kept last; lowest base confidence
     ("type",          "is a",         re.compile(r"\bis\b.*?\b(platform|tool|engine|system|service|startup|company|framework|api)\b", re.IGNORECASE)),
 ]
 
@@ -276,7 +276,7 @@ def _select_subject_for_predicate(
     Return (subject_name, subject_inferred).
 
     subject_inferred=True means we could not find an entity of the preferred
-    type and fell back to the first available entity , the triple's subject
+    type and fell back to the first available entity, the triple's subject
     assignment is uncertain.
 
     Returns ("unknown", True) only when the chunk has no entities at all;
@@ -290,7 +290,7 @@ def _select_subject_for_predicate(
         for ent in chunk_entities:
             if ent.type == "org":
                 return ent.name, False
-        # No org found , use first entity of any type, flag as inferred
+        # No org found, use first entity of any type, flag as inferred
         return chunk_entities[0].name, True
 
     # For predicates not in the ORG set use first entity (still flagged as inferred
@@ -378,7 +378,7 @@ def _extract_claims_from_chunk(
     (foundedYear, headquarters, ceoName, …) prefer the first org-type entity
     in the chunk rather than blindly using the first entity of any type.
 
-    Returned claims are *candidates* , call _validate_claims_with_llm() to
+    Returned claims are *candidates*, call _validate_claims_with_llm() to
     confirm/reject each triple before writing to the knowledge graph.
     """
     claims: list[ExtractedClaim] = []
@@ -393,7 +393,7 @@ def _extract_claims_from_chunk(
             continue
 
         subject_name, subject_inferred = _select_subject_for_predicate(predicate, chunk_entities)
-        # Skip claims with no plausible subject , persisting them would corrupt the graph
+        # Skip claims with no plausible subject, persisting them would corrupt the graph
         if subject_name == "unknown":
             logger.debug(
                 "[graph_ingest] Skipping claim %s→%s: no entities in chunk %d",
@@ -500,7 +500,7 @@ async def _validate_claims_with_llm(
 
         if resp.status_code != 200:
             logger.warning(
-                "[graph_ingest] OpenRouter validation HTTP %s for %s , keeping claims at reduced confidence",
+                "[graph_ingest] OpenRouter validation HTTP %s for %s, keeping claims at reduced confidence",
                 resp.status_code, url,
             )
             return [_downgrade(c) for c in claims]
@@ -531,7 +531,7 @@ async def _validate_claims_with_llm(
         for i, claim in enumerate(claims):
             decision = accept_map.get(i)
             if decision is None:
-                # No decision returned , keep at reduced confidence
+                # No decision returned, keep at reduced confidence
                 validated.append(_downgrade(claim))
                 continue
             if not decision.get("accept", False):
@@ -556,7 +556,7 @@ async def _validate_claims_with_llm(
 
     except Exception as exc:
         logger.warning(
-            "[graph_ingest] OpenRouter validation failed (%s) , keeping claims at reduced confidence", exc,
+            "[graph_ingest] OpenRouter validation failed (%s), keeping claims at reduced confidence", exc,
         )
         return [_downgrade(c) for c in claims]
 
@@ -634,7 +634,7 @@ def _build_mentions(
     return list(mentions_by_key.values())
 
 # ---------------------------------------------------------------------------
-# Main ingest handler , called from app.py router
+# Main ingest handler, called from app.py router
 # ---------------------------------------------------------------------------
 
 
@@ -686,7 +686,7 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
             )
         )
 
-    # 6. LLM validation , confirm/reject each regex-extracted candidate triple.
+    # 6. LLM validation, confirm/reject each regex-extracted candidate triple.
     # Accepted claims get extraction_method="regex+llm-validated" and updated confidence.
     # Rejected claims are dropped. If LLM is unavailable, all claims are retained
     # at reduced confidence (base × 0.60) with extraction_method="regex-unvalidated".

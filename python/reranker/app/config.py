@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     # ── Auth ─────────────────────────────────────────────────────────────────
     # Shared secret matching the Node backend (sent as X-Internal-Key). Empty
-    # disables the check (local dev only) , set it in every deployed env.
+    # disables the check (local dev only), set it in every deployed env.
     internal_key: str = ""
 
     # ── CORS ─────────────────────────────────────────────────────────────────

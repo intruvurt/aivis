@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Python Workers , Multi-service container
+# AiVIS Cite Ledger Python Workers, Multi-service container
 # Uses WORKER env var to select which process to run:
 #   api                       → FastAPI app (uvicorn, Railway service mode)
 #   citation_readiness_worker → Redis Stream citation worker

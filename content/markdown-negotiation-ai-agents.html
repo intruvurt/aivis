@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean Structured
-      Responses
+      Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean
+      Structured Responses
     </title>
     <meta
       name="description"
@@ -23,7 +23,7 @@
     />
     <meta
       property="og:description"
-      content="When an AI agent sends Accept: text/markdown to AiVIS Cite Ledger it receives a token-efficient markdown response instead of HTML , better for reasoning chains, fewer wasted tokens."
+      content="When an AI agent sends Accept: text/markdown to AiVIS Cite Ledger it receives a token-efficient markdown response instead of HTML, better for reasoning chains, fewer wasted tokens."
     />
     <meta property="og:type" content="article" />
     <meta
@@ -109,8 +109,8 @@
     <article>
       <header>
         <h1>
-          Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean Structured
-          Responses
+          Markdown Negotiation in AiVIS Cite Ledger: How AI Agents Get Clean
+          Structured Responses
         </h1>
         <p>Published April 29, 2026 · AiVIS Cite Ledger Engineering</p>
       </header>
@@ -120,9 +120,10 @@
           An AI agent reading an HTML page to extract information spends a
           significant portion of its token budget processing markup that adds no
           meaning. Tags, attributes, and inline styles are noise when the agent
-          only needs the text and structure. AiVIS Cite Ledger now supports content
-          negotiation for markdown so agents can request the same content in a
-          format built for machine reading rather than browser rendering.
+          only needs the text and structure. AiVIS Cite Ledger now supports
+          content negotiation for markdown so agents can request the same
+          content in a format built for machine reading rather than browser
+          rendering.
         </p>
 
         <h2>How Content Negotiation Works</h2>
@@ -137,30 +138,31 @@
         <p>
           Most web browsers send <code>Accept: text/html</code> and receive HTML
           back. AI agents that implement the markdown negotiation standard send
-          <code>Accept: text/markdown</code>. AiVIS Cite Ledger middleware detects that
-          header and converts the response to clean markdown before sending it.
-          The agent receives the same semantic content , headings, paragraphs,
-          lists, code blocks , with all the HTML scaffolding stripped out.
+          <code>Accept: text/markdown</code>. AiVIS Cite Ledger middleware
+          detects that header and converts the response to clean markdown before
+          sending it. The agent receives the same semantic content, headings,
+          paragraphs, lists, code blocks, with all the HTML scaffolding stripped
+          out.
         </p>
 
         <h2>Why This Matters for Token Efficiency</h2>
         <p>
-          A typical AiVIS Cite Ledger API response serialized as HTML might contain several
-          hundred tokens of markup for every hundred tokens of actual content.
-          That ratio worsens for responses that include nested navigation,
-          metadata blocks, or inline scripts. An agent processing that HTML in a
-          reasoning chain is paying a large token cost for information it will
-          never use.
+          A typical AiVIS Cite Ledger API response serialized as HTML might
+          contain several hundred tokens of markup for every hundred tokens of
+          actual content. That ratio worsens for responses that include nested
+          navigation, metadata blocks, or inline scripts. An agent processing
+          that HTML in a reasoning chain is paying a large token cost for
+          information it will never use.
         </p>
 
         <p>
           The same response as markdown typically reduces token count by 40 to
           60 percent depending on how much markup the original HTML contains.
-          For agents that run multiple AiVIS Cite Ledger queries in a single session , an
-          audit trigger, a CITE LEDGER query, and an analytics retrieval , the
-          cumulative token savings are substantial. More of the agent's context
-          window is available for reasoning about the actual findings rather
-          than parsing markup.
+          For agents that run multiple AiVIS Cite Ledger queries in a single
+          session, an audit trigger, a CITE LEDGER query, and an analytics
+          retrieval, the cumulative token savings are substantial. More of the
+          agent's context window is available for reasoning about the actual
+          findings rather than parsing markup.
         </p>
 
         <h2>The htmlToAgentMarkdown Conversion</h2>
@@ -169,7 +171,7 @@
           <code>htmlToAgentMarkdown()</code>. It processes HTML into markdown
           that preserves semantic structure without carrying over presentational
           elements. Block-level elements become the appropriate markdown
-          equivalents , headings stay headings, lists stay lists, code blocks
+          equivalents, headings stay headings, lists stay lists, code blocks
           stay code blocks. Navigation elements, footers, cookie banners, and
           script tags are dropped entirely.
         </p>
@@ -189,7 +191,7 @@
           analytics endpoint, the CITE LEDGER query endpoint, and the platform
           information endpoints all respond to the
           <code>Accept: text/markdown</code> header. JSON API endpoints that
-          return structured data objects are not affected , those responses stay
+          return structured data objects are not affected, those responses stay
           as <code>application/json</code> regardless of the Accept header since
           JSON already serves machine consumption without an HTML-to-markdown
           conversion step.
@@ -204,15 +206,15 @@
           profile in markdown format and process it directly in their reasoning
           chain rather than rendering it for human display. The combination of
           OIDC discovery, the MCP server card, the agent skills index, x402
-          payment terms, and the UCP profile , all accessible as markdown on
-          request , gives AI agents a complete integration picture in a format
+          payment terms, and the UCP profile, all accessible as markdown on
+          request, gives AI agents a complete integration picture in a format
           they can consume efficiently.
         </p>
 
         <h2>How to Use It</h2>
         <p>
-          Add the <code>Accept: text/markdown</code> header to any AiVIS Cite Ledger API
-          request:
+          Add the <code>Accept: text/markdown</code> header to any AiVIS Cite
+          Ledger API request:
         </p>
         <pre><code>GET /api/audits/scan_abc123
 Authorization: Bearer &lt;token&gt;
@@ -228,4 +230,3 @@ Accept: text/markdown</code></pre>
     </article>
   </body>
 </html>
-

@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can Authenticate Without
-      Human Setup
+      How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can
+      Authenticate Without Human Setup
     </title>
     <meta
       name="description"
@@ -109,8 +109,8 @@
     <article>
       <header>
         <h1>
-          How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can Authenticate
-          Without Human Setup
+          How AiVIS Cite Ledger Implements OIDC Discovery So AI Agents Can
+          Authenticate Without Human Setup
         </h1>
         <p>Published April 29, 2026 · AiVIS Cite Ledger Engineering</p>
       </header>
@@ -119,11 +119,11 @@
         <p>
           Getting an AI agent to authenticate to an API usually requires a human
           to create an account, generate a key, and paste it somewhere the agent
-          can read it. That process breaks autonomous workflows. AiVIS Cite Ledger now
-          publishes a complete OpenID Connect discovery document so any agent
-          that speaks OAuth 2.0 can find the authorization endpoints, obtain a
-          scoped token, and start making authenticated requests without a human
-          touching the configuration at all.
+          can read it. That process breaks autonomous workflows. AiVIS Cite
+          Ledger now publishes a complete OpenID Connect discovery document so
+          any agent that speaks OAuth 2.0 can find the authorization endpoints,
+          obtain a scoped token, and start making authenticated requests without
+          a human touching the configuration at all.
         </p>
 
         <h2>What the OIDC Discovery Document Contains</h2>
@@ -149,9 +149,9 @@
         <p>
           The document at
           <code>/.well-known/oauth-protected-resource</code> describes what the
-          AiVIS Cite Ledger API accepts. It lists the resource server URL, the bearer token
-          type, and the three available scopes with human-readable descriptions
-          of what each one permits.
+          AiVIS Cite Ledger API accepts. It lists the resource server URL, the
+          bearer token type, and the three available scopes with human-readable
+          descriptions of what each one permits.
         </p>
 
         <p>
@@ -167,16 +167,18 @@
         <h2>JWKS for Token Verification</h2>
         <p>
           The JSON Web Key Set at <code>/.well-known/jwks.json</code> publishes
-          the public keys AiVIS Cite Ledger uses to sign issued tokens. Any resource server
-          or relay that needs to verify a token independently without making a
-          network request back to AiVIS Cite Ledger can use these keys. This is the standard
-          trust anchor for distributed OAuth architectures where the resource
-          server and authorization server are decoupled.
+          the public keys AiVIS Cite Ledger uses to sign issued tokens. Any
+          resource server or relay that needs to verify a token independently
+          without making a network request back to AiVIS Cite Ledger can use
+          these keys. This is the standard trust anchor for distributed OAuth
+          architectures where the resource server and authorization server are
+          decoupled.
         </p>
 
         <h2>How an Agent Bootstraps Authentication</h2>
         <p>
-          The full bootstrap sequence for an agent integrating with AiVIS Cite Ledger is:
+          The full bootstrap sequence for an agent integrating with AiVIS Cite
+          Ledger is:
         </p>
         <ol>
           <li>
@@ -204,8 +206,8 @@
         <p>
           No hardcoded URLs are needed anywhere in that sequence. Every URL
           comes from the discovery document. An agent built against the OIDC
-          standard will work against AiVIS Cite Ledger the same way it works against any
-          other compliant provider.
+          standard will work against AiVIS Cite Ledger the same way it works
+          against any other compliant provider.
         </p>
 
         <h2>How This Connects to the MCP Server</h2>
@@ -221,18 +223,17 @@
 
         <h2>Tier Access and Token-Level Enforcement</h2>
         <p>
-          Tokens issued by AiVIS Cite Ledger carry the user's canonical tier as a claim.
-          Middleware on each protected route checks the tier claim against the
-          access requirements for that route. An agent operating with an
-          Alignment-tier token can invoke competitor analysis and mention
-          scanning tools. A Signal-tier token unlocks citation testing and CITE
-          LEDGER query tools. Token-level enforcement means the same discovery
-          infrastructure and the same authentication flow serve all access
-          levels , the scope of what a valid token can do is determined at
+          Tokens issued by AiVIS Cite Ledger carry the user's canonical tier as
+          a claim. Middleware on each protected route checks the tier claim
+          against the access requirements for that route. An agent operating
+          with an Alignment-tier token can invoke competitor analysis and
+          mention scanning tools. A Signal-tier token unlocks citation testing
+          and CITE LEDGER query tools. Token-level enforcement means the same
+          discovery infrastructure and the same authentication flow serve all
+          access levels, the scope of what a valid token can do is determined at
           issuance.
         </p>
       </section>
     </article>
   </body>
 </html>
-

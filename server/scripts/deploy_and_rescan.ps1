@@ -26,7 +26,7 @@ $body = @{ url = $AuditUrl } | ConvertTo-Json
 $res = Invoke-RestMethod -Method Post -Uri "$ApiBase/api/audits" -Headers @{ Authorization = "Bearer $ApiToken"; 'Content-Type' = 'application/json' } -Body $body -ErrorAction Stop
 
 $auditId = $res.data.id
-Write-Output "Audit created: $auditId , polling for completion..."
+Write-Output "Audit created: $auditId, polling for completion..."
 
 for ($i=0; $i -lt 60; $i++) {
   Start-Sleep -Seconds 6

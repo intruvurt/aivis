@@ -15,7 +15,7 @@ description: >
   like methodology, about, or product feature sections.
 ---
 
-# Answer Block Generator , AiVIS Cite Ledger AI Readability Framework
+# Answer Block Generator, AiVIS Cite Ledger AI Readability Framework
 
 Generates content units that maximize the AiVIS Cite Ledger AI Readability dimension score
 (target: 80+/100 per block).
@@ -24,14 +24,14 @@ Generates content units that maximize the AiVIS Cite Ledger AI Readability dimen
 
 An answer block is citable when it satisfies all four extraction requirements:
 
-1. **Self-contained** , reads correctly in isolation with no pronouns needing context
-2. **Specific** , contains at least one verifiable fact, number, or named element
-3. **Concise** , answerable within 1–3 sentences; longer answers score lower
-4. **Entity-anchored** , the brand, product, or topic name appears in the answer
+1. **Self-contained**, reads correctly in isolation with no pronouns needing context
+2. **Specific**, contains at least one verifiable fact, number, or named element
+3. **Concise**, answerable within 1–3 sentences; longer answers score lower
+4. **Entity-anchored**, the brand, product, or topic name appears in the answer
 
 ## Block types and templates
 
-### Type 1: Entity definition block (canonical , every homepage)
+### Type 1: Entity definition block (canonical, every homepage)
 
 Purpose: primary extraction target for "What is [brand]?" queries.
 Speakable schema should point here.
@@ -66,8 +66,8 @@ Rules:
 Template:
 
 ```
-### [Question , natural language, includes primary term]
-[Brand/product/concept] [direct answer , verb + object + context].
+### [Question, natural language, includes primary term]
+[Brand/product/concept] [direct answer, verb + object + context].
 [Optional: one supporting fact or example].
 ```
 
@@ -78,7 +78,7 @@ Named steps are extracted and cited more frequently than unnamed steps.
 Template:
 
 ```
-**[Step N]: [Named stage] ,** [What the system does at this stage, specifically].
+**[Step N]: [Named stage],** [What the system does at this stage, specifically].
 Input: [what goes in]. Output: [what comes out].
 ```
 
@@ -104,8 +104,8 @@ not narrative paragraphs.
 Template:
 
 ```
-**[Option A]:** [Specific attribute , number or named feature].
-**[Option B]:** [Same attribute for comparison , number or named feature].
+**[Option A]:** [Specific attribute, number or named feature].
+**[Option B]:** [Same attribute for comparison, number or named feature].
 [One sentence conclusion that is citable as a standalone claim].
 ```
 
@@ -149,7 +149,7 @@ Schema: { "@type": "SpeakableSpecification", "cssSelector": ["#[id]"] }
 
 For each request:
 
-1. Generate the content block(s) , ready to publish
+1. Generate the content block(s), ready to publish
 2. Label the block type (Entity / FAQ / Methodology / Scoring / Comparison)
 3. Note which AiVIS Cite Ledger AI Readability signals each block satisfies
 4. Flag any speakable candidates

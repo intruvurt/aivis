@@ -1,7 +1,7 @@
 # GPU image for the AiVIS Reranker Service.
 #
 # Base is Ubuntu 22.04 (default python = 3.10). We install python3.11 and MUST
-# bootstrap pip FOR 3.11 (`python3.11 -m ensurepip`) , the apt `python3-pip`
+# bootstrap pip FOR 3.11 (`python3.11 -m ensurepip`), the apt `python3-pip`
 # package is pip for 3.10, so using it would install deps into the 3.10 path
 # while the runtime stage runs 3.11, leaving the app with no dependencies.
 #
@@ -35,7 +35,7 @@ COPY requirements.txt .
 RUN python3.11 -m pip install --no-cache-dir -r requirements.txt
 
 # Pre-download the default model so the runtime image never cold-downloads on
-# first request (downloads on CPU at build time; fine , only fetches weights).
+# first request (downloads on CPU at build time; fine, only fetches weights).
 RUN python3.11 -c "from sentence_transformers import CrossEncoder; CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2', max_length=512)"
 
 # ====================== STAGE 2: Runtime ======================

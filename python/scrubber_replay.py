@@ -1,5 +1,5 @@
 """
-scrubber_replay.py , AiVIS Cite Ledger Python Worker: Historical Scan Replay & Regression Detection
+scrubber_replay.py, AiVIS Cite Ledger Python Worker: Historical Scan Replay & Regression Detection
 
 Offline utility for replaying historical scan sessions and detecting citation regressions.
 
@@ -17,7 +17,7 @@ Data sources:
   - Redis: `gap:rate:{scanId}` → citation rate per scan
 
 Security:
-  - userId scoped , workers cannot access other users' data
+  - userId scoped, workers cannot access other users' data
   - No external HTTP requests from this utility
   - No API keys required for offline mode
 """
@@ -97,15 +97,15 @@ def classify_delta(old_rate: float, new_rate: float) -> tuple[str, str, str]:
     if delta < -0.10:
         status = "regression"
         severity = "critical" if delta < -0.25 else "moderate"
-        message = f"Citation rate dropped {abs(delta_pct):.1f}% , check for removed schema, blocked crawlers, or content changes"
+        message = f"Citation rate dropped {abs(delta_pct):.1f}%, check for removed schema, blocked crawlers, or content changes"
     elif delta > 0.10:
         status = "improvement"
         severity = "none"
-        message = f"Citation rate improved {delta_pct:.1f}% , schema or content changes are working"
+        message = f"Citation rate improved {delta_pct:.1f}%, schema or content changes are working"
     elif abs(delta) < 0.05:
         status = "stable"
         severity = "none"
-        message = "Citation rate stable , no significant changes detected"
+        message = "Citation rate stable, no significant changes detected"
     else:
         status = "regression" if delta < 0 else "improvement"
         severity = "minor"
@@ -150,7 +150,7 @@ async def fetch_scan_history(
             except (json.JSONDecodeError, ValueError, KeyError) as e:
                 logger.warning("failed to parse history entry: %s", e)
     else:
-        # All URLs for user , scan keys matching pattern
+        # All URLs for user, scan keys matching pattern
         pattern = f"aivis:scan_history:{user_id}:*"
         cursor = 0
         seen_keys: list[str] = []
@@ -341,7 +341,7 @@ async def main_async(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="AiVIS Cite Ledger Scrubber Replay , citation regression detector")
+    parser = argparse.ArgumentParser(description="AiVIS Cite Ledger Scrubber Replay, citation regression detector")
     parser.add_argument("--user-id", "--userId", dest="user_id", required=True, help="User ID to scope analysis")
     parser.add_argument("--url", help="Specific URL to analyze (omit for all user URLs)")
     parser.add_argument("--days", type=int, default=30, help="Look-back window in days (default: 30)")

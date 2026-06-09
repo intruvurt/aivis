@@ -4,11 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      AI Doesn't Read. It Retrieves. Here's What That Costs You. | AiVIS Cite Ledger
+      AI Doesn't Read. It Retrieves. Here's What That Costs You. | AiVIS Cite
+      Ledger
     </title>
     <meta
       name="description"
-      content="The assumption that AI systems 'read' your content is the single most expensive misconception in enterprise AI strategy. AiVIS Cite Ledger explains exactly how retrieval-augmented generation works , and why your content structure determines whether AI answers cite you or ignore you."
+      content="The assumption that AI systems 'read' your content is the single most expensive misconception in enterprise AI strategy. AiVIS Cite Ledger explains exactly how retrieval-augmented generation works, and why your content structure determines whether AI answers cite you or ignore you."
     />
     <meta name="author" content="AiVIS Cite Ledger" />
     <meta name="robots" content="index, follow" />
@@ -23,7 +24,7 @@
     />
     <meta
       property="og:description"
-      content="Every AI answer engine runs on retrieval, not comprehension. If your content isn't structured for chunk-level retrieval, it will never appear in an AI-generated answer , regardless of how good it is."
+      content="Every AI answer engine runs on retrieval, not comprehension. If your content isn't structured for chunk-level retrieval, it will never appear in an AI-generated answer, regardless of how good it is."
     />
     <meta property="og:type" content="article" />
     <meta
@@ -122,7 +123,7 @@
             "name": "Does AI actually read your content the way a human does?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Modern AI answer engines do not read documents linearly. They retrieve fragments. A document is broken into chunks, each chunk is embedded as a vector, and similarity search selects the most statistically relevant chunks at query time. The model never sees the full document , it generates from the retrieved slice."
+              "text": "No. Modern AI answer engines do not read documents linearly. They retrieve fragments. A document is broken into chunks, each chunk is embedded as a vector, and similarity search selects the most statistically relevant chunks at query time. The model never sees the full document, it generates from the retrieved slice."
             }
           },
           {
@@ -138,7 +139,7 @@
             "name": "Why does phrasing affect what AI systems retrieve?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Retrieval is based on vector similarity between a query embedding and stored chunk embeddings. Two questions that mean the same thing to a human can produce different embeddings if they use different vocabulary. That changes which chunks are selected, which changes the context, which changes the generated answer. This is not a comprehension failure , it is a retrieval architecture constraint."
+              "text": "Retrieval is based on vector similarity between a query embedding and stored chunk embeddings. Two questions that mean the same thing to a human can produce different embeddings if they use different vocabulary. That changes which chunks are selected, which changes the context, which changes the generated answer. This is not a comprehension failure, it is a retrieval architecture constraint."
             }
           },
           {
@@ -146,7 +147,7 @@
             "name": "What is chunk-level retrievability and why does it matter?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Chunk-level retrievability is the degree to which a content fragment , when extracted from its surrounding document , still carries enough meaning to produce an accurate AI-generated answer. A paragraph that relies on prior sections for context scores low. A self-contained paragraph that states its subject, evidence, and conclusion scores high. High retrievability increases the probability that your content appears in AI answers."
+              "text": "Chunk-level retrievability is the degree to which a content fragment, when extracted from its surrounding document, still carries enough meaning to produce an accurate AI-generated answer. A paragraph that relies on prior sections for context scores low. A self-contained paragraph that states its subject, evidence, and conclusion scores high. High retrievability increases the probability that your content appears in AI answers."
             }
           },
           {
@@ -154,7 +155,7 @@
             "name": "How does AiVIS Cite Ledger measure AI retrieval coverage?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "AiVIS Cite Ledger runs multi-engine citation tests across real AI systems (ChatGPT, Perplexity, Google AI Overviews, Claude) and records which content fragments appear in generated answers. CITE LEDGER logs each citation event with a BRAG identifier tied to the specific on-page evidence. The result is a traceable record of which chunks are being retrieved and cited , and which are invisible."
+              "text": "AiVIS Cite Ledger runs multi-engine citation tests across real AI systems (ChatGPT, Perplexity, Google AI Overviews, Claude) and records which content fragments appear in generated answers. CITE LEDGER logs each citation event with a BRAG identifier tied to the specific on-page evidence. The result is a traceable record of which chunks are being retrieved and cited, and which are invisible."
             }
           },
           {
@@ -737,13 +738,13 @@
       <div class="tldr-block" role="note" aria-label="Article summary">
         <p>
           <strong>The gap:</strong> Businesses assume AI answer engines read
-          their content the way humans do , linearly, with full context. They
+          their content the way humans do, linearly, with full context. They
           don't. Every modern AI system runs on retrieval-augmented generation:
           documents are chunked, embedded as vectors, and retrieved by
           similarity search. <strong>The evidence:</strong> The model never sees
           your full page. It sees whichever fragments ranked highest for that
           specific query phrasing. <strong>The fix:</strong> Content must be
-          structured for chunk-level retrievability, not human narrative flow ,
+          structured for chunk-level retrievability, not human narrative flow,
           and CITE LEDGER lets you audit exactly which fragments are being
           retrieved and cited today.
         </p>
@@ -775,7 +776,7 @@
           <div class="gap-label">The Costly Assumption</div>
           <p>
             "AI will understand our content if we publish enough of it." This
-            assumes comprehension. Modern AI answer engines don't comprehend ,
+            assumes comprehension. Modern AI answer engines don't comprehend,
             they retrieve, rank, and compose. Your publication volume is
             irrelevant if your retrieval signal is weak.
           </p>
@@ -805,12 +806,12 @@
         <div class="definition-block">
           <div class="def-term">Mechanism: Retrieval-Augmented Generation</div>
           <p>
-            A document is split into chunks , typically 200–500 tokens each ,
-            and each chunk is encoded as a high-dimensional vector. When a user
+            A document is split into chunks, typically 200–500 tokens each, and
+            each chunk is encoded as a high-dimensional vector. When a user
             submits a query, that query is also encoded. The system runs
             similarity search to find the nearest-matching chunk vectors. Those
             chunks are passed as context to the language model. The model
-            generates its answer from that context , not from the original
+            generates its answer from that context, not from the original
             document.
           </p>
         </div>
@@ -869,7 +870,7 @@
           flow is at a systematic disadvantage. A well-written section that
           builds meaning across four paragraphs gets sliced at paragraph two.
           The chunk handed to the model is incomplete. The answer reflects that
-          incompleteness , or ignores your content entirely.
+          incompleteness, or ignores your content entirely.
         </p>
 
         <div class="pull-quote">
@@ -884,10 +885,10 @@
         </h3>
 
         <p>
-          Here's a pattern AiVIS Cite Ledger observes consistently in citation audits. Ask
-          an AI system "what is entity clarity in AI visibility?" and it
-          retrieves one set of sources. Ask "how do AI engines identify brand
-          entities?" and it retrieves a different set , even though both
+          Here's a pattern AiVIS Cite Ledger observes consistently in citation
+          audits. Ask an AI system "what is entity clarity in AI visibility?"
+          and it retrieves one set of sources. Ask "how do AI engines identify
+          brand entities?" and it retrieves a different set, even though both
           questions are asking about the same thing.
         </p>
 
@@ -936,10 +937,11 @@
         </table>
 
         <p>
-          This is why AiVIS Cite Ledger runs multi-phrasing citation tests. A single query
-          per topic is not a coverage measurement. It's a sampling error.
-          Coverage means: how consistently does your content get retrieved
-          across the range of ways a real user might phrase the question?
+          This is why AiVIS Cite Ledger runs multi-phrasing citation tests. A
+          single query per topic is not a coverage measurement. It's a sampling
+          error. Coverage means: how consistently does your content get
+          retrieved across the range of ways a real user might phrase the
+          question?
         </p>
 
         <h3 id="coherence-fragility">
@@ -947,23 +949,25 @@
         </h3>
 
         <p>
-          Consider a concept built across a series of sections , a methodology,
-          a framework, a technical specification. A human reading the full
+          Consider a concept built across a series of sections, a methodology, a
+          framework, a technical specification. A human reading the full
           document integrates these pieces naturally. The RAG pipeline does not.
           It surfaces whichever individual chunks scored highest for a given
-          query. The broader arc , the full argument , is invisible.
+          query. The broader arc, the full argument, is invisible.
         </p>
 
         <p>
           The result: AI-generated answers about your methodology can be
           technically accurate in their isolated claims but miss the connective
           reasoning entirely. The citation happens. The understanding doesn't.
-          And in high-stakes domains , compliance, diagnostics, financial
-          guidance , that gap is not academic.
+          And in high-stakes domains, compliance, diagnostics, financial
+          guidance, that gap is not academic.
         </p>
 
         <div class="gap-block" role="note" aria-label="Evidence finding">
-          <div class="gap-label">Observed Pattern , AiVIS Cite Ledger Citation Audits</div>
+          <div class="gap-label">
+            Observed Pattern, AiVIS Cite Ledger Citation Audits
+          </div>
           <p>
             In multi-section methodology documents, the most-retrieved chunk is
             almost never the conclusion. It's typically the definitional section
@@ -1038,20 +1042,20 @@
 
         <p>
           Restructuring content for retrievability is the intervention. But
-          without measurement, you're operating blind. CITE LEDGER , the
-          verification layer inside AiVIS Cite Ledger , closes that loop.
+          without measurement, you're operating blind. CITE LEDGER, the
+          verification layer inside AiVIS Cite Ledger, closes that loop.
         </p>
 
         <div class="definition-block">
-          <div class="def-term">CITE LEDGER , How It Works</div>
+          <div class="def-term">CITE LEDGER, How It Works</div>
           <p>
-            AiVIS Cite Ledger runs your URL against real AI systems across multiple query
-            phrasings. Each test records whether your content appeared in the
-            generated answer, which specific chunk was retrieved, and how that
-            finding maps to on-page evidence through a BRAG identifier. The
-            result is not a score , it is a traceable citation record. Every gap
-            in that record is an addressable retrieval failure, not an abstract
-            metric.
+            AiVIS Cite Ledger runs your URL against real AI systems across
+            multiple query phrasings. Each test records whether your content
+            appeared in the generated answer, which specific chunk was
+            retrieved, and how that finding maps to on-page evidence through a
+            BRAG identifier. The result is not a score, it is a traceable
+            citation record. Every gap in that record is an addressable
+            retrieval failure, not an abstract metric.
           </p>
         </div>
 
@@ -1061,7 +1065,7 @@
           engineering problem. Engineering problems have solutions.
         </p>
 
-        <h3>Practical retrieval improvements , by priority</h3>
+        <h3>Practical retrieval improvements, by priority</h3>
 
         <table
           class="evidence-table"
@@ -1126,7 +1130,7 @@
         <p>
           Longer context windows help. They don't solve this. Passing more
           chunks to the generation model increases the chance that the relevant
-          fragment is present , but it also introduces noise. With more context,
+          fragment is present, but it also introduces noise. With more context,
           the model must determine which fragments to weight. More noise can
           dilute the signal from your content even when it was successfully
           retrieved.
@@ -1154,7 +1158,7 @@
 
         <p>
           The right model isn't a book. It's a ledger. A structured set of
-          discrete, evidence-backed claims , each one capable of standing alone,
+          discrete, evidence-backed claims, each one capable of standing alone,
           each one traceable to a source, each one optimized to answer a
           specific class of question. That structure serves human readers
           adequately. It serves retrieval systems far better.
@@ -1170,13 +1174,13 @@
         </p>
 
         <p>
-          That is what AiVIS Cite Ledger measures. That is what CITE LEDGER makes traceable.
-          The retrieval architecture isn't changing. The question is whether
-          your content is built for it.
+          That is what AiVIS Cite Ledger measures. That is what CITE LEDGER
+          makes traceable. The retrieval architecture isn't changing. The
+          question is whether your content is built for it.
         </p>
 
         <!-- ═══════════════════════════════════════════════════════════════ -->
-        <!-- FAQ section , also rendered in FAQPage schema above -->
+        <!-- FAQ section, also rendered in FAQPage schema above -->
         <section
           class="faq-section"
           aria-label="Frequently asked questions"
@@ -1206,7 +1210,7 @@
                 They retrieve fragments. A document is broken into chunks, each
                 chunk is embedded as a vector, and similarity search selects the
                 most statistically relevant chunks at query time. The model
-                never sees the full document , it generates from the retrieved
+                never sees the full document, it generates from the retrieved
                 slice only.</span
               >
             </p>
@@ -1260,7 +1264,7 @@
                 the same thing to a human can produce different embeddings if
                 they use different vocabulary. That changes which chunks are
                 selected, which changes the context, which changes the generated
-                answer. This is not a comprehension failure , it is a retrieval
+                answer. This is not a comprehension failure, it is a retrieval
                 architecture constraint that can be partially mitigated through
                 synonym coverage and multi-phrasing content structure.</span
               >
@@ -1284,7 +1288,7 @@
             >
               <span itemprop="text"
                 >Chunk-level retrievability is the degree to which a content
-                fragment , when extracted from its surrounding document , still
+                fragment, when extracted from its surrounding document, still
                 carries enough meaning to produce an accurate AI-generated
                 answer. A paragraph that relies on prior sections for context
                 scores low. A self-contained paragraph that states its subject,
@@ -1311,13 +1315,13 @@
               itemtype="https://schema.org/Answer"
             >
               <span itemprop="text"
-                >AiVIS Cite Ledger runs multi-engine citation tests across real AI systems ,
-                ChatGPT, Perplexity, Google AI Overviews, Claude , and records
-                which content fragments appear in generated answers. CITE LEDGER
-                logs each citation event with a BRAG identifier tied to the
-                specific on-page evidence. The result is a traceable record of
-                which chunks are being retrieved and cited, and which are
-                invisible to AI answer engines.</span
+                >AiVIS Cite Ledger runs multi-engine citation tests across real
+                AI systems, ChatGPT, Perplexity, Google AI Overviews, Claude,
+                and records which content fragments appear in generated answers.
+                CITE LEDGER logs each citation event with a BRAG identifier tied
+                to the specific on-page evidence. The result is a traceable
+                record of which chunks are being retrieved and cited, and which
+                are invisible to AI answer engines.</span
               >
             </p>
           </div>
@@ -1384,4 +1388,3 @@
     </article>
   </body>
 </html>
-

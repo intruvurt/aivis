@@ -5,7 +5,7 @@
 # Requires the NVIDIA Container Toolkit on the host. Adds the cross-encoder
 # reranker sidecar and points the app at it. The reranker only reorders
 # UI-surfaced candidates and never affects the deterministic CITE LEDGER score,
-# so omitting this overlay simply disables reranking , nothing else changes.
+# so omitting this overlay simply disables reranking, nothing else changes.
 
 name: aivis
 

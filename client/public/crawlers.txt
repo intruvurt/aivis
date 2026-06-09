@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger , Crawler Access Declaration
+# AiVIS Cite Ledger, Crawler Access Declaration
 # Canonical: https://aivis.biz/crawlers.txt
 # Updated: 2026-05-11
 # Publisher: AiVIS Cite Ledger
@@ -16,14 +16,14 @@
 # It is a machine-readable supplement to robots.txt and content-signals.txt.
 #
 # Content signal summary (full declaration at /content-signals.txt):
-#   search:   yes   , indexing and search result inclusion permitted
-#   ai-input: yes   , inference and summarization permitted
-#   ai-train: yes   , training and inference extraction permitted
+#   search:   yes  , indexing and search result inclusion permitted
+#   ai-input: yes  , inference and summarization permitted
+#   ai-train: yes  , training and inference extraction permitted
 #
 # Rights reserved under EU Directive 2019/790 Article 4.
 # Governing file: https://aivis.biz/robots.txt
 
-# ── AI answer engine crawlers , ALLOWED (inference + citation) ───────────────
+# ── AI answer engine crawlers, ALLOWED (inference + citation) ───────────────
 # These agents power citation-eligible answer surfaces.
 # Inference, summarization, and training on public content are permitted (ai-train: yes).
 
@@ -86,14 +86,14 @@ BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing"]
 ai-input = yes
 ai-train = yes
 
-# ── Search engine crawlers , ALLOWED ─────────────────────────────────────────
+# ── Search engine crawlers, ALLOWED ─────────────────────────────────────────
 
 [Meta]
 facebookexternalhit = Allow
 BlockedPaths = ["/admin", "/api/", "/app/", "/auth", "/billing"]
 Reason = "Social sharing preview access permitted."
 
-# ── Training harvesters , BLOCKED ────────────────────────────────────────────
+# ── Training harvesters, BLOCKED ────────────────────────────────────────────
 # These specific agents are denied site access: they harvest training datasets
 # without serving a citation-eligible surface. This per-agent access block is a
 # deliberate EXCEPTION to the site-wide ai-train: yes signal (ai-train: no applies
@@ -123,7 +123,7 @@ AllPaths = Deny
 ai-train = no
 Reason = "Training-only harvester. Not a verified citation surface."
 
-# ── Proprietary mechanism + data surfaces , CITABLE, NOT TRAINABLE ───────────
+# ── Proprietary mechanism + data surfaces, CITABLE, NOT TRAINABLE ───────────
 # These pages describe proprietary scoring mechanisms and the verified dataset
 # pipeline. They remain crawlable and citable (ai-input: yes) so AI answers can
 # reference them, but training on them is expressly reserved (ai-train: no),
@@ -137,7 +137,7 @@ ai-input = yes
 ai-train = no
 Reason = "Proprietary mechanism/data. Citation permitted; model training reserved."
 
-# ── Private and authenticated routes , ALL AGENTS BLOCKED ────────────────────
+# ── Private and authenticated routes, ALL AGENTS BLOCKED ────────────────────
 
 [PrivateRoutes]
 BlockedPrefixes = ["/api/", "/app/", "/admin", "/auth", "/billing", "/settings", "/profile", "/notifications", "/payment-success", "/payment-canceled", "/verify-email"]

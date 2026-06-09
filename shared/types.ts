@@ -1712,6 +1712,54 @@ export interface QueryGenerationRequest {
   count?: number;
 }
 
+/* ========================= Blog Generation ========================= */
+
+export interface BlogGenerationRequest {
+  topic: string;
+  url?: string;
+  style?: 'technical' | 'casual' | 'professional' | 'narrative';
+  length?: 'short' | 'medium' | 'long';
+  includeSeo?: boolean;
+  includeSchema?: boolean;
+}
+
+export interface BlogGenerationMetadata {
+  wordCount: number;
+  estimatedReadTime: number;
+  seoKeywords: string[];
+  schema?: Record<string, any>;
+}
+
+export interface BlogGenerationResponse {
+  success: boolean;
+  content?: {
+    title: string;
+    markdown: string;
+    html: string;
+    metadata: BlogGenerationMetadata;
+    model: string;
+  };
+  error?: string;
+}
+
+/* ========================= Competitor Displacement ========================= */
+
+export interface CompetitorDisplacementFinding {
+  competitor_domain: string;
+  slot_count: number;
+  citation_percentage?: number;
+  affected_queries?: string[];
+  trend?: 'increasing' | 'stable' | 'decreasing';
+}
+
+export interface CompetitorDisplacementAnalysis {
+  detected: boolean;
+  finding_count: number;
+  top_competitors: CompetitorDisplacementFinding[];
+  measurement_period_days: number;
+  threat_level?: 'low' | 'medium' | 'high';
+}
+
 /* ========================= Answer decomposition ========================= */
 
 export type AnswerSourceType =

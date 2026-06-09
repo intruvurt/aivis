@@ -27,6 +27,7 @@ import {
   resolveTemplate,
 } from '../content/semanticQueryLibrary';
 import type { SemanticCategory } from '../content/semanticQueryLibrary';
+import { TextInputWithPaste } from './ui/TextInputWithPaste';
 
 interface SemanticQueryPanelProps {
   /** Pre-filled entity — URL or brand name */
@@ -141,8 +142,7 @@ export default function SemanticQueryPanel({
             <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f4b860]/70">
               Your brand / URL
             </span>
-            <input
-              type="text"
+            <TextInputWithPaste
               value={entity}
               onChange={(e) => setEntity(e.target.value)}
               placeholder="e.g. aivis.biz or AiVIS Cite Ledger"
@@ -153,8 +153,7 @@ export default function SemanticQueryPanel({
             <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
               Competitor (optional)
             </span>
-            <input
-              type="text"
+            <TextInputWithPaste
               value={competitor}
               onChange={(e) => setCompetitor(e.target.value)}
               placeholder="e.g. Semrush, Ahrefs"

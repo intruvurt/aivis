@@ -44,7 +44,7 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
-import { TIER_LIMITS, type CanonicalTier } from '../../../shared/types.js';
+import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '../../../shared/types.js';
 import type { ScanEvent } from '../../../shared/types.js';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
@@ -1670,6 +1670,30 @@ async function runSingleJobInner(
         console.log(`[audit-worker] Triple-Check SKIPPED: tier=${auditTier} is not Signal/Agency/Scorefix`);
       }
 
+      // 4b. Detect competitor displacement (Signal/Agency tier only, non-blocking)
+      let competitorDisplacement: CompetitorDisplacementAnalysis | null = null;
+      if (auditTier === 'signal' || auditTier === 'agency') {
+        try {
+          const { detectCompetitorDisplacement } = await import('../services/competitorDisplacementService.js');
+          const displacement = await detectCompetitorDisplacement({
+            userId: job.payload.userId,
+            url: scraped.url,
+            lookbackDays: 7,
+          });
+          if (displacement?.detected && displacement.finding_count > 0) {
+            competitorDisplacement = displacement;
+            console.log(`[audit-worker] Competitor displacement detected for tier=${auditTier}:`, {
+              competitors: displacement.finding_count,
+              threat: displacement.threat_level,
+            });
+          }
+        } catch (cdErr: any) {
+          console.warn(
+            `[audit-worker] Competitor displacement detection failed (non-fatal) for tier=${auditTier}: ${cdErr?.message}`,
+          );
+        }
+      }
+
       // 5. Run BRAG validation gate to issue evidence-backed finding IDs.
       // NON-FATAL: a BRAG failure must not discard the computed score. Fall back
       // to an empty (but well-shaped) validation result so the audit still ships.
@@ -2159,6 +2183,7 @@ async function runSingleJobInner(
           },
         },
         ...(tripleCheckMeta ? { triple_check: tripleCheckMeta } : {}),
+        ...(competitorDisplacement ? { competitor_displacement: competitorDisplacement } : {}),
         ...(learnedPriors?.hasHistory
           ? {
               learned_priors: {

@@ -7,6 +7,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { ChevronRight, Sparkles } from 'lucide-react';
+import { TextInputWithPaste } from '../ui/TextInputWithPaste';
 
 interface InstantAuditInputProps {
   onStart: (url: string) => void;
@@ -47,9 +48,8 @@ const InstantAuditInput: React.FC<InstantAuditInputProps> = ({ onStart }) => {
             Your Page URL
           </label>
           <div className="relative">
-            <input
+            <TextInputWithPaste
               id="url"
-              type="text"
               inputMode="url"
               autoCapitalize="none"
               autoCorrect="off"
@@ -59,7 +59,7 @@ const InstantAuditInput: React.FC<InstantAuditInputProps> = ({ onStart }) => {
               placeholder="example.com/your-article"
               className="w-full px-4 py-3 bg-slate-800 border border-slate-600 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition"
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-mono">
+            <span className="absolute right-10 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-mono pointer-events-none">
               https://
             </span>
           </div>
@@ -71,9 +71,8 @@ const InstantAuditInput: React.FC<InstantAuditInputProps> = ({ onStart }) => {
           <label htmlFor="entity" className="block text-sm font-medium mb-2">
             Optional: Your Brand/Product Name
           </label>
-          <input
+          <TextInputWithPaste
             id="entity"
-            type="text"
             value={entitySeed}
             onChange={(e) => setEntitySeed(e.target.value)}
             placeholder="e.g., Acme Corp, SuperTool"

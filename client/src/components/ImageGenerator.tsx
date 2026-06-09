@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ImagePlus, Loader2, Download, Sparkles } from 'lucide-react';
 import { API_URL } from '../config';
 import { apiFetch } from '../utils/api';
+import { TextareaWithPaste } from './ui/TextareaWithPaste';
 
 const PURPOSE_PRESETS = [
   { key: 'blog_hero', label: 'Blog hero' },
@@ -86,7 +87,7 @@ export default function ImageGenerator({ defaultPrompt = '' }: { defaultPrompt?:
         ))}
       </div>
 
-      <textarea
+      <TextareaWithPaste
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         rows={3}

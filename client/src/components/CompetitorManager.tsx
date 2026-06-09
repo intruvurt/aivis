@@ -19,6 +19,7 @@ import { appInputSurfaceClass, appSelectSurfaceClass } from '../lib/formStyles';
 import apiFetch from '../utils/api';
 import { toSafeHref } from '../utils/safeHref';
 import Spinner from './Spinner';
+import { TextInputWithPaste } from './ui/TextInputWithPaste';
 
 interface Competitor {
   id: string;
@@ -634,8 +635,7 @@ export default function CompetitorManager({
           <div className="space-y-3">
             <div>
               <label className="block text-xs text-white/55 mb-1.5">Competitor URL</label>
-              <input
-                type="text"
+              <TextInputWithPaste
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
                 onKeyDown={(e) =>
@@ -653,8 +653,7 @@ export default function CompetitorManager({
             </div>
             <div>
               <label className="block text-xs text-white/55 mb-1.5">Nickname</label>
-              <input
-                type="text"
+              <TextInputWithPaste
                 value={newNickname}
                 onChange={(e) => setNewNickname(e.target.value)}
                 onKeyDown={(e) =>

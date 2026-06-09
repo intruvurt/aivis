@@ -11,6 +11,7 @@ import {
 } from '../services/monitoringUrlDiscoveryService.js';
 import { captureInterpretationDriftSnapshot } from '../services/interpretationDriftService.js';
 import { trackEvent } from '../lib/analytics.js';
+import { emitAuditInitiated, emitAuditComplete } from '../services/bixMobileService.js';
 import {
   claimNextAuditJob,
   completeAuditJob,
@@ -1132,6 +1133,12 @@ async function runSingleJobInner(
       return;
     }
     workerClaimed = true;
+    // BIX mobile seam — dormant unless BIX_MOBILE_EVENTS_ENABLED=true. Never throws.
+    void emitAuditInitiated({
+      userId: String(job.payload.userId || ''),
+      auditId: String(job.id),
+      url: String(job.payload.url || ''),
+    });
   } catch (claimErr: any) {
     await failAuditJob(job.id, claimErr?.message || 'Worker claim failed', { retriable: true });
     console.error(`[audit-worker] trace=${traceId} failed to claim job ${job.id}: ${claimErr?.message || claimErr}`);
@@ -2423,6 +2430,15 @@ async function runSingleJobInner(
       workspaceId: job.payload.workspaceId,
       domain: scraped.url,
       score: finalScore,
+    });
+
+    // BIX mobile seam — dormant unless BIX_MOBILE_EVENTS_ENABLED=true. Never throws.
+    void emitAuditComplete({
+      userId: String(job.payload.userId || ''),
+      auditId: String(job.id),
+      url: scraped.url,
+      score: finalScore,
+      issuesCount: Number(finalResult.brag_findings_count || 0),
     });
 
     // User-facing completion notification (bell) , so users who ran the audit in

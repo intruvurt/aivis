@@ -1591,6 +1591,7 @@ async function runSingleJobInner(
       let tripleCheckSnapshot: ReturnType<typeof computeTripleCheck> | null = null;
       let scoringStatus: 'pending' | 'completed' | 'partial' = 'pending';
       if (auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix') {
+        console.log(`[audit-worker] Triple-Check ENABLED for tier: ${auditTier}`);
         try {
           const auditPayload =
             `URL: ${scraped.url}\n` +
@@ -1648,6 +1649,14 @@ async function runSingleJobInner(
             ...(failedModelResults.length > 0 ? { model_errors: failedModelResults } : {}),
           };
           scoringStatus = failedModelResults.length > 0 ? 'partial' : 'completed';
+          console.log(`[audit-worker] Triple-Check COMPLETED for tier=${auditTier}:`, {
+            consensus: tripleCheck.consensusScore,
+            divergence: tripleCheck.divergenceIndex,
+            agreement: tripleCheck.agreementLabel,
+            models: tripleCheck.perModel.length,
+            status: scoringStatus,
+            elapsed: tripleCheck.perModel.reduce((sum, result) => sum + result.elapsedMs, 0),
+          });
         } catch (tcErr: any) {
           scoringStatus = 'partial';
           tripleCheckMeta = {
@@ -1655,8 +1664,10 @@ async function runSingleJobInner(
             error: String(tcErr?.message || 'signal scoring unavailable').slice(0, 256),
             retry_available: true,
           };
-          console.warn(`[audit-worker] Triple-check non-fatal error: ${tcErr?.message}`);
+          console.warn(`[audit-worker] Triple-check ERROR for tier=${auditTier}: ${tcErr?.message}`);
         }
+      } else {
+        console.log(`[audit-worker] Triple-Check SKIPPED: tier=${auditTier} is not Signal/Agency/Scorefix`);
       }
 
       // 5. Run BRAG validation gate to issue evidence-backed finding IDs.

@@ -1,4 +1,32 @@
 // server/src/server.ts
+
+// ── Silence AggregateError[ECONNREFUSED] spam ─────────────────────────────────
+// ioredis / BullMQ duplicate connections call console.error(rawErrorObject)
+// directly when a background service (Redis, Python sidecar) is unavailable.
+// These log as `{ name: 'AggregateError', message: '', stack: '...' }` and
+// bypass the unhandledRejection/uncaughtException handlers registered below.
+// Intercept here — before any imports — so no retry cycle floods the logs.
+{
+  const _origConsoleError = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    const first = args[0];
+    if (first != null && typeof first === 'object') {
+      const f = first as Record<string, unknown>;
+      if (
+        f['name'] === 'AggregateError' &&
+        typeof f['stack'] === 'string' &&
+        f['stack'].includes('ECONNREFUSED')
+      ) return; // suppress: expected when background services are unavailable
+    }
+    if (
+      first instanceof Error &&
+      first.name === 'AggregateError' &&
+      (first.stack || '').includes('ECONNREFUSED')
+    ) return;
+    _origConsoleError(...args);
+  };
+}
+
 import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
 import type { Request, Response, NextFunction } from "express";
 

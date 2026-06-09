@@ -3373,7 +3373,7 @@ export default function ScanResultScreen({
             evidenceVerdict={evidenceVerdict}
             scoringContext={divergence?.scoring_context}
             tier={tier}
-            queries={result.answer_presence?.evidence}
+            queries={result.answer_presence?.evidence || []}
           />
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />

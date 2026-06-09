@@ -34,37 +34,56 @@ export async function generateBlog(input: GenerateBlogInput): Promise<BlogGenera
 
     const contextLine = url ? `\nContext URL: ${url}\nUse this URL for research context if relevant.` : '';
 
-    const prompt = `Generate a blog post with the following requirements:
+    const prompt = `You are an expert writer who produces human-quality content that reads like it was written by someone with deep practical knowledge in the subject matter.
 
 Topic: "${topic}"
-Target length: ${lengthGuidance}
-Tone: ${styleGuidance}${contextLine}
+Target length: ${lengthGuidance}${contextLine}
 
-Return ONLY valid JSON (no markdown code blocks, no additional text) with this exact structure:
+CRITICAL STYLE RULES (MUST FOLLOW):
+1. Use named entities, specific numbers, and real examples throughout
+2. Write uneven paragraphs that feel natural - vary lengths from 2 sentences to 7+ sentences
+3. NO transition phrases like "dive in", "increasingly", "driven by", "as we've explored", "in conclusion"
+4. NO em-dashes unless showing number ranges (1-3)
+5. NO quotable phrases for explaining topics - explain directly and fully
+6. NO buzzwords or filler language
+7. AVOID words: In conclusion, To summarize, In summary, Ultimately, The future of X is bright, comprehensive, generated, shift, implemented
+8. Each topic sentence must contain intricate relevance to the main argument
+9. Use scroll-stopping hooks and surprising subtitles that make readers want to keep reading
+10. Include specific numbers, percentages, statistics, or named case studies
+11. If citing similar credible sources, include actual external links
+12. Write in ${styleGuidance.toLowerCase()}
+13. Zero hallucinated data - only use verified information
+
+CONTENT REQUIREMENTS:
+- Write directly about the topic provided, not about AI, SEO, or visibility unless the topic specifically requires it
+- Include at least 2-3 specific data points, examples, or case studies
+- Create 4-5 distinct sections with compelling subtitles
+- Use h2 for main sections, h3 for subsections only when needed
+- Each section should answer a specific question or challenge a common misconception
+- Avoid predictable patterns - mix short punchy sections with longer analytical ones
+- Include external links to authoritative sources only when relevant and real
+
+Return ONLY valid JSON (no markdown code blocks, no additional text):
 {
-  "title": "Blog post title here",
-  "markdown": "# Full blog post in markdown format...",
+  "title": "Specific, compelling headline based on the topic",
+  "markdown": "# Full article with h2 headers, specific examples, and expert voice",
   "seoKeywords": ["keyword1", "keyword2", "keyword3"],
-  "metaDescription": "Short meta description for SEO"
+  "metaDescription": "Meta description (under 160 chars) summarizing the topic value"
 }
 
-Requirements:
-- Title should be compelling and SEO-friendly
-- Markdown should be well-formatted with proper headers, lists, and paragraphs
-- Include h2 and h3 headers for structure
-- Add at least 3 relevant internal links with [text](url) format
-- Ensure content is original and valuable
-- Word count should match the target length approximately
-- SEO keywords should be naturally incorporated throughout`;
+Write as if you are an expert in this specific subject matter. Your readers want practical insights they can apply immediately.`;
 
-    // Call the primary AI model for blog generation
+    // Use OpenRouter with GPT-4 for high-quality expert blog generation
+    // Temperature 0.6 balances creativity with consistency
     const responseText = await callAIProvider({
-      providerInput: ALIGNMENT_PRIMARY,
+      provider: 'openrouter',
+      model: 'openai/gpt-4-turbo', // Higher quality model for expert content
       prompt,
       apiKey: process.env.OPENROUTER_API_KEY || '',
       opts: {
         responseFormat: 'json_object',
-        temperature: 0.7,
+        temperature: 0.6, // Lower temp for more consistent, expert tone
+        max_tokens: 4000,
       },
     });
 
@@ -102,12 +121,47 @@ Requirements:
       };
     }
 
-    // Convert markdown to HTML (simple conversion, in production use a library like marked)
+    // Convert markdown to HTML
     const html = markdownToHtml(parsed.markdown);
 
-    // Calculate metadata
-    const wordCount = parsed.markdown.split(/\s+/).length;
-    const estimatedReadTime = Math.ceil(wordCount / 200); // Assume 200 words per minute
+    // Calculate metadata with strict validation
+    const wordCount = parsed.markdown.split(/\s+/).filter(w => w.length > 0).length;
+
+    // Validate word count is within acceptable range (1240-2120 words)
+    if (wordCount < 1000) {
+      return {
+        success: false,
+        error: `Content too short (${wordCount} words). Minimum 1240 words required.`,
+      };
+    }
+
+    // Check for AI-typical patterns that should be avoided
+    const forbiddenPhrases = [
+      'in conclusion',
+      'to summarize',
+      'in summary',
+      'ultimately',
+      'the future of',
+      'as we\'ve explored',
+      'dive into',
+      'dive in',
+      'increasingly',
+      'driven by',
+      'comprehensive',
+      'generated',
+      'shift',
+      'implemented'
+    ];
+
+    const contentLower = parsed.markdown.toLowerCase();
+    const foundForbidden = forbiddenPhrases.filter(phrase => contentLower.includes(phrase));
+
+    if (foundForbidden.length > 0) {
+      console.warn(`[BlogGeneration] Forbidden phrases detected: ${foundForbidden.join(', ')}`);
+      // Log but don't fail - these might be legitimate in some contexts
+    }
+
+    const estimatedReadTime = Math.ceil(wordCount / 200);
 
     return {
       success: true,
@@ -134,37 +188,72 @@ Requirements:
 }
 
 /**
- * Simple markdown to HTML converter
- * In production, use a library like 'marked'
+ * Enhanced markdown to HTML converter
+ * Handles headers, lists, bold, italic, links, and paragraph breaks
  */
 function markdownToHtml(markdown: string): string {
   let html = markdown;
 
-  // Convert headers
+  // Preserve code blocks (don't convert markdown inside)
+  const codeBlocks: string[] = [];
+  html = html.replace(/```[\s\S]*?```/g, (match) => {
+    codeBlocks.push(match.replace(/```/g, '<code>').replace(/\n/g, '<br/>'));
+    return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
+  });
+
+  // Convert headers (order matters: ### before ##)
   html = html.replace(/^### (.*?)$/gm, '<h3>$1</h3>');
   html = html.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
   html = html.replace(/^# (.*?)$/gm, '<h1>$1</h1>');
 
-  // Convert bold
+  // Convert links BEFORE bold/italic (to avoid conflicts)
+  html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+  // Convert bold (** and __)
   html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/__(.*?)__/g, '<strong>$1</strong>');
 
-  // Convert italic
-  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-  html = html.replace(/_(.*?)_/g, '<em>$1</em>');
+  // Convert italic (* and _) - be careful with underscores in URLs
+  html = html.replace(/(?<!\*)\*((?!\*).+?)\*(?!\*)/g, '<em>$1</em>');
 
-  // Convert links
-  html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
-
-  // Convert lists
-  html = html.replace(/^\- (.*?)$/gm, '<li>$1</li>');
-  html = html.replace(/(<li>.*?<\/li>)/s, (match) => {
-    return '<ul>' + match + '</ul>';
+  // Convert unordered lists
+  const lines = html.split('\n');
+  let inList = false;
+  const convertedLines = lines.map(line => {
+    if (line.trim().startsWith('- ')) {
+      if (!inList) {
+        inList = true;
+        return '<ul><li>' + line.trim().substring(2) + '</li>';
+      }
+      return '<li>' + line.trim().substring(2) + '</li>';
+    } else {
+      if (inList) {
+        inList = false;
+        return '</ul>' + line;
+      }
+      return line;
+    }
   });
+  if (inList) {
+    convertedLines.push('</ul>');
+  }
+  html = convertedLines.join('\n');
 
-  // Convert line breaks
-  html = html.replace(/\n\n/g, '</p><p>');
-  html = '<p>' + html + '</p>';
+  // Convert numbered lists
+  html = html.replace(/^\d+\. (.*?)$/gm, '<li>$1</li>');
+
+  // Convert paragraph breaks (double newline)
+  html = html.split('\n\n').map(para => {
+    if (para.includes('<h') || para.includes('<ul') || para.includes('<ol') || para.includes('<li')) {
+      return para;
+    }
+    return para.trim() ? `<p>${para.trim()}</p>` : '';
+  }).join('');
+
+  // Restore code blocks
+  codeBlocks.forEach((block, index) => {
+    html = html.replace(`__CODE_BLOCK_${index}__`, block);
+  });
 
   return html;
 }

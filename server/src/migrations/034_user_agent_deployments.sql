@@ -58,30 +58,7 @@ CREATE TRIGGER trg_user_agents_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION touch_user_agents_updated_at();
 
-ALTER TABLE user_agents ENABLE ROW LEVEL SECURITY;
-ALTER TABLE agent_executions ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS user_agents_owner_select ON user_agents;
-CREATE POLICY user_agents_owner_select ON user_agents
-  FOR SELECT USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS user_agents_owner_insert ON user_agents;
-CREATE POLICY user_agents_owner_insert ON user_agents
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS user_agents_owner_update ON user_agents;
-CREATE POLICY user_agents_owner_update ON user_agents
-  FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS agent_executions_owner_select ON agent_executions;
-CREATE POLICY agent_executions_owner_select ON agent_executions
-  FOR SELECT USING (
-    EXISTS (
-      SELECT 1 FROM user_agents
-      WHERE user_agents.id = agent_executions.user_agent_id
-        AND user_agents.user_id = auth.uid()
-    )
-  );
+-- RLS policies omitted: auth.uid() is Supabase-only, not available on Railway PostgreSQL.
 
 COMMENT ON TABLE user_agents IS
   'Workspace-member agent deployments. Agent runtime schedules evidence-producing work; visibility truth remains in citation_ledger and derived registry records.';

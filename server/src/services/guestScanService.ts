@@ -86,6 +86,25 @@ export async function consumeGuestQuota(ip: string): Promise<GuestQuotaResult> {
   }
 }
 
+/**
+ * Refund one free-scan slot when an audit FAILS, so a worker error doesn't eat
+ * the visitor's free audit. Idempotent per scan (Redis NX marker) because the
+ * client polls the failed state repeatedly. Best-effort: any Redis error is
+ * swallowed (worst case the visitor stays charged, same as before).
+ */
+export async function refundGuestQuota(ip: string, sessionId: string): Promise<void> {
+  const redis = getRedis();
+  if (!redis || !ip || !sessionId) return;
+  try {
+    const first = await redis.set(`guest:scan:refund:${sessionId}`, '1', 'EX', 86400, 'NX');
+    if (!first) return; // already refunded for this scan
+    const remaining = await redis.decr(`guest:scan:${ip}`);
+    if (remaining < 0) await redis.incr(`guest:scan:${ip}`); // clamp at 0
+  } catch {
+    // non-fatal
+  }
+}
+
 /** Mint a short-lived token that authorizes polling exactly one guest scan. */
 export function mintGuestScanToken(sessionId: string): string {
   if (!JWT_SECRET) throw new Error('JWT_SECRET missing');

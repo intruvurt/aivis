@@ -23,6 +23,22 @@ const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 60_000 });
 const ENTITY_SIMILARITY_THRESHOLD = 0.88; // cosine similarity cutoff for entity merge
 const INGEST_TIMEOUT_MS = 30_000;
 
+// Surface the resolved ingest target once at boot so a mispointed
+// PYTHON_SERVICE_URL (e.g. the Node API's own /api/python path) shows up
+// immediately in deploy logs instead of as a per-scan 404 from our own router.
+{
+  const ingestUrl = buildPythonEndpoint('/ingest', PYTHON_CONFIG);
+  if (/\/api\/python\//.test(ingestUrl)) {
+    console.warn(
+      `[graphIngestion] PYTHON_SERVICE_URL appears to point at the Node API (${ingestUrl}). ` +
+      'Graph ingestion will 404. Set PYTHON_SERVICE_URL to the Python service host ' +
+      '(e.g. http://python.railway.internal:3002).',
+    );
+  } else {
+    console.log(`[graphIngestion] Python ingest endpoint: ${ingestUrl}`);
+  }
+}
+
 function isMissingRelationError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const e = err as { code?: string; message?: string };

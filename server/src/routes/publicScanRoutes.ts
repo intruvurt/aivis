@@ -15,6 +15,7 @@ import { enqueueAuditJob, getAuditJob } from '../infra/queues/auditQueue.js';
 import {
   ensureGuestContext,
   consumeGuestQuota,
+  refundGuestQuota,
   mintGuestScanToken,
   verifyGuestScanToken,
 } from '../services/guestScanService.js';
@@ -100,6 +101,9 @@ router.get('/scan/:sessionId', async (req: Request, res: Response) => {
   }
 
   if (job.state === 'failed') {
+    // Give the visitor their free-scan slot back, a worker failure shouldn't
+    // count against the quota. Idempotent per scan, fire-and-forget.
+    void refundGuestQuota(clientIp(req), sessionId);
     return res.json({ state: 'failed', progress: job.progress ?? 0, stage: job.stage || 'failed', error: job.error || 'Audit failed' });
   }
 

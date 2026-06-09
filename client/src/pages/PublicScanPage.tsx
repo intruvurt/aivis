@@ -61,10 +61,43 @@ export default function PublicScanPage() {
   const [result, setResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Kept across a client-side timeout so "Resume" re-attaches to the same scan
+  // instead of burning another free-audit quota slot on a fresh POST.
+  const sessionRef = useRef<{ sessionId: string; token: string } | null>(null);
 
   const stopPolling = () => {
     if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
   };
+
+  // Large sites can take several minutes in the real pipeline; the guest poll
+  // token lives 1h, so polling generously costs nothing.
+  const POLL_TIMEOUT_MS = 10 * 60 * 1000;
+
+  const beginPolling = useCallback((sessionId: string, token: string) => {
+    stopPolling();
+    const startedAt = Date.now();
+    pollRef.current = setInterval(async () => {
+      if (Date.now() - startedAt > POLL_TIMEOUT_MS) {
+        stopPolling(); setPhase('error');
+        setError('This audit is taking longer than usual (large sites can take several minutes). It may still be running.');
+        return;
+      }
+      try {
+        const pr = await fetch(`${base}/api/public/scan/${encodeURIComponent(sessionId)}?t=${encodeURIComponent(token)}`);
+        const data = await pr.json().catch(() => ({}));
+        if (typeof data.progress === 'number') setProgress(Math.max(2, Math.min(99, data.progress)));
+        if (data.stage) setStage(String(data.stage));
+        if (data.state === 'completed') {
+          sessionRef.current = null;
+          stopPolling(); setProgress(100); setResult((data.result || {}) as ScanResult); setPhase('done');
+        } else if (data.state === 'failed') {
+          sessionRef.current = null;
+          stopPolling(); setPhase('error'); setError(data.error || 'The audit failed. Please try again.');
+        }
+      } catch { /* transient, keep polling */ }
+    }, 2000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handlePasteUrl = useCallback(async () => {
     try {
@@ -99,28 +132,20 @@ export default function PublicScanPage() {
       const { sessionId, token } = payload as { sessionId: string; token: string };
       if (!sessionId || !token) { setPhase('error'); setError('Unexpected response from the audit service.'); return; }
 
-      const startedAt = Date.now();
-      pollRef.current = setInterval(async () => {
-        if (Date.now() - startedAt > 4 * 60 * 1000) {
-          stopPolling(); setPhase('error'); setError('The audit took too long. Please try again.');
-          return;
-        }
-        try {
-          const pr = await fetch(`${base}/api/public/scan/${encodeURIComponent(sessionId)}?t=${encodeURIComponent(token)}`);
-          const data = await pr.json().catch(() => ({}));
-          if (typeof data.progress === 'number') setProgress(Math.max(2, Math.min(99, data.progress)));
-          if (data.stage) setStage(String(data.stage));
-          if (data.state === 'completed') {
-            stopPolling(); setProgress(100); setResult((data.result || {}) as ScanResult); setPhase('done');
-          } else if (data.state === 'failed') {
-            stopPolling(); setPhase('error'); setError(data.error || 'The audit failed. Please try again.');
-          }
-        } catch { /* transient, keep polling */ }
-      }, 2000);
+      sessionRef.current = { sessionId, token };
+      beginPolling(sessionId, token);
     } catch {
       setPhase('error'); setError('Could not reach the audit service. Check your connection and retry.');
     }
-  }, []);
+  }, [beginPolling]);
+
+  const resumePolling = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) { setPhase('idle'); return; }
+    setError(null);
+    setPhase('running');
+    beginPolling(session.sessionId, session.token);
+  }, [beginPolling]);
 
   // Autostart when arriving from the homepage CTA (?url=…&autostart=1).
   useEffect(() => {
@@ -200,7 +225,7 @@ export default function PublicScanPage() {
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/8">
               <div className="h-full rounded-full bg-gradient-to-r from-[#22ff6e] to-[#f4b860] transition-all duration-500" style={{ width: `${progress}%` }} />
             </div>
-            <p className="mt-2 text-[11px] text-white/35">Running the real evidence pipeline, usually 30–60 seconds.</p>
+            <p className="mt-2 text-[11px] text-white/35">Running the real evidence pipeline, usually 30–60 seconds. Large sites can take a few minutes.</p>
           </div>
         )}
 
@@ -208,7 +233,11 @@ export default function PublicScanPage() {
         {phase === 'error' && (
           <div className="mt-6 rounded-xl border border-red-400/25 bg-red-400/5 p-5 text-sm text-red-200">
             {error || 'Something went wrong.'}
-            <button onClick={() => setPhase('idle')} className="ml-3 underline">Try again</button>
+            {sessionRef.current ? (
+              <button onClick={resumePolling} className="ml-3 underline">Resume audit</button>
+            ) : (
+              <button onClick={() => setPhase('idle')} className="ml-3 underline">Try again</button>
+            )}
           </div>
         )}
 

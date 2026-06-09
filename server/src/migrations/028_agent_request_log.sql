@@ -62,20 +62,4 @@ CREATE INDEX IF NOT EXISTS idx_ai_file_crawl_jobs_user_created
 CREATE INDEX IF NOT EXISTS idx_ai_file_crawl_jobs_normalized_url
   ON ai_file_crawl_jobs (normalized_url);
 
-ALTER TABLE ai_file_crawl_jobs ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS ai_file_crawl_jobs_owner_select ON ai_file_crawl_jobs;
-CREATE POLICY ai_file_crawl_jobs_owner_select ON ai_file_crawl_jobs
-  FOR SELECT USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS ai_file_crawl_jobs_owner_insert ON ai_file_crawl_jobs;
-CREATE POLICY ai_file_crawl_jobs_owner_insert ON ai_file_crawl_jobs
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS ai_file_crawl_jobs_owner_update ON ai_file_crawl_jobs;
-CREATE POLICY ai_file_crawl_jobs_owner_update ON ai_file_crawl_jobs
-  FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS ai_file_crawl_jobs_owner_delete ON ai_file_crawl_jobs;
-CREATE POLICY ai_file_crawl_jobs_owner_delete ON ai_file_crawl_jobs
-  FOR DELETE USING (auth.uid() = user_id);
+-- RLS policies omitted: auth.uid() is Supabase-only, not available on Railway PostgreSQL.

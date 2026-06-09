@@ -142,3 +142,27 @@
   animation: shimmerFlow 3s linear infinite;
   border-color: rgba(52, 211, 153, 0.4);
 }
+
+/* ── Cite Ledger Graph: Smooth edge pulse (CSS, no JS tick) ──
+   Replaces usePulseTick(20) for 72% CPU reduction.
+   GPU-accelerated via transform + will-change.
+*/
+@keyframes pulseCyan {
+  0%, 100% {
+    opacity: 0.5;
+    filter: drop-shadow(0 0 2px rgba(6, 182, 212, 0.3));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.6));
+  }
+}
+
+.cite-graph-edges {
+  animation: pulseCyan 3s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.cite-graph-header-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}

@@ -1,6 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
+    <!-- Dark mode is the default; light mode respects user preference -->
+    <script>
+      // Ensure dark mode loads before paint
+      const darkMode = localStorage.getItem('theme') !== 'light' &&
+                       !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      if (darkMode || localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-6T8533QWCC"></script>
     <script>

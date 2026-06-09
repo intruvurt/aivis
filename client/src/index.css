@@ -82,6 +82,41 @@
   --accent-bg-bar: color-mix(in srgb, var(--accent-gold) 70%, transparent);
 }
 
+/* ── Light Mode Overrides (Improved Accessibility) ── */
+html:not(.dark) {
+  --bg: #ffffff;
+  --bg-elevated: #f8f8f8;
+  --bg-panel: #f0f0f0;
+  --bg-panel-strong: #e8e8e8;
+  --border: #d0d0d0;
+  --border-bright: #c0c0c0;
+
+  /* High contrast text for light mode */
+  --text: #1a1a1a;
+  --text-dim: #333333;
+  --text-muted: #666666;
+
+  /* Maintain accent colors but ensure they work on light backgrounds */
+  --signal: #00a589;
+  --signal-dim: #005d4f;
+  --signal-glow: rgba(0, 165, 137, 0.16);
+
+  --amber: #d08a00;
+  --amber-dim: rgba(208, 138, 0, 0.16);
+  --red: #c82828;
+  --red-dim: rgba(200, 40, 40, 0.14);
+  --blue: #0066cc;
+  --purple: #6b21a8;
+
+  --shell-bg:
+    radial-gradient(circle at top left, rgba(0, 165, 137, 0.08), transparent 24%),
+    radial-gradient(circle at top right, rgba(0, 145, 120, 0.06), transparent 20%),
+    linear-gradient(180deg, #ffffff 0%, #fafafa 48%, #f5f5f5 100%);
+  --shell-grid-line: rgba(0, 100, 85, 0.3);
+  --shell-grid-opacity: 0.2;
+  --shell-scanline-opacity: 0.15;
+}
+
 @layer utilities {
   .ui-accent-text-strong {
     color: var(--accent-text-strong) !important;

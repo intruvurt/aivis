@@ -3987,6 +3987,10 @@ export interface CausalityNode {
   score: number;
   /** Set only for OUTCOME nodes , the AI model name */
   model?: string;
+  /** Optional evidence ID (BRAG-XXXX format) linking to specific evidence artifact */
+  evidenceId?: string;
+  /** Citation lift contribution (e.g., +12% or +0.12) for causal nodes */
+  citationLift?: number;
 }
 
 /** A directed causal edge connecting two nodes in the citation causality graph. */

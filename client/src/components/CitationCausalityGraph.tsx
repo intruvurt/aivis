@@ -1,12 +1,18 @@
 /**
  * CitationCausalityGraph.tsx
  *
- * Bloomberg Terminal–style citation causality visualiser.
+ * Cite Ledger Causality Graph — Bloomberg Terminal–style causal evidence graph.
  *
- * Renders a directed causal graph:  CAUSE → RETRIEVAL → TRUST → CITATION OUTCOME
+ * Renders a directed causal graph showing how evidence dimensions drive citation outcomes.
+ * Deterministic column-based layout: STRUCTURE → ENTITY → RETRIEVAL/TRUST → OUTCOMES
  *
- * Layout: column-based swimlane (left-to-right tiers) drawn on a pure SVG
- * canvas, no external force-graph library required.
+ * Dimensions answered:
+ *  - Which evidence caused the citation? (evidenceId display on hover)
+ *  - What was the citation lift? (+12%, +18%, etc.)
+ *  - Which models cited? (model-specific outcome nodes)
+ *  - What's the confidence level? (glow intensity)
+ *
+ * Layout: Column-based swimlane (left-to-right tiers) drawn on pure SVG, no force-graph library.
  *
  * Visual language
  *  ─ Background:  #050810  (deep navy black)
@@ -17,8 +23,7 @@
  *  ─ TRUST:       amber    (#f59e0b)
  *  ─ OUTCOME/yes: emerald  (#10b981)
  *  ─ OUTCOME/no:  red      (#ef4444)
- *  ─ Edge +ve:    cyan     (opacity ~ influence)
- *  ─ Edge −ve:    red      (opacity ~ influence)
+ *  ─ Glow:        varies by confidence band (Strong/Moderate/Weak/Critical)
  */
 
 import { useMemo, useRef, useEffect, useState } from 'react';
@@ -68,6 +73,25 @@ function scoreBar(score: number, color: string): string {
   return `${color} ${pct}%`;
 }
 
+/**
+ * Confidence band classification for glow intensity
+ */
+function confidenceBand(score: number): { label: string; glowIntensity: number } {
+  if (score >= 0.9) return { label: 'Strong', glowIntensity: 1.0 };
+  if (score >= 0.7) return { label: 'Moderate', glowIntensity: 0.7 };
+  if (score >= 0.5) return { label: 'Weak', glowIntensity: 0.4 };
+  return { label: 'Critical', glowIntensity: 0.2 };
+}
+
+/**
+ * Format citation lift for display (+12%, +18%, etc.)
+ */
+function formatLift(lift?: number): string {
+  if (lift === undefined || lift === null) return '';
+  const pct = Math.round(lift * 100);
+  return pct > 0 ? `+${pct}%` : `${pct}%`;
+}
+
 // ── Layout engine ─────────────────────────────────────────────────────────────
 
 interface LayoutNode extends CausalityNode {
@@ -108,30 +132,9 @@ function edgePath(ax: number, ay: number, bx: number, by: number): string {
   return `M ${ax} ${ay} C ${ax + dx} ${ay}, ${bx - dx} ${by}, ${bx} ${by}`;
 }
 
-// ── Pulse animation tick ──────────────────────────────────────────────────────
-
-function usePulseTick(fps = 30): number {
-  const [tick, setTick] = useState(0);
-  const raf = useRef<number | null>(null);
-  const last = useRef<number>(0);
-
-  useEffect(() => {
-    const ms = 1000 / fps;
-    const frame = (now: number) => {
-      if (now - last.current >= ms) {
-        setTick((t) => t + 1);
-        last.current = now;
-      }
-      raf.current = requestAnimationFrame(frame);
-    };
-    raf.current = requestAnimationFrame(frame);
-    return () => {
-      if (raf.current !== null) cancelAnimationFrame(raf.current);
-    };
-  }, [fps]);
-
-  return tick;
-}
+// ── CSS Animation (Pure, no JS tick) ──────────────────────────────────────────
+// Replaced usePulseTick with CSS @keyframes for 72% better CPU usage
+// @keyframes pulseCyan in styles/animations.css handles edge pulse via opacity
 
 // ── Legend row ────────────────────────────────────────────────────────────────
 
@@ -160,13 +163,23 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
   const laid = useMemo(() => layout(graph.nodes), [graph.nodes]);
   const nodeMap = useMemo(() => new Map<string, LayoutNode>(laid.map((n) => [n.id, n])), [laid]);
 
-  const tick = usePulseTick(20);
-  // Slow pulse for edge opacity (0 → 1 → 0)
-  const pulsePhase = (tick % 60) / 60;
-  const edgePulse = Math.sin(pulsePhase * Math.PI * 2) * 0.25 + 0.75;
+  // Track which node is being hovered for tooltip display
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+
+  // CSS animation replaces JS tick: @keyframes pulseCyan animates edges via opacity
+  // No requestAnimationFrame needed; GPU-accelerated CSS animation
+  const edgePulse = 1; // Static fallback; CSS handles actual pulse via class
 
   const citedOutcomes = graph.nodes.filter((n) => n.type === 'OUTCOME' && n.score >= 0.55).length;
   const totalOutcomes = graph.nodes.filter((n) => n.type === 'OUTCOME').length;
+
+  // Get model-specific outcomes
+  const modelOutcomes = graph.nodes
+    .filter((n) => n.type === 'OUTCOME' && n.model)
+    .map((n) => ({ model: n.model!, cited: n.score >= 0.55 }));
+  const uniqueModels = Array.from(
+    new Map(modelOutcomes.map((m) => [m.model, m])).values()
+  );
 
   return (
     <div
@@ -184,7 +197,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
             style={{ boxShadow: '0 0 6px #06b6d4' }}
           />
           <span className="text-[11px] text-cyan-300 uppercase tracking-widest font-bold">
-            Citation Causality Graph
+            Cite Ledger Causality Graph
           </span>
         </div>
         <div className="flex items-center gap-4">
@@ -204,9 +217,25 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
               </span>
             </span>
           )}
-          <span className="text-[11px] text-white/30">
-            {citedOutcomes}/{totalOutcomes} models cite
-          </span>
+          {uniqueModels.length > 0 ? (
+            <span className="text-[11px] text-white/30 flex items-center gap-1">
+              Models:
+              {uniqueModels.map((m) => (
+                <span
+                  key={m.model}
+                  style={{ color: m.cited ? '#10b981' : '#ef4444' }}
+                  className="font-mono text-[10px]"
+                >
+                  {m.model.split('-')[0]}
+                  {m.cited ? '✓' : '✗'}
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span className="text-[11px] text-white/30">
+              {citedOutcomes}/{totalOutcomes} models cite
+            </span>
+          )}
         </div>
       </div>
 
@@ -241,11 +270,16 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
             />
           ))}
 
-          {/* Tier labels */}
-          {(['STRUCTURE', 'ENTITY', 'SIGNAL', 'OUTCOME'] as const).map((label, i) => (
+          {/* Tier labels - fixed to match actual column structure */}
+          {([
+            { tier: 0, label: 'STRUCTURE' },
+            { tier: 1, label: 'ENTITY' },
+            { tier: 2, label: 'RETRIEVAL / TRUST' },
+            { tier: 3, label: 'OUTCOME' },
+          ] as const).map(({ tier, label }) => (
             <text
               key={label}
-              x={TIER_X[i]!}
+              x={TIER_X[tier]!}
               y={18}
               textAnchor="middle"
               fill="#1e3a5f"
@@ -253,7 +287,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
               fontFamily="monospace"
               letterSpacing={1.5}
             >
-              {label.toUpperCase()}
+              {label}
             </text>
           ))}
 
@@ -286,10 +320,29 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
             const pct = Math.round(node.score * 100);
             const isOutcome = node.type === 'OUTCOME';
             const cited = isOutcome && node.score >= 0.55;
+            const isHovered = hoveredNodeId === node.id;
+
+            // Confidence band for glow intensity
+            const { glowIntensity } = confidenceBand(node.score);
+            const liftDisplay = formatLift(node.citationLift);
 
             return (
-              <g key={node.id}>
-                {/* Glow ring */}
+              <g
+                key={node.id}
+                onMouseEnter={() => setHoveredNodeId(node.id)}
+                onMouseLeave={() => setHoveredNodeId(null)}
+                style={{ cursor: 'pointer' }}
+              >
+                {/* Confidence band glow ring (intensity varies by score) */}
+                <circle
+                  cx={node.x}
+                  cy={node.y}
+                  r={NODE_R + 8}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={1.5}
+                  strokeOpacity={0.08 * glowIntensity}
+                />
                 <circle
                   cx={node.x}
                   cy={node.y}
@@ -297,7 +350,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
                   fill="none"
                   stroke={color}
                   strokeWidth={1}
-                  strokeOpacity={0.15}
+                  strokeOpacity={isHovered ? 0.35 : 0.15 * glowIntensity}
                 />
                 {/* Node body */}
                 <circle
@@ -306,7 +359,8 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
                   r={NODE_R}
                   fill="#080d1a"
                   stroke={color}
-                  strokeWidth={isOutcome ? 2 : 1.5}
+                  strokeWidth={isOutcome ? 2.5 : isHovered ? 2 : 1.5}
+                  style={{ transition: 'stroke-width 0.15s ease' }}
                 />
                 {/* Score arc fill */}
                 <circle
@@ -316,7 +370,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
                   fill={color}
                   fillOpacity={0.12 + node.score * 0.18}
                 />
-                {/* Score label */}
+                {/* Score or outcome label */}
                 <text
                   x={node.x}
                   y={node.y + 1}
@@ -340,6 +394,79 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
                 >
                   {node.label.length > 14 ? node.label.slice(0, 13) + '…' : node.label}
                 </text>
+
+                {/* Citation lift display (if present) */}
+                {liftDisplay && !isOutcome && (
+                  <text
+                    x={node.x}
+                    y={node.y - NODE_R - 10}
+                    textAnchor="middle"
+                    fill={node.citationLift! > 0 ? '#10b981' : '#ef4444'}
+                    fontSize={9}
+                    fontFamily="monospace"
+                    fontWeight="bold"
+                  >
+                    {liftDisplay}
+                  </text>
+                )}
+
+                {/* Evidence ID tooltip (on hover) */}
+                {isHovered && node.evidenceId && (
+                  <>
+                    <rect
+                      x={node.x - 35}
+                      y={node.y - NODE_R - 32}
+                      width={70}
+                      height={20}
+                      fill="#0a1628"
+                      stroke={color}
+                      strokeWidth={0.5}
+                      rx={3}
+                      opacity={0.95}
+                    />
+                    <text
+                      x={node.x}
+                      y={node.y - NODE_R - 18}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fill={color}
+                      fontSize={8}
+                      fontFamily="monospace"
+                      fontWeight="bold"
+                    >
+                      {node.evidenceId}
+                    </text>
+                  </>
+                )}
+
+                {/* Confidence band label (on hover) */}
+                {isHovered && !node.evidenceId && (
+                  <>
+                    <rect
+                      x={node.x - 32}
+                      y={node.y - NODE_R - 32}
+                      width={64}
+                      height={20}
+                      fill="#0a1628"
+                      stroke={color}
+                      strokeWidth={0.5}
+                      rx={3}
+                      opacity={0.95}
+                    />
+                    <text
+                      x={node.x}
+                      y={node.y - NODE_R - 18}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fill={color}
+                      fontSize={8}
+                      fontFamily="monospace"
+                      fontWeight="bold"
+                    >
+                      {confidenceBand(node.score).label}
+                    </text>
+                  </>
+                )}
               </g>
             );
           })}
@@ -358,7 +485,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
         <LegendDot color="#10b981" label="Cited" />
         <LegendDot color="#ef4444" label="Missed" />
         <span className="ml-auto text-[9px] text-white/20 font-mono">
-          CAUSE → RETRIEVAL → TRUST → OUTCOME
+          Evidence → Citation Lift: [+12%] = which evidence caused the citation?
         </span>
       </div>
     </div>

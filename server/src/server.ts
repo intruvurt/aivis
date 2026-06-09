@@ -23493,8 +23493,14 @@ process.on("uncaughtException", (e) => {
     return;
   }
   // Suppress ECONNREFUSED AggregateErrors from background health checks/retries
+  // NOTE: AggregateError [ECONNREFUSED] has an empty .message — must check .stack too.
   const errorMsg = e instanceof Error ? e.message : String(e || "");
-  if (e instanceof Error && e.name === "AggregateError" && errorMsg.includes("ECONNREFUSED")) {
+  const errorStack = e instanceof Error ? (e.stack || "") : "";
+  if (
+    e instanceof Error &&
+    e.name === "AggregateError" &&
+    (errorMsg.includes("ECONNREFUSED") || errorStack.includes("ECONNREFUSED"))
+  ) {
     // Silently ignore these—they're expected when background workers probe unavailable services
     return;
   }
@@ -23549,7 +23555,13 @@ process.on("unhandledRejection", (reason) => {
   // Suppress ECONNREFUSED AggregateErrors from background health checks/retries
   // (background tasks trying to reach unavailable services). These are non-fatal
   // and don't indicate a server issue—just log once and continue.
-  if (reason instanceof Error && reason.name === "AggregateError" && reasonMsg.includes("ECONNREFUSED")) {
+  // NOTE: AggregateError [ECONNREFUSED] has an empty .message — must check .stack too.
+  const reasonStack = reason instanceof Error ? (reason.stack || "") : "";
+  if (
+    reason instanceof Error &&
+    reason.name === "AggregateError" &&
+    (reasonMsg.includes("ECONNREFUSED") || reasonStack.includes("ECONNREFUSED"))
+  ) {
     // Silently ignore these—they're expected when background workers probe unavailable services
     return;
   }

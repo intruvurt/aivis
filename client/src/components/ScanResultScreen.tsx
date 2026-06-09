@@ -1886,6 +1886,8 @@ function PlainSummary({
   touchpoints,
   evidenceVerdict,
   scoringContext,
+  tier,
+  queries,
 }: {
   score: number;
   scoringContext?: string;
@@ -1909,6 +1911,8 @@ function PlainSummary({
   touchpoints: ReturnType<typeof collectAuditTouchpoints>;
   /** Evidence-backed verdict from the cite ledger (preferred over the computed fallback). */
   evidenceVerdict?: { text: string; citeRefs: string[] } | null;
+  tier: Tier | undefined;
+  queries: NonNullable<AnalysisResponse['answer_presence']>['evidence'];
 }) {
   const summaryStagger = {
     hidden: { opacity: 0 },
@@ -1962,7 +1966,7 @@ function PlainSummary({
   const fixesAreCapped = isObserverOrGuest && allPriorityFixes.length > 3;
 
   // Cap queries shown to observer users
-  const allQueries = (result.answer_presence?.evidence || []);
+  const allQueries = queries || [];
   const displayedQueries = isObserverOrGuest ? allQueries.slice(0, 5) : allQueries;
   const queriesAreCapped = isObserverOrGuest && allQueries.length > 5;
 
@@ -3368,6 +3372,8 @@ export default function ScanResultScreen({
             touchpoints={touchpoints}
             evidenceVerdict={evidenceVerdict}
             scoringContext={divergence?.scoring_context}
+            tier={tier}
+            queries={result.answer_presence?.evidence}
           />
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />

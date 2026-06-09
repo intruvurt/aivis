@@ -111,7 +111,7 @@ async function updateAuditPipelineStatus(
        '{cite_ledger_pipeline}',
        COALESCE(result->'cite_ledger_pipeline', '{}'::jsonb)
          || jsonb_build_object(
-           'status', $2,
+           'status', $2::text,
            'updated_at', NOW(),
            'details', COALESCE($3::jsonb, '{}'::jsonb)
          ),

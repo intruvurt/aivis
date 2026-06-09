@@ -58,6 +58,7 @@ const DomainAuditPage = React.lazy(() => import('./views/DomainAuditPage'));
 const ForensicWorkbenchPage = React.lazy(() => import('./views/ForensicWorkbenchPage'));
 const ALOEDashboardPage = React.lazy(() => import('./views/ALOEDashboardPage'));
 const ALOEGapIntelligencePage = React.lazy(() => import('./views/ALOEGapIntelligencePage'));
+const ALOEAutoOptimizationPage = React.lazy(() => import('./views/ALOEAutoOptimizationPage'));
 const ALOEPageLevelPage = React.lazy(() => import('./views/ALOEPageLevelPage'));
 const ALOEEdgeInjectionPage = React.lazy(() => import('./views/ALOEEdgeInjectionPage'));
 const SEOAuditPage = React.lazy(() => import('./views/SEOAuditPage'));
@@ -880,7 +881,7 @@ export default function App() {
             <Route path="domain-rating" element={<DomainRatingPage />} />
             <Route path="aloe" element={<ALOEDashboardPage />} />
             <Route path="aloe/gaps" element={<ALOEGapIntelligencePage />} />
-            <Route path="aloe/auto-optimize" element={<Navigate to="/app/aloe/gaps" replace />} />
+            <Route path="aloe/auto-optimize" element={<ALOEAutoOptimizationPage />} />
             <Route path="aloe/pages" element={<ALOEPageLevelPage />} />
             <Route path="aloe/edge" element={<ALOEEdgeInjectionPage />} />
             <Route path="seo-audit" element={<SEOAuditPage />} />

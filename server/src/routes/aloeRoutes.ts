@@ -91,11 +91,12 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     const ledgerRow = await pool
       .query(
         `SELECT
-           COUNT(*) FILTER (WHERE cited = true)  AS cited_count,
-           COUNT(*)                               AS total_count
-         FROM citation_tests
-         WHERE user_id = $1
-           AND created_at > NOW() - INTERVAL '30 days'`,
+           COUNT(*) FILTER (WHERE cr.mentioned = true)  AS cited_count,
+           COUNT(*)                                      AS total_count
+         FROM citation_tests ct
+         JOIN citation_results cr ON cr.citation_test_id = ct.id
+         WHERE ct.user_id = $1
+           AND ct.created_at > NOW() - INTERVAL '30 days'`,
         [uid],
       )
       .then((r: any) => r.rows[0] || { cited_count: '0', total_count: '0' })
@@ -148,21 +149,22 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       // non-fatal
     }
 
-    // Opportunity feed: uncited citation test records with the latest analysis context
+    // Opportunity feed: uncited citation_results (mentioned = false) in last 30 days
     const opportunityRows = await pool
       .query(
         `SELECT
            ct.id,
-           ct.query,
-           ct.cited,
-           ct.position,
-           ct.competitors,
-           ct.sources,
-           ct.engine,
+           cr.query,
+           cr.mentioned          AS cited,
+           cr.position,
+           cr.competitors_mentioned AS competitors,
+           cr.platform           AS engine,
            ct.created_at
          FROM citation_tests ct
+         JOIN citation_results cr ON cr.citation_test_id = ct.id
          WHERE ct.user_id = $1
-           AND ct.cited = false
+           AND cr.mentioned = false
+           AND ct.created_at > NOW() - INTERVAL '30 days'
          ORDER BY ct.created_at DESC
          LIMIT 20`,
         [uid],

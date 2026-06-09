@@ -89,10 +89,11 @@ router.get('/ledger-sync', async (req: Request, res: Response) => {
     try {
         // Pull the last 20 citation test results to surface decay signals
         const citationDecay = await pool.query(
-            `SELECT ct.query, ct.source, ct.cited, ct.created_at, a.url
+            `SELECT cr.query, cr.platform AS source, cr.mentioned AS cited,
+              ct.created_at, ct.url
        FROM citation_tests ct
-       JOIN audits a ON a.id = ct.audit_id
-       WHERE a.user_id = $1
+       JOIN citation_results cr ON cr.citation_test_id = ct.id
+       WHERE ct.user_id = $1
          AND ct.created_at > NOW() - INTERVAL '30 days'
        ORDER BY ct.created_at DESC
        LIMIT 20`,

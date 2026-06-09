@@ -227,3 +227,4 @@ Your readiness score holds steady on an unchanged page — it's deterministic. W
 ## Run your scan
 
 **[aivis.biz](https://aivis.biz)** — paste a URL, get your CITE LEDGER score and all seven grades in about a minute. Free, no card.
+// Force rebuild: Tue, Jun  9, 2026 13:44:44 PM

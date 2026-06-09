@@ -230,7 +230,7 @@ import {
   createAuditSession,
   getAuditSessionById,
 } from "./services/auditTraceSessionService.js";
-import { enqueueAuditJob } from "./infra/queues/auditQueue.js";
+import { enqueueAuditJob, getAuditJob } from "./infra/queues/auditQueue.js";
 import {
   getCitationGuideReferenceIds,
   getCitationGuideReferences,
@@ -20144,6 +20144,142 @@ For each recommendation:
   },
 );
 
+/**
+ * POST /api/analyze - URL audit endpoint
+ *
+ * Accepts a URL, enqueues an audit job, waits for completion, and returns the full AnalysisResponse.
+ * This is a synchronous blocking endpoint with a 55-second timeout (Railway proxy limit).
+ */
+app.post(
+  "/api/analyze",
+  authRequired,
+  workspaceRequired,
+  requireWorkspacePermission("audit:run"),
+  tieredRateLimit("analyze"),
+  usageGate,
+  incrementUsage,
+  async (req: Request, res: Response) => {
+    const startTime = new Date().getTime();
+    const requestId =
+      ((req.body as any)?.requestId as string) ||
+      (req.headers["x-request-id"] as string) ||
+      `req_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
+
+    req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
+    res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
+      if (res.headersSent) return;
+      return res.status(408).json({
+        error: "Analysis timed out before completion",
+        code: "ANALYZE_TIMEOUT",
+        request_id: requestId,
+      });
+    });
+
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const url = String((req.body as any)?.url || "").trim();
+      const forceRefresh = (req.body as any)?.forceRefresh === true;
+
+      if (!userId) {
+        return res.status(401).json({
+          error: "Unauthorized",
+          code: "NO_USER",
+          request_id: requestId,
+        });
+      }
+
+      if (!url) {
+        return res.status(400).json({
+          error: "URL is required",
+          code: "INVALID_URL",
+          request_id: requestId,
+        });
+      }
+
+      // Validate and normalize URL
+      const normalized = normalizePublicHttpUrl(url);
+      if (!normalized.ok) {
+        return res.status(400).json({
+          error: normalized.error || "Invalid URL format",
+          code: "INVALID_URL",
+          request_id: requestId,
+        });
+      }
+
+      if (IS_PRODUCTION && isPrivateOrLocalHost(normalized.hostname)) {
+        return res.status(400).json({
+          error: "Private and localhost URLs are not allowed",
+          code: "INVALID_URL",
+          request_id: requestId,
+        });
+      }
+
+      // Enqueue audit job
+      const jobId = await enqueueAuditJob({
+        url: normalized.url,
+        userId,
+        workspaceId: (req as any).workspace?.id,
+        priority: "high",
+      });
+
+      // Poll for job completion with timeout
+      const POLL_INTERVAL_MS = 500;
+      const MAX_WAIT_MS = ANALYZE_ROUTE_TIMEOUT_MS - 5000; // Leave 5s buffer for response
+      const pollStartTime = Date.now();
+
+      let lastKnownJob = await getAuditJob(jobId);
+      while (Date.now() - pollStartTime < MAX_WAIT_MS) {
+        const job = await getAuditJob(jobId);
+        lastKnownJob = job;
+
+        if (!job) {
+          // Job completed and moved to DB
+          const pool = getPool();
+          const { rows } = await pool.query(
+            `SELECT result FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+            [jobId, userId]
+          );
+          if (rows.length && rows[0].result) {
+            return res.json(rows[0].result);
+          }
+          // Wait a bit longer in case DB write is still in flight
+          await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+          continue;
+        }
+
+        if (job.result && Object.keys(job.result).length > 0) {
+          return res.json(job.result);
+        }
+
+        // Job still running, wait and retry
+        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+      }
+
+      // Timeout: return current state or error
+      if (lastKnownJob?.result && Object.keys(lastKnownJob.result).length > 0) {
+        return res.json(lastKnownJob.result);
+      }
+
+      // Still in progress after timeout
+      return res.status(408).json({
+        error: "Analysis is still processing. Check back in a moment.",
+        code: "ANALYZE_TIMEOUT",
+        request_id: requestId,
+        jobId,
+      });
+    } catch (err: any) {
+      console.error(`[${requestId}] Analyze error:`, err);
+      const code = err.code || "INTERNAL_ERROR";
+      const status = Number(err?.status) || 500;
+      return res.status(status).json({
+        error: "Analysis failed. Please try again.",
+        code,
+        request_id: requestId,
+      });
+    }
+  },
+);
+
 app.post(
   "/api/analyze/upload",
   authRequired,
@@ -21026,10 +21162,35 @@ Return ONLY valid JSON:
         result as Record<string, any>,
         observerCheckTier,
       );
+      // Populate answer_presence with minimal values derived from the upload
+      // (full answer_presence computation requires external AI queries, skipped for upload)
+      const minimalAnswerPresence: Record<string, unknown> = {
+        primary_entity: sd.title || primaryFileName || 'uploaded-document',
+        aliases: [],
+        queries_tested: 0,
+        mentions_found: 0,
+        evidence: [],
+        gaps: [],
+        entity_clarity_score: 0,
+        citation_coverage_score: 0,
+        authority_alignment_score: 0,
+        answer_presence_score: 0,
+        synthesis_inclusion: {
+          synthesis_count: 0,
+          synthesis_mentions: 0,
+          snippet_citations: 0,
+          direct_quotes: 0,
+          paraphrases: 0,
+          synthesis_quality: 'not_applicable' as const,
+        },
+      };
+
       const uploadPayload = {
         ...result,
         ...(uploadNistProfile ? { nist_rmf_profile: uploadNistProfile } : {}),
         text_summary: uploadTextSummary,
+        answer_presence: minimalAnswerPresence,
+        answer_presence_status: 'skipped' as const,
       };
       res.json(applyTierResultStripping(uploadPayload, observerCheckTier));
 

@@ -1914,6 +1914,12 @@ function PlainSummary({
   tier: Tier | undefined;
   queries: NonNullable<AnalysisResponse['answer_presence']>['evidence'];
 }) {
+  // CRITICAL: Define these at TOP of component to ensure they're in scope for all JSX
+  const allQueries = queries || [];
+  const isObserverOrGuest = tier === 'observer' || !tier;
+  const verdictCiteRefs = evidenceVerdict?.citeRefs ?? [];
+  const verdictIsCiteBacked = !!evidenceVerdict?.text && verdictCiteRefs.length > 0;
+
   const summaryStagger = {
     hidden: { opacity: 0 },
     show: {
@@ -1953,20 +1959,15 @@ function PlainSummary({
     evidenceVerdict?.text && evidenceVerdict.text.trim().length > 0
       ? evidenceVerdict.text.trim()
       : computedVerdict;
-  const verdictCiteRefs = evidenceVerdict?.citeRefs ?? [];
-  const verdictIsCiteBacked = !!evidenceVerdict?.text && verdictCiteRefs.length > 0;
 
   // All priority fixes (high + medium) - apply tier-based cap for conversion
   const allPriorityFixes = (fixes ?? [])
     .filter((r) => r.priority === 'high' || r.priority === 'medium');
 
-  // TIER GATING: Observer/unauthenticated see capped results with upgrade CTAs
-  const isObserverOrGuest = tier === 'observer' || !tier;
   const displayedFixes = isObserverOrGuest ? allPriorityFixes.slice(0, 3) : allPriorityFixes;
   const fixesAreCapped = isObserverOrGuest && allPriorityFixes.length > 3;
 
   // Cap queries shown to observer users
-  const allQueries = queries || [];
   const displayedQueries = isObserverOrGuest ? allQueries.slice(0, 5) : allQueries;
   const queriesAreCapped = isObserverOrGuest && allQueries.length > 5;
 

@@ -1,7 +1,8 @@
 """AiVIS Cite Ledger Deep Analysis Engine - FastAPI microservice.
 
 Provides NLP-powered content analysis, cryptographic evidence ledger,
-enhanced document parsing, and content fingerprinting.
+enhanced document parsing, content fingerprinting, and audit score
+deduplication (Redis NX-based).
 
 Called from the Node.js backend via HTTP. Optional - Node degrades
 gracefully if this service is unavailable.
@@ -16,11 +17,17 @@ import os
 import re
 import time
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+import redis.asyncio as aioredis
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 from .nlp_analyzer import NLPAnalyzer
 from .evidence_ledger import EvidenceLedger
@@ -30,22 +37,68 @@ from .brag_validator import BragValidator
 from .graph_ingest import IngestRequest, IngestResponse, handle_ingest
 
 # ---------------------------------------------------------------------------
-# App
+# Config
 # ---------------------------------------------------------------------------
+
+INTERNAL_KEY = os.getenv("PYTHON_INTERNAL_KEY", "")
+REDIS_URL = os.getenv("REDIS_URL", os.getenv("REDIS_PRIVATE_URL", ""))
+
+# ---------------------------------------------------------------------------
+# Rate limiter (slowapi — token bucket, IP-keyed)
+# ---------------------------------------------------------------------------
+
+limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
+
+# ---------------------------------------------------------------------------
+# Redis connection (shared, async) for dedup endpoints
+# ---------------------------------------------------------------------------
+
+_redis_client: Optional[aioredis.Redis] = None
+
+async def get_async_redis() -> Optional[aioredis.Redis]:
+    global _redis_client
+    if _redis_client is not None:
+        return _redis_client
+    if not REDIS_URL:
+        return None
+    try:
+        _redis_client = aioredis.from_url(REDIS_URL, decode_responses=True, max_connections=8)
+        await _redis_client.ping()
+    except Exception as exc:
+        logging.getLogger("aivis.python").warning(f"[Redis] async client init failed: {exc}")
+        _redis_client = None
+    return _redis_client
+
+# ---------------------------------------------------------------------------
+# App (lifespan for Redis warmup)
+# ---------------------------------------------------------------------------
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await get_async_redis()  # warm connection pool on startup
+    yield
+    global _redis_client
+    if _redis_client:
+        await _redis_client.aclose()
+        _redis_client = None
 
 app = FastAPI(
     title="AiVIS Cite Ledger Deep Analysis Engine",
     version="1.0.0",
     docs_url="/docs" if os.getenv("PYTHON_ENV") != "production" else None,
     redoc_url=None,
+    lifespan=lifespan,
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Only allow the Node backend to call us
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:3001").split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", "X-Internal-Key"],
 )
 
@@ -63,13 +116,16 @@ brag_gate = BragValidator()
 # Auth - simple shared-secret between Node and Python
 # ---------------------------------------------------------------------------
 
-INTERNAL_KEY = os.getenv("PYTHON_INTERNAL_KEY", "")
-
-
 def _check_key(key: str | None) -> None:
     """Validate internal API key if configured."""
     if INTERNAL_KEY and key != INTERNAL_KEY:
         raise HTTPException(status_code=403, detail="Invalid internal key")
+
+
+def _check_header_key(request: Request) -> None:
+    """Validate X-Internal-Key header (for GET/DELETE endpoints that can't use body)."""
+    key = request.headers.get("x-internal-key") or request.headers.get("X-Internal-Key")
+    _check_key(key)
 
 
 # ---------------------------------------------------------------------------
@@ -161,13 +217,172 @@ class RawDocumentEvent(BaseModel):
 # ---------------------------------------------------------------------------
 
 @app.get("/health")
+@app.get("/ready")
+@app.get("/live")
 async def health():
     """Health check - Node backend polls this to know if Python is up."""
+    r = await get_async_redis()
+    redis_ok = False
+    if r:
+        try:
+            await r.ping()
+            redis_ok = True
+        except Exception:
+            pass
     return {
         "status": "ok",
         "service": "aivis-deep-analysis",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "nlp_ready": nlp.is_ready(),
+        "redis": redis_ok,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Deduplication endpoints
+# Mirrors the Redis NX logic in Node's auditQueue.ts.
+# These endpoints allow external callers to check/mark/release dedup slots.
+# Primary dedup happens in Node (auditQueue.ts); these provide visibility +
+# cross-service coordination for Python workers.
+# ---------------------------------------------------------------------------
+
+DEDUP_KEY_PREFIX = "dedup:audit:"
+DEDUP_TTL_SECONDS = int(os.getenv("AUDIT_DEDUP_TTL_SECONDS", "300"))
+DEDUP_STATS_KEY = "dedup:stats"
+
+
+class DedupeCheckRequest(BaseModel):
+    user_id: str
+    url: str
+    internal_key: str | None = None
+
+
+class DedupeMarkRequest(BaseModel):
+    user_id: str
+    url: str
+    job_id: str
+    ttl_seconds: int = DEDUP_TTL_SECONDS
+    internal_key: str | None = None
+
+
+class DedupeReleaseRequest(BaseModel):
+    user_id: str
+    url: str
+    job_id: str
+    internal_key: str | None = None
+
+
+def _dedup_key(user_id: str, url: str) -> str:
+    canonical = url.strip().lower().rstrip("/")
+    return f"{DEDUP_KEY_PREFIX}{hashlib.sha256(f'{user_id}:{canonical}'.encode()).hexdigest()}"
+
+
+@app.post("/dedupe/check")
+@limiter.limit("120/minute")
+async def dedupe_check(req: DedupeCheckRequest, request: Request):
+    """Check if a URL+user_id combination already has an in-flight job."""
+    _check_key(req.internal_key)
+    r = await get_async_redis()
+    if not r:
+        return {"duplicate": False, "existing_job_id": None, "redis_available": False}
+
+    key = _dedup_key(req.user_id, req.url)
+    existing = await r.get(key)
+    return {
+        "duplicate": existing is not None,
+        "existing_job_id": existing,
+        "key_suffix": key[-12:],
+    }
+
+
+@app.post("/dedupe/mark")
+@limiter.limit("120/minute")
+async def dedupe_mark(req: DedupeMarkRequest, request: Request):
+    """Atomically mark a URL+user_id as in-flight (SET NX + TTL).
+    Returns {marked: true} if the slot was claimed, {marked: false, existing_job_id} if already taken.
+    """
+    _check_key(req.internal_key)
+    r = await get_async_redis()
+    if not r:
+        return {"marked": True, "redis_available": False}
+
+    key = _dedup_key(req.user_id, req.url)
+    ttl = max(60, min(3600, req.ttl_seconds))
+    result = await r.set(key, req.job_id, ex=ttl, nx=True)
+    marked = result is not None
+
+    if marked:
+        try:
+            await r.hincrby(DEDUP_STATS_KEY, "marks", 1)
+        except Exception:
+            pass
+        logger.info(f"[Dedupe] Marked job={req.job_id} url={req.url[:60]}")
+        return {"marked": True, "job_id": req.job_id}
+
+    existing = await r.get(key)
+    try:
+        await r.hincrby(DEDUP_STATS_KEY, "hits", 1)
+    except Exception:
+        pass
+    logger.info(f"[Dedupe] Hit — existing={existing} url={req.url[:60]}")
+    return {"marked": False, "existing_job_id": existing}
+
+
+@app.delete("/dedupe/release")
+@limiter.limit("120/minute")
+async def dedupe_release(req: DedupeReleaseRequest, request: Request):
+    """Release a dedup lock (only if the stored job_id matches, atomic Lua CAS)."""
+    _check_key(req.internal_key)
+    r = await get_async_redis()
+    if not r:
+        return {"released": False, "redis_available": False}
+
+    key = _dedup_key(req.user_id, req.url)
+    script = (
+        "local c=redis.call('GET',KEYS[1]);"
+        "if c==ARGV[1] then return redis.call('DEL',KEYS[1]) end;"
+        "return 0"
+    )
+    result = await r.eval(script, 1, key, req.job_id)  # type: ignore[arg-type]
+    released = int(result) > 0
+    if released:
+        try:
+            await r.hincrby(DEDUP_STATS_KEY, "releases", 1)
+        except Exception:
+            pass
+    return {"released": released, "job_id": req.job_id}
+
+
+@app.get("/dedupe/stats")
+@limiter.limit("30/minute")
+async def dedupe_stats(request: Request):
+    """Return dedup counters (marks / hits / releases) and active lock count."""
+    _check_header_key(request)
+    r = await get_async_redis()
+    if not r:
+        return {"redis_available": False}
+
+    raw = await r.hgetall(DEDUP_STATS_KEY) or {}
+    marks = int(raw.get("marks", 0))
+    hits = int(raw.get("hits", 0))
+    releases = int(raw.get("releases", 0))
+
+    # Count active dedup locks (scan is O(N) but dedup keys are short-TTL so set is small)
+    active = 0
+    cursor: int = 0
+    while True:
+        cursor, keys = await r.scan(cursor, match=f"{DEDUP_KEY_PREFIX}*", count=200)
+        active += len(keys)
+        if cursor == 0:
+            break
+
+    total = marks + hits
+    return {
+        "marks": marks,
+        "hits": hits,
+        "hit_rate": round(hits / max(1, total), 4),
+        "releases": releases,
+        "active_locks": active,
     }
 
 

@@ -1,6 +1,13 @@
 # AiVIS Cite Ledger Python Workers , Multi-service container
-# Uses CMD to select which worker to run via WORKER env var
-# Default: citation_readiness_worker
+# Uses WORKER env var to select which process to run:
+#   api                       → FastAPI app (uvicorn, Railway service mode)
+#   citation_readiness_worker → Redis Stream citation worker
+#   authority_density_worker  → Authority density scoring
+#   interpretation_verifier   → AI interpretation verification
+#   query_builder             → Query builder worker
+#   scrubber_replay           → CLI only, do not use as container CMD
+#
+# Railway deployment: set WORKER=api and PORT will be injected automatically.
 
 FROM python:3.12-slim
 
@@ -11,7 +18,8 @@ WORKDIR /app
 
 # Install dependencies first (layer cache optimization)
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && \
+    python -m spacy download en_core_web_sm --quiet || true
 
 # Copy worker source
 COPY . .
@@ -21,14 +29,18 @@ RUN chown -R aivis:aivis /app
 
 USER aivis
 
-# Health check , verifies Python env is functional
-HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-  CMD python -c "import redis, httpx; print('ok')"
+# Health check:
+#   api mode   → HTTP probe against /health
+#   worker mode → verify Python + Redis import
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+  CMD sh -c 'if [ "$WORKER" = "api" ]; then python -c "import urllib.request; urllib.request.urlopen(\"http://localhost:${PORT:-3002}/health\")"; else python -c "import redis, httpx; print(ok)"; fi'
 
-# WORKER env selects which worker to start:
-#   citation_readiness_worker | authority_density_worker |
-#   interpretation_verifier   | query_builder            |
-#   scrubber_replay (CLI only , do not use as container CMD)
-ENV WORKER=citation_readiness_worker
+# Default: FastAPI API service (Railway sets PORT automatically)
+ENV WORKER=api
 
-CMD ["sh", "-c", "python ${WORKER}.py"]
+CMD ["sh", "-c", \
+  "if [ \"$WORKER\" = 'api' ]; then \
+     uvicorn app:app --host 0.0.0.0 --port ${PORT:-3002} --workers 1 --log-level info; \
+   else \
+     python ${WORKER}.py; \
+   fi"]

@@ -4,6 +4,15 @@ import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types.js';
 import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 
+/** Returns the next tier up the upgrade ladder, defaulting to 'alignment' for edge cases. */
+function nextUpgradeTier(currentTier: string): string {
+  const ladder = ['observer', 'starter', 'alignment', 'signal', 'scorefix', 'agency'];
+  const idx = ladder.indexOf(currentTier.toLowerCase());
+  if (idx >= 0 && idx < ladder.length - 1) return ladder[idx + 1];
+  // Fallback: always push toward alignment (best value for observer/unknown tiers)
+  return 'alignment';
+}
+
 function getAllowlistedEmails(): Set<string> {
   const raw = String(process.env.ELEVATED_TIER_ALLOWLIST_EMAILS || process.env.ADMIN_ELEVATED_ALLOWLIST_EMAILS || '');
   return new Set(
@@ -70,14 +79,18 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     }
 
     const resetAt = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString();
+    const suggestedTier = nextUpgradeTier(normalizedTier);
     return res.status(402).json({
       error: 'Audit quota exceeded',
       code: 'QUOTA_EXCEEDED',
       limit: monthlyLimit,
       used: currentUsage,
       resetAt,
-      requiredPlan: normalizedTier === 'observer' ? 'starter' : normalizedTier === 'starter' ? 'alignment' : 'signal',
-      upgradeUrl: `/pricing?tier=${normalizedTier === 'observer' ? 'starter' : normalizedTier === 'starter' ? 'alignment' : 'signal'}#plans`,
+      requiredPlan: suggestedTier,
+      upgradeUrl: `/pricing?tier=${suggestedTier}#plans`,
+      upgrade_cta: normalizedTier === 'observer'
+        ? `You've used all ${monthlyLimit} free scans. Try Alignment for ${15} scans/month.`
+        : `Upgrade to ${suggestedTier} for more scans and advanced features.`,
       tier: normalizedTier,
       pack_credits_available: 0,
     });

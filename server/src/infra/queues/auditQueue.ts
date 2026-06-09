@@ -160,6 +160,44 @@ type StoredJob = {
 
 const HIGH_PRIORITY_QUEUE_KEY = 'queue:audit:pending:high';
 const NORMAL_PRIORITY_QUEUE_KEY = 'queue:audit:pending:normal';
+
+// ── Deduplication (Redis NX) ──────────────────────────────────────────────────
+// Prevents the same user+URL from being enqueued more than once within the TTL
+// window. Fails open (allows enqueue) if Redis is unavailable.
+const DEDUP_KEY_PREFIX = 'dedup:audit:';
+const DEDUP_TTL_SECONDS = Math.max(60, Number(process.env.AUDIT_DEDUP_TTL_SECONDS || 300));
+
+async function tryClaimDedupSlot(
+  idempotencyKey: string,
+  jobId: string,
+): Promise<{ claimed: boolean; existingJobId: string | null }> {
+  try {
+    const r = getRedis();
+    if (!r) return { claimed: true, existingJobId: null };
+    const key = `${DEDUP_KEY_PREFIX}${idempotencyKey}`;
+    const result = await r.set(key, jobId, 'EX', DEDUP_TTL_SECONDS, 'NX');
+    if (result === null) {
+      const existing = await r.get(key);
+      return { claimed: false, existingJobId: existing };
+    }
+    return { claimed: true, existingJobId: null };
+  } catch {
+    return { claimed: true, existingJobId: null }; // fail open — never block a scan due to dedup errors
+  }
+}
+
+export async function releaseDedupSlot(idempotencyKey: string, jobId: string): Promise<void> {
+  try {
+    const r = getRedis();
+    if (!r) return;
+    const key = `${DEDUP_KEY_PREFIX}${idempotencyKey}`;
+    // Lua: only delete if the stored value is our jobId — prevents releasing someone else's slot
+    await r.eval(
+      "local c=redis.call('GET',KEYS[1]);if c==ARGV[1] then return redis.call('DEL',KEYS[1]) end;return 0",
+      1, key, jobId,
+    );
+  } catch { /* non-fatal */ }
+}
 const JOB_KEY = (id: string) => `queue:audit:job:${id}`;
 const JOB_KEY_SCAN_PATTERN = 'queue:audit:job:*';
 const JOB_TTL_SECONDS = Math.max(60 * 30, Number(process.env.AUDIT_QUEUE_JOB_TTL_SECONDS || 60 * 60 * 24));
@@ -231,6 +269,23 @@ export async function enqueueAuditJob(data: AuditQueueJobData): Promise<string> 
     quotaSource: data.quotaSource || 'internal-system',
     quotaVerifiedAt: data.quotaVerifiedAt || now,
   };
+
+  // ── Dedup: return existing in-flight job rather than creating a duplicate ────
+  const dedup = await tryClaimDedupSlot(payload.idempotencyKey!, id);
+  if (!dedup.claimed) {
+    const existingId = dedup.existingJobId || id;
+    console.log(
+      '[AuditEnqueue] Dedup hit — returning existing job',
+      JSON.stringify({
+        existingJobId: existingId,
+        url: payload.url,
+        userId: payload.userId,
+        idempotencyKey: (payload.idempotencyKey || '').slice(0, 12) + '…',
+      }),
+    );
+    return existingId;
+  }
+
   const job: StoredJob = {
     id,
     state: 'queued',
@@ -356,6 +411,11 @@ export async function completeAuditJob(id: string, result: unknown) {
   job.workerId = undefined;
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
+  // Release dedup slot so the same URL can be re-audited after completion
+  void releaseDedupSlot(
+    job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`,
+    id,
+  );
   observeQueueJobCompleted(AUDIT_QUEUE_OBS_NAME, obsWorkerId({ workerId: undefined }), obsJob(job));
   const r = (result || {}) as Record<string, unknown>;
   throughput.completed += 1;
@@ -422,6 +482,14 @@ export async function failAuditJob(
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
   throughput.failed += 1;
+
+  if (job.state === 'dead' || job.state === 'failed') {
+    // Terminal states: release dedup slot so the URL can be re-queued
+    void releaseDedupSlot(
+      job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`,
+      id,
+    );
+  }
 
   if (job.state === 'dead') {
     console.error(

@@ -161,7 +161,13 @@ export function tieredRateLimit(route: RouteKey = 'api_default') {
       ? { maxRequests: baseConfig.maxRequests * 10, windowMs: baseConfig.windowMs }
       : baseConfig;
 
-    const key = `tiered:${route}:${userId || 'anon'}`;
+    // Key by userId when authenticated; by IP when anonymous.
+    // Using a shared 'anon' key would bucket ALL unauthenticated callers
+    // into a single token pool — one user could exhaust everyone else's quota.
+    const anonIp = req.ip || (req.socket as any)?.remoteAddress || 'unknown';
+    const key = userId
+      ? `tiered:${route}:user:${userId}`
+      : `tiered:${route}:ip:${anonIp}`;
 
     const result = consumeToken(key, config.maxRequests, config.windowMs);
 

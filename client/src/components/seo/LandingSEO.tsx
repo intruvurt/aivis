@@ -1,5 +1,5 @@
 /**
- * LandingSEO , Injects landing page micro-graph
+ * LandingSEO, Injects landing page micro-graph
  *
  * Usage:
  * <LandingSEO>

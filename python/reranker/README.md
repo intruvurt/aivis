@@ -70,7 +70,7 @@ docker run -d --name aivis-reranker --gpus all -p 8001:8001 --restart unless-sto
   aivis-reranker:gpu
 ```
 
-The service auto-selects `cuda` when `torch.cuda.is_available()`, else `cpu` ,
+The service auto-selects `cuda` when `torch.cuda.is_available()`, else `cpu`,
 no config change needed. Keep `--workers 1` on a single GPU to avoid memory
 contention (each worker loads its own copy of the model).
 
@@ -92,7 +92,7 @@ cold-download on first request.
 
 ## Endpoints
 
-- `GET /health` , liveness + which model is loaded.
-- `POST /rerank` , rerank candidates. Auth: `X-Internal-Key` when configured.
+- `GET /health`, liveness + which model is loaded.
+- `POST /rerank`, rerank candidates. Auth: `X-Internal-Key` when configured.
   Returns results sorted by `combined_score` (when `use_combined_score` and an
   original `score` are present) else by `rerank_score`.

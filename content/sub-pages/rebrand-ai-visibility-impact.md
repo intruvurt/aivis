@@ -13,9 +13,9 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] We're rebranding from [OldName] to [NewName] and moving to a new domain , how long will this destroy our AI citation presence?
+## [DIRECT_ANSWER] We're rebranding from [OldName] to [NewName] and moving to a new domain, how long will this destroy our AI citation presence?
 
-A full rebrand with domain migration will typically cause a 60–90% drop in AI citation presence within 30–60 days of the change, followed by a slow recovery period of 3–9 months , longer than equivalent SEO recovery because AI citation systems must re-resolve an entirely new entity rather than updating an existing ranking. The critical risk is entity fragmentation: AI systems may continue citing your old entity name from cached or previously indexed sources while simultaneously failing to recognize the new entity, producing contradictory results for months. A structured pre-rebrand entity migration plan is the only mitigation.
+A full rebrand with domain migration will typically cause a 60–90% drop in AI citation presence within 30–60 days of the change, followed by a slow recovery period of 3–9 months, longer than equivalent SEO recovery because AI citation systems must re-resolve an entirely new entity rather than updating an existing ranking. The critical risk is entity fragmentation: AI systems may continue citing your old entity name from cached or previously indexed sources while simultaneously failing to recognize the new entity, producing contradictory results for months. A structured pre-rebrand entity migration plan is the only mitigation.
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -25,13 +25,13 @@ A full rebrand with domain migration will typically cause a 60–90% drop in AI 
 
 ## [STEPS] How do I protect AI citation presence through a rebrand?
 
-1. **Run a full citation state baseline scan before the rebrand launches** , document your exact citation state, entity clarity score, and which AI engines are citing you; this is your recovery benchmark
-2. **Update all knowledge-anchor profiles before changing the domain** , update Wikidata, Wikipedia, Crunchbase, LinkedIn, and Google Business Profile to reflect the new brand name and URL simultaneously with or before the site change
-3. **Update schema markup on day one of domain launch** , `Organization.name`, `Organization.url`, `Organization.sameAs`, and all `SameAs` links must reflect the new identity immediately; do not let old schema persist on redirected pages
-4. **Set up 301 redirects from every old URL to the exact new URL** , this carries link equity for SEO and partially signals continuity for AI systems that follow redirects
-5. **Publish a rebrand announcement on a high-authority external source** , a press release indexed by a major trade publication creates a co-citation record that links old name and new name, helping AI systems resolve the continuity
-6. **Add `sameAs` linking the old domain** to the new `Organization` block , this explicitly asserts continuity to schema-aware systems
-7. **Re-scan every two weeks for the first three months** , track recovery rate and identify which engines resolve the new entity fastest; prioritize remediation where recovery is slowest
+1. **Run a full citation state baseline scan before the rebrand launches**, document your exact citation state, entity clarity score, and which AI engines are citing you; this is your recovery benchmark
+2. **Update all knowledge-anchor profiles before changing the domain**, update Wikidata, Wikipedia, Crunchbase, LinkedIn, and Google Business Profile to reflect the new brand name and URL simultaneously with or before the site change
+3. **Update schema markup on day one of domain launch**, `Organization.name`, `Organization.url`, `Organization.sameAs`, and all `SameAs` links must reflect the new identity immediately; do not let old schema persist on redirected pages
+4. **Set up 301 redirects from every old URL to the exact new URL**, this carries link equity for SEO and partially signals continuity for AI systems that follow redirects
+5. **Publish a rebrand announcement on a high-authority external source**, a press release indexed by a major trade publication creates a co-citation record that links old name and new name, helping AI systems resolve the continuity
+6. **Add `sameAs` linking the old domain** to the new `Organization` block, this explicitly asserts continuity to schema-aware systems
+7. **Re-scan every two weeks for the first three months**, track recovery rate and identify which engines resolve the new entity fastest; prioritize remediation where recovery is slowest
 
 **Expected outcome:** A documented migration plan that reduces citation recovery time from 6–9 months to 3–5 months, with a traceable baseline for measuring recovery progress.
 
@@ -57,8 +57,8 @@ A full rebrand with domain migration will typically cause a 60–90% drop in AI 
 
 **Internal data:**
 
-- In 12 AiVIS Cite Ledger-tracked domain migrations, average citation presence at 30 days post-migration was 21% of pre-migration baseline , AiVIS Cite Ledger migration cohort, 2025–2026, n=12 migrations
-- Brands that updated knowledge anchors within 7 days of domain migration recovered to 60% of baseline by day 90; brands that delayed anchor updates recovered to only 31% by the same date , same cohort
+- In 12 AiVIS Cite Ledger-tracked domain migrations, average citation presence at 30 days post-migration was 21% of pre-migration baseline, AiVIS Cite Ledger migration cohort, 2025–2026, n=12 migrations
+- Brands that updated knowledge anchors within 7 days of domain migration recovered to 60% of baseline by day 90; brands that delayed anchor updates recovered to only 31% by the same date, same cohort
 
 **External citations:**
 
@@ -79,12 +79,12 @@ A full rebrand with domain migration will typically cause a 60–90% drop in AI 
 
 - The rebrand recovery guidance assumes a clean migration: 301 redirects from all old URLs, canonical tags updated on all pages, schema updated to reflect the new entity name and URL on all owned pages simultaneously
 - Recovery estimates apply to RAG-augmented AI systems with live web retrieval; for closed-weight models, citation recovery follows retraining cycles (6–18 months) regardless of on-page changes
-- The guidance assumes the old brand name is not actively used elsewhere (e.g., a different company adopts the old name after your rebrand) , entity disambiguation collisions reset the clock independently
+- The guidance assumes the old brand name is not actively used elsewhere (e.g., a different company adopts the old name after your rebrand), entity disambiguation collisions reset the clock independently
 
 **Edge cases:**
 
 - Partial rebrands where the old name still appears on some pages create an entity disambiguation conflict; the AI citation system may split citation probability between the old and new name, reducing both
-- If the old brand had significant citation volume (many AI answers referenced the old name), the new name starts with zero citation weight even with perfect technical migration , expect a full citation rebuild window of 90–180 days
+- If the old brand had significant citation volume (many AI answers referenced the old name), the new name starts with zero citation weight even with perfect technical migration, expect a full citation rebuild window of 90–180 days
 - Domain migrations (changing the root domain, not just the brand name) trigger a full re-indexing cycle for all AI systems; recovery requires re-establishing entity signals on the new domain from scratch
 
 **Failure conditions:**

@@ -86,7 +86,7 @@
         },
         "content": {
           "headline": "How AI Systems Extract Answers",
-          "body": "AI compression follows 4 predictable patterns: (1) Authority Pattern , cites domain-wide authority signals (links, mentions, schema) before specific page; (2) Brevity Pattern , prefers 150-300 word summaries over 2000-word deep dives; (3) Quotation Pattern , extracts quoted/bolded text at 3.2x higher rate; (4) Position Pattern , title and first 300 words carry 60% of citation weight. Deterministic insight: Optimize these 4 zones first.",
+          "body": "AI compression follows 4 predictable patterns: (1) Authority Pattern, cites domain-wide authority signals (links, mentions, schema) before specific page; (2) Brevity Pattern, prefers 150-300 word summaries over 2000-word deep dives; (3) Quotation Pattern, extracts quoted/bolded text at 3.2x higher rate; (4) Position Pattern, title and first 300 words carry 60% of citation weight. Deterministic insight: Optimize these 4 zones first.",
           "cta": "Get compression zone audit →",
           "evidence": {
             "metric": "60% of citation signals in first 300 words",
@@ -109,7 +109,7 @@
         },
         "content": {
           "headline": "Machine-Readable Credibility",
-          "body": "AI models scan: 1) Schema.org markup (Article, FAQPage, Organization, NewsArticle) , +15% trust score; 2) Content freshness (updated_at, published_at, version) , +9%; 3) Author verification (byline + linkedIn/Twitter proof link) , +22%; 4) TLS/HTTPS + fast load time (Core Web Vitals green) , +7%. Combined lift: +53% citation probability when all 4 present.",
+          "body": "AI models scan: 1) Schema.org markup (Article, FAQPage, Organization, NewsArticle), +15% trust score; 2) Content freshness (updated_at, published_at, version), +9%; 3) Author verification (byline + linkedIn/Twitter proof link), +22%; 4) TLS/HTTPS + fast load time (Core Web Vitals green), +7%. Combined lift: +53% citation probability when all 4 present.",
           "cta": "Deploy trust stack checklist →",
           "evidence": {
             "metric": "+53% combined with all 4 signals",
@@ -155,7 +155,7 @@
         },
         "content": {
           "headline": "Fast, Measurable Authority Fixes",
-          "body": "Hour 1-2: Add brand name to H1 title + first 50 words + FAQ schema. Hour 3-4: Insert publication/updated date + author bio + 3 sourced stats. Hour 5-6: Audit compression zones (rewrite first 100 words to be 150-200 words, add pull quote). Hour 7-8: Technical trust layer (add Article schema, author verification link, check Core Web Vitals, confirm HTTPS). Hour 9-24: Internal linking audit , link to 3-5 other relevant pages (breadcrumb authority). Hour 25-48: Re-scan with AiVIS Cite Ledger Citation Probability Engine. Deterministic outcome: 73% of fixes yield +15-30 point score improvement, measurable in AI mention tracking within 7 days.",
+          "body": "Hour 1-2: Add brand name to H1 title + first 50 words + FAQ schema. Hour 3-4: Insert publication/updated date + author bio + 3 sourced stats. Hour 5-6: Audit compression zones (rewrite first 100 words to be 150-200 words, add pull quote). Hour 7-8: Technical trust layer (add Article schema, author verification link, check Core Web Vitals, confirm HTTPS). Hour 9-24: Internal linking audit, link to 3-5 other relevant pages (breadcrumb authority). Hour 25-48: Re-scan with AiVIS Cite Ledger Citation Probability Engine. Deterministic outcome: 73% of fixes yield +15-30 point score improvement, measurable in AI mention tracking within 7 days.",
           "cta": "Download detailed task checklist →",
           "evidence": {
             "metric": "73% of users see 15-30 point improvement",
@@ -193,7 +193,7 @@
     "metadata": {
       "createdAt": "2026-05-12T00:00:00Z",
       "updatedAt": "2026-05-12T00:00:00Z",
-      "authorBio": "AiVIS Cite Ledger , Evidence-backed AI Visibility & Citation Engine",
+      "authorBio": "AiVIS Cite Ledger, Evidence-backed AI Visibility & Citation Engine",
       "brandVoice": "Forensic, evidence-led, deterministic, action-focused",
       "targetAudience": ["SaaS founders", "SMB owners", "Content strategists", "Marketing ops"],
       "timeToComplete": "90 minutes read, 48 hours implementation per slide",

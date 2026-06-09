@@ -1,5 +1,5 @@
 /**
- * Audit Grounding Layer , public entry point.
+ * Audit Grounding Layer, public entry point.
  *
  * Staged cleanly and separately from the scoring pipeline. Given the target URL
  * and the deterministic evidence captured for it, produces:

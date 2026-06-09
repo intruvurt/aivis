@@ -1,5 +1,5 @@
 /**
- * HOMEPAGE META GENERATOR , locked to homepage.contract.ts
+ * HOMEPAGE META GENERATOR, locked to homepage.contract.ts
  *
  * Produces meta/OG/Twitter tag values from the contract.
  * Used by Landing.tsx via usePageMeta and by the build-time validator

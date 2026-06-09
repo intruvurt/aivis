@@ -166,17 +166,17 @@ ${isUnderDecay ? 'ACTION: This entity is under active decay. Competitor emergenc
             content: `
 If this entity IS decaying, remediation depends on decay type:
 
-Type 1 , Authority Reassignment Decay:
+Type 1, Authority Reassignment Decay:
 - Action: Publish original research competitors must cite
 - Timeline: Effect visible in 3-4 weeks
 - Evidence: CITE LEDGER shows competitor citing your research
 
-Type 2 , Conflicting Information Decay:
+Type 2, Conflicting Information Decay:
 - Action: Resolve semantic inconsistencies with authoritative sources
 - Timeline: Effect visible in 1-2 weeks
 - Evidence: CITE LEDGER shows semantic_inconsistency_resolved flag
 
-Type 3 , Topic Expansion Decay:
+Type 3, Topic Expansion Decay:
 - Action: Add depth sections addressing narrowed query variants
 - Timeline: Effect visible in 2-4 weeks (parallels query seasonality)
 - Evidence: CITE LEDGER shows semantic_fit_score improving for narrow queries

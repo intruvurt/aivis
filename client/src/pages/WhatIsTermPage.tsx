@@ -1,5 +1,5 @@
 /**
- * WhatIsTermPage , Glossary/DefinedTerm template for /what-is-* pages.
+ * WhatIsTermPage, Glossary/DefinedTerm template for /what-is-* pages.
  *
  * Routes: /what-is-entity-resolution, /what-is-aeo, etc.
  * Schema: DefinedTerm + WebPage + BreadcrumbList
@@ -78,11 +78,11 @@ export default function WhatIsTermPage({ slug }: Props) {
     <PublicPageFrame
       icon={BookOpen}
       title={`What Is ${entry.term}?`}
-      subtitle="AiVIS Cite Ledger AI Visibility Glossary , Evidence-backed definitions"
+      subtitle="AiVIS Cite Ledger AI Visibility Glossary, Evidence-backed definitions"
       backTo="/glossary"
     >
       <main id="what-is-term-main-content" aria-label="Glossary term content">
-        {/* Definition block , AEO direct answer */}
+        {/* Definition block, AEO direct answer */}
         <section className="mb-8 p-5 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.04]">
           <p className="text-xs text-slate-500 uppercase tracking-wider mb-2">Definition</p>
           <p className="text-white text-base font-medium leading-relaxed">{entry.definition}</p>

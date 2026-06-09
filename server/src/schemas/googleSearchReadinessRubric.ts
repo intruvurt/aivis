@@ -6,7 +6,7 @@
  */
 
 // ---------------------------------------------------------------------------
-// Signal weights , must sum to 1.0
+// Signal weights, must sum to 1.0
 // ---------------------------------------------------------------------------
 export const SIGNAL_WEIGHTS = {
   query_language_alignment: 0.25,
@@ -20,7 +20,7 @@ export const SIGNAL_WEIGHTS = {
 export type SignalId = keyof typeof SIGNAL_WEIGHTS;
 
 // ---------------------------------------------------------------------------
-// Hard technical gate checks , any failure disqualifies before scoring
+// Hard technical gate checks, any failure disqualifies before scoring
 // ---------------------------------------------------------------------------
 export const TECHNICAL_GATES = [
   'fetch_status_error',
@@ -32,7 +32,7 @@ export const TECHNICAL_GATES = [
 export type TechnicalGateFlag = (typeof TECHNICAL_GATES)[number];
 
 // ---------------------------------------------------------------------------
-// Spam policy rejection flags , confidence penalty multipliers
+// Spam policy rejection flags, confidence penalty multipliers
 // ---------------------------------------------------------------------------
 export const SPAM_FLAGS = {
   cloaked_content: {
@@ -70,7 +70,7 @@ export const SPAM_FLAGS = {
 export type SpamFlagKey = keyof typeof SPAM_FLAGS;
 
 // ---------------------------------------------------------------------------
-// Signal definitions , pass conditions, impact, and corrective actions
+// Signal definitions, pass conditions, impact, and corrective actions
 // ---------------------------------------------------------------------------
 export interface SignalDefinition {
   id: SignalId;
@@ -160,7 +160,7 @@ export const SIGNAL_DEFINITIONS: Record<SignalId, SignalDefinition> = {
 };
 
 // ---------------------------------------------------------------------------
-// Combined failure rules , trigger automatic downgrade regardless of score
+// Combined failure rules, trigger automatic downgrade regardless of score
 // ---------------------------------------------------------------------------
 export const COMBINED_FAILURE_RULES: Array<{
   signals: [SignalId, SignalId];

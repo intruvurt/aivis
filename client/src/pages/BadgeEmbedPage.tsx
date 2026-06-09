@@ -13,14 +13,14 @@ const SITE_URL = API_URL ? new URL(API_URL).origin : 'https://aivis.biz';
 
 export default function BadgeEmbedPage() {
   usePageMeta({
-    title: 'Show Your AI Visibility Score , Embeddable Badge',
+    title: 'Show Your AI Visibility Score, Embeddable Badge',
     description:
       'Add a badge to your site that shows your live AI visibility score. It proves to visitors that AI can read and cite you, and links back to your full report.',
     path: '/badge',
     structuredData: [
       buildWebPageSchema({
         path: '/badge',
-        name: 'Visibility Badge , AiVIS Cite Ledger',
+        name: 'Visibility Badge, AiVIS Cite Ledger',
         description:
           'Embed the AiVIS Cite Ledger visibility badge on your website to signal AI citation readiness and track impressions.',
       }),

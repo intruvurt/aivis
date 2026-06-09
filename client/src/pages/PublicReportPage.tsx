@@ -156,7 +156,7 @@ export default function PublicReportPage() {
         {
           '@type': 'Review',
           '@id': reviewId,
-          reviewBody: `AI Visibility audit for ${domain} , scored ${audit.visibility_score} out of 100.`,
+          reviewBody: `AI Visibility audit for ${domain}, scored ${audit.visibility_score} out of 100.`,
           author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
           itemReviewed: { '@type': 'WebSite', url: audit.url, name: domain },
           reviewRating: {
@@ -409,7 +409,7 @@ export default function PublicReportPage() {
     return sorted[0] ?? null;
   }, [reportResult]);
 
-  // BRAG deduction breakdown , maps severity → points
+  // BRAG deduction breakdown, maps severity → points
   const BRAG_SEVERITY_WEIGHTS: Record<string, number> = {
     critical: 15,
     high: 8,
@@ -515,8 +515,8 @@ export default function PublicReportPage() {
     return typeof di?.grounded_summary === 'string' ? di.grounded_summary : null;
   }, [reportResult]);
 
-  // Real extracted page facts (surfaces the scraped numbers , word count, headings,
-  // links, images , so the audit shows the data it actually measured).
+  // Real extracted page facts (surfaces the scraped numbers, word count, headings,
+  // links, images, so the audit shows the data it actually measured).
   const pageFacts = useMemo(() => {
     const ca = (reportResult as { content_analysis?: Record<string, unknown> })?.content_analysis;
     const ts = (reportResult as { technical_signals?: Record<string, unknown> })?.technical_signals;
@@ -863,7 +863,7 @@ export default function PublicReportPage() {
                 </p>
               </div>
 
-              {/* Real extracted page facts , the numbers the audit actually measured */}
+              {/* Real extracted page facts, the numbers the audit actually measured */}
               {pageFacts && (
                 <div className="rounded-xl border border-white/10 bg-black/20 p-4">
                   <p className="mb-2 text-xs uppercase tracking-wide text-white/45">What we measured on this page</p>
@@ -888,18 +888,18 @@ export default function PublicReportPage() {
                   </div>
                   {pageFacts.wordCount === 0 && (
                     <p className="mt-2 text-xs text-amber-300/80">
-                      0 words extracted , this page likely renders its content with JavaScript that AI
+                      0 words extracted, this page likely renders its content with JavaScript that AI
                       crawlers don't execute. Server-render or pre-render the page so AI can read it.
                     </p>
                   )}
                 </div>
               )}
 
-              {/* Detailed findings , derived from the page's actual scraped content */}
+              {/* Detailed findings, derived from the page's actual scraped content */}
               {groundedFindings.length > 0 && (
                 <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-4 space-y-3">
                   <p className="text-xs uppercase tracking-wide text-emerald-200/80">
-                    Detailed findings , from your page's actual content
+                    Detailed findings, from your page's actual content
                   </p>
                   {groundedSummary && (
                     <p className="text-sm text-white/70 whitespace-pre-line">{groundedSummary}</p>
@@ -930,7 +930,7 @@ export default function PublicReportPage() {
                   <span className="text-amber-400 text-base mt-0.5">⚠</span>
                   <div>
                     <p className="text-sm font-medium text-amber-300">
-                      Provider scoring timed out , deterministic fallback active
+                      Provider scoring timed out, deterministic fallback active
                     </p>
                     <p className="text-xs text-white/55 mt-1">
                       Conservative scoring can produce a result 10–20 points below what a live AI
@@ -962,7 +962,7 @@ export default function PublicReportPage() {
               {scoreDelta != null && Math.abs(scoreDelta) >= 10 && (
                 <div className="rounded-xl border border-violet-400/20 bg-violet-500/8 px-4 py-3">
                   <p className="text-sm font-medium text-violet-200">
-                    Module average ({categoryAvg}) vs final score ({audit.visibility_score}) ,{' '}
+                    Module average ({categoryAvg}) vs final score ({audit.visibility_score}),{' '}
                     {Math.abs(scoreDelta)}-point gap
                   </p>
                   <p className="text-xs text-white/55 mt-1">
@@ -978,7 +978,7 @@ export default function PublicReportPage() {
               {bragDeductions && bragDeductions.rows.length > 0 && (
                 <div>
                   <p className="text-xs uppercase tracking-wide text-white/40 mb-2">
-                    BRAG gate deductions , 100 − {Math.round(bragDeductions.totalDeducted)} ={' '}
+                    BRAG gate deductions, 100 − {Math.round(bragDeductions.totalDeducted)} ={' '}
                     {audit.visibility_score}
                   </p>
                   <div className="rounded-xl border border-white/8 overflow-hidden">
@@ -1059,7 +1059,7 @@ export default function PublicReportPage() {
                     <em>structural</em> readiness (schema, metadata, content, crawlability). The
                     numbers below estimate how likely <em>each</em> AI engine is to cite you given
                     that structure plus how each model retrieves. A strong structure can still score
-                    lower on a model that relies more on training data than live retrieval , that's
+                    lower on a model that relies more on training data than live retrieval, that's
                     expected, not an error.
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">

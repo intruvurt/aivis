@@ -3,7 +3,7 @@
  *
  * The truth engine for the public scan surface.
  *
- * All UI is derived from AppState , no scattered hooks, no parallel state.
+ * All UI is derived from AppState, no scattered hooks, no parallel state.
  * Components are dumb renderers; this machine owns every transition.
  */
 
@@ -73,7 +73,7 @@ export interface ScanResult {
   sonar_score?:    number;
   timeline?:       TimelineEvent[];
   causality_graph?: CausalityGraph;
-  /** Grounded layer , deterministic, target-specific narrative + findings + validation */
+  /** Grounded layer, deterministic, target-specific narrative + findings + validation */
   grounded_summary?:     string;
   grounded_findings?:    import('@shared/types').GroundedFinding[];
   grounding_validation?: import('@shared/types').GroundingValidation;

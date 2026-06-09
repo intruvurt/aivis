@@ -367,7 +367,7 @@ async function mcpAuth(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-// ── Public tool catalogue , NO auth required (discovery / agent bootstrap) ──────
+// ── Public tool catalogue, NO auth required (discovery / agent bootstrap) ──────
 router.get('/tools', (_req: Request, res: Response) => {
   res.json({
     server: 'AiVIS Cite Ledger MCP Server',
@@ -774,7 +774,7 @@ const TOOLS: MCPTool[] = [
         },
         url: {
           type: 'string',
-          description: 'Canonical brand URL , used for snapshot persistence and identity matching',
+          description: 'Canonical brand URL, used for snapshot persistence and identity matching',
         },
         queries: {
           type: 'array',
@@ -820,7 +820,7 @@ const executors: Record<string, ToolExecutor> = {
       pool.query(
         `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1`,
         [auditId, goal || null, JSON.stringify(platform_focus || [])],
-      ).catch(() => { /* columns may not exist yet , safe to ignore */ });
+      ).catch(() => { /* columns may not exist yet, safe to ignore */ });
     }
 
     // Fire off background processing (don't await - return immediately)
@@ -1306,7 +1306,7 @@ async function handleMcpCall(req: Request, res: Response) {
         }));
       }
     } catch (quotaErr) {
-      console.error('[mcp/quota] quota check failed , failing closed:', quotaErr);
+      console.error('[mcp/quota] quota check failed, failing closed:', quotaErr);
       await closeAgentRequest(agentLogId, {
         status: 'failed',
         errorCode: 'QUOTA_CHECK_FAILED',

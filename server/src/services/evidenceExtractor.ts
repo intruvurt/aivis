@@ -102,7 +102,7 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   const llmsPresent = d.llmsTxt?.present ?? false;
   items.push(ev('source', 'llms_txt', llmsPresent, llmsPresent ? 'present' : 'missing'));
 
-  // ai.txt , per-agent AI usage policy (training/inference/citation)
+  // ai.txt, per-agent AI usage policy (training/inference/citation)
   const aiTxt = d.aiTxt;
   items.push(ev('source', 'ai_txt', aiTxt?.parsed ?? aiTxt?.present ?? false,
     aiTxt?.present ? 'present' : 'missing',
@@ -110,7 +110,7 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     aiTxt?.parsed ? { aiTraining: aiTxt.parsed.aiTraining, citationRequired: aiTxt.parsed.citationRequired } : undefined
   ));
 
-  // content-signals.txt , Content Signals declaration (search/ai-input/ai-train)
+  // content-signals.txt, Content Signals declaration (search/ai-input/ai-train)
   const cs = d.contentSignals;
   items.push(ev('source', 'content_signals', cs?.signals ?? cs?.present ?? false,
     cs?.present ? 'present' : 'missing',

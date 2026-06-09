@@ -12,7 +12,7 @@ export const citationReadinessPages: EvidencePage[] = [
       "Citation readiness is the measurable gap between what your content says and what AI engines report about you. This guide explains the diagnostic framework.",
     gapStatement:
       "Most brands assume AI will cite them if their SEO is good. The evidence shows AI citation and search ranking are independent systems.",
-    hook: "Citation readiness is not an SEO score. It is a structural measurement , the degree to which your content can be parsed, attributed, and reproduced by AI answer engines without hallucination or omission. This guide explains the evidence-based diagnostic framework AiVIS Cite Ledger uses to close that gap.",
+    hook: "Citation readiness is not an SEO score. It is a structural measurement, the degree to which your content can be parsed, attributed, and reproduced by AI answer engines without hallucination or omission. This guide explains the evidence-based diagnostic framework AiVIS Cite Ledger uses to close that gap.",
     evidenceGaps: [
       {
         aiState: "AI answer includes brand name but attributes wrong product category",
@@ -52,7 +52,7 @@ export const citationReadinessPages: EvidencePage[] = [
         content: [
           "Search engines rank pages. AI answer engines cite entities. The distinction matters because your page may rank for a keyword while your entity remains miscategorised or invisible inside the AI model.",
           "SEO optimises for keyword frequency, backlink count, and click-through rate. Citation readiness optimises for entity definition, claim attribution, and structured data completeness.",
-          "Both matter , but the remediation paths are different. Citation readiness gaps require structural fixes (schema, llms.txt, entity disambiguation) rather than content volume increases.",
+          "Both matter, but the remediation paths are different. Citation readiness gaps require structural fixes (schema, llms.txt, entity disambiguation) rather than content volume increases.",
         ],
       },
     ],
@@ -75,7 +75,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         question: "Which AI engines does AiVIS Cite Ledger test for citation?",
         answer:
-          "AiVIS Cite Ledger tests citation presence across ChatGPT, Claude, Perplexity, and Gemini. Each engine has different retrieval behaviour , a presence gap on one may not appear on another.",
+          "AiVIS Cite Ledger tests citation presence across ChatGPT, Claude, Perplexity, and Gemini. Each engine has different retrieval behaviour, a presence gap on one may not appear on another.",
       },
     ],
     internalLinks: [
@@ -98,7 +98,7 @@ export const citationReadinessPages: EvidencePage[] = [
     metaDescription:
       "AI engines cite structured content. This guide shows exactly how to organise HTML, schema, and entity data so AI systems can extract and attribute your claims.",
     gapStatement:
-      "Unstructured prose produces untraceable citations. AI engines attribute structured claims , not paragraphs.",
+      "Unstructured prose produces untraceable citations. AI engines attribute structured claims, not paragraphs.",
     hook: "AI models prefer content that removes ambiguity from extraction. Every claim without a named entity, every fact without a date, and every capability without a defined scope is a citation leak. This guide closes those leaks systematically.",
     evidenceGaps: [
       {
@@ -142,7 +142,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         question: "Does content format affect AI citation?",
         answer:
-          "Yes. Structured formats , definition lists, comparison tables, FAQ blocks, numbered steps , are extracted more reliably by AI models than unstructured prose.",
+          "Yes. Structured formats, definition lists, comparison tables, FAQ blocks, numbered steps, are extracted more reliably by AI models than unstructured prose.",
       },
       {
         question: "Should I use JSON-LD or Microdata?",
@@ -174,7 +174,7 @@ export const citationReadinessPages: EvidencePage[] = [
     metaDescription:
       "Schema.org JSON-LD and semantic HTML serve different AI parsing layers. This guide explains what each layer does and which gaps each one closes.",
     gapStatement:
-      "Many sites have semantic HTML but no structured data , or structured data with no semantic reinforcement. Either gap costs citations.",
+      "Many sites have semantic HTML but no structured data, or structured data with no semantic reinforcement. Either gap costs citations.",
     hook: "Schema.org and semantic HTML are not substitutes. They operate at different parsing layers. Understanding which layer closes which gap is the difference between a 40 and an 80 citation readiness score.",
     evidenceGaps: [
       {
@@ -194,7 +194,7 @@ export const citationReadinessPages: EvidencePage[] = [
         content: [
           "Semantic HTML (article, section, h1–h6, figure, nav, aside) gives AI parsers a document outline. It signals what content is primary, what is navigational, and what is supplementary.",
           "A well-structured heading hierarchy lets AI models extract the topic hierarchy of your page without executing JavaScript. This matters for models with render-limited crawlers.",
-          "Semantic HTML is the foundation , but it cannot carry entity-level claims. It can say 'this is a heading', but not 'this heading belongs to entity X, published on date Y, by author Z'.",
+          "Semantic HTML is the foundation, but it cannot carry entity-level claims. It can say 'this is a heading', but not 'this heading belongs to entity X, published on date Y, by author Z'.",
         ],
       },
       {
@@ -223,7 +223,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         question: "Does schema.org affect SEO and AI citation differently?",
         answer:
-          "Yes. For SEO, rich snippet eligibility is the primary benefit. For AI citation, entity identity and claim attribution are the primary benefits. Both matter , address both layers.",
+          "Yes. For SEO, rich snippet eligibility is the primary benefit. For AI citation, entity identity and claim attribution are the primary benefits. Both matter, address both layers.",
       },
       {
         question: "What happens if my JSON-LD and HTML content conflict?",
@@ -250,7 +250,7 @@ export const citationReadinessPages: EvidencePage[] = [
     metaDescription:
       "FAQ blocks with FAQPage JSON-LD are the single highest-yield citation signal available. This guide shows exactly how to build one that AI engines extract reliably.",
     gapStatement:
-      "Most FAQ sections are designed for human readers. An AI-ready FAQ is designed for machine extraction , the structure and vocabulary must match AI query patterns.",
+      "Most FAQ sections are designed for human readers. An AI-ready FAQ is designed for machine extraction, the structure and vocabulary must match AI query patterns.",
     hook: "FAQPage schema is consistently one of the strongest citation signals in the AiVIS Cite Ledger scoring model. An FAQ block built for AI extraction can close a 15–25 point citation readiness gap in a single deployment. This is the anatomy of one that works.",
     evidenceGaps: [
       {
@@ -268,7 +268,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         heading: "Question Design for AI Extraction",
         content: [
-          "AI models generate answers by matching their internal query patterns to your FAQ question text. Questions must be phrased as a user would ask them to an AI assistant , not as keyword-optimised headers.",
+          "AI models generate answers by matching their internal query patterns to your FAQ question text. Questions must be phrased as a user would ask them to an AI assistant, not as keyword-optimised headers.",
           "Strong AI-ready question format: 'What is [concept] and how does it work?' or 'Why does [problem] happen and how do I fix it?'. Weak format: '[Keyword] guide' or '[Topic] explained'.",
           "Test your FAQ questions by typing them directly into ChatGPT, Claude, or Perplexity. If the AI answers confidently without citing you, your question wording matches AI query patterns but your content has low authority. If the AI hallucinates, you have a citation gap that FAQ schema can close.",
         ],
@@ -284,7 +284,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         heading: "FAQPage JSON-LD Implementation",
         content: [
-          "Every FAQ block must have a corresponding FAQPage JSON-LD block in the document head. The mainEntity array should mirror the visible questions exactly , no differences between what users see and what the schema declares.",
+          "Every FAQ block must have a corresponding FAQPage JSON-LD block in the document head. The mainEntity array should mirror the visible questions exactly, no differences between what users see and what the schema declares.",
           "Validate your FAQPage schema with Google's Rich Results Test. Invalid schema may be parsed but not trusted by AI systems that use Google's validation signals.",
           "Place the FAQPage schema last in your JSON-LD stack (after Organization and Article types). Some parsers process JSON-LD blocks sequentially; placing entity-identity schemas first improves attribution accuracy.",
         ],
@@ -321,12 +321,12 @@ export const citationReadinessPages: EvidencePage[] = [
     slug: "ai-hallucination-audit",
     cluster: "citation-readiness",
     pillar: "subtopic",
-    title: "Why AI Hallucinations Happen , and How to Audit Yours",
+    title: "Why AI Hallucinations Happen, and How to Audit Yours",
     metaTitle: "AI Hallucination Audit Guide | AiVIS Cite Ledger",
     metaDescription:
       "AI hallucinations about your brand are a citation readiness failure. This guide explains the structural causes and provides a five-step audit process.",
     gapStatement:
-      "An AI hallucination about your brand is not a model error , it is a structured data gap. The model filled ambiguity with inference. The fix is closing the ambiguity.",
+      "An AI hallucination about your brand is not a model error, it is a structured data gap. The model filled ambiguity with inference. The fix is closing the ambiguity.",
     hook: "When an AI system invents pricing, fabricates features, or misclassifies your product category, it is not making a random mistake. It is filling a structured data gap with statistical inference. Every hallucination is a traceable citation readiness failure with a specific structural fix.",
     evidenceGaps: [
       {
@@ -350,7 +350,7 @@ export const citationReadinessPages: EvidencePage[] = [
         heading: "The Three Root Causes of Brand Hallucinations",
         content: [
           "Entity ambiguity: your brand name is shared with another entity (different industry, geographic market, or historical company). Without explicit disambiguation via sameAs links, AI models conflate them.",
-          "Structured data gaps: you have accurate content, but it is in unstructured prose. AI models cannot reliably extract prose claims , they fill gaps with inference from similar entities in their training data.",
+          "Structured data gaps: you have accurate content, but it is in unstructured prose. AI models cannot reliably extract prose claims, they fill gaps with inference from similar entities in their training data.",
           "Stale data dominance: an older version of your content was more prominent during model training. The model's 'memory' of your brand predates your current product state.",
         ],
       },
@@ -360,14 +360,14 @@ export const citationReadinessPages: EvidencePage[] = [
           "Step 1: Query five AI systems directly. Ask: 'What does [brand] do?', 'What does [brand] cost?', 'Who uses [brand]?', 'What are [brand]'s main features?', 'How does [brand] compare to [competitor]?'",
           "Step 2: Document every deviation from ground truth. Categorise each as: Entity Confusion (wrong company), Feature Fabrication (invented capability), Pricing Drift (wrong pricing), or Temporal Drift (outdated fact).",
           "Step 3: Map each deviation to its structural cause. Entity Confusion → add sameAs. Feature Fabrication → add explicit Product schema. Pricing Drift → add Offer schema. Temporal Drift → add dateModified.",
-          "Step 4: Deploy structured fixes. Do not rewrite prose , AI models weight structured data more heavily than prose for fact extraction.",
+          "Step 4: Deploy structured fixes. Do not rewrite prose, AI models weight structured data more heavily than prose for fact extraction.",
           "Step 5: Re-test at 30 and 90 days. AI retrieval indexes update with variable latency. Some fixes appear within days; some require a full retrieval cycle.",
         ],
       },
       {
         heading: "Hallucination Prevention for New Brands",
         content: [
-          "For a new brand with no AI training data, hallucination risk is highest. The model has no internal anchor , it fills the gap from superficially similar entities.",
+          "For a new brand with no AI training data, hallucination risk is highest. The model has no internal anchor, it fills the gap from superficially similar entities.",
           "Prevention strategy: establish entity anchors before launching. Create Wikipedia drafts (must meet notability requirements), add Wikidata entries, get cited in credible industry publications.",
           "AiVIS Cite Ledger scans test your current AI presence and flag hallucination vectors before they become established. Running a scan during launch preparation is more effective than remediation after hallucinations propagate.",
         ],
@@ -387,7 +387,7 @@ export const citationReadinessPages: EvidencePage[] = [
       {
         question: "How do I know if an AI is hallucinating about my brand?",
         answer:
-          "Query at least three AI systems with identical questions about your brand. Compare answers against your own ground-truth documentation. Any deviation , fabricated feature, wrong price, wrong category , is a hallucination.",
+          "Query at least three AI systems with identical questions about your brand. Compare answers against your own ground-truth documentation. Any deviation, fabricated feature, wrong price, wrong category, is a hallucination.",
       },
     ],
     internalLinks: [

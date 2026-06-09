@@ -212,7 +212,7 @@ export function buildCitationPrompt(
     if (entityContext.domain) parts.push(`Official domain: ${entityContext.domain}`);
     if (entityContext.niche) parts.push(`Niche: ${entityContext.niche}`);
     if (entityContext.description) parts.push(`Description: ${entityContext.description}`);
-    entityBlock = `\n\nEntity context for citation detection (do NOT force-include this entity , only mention it if retrieval evidence supports it):\n${parts.join('\n')}`;
+    entityBlock = `\n\nEntity context for citation detection (do NOT force-include this entity, only mention it if retrieval evidence supports it):\n${parts.join('\n')}`;
   }
 
   return `You are simulating a production answer engine under retrieval constraints.${platformContext}
@@ -758,7 +758,7 @@ export async function testQueryCitations(
     } catch (error: unknown) {
       const rawMessage = toErrorMessage(error);
       console.error(`[CitationTester] Error testing ${platform}: ${rawMessage}`);
-      // Sanitize error message , strip potential API keys or internal paths
+      // Sanitize error message, strip potential API keys or internal paths
       const safeMessage = rawMessage.length > 120 ? rawMessage.slice(0, 120) + '...' : rawMessage;
       const sanitized = safeMessage.replace(/sk-[a-zA-Z0-9_-]{10,}/g, '[key]').replace(/[A-Za-z]:\\[^\s]+/g, '[path]');
       results.push({

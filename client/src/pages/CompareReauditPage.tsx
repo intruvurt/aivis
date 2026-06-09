@@ -71,7 +71,7 @@ export default function CompareReauditPage() {
           begins.
         </p>
         <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed">
-          This comparison explains what each platform measures , and where they operate on entirely
+          This comparison explains what each platform measures, and where they operate on entirely
           different levels. The brands that win treat AI visibility as infrastructure, not an
           afterthought.
         </p>

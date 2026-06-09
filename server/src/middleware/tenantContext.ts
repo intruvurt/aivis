@@ -5,8 +5,8 @@
  * MUST be placed AFTER authRequired in any middleware chain.
  *
  * Sets:
- *   req.tenantId   , isolation root (workspaceId ?? userId)
- *   req.runtimeCtx , full RuntimeContext for downstream services
+ *   req.tenantId  , isolation root (workspaceId ?? userId)
+ *   req.runtimeCtx, full RuntimeContext for downstream services
  *
  * Also bootstraps the tenant_usage_events table on first process call.
  */
@@ -28,7 +28,7 @@ function maybeBootstrap(): void {
 }
 
 /**
- * Synchronous middleware , does not require await.
+ * Synchronous middleware, does not require await.
  * RuntimeContext construction is pure computation (no I/O).
  */
 export function resolveTenantContext(

@@ -30,7 +30,7 @@ const DOMAIN_RATING_FAQ = [
   {
     question: 'Why is content nature (informational vs. commercial) important?',
     answer:
-      "AI models calibrate citation behavior by detected query intent. For informational queries ('what is X', 'how does X work'), models strongly prefer citing informational content , explainers, definitions, guides, case studies. For commercial queries ('best X for Y', 'X vs Y'), they mix commercial and informational sources. If your domain's content is classified predominantly commercial (heavy product pages, pricing, CTAs), you may be under-cited for informational queries even with high domain authority. Adding a substantive informational content layer improves cross-intent citation probability.",
+      "AI models calibrate citation behavior by detected query intent. For informational queries ('what is X', 'how does X work'), models strongly prefer citing informational content, explainers, definitions, guides, case studies. For commercial queries ('best X for Y', 'X vs Y'), they mix commercial and informational sources. If your domain's content is classified predominantly commercial (heavy product pages, pricing, CTAs), you may be under-cited for informational queries even with high domain authority. Adding a substantive informational content layer improves cross-intent citation probability.",
   },
   {
     question: 'What are the 18 platforms checked by the domain rating tool?',
@@ -40,7 +40,7 @@ const DOMAIN_RATING_FAQ = [
   {
     question: 'How do I improve a low BRA score?',
     answer:
-      'The highest-ROI actions for improving BRA are: (1) earning editorial mentions from topically relevant sites with authority scores above 30, (2) creating a Wikipedia or Wikidata entity record if your brand qualifies for notability criteria, (3) publishing original research, data, or statements that credible publications have a reason to cite, (4) registering and completing profiles on the 18 authority platforms the checker evaluates, and (5) generating sustained non-paid coverage in industry publications , three to five mentions per quarter consistently outperforms single viral mentions in long-term BRA improvement.',
+      'The highest-ROI actions for improving BRA are: (1) earning editorial mentions from topically relevant sites with authority scores above 30, (2) creating a Wikipedia or Wikidata entity record if your brand qualifies for notability criteria, (3) publishing original research, data, or statements that credible publications have a reason to cite, (4) registering and completing profiles on the 18 authority platforms the checker evaluates, and (5) generating sustained non-paid coverage in industry publications, three to five mentions per quarter consistently outperforms single viral mentions in long-term BRA improvement.',
   },
 ];
 
@@ -177,7 +177,7 @@ export default function DomainRatingPage() {
           'Check platform-by-platform presence across 18 sources',
           'Focus on platforms where your brand is missing or weak',
         ]}
-        benefit="Discover where your brand has the strongest third-party signals , the same signals AI models use to decide who to cite."
+        benefit="Discover where your brand has the strongest third-party signals, the same signals AI models use to decide who to cite."
         accentClass="text-cyan-400 border-cyan-500/30 bg-cyan-500/[0.06]"
         defaultCollapsed
       />
@@ -424,15 +424,15 @@ export default function DomainRatingPage() {
             platforms that AI language models use as entity disambiguation anchors: Reddit,
             LinkedIn, Medium, Substack, GitHub, Stack Overflow, Wikipedia, YouTube, G2, Trustpilot,
             Product Hunt, Crunchbase, TechCrunch, AngelList, Hacker News, Dev.to, Quora, and
-            Lobsters. Each platform represents a distinct type of social proof , community
+            Lobsters. Each platform represents a distinct type of social proof, community
             recognition, professional presence, peer review, media coverage, or developer
-            credibility , and AI models weight these signals collectively when deciding whether a
+            credibility, and AI models weight these signals collectively when deciding whether a
             named entity is concrete and citation-worthy.
           </p>
           <p className="text-sm text-white/75 leading-relaxed">
             The core principle is entity disambiguation: when a user asks an AI model "what is [your
             brand]?" or "who makes [your product]?", the model searches its knowledge graph for
-            corroborating signals. A brand detected on one platform is treated with low confidence ,
+            corroborating signals. A brand detected on one platform is treated with low confidence,
             it could be a name collision or low-authority mention. A brand with confirmed presence
             on five or more diverse platforms, including at least one professional profile
             (LinkedIn, Crunchbase) and one community signal (Reddit, Product Hunt, Hacker News), is
@@ -444,7 +444,7 @@ export default function DomainRatingPage() {
         <div className="grid md:grid-cols-2 gap-4">
           <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">
-              Failing Example , D grade (1–2 platforms)
+              Failing Example, D grade (1–2 platforms)
             </p>
             <p className="text-sm text-white/70 leading-relaxed">
               A SaaS product with only a homepage and a single Twitter mention. No LinkedIn company
@@ -454,14 +454,14 @@ export default function DomainRatingPage() {
               low-confidence answer with a disclaimer that the information could not be verified.
             </p>
             <ul className="text-xs text-rose-300/80 space-y-1 list-disc pl-4">
-              <li>1–2 platform signals , entity treated as unverified or low-confidence</li>
-              <li>No professional profiles , cannot confirm company existence</li>
-              <li>No community signals , no independent corroboration of product claims</li>
+              <li>1–2 platform signals, entity treated as unverified or low-confidence</li>
+              <li>No professional profiles, cannot confirm company existence</li>
+              <li>No community signals, no independent corroboration of product claims</li>
             </ul>
           </div>
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              Passing Example , A grade (8+ platforms)
+              Passing Example, A grade (8+ platforms)
             </p>
             <p className="text-sm text-white/70 leading-relaxed">
               A SaaS product with a LinkedIn company page, GitHub organisation, Product Hunt
@@ -471,9 +471,9 @@ export default function DomainRatingPage() {
               and cite the brand with high confidence in both informational and comparative answers.
             </p>
             <ul className="text-xs text-emerald-300/80 space-y-1 list-disc pl-4">
-              <li>8+ platforms , entity is unambiguously identified and high-confidence</li>
-              <li>Professional + community + media mix , broad signal diversity</li>
-              <li>Peer reviews (G2, Trustpilot) , social proof for product-specific citations</li>
+              <li>8+ platforms, entity is unambiguously identified and high-confidence</li>
+              <li>Professional + community + media mix, broad signal diversity</li>
+              <li>Peer reviews (G2, Trustpilot), social proof for product-specific citations</li>
             </ul>
           </div>
         </div>
@@ -482,7 +482,7 @@ export default function DomainRatingPage() {
           <h3 className="text-base font-semibold text-white">Understanding Your Authority Score</h3>
           <dl className="space-y-4 text-sm">
             <div>
-              <dt className="text-white/85 font-medium">Grade A (80–100) , Strong entity signal</dt>
+              <dt className="text-white/85 font-medium">Grade A (80–100), Strong entity signal</dt>
               <dd className="text-white/60 mt-1">
                 Your brand is present across multiple diverse platforms, including at least one
                 authoritative professional profile and one or more community or media mentions. AI
@@ -492,7 +492,7 @@ export default function DomainRatingPage() {
             </div>
             <div>
               <dt className="text-white/85 font-medium">
-                Grade B–C (50–79) , Moderate signal, room to grow
+                Grade B–C (50–79), Moderate signal, room to grow
               </dt>
               <dd className="text-white/60 mt-1">
                 Presence on several platforms but gaps in key categories (e.g., no review platform
@@ -502,7 +502,7 @@ export default function DomainRatingPage() {
             </div>
             <div>
               <dt className="text-white/85 font-medium">
-                Grade D–F (0–49) , Insufficient cross-platform coverage
+                Grade D–F (0–49), Insufficient cross-platform coverage
               </dt>
               <dd className="text-white/60 mt-1">
                 The brand is either very new, very niche, or has not been established on third-party

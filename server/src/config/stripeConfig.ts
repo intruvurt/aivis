@@ -45,7 +45,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // STARTER TIER , $15/month or $140/year
+  // STARTER TIER, $15/month or $140/year
   starter: {
     name: PRICING.starter.name,
     lookupKey: 'starter_monthly',
@@ -65,7 +65,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // ALIGNMENT TIER , $49/month or $348/year
+  // ALIGNMENT TIER, $49/month or $348/year
   alignment: {
     name: PRICING.alignment.name,
     lookupKey: 'alignment_monthly',
@@ -87,7 +87,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // SIGNAL TIER , $149/month or $1,348/year
+  // SIGNAL TIER, $149/month or $1,348/year
   signal: {
     name: PRICING.signal.name,
     lookupKey: 'signal_monthly',
@@ -112,7 +112,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // AGENCY TIER , $999/month or $10,198/year
+  // AGENCY TIER, $999/month or $10,198/year
   // NOTE: amountCents/yearlyAmountCents derive from PRICING, but the actual charge
   // uses the canonical billing plan price ID (STRIPE_PRICE_AGENCY_* or the
   // legacy STRIPE_AGENCY_*_PRICE_ID aliases). Update those Stripe price objects
@@ -141,7 +141,7 @@ export const STRIPE_PRICING = {
     },
   },
 
-  // SCOREFIX , $299 one-time add-on, 250 repair credits (not a subscription)
+  // SCOREFIX, $299 one-time add-on, 250 repair credits (not a subscription)
   scorefix: {
     name: PRICING.scorefix.name,
     lookupKey: 'scorefix_onetime',

@@ -92,7 +92,7 @@ Facts,Evidence Density,1 Verified Claim per 300 words.
 Structure,Chunking Score,No paragraph > 5 sentences; H-tags are Q-based.
 AEO,Snippet-Readiness,High-intent questions answered in < 50 words.
 SEO,Semantic Gap,"Zero ""H-tag skipping"" (e.g., H1 to H3)."
-Relevance,Entity Clarity,"Primary entity mentioned in H1, first paragraph, and Schema." ,```typescript
+Relevance,Entity Clarity,"Primary entity mentioned in H1, first paragraph, and Schema.",```typescript
 /\*\*
 
 - extractUniqueClaims.ts

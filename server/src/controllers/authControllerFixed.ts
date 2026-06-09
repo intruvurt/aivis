@@ -225,7 +225,7 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
-    // Captcha removed entirely , verified/unverified email + rate limiting provides sufficient bot protection for signup
+    // Captcha removed entirely, verified/unverified email + rate limiting provides sufficient bot protection for signup
 
     const referralCode = normalizeReferralCodeInput(String(rawReferralCode || ''));
 
@@ -428,7 +428,7 @@ export const login = async (req: Request, res: Response) => {
 
     const { email, password, captchaToken } = req.body;
 
-    // Captcha is soft-fail on login , password + lockout are the real security.
+    // Captcha is soft-fail on login, password + lockout are the real security.
     if (isRecaptchaEnforced() && captchaToken) {
       const captcha = await verifyRecaptchaToken(String(captchaToken), req.ip);
       if (!captcha.ok) {
@@ -651,7 +651,7 @@ export const resendVerification = async (req: Request, res: Response) => {
       });
     }
 
-    // Captcha is soft-fail on resend , prevents email harvesting via rate limiting, not captcha.
+    // Captcha is soft-fail on resend, prevents email harvesting via rate limiting, not captcha.
     if (isRecaptchaEnforced() && captchaToken) {
       const captcha = await verifyRecaptchaToken(String(captchaToken), req.ip);
       if (!captcha.ok) {

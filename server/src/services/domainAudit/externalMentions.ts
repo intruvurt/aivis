@@ -1,10 +1,10 @@
 /**
- * External Brand Mentions , best-effort cross-source presence signals.
+ * External Brand Mentions, best-effort cross-source presence signals.
  *
  * Queries public, keyless endpoints (Reddit, GitHub) with short timeouts to
  * gauge whether the brand is discussed/visible off-site, and emits a deterministic
  * directory checklist (Crunchbase, G2, Product Hunt, etc.) as remediation. This
- * is enrichment only , it never blocks or fails the deterministic audit.
+ * is enrichment only, it never blocks or fails the deterministic audit.
  */
 
 export interface ExternalMentions {
@@ -67,7 +67,7 @@ export async function gatherExternalMentions(brandName: string | null, host: str
     { platform: 'GitHub', ...github },
   ];
 
-  // Deterministic directory checklist , the high-leverage profiles for entity
+  // Deterministic directory checklist, the high-leverage profiles for entity
   // resolution that AI systems and the Knowledge Graph consistently reference.
   const recommendations = [
     'Create/claim a Wikidata item and link it via Organization sameAs (highest entity-resolution leverage).',

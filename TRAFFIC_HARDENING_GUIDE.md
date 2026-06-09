@@ -43,16 +43,16 @@ curl -H "X-Admin-Key: $ADMIN_KEY" \
 
 ### Already Applied:
 
-- **`/api/queue/audit`** (your analyze endpoint) , **tiered rate limiting**
+- **`/api/queue/audit`** (your analyze endpoint), **tiered rate limiting**
   - Observer (free): 5 req/min
   - Starter: 10 req/min
   - Alignment: 15 req/min
   - Signal: 30 req/min
   - SignalFix: 50 req/min
 
-- **`/api/health`** , **60 req/min** (IP-based)
+- **`/api/health`**, **60 req/min** (IP-based)
 
-- **`/api/ready`** , **60 req/min** (IP-based)
+- **`/api/ready`**, **60 req/min** (IP-based)
 
 **Rate limit responses:**
 
@@ -304,10 +304,10 @@ npm run update-rate-limits -- --restore
 
 For production, pipe logs to:
 
-- **Datadog** , real-time dashboards
-- **New Relic** , performance monitoring
-- **Sentry** , error tracking (already configured)
-- **CloudWatch** , if using AWS
+- **Datadog**, real-time dashboards
+- **New Relic**, performance monitoring
+- **Sentry**, error tracking (already configured)
+- **CloudWatch**, if using AWS
 
 ---
 
@@ -346,7 +346,7 @@ Expected result: **70% reduction in traffic** (down to ~4K requests from 13K).
 
 Check:
 
-1. [CLOUDFLARE_BOT_PROTECTION.md](CLOUDFLARE_BOT_PROTECTION.md) , Cloudflare setup
-2. `/api/admin/logs/stats` , current traffic patterns
-3. [server/src/middleware/requestLogger.ts](server/src/middleware/requestLogger.ts) , how logging works
-4. [server/src/middleware/tieredRateLimiter.ts](server/src/middleware/tieredRateLimiter.ts) , rate limit tuning
+1. [CLOUDFLARE_BOT_PROTECTION.md](CLOUDFLARE_BOT_PROTECTION.md), Cloudflare setup
+2. `/api/admin/logs/stats`, current traffic patterns
+3. [server/src/middleware/requestLogger.ts](server/src/middleware/requestLogger.ts), how logging works
+4. [server/src/middleware/tieredRateLimiter.ts](server/src/middleware/tieredRateLimiter.ts), rate limit tuning

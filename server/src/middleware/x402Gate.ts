@@ -1,9 +1,9 @@
 /**
- * x402 Payment Gate , agent-native HTTP micropayments (x402 protocol).
+ * x402 Payment Gate, agent-native HTTP micropayments (x402 protocol).
  *
  * Returns a spec-compliant HTTP 402 with `accepts` payment requirements so AI
  * agents can discover how to pay (scheme, network, asset, amount, payTo). Gated
- * entirely by env , a ZERO-RISK no-op until explicitly enabled:
+ * entirely by env, a ZERO-RISK no-op until explicitly enabled:
  *
  *   X402_ENABLED=true                 # master switch (default: OFF)
  *   X402_WALLET_ADDRESS=<payTo>       # receiving wallet (default: configured Solana wallet)
@@ -12,7 +12,7 @@
  *   X402_SCHEME=exact                 # payment scheme (default: exact)
  *   X402_FACILITATOR_URL=<url>        # facilitator that verifies/settles payments
  *
- * IMPORTANT , verification status: this gate ADVERTISES payment requirements
+ * IMPORTANT, verification status: this gate ADVERTISES payment requirements
  * (the discoverable half of x402). Cryptographic verification + settlement of a
  * submitted X-PAYMENT proof requires a working facilitator and has NOT been
  * end-to-end tested. Until that is wired and tested, keep X402_ENABLED off on
@@ -96,7 +96,7 @@ export function x402Gate(actionKey: keyof typeof AGENT_ACTION_PRICING): RequestH
   };
 }
 
-/** Discovery helper , the x402-payable actions + price, for advertisement. */
+/** Discovery helper, the x402-payable actions + price, for advertisement. */
 export function x402PayableActions() {
   return Object.entries(AGENT_ACTION_PRICING)
     .filter(([, a]) => a.x402_payable)

@@ -1,5 +1,5 @@
 /**
- * CausalityGraph.tsx , brain structure view
+ * CausalityGraph.tsx, brain structure view
  *
  * Canvas-rendered directed graph. Nodes = events. Edges = derivation.
  * Color = confidence tier. Nodes pulse based on recency.

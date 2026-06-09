@@ -245,7 +245,7 @@ function isSchemaError(msg: string): boolean {
   return /does not exist|undefined column|relation .* does not exist/i.test(msg);
 }
 
-// PgBouncer / pg-pool transient network drops , the pool creates a fresh
+// PgBouncer / pg-pool transient network drops, the pool creates a fresh
 // connection automatically on the next tick; these should not count toward
 // the schema-error backoff counter and are not actionable in logs.
 function isConnectionError(msg: string): boolean {
@@ -262,7 +262,7 @@ export async function processNextTask(): Promise<boolean> {
 
     // Claim the oldest pending task atomically.
     // Use .catch() so a PgBouncer idle-connection drop returns null instead of
-    // propagating , the pool creates a fresh connection on the next poll tick.
+    // propagating, the pool creates a fresh connection on the next poll tick.
     const res = await pool.query(
       `UPDATE agent_tasks
        SET status = 'running', started_at = NOW()

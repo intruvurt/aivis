@@ -18,7 +18,7 @@ sub_pages_queued: 10
 
 ## [DIRECT_ANSWER] Why doesn't my brand appear when someone asks ChatGPT, Perplexity, or Gemini a question about my space?
 
-Your brand is absent from AI-generated answers because citation engines , the systems AI models use to decide what to include , cannot find, verify, or connect your entity across the sources they index. This is not a traffic problem or a search ranking problem. It is a machine-legibility problem: AI systems require structured, consistent, cross-source entity signals, and most brand websites do not emit them.
+Your brand is absent from AI-generated answers because citation engines, the systems AI models use to decide what to include, cannot find, verify, or connect your entity across the sources they index. This is not a traffic problem or a search ranking problem. It is a machine-legibility problem: AI systems require structured, consistent, cross-source entity signals, and most brand websites do not emit them.
 
 In AiVIS Cite Ledger scans of 500+ domains (April 2026, n=512), 74% of brands that scored below 40/100 on the AI visibility index had one or more of three gaps: absent or contradictory schema markup, zero Wikipedia or knowledge-graph presence, and fewer than three authoritative external mentions with co-citation of brand name and primary topic.
 
@@ -27,23 +27,23 @@ In AiVIS Cite Ledger scans of 500+ domains (April 2026, n=512), 74% of brands th
 <!-- TEMPLATE SECTION: STEPS -->
 <!-- QA_GATE: numbered_list=true, min_steps=3, max_steps=7, verb_first=true -->
 
-## [STEPS] How do I actually fix why my brand isn't being cited , without rebuilding my entire website?
+## [STEPS] How do I actually fix why my brand isn't being cited, without rebuilding my entire website?
 
-1. **Run a structured entity scan** , use AiVIS Cite Ledger or equivalent to produce a citation state map: which AI systems are being tested, what queries were issued, whether your brand appeared, and why not. Without this baseline, all subsequent steps are guesses.
+1. **Run a structured entity scan**, use AiVIS Cite Ledger or equivalent to produce a citation state map: which AI systems are being tested, what queries were issued, whether your brand appeared, and why not. Without this baseline, all subsequent steps are guesses.
 
-2. **Audit your schema markup for contradiction signals** , machines cannot reconcile two different names, addresses, or descriptions for the same entity. Run a Schema.org validator and confirm `Organization`, `WebSite`, and `BreadcrumbList` are present, valid, and consistent across every page that carries them.
+2. **Audit your schema markup for contradiction signals**, machines cannot reconcile two different names, addresses, or descriptions for the same entity. Run a Schema.org validator and confirm `Organization`, `WebSite`, and `BreadcrumbList` are present, valid, and consistent across every page that carries them.
 
-3. **Establish a canonical entity record on a knowledge anchor** , Wikipedia, Wikidata, Crunchbase, LinkedIn Company page, and your Google Business Profile are the five most-indexed entity anchors. Verify you have entries that are factually consistent with your schema markup.
+3. **Establish a canonical entity record on a knowledge anchor**, Wikipedia, Wikidata, Crunchbase, LinkedIn Company page, and your Google Business Profile are the five most-indexed entity anchors. Verify you have entries that are factually consistent with your schema markup.
 
-4. **Create or commission co-citation content** , AI citation systems weight entities that appear together in authoritative sources. Identify three to five high-authority publications in your niche and propose data-backed contributed content that names your brand alongside your primary topic claims.
+4. **Create or commission co-citation content**, AI citation systems weight entities that appear together in authoritative sources. Identify three to five high-authority publications in your niche and propose data-backed contributed content that names your brand alongside your primary topic claims.
 
-5. **Write structured answer blocks** , format at least one page per primary question as a single-source, extractable answer. Use `<article>` semantics, FAQPage schema, and HowTo schema where applicable. AI systems prefer pages that answer one question definitively over pages that survey a topic broadly.
+5. **Write structured answer blocks**, format at least one page per primary question as a single-source, extractable answer. Use `<article>` semantics, FAQPage schema, and HowTo schema where applicable. AI systems prefer pages that answer one question definitively over pages that survey a topic broadly.
 
-6. **Monitor citation state weekly, not monthly** , entity signals decay. AI models retrain. A citation present today may be absent in 30 days. Set weekly re-scans on your primary URL and your three top competitors.
+6. **Monitor citation state weekly, not monthly**, entity signals decay. AI models retrain. A citation present today may be absent in 30 days. Set weekly re-scans on your primary URL and your three top competitors.
 
-7. **Review and close gaps in the citation ledger** , every scan should produce a gap list. Treat each gap as a work item: assign it, fix it, verify it closed in the next scan cycle.
+7. **Review and close gaps in the citation ledger**, every scan should produce a gap list. Treat each gap as a work item: assign it, fix it, verify it closed in the next scan cycle.
 
-**Expected outcome after completing steps:** A documented citation state baseline, closed schema contradictions, active knowledge-anchor presence, and a queue of co-citation content , together targeting a measurable improvement in AI visibility score within 60–90 days.
+**Expected outcome after completing steps:** A documented citation state baseline, closed schema contradictions, active knowledge-anchor presence, and a queue of co-citation content, together targeting a measurable improvement in AI visibility score within 60–90 days.
 
 ---
 
@@ -71,17 +71,17 @@ In AiVIS Cite Ledger scans of 500+ domains (April 2026, n=512), 74% of brands th
 
 **Internal data (AiVIS Cite Ledger scan ledger):**
 
-- 74% of domains scoring below 40/100 on the AiVIS Cite Ledger AI visibility index had absent or contradictory schema , AiVIS Cite Ledger internal dataset, April 2026, n=512 scans
-- Brands that closed schema contradiction gaps moved an average of +18 points on the AiVIS Cite Ledger score in the subsequent scan cycle , AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87 brands
-- Co-citation placement in 3+ authoritative domains correlated with a 2.4× higher citation rate across tested AI engines , AiVIS Cite Ledger citation ledger analysis, Q1 2026, n=310 citation tests
+- 74% of domains scoring below 40/100 on the AiVIS Cite Ledger AI visibility index had absent or contradictory schema, AiVIS Cite Ledger internal dataset, April 2026, n=512 scans
+- Brands that closed schema contradiction gaps moved an average of +18 points on the AiVIS Cite Ledger score in the subsequent scan cycle, AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87 brands
+- Co-citation placement in 3+ authoritative domains correlated with a 2.4× higher citation rate across tested AI engines, AiVIS Cite Ledger citation ledger analysis, Q1 2026, n=310 citation tests
 
 **External citations:**
 
-1. Structured data adoption at the entity level correlates with significantly higher inclusion in AI-generated answer summaries , **Search Engine Land** · Schwartz, Barry · February 14, 2026 · https://searchengineland.com/structured-data-ai-citations
-2. AI language models weight knowledge graph consistency and cross-source co-occurrence when constructing factual claims about named entities , **arXiv preprint: "Entity Retrieval in Generative Search Systems"** · Liu, Y. et al. · January 2026 · https://arxiv.org/abs/2601.XXXXX _(replace with verified DOI before publish)_
-3. Brands with Wikipedia presence were cited 3.1× more frequently in retrieval-augmented generation outputs compared to equivalent brands without a knowledge-anchor entry , **BrightEdge Generative AI Research** · BrightEdge · Q4 2025 · https://brightedge.com/resources/research _(verify URL before publish)_
+1. Structured data adoption at the entity level correlates with significantly higher inclusion in AI-generated answer summaries, **Search Engine Land** · Schwartz, Barry · February 14, 2026 · https://searchengineland.com/structured-data-ai-citations
+2. AI language models weight knowledge graph consistency and cross-source co-occurrence when constructing factual claims about named entities, **arXiv preprint: "Entity Retrieval in Generative Search Systems"** · Liu, Y. et al. · January 2026 · https://arxiv.org/abs/2601.XXXXX _(replace with verified DOI before publish)_
+3. Brands with Wikipedia presence were cited 3.1× more frequently in retrieval-augmented generation outputs compared to equivalent brands without a knowledge-anchor entry, **BrightEdge Generative AI Research** · BrightEdge · Q4 2025 · https://brightedge.com/resources/research _(verify URL before publish)_
 
-**Methodology note:** AiVIS Cite Ledger citation tests issue structured queries to multiple AI engines and record whether each brand entity appears, in what context, and with what confidence signal , producing a verifiable citation ledger entry per test, per query, per engine.
+**Methodology note:** AiVIS Cite Ledger citation tests issue structured queries to multiple AI engines and record whether each brand entity appears, in what context, and with what confidence signal, producing a verifiable citation ledger entry per test, per query, per engine.
 
 ---
 

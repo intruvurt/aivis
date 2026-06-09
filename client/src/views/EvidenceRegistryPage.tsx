@@ -566,8 +566,8 @@ export default function EvidenceRegistryPage() {
                   {[
                     'Generic checklists applied to every page',
                     'Assumptions based on page type',
-                    'No proof layer , scores appear from nowhere',
-                    "No traceability , you can't verify the logic",
+                    'No proof layer, scores appear from nowhere',
+                    "No traceability, you can't verify the logic",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
@@ -582,10 +582,10 @@ export default function EvidenceRegistryPage() {
                 </p>
                 <ul className="space-y-2 text-sm text-slate-300">
                   {[
-                    'Evidence-based only , real page data',
+                    'Evidence-based only, real page data',
                     'Page-specific analysis per URL',
                     'Every score is auditable via BRAG ID',
-                    'No hidden logic , trace any finding',
+                    'No hidden logic, trace any finding',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 ui-accent-text-faint0" />
@@ -812,12 +812,12 @@ export default function EvidenceRegistryPage() {
                 {
                   icon: <Zap className="h-5 w-5 text-rose-400" />,
                   heading: "AI doesn't rank",
-                  body: "AI answer engines don't use PageRank. They use trust signals , and missing signals mean you simply don't exist in the answer.",
+                  body: "AI answer engines don't use PageRank. They use trust signals, and missing signals mean you simply don't exist in the answer.",
                 },
                 {
                   icon: <AlertTriangle className="h-5 w-5 ui-accent-text-strong" />,
                   heading: 'Weak evidence = displacement',
-                  body: "If your evidence signals are weaker than a competitor's, AI models cite them instead. No ranking involved , pure trust weighting.",
+                  body: "If your evidence signals are weaker than a competitor's, AI models cite them instead. No ranking involved, pure trust weighting.",
                 },
                 {
                   icon: <ShieldCheck className="h-5 w-5 ui-accent-text-strong" />,
@@ -839,7 +839,7 @@ export default function EvidenceRegistryPage() {
               <Target className="h-5 w-5 shrink-0 text-orange-400" />
               <p className="text-sm text-slate-300">
                 Mandatory SEO acts as a floor for visibility. Missing structural factors reduce
-                reachable citation ceiling , even if content quality is strong.
+                reachable citation ceiling, even if content quality is strong.
               </p>
             </div>
           </section>
@@ -893,8 +893,8 @@ export default function EvidenceRegistryPage() {
               </span>
             </h2>
             <p className="mx-auto mb-6 max-w-md text-sm text-slate-400">
-              CITE LEDGER is not a score generator. It's a system of record , like Stripe logs or a
-              blockchain explorer , but for AI citation trust.
+              CITE LEDGER is not a score generator. It's a system of record, like Stripe logs or a
+              blockchain explorer, but for AI citation trust.
             </p>
             <a
               href="/app/scan"

@@ -97,11 +97,11 @@ export const ANALYTICS_SCHEMA = {
 /**
  * Minimal PostHog API key scopes required
  * 
- * ✓ Query (required) , read events, funnels, trends
- * ✓ Event definition (required) , understand schema
- * ✓ Feature flag (optional) , if using feature flags
- * ✓ Person (optional) , if analyzing user cohorts
- * ✓ Cohort (optional) , if building cohorts
+ * ✓ Query (required), read events, funnels, trends
+ * ✓ Event definition (required), understand schema
+ * ✓ Feature flag (optional), if using feature flags
+ * ✓ Person (optional), if analyzing user cohorts
+ * ✓ Cohort (optional), if building cohorts
  * 
  * ✗ Do NOT enable: Organization, Project, Integration, Plugin, Webhook, Warehouse, Access control
  */

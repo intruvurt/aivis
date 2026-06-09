@@ -345,7 +345,7 @@ export default function ProfilePage() {
             </div>
             {tierKey === 'scorefix' || tierKey === 'agency' ? (
               <p className={`mt-4 text-xs font-medium ${tc.text} opacity-70`}>
-                Max tier , full pipeline active
+                Max tier, full pipeline active
               </p>
             ) : tierKey === 'signal' ? (
               <Link

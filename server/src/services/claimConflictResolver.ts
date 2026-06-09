@@ -23,7 +23,7 @@
  * Integration:
  *   Call resolveClaims(claims) with any Claim[] assembled from citation
  *   results, SERP signals, scrape evidence, or AI model outputs.
- *   Returns ClaimResolutionResult , safe to include in AnalysisResponse.
+ *   Returns ClaimResolutionResult, safe to include in AnalysisResponse.
  */
 
 import { randomUUID } from 'crypto';
@@ -145,7 +145,7 @@ export function normalizeValue(
     const roman = parseRomanYear(str);
     if (roman !== null) return roman;
 
-    // Predicates that expect a year , coerce numeric strings
+    // Predicates that expect a year, coerce numeric strings
     if (predicate.toLowerCase().includes('year') || predicate === 'foundedYear') {
         const n = parseInt(str, 10);
         if (!isNaN(n) && n > 1800 && n < 2200) return n;
@@ -197,7 +197,7 @@ export function normalizeClaim(claim: Claim): Claim {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
- * 2. CLUSTERING , group by (subject, predicate)
+ * 2. CLUSTERING, group by (subject, predicate)
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /**
@@ -261,7 +261,7 @@ export function baseScore(claim: Claim): number {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
- * 4. CONFLICT DETECTION , strict, not fuzzy
+ * 4. CONFLICT DETECTION, strict, not fuzzy
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /**
@@ -330,7 +330,7 @@ export function buildConflictGraph(cluster: ClaimCluster): ClaimConflictGraph {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
- * 6. SUPPORT AGGREGATION , sum scores per candidate value
+ * 6. SUPPORT AGGREGATION, sum scores per candidate value
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /** Aggregate support per unique value in a cluster. Returns Map<value, score>. */
@@ -353,7 +353,7 @@ export function aggregateSupport(cluster: ClaimCluster): Map<string, number> {
  * Apply opposition penalty to each candidate value.
  * The penalty is proportional to the aggregated weight of all claims
  * that assert a DIFFERENT value (i.e. oppose this candidate).
- * Penalty factor: 0.30 , heavy opposition weakens but does not eliminate.
+ * Penalty factor: 0.30, heavy opposition weakens but does not eliminate.
  */
 export function applyConflictPenalty(
     cluster: ClaimCluster,
@@ -373,7 +373,7 @@ export function applyConflictPenalty(
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
- * 8. SOFTMAX NORMALIZATION , prevents zero collapse
+ * 8. SOFTMAX NORMALIZATION, prevents zero collapse
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /**
@@ -505,7 +505,7 @@ export function finalScore(resolutions: ClaimResolution[]): number {
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /**
- * Main entry point , resolve a flat Claim[] into a ClaimResolutionResult.
+ * Main entry point, resolve a flat Claim[] into a ClaimResolutionResult.
  *
  * The pipeline is fully synchronous (no I/O). Feed it any number of claims
  * extracted from citation results, SERP signals, or scrape evidence.
@@ -543,13 +543,13 @@ export function resolveClaims(claims: Claim[]): ClaimResolutionResult {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
- * ADAPTER FUNCTIONS , convert existing pipeline types into Claim[]
+ * ADAPTER FUNCTIONS, convert existing pipeline types into Claim[]
  * ══════════════════════════════════════════════════════════════════════════ */
 
 /**
  * Build claims from AICitationResult[] (citationTester output).
  * Each result contributes a "mentioned" boolean claim and, when cited,
- * a position claim , both anchored to the entity under test.
+ * a position claim, both anchored to the entity under test.
  *
  * @param results - Array of citation test results from citationTester
  * @param entityName - The canonical entity name under test

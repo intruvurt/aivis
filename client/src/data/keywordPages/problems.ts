@@ -10,7 +10,7 @@ export const problemPages: KeywordPage[] = [
       "Find out why ChatGPT, Perplexity, and Claude can't find or cite your website. Diagnose the most common AI visibility failures.",
     primaryKeyword: "why ai can't read my website",
     secondaryKeyword: "ai visibility problems",
-    hook: "Your website looks great in a browser , but AI models see something completely different. Here are the most common reasons your site is invisible to AI answer engines.",
+    hook: "Your website looks great in a browser, but AI models see something completely different. Here are the most common reasons your site is invisible to AI answer engines.",
     sections: [
       {
         heading: "Client-Side Rendering",
@@ -69,12 +69,12 @@ export const problemPages: KeywordPage[] = [
       "No JSON-LD or schema markup? AI models can't properly cite or attribute your content. Learn what structured data AI needs and how to add it.",
     primaryKeyword: "missing structured data ai",
     secondaryKeyword: "no schema markup ai visibility",
-    hook: "Your content might be crawler-accessible , but without structured data, AI models have no reliable way to attribute, verify, or cite it. Structured data is the citation bridge.",
+    hook: "Your content might be crawler-accessible, but without structured data, AI models have no reliable way to attribute, verify, or cite it. Structured data is the citation bridge.",
     sections: [
       {
         heading: "What AI Models Need from Structured Data",
         content: [
-          "JSON-LD schema tells AI models what your content is (Article, FAQ, Product), who wrote it (author), and when it was published. Without this, models guess , and often guess wrong.",
+          "JSON-LD schema tells AI models what your content is (Article, FAQ, Product), who wrote it (author), and when it was published. Without this, models guess, and often guess wrong.",
           "Open Graph tags provide pre-formatted summaries that AI models use for quick content classification and display formatting.",
         ],
       },
@@ -89,7 +89,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Adding Structured Data to Your Site",
         content: [
-          "Add JSON-LD in a <script type='application/ld+json'> tag in your page's <head>. Don't use Microdata or RDFa , JSON-LD is the format AI models prefer.",
+          "Add JSON-LD in a <script type='application/ld+json'> tag in your page's <head>. Don't use Microdata or RDFa, JSON-LD is the format AI models prefer.",
           "Test your schema output with Google's Rich Results Test and validate with an AiVIS Cite Ledger audit to ensure AI crawlers receive the markup correctly.",
         ],
       },
@@ -134,7 +134,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "How AI Crawlers Process Pages",
         content: [
-          "AI crawlers (GPTBot, ClaudeBot, PerplexityBot) operate like wget or curl , they download the HTML response and parse it. No browser engine, no JavaScript execution.",
+          "AI crawlers (GPTBot, ClaudeBot, PerplexityBot) operate like wget or curl, they download the HTML response and parse it. No browser engine, no JavaScript execution.",
           "This means dynamic content loaded via API calls, client-side routing, and JavaScript-rendered components simply don't exist from the crawler's perspective.",
         ],
       },
@@ -165,12 +165,12 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Can I check if my JavaScript content is visible to AI?",
         answer:
-          "Yes , run an AiVIS Cite Ledger audit. It crawls your page without JavaScript execution and shows exactly what AI models see.",
+          "Yes, run an AiVIS Cite Ledger audit. It crawls your page without JavaScript execution and shows exactly what AI models see.",
       },
       {
         question: "Is server-side rendering required for AI visibility?",
         answer:
-          "Not strictly , SSG (static site generation) works too. The key requirement is that the HTML response contains your content without JavaScript execution.",
+          "Not strictly, SSG (static site generation) works too. The key requirement is that the HTML response contains your content without JavaScript execution.",
       },
     ],
     internalLinks: [
@@ -186,7 +186,7 @@ export const problemPages: KeywordPage[] = [
     slug: "no-schema-markup",
     cluster: "problems",
     title: "What Happens When My Site Has No Schema Markup?",
-    metaTitle: "No Schema Markup Detected , How to Fix AI Visibility",
+    metaTitle: "No Schema Markup Detected, How to Fix AI Visibility",
     metaDescription:
       "Your site has zero schema markup. AI models can parse your text but can't verify, attribute, or cite it reliably without structured data.",
     primaryKeyword: "no schema markup",
@@ -197,7 +197,7 @@ export const problemPages: KeywordPage[] = [
         heading: "What Zero Schema Means for AI",
         content: [
           "Without schema markup, AI models treat your content as undifferentiated text. They can't distinguish your article from a comment section, your product from a sidebar widget.",
-          "Citation engines like Perplexity and ChatGPT with browsing prefer sources with machine-verifiable structure , schema lets them confirm what they're citing.",
+          "Citation engines like Perplexity and ChatGPT with browsing prefer sources with machine-verifiable structure, schema lets them confirm what they're citing.",
         ],
       },
       {
@@ -212,7 +212,7 @@ export const problemPages: KeywordPage[] = [
         heading: "Quick Implementation Guide",
         content: [
           "Start with a single JSON-LD block in your homepage's <head> containing Organization schema. This immediately establishes your entity identity.",
-          "Add Article schema to your blog post template , most CMS platforms and frameworks support this through plugins, modules, or custom components.",
+          "Add Article schema to your blog post template, most CMS platforms and frameworks support this through plugins, modules, or custom components.",
           "Add FAQ schema to any page with a Q&A section. This is one of the highest-impact signals for AI answer placement.",
         ],
       },
@@ -274,7 +274,7 @@ export const problemPages: KeywordPage[] = [
         content: [
           "Audit your HTML source (not DOM) for duplicate OG meta tags. Remove competing plugins or disable OG output from all but your primary SEO tool.",
           "Set og:type to 'article' for blog posts and content pages. Use 'website' only for your homepage and app pages.",
-          "Validate OG tags with an AiVIS Cite Ledger audit , it checks for duplicates, empties, and missing required fields.",
+          "Validate OG tags with an AiVIS Cite Ledger audit, it checks for duplicates, empties, and missing required fields.",
         ],
       },
     ],
@@ -313,20 +313,20 @@ export const problemPages: KeywordPage[] = [
       "Pages without meta descriptions force AI models to auto-generate summaries, often inaccurately. Fix missing descriptions to control your AI narrative.",
     primaryKeyword: "missing meta descriptions",
     secondaryKeyword: "meta description ai visibility",
-    hook: "When you don't write a meta description, AI models write one for you , and they often get it wrong. Missing descriptions surrender control of how AI summarizes your content.",
+    hook: "When you don't write a meta description, AI models write one for you, and they often get it wrong. Missing descriptions surrender control of how AI summarizes your content.",
     sections: [
       {
         heading: "Why Meta Descriptions Matter for AI",
         content: [
           "AI models use meta descriptions as pre-authored content summaries. When present, they anchor the model's understanding of what the page is about.",
-          "Without a description, models extract random sentences from your page body , frequently pulling irrelevant sidebar text, footer links, or navigation labels.",
+          "Without a description, models extract random sentences from your page body, frequently pulling irrelevant sidebar text, footer links, or navigation labels.",
         ],
       },
       {
         heading: "The Scale of Missing Descriptions",
         content: [
           "Most AI visibility audits reveal that 30-60% of pages lack custom meta descriptions. CMS auto-generated descriptions are often truncated or generic.",
-          "Blog posts are the worst offenders , many CMS platforms default to truncating the first paragraph, which is rarely an accurate page summary.",
+          "Blog posts are the worst offenders, many CMS platforms default to truncating the first paragraph, which is rarely an accurate page summary.",
         ],
       },
       {
@@ -342,12 +342,12 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Are meta descriptions still important for AI?",
         answer:
-          "Yes , more than ever. AI models use descriptions as quick content summaries for classification and citation generation. Missing descriptions lead to inaccurate AI summaries.",
+          "Yes, more than ever. AI models use descriptions as quick content summaries for classification and citation generation. Missing descriptions lead to inaccurate AI summaries.",
       },
       {
         question: "How long should my meta description be?",
         answer:
-          "150-160 characters for traditional SEO. For AI, clarity matters more than length , ensure your description accurately captures the page's primary topic.",
+          "150-160 characters for traditional SEO. For AI, clarity matters more than length, ensure your description accurately captures the page's primary topic.",
       },
       {
         question: "Do auto-generated descriptions work?",
@@ -379,7 +379,7 @@ export const problemPages: KeywordPage[] = [
         heading: "What AI Considers Thin Content",
         content: [
           "Pages under 300 words with minimal structure signal low authority. AI models associate thin content with placeholder pages, stubs, or auto-generated filler.",
-          "Even longer pages can be 'thin' if they lack substance , pages padded with repetitive keywords, boilerplate, or navigation text without real information.",
+          "Even longer pages can be 'thin' if they lack substance, pages padded with repetitive keywords, boilerplate, or navigation text without real information.",
         ],
       },
       {
@@ -392,7 +392,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Fixing Thin Content",
         content: [
-          "Identify thin pages with an AiVIS Cite Ledger audit , it flags pages that fall below AI visibility thresholds for content depth.",
+          "Identify thin pages with an AiVIS Cite Ledger audit, it flags pages that fall below AI visibility thresholds for content depth.",
           "Expand pages to 800+ words with structured headings, specific details, and FAQ sections. Quality matters more than word count.",
           "Consolidate thin pages that cover similar topics into comprehensive resources, then redirect the old URLs.",
         ],
@@ -407,12 +407,12 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Can short pages ever rank in AI answers?",
         answer:
-          "Rarely , and only if they contain highly specific, verifiable data (like a pricing table or factual reference). Most AI citations require substantial supporting content.",
+          "Rarely, and only if they contain highly specific, verifiable data (like a pricing table or factual reference). Most AI citations require substantial supporting content.",
       },
       {
         question: "Should I delete thin pages?",
         answer:
-          "If they serve no purpose, consolidate them into richer pages and redirect. Don't bulk-delete , 404 errors can cause other AI visibility problems.",
+          "If they serve no purpose, consolidate them into richer pages and redirect. Don't bulk-delete, 404 errors can cause other AI visibility problems.",
       },
     ],
     internalLinks: [
@@ -439,7 +439,7 @@ export const problemPages: KeywordPage[] = [
         heading: "How Duplicate Content Affects AI",
         content: [
           "AI models encounter duplicates when the same content appears at multiple URLs (www vs non-www, HTTP vs HTTPS, paginated versions, print-friendly URLs).",
-          "When models can't determine the canonical version, they may lower confidence in all versions , reducing your citation likelihood across the board.",
+          "When models can't determine the canonical version, they may lower confidence in all versions, reducing your citation likelihood across the board.",
         ],
       },
       {
@@ -473,7 +473,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Do canonical tags affect AI citations?",
         answer:
-          "Yes , canonical tags tell AI crawlers which URL is authoritative. Well-implemented canonicalization improves citation targeting accuracy.",
+          "Yes, canonical tags tell AI crawlers which URL is authoritative. Well-implemented canonicalization improves citation targeting accuracy.",
       },
     ],
     internalLinks: [
@@ -494,7 +494,7 @@ export const problemPages: KeywordPage[] = [
       "AI crawlers have strict timeouts. Slow pages get abandoned before content is parsed. Speed up your site for AI visibility.",
     primaryKeyword: "slow page load ai visibility",
     secondaryKeyword: "page speed ai crawlers",
-    hook: "AI crawlers have tight timeout windows , typically 5-10 seconds. If your page doesn't deliver readable HTML in time, the crawler moves on and your content is never indexed.",
+    hook: "AI crawlers have tight timeout windows, typically 5-10 seconds. If your page doesn't deliver readable HTML in time, the crawler moves on and your content is never indexed.",
     sections: [
       {
         heading: "AI Crawler Timeout Behavior",
@@ -515,7 +515,7 @@ export const problemPages: KeywordPage[] = [
         heading: "Speed Fixes for AI Visibility",
         content: [
           "Optimize your server response to deliver the initial HTML in under 2 seconds. Use caching, CDNs, and efficient database queries.",
-          "Defer all non-critical JavaScript and CSS. AI crawlers only need the HTML , ensure it arrives first and contains all essential content.",
+          "Defer all non-critical JavaScript and CSS. AI crawlers only need the HTML, ensure it arrives first and contains all essential content.",
           "Run an AiVIS Cite Ledger audit to test load time from the perspective of an AI crawler, not a browser with caching and JavaScript execution.",
         ],
       },
@@ -529,12 +529,12 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Does page speed affect AI citations?",
         answer:
-          "Indirectly , slow pages may not get crawled at all, which means they're never candidates for citations. Speed ensures your content enters the AI index.",
+          "Indirectly, slow pages may not get crawled at all, which means they're never candidates for citations. Speed ensures your content enters the AI index.",
       },
       {
         question: "Do CDNs help with AI visibility?",
         answer:
-          "Yes , CDNs reduce TTFB by serving cached content from edge locations. This ensures fast responses regardless of where the AI crawler is located.",
+          "Yes, CDNs reduce TTFB by serving cached content from edge locations. This ensures fast responses regardless of where the AI crawler is located.",
       },
     ],
     internalLinks: [
@@ -561,14 +561,14 @@ export const problemPages: KeywordPage[] = [
         heading: "AI-Specific User-Agents to Know",
         content: [
           "GPTBot (OpenAI), ClaudeBot (Anthropic), PerplexityBot (Perplexity), Googlebot (Google AI), and others each respect robots.txt rules for their user-agent.",
-          "A blanket 'User-agent: * / Disallow: /' blocks everything , including AI crawlers. More targeted blocks may only affect specific models.",
+          "A blanket 'User-agent: * / Disallow: /' blocks everything, including AI crawlers. More targeted blocks may only affect specific models.",
         ],
       },
       {
         heading: "How to Check Your robots.txt",
         content: [
           "Visit yourdomain.com/robots.txt and look for Disallow rules. Check for both wildcard rules (User-agent: *) and AI-specific blocks (User-agent: GPTBot).",
-          "Also check for noindex meta tags in your HTML , these tell crawlers to parse but not index, effectively hiding content from AI model training and citation.",
+          "Also check for noindex meta tags in your HTML, these tell crawlers to parse but not index, effectively hiding content from AI model training and citation.",
         ],
       },
       {
@@ -610,24 +610,24 @@ export const problemPages: KeywordPage[] = [
     slug: "no-canonical-urls",
     cluster: "problems",
     title: "What Happens When I Don't Set Canonical URLs for AI?",
-    metaTitle: "No Canonical URLs Set , Why AI Can't Determine My Page Authority",
+    metaTitle: "No Canonical URLs Set, Why AI Can't Determine My Page Authority",
     metaDescription:
       "Without canonical URLs, AI models see duplicates everywhere. Set canonicals to tell AI which page is authoritative.",
     primaryKeyword: "no canonical urls",
     secondaryKeyword: "canonical url ai visibility",
-    hook: "Without rel=canonical tags, every URL variation of your content competes for AI attention , and AI models handle competing pages by citing none of them.",
+    hook: "Without rel=canonical tags, every URL variation of your content competes for AI attention, and AI models handle competing pages by citing none of them.",
     sections: [
       {
         heading: "Why Canonicals Matter",
         content: [
-          "Canonical tags tell AI crawlers which URL is the official version of a page. Without them, AI models must guess , and they often choose the wrong version or skip entirely.",
+          "Canonical tags tell AI crawlers which URL is the official version of a page. Without them, AI models must guess, and they often choose the wrong version or skip entirely.",
         ],
       },
       {
         heading: "Common Canonical Issues",
         content: [
           "Self-referencing canonicals pointing to the wrong URL (HTTP instead of HTTPS, trailing slash inconsistency).",
-          "Canonical tags missing entirely , especially common on category, tag, and archive pages in CMS platforms.",
+          "Canonical tags missing entirely, especially common on category, tag, and archive pages in CMS platforms.",
           "Canonicals pointing to non-existent pages (404 errors), which tell AI crawlers the authoritative version doesn't exist.",
         ],
       },
@@ -636,7 +636,7 @@ export const problemPages: KeywordPage[] = [
         content: [
           "Add a self-referencing rel=canonical tag to every page. Most CMS platforms do this automatically, but verify it's correct.",
           "For duplicate pages (paginated content, filtered views), point canonicals to the primary version.",
-          "Audit canonicals regularly , CMS updates and URL structure changes can break them silently.",
+          "Audit canonicals regularly, CMS updates and URL structure changes can break them silently.",
         ],
       },
     ],
@@ -649,7 +649,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Do AI models use canonical tags?",
         answer:
-          "Yes , major AI crawlers respect canonical tags for deduplication and authority determination, similar to how search engines use them.",
+          "Yes, major AI crawlers respect canonical tags for deduplication and authority determination, similar to how search engines use them.",
       },
       {
         question: "How do I check my canonical tags?",
@@ -675,7 +675,7 @@ export const problemPages: KeywordPage[] = [
       "Without a valid XML sitemap, AI crawlers may miss important pages on your site. Fix your sitemap for better AI discovery.",
     primaryKeyword: "missing sitemap ai",
     secondaryKeyword: "xml sitemap ai visibility",
-    hook: "Your XML sitemap is a roadmap for AI crawlers. Without it, they're guessing which pages exist , and they'll miss the ones that matter most.",
+    hook: "Your XML sitemap is a roadmap for AI crawlers. Without it, they're guessing which pages exist, and they'll miss the ones that matter most.",
     sections: [
       {
         heading: "How AI Crawlers Use Sitemaps",
@@ -686,7 +686,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Common Sitemap Problems",
         content: [
-          "404 at /sitemap.xml , no sitemap exists at the expected path. CMS auto-generated sitemaps may use different paths.",
+          "404 at /sitemap.xml, no sitemap exists at the expected path. CMS auto-generated sitemaps may use different paths.",
           "Stale sitemaps that list deleted or redirected pages, wasting crawler resources on dead ends.",
           "Oversized sitemaps that include admin URLs, tag pages, and search results pages, burying important content.",
         ],
@@ -694,7 +694,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Building an AI-Friendly Sitemap",
         content: [
-          "Generate a sitemap that includes only your high-value content pages , blog posts, product pages, service pages, and key landing pages.",
+          "Generate a sitemap that includes only your high-value content pages, blog posts, product pages, service pages, and key landing pages.",
           "Include lastmod dates so AI crawlers know when content was updated. Fresh content gets prioritized.",
           "Reference your sitemap in robots.txt with a Sitemap directive so AI crawlers know where to find it.",
         ],
@@ -714,7 +714,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Should my sitemap include every page?",
         answer:
-          "No , include only pages you want AI crawlers to find. Exclude admin pages, login forms, search results, and low-value archive pages.",
+          "No, include only pages you want AI crawlers to find. Exclude admin pages, login forms, search results, and low-value archive pages.",
       },
     ],
     internalLinks: [
@@ -730,7 +730,7 @@ export const problemPages: KeywordPage[] = [
     slug: "no-llms-txt",
     cluster: "problems",
     title: "What Happens When My Site Has No llms.txt File?",
-    metaTitle: "No llms.txt File , AI Models Don't Know Who You Are",
+    metaTitle: "No llms.txt File, AI Models Don't Know Who You Are",
     metaDescription:
       "The llms.txt standard lets you describe your site directly to AI models. Without it, you're leaving context on the table.",
     primaryKeyword: "no llms txt file",
@@ -755,7 +755,7 @@ export const problemPages: KeywordPage[] = [
         heading: "Creating Your llms.txt",
         content: [
           "Create a plaintext file with your site name, a brief description, key content sections, and any citation preferences.",
-          "Host it at yourdomain.com/llms.txt and reference it in your robots.txt. Keep it concise , under 500 words is ideal.",
+          "Host it at yourdomain.com/llms.txt and reference it in your robots.txt. Keep it concise, under 500 words is ideal.",
           "Update it when your site structure or content focus changes. Stale llms.txt can mislead AI models.",
         ],
       },
@@ -795,7 +795,7 @@ export const problemPages: KeywordPage[] = [
       "AI models use heading hierarchy to understand content structure. Broken or missing headings make your content harder to cite.",
     primaryKeyword: "poor heading structure ai",
     secondaryKeyword: "heading hierarchy ai visibility",
-    hook: "Headings aren't just visual formatting , they're the structural skeleton AI models use to understand, navigate, and cite your content. Broken hierarchy equals broken comprehension.",
+    hook: "Headings aren't just visual formatting, they're the structural skeleton AI models use to understand, navigate, and cite your content. Broken hierarchy equals broken comprehension.",
     sections: [
       {
         heading: "How AI Uses Headings",
@@ -806,16 +806,16 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Common Heading Mistakes",
         content: [
-          "Multiple H1 tags on a single page , AI can't determine the primary topic.",
+          "Multiple H1 tags on a single page, AI can't determine the primary topic.",
           "Skipping heading levels (H1 → H3, no H2), which signals broken content structure.",
-          "Using headings for styling rather than semantics , large bold text that's actually a paragraph, or H3 tags used because they 'look right' visually.",
+          "Using headings for styling rather than semantics, large bold text that's actually a paragraph, or H3 tags used because they 'look right' visually.",
         ],
       },
       {
         heading: "Fixing Your Heading Structure",
         content: [
           "One H1 per page, clearly stating the primary topic. H2s for major sections, H3s for subsections. Never skip levels.",
-          "Ensure headings match their content , an H2 that says 'Our Services' should be followed by sections about your services.",
+          "Ensure headings match their content, an H2 that says 'Our Services' should be followed by sections about your services.",
           "Run an AiVIS Cite Ledger audit to see how AI models interpret your heading hierarchy and identify structural issues.",
         ],
       },
@@ -829,7 +829,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Do heading styles matter for AI?",
         answer:
-          "AI models ignore visual styles , they only see the HTML tag level. An H3 styled to look like an H1 is still an H3 to AI.",
+          "AI models ignore visual styles, they only see the HTML tag level. An H3 styled to look like an H1 is still an H3 to AI.",
       },
       {
         question: "How deep should my heading hierarchy go?",
@@ -855,7 +855,7 @@ export const problemPages: KeywordPage[] = [
       "AI models rely on alt text to understand images. Missing alt attributes make your visual content completely invisible to AI systems.",
     primaryKeyword: "images without alt text ai",
     secondaryKeyword: "alt text ai visibility",
-    hook: "AI models can't see your images , they read your alt text. Without descriptive alt attributes, every image on your site is a black box that AI completely ignores.",
+    hook: "AI models can't see your images, they read your alt text. Without descriptive alt attributes, every image on your site is a black box that AI completely ignores.",
     sections: [
       {
         heading: "Why Alt Text Matters for AI",
@@ -874,8 +874,8 @@ export const problemPages: KeywordPage[] = [
         heading: "Writing Effective Alt Text for AI",
         content: [
           "Describe what the image shows factually and specifically. 'Bar chart showing 40% increase in organic traffic from January to June 2025' is better than 'chart'.",
-          "Include relevant keywords naturally , alt text is a legitimate optimization signal for both SEO and AI visibility.",
-          "Don't use alt text for decorative images , set alt='' (empty string) for purely decorative elements.",
+          "Include relevant keywords naturally, alt text is a legitimate optimization signal for both SEO and AI visibility.",
+          "Don't use alt text for decorative images, set alt='' (empty string) for purely decorative elements.",
         ],
       },
     ],
@@ -883,7 +883,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Do AI models actually read alt text?",
         answer:
-          "Yes , AI language models that process web content treat alt text as descriptive content associated with images. Multimodal models may also process the image directly.",
+          "Yes, AI language models that process web content treat alt text as descriptive content associated with images. Multimodal models may also process the image directly.",
       },
       {
         question: "What makes good alt text for AI?",
@@ -893,7 +893,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Does decorative image alt text matter?",
         answer:
-          "No , decorative images (backgrounds, separators) should have empty alt attributes (alt='') to tell AI models they carry no informational value.",
+          "No, decorative images (backgrounds, separators) should have empty alt attributes (alt='') to tell AI models they carry no informational value.",
       },
     ],
     internalLinks: [
@@ -914,7 +914,7 @@ export const problemPages: KeywordPage[] = [
       "Content without author attribution lacks the trust signal AI models need for citations. Add author schema and bylines for AI visibility.",
     primaryKeyword: "no author attribution ai",
     secondaryKeyword: "author schema ai visibility",
-    hook: "AI models prioritize content from verified authors. Pages without bylines, author schema, or entity links are treated as anonymous , and anonymous content gets fewer citations.",
+    hook: "AI models prioritize content from verified authors. Pages without bylines, author schema, or entity links are treated as anonymous, and anonymous content gets fewer citations.",
     sections: [
       {
         heading: "Why Author Identity Matters",
@@ -953,7 +953,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Do social profiles help AI visibility?",
         answer:
-          "Yes , sameAs links in Person schema help AI models verify author identity across platforms, strengthening the trust signal.",
+          "Yes, sameAs links in Person schema help AI models verify author identity across platforms, strengthening the trust signal.",
       },
     ],
     internalLinks: [
@@ -974,12 +974,12 @@ export const problemPages: KeywordPage[] = [
       "You have FAQ content on your pages but no FAQ schema markup. AI models can't identify Q&A sections without structured data.",
     primaryKeyword: "missing faq schema",
     secondaryKeyword: "faq schema ai visibility",
-    hook: "Your site has Q&A content , but without FAQ schema, AI models see it as regular paragraphs. FAQ markup is one of the highest-impact signals for AI answer inclusion.",
+    hook: "Your site has Q&A content, but without FAQ schema, AI models see it as regular paragraphs. FAQ markup is one of the highest-impact signals for AI answer inclusion.",
     sections: [
       {
         heading: "Why FAQ Schema Has High Impact",
         content: [
-          "FAQ schema explicitly tells AI models 'this is a question and this is its answer.' Without it, AI must infer Q&A structure from headings and formatting , an unreliable process.",
+          "FAQ schema explicitly tells AI models 'this is a question and this is its answer.' Without it, AI must infer Q&A structure from headings and formatting, an unreliable process.",
           "Pages with FAQ schema are significantly more likely to appear in AI-generated featured answers and citation panels.",
         ],
       },
@@ -987,14 +987,14 @@ export const problemPages: KeywordPage[] = [
         heading: "Adding FAQ Schema",
         content: [
           "Wrap your Q&A content in FAQPage JSON-LD schema. Each question-answer pair becomes a mainEntity with Question type and acceptedAnswer.",
-          "The FAQ schema should match visible on-page content. Don't add FAQ schema for questions that aren't visible to users , this is considered misleading.",
+          "The FAQ schema should match visible on-page content. Don't add FAQ schema for questions that aren't visible to users, this is considered misleading.",
         ],
       },
       {
         heading: "FAQ Best Practices for AI",
         content: [
           "Write questions in natural language matching how people actually ask. 'How do I add JSON-LD?' instead of 'JSON-LD Implementation Guide'.",
-          "Keep answers concise but complete , 2-4 sentences that directly answer the question. AI models prefer extractable, self-contained answers.",
+          "Keep answers concise but complete, 2-4 sentences that directly answer the question. AI models prefer extractable, self-contained answers.",
           "Add FAQ sections to every content page where questions naturally arise. Product pages, service pages, and how-to guides all benefit.",
         ],
       },
@@ -1063,7 +1063,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Do broken links affect AI visibility?",
         answer:
-          "Yes , broken links prevent AI crawlers from reaching content, reducing the total number of pages available for citation.",
+          "Yes, broken links prevent AI crawlers from reaching content, reducing the total number of pages available for citation.",
       },
       {
         question: "How do I find all broken links on my site?",
@@ -1073,7 +1073,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Should I use 301 or 302 redirects?",
         answer:
-          "Use 301 (permanent) redirects for moved content. 302 (temporary) redirects are for truly temporary moves , AI crawlers may not follow them consistently.",
+          "Use 301 (permanent) redirects for moved content. 302 (temporary) redirects are for truly temporary moves, AI crawlers may not follow them consistently.",
       },
     ],
     internalLinks: [
@@ -1094,7 +1094,7 @@ export const problemPages: KeywordPage[] = [
       "Without hreflang tags, AI models may cite the wrong language version of your content. Fix hreflang for multilingual AI visibility.",
     primaryKeyword: "no hreflang tags ai",
     secondaryKeyword: "hreflang ai visibility multilingual",
-    hook: "If your site serves content in multiple languages, missing hreflang tags mean AI models can't determine which version to cite , often serving the wrong language to users.",
+    hook: "If your site serves content in multiple languages, missing hreflang tags mean AI models can't determine which version to cite, often serving the wrong language to users.",
     sections: [
       {
         heading: "Hreflang and AI Routing",
@@ -1105,7 +1105,7 @@ export const problemPages: KeywordPage[] = [
       {
         heading: "Common Hreflang Problems",
         content: [
-          "Missing hreflang entirely , AI crawlers see all language versions as competing pages rather than coordinated translations.",
+          "Missing hreflang entirely, AI crawlers see all language versions as competing pages rather than coordinated translations.",
           "Incorrect language codes or region conflicts that misdirect crawlers.",
           "Non-reciprocal hreflang: page A points to page B, but page B doesn't point back to page A.",
         ],
@@ -1123,12 +1123,12 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Do I need hreflang for a single-language site?",
         answer:
-          "No , hreflang is only necessary if you serve content in multiple languages or target different regions with similar language content.",
+          "No, hreflang is only necessary if you serve content in multiple languages or target different regions with similar language content.",
       },
       {
         question: "Do AI models use hreflang?",
         answer:
-          "Yes , AI crawlers use hreflang to determine which language version to index and cite for language-specific queries.",
+          "Yes, AI crawlers use hreflang to determine which language version to index and cite for language-specific queries.",
       },
       {
         question: "What is x-default hreflang?",
@@ -1154,12 +1154,12 @@ export const problemPages: KeywordPage[] = [
       "AI models generating false information about your brand? Learn why hallucinations happen and how to provide corrective structured data.",
     primaryKeyword: "ai hallucinating about my brand",
     secondaryKeyword: "ai brand misinformation fix",
-    hook: "When AI models don't have reliable data about your brand, they fill gaps with plausible-sounding fiction. This isn't malice , it's the inevitable result of insufficient structured data.",
+    hook: "When AI models don't have reliable data about your brand, they fill gaps with plausible-sounding fiction. This isn't malice, it's the inevitable result of insufficient structured data.",
     sections: [
       {
         heading: "Why AI Hallucinations Happen",
         content: [
-          "AI language models generate text by predicting likely next tokens. When they lack specific data about your brand, they extrapolate from patterns in their training data , creating plausible but false information.",
+          "AI language models generate text by predicting likely next tokens. When they lack specific data about your brand, they extrapolate from patterns in their training data, creating plausible but false information.",
           "Common hallucinations include wrong founding dates, incorrect product descriptions, fabricated reviews, and misattributed features from competitor products.",
         ],
       },
@@ -1195,7 +1195,7 @@ export const problemPages: KeywordPage[] = [
       {
         question: "Should I contact AI providers about wrong information?",
         answer:
-          "You can , some providers have correction channels. But the most effective approach is providing better source data through structured markup and authoritative content.",
+          "You can, some providers have correction channels. But the most effective approach is providing better source data through structured markup and authoritative content.",
       },
     ],
     internalLinks: [

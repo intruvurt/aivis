@@ -1,5 +1,5 @@
 /**
- * Smoke Tests , Stripe Payment + Webhook Idempotency
+ * Smoke Tests, Stripe Payment + Webhook Idempotency
  * Covers: checkout session creation, webhook replay safety,
  *         quota provisioning after payment, entitlement drift detection
  *
@@ -17,10 +17,10 @@ import {
 // ─── Stripe Client ────────────────────────────────────────────────────────────
 
 function getStripe(): Stripe {
-  assert.ok(CONFIG.stripeSecret, 'STRIPE_TEST_SECRET not set , skipping Stripe smoke tests')
+  assert.ok(CONFIG.stripeSecret, 'STRIPE_TEST_SECRET not set, skipping Stripe smoke tests')
   assert.ok(
     CONFIG.stripeSecret.startsWith('sk_test_'),
-    'STRIPE_TEST_SECRET must be a test key (sk_test_...) , refusing to run against live'
+    'STRIPE_TEST_SECRET must be a test key (sk_test_...), refusing to run against live'
   )
   return new Stripe(CONFIG.stripeSecret, { apiVersion: '2024-12-18.acacia' })
 }
@@ -38,7 +38,7 @@ const CARDS = {
 
 export async function runStripeSmoke(): Promise<void> {
   if (!CONFIG.stripeSecret) {
-    console.log('\n  ⚠ Skipping Stripe smoke tests , STRIPE_TEST_SECRET not set')
+    console.log('\n  ⚠ Skipping Stripe smoke tests, STRIPE_TEST_SECRET not set')
     return
   }
 
@@ -87,7 +87,7 @@ export async function runStripeSmoke(): Promise<void> {
       const events = await stripe.events.list({ limit: 5, type: 'checkout.session.completed' })
 
       if (events.data.length === 0) {
-        log('STRIPE', 'No checkout.session.completed events in test mode , skipping replay test')
+        log('STRIPE', 'No checkout.session.completed events in test mode, skipping replay test')
         log('STRIPE', 'Complete a test checkout first, then re-run')
         return
       }
@@ -95,12 +95,12 @@ export async function runStripeSmoke(): Promise<void> {
       const testEvent = events.data[0]
       log('STRIPE', `Replaying event: ${testEvent.id}`)
 
-      // Replay via Stripe CLI equivalent , use Stripe API to resend
+      // Replay via Stripe CLI equivalent, use Stripe API to resend
       // In CI: stripe events resend testEvent.id --webhook-endpoint=...
       // Here we simulate by calling our webhook with the captured payload
 
       // First delivery (may already be processed)
-      // Second delivery , this is what we're testing
+      // Second delivery, this is what we're testing
       const replayRes = await req<{ received: boolean; duplicate?: boolean }>(
         '/api/webhooks/stripe/test-replay',
         {
@@ -117,7 +117,7 @@ export async function runStripeSmoke(): Promise<void> {
         log('STRIPE', `✓ Duplicate correctly detected for ${testEvent.id}`)
         assert.equal(replayRes.body.duplicate, true, 'Expected duplicate:true')
       } else {
-        log('STRIPE', `First delivery of ${testEvent.id} , replay it again to test idempotency`)
+        log('STRIPE', `First delivery of ${testEvent.id}, replay it again to test idempotency`)
       }
     },
 
@@ -158,7 +158,7 @@ export async function runStripeSmoke(): Promise<void> {
 
       // Quota should have increased (for smoke test user)
       // Note: In real smoke test this requires a user whose ID matches metadata
-      log('STRIPE', `PaymentIntent ${paymentIntent.id} , webhook delivery awaited`)
+      log('STRIPE', `PaymentIntent ${paymentIntent.id}, webhook delivery awaited`)
       log('STRIPE', 'Verify quota increase manually or via DB check for smoke-test-user')
     },
 
@@ -166,7 +166,7 @@ export async function runStripeSmoke(): Promise<void> {
     'stripe:portal session requires authenticated user': async () => {
       const res = await req('/api/billing/portal', {
         method: 'POST',
-        // No token , should require auth
+        // No token, should require auth
       })
       assertStatus(res, 401, 'Unauthenticated portal access')
     },
@@ -177,9 +177,9 @@ export async function runStripeSmoke(): Promise<void> {
         { method: 'POST', token }
       )
 
-      // May return 400 if user has no Stripe customer yet , that's acceptable
+      // May return 400 if user has no Stripe customer yet, that's acceptable
       if (res.status === 400) {
-        log('STRIPE', 'No Stripe customer for test account , portal session expected 400')
+        log('STRIPE', 'No Stripe customer for test account, portal session expected 400')
         return
       }
 
@@ -202,7 +202,7 @@ export async function runStripeSmoke(): Promise<void> {
       const body = JSON.stringify(res.body)
       assert.ok(!body.includes('sk_test_'), 'Secret key exposed in checkout response')
       assert.ok(!body.includes('sk_live_'), 'Live secret key exposed in checkout response')
-      // Publishable key is OK in responses , it's meant to be public
+      // Publishable key is OK in responses, it's meant to be public
     },
 
     // ── Entitlement drift check: DB quota matches Stripe subscription
@@ -216,16 +216,16 @@ export async function runStripeSmoke(): Promise<void> {
       }>('/api/billing/reconcile-check', { token })
 
       if (res.status === 404) {
-        log('STRIPE', '/api/billing/reconcile-check not implemented yet , add this endpoint')
+        log('STRIPE', '/api/billing/reconcile-check not implemented yet, add this endpoint')
         return
       }
 
       assertStatus(res, 200, 'Entitlement reconciliation')
       assert.equal(
         res.body.driftDetected, false,
-        `Entitlement drift detected , DB tier: ${res.body.dbTier}, Stripe: ${res.body.stripeStatus}, scans DB: ${res.body.scansLimit} vs Stripe: ${res.body.stripeScansLimit}`
+        `Entitlement drift detected, DB tier: ${res.body.dbTier}, Stripe: ${res.body.stripeStatus}, scans DB: ${res.body.scansLimit} vs Stripe: ${res.body.stripeScansLimit}`
       )
-      log('STRIPE', `No drift , tier: ${res.body.dbTier}, scans: ${res.body.scansLimit}`)
+      log('STRIPE', `No drift, tier: ${res.body.dbTier}, scans: ${res.body.scansLimit}`)
     },
   })
 }

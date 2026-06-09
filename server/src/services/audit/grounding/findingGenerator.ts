@@ -237,7 +237,7 @@ export function generateGroundedFindings(
     const label = CATEGORY_DISPLAY_NAMES[dimension];
     const haveClause = have.length ? `${host} has ${have.join(', ')}` : `${host} exposes no signals for this dimension`;
     const gapClause = gaps.length ? `. Gaps: ${gaps.join('; ')}.` : '.';
-    const statement = `${label} , ${haveClause}${gapClause}`;
+    const statement = `${label}, ${haveClause}${gapClause}`;
 
     findings.push({
       dimension,

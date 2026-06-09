@@ -1,5 +1,5 @@
 /**
- * Cite Ledger Service , Express-equivalent of the Cloudflare Worker queue pipeline.
+ * Cite Ledger Service, Express-equivalent of the Cloudflare Worker queue pipeline.
  *
  * Architecture mapping:
  *   CF Worker fetch()   → runCiteLedgerPipeline() (audit status logging + pipeline execution)
@@ -374,7 +374,7 @@ export async function anchorEvidenceToEntity(
  *   2. Anchor cite ledger + evidence to entity
  *   3. Record drift score (and detect if score dropped >10 points)
  *
- * This is fire-and-forget , errors are logged, not thrown.
+ * This is fire-and-forget, errors are logged, not thrown.
  * Pipeline status is persisted directly to audits.result.cite_ledger_pipeline.
  */
 export async function runCiteLedgerPipeline(opts: {
@@ -415,7 +415,7 @@ export async function runCiteLedgerPipeline(opts: {
   const queued = await enqueueCiteLedgerPipelineJob(jobData);
   if (queued) return;
 
-  // Redis unavailable , process inline to preserve pipeline behavior.
+  // Redis unavailable, process inline to preserve pipeline behavior.
   await processCiteLedgerPipeline(jobData);
 }
 
@@ -607,7 +607,7 @@ export function computeEvidenceScore(evidenceCount: number): number {
 
 /**
  * Generate a deterministic cite-ledger evidence ID.
- * Uses SHA-256 for collision resistance (Worker spec used djb2 , we upgrade).
+ * Uses SHA-256 for collision resistance (Worker spec used djb2, we upgrade).
  */
 export function citeLedgerHash(input: string): string {
   return 'ev_' + createHash('sha256').update(input).digest('hex').slice(0, 12);

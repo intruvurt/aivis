@@ -3,7 +3,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export default function PaymentCanceledPage() {
   usePageMeta({
-    title: 'Checkout Canceled , No Charge Made',
+    title: 'Checkout Canceled, No Charge Made',
     description: 'Your checkout was canceled and you have not been charged. Pick a plan whenever you are ready to see how AI sees your business and fix what it misses.',
     path: '/payment-canceled',
     noIndex: true,

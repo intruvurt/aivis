@@ -73,8 +73,8 @@ export default function CompliancePage() {
               ranging from Low to Critical.
             </p>
             <p className="text-sm text-white/75 leading-relaxed">
-              For data-subject rights, AiVIS Cite Ledger supports GDPR-style operational controls ,
-              including data access, correction, deletion, and export requests , processed through
+              For data-subject rights, AiVIS Cite Ledger supports GDPR-style operational controls,
+              including data access, correction, deletion, and export requests, processed through
               privacy@aivis.biz under documented response timelines. Regarding certification: AiVIS
               Cite Ledger does not currently claim SOC 1 Type I or SOC 2 Type II certification. This
               page will be updated when a certification or third-party attestation can be evidenced.

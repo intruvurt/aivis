@@ -32,7 +32,7 @@ Based on traffic analysis showing potential bot activity + retry storms (13.48K 
 
 ### Step 1: Go to Security → Rate Limiting
 
-### Step 2: Add Rule #1 , API Endpoints (Aggressive)
+### Step 2: Add Rule #1, API Endpoints (Aggressive)
 
 ```
 Path: /api/
@@ -44,7 +44,7 @@ Action: Block (10 minutes)
 
 **Why:** Your `/api/*` endpoints are being hit by retry storms. This stops rapid-fire requests.
 
-### Step 3: Add Rule #2 , Health Checks (Stricter)
+### Step 3: Add Rule #2, Health Checks (Stricter)
 
 ```
 Path: /api/health
@@ -56,7 +56,7 @@ Action: Block (5 minutes)
 
 **Why:** `/api/health` polling is one of the top causes of inflated traffic. 60 requests/min per IP is still very generous.
 
-### Step 4: Add Rule #3 , Authentication Endpoints
+### Step 4: Add Rule #3, Authentication Endpoints
 
 ```
 Path: /api/auth/
@@ -68,7 +68,7 @@ Action: Block (10 minutes)
 
 **Why:** Stops brute-force login attempts and credential stuffing.
 
-### Step 5: Add Rule #4 , Analysis/Audit Endpoint
+### Step 5: Add Rule #4, Analysis/Audit Endpoint
 
 ```
 Path: /api/queue/audit
@@ -86,7 +86,7 @@ Action: Block (10 minutes)
 
 ### Step 1: Go to Caching → Cache Rules
 
-### Step 2: Add Rule #1 , Health Endpoint (5s Cache)
+### Step 2: Add Rule #1, Health Endpoint (5s Cache)
 
 ```
 Path: /api/health
@@ -97,7 +97,7 @@ Bypass: Authorization header
 
 **Why:** Matches our backend cache. Massively reduces database queries.
 
-### Step 3: Add Rule #2 , Pricing + Public Data
+### Step 3: Add Rule #2, Pricing + Public Data
 
 ```
 Path: /api/pricing/* OR /api/public/*
@@ -108,7 +108,7 @@ Bypass: Authorization header
 
 **Why:** Public data changes infrequently; this prevents repeated backend calls.
 
-### Step 4: Add Rule #3 , Static Assets (Long TTL)
+### Step 4: Add Rule #3, Static Assets (Long TTL)
 
 ```
 Path: /assets/* OR *.js OR *.css OR *.woff2
@@ -132,7 +132,7 @@ TTL: 30 days
    - WordPress ruleset (if applicable)
    - OWASP ModSecurity Core Ruleset
 
-### Step 3: Add Custom WAF Rule , Block Suspicious Patterns
+### Step 3: Add Custom WAF Rule, Block Suspicious Patterns
 
 ```
 (cf.bot_management.score < 30) → Block
@@ -140,7 +140,7 @@ TTL: 30 days
 
 **Why:** Blocks traffic from detected bots even if they bypass Bot Fight Mode.
 
-### Step 4: Add Custom WAF Rule , Block Scanning Tools
+### Step 4: Add Custom WAF Rule, Block Scanning Tools
 
 ```
 (cf.threat_score >= 50) → Block
@@ -191,9 +191,9 @@ If Cloudflare adds duplicates, **disable** them in Cloudflare.
 
 ### Step 2: Watch These Tabs
 
-1. **Bot Management** , See blocked bots
-2. **Rate Limiting** , See 429 blocks
-3. **WAF** , See blocked requests
+1. **Bot Management**, See blocked bots
+2. **Rate Limiting**, See 429 blocks
+3. **WAF**, See blocked requests
 
 ### Step 3: Create Grafana/Datadog Dashboard (Optional)
 
@@ -289,10 +289,10 @@ If services send a header:
 
 You now have:
 
-✅ **Request Logger Middleware** , logs all requests to memory
-✅ **`/api/admin/logs`** , view recent requests (filter by path, IP, status)
-✅ **`/api/admin/logs/stats`** , view traffic statistics (top endpoints, top IPs, error rate)
-✅ **Rate Limiting** , both in backend AND Cloudflare
+✅ **Request Logger Middleware**, logs all requests to memory
+✅ **`/api/admin/logs`**, view recent requests (filter by path, IP, status)
+✅ **`/api/admin/logs/stats`**, view traffic statistics (top endpoints, top IPs, error rate)
+✅ **Rate Limiting**, both in backend AND Cloudflare
 
 ### Example Admin Query (Protected by Admin Key)
 
@@ -328,16 +328,16 @@ curl -H "X-Admin-Key: $ADMIN_KEY" \
 
 ### Weekly Checks:
 
-1. **Review Firewall Logs** , any new attack patterns?
-2. **Adjust Rate Limits** , too strict? too loose?
-3. **Check Cache Hit Ratio** , in **Analytics** tab
-4. **Monitor Error Rate** , spikes usually mean attack
+1. **Review Firewall Logs**, any new attack patterns?
+2. **Adjust Rate Limits**, too strict? too loose?
+3. **Check Cache Hit Ratio**, in **Analytics** tab
+4. **Monitor Error Rate**, spikes usually mean attack
 
 ### Monthly:
 
-1. **Audit WAF Rules** , disable unused rules (speed up Cloudflare)
-2. **Review Blocked IPs** , any false positives to whitelist?
-3. **Update Rate Limits** , based on legitimate traffic growth
+1. **Audit WAF Rules**, disable unused rules (speed up Cloudflare)
+2. **Review Blocked IPs**, any false positives to whitelist?
+3. **Update Rate Limits**, based on legitimate traffic growth
 
 ---
 

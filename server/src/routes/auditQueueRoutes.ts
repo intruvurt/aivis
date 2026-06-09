@@ -188,7 +188,7 @@ router.get(
       try {
         if (!res.writableEnded) res.end();
       } catch {
-        /* response already torn down , nothing to do */
+        /* response already torn down, nothing to do */
       }
     };
 
@@ -201,7 +201,7 @@ router.get(
       sending = true;
       try {
         const latest = await getAuditJob(jobId);
-        // The client may have disconnected during the await , re-check before writing.
+        // The client may have disconnected during the await, re-check before writing.
         if (closed || res.writableEnded || res.destroyed) {
           stop();
           return;

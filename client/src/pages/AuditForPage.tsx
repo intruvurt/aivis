@@ -1,5 +1,5 @@
 /**
- * AuditForPage , BlogPosting template for dimension × use-case pages.
+ * AuditForPage, BlogPosting template for dimension × use-case pages.
  *
  * Routes: /entity-resolution-audit-for-agencies, /indexation-audit-for-brands, etc.
  * Schema: Article + BreadcrumbList
@@ -30,7 +30,7 @@ export default function AuditForPage({ dimension, useCase }: Props) {
   const path = dim && uc ? `/${dimension}-audit-for-${useCase}` : null;
   const title =
     dim && uc
-      ? `${dim.headline} for ${uc.label} , AiVIS Cite Ledger`
+      ? `${dim.headline} for ${uc.label}, AiVIS Cite Ledger`
       : 'AI Visibility Audit | AiVIS Cite Ledger';
   const directAnswer =
     dim && uc
@@ -140,7 +140,7 @@ export default function AuditForPage({ dimension, useCase }: Props) {
     <PublicPageFrame
       icon={BarChart2}
       title={`${dim.headline} for ${uc.label}`}
-      subtitle="AiVIS Cite Ledger targeted audit guide , dimension × audience"
+      subtitle="AiVIS Cite Ledger targeted audit guide, dimension × audience"
       backTo={dim.path}
     >
       {/* Direct answer */}
@@ -234,7 +234,7 @@ export default function AuditForPage({ dimension, useCase }: Props) {
       <section className="mt-10 p-6 rounded-xl border border-white/10 bg-white/[0.02] flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <div className="flex-1">
           <p className="text-white font-medium">
-            Run a {dim.headline} , optimized for {uc.label}
+            Run a {dim.headline}, optimized for {uc.label}
           </p>
           <p className="text-slate-400 text-sm mt-1">
             Evidence stored in CITE LEDGER. Prioritized fix actions included.

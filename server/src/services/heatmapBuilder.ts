@@ -256,7 +256,7 @@ function buildQueryEngineMap(
 
 /**
  * Produce a structured gap action for any row that isn't fully cited.
- * This is the corrective action graph , the heatmap's output invariant.
+ * This is the corrective action graph, the heatmap's output invariant.
  */
 function buildGapAction(query: string, cells: HeatmapCell[]): HeatmapGapAction {
   const cited = cells.filter((c) => c.cited);

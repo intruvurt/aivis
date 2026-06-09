@@ -42,7 +42,7 @@ If the application uses Durable Objects or Workflows, refer to the relevant best
 
 ---
 
-## AiVIS Cite Ledger Dataset Visibility , Visibility Worker Event Types
+## AiVIS Cite Ledger Dataset Visibility, Visibility Worker Event Types
 
 The `workers/visibility-worker/` processes Upstash Redis stream events from `aivis_stream`.
 

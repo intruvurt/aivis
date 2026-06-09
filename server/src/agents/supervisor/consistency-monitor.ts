@@ -1,5 +1,5 @@
 /**
- * AiVIS Cite Ledger LAMs Supervisor , Consistency Monitor
+ * AiVIS Cite Ledger LAMs Supervisor, Consistency Monitor
  *
  * Tracks score drift across scans for the same entity / user.
  * A sudden jump or collapse in visibility, authority, or entity clarity scores
@@ -149,7 +149,7 @@ function computeFieldDrift(baseline: ScoreFields, current: ScoreFields): {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Main , run consistency check for a scan
+// Main, run consistency check for a scan
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function runConsistencyCheck(
@@ -163,7 +163,7 @@ export async function runConsistencyCheck(
   );
 
   if (!baseline) {
-    // First scan for this entity , no baseline to compare
+    // First scan for this entity, no baseline to compare
     return {
       scanId: current.scanId,
       entityUrl: current.entityUrl,
@@ -192,7 +192,7 @@ export async function runConsistencyCheck(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// History , retrieve all snapshots for an entity
+// History, retrieve all snapshots for an entity
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function getEntityScoreHistory(

@@ -21,7 +21,7 @@ export interface AuditDimensionConfig {
   path: string;
   title: string;
   headline: string;
-  /** AEO direct answer , first 40–60 words */
+  /** AEO direct answer, first 40–60 words */
   directAnswer: string;
   summary: string;
   what: string;
@@ -38,7 +38,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'entity-resolution',
     path: '/entity-resolution-audit',
-    title: 'Entity Resolution Audit , AI Visibility',
+    title: 'Entity Resolution Audit, AI Visibility',
     headline: 'Entity Resolution Audit',
     directAnswer:
       'An entity resolution audit measures whether AI answer engines can unambiguously identify your brand, product, or organization as a distinct named entity. Without clear entity signals, AI systems conflate or omit your brand in generated answers,even when your content is crawled.',
@@ -72,7 +72,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'indexation',
     path: '/indexation-audit',
-    title: 'Indexation Audit , AI Crawler Access',
+    title: 'Indexation Audit, AI Crawler Access',
     headline: 'Indexation Audit',
     directAnswer:
       'An indexation audit confirms that AI crawlers,GPTBot, ClaudeBot, PerplexityBot, Applebot-Extended,can access, fetch, and parse your pages. Blocked or mis-directed crawlers cannot generate citation evidence, regardless of content quality.',
@@ -106,7 +106,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'semantic-consistency',
     path: '/semantic-consistency-audit',
-    title: 'Semantic Consistency Audit , AI Answer Alignment',
+    title: 'Semantic Consistency Audit, AI Answer Alignment',
     headline: 'Semantic Consistency Audit',
     directAnswer:
       'A semantic consistency audit measures whether the claims, terminology, and entity descriptions on your page match the meaning AI systems derive from them. Inconsistent language produces unreliable embeddings that reduce citation probability across AI answer engines.',
@@ -138,7 +138,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'citation-likelihood',
     path: '/citation-likelihood-audit',
-    title: 'Citation Likelihood Audit , AI Answer Source Selection',
+    title: 'Citation Likelihood Audit, AI Answer Source Selection',
     headline: 'Citation Likelihood Audit',
     directAnswer:
       'A citation likelihood audit predicts the probability that AI answer engines will select your page as a cited source for a specific set of queries. AiVIS Cite Ledger tests 12+ real queries per entity and records whether the AI names, paraphrases, displaces, or ignores your content.',
@@ -169,7 +169,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'structured-data',
     path: '/structured-data-audit',
-    title: 'Structured Data Audit , Schema.org for AI Citation',
+    title: 'Structured Data Audit, Schema.org for AI Citation',
     headline: 'Structured Data Audit',
     directAnswer:
       'A structured data audit checks whether your JSON-LD schema markup gives AI systems machine-readable declarations of what your page is, who published it, and what claims it makes. Without valid schema, AI models must infer entity identity from context,and they frequently infer incorrectly.',
@@ -202,7 +202,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'distributed-signals',
     path: '/distributed-signals-audit',
-    title: 'Distributed Signals Audit , External Authority for AI',
+    title: 'Distributed Signals Audit, External Authority for AI',
     headline: 'Distributed Signals Audit',
     directAnswer:
       'A distributed signals audit measures whether your entity appears with consistent, authoritative descriptions across the external web,Reddit, Wikipedia, LinkedIn, GitHub, news sources, and other platforms AI systems use as secondary knowledge sources when building answer context.',
@@ -234,7 +234,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'ai-parsability',
     path: '/ai-parsability-audit',
-    title: 'AI Parsability Audit , Content Extractability for LLMs',
+    title: 'AI Parsability Audit, Content Extractability for LLMs',
     headline: 'AI Parsability Audit',
     directAnswer:
       'An AI parsability audit measures how easily AI language models can extract clean, accurate, atomic claims from your page content. Pages with answer-dense structure, short extractable sections, and direct Q&A formatting are parsed more reliably and cited more frequently.',
@@ -267,7 +267,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
   {
     slug: 'trust-vectors',
     path: '/trust-vectors-audit',
-    title: 'Trust Vectors Audit , E-E-A-T for AI Answer Engines',
+    title: 'Trust Vectors Audit, E-E-A-T for AI Answer Engines',
     headline: 'Trust Vectors Audit',
     directAnswer:
       'A trust vectors audit measures the E-E-A-T signals,Experience, Expertise, Authoritativeness, Trustworthiness,that AI answer engines use to evaluate whether your content is a reliable citation source. Without trust signals, AI models treat your content as unverified and deprioritize it in answers.',
@@ -314,7 +314,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'entity-resolution',
     path: '/what-is-entity-resolution',
-    title: 'What Is Entity Resolution , AI Visibility Glossary',
+    title: 'What Is Entity Resolution, AI Visibility Glossary',
     term: 'Entity Resolution',
     definition: 'Entity resolution is the process by which AI systems map a name, URL, or text fragment to a single canonical knowledge node,ensuring that "Brand X", "brandx.com", and "Brand X Inc." all resolve to the same entity. It is the prerequisite for consistent AI citation.',
     elaboration: 'In AI answer systems, entity resolution happens at training time and retrieval time. At training, the model learns associations between names and their context. At retrieval, it must decide whether a query refers to a known entity. Poor entity resolution means a brand can be simultaneously known and not cited,the model has conflicting representations.',
@@ -328,7 +328,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'indexation',
     path: '/what-is-indexation',
-    title: 'What Is Indexation , AI Crawler Access Explained',
+    title: 'What Is Indexation, AI Crawler Access Explained',
     term: 'Indexation (AI)',
     definition: 'AI indexation is the process by which AI crawler agents,GPTBot, ClaudeBot, PerplexityBot,fetch, parse, and include your content in the knowledge base used to generate answers. Without AI indexation, your content cannot be cited in AI-generated responses, regardless of its quality.',
     elaboration: 'AI indexation differs from web search indexation in two key ways: the user-agents are different, and the indexed representation is semantic (embeddings) rather than keyword-based. A page can be fully indexed by Google and completely invisible to AI answer engines if robots.txt blocks the AI crawlers.',
@@ -342,7 +342,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'semantic-consistency',
     path: '/what-is-semantic-consistency',
-    title: 'What Is Semantic Consistency , AI Content Alignment',
+    title: 'What Is Semantic Consistency, AI Content Alignment',
     term: 'Semantic Consistency',
     definition: 'Semantic consistency is the property of content that uses stable, non-contradictory vocabulary and framing for the same concepts across all sections and pages. AI systems produce more accurate embeddings,and more reliable citations,from semantically consistent content.',
     elaboration: 'AI language models build compressed representations (embeddings) of page content. When the same concept is described with different terminology across sections, the embedding becomes diffuse. A diffuse embedding matches fewer query intents with high confidence, reducing citation likelihood even when the underlying information is accurate and complete.',
@@ -356,7 +356,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'citation-likelihood',
     path: '/what-is-citation-likelihood',
-    title: 'What Is Citation Likelihood , AI Answer Engine Scoring',
+    title: 'What Is Citation Likelihood, AI Answer Engine Scoring',
     term: 'Citation Likelihood',
     definition: 'Citation likelihood is the measured probability that a specific AI answer engine will reference your entity as a source when generating a response to an intent-matched query. AiVIS Cite Ledger measures it directly via model probing,not by inferring from proxy metrics.',
     elaboration: 'Unlike domain authority or search ranking, citation likelihood cannot be inferred from traditional SEO signals. It requires submitting actual queries to AI systems and evaluating whether your entity appears in the generated answer. AiVIS Cite Ledger records each probe result in the CITE LEDGER as an immutable citation record.',
@@ -370,7 +370,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'structured-data',
     path: '/what-is-structured-data',
-    title: 'What Is Structured Data , Schema.org for AI',
+    title: 'What Is Structured Data, Schema.org for AI',
     term: 'Structured Data (Schema.org)',
     definition: 'Structured data is machine-readable JSON-LD markup embedded in a web page that explicitly declares the entity type, properties, and relationships of the content. For AI citation, it is the most reliable signal for entity disambiguation,eliminating the need for inference.',
     elaboration: 'When AI systems parse a page with valid Organization JSON-LD, they receive an explicit declaration of entity name, type, and relationships,reducing ambiguity risk. Without schema, models must infer entity identity from natural language patterns, which introduces error and inconsistency across different query contexts.',
@@ -384,7 +384,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'distributed-signals',
     path: '/what-is-distributed-signals',
-    title: 'What Is Distributed Signals , External Authority Layer',
+    title: 'What Is Distributed Signals, External Authority Layer',
     term: 'Distributed Signals',
     definition: 'Distributed signals are external references to your entity across third-party platforms,Wikipedia, news articles, developer communities, product directories,that AI training data includes. Consistent external mentions corroborate on-site claims and increase AI citation confidence.',
     elaboration: 'AI knowledge graphs are assembled from multiple source layers during training. An entity that only asserts itself on its own website competes with established entities that appear across Wikipedia, GitHub, Reddit, and industry publications. Distributed signal density acts as a trust multiplier for on-site content.',
@@ -398,7 +398,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'ai-parsability',
     path: '/what-is-ai-parsability',
-    title: 'What Is AI Parsability , Content Structure for LLMs',
+    title: 'What Is AI Parsability, Content Structure for LLMs',
     term: 'AI Parsability',
     definition: 'AI parsability is the structural property of web content that determines how accurately an LLM can extract specific claims without contextual error. Parsable content leads sections with direct answers, uses question-style headings, and keeps paragraphs focused on single claims.',
     elaboration: 'LLMs do not read pages,they extract fragments. A page with high parsability produces clean, accurate extractions because each section is structured as an answerable unit. A page with low parsability produces distorted extractions because claims are buried inside narrative prose or mixed with unrelated concepts.',
@@ -412,7 +412,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'trust-vectors',
     path: '/what-is-trust-vectors',
-    title: 'What Is Trust Vectors , E-E-A-T in AI Systems',
+    title: 'What Is Trust Vectors, E-E-A-T in AI Systems',
     term: 'Trust Vectors',
     definition: 'Trust vectors are the E-E-A-T signals,author identity, publication recency, source citations, organizational accountability, and external corroboration,that AI systems use to evaluate whether content is a reliable citation source. Low trust vectors reduce citation probability even for accurate content.',
     elaboration: 'AI answer engines apply implicit trust scoring derived from signals analogous to Google\'s E-E-A-T framework. A page authored by an identified expert, dated, citing primary sources, and backed by external mentions from authoritative platforms receives higher citation weighting than anonymous, undated, uncited content covering the same topic.',
@@ -426,7 +426,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'ai-visibility',
     path: '/what-is-ai-visibility',
-    title: 'What Is AI Visibility , Definition and Measurement',
+    title: 'What Is AI Visibility, Definition and Measurement',
     term: 'AI Visibility',
     definition: 'AI visibility is the measurable state of an entity being recognized, accurately described, and cited by AI answer engines when they generate responses to relevant queries. It is distinct from SEO ranking,it is determined by structural content signals, not by search position or domain authority.',
     elaboration: 'AI visibility is a multi-dimensional property. An entity can have high web traffic and low AI visibility if its content lacks entity clarity, structural parsability, schema markup, or trust signals. AiVIS Cite Ledger measures AI visibility across 7 audit dimensions to produce a composite citation-readiness score.',
@@ -440,7 +440,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'aeo',
     path: '/what-is-aeo',
-    title: 'What Is AEO , Answer Engine Optimization Explained',
+    title: 'What Is AEO, Answer Engine Optimization Explained',
     term: 'AEO (Answer Engine Optimization)',
     definition: 'Answer Engine Optimization (AEO) is the practice of structuring web content to maximize the probability of being cited in AI-generated answers. It involves entity clarity, structured data, direct answer formatting, trust signals, and AI crawler access,going beyond traditional SEO.',
     elaboration: 'AEO differs from SEO in that the goal is not search position but citation inclusion. An AI answer engine generates a response and may or may not cite the source. AEO makes citation more probable by reducing the AI\'s need for inference: entity identity is explicit, claims are directly extractable, and authority is verifiable.',
@@ -454,7 +454,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'cite-ledger',
     path: '/what-is-cite-ledger',
-    title: 'What Is CITE LEDGER , AiVIS Cite Ledger Attribution System',
+    title: 'What Is CITE LEDGER, AiVIS Cite Ledger Attribution System',
     term: 'CITE LEDGER',
     definition: 'CITE LEDGER is AiVIS Cite Ledger\'s structured attribution layer that records every citation probe result as an immutable ledger entry. Each entry includes a SHA-256 content fingerprint, query text, AI engine response, and citation outcome,creating a verifiable audit trail for every visibility claim.',
     elaboration: 'CITE LEDGER was designed to solve the reproducibility problem in AI visibility measurement. Without a ledger, citation results are ephemeral,a model\'s response changes between queries. CITE LEDGER locks each probe result to a specific content state, enabling drift detection, regression analysis, and evidence-backed remediation.',
@@ -468,7 +468,7 @@ export const ONTOLOGY_TERMS: OntologyTermConfig[] = [
   {
     slug: 'brag-evidence',
     path: '/what-is-brag-evidence',
-    title: 'What Is BRAG Evidence , AiVIS Cite Ledger Scoring Framework',
+    title: 'What Is BRAG Evidence, AiVIS Cite Ledger Scoring Framework',
     term: 'BRAG Evidence (Zero-Hallucination Gate)',
     definition: 'BRAG is AiVIS Cite Ledger\'s zero-hallucination evidence gate that assigns a deterministic ID to every verified audit finding. Each BRAG trail maps citation history across AI systems, measures attribution drift, and blocks unverifiable claims by marking them unknown instead of scoring them.',
     elaboration: 'BRAG was built on the principle that AI visibility scores must be traceable to specific evidence. A visibility score without an evidence trail is an opinion. BRAG trails allow any claim in an AiVIS Cite Ledger audit to be verified by tracing it back to the exact probe query, AI response, and content state that produced it.',
@@ -569,12 +569,12 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     slug: 'observer',
     path: '/observer-tier',
     tier: 'Observer',
-    title: 'Observer Tier , Free AI Visibility Probe',
-    headline: 'Observer , Free AI Visibility Probe',
+    title: 'Observer Tier, Free AI Visibility Probe',
+    headline: 'Observer, Free AI Visibility Probe',
     directAnswer: `The Observer tier gives you ${TIER_LIMITS.observer.scansPerMonth} free scans per month. Get a score of your AI citation readiness, see what's blocking AI systems from citing you, and understand your current position,no credit card required.`,
     price: 'Free forever',
     scans: `${TIER_LIMITS.observer.scansPerMonth} scans / month`,
-    positioning: 'free citation probe , see whether AI systems can parse and cite your page; immutable ledger record included',
+    positioning: 'free citation probe, see whether AI systems can parse and cite your page; immutable ledger record included',
     audience: 'curious builders • founders testing the mirror • free forever',
     features: generateTierPageFeatures('observer'),
     bestFor: 'Founders and developers who want to check their current AI citation state before investing in optimization.',
@@ -585,12 +585,12 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     slug: 'starter',
     path: '/starter-tier',
     tier: 'Starter',
-    title: `Starter Tier , Full Citation Audit at $${PRICING.starter.billing.monthly}/mo`,
-    headline: 'Starter , Full Citation Audit',
+    title: `Starter Tier, Full Citation Audit at $${PRICING.starter.billing.monthly}/mo`,
+    headline: 'Starter, Full Citation Audit',
     directAnswer: `The Starter tier gives you ${TIER_LIMITS.starter.scansPerMonth} scans per month with specific fixes ranked by impact. See what's keeping you out of AI answers and get a prioritized action plan. At $${PRICING.starter.billing.monthly}/month, it's for teams ready to improve.`,
     price: `$${PRICING.starter.billing.monthly} / month (or $${Math.round(PRICING.starter.billing.yearly/12)}/mo billed annually)`,
     scans: `${TIER_LIMITS.starter.scansPerMonth} scans / month`,
-    positioning: 'full citation audit , complete evidence scan with prioritized fix actions tied to ledger gaps',
+    positioning: 'full citation audit, complete evidence scan with prioritized fix actions tied to ledger gaps',
     audience: 'solo founders • side-project owners • early-stage builders who need fixes not just scores',
     features: generateTierPageFeatures('starter'),
     bestFor: 'Solo founders and small teams who have identified AI citation as a growth lever and need structured evidence to guide their fixes.',
@@ -601,12 +601,12 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     slug: 'alignment',
     path: '/alignment-tier',
     tier: 'Alignment',
-    title: `Alignment Tier , Structured Citation Engineering at $${PRICING.alignment.billing.monthly}/mo`,
-    headline: 'Alignment , Structured Citation Engineering',
+    title: `Alignment Tier, Structured Citation Engineering at $${PRICING.alignment.billing.monthly}/mo`,
+    headline: 'Alignment, Structured Citation Engineering',
     directAnswer: `The Alignment tier gives you ${TIER_LIMITS.alignment.scansPerMonth} scans per month, side-by-side competitor comparison, and step-by-step remediation guides. At $${PRICING.alignment.billing.monthly}/month, it's for teams that want proven fixes they can execute immediately.`,
     price: `$${PRICING.alignment.billing.monthly} / month (or $${PRICING.alignment.billing.yearly}/year billed annually)`,
     scans: `${TIER_LIMITS.alignment.scansPerMonth} scans / month`,
-    positioning: 'structured citation engineering , turn evidence failures into citation-ready pages with step-by-step ledger-backed fixes',
+    positioning: 'structured citation engineering, turn evidence failures into citation-ready pages with step-by-step ledger-backed fixes',
     audience: 'solo builders • early founders • no-code creators • production ready audits',
     features: generateTierPageFeatures('alignment'),
     bestFor: 'Founders and content teams who need a repeatable system for improving AI citation across their core pages.',
@@ -617,12 +617,12 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     slug: 'signal',
     path: '/signal-tier',
     tier: 'Signal',
-    title: `Signal Tier , Triple-Verified Citation Truth at $${PRICING.signal.billing.monthly}/mo`,
-    headline: 'Signal , Triple-Verified Citation Truth',
+    title: `Signal Tier, Triple-Verified Citation Truth at $${PRICING.signal.billing.monthly}/mo`,
+    headline: 'Signal, Triple-Verified Citation Truth',
     directAnswer: `The Signal tier runs ${TIER_LIMITS.signal.scansPerMonth} scans per month with triple-checked results (to eliminate guessing), API access, and tracking up to 10 competitors. At $${PRICING.signal.billing.monthly}/month, it's for teams managing multiple entities or agencies that need the highest confidence.`,
     price: `$${PRICING.signal.billing.monthly} / month (or $${PRICING.signal.billing.yearly}/year billed annually)`,
     scans: `${TIER_LIMITS.signal.scansPerMonth} scans / month`,
-    positioning: 'triple-verified citation truth , triple-check consensus across 3 AI models with peer validation and score reconciliation',
+    positioning: 'triple-verified citation truth, triple-check consensus across 3 AI models with peer validation and score reconciliation',
     audience: 'agencies • studios • internal teams • 14-day free trial available',
     features: generateTierPageFeatures('signal'),
     bestFor: 'Agencies and in-house teams who require the highest confidence citation data and need to track multiple entities simultaneously.',
@@ -633,12 +633,12 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     slug: 'scorefix',
     path: '/scorefix-tier',
     tier: 'Score Fix',
-    title: `ScoreFix Add-On , Automated Citation Repair ($${PRICING.scorefix.billing.monthly} one-time)`,
-    headline: 'ScoreFix , Continuous Citation Repair',
+    title: `ScoreFix Add-On, Automated Citation Repair ($${PRICING.scorefix.billing.monthly} one-time)`,
+    headline: 'ScoreFix, Continuous Citation Repair',
     directAnswer: `The ScoreFix tier gives you ${PRICING.scorefix.credits} automated fix credits. It finds problems and creates ready-to-merge code pull requests that your team can deploy. At $${PRICING.scorefix.billing.monthly}/pack, it's for teams that want fixes automated, not just diagnosed.`,
     price: `$${PRICING.scorefix.billing.monthly} one-time per pack`,
     scans: `${PRICING.scorefix.credits} remediation credits`,
-    positioning: 'continuous citation repair , automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
+    positioning: 'continuous citation repair, automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
     audience: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
     features: generateTierPageFeatures('scorefix'),
     bestFor: 'Technical teams and agencies that want citation repair to happen automatically when their ledger shows decay,without manual intervention.',
@@ -666,7 +666,7 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'agencies',
     path: '/for-agencies',
-    title: 'AiVIS Cite Ledger for Agencies , AI Visibility at Scale',
+    title: 'AiVIS Cite Ledger for Agencies, AI Visibility at Scale',
     audience: 'Digital Agencies',
     directAnswer: 'AiVIS Cite Ledger gives agencies a white-label platform to scan client websites for AI citation readiness. See exactly why ChatGPT and Perplexity are or are not citing each client, get prioritized fixes, and deliver evidence-backed reports under your own brand.',
     pain: 'Your clients ask: "Why doesn\'t ChatGPT cite us?" You don\'t have a good answer. Traditional SEO tools measure Google ranking, not AI citations. That\'s a gap in your service offering.',
@@ -690,7 +690,7 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'seo-professionals',
     path: '/for-seo-professionals',
-    title: 'AiVIS Cite Ledger for SEO Professionals , AI Citation Layer',
+    title: 'AiVIS Cite Ledger for SEO Professionals, AI Citation Layer',
     audience: 'SEO Professionals',
     directAnswer: 'AiVIS Cite Ledger extends your SEO toolkit by adding AI citation tracking. Test whether real AI systems cite your clients for their target queries, see exactly what\'s blocking citations, and generate schema and content fixes that increase AI citation probability.',
     pain: 'Your clients rank #1 on Google but don\'t appear in ChatGPT answers. You can explain search SEO. You can\'t explain this gap because no existing SEO tool measures AI citations.',
@@ -714,7 +714,7 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'content-teams',
     path: '/for-content-teams',
-    title: 'AiVIS Cite Ledger for Content Teams , Make Every Page Citable',
+    title: 'AiVIS Cite Ledger for Content Teams, Make Every Page Citable',
     audience: 'Content Teams',
     directAnswer: 'AiVIS Cite Ledger audits every page you publish for AI citation readiness. It checks whether AI systems like ChatGPT can find, understand, and quote your content,and gives you a prioritized list of specific changes to make each page more citable.',
     pain: 'You write great content. AI systems cite your competitors. The difference isn\'t quality,it\'s structure. Competitors have better heading organization, schema markup, and answer density.',
@@ -738,7 +738,7 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'brands',
     path: '/for-brands',
-    title: 'AiVIS Cite Ledger for Brands , Control Your AI Narrative',
+    title: 'AiVIS Cite Ledger for Brands, Control Your AI Narrative',
     audience: 'Brand Teams',
     directAnswer: 'AiVIS Cite Ledger helps brand teams see how AI systems describe their brand. It detects when AI gets your brand wrong, when competitors are winning your citations, and shows you the structural fixes to control your AI narrative accurately.',
     pain: 'ChatGPT describes your brand inaccurately, or doesn\'t mention you at all when it should. You can\'t control what AI systems say about you because you have no visibility into why they chose those words.',
@@ -762,7 +762,7 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'saas-companies',
     path: '/for-saas-companies',
-    title: 'AiVIS Cite Ledger for SaaS Companies , AI Citation as a Growth Channel',
+    title: 'AiVIS Cite Ledger for SaaS Companies, AI Citation as a Growth Channel',
     audience: 'SaaS Companies',
     directAnswer: 'AiVIS Cite Ledger audits your product pages to see whether AI systems cite you in category recommendations, comparisons, and product research. It checks your product schema, feature clarity, and documentation citability,then shows you what to fix to appear in AI results.',
     pain: 'When someone asks "what\'s the best [category] tool?", ChatGPT cites 3–5 competitors. You\'re not in that list, and you don\'t know why. Getting in requires structural changes most SaaS teams have never done.',
@@ -786,7 +786,7 @@ export const USE_CASES: UseCaseConfig[] = [
   {
     slug: 'publishers',
     path: '/for-publishers',
-    title: 'AiVIS Cite Ledger for Publishers , Make Your Journalism Citable by AI',
+    title: 'AiVIS Cite Ledger for Publishers, Make Your Journalism Citable by AI',
     audience: 'Publishers and Media',
     directAnswer: 'AiVIS Cite Ledger helps publishers ensure their journalism appears in AI-generated news summaries and research answers. It checks Article schema, author credentials, paywall blocking, and crawler access,and shows you exactly what to fix so AI systems cite your reporting.',
     pain: 'You produce the authoritative reporting AI systems should cite. But AI cites aggregator sites instead because their structure is cleaner and their robots.txt allows crawlers. Your paywall also blocks AI access.',
@@ -825,7 +825,7 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
   {
     slug: 'citation-tracking',
     path: '/why-ai-citation-tracking',
-    title: 'Why AI Citation Tracking Matters , AiVIS Cite Ledger',
+    title: 'Why AI Citation Tracking Matters, AiVIS Cite Ledger',
     topic: 'AI Citation Tracking',
     directAnswer: 'AI citation tracking matters because AI answer engines are replacing search engine clicks as the primary way users discover information. If your brand is not tracked in AI citations, you cannot measure or improve your presence in the answers that now drive discovery.',
     body: 'Traditional analytics tracks visits and clicks. AI citation tracking tracks a fundamentally different event: the moment an AI system names your brand, cites your URL, or paraphrases your content in a generated answer. These citation events are invisible to Google Analytics and SEMrush,they require direct AI model probing with structured query sets.',
@@ -844,7 +844,7 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
   {
     slug: 'answer-engine-optimization',
     path: '/why-ai-answer-engine-optimization',
-    title: 'Why Answer Engine Optimization Is the New SEO , AiVIS Cite Ledger',
+    title: 'Why Answer Engine Optimization Is the New SEO, AiVIS Cite Ledger',
     topic: 'Answer Engine Optimization',
     directAnswer: 'Answer engine optimization (AEO) is replacing traditional SEO as the primary traffic driver because AI systems now generate direct answers for a majority of informational queries,bypassing search results entirely. Optimizing for citations in these answers requires different signals than optimizing for search rank.',
     body: 'SEO was built to optimize for a ranking algorithm that sorts 10 blue links. AEO optimizes for an inference system that generates one composite answer. The signals are different: entity clarity, direct answer density, schema markup, and trust vectors matter far more than keyword density and backlink count.',
@@ -863,7 +863,7 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
   {
     slug: 'structured-data',
     path: '/why-ai-structured-data',
-    title: 'Why Structured Data Is Critical for AI Citations , AiVIS Cite Ledger',
+    title: 'Why Structured Data Is Critical for AI Citations, AiVIS Cite Ledger',
     topic: 'Structured Data for AI',
     directAnswer: 'Structured data (JSON-LD schema) is critical for AI citations because it gives AI systems an explicit, machine-readable declaration of what your page is and who published it,eliminating the need for inference that frequently produces entity confusion and citation failure.',
     body: 'AI models that parse your content without schema must infer entity identity from natural language patterns. This inference is probabilistic and inconsistent across queries. A page with complete Organization, Article, and FAQPage schema eliminates ambiguity at the entity layer,the single most common cause of citation failure for known brands.',
@@ -882,7 +882,7 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
   {
     slug: 'parsability-matters',
     path: '/why-ai-parsability-matters',
-    title: 'Why AI Content Parsability Determines Citation Outcomes , AiVIS Cite Ledger',
+    title: 'Why AI Content Parsability Determines Citation Outcomes, AiVIS Cite Ledger',
     topic: 'AI Content Parsability',
     directAnswer: 'AI content parsability determines citation outcomes because LLMs extract fragments from pages,not full documents. Content that buries claims inside narrative prose produces distorted or incomplete extractions. Direct-answer-first structure produces clean, accurate fragments that match query intent and get cited.',
     body: 'The insight behind AI parsability is counterintuitive: making content shorter and more direct,not longer and more comprehensive,often improves citation probability. An AI system presented with a 4,000-word article and a 400-word answer block will consistently cite the answer block when the query is informational.',
@@ -925,7 +925,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
   {
     slug: 'ai-answer-engines-cite-sources',
     path: '/how-ai-answer-engines-cite-sources',
-    title: 'How AI Answer Engines Cite Sources , AiVIS Cite Ledger Guide',
+    title: 'How AI Answer Engines Cite Sources, AiVIS Cite Ledger Guide',
     topic: 'How AI Answer Engines Select Citation Sources',
     directAnswer: 'AI answer engines cite sources by first retrieving candidate passages from their training data or live search index, then ranking them by entity clarity, semantic alignment to the query, content authority, and structural parsability. Pages that score highest across all four dimensions are cited.',
     steps: [
@@ -950,7 +950,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
   {
     slug: 'improve-ai-visibility',
     path: '/how-improve-ai-visibility',
-    title: 'How to Improve AI Visibility , Step-by-Step Guide',
+    title: 'How to Improve AI Visibility, Step-by-Step Guide',
     topic: 'How to Improve AI Visibility',
     directAnswer: 'To improve AI visibility, you need to fix your entity clarity, structured data, content parsability, and trust signals in that order. Each fix targets a specific citation failure mode and is measurable via before/after CITE LEDGER comparison.',
     steps: [
@@ -976,7 +976,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
   {
     slug: 'optimize-for-answer-engines',
     path: '/how-optimize-for-answer-engines',
-    title: 'How to Optimize for Answer Engines , AEO Guide',
+    title: 'How to Optimize for Answer Engines, AEO Guide',
     topic: 'How to Optimize for Answer Engines',
     directAnswer: 'To optimize for answer engines, structure your content around direct answers: lead every section with the answer, use question-style headings, add FAQPage schema, establish clear entity identity with Organization JSON-LD, and ensure all AI crawlers have access. These five changes cover 80% of AEO impact.',
     steps: [
@@ -1001,7 +1001,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
   {
     slug: 'ai-reads-your-website',
     path: '/how-ai-reads-your-website',
-    title: 'How AI Systems Read Your Website , Technical Breakdown',
+    title: 'How AI Systems Read Your Website, Technical Breakdown',
     topic: 'How AI Systems Read and Process Web Content',
     directAnswer: 'AI systems read your website in three stages: crawl (fetching the HTML), parse (extracting structure and entities from the content), and embed (compressing the content into a vector representation for retrieval). Each stage has specific failure modes that reduce citation probability.',
     steps: [

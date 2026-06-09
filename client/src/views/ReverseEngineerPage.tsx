@@ -52,7 +52,7 @@ const REVERSE_ENGINEER_FAQ = [
   {
     question: 'What is answer decompilation and why does it matter?',
     answer:
-      'Answer decompilation is the Verify step of the Detect-Verify-Remediate stack: the process of reverse-engineering how an AI model constructed a specific generated answer , identifying which source signals, entity associations, structural patterns, and evidence types it used to produce the response. Understanding the decompiled structure of a high-ranking AI answer tells you exactly what your content needs in order to be selected as a source or replicated as a model for similar answers. It shifts optimization from guessing to evidence-based replication backed by observed model behavior.',
+      'Answer decompilation is the Verify step of the Detect-Verify-Remediate stack: the process of reverse-engineering how an AI model constructed a specific generated answer, identifying which source signals, entity associations, structural patterns, and evidence types it used to produce the response. Understanding the decompiled structure of a high-ranking AI answer tells you exactly what your content needs in order to be selected as a source or replicated as a model for similar answers. It shifts optimization from guessing to evidence-based replication backed by observed model behavior.',
   },
   {
     question: 'How does AiVIS Cite Ledger reverse-engineer AI-generated answers?',
@@ -62,7 +62,7 @@ const REVERSE_ENGINEER_FAQ = [
   {
     question: 'What is the BRAG evidence framework?',
     answer:
-      "BRAG stands for Benchmark, Rationale, Authority, and Gap , the four evidence-quality dimensions that AiVIS Cite Ledger uses to score whether a page's claims are backed by extractable proof. Benchmark evidence is specific, measurable data (numbers, rates, comparisons). Rationale evidence explains the 'why' behind claims (methodology, mechanism, causal logic). Authority evidence signals credibility (credentials, track record, verifiable history). Gap evidence explicitly addresses common objections or alternative interpretations. Pages with dense BRAG-aligned evidence are significantly more likely to be cited by AI answer engines because their claims can be surfaced as trustworthy specifics.",
+      "BRAG stands for Benchmark, Rationale, Authority, and Gap, the four evidence-quality dimensions that AiVIS Cite Ledger uses to score whether a page's claims are backed by extractable proof. Benchmark evidence is specific, measurable data (numbers, rates, comparisons). Rationale evidence explains the 'why' behind claims (methodology, mechanism, causal logic). Authority evidence signals credibility (credentials, track record, verifiable history). Gap evidence explicitly addresses common objections or alternative interpretations. Pages with dense BRAG-aligned evidence are significantly more likely to be cited by AI answer engines because their claims can be surfaced as trustworthy specifics.",
   },
   {
     question: 'What is the Content Blueprint tool?',
@@ -72,7 +72,7 @@ const REVERSE_ENGINEER_FAQ = [
   {
     question: 'What does the model-diff tool show?',
     answer:
-      'The model-diff tool compares how different AI platforms , ChatGPT, Perplexity, Claude, and Google AI , describe the same entity or respond to the same prompt. Differences reveal platform-specific citation biases, entity resolution preferences, and extraction behaviors. If ChatGPT consistently describes your brand differently from Perplexity, the diff output identifies which content signals are driving the divergence. This lets you make targeted structural changes to improve consistency across all platforms rather than optimizing blindly for one.',
+      'The model-diff tool compares how different AI platforms, ChatGPT, Perplexity, Claude, and Google AI, describe the same entity or respond to the same prompt. Differences reveal platform-specific citation biases, entity resolution preferences, and extraction behaviors. If ChatGPT consistently describes your brand differently from Perplexity, the diff output identifies which content signals are driving the divergence. This lets you make targeted structural changes to improve consistency across all platforms rather than optimizing blindly for one.',
   },
   {
     question: 'Who should use the Reverse Engineer tools?',
@@ -2953,12 +2953,12 @@ export default function ReverseEngineerPage() {
   usePageMeta({
     title: 'See How AI Builds Its Answers',
     description:
-      'Take apart how AI models assemble an answer , which sources they pull, how they structure it, and where your content fits, so you can shape what they say.',
+      'Take apart how AI models assemble an answer, which sources they pull, how they structure it, and where your content fits, so you can shape what they say.',
     path: '/reverse-engineer',
     structuredData: [
       buildWebPageSchema({
         path: '/reverse-engineer',
-        name: 'AI Answer Reverse Engineer , Decompile, Blueprint, Diff | AiVIS Cite Ledger',
+        name: 'AI Answer Reverse Engineer, Decompile, Blueprint, Diff | AiVIS Cite Ledger',
         description:
           'Reverse-engineer how AI models construct answers. Decompile answer structure, generate content blueprints, diff platform behavior, and simulate AI answer variants with the BRAG evidence framework.',
       }),
@@ -3258,7 +3258,7 @@ export default function ReverseEngineerPage() {
         steps={[
           'Pick a tool from the workbench: Decompile, Ghost Blueprint, Model Diff, Simulate, or AI Rewrite.',
           'Paste an AI-generated answer, a query, or your page URL depending on the tool.',
-          'Review the structured analysis , entity maps, blueprint sections, model comparison tables, or rewrite output.',
+          'Review the structured analysis, entity maps, blueprint sections, model comparison tables, or rewrite output.',
           'Apply the insights to your content: restructure headings, add missing entities, match the answer shape AI prefers.',
         ]}
         benefit="Understand exactly how AI models construct answers so you can build content they want to cite."

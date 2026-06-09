@@ -282,7 +282,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
         const candidate = /^https?:\/\//i.test(targetUrl) ? targetUrl : `https://${targetUrl}`;
         targetDomain = new URL(candidate).hostname.replace(/^www\./, '').toLowerCase();
       } catch (urlErr: unknown) {
-        // Malformed URL string , skip domain extraction; targetDomain stays empty
+        // Malformed URL string, skip domain extraction; targetDomain stays empty
         console.debug('[competitors] Malformed targetUrl, skipping domain extract:', (urlErr as any)?.message);
       }
 
@@ -521,7 +521,7 @@ export async function listCompetitors(req: Request, res: Response) {
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
     const pool = getPool();
-    // Only fetch the columns CompetitorManager actually uses , no result JSON, no lateral join.
+    // Only fetch the columns CompetitorManager actually uses, no result JSON, no lateral join.
     // The comparison endpoint has its own optimised query that fetches result JSON when needed.
     const { rows } = await pool.query(
       `SELECT
@@ -660,7 +660,7 @@ export async function createCompetitor(req: Request, res: Response) {
     // Check competitor milestones in background
     checkCompetitorMilestones(userId).catch((e: any) => console.warn('[Competitors] Milestone check failed:', e?.message));
 
-    // Fire background screenshot (urlscan.io , non-blocking, ~30-90s)
+    // Fire background screenshot (urlscan.io, non-blocking, ~30-90s)
     if (isUrlscanAvailable()) {
       screenshotCompetitorBackground(comp.id, normalized.url).catch(() => { });
     }
@@ -1308,7 +1308,7 @@ export async function discoverCompetitorsFromHistory(
     const validKeywords = keywords.filter(k => k && typeof k === 'string');
     const sharedBrands = brands.filter(b => {
       if (!b || typeof b !== 'string') return false;
-      // Skip the user's own brand name , it's not a competitor signal
+      // Skip the user's own brand name, it's not a competitor signal
       if (userBrandName && (b === userBrandName || textMentionsBrand(b, userBrandName) || textMentionsBrand(userBrandName, b))) {
         return false;
       }

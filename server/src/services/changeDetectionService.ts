@@ -237,7 +237,7 @@ function detectClaimsDrift(scraped: any, previousDigest: string | null): ClaimsD
 
   if (previousDigest && previousDigest !== pricingDigest) {
     // Determine what type of claim drifted
-    const prevPricingSnapshot = previousDigest; // opaque , just flag that something changed
+    const prevPricingSnapshot = previousDigest; // opaque, just flag that something changed
     void prevPricingSnapshot;
     driftTypes.push('claims_content_changed');
     if (pricingTerms.length > 0) driftTypes.push('pricing_terms_present');

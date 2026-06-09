@@ -1,15 +1,15 @@
-# AiVIS Cite Ledger UI/UX Redesign Specification , 2026
+# AiVIS Cite Ledger UI/UX Redesign Specification, 2026
 
 ## Mission
 
 Build "THE citation model interpretation evidence registry and ledger that everyone who builds a similar platform will have to respect and implement."
 
 Redesign the entire UI/UX to:
-1. **Reflect the CITE LEDGER system** , every page surfaces evidence-backed scoring
-2. **Separate technical SEO from model-only scoring** , show impact on visibility both ways
-3. **Build the evidence registry from existing audit data** , establish a canonical reference
-4. **Match visual design of market leaders** (HubSpot, SEMrush, Ahrefs) , clean, sharp, efficient, no blur/glass
-5. **Restructure analytics** , wire directly to pipeline stages and execution outcomes
+1. **Reflect the CITE LEDGER system**, every page surfaces evidence-backed scoring
+2. **Separate technical SEO from model-only scoring**, show impact on visibility both ways
+3. **Build the evidence registry from existing audit data**, establish a canonical reference
+4. **Match visual design of market leaders** (HubSpot, SEMrush, Ahrefs), clean, sharp, efficient, no blur/glass
+5. **Restructure analytics**, wire directly to pipeline stages and execution outcomes
 
 ---
 
@@ -17,7 +17,7 @@ Redesign the entire UI/UX to:
 
 ### Color & Contrast Strategy
 
-**No Blur, No Glass , Sharp & Efficient**
+**No Blur, No Glass, Sharp & Efficient**
 
 Current issues (implied):
 - Overuse of `bg-white/[0.05]` (glassmorphism)
@@ -267,9 +267,9 @@ interface RegistryPattern {
 ```
 
 **Registry UI Display:**
-- `/app/registry` , browse all verified patterns
-- `/app/recommendations` , personalized registry actions (what this site should implement)
-- `/app/evidence-templates` , download templates for missing patterns
+- `/app/registry`, browse all verified patterns
+- `/app/recommendations`, personalized registry actions (what this site should implement)
+- `/app/evidence-templates`, download templates for missing patterns
 
 ---
 
@@ -316,13 +316,13 @@ Over 30 days:
 
 ### Tier 1: Critical User Paths (Must Launch)
 
-#### 1. `/app` , Command Center (Dashboard)
+#### 1. `/app`, Command Center (Dashboard)
 **Current State:** Likely shows audit cards + recent activity
 **Redesign:**
 
 ```
 ┌────────────────────────────────────────────────────┐
-│ COMMAND CENTER , Overview & Next Actions           │
+│ COMMAND CENTER, Overview & Next Actions           │
 ├────────────────────────────────────────────────────┤
 │                                                    │
 │ [Run New Audit] [View All Reports] [Settings]     │
@@ -372,7 +372,7 @@ Over 30 days:
 - 30-day trend right on dashboard
 - No secondary information density overload
 
-#### 2. `/app/analyze` , Run AI Visibility Audit
+#### 2. `/app/analyze`, Run AI Visibility Audit
 **Current State:** Input form + results display
 **Redesign:**
 
@@ -416,7 +416,7 @@ Over 30 days:
 └────────────────────────────────────────────────────┘
 ```
 
-#### 3. `/app/reports` , Evidence Reports
+#### 3. `/app/reports`, Evidence Reports
 **Current State:** List of audit reports
 **Redesign:**
 
@@ -452,13 +452,13 @@ Over 30 days:
 └────────────────────────────────────────────────────┘
 ```
 
-#### 4. `/app/score-fix` , Score Fix (Execution)
+#### 4. `/app/score-fix`, Score Fix (Execution)
 **Current State:** Blockers with recommendations
 **Redesign:**
 
 ```
 ┌────────────────────────────────────────────────────┐
-│ SCORE FIX , Execute Priority Remediations          │
+│ SCORE FIX, Execute Priority Remediations          │
 │                                                    │
 │ [←back to report] [Save progress] [Export tasks]  │
 ├────────────────────────────────────────────────────┤
@@ -503,13 +503,13 @@ Over 30 days:
 └────────────────────────────────────────────────────┘
 ```
 
-#### 5. `/app/analytics` , Score Analytics & Trends
+#### 5. `/app/analytics`, Score Analytics & Trends
 **Current State:** Basic chart display
 **Redesign:**
 
 ```
 ┌────────────────────────────────────────────────────┐
-│ ANALYTICS , Score Movement & Lift                  │
+│ ANALYTICS, Score Movement & Lift                  │
 │                                                    │
 │ [30 days] [90 days] [All time]                    │
 ├────────────────────────────────────────────────────┤
@@ -562,12 +562,12 @@ Over 30 days:
 
 ### Tier 2: Evidence Surfaces (High Priority)
 
-#### 6. `/app/evidence` , Evidence Registry (NEW)
+#### 6. `/app/evidence`, Evidence Registry (NEW)
 Central hub for all verified patterns from system
 
 ```
 ┌────────────────────────────────────────────────────┐
-│ EVIDENCE REGISTRY , Verified Patterns              │
+│ EVIDENCE REGISTRY, Verified Patterns              │
 │                                                    │
 │ [Search patterns...] [Filters: type, impact]      │
 ├────────────────────────────────────────────────────┤
@@ -606,13 +606,13 @@ Central hub for all verified patterns from system
 └────────────────────────────────────────────────────┘
 ```
 
-#### 7. `/app/citations` , Citation Testing (Enhanced)
+#### 7. `/app/citations`, Citation Testing (Enhanced)
 **Current:** Run tests, show results
 **Redesign:** Integrate with CITE LEDGER ledger logging
 
 ```
 ┌────────────────────────────────────────────────────┐
-│ CITATION TESTING , Verify Answer Engine Attribution│
+│ CITATION TESTING, Verify Answer Engine Attribution│
 │                                                    │
 │ [Run New Test] [View All Results] [Export Log]    │
 ├────────────────────────────────────────────────────┤
@@ -647,12 +647,12 @@ Central hub for all verified patterns from system
 
 ### Tier 3: Extension Pages (Medium Priority)
 
-#### 8. `/app/prompt-intelligence` , Gaps & Prompts
+#### 8. `/app/prompt-intelligence`, Gaps & Prompts
 **Redesign:** Show visual map of covered vs. uncovered prompts
 
 ```
 ┌────────────────────────────────────────────────────┐
-│ PROMPT INTELLIGENCE , Answer Block Gap Analysis    │
+│ PROMPT INTELLIGENCE, Answer Block Gap Analysis    │
 │                                                    │
 │ [Refresh] [Export gaps] [Build fixes]             │
 ├────────────────────────────────────────────────────┤
@@ -691,10 +691,10 @@ Central hub for all verified patterns from system
 └────────────────────────────────────────────────────┘
 ```
 
-#### 9. `/app/answer-presence` , Brand in AI Answers
+#### 9. `/app/answer-presence`, Brand in AI Answers
 ```
 ┌────────────────────────────────────────────────────┐
-│ ANSWER PRESENCE , When Do AI Engines Cite You?     │
+│ ANSWER PRESENCE, When Do AI Engines Cite You?     │
 │                                                    │
 │ [Run test] [Last 30 days] [All time]             │
 ├────────────────────────────────────────────────────┤
@@ -722,7 +722,7 @@ Central hub for all verified patterns from system
 │ │ (You're winning decisively)                   │ │
 │ │                                                │ │
 │ │ Competitor3.com: Appearing in 71% vs 42%    │ │
-│ │ (They're displacing you , priority fix)      │ │
+│ │ (They're displacing you, priority fix)      │ │
 │ │                                                │ │
 │ │ [View displacement analysis]                  │ │
 │ │                                                │ │
@@ -834,7 +834,7 @@ STAGE 4: EXECUTION     STAGE 5: VERIFICATION
 **Monthly health card:**
 ```
 ┌─────────────────────────────────────────────────┐
-│ PIPELINE HEALTH , This Month                    │
+│ PIPELINE HEALTH, This Month                    │
 │                                                 │
 │ Audits started:  12 (+20% vs last month)       │
 │ Evidence found:  547 (+15% vs last month)      │

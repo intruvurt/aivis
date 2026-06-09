@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Platform Forensic Audit , May 2026
+# AiVIS Cite Ledger Platform Forensic Audit, May 2026
 
 **Evidence-Backed Teardown: What's Real, What's Partial, What Needs Production Hardening**
 
@@ -27,7 +27,7 @@ AiVIS Cite Ledger is a **functional but deliberately incomplete** platform. It i
 - Current: ~$0–$50k MRR (small free tier, trial conversions not yet proven)
 - If Observer→Starter conversion works: $100k–$300k MRR ceiling (monitoring-only SaaS)
 - If Tier 3 (Remediation) adoption hits: $1M–$5M ARR (actual value engine)
-- Infrastructure layer: $5M–$15M ARR (if embedded in dev stacks , requires 18+ months)
+- Infrastructure layer: $5M–$15M ARR (if embedded in dev stacks, requires 18+ months)
 
 ---
 
@@ -44,9 +44,9 @@ router.post("/analyze", authRequired, analyzeWebsite);
 **What happens:**
 
 1. ✅ Auth middleware enforces JWT + email verification
-2. ✅ Request body: `{ auditId }` (not URL directly , audit is pre-created)
+2. ✅ Request body: `{ auditId }` (not URL directly, audit is pre-created)
 3. ✅ Audit status set to `"processing"`
-4. ❌ No file upload handling in this path , aspirational
+4. ❌ No file upload handling in this path, aspirational
 
 **Reality**:
 
@@ -115,10 +115,10 @@ router.post("/analyze", authRequired, analyzeWebsite);
 
 **Impact on Pricing Page Promise**:
 
-- ✅ "Citation verification" , YES, works
-- ✅ "Multi-model reasoning" , PARTIAL (fallback works, consensus doesn't)
-- ❌ "JS render detection + crawl loss modeling" , NO, skipped
-- ❌ "Competitor citation comparison" , PARTIAL (detects, doesn't normalize across rows)
+- ✅ "Citation verification", YES, works
+- ✅ "Multi-model reasoning", PARTIAL (fallback works, consensus doesn't)
+- ❌ "JS render detection + crawl loss modeling", NO, skipped
+- ❌ "Competitor citation comparison", PARTIAL (detects, doesn't normalize across rows)
 
 ---
 
@@ -167,9 +167,9 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
 **Impact on Pricing Page Promise**:
 
 - ✅ Scan limits enforced
-- ❌ "Team workspaces" (alignment+) , defined, not implemented
-- ❌ "Scheduled rescans" (alignment+) , defined, not implemented
-- ⚠️ "API access" (alignment+) , route exists, unstable
+- ❌ "Team workspaces" (alignment+), defined, not implemented
+- ❌ "Scheduled rescans" (alignment+), defined, not implemented
+- ⚠️ "API access" (alignment+), route exists, unstable
 
 ---
 
@@ -191,7 +191,7 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
 2. **Webhook handling** (FRAGILE):
    - Listens for `customer.subscription.updated`, `charge.succeeded`
    - Updates `payments` table with `stripe_subscription_id`, `subscription_status`
-   - **Problem**: No idempotency key check , duplicate webhooks can double-count credits
+   - **Problem**: No idempotency key check, duplicate webhooks can double-count credits
 
 3. **Subscription state tracking** (partial):
    - ✅ Stores subscription status in DB
@@ -232,7 +232,7 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
 
 1. **Core tables** (REAL):
    - `users` (auth, tier, trial_end)
-   - `audits` (legacy MongoDB references , DEPRECATED)
+   - `audits` (legacy MongoDB references, DEPRECATED)
    - `analysis_cache` (scan results with TTL)
    - `usage_daily` (quota tracking)
    - `payments` (Stripe sync)
@@ -243,10 +243,10 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
    - `citation_results` (from citationTester.ts)
 
 3. **Graph tables** (REAL schema, EMPTY data):
-   - `entity_nodes` (brand/topic/domain entities , schema exists, ingestion incomplete)
-   - `entity_edges` (relationships , schema exists, builder incomplete)
+   - `entity_nodes` (brand/topic/domain entities, schema exists, ingestion incomplete)
+   - `entity_edges` (relationships, schema exists, builder incomplete)
    - `entity_relationships` (redundant with edges)
-   - `entity_gap_models` (remediation targets , schema exists, logic incomplete)
+   - `entity_gap_models` (remediation targets, schema exists, logic incomplete)
 
 4. **Specialty tables** (PARTIAL):
    - `brand_mentions` (from 19 sources: Reddit, HN, GitHub, etc.)
@@ -278,9 +278,9 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
 **Impact on Pricing Page Promise**:
 
 - ✅ Data persists reliably
-- ❌ "Multi-page analysis" (Tier 2+) , pages scanned, not cross-correlated
-- ❌ "Competitor citation mapping" (Tier 3+) , schema exists, logic incomplete
-- ❌ "Entity graph repair" (Tier 3) , graph doesn't auto-build
+- ❌ "Multi-page analysis" (Tier 2+), pages scanned, not cross-correlated
+- ❌ "Competitor citation mapping" (Tier 3+), schema exists, logic incomplete
+- ❌ "Entity graph repair" (Tier 3), graph doesn't auto-build
 
 ---
 
@@ -319,14 +319,14 @@ const PLATFORM_MODEL_CANDIDATES = {
 - OpenRouter free models: $0
 - OpenRouter GPT-5 Nano: ~$0.15 per query
 - Observer tier (3 scans/mo): ~$0.45 cost per user
-- **Pricing**: $0 (free tier) , margin: negative
-- **Starter**: $15/mo revenue, ~$2.25 cost (15 scans × single model) , margin: 85%
+- **Pricing**: $0 (free tier), margin: negative
+- **Starter**: $15/mo revenue, ~$2.25 cost (15 scans × single model), margin: 85%
 
 **What this means**:
 
 - Observer is a loss leader (correct strategy)
 - Starter is profitable IF model costs don't increase
-- Signal tier ($149/mo, 200 scans) would cost ~$30 if all triple-checked , margin: 80% (still good if consensus not CPU-heavy)
+- Signal tier ($149/mo, 200 scans) would cost ~$30 if all triple-checked, margin: 80% (still good if consensus not CPU-heavy)
 
 **Production readiness**:
 
@@ -336,9 +336,9 @@ const PLATFORM_MODEL_CANDIDATES = {
 
 **Impact on Pricing Page Promise**:
 
-- ❌ "Triple-model reasoning chain" (Signal) , NOT IMPLEMENTED
-- ❌ "Peer validation stage" , NOT IMPLEMENTED
-- ✅ "Model fallback works" , YES, but not premium feature
+- ❌ "Triple-model reasoning chain" (Signal), NOT IMPLEMENTED
+- ❌ "Peer validation stage", NOT IMPLEMENTED
+- ✅ "Model fallback works", YES, but not premium feature
 
 ---
 
@@ -451,9 +451,9 @@ Remove from Pricing Page unless building immediately. This is a 6-month undertak
 
 **Files claiming to implement this**:
 
-- `server/src/services/autoScoreFixService.ts` , 200 lines, mostly TODO comments
-- `server/src/workers/datasetVisibilityWorker.ts` , queue setup, no logic
-- `server/src/services/deterministicPatchBuilder.ts` , method stubs
+- `server/src/services/autoScoreFixService.ts`, 200 lines, mostly TODO comments
+- `server/src/workers/datasetVisibilityWorker.ts`, queue setup, no logic
+- `server/src/services/deterministicPatchBuilder.ts`, method stubs
 
 **Reality**:
 
@@ -465,9 +465,9 @@ Remove from Pricing Page unless building immediately. This is a 6-month undertak
 
 **Impact on Pricing Page Promise**:
 
-- ❌ "Push or PR" (Tier 3) , NOT FUNCTIONAL
-- ❌ "Automated remediation pipelines" (Tier 4) , NOT FUNCTIONAL
-- ❌ "CI/CD integration" , NOT FUNCTIONAL
+- ❌ "Push or PR" (Tier 3), NOT FUNCTIONAL
+- ❌ "Automated remediation pipelines" (Tier 4), NOT FUNCTIONAL
+- ❌ "CI/CD integration", NOT FUNCTIONAL
 
 **Recommended path**:
 
@@ -488,7 +488,7 @@ Remove from Pricing Page unless building immediately. This is a 6-month undertak
 
 **BullMQ setup** (Real):
 
-- `server/src/infra/queues/` , queue definitions exist
+- `server/src/infra/queues/`, queue definitions exist
 - Redis connection: ✅ CONFIGURED (Railway Redis)
 - Queue consumers: ⚠️ REGISTERED BUT EMPTY
 
@@ -522,9 +522,9 @@ Remove from Pricing Page unless building immediately. This is a 6-month undertak
 
 **Impact on Pricing Page Promise**:
 
-- ❌ "Automated remediation pipelines" (Tier 4) , QUEUED BUT NOT PROCESSED
-- ❌ "Continuous citation repair" (ScoreFix) , QUEUED BUT NOT PROCESSED
-- ❌ "Scheduled rescans" (Tier 2+) , QUEUED BUT NOT PROCESSED
+- ❌ "Automated remediation pipelines" (Tier 4), QUEUED BUT NOT PROCESSED
+- ❌ "Continuous citation repair" (ScoreFix), QUEUED BUT NOT PROCESSED
+- ❌ "Scheduled rescans" (Tier 2+), QUEUED BUT NOT PROCESSED
 
 **Production issue**:
 If workers are empty, all scheduled/background tasks are silently dropped.
@@ -643,7 +643,7 @@ Users won't know their scans didn't run.
 - ✅ White-label reports
 - ✅ Priority queue
 - ✅ Batch remediation (UI only, no logic)
-- ❌ Triple-check consensus (not implemented , this is the main differentiator, MISSING)
+- ❌ Triple-check consensus (not implemented, this is the main differentiator, MISSING)
 - ❌ Score reconciliation logic (not implemented)
 
 **User experience**: Same as Alignment, but with white-label reports.
@@ -700,9 +700,9 @@ Users won't know their scans didn't run.
 - ✅ XSS protection (HTML sanitization)
 - ✅ CSRF tokens (implicit JWT)
 - ✅ RLS on Postgres (service-role creds)
-- ⚠️ Webhook idempotency (FRAGILE , could double-charge)
+- ⚠️ Webhook idempotency (FRAGILE, could double-charge)
 - ⚠️ API key storage (environment variables, not Key Vault)
-- ❌ Rate limit on file uploads (none , if endpoint existed, no protection)
+- ❌ Rate limit on file uploads (none, if endpoint existed, no protection)
 
 ### Performance
 
@@ -1098,9 +1098,9 @@ if (userTier === "signal" || userTier === "agency" || userTier === "scorefix") {
 
 ### Week 1: Fix Critical Production Bugs
 
-1. **Webhook idempotency** (2h) , prevents double-charges
-2. **Add monitoring dashboard** (4h) , see queue backlog, error rates
-3. **Add payment recovery email** (3h) , notify on failed charge
+1. **Webhook idempotency** (2h), prevents double-charges
+2. **Add monitoring dashboard** (4h), see queue backlog, error rates
+3. **Add payment recovery email** (3h), notify on failed charge
 
 ### Week 2: Implement ScoreFix Loop
 
@@ -1128,14 +1128,14 @@ if (userTier === "signal" || userTier === "agency" || userTier === "scorefix") {
 
 "Remediation Engine" tier claims $1500–6000/mo features that don't exist:
 
-- ❌ "Structured fix recommendations" , only templates exist
-- ❌ "Index.html inventory layer" , no inventory layer
-- ❌ "Entity graph repair suggestions" , graph is incomplete
-- ❌ "AI citation optimization loops" , loops not implemented
+- ❌ "Structured fix recommendations", only templates exist
+- ❌ "Index.html inventory layer", no inventory layer
+- ❌ "Entity graph repair suggestions", graph is incomplete
+- ❌ "AI citation optimization loops", loops not implemented
 
 ### Revised Positioning (Evidence-Based)
 
-#### Observer (Free) , **Citation Mirror**
+#### Observer (Free), **Citation Mirror**
 
 See whether AI systems can cite you. One-time baseline.
 
@@ -1144,7 +1144,7 @@ See whether AI systems can cite you. One-time baseline.
 - Basic score + blockers
 - No actions; use to decide if you need help
 
-#### Starter ($15/mo) , **Evidence Scout**
+#### Starter ($15/mo), **Evidence Scout**
 
 Monthly monitoring with exportable audits. DIY fixes.
 
@@ -1154,7 +1154,7 @@ Monthly monitoring with exportable audits. DIY fixes.
 - Shareable audit links
 - **Good for**: solo founders, side projects, learning
 
-#### Alignment ($49/mo) , **Citation Analyst**
+#### Alignment ($49/mo), **Citation Analyst**
 
 Multi-page analysis with automated fix recommendations + team collaboration.
 
@@ -1165,7 +1165,7 @@ Multi-page analysis with automated fix recommendations + team collaboration.
 - Competitor comparison (1 domain)
 - **Good for**: early-stage SaaS, marketing teams
 
-#### Signal ($149/mo) , **Consensus Engine**
+#### Signal ($149/mo), **Consensus Engine**
 
 Triple-model verification with consensus scoring.
 
@@ -1177,7 +1177,7 @@ Triple-model verification with consensus scoring.
 - 10 competitors
 - **Good for**: agencies, consultancies, serious SaaS
 
-#### Agency ($599/mo) , **Multi-Client Operations**
+#### Agency ($599/mo), **Multi-Client Operations**
 
 Manage multiple clients, aggregated benchmarking.
 
@@ -1187,7 +1187,7 @@ Manage multiple clients, aggregated benchmarking.
 - 50 competitor comparisons
 - **Good for**: digital agencies, VaaS platforms
 
-#### ScoreFix ($299/add-on) , **Automatic Citation Repair** ⚠️ **[IN DEVELOPMENT]**
+#### ScoreFix ($299/add-on), **Automatic Citation Repair** ⚠️ **[IN DEVELOPMENT]**
 
 Continuous background monitoring + auto-fix PR submissions.
 
@@ -1204,30 +1204,30 @@ Continuous background monitoring + auto-fix PR submissions.
 
 ### Tables That Persist Real Data
 
-✅ `audits` , scan results, scores
-✅ `analysis_cache` , cached responses
-✅ `usage_daily` , quota tracking
-✅ `payments` , Stripe transactions
-✅ `users` , accounts, tiers
-✅ `audit_snapshots` , immutable score history
-✅ `evidence_ledger_entries` , per-claim records
-✅ `brand_mentions` , from 19 sources (real data)
-✅ `citation_results` , model responses
+✅ `audits`, scan results, scores
+✅ `analysis_cache`, cached responses
+✅ `usage_daily`, quota tracking
+✅ `payments`, Stripe transactions
+✅ `users`, accounts, tiers
+✅ `audit_snapshots`, immutable score history
+✅ `evidence_ledger_entries`, per-claim records
+✅ `brand_mentions`, from 19 sources (real data)
+✅ `citation_results`, model responses
 
 ### Tables That Exist But Are Empty (Aspirational)
 
-⚠️ `entity_nodes` , no ingestion logic
-⚠️ `entity_edges` , no builder logic
-⚠️ `entity_gap_models` , no filler logic
-⚠️ `serp_snapshots` , data inserted but not queried
-⚠️ `page_specs` , schema exists, unused
-⚠️ `rss_events` , feeds tracked but not acted on
+⚠️ `entity_nodes`, no ingestion logic
+⚠️ `entity_edges`, no builder logic
+⚠️ `entity_gap_models`, no filler logic
+⚠️ `serp_snapshots`, data inserted but not queried
+⚠️ `page_specs`, schema exists, unused
+⚠️ `rss_events`, feeds tracked but not acted on
 
 ### Tables Never Used in Pricing Tier Features
 
-⚠️ `scheduled_scans` , table exists, scheduler doesn't read it
-⚠️ `alert_integrations` , schema exists, no handler
-⚠️ `workspaces` , schema exists, no API
+⚠️ `scheduled_scans`, table exists, scheduler doesn't read it
+⚠️ `alert_integrations`, schema exists, no handler
+⚠️ `workspaces`, schema exists, no API
 
 ---
 
@@ -1315,21 +1315,21 @@ Continuous background monitoring + auto-fix PR submissions.
 
 ### The Real Product
 
-1. **Citation detection engine** , WORKS
-2. **Evidence ledger** , WORKS
-3. **Tier enforcement** , WORKS
-4. **Basic Stripe integration** , MOSTLY WORKS (idempotency issue)
-5. **Web search verification** , WORKS
+1. **Citation detection engine**, WORKS
+2. **Evidence ledger**, WORKS
+3. **Tier enforcement**, WORKS
+4. **Basic Stripe integration**, MOSTLY WORKS (idempotency issue)
+5. **Web search verification**, WORKS
 
 ### What's Incomplete
 
-1. **ScoreFix continuous loop** , NOT IMPLEMENTED
-2. **Signal consensus scoring** , NOT IMPLEMENTED
-3. **Team features** , SCHEMA ONLY
-4. **Scheduled rescans** , SCHEMA ONLY
-5. **Code upload/review** , NOT IMPLEMENTED
-6. **Repository sync** , NOT IMPLEMENTED
-7. **Background workers** , REGISTERED, NOT RUNNING
+1. **ScoreFix continuous loop**, NOT IMPLEMENTED
+2. **Signal consensus scoring**, NOT IMPLEMENTED
+3. **Team features**, SCHEMA ONLY
+4. **Scheduled rescans**, SCHEMA ONLY
+5. **Code upload/review**, NOT IMPLEMENTED
+6. **Repository sync**, NOT IMPLEMENTED
+7. **Background workers**, REGISTERED, NOT RUNNING
 
 ### Immediate Fixes (Next 30 days)
 

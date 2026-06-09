@@ -35,8 +35,8 @@ const VALID_INDUSTRIES: IndustrySegment[] = [
 /**
  * Full benchmark report across all industries.
  * Query params:
- *   industry  (optional) , filter to one IndustrySegment
- *   limit     (optional) , max domains (default 200, max 500)
+ *   industry  (optional), filter to one IndustrySegment
+ *   limit     (optional), max domains (default 200, max 500)
  */
 router.get('/benchmark', async (req: Request, res: Response) => {
   const industryParam = req.query.industry as string | undefined;

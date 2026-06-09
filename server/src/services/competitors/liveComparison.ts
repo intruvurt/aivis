@@ -1,5 +1,5 @@
 /**
- * Live Competitor Comparison , scans your site + competitor URLs on the fly
+ * Live Competitor Comparison, scans your site + competitor URLs on the fly
  * (no pre-stored audits required) and returns a real, deterministic side-by-side
  * comparison. Reuses the single-page chain: scrapeWebsite → extractEvidenceFromScrape
  * → scoreEvidence → computeEntityClarity. Never throws; bad sites become ok:false rows.
@@ -106,7 +106,7 @@ export async function runLiveComparison(
       feature: 'Overall Visibility Score',
       values: sites.map((s) => (s.ok ? `${s.visibilityScore}/100` : 'error')),
       winnerIndex: maxIndex(num((s) => s.visibilityScore)),
-      tip: 'Raise your weakest dimension first , schema and entity signals move this fastest.',
+      tip: 'Raise your weakest dimension first, schema and entity signals move this fastest.',
     },
     {
       feature: 'AI Citation Strength',
@@ -157,8 +157,8 @@ export async function runLiveComparison(
     : ranked.length <= 1
       ? `${yourSite.host} scored ${yourSite.visibilityScore}/100. Add competitors to compare.`
       : leader.url === yourSite.url
-        ? `${yourSite.host} leads at ${yourSite.visibilityScore}/100. Keep your edge by closing any "No" cells above , especially structured data and AI files.`
-        : `${yourSite.host} ranks #${yourRank} of ${ranked.length} at ${yourSite.visibilityScore}/100; ${leader.host} leads at ${leader.visibilityScore}/100. The biggest gaps are usually structured data and entity (sameAs/Wikidata) , start there.`;
+        ? `${yourSite.host} leads at ${yourSite.visibilityScore}/100. Keep your edge by closing any "No" cells above, especially structured data and AI files.`
+        : `${yourSite.host} ranks #${yourRank} of ${ranked.length} at ${yourSite.visibilityScore}/100; ${leader.host} leads at ${leader.visibilityScore}/100. The biggest gaps are usually structured data and entity (sameAs/Wikidata), start there.`;
 
   return { yourSite, competitors, rows, insights };
 }

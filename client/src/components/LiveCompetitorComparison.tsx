@@ -53,9 +53,9 @@ export default function LiveCompetitorComparison({ defaultYourUrl = '' }: { defa
 
   return (
     <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
-      <h2 className="text-base font-semibold text-white/90">Compare AI Visibility , live</h2>
+      <h2 className="text-base font-semibold text-white/90">Compare AI Visibility, live</h2>
       <p className="mt-1 text-sm text-white/55">
-        See how your website performs against competitors in AI answers. We scan each site right now , no setup.
+        See how your website performs against competitors in AI answers. We scan each site right now, no setup.
       </p>
 
       {/* Inputs */}

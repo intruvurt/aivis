@@ -125,7 +125,7 @@ router.get('/subscription', authRequired, getCurrentSubscription);
 router.post('/start-trial', authRequired, startFreeTrial);
 
 // ============================================================================
-// SOLANA USDC AGENT PAYMENTS (x402 settlement) , receive-only on-chain verify
+// SOLANA USDC AGENT PAYMENTS (x402 settlement), receive-only on-chain verify
 // ============================================================================
 
 // Create a pending USDC payment request. Auth optional: a userId (if present)

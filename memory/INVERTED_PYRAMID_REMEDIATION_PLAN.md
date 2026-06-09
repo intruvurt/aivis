@@ -157,7 +157,7 @@ These convert understanding into action.
 
 **BEFORE:**
 ```
-# ai.txt , AI Usage Policy for aivis.biz
+# ai.txt, AI Usage Policy for aivis.biz
 # Version: 1.0
 # Last updated: 2026-05-23
 ...

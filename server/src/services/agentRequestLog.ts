@@ -41,7 +41,7 @@ export interface CloseAgentRequestArgs {
 
 /**
  * Write the initial pending row.
- * Returns the log row id , pass to closeAgentRequest on completion.
+ * Returns the log row id, pass to closeAgentRequest on completion.
  */
 export async function openAgentRequest(args: OpenAgentRequestArgs): Promise<string> {
   const pool = getPool();
@@ -76,7 +76,7 @@ export async function openAgentRequest(args: OpenAgentRequestArgs): Promise<stri
     );
     return rows[0].id;
   } catch (err) {
-    // Non-blocking , observability must never break execution
+    // Non-blocking, observability must never break execution
     console.error('[agentRequestLog] openAgentRequest failed:', (err as Error).message);
     return '';
   }

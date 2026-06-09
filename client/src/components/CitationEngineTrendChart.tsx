@@ -3,7 +3,7 @@
  *
  * Per-engine citation trend tracking. Plots how often the given URL is mentioned
  * on each AI answer engine (ChatGPT, Perplexity, Claude, Google AI) over time,
- * using GET /api/analytics/citation-trends. Surfacing/observability only , this
+ * using GET /api/analytics/citation-trends. Surfacing/observability only, this
  * reads recorded citation-test history and never affects the deterministic
  * CITE LEDGER score.
  *
@@ -237,7 +237,7 @@ export default function CitationEngineTrendChart({ url }: { url: string }) {
 
       <p className="mt-3 text-[11px] text-white/30">
         Mentions per engine across your recorded citation tests ({data.overall.snapshots} snapshots).
-        Observability only , does not affect your CITE LEDGER score.
+        Observability only, does not affect your CITE LEDGER score.
       </p>
     </section>
   );

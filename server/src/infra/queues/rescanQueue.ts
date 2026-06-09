@@ -1,5 +1,5 @@
 /**
- * Scheduled Rescan Queue , BullMQ-backed queue for scheduled rescan jobs.
+ * Scheduled Rescan Queue, BullMQ-backed queue for scheduled rescan jobs.
  *
  * Provides Redis-level retry semantics, dead-letter handling, and job
  * observability beyond the in-process setInterval loop model.

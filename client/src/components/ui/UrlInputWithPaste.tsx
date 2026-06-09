@@ -33,7 +33,7 @@ export function UrlInputWithPaste({
       setPasted(true);
       setTimeout(() => setPasted(false), 1200);
     } catch {
-      // clipboard access denied or unavailable , fail silently
+      // clipboard access denied or unavailable, fail silently
     }
   };
 

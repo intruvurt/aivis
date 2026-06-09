@@ -35,9 +35,9 @@ export type ContentPageType = 'definition' | 'comparison' | 'failure_state' | 'e
 export interface ContentPageSpec {
     entity: string;
     page_type: ContentPageType;
-    /** Competitor name , required for comparison pages */
+    /** Competitor name, required for comparison pages */
     competitor?: string;
-    /** Topic/concept , required for definition pages */
+    /** Topic/concept, required for definition pages */
     concept?: string;
     scan_id: string | null;
     gap_ids: string[];
@@ -93,7 +93,7 @@ function esc(raw: string): string {
 function buildDefinitionPage(entity: string, concept: string): { title: string; html: string } {
     const safeEntity = esc(sanitizePromptInput(entity));
     const safeConcept = esc(sanitizePromptInput(concept));
-    const title = `What is ${safeConcept}? , AI Visibility Explained by ${safeEntity}`;
+    const title = `What is ${safeConcept}?, AI Visibility Explained by ${safeEntity}`;
 
     const html = `<article itemscope itemtype="https://schema.org/Article">
   <h1 itemprop="headline">${title}</h1>
@@ -155,7 +155,7 @@ function buildComparisonPage(entity: string, competitor: string): { title: strin
 
 function buildFailureStatePage(entity: string): { title: string; html: string } {
     const safeEntity = esc(sanitizePromptInput(entity));
-    const title = `Why ${safeEntity} Is Not Cited by AI Models , Diagnosis`;
+    const title = `Why ${safeEntity} Is Not Cited by AI Models, Diagnosis`;
 
     const html = `<article itemscope itemtype="https://schema.org/Article">
   <h1 itemprop="headline">${title}</h1>
@@ -167,11 +167,11 @@ function buildFailureStatePage(entity: string): { title: string; html: string } 
   <section>
     <h2>Common Causes of AI Citation Exclusion</h2>
     <ul>
-      <li><strong>Entity ambiguity</strong> , inconsistent naming across sources prevents recognition</li>
-      <li><strong>Authority gap</strong> , insufficient external trust signals (citations, mentions)</li>
-      <li><strong>Schema absence</strong> , missing structured data reduces extractability</li>
-      <li><strong>Content density</strong> , content too thin to generate quotable passages</li>
-      <li><strong>Query coverage gap</strong> , entity does not map to retrievable query patterns</li>
+      <li><strong>Entity ambiguity</strong>, inconsistent naming across sources prevents recognition</li>
+      <li><strong>Authority gap</strong>, insufficient external trust signals (citations, mentions)</li>
+      <li><strong>Schema absence</strong>, missing structured data reduces extractability</li>
+      <li><strong>Content density</strong>, content too thin to generate quotable passages</li>
+      <li><strong>Query coverage gap</strong>, entity does not map to retrievable query patterns</li>
     </ul>
   </section>
   <section>
@@ -186,7 +186,7 @@ function buildFailureStatePage(entity: string): { title: string; html: string } 
 function buildEvidencePage(entity: string, scan_id: string | null): { title: string; html: string } {
     const safeEntity = esc(sanitizePromptInput(entity));
     const safeScanId = esc(scan_id ?? 'latest');
-    const title = `${safeEntity} , AI Visibility Analysis Report`;
+    const title = `${safeEntity}, AI Visibility Analysis Report`;
 
     const html = `<article itemscope itemtype="https://schema.org/Report">
   <h1 itemprop="name">${title}</h1>
@@ -354,7 +354,7 @@ async function emitPagePublishedRssEvent(
             [title, `New indexable page generated for ${entity}: ${title}`, link, entity, scan_id, page_id],
         );
     } catch {
-        // supplementary , swallow
+        // supplementary, swallow
     }
 }
 
@@ -478,7 +478,7 @@ export async function expandGapsToPages(
         }
     }
 
-    // Group gaps by severity , process critical + high first
+    // Group gaps by severity, process critical + high first
     const prioritized = [...gaps].sort((a, b) => {
         const order = { critical: 0, high: 1, medium: 2, low: 3 };
         return (order[a.severity] ?? 3) - (order[b.severity] ?? 3);
@@ -545,14 +545,14 @@ async function emitGapDiscoveredRssEvent(
     try {
         const pool = getPool();
         const title = `Visibility gap discovered for "${entity}": ${gap.gap_type.replace(/_/g, ' ')} (${gap.severity})`;
-        const description = gap.authority_gap_description || `${gap.gap_type} gap detected , estimated ${gap.estimated_uplift} point uplift potential.`;
+        const description = gap.authority_gap_description || `${gap.gap_type} gap detected, estimated ${gap.estimated_uplift} point uplift potential.`;
         await pool.query(
             `INSERT INTO rss_events (event_type, title, description, entity, scan_id)
              VALUES ('gap_discovered', $1, $2, $3, $4)`,
             [title, description, entity, scan_id],
         );
     } catch {
-        // supplementary , swallow
+        // supplementary, swallow
     }
 }
 

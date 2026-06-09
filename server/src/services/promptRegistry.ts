@@ -80,7 +80,7 @@ type QueryPackArgs = {
     faqCount: number;
     podcastCount: number;
     webVitalsScore: number;
-    /** GSC-verified queries that real users type for this URL , use as seed anchors */
+    /** GSC-verified queries that real users type for this URL, use as seed anchors */
     gscSeedQueries?: string[];
 };
 
@@ -109,7 +109,7 @@ export type GraphRagExtractionArgs = {
     url: string;
     domain: string;
     brandName: string;
-    /** [ev_*] evidence records for this scan , the ONLY sourced facts allowed. */
+    /** [ev_*] evidence records for this scan, the ONLY sourced facts allowed. */
     evidenceBlock: string;
     /** Bounded page text (first N chars) for entity context. */
     contentSnippet: string;
@@ -265,7 +265,7 @@ FORMATTING:
 
 const EVIDENCE_AUTHORITY_CONTRACT = `EVIDENCE AUTHORITY HIERARCHY (highest to lowest trust):
 
-TIER 1 , DIRECT VERIFIED EVIDENCE:
+TIER 1, DIRECT VERIFIED EVIDENCE:
 - Raw HTML
 - Rendered DOM
 - HTTP headers
@@ -278,7 +278,7 @@ TIER 1 , DIRECT VERIFIED EVIDENCE:
 - API responses
 - explicit [ev_*] evidence records
 
-TIER 2 , DERIVED STRUCTURAL SIGNALS:
+TIER 2, DERIVED STRUCTURAL SIGNALS:
 - heading counts
 - schema completeness calculations
 - accessibility scans
@@ -286,7 +286,7 @@ TIER 2 , DERIVED STRUCTURAL SIGNALS:
 - readability metrics
 - structured parsers
 
-TIER 3 , INFERRED OBSERVATIONS:
+TIER 3, INFERRED OBSERVATIONS:
 - topical focus
 - ICP clarity
 - benefit framing
@@ -565,7 +565,7 @@ Base ALL findings on the evidence below. Be DETERMINISTICALLY honest - most site
 MASTER SYSTEM CONTRACT (mandatory):
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
 - This is not rank tracking. Evaluate citation probability and corrective action readiness.
-- Weighted modules (7 dimensions , ALL REQUIRED): Schema & Structured Data (${weights.schema_structured_data}%) / Content Depth (${weights.content_depth}%) / Technical Trust (${weights.technical_trust}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / AI Readability (${weights.ai_readability}%) / Heading Structure (${weights.heading_structure}%) / Security & Trust (${weights.security_trust}%)
+- Weighted modules (7 dimensions, ALL REQUIRED): Schema & Structured Data (${weights.schema_structured_data}%) / Content Depth (${weights.content_depth}%) / Technical Trust (${weights.technical_trust}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / AI Readability (${weights.ai_readability}%) / Heading Structure (${weights.heading_structure}%) / Security & Trust (${weights.security_trust}%)
 - Confidence discipline: if fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} independent signal classes are present, cap confidence and explain coverage gaps clearly.
 - Hard-blocker rule: a single hard blocker (robots block, no schema, no crawlable body text) caps the composite score at 40 regardless of other signal strength.
 
@@ -689,7 +689,7 @@ Return ONLY valid JSON (no fences, no prose):
     "chain_networks": []
   },
   "cite_ledger": {
-    "cite_ledger_score": <0-100 , must equal visibility_score>,
+    "cite_ledger_score": <0-100, must equal visibility_score>,
     "data_confidence": "high|medium|low",
     "dimensions": [
   ${CITE_LEDGER_DIMENSION_SCHEMA},
@@ -727,7 +727,7 @@ Return ONLY valid JSON (no fences, no prose):
   }
 }
 
-CITE LEDGER rules (STRICT ENFORCEMENT , no deviations):
+CITE LEDGER rules (STRICT ENFORCEMENT, no deviations):
 - All 7 dimensions MUST be present exactly once. Any missing dimension is a FAILURE condition.
 - Dimension names MUST match exactly: "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", "Security & Trust".
 - Weights MUST match exactly: 20, 18, 15, 15, 12, 10, 10. Any incorrect weight is a FAILURE condition.
@@ -890,7 +890,7 @@ function buildQueryPackPrompt(args: QueryPackArgs): string {
     const themeList = args.recommendationThemes.join(', ') || 'N/A';
 
     const gscBlock = Array.isArray(args.gscSeedQueries) && args.gscSeedQueries.length > 0
-        ? `\nGSC VERIFIED SEED QUERIES (real queries that already drive traffic to this URL , anchor your output to these, expand with variants, do not duplicate them verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
+        ? `\nGSC VERIFIED SEED QUERIES (real queries that already drive traffic to this URL, anchor your output to these, expand with variants, do not duplicate them verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
         : '';
 
     return `You are an enterprise search-query strategist building a real citation test pack.
@@ -1033,27 +1033,27 @@ ${CONTRADICTION_HANDLING_RULES}
 TARGET: ${args.brandName} (${args.url}) · domain ${args.domain}
 Detected topics (context only, not facts): ${topicsBlock}
 
-EVIDENCE (the ONLY admissible source of nodes and edges , every element must cite one of these IDs):
+EVIDENCE (the ONLY admissible source of nodes and edges, every element must cite one of these IDs):
 ${args.evidenceBlock}
 
 PAGE CONTENT (bounded context; do NOT extract anything not corroborated by an [ev_*] record):
 ${args.contentSnippet}
 
 NODE TYPES (use exactly one per node):
-- "brand"  , the named organization/product entity that owns or is the subject of the page
-- "entity" , a distinct named thing (person, product, tool, technology, organization) other than the brand
-- "page"   , a specific URL/route on the audited site
-- "topic"  , a subject/theme the page is about (multi-word, human vocabulary)
-- "claim"  , a verifiable factual assertion made on the page
+- "brand" , the named organization/product entity that owns or is the subject of the page
+- "entity", a distinct named thing (person, product, tool, technology, organization) other than the brand
+- "page"  , a specific URL/route on the audited site
+- "topic" , a subject/theme the page is about (multi-word, human vocabulary)
+- "claim" , a verifiable factual assertion made on the page
 
 EDGE TYPES (use exactly one per edge):
-- "mentions"      , source references target on the page
-- "cites"         , source links to / attributes target as a source
-- "about"         , page/brand is about topic
-- "offers"        , brand offers entity (product/service/feature)
-- "competes_with" , brand vs a competitor entity (ONLY if the evidence states or shows it)
-- "similar_to"    , two entities/topics are semantically adjacent per the evidence
-- "part_of"       , target is a component/section of source
+- "mentions"     , source references target on the page
+- "cites"        , source links to / attributes target as a source
+- "about"        , page/brand is about topic
+- "offers"       , brand offers entity (product/service/feature)
+- "competes_with", brand vs a competitor entity (ONLY if the evidence states or shows it)
+- "similar_to"   , two entities/topics are semantically adjacent per the evidence
+- "part_of"      , target is a component/section of source
 
 EXTRACTION RULES:
 - Every node: { "type", "label" (verbatim from evidence), "evidence_id" (an [ev_*] from above), "confidence" 0-1 }.
@@ -1061,7 +1061,7 @@ EXTRACTION RULES:
 - Do NOT invent entities, competitors, claims, or relationships absent from the evidence. Absence of evidence is not a relationship.
 - If the evidence shows a signal is MISSING (e.g. no Organization schema), do NOT create a node for the missing thing.
 - Prefer fewer, well-evidenced nodes over many speculative ones.
-- "competes_with" requires explicit competitor evidence , never infer competition from topic overlap alone.
+- "competes_with" requires explicit competitor evidence, never infer competition from topic overlap alone.
 - Deterministic: identical evidence must yield identical nodes/edges. No creativity.
 
 Return ONLY valid JSON (no markdown, no prose):

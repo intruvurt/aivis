@@ -8,7 +8,7 @@
 
 ## Audit Results
 
-### 1. `client/public/robots.txt` , PASS ✅
+### 1. `client/public/robots.txt`, PASS ✅
 
 All required directives present and correct.
 
@@ -37,7 +37,7 @@ All required directives present and correct.
 
 ---
 
-### 2. `llms.txt` (root) , FIXED ✅
+### 2. `llms.txt` (root), FIXED ✅
 
 | Check                                     | Status                                     |
 | ----------------------------------------- | ------------------------------------------ |
@@ -50,41 +50,41 @@ All required directives present and correct.
 
 **Bugs fixed 2026-05-11:**
 
-1. **Typo** , `https://open.substacak.com` → `https://open.substack.com`
-2. **Wrong LinkedIn URL** , `https://linkedin.com/aivis-cite-ledger` → `https://linkedin.com/in/web4aidev`
+1. **Typo**, `https://open.substacak.com` → `https://open.substack.com`
+2. **Wrong LinkedIn URL**, `https://linkedin.com/aivis-cite-ledger` → `https://linkedin.com/in/web4aidev`
 
 ---
 
-### 3. `crawler.txt` , NOT APPLICABLE
+### 3. `crawler.txt`, NOT APPLICABLE
 
 No `crawler.txt` file exists. This is not a standard protocol file. No action required.
 
 ---
 
-### 4. `client/public/sitemap-index.xml` , PASS ✅
+### 4. `client/public/sitemap-index.xml`, PASS ✅
 
 | Sitemap                | Status                                                                                                                                              |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sitemap-core.xml`     | ✅ Listed, lastmod 2026-05-11                                                                                                                       |
 | `sitemap-blogs.xml`    | ✅ Listed, lastmod 2026-05-11                                                                                                                       |
 | `sitemap-keywords.xml` | ✅ Listed, lastmod 2026-05-11                                                                                                                       |
-| `sitemap.xml`          | ⚠️ Exists but NOT indexed , duplicate of sitemap-core.xml content (legacy file, no action needed , adding it would cause duplicate URL submissions) |
+| `sitemap.xml`          | ⚠️ Exists but NOT indexed, duplicate of sitemap-core.xml content (legacy file, no action needed, adding it would cause duplicate URL submissions) |
 
-**robots.txt Sitemap declarations:** sitemap-index.xml, sitemap-core.xml, sitemap-blogs.xml, sitemap-keywords.xml , consistent with indexed sitemaps. ✅
+**robots.txt Sitemap declarations:** sitemap-index.xml, sitemap-core.xml, sitemap-blogs.xml, sitemap-keywords.xml, consistent with indexed sitemaps. ✅
 
 ---
 
-### 5. `client/public/content-signals.txt` , PASS ✅
+### 5. `client/public/content-signals.txt`, PASS ✅
 
 File exists at canonical location `https://aivis.biz/content-signals.txt`. Referenced correctly from llms.txt. Live via Cloudflare (the actual Cloudflare managed robots.txt is sourcing its Content Signals behavior from this file format).
 
 ---
 
-## crawlers.txt , CRITICAL POLICY INVERSION FOUND AND FIXED (2026-05-11)
+## crawlers.txt, CRITICAL POLICY INVERSION FOUND AND FIXED (2026-05-11)
 
 Original file `client/public/crawlers.txt` contained a self-sabotaging policy: `GPTBot = Deny`, `ClaudeBot = Deny`, `Google-Extended = Deny`, `PerplexityBot = Deny`, `DefaultPolicy = Deny`. This blocked every citation-eligible inference surface while the intent was to block training harvesters only.
 
-Evidence classification: **citation probability impact HIGH** , the file that was intended to protect AiVIS Cite Ledger was actively suppressing the agents that produce citations.
+Evidence classification: **citation probability impact HIGH**, the file that was intended to protect AiVIS Cite Ledger was actively suppressing the agents that produce citations.
 
 Root cause: conflation of `ai-train=no` with `access=deny`. These are orthogonal:
 
@@ -103,7 +103,7 @@ Remediation applied:
 | PerplexityBot                  | Deny           | Allow (ai-train=no)        |
 | DeepSeek                       | Deny all paths | Allow (ai-train=no)        |
 | DefaultPolicy                  | Deny           | Allow                      |
-| CCBot / Amazonbot / Bytespider | Deny           | Deny (unchanged , correct) |
+| CCBot / Amazonbot / Bytespider | Deny           | Deny (unchanged, correct) |
 
 ---
 
@@ -111,8 +111,8 @@ Remediation applied:
 
 | Issue                                                     | File                      | Severity | Owner                                              |
 | --------------------------------------------------------- | ------------------------- | -------- | -------------------------------------------------- |
-| Cloudflare Managed robots.txt overrides origin file       | Cloudflare zone settings  | Medium   | Manual , disable in CF dashboard (Security → Bots) |
-| `sitemap.xml` is orphaned duplicate of `sitemap-core.xml` | client/public/sitemap.xml | Low      | Delete or leave , no functional impact             |
+| Cloudflare Managed robots.txt overrides origin file       | Cloudflare zone settings  | Medium   | Manual, disable in CF dashboard (Security → Bots) |
+| `sitemap.xml` is orphaned duplicate of `sitemap-core.xml` | client/public/sitemap.xml | Low      | Delete or leave, no functional impact             |
 
 ---
 

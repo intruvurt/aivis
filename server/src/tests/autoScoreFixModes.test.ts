@@ -1,5 +1,5 @@
 /**
- * AutoScoreFixService , critical safety tests
+ * AutoScoreFixService, critical safety tests
  *
  * Coverage focus:
  *   1. dry_run returns plan without VCS write (no DB insert)
@@ -101,7 +101,7 @@ const BASE_INPUT: AutoScoreFixJobInput = {
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
-describe('AutoScoreFixService , mode enforcement', () => {
+describe('AutoScoreFixService, mode enforcement', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         mockQueryResults.user = { tier: 'observer', production_override_token: null };
@@ -172,9 +172,9 @@ describe('AutoScoreFixService , mode enforcement', () => {
     });
 
     it('staging_pr proceeds without override token enforcement', async () => {
-        // staging_pr should not require override token , just creates PR on staging branch
+        // staging_pr should not require override token, just creates PR on staging branch
         mockQueryResults.user = { tier: 'observer', production_override_token: null };
-        // staging_pr will attempt DB write , we allow it in the mock
+        // staging_pr will attempt DB write, we allow it in the mock
         const { submitAutoScoreFixJob } = await import('../services/autoScoreFixService.js');
         // Should not throw the production_pr gate errors
         // It may throw for other reasons (credit mock) but not for tier/token

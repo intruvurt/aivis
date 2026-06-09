@@ -1,5 +1,5 @@
 /**
- * feedback-loop-worker , AiVIS Cite Ledger Citation Engine: Stage 6 , Analytics & Velocity
+ * feedback-loop-worker, AiVIS Cite Ledger Citation Engine: Stage 6, Analytics & Velocity
  *
  * Consumes PUBLISHED from aivis_stream.
  * Tracks citation feedback events in PostHog for behavioral analytics.
@@ -40,7 +40,7 @@ async function trackPostHogEvent(
 ): Promise<void> {
   // Validate key format: PostHog personal API keys start with phx_ or phis_
   if (!POSTHOG_API_KEY || (!POSTHOG_API_KEY.startsWith("phx_") && !POSTHOG_API_KEY.startsWith("phis_"))) {
-    return; // silently skip , not an error, just unconfigured
+    return; // silently skip, not an error, just unconfigured
   }
 
   const payload = {
@@ -130,7 +130,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
   }
 
   // Read current citation rate from the gap analysis (carried through publish)
-  // The publish-worker doesn't carry citation_rate , we need it from the gap stage.
+  // The publish-worker doesn't carry citation_rate, we need it from the gap stage.
   // Use a look-ahead from a side channel key set by gap-worker.
   const citationRateKey = `gap:rate:${scanId}`;
   const citationRateRaw = await redis.get(citationRateKey);

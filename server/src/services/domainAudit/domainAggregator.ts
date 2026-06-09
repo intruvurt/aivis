@@ -1,5 +1,5 @@
 /**
- * Domain Aggregator , deterministic site-wide rollup.
+ * Domain Aggregator, deterministic site-wide rollup.
  *
  * Pure functions over per-page results: identical pages → identical site
  * summary. Produces the weighted site score, a cross-page Entity Resolution
@@ -56,7 +56,7 @@ function computeEntityConsistency(scanned: AggregatorPageInput[]): DomainEntityC
   }
   if (organizationIds.length > 1) {
     score -= Math.min(20, (organizationIds.length - 1) * 10);
-    issues.push('Multiple Organization @id values found , pages should share one canonical @id.');
+    issues.push('Multiple Organization @id values found, pages should share one canonical @id.');
   }
   const orgCoverage = pagesWithOrganization / total;
   if (orgCoverage < 0.5) {

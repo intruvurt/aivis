@@ -17,7 +17,7 @@
  *   replaces        – entity A is a successor/alternative to entity B
  *
  * ARCHITECTURE RULE: Every edge written here must be traceable to a scan_id.
- * No synthetic or hallucinated relationships , all edges come from:
+ * No synthetic or hallucinated relationships, all edges come from:
  *   1. AI model response analysis
  *   2. Explicit competitor signals from citationTester
  *   3. Content extraction (mentions, is_part_of)
@@ -81,7 +81,7 @@ async function resolveEntityId(canonical_name: string): Promise<string | null> {
         );
         if (inserted.rows.length > 0) return inserted.rows[0].id as string;
 
-        // Race: another concurrent insert won , fetch the winner
+        // Race: another concurrent insert won, fetch the winner
         const fallback = await pool.query(
             `SELECT id FROM graph_entities WHERE LOWER(canonical_name) = LOWER($1) LIMIT 1`,
             [name],
@@ -94,7 +94,7 @@ async function resolveEntityId(canonical_name: string): Promise<string | null> {
 
 /**
  * Emit a single RSS event for a new relationship discovery.
- * Fire-and-forget , errors are swallowed to avoid blocking the write path.
+ * Fire-and-forget, errors are swallowed to avoid blocking the write path.
  */
 async function emitRelationshipRssEvent(
     from_canonical: string,
@@ -112,7 +112,7 @@ async function emitRelationshipRssEvent(
             [title, description, from_canonical, scan_id],
         );
     } catch {
-        // swallow , RSS is supplementary
+        // swallow, RSS is supplementary
     }
 }
 
@@ -120,7 +120,7 @@ async function emitRelationshipRssEvent(
 
 /**
  * Persist a batch of semantic relationship edges.
- * Upserts on (from_entity_id, to_entity_id, relationship_type) ,
+ * Upserts on (from_entity_id, to_entity_id, relationship_type),
  * re-running a scan updates the strength but does not duplicate rows.
  */
 export async function writeRelationshipEdges(
@@ -292,7 +292,7 @@ export async function getEntityRelationships(
 }
 
 /**
- * Fetch relationships for a scan , used for graph export.
+ * Fetch relationships for a scan, used for graph export.
  */
 export async function getRelationshipsForScan(
     scan_id: string,

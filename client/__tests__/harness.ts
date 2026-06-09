@@ -1,7 +1,7 @@
 /**
  * AiVIS Cite Ledger E2E Smoke Test Harness
  * Railway-backed. Hits real endpoints. No mocks.
- * Every test here costs real compute , run deliberately.
+ * Every test here costs real compute, run deliberately.
  *
  * Required env:
  *   AIVIS_API_URL        = https://aivis.biz (or staging URL)
@@ -25,12 +25,12 @@ export const CONFIG = {
   stripeSecret: process.env.STRIPE_TEST_SECRET ?? '',
 
   // Real URLs to audit during scan smoke tests
-  // Use aivis.biz itself , we know its expected score range
+  // Use aivis.biz itself, we know its expected score range
   testUrl:     'https://aivis.biz',
   lowScoreUrl: 'https://example.com', // known low-signal site
 
   timeouts: {
-    scan:    90_000,   // 90s , scan can take up to 90s per methodology
+    scan:    90_000,   // 90s, scan can take up to 90s per methodology
     export:  30_000,
     api:     10_000,
     mcp:     20_000,
@@ -129,11 +129,11 @@ export async function getSessionToken(): Promise<string> {
     }
   )
 
-  assert.equal(res.status, 200, `Auth failed: ${res.status} , ${JSON.stringify(res.body)}`)
+  assert.equal(res.status, 200, `Auth failed: ${res.status}, ${JSON.stringify(res.body)}`)
   assert.ok(res.body.token, 'No token in auth response')
 
   _sessionToken = res.body.token
-  log('AUTH', `Session token acquired , tier: ${res.body.user?.tier}`)
+  log('AUTH', `Session token acquired, tier: ${res.body.user?.tier}`)
   return _sessionToken
 }
 
@@ -147,20 +147,20 @@ export function assertStatus(res: SmokeResponse, expected: number, context = '')
   assert.equal(
     res.status,
     expected,
-    `${context} , expected ${expected}, got ${res.status}: ${JSON.stringify(res.body)}`
+    `${context}, expected ${expected}, got ${res.status}: ${JSON.stringify(res.body)}`
   )
 }
 
 export function assertField<T>(obj: T, field: keyof T, context = ''): void {
   assert.ok(obj[field] !== undefined && obj[field] !== null,
-    `${context} , missing field: ${String(field)}`
+    `${context}, missing field: ${String(field)}`
   )
 }
 
 export function assertRange(val: number, min: number, max: number, label = ''): void {
   assert.ok(
     val >= min && val <= max,
-    `${label} , ${val} not in range [${min}, ${max}]`
+    `${label}, ${val} not in range [${min}, ${max}]`
   )
 }
 
@@ -190,7 +190,7 @@ export async function pollUntil<T>(
     await sleep(intervalMs)
   }
 
-  throw new Error(`${label} , timed out after ${timeoutMs}ms`)
+  throw new Error(`${label}, timed out after ${timeoutMs}ms`)
 }
 
 // ─── Logger ──────────────────────────────────────────────────────────────────

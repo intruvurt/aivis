@@ -12,7 +12,7 @@ const LANGUAGE_CHECKER_FAQ = [
   {
     question: 'Why does html[lang] matter for AI answer visibility?',
     answer:
-      'The html[lang] attribute tells AI crawlers, screen readers, and search engines what language your page is written in. AI models use language metadata to match your content to locale-specific queries , a page without a lang attribute is more likely to be misclassified and served to the wrong language audience or excluded from language-filtered retrievals. For multilingual sites, missing or incorrect lang attributes mean pages may not appear in the AI-generated answers for their target language market even when the content quality is high.',
+      'The html[lang] attribute tells AI crawlers, screen readers, and search engines what language your page is written in. AI models use language metadata to match your content to locale-specific queries, a page without a lang attribute is more likely to be misclassified and served to the wrong language audience or excluded from language-filtered retrievals. For multilingual sites, missing or incorrect lang attributes mean pages may not appear in the AI-generated answers for their target language market even when the content quality is high.',
   },
   {
     question: 'What is hreflang and when do I need it?',
@@ -181,7 +181,7 @@ export default function LanguageCheckerPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-violet-600/8 via-transparent to-transparent" />
           <div className="relative text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-4 py-1.5 text-sm text-violet-300 mb-6">
-              Free Tool , No Account Required
+              Free Tool, No Account Required
             </div>
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
               Language &amp;
@@ -393,7 +393,7 @@ export default function LanguageCheckerPage() {
 
             {result.issues.length === 0 && (
               <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4 text-center text-sm text-emerald-400">
-                No language signal issues detected , this page is well-configured for multilingual
+                No language signal issues detected, this page is well-configured for multilingual
                 AI routing.
               </div>
             )}
@@ -438,7 +438,7 @@ export default function LanguageCheckerPage() {
               attribute on the root element, BCP 47 language tag validity, hreflang annotations for
               multi-regional content, and character encoding declaration. When these signals are
               absent or malformed, AI systems must guess the language and locale of a page from
-              statistical inference alone , a process that introduces classification errors and
+              statistical inference alone, a process that introduces classification errors and
               reduces citation confidence for non-English or multilingual content.
             </p>
             <p className="text-sm text-white/75 leading-relaxed">
@@ -459,7 +459,7 @@ export default function LanguageCheckerPage() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">
-                Failing Example , F grade
+                Failing Example, F grade
               </p>
               <p className="text-sm text-white/70 leading-relaxed">
                 A multilingual site with{' '}
@@ -476,25 +476,25 @@ export default function LanguageCheckerPage() {
               </p>
               <ul className="text-xs text-rose-300/80 space-y-1 list-disc pl-4">
                 <li>
-                  Invalid lang tag , AI language classifier falls back to probabilistic inference
+                  Invalid lang tag, AI language classifier falls back to probabilistic inference
                 </li>
-                <li>No hreflang , AI cannot determine which locale serves which region</li>
-                <li>Non-UTF-8 charset , risk of extraction corruption for accented characters</li>
+                <li>No hreflang, AI cannot determine which locale serves which region</li>
+                <li>Non-UTF-8 charset, risk of extraction corruption for accented characters</li>
               </ul>
             </div>
             <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                Passing Example , A grade
+                Passing Example, A grade
               </p>
               <p className="text-sm text-white/70 leading-relaxed">
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">
                   &lt;html lang=&quot;en-US&quot;&gt;
                 </code>
-                ,{' '}
+               ,{' '}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">
                   &lt;meta charset=&quot;UTF-8&quot;&gt;
                 </code>
-                , and hreflang annotations covering all language variants including a
+               , and hreflang annotations covering all language variants including a
                 self-referencing tag and an
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">
                   x-default
@@ -503,9 +503,9 @@ export default function LanguageCheckerPage() {
                 the right user context, and extract content without encoding issues.
               </p>
               <ul className="text-xs text-emerald-300/80 space-y-1 list-disc pl-4">
-                <li>Valid BCP 47 lang tag , AI language classifier is deterministic</li>
-                <li>Self-referencing hreflang + x-default , canonical locale unambiguous</li>
-                <li>UTF-8 charset , full Unicode range extractable without corruption</li>
+                <li>Valid BCP 47 lang tag, AI language classifier is deterministic</li>
+                <li>Self-referencing hreflang + x-default, canonical locale unambiguous</li>
+                <li>UTF-8 charset, full Unicode range extractable without corruption</li>
               </ul>
             </div>
           </div>

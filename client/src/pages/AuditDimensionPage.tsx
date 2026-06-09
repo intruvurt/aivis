@@ -1,5 +1,5 @@
 /**
- * AuditDimensionPage , TechArticle template for the 8 audit dimension pages.
+ * AuditDimensionPage, TechArticle template for the 8 audit dimension pages.
  *
  * Route pattern: /entity-resolution-audit, /indexation-audit, etc.
  * Schema: TechArticle + FAQPage + BreadcrumbList
@@ -135,7 +135,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
     <PublicPageFrame
       icon={Layers}
       title={dim.headline}
-      subtitle="AiVIS Cite Ledger Audit Dimension , Evidence-backed citation readiness measurement"
+      subtitle="AiVIS Cite Ledger Audit Dimension, Evidence-backed citation readiness measurement"
       backTo="/audit-methodology"
     >
       {/* ─── Hub link (pillar → cluster, first paragraph) ─── */}
@@ -150,9 +150,9 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
           >
             AiVIS Cite Ledger AI visibility audit methodology
           </Link>{' '}
-          , seven weighted dimensions citation readiness framework.
+         , seven weighted dimensions citation readiness framework.
         </p>
-        {/* Direct answer , 40–60 words for AEO extraction */}
+        {/* Direct answer, 40–60 words for AEO extraction */}
         <p className="text-white text-base font-medium leading-relaxed">{dim.directAnswer}</p>
       </section>
 
@@ -275,7 +275,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
             >
               CITE LEDGER
             </Link>
-            , and returns prioritized fixes backed by evidence.
+           , and returns prioritized fixes backed by evidence.
           </p>
         </div>
         <Link

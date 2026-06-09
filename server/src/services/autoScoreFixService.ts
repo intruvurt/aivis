@@ -48,16 +48,16 @@ export const AUTO_SCORE_FIX_REFUND_PERCENT = 0;
 export const AUTO_SCORE_FIX_FEE_PERCENT = 0;
 
 /**
- * Ledger Watch Mode , ScoreFix tier always-on configuration.
+ * Ledger Watch Mode, ScoreFix tier always-on configuration.
  *
  * The background worker uses these values when operating in continuous
  * evidence repair mode for Score Fix subscribers.
  *
- * continuousMonitoring , enables the always-on repair loop
- * intervalHours        , how often to evaluate ledger drift (default: 6h)
- * autoFixThreshold     , minimum visibility score below which a repair PR
+ * continuousMonitoring, enables the always-on repair loop
+ * intervalHours       , how often to evaluate ledger drift (default: 6h)
+ * autoFixThreshold    , minimum visibility score below which a repair PR
  *                        is auto-queued without manual trigger (0–100)
- * maxPRsPerWeek        , hard cap on auto-generated PRs per user per week;
+ * maxPRsPerWeek       , hard cap on auto-generated PRs per user per week;
  *                        prevents runaway spend and merge noise
  */
 export const LEDGER_WATCH_CONFIG = {
@@ -68,11 +68,11 @@ export const LEDGER_WATCH_CONFIG = {
 } as const;
 
 /**
- * AutoFix execution mode , must be explicitly escalated to production_pr.
+ * AutoFix execution mode, must be explicitly escalated to production_pr.
  *
- * dry_run      , generate fix plan + diff preview, no VCS write. Default.
- * staging_pr   , create PR on a staging/preview branch; no main-branch write.
- * production_pr , create PR targeting the actual base branch.
+ * dry_run     , generate fix plan + diff preview, no VCS write. Default.
+ * staging_pr  , create PR on a staging/preview branch; no main-branch write.
+ * production_pr, create PR targeting the actual base branch.
  *                 Requires alignment+ tier AND a manual override token.
  */
 export type AutoFixMode = 'dry_run' | 'staging_pr' | 'production_pr';
@@ -499,13 +499,13 @@ async function loadSsfrDataForAudit(auditId: string): Promise<{
  *  3. Fall back to LLM only for non-deterministic issues
  *
  * The returned plan has `is_deterministic` flagged per file change.
- * Diffs are generated from empty "before" at this stage , they are
+ * Diffs are generated from empty "before" at this stage, they are
  * enriched with real repo content later in processAutoScoreFixJob().
  */
 export async function generateHybridFixPlan(
   input: AutoScoreFixJobInput,
 ): Promise<AutoScoreFixPlan> {
-  // Step 1 , Load SSFR data from DB if we have an audit_id
+  // Step 1, Load SSFR data from DB if we have an audit_id
   let ruleResults: SSFRRuleResult[] = [];
   let evidence: SSFREvidenceItem[] = [];
 
@@ -517,7 +517,7 @@ export async function generateHybridFixPlan(
     }
   }
 
-  // Step 2 , Build deterministic patches
+  // Step 2, Build deterministic patches
   const intents = mapRuleResultsToIntents(ruleResults, evidence, input.targetUrl);
   const deterministicIntents = getDeterministicIntents(intents);
   const deterministicPatches = buildDeterministicPatches(
@@ -537,12 +537,12 @@ export async function generateHybridFixPlan(
     validation_warnings: p.validation.warnings,
   }));
 
-  // Step 3 , If no/few deterministic patches, supplement with LLM plan
+  // Step 3, If no/few deterministic patches, supplement with LLM plan
   // Always call LLM for content rewrites and non-deterministic issues
   const llmPlan = await generateFixPlan(input);
 
   // Merge: deterministic patches take priority; LLM fills the gaps
-  // Deduplicate by target path , deterministic wins
+  // Deduplicate by target path, deterministic wins
   const deterministicPaths = new Set(deterministicChanges.map(c => c.path));
   const llmChanges = llmPlan.file_changes.filter(c => !deterministicPaths.has(c.path));
 
@@ -958,7 +958,7 @@ async function resolveGitHubJobAccess(row: Pick<JobExecutionRow, 'user_id' | 'wo
 /**
  * Fetch before-content for each file change from GitHub and populate diffs.
  * This gives reviewers a real before/after view of what the PR will change.
- * Failures are non-fatal , the plan is returned as-is if fetching fails.
+ * Failures are non-fatal, the plan is returned as-is if fetching fails.
  */
 async function populateDiffsFromGitHub(
   plan: AutoScoreFixPlan,
@@ -985,7 +985,7 @@ async function populateDiffsFromGitHub(
       try {
         const res = await fetch(`${baseUrl}/contents/${change.path}?ref=${branch}`, { headers });
         if (!res.ok) {
-          // File doesn't exist yet , diff is already an all-additions diff from content
+          // File doesn't exist yet, diff is already an all-additions diff from content
           if (!change.diff) {
             return { ...change, diff: generateLineDiff('', change.content) };
           }
@@ -1016,7 +1016,7 @@ async function markJobFailedWithRefund(jobId: string, userId: string, reason: st
          updated_at=NOW()
      WHERE id=$2
        AND status IN ('pending', 'generating', 'creating_pr')
-     RETURNING id, refund_processed_at` ,
+     RETURNING id, refund_processed_at`,
     [safeReason, jobId]
   );
 
@@ -1274,7 +1274,7 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
 
     console.log(`[AutoScoreFix] Job ${jobId}: PR created - ${prResult.pr_url}`);
 
-    // Notify CCPR , domain enters REPAIRING state
+    // Notify CCPR, domain enters REPAIRING state
     publishCCPREvent('PR_OPENED', String(row.target_url ?? ''), String(row.user_id ?? ''), {
       jobId,
       prNumber: prResult.pr_number,
@@ -1896,7 +1896,7 @@ export function startAutoScoreFixPostMergeLoop(
           scoreDelta,
         });
 
-        // Notify CCPR , rescan result drives IMPROVED or DEGRADED state transition
+        // Notify CCPR, rescan result drives IMPROVED or DEGRADED state transition
         publishCCPREvent('RESCAN_COMPLETED', targetUrl, userId, {
           jobId,
           auditId,
@@ -2281,7 +2281,7 @@ export async function recordFixLearningEvent(params: {
     );
   } catch (err) {
     console.error(`[FixLearning] Failed to record event for job ${params.jobId}:`, err);
-    // Non-fatal , do not throw to avoid blocking the main fix flow
+    // Non-fatal, do not throw to avoid blocking the main fix flow
   }
 }
 

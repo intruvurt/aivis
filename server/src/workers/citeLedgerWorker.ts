@@ -14,7 +14,7 @@ let workerInstance: Worker<CiteLedgerPipelineJobData> | null = null;
 export function startCiteLedgerWorker(): void {
   const connection = getBullMQConnection();
   if (!connection) {
-    console.log('[CiteLedgerWorker] Redis not configured , worker disabled');
+    console.log('[CiteLedgerWorker] Redis not configured, worker disabled');
     return;
   }
   if (workerInstance) return;

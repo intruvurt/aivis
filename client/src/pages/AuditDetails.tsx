@@ -69,7 +69,7 @@ export default function AuditDetails() {
   const passedResult = (location.state as any)?.result as AnalysisResponse | undefined;
 
   usePageMeta({
-    title: 'Audit Details , AiVIS Cite Ledger',
+    title: 'Audit Details, AiVIS Cite Ledger',
     description: 'View detailed AI visibility audit results and recommendations.',
     path: `/app/audits/${id ?? ''}`,
   });

@@ -1,8 +1,8 @@
 /**
- * AiVIS Cite Ledger LAMs Supervisor , Remediation Engine
+ * AiVIS Cite Ledger LAMs Supervisor, Remediation Engine
  *
  * Takes hallucination flags + evidence gaps and produces corrective actions.
- * These are NOT suggestions , they are applied immediately to the LLM output
+ * These are NOT suggestions, they are applied immediately to the LLM output
  * before delivery when autoRemediationEnabled = true.
  *
  * Action types:
@@ -53,7 +53,7 @@ export async function bootstrapRemediationEngine(): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Plan , decide which actions to take for each flag
+// Plan, decide which actions to take for each flag
 // ─────────────────────────────────────────────────────────────────────────────
 
 function planAction(flag: HallucinationFlag): RemediationActionType {
@@ -65,7 +65,7 @@ function planAction(flag: HallucinationFlag): RemediationActionType {
     case 'entity_confusion':
       return 'suppress_claim';       // confused entity → too risky to keep
     case 'temporal_fabrication':
-      return 'annotate_gap';         // mark as gap , temporal data may recover
+      return 'annotate_gap';         // mark as gap, temporal data may recover
     case 'unsupported_comparative':
       return 'annotate_gap';         // can't verify comparison → mark gap
     case 'unsupported_claim':
@@ -85,7 +85,7 @@ export function planRemediations(flags: HallucinationFlag[]): Array<{
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Apply , mutate the LLM output string
+// Apply, mutate the LLM output string
 // ─────────────────────────────────────────────────────────────────────────────
 
 function suppressClaim(output: string, claimText: string): string {
@@ -98,7 +98,7 @@ function suppressClaim(output: string, claimText: string): string {
 function annotateGap(output: string, claimText: string): string {
   const escaped = claimText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp(escaped, 'gi');
-  return output.replace(re, `[Evidence gap , unverified] ${claimText}`);
+  return output.replace(re, `[Evidence gap, unverified] ${claimText}`);
 }
 
 function injectEvidence(
@@ -152,7 +152,7 @@ async function persistAction(action: RemediationAction): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Main , run full remediation pass and return corrected output
+// Main, run full remediation pass and return corrected output
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function applyRemediations(opts: {
@@ -222,7 +222,7 @@ export async function applyRemediations(opts: {
             break;
           }
           case 'trigger_reanalysis': {
-            // Non-blocking signal , actual reanalysis is handled by the analysis queue
+            // Non-blocking signal, actual reanalysis is handled by the analysis queue
             action.correctedValue = 'reanalysis_queued';
             // Note: caller should enqueue via analysisQueue if this action type appears
             break;

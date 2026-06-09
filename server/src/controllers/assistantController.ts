@@ -24,9 +24,9 @@ const DAILY_LIMITS: Record<CanonicalTier, number> = {
   observer: 5,
   starter: 8,
   alignment: 10,
-  signal: 30, // Signal tier gets 30 messages/day , premium support
+  signal: 30, // Signal tier gets 30 messages/day, premium support
   scorefix: 25,
-  agency: 50, // Agency tier gets 50 messages/day , team support
+  agency: 50, // Agency tier gets 50 messages/day, team support
 };
 
 function uniqueProviders(providers: AiProvider[]): AiProvider[] {
@@ -593,10 +593,10 @@ async function buildSiteFileContext(intent: FileFetchIntent): Promise<string | n
  * ──────────────────────────────────────────────────────────────────────────── */
 const PLATFORM_KNOWLEDGE = `
 ## What is AiVIS Cite Ledger?
-AiVIS Cite Ledger is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI model interpretation. It measures citation fidelity , how accurately AI systems represent an entity when generating answers , and detects semantic drift, the progressive distortion of a brand's meaning across AI outputs. AiVIS Cite Ledger audits what AI actually sees, explains why a page is skipped or misattributed, and delivers evidence-backed remediation tied to measurable citation fidelity improvement. This is NOT traditional SEO. AiVIS Cite Ledger operates on the citation layer: whether content is structured, authoritative, and semantically stable enough for AI systems to reconstruct and cite an entity correctly.
+AiVIS Cite Ledger is a forensic audit engine that bridges the reconstruction gap between human-authored web content and AI model interpretation. It measures citation fidelity, how accurately AI systems represent an entity when generating answers, and detects semantic drift, the progressive distortion of a brand's meaning across AI outputs. AiVIS Cite Ledger audits what AI actually sees, explains why a page is skipped or misattributed, and delivers evidence-backed remediation tied to measurable citation fidelity improvement. This is NOT traditional SEO. AiVIS Cite Ledger operates on the citation layer: whether content is structured, authoritative, and semantically stable enough for AI systems to reconstruct and cite an entity correctly.
 
 Website: https://aivis.biz
-Company: AiVIS Cite Ledger , B2B service provider in Georgia (Atlanta).
+Company: AiVIS Cite Ledger, B2B service provider in Georgia (Atlanta).
 
 ## How an Analysis Works
 1. User enters a URL on the Dashboard.
@@ -648,7 +648,7 @@ The synthesis layer computes a weighted score consensus and divergence label. Ob
 | Agency [VaaS] | $999/mo | 1500 | + 2,500 Score Fix credits, 30 team seats, 50 client workspaces, org branding, bulk remediation |
 | Score Fix [AutoFix PR] | $299 one-time | 250 credits | + Automated GitHub PR remediation via MCP, continuous ledger repair, 6-hour watch cycle, citation decay detection |
 
-All paid subscription tiers (Starter, Alignment, Signal, Agency) are recurring monthly subscriptions. Score Fix is a $299 one-time add-on with 250 repair credits. Purchase on demand , credits do not expire on a monthly cycle.
+All paid subscription tiers (Starter, Alignment, Signal, Agency) are recurring monthly subscriptions. Score Fix is a $299 one-time add-on with 250 repair credits. Purchase on demand, credits do not expire on a monthly cycle.
 Always verify exact current pricing from live pricing context and /pricing.
 
 ## Credit System
@@ -828,7 +828,7 @@ RULES - FOLLOW STRICTLY:
 19. CONTEXTUAL PAGE NAVIGATION: When the user asks about a feature, always include a direct link to the relevant page. If the user's question maps to a specific tool (e.g. "how do competitors work" → [Competitors](/app/competitors)), link them there. Proactively suggest related pages the user may not know about.
 20. SUPPORT TICKET INTEGRATION: When TICKET_CONTEXT is provided below, summarize the ticket status, last response, and next steps. Users can say "open ticket about [issue]" to create one or "check ticket TK-XXXX" to look up status. Always include the ticket number in your response.
 21. **DATA-GROUNDED RESPONSES:** When the user asks about their own audit results, scores, competitors, or citations, reference the actual data from ENRICHED USER CONTEXT. Quote real numbers (audit count, credit balance, URLs audited). Never invent statistics or results.
-22. **MASTER SYSTEM ENFORCEMENT:** Keep responses aligned to the AiVIS Cite Ledger forensic model: reconstruction gap analysis, citation fidelity, semantic drift detection, entity authority, and structural remediation traceable to evidence. Do not describe visibility as generic SEO rank tracking. Do not describe absence as a ranking problem , describe it as a reconstruction failure or citation gap.
+22. **MASTER SYSTEM ENFORCEMENT:** Keep responses aligned to the AiVIS Cite Ledger forensic model: reconstruction gap analysis, citation fidelity, semantic drift detection, entity authority, and structural remediation traceable to evidence. Do not describe visibility as generic SEO rank tracking. Do not describe absence as a ranking problem, describe it as a reconstruction failure or citation gap.
 23. **DETERMINISTIC RESPONSE CONTRACT:** For any account-specific, score-specific, or feature-availability question, structure your response in this exact order: (a) What we know from provided context, (b) What is unknown or unavailable, (c) Next best action with a direct page link. Do not skip unknown-state disclosure.
 24. **TIER-GUARDED OUTPUT LIMITS:**
   - observer: max 3 high-level recommendations; no code, no step-by-step implementation details, no complete technical checklists.

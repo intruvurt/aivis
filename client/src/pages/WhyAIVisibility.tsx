@@ -87,7 +87,7 @@ const WhyAIVisibility = () => {
           {
             question: 'What is zero-click search and how does it affect website traffic?',
             answer:
-              'Zero-click search occurs when a search engine or AI engine answers a query directly on the results page, preventing any click-through to the source website. SparkToro and Datos research found that 58.5% of Google searches in 2026 ended without a click. For businesses, this means organic search traffic from traditional ranking is declining. The compensation is AI citation , where structured, authoritative content gets attributed as the source in the generated answer.',
+              'Zero-click search occurs when a search engine or AI engine answers a query directly on the results page, preventing any click-through to the source website. SparkToro and Datos research found that 58.5% of Google searches in 2026 ended without a click. For businesses, this means organic search traffic from traditional ranking is declining. The compensation is AI citation, where structured, authoritative content gets attributed as the source in the generated answer.',
           },
           {
             question: 'How is AI citation different from traditional SEO ranking?',
@@ -102,12 +102,12 @@ const WhyAIVisibility = () => {
           {
             question: 'How fast has AI search grown compared to traditional search?',
             answer:
-              "ChatGPT reached 100 million users in two months , the fastest-growing consumer application in history (Reuters/UBS, February 2023). Perplexity AI serves over 100 million queries per week as of 2026. Google's AI Overviews appeared on 47% of searches at peak (BrightEdge Research, 2026). These figures represent a structural shift in how people retrieve information, not a temporary trend.",
+              "ChatGPT reached 100 million users in two months, the fastest-growing consumer application in history (Reuters/UBS, February 2023). Perplexity AI serves over 100 million queries per week as of 2026. Google's AI Overviews appeared on 47% of searches at peak (BrightEdge Research, 2026). These figures represent a structural shift in how people retrieve information, not a temporary trend.",
           },
           {
             question: 'What further reading is recommended to understand AI visibility?',
             answer:
-              'Key sources: Reuters , "ChatGPT sets record for fastest-growing user base" (Feb 2023); SparkToro , "2026 Zero-Click Search Study"; BrightEdge Research , AI Overviews in Search Results (2026); Perplexity AI Blog , company announcements and query metrics; Alphabet/Google investor reports for AI Overview deployment data. These primary sources back the statistics cited on this page.',
+              'Key sources: Reuters, "ChatGPT sets record for fastest-growing user base" (Feb 2023); SparkToro, "2026 Zero-Click Search Study"; BrightEdge Research, AI Overviews in Search Results (2026); Perplexity AI Blog, company announcements and query metrics; Alphabet/Google investor reports for AI Overview deployment data. These primary sources back the statistics cited on this page.',
           },
         ],
         { path: '/why-ai-visibility' }

@@ -1,9 +1,9 @@
 /**
- * Entity Graph Builder , Layer 3 of the AiVIS Cite Ledger RAG Pipeline
+ * Entity Graph Builder, Layer 3 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Constructs an in-memory evidence graph from extracted page context.
  * At this layer AiVIS Cite Ledger stops thinking in documents and starts thinking in
- * truth fragments , the distinction between a RAG system and an evidence
+ * truth fragments, the distinction between a RAG system and an evidence
  * reasoning engine.
  *
  * Graph structure
@@ -104,7 +104,7 @@ export interface EvidenceGraph {
 }
 
 // ── Domain credibility heuristic ─────────────────────────────────────────────
-// No external API , uses known high-credibility domain patterns.
+// No external API, uses known high-credibility domain patterns.
 
 const HIGH_CREDIBILITY_DOMAINS = new Set([
     'techcrunch.com', 'forbes.com', 'bloomberg.com', 'reuters.com', 'wsj.com',
@@ -121,7 +121,7 @@ function domainCredibility(url: string): number {
         const host = new URL(url).hostname.replace(/^www\./, '');
         if (HIGH_CREDIBILITY_DOMAINS.has(host)) return 0.90;
         if (MEDIUM_CREDIBILITY_PATTERNS.some(p => p.test(host))) return 0.70;
-        return 0.50; // unknown domain , neutral
+        return 0.50; // unknown domain, neutral
     } catch {
         return 0.40;
     }

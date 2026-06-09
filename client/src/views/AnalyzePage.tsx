@@ -72,10 +72,10 @@ class SafePanel extends React.Component<
 // ---------------------------------------------------------------------------
 // Design tokens (amber palette, no green)
 //
-//   --accent        #c8a96e   warm amber , primary interactive colour
-//   --accent-light  #f0e4c8   pale amber , text on dark surfaces
-//   --accent-dark   #1a1208   near-black warm , text on amber buttons
-//   --accent-hover  #2e2415   very dark amber , hover border
+//   --accent        #c8a96e   warm amber, primary interactive colour
+//   --accent-light  #f0e4c8   pale amber, text on dark surfaces
+//   --accent-dark   #1a1208   near-black warm, text on amber buttons
+//   --accent-hover  #2e2415   very dark amber, hover border
 //
 // Inline utility shorthands used throughout this file:
 //   accent-border   border-[#c8a96e]/25
@@ -157,7 +157,7 @@ const ANALYZE_FAQ = [
   {
     question: 'Is the audit score tied to my server technology or CMS?',
     answer:
-      'No. The audit evaluates the rendered HTML that AI crawlers actually see, not the technology stack behind it. Scores reflect content structure, semantic markup, entity clarity, and evidence density , factors that apply equally to WordPress, Webflow, Next.js, custom builds, and static sites. The only technical factors scored are those visible to an HTTP client: headers, schema markup, canonical tags, robots directives, and rendering fidelity.',
+      'No. The audit evaluates the rendered HTML that AI crawlers actually see, not the technology stack behind it. Scores reflect content structure, semantic markup, entity clarity, and evidence density, factors that apply equally to WordPress, Webflow, Next.js, custom builds, and static sites. The only technical factors scored are those visible to an HTTP client: headers, schema markup, canonical tags, robots directives, and rendering fidelity.',
   },
 ];
 
@@ -1045,7 +1045,7 @@ const AnalyzePage: React.FC = () => {
       );
     } catch (urlErr) {
       // API_URL is malformed (e.g. env var with embedded newline). Progress stream
-      // is non-critical , skip it silently rather than surfacing a confusing error.
+      // is non-critical, skip it silently rather than surfacing a confusing error.
       console.warn('[openProgressStream] Could not construct SSE URL, skipping progress stream:', urlErr);
       return;
     }
@@ -2057,7 +2057,7 @@ const AnalyzePage: React.FC = () => {
       type="button"
       onClick={() => setAuditMinimized(false)}
       className="fixed bottom-6 left-6 z-[110] flex items-center gap-3 rounded-full border border-[#22ff6e]/30 bg-[#0b0f0d]/95 px-4 py-2.5 text-left shadow-2xl backdrop-blur transition-colors hover:border-[#22ff6e]/50"
-      title="Audit running in the background , click to expand"
+      title="Audit running in the background, click to expand"
     >
       <span className="relative flex h-2.5 w-2.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22ff6e]/60" />
@@ -2290,7 +2290,7 @@ const AnalyzePage: React.FC = () => {
 export default AnalyzePage;
 
 // ---------------------------------------------------------------------------
-// Legacy render , kept for reference, no longer active
+// Legacy render, kept for reference, no longer active
 // ---------------------------------------------------------------------------
 function _LegacyRender_UNUSED(props: {
   browsingPromptVisible: boolean;
@@ -2365,7 +2365,7 @@ function _LegacyRender_UNUSED(props: {
             <div className="flex-1">
               <p className="text-sm font-medium text-[color:var(--text)]">Your audit is running</p>
               <p className="mt-1 text-xs leading-relaxed text-[color:var(--text-muted)]">
-                Feel free to continue browsing , you'll be notified when it's complete.
+                Feel free to continue browsing, you'll be notified when it's complete.
               </p>
             </div>
             <button
@@ -2396,10 +2396,10 @@ function _LegacyRender_UNUSED(props: {
         <FeatureInstruction
           headline="How to run your first audit"
           steps={[
-            'Paste any public URL into the box below , your homepage, a product page, or a competitor.',
+            'Paste any public URL into the box below, your homepage, a product page, or a competitor.',
             'Click Analyze and wait for the multi-model AI pipeline to finish (30–60 seconds).',
             'Review your visibility score, category grades, and the prioritized fix list.',
-            'Use the recommendations to improve structure, schema, and trust signals , then re-audit to measure the lift.',
+            'Use the recommendations to improve structure, schema, and trust signals, then re-audit to measure the lift.',
           ]}
           benefit="Every scan produces evidence-backed findings with actionable fixes ranked by expected visibility impact."
           defaultCollapsed
@@ -2407,7 +2407,7 @@ function _LegacyRender_UNUSED(props: {
       </div>
 
       <div className="hidden lg:grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-        {/* ── Main hero section , hidden on mobile to reduce cognitive load ── */}
+        {/* ── Main hero section, hidden on mobile to reduce cognitive load ── */}
         <section className="rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8 lg:p-10">
           <div
             className={[
@@ -2470,7 +2470,7 @@ function _LegacyRender_UNUSED(props: {
           </div>
         </section>
 
-        {/* ── Sidebar: audit process , hidden on mobile ── */}
+        {/* ── Sidebar: audit process, hidden on mobile ── */}
         <aside className="hidden lg:block rounded-xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-6 shadow-2xl sm:p-8">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-[color:var(--text-muted)]" />
@@ -2632,7 +2632,7 @@ function _LegacyRender_UNUSED(props: {
                   </div>
                 </div>
 
-                {/* Normalised URL preview , amber tint */}
+                {/* Normalised URL preview, amber tint */}
                 {normalizedPreview && !validationError && (
                   <div
                     className={[
@@ -2645,7 +2645,7 @@ function _LegacyRender_UNUSED(props: {
                   </div>
                 )}
 
-                {/* Validation error , amber tint */}
+                {/* Validation error, amber tint */}
                 {validationError && (
                   <div
                     role="alert"
@@ -2659,7 +2659,7 @@ function _LegacyRender_UNUSED(props: {
                   </div>
                 )}
 
-                {/* Runtime error , red tint unchanged */}
+                {/* Runtime error, red tint unchanged */}
                 {error && !scanLimitReached && (
                   <div
                     role="alert"
@@ -2721,7 +2721,7 @@ function _LegacyRender_UNUSED(props: {
                   disabled={!canAnalyze}
                   className={[
                     'inline-flex w-full items-center justify-center gap-2 rounded-2xl',
-                    // Pure amber gradient , no green
+                    // Pure amber gradient, no green
                     'bg-[linear-gradient(135deg,#c8a96e,#d9bc88)]',
                     'px-6 py-4 text-sm font-semibold text-[#1a1208]',
                     'transition-all hover:brightness-110',
@@ -2773,7 +2773,7 @@ function _LegacyRender_UNUSED(props: {
                 <span className="font-mono text-xs">{progress.percent}%</span>
               </div>
 
-              {/* Progress bar , amber gradient */}
+              {/* Progress bar, amber gradient */}
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-panel)]">
                 <div
                   className={[
@@ -2871,7 +2871,7 @@ function _LegacyRender_UNUSED(props: {
               )}
             </div>
 
-            {/* What you'll get , hide on mobile */}
+            {/* What you'll get, hide on mobile */}
             <div className="hidden lg:block rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
                 <Workflow className="h-4 w-4 text-[color:var(--text-muted)]" />
@@ -2897,7 +2897,7 @@ function _LegacyRender_UNUSED(props: {
               </div>
             </div>
 
-            {/* Tool launchers , hide on mobile */}
+            {/* Tool launchers, hide on mobile */}
             <div className="hidden lg:block rounded-2xl border border-[color:var(--border)] bg-[var(--bg-elevated)] p-5">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[color:var(--text-muted)]" />

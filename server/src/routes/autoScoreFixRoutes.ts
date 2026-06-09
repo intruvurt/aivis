@@ -316,7 +316,7 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
   const workspaceId = String((req as any).workspace?.id || '');
   const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
 
-  // Credit gate , any tier can use ScoreFix as long as they purchased the upgrade
+  // Credit gate, any tier can use ScoreFix as long as they purchased the upgrade
   const availableCredits = await getAvailablePackCredits(userId);
   if (availableCredits < AUTO_SCORE_FIX_CREDIT_COST) {
     return res.status(402).json({

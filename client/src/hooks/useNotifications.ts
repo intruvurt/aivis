@@ -195,7 +195,7 @@ export default function useNotifications() {
     }
 
     // Guard against hydrated-user / expired-token state where isAuthenticated=true but
-    // token is null , apiFetch would send the request without an Authorization header,
+    // token is null, apiFetch would send the request without an Authorization header,
     // producing 401 AUTH.MISSING_TOKEN noise on the server.
     if (!useAuthStore.getState().token) {
       setNotifications([]);
@@ -529,7 +529,7 @@ export default function useNotifications() {
       let show = true;
       blinkIntervalRef.current = setInterval(() => {
         document.title = show
-          ? `(${unreadCount}) New notification , AiVIS Cite Ledger`
+          ? `(${unreadCount}) New notification, AiVIS Cite Ledger`
           : originalTitleRef.current;
         show = !show;
       }, 1200);

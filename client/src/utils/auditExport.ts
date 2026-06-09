@@ -2,7 +2,7 @@
  * Builds a clean, professionally-structured export object from a raw audit
  * result. Strips internal arrays (full URL lists, raw page HTML, telemetry) and
  * presents only the audit-grade fields a user or client would read. Field names
- * are plain and direct , no marketing phrasing, no filler.
+ * are plain and direct, no marketing phrasing, no filler.
  */
 
 type AnyRecord = Record<string, any>;
@@ -23,7 +23,7 @@ function pct(value: unknown): number {
 function presentLabel(value: unknown, detail?: string): string {
   const has = typeof value === 'string' ? value.trim().length > 0 : Boolean(value);
   if (!has) return 'absent';
-  return detail ? `present , ${detail}` : 'present';
+  return detail ? `present, ${detail}` : 'present';
 }
 
 export function buildAuditExport(result: AnyRecord): AnyRecord {
@@ -41,7 +41,7 @@ export function buildAuditExport(result: AnyRecord): AnyRecord {
   const composite = Number(result?.visibility_score ?? 0);
 
   return {
-    report: 'AiVIS Cite Ledger , AI Citation Readiness Audit',
+    report: 'AiVIS Cite Ledger, AI Citation Readiness Audit',
     url: result?.url ?? null,
     generated_at: result?.analyzed_at ?? new Date().toISOString(),
 

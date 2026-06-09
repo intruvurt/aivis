@@ -52,7 +52,7 @@ const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
   'anthropic/claude-3-haiku': 'Claude 3 Haiku',
   // xAI
   'x-ai/grok-4.3': 'Grok 4.3',
-  'x-ai/grok-4.1-fast': 'Grok 4.1 Fast',  // deprecated , kept for cache hits
+  'x-ai/grok-4.1-fast': 'Grok 4.1 Fast',  // deprecated, kept for cache hits
   'x-ai/grok-3': 'Grok 3',
   'x-ai/grok-3-mini': 'Grok 3 Mini',
   // Google

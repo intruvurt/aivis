@@ -98,7 +98,7 @@ script-src 'nonce-ABC123...' 'strict-dynamic' https: ...
 ### Analytics
 
 - **Google Analytics** (`https://www.googletagmanager.com`, `https://www.google-analytics.com`)
-- **Microsoft Clarity** (`https://www.clarity.ms`) , **UX telemetry, no tracking**
+- **Microsoft Clarity** (`https://www.clarity.ms`), **UX telemetry, no tracking**
 - **Cloudflare Insights** (`https://static.cloudflareinsights.com`)
 
 ### Payment Processing

@@ -1,4 +1,4 @@
-# Blog Metadata Rewrites , AiVIS Cite Ledger
+# Blog Metadata Rewrites, AiVIS Cite Ledger
 Rewritten: 2026-05-07 | Context: AI citation readiness, semantic visibility, AiVIS Cite Ledger brand
 
 ---

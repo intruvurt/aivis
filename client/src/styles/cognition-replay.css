@@ -51,7 +51,7 @@
   padding: 2px 6px;
   cursor: pointer;
   line-height: 1.4;
-  /* §13: hover , only color change, no layout shift */
+  /* §13: hover, only color change, no layout shift */
   transition:
     color 80ms ease,
     border-color 80ms ease;
@@ -100,7 +100,7 @@
   font-family: monospace;
 }
 
-/* PREVIEW mode indicator , visible when hovering a different commit */
+/* PREVIEW mode indicator, visible when hovering a different commit */
 .ci-preview-badge {
   display: inline-block;
   font-size: 9px;

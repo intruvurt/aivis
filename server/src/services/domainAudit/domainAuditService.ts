@@ -1,5 +1,5 @@
 /**
- * Domain Audit Service , orchestrates a full-site audit.
+ * Domain Audit Service, orchestrates a full-site audit.
  *
  * Flow (background, polled via DB):
  *   create run → discover pages → per-page deep scan (REUSES the single-page
@@ -228,7 +228,7 @@ export async function finalizeIfAllScanned(runId: string): Promise<void> {
   }
 }
 
-// Bounded-concurrency pool , parallel scanning without requiring Redis.
+// Bounded-concurrency pool, parallel scanning without requiring Redis.
 async function runPool<T>(items: T[], concurrency: number, fn: (item: T) => Promise<void>): Promise<void> {
   const queue = [...items];
   const workers = Array.from({ length: Math.max(1, Math.min(concurrency, queue.length || 1)) }, async () => {

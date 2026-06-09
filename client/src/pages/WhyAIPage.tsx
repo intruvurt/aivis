@@ -1,5 +1,5 @@
 /**
- * WhyAIPage , BlogPosting template for /why-ai-* pages.
+ * WhyAIPage, BlogPosting template for /why-ai-* pages.
  *
  * Routes: /why-ai-citation-tracking, /why-ai-answer-engine-optimization, etc.
  * Schema: Article + BreadcrumbList
@@ -92,7 +92,7 @@ export default function WhyAIPage({ slug }: Props) {
     <PublicPageFrame
       icon={FileText}
       title={page.topic}
-      subtitle="AiVIS Cite Ledger , Evidence-backed AI visibility research"
+      subtitle="AiVIS Cite Ledger, Evidence-backed AI visibility research"
       backTo="/audit-methodology"
     >
       <main id="why-ai-main-content" aria-label="Why AI content">
@@ -107,7 +107,7 @@ export default function WhyAIPage({ slug }: Props) {
           <Link to="/audit-methodology" className="text-violet-400 hover:underline font-medium">
             AiVIS Cite Ledger AI visibility audit methodology
           </Link>{' '}
-          , the evidence framework for measuring and improving AI citation readiness.
+         , the evidence framework for measuring and improving AI citation readiness.
         </p>
 
         {/* Body */}
@@ -151,7 +151,7 @@ export default function WhyAIPage({ slug }: Props) {
           <div className="flex-1">
             <p className="text-white font-medium">Measure your AI citation readiness now</p>
             <p className="text-slate-400 text-sm mt-1">
-              Free 3-scan Observer tier , no credit card required.
+              Free 3-scan Observer tier, no credit card required.
             </p>
           </div>
           <Link

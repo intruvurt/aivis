@@ -2,7 +2,7 @@
  * cognition/types.ts
  *
  * Data model powering the live-reasoning debugger UI.
- * Every visual element maps to one of these structures , no decorative data.
+ * Every visual element maps to one of these structures, no decorative data.
  */
 
 export type NodeType = 'entity' | 'category' | 'issue' | 'claim' | 'keyword' | 'query' | 'gap';

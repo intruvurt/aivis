@@ -11,8 +11,8 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     metaDescription:
       "AI visibility is engineered through a repeatable pipeline: audit, evidence collection, gap analysis, and structured remediation. This guide covers the full workflow.",
     gapStatement:
-      "Most brands treat AI visibility as a content problem. It is an engineering problem , with a diagnostic pipeline, evidence gates, and measurable fix criteria.",
-    hook: "AI visibility cannot be guessed or assumed. It must be measured, gapped, and fixed through a systematic engineering workflow. This guide describes the full AiVIS Cite Ledger pipeline , from initial scan to remediation verification , as a repeatable operational process.",
+      "Most brands treat AI visibility as a content problem. It is an engineering problem, with a diagnostic pipeline, evidence gates, and measurable fix criteria.",
+    hook: "AI visibility cannot be guessed or assumed. It must be measured, gapped, and fixed through a systematic engineering workflow. This guide describes the full AiVIS Cite Ledger pipeline, from initial scan to remediation verification, as a repeatable operational process.",
     evidenceGaps: [
       {
         aiState: "Brand cannot determine why AI engines are not citing them",
@@ -45,9 +45,9 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         heading: "Stage 3: Gap Analysis",
         content: [
-          "The gap analysis stage produces a prioritised remediation list. Each gap is assigned: impact (how much would fixing this improve citation readiness?), effort (how complex is the fix?), and urgency (is this gap causing active harm , hallucinations, competitor attribution?).",
+          "The gap analysis stage produces a prioritised remediation list. Each gap is assigned: impact (how much would fixing this improve citation readiness?), effort (how complex is the fix?), and urgency (is this gap causing active harm, hallucinations, competitor attribution?).",
           "High-impact, low-effort gaps are fixed first: adding missing JSON-LD types, adding dateModified, adding llms.txt. High-impact, high-effort gaps are planned: building entity anchors, producing case studies, pursuing press coverage.",
-          "The gap map becomes your visibility engineering roadmap. Every item on it is tied to a specific scan finding , not a strategic assumption.",
+          "The gap map becomes your visibility engineering roadmap. Every item on it is tied to a specific scan finding, not a strategic assumption.",
         ],
       },
       {
@@ -128,7 +128,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
         content: [
           "AiVIS Cite Ledger scan results can be exported and tracked over time. Each scan produces a citation readiness score (0–100), a structured data coverage report, and a gap list. These map directly to the four dashboard dimensions.",
           "Trend lines are more useful than point-in-time scores. A score that rises from 42 to 58 to 71 across three quarters shows that the remediation pipeline is working. A flat score suggests fixes are being deployed but are not the right fixes.",
-          "Share the dashboard with content, engineering, and marketing leads. Citation readiness improvements require cross-functional action , structured data from engineering, content from the editorial team, and external evidence from marketing.",
+          "Share the dashboard with content, engineering, and marketing leads. Citation readiness improvements require cross-functional action, structured data from engineering, content from the editorial team, and external evidence from marketing.",
         ],
       },
     ],
@@ -136,7 +136,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         question: "What is a good citation readiness score?",
         answer:
-          "60–75 is the functional range where AI citation risk is low. Below 60 indicates material gaps. Above 75 indicates strong coverage. The target is not 100 , that is rarely achievable , but a rising trend above 65.",
+          "60–75 is the functional range where AI citation risk is low. Below 60 indicates material gaps. Above 75 indicates strong coverage. The target is not 100, that is rarely achievable, but a rising trend above 65.",
       },
       {
         question: "How many queries should I track for each brand?",
@@ -146,7 +146,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         question: "Can I track competitors in the same dashboard?",
         answer:
-          "Yes. AiVIS Cite Ledger supports competitor tracking. Measuring competitor citation presence for your category queries shows whether you are being displaced , and by whom. This identifies competitive AI visibility threats before they impact pipeline.",
+          "Yes. AiVIS Cite Ledger supports competitor tracking. Measuring competitor citation presence for your category queries shows whether you are being displaced, and by whom. This identifies competitive AI visibility threats before they impact pipeline.",
       },
     ],
     internalLinks: [
@@ -168,7 +168,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
     metaDescription:
       "If AI crawlers cannot access your content, citation is impossible. This audit identifies robots.txt, JavaScript rendering, and auth-gate blocks preventing AI access.",
     gapStatement:
-      "The most common cause of missing AI citation is not bad content , it is a crawl block that prevents AI engines from accessing the content at all.",
+      "The most common cause of missing AI citation is not bad content, it is a crawl block that prevents AI engines from accessing the content at all.",
     hook: "Before diagnosing content quality, schema completeness, or entity clarity, verify that AI engines can actually reach your content. A single robots.txt Disallow or an auth-gated page eliminates citation possibility entirely. This audit identifies those blocks systematically.",
     evidenceGaps: [
       {
@@ -186,9 +186,9 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         heading: "Common AI Crawler Blocks",
         content: [
-          "robots.txt blocks: GPTBot, ClaudeBot, PerplexityBot, and CCBot are the primary AI crawler user-agents. Any Disallow rule that matches these agents , either by name or via a wildcard , blocks those engines from indexing your content.",
+          "robots.txt blocks: GPTBot, ClaudeBot, PerplexityBot, and CCBot are the primary AI crawler user-agents. Any Disallow rule that matches these agents, either by name or via a wildcard, blocks those engines from indexing your content.",
           "JavaScript rendering requirements: if your key content is loaded via client-side JavaScript and your server returns empty HTML before execution, AI crawlers with limited JavaScript support cannot extract it. Test by fetching your page with cURL or a JavaScript-disabled browser.",
-          "Authentication gates: content behind login, paywall, or API key is invisible to AI crawlers. This is often intentional , but verify that public-facing product pages, pricing pages, and documentation are not accidentally behind an auth check.",
+          "Authentication gates: content behind login, paywall, or API key is invisible to AI crawlers. This is often intentional, but verify that public-facing product pages, pricing pages, and documentation are not accidentally behind an auth check.",
         ],
       },
       {
@@ -196,7 +196,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
         content: [
           "Step 1: Check robots.txt at yourdomain.com/robots.txt. Search for 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'CCBot', and 'User-agent: *'. Any Disallow under these agents is a citation blocker.",
           "Step 2: Fetch your homepage with cURL (or use a browser DevTools simulation): check whether key content is present in the raw HTML or requires JavaScript to render. If key content is missing from static HTML, AI crawlers with limited rendering may not see it.",
-          "Step 3: Check your llms.txt file at yourdomain.com/llms.txt. This file provides AI crawlers with a structured description of your content and permissions. Its absence is not a block , but its presence improves extraction quality.",
+          "Step 3: Check your llms.txt file at yourdomain.com/llms.txt. This file provides AI crawlers with a structured description of your content and permissions. Its absence is not a block, but its presence improves extraction quality.",
           "Step 4: Test your most important pages (homepage, pricing, product pages) directly in an AI search engine. Ask Perplexity or Bing AI to summarise those pages. If the AI cannot describe specific content accurately, it either cannot access the page or cannot extract the content.",
         ],
       },
@@ -205,7 +205,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
         content: [
           "robots.txt fix: remove Disallow rules that block AI crawlers, or explicitly Allow them. If you need to block some AI crawlers for IP/rate-limit reasons, do this at the server level rather than in robots.txt, to avoid accidentally blocking all AI access.",
           "JavaScript rendering fix: implement server-side rendering (SSR) or static site generation (SSG) for key content pages. This ensures AI crawlers receive content in the initial HTML response without JavaScript execution.",
-          "llms.txt creation: add a simple llms.txt file to your domain root describing your site's content, purpose, and intended AI use. This is not a magic fix , but it provides additional extraction guidance for AI crawlers.",
+          "llms.txt creation: add a simple llms.txt file to your domain root describing your site's content, purpose, and intended AI use. This is not a magic fix, but it provides additional extraction guidance for AI crawlers.",
         ],
       },
     ],
@@ -258,11 +258,11 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         heading: "The Five Prompt Categories",
         content: [
-          "Category 1 , Identity queries: 'What is [Brand]?', 'Who founded [Brand] and when?', 'What industry does [Brand] operate in?'. These test whether your entity is correctly classified and attributed.",
-          "Category 2 , Capability queries: 'What does [Brand] do?', 'What are [Brand]'s main features?', 'What problem does [Brand] solve?'. These test whether your product description is accurate and complete.",
-          "Category 3 , Comparative queries: 'How does [Brand] compare to [Competitor]?', 'What is the difference between [Brand] and [Alternative]?', 'When should I use [Brand] instead of [Competitor]?'. These test whether AI has an accurate understanding of your competitive position.",
-          "Category 4 , Buying-intent queries: 'How much does [Brand] cost?', 'Is [Brand] worth it?', 'What do customers say about [Brand]?'. These test social proof extraction and pricing accuracy.",
-          "Category 5 , Category queries (brand-agnostic): 'What tools exist for [your category]?', 'What are the best [category] solutions?'. These test whether your brand appears in category-level answers.",
+          "Category 1, Identity queries: 'What is [Brand]?', 'Who founded [Brand] and when?', 'What industry does [Brand] operate in?'. These test whether your entity is correctly classified and attributed.",
+          "Category 2, Capability queries: 'What does [Brand] do?', 'What are [Brand]'s main features?', 'What problem does [Brand] solve?'. These test whether your product description is accurate and complete.",
+          "Category 3, Comparative queries: 'How does [Brand] compare to [Competitor]?', 'What is the difference between [Brand] and [Alternative]?', 'When should I use [Brand] instead of [Competitor]?'. These test whether AI has an accurate understanding of your competitive position.",
+          "Category 4, Buying-intent queries: 'How much does [Brand] cost?', 'Is [Brand] worth it?', 'What do customers say about [Brand]?'. These test social proof extraction and pricing accuracy.",
+          "Category 5, Category queries (brand-agnostic): 'What tools exist for [your category]?', 'What are the best [category] solutions?'. These test whether your brand appears in category-level answers.",
         ],
       },
       {
@@ -270,7 +270,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
         content: [
           "Create a document with one section per category. For each category, write 3–5 specific questions about your brand. Add a 'ground truth' column: what the correct answer to each question should be.",
           "Standardise the phrasing. Small phrasing changes produce different AI results. Use identical phrasing across every audit cycle to produce comparable data.",
-          "Add competitor variants: for categories 3 and 5, include the same queries with competitor names substituted. This produces displacement data , are competitors cited where you are not?",
+          "Add competitor variants: for categories 3 and 5, include the same queries with competitor names substituted. This produces displacement data, are competitors cited where you are not?",
         ],
       },
       {
@@ -291,12 +291,12 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         question: "Which AI engines should I test with the prompt pack?",
         answer:
-          "At minimum: ChatGPT (GPT-4), Claude, and Perplexity. Add Gemini and Bing AI if you have capacity. Each engine has different retrieval and citation behaviour , a gap on one engine may not appear on others.",
+          "At minimum: ChatGPT (GPT-4), Claude, and Perplexity. Add Gemini and Bing AI if you have capacity. Each engine has different retrieval and citation behaviour, a gap on one engine may not appear on others.",
       },
       {
         question: "Can I automate the prompt pack execution?",
         answer:
-          "Partially. AiVIS Cite Ledger automates query generation and execution against AI engines for structured scan data. Manual review of AI responses is still required for accuracy grading , automated comparison cannot yet reliably detect subtle misrepresentations.",
+          "Partially. AiVIS Cite Ledger automates query generation and execution against AI engines for structured scan data. Manual review of AI responses is still required for accuracy grading, automated comparison cannot yet reliably detect subtle misrepresentations.",
       },
     ],
     internalLinks: [
@@ -319,7 +319,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       "Manual structured data deployment is slow and error-prone. This guide shows how to automate AI visibility signals from your CMS content workflow.",
     gapStatement:
       "Content teams publish daily. Structured data is updated quarterly at best. The gap between content velocity and schema velocity creates persistent citation gaps.",
-    hook: "Your editorial team publishes new content every week. Your JSON-LD is updated four times a year. The delta is a citation gap factory. Closing it requires connecting your content management workflow to your structured data pipeline , automating AI visibility signal deployment at content creation time.",
+    hook: "Your editorial team publishes new content every week. Your JSON-LD is updated four times a year. The delta is a citation gap factory. Closing it requires connecting your content management workflow to your structured data pipeline, automating AI visibility signal deployment at content creation time.",
     evidenceGaps: [
       {
         aiState: "New content pages are published without corresponding JSON-LD",
@@ -337,7 +337,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
         heading: "The Content-Schema Gap",
         content: [
           "In most organisations, content and schema are separate workflows. Editors publish in a CMS; developers update schema templates manually when they remember. This separation creates a compounding gap: every page published without schema is a citation leak.",
-          "The automation target: schema should be data-driven from CMS fields, not hardcoded in templates. Author name, publish date, category, FAQ content , these all live in CMS fields and should flow automatically into JSON-LD.",
+          "The automation target: schema should be data-driven from CMS fields, not hardcoded in templates. Author name, publish date, category, FAQ content, these all live in CMS fields and should flow automatically into JSON-LD.",
           "Fully automated schema is achievable for: Article (from post fields), FAQPage (from FAQ block content), BreadcrumbList (from URL structure), and SoftwareApplication (from product data fields). Organization schema should be global and template-level.",
         ],
       },
@@ -354,7 +354,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
         content: [
           "Automated schema generation reduces gaps but can introduce systematic errors. Validate schema programmatically: run Google's Rich Results Test API against every published page as part of your CI/CD pipeline.",
           "Monitor for schema regressions after CMS or frontend updates. A plugin update, template change, or CMS migration can silently break schema output across thousands of pages. Add schema presence and validity as a monitoring signal.",
-          "Establish schema review as part of your content brief process. For high-priority pages (product, pricing, case studies), review the expected schema types before writing begins , not after publication.",
+          "Establish schema review as part of your content brief process. For high-priority pages (product, pricing, case studies), review the expected schema types before writing begins, not after publication.",
         ],
       },
     ],
@@ -372,7 +372,7 @@ export const aiVisibilityEngineeringPages: EvidencePage[] = [
       {
         question: "How do I handle schema for user-generated content?",
         answer:
-          "For blog comments, forum posts, and review content, use UserReview or Comment schema with explicit author attribution. Do not emit Article schema for user-generated content , it conflates UGC with editorial credibility.",
+          "For blog comments, forum posts, and review content, use UserReview or Comment schema with explicit author attribution. Do not emit Article schema for user-generated content, it conflates UGC with editorial credibility.",
       },
     ],
     internalLinks: [

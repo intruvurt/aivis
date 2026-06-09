@@ -178,7 +178,7 @@ export function generateLineDiff(before: string, after: string): FileDiff {
 }
 
 /**
- * Generate a "create" diff , all lines are additions.
+ * Generate a "create" diff, all lines are additions.
  * Used when we know the file doesn't exist yet (robots.txt, llms.txt, schema files).
  */
 export function generateCreateDiff(content: string): FileDiff {

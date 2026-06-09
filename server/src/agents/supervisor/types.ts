@@ -1,5 +1,5 @@
 /**
- * AiVIS Cite Ledger LAMs (Large Action Models) Supervisor System , Shared Types
+ * AiVIS Cite Ledger LAMs (Large Action Models) Supervisor System, Shared Types
  *
  * These types define the full contract for the supervisor pipeline:
  *   interception → evidence validation → hallucination detection
@@ -63,7 +63,7 @@ export type AuditEventType =
   | 'consistency_drift';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Claims , extracted from LLM output before user delivery
+// Claims, extracted from LLM output before user delivery
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface SupervisorClaim {
@@ -79,7 +79,7 @@ export interface SupervisorClaim {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Evidence , crawled / citation-engine sourced facts
+// Evidence, crawled / citation-engine sourced facts
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface EvidenceItem {
@@ -93,7 +93,7 @@ export interface EvidenceItem {
 export interface EvidenceValidationResult {
   claimId: string;
   isSupported: boolean;
-  /** Revised confidence after evidence check , may be lower than model-stated */
+  /** Revised confidence after evidence check, may be lower than model-stated */
   confidenceAdjusted: number;
   evidenceItems: EvidenceItem[];
   /** If not supported: human-readable reason */
@@ -118,7 +118,7 @@ export interface HallucinationFlag {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Consistency Monitor , score drift across scans
+// Consistency Monitor, score drift across scans
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface ScoreSnapshot {
@@ -144,7 +144,7 @@ export interface ConsistencyReport {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// User Workflow Monitor , real (not synthetic) user actions
+// User Workflow Monitor, real (not synthetic) user actions
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface UserWorkflowEvent {
@@ -160,7 +160,7 @@ export interface UserWorkflowEvent {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Audit Trail , immutable, hash-chained log
+// Audit Trail, immutable, hash-chained log
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AuditEntry {
@@ -171,7 +171,7 @@ export interface AuditEntry {
   payload: Record<string, unknown>;
   /** SHA-256 of JSON.stringify(payload) */
   integrityHash: string;
-  /** Links to the id of the prior entry , forms an immutable chain */
+  /** Links to the id of the prior entry, forms an immutable chain */
   previousEntryId?: string;
   createdAt: string;           // ISO 8601
 }
@@ -206,7 +206,7 @@ export interface SupervisorConfig {
   driftThreshold: number;
   /** If true, corrections are applied automatically before response delivery */
   autoRemediationEnabled: boolean;
-  /** How many days to retain audit entries (informational only , enforced by DB policy) */
+  /** How many days to retain audit entries (informational only, enforced by DB policy) */
   auditRetentionDays: number;
   /** Max ms the supervisor may add to response latency */
   maxInterceptionLatencyMs: number;
@@ -224,7 +224,7 @@ export const DEFAULT_SUPERVISOR_CONFIG: SupervisorConfig = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Interception Context , everything the supervisor receives about a single scan
+// Interception Context, everything the supervisor receives about a single scan
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface CrawledData {
@@ -250,11 +250,11 @@ export interface InterceptionContext {
   models: string[];
   crawledData: CrawledData;
   priorScores?: ScoreSnapshot;
-  workflowStartedAt: string;    // ISO 8601 , for latency tracking
+  workflowStartedAt: string;    // ISO 8601, for latency tracking
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Supervisor Result , returned to the analysis pipeline after full interception
+// Supervisor Result, returned to the analysis pipeline after full interception
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface SupervisorResult {
@@ -268,7 +268,7 @@ export interface SupervisorResult {
   remediationActions: RemediationAction[];
   /** If rescoring occurred, the delta values (field → corrected value) */
   correctedScores: Record<string, number> | null;
-  /** The (possibly corrected) LLM output , safe to deliver to user */
+  /** The (possibly corrected) LLM output, safe to deliver to user */
   sanitizedOutput: string;
   auditEntryId: string;
   processingMs: number;

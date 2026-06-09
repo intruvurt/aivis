@@ -56,7 +56,7 @@ This audit maps every public pricing-card promise to a server-enforced entitleme
 Verified against production logs after PR #238 merged. The canonical system above is
 correct, but was **dormant on the live database** for schema reasons. Fixes applied:
 
-- **Root cause , missing schema (FIXED via inline patch 042 in `postgresql.ts`):**
+- **Root cause, missing schema (FIXED via inline patch 042 in `postgresql.ts`):**
   `services/entitlements.ts` depends on `workspace_usage` and `one_time_purchases`,
   and on extended `subscriptions` columns (`workspace_id`, `plan_key`,
   `billing_interval`, `current_period_start`, `cancel_at_period_end`, `trial_end`,
@@ -70,11 +70,11 @@ correct, but was **dormant on the live database** for schema reasons. Fixes appl
   columns via `findPlanByStripePriceId`, so once the schema exists the path is live.
 
 - **Pricing drift (FIXED in `shared/types.ts`):** `CLIENT_TIER_LIMITS` was a hardcoded
-  object that leaked the *price* into the *audit count* , Starter `15`, Alignment `60`,
+  object that leaked the *price* into the *audit count*, Starter `15`, Alignment `60`,
   Signal `200`. Corrected to `PRICING`-aligned `30 / 100 / 400`. (`TIER_LIMITS`, the
   enforcement object, was already correct.)
 
-- **Observer public share links (PRODUCT DECISION , kept free):** `hasShareableLink`
+- **Observer public share links (PRODUCT DECISION, kept free):** `hasShareableLink`
   is intentionally `true` for Observer as a viral/growth lever. The contract test now
   asserts `true` and the Observer pricing card lists "Public share links" so the
   promise is explicit. (Viewing a shared report is always public; only *generation*
@@ -87,7 +87,7 @@ correct, but was **dormant on the live database** for schema reasons. Fixes appl
   allowlist + active trials. Resolution: add those emails to
   `ELEVATED_TIER_ALLOWLIST_EMAILS`.
 
-- **GAP-1 (RESOLVED , ledger unified, not ripped out):** Investigation showed
+- **GAP-1 (RESOLVED, ledger unified, not ripped out):** Investigation showed
   `usage_daily` is not a "legacy path" but the platform's load-bearing usage ledger
   (read in ~10 places: `featureRoutes /status`, `authRoutes` history, `quotaEnforcement`,
   `milestoneService`, payment display). Retiring it would be a large, high-risk refactor.
@@ -101,10 +101,10 @@ correct, but was **dormant on the live database** for schema reasons. Fixes appl
   `usage_daily` row that `middleware/incrementUsage` does. `workspace_usage` is kept as
   a best-effort per-period rollup. Net effect: the legacy gate (`/api/analyze`) and the
   canonical gates (`citations`, `competitors`, future routes) now count from **one
-  ledger** , no drift , and the new gates actually enforce. No route reorder, no reader
+  ledger**, no drift, and the new gates actually enforce. No route reorder, no reader
   of `usage_daily` touched, pack-credit + allowlist paths preserved.
 
-  Also: the canonical config was made tier-complete , added the `agency` plan
+  Also: the canonical config was made tier-complete, added the `agency` plan
   (1500 audits, all Signal features + platform extras) and a **`user.tier` fallback** in
   `getWorkspaceEntitlements`/`getBillingPeriod`, so manually-granted / comped / agency
   accounts (no Stripe row) resolve to their real tier instead of silently becoming

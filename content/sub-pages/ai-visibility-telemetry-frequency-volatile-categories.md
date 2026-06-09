@@ -23,13 +23,13 @@ Cadence should be risk-weighted, not fixed by calendar habit: daily for high-sta
 
 ## [STEPS] How do I set a practical scan frequency model without overwhelming my team?
 
-1. **Segment query clusters by business risk** , classify clusters by revenue relevance, buyer intent, and competitor pressure.
-2. **Assign baseline cadences** , set daily, weekly, or biweekly schedules based on cluster risk and volatility history.
-3. **Define alert thresholds** , trigger immediate re-scans for sudden displacement spikes, drift events, or citation drops beyond threshold.
-4. **Reserve verification windows** , run controlled confirmation scans before escalating major incidents to avoid false positives.
-5. **Align cadence to implementation speed** , increase monitoring where your team can execute fixes quickly and reduce where no action can occur.
-6. **Rebalance monthly** , update cadence assignments as category volatility and business priorities change.
-7. **Document scan economics** , track scan volume versus actionable findings so cadence remains cost-justified.
+1. **Segment query clusters by business risk**, classify clusters by revenue relevance, buyer intent, and competitor pressure.
+2. **Assign baseline cadences**, set daily, weekly, or biweekly schedules based on cluster risk and volatility history.
+3. **Define alert thresholds**, trigger immediate re-scans for sudden displacement spikes, drift events, or citation drops beyond threshold.
+4. **Reserve verification windows**, run controlled confirmation scans before escalating major incidents to avoid false positives.
+5. **Align cadence to implementation speed**, increase monitoring where your team can execute fixes quickly and reduce where no action can occur.
+6. **Rebalance monthly**, update cadence assignments as category volatility and business priorities change.
+7. **Document scan economics**, track scan volume versus actionable findings so cadence remains cost-justified.
 
 **Expected outcome after completing steps:** A sustainable telemetry cadence model that catches high-impact visibility changes early without generating excess operational noise.
 
@@ -55,13 +55,13 @@ Cadence should be risk-weighted, not fixed by calendar habit: daily for high-sta
 
 **Internal data:**
 
-- AiVIS Cite Ledger operators using risk-weighted cadence detected high-intent displacement changes earlier than teams using uniform weekly schedules , AiVIS Cite Ledger operations telemetry, Q1 2026, n=51 active programs.
-- Uniform high-frequency scanning in low-risk clusters increased noise and reduced remediation throughput compared with tiered cadence plans , AiVIS Cite Ledger workflow analysis, March 2026, n=19 teams.
+- AiVIS Cite Ledger operators using risk-weighted cadence detected high-intent displacement changes earlier than teams using uniform weekly schedules, AiVIS Cite Ledger operations telemetry, Q1 2026, n=51 active programs.
+- Uniform high-frequency scanning in low-risk clusters increased noise and reduced remediation throughput compared with tiered cadence plans, AiVIS Cite Ledger workflow analysis, March 2026, n=19 teams.
 
 **External citations:**
 
-1. AI risk management guidance emphasizes ongoing measure/manage practices that align with risk-based monitoring cadence rather than fixed static schedules , NIST · National Institute of Standards and Technology · Released January 26, 2023 · https://www.nist.gov/itl/ai-risk-management-framework
-2. Public evidence shows model behavior can shift over relatively short windows, supporting temporary cadence escalation around update periods , arXiv · Chen, Lingjiao; Zaharia, Matei; Zou, James · July 18, 2023 (revised October 31, 2023) · https://arxiv.org/abs/2307.09009
+1. AI risk management guidance emphasizes ongoing measure/manage practices that align with risk-based monitoring cadence rather than fixed static schedules, NIST · National Institute of Standards and Technology · Released January 26, 2023 · https://www.nist.gov/itl/ai-risk-management-framework
+2. Public evidence shows model behavior can shift over relatively short windows, supporting temporary cadence escalation around update periods, arXiv · Chen, Lingjiao; Zaharia, Matei; Zou, James · July 18, 2023 (revised October 31, 2023) · https://arxiv.org/abs/2307.09009
 
 **Methodology note:** Cadence effectiveness is evaluated by time-to-detection, false-positive rate, and proportion of alerts that convert into validated remediation actions.
 

@@ -50,7 +50,7 @@ function chunk<T>(arr: T[], n: number): T[][] {
  */
 function assertSafeTenantId(id: string): string {
   if (!id || !/^[0-9a-f-]{8,36}$/i.test(id)) {
-    throw new Error(`Invalid tenantId format (${id}) , RLS injection refused`);
+    throw new Error(`Invalid tenantId format (${id}), RLS injection refused`);
   }
   return id;
 }
@@ -137,7 +137,7 @@ async function processTrackingJob(data: TrackingJobData): Promise<void> {
 
     await updateRunStatus(runId, 'completed');
 
-    // ── Post-run tasks (all soft-fail , never poison the run) ─────────────
+    // ── Post-run tasks (all soft-fail, never poison the run) ─────────────
     //
     // ── 4. Zero-Allocation Pattern Matching ─────────────────────────────
     // runNERForRun uses an Aho-Corasick trie so it can match thousands of

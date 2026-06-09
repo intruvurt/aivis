@@ -225,7 +225,7 @@ function FixGuidePanel({ category }: { category?: string }) {
 
 interface RecommendationListProps {
   recommendations: Recommendation[];
-  /** Current user tier , controls implementation code visibility */
+  /** Current user tier, controls implementation code visibility */
   tier?: string;
 }
 
@@ -383,7 +383,7 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
                   )}
                   {(!rec.evidence_ids || rec.evidence_ids.length === 0) && (
                     <div className="mb-5 px-3 py-2 rounded-xl border border-white/10 bg-charcoal text-xs text-white/55">
-                      No linked evidence IDs , treat as advisory.
+                      No linked evidence IDs, treat as advisory.
                     </div>
                   )}
 

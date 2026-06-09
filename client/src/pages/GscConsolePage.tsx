@@ -45,7 +45,7 @@ const GSC_FAQ = [
   {
     question: "What does 'declining CTR' in the GSC analysis mean for AI visibility?",
     answer:
-      "Declining CTR means your page is appearing in search results but fewer people are clicking it over time. This is often an early signal that an AI Overview, featured snippet, or competitor's direct answer result is satisfying the user intent before they need to click through. For AI visibility strategy, declining CTR pages are high-priority candidates for answer-block restructuring , if your content structure is improved, your page may be selected as the AI Overview source rather than being bypassed by it.",
+      "Declining CTR means your page is appearing in search results but fewer people are clicking it over time. This is often an early signal that an AI Overview, featured snippet, or competitor's direct answer result is satisfying the user intent before they need to click through. For AI visibility strategy, declining CTR pages are high-priority candidates for answer-block restructuring, if your content structure is improved, your page may be selected as the AI Overview source rather than being bypassed by it.",
   },
   {
     question: 'What is a CTR opportunity and how is it detected?',
@@ -55,7 +55,7 @@ const GSC_FAQ = [
   {
     question: "What does 'AI Overview intercept' mean?",
     answer:
-      "An AI Overview intercept is a query where your page appears in regular search results but an AI-generated answer box (from Google's AI Overview, formerly SGE) appears above it and answers the query directly. This suppresses your CTR because users get their answer without clicking through. Paradoxically, the way to recover is to make your content the source of that AI Overview , improving your page's answer-block structure, entity clarity, and citation eligibility so that when the AI Overview generates, it cites your page.",
+      "An AI Overview intercept is a query where your page appears in regular search results but an AI-generated answer box (from Google's AI Overview, formerly SGE) appears above it and answers the query directly. This suppresses your CTR because users get their answer without clicking through. Paradoxically, the way to recover is to make your content the source of that AI Overview, improving your page's answer-block structure, entity clarity, and citation eligibility so that when the AI Overview generates, it cites your page.",
   },
   {
     question: 'Does connecting Google Search Console require sharing login credentials?',

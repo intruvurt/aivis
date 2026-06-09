@@ -2094,7 +2094,7 @@ export default function CitationTracker({
 
           <p className="text-[10px] text-white/35 mt-4">
             Extracted from {nerData.total_unique_entities} unique entity tokens across all AI model
-            responses. No API cost , pure pattern-based extraction.
+            responses. No API cost, pure pattern-based extraction.
           </p>
         </div>
       )}
@@ -2109,7 +2109,7 @@ export default function CitationTracker({
             <div>
               <h3 className="text-lg font-semibold text-white">AI Competitor Pressure Engine</h3>
               <p className="text-xs text-white/55">
-                Discovers who AI trusts instead of you , extracted from real query outputs, not SERP
+                Discovers who AI trusts instead of you, extracted from real query outputs, not SERP
                 rankings.
               </p>
             </div>
@@ -2153,7 +2153,7 @@ export default function CitationTracker({
               <div className="flex items-center gap-2 mb-2">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-white/60" />
                 <p className="text-xs text-white/75">
-                  Running {competitorTotal} queries across AI models , extracting domain signals…
+                  Running {competitorTotal} queries across AI models, extracting domain signals…
                 </p>
               </div>
               <div className="w-full bg-charcoal-deep rounded-full h-1.5 overflow-hidden">

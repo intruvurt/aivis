@@ -59,7 +59,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         confirmMethods: [],
         // When Playwright is unavailable/flaky, escalate to alternative JS
         // renderers (Geekflare / Cloudflare browser) BEFORE giving up to a thin
-        // HTTP read , otherwise JS-rendered pages return 0 words. These no-op
+        // HTTP read, otherwise JS-rendered pages return 0 words. These no-op
         // safely when their API keys aren't configured.
         fallbackMethods: ['cf_browser_run', 'geekflare_scrape', 'http_fetch'],
         allowThinHttpFallback: true,
@@ -311,7 +311,7 @@ export interface ScrapeResult {
       freshestMod?: string;
       sitemapUrls?: string[];
     };
-    /** /ai.txt , per-agent AI usage policy (training/inference/citation) */
+    /** /ai.txt, per-agent AI usage policy (training/inference/citation) */
     aiTxt?: {
       fetched: boolean;
       present: boolean;
@@ -323,7 +323,7 @@ export interface ScrapeResult {
         directiveCount: number;
       };
     };
-    /** /content-signals.txt , Content Signals declaration (search/ai-input/ai-train) */
+    /** /content-signals.txt, Content Signals declaration (search/ai-input/ai-train) */
     contentSignals?: {
       fetched: boolean;
       present: boolean;
@@ -637,7 +637,7 @@ async function fetchLlmsTxt(origin: string): Promise<{
 }
 
 /**
- * Fetch /ai.txt , the per-agent AI usage policy file (training/inference/citation).
+ * Fetch /ai.txt, the per-agent AI usage policy file (training/inference/citation).
  * Real, target-grounded signal for the AI Readability dimension. 4s timeout; never throws.
  */
 async function fetchAiTxt(origin: string): Promise<NonNullable<ScrapeResult['data']['aiTxt']>> {
@@ -679,7 +679,7 @@ async function fetchAiTxt(origin: string): Promise<NonNullable<ScrapeResult['dat
 }
 
 /**
- * Fetch /content-signals.txt , the Content Signals declaration
+ * Fetch /content-signals.txt, the Content Signals declaration
  * (search / ai-input / ai-train = yes|no). Real, target-grounded signal.
  * 4s timeout; never throws.
  */
@@ -1008,7 +1008,7 @@ export async function prewarmBrowser(): Promise<boolean> {
   } catch (err: any) {
     if (isPlaywrightBinaryMissingError(err)) {
       playwrightBinaryMissing = true;
-      console.error('[Scraper] Playwright CHROMIUM BINARY MISSING , every scrape will fall back to http_fetch (SPAs will be blank). Fix the image: `playwright install --with-deps chromium`. Error:', err?.message || err);
+      console.error('[Scraper] Playwright CHROMIUM BINARY MISSING, every scrape will fall back to http_fetch (SPAs will be blank). Fix the image: `playwright install --with-deps chromium`. Error:', err?.message || err);
     } else {
       console.warn('[Scraper] Playwright prewarm failed (non-fatal, will retry on first scrape):', err?.message || err);
     }
@@ -1779,7 +1779,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     try {
       const browser = await getBrowser();
 
-      // Fresh isolated context per scrape , sets user agent + viewport at context level
+      // Fresh isolated context per scrape, sets user agent + viewport at context level
       context = await withTimeout(
         browser.newContext({
           userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
@@ -1795,7 +1795,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
       });
 
-      // LCP observer , injected before navigation so it captures the first paint
+      // LCP observer, injected before navigation so it captures the first paint
       await page.addInitScript(() => {
         try {
           (window as any).__aivis_lcp = 0;
@@ -1816,7 +1816,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       page.setDefaultNavigationTimeout(playwrightBudgetMs);
       page.setDefaultTimeout(playwrightBudgetMs);
 
-      // Block non-essential resources (images, fonts, media) , speeds up scrape 40-60%
+      // Block non-essential resources (images, fonts, media), speeds up scrape 40-60%
       // Keeps JS + stylesheets so SPA hydration and @font-face references are preserved
       await page.route('**/*', (route) => {
         const rt = route.request().resourceType();
@@ -1836,7 +1836,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       );
 
       // Smart hydration wait: resolves as soon as readyState=complete + framework signal found + no spinners.
-      // Falls through silently on timeout , word-count polling catches remaining content gaps.
+      // Falls through silently on timeout, word-count polling catches remaining content gaps.
       const hydrationBudgetMs = Math.min(3000, Math.max(500, playwrightBudgetMs - 1500));
       await page.waitForFunction(
         () => {
@@ -1854,7 +1854,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
           return true;
         },
         { timeout: hydrationBudgetMs, polling: 200 }
-      ).catch(() => { }); // Non-fatal , word-count polling below acts as fallback
+      ).catch(() => { }); // Non-fatal, word-count polling below acts as fallback
 
       const THIN_WORD_THRESHOLD = 30;
       const POLL_INTERVAL_MS = 300;

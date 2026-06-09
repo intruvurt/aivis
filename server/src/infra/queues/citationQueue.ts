@@ -1,5 +1,5 @@
 /**
- * Citation Queue , Redis-backed queue for citation test result persistence
+ * Citation Queue, Redis-backed queue for citation test result persistence
  *
  * Isolates citation result writes from HTTP request lifecycle.
  * Supports DLQ routing for failed writes with supervisory enforcement.
@@ -74,7 +74,7 @@ const JOB_KEY = (id: string) => `queue:citation:job:${id}`;
 
 /**
  * Deterministic job ID based on citation test, query, and platform
- * Enables idempotent replay , same test + query + platform = same job ID
+ * Enables idempotent replay, same test + query + platform = same job ID
  */
 export function computeCitationJobId(testId: string, query: string, platform: string): string {
   return createHash('sha256')

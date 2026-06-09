@@ -321,9 +321,9 @@ ID, user_id, stripe_event_id, amount, currency, status
 **Endpoint:** https://aivis.biz/oauth/authorize  
 **Token endpoint:** https://aivis.biz/oauth/token  
 **Scopes:**
-audits:read , retrieve past audit results  
-domains:manage , run new audits, create fix packs  
-credentials:admin , API key/token management
+audits:read, retrieve past audit results  
+domains:manage, run new audits, create fix packs  
+credentials:admin, API key/token management
 
 **Token types:**
 API Key: `avis_*` (persistent, rotate-able)  
@@ -335,13 +335,13 @@ Bearer Token: `avist_*` (short-lived, 24 hour TTL)
 **Discovery:** /.well-known/mcp.json
 
 **Tools Available:** 15+ including
-analyze_domain , run full audit  
-get_citation_ledger , retrieve evidence  
-generate_fix_pack , create implementation  
-verify_deployment , rescan after fix  
-get_mention_tracker , social intelligence  
-export_pdf , generate report  
-compare_competitors , competitive audit
+analyze_domain, run full audit  
+get_citation_ledger, retrieve evidence  
+generate_fix_pack, create implementation  
+verify_deployment, rescan after fix  
+get_mention_tracker, social intelligence  
+export_pdf, generate report  
+compare_competitors, competitive audit
 
 **Usage:**
 
@@ -357,12 +357,12 @@ client.call_tool("analyze_domain", {
 **Base URL:** https://aivis.biz/api/v1  
 **Authentication:** Bearer token or API key  
 **Endpoints:**
-GET /audits , list user's audits  
-POST /audits , create new scan  
-GET /audits/{id} , retrieve scan result  
-POST /audits/{id}/fix-pack , generate remediation  
-GET /citations/ledger , access evidence trail  
-POST /domains/crawl , run site crawl
+GET /audits, list user's audits  
+POST /audits, create new scan  
+GET /audits/{id}, retrieve scan result  
+POST /audits/{id}/fix-pack, generate remediation  
+GET /citations/ledger, access evidence trail  
+POST /domains/crawl, run site crawl
 
 ---
 

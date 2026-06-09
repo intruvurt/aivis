@@ -75,7 +75,7 @@ export default function EntityNodePage() {
     const dataset = {
       '@context': 'https://schema.org',
       '@type': 'Dataset',
-      name: `AI Visibility Audit , ${node.entity_name}`,
+      name: `AI Visibility Audit, ${node.entity_name}`,
       description: `Evidence-based AI visibility audit node for ${node.entity_name}.`,
       url: `https://aivis.biz${node.canonical_entity_path}`,
       datePublished: latest.created_at,

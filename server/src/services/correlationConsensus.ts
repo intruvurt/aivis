@@ -1,5 +1,5 @@
 /**
- * CorrelationConsensus , Bayesian entity matching engine
+ * CorrelationConsensus, Bayesian entity matching engine
  *
  * Computes a Bayes Factor (BF) for entity match confidence by multiplying
  * per-source likelihood ratios: BF = P(E|H1) / P(E|H0)
@@ -8,13 +8,13 @@
  * H0 = "this URL/entity is a mismatch or coincidental match"
  *
  * BF thresholds (Jeffreys scale):
- *   > 100  : extreme      , auto-verify, stop searching
- *   30–100 : very_strong  , auto-verify
- *   10–30  : strong       , stop searching
- *   3–10   : moderate     , good evidence
- *   1–3    : anecdotal    , weak evidence
- *   0.1–1  : inconclusive , noise
- *   < 0.1  : mismatch     , active mismatch signal
+ *   > 100  : extreme     , auto-verify, stop searching
+ *   30–100 : very_strong , auto-verify
+ *   10–30  : strong      , stop searching
+ *   3–10   : moderate    , good evidence
+ *   1–3    : anecdotal   , weak evidence
+ *   0.1–1  : inconclusive, noise
+ *   < 0.1  : mismatch    , active mismatch signal
  *
  * Pre-sanitization trail: every raw alias/association observed before the
  * canonical entity is resolved is captured so users can see what was found
@@ -22,7 +22,7 @@
  */
 
 export type CorrelationSourceType =
-  | 'schema_org'          // JSON-LD @type / @id declaration on page , highest signal
+  | 'schema_org'          // JSON-LD @type / @id declaration on page, highest signal
   | 'wikidata'            // Wikidata entity match
   | 'knowledge_graph'     // Google Knowledge Graph hit
   | 'linkedin'            // LinkedIn company/person page URL
@@ -32,7 +32,7 @@ export type CorrelationSourceType =
   | 'devto'               // Dev.to profile
   | 'twitter'             // Twitter/X profile link
   | 'medium'              // Medium publication
-  | 'og_site_name'        // og:site_name meta tag , explicit declaration
+  | 'og_site_name'        // og:site_name meta tag, explicit declaration
   | 'title_explicit'      // <title> exact brand match
   | 'html_copyright'      // Copyright notice extraction
   | 'html_fuzzy'          // Fuzzy text mention (similar string)
@@ -43,24 +43,24 @@ export type CorrelationSourceType =
 
 /** Per-source Bayesian likelihood ratio P(match|H1) / P(match|H0) */
 const SOURCE_LIKELIHOOD_RATIOS: Readonly<Record<CorrelationSourceType, number>> = {
-  schema_org:        32.33, // P(0.97/0.03) , structured, machine-readable declaration
-  wikidata:          99.00, // P(0.99/0.01) , authoritative knowledge base
-  knowledge_graph:   19.00, // P(0.95/0.05) , curated authority signal
-  linkedin:           7.33, // P(0.88/0.12) , professional identity
-  github:             5.67, // P(0.85/0.15) , code identity / org page
-  reddit:             4.56, // P(0.82/0.18) , community presence
-  producthunt:        4.00, // P(0.80/0.20) , launch identity
-  devto:              2.57, // P(0.72/0.28) , developer publication
-  twitter:            2.33, // P(0.70/0.30) , social handle
-  medium:             1.86, // P(0.65/0.35) , publication byline
-  og_site_name:       5.00, // P(0.83/0.17) , explicit meta declaration
-  title_explicit:     3.50, // P(0.78/0.22) , page title exact match
-  html_copyright:     3.00, // P(0.75/0.25) , copyright extraction
-  html_fuzzy:         1.22, // P(0.55/0.45) , noisy, low confidence
-  citation_test:      4.00, // P(0.80/0.20) , confirmed AI mention
-  serp_result:        3.55, // P(0.78/0.22) , SERP title/URL match
-  domain_match:       4.00, // P(0.80/0.20) , domain token matches brand
-  generic_directory:  1.50, // P(0.60/0.40) , low-trust listing
+  schema_org:        32.33, // P(0.97/0.03), structured, machine-readable declaration
+  wikidata:          99.00, // P(0.99/0.01), authoritative knowledge base
+  knowledge_graph:   19.00, // P(0.95/0.05), curated authority signal
+  linkedin:           7.33, // P(0.88/0.12), professional identity
+  github:             5.67, // P(0.85/0.15), code identity / org page
+  reddit:             4.56, // P(0.82/0.18), community presence
+  producthunt:        4.00, // P(0.80/0.20), launch identity
+  devto:              2.57, // P(0.72/0.28), developer publication
+  twitter:            2.33, // P(0.70/0.30), social handle
+  medium:             1.86, // P(0.65/0.35), publication byline
+  og_site_name:       5.00, // P(0.83/0.17), explicit meta declaration
+  title_explicit:     3.50, // P(0.78/0.22), page title exact match
+  html_copyright:     3.00, // P(0.75/0.25), copyright extraction
+  html_fuzzy:         1.22, // P(0.55/0.45), noisy, low confidence
+  citation_test:      4.00, // P(0.80/0.20), confirmed AI mention
+  serp_result:        3.55, // P(0.78/0.22), SERP title/URL match
+  domain_match:       4.00, // P(0.80/0.20), domain token matches brand
+  generic_directory:  1.50, // P(0.60/0.40), low-trust listing
 };
 
 export interface CorrelationEvidenceItem {
@@ -198,12 +198,12 @@ export function computeCorrelationConsensus(input: CorrelationInput): Correlatio
     if (signal.matched) {
       bf_contribution = lr;
       matchedReliabilityMass += p_h1;
-      rationale = `${signal.source_type} matched , LR=${lr.toFixed(2)}`;
+      rationale = `${signal.source_type} matched, LR=${lr.toFixed(2)}`;
     } else {
       // Complement ratio: evidence of absence (weak counter-evidence)
       // P(H0) = 1 - P(H1_proxy); estimated from LR
       bf_contribution = (1 - p_h1) / (1 - p_h0);
-      rationale = `${signal.source_type} not matched , weak counter-evidence`;
+      rationale = `${signal.source_type} not matched, weak counter-evidence`;
       if (p_h1 >= 0.8) {
         dissentingHighReliabilitySignals.push(signal.source_type);
       }
@@ -336,7 +336,7 @@ function buildSanitizationSummary(
     parts.push(`${rejected.length} variant(s) sanitized out: ${rejected.map((r) => `"${r}"`).join(', ')}`);
   }
   parts.push(
-    `Bayesian match confidence: BF=${bf.toFixed(1)} (${strength}) , entity association ${strength === 'mismatch' ? 'failed verification' : 'confirmed'}`
+    `Bayesian match confidence: BF=${bf.toFixed(1)} (${strength}), entity association ${strength === 'mismatch' ? 'failed verification' : 'confirmed'}`
   );
   return parts.join('. ') + '.';
 }

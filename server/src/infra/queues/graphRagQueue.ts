@@ -1,5 +1,5 @@
 /**
- * GraphRAG Queue , BullMQ
+ * GraphRAG Queue, BullMQ
  *
  * Enqueues evidence-bound graph indexing after canonical citation_ledger rows
  * exist. The worker owns long-running extraction and graph persistence so audit

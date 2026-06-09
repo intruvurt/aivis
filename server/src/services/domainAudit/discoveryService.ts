@@ -1,5 +1,5 @@
 /**
- * Domain Discovery , finds the indexable pages of a site.
+ * Domain Discovery, finds the indexable pages of a site.
  *
  * Deterministic discovery: scrape the homepage once (gives sitemap URLs +
  * internal anchors + robots state), then build a same-host, deduped, filtered
@@ -102,14 +102,14 @@ export async function discoverDomainPages(
     pages.push({ url: `${u.protocol}//${u.host.toLowerCase()}${u.pathname}${u.search}`, depth, isHomepage: false });
   };
 
-  // Sitemap URLs (depth 1) , the most authoritative page list.
+  // Sitemap URLs (depth 1), the most authoritative page list.
   const sitemapUrls = homepageScrape?.data?.sitemap?.sitemapUrls ?? [];
   for (const su of sitemapUrls) {
     if (pages.length >= maxPages) break;
     addCandidate(su, 1);
   }
 
-  // Internal nav/content anchors (depth 1) , fills in when sitemap is thin.
+  // Internal nav/content anchors (depth 1), fills in when sitemap is thin.
   if (opts.maxDepth >= 1) {
     const anchors = homepageScrape?.data?.links?.internalAnchors ?? [];
     // Prioritize nav/header/footer links (structural) before in-content links.

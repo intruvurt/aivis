@@ -164,7 +164,7 @@ export async function authRequired(req: Request, res: Response, next: NextFuncti
 }
 
 /**
- * Tier gate , ScoreFix only.
+ * Tier gate, ScoreFix only.
  * Must be placed AFTER authRequired in the middleware chain.
  * Apply only to /api/scorefix/run, /api/scorefix/ledger-sync, /api/scorefix/pr-status.
  */

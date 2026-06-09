@@ -1,5 +1,5 @@
 /**
- * Unified Scan Engine , SINGLE ENTRY GATE
+ * Unified Scan Engine, SINGLE ENTRY GATE
  *
  * This is the ONLY public entry point for all scan execution.
  * No route, controller, or MCP tool may call scan/analysis logic directly.
@@ -10,11 +10,11 @@
  *   alignment+       → intelligence pipeline (new system)
  *   shadow mode      → runs BOTH, returns comparison (drift detection)
  *
- * STEP 1 , SINGLE ENTRY GATE
- * STEP 2 , WRAP LEGACY, DO NOT DELETE (legacy becomes private module)
- * STEP 3 , SHADOW MODE for safe validation
- * STEP 4 , DRIFT DETECTOR (divergence scoring + logging)
- * STEP 5 , EVENTUAL CUTOVER (when divergence < 5% for 7 days)
+ * STEP 1, SINGLE ENTRY GATE
+ * STEP 2, WRAP LEGACY, DO NOT DELETE (legacy becomes private module)
+ * STEP 3, SHADOW MODE for safe validation
+ * STEP 4, DRIFT DETECTOR (divergence scoring + logging)
+ * STEP 5, EVENTUAL CUTOVER (when divergence < 5% for 7 days)
  */
 
 import type { CanonicalTier, IntelligenceAnalysisResponse } from '../../../shared/types.js';
@@ -79,7 +79,7 @@ const DIVERGENCE_LOG_THRESHOLD = 0.05;
  * comparePipelineOutputs()
  *
  * Compares legacy and new pipeline responses to detect drift.
- * Called in shadow mode , does NOT block requests.
+ * Called in shadow mode, does NOT block requests.
  *
  * Divergence score formula:
  *   score_weight    = 0.40 (primary scoring)

@@ -2,7 +2,7 @@
  * Sonar Benchmark Page
  *
  * Public-facing industry citation velocity benchmark library.
- * No auth required , this is an evidence-surface, not a tool.
+ * No auth required, this is an evidence-surface, not a tool.
  * Answers: "Who does AI trust right now, by industry?"
  */
 import React, { useEffect, useState } from 'react';
@@ -214,7 +214,7 @@ export default function SonarBenchmarkPage() {
             </div>
             <h1 className="text-4xl font-bold text-white mb-3">Sonar Benchmark Library</h1>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-              Real-time citation velocity index across industries. Who AI systems actually cite ,
+              Real-time citation velocity index across industries. Who AI systems actually cite,
               measured from direct LLM probe data, not guesses.
             </p>
           </motion.div>

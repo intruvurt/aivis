@@ -950,13 +950,13 @@ const ANALYTICS_FAQ = [
   {
     question: "Why does my score fluctuate between audits if I haven't changed anything?",
     answer:
-      "AI model behavior is not static. The same prompt run against the same page can produce different citation or mention outcomes as underlying model weights update, retrieval indexes refresh, and competitor content shifts the embedding neighborhood your domain occupies. Score variance of ±5 points between audits with no content changes is normal. Consistent movement of ±10 or more usually reflects a real structural change , either in your content, your competitors' content, or a model-level policy shift. The trend line, not individual point scores, is the reliable signal.",
+      "AI model behavior is not static. The same prompt run against the same page can produce different citation or mention outcomes as underlying model weights update, retrieval indexes refresh, and competitor content shifts the embedding neighborhood your domain occupies. Score variance of ±5 points between audits with no content changes is normal. Consistent movement of ±10 or more usually reflects a real structural change, either in your content, your competitors' content, or a model-level policy shift. The trend line, not individual point scores, is the reliable signal.",
   },
   {
     question:
       'What is the difference between the Overview, Trends, Platforms, SEO, and Insights tabs?',
     answer:
-      'Overview gives a summary dashboard: latest score, recent audit history, and quick-access metrics. Trends shows your score over time with selectable date ranges, making it easy to attribute improvements or drops to specific audit dates. Platforms breaks out performance by AI engine (ChatGPT, Perplexity, Claude, Google AIO) so you can identify platform-specific gaps. SEO correlates traditional search signals , crawlability, page speed, structured data coverage , with your AI visibility score. Insights surfaces pattern-based recommendations derived from the cross-tab analysis: what changed, what is driving improvement, and what to prioritize next.',
+      'Overview gives a summary dashboard: latest score, recent audit history, and quick-access metrics. Trends shows your score over time with selectable date ranges, making it easy to attribute improvements or drops to specific audit dates. Platforms breaks out performance by AI engine (ChatGPT, Perplexity, Claude, Google AIO) so you can identify platform-specific gaps. SEO correlates traditional search signals, crawlability, page speed, structured data coverage, with your AI visibility score. Insights surfaces pattern-based recommendations derived from the cross-tab analysis: what changed, what is driving improvement, and what to prioritize next.',
   },
   {
     question: 'How many audits do I need before trend data becomes meaningful?',
@@ -966,7 +966,7 @@ const ANALYTICS_FAQ = [
   {
     question: 'Can I use analytics to track multiple URLs or just one?',
     answer:
-      'Analytics aggregates data across all URLs you have audited, not just one. The platform-level tabs show your overall cross-URL AI visibility health. If you want per-URL trend analysis, filter by URL in the audit history view and use the Competitors feature to benchmark individual pages against specific competitors. The Insights tab surfaces cross-URL patterns , for example, if multiple pages share the same structural weakness, it appears as a high-priority consolidated recommendation.',
+      'Analytics aggregates data across all URLs you have audited, not just one. The platform-level tabs show your overall cross-URL AI visibility health. If you want per-URL trend analysis, filter by URL in the audit history view and use the Competitors feature to benchmark individual pages against specific competitors. The Insights tab surfaces cross-URL patterns, for example, if multiple pages share the same structural weakness, it appears as a high-priority consolidated recommendation.',
   },
   {
     question: 'What should I do if my analytics show a score drop?',
@@ -987,7 +987,7 @@ export default function AnalyticsPage() {
     structuredData: [
       buildWebPageSchema({
         path: '/analytics',
-        name: 'AI Visibility Analytics , Score Trends & Platform Performance | Workspace',
+        name: 'AI Visibility Analytics, Score Trends & Platform Performance | Workspace',
         description:
           'Track AI visibility score trends across ChatGPT, Perplexity, Claude, and Google AIO. Monitor citation rates, entity recognition, evidence scores, and cross-platform performance over time.',
       }),
@@ -1035,7 +1035,7 @@ export default function AnalyticsPage() {
       ]);
 
       if (analyticsRes.status === 401) {
-        setError('Session expired , please sign in again.');
+        setError('Session expired, please sign in again.');
         setLoading(false);
         return;
       }
@@ -1289,7 +1289,7 @@ export default function AnalyticsPage() {
           'Check the SEO tab for per-check pass rates and use the focus hints to prioritize fixes.',
           "Switch to Domains view to compare visibility across multiple sites you've audited.",
         ]}
-        benefit="Track exactly how your visibility score and category grades move over time , proof that your fixes are working."
+        benefit="Track exactly how your visibility score and category grades move over time, proof that your fixes are working."
         accentClass="text-[#f4b860] border-[#f4b860]/25 bg-[#ff8a3d]/[0.06]"
         defaultCollapsed
       />

@@ -60,14 +60,14 @@ export const signalPages: KeywordPage[] = [
     secondaryKeyword: "og tags ai citations",
     hook: "Open Graph tags are your content's preview card for AI systems. They provide quick classification signals that AI models use before diving into your full content.",
     sections: [
-      { heading: "How AI Uses Open Graph", content: ["AI models read og:title, og:description, og:type, and og:url as fast-classification signals. They help models decide whether a page is worth deep-parsing.", "Citation engines like Perplexity use og:image and og:title for result formatting , affecting how your content appears in AI-generated answers."] },
-      { heading: "Essential OG Tags", content: ["og:title , your page's headline for AI. Should match or closely align with your H1.", "og:description , a 150-160 character summary. AI models use this for content classification.", "og:type , 'article' for content pages, 'website' for your homepage. Tells AI what kind of content to expect.", "og:url , the canonical URL. Helps AI models deduplicate when they encounter the same content at different URLs."] },
-      { heading: "OG Tag Best Practices", content: ["Set unique OG tags for every page. Generic or missing OG tags force AI to auto-classify, which is less accurate.", "Ensure og:title and og:description are distinct from each other and from your regular title and meta description , they serve different contexts.", "Validate with an AiVIS Cite Ledger audit to catch duplicates, empties, and missing required OG tags."] },
+      { heading: "How AI Uses Open Graph", content: ["AI models read og:title, og:description, og:type, and og:url as fast-classification signals. They help models decide whether a page is worth deep-parsing.", "Citation engines like Perplexity use og:image and og:title for result formatting, affecting how your content appears in AI-generated answers."] },
+      { heading: "Essential OG Tags", content: ["og:title, your page's headline for AI. Should match or closely align with your H1.", "og:description, a 150-160 character summary. AI models use this for content classification.", "og:type, 'article' for content pages, 'website' for your homepage. Tells AI what kind of content to expect.", "og:url, the canonical URL. Helps AI models deduplicate when they encounter the same content at different URLs."] },
+      { heading: "OG Tag Best Practices", content: ["Set unique OG tags for every page. Generic or missing OG tags force AI to auto-classify, which is less accurate.", "Ensure og:title and og:description are distinct from each other and from your regular title and meta description, they serve different contexts.", "Validate with an AiVIS Cite Ledger audit to catch duplicates, empties, and missing required OG tags."] },
     ],
     faqs: [
       { question: "Are OG tags the same as meta tags?", answer: "OG tags are a specific type of meta tag in the <head> section. They use the 'property' attribute (property='og:title') instead of 'name'." },
       { question: "Do all AI models use OG tags?", answer: "Most web-browsing AI models (Perplexity, ChatGPT browsing) read OG tags. Training crawlers may also use them for content classification." },
-      { question: "Can OG tags conflict with regular meta tags?", answer: "They shouldn't if set correctly. OG tags complement regular meta tags. Set both , regular meta for search engines, OG for social and AI platforms." },
+      { question: "Can OG tags conflict with regular meta tags?", answer: "They shouldn't if set correctly. OG tags complement regular meta tags. Set both, regular meta for search engines, OG for social and AI platforms." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -88,14 +88,14 @@ export const signalPages: KeywordPage[] = [
     secondaryKeyword: "meta description ai citations",
     hook: "Your meta description is the first summary AI models read. A well-written description anchors AI understanding; a missing or generic one lets AI make up its own summary.",
     sections: [
-      { heading: "Meta Descriptions in the AI Context", content: ["AI models use meta descriptions as trusted content summaries. When present, they reduce the model's need to extract and summarize from raw page content.", "For citation engines, the meta description often becomes the snippet shown alongside your cited URL , making it your pitch to AI users."] },
-      { heading: "Writing AI-Optimized Descriptions", content: ["Be specific and factual: state what the page covers, who it's for, and what the reader gains. Avoid vague marketing language.", "Include your primary keyword naturally. AI models weight description keywords for topical classification.", "Target 150-160 characters , long enough to be informative, short enough to display completely in AI citation panels."] },
+      { heading: "Meta Descriptions in the AI Context", content: ["AI models use meta descriptions as trusted content summaries. When present, they reduce the model's need to extract and summarize from raw page content.", "For citation engines, the meta description often becomes the snippet shown alongside your cited URL, making it your pitch to AI users."] },
+      { heading: "Writing AI-Optimized Descriptions", content: ["Be specific and factual: state what the page covers, who it's for, and what the reader gains. Avoid vague marketing language.", "Include your primary keyword naturally. AI models weight description keywords for topical classification.", "Target 150-160 characters, long enough to be informative, short enough to display completely in AI citation panels."] },
       { heading: "Common Mistakes", content: ["Auto-generated descriptions that truncate mid-sentence, creating misleading summaries.", "Duplicate descriptions across multiple pages, making AI models unable to distinguish between pages.", "Keyword-stuffed descriptions that read like spam rather than useful summaries."] },
     ],
     faqs: [
-      { question: "Do AI models always use meta descriptions?", answer: "Not always , but they're heavily weighted as content summaries. Missing descriptions force AI to extract their own, often less accurately." },
+      { question: "Do AI models always use meta descriptions?", answer: "Not always, but they're heavily weighted as content summaries. Missing descriptions force AI to extract their own, often less accurately." },
       { question: "Should my meta description match my OG description?", answer: "They can be different. Your meta description targets search engines; your og:description targets social platforms and AI. Optimize each for its context." },
-      { question: "How do I check all my meta descriptions?", answer: "Run an AiVIS Cite Ledger audit , it flags missing, duplicate, and truncated descriptions across your crawled pages." },
+      { question: "How do I check all my meta descriptions?", answer: "Run an AiVIS Cite Ledger audit, it flags missing, duplicate, and truncated descriptions across your crawled pages." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -117,12 +117,12 @@ export const signalPages: KeywordPage[] = [
     hook: "Without canonical URLs, AI models can't tell which version of your page is the real one. Canonicals are the deduplication signal that determines which URL gets cited.",
     sections: [
       { heading: "How Canonicals Work for AI", content: ["The rel=canonical tag in your HTML head points to the preferred URL for a page. AI crawlers use this to consolidate duplicate or variant pages into a single citable entity."] },
-      { heading: "Canonical Implementation", content: ["Every page should have a self-referencing canonical tag , even if there are no duplicates. This confirms to AI crawlers that the URL they're visiting is the authoritative version.", "For paginated content, filtered views, and URL variants, point canonicals to the primary page that should receive citations."] },
-      { heading: "Common Canonical Errors", content: ["Canonicals pointing to 404 pages , tells AI the authoritative version doesn't exist.", "HTTP canonicals on HTTPS pages (or vice versa) , creates a protocol mismatch that confuses crawlers.", "Missing canonicals on the highest-traffic pages , the ones AI is most likely to encounter."] },
+      { heading: "Canonical Implementation", content: ["Every page should have a self-referencing canonical tag, even if there are no duplicates. This confirms to AI crawlers that the URL they're visiting is the authoritative version.", "For paginated content, filtered views, and URL variants, point canonicals to the primary page that should receive citations."] },
+      { heading: "Common Canonical Errors", content: ["Canonicals pointing to 404 pages, tells AI the authoritative version doesn't exist.", "HTTP canonicals on HTTPS pages (or vice versa), creates a protocol mismatch that confuses crawlers.", "Missing canonicals on the highest-traffic pages, the ones AI is most likely to encounter."] },
     ],
     faqs: [
-      { question: "Do all pages need canonical tags?", answer: "Yes , even unique pages benefit from self-referencing canonicals. They confirm authority and prevent URL parameter variants from creating duplicates." },
-      { question: "Can canonicals point to a different domain?", answer: "Yes , cross-domain canonicals tell AI that the authoritative version lives on another domain. Use for syndicated or republished content." },
+      { question: "Do all pages need canonical tags?", answer: "Yes, even unique pages benefit from self-referencing canonicals. They confirm authority and prevent URL parameter variants from creating duplicates." },
+      { question: "Can canonicals point to a different domain?", answer: "Yes, cross-domain canonicals tell AI that the authoritative version lives on another domain. Use for syndicated or republished content." },
       { question: "How do I check my canonical tags?", answer: "View page source and search for rel=canonical, or run an AiVIS Cite Ledger audit which validates canonical implementation across all crawled pages." },
     ],
     internalLinks: [
@@ -173,7 +173,7 @@ export const signalPages: KeywordPage[] = [
     hook: "AI crawlers start with your sitemap to discover content. A well-structured sitemap that prioritizes your best content dramatically improves what AI models find and cite.",
     sections: [
       { heading: "How AI Crawlers Use Sitemaps", content: ["AI crawlers check /sitemap.xml as their primary discovery method. They use lastmod dates to prioritize recently updated content and changefreq hints to schedule recrawls."] },
-      { heading: "Optimizing Your Sitemap for AI", content: ["Include only high-value pages: blog posts, product pages, service pages, and key landing pages. Exclude admin, pagination, and low-value pages.", "Set accurate lastmod dates , AI crawlers prioritize fresher content. Fake or missing dates reduce trust in your sitemap signals.", "Reference your sitemap in robots.txt with the Sitemap directive: Sitemap: https://yourdomain.com/sitemap.xml"] },
+      { heading: "Optimizing Your Sitemap for AI", content: ["Include only high-value pages: blog posts, product pages, service pages, and key landing pages. Exclude admin, pagination, and low-value pages.", "Set accurate lastmod dates, AI crawlers prioritize fresher content. Fake or missing dates reduce trust in your sitemap signals.", "Reference your sitemap in robots.txt with the Sitemap directive: Sitemap: https://yourdomain.com/sitemap.xml"] },
       { heading: "Sitemap Size and Structure", content: ["Keep individual sitemaps under 50,000 URLs. For larger sites, use a sitemap index file.", "Consider separate sitemaps for different content types (blog, products, pages) so AI crawlers can prioritize specific content categories."] },
     ],
     faqs: [
@@ -205,7 +205,7 @@ export const signalPages: KeywordPage[] = [
       { heading: "Deploying llms.txt", content: ["Host the file at yourdomain.com/llms.txt. Ensure your server returns it with text/plain content type.", "Reference it in your robots.txt for discoverability. Some AI systems actively look for it; others follow robots.txt references.", "Update it whenever your site's content focus or structure changes significantly."] },
     ],
     faqs: [
-      { question: "Do AI models actually read llms.txt?", answer: "Adoption is growing. Having it in place costs nothing and provides context for any AI system that supports it , with more adopting the standard over time." },
+      { question: "Do AI models actually read llms.txt?", answer: "Adoption is growing. Having it in place costs nothing and provides context for any AI system that supports it, with more adopting the standard over time." },
       { question: "What should I include in llms.txt?", answer: "Site name, brief description, main content categories, key pages, attribution preferences, and any factual claims you want AI to verify against your site." },
       { question: "Is llms.txt official?", answer: "It's a community-proposed standard gaining traction. It's not governed by a standards body but is supported by an increasing number of AI tools." },
     ],
@@ -235,7 +235,7 @@ export const signalPages: KeywordPage[] = [
     faqs: [
       { question: "How many schema types should I use?", answer: "Start with Organization (site-wide) and Article or Product (per page type). Add FAQ, Breadcrumb, and Person as relevant." },
       { question: "Does schema guarantee AI citations?", answer: "No, but it significantly improves machine verifiability, which AI models factor into citation decisions." },
-      { question: "Is Schema.org the same as JSON-LD?", answer: "No , Schema.org is the vocabulary (types and properties). JSON-LD is the format used to express Schema.org markup in HTML." },
+      { question: "Is Schema.org the same as JSON-LD?", answer: "No, Schema.org is the vocabulary (types and properties). JSON-LD is the format used to express Schema.org markup in HTML." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -257,7 +257,7 @@ export const signalPages: KeywordPage[] = [
     hook: "Your heading tags are the outline AI models use to understand your content. Clean, logical hierarchy makes your content extractable; broken hierarchy makes it confusing.",
     sections: [
       { heading: "How AI Reads Headings", content: ["AI models build a topic tree from your heading tags. H1 is the root topic, H2s are subtopics, H3s are details. This tree guides content extraction and citation selection."] },
-      { heading: "Heading Best Practices", content: ["One H1 per page clearly stating the primary topic. Never use H1 for branding/logo text.", "Sequential heading levels: H1 → H2 → H3. Never skip levels (H1 → H3).", "Headings should be descriptive: 'How to Add JSON-LD Schema' tells AI more than 'Step 3'.", "Don't use headings for styling. If you need large text, use CSS , not heading tags."] },
+      { heading: "Heading Best Practices", content: ["One H1 per page clearly stating the primary topic. Never use H1 for branding/logo text.", "Sequential heading levels: H1 → H2 → H3. Never skip levels (H1 → H3).", "Headings should be descriptive: 'How to Add JSON-LD Schema' tells AI more than 'Step 3'.", "Don't use headings for styling. If you need large text, use CSS, not heading tags."] },
       { heading: "Common Heading Problems", content: ["Multiple H1 tags confuse AI about the primary topic. CMS templates sometimes add H1 to both the page title and the site header.", "H2-H6 tags used as decorative elements (pullquotes, captions) pollute the content hierarchy.", "Missing headings in long content blocks: AI models struggle to section-ize unstructured text."] },
     ],
     faqs: [
@@ -282,15 +282,15 @@ export const signalPages: KeywordPage[] = [
     metaDescription: "AI crawlers timeout on slow pages. Optimize server response time to ensure crawlers can access and parse your content.",
     primaryKeyword: "page speed ai visibility",
     secondaryKeyword: "ttfb ai crawlers",
-    hook: "AI crawlers operate on strict timeouts. A slow TTFB doesn't just frustrate users , it prevents AI from ever seeing your content.",
+    hook: "AI crawlers operate on strict timeouts. A slow TTFB doesn't just frustrate users, it prevents AI from ever seeing your content.",
     sections: [
-      { heading: "AI Crawler Timeout Behavior", content: ["Most AI crawlers timeout after 5-10 seconds. TTFB (Time to First Byte) is the critical metric , crawlers need the HTML response to start within this window."] },
+      { heading: "AI Crawler Timeout Behavior", content: ["Most AI crawlers timeout after 5-10 seconds. TTFB (Time to First Byte) is the critical metric, crawlers need the HTML response to start within this window."] },
       { heading: "Speed Optimization for AI", content: ["Server response time: optimize database queries, use caching layers, and deploy CDNs to get TTFB under 2 seconds.", "Minimize HTML payload: defer non-critical CSS/JS. AI crawlers only need the HTML content, not your full application bundle.", "Edge rendering: use CDN edge functions or static site generation to serve pre-built HTML from locations near AI crawler origins."] },
       { heading: "Measuring AI-Specific Speed", content: ["Standard performance tools measure browser load time with JavaScript execution. AI crawlers only care about raw HTTP response speed.", "Test with curl -o /dev/null -w '%{time_starttransfer}' your-url to measure TTFB as AI crawlers experience it.", "Run an AiVIS Cite Ledger audit which measures response time from an AI crawler's perspective."] },
     ],
     faqs: [
       { question: "What's a good TTFB for AI crawlers?", answer: "Under 2 seconds is ideal. Under 5 seconds is acceptable. Over 10 seconds risks crawler timeout and content loss." },
-      { question: "Does CDN help AI visibility?", answer: "Yes , CDNs reduce TTFB globally, ensuring consistent fast access regardless of AI crawler location." },
+      { question: "Does CDN help AI visibility?", answer: "Yes, CDNs reduce TTFB globally, ensuring consistent fast access regardless of AI crawler location." },
       { question: "Does page weight matter for AI?", answer: "HTML size matters. Large pages with heavy inline content take longer to transmit. Images and JS don't directly affect AI crawlers since they don't load them." },
     ],
     internalLinks: [
@@ -312,14 +312,14 @@ export const signalPages: KeywordPage[] = [
     secondaryKeyword: "mobile responsive ai visibility",
     hook: "Many AI crawlers request the mobile version of your pages. If your mobile experience hides content, simplifies navigation, or strips structured data, AI sees a degraded version.",
     sections: [
-      { heading: "Mobile-First Crawling", content: ["Google and several AI crawlers default to mobile user-agents. They receive whatever your server sends for mobile requests , which may differ from desktop.", "Responsive design that serves identical HTML is ideal. Separate mobile sites (m.example.com) or dynamic serving can create content parity issues."] },
-      { heading: "Mobile Content Parity", content: ["Ensure your mobile layout includes all JSON-LD schema, meta tags, and structured content present on desktop.", "Don't hide content behind 'Read more' toggles or mobile-specific collapsible sections , AI crawlers may not interact with these.", "Mobile pages should have the same heading hierarchy as desktop. Don't remove H2/H3 headings for space."] },
+      { heading: "Mobile-First Crawling", content: ["Google and several AI crawlers default to mobile user-agents. They receive whatever your server sends for mobile requests, which may differ from desktop.", "Responsive design that serves identical HTML is ideal. Separate mobile sites (m.example.com) or dynamic serving can create content parity issues."] },
+      { heading: "Mobile Content Parity", content: ["Ensure your mobile layout includes all JSON-LD schema, meta tags, and structured content present on desktop.", "Don't hide content behind 'Read more' toggles or mobile-specific collapsible sections, AI crawlers may not interact with these.", "Mobile pages should have the same heading hierarchy as desktop. Don't remove H2/H3 headings for space."] },
       { heading: "Testing Mobile AI Visibility", content: ["Run an AiVIS Cite Ledger audit with your URL to check what AI crawlers receive. Compare the audit findings with what you see on desktop.", "Use Chrome DevTools mobile emulation to inspect the HTML source your server delivers to mobile user-agents."] },
     ],
     faqs: [
       { question: "Do AI crawlers request mobile pages?", answer: "Many do. Google uses mobile-first indexing, and several AI crawlers send mobile user-agent strings by default." },
-      { question: "Does responsive design help AI visibility?", answer: "Yes , responsive design serves identical HTML to all devices, ensuring AI crawlers get the full content regardless of user-agent." },
-      { question: "Should I have a separate mobile site?", answer: "No , responsive design is strongly preferred. Separate mobile sites risk content parity issues that hurt AI visibility." },
+      { question: "Does responsive design help AI visibility?", answer: "Yes, responsive design serves identical HTML to all devices, ensuring AI crawlers get the full content regardless of user-agent." },
+      { question: "Should I have a separate mobile site?", answer: "No, responsive design is strongly preferred. Separate mobile sites risk content parity issues that hurt AI visibility." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -338,16 +338,16 @@ export const signalPages: KeywordPage[] = [
     metaDescription: "AI crawlers discover content by following internal links. Build a link architecture that guides AI to your most important pages.",
     primaryKeyword: "internal linking ai visibility",
     secondaryKeyword: "internal link architecture ai",
-    hook: "AI crawlers navigate your site through internal links. The pages you link to most prominently from your homepage and navigation get crawled first , and cited most.",
+    hook: "AI crawlers navigate your site through internal links. The pages you link to most prominently from your homepage and navigation get crawled first, and cited most.",
     sections: [
       { heading: "How AI Crawlers Follow Links", content: ["AI crawlers start at your homepage (or sitemap) and follow internal links to discover content. Pages with more inbound internal links are discovered faster and perceived as more important."] },
       { heading: "Link Architecture Best Practices", content: ["Link your most important content pages from your main navigation and homepage. These get the most crawler attention.", "Use descriptive anchor text that tells AI what the linked page covers. 'Read our JSON-LD guide' is better than 'click here'.", "Create topic clusters: link related content to hub pages and from hub pages to detailed articles. This builds topical authority."] },
-      { heading: "Common Internal Link Problems", content: ["Orphan pages with zero internal links , discoverable only via sitemap, if at all.", "Excessive links on a single page dilute the value of each link. Keep navigation focused.", "JavaScript-generated links that AI crawlers can't follow because they don't execute JavaScript."] },
+      { heading: "Common Internal Link Problems", content: ["Orphan pages with zero internal links, discoverable only via sitemap, if at all.", "Excessive links on a single page dilute the value of each link. Keep navigation focused.", "JavaScript-generated links that AI crawlers can't follow because they don't execute JavaScript."] },
     ],
     faqs: [
       { question: "How many internal links should a page have?", answer: "No fixed number, but ensure every important page is reachable within 3 clicks from the homepage. Prioritize quality and relevance over quantity." },
-      { question: "Do breadcrumbs help AI visibility?", answer: "Yes , breadcrumbs provide structured internal links with clear hierarchy. Add BreadcrumbList schema for extra AI signal." },
-      { question: "Should I use nofollow on internal links?", answer: "No , nofollow on internal links tells crawlers not to follow them, reducing discoverability of the linked page." },
+      { question: "Do breadcrumbs help AI visibility?", answer: "Yes, breadcrumbs provide structured internal links with clear hierarchy. Add BreadcrumbList schema for extra AI signal." },
+      { question: "Should I use nofollow on internal links?", answer: "No, nofollow on internal links tells crawlers not to follow them, reducing discoverability of the linked page." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -369,13 +369,13 @@ export const signalPages: KeywordPage[] = [
     hook: "AI models weigh content freshness when generating citations. Stale content with outdated dates gets deprioritized in favor of recently updated sources.",
     sections: [
       { heading: "How AI Judges Freshness", content: ["AI models check datePublished and dateModified in your Article schema. Pages updated recently are assumed more accurate for factual queries.", "Sitemap lastmod dates provide a secondary freshness signal that crawlers check during discovery."] },
-      { heading: "Maintaining Freshness", content: ["Update Article schema dateModified when you make meaningful content changes. Don't fake it , AI models can cross-reference content against cached versions.", "Regularly review and update evergreen content to keep it accurate. Even small factual updates warrant a dateModified change.", "Publish new content consistently to signal an active, maintained site."] },
+      { heading: "Maintaining Freshness", content: ["Update Article schema dateModified when you make meaningful content changes. Don't fake it, AI models can cross-reference content against cached versions.", "Regularly review and update evergreen content to keep it accurate. Even small factual updates warrant a dateModified change.", "Publish new content consistently to signal an active, maintained site."] },
       { heading: "Freshness Pitfalls", content: ["Setting dateModified to today's date on unchanged content is manipulation. AI models may penalize this if the content hash hasn't changed.", "Removing old but still-accurate content hurts your site's depth. Update rather than delete.", "Auto-republishing content (changing date without changes) is detected by AI training systems."] },
     ],
     faqs: [
       { question: "How often should I update content?", answer: "Whenever the information changes or you can add value. Meaningful updates every 3-6 months keep evergreen content competitive in AI citations." },
       { question: "Do AI models check actual content changes?", answer: "Some AI training systems cache content and detect when dates change without content changes. Genuine updates are always safer." },
-      { question: "Does publishing frequency matter?", answer: "Yes , a site that publishes regularly signals active maintenance, which AI models associate with reliable information." },
+      { question: "Does publishing frequency matter?", answer: "Yes, a site that publishes regularly signals active maintenance, which AI models associate with reliable information." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -401,7 +401,7 @@ export const signalPages: KeywordPage[] = [
       { heading: "Building Author Authority", content: ["Consistent authorship across a topic cluster builds AI recognition of domain expertise.", "Cross-platform presence (LinkedIn, Twitter, industry publications) validated via sameAs strengthens the entity graph.", "Author pages indexed by AI become authority references that boost all associated content."] },
     ],
     faqs: [
-      { question: "Does author markup improve citations?", answer: "Yes , attributed content from known authors receives higher trust scores in AI citation ranking compared to anonymous content." },
+      { question: "Does author markup improve citations?", answer: "Yes, attributed content from known authors receives higher trust scores in AI citation ranking compared to anonymous content." },
       { question: "What is sameAs in Person schema?", answer: "sameAs links your author entity to verified profiles on other platforms (LinkedIn, Twitter, Wikipedia), helping AI build a trusted identity graph." },
       { question: "Do I need author pages for AI visibility?", answer: "Strongly recommended. Author pages give AI models a canonical reference point for the author entity, improving attribution accuracy." },
     ],
@@ -424,14 +424,14 @@ export const signalPages: KeywordPage[] = [
     secondaryKeyword: "faqpage schema ai visibility",
     hook: "FAQ schema directly tells AI models: 'Here are questions and here are authoritative answers.' It's the single highest-impact signal for appearing in AI-generated answer boxes.",
     sections: [
-      { heading: "Why FAQ Schema Has Maximum Impact", content: ["AI answer engines (Perplexity, Google AI Overviews, ChatGPT) actively look for FAQ schema to find pre-formatted Q&A content they can cite directly.", "Pages with FAQ schema provide extraction-ready answers that AI models can use without interpretation , reducing hallucination risk and increasing citation confidence."] },
+      { heading: "Why FAQ Schema Has Maximum Impact", content: ["AI answer engines (Perplexity, Google AI Overviews, ChatGPT) actively look for FAQ schema to find pre-formatted Q&A content they can cite directly.", "Pages with FAQ schema provide extraction-ready answers that AI models can use without interpretation, reducing hallucination risk and increasing citation confidence."] },
       { heading: "FAQ Schema Implementation", content: ["Use FAQPage type with mainEntity array. Each entry is a Question type with name (the question) and acceptedAnswer containing the answer text.", "FAQ schema must match visible on-page content. Don't add schema for invisible or hidden Q&A pairs.", "Keep answers concise and self-contained: 2-4 sentences that fully answer the question without requiring external context."] },
-      { heading: "FAQ Content Strategy", content: ["Write questions in natural conversational language matching how people ask AI models.", "Target questions your audience actually asks , not marketing-driven questions. 'How does X work?' > 'Why is X the best?'.", "Add FAQ sections to every content page where questions naturally arise, not just dedicated FAQ pages."] },
+      { heading: "FAQ Content Strategy", content: ["Write questions in natural conversational language matching how people ask AI models.", "Target questions your audience actually asks, not marketing-driven questions. 'How does X work?' > 'Why is X the best?'.", "Add FAQ sections to every content page where questions naturally arise, not just dedicated FAQ pages."] },
     ],
     faqs: [
       { question: "How many FAQs should I add per page?", answer: "3-8 per page is optimal. Enough to provide value without FAQ-stuffing. Each should address a genuine question your audience asks." },
       { question: "Can I reuse FAQ schema across pages?", answer: "Each page should have unique FAQs relevant to that page's topic. Duplicate FAQ schema across pages reduces the value of each." },
-      { question: "Does FAQ schema work on product pages?", answer: "Yes , product pages benefit greatly from FAQ schema addressing common buyer questions, shipping details, and compatibility information." },
+      { question: "Does FAQ schema work on product pages?", answer: "Yes, product pages benefit greatly from FAQ schema addressing common buyer questions, shipping details, and compatibility information." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -454,10 +454,10 @@ export const signalPages: KeywordPage[] = [
     sections: [
       { heading: "Breadcrumbs and AI Context", content: ["BreadcrumbList schema tells AI models the hierarchical path to the current page (Home > Blog > Category > Article). This context helps AI understand topic relationships."] },
       { heading: "Implementation", content: ["Add BreadcrumbList JSON-LD to every page. Include the full navigation path from home to the current page.", "Each item in the breadcrumb list has a name and url. Ensure URLs are correct and accessible.", "Match your breadcrumb schema to visible breadcrumb navigation on the page for consistency."] },
-      { heading: "Impact on AI", content: ["AI models use breadcrumb data to strengthen topical classification. A page nested under 'Blog > AI Visibility > Signals' is clearly topically relevant.", "Breadcrumb schema is easy to implement and provides contextual signal that many competitors ignore , making it a quick competitive advantage."] },
+      { heading: "Impact on AI", content: ["AI models use breadcrumb data to strengthen topical classification. A page nested under 'Blog > AI Visibility > Signals' is clearly topically relevant.", "Breadcrumb schema is easy to implement and provides contextual signal that many competitors ignore, making it a quick competitive advantage."] },
     ],
     faqs: [
-      { question: "Is breadcrumb schema important for AI?", answer: "It's a supporting signal rather than a primary one. But it's easy to add and helps AI models understand content relationships , worth the minimal effort." },
+      { question: "Is breadcrumb schema important for AI?", answer: "It's a supporting signal rather than a primary one. But it's easy to add and helps AI models understand content relationships, worth the minimal effort." },
       { question: "Do I need visible breadcrumbs?", answer: "Google recommends matching schema to visible UI. For AI visibility, the schema is what matters, but visible breadcrumbs also help users." },
       { question: "How deep should breadcrumbs go?", answer: "Match your actual site structure. 2-4 levels is typical: Home > Section > Subsection > Page." },
     ],
@@ -475,7 +475,7 @@ export const signalPages: KeywordPage[] = [
     cluster: "signals",
     title: "Does Image Alt Text Help AI Answer Engines Understand My Content?",
     metaTitle: "Does Image Alt Text Help AI Answer Engines Understand My Content?",
-    metaDescription: "AI language models can't see images , they read alt text. Write descriptive alt attributes for AI comprehension and citations.",
+    metaDescription: "AI language models can't see images, they read alt text. Write descriptive alt attributes for AI comprehension and citations.",
     primaryKeyword: "alt text ai visibility",
     secondaryKeyword: "image alt text ai",
     hook: "Images are invisible to AI language models. Alt text is the only bridge between your visual content and AI understanding. Missing alt text = missing context.",
@@ -485,8 +485,8 @@ export const signalPages: KeywordPage[] = [
       { heading: "Alt Text at Scale", content: ["For large sites, prioritize alt text on content images (charts, infographics, product photos) over stock photos.", "Create alt text guidelines for content creators: include what, why, and how much detail per image type.", "Run an AiVIS Cite Ledger audit to identify images missing alt text automatically."] },
     ],
     faqs: [
-      { question: "How long should alt text be?", answer: "Typically 125 characters or less for accessibility. For AI, focus on accuracy over length , concise factual descriptions work best." },
-      { question: "Should I put keywords in alt text?", answer: "Only when genuinely relevant to the image. Keyword stuffing alt text is counterproductive , describe what the image actually shows." },
+      { question: "How long should alt text be?", answer: "Typically 125 characters or less for accessibility. For AI, focus on accuracy over length, concise factual descriptions work best." },
+      { question: "Should I put keywords in alt text?", answer: "Only when genuinely relevant to the image. Keyword stuffing alt text is counterproductive, describe what the image actually shows." },
       { question: "Do multimodal AI models need alt text?", answer: "Multimodal models can process images directly, but alt text still provides verified context from the publisher. Both signals work together." },
     ],
     internalLinks: [
@@ -514,7 +514,7 @@ export const signalPages: KeywordPage[] = [
     ],
     faqs: [
       { question: "Do I need hreflang for a single-language site?", answer: "No. Hreflang is only for sites that serve content in multiple languages or target different regions with the same language." },
-      { question: "Can hreflang go in the sitemap?", answer: "Yes , hreflang can be specified in HTML head, HTTP headers, or the XML sitemap. HTML head is most common and easiest to validate." },
+      { question: "Can hreflang go in the sitemap?", answer: "Yes, hreflang can be specified in HTML head, HTTP headers, or the XML sitemap. HTML head is most common and easiest to validate." },
       { question: "What happens without hreflang on a multilingual site?", answer: "AI models may cite the wrong language version or treat translations as duplicate content, reducing citation confidence." },
     ],
     internalLinks: [
@@ -536,14 +536,14 @@ export const signalPages: KeywordPage[] = [
     secondaryKeyword: "content length ai citations",
     hook: "AI models cite sources that answer questions comprehensively. Thin pages get skipped; substantive, well-structured content gets cited, quoted, and linked.",
     sections: [
-      { heading: "Depth vs Length", content: ["Word count alone doesn't drive AI citations , content depth does. A 500-word page with specific data, examples, and expert insights outperforms a 2000-word page of padding.", "AI models value information density: facts per paragraph, specific claims per section, and actionable recommendations per page."] },
-      { heading: "Optimal Content Structure", content: ["800-2000 words for most content pages. Long enough for depth, short enough to stay focused.", "Clear section headings (H2/H3) that break content into extractable chunks AI models can cite individually.", "FAQ sections that provide direct answers to specific questions , the most citable content format for AI."] },
+      { heading: "Depth vs Length", content: ["Word count alone doesn't drive AI citations, content depth does. A 500-word page with specific data, examples, and expert insights outperforms a 2000-word page of padding.", "AI models value information density: facts per paragraph, specific claims per section, and actionable recommendations per page."] },
+      { heading: "Optimal Content Structure", content: ["800-2000 words for most content pages. Long enough for depth, short enough to stay focused.", "Clear section headings (H2/H3) that break content into extractable chunks AI models can cite individually.", "FAQ sections that provide direct answers to specific questions, the most citable content format for AI."] },
       { heading: "Quality Signals AI Detects", content: ["Specific data points, statistics, and examples signal authority and depth.", "Original analysis or perspective that isn't available elsewhere gives AI a reason to cite you over competitors.", "Useful formatting: numbered steps, comparison tables, and checklists that provide structured information AI can extract."] },
     ],
     faqs: [
       { question: "What's the ideal word count for AI?", answer: "800-2000 words for most pages. Focus on covering the topic thoroughly rather than hitting a word count target." },
       { question: "Can a short page rank in AI answers?", answer: "Only if it contains highly specific, unique data. For general topics, comprehensive coverage is needed to compete for citations." },
-      { question: "Does formatting affect AI citations?", answer: "Yes , headings, lists, tables, and FAQ sections make content more extractable. AI models prefer structured content they can cite precisely." },
+      { question: "Does formatting affect AI citations?", answer: "Yes, headings, lists, tables, and FAQ sections make content more extractable. AI models prefer structured content they can cite precisely." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -562,15 +562,15 @@ export const signalPages: KeywordPage[] = [
     metaDescription: "AI models assess trustworthiness before citing. Build the authority signals that make your content citation-worthy.",
     primaryKeyword: "trust signals ai visibility",
     secondaryKeyword: "authority signals ai citations",
-    hook: "AI models don't cite everything they can read , they cite sources they trust. Trust signals are the combination of technical markup, content quality, and entity verification that earns citation privilege.",
+    hook: "AI models don't cite everything they can read, they cite sources they trust. Trust signals are the combination of technical markup, content quality, and entity verification that earns citation privilege.",
     sections: [
       { heading: "What AI Models Consider Trust", content: ["Author attribution (Person schema, bylines, author pages) establishes who is responsible for content.", "Organization schema with verified details (founding date, address, contact info) establishes publisher identity.", "External backlinks and mentions from authoritative domains signal third-party trust."] },
-      { heading: "Building Trust Signals", content: ["Complete Organization schema on every page with all verifiable business details.", "Author markup on all editorial content connecting to author pages with credentials.", "HTTPS everywhere , AI models may deprioritize non-HTTPS content as less trustworthy.", "Consistent NAP (Name, Address, Phone) information across your site and external listings."] },
+      { heading: "Building Trust Signals", content: ["Complete Organization schema on every page with all verifiable business details.", "Author markup on all editorial content connecting to author pages with credentials.", "HTTPS everywhere, AI models may deprioritize non-HTTPS content as less trustworthy.", "Consistent NAP (Name, Address, Phone) information across your site and external listings."] },
       { heading: "Trust vs Visibility", content: ["A page can be visible to AI (crawlable, well-structured) but not trusted enough to cite. Trust signals close this gap.", "Competing for AI citations in competitive niches requires both technical visibility and strong trust signals.", "Trust is cumulative: no single signal is decisive, but the combination of many trust signals creates citation-worthy authority."] },
     ],
     faqs: [
       { question: "How do I increase AI trust quickly?", answer: "Start with Organization schema, author attribution, and HTTPS. These are the fastest trust signals to implement and have measurable impact." },
-      { question: "Do backlinks still matter for AI?", answer: "Yes , AI models use link graphs as authority signals, similar to traditional search. Content cited by authoritative sites gets cited more by AI." },
+      { question: "Do backlinks still matter for AI?", answer: "Yes, AI models use link graphs as authority signals, similar to traditional search. Content cited by authoritative sites gets cited more by AI." },
       { question: "Can new sites earn AI citations?", answer: "Yes, but it takes longer to build trust signals. Focus on comprehensive structured data, expert authorship, and publishing authoritative content consistently." },
     ],
     internalLinks: [

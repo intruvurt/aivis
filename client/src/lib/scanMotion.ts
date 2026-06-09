@@ -1,5 +1,5 @@
 /**
- * scanMotion.ts , Framer Motion preset library for the scan-driven inference UI.
+ * scanMotion.ts, Framer Motion preset library for the scan-driven inference UI.
  *
  * Every animated component must declare:
  *   state: idle | scanning | locking | drifting | committed
@@ -31,15 +31,15 @@ export const TIMING = {
 // ── Semantic Easing Curves ────────────────────────────────────────────────────
 
 export const EASING = {
-  /** Fast in, controlled out , certainty forming (verified state) */
+  /** Fast in, controlled out, certainty forming (verified state) */
   confidence: [0.22, 1, 0.36, 1] as const,
-  /** Asymmetric, slightly irregular , instability being computed */
+  /** Asymmetric, slightly irregular, instability being computed */
   uncertainty: [0.45, 0.05, 0.55, 0.95] as const,
-  /** Smooth but slightly delayed , moving through known space */
+  /** Smooth but slightly delayed, moving through known space */
   systemGlide: [0.4, 0, 0.2, 1] as const,
 } as const;
 
-// ── 2.1 Scan Sweep , continuous inference traversal ──────────────────────────
+// ── 2.1 Scan Sweep, continuous inference traversal ──────────────────────────
 // "The system is reading reality."
 // Direction: top → bottom, constant linear velocity, never eases.
 
@@ -60,7 +60,7 @@ export const scanSweepVariants: Variants = {
   },
 };
 
-// ── 2.2 Pulse Lock , confidence convergence ──────────────────────────────────
+// ── 2.2 Pulse Lock, confidence convergence ──────────────────────────────────
 // "This entity is now stable in the model."
 // Single-cycle: sharp in, soft out. Used for: score upgrades, citation confirmation.
 
@@ -80,9 +80,9 @@ export const pulseLockVariants: Variants = {
   },
 };
 
-// ── 2.3 Drift Oscillation , uncertainty field ─────────────────────────────────
+// ── 2.3 Drift Oscillation, uncertainty field ─────────────────────────────────
 // "The system cannot agree yet."
-// Must never feel smooth , slight discomfort is the intent.
+// Must never feel smooth, slight discomfort is the intent.
 
 export const driftVariants: Variants = {
   stable: {
@@ -110,7 +110,7 @@ export const driftVariants: Variants = {
   },
 };
 
-// ── 2.4 Entity Snap , resolution moment ──────────────────────────────────────
+// ── 2.4 Entity Snap, resolution moment ──────────────────────────────────────
 // "Truth collapsed into structure."
 // Used when: ranking stabilizes, entity resolves from multiple sources.
 
@@ -135,7 +135,7 @@ export const entitySnapVariants: Variants = {
   },
 };
 
-// ── 2.5 Field Bloom , system-wide activation ─────────────────────────────────
+// ── 2.5 Field Bloom, system-wide activation ─────────────────────────────────
 // "The system just woke up."
 // Used for: initial page load, batch reindex, global refresh.
 
@@ -155,7 +155,7 @@ export const fieldBloomVariants: Variants = {
   },
 };
 
-// ── Idle system signature , living inference engine baseline ──────────────────
+// ── Idle system signature, living inference engine baseline ──────────────────
 // Ultra-slow background pulse, barely visible, fires every ~15s.
 
 export const idleSystemVariants: Variants = {
@@ -254,7 +254,7 @@ export function inferenceToVariant(state: InferenceState, scope: VariantScope): 
 //
 // Returns ready-to-spread variant bindings for each motion primitive,
 // adjusted by intensity (scales timing factor, not implemented inside
-// variants themselves , caller applies duration override if needed).
+// variants themselves, caller applies duration override if needed).
 
 export function useInferenceMotion(
   state: InferenceState,
@@ -300,7 +300,7 @@ export interface MotionContract {
 }
 
 // ── §5 Dual-direction conflict drift ─────────────────────────────────────────
-// "conflicting" entity state , two sources disagreeing simultaneously.
+// "conflicting" entity state, two sources disagreeing simultaneously.
 // Rarer than standard drift, but more important. Both axes move out of phase.
 
 export const conflictDriftVariants: Variants = {
@@ -390,7 +390,7 @@ export const entityStateVariants: Variants = {
   },
 };
 
-// ── §5 Analyzing panel , layered shimmer + micro flicker ──────────────────────
+// ── §5 Analyzing panel, layered shimmer + micro flicker ──────────────────────
 // Separate from panelVariants so it can be stacked as an overlay layer.
 
 export const analyzingVariants: Variants = {

@@ -48,9 +48,9 @@ const reportItems = [
 ];
 
 const honoredItems = [
-  'Responsible, coordinated disclosure , no public posting before fix',
-  'Good-faith testing , no destruction of data, no unauthorized access to user accounts',
-  'Minimal footprint , only access what is necessary to demonstrate the issue',
+  'Responsible, coordinated disclosure, no public posting before fix',
+  'Good-faith testing, no destruction of data, no unauthorized access to user accounts',
+  'Minimal footprint, only access what is necessary to demonstrate the issue',
   'No automated mass-scanning beyond verifying the specific vulnerability',
 ];
 
@@ -96,7 +96,7 @@ const techMeasures = [
       'All user inputs sanitised via sanitizeInput() before processing',
       'External URLs validated through isPrivateOrLocalHost() to block SSRF',
       'Zod schema validation on all incoming API payloads',
-      'AI model API keys are server-side only , never exposed to client bundles',
+      'AI model API keys are server-side only, never exposed to client bundles',
       'Bootstrap state escaped via escapeBootstrapState() to prevent XSS',
     ],
   },
@@ -107,7 +107,7 @@ const techMeasures = [
       'Sentry error tracking for runtime exceptions in production',
       'Admin routes protected by ADMIN_KEY environment variable',
       'Usage gates enforce tier limits before any scan or AI call is made',
-      'Immutable citation ledger , entries are append-only, no post-write mutation',
+      'Immutable citation ledger, entries are append-only, no post-write mutation',
       'Row-level security enforced at the PostgreSQL layer for user-scoped data',
     ],
   },
@@ -131,7 +131,7 @@ const faqItems = [
   {
     question: 'What counts as a valid security report?',
     answer:
-      'A valid report demonstrates a reproducible vulnerability , authentication bypass, privilege escalation, SSRF, stored XSS, insecure direct object reference, data leakage between tenant accounts, or similar. Reports must include reproduction steps and an impact assessment to be reviewed.',
+      'A valid report demonstrates a reproducible vulnerability, authentication bypass, privilege escalation, SSRF, stored XSS, insecure direct object reference, data leakage between tenant accounts, or similar. Reports must include reproduction steps and an impact assessment to be reviewed.',
   },
   {
     question: 'How are AI model API keys protected?',
@@ -146,13 +146,13 @@ const faqItems = [
   {
     question: 'Can I test AiVIS Cite Ledger security controls on my own account?',
     answer:
-      "You may test controls that apply only to your own authenticated session and data. Accessing, enumerating, or modifying other users' accounts, scans, or evidence records , even for testing , is not permitted and will be treated as a violation of these terms.",
+      "You may test controls that apply only to your own authenticated session and data. Accessing, enumerating, or modifying other users' accounts, scans, or evidence records, even for testing, is not permitted and will be treated as a violation of these terms.",
   },
 ];
 
 export default function SecurityPage() {
   usePageMeta({
-    title: 'Security Policy , AiVIS Cite Ledger',
+    title: 'Security Policy, AiVIS Cite Ledger',
     description:
       'AiVIS Cite Ledger security policy: responsible disclosure, scope, technical safeguards, AI crawler access controls, and contact details for reporting vulnerabilities in the CITE LEDGER evidence platform.',
     path: '/security',
@@ -191,8 +191,8 @@ export default function SecurityPage() {
           <p>
             AiVIS Cite Ledger is operated by{' '}
             <strong className="text-white">AiVIS Cite Ledger</strong>, a US-based platform operated
-            from Georgia. The platform runs a deterministic AI citation verification pipeline , CITE
-            LEDGER , backed by an evidence-linked evidence-chain framework (BRAG). Security of that
+            from Georgia. The platform runs a deterministic AI citation verification pipeline, CITE
+            LEDGER, backed by an evidence-linked evidence-chain framework (BRAG). Security of that
             pipeline, its ledger records, and the users who operate it is treated as a
             non-negotiable platform invariant, not an optional feature layer.
           </p>
@@ -257,7 +257,7 @@ export default function SecurityPage() {
             <a href="mailto:security@aivis.biz" className={linkCls}>
               security@aivis.biz
             </a>{' '}
-            before any public disclosure. We are a small team , coordinated disclosure gives us time
+            before any public disclosure. We are a small team, coordinated disclosure gives us time
             to verify, fix, and notify affected users before details become public.
           </p>
 
@@ -316,7 +316,7 @@ export default function SecurityPage() {
           </h2>
           <p className="mb-6">
             The following controls are implemented in the current production build of the AiVIS Cite
-            Ledger pipeline. They reflect real code paths , not aspirational policies.
+            Ledger pipeline. They reflect real code paths, not aspirational policies.
           </p>
           <div className="grid sm:grid-cols-2 gap-5">
             {techMeasures.map(({ icon: Icon, title, items }) => (

@@ -1,4 +1,4 @@
-# Redis Consumer Groups , Correct Pattern for Workers
+# Redis Consumer Groups, Correct Pattern for Workers
 
 ## THE PROBLEM (❌ WRONG)
 
@@ -8,7 +8,7 @@ const data = await redis.xread("BLOCK", 0, "STREAMS", "aivis_stream", "$");
 ```
 
 ### What "$" means:
-- **"$" = current position** , only receive messages added AFTER this point
+- **"$" = current position**, only receive messages added AFTER this point
 - **On worker restart**: All messages sent while worker was down are LOST
 - **On new worker added**: It misses all historical backlog
 - **Result**: System becomes inconsistent, visibility gaps occur, citations get skipped
@@ -81,10 +81,10 @@ await redis.xack("aivis_stream", "workers", messageId);
 
 ### Why the ">" matters
 
-- **">" = unprocessed messages** , includes:
+- **">" = unprocessed messages**, includes:
   - New messages never seen by any consumer
   - Messages pending for THIS consumer (not ACKed yet)
-- **Not "$"** , "$" is only for initialization, not reading
+- **Not "$"**, "$" is only for initialization, not reading
 
 ### Message Lifecycle
 
@@ -189,7 +189,7 @@ docker-compose up --scale gap-worker=1
 
 | Aspect | ❌ WRONG: xread "$" | ✅ CORRECT: Consumer Group |
 |--------|-----|----------|
-| **Lost events on restart** | YES , all missed events are gone | NO , pending messages redeliver |
+| **Lost events on restart** | YES, all missed events are gone | NO, pending messages redeliver |
 | **Scaling** | Each worker gets duplicates | Each worker gets unique subset |
 | **Failure handling** | Manual retry logic needed | Automatic via pending queue |
 | **Monitoring** | No way to see pending | `XPENDING` shows stuck messages |

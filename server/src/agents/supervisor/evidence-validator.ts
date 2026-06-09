@@ -1,5 +1,5 @@
 /**
- * AiVIS Cite Ledger LAMs Supervisor , Evidence Validator
+ * AiVIS Cite Ledger LAMs Supervisor, Evidence Validator
  *
  * BRAG-aligned evidence validation:
  *   Bold    → claim is specific enough to be falsifiable
@@ -9,7 +9,7 @@
  *
  * The validator does NOT call external APIs.
  * It works ONLY from already-crawled data inside InterceptionContext.
- * This is intentional , supervisor must be < 3s latency budget.
+ * This is intentional, supervisor must be < 3s latency budget.
  */
 
 import { randomUUID } from 'crypto';
@@ -22,7 +22,7 @@ import type {
 } from './types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Claim Extractor , pull falsifiable claims from raw LLM text
+// Claim Extractor, pull falsifiable claims from raw LLM text
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SCORE_PATTERN = /(?:visibility|authority|clarity|coverage)\s+(?:score\s+(?:is|of|:)\s*)?(\d{1,3})/gi;
@@ -77,7 +77,7 @@ export function extractClaims(
       claimText: sentence,
       claimType,
       sourceModel,
-      confidence: 0.8, // default , adjusted downward by validator
+      confidence: 0.8, // default, adjusted downward by validator
       evidenceRequired: true,
       extractedAt: new Date().toISOString(),
     });
@@ -87,7 +87,7 @@ export function extractClaims(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Evidence Matcher , score how well crawled data supports a claim
+// Evidence Matcher, score how well crawled data supports a claim
 // ─────────────────────────────────────────────────────────────────────────────
 
 function tokenize(text: string): Set<string> {
@@ -123,7 +123,7 @@ function scoreEvidenceItem(claim: SupervisorClaim, item: EvidenceItem): number {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// BRAG Evidence Validation , main export
+// BRAG Evidence Validation, main export
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function validateEvidence(

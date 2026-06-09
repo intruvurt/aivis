@@ -19,7 +19,7 @@ function foreignEvidence(): SSFREvidenceItem[] {
     ev('json_ld_schemas', ['WebSite', 'BreadcrumbList'], 'present', 'signal'),
     ev('organization_schema', false, 'missing'),
     ev('same_as_links', [], 'missing'),
-    ev('title_tag', 'Acme Widgets , Industrial Supplies', 'present', 'signal'),
+    ev('title_tag', 'Acme Widgets, Industrial Supplies', 'present', 'signal'),
     ev('meta_description', '', 'missing', 'signal'),
     ev('robots_txt', true, 'present'),
     ev('ai_crawler_access', { GPTBot: false, ClaudeBot: true, 'Google-Extended': true }, 'partial'),

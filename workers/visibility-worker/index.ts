@@ -257,7 +257,7 @@ async function computeDrift(env: Env, entityKey: string, currentFingerprint: str
   const kvKey = `${BASELINE_KV_PREFIX}${entityKey}`;
   const baseline = await env.VISIBILITY_STATE.get(kvKey);
   if (!baseline) {
-    // First observation , store baseline, drift = 0
+    // First observation, store baseline, drift = 0
     await env.VISIBILITY_STATE.put(kvKey, currentFingerprint);
     return 0;
   }
@@ -579,7 +579,7 @@ async function processPublishedEvent(event: PipelineEvent, env: Env): Promise<vo
 }
 
 async function processDatasetVisibilityProbe(event: PipelineEvent, env: Env): Promise<void> {
-  // Explicit dataset probe event , same as PUBLISHED but always posts to API
+  // Explicit dataset probe event, same as PUBLISHED but always posts to API
   const rawEntity = typeof event.payload?.url === "string" ? event.payload.url : "";
   const datasetEntryId = typeof event.payload?.dataset_entry_id === "string" ? event.payload.dataset_entry_id : undefined;
   const userId = typeof event.payload?.user_id === "string" ? event.payload.user_id : undefined;

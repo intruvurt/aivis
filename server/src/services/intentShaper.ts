@@ -1,5 +1,5 @@
 /**
- * Intent Shaper , Layer 0 of the AiVIS Cite Ledger RAG Pipeline
+ * Intent Shaper, Layer 0 of the AiVIS Cite Ledger RAG Pipeline
  *
  * Converts an unstructured user query into a deterministic, typed intent
  * context before any search or retrieval occurs. This single step improves
@@ -190,7 +190,7 @@ function computeDepth(intent: QueryIntent): ShapedIntent['depth'] {
 
 /**
  * Shape a raw query into a typed, structured intent context.
- * Pure function , no side effects, no I/O.
+ * Pure function, no side effects, no I/O.
  */
 export function shapeIntent(rawQuery: string): ShapedIntent {
     const q = rawQuery.trim();

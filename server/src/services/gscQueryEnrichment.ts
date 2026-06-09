@@ -1,22 +1,22 @@
 /**
- * GSC Query Enrichment , Position-Aware Citation Intelligence
+ * GSC Query Enrichment, Position-Aware Citation Intelligence
  *
  * Deterministic prefill layer for the query generation pipeline.
  * Pulls Search Analytics data from Google Search Console and classifies
  * queries into three actionable tiers:
  *
- *   1. verifiedQueries  , real queries driving traffic; sorted by a composite
+ *   1. verifiedQueries , real queries driving traffic; sorted by a composite
  *                         traffic score (clicks × 0.5 + impressions × 0.3 +
  *                         position_score × 0.2). These are the ground truth
  *                         seeds for the AI chain.
  *
- *   2. naturalLanguageExpansions , intent-aware reframings that match how AI
+ *   2. naturalLanguageExpansions, intent-aware reframings that match how AI
  *                         models actually phrase answers (definitional, evaluative,
  *                         procedural, comparative). Built from the top verified
  *                         queries using query-intent classification, not generic
  *                         string templates.
  *
- *   3. gapQueries , queries where the entity is visible (impressions ≥ 20)
+ *   3. gapQueries, queries where the entity is visible (impressions ≥ 20)
  *                   but not winning the click: position ≥ 5 OR CTR < 4%.
  *                   These are precisely where a competitor is being cited
  *                   instead. Sorted by gap_score = impressions × (1 − ctr)
@@ -24,7 +24,7 @@
  *                   surface first.
  *
  * Output is enrichment-only. Never mutates ledger or scoring state.
- * All failures are non-fatal , returns EMPTY_ENRICHMENT on any error.
+ * All failures are non-fatal, returns EMPTY_ENRICHMENT on any error.
  */
 
 import { getPool } from './postgresql.js';
@@ -44,7 +44,7 @@ const DEFAULT_DAYS = 28;
 /** Pull enough rows to classify across all intent types; GSC API max is 25_000 */
 const ROW_LIMIT = 250;
 
-/** Minimum impressions , below this is statistical noise, not signal */
+/** Minimum impressions, below this is statistical noise, not signal */
 const MIN_IMPRESSIONS = 5;
 
 /**
@@ -106,7 +106,7 @@ function classifyIntent(query: string): QueryIntent {
 
 /**
  * Composite traffic score for ranking verified queries.
- * Weights: clicks (strongest signal , real user engagement) > impressions
+ * Weights: clicks (strongest signal, real user engagement) > impressions
  * (volume signal) > position_bonus (lower position rank = higher authority signal).
  * Position is inverted (position 1 = max bonus) and normalized to [0, 1].
  */
@@ -149,7 +149,7 @@ function normalizeForDedup(q: string): string {
  *
  * Unlike generic template expansion, this uses the query's detected intent
  * to produce the specific phrasing patterns that AI assistants use when
- * composing answer paragraphs , which is exactly the context where citation
+ * composing answer paragraphs, which is exactly the context where citation
  * probability is determined.
  *
  * Per-query variants are capped at 4 to prevent one dominant keyword from
@@ -301,7 +301,7 @@ function defaultDateRange(): { startDate: string; endDate: string } {
 
 /**
  * Build a GSC dimension filter that restricts to the specific page.
- * Returns undefined for root-level URLs , use site-wide query for those.
+ * Returns undefined for root-level URLs, use site-wide query for those.
  */
 function buildPageFilter(url: string): unknown[] | undefined {
   try {
@@ -331,7 +331,7 @@ async function resolveProperty(
     const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
     origin = parsed.origin.replace(/\/$/, '');
   } catch {
-    // unparseable URL , fall through to selected property
+    // unparseable URL, fall through to selected property
   }
 
   if (origin) {
@@ -479,7 +479,7 @@ export async function enrichWithGscQueries(args: {
   userId: string;
   url: string;
   brandName: string;
-  /** Optional override , skips property resolution */
+  /** Optional override, skips property resolution */
   propertyId?: string;
   /** Date range override; defaults to last 28 days (minus 3-day GSC lag) */
   dateRange?: { startDate: string; endDate: string };
@@ -522,7 +522,7 @@ export async function enrichWithGscQueries(args: {
       if (pageRows.length >= 5) {
         return buildEnrichment(pageRows, args.brandName, resolvedPropertyId, resolvedSiteUrl, dateRange, 'page');
       }
-      // < 5 page-level rows , not enough signal, fall through to site-wide
+      // < 5 page-level rows, not enough signal, fall through to site-wide
     }
 
     // ── 4. Site-wide fallback (root URL or insufficient page data) ───────────

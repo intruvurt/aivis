@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
 
-const [, , stepName, ...cmdParts] = process.argv;
+const [,, stepName, ...cmdParts] = process.argv;
 if (!stepName || cmdParts.length === 0) {
   console.error('Usage: node tools/build-step-runner.mjs <step-name> <command...>');
   process.exit(1);

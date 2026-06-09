@@ -4,12 +4,12 @@
  * distortion. Pixel-constrained, tokenized, 3-breakpoint only.
  *
  * Breakpoints (controlled, never fluid):
- *   1440px , primary
- *   1280px , compressed  (center loses width; side panels stay fixed)
- *   ≤1024px , analysis mode (stacked; NOT fluid scaling)
+ *   1440px, primary
+ *   1280px, compressed  (center loses width; side panels stay fixed)
+ *   ≤1024px, analysis mode (stacked; NOT fluid scaling)
  *
  * Design rule: if anything expands, overlaps, or decorates beyond this
- * grid , it is wrong.
+ * grid, it is wrong.
  * ─────────────────────────────────────────────────────────────────────────── */
 
 /* ── §10: Spacing tokens ──────────────────────────────────────────────────── */
@@ -77,7 +77,7 @@
   color: var(--fl-text-primary);
 }
 
-/* ── §5: Top bar , 64px fixed ─────────────────────────────────────────────── */
+/* ── §5: Top bar, 64px fixed ─────────────────────────────────────────────── */
 
 .fl-topbar {
   flex-shrink: 0;
@@ -97,7 +97,7 @@
   gap: var(--fl-space-gap);
 }
 
-/* ── §3: Main grid , fill ─────────────────────────────────────────────────── */
+/* ── §3: Main grid, fill ─────────────────────────────────────────────────── */
 /* Auto layout: horizontal, gap 16px, padding 16px L/R only. */
 
 .fl-main-grid {
@@ -110,7 +110,7 @@
   min-height: 0; /* required for scrollable children inside flex */
 }
 
-/* ── §6: Left panel , commit graph, 336px fixed ───────────────────────────── */
+/* ── §6: Left panel, commit graph, 336px fixed ───────────────────────────── */
 
 .fl-panel--commit {
   flex-shrink: 0;
@@ -126,7 +126,7 @@
   scrollbar-color: var(--fl-border) transparent;
 }
 
-/* ── §7: Center panel , graph canvas, fill ────────────────────────────────── */
+/* ── §7: Center panel, graph canvas, fill ────────────────────────────────── */
 /* Pure black background. No padding. Overflow hidden (WebGL manages bounds). */
 
 .fl-panel--graph {
@@ -171,7 +171,7 @@
   text-shadow: 0 1px 8px rgba(2, 6, 23, 0.55);
 }
 
-/* ── §8: Right panel , inspector, 336px fixed ─────────────────────────────── */
+/* ── §8: Right panel, inspector, 336px fixed ─────────────────────────────── */
 
 .fl-panel--inspector {
   flex-shrink: 0;
@@ -193,7 +193,7 @@
   flex-direction: column;
 }
 
-/* ── §9: Timeline scrubber , 96px fixed ────────────────────────────────────── */
+/* ── §9: Timeline scrubber, 96px fixed ────────────────────────────────────── */
 
 .fl-timeline {
   flex-shrink: 0;
@@ -264,7 +264,7 @@
   max-width: 336px;
   position: relative;
   padding-left: 24px;
-  /* §13: hover , no layout shift, only color/opacity */
+  /* §13: hover, no layout shift, only color/opacity */
   transition: none;
 }
 
@@ -281,7 +281,7 @@
     box-shadow 80ms ease;
 }
 
-/* §13: active node , grows, bolds label, adds glow ≤8px blur */
+/* §13: active node, grows, bolds label, adds glow ≤8px blur */
 .fl-commit-row--active .fl-commit-dot {
   width: var(--fl-commit-node-active);
   height: var(--fl-commit-node-active);
@@ -303,7 +303,7 @@
   max-width: var(--fl-commit-msg-max);
   /* offset: message column starts at 72px from left edge */
   margin-left: calc(var(--fl-commit-msg-offset) - 24px);
-  /* §13: hover , color only, no layout shift */
+  /* §13: hover, color only, no layout shift */
   transition: color 80ms ease;
 }
 
@@ -391,7 +391,7 @@
 }
 
 /* ≤1024px → analysis mode: stacked layout.
-   NOT fluid scaling , hard switch to column. */
+   NOT fluid scaling, hard switch to column. */
 @media (max-width: 1024px) {
   .fl-main-grid {
     flex-direction: column;
@@ -433,7 +433,7 @@
  *   (always hides fl-panel--commit and fl-panel--inspector in stage mode)
  * ─────────────────────────────────────────────────────────────────────────── */
 
-/* Stage rail , hidden by default; always shown inside fl-shell--stage */
+/* Stage rail, hidden by default; always shown inside fl-shell--stage */
 .fl-stage-rail {
   display: none;
   flex-shrink: 0;
@@ -446,7 +446,7 @@
   overflow: hidden;
 }
 
-/* Stage content , fills main area; stacks graph over deepview */
+/* Stage content, fills main area; stacks graph over deepview */
 .fl-stage-content {
   flex: 1;
   min-width: 0;
@@ -463,7 +463,7 @@
   background-color: var(--fl-bg);
 }
 
-/* Stage deepview , hidden by default; always shown inside fl-shell--stage */
+/* Stage deepview, hidden by default; always shown inside fl-shell--stage */
 .fl-deepview {
   display: none;
   flex-shrink: 0;
@@ -497,13 +497,13 @@
   display: none !important;
 }
 
-/* Remove gap/padding , stage rail has its own border */
+/* Remove gap/padding, stage rail has its own border */
 .fl-shell--stage .fl-main-grid {
   gap: 0;
   padding: 0;
 }
 
-/* Stage node , a single step in the rail */
+/* Stage node, a single step in the rail */
 .fl-stage-node {
   display: flex;
   flex-direction: column;
@@ -859,7 +859,7 @@
     display: none;
   }
 
-  /* Stage node labels hidden on narrow screens , dot+state colour is enough */
+  /* Stage node labels hidden on narrow screens, dot+state colour is enough */
   .fl-shell--stage .fl-stage-label {
     display: none;
   }

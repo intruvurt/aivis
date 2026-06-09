@@ -2,11 +2,11 @@
  * CitationIntelligencePanel
  *
  * Consumes GET /api/citations/intelligence/overview and renders:
- *   1. Tracker headline  , "You are cited in X / Y AI responses"
- *   2. Why              , causal_insights (hypothesis + evidence + confidence)
- *   3. What Changed     , citation_coverage_time_series + signal layer deltas
- *   4. Competitor share , tracker.competitor_share
- *   5. Action path      , missing_citations + action_plan + projected vs quick-win score
+ *   1. Tracker headline , "You are cited in X / Y AI responses"
+ *   2. Why             , causal_insights (hypothesis + evidence + confidence)
+ *   3. What Changed    , citation_coverage_time_series + signal layer deltas
+ *   4. Competitor share, tracker.competitor_share
+ *   5. Action path     , missing_citations + action_plan + projected vs quick-win score
  *
  * Alignment+ tier required (enforced server-side; client shows UpgradeWall).
  */
@@ -227,10 +227,10 @@ export default function CitationIntelligencePanel({ url }: Props) {
         requiredTier="alignment"
         icon={<Brain className="w-12 h-12 text-white/80" />}
         featurePreview={[
-          'Cited in X / Y AI responses , real citation rate across all engines',
-          'Causal insight engine , why citations are missing and what moved them',
-          'Signal layer , Cloudflare AI trust score + performance benchmarks',
-          'Action path , structured remediation plan with projected score',
+          'Cited in X / Y AI responses, real citation rate across all engines',
+          'Causal insight engine, why citations are missing and what moved them',
+          'Signal layer, Cloudflare AI trust score + performance benchmarks',
+          'Action path, structured remediation plan with projected score',
         ]}
       />
     );
@@ -410,7 +410,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
         <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className="h-4 w-4 text-amber-400 shrink-0" />
-            <h3 className="text-sm font-semibold text-white">Why , causal analysis</h3>
+            <h3 className="text-sm font-semibold text-white">Why, causal analysis</h3>
             <span className="ml-auto text-[10px] text-white/35">
               {causal_insights.length} insight{causal_insights.length !== 1 ? 's' : ''}
             </span>
@@ -435,7 +435,7 @@ export default function CitationIntelligencePanel({ url }: Props) {
       <section className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
         <div className="flex items-center gap-2 mb-4">
           <Activity className="h-4 w-4 text-cyan-400 shrink-0" />
-          <h3 className="text-sm font-semibold text-white">What Changed , {windowDays}d window</h3>
+          <h3 className="text-sm font-semibold text-white">What Changed, {windowDays}d window</h3>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
-    // Only match .lh.ts files , keeps Vitest and Cypress unaffected
+    // Only match .lh.ts files, keeps Vitest and Cypress unaffected
     testMatch: '**/*.lh.ts',
 
     // 4 workers = ports 9222-9225, no CDP collision

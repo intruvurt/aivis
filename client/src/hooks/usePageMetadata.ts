@@ -109,7 +109,7 @@ export function usePageMetadata({ metadata, citeLedger }: UsePageMetadataOptions
             document.head.appendChild(citeLedgerScript);
         }
 
-        // Cleanup on unmount (optional , can keep meta tags for SEO bots)
+        // Cleanup on unmount (optional, can keep meta tags for SEO bots)
         return () => {
             // Note: Not removing meta tags on unmount keeps them for crawlers
             // Comment this out to preserve SEO between page transitions

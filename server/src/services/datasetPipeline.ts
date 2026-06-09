@@ -1,11 +1,11 @@
 /**
- * Dataset Pipeline Service , Audit-Verified High-Integrity Data
+ * Dataset Pipeline Service, Audit-Verified High-Integrity Data
  *
  * Four-stage pipeline:
- *   1. Ingestion  , extract from primary sources via scraper
- *   2. Annotation , ML label application (Contextual Integrity)
- *   3. Synthesis  , generate edge-case synthetic entries
- *   4. Audit      , attach verification hash + JSON-LD provenance
+ *   1. Ingestion , extract from primary sources via scraper
+ *   2. Annotation, ML label application (Contextual Integrity)
+ *   3. Synthesis , generate edge-case synthetic entries
+ *   4. Audit     , attach verification hash + JSON-LD provenance
  */
 
 import crypto from 'node:crypto';
@@ -187,7 +187,7 @@ export async function recordVisibilityObservation(
         ],
     );
     if (!rows[0]) {
-        // Already exists , increment exposure_count and update scores
+        // Already exists, increment exposure_count and update scores
         const updated = await pool.query(
             `UPDATE dataset_visibility
              SET exposure_count = exposure_count + 1,

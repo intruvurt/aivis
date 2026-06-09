@@ -221,13 +221,13 @@ Organizations still publishing for human eyes only are building for yesterday's 
 
 The operational moves that matter:
 
-1. **Audit visibility now** , measure whether machines can find you, not just whether humans can
-2. **Map the extraction flow** , from your page to an answer summary, what survives and what distorts
-3. **Engineer entity identity** , canonical naming, schema, and external corroboration
-4. **Seed credibility** , before you need it, build author and organizational presence
-5. **Test citation readiness** , actually ask ChatGPT, Claude, Perplexity what they say about you
-6. **Track synthetic share of voice** , measure whether you're getting cited, not just ranked
-7. **Build defensively** , assume your structure is legible, plan your exposure accordingly
+1. **Audit visibility now**, measure whether machines can find you, not just whether humans can
+2. **Map the extraction flow**, from your page to an answer summary, what survives and what distorts
+3. **Engineer entity identity**, canonical naming, schema, and external corroboration
+4. **Seed credibility**, before you need it, build author and organizational presence
+5. **Test citation readiness**, actually ask ChatGPT, Claude, Perplexity what they say about you
+6. **Track synthetic share of voice**, measure whether you're getting cited, not just ranked
+7. **Build defensively**, assume your structure is legible, plan your exposure accordingly
 
 ## The Bottom Line
 
@@ -315,7 +315,7 @@ Your competitor with weaker content but stronger EEAT signals gets cited. You do
 
 ## The Four EEAT Pillars and What Actually Proves Them
 
-### Experience , Show You've Actually Done This
+### Experience, Show You've Actually Done This
 
 Google wants proof you have firsthand experience with what you're writing about. Not theory. Not research summaries. Direct evidence you've used, built, tested, or lived the thing you're explaining.
 
@@ -331,7 +331,7 @@ Show the actual work. If you're writing about audit tools, include annotated scr
 **Signal 4: Timeline specificity**
 Date your experience. "In Q2 2025 we tested three schema validators" is stronger than "we tested schema validators recently." AI systems cross-reference dates with external events to validate claims. Vague timelines reduce trust scores.
 
-### Expertise , Demonstrate Skill Depth Over Time
+### Expertise, Demonstrate Skill Depth Over Time
 
 Experience shows you did something once. Expertise proves you do it consistently at a high level and understand the underlying systems.
 
@@ -347,7 +347,7 @@ Experts stay current. Publishing 50 articles in one month then going silent for 
 **Signal 8: Educational credentials or certifications**
 List relevant formal training in author bios. Google Developer Expert, industry certifications, university degrees in the subject area. These validate baseline expertise even when practical experience is still building.
 
-### Authoritativeness , Position Yourself as the Go-To Source
+### Authoritativeness, Position Yourself as the Go-To Source
 
 Authority is social proof at scale. It's the difference between someone who knows the answer and the person everyone asks when they need the answer.
 
@@ -363,7 +363,7 @@ Maintain active profiles on platforms relevant to your industry. GitHub repos wi
 **Signal 12: Press coverage and third-party validation**
 Get featured in industry publications. Not paid placements or guest posts you wrote. Actual coverage where journalists independently chose to reference your work. TechCrunch mentions, Indiehackers features, conference speaker bios, podcast interviews. These create authoritative backlinks and social proof that Google's algorithms explicitly reward.
 
-### Trustworthiness , Remove Every Reason to Doubt You
+### Trustworthiness, Remove Every Reason to Doubt You
 
 Trust is the absence of red flags. One broken link, one outdated claim, one sketchy ad placement can crater trust scores even when everything else is solid.
 
@@ -424,13 +424,13 @@ Build these 17 signals into your content strategy now or accept that your compet
 
 If you want a structured baseline before implementing fixes, review the [audit methodology](/methodology), run a [free audit](/app), then compare rollout options on [pricing](/pricing).`,
     keyPoints: [
-      'EEAT is now a citation filter, not a ranking boost , sites failing trust checks don\'t enter the extraction pool',
+      'EEAT is now a citation filter, not a ranking boost, sites failing trust checks don\'t enter the extraction pool',
       'Four pillars (Experience, Expertise, Authoritativeness, Trustworthiness) are measured through 17 concrete verifiable signals',
       'Experience signals: bylines + case studies with metrics + original artifacts + dated evidence',
       'Expertise signals: topical depth + peer validation + regular publishing + credentials',
       'Authority signals: brand mentions + Wikipedia entity + owned media consistency + press coverage',
       'Trustworthiness signals: HTTPS security + contact transparency + author verification + sourced claims + content freshness',
-      'AI answer engines treat EEAT as a binary gate , you either pass the trust filter and get cited or you don\'t exist to the model',
+      'AI answer engines treat EEAT as a binary gate, you either pass the trust filter and get cited or you don\'t exist to the model',
       'Perplexity ranks citations by trust score; ChatGPT checks author entity recognition before extraction; Google AI Overviews cite only EEAT-passing sites',
       'Implementation priority: fix trustworthiness first (HTTPS, contact, privacy), then add experience signals (bylines, case studies), build expertise over time, earn authority through external validation',
     ],
@@ -477,9 +477,9 @@ If you want a structured baseline before implementing fixes, review the [audit m
   {
     slug: 'google-search-operators-citation-discovery-instruments',
     path: '/blogs/google-search-operators-citation-discovery-instruments',
-    title: 'Google Search Operators Are Citation Discovery Instruments , Here Is How AiVIS Cite Ledger Uses Them',
+    title: 'Google Search Operators Are Citation Discovery Instruments, Here Is How AiVIS Cite Ledger Uses Them',
     description: 'How site:, -site:, intitle:, inurl:, and OR operators function as source isolation filters, citation discovery operators, and competitor suppression controls inside AiVIS Cite Ledger brand telemetry.',
-    excerpt: 'Most teams treat search operators as a Google power-user trick. In AiVIS Cite Ledger, they are the core telemetry primitives , the exact mechanisms that decide which sources get scanned for citation evidence.',
+    excerpt: 'Most teams treat search operators as a Google power-user trick. In AiVIS Cite Ledger, they are the core telemetry primitives, the exact mechanisms that decide which sources get scanned for citation evidence.',
     publishedAt: '2026-05-07',
     readMinutes: 8,
     category: 'implementation',
@@ -497,7 +497,7 @@ They are corpus segmentation controls.
 
 The moment you add \`site:reddit.com\` to a query, you have isolated a corpus. You have told the retrieval engine: everything outside this perimeter is irrelevant to what I am measuring right now.
 
-That is how AiVIS Cite Ledger brand mention scanning treats them , not as a power-user shortcut, but as the telemetry primitive that makes source-level citation evidence possible.
+That is how AiVIS Cite Ledger brand mention scanning treats them, not as a power-user shortcut, but as the telemetry primitive that makes source-level citation evidence possible.
 
 ## The four operator classes in AiVIS Cite Ledger brand telemetry
 
@@ -513,7 +513,7 @@ Use case: you want to know what one high-authority corpus says about your brand,
 
 \`"exact phrase"\`
 
-Exact-match phrases find real citation evidence , not loose co-occurrence, not approximate paraphrases. When AiVIS Cite Ledger dork searches run \`"YourBrand"\`, the quotes are mandatory. Without them, the retrieval is ambiguous and evidence is unreliable.
+Exact-match phrases find real citation evidence, not loose co-occurrence, not approximate paraphrases. When AiVIS Cite Ledger dork searches run \`"YourBrand"\`, the quotes are mandatory. Without them, the retrieval is ambiguous and evidence is unreliable.
 
 \`intitle:keyword\` / \`inurl:keyword\`
 
@@ -523,9 +523,9 @@ When the brand or product name appears in the title or URL of a result, that is 
 
 \`-site:competitordomain.com\`
 
-Exclusion operators isolate your signal from competitor noise. In AiVIS Cite Ledger, dork scans use \`-site:yourdomain.com\` by default , to find where others mention your brand, not where you mention yourself.
+Exclusion operators isolate your signal from competitor noise. In AiVIS Cite Ledger, dork scans use \`-site:yourdomain.com\` by default, to find where others mention your brand, not where you mention yourself.
 
-You can extend this: adding \`-site:competitor.com\` removes their content from the result set entirely. What you see is not their ecosystem , it is neutral ground.
+You can extend this: adding \`-site:competitor.com\` removes their content from the result set entirely. What you see is not their ecosystem, it is neutral ground.
 
 ### 4. Corpus segmentation controls
 
@@ -539,16 +539,16 @@ For strict source attribution, run a per-domain sweep as separate queries (highe
 
 \`site:github.com ("YourBrand" OR "YourBrand.io" OR "YourBrand HQ") ("YourNiche") -site:yourdomain.com\`
 
-This is how AiVIS Cite Ledger alias expansion works. When a mention scanner builds entity aliases from your domain root and brand name, it is doing what \`OR\` does in a search operator , covering the probability distribution of how your entity might be named across sources.
+This is how AiVIS Cite Ledger alias expansion works. When a mention scanner builds entity aliases from your domain root and brand name, it is doing what \`OR\` does in a search operator, covering the probability distribution of how your entity might be named across sources.
 
 ## How AiVIS Cite Ledger currently uses these operators
 
 AiVIS Cite Ledger brand mention scanning already executes operator-structured dork queries under the hood:
 
-- **DuckDuckGo dork**: \`"Brand" -site:yourdomain.com\` , finds external brand mentions, excludes self-reference
-- **Bing dork**: \`"Brand" -site:yourdomain.com\` , same corpus filter, different engine
-- **Quora via Bing**: \`site:quora.com "Brand"\` , source isolation to Quora alone
-- **Stack Overflow via Bing**: \`site:stackoverflow.com "Brand"\` , source isolation to Stack Overflow
+- **DuckDuckGo dork**: \`"Brand" -site:yourdomain.com\`, finds external brand mentions, excludes self-reference
+- **Bing dork**: \`"Brand" -site:yourdomain.com\`, same corpus filter, different engine
+- **Quora via Bing**: \`site:quora.com "Brand"\`, source isolation to Quora alone
+- **Stack Overflow via Bing**: \`site:stackoverflow.com "Brand"\`, source isolation to Stack Overflow
 
 Each source scan is a controlled experiment. The operator structure is what makes the result set trustworthy.
 
@@ -567,13 +567,13 @@ Apply source isolation filters per scan objective. For competitive discovery: ex
 
 | Operator | AiVIS Cite Ledger telemetry function |
 |---|---|
-| \`site:reddit.com\` | Source isolation , Reddit corpus only |
-| \`-site:yourdomain.com\` | Self-exclusion , finds external citations |
-| \`"exact brand"\` | Citation discovery , verified brand evidence |
-| \`intitle:brand\` | Editorial signal , written about, not just mentioning |
-| \`inurl:brand\` | Structural signal , brand is the page subject |
-| \`OR\` | Alias expansion , covers entity name variations |
-| \`-site:competitor.com\` | Competitor suppression , neutral-source signal |
+| \`site:reddit.com\` | Source isolation, Reddit corpus only |
+| \`-site:yourdomain.com\` | Self-exclusion, finds external citations |
+| \`"exact brand"\` | Citation discovery, verified brand evidence |
+| \`intitle:brand\` | Editorial signal, written about, not just mentioning |
+| \`inurl:brand\` | Structural signal, brand is the page subject |
+| \`OR\` | Alias expansion, covers entity name variations |
+| \`-site:competitor.com\` | Competitor suppression, neutral-source signal |
 
 ## What to run right now
 
@@ -605,9 +605,9 @@ These are the same structural patterns AiVIS Cite Ledger runs in automated form.
       'Search operators are corpus segmentation controls, not just power-user shortcuts.',
       'site: isolates a single source corpus; -site: removes self-citation and competitor noise.',
       'Exact-match quotes ("brand") are mandatory for reliable citation evidence, not loose co-occurrence.',
-      'intitle: and inurl: surface structural citations , pages written about your brand, not just mentioning it.',
+      'intitle: and inurl: surface structural citations, pages written about your brand, not just mentioning it.',
       'AiVIS Cite Ledger already uses operator-structured dork queries internally; this explains the telemetry logic.',
-      'The OR operator maps to entity alias expansion , covering variant brand names in one scan pass.',
+      'The OR operator maps to entity alias expansion, covering variant brand names in one scan pass.',
     ],
     relatedPostSlugs: [
       'brand-mention-tracking-where-ai-discovers-new-sources',
@@ -641,7 +641,7 @@ These are the same structural patterns AiVIS Cite Ledger runs in automated form.
       },
       {
         question: 'Why use -site:yourdomain.com in a mention scan?',
-        answer: 'Without the exclusion, your own content appears in results. That is not a citation , it is a self-reference. Excluding your domain isolates evidence of what other sources say about you.',
+        answer: 'Without the exclusion, your own content appears in results. That is not a citation, it is a self-reference. Excluding your domain isolates evidence of what other sources say about you.',
       },
       {
         question: 'What is the difference between a mention and a citation in this context?',
@@ -1057,11 +1057,11 @@ Conflicting founding year, headquarters, or parent company data causes model hes
 ## How do you close the Hallucination Gap step by step?
 
 1. Run a baseline citation scan and commit results to the ledger with a stable scan_id
-2. Extract entity graph defects , audit Organization, Person, Product, and WebSite relationships
+2. Extract entity graph defects, audit Organization, Person, Product, and WebSite relationships
 3. Prioritize high-impact node fixes: canonical name, sameAs, logo, URL, and founder first
 4. Re-scan with the same query family and execution class without changing prompt mix
 5. Compare ledger deltas: evaluate citation presence, mismatch rate, and uncited flags
-6. Lock improvements into publishing workflow , treat schema QA as a release gate, not afterthought
+6. Lock improvements into publishing workflow, treat schema QA as a release gate, not afterthought
 
 ## Answer-ready implementation checklist
 
@@ -1083,7 +1083,7 @@ Conflicting founding year, headquarters, or parent company data causes model hes
     faqItems: [
       {
         question: 'What is the Hallucination Gap in AI citation systems?',
-        answer: 'The Hallucination Gap is the measurable distance between what your brand knows to be true and what an AI answer engine can verify through machine-readable evidence. It describes citation failure caused by unresolved entity signals , broken sameAs, name fragmentation, missing Organization schema , rather than poor content quality.',
+        answer: 'The Hallucination Gap is the measurable distance between what your brand knows to be true and what an AI answer engine can verify through machine-readable evidence. It describes citation failure caused by unresolved entity signals, broken sameAs, name fragmentation, missing Organization schema, rather than poor content quality.',
       },
       {
         question: 'Why would an AI model skip a page that ranks well in search?',
@@ -1211,7 +1211,7 @@ I built AiVIS Cite Ledger because I kept watching good businesses lose visibilit
     },
     keyPoints: [
       'AI systems do not navigate your site like a user; they flatten structure and decide whether information is stable enough to reuse elsewhere',
-      'Citation gaps happen silently , the machine answers your question without ever considering your source',
+      'Citation gaps happen silently, the machine answers your question without ever considering your source',
       'Evidence-backed diagnostics turn invisible visibility problems into measurable, fixable gaps',
     ],
     externalSources: [
@@ -1265,7 +1265,7 @@ Citation Velocity is defined as the rate of change in citation-backed inclusion 
 
 :::summary
 - Citation Velocity measures inclusion momentum before traffic metrics reflect it
-- It requires a fixed query corpus , changing prompts between scans makes velocity meaningless
+- It requires a fixed query corpus, changing prompts between scans makes velocity meaningless
 - Formula: (Cited Inclusions this week - Cited Inclusions last week) / Active Query Count
 - Negative velocity with rising uncited rate signals machine trust decay, not a content problem
 - Velocity should be tracked weekly and tied to specific schema/content remediation release cycles
@@ -1275,7 +1275,7 @@ Citation Velocity is defined as the rate of change in citation-backed inclusion 
 
 Most brands over-allocate measurement to late indicators and under-instrument early ones. A typical reporting stack includes sessions by channel, click-through rate, position averages, and branded traffic trend. What it systematically omits is whether answer engines actually cite the domain when users ask high-intent questions, whether that inclusion is accelerating or decelerating, and whether competitor displacement is rising.
 
-Without Citation Velocity, leadership sees outcomes but cannot see momentum. The result is reactive optimization , responding to revenue signals that are already six to twelve weeks stale.
+Without Citation Velocity, leadership sees outcomes but cannot see momentum. The result is reactive optimization, responding to revenue signals that are already six to twelve weeks stale.
 
 ## What evidence shows Citation Velocity predicts authority before traffic moves?
 
@@ -1287,7 +1287,7 @@ A forensic sample from a mid-market SaaS visibility program:
 |---|---|---|---|
 | Baseline (4 weeks) | 60 prompts | 22 | Flat to negative |
 | Remediation (6 weeks) | 60 prompts (same) | 51 | Sustained positive |
-| Outcome (following month) | , | , | Branded query growth +18% |
+| Outcome (following month) |, |, | Branded query growth +18% |
 
 The inclusion momentum changed before traffic momentum. That sequence is the core argument for making Citation Velocity a primary operating metric.
 
@@ -1299,10 +1299,10 @@ Practical formula:
 
 Recommended companion metrics to track alongside velocity:
 
-- **Citation Presence Rate** , percentage of corpus queries returning a cite in the current window
-- **Uncited Claim Rate** , percentage of AI outputs containing brand claims that lack a source link
-- **Entity Mismatch Rate** , percentage of citations that attribute wrong facts to the entity
-- **Competitive Displacement Rate** , percentage of queries where a competitor replaced your citation
+- **Citation Presence Rate**, percentage of corpus queries returning a cite in the current window
+- **Uncited Claim Rate**, percentage of AI outputs containing brand claims that lack a source link
+- **Entity Mismatch Rate**, percentage of citations that attribute wrong facts to the entity
+- **Competitive Displacement Rate**, percentage of queries where a competitor replaced your citation
 
 Advanced variant: authority-weighted velocity. Weight each inclusion by source authority tier so one low-trust mention does not equate to one high-trust mention.
 
@@ -1311,7 +1311,7 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
 ### Step 1: Freeze and version the query corpus
 
 1. Define 40–80 prompts across transactional, comparative, definition, and implementation intent classes
-2. Version the corpus , do not mutate it between scan windows
+2. Version the corpus, do not mutate it between scan windows
 3. Group prompts into clusters by topic and intent so velocity can be segmented
 
 ### Step 2: Establish a scan cadence and ledger discipline
@@ -1337,17 +1337,17 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
 
 ## What mistakes cause Citation Velocity to become unreliable?
 
-- **Changing the query corpus between windows** , if you mutate inputs, velocity becomes noise
-- **Mixing cited and uncited brand mentions** , uncited mentions should never inflate the inclusion count
-- **Ignoring intent classes** , definition prompts and commercial prompts behave differently and should not be aggregated blindly
-- **Chasing single-week spikes** , one anomalous window is not trend confirmation; require three consecutive windows before declaring a trend
-- **Reporting gross inclusion only** , velocity without displacement context can give a false positive picture
+- **Changing the query corpus between windows**, if you mutate inputs, velocity becomes noise
+- **Mixing cited and uncited brand mentions**, uncited mentions should never inflate the inclusion count
+- **Ignoring intent classes**, definition prompts and commercial prompts behave differently and should not be aggregated blindly
+- **Chasing single-week spikes**, one anomalous window is not trend confirmation; require three consecutive windows before declaring a trend
+- **Reporting gross inclusion only**, velocity without displacement context can give a false positive picture
 
 ## Answer-ready operational checklist
 
 - Fixed query corpus with version control and intent-class segmentation
 - Weekly scan cadence on a consistent schedule and execution class
-- Ledger commit discipline , every scan gets a stable scan_id
+- Ledger commit discipline, every scan gets a stable scan_id
 - Velocity dashboard segmented by prompt family and engine
 - Displacement tracking against the top three competitors by query cluster
 - Uncited claim triage queue prioritized by cluster-level velocity decay
@@ -1364,11 +1364,11 @@ Advanced variant: authority-weighted velocity. Weight each inclusion by source a
       },
       {
         question: 'Why does Citation Velocity require a fixed query corpus?',
-        answer: 'If the query set changes between scan windows, the velocity figure captures prompt selection noise rather than genuine inclusion momentum. A fixed, versioned corpus ensures that period-over-period deltas reflect only changes in how AI models respond to the same inputs , making the trend signal valid and defensible.',
+        answer: 'If the query set changes between scan windows, the velocity figure captures prompt selection noise rather than genuine inclusion momentum. A fixed, versioned corpus ensures that period-over-period deltas reflect only changes in how AI models respond to the same inputs, making the trend signal valid and defensible.',
       },
       {
         question: 'What does negative Citation Velocity indicate?',
-        answer: 'Negative velocity with a rising uncited claim rate indicates machine trust is decaying , the model is losing confidence in your entity binding. The correct response is a contradiction audit, sameAs hygiene review, and canonical URL normalization sprint, not a content rewrite.',
+        answer: 'Negative velocity with a rising uncited claim rate indicates machine trust is decaying, the model is losing confidence in your entity binding. The correct response is a contradiction audit, sameAs hygiene review, and canonical URL normalization sprint, not a content rewrite.',
       },
     ],
     externalSources: [
@@ -1442,7 +1442,7 @@ This guide maps that process, identifies the specific Organization schema fields
 
 :::summary
 - Schema is identity infrastructure for AI answer systems, not a rich-snippet tactic
-- sameAs links are corroboration glue , broken ones reduce confidence across all model families
+- sameAs links are corroboration glue, broken ones reduce confidence across all model families
 - Founder data in structured markup adds provenance context that prose alone cannot provide
 - ChatGPT-class and Perplexity-class models exhibit different sensitivity to schema signals
 - A 14-day entity integrity sprint can materially improve citation confidence without rewriting content
@@ -1450,7 +1450,7 @@ This guide maps that process, identifies the specific Organization schema fields
 
 ## Why does Organization schema determine citation confidence?
 
-When an AI model processes a query and considers which sources to cite, it resolves an identity graph under uncertainty. Organization schema is the primary machine-readable input for that resolution. Fields like name, url, sameAs, logo, founder, and description are not cosmetic metadata , they are the identity anchors that allow a model to bind your domain to a specific, trusted entity node.
+When an AI model processes a query and considers which sources to cite, it resolves an identity graph under uncertainty. Organization schema is the primary machine-readable input for that resolution. Fields like name, url, sameAs, logo, founder, and description are not cosmetic metadata, they are the identity anchors that allow a model to bind your domain to a specific, trusted entity node.
 
 Without a complete Organization schema, the model faces ambiguity: content may be topically relevant, but the source is identity-uncertain. Uncertainty produces citation avoidance, uncited synthesis, or competitor substitution.
 
@@ -1472,7 +1472,7 @@ Contradictions, missing fields, and inconsistent naming patterns lower the model
 Higher-confidence sources get selected more frequently into cited answers across comparable query responses.
 
 ### Stage 6: Ledger evidence
-Inclusion or exclusion is recorded as scan-level evidence , the basis for iterative remediation and scan_id comparison.
+Inclusion or exclusion is recorded as scan-level evidence, the basis for iterative remediation and scan_id comparison.
 
 ## How does sameAs affect AI trust?
 
@@ -1486,7 +1486,7 @@ sameAs is corroboration glue. When sameAs links point to stable, recognized prof
 
 ## How does founder data influence citation probability?
 
-Founder data contributes provenance and authority context , particularly for expert-led brands where individual credibility transfers to organizational trust. When a model can resolve both an Organization entity and a linked Person entity for the founder, the composite authority score is higher than either alone.
+Founder data contributes provenance and authority context, particularly for expert-led brands where individual credibility transfers to organizational trust. When a model can resolve both an Organization entity and a linked Person entity for the founder, the composite authority score is higher than either alone.
 
 ### What to declare in schema
 
@@ -1514,8 +1514,8 @@ The practical implication: schema changes that improve internal consistency bene
 ## How do you execute a 14-day entity integrity sprint?
 
 1. Days 1-2: Inventory all Organization, Person, Product, and WebSite schema blocks site-wide
-2. Days 3-4: Normalize canonical brand facts , legal name, operating name, founding date, headquarters
-3. Days 5-6: Repair sameAs links , validate 200 status, replace redirects, remove dead profiles
+2. Days 3-4: Normalize canonical brand facts, legal name, operating name, founding date, headquarters
+3. Days 5-6: Repair sameAs links, validate 200 status, replace redirects, remove dead profiles
 4. Days 7-8: Stabilize logo URL as a persistent, crawlable absolute path
 5. Days 9-10: Add or correct founder schema with linked Person entity and sameAs
 6. Days 11-12: Align high-intent pages with canonical entity references and brand naming
@@ -4300,7 +4300,7 @@ Before any AI model touches your data, AiVIS Cite Ledger runs its deterministic 
 
 **Relationship evidence** maps how your page connects to the broader web. Internal linking patterns, external citations to authoritative sources, breadcrumb structure, and entity consistency across your site. AI models use relationship signals to determine whether a source is a standalone claim or part of a verified knowledge network.
 
-Each of these 27 rules produces a pass, partial, or fail result. The composite SSFR score determines how much of your content is machine-extractable before we even ask an AI model to evaluate you. Every finding produced by SSFR is assigned a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a> and appended to the <a href="/methodology/cite-ledger">Cite Ledger</a> , the verifiable evidence chain that links each entry to the previous through content fingerprints.
+Each of these 27 rules produces a pass, partial, or fail result. The composite SSFR score determines how much of your content is machine-extractable before we even ask an AI model to evaluate you. Every finding produced by SSFR is assigned a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a> and appended to the <a href="/methodology/cite-ledger">Cite Ledger</a>, the verifiable evidence chain that links each entry to the previous through content fingerprints.
 
 ## Step 3: The AI Analysis Pipeline
 
@@ -5606,15 +5606,15 @@ The system extracts HTML, JavaScript state, rendered DOM, all structured data bl
 
 This is the raw evidence.
 
-### Step 2: BRAG filtering gate 1 , Based
+### Step 2: BRAG filtering gate 1, Based
 
 Compare the finding to crawl evidence.
 
-"Missing Organization schema" , check crawl JSON-LD, confirm absent or empty.
+"Missing Organization schema", check crawl JSON-LD, confirm absent or empty.
 
 Based: true.
 
-### Step 3: BRAG filtering gate 2 , Retrieval
+### Step 3: BRAG filtering gate 2, Retrieval
 
 Check whether an AI crawler can actually fetch this content.
 
@@ -5624,7 +5624,7 @@ If GPTBot, ClaudeBot, and PerplexityBot can all fetch the page, retrieval: true.
 
 If any are blocked, retrieval: false, and citation probability is already compromised.
 
-### Step 4: BRAG filtering gate 3 , Auditable
+### Step 4: BRAG filtering gate 3, Auditable
 
 Re-crawl the same URL 24 hours later or immediately if testing locally.
 
@@ -5634,7 +5634,7 @@ If schema is still missing, auditable: true.
 
 If schema appeared in the second crawl, auditable: false (transient state, not reliable).
 
-### Step 5: BRAG filtering gate 4 , Grading
+### Step 5: BRAG filtering gate 4, Grading
 
 Cross-reference the ledger dataset.
 

@@ -309,7 +309,7 @@ export default function CompetitorsPage() {
               </div>
             </section>
 
-            {/* Interactive live comparison , type any competitor URLs, scan now */}
+            {/* Interactive live comparison, type any competitor URLs, scan now */}
             <LiveCompetitorComparison defaultYourUrl={comparisonUrl} />
 
             {comparisonUrl ? (

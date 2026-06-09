@@ -4159,7 +4159,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "URL of the organisation issuing the certification standard or other requirement being met. e.g. https://www.msc.org , https://www.fsc.org"
+                "@value": "URL of the organisation issuing the certification standard or other requirement being met. e.g. https://www.msc.org, https://www.fsc.org"
             },
             "rdfs:domain": {
                 "@id": "gs1:CertificationDetails"
@@ -30145,7 +30145,7 @@
             "gs1:originalCodeValue": "SQU",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Refers to the presence of Squid (Calamari) and its derivates in the product. - Family/Genus/Species: (various) - Also known as: Angola Flying Squid, Argentine Shortfin Squid, Armhook Squid , Arrow Squid, Atlantic Brief Squid, Beka Squid, Bigeye Squid, Bigfin Reef Squid, Bigfin Squid , Bobtail Squid , Bottletail Squid , Bush-club Squid, Calamari, California Market Squid, Cape Horn Squid, Caribbean Reef Squid, Cock-eyed Squid , Cuttlefish , Dwarf Bobtail Squid, European Flying Squid, European Squid, Fire Squid , Firefly Squid , Flying Squid, Giant Squid , Glacial Squid , Glass Squid, Grimaldi scaled Squid , Hooked Squid , Indian Squid, Japanese Flying Squid, Joubin's Squid , Jumbo Squid, Longfin Inshore Squid, Magistrate Armhook Squid, Midsize Squid, Mitre Squid, Neritic Squid, Northern Shortfin Squid, Octopus Squid , Panama Brief Squid, Patagonian Inshore Squid, Purpleback Flying Squid, Pygmy Squid , Pyjama Squid , Ram's horn Squid , Sharpear enope Squid , Southern Reef Squid, Southern Shortfin Squid, Stout Bobtail Squid, Wellington Flying Squid, Whip-lash Squid - Disclaimer: Refers to the presence of the allergen in the product, as listed in the regulations specified by an agency and specification or any local market regulations."
+                "@value": "Refers to the presence of Squid (Calamari) and its derivates in the product. - Family/Genus/Species: (various) - Also known as: Angola Flying Squid, Argentine Shortfin Squid, Armhook Squid, Arrow Squid, Atlantic Brief Squid, Beka Squid, Bigeye Squid, Bigfin Reef Squid, Bigfin Squid, Bobtail Squid, Bottletail Squid, Bush-club Squid, Calamari, California Market Squid, Cape Horn Squid, Caribbean Reef Squid, Cock-eyed Squid, Cuttlefish, Dwarf Bobtail Squid, European Flying Squid, European Squid, Fire Squid, Firefly Squid, Flying Squid, Giant Squid, Glacial Squid, Glass Squid, Grimaldi scaled Squid, Hooked Squid, Indian Squid, Japanese Flying Squid, Joubin's Squid, Jumbo Squid, Longfin Inshore Squid, Magistrate Armhook Squid, Midsize Squid, Mitre Squid, Neritic Squid, Northern Shortfin Squid, Octopus Squid, Panama Brief Squid, Patagonian Inshore Squid, Purpleback Flying Squid, Pygmy Squid, Pyjama Squid, Ram's horn Squid, Sharpear enope Squid, Southern Reef Squid, Southern Shortfin Squid, Stout Bobtail Squid, Wellington Flying Squid, Whip-lash Squid - Disclaimer: Refers to the presence of the allergen in the product, as listed in the regulations specified by an agency and specification or any local market regulations."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -31107,7 +31107,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The height above the surface of a defined geoid, typically the World Geodetic System (WGS 84) geoid for measurements from location sensors using satellite technology (e.g. GPS, Glonass, Galileo) , which approximates to the surface of the earth at sea level.  Positive values indicate height above the geoid surface. Negative values indicate depth below the geoid surface.  SI Units: metres"
+                "@value": "The height above the surface of a defined geoid, typically the World Geodetic System (WGS 84) geoid for measurements from location sensors using satellite technology (e.g. GPS, Glonass, Galileo), which approximates to the surface of the earth at sea level.  Positive values indicate height above the geoid surface. Negative values indicate depth below the geoid surface.  SI Units: metres"
             },
             "skos:prefLabel": "Altitude",
             "owl:sameAs": [
@@ -45577,7 +45577,7 @@
             "@type": "gs1:OrganizationRoleType",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A business function or segment responsible for promoting an organization's brand, products and/or services, through the planning, creating and monitoring of marketing activities such as for brand management, promotional material and campaigns , and website content and search optimisations."
+                "@value": "A business function or segment responsible for promoting an organization's brand, products and/or services, through the planning, creating and monitoring of marketing activities such as for brand management, promotional material and campaigns, and website content and search optimisations."
             },
             "rdfs:label": {
                 "@language": "en",

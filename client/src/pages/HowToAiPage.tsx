@@ -1,5 +1,5 @@
 /**
- * HowToAiPage , HowTo schema template for /how-* guide pages.
+ * HowToAiPage, HowTo schema template for /how-* guide pages.
  *
  * Routes: /how-ai-answer-engines-cite-sources, /how-improve-ai-visibility, etc.
  * Schema: HowTo + FAQPage + BreadcrumbList
@@ -92,7 +92,7 @@ export default function HowToAiPage({ slug }: Props) {
     <PublicPageFrame
       icon={ListOrdered}
       title={guide.topic}
-      subtitle="Step-by-step AiVIS Cite Ledger guide , evidence-backed"
+      subtitle="Step-by-step AiVIS Cite Ledger guide, evidence-backed"
       backTo="/audit-methodology"
     >
       {/* Direct answer */}
@@ -106,7 +106,7 @@ export default function HowToAiPage({ slug }: Props) {
         <Link to="/audit-methodology" className="text-orange-400 hover:underline font-medium">
           AiVIS Cite Ledger AI visibility audit methodology
         </Link>{' '}
-        , the citation readiness framework behind every recommendation.
+       , the citation readiness framework behind every recommendation.
       </p>
 
       <section className="mb-10">

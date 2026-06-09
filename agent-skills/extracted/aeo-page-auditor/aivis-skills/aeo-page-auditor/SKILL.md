@@ -2,7 +2,7 @@
 name: aeo-page-auditor
 description: >
   Audits any webpage or content against the AiVIS Cite Ledger seven-dimension AI visibility
-  scoring framework , Schema & Structured Data (20%), Content Depth (18%),
+  scoring framework, Schema & Structured Data (20%), Content Depth (18%),
   Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%),
   Heading Structure (10%), Security & Trust (10%).
   Returns a 0–100 composite score, per-dimension grades (A–F), BRAG-style
@@ -99,20 +99,20 @@ of other dimension scores.
 
 | Score  | Grade         | Citation readiness                         |
 | ------ | ------------- | ------------------------------------------ |
-| 85–100 | A , Elite     | Consistently cited across answer engines   |
-| 70–84  | B , Ready     | Citation-ready, minor gaps only            |
-| 50–69  | C , Partial   | Cited on low-competition queries only      |
-| 30–49  | D , Blocked   | Structural extraction barriers present     |
-| 0–29   | F , Invisible | Critical failures, not practically citable |
+| 85–100 | A, Elite     | Consistently cited across answer engines   |
+| 70–84  | B, Ready     | Citation-ready, minor gaps only            |
+| 50–69  | C, Partial   | Cited on low-competition queries only      |
+| 30–49  | D, Blocked   | Structural extraction barriers present     |
+| 0–29   | F, Invisible | Critical failures, not practically citable |
 
 ## Output format
 
 Always output in this exact structure:
 
 ```
-## AiVIS Cite Ledger Audit , [Page title or URL]
+## AiVIS Cite Ledger Audit, [Page title or URL]
 
-**Composite score: [X]/100 , [Grade] ([Tier name])**
+**Composite score: [X]/100, [Grade] ([Tier name])**
 
 ### Dimension scores
 | Dimension | Weight | Raw score | Weighted |
@@ -145,10 +145,10 @@ do with this page in its current state.
 
 Every finding must pass four gates before inclusion:
 
-1. **Build** from observed fields , finding must trace to a specific crawl-observable element
-2. **Reference** explicit evidence , include the actual text/field, not a general statement
-3. **Audit** recommendation linkage , fix maps directly to the finding it addresses
-4. **Ground** in stored output , finding is verifiable by the user independently
+1. **Build** from observed fields, finding must trace to a specific crawl-observable element
+2. **Reference** explicit evidence, include the actual text/field, not a general statement
+3. **Audit** recommendation linkage, fix maps directly to the finding it addresses
+4. **Ground** in stored output, finding is verifiable by the user independently
 
 Never include advisory findings (pattern-based guesses) without marking them `[advisory]`.
 High-confidence findings (directly observable) are unmarked and listed first.
@@ -167,6 +167,6 @@ ignoring Schema & Structured Data (20%) and Content Depth (18%).
 
 ## Reference files
 
-- `references/schema-patterns.md` , Common JSON-LD patterns for each schema type
-- `references/dimension-examples.md` , Before/after examples per dimension
+- `references/schema-patterns.md`, Common JSON-LD patterns for each schema type
+- `references/dimension-examples.md`, Before/after examples per dimension
 

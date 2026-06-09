@@ -51,35 +51,35 @@ const dimensions = CITE_LEDGER_DIMENSIONS.map(
 
 const scoreBands = [
   {
-    badge: 'A , Elite',
+    badge: 'A, Elite',
     range: '85 – 100',
     tone: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/20',
     description:
       'Consistently cited across answer engines. Strong entity clarity, complete schema, and extractable answer blocks. Competes on high-intent and contested queries.',
   },
   {
-    badge: 'B , Ready',
+    badge: 'B, Ready',
     range: '70 – 84',
     tone: 'bg-green-500/15 text-green-300 border-green-400/20',
     description:
       'Citation-ready for most queries. Minor gaps in schema relationships or content depth. Competes well on mid-tier and informational queries.',
   },
   {
-    badge: 'C , Partial',
+    badge: 'C, Partial',
     range: '50 – 69',
     tone: 'bg-amber-500/15 text-amber-300 border-amber-400/20',
     description:
       'Parseable but deprioritized. Cited only on low-competition queries or when all competing pages are weaker. Structural fixes are needed before content improvements matter.',
   },
   {
-    badge: 'D , Blocked',
+    badge: 'D, Blocked',
     range: '30 – 49',
     tone: 'bg-orange-500/15 text-orange-300 border-orange-400/20',
     description:
       'Structural barriers present. Answer engines can technically reach the page but extraction confidence is low. Citation is unreliable even when the page is the best source available.',
   },
   {
-    badge: 'F , Invisible',
+    badge: 'F, Invisible',
     range: '0 – 29',
     tone: 'bg-red-500/15 text-red-300 border-red-400/20',
     description:
@@ -93,7 +93,7 @@ const bragSteps = [
   {
     letter: 'B',
     title: 'Build from observed fields',
-    text: 'Every finding starts from a crawl-observable field , HTML element, JSON-LD block, meta tag, or server response header. If a signal cannot be traced to an observed artifact on the page, it is excluded from the audit report. This eliminates speculative recommendations.',
+    text: 'Every finding starts from a crawl-observable field, HTML element, JSON-LD block, meta tag, or server response header. If a signal cannot be traced to an observed artifact on the page, it is excluded from the audit report. This eliminates speculative recommendations.',
   },
   {
     letter: 'R',
@@ -108,7 +108,7 @@ const bragSteps = [
   {
     letter: 'G',
     title: 'Ground claims in stored outputs',
-    text: 'Final scores and extraction snapshots are stored as immutable baselines. When a page is re-audited, score movement is computed against the prior stored output , not against a re-calculated reconstruction. This keeps historical comparisons stable and reproducible across audit sessions.',
+    text: 'Final scores and extraction snapshots are stored as immutable baselines. When a page is re-audited, score movement is computed against the prior stored output, not against a re-calculated reconstruction. This keeps historical comparisons stable and reproducible across audit sessions.',
   },
 ] as const;
 
@@ -125,7 +125,7 @@ const pipelineSteps = [
   },
   {
     title: 'Evidence mapping',
-    text: 'Low-scoring items are mapped to concrete page evidence , the specific HTML element, the missing JSON-LD property, or the malformed meta tag. AiVIS Cite Ledger does not generate recommendations from generic best-practice databases. Every finding is grounded in what was actually observed on the page.',
+    text: 'Low-scoring items are mapped to concrete page evidence, the specific HTML element, the missing JSON-LD property, or the malformed meta tag. AiVIS Cite Ledger does not generate recommendations from generic best-practice databases. Every finding is grounded in what was actually observed on the page.',
   },
   {
     title: 'AI model analysis',
@@ -137,7 +137,7 @@ const pipelineSteps = [
   },
   {
     title: 'Score storage and baseline commit',
-    text: 'The complete audit report , score, dimension breakdown, evidence IDs, recommendations, and extraction snapshot , is persisted to the analysis cache. Future re-audits compare against this stored baseline, enabling precise delta tracking: which findings were fixed, which regressed, and which are new.',
+    text: 'The complete audit report, score, dimension breakdown, evidence IDs, recommendations, and extraction snapshot, is persisted to the analysis cache. Future re-audits compare against this stored baseline, enabling precise delta tracking: which findings were fixed, which regressed, and which are new.',
   },
 ] as const;
 
@@ -148,21 +148,21 @@ const citeLedgerPhases = [
     phase: 'Extraction',
     input: 'Raw DOM / HTML',
     transformation:
-      'Denoising , ML identifies non-content elements (ads, sidebars, boilerplate) based on patterns learned from previous audit removals. Elements that were consistently excluded in historical audits are deprioritized automatically.',
+      'Denoising, ML identifies non-content elements (ads, sidebars, boilerplate) based on patterns learned from previous audit removals. Elements that were consistently excluded in historical audits are deprioritized automatically.',
     output: 'Cleaned Data Packet',
   },
   {
     phase: 'Alignment',
     input: 'Cleaned Packet',
     transformation:
-      'Semantic Mapping , ML aligns extracted text to known entity schemas found in historically successful citations. Extracted fragments are matched against structural patterns that produced citable evidence in prior audits.',
+      'Semantic Mapping, ML aligns extracted text to known entity schemas found in historically successful citations. Extracted fragments are matched against structural patterns that produced citable evidence in prior audits.',
     output: 'Structured JSON-LD',
   },
   {
     phase: 'Validation',
     input: 'Structured Data',
     transformation:
-      'Hallucination Scoring , Cross-references the citation coordinates with the stable DOM anchor. Every structured claim is validated against the immutable extraction snapshot to confirm it was actually observed on the page.',
+      'Hallucination Scoring, Cross-references the citation coordinates with the stable DOM anchor. Every structured claim is validated against the immutable extraction snapshot to confirm it was actually observed on the page.',
     output: 'Citable Evidence',
   },
 ] as const;
@@ -178,7 +178,7 @@ const citeLedgerPrinciples = [
   },
   {
     title: 'Fix-cycle training',
-    text: 'Every manual correction to a citation produces a delta between the scraped value and the fixed value. That delta is fed back into the ML model to refine future extraction , turning each audit-fix cycle into a training signal.',
+    text: 'Every manual correction to a citation produces a delta between the scraped value and the fixed value. That delta is fed back into the ML model to refine future extraction, turning each audit-fix cycle into a training signal.',
   },
   {
     title: 'Deterministic mapping',
@@ -191,7 +191,7 @@ const citeLedgerPrinciples = [
 const methodologyFaq = [
   {
     question: 'What does the AiVIS Cite Ledger score actually measure?',
-    answer: `The AiVIS Cite Ledger score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade , it is specific to AI extraction fidelity.`,
+    answer: `The AiVIS Cite Ledger score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade, it is specific to AI extraction fidelity.`,
   },
   {
     question: `What is the ${BRAG_TRAIL_LABEL}?`,
@@ -200,17 +200,17 @@ const methodologyFaq = [
   {
     question: 'What score is usually required to be citation-ready?',
     answer:
-      'Pages scoring above 70 are generally in strong shape for AI citation. Most competitive situations reward pages in the mid-to-high 70s or above. However, citation eligibility also depends on the competitive landscape , a page scoring 75 may be outperformed by a competitor scoring 85 on the same topic.',
+      'Pages scoring above 70 are generally in strong shape for AI citation. Most competitive situations reward pages in the mid-to-high 70s or above. However, citation eligibility also depends on the competitive landscape, a page scoring 75 may be outperformed by a competitor scoring 85 on the same topic.',
   },
   {
     question: 'Why are some findings marked advisory instead of deterministic?',
     answer:
-      'Deterministic findings are crawl-verifiable , the evidence exists directly in page source. Advisory findings are surfaced by AI model analysis and represent likely issues that cannot be confirmed from the crawl alone. Both are useful, but advisory findings carry lower confidence and should be evaluated case by case.',
+      'Deterministic findings are crawl-verifiable, the evidence exists directly in page source. Advisory findings are surfaced by AI model analysis and represent likely issues that cannot be confirmed from the crawl alone. Both are useful, but advisory findings carry lower confidence and should be evaluated case by case.',
   },
   {
     question: 'How does AiVIS Cite Ledger differ from traditional SEO audit tools?',
     answer:
-      'Traditional SEO tools measure rank position, backlink profiles, and keyword density. AiVIS Cite Ledger measures whether AI answer engines can structurally extract, trust, and accurately cite a page. The audit surfaces extraction failures , missing schema, blocked crawlers, entity ambiguity, shallow content , not ranking signals.',
+      'Traditional SEO tools measure rank position, backlink profiles, and keyword density. AiVIS Cite Ledger measures whether AI answer engines can structurally extract, trust, and accurately cite a page. The audit surfaces extraction failures, missing schema, blocked crawlers, entity ambiguity, shallow content, not ranking signals.',
   },
   {
     question: 'What is the triple-check pipeline?',
@@ -220,12 +220,12 @@ const methodologyFaq = [
   {
     question: 'Can the score change without any page modifications?',
     answer:
-      'AI model behavior and extraction patterns evolve. A page that was once well-extracted may score differently as model architecture changes. AiVIS Cite Ledger stores baseline snapshots to track this drift , if a score changes without page modifications, the delta report shows which model-side factors shifted.',
+      'AI model behavior and extraction patterns evolve. A page that was once well-extracted may score differently as model architecture changes. AiVIS Cite Ledger stores baseline snapshots to track this drift, if a score changes without page modifications, the delta report shows which model-side factors shifted.',
   },
   {
     question: 'Does AiVIS Cite Ledger guarantee citation by ChatGPT, Perplexity, or other models?',
     answer:
-      "No. AiVIS Cite Ledger measures structural readiness for citation , whether a page provides the signals AI models need to extract and cite content accurately. Actual citation depends on query relevance, competitive content, and model-specific retrieval behavior outside any audit tool's control. AiVIS Cite Ledger improves the probability of accurate citation, not the certainty of it. Separately: no public citation APIs exist for ChatGPT, Perplexity, or Google AI Overviews. Results are evidence-backed probabilistic diagnostics derived from retrieval simulations, structured data analysis, and answer-engine prompt modeling , not direct telemetry from platform internals. This is the current constraint across all AI visibility tooling, and AiVIS states it explicitly.",
+      "No. AiVIS Cite Ledger measures structural readiness for citation, whether a page provides the signals AI models need to extract and cite content accurately. Actual citation depends on query relevance, competitive content, and model-specific retrieval behavior outside any audit tool's control. AiVIS Cite Ledger improves the probability of accurate citation, not the certainty of it. Separately: no public citation APIs exist for ChatGPT, Perplexity, or Google AI Overviews. Results are evidence-backed probabilistic diagnostics derived from retrieval simulations, structured data analysis, and answer-engine prompt modeling, not direct telemetry from platform internals. This is the current constraint across all AI visibility tooling, and AiVIS states it explicitly.",
   },
   {
     question: 'What is the CITE LEDGER?',
@@ -404,12 +404,12 @@ const failureModes = [
     title: 'Crawler blocked before extraction begins',
     stat: '58% of audited pages',
     detail:
-      'A robots.txt Disallow for GPTBot, ClaudeBot, or PerplexityBot terminates the extraction pipeline at step one. The page is permanently invisible to that AI engine regardless of content quality. This is the most silent failure , no error is surfaced to the site owner.',
+      'A robots.txt Disallow for GPTBot, ClaudeBot, or PerplexityBot terminates the extraction pipeline at step one. The page is permanently invisible to that AI engine regardless of content quality. This is the most silent failure, no error is surfaced to the site owner.',
     fix: 'Add explicit Allow directives for known AI crawlers in robots.txt. Verify with: User-agent: GPTBot / Allow: /',
   },
   {
     rank: '02',
-    title: 'No JSON-LD , entity identity is unknown to the model',
+    title: 'No JSON-LD, entity identity is unknown to the model',
     stat: '71% of audited pages',
     detail:
       'Without Organization or Article schema, AI models cannot determine who published the content, when it was written, or whether it is still accurate. Unnamed sources are deprioritized during answer reconstruction. The model treats the page as an anonymous fragment.',
@@ -420,15 +420,15 @@ const failureModes = [
     title: 'Client-side-only rendering returns an empty HTML shell',
     stat: '~22% of SPA pages',
     detail:
-      'AI crawlers do not execute JavaScript. React, Vue, and Angular apps without SSR or static generation serve an empty document to the crawler. The model receives no content to extract , the page effectively does not exist in the AI index.',
-    fix: 'Enable SSR or static generation (Next.js, Nuxt, Astro). Confirm by fetching the page with curl , if the response body lacks real content, the crawler sees nothing.',
+      'AI crawlers do not execute JavaScript. React, Vue, and Angular apps without SSR or static generation serve an empty document to the crawler. The model receives no content to extract, the page effectively does not exist in the AI index.',
+    fix: 'Enable SSR or static generation (Next.js, Nuxt, Astro). Confirm by fetching the page with curl, if the response body lacks real content, the crawler sees nothing.',
   },
   {
     rank: '04',
     title: 'Content too shallow to compress into a strong representation',
     stat: '43% of audited pages under 600 words',
     detail:
-      'AI models compress pages into dense latent representations. Pages with fewer than 500–600 words of substantive text produce weak representations that are outcompeted by denser sources covering the same topic. The page is accessed and parsed , then overridden.',
+      'AI models compress pages into dense latent representations. Pages with fewer than 500–600 words of substantive text produce weak representations that are outcompeted by denser sources covering the same topic. The page is accessed and parsed, then overridden.',
     fix: 'Target 800–1,500 words minimum on topical pages. Each section should lead with a claim, follow with supporting context, and close with a verifiable source signal.',
   },
   {
@@ -444,7 +444,7 @@ const failureModes = [
     title: 'Meta description is generic, templated, or absent',
     stat: '52% absent or generic filler',
     detail:
-      "AI models use meta descriptions as pre-compressed page summaries during initial retrieval scoring. A missing or generic description forces the model to generate its own summary, introducing distortion risk , the generated summary may not match the page's actual claims.",
+      "AI models use meta descriptions as pre-compressed page summaries during initial retrieval scoring. A missing or generic description forces the model to generate its own summary, introducing distortion risk, the generated summary may not match the page's actual claims.",
     fix: 'Write a specific 120–155 character meta description containing the primary claim, entity name, and the exact topic addressed. Do not use the same description across multiple pages.',
   },
   {
@@ -500,7 +500,7 @@ const METHODOLOGY_LONGFORM_SECTIONS = [
     title: 'What AI visibility tools can and cannot know about citation systems',
     paragraphs: [
       'No public citation API exists for ChatGPT, Perplexity, Google AI Overviews, or Claude. No vendor in this category has direct access to internal retrieval rankings, attention weights, or citation selection logic from those systems. This is an industry-wide constraint. AiVIS does not work around it by pretending otherwise.',
-      'What AiVIS measures instead is more defensible and more actionable: citation probability modeled from multi-source evidence. The system runs retrieval simulations, structured data validation, entity extraction, semantic comparison tests, and answer-engine prompt modeling against your content. It combines those signals into an evidence-backed diagnosis of extraction readiness. Results should be interpreted as probabilistic indicators , not as direct telemetry from model internals.',
+      'What AiVIS measures instead is more defensible and more actionable: citation probability modeled from multi-source evidence. The system runs retrieval simulations, structured data validation, entity extraction, semantic comparison tests, and answer-engine prompt modeling against your content. It combines those signals into an evidence-backed diagnosis of extraction readiness. Results should be interpreted as probabilistic indicators, not as direct telemetry from model internals.',
       'This distinction makes the output more credible, not less. A tool claiming to measure real-time ChatGPT rankings would be making an unfalsifiable claim. AiVIS makes falsifiable ones: the page has no FAQ schema (checkable), the entity is ambiguous in JSON-LD (verifiable), robots.txt blocks GPTBot (auditable). Those findings are grounded in observable page state and remain valid regardless of which AI model happens to be running queries that week.',
     ],
   },
@@ -594,20 +594,20 @@ export default function MethodologyPage() {
 
   usePageMeta({
     title: copy.pageTitle,
-    description: 'See how AiVIS scores your site , seven categories, real page evidence, no guesswork. Every finding links to something you can verify and fix.',
+    description: 'See how AiVIS scores your site, seven categories, real page evidence, no guesswork. Every finding links to something you can verify and fix.',
     path: '/methodology',
-    ogTitle: 'AiVIS Cite Ledger Methodology , CITE LEDGER & BRAG Evidence Protocol',
+    ogTitle: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
     ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, seven weighted dimensions, triple-check consensus, and methodology FAQ.`,
     ogType: 'article',
     structuredData: [
       buildWebPageSchema({
         path: '/methodology',
-        name: 'AiVIS Cite Ledger Methodology , CITE LEDGER & BRAG Evidence Protocol',
+        name: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
         description:
           'CITE LEDGER evidence pipeline, BRAG protocol, seven weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.',
       }),
       buildTechArticleSchema({
-        title: 'AiVIS Cite Ledger Methodology , CITE LEDGER & BRAG Evidence Protocol',
+        title: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
         description:
           'Technical breakdown of AiVIS Cite Ledger scoring dimensions, BRAG evidence protocol, and deterministic citation-readiness evaluation.',
         path: '/methodology',
@@ -882,7 +882,7 @@ export default function MethodologyPage() {
           <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.failures}</h2>
           <p className="mt-3 text-sm leading-6 text-white/60">
             Ranked by frequency across audited pages. Each failure mode suppresses AI citation
-            probability without affecting traditional search rankings , sites experiencing them
+            probability without affecting traditional search rankings, sites experiencing them
             rarely know it until they audit.
           </p>
           <div className="mt-6 space-y-3">
@@ -963,7 +963,7 @@ export default function MethodologyPage() {
             <p className="mt-3 text-sm leading-7 text-white/56">
               {BRAG_ACRONYM} ({BRAG_EXPANSION}) is the evidence framework that governs every AiVIS
               Cite Ledger audit. It enforces a chain of traceability from raw page observation to
-              final recommendation , eliminating the gap between "best practice advice" and
+              final recommendation, eliminating the gap between "best practice advice" and
               "evidence-backed diagnosis."
             </p>
             <div className="mt-5 space-y-4">
@@ -1010,14 +1010,14 @@ export default function MethodologyPage() {
         {/* ── CITE LEDGER: from BRAG evidence to citable data ──────────── */}
         <section id="cite-ledger" className="mt-12 scroll-mt-24">
           <h2 className="text-2xl font-semibold tracking-tight text-white">
-            CITE LEDGER , from BRAG evidence to citable data
+            CITE LEDGER, from BRAG evidence to citable data
           </h2>
           <p className="mt-3 text-base leading-7 text-white/64">
             <strong className="text-white/88">CITE LEDGER</strong> is a structured attribution
             system developed by AiVIS Cite Ledger that tracks how AI models interpret, reference,
             and cite web content across answer engines like ChatGPT, Perplexity, Google AI
             Overviews, and Claude. BRAG ({BRAG_EXPANSION}) is the evidence protocol. CITE LEDGER is
-            the structured record each audit produces , the transformation layer that converts messy
+            the structured record each audit produces, the transformation layer that converts messy
             scraped content into deterministic, citable ground truth. ML is not used as a generator.
             It operates as a <em>deterministic filter</em>: its job is to reject any scraped
             evidence that does not meet the structural requirements for a valid citation.
@@ -1101,7 +1101,7 @@ export default function MethodologyPage() {
                 <h4 className="text-base font-semibold text-white">Reliability scoring</h4>
                 <p className="mt-2 text-sm leading-6 text-white/64">
                   ML generates a reliability score from 0.0 to 1.0. Only data scoring above 0.98
-                  earns a citation handle , a unique, auditable reference that resolves back to the
+                  earns a citation handle, a unique, auditable reference that resolves back to the
                   original rendered source.
                 </p>
               </article>
@@ -1141,7 +1141,7 @@ export default function MethodologyPage() {
               <strong className="text-white">deterministic filter</strong>, not a generator. Its job
               is to say "no" to any scraped evidence that does not perfectly align with the
               structure required for a valid citation. By the time data reaches the user, it is not
-              just scraped information , it is a verified asset backed by the history of the
+              just scraped information, it is a verified asset backed by the history of the
               system's audits and fixes.
             </p>
           </div>
@@ -1156,7 +1156,7 @@ export default function MethodologyPage() {
             <p className="text-base leading-7 text-white/64">
               AI and traditional search indexing are not the same pipeline. AI answer engines
               compress pages into internal representations and reconstruct answers from those
-              representations , they do not surface links to keyword-matched pages. Each step below
+              representations, they do not surface links to keyword-matched pages. Each step below
               is a failure point the AiVIS Cite Ledger score is designed to detect.
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -1185,14 +1185,14 @@ export default function MethodologyPage() {
                 <p className="mt-3 text-sm leading-6 text-white/64">
                   JSON-LD blocks are parsed to identify entities (Organization, Person, Article),
                   relationships, dates, and claims. This is the primary mechanism for entity
-                  disambiguation , the model uses schema data to determine who published what and
+                  disambiguation, the model uses schema data to determine who published what and
                   when.
                 </p>
               </article>
               <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
                 <h3 className="text-base font-semibold text-white">4. Content compression</h3>
                 <p className="mt-3 text-sm leading-6 text-white/64">
-                  The content is compressed into a latent representation , a dense vector that
+                  The content is compressed into a latent representation, a dense vector that
                   captures the semantic fingerprint of the page. Pages with more specific,
                   evidence-dense claims produce stronger representations that compete better against
                   other sources on the same topic.
@@ -1285,7 +1285,7 @@ export default function MethodologyPage() {
               <p className="mt-2 text-sm leading-6 text-white/56">
                 AiVIS Cite Ledger measures structural readiness for citation. Whether a specific AI
                 model cites a specific page depends on query relevance, competitive content, and
-                model-specific retrieval behavior , factors outside any audit tool's control.
+                model-specific retrieval behavior, factors outside any audit tool's control.
               </p>
             </article>
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
@@ -1303,7 +1303,7 @@ export default function MethodologyPage() {
                 AiVIS does not access internal retrieval systems from ChatGPT, Perplexity, or Google
                 AI. No public citation APIs exist for those platforms. Results are evidence-backed
                 probabilistic diagnostics derived from retrieval simulations, structured data
-                analysis, and answer-engine prompt modeling , not live telemetry from model
+                analysis, and answer-engine prompt modeling, not live telemetry from model
                 internals.
               </p>
             </article>

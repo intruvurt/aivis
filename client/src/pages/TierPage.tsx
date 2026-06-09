@@ -1,5 +1,5 @@
 /**
- * TierPage , WebPage template for the 5 pricing tier pages.
+ * TierPage, WebPage template for the 5 pricing tier pages.
  *
  * Routes: /observer-tier, /starter-tier, /alignment-tier, /signal-tier, /scorefix-tier
  * Schema: WebPage + Organization
@@ -102,7 +102,7 @@ export default function TierPage({ slug }: Props) {
             <Link to="/audit-methodology" className={`${clr.accent} hover:underline font-medium`}>
               AiVIS Cite Ledger AI visibility audit methodology
             </Link>{' '}
-            , see how every tier connects to citation evidence.
+           , see how every tier connects to citation evidence.
           </p>
           <p className="text-white text-base font-medium leading-relaxed">{tier.directAnswer}</p>
         </section>

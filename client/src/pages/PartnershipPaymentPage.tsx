@@ -137,7 +137,7 @@ export default function PartnershipPaymentPage() {
     [slug, token]
   );
 
-  // Initial load , try email from URL
+  // Initial load, try email from URL
   useEffect(() => {
     if (params.email) {
       fetchData(params.email);

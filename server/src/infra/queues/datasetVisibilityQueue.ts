@@ -1,5 +1,5 @@
 /**
- * Dataset Visibility Queue , BullMQ
+ * Dataset Visibility Queue, BullMQ
  *
  * Processes visibility observation events produced by the AiVIS Cite Ledger engine.
  * Every job writes to dataset_visibility + backfills dataset_entries fields.
@@ -58,7 +58,7 @@ export async function enqueueVisibilityObservation(
   data: DatasetVisibilityJobData,
 ): Promise<void> {
   const queue = getDatasetVisibilityQueue();
-  if (!queue) return; // Redis not configured , degrade gracefully
+  if (!queue) return; // Redis not configured, degrade gracefully
   const jobId = buildSafeBullJobId([
     'dv',
     data.userId,

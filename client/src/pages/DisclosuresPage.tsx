@@ -8,7 +8,7 @@ import PublicPageFrame from '../components/PublicPageFrame';
 
 export default function DisclosuresPage() {
   usePageMeta({
-    title: 'Consumer Disclosures | AiVIS Cite Ledger , AI Answer Audit System',
+    title: 'Consumer Disclosures | AiVIS Cite Ledger, AI Answer Audit System',
     description:
       'AiVIS Cite Ledger consumer disclosures covering AI accuracy limitations, competitive intelligence boundaries, threat detection scope, third-party dependencies and platform disclaimers.',
     path: '/disclosures',
@@ -173,7 +173,7 @@ export default function DisclosuresPage() {
             </h3>
             <p>
               Distinct from AI inference, the existence mapping pipeline writes deterministic,
-              append-only records for every probe result. These records are not AI-generated , they
+              append-only records for every probe result. These records are not AI-generated, they
               are direct observations: did the brand appear in this AI model response (yes/no), at
               what position, with what confidence, and which competitor domains were cited instead.
               The <code>scan_events</code> and <code>citation_ledger</code> tables capture raw probe

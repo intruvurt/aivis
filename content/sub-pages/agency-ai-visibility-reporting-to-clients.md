@@ -23,13 +23,13 @@ Report AI visibility using evidence chains: query cluster -> citation outcome ->
 
 ## [STEPS] How do I build a client-ready AI visibility report that is credible and repeatable?
 
-1. **Define the client's decision queries** , capture the exact prompt families tied to pipeline outcomes: comparisons, alternatives, implementation, and pricing intent.
-2. **Capture baseline citation state** , run initial scans and archive query-level outputs as the reporting baseline for each engine.
-3. **Classify gaps consistently** , label each miss as uncited, displaced, misattributed, or low-authority citation so categories remain stable month to month.
-4. **Map fixes to gap classes** , connect each remediation task to a specific gap type and expected movement in citation inclusion.
-5. **Report verified deltas only** , show before/after changes on fixed query sets and avoid claiming wins from changed prompts.
-6. **Separate leading and lagging metrics** , lead with citation state deltas, then include downstream indicators such as qualified traffic or demo lift.
-7. **Close with next-cycle priorities** , recommend the next remediation queue based on unresolved high-intent displacement clusters.
+1. **Define the client's decision queries**, capture the exact prompt families tied to pipeline outcomes: comparisons, alternatives, implementation, and pricing intent.
+2. **Capture baseline citation state**, run initial scans and archive query-level outputs as the reporting baseline for each engine.
+3. **Classify gaps consistently**, label each miss as uncited, displaced, misattributed, or low-authority citation so categories remain stable month to month.
+4. **Map fixes to gap classes**, connect each remediation task to a specific gap type and expected movement in citation inclusion.
+5. **Report verified deltas only**, show before/after changes on fixed query sets and avoid claiming wins from changed prompts.
+6. **Separate leading and lagging metrics**, lead with citation state deltas, then include downstream indicators such as qualified traffic or demo lift.
+7. **Close with next-cycle priorities**, recommend the next remediation queue based on unresolved high-intent displacement clusters.
 
 **Expected outcome after completing steps:** A client report that links activity to measurable citation movement and makes next actions obvious, funded, and testable.
 
@@ -55,13 +55,13 @@ Report AI visibility using evidence chains: query cluster -> citation outcome ->
 
 **Internal data:**
 
-- Agency accounts using evidence-chain reporting structures had fewer monthly reporting disputes than accounts using summary-only scorecards , AiVIS Cite Ledger partner operations review, Q1 2026, n=28 agency workspaces.
-- Reports that included fixed-query deltas produced higher remediation approval rates in subsequent cycles , AiVIS Cite Ledger service delivery analysis, April 2026, n=113 report cycles.
+- Agency accounts using evidence-chain reporting structures had fewer monthly reporting disputes than accounts using summary-only scorecards, AiVIS Cite Ledger partner operations review, Q1 2026, n=28 agency workspaces.
+- Reports that included fixed-query deltas produced higher remediation approval rates in subsequent cycles, AiVIS Cite Ledger service delivery analysis, April 2026, n=113 report cycles.
 
 **External citations:**
 
-1. Trustworthy experimentation requires controlled baselines, rigorous instrumentation, and reproducible analysis rather than ad hoc reporting , Cambridge University Press · Kohavi, Ron; Tang, Diane; Xu, Ya · March 13, 2020 · https://doi.org/10.1017/9781108653985
-2. Holistic model evaluation frameworks emphasize standardized conditions and transparent outputs, supporting reproducible reporting practices , arXiv / TMLR (HELM) · Liang, Percy; Bommasani, Rishi; et al. · November 16, 2022 (revised October 1, 2023) · https://arxiv.org/abs/2211.09110
+1. Trustworthy experimentation requires controlled baselines, rigorous instrumentation, and reproducible analysis rather than ad hoc reporting, Cambridge University Press · Kohavi, Ron; Tang, Diane; Xu, Ya · March 13, 2020 · https://doi.org/10.1017/9781108653985
+2. Holistic model evaluation frameworks emphasize standardized conditions and transparent outputs, supporting reproducible reporting practices, arXiv / TMLR (HELM) · Liang, Percy; Bommasani, Rishi; et al. · November 16, 2022 (revised October 1, 2023) · https://arxiv.org/abs/2211.09110
 
 **Methodology note:** Reporting outcomes are measured by acceptance rate of proposed next actions, dispute frequency, and retention of active remediation scope.
 

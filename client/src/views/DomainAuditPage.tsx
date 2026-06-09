@@ -42,7 +42,7 @@ export default function DomainAuditPage() {
           }
         }
       } catch {
-        /* keep polling , transient */
+        /* keep polling, transient */
       }
       pollRef.current = setTimeout(() => poll(runId), POLL_MS);
     },
@@ -87,7 +87,7 @@ export default function DomainAuditPage() {
         <div>
           <h1 className="text-xl font-bold">Full Domain Audit</h1>
           <p className="text-sm text-white/60">
-            Scan your whole site, not just one page , see every page AI can and can't cite.
+            Scan your whole site, not just one page, see every page AI can and can't cite.
           </p>
         </div>
       </div>
@@ -166,7 +166,7 @@ export default function DomainAuditPage() {
           {/* Heatmap */}
           <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
             <p className="text-sm font-semibold text-white/90">Citation readiness heatmap</p>
-            <p className="mb-3 text-xs text-white/50">Green pages are citation-ready. Red pages are invisible to AI , start there.</p>
+            <p className="mb-3 text-xs text-white/50">Green pages are citation-ready. Red pages are invisible to AI, start there.</p>
             <div className="space-y-1.5">
               {summary.heatmap.map((h) => (
                 <div key={h.url} className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm">
@@ -252,7 +252,7 @@ export default function DomainAuditPage() {
           {summary.externalMentions && (
             <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
               <p className="mb-2 text-sm font-semibold text-white/90">
-                External brand mentions , {summary.externalMentions.brandName}
+                External brand mentions, {summary.externalMentions.brandName}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {summary.externalMentions.platforms.map((pl) => (

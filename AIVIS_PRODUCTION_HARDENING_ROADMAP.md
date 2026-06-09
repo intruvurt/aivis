@@ -27,15 +27,15 @@ Eliminate double-charging, prevent duplicate webhooks, guarantee subscription st
 #### Files to Create
 
 ```
-server/src/infra/stripeEventLedger.ts          [NEW , immutable webhook audit trail]
-server/src/services/stripeWebhookValidator.ts  [NEW , signature + idempotency verification]
+server/src/infra/stripeEventLedger.ts          [NEW, immutable webhook audit trail]
+server/src/services/stripeWebhookValidator.ts  [NEW, signature + idempotency verification]
 ```
 
 #### Files to Modify
 
 ```
-server/src/middleware/stripeWebhook.ts         [CRITICAL , add idempotency gate]
-server/src/services/paymentService.ts          [CRITICAL , transactional updates]
+server/src/middleware/stripeWebhook.ts         [CRITICAL, add idempotency gate]
+server/src/services/paymentService.ts          [CRITICAL, transactional updates]
 ```
 
 #### Database Migration
@@ -168,7 +168,7 @@ router.post("/webhook/stripe", async (req: Request, res: Response) => {
       const status = existing.rows[0].processing_status;
 
       if (status === "completed") {
-        // Already processed successfully , return 200 to ack
+        // Already processed successfully, return 200 to ack
         logger.info("Stripe webhook already processed (idempotent)", {
           eventId,
         });
@@ -176,7 +176,7 @@ router.post("/webhook/stripe", async (req: Request, res: Response) => {
       }
 
       if (status === "processing") {
-        // Currently being processed , return 409 for retry
+        // Currently being processed, return 409 for retry
         logger.warn("Stripe webhook currently processing", { eventId });
         return res
           .status(409)
@@ -184,7 +184,7 @@ router.post("/webhook/stripe", async (req: Request, res: Response) => {
       }
 
       if (status === "failed") {
-        // Previously failed , attempt retry
+        // Previously failed, attempt retry
         logger.info("Retrying previously failed webhook", { eventId });
         // Fall through to reprocess
       }
@@ -243,7 +243,7 @@ router.post("/webhook/stripe", async (req: Request, res: Response) => {
           eventRecordId,
         );
       } else {
-        // Unhandled event type , still mark as processed
+        // Unhandled event type, still mark as processed
         logger.info("Unhandled Stripe event type", {
           type: event.type,
           eventId,
@@ -409,7 +409,7 @@ async function handleSubscriptionUpdated(
   return { success: true };
 }
 
-// handleSubscriptionDeleted, handleChargeSucceeded, handleChargeFailed , similar transactional patterns
+// handleSubscriptionDeleted, handleChargeSucceeded, handleChargeFailed, similar transactional patterns
 
 export default router;
 ```
@@ -694,7 +694,7 @@ export async function enforceQuotaAtomically(
       await client.query("ROLLBACK");
 
       if ((err as any).code === "NOWAIT") {
-        // Lock timeout , return 429 (too many requests)
+        // Lock timeout, return 429 (too many requests)
         logger.warn("Quota check lock timeout", { userId });
         return {
           allowed: false,
@@ -1421,7 +1421,7 @@ export class ScoreFix LoopService {
     url: string;
     remediation: any;
   }): Promise<void> {
-    // Stubbed for now , will implement GitHub PR submission
+    // Stubbed for now, will implement GitHub PR submission
     logger.info('GitHub PR submission not yet implemented', { userId: params.userId });
   }
 
@@ -1471,7 +1471,7 @@ export async function detectDrift(params: {
   const scoreDelta = currentScore - baselineScore;
 
   if (scoreDelta >= 0) {
-    // Score improved or stayed same , no drift
+    // Score improved or stayed same, no drift
     return { driftDetected: false };
   }
 
@@ -1703,7 +1703,7 @@ export const TIER_LIMITS = {
 | Loop Service      | Implementation | 4 created | 029        | 3 cases |
 | Drift Detection   | Implementation | 1 created | None       | 2 cases |
 | GitHub PR Submit  | Implementation | 2 created | None       | 2 cases |
-| Atomic Monitoring | Integrated     | ,         | ,          | ,       |
+| Atomic Monitoring | Integrated     |,         |,          |,       |
 
 **Total Implementation Time**: 100 hours (2.5 weeks)  
 **Revenue Unlock**: $300/mo × N customers  

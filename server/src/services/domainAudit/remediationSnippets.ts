@@ -1,5 +1,5 @@
 /**
- * Remediation Snippets , deterministic, copy-paste fixes per CITE LEDGER
+ * Remediation Snippets, deterministic, copy-paste fixes per CITE LEDGER
  * dimension. Real code a non-technical user can hand to a developer or paste
  * into their site. Interpolates the target host so the output is page-specific.
  */

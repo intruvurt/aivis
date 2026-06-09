@@ -42,7 +42,7 @@ declare global {
 router.post(
   "/query-scan",
   authRequired,
-  // x402 agent micropayment gate , OFF unless X402_ENABLED=true. When enabled,
+  // x402 agent micropayment gate, OFF unless X402_ENABLED=true. When enabled,
   // returns a spec-compliant 402 with payment requirements (payTo = your wallet).
   x402Gate("audit_trigger"),
   agentMeteringGate("audit_trigger"),

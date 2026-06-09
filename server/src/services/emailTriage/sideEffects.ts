@@ -1,10 +1,10 @@
 /**
- * AiVIS Email Triage , server-side side effects.
+ * AiVIS Email Triage, server-side side effects.
  *
  * Consumes a TriageDecision and runs the actions that belong on the AiVIS
  * server: Slack ops alert, support-ticket creation, acknowledgement email.
  * Mailbox/forwarding actions (route, forward, reject, drop, label, retention)
- * are NOT handled here , those belong to the transport layer (a Cloudflare Email
+ * are NOT handled here, those belong to the transport layer (a Cloudflare Email
  * Worker or Gmail filters) and are intentionally deferred.
  *
  * Wiring notes (two real impedance points, both env-configured):
@@ -65,7 +65,7 @@ async function postSlack(text: string): Promise<boolean> {
 }
 
 async function createIntakeTicket(decision: TriageDecision, email: TriageEmail): Promise<string | null> {
-  if (!SUPPORT_INTAKE_USER_ID) return null; // not configured , skip, never fabricate
+  if (!SUPPORT_INTAKE_USER_ID) return null; // not configured, skip, never fabricate
   try {
     const pool = getPool();
     const ticketNumber = `EML-${Date.now()}-${randomUUID().slice(0, 6)}`;
@@ -121,7 +121,7 @@ async function sendAck(email: TriageEmail): Promise<boolean> {
 /**
  * Run the server-side actions implied by a triage decision. Idempotency and
  * mailbox routing are the caller's responsibility. Every effect degrades to a
- * logged skip when its integration is not configured , nothing is faked.
+ * logged skip when its integration is not configured, nothing is faked.
  */
 export async function executeTriageSideEffects(
   decision: TriageDecision,

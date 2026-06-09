@@ -47,7 +47,7 @@ export default function FreeTrialModal({ onClose }: Props) {
       if (!checkoutUrl) throw new Error('No checkout URL returned');
       window.location.href = checkoutUrl;
     } catch (err: any) {
-      const msg = err?.message || 'Could not start checkout , please try again';
+      const msg = err?.message || 'Could not start checkout, please try again';
       setApiError(msg);
       toast.error(msg);
       setLoading(false);
@@ -84,7 +84,7 @@ export default function FreeTrialModal({ onClose }: Props) {
           </div>
           <h2 className="text-xl font-bold text-white mb-1">14-Day Free Trial</h2>
           <p className="text-sm text-white/50 mb-5">
-            Full Signal access , no charge today. Card required to start.
+            Full Signal access, no charge today. Card required to start.
           </p>
 
           {/* Feature list */}
@@ -146,7 +146,7 @@ export default function FreeTrialModal({ onClose }: Props) {
                 Opening Stripe…
               </span>
             ) : (
-              'Start Free Trial , Enter Card'
+              'Start Free Trial, Enter Card'
             )}
           </button>
 

@@ -1,5 +1,5 @@
 /**
- * CommitInspector.tsx , Right panel: commit metadata + belief diff.
+ * CommitInspector.tsx, Right panel: commit metadata + belief diff.
  *
  * Shows the selected commit's diff and metadata (§6).
  * While hovering a commit in CommitGraph, renders a PREVIEW badge
@@ -131,7 +131,7 @@ export default function CommitInspector() {
         </div>
       )}
 
-      {/* §8 Commit header , 72px */}
+      {/* §8 Commit header, 72px */}
       <div className="fl-inspector__header">
         <h2 className="fl-inspector__title" title={commit.message}>
           {commit.message}
@@ -173,7 +173,7 @@ export default function CommitInspector() {
 
       <hr className="fl-inspector__divider" aria-hidden="true" />
 
-      {/* §8 Diff viewer , fill */}
+      {/* §8 Diff viewer, fill */}
       {diff ? (
         <DiffView
           added={diff.added}

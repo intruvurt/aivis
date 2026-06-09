@@ -1,5 +1,5 @@
 /**
- * ConflictLens.tsx , truth tension view
+ * ConflictLens.tsx, truth tension view
  *
  * Shows citation disagreement clusters, entity ambiguity zones,
  * and low-confidence merges detected by the debugger.

@@ -1,10 +1,10 @@
 /**
- * DebuggerApp.tsx , Live Agent Brain UI
+ * DebuggerApp.tsx, Live Agent Brain UI
  *
  * Cognitive oscilloscope for distributed inference.
  * Four synchronized views: Timeline · Agent Lanes · Causality Graph · Conflict Lens
  *
- * Zero feedback loop into the scan engine , pure observation layer.
+ * Zero feedback loop into the scan engine, pure observation layer.
  */
 
 import React, { useEffect } from 'react';

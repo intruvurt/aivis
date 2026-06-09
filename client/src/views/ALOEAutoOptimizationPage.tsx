@@ -28,7 +28,7 @@ const DEPLOYMENT_MODES: {
   {
     id: 'safe',
     label: 'Safe',
-    desc: 'Generate fix recommendations , no automatic deployment. You approve every change.',
+    desc: 'Generate fix recommendations, no automatic deployment. You approve every change.',
     badge: 'Review required',
     badgeColor: 'text-emerald-400 border-emerald-400/25 bg-emerald-400/10',
   },

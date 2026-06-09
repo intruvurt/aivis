@@ -29,11 +29,11 @@ Search ranking and AI citation are different systems. Different signals. Differe
 
 Three outcomes emerge from AI audits:
 
-**Missing Evidence** , Perplexity searches for you but your page doesn't appear in results because you don't rank for that query. Classic SEO failure, not an AI problem.
+**Missing Evidence**, Perplexity searches for you but your page doesn't appear in results because you don't rank for that query. Classic SEO failure, not an AI problem.
 
-**Citation Absence** , Perplexity finds your page but doesn't cite it in the answer. The information is relevant but your structure makes the model deprioritize you. This is the reconstruction gap.
+**Citation Absence**, Perplexity finds your page but doesn't cite it in the answer. The information is relevant but your structure makes the model deprioritize you. This is the reconstruction gap.
 
-**Misattribution** , Your content is cited but attributed to the wrong entity or company. Your competitor gets the credit for your research. Entity disambiguation failure.
+**Misattribution**, Your content is cited but attributed to the wrong entity or company. Your competitor gets the credit for your research. Entity disambiguation failure.
 
 AiVIS Cite Ledger detects all three. Scan your site to see which category applies to you.
 
@@ -116,7 +116,7 @@ Canonical tag (if syndicating content)
 
 **Common mistakes:**
 Keyword stuffing ("Best SEO Tools For Best Results")  
-Generic descriptions ("About Us , Our company does business")  
+Generic descriptions ("About Us, Our company does business")  
 Mismatched og:description (different from meta description)  
 No alt text on og:image
 

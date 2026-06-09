@@ -358,7 +358,7 @@ export default function NicheDiscoveryPage() {
         headline="How to use Niche Discovery"
         steps={[
           "Type an industry or service niche (e.g. 'dentists in Austin') and click Discover.",
-          'Review the discovered URLs , valid ones are auto-selected for scheduling.',
+          'Review the discovered URLs, valid ones are auto-selected for scheduling.',
           'Set a scan frequency (daily, weekly, monthly) and add selected URLs to scheduled audits.',
           'Check back later to see aggregated audit results across the niche.',
         ]}

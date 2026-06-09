@@ -1,5 +1,5 @@
 /**
- * page-worker , AiVIS Cite Ledger Citation Engine: Stage 4 , Remediation Content Generation
+ * page-worker, AiVIS Cite Ledger Citation Engine: Stage 4, Remediation Content Generation
  *
  * Consumes GAPS_DETECTED from aivis_stream.
  * For each citation gap, generates AI-ready remediation structures:
@@ -23,7 +23,7 @@ const CONSUMER_GROUP = "workers-page";
 const CONSUMER_ID = `page-${process.env.HOSTNAME || "local"}-${process.pid}`;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-// Use a lightweight model for content generation , cost-efficient
+// Use a lightweight model for content generation, cost-efficient
 const CONTENT_MODEL = "openai/gpt-4o-mini";
 
 const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3 });

@@ -17,9 +17,9 @@ export interface GeneratedQueries {
   fallback?: boolean;
   /** GSC-verified queries that seeded this result, if GSC was connected */
   gscVerified?: string[];
-  /** Gap queries: high-impression / low-CTR terms from GSC , entity visible but not cited */
+  /** Gap queries: high-impression / low-CTR terms from GSC, entity visible but not cited */
   gscGaps?: string[];
-  /** Competitor pages surfaced by the web-search enrichment plugin , feed into citation parity audit */
+  /** Competitor pages surfaced by the web-search enrichment plugin, feed into citation parity audit */
   competitorPages?: string[];
   /** Citation patterns (e.g. topic-framing strings) observed in competitor AI answers */
   citationPatterns?: string[];
@@ -69,7 +69,7 @@ export async function generateQueries(
   // ── GSC deterministic prefill ─────────────────────────────────────────────
   // Pull real search queries from GSC before touching the AI chain.
   // These are verified signals: the entity already ranks/appears for them.
-  // Gap queries expose where it appears but doesn't convert , prime citation gaps.
+  // Gap queries expose where it appears but doesn't convert, prime citation gaps.
   let gscEnrichment: GscQueryEnrichment | null = null;
   if (userId) {
     gscEnrichment = await enrichWithGscQueries({ userId, url, brandName }).catch((err: unknown) => {
@@ -96,7 +96,7 @@ export async function generateQueries(
 
   // Entity profile bridge: reason from the entity's own copy (title, meta
   // description, known topics/keywords/entities) + the /about page to derive the
-  // real niche and ranked topic phrases. Deterministic, bounded, non-fatal , so
+  // real niche and ranked topic phrases. Deterministic, bounded, non-fatal, so
   // the 8-group pack is grounded in the actual entity profile rather than raw
   // headings, even when AI providers are down.
   const entityProfile = await buildEntityProfile({
@@ -140,7 +140,7 @@ export async function generateQueries(
     gscSeedQueries,
   });
 
-  // Primary: use ALIGNMENT_PRIMARY (GPT-5 Nano) , reliable JSON output
+  // Primary: use ALIGNMENT_PRIMARY (GPT-5 Nano), reliable JSON output
   // Secondary: iterate FREE_PROVIDERS chain before falling back to templates.
   // FREE_PROVIDERS is ordered: non-Google models first (guardrail-safe), Google last.
   const modelsToTry = [
@@ -168,7 +168,7 @@ export async function generateQueries(
 
       if (!Array.isArray(parsed.queries) || parsed.queries.length === 0) continue;
 
-      // Optional web-search enrichment layer , never used as deterministic scoring truth.
+      // Optional web-search enrichment layer, never used as deterministic scoring truth.
       const enrichment = await enrichPromptIntelligenceWithWebSearch({
         brandName,
         url,
@@ -177,10 +177,10 @@ export async function generateQueries(
       }).catch(() => null);
 
       // Merge priority order:
-      // 1. GSC verified queries (real traffic , highest signal)
+      // 1. GSC verified queries (real traffic, highest signal)
       // 2. GSC NL expansions (question-form variants of real queries)
       // 3. AI-generated queries (inferred from page content)
-      // 4. GSC gap queries (high-impression / low-CTR , citation opportunities)
+      // 4. GSC gap queries (high-impression / low-CTR, citation opportunities)
       // 5. Web search enrichment (external signal)
       const mergedQueries = Array.from(
         new Set([
@@ -207,7 +207,7 @@ export async function generateQueries(
     }
   }
 
-  console.warn('[QueryGenerator] All models failed , using template fallback');
+  console.warn('[QueryGenerator] All models failed, using template fallback');
 
   // Even on full AI failure, surface GSC-prefilled queries if available
   if (gscEnrichment?.meta.source === 'live_gsc' && gscEnrichment.verifiedQueries.length > 0) {

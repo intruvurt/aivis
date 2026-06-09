@@ -1,9 +1,9 @@
 /**
- * SEO Audit Page , Technical SEO validation separate from AI visibility pipeline.
+ * SEO Audit Page, Technical SEO validation separate from AI visibility pipeline.
  * Route: /app/seo-audit
  *
  * Runs 12 technical SEO checks on any URL and returns a structured health score.
- * Separate from the AI visibility score , purely deterministic HTTP/HTML signals.
+ * Separate from the AI visibility score, purely deterministic HTTP/HTML signals.
  */
 
 import React, { useState } from 'react';
@@ -204,18 +204,18 @@ export default function SEOAuditPage() {
   return (
     <AppPageFrame
       title="Technical SEO Audit"
-      subtitle="12-point technical SEO health check , separate from AI visibility score"
+      subtitle="12-point technical SEO health check, separate from AI visibility score"
     >
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f4b860]/10 border border-[#f4b860]/20 text-[#f4b860] text-xs font-semibold uppercase tracking-wide mb-4">
           <Search className="w-3.5 h-3.5" />
-          SEO Audit , Deterministic Checks
+          SEO Audit, Deterministic Checks
         </div>
         <h1 className="text-2xl font-bold text-white mb-2">Technical SEO Health Check</h1>
         <p className="text-[#ffe5c1]/70 text-sm leading-relaxed max-w-2xl">
           Checks 12 technical signals that search engines and AI crawlers use to evaluate page
-          quality. This audit runs independently from your AI visibility score , it measures
+          quality. This audit runs independently from your AI visibility score, it measures
           structured-data presence, meta completeness, crawler access, and on-page technical
           correctness.
         </p>
@@ -316,7 +316,7 @@ export default function SEOAuditPage() {
           {/* Checks list */}
           <div className="mb-6">
             <h2 className="text-sm font-semibold text-white/50 uppercase tracking-wide mb-3">
-              Check Results , {result.checks.length} signals
+              Check Results, {result.checks.length} signals
             </h2>
             <div className="space-y-2">
               {sortedChecks.map((check) => (
@@ -331,7 +331,7 @@ export default function SEOAuditPage() {
               How this differs from your AI Visibility Score
             </h3>
             <p className="text-sm text-[#ffe5c1]/60 leading-relaxed">
-              This Technical SEO audit checks deterministic HTTP and HTML signals , metadata
+              This Technical SEO audit checks deterministic HTTP and HTML signals, metadata
               presence, schema markup, crawler files, and tag completeness. Your{' '}
               <strong className="text-white">AI Visibility Score</strong> measures whether AI models
               can extract, cite, and reproduce your content in answer contexts. A page can score

@@ -417,9 +417,9 @@ try {
 
 With integration complete, create new routes:
 
-- `GET /api/audits/:id` , Retrieve specific audit
-- `POST /api/audits/export` , Export as JSON/PDF
-- `GET /api/audits/public/:shareToken` , Public audit view
-- `GET /api/audits/compare` , Compare two audits (A/B)
+- `GET /api/audits/:id`, Retrieve specific audit
+- `POST /api/audits/export`, Export as JSON/PDF
+- `GET /api/audits/public/:shareToken`, Public audit view
+- `GET /api/audits/compare`, Compare two audits (A/B)
 
 All endpoints should return `EnterpriseAuditResponse` structure.

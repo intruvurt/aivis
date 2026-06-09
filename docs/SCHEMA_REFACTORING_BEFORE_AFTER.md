@@ -35,7 +35,7 @@
 
 The `buildLandingStructuredData()` function already properly extends the minimal base schema with page-specific content (breadcrumbs, item list, FAQ, product ratings).
 
-**What Changed:** Nothing , it was already correct!
+**What Changed:** Nothing, it was already correct!
 
 ---
 

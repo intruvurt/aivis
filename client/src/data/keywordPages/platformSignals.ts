@@ -88,7 +88,7 @@ function generate(p: PlatformSeed, s: SignalSeed): KeywordPage {
     faqs: [
       {
         question: `Does ${p.name} support ${s.name} natively?`,
-        answer: `${p.name} is a ${p.type} , it ${p.note}. Check the platform documentation and verify with a source-code inspection to confirm ${s.name} is present and correctly formatted.`,
+        answer: `${p.name} is a ${p.type}, it ${p.note}. Check the platform documentation and verify with a source-code inspection to confirm ${s.name} is present and correctly formatted.`,
       },
       {
         question: `How do I verify ${s.name} is working on my ${p.name} site?`,
@@ -98,7 +98,7 @@ function generate(p: PlatformSeed, s: SignalSeed): KeywordPage {
     internalLinks: [
       { label: `${s.name} signal guide`, to: `/signals/${s.slug}` },
       { label: `${p.name} platform audit`, to: `/platforms/${p.slug}` },
-      // Sibling platform×signal links , deepen the per-platform hub across the grid.
+      // Sibling platform×signal links, deepen the per-platform hub across the grid.
       { label: `${SIGNALS[(SIGNALS.indexOf(s) + 1) % SIGNALS.length].name} on ${p.name}`, to: `/platform-signals/${p.slug}-${SIGNALS[(SIGNALS.indexOf(s) + 1) % SIGNALS.length].slug}` },
       { label: `${SIGNALS[(SIGNALS.indexOf(s) + 7) % SIGNALS.length].name} on ${p.name}`, to: `/platform-signals/${p.slug}-${SIGNALS[(SIGNALS.indexOf(s) + 7) % SIGNALS.length].slug}` },
       { label: "Run an AI visibility audit", to: "/app/analyze" },

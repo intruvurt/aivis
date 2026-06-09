@@ -1,5 +1,5 @@
 // server/src/services/entityFingerprint.ts
-// Entity fingerprint system , per-user brand anchoring, blocklist management,
+// Entity fingerprint system, per-user brand anchoring, blocklist management,
 // collision detection, and entity-aware result filtering.
 
 import { getPool } from './postgresql.js';
@@ -433,14 +433,14 @@ export function isEntityRelevant(
     return { relevant: true, reason: 'On canonical domain', signals: ['domain'] };
   }
 
-  // Step 4: Off-domain , need entity co-occurrence signals
+  // Step 4: Off-domain, need entity co-occurrence signals
   const { signals } = countEntitySignals(result, fingerprint);
 
   if (signals.length > 0) {
     return { relevant: true, reason: `Entity signals: ${signals.join(', ')}`, signals };
   }
 
-  // Step 5: No co-occurrence signals , check description keyword overlap as softer gate
+  // Step 5: No co-occurrence signals, check description keyword overlap as softer gate
   const lower = `${text} ${result.url}`.toLowerCase();
   const kwHits = (fingerprint.description_keywords || []).filter(
     (kw) => kw.length >= 3 && lower.includes(kw.toLowerCase()),
@@ -625,7 +625,7 @@ export async function detectCollisions(
       suggestedBlocks.push(...blocks);
     }
 
-    // Phase 2: Web search collision detection (always runs , free, no key)
+    // Phase 2: Web search collision detection (always runs, free, no key)
     const { scrapeBingRaw } = await import('./webSearch.js');
     const searchResults = await scrapeBingRaw(`"${brandName}"`, 15);
 

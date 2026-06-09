@@ -1,5 +1,5 @@
 /**
- * AiVIS Cite Ledger , Canonical Entity-Authority Grounding Facts
+ * AiVIS Cite Ledger, Canonical Entity-Authority Grounding Facts
  *
  * A static, schema-valid seed of AiVIS's OWN ground-truth facts for the
  * entity-authority-grounding layer. These are the verified claims the Brand
@@ -23,7 +23,7 @@
 
 import type { CanonicalFact } from '../../../../shared/types.js';
 
-// Single verification timestamp for this grounding pass , the session date.
+// Single verification timestamp for this grounding pass, the session date.
 const VERIFIED_AT = '2026-06-05T00:00:00Z';
 
 export const AIVIS_ENTITY_AUTHORITY_FACTS: CanonicalFact[] = [

@@ -381,7 +381,7 @@ export default function ALOEDashboardPage() {
         return;
       }
     } catch {
-      // swallow , user sees button return to idle
+      // swallow, user sees button return to idle
     } finally {
       setRunning(false);
     }
@@ -542,8 +542,8 @@ export default function ALOEDashboardPage() {
   return (
     <AppPageFrame
       icon={Zap}
-      title="ALOE , Auto-Optimization Engine"
-      subtitle="ALOE finds what's blocking your AI citations, fixes it, and verifies the lift , across four stages. Start here, then drill into any stage below."
+      title="ALOE, Auto-Optimization Engine"
+      subtitle="ALOE finds what's blocking your AI citations, fixes it, and verifies the lift, across four stages. Start here, then drill into any stage below."
       maxWidthClass="max-w-7xl"
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -564,13 +564,13 @@ export default function ALOEDashboardPage() {
         </div>
       }
     >
-      {/* ALOE stage hub , explains the engine + links to each stage */}
+      {/* ALOE stage hub, explains the engine + links to each stage */}
       <section className="mb-6 rounded-2xl border border-white/10 bg-[#0f0f0f]/55 p-5">
-        <p className="text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/45">How ALOE works , 4 stages</p>
+        <p className="text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/45">How ALOE works, 4 stages</p>
         <p className="mt-1 text-sm text-[#ffe5c1]/70">
           ALOE (Auto-Layer Optimization Engine) turns an audit into action: it finds the gaps stopping
           AI engines from citing you, applies fixes, checks each page is readable to AI crawlers, and
-          can deploy schema at the edge , then re-tests to confirm the lift.
+          can deploy schema at the edge, then re-tests to confirm the lift.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -690,8 +690,8 @@ export default function ALOEDashboardPage() {
         <div className="mb-6 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-5 py-3">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="text-sm text-emerald-300">
-            Pipeline started , run ID{' '}
-            <code className="font-mono text-[#f4b860]">{runJob.pipeline_run_id}</code> , Stages:{' '}
+            Pipeline started, run ID{' '}
+            <code className="font-mono text-[#f4b860]">{runJob.pipeline_run_id}</code>, Stages:{' '}
             {runJob.stages?.join(' → ')}
           </span>
         </div>

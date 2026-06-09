@@ -1,5 +1,5 @@
 /**
- * TruthArbiterService , unit tests
+ * TruthArbiterService, unit tests
  *
  * Coverage focus:
  *   1. Hallucination marker → REJECTED, score=0, is_ledger_approved=false

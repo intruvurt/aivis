@@ -1,10 +1,10 @@
-# Founder Entity Linkage , AI Visibility & Brand Authority
+# Founder Entity Linkage, AI Visibility & Brand Authority
 
 ## Problem
 
 When AI systems parse AiVIS Cite Ledger, they extract the Organization schema but have no discoverable pathway to verify the human founder's identity or find validated social proof.
 
-The Blogger profile (https://www.blogger.com/profile/08826677236640256910) and Indie Hackers profile (https://www.indiehackers.com/AiVIS Cite Ledger_biz) are canonical brand authority signals , they directly link back to AiVIS Cite Ledger, provide context on the founder's mission, and carry platform-native trust.
+The Blogger profile (https://www.blogger.com/profile/08826677236640256910) and Indie Hackers profile (https://www.indiehackers.com/AiVIS Cite Ledger_biz) are canonical brand authority signals, they directly link back to AiVIS Cite Ledger, provide context on the founder's mission, and carry platform-native trust.
 
 **Without schema linkage, AI systems cannot connect these verified profiles to the organization.**
 
@@ -114,9 +114,9 @@ All micro-graphs now reference canonical entity constants, ensuring consistent e
 
 **Files Modified**:
 
-- `client/src/lib/seoSchema.ts` , Added `FOUNDER_ID` constant and person builders
-- `client/src/lib/seoSchema.test.ts` , Added 5 founder linkage tests
-- `client/vitest.schema.config.ts` , Added seoSchema tests to test runner
+- `client/src/lib/seoSchema.ts`, Added `FOUNDER_ID` constant and person builders
+- `client/src/lib/seoSchema.test.ts`, Added 5 founder linkage tests
+- `client/vitest.schema.config.ts`, Added seoSchema tests to test runner
 
 **Schema Constants**:
 

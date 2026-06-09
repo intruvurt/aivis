@@ -75,7 +75,7 @@ function buildDigestBody(args: {
 }): string {
   const greeting = args.name ? `Hi ${args.name},` : 'Hi,';
   const sentimentLine =
-    `Sentiment split , positive: ${args.positiveCount}, neutral: ${args.neutralCount}, negative: ${args.negativeCount}.`;
+    `Sentiment split, positive: ${args.positiveCount}, neutral: ${args.neutralCount}, negative: ${args.negativeCount}.`;
   const sourceLine = `Top sources: ${formatTopSources(args.topSources)}.`;
 
   return [
@@ -188,7 +188,7 @@ export async function runMentionDigestCycle(
 
     attempted += 1;
 
-    const subject = `AiVIS weekly mention digest , ${volume} mentions in ${sourceCount} sources`;
+    const subject = `AiVIS weekly mention digest, ${volume} mentions in ${sourceCount} sources`;
     const body = buildDigestBody({
       name,
       volume,

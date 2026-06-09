@@ -1,11 +1,11 @@
 /**
- * AiVIS Cite Ledger LAMs Supervisor , Immutable Audit Trail
+ * AiVIS Cite Ledger LAMs Supervisor, Immutable Audit Trail
  *
  * Every supervisor event is written to `supervisor_audit_log` with:
  *   - SHA-256 integrity hash of the payload
  *   - Backward link to the previous entry (hash chain)
  *
- * Entries are NEVER updated or deleted , the chain is the proof.
+ * Entries are NEVER updated or deleted, the chain is the proof.
  * Reads are provided for verification and investigation only.
  */
 
@@ -14,7 +14,7 @@ import { getPool } from '../../services/postgresql.js';
 import type { AuditEntry, AuditEventType } from './types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Bootstrap , called once at server startup (idempotent)
+// Bootstrap, called once at server startup (idempotent)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function bootstrapAuditTrail(): Promise<void> {
@@ -56,7 +56,7 @@ async function getLastEntryId(scanId: string): Promise<string | null> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Write , the only mutation allowed
+// Write, the only mutation allowed
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function writeAuditEntry(
@@ -101,7 +101,7 @@ export async function writeAuditEntry(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Read , for investigation / verification only
+// Read, for investigation / verification only
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function getAuditTrail(scanId: string): Promise<AuditEntry[]> {
@@ -161,7 +161,7 @@ export async function getUserAuditTrail(userId: string, limit = 100): Promise<Au
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Verification , re-hash payload and compare stored hash (tamper detection)
+// Verification, re-hash payload and compare stored hash (tamper detection)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function verifyAuditEntry(entry: AuditEntry): boolean {

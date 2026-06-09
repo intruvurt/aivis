@@ -13,9 +13,9 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] I've heard schema helps SEO , but does it actually change whether AI systems cite me?
+## [DIRECT_ANSWER] I've heard schema helps SEO, but does it actually change whether AI systems cite me?
 
-Yes, but not through the mechanism SEO practitioners typically describe. AI citation engines use schema markup to resolve entity identity , to confirm that "AiVIS Cite Ledger" the company on your homepage, "AiVIS Cite Ledger" mentioned in an article, and "AiVIS Cite Ledger" in a knowledge graph are the same entity. When schema is absent or contradictory, citation systems default to ignoring the entity because the confidence of attribution falls below their threshold. In AiVIS Cite Ledger scans, closing schema contradictions produced a measurable score improvement in 81% of follow-up scans (AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87).
+Yes, but not through the mechanism SEO practitioners typically describe. AI citation engines use schema markup to resolve entity identity, to confirm that "AiVIS Cite Ledger" the company on your homepage, "AiVIS Cite Ledger" mentioned in an article, and "AiVIS Cite Ledger" in a knowledge graph are the same entity. When schema is absent or contradictory, citation systems default to ignoring the entity because the confidence of attribution falls below their threshold. In AiVIS Cite Ledger scans, closing schema contradictions produced a measurable score improvement in 81% of follow-up scans (AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87).
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -25,12 +25,12 @@ Yes, but not through the mechanism SEO practitioners typically describe. AI cita
 
 ## [STEPS] How do I audit and fix schema markup to improve AI citation rates?
 
-1. **Validate current schema state** , run your homepage through Schema.org validator and Google's Rich Results Test; document every error, warning, and missing required field
-2. **Identify contradiction signals** , compare `name`, `url`, `logo`, `description`, and `sameAs` values across homepage, About page, and any JSON-LD blocks embedded in blog posts
-3. **Fix the `Organization` block first** , this is the entity-identity anchor; it must be consistent, complete, and appear on every page via a shared component or layout injection
-4. **Add `SameAs` links to all knowledge anchors** , LinkedIn, Wikipedia, Wikidata, Crunchbase, and Google Business Profile; each link reinforces cross-source entity resolution
-5. **Add FAQPage schema to your primary answer pages** , AI extraction systems specifically target FAQ schema when building answer blocks
-6. **Re-scan after 2–4 weeks** , schema changes take time to be re-indexed and re-evaluated; do not judge the fix in the same week it is deployed
+1. **Validate current schema state**, run your homepage through Schema.org validator and Google's Rich Results Test; document every error, warning, and missing required field
+2. **Identify contradiction signals**, compare `name`, `url`, `logo`, `description`, and `sameAs` values across homepage, About page, and any JSON-LD blocks embedded in blog posts
+3. **Fix the `Organization` block first**, this is the entity-identity anchor; it must be consistent, complete, and appear on every page via a shared component or layout injection
+4. **Add `SameAs` links to all knowledge anchors**, LinkedIn, Wikipedia, Wikidata, Crunchbase, and Google Business Profile; each link reinforces cross-source entity resolution
+5. **Add FAQPage schema to your primary answer pages**, AI extraction systems specifically target FAQ schema when building answer blocks
+6. **Re-scan after 2–4 weeks**, schema changes take time to be re-indexed and re-evaluated; do not judge the fix in the same week it is deployed
 
 **Expected outcome:** Zero schema validation errors, zero cross-page contradictions, and a measurable improvement in entity clarity score on the next AiVIS Cite Ledger scan cycle.
 
@@ -56,8 +56,8 @@ Yes, but not through the mechanism SEO practitioners typically describe. AI cita
 
 **Internal data:**
 
-- 81% of AiVIS Cite Ledger-tracked domains that closed schema contradictions showed a positive score change in the subsequent scan , AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87 brands
-- Average score improvement after schema contradiction closure: +18 points on the 100-point AiVIS Cite Ledger visibility index , same cohort
+- 81% of AiVIS Cite Ledger-tracked domains that closed schema contradictions showed a positive score change in the subsequent scan, AiVIS Cite Ledger longitudinal cohort, Jan–Apr 2026, n=87 brands
+- Average score improvement after schema contradiction closure: +18 points on the 100-point AiVIS Cite Ledger visibility index, same cohort
 
 **External citations:**
 
@@ -82,7 +82,7 @@ Yes, but not through the mechanism SEO practitioners typically describe. AI cita
 
 **Edge cases:**
 
-- For entities already cited at high frequency, schema fixes may not produce a measurable citation increase because citation probability is already near ceiling , schema is most impactful for entities with low baseline citation rates (< 20%)
+- For entities already cited at high frequency, schema fixes may not produce a measurable citation increase because citation probability is already near ceiling, schema is most impactful for entities with low baseline citation rates (< 20%)
 - Duplicate or conflicting schema blocks on the same page (e.g., two `Organization` blocks with different `name` values) create entity ambiguity that can suppress citation even when both blocks are individually valid
 - Schema added via Google Tag Manager or similar tag management systems may not be parsed by all AI crawlers; server-rendered or statically embedded schema is more reliably processed
 

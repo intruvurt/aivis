@@ -1,5 +1,5 @@
 /**
- * DatasetSEO , Injects dataset page micro-graph
+ * DatasetSEO, Injects dataset page micro-graph
  *
  * Usage:
  * <DatasetSEO>

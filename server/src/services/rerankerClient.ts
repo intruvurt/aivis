@@ -1,11 +1,11 @@
 /**
- * Reranker client , calls the cross-encoder sidecar (python/reranker, :8001).
+ * Reranker client, calls the cross-encoder sidecar (python/reranker, :8001).
  *
  * Reorders already-retrieved candidates by query relevance. STRICTLY a surfacing
  * concern: callers use it to order UI-facing lists only. It must never be folded
  * into the deterministic CITE LEDGER score (see MEMORY: no-drift constraint).
  *
- * Every failure path degrades gracefully , if the service is disabled, down,
+ * Every failure path degrades gracefully, if the service is disabled, down,
  * slow, or returns garbage, callers get `null` and keep their original order.
  */
 
@@ -14,7 +14,7 @@ import { getRerankerConfig, type RerankerConfig } from '../config/rerankerEngine
 export interface RerankDocument {
   id: string;
   content: string;
-  /** Original retrieval score (0–1), if any , blended into combined_score. */
+  /** Original retrieval score (0–1), if any, blended into combined_score. */
   score?: number;
 }
 

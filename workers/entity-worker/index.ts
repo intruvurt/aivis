@@ -1,5 +1,5 @@
 /**
- * entity-worker , AiVIS Cite Ledger Citation Engine: Stage 2 , Entity Resolution
+ * entity-worker, AiVIS Cite Ledger Citation Engine: Stage 2, Entity Resolution
  *
  * Consumes SCAN_DONE from aivis_stream.
  * Resolves entities via Google Knowledge Graph API.

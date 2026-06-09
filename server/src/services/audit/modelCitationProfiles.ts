@@ -1,5 +1,5 @@
 /**
- * Model-Specific Citation Analysis , reusable, deterministic.
+ * Model-Specific Citation Analysis, reusable, deterministic.
  *
  * Each major AI answer engine cites differently. This module encodes HOW each
  * model actually selects/cites sources (crawler, retrieval mode, the signals it
@@ -49,11 +49,11 @@ const MODEL_PROFILES: ModelProfile[] = [
     retrieval: 'Searches the live web on every query and cites numbered sources. Rewards freshness, clear sourcing, and structured, directly-quotable answers.',
     signals: [
       { key: 'llms_txt', weight: 14, label: 'llms.txt', fix: 'Publish an llms.txt pointing Perplexity to your best, canonical pages.' },
-      { key: 'tldr_block', weight: 16, label: 'Extractable answer block', fix: 'Lead with a short, quotable answer block (TL;DR) , Perplexity quotes concise passages.' },
+      { key: 'tldr_block', weight: 16, label: 'Extractable answer block', fix: 'Lead with a short, quotable answer block (TL;DR), Perplexity quotes concise passages.' },
       { key: 'question_headings', weight: 14, label: 'Question-style headings', fix: 'Use question H2s with a direct answer in the first sentence beneath each.' },
-      { key: 'external_links', weight: 12, label: 'Outbound sources', fix: 'Cite authoritative sources , Perplexity favors pages that themselves source claims.' },
+      { key: 'external_links', weight: 12, label: 'Outbound sources', fix: 'Cite authoritative sources, Perplexity favors pages that themselves source claims.' },
       { key: 'json_ld_schemas', weight: 12, label: 'Structured data', fix: 'Add JSON-LD so Perplexity can extract and attribute the entity.' },
-      { key: 'word_count', weight: 12, label: 'Content depth', fix: 'Add specific, factual depth , thin pages lose to denser sources.' },
+      { key: 'word_count', weight: 12, label: 'Content depth', fix: 'Add specific, factual depth, thin pages lose to denser sources.' },
       { key: 'meta_description', weight: 10, label: 'Meta summary', fix: 'Write a precise meta description Perplexity can use as a snippet.' },
       { key: 'sitemap', weight: 10, label: 'Sitemap (discovery/freshness)', fix: 'Keep an XML sitemap with accurate lastmod so fresh content is found fast.' },
     ],
@@ -67,9 +67,9 @@ const MODEL_PROFILES: ModelProfile[] = [
       { key: 'organization_schema', weight: 18, label: 'Organization schema', fix: 'Add Organization JSON-LD so ChatGPT can identify and attribute your brand.' },
       { key: 'same_as_links', weight: 16, label: 'sameAs entity links', fix: 'Add sameAs links (LinkedIn, X, GitHub, Wikidata) to disambiguate your entity.' },
       { key: 'json_ld_schemas', weight: 14, label: 'Structured data', fix: 'Add JSON-LD (Article/FAQ/Product) matching the page intent.' },
-      { key: 'faq_schema', weight: 12, label: 'FAQ schema', fix: 'Add FAQPage schema , ChatGPT extracts Q&A pairs directly.' },
+      { key: 'faq_schema', weight: 12, label: 'FAQ schema', fix: 'Add FAQPage schema, ChatGPT extracts Q&A pairs directly.' },
       { key: 'tldr_block', weight: 12, label: 'Extractable answer block', fix: 'Lead with a direct, quotable answer near the top of the page.' },
-      { key: 'word_count', weight: 12, label: 'Content depth', fix: 'Provide comprehensive, specific content , thin pages are rarely cited.' },
+      { key: 'word_count', weight: 12, label: 'Content depth', fix: 'Provide comprehensive, specific content, thin pages are rarely cited.' },
       { key: 'heading_hierarchy', weight: 8, label: 'Heading structure', fix: 'Use a clean H1→H2→H3 hierarchy ChatGPT can parse into sections.' },
       { key: 'author_entity', weight: 8, label: 'Author entity', fix: 'Add author/Person markup to strengthen attribution.' },
     ],
@@ -80,9 +80,9 @@ const MODEL_PROFILES: ModelProfile[] = [
     bots: ['ClaudeBot', 'anthropic-ai', 'Anthropic-ai'],
     retrieval: 'Uses ClaudeBot for web access plus training data, optimizing for accuracy and nuance. Rewards clean structure, authoritative authorship, and factual depth.',
     signals: [
-      { key: 'heading_hierarchy', weight: 16, label: 'Heading structure', fix: 'Use a single H1 and logical H2/H3 sections , Claude parses structure for accuracy.' },
-      { key: 'author_entity', weight: 16, label: 'Author / authority', fix: 'Add named author + Person/Organization markup , Claude weighs authorship for trust.' },
-      { key: 'word_count', weight: 14, label: 'Content depth', fix: 'Provide thorough, accurate coverage , Claude favors comprehensive sources.' },
+      { key: 'heading_hierarchy', weight: 16, label: 'Heading structure', fix: 'Use a single H1 and logical H2/H3 sections, Claude parses structure for accuracy.' },
+      { key: 'author_entity', weight: 16, label: 'Author / authority', fix: 'Add named author + Person/Organization markup, Claude weighs authorship for trust.' },
+      { key: 'word_count', weight: 14, label: 'Content depth', fix: 'Provide thorough, accurate coverage, Claude favors comprehensive sources.' },
       { key: 'external_links', weight: 12, label: 'Cited sources', fix: 'Reference authoritative sources to support factual claims.' },
       { key: 'json_ld_schemas', weight: 12, label: 'Structured data', fix: 'Add JSON-LD so Claude can resolve the entity and context.' },
       { key: 'organization_schema', weight: 12, label: 'Organization schema', fix: 'Add Organization schema for clear publisher identity.' },
@@ -96,9 +96,9 @@ const MODEL_PROFILES: ModelProfile[] = [
     bots: ['Google-Extended', 'Googlebot'],
     retrieval: "Draws from Google's index with E-E-A-T weighting. Rewards FAQ/HowTo schema, author/organization entity signals, strong metadata, and freshness.",
     signals: [
-      { key: 'faq_schema', weight: 18, label: 'FAQ schema', fix: 'Add FAQPage schema , AI Overviews heavily favor structured Q&A.' },
+      { key: 'faq_schema', weight: 18, label: 'FAQ schema', fix: 'Add FAQPage schema, AI Overviews heavily favor structured Q&A.' },
       { key: 'json_ld_schemas', weight: 14, label: 'Structured data', fix: 'Add Article/HowTo/Product schema matching the page.' },
-      { key: 'author_entity', weight: 14, label: 'Author (E-E-A-T)', fix: 'Add author markup with credentials , E-E-A-T drives Overview inclusion.' },
+      { key: 'author_entity', weight: 14, label: 'Author (E-E-A-T)', fix: 'Add author markup with credentials, E-E-A-T drives Overview inclusion.' },
       { key: 'organization_schema', weight: 12, label: 'Organization (E-E-A-T)', fix: 'Add Organization schema with logo, sameAs, and contact for trust.' },
       { key: 'meta_description', weight: 12, label: 'Meta quality', fix: 'Write a strong, specific meta description and title.' },
       { key: 'heading_hierarchy', weight: 10, label: 'Heading structure', fix: 'Use clear, descriptive headings for snippet/Overview extraction.' },
@@ -189,7 +189,7 @@ export function analyzeModelCitation(model: CitationModelId, evidence: SSFREvide
     gaps.unshift({
       label: `${profile.bots[0]} is blocked`,
       severity: 'critical',
-      remediation: `Allow ${profile.bots[0]} in robots.txt , while blocked, ${profile.name} cannot crawl or cite this page at all.`,
+      remediation: `Allow ${profile.bots[0]} in robots.txt, while blocked, ${profile.name} cannot crawl or cite this page at all.`,
     });
   }
 

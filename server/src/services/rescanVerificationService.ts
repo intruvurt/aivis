@@ -35,7 +35,7 @@ export async function verifyRescan(
   if (!run) throw new Error(`Pipeline run ${runId} not found`);
 
   const beforeScoring = run.scoring_result as ScoringResult | null;
-  if (!beforeScoring) throw new Error('No scoring result on pipeline run , cannot compare');
+  if (!beforeScoring) throw new Error('No scoring result on pipeline run, cannot compare');
 
   // 2. Mark run as rescanning
   await setStatus(runId, 'rescanning');
@@ -54,7 +54,7 @@ export async function verifyRescan(
     // 6. Re-score
     const afterScoring = scoreEvidence(evidence);
 
-    // 6b. Apply hard-blocker caps from rules (defensive , scoringEngine has its own caps,
+    // 6b. Apply hard-blocker caps from rules (defensive, scoringEngine has its own caps,
     //     but rules may define tighter caps than evidence-level)
     if (failedBlockers.length > 0) {
       const minCap = Math.min(...failedBlockers.map(r => r.score_cap!));

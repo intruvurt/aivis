@@ -45,7 +45,7 @@ import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geek
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
 import { uiTierFromCanonical } from '../../../shared/types.js';
 
-/** Safe JSON.parse with fallback , prevents one corrupted record from crashing entire response */
+/** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (raw == null) return fallback;
   try { return JSON.parse(raw); } catch { return fallback; }
@@ -462,11 +462,11 @@ type CitationQueryBundle = {
   };
   coverageDiagnostics: PromptCoverageDiagnostics;
   promptMapping: PromptMappingHint[];
-  /** GSC-verified queries , present only when user has an active GSC connection */
+  /** GSC-verified queries, present only when user has an active GSC connection */
   gscVerified: string[];
-  /** Gap queries: high-impression / low-CTR terms from GSC , entity visible but not cited */
+  /** Gap queries: high-impression / low-CTR terms from GSC, entity visible but not cited */
   gscGaps: string[];
-  /** Competitor pages surfaced by web-search enrichment , fed into citation parity audit */
+  /** Competitor pages surfaced by web-search enrichment, fed into citation parity audit */
   competitorPages: string[];
   /** Citation patterns observed in competitor AI answers */
   citationPatterns: string[];
@@ -1077,7 +1077,7 @@ function scoreBrandRelevance(
   // ─── Signal 2: Exact primary name (case-sensitive) ─────────────────
   if (blob.includes(ctx.primaryName)) score += 3;
   // ─── Signal 2b: Case-insensitive primary name match (weaker) ───────
-  // Catches "aivis" when brand is "AiVIS Cite Ledger" , common in user-generated content
+  // Catches "aivis" when brand is "AiVIS Cite Ledger", common in user-generated content
   else if (ctx.primaryName.length >= 3 && blobLower.includes(ctx.primaryName.toLowerCase())) score += 2;
 
   // ─── Signal 3: Name variant match ─────────────────────────────────
@@ -1105,7 +1105,7 @@ function scoreBrandRelevance(
   // Company/product pages vs personal profiles
   try {
     const urlPath = new URL(result.href).pathname.toLowerCase();
-    // Brand name in URL path , require word-boundary match to avoid
+    // Brand name in URL path, require word-boundary match to avoid
     // substring false positives (e.g. "AivisSpeech" matching "aivis")
     if (ctx.domainLabel) {
       const pathSegments = urlPath.split(/[-/_.]+/).filter(Boolean);
@@ -1190,7 +1190,7 @@ function isBrandRelevantResult(
   }
 
   // When brand has niche context, require at least 1 niche keyword hit for
-  // off-domain results , prevents false positives from unrelated entities
+  // off-domain results, prevents false positives from unrelated entities
   // that share a similar name (e.g. "AiVIS Cite Ledger" visibility vs "AiVIS" voice software)
   if (ctx.nicheKeywords.length >= 3 && !hasDomainInUrl) {
     const nicheHits = ctx.nicheKeywords.filter(kw => blob.includes(kw)).length;
@@ -1435,7 +1435,7 @@ export async function authorityGranularCheck(req: Request, res: Response) {
         const batchResults = await Promise.all(
           batch.map(async (platform) => {
             const domain = PLATFORM_DOMAINS[platform];
-            // Build probe queries , include niche context keywords for disambiguation
+            // Build probe queries, include niche context keywords for disambiguation
             // so that a brand like "AiVIS Cite Ledger" (AI visibility) doesn't match unrelated
             // projects like "AivisSpeech" (AI voice).
             const topNicheKw = brandCtx.nicheKeywords.slice(0, 2).join(' ');
@@ -2140,7 +2140,7 @@ async function runCitationTestAsync(
       ['running', testId]
     );
 
-    // Get brand name , prefer entity fingerprint if set
+    // Get brand name, prefer entity fingerprint if set
     const entityFp = await getFingerprint(userId).catch(() => null);
     const auditRecord = await findLatestAuditForTarget(userId, url, workspaceId);
     const audit = auditRecord?.result;
@@ -2342,7 +2342,7 @@ async function runCitationTestAsync(
           `[CitationTest ${testId}] Failed to enqueue result (${citationResult.query}/${citationResult.platform}):`,
           enqueueErr?.message || String(enqueueErr),
         );
-        // Don't fail the whole test if a single result enqueue fails , continue with others
+        // Don't fail the whole test if a single result enqueue fails, continue with others
       }
     }
 
@@ -2440,7 +2440,7 @@ export async function getCitationTest(req: Request, res: Response) {
       wikipediaSearchByQuery = parsedResults.wikipedia_search_by_query;
       yahooSearchByQuery = parsedResults.yahoo_search_by_query;
     } else if (parsedResults && !Array.isArray(parsedResults) && parsedResults.error) {
-      // Failed test , propagate error string to the client
+      // Failed test, propagate error string to the client
       citations = [];
     } else {
       citations = Array.isArray(parsedResults) ? parsedResults : [];
@@ -3718,7 +3718,7 @@ export async function runCoOccurrenceCheckHandler(req: Request, res: Response) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CitationRankScore , probabilistic AI model coverage scoring
+// CitationRankScore, probabilistic AI model coverage scoring
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -3891,7 +3891,7 @@ export async function getCitationRankHistoryHandler(req: Request, res: Response)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// EXISTENCE MAPPING , 8-step pipeline
+// EXISTENCE MAPPING, 8-step pipeline
 // POST /api/citations/existence
 // Tier: alignment+
 // ─────────────────────────────────────────────────────────────────────────────

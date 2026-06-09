@@ -2,7 +2,7 @@
  * ScorePanel.tsx
  *
  * Fixed-schema layer score renderer.
- * Receives scores as prop. Zero layout freedom , fixed grid.
+ * Receives scores as prop. Zero layout freedom, fixed grid.
  */
 
 import type { LayerScores } from '../../machines/scanMachine';
@@ -49,7 +49,7 @@ export function ScorePanel({ overall, scores }: Props) {
         <span className={`text-3xl font-black ${scoreColor(overall)}`}>{overall}</span>
       </div>
 
-      {/* Layer cells , fixed 3-column */}
+      {/* Layer cells, fixed 3-column */}
       <div className="grid grid-cols-3 gap-2 flex-1">
         <ScoreCell label="Crawl" value={scores.crawl} />
         <ScoreCell label="Semantic" value={scores.semantic} />

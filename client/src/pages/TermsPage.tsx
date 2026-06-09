@@ -109,7 +109,7 @@ export default function TermsPage() {
               <Link to="/disclosures" className={linkCls}>
                 Consumer Disclosures
               </Link>
-              , which are incorporated by reference.
+             , which are incorporated by reference.
             </p>
           </section>
 
@@ -616,7 +616,7 @@ export default function TermsPage() {
               <Link to="/disclosures" className={linkCls}>
                 Consumer Disclosures
               </Link>
-              , constitute the entire agreement between you and AiVIS Cite Ledger with respect to
+             , constitute the entire agreement between you and AiVIS Cite Ledger with respect to
               the Service and supersede all prior agreements and understandings.
             </p>
           </section>

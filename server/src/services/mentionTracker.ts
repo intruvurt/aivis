@@ -33,7 +33,7 @@ export interface MentionScanResult {
  * Maps to Google/Bing/DDG advanced search operator syntax:
  * - includeOnlySite  → site:domain.com   (restrict corpus to one domain)
  * - excludeSites     → -site:domain.com  (competitor suppression / self-exclusion override)
- * - exactPhrase      → "exact phrase"    (citation discovery , overrides brand name match)
+ * - exactPhrase      → "exact phrase"    (citation discovery, overrides brand name match)
  * - additionalTerms  → OR-joined aliases  (alias expansion / corpus segmentation)
  */
 export interface MentionOperatorConfig {

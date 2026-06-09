@@ -121,7 +121,7 @@ function BragBadge({ info }: { info: BragScrapeInfo }) {
                   <XCircle className="w-3 h-3 text-red-400 shrink-0" />
                 )}
                 <span>
-                  {SCRAPE_METHOD_LABELS[m]} , {step.duration_ms}ms
+                  {SCRAPE_METHOD_LABELS[m]}, {step.duration_ms}ms
                   {step.word_count > 0 && ` • ${step.word_count.toLocaleString()} words`}
                   {step.note && ` • ${step.note}`}
                 </span>

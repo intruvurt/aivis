@@ -1,5 +1,5 @@
 /**
- * HOMEPAGE GUARD , development-time drift detection
+ * HOMEPAGE GUARD, development-time drift detection
  *
  * Wraps homepage children and runs contract validation.
  * In development: logs warnings to console and renders error overlay if drift detected.

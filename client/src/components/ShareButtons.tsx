@@ -297,7 +297,7 @@ export default function AuditShareButtons({
       shareUrl = resolved.url;
       expiresAt = resolved.expiresAt;
     } catch {
-      // No auditId available (e.g. anonymous landing scan) , fall back to current page URL
+      // No auditId available (e.g. anonymous landing scan), fall back to current page URL
       shareUrl = typeof window !== 'undefined' ? window.location.href : url;
     }
 
@@ -335,7 +335,7 @@ export default function AuditShareButtons({
       const resolved = await resolveShareUrl();
       shareUrl = resolved.url;
     } catch {
-      // No auditId available , fall back to current page URL
+      // No auditId available, fall back to current page URL
       shareUrl = typeof window !== 'undefined' ? window.location.href : url;
     }
 

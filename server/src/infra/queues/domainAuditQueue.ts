@@ -1,5 +1,5 @@
 /**
- * Domain Audit Page Queue , BullMQ.
+ * Domain Audit Page Queue, BullMQ.
  *
  * Fan-out queue: one job per discovered page. The domain audit worker consumes
  * these in parallel, scans each page (reusing the single-page chain), and the

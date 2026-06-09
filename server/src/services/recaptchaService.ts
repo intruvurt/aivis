@@ -39,7 +39,7 @@ export function isRecaptchaEnforced(): boolean {
 }
 
 if (process.env.NODE_ENV === 'production' && !getTurnstileSecret() && !getRecaptchaSecret()) {
-  console.warn('[Security] ⚠️  TURNSTILE_SECRET_KEY / RECAPTCHA_SECRET_KEY not set , captcha verification is disabled. All captcha checks will auto-pass.');
+  console.warn('[Security] ⚠️  TURNSTILE_SECRET_KEY / RECAPTCHA_SECRET_KEY not set, captcha verification is disabled. All captcha checks will auto-pass.');
 }
 
 export async function verifyRecaptchaToken(

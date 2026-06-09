@@ -1247,7 +1247,7 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
     return;
   }
 
-  // Update user tier for subscription checkout , only if payment was collected or not required (trial/coupon)
+  // Update user tier for subscription checkout, only if payment was collected or not required (trial/coupon)
   const paymentStatus = session.payment_status; // 'paid' | 'unpaid' | 'no_payment_required'
   if (tierKey && (paymentStatus === 'paid' || paymentStatus === 'no_payment_required')) {
     const billingPeriod = String(session.metadata?.billing_period || 'monthly');
@@ -1268,7 +1268,7 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
       console.warn(`[Checkout Completed] Trial conversion tracking failed (non-fatal):`, err?.message);
     });
   } else if (tierKey) {
-    console.warn(`[Checkout Completed] Skipping tier upgrade , payment_status=${paymentStatus}`, {
+    console.warn(`[Checkout Completed] Skipping tier upgrade, payment_status=${paymentStatus}`, {
       sessionId: session.id, userId, tierKey,
     });
     return;
@@ -1367,7 +1367,7 @@ async function handleSubscriptionCreated(subscription: any, _client?: StripeWebh
     }, _client);
   }
 
-  // Only upgrade tier for active or trialing subscriptions , skip incomplete/unpaid
+  // Only upgrade tier for active or trialing subscriptions, skip incomplete/unpaid
   const safeStatuses = ['active', 'trialing'];
   if (userId && tierKey && safeStatuses.includes(subscription.status)) {
     const billingPeriod = String(subscription.metadata?.billing_period || 'monthly');

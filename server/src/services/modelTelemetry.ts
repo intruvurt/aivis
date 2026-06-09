@@ -87,7 +87,7 @@ export interface ModelReliabilityRow {
 }
 
 /**
- * §1 , per-model success rate + latency over a rolling window. P95 is computed from
+ * §1, per-model success rate + latency over a rolling window. P95 is computed from
  * raw rows (percentile_cont); volume/token totals come from the same raw window.
  */
 export async function getModelReliabilitySnapshot(windowHours = 24): Promise<{
@@ -142,7 +142,7 @@ export interface TokenAnomaly {
 }
 
 /**
- * §2 , token anomaly detection. Z-score of today's token total vs the prior 7-day
+ * §2, token anomaly detection. Z-score of today's token total vs the prior 7-day
  * baseline per (model, org), flagged at +3σ, plus an absolute hard cap to catch
  * slow-burn abuse that stays under the σ threshold (per the spec's stated risk).
  */

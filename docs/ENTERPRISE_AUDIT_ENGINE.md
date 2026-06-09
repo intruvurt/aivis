@@ -1,4 +1,4 @@
-# Enterprise Audit Engine , Evidence-Bound AI Visibility Scoring
+# Enterprise Audit Engine, Evidence-Bound AI Visibility Scoring
 
 ## Overview
 
@@ -10,8 +10,8 @@ The Enterprise Audit Engine is the **core competitive moat** of AiVIS Cite Ledge
 
 ### Core Files
 
-- **`server/src/services/enterpriseAuditEngine.ts`** , Main scoring engine
-- **`shared/types/auditOutput.ts`** , Output contract (client + server)
+- **`server/src/services/enterpriseAuditEngine.ts`**, Main scoring engine
+- **`shared/types/auditOutput.ts`**, Output contract (client + server)
 
 ### Execution Class
 
@@ -378,9 +378,9 @@ const response = {
 
 ## Future Enhancements
 
-1. **Collision Detection v2.0** , Fuzzy entity matching (Levenshtein distance for name drift)
-2. **Model-Specific Scoring** , ChatGPT vs. Claude vs. Perplexity scoring profiles
-3. **Temporal Scoring** , Signals weighted by recency (fresh site rank differently)
-4. **Competitor Scoring** , Relative positioning within niche context
-5. **Citation Verification** , Decode actual LLM citations and backtrack to audit dimensions
+1. **Collision Detection v2.0**, Fuzzy entity matching (Levenshtein distance for name drift)
+2. **Model-Specific Scoring**, ChatGPT vs. Claude vs. Perplexity scoring profiles
+3. **Temporal Scoring**, Signals weighted by recency (fresh site rank differently)
+4. **Competitor Scoring**, Relative positioning within niche context
+5. **Citation Verification**, Decode actual LLM citations and backtrack to audit dimensions
 

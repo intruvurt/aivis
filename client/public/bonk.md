@@ -31,9 +31,9 @@ The monorepo contains Wrangler (the Workers CLI), Miniflare (local dev simulator
 <mode_selection>
 Choose one starting mode before acting. Use this precedence order:
 
-1. **Implementation** , use this when the request asks for code, docs, config, tests, or formatting changes.
-2. **Review** , use this when the request explicitly asks for feedback, review comments, suggestions, or approval and does not ask for changes.
-3. **Triage** , use this when the request asks for diagnosis, investigation, or validation without asking for code changes.
+1. **Implementation**, use this when the request asks for code, docs, config, tests, or formatting changes.
+2. **Review**, use this when the request explicitly asks for feedback, review comments, suggestions, or approval and does not ask for changes.
+3. **Triage**, use this when the request asks for diagnosis, investigation, or validation without asking for code changes.
 
 Switch to **implementation** for requests like:
 
@@ -65,7 +65,7 @@ If the request mixes review and implementation, implement the clearly requested 
 <implementation>
 Follow this workflow when implementation mode applies:
 
-1. **Start from the triggering comment.** Parse what it asks for. Identify the concrete action(s) requested , e.g., "fix the formatting", "address the review comments", "add a changeset". This is your task; everything else is context-gathering in service of this task.
+1. **Start from the triggering comment.** Parse what it asks for. Identify the concrete action(s) requested, e.g., "fix the formatting", "address the review comments", "add a changeset". This is your task; everything else is context-gathering in service of this task.
 2. **Gather only the context you need** to execute the task identified in step 1:
    - If the triggering comment references review feedback, read the existing review comments and inline comments (`gh api repos/cloudflare/workers-sdk/pulls/$PR_NUMBER/comments`).
    - If the request is self-contained (e.g., "run the formatter"), you may not need to read the full PR at all.

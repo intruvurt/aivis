@@ -1,7 +1,7 @@
 /**
- * Smoke Tests , Export Worker
+ * Smoke Tests, Export Worker
  * Covers: initiate export, poll completion, validate output integrity
- * Worker: ExportWorker , polls every 15s, max 3 concurrent
+ * Worker: ExportWorker, polls every 15s, max 3 concurrent
  */
 
 import { strict as assert } from 'assert'
@@ -40,7 +40,7 @@ async function getScanIdForExport(token: string): Promise<string> {
   )
   assertStatus(res, 200, 'Get recent scans')
   assert.ok(res.body.scans.length > 0,
-    'No completed scans found , run scan smoke tests first'
+    'No completed scans found, run scan smoke tests first'
   )
   return res.body.scans[0].scanId
 }
@@ -85,7 +85,7 @@ export async function runExportSmoke(): Promise<void> {
 
   await runSuite('Export Worker', {
 
-    // ── JSON export , fastest, validates data integrity
+    // ── JSON export, fastest, validates data integrity
     'export:json completes with valid structure': async () => {
       const init = await initiateExport(scanId, 'json', token)
       const result = await pollExport(init.exportId, token)
@@ -108,17 +108,17 @@ export async function runExportSmoke(): Promise<void> {
       assertField(exported, 'findings' as keyof typeof exported, 'Exported JSON')
       assertField(exported, 'citeLedger' as keyof typeof exported, 'Exported JSON')
 
-      log('EXPORT', `JSON export: ${result.sizeBytes} bytes , downloadUrl valid`)
+      log('EXPORT', `JSON export: ${result.sizeBytes} bytes, downloadUrl valid`)
     },
 
-    // ── PDF export , validates file header (real PDF, not corrupted)
+    // ── PDF export, validates file header (real PDF, not corrupted)
     'export:pdf produces valid PDF binary': async () => {
       const init = await initiateExport(scanId, 'pdf', token)
       const result = await pollExport(init.exportId, token)
 
       assert.equal(result.status, 'complete', `PDF export failed`)
       assert.ok(result.downloadUrl, 'Missing downloadUrl')
-      assert.ok(result.sizeBytes > 5000, `PDF too small (${result.sizeBytes} bytes) , likely corrupted`)
+      assert.ok(result.sizeBytes > 5000, `PDF too small (${result.sizeBytes} bytes), likely corrupted`)
 
       // Fetch raw bytes and check PDF magic bytes
       const download = await fetch(result.downloadUrl)
@@ -131,10 +131,10 @@ export async function runExportSmoke(): Promise<void> {
       assert.equal(bytes[2], 0x44, 'Not a PDF: missing D byte')
       assert.equal(bytes[3], 0x46, 'Not a PDF: missing F byte')
 
-      log('EXPORT', `PDF export: ${result.sizeBytes} bytes , magic bytes valid`)
+      log('EXPORT', `PDF export: ${result.sizeBytes} bytes, magic bytes valid`)
     },
 
-    // ── CSV export , validates row structure
+    // ── CSV export, validates row structure
     'export:csv has header row and at least one data row': async () => {
       const init = await initiateExport(scanId, 'csv', token)
       const result = await pollExport(init.exportId, token)
@@ -145,14 +145,14 @@ export async function runExportSmoke(): Promise<void> {
       const csv = download.body as string
       const lines = csv.trim().split('\n')
 
-      assert.ok(lines.length >= 2, `CSV has only ${lines.length} lines , expected header + data`)
+      assert.ok(lines.length >= 2, `CSV has only ${lines.length} lines, expected header + data`)
 
       const header = lines[0]
       const expectedColumns = ['category', 'severity', 'score', 'finding']
       for (const col of expectedColumns) {
         assert.ok(
           header.toLowerCase().includes(col),
-          `CSV header missing column: ${col} , got: ${header}`
+          `CSV header missing column: ${col}, got: ${header}`
         )
       }
       log('EXPORT', `CSV: ${lines.length - 1} data rows`)
@@ -163,22 +163,22 @@ export async function runExportSmoke(): Promise<void> {
       const init = await initiateExport(scanId, 'json', token)
       const result = await pollExport(init.exportId, token)
 
-      assert.ok(result.expiresAt, 'Missing expiresAt , download URLs must expire')
+      assert.ok(result.expiresAt, 'Missing expiresAt, download URLs must expire')
       const expiresAt = new Date(result.expiresAt)
       const now = new Date()
-      assert.ok(expiresAt > now, 'expiresAt is in the past , already expired')
+      assert.ok(expiresAt > now, 'expiresAt is in the past, already expired')
 
       // Should expire within 24 hours
       const maxExpiry = new Date(now.getTime() + 24 * 60 * 60 * 1000)
       assert.ok(
         expiresAt <= maxExpiry,
-        `expiresAt is ${expiresAt.toISOString()} , more than 24h, tighten expiry`
+        `expiresAt is ${expiresAt.toISOString()}, more than 24h, tighten expiry`
       )
       log('EXPORT', `URL expires: ${result.expiresAt}`)
     },
 
     // ── ExportWorker concurrency: max 3 concurrent
-    'export:concurrent limit , 4th queued not immediately processing': async () => {
+    'export:concurrent limit, 4th queued not immediately processing': async () => {
       // Fire 4 exports simultaneously
       const exports = await Promise.all([
         initiateExport(scanId, 'json', token),
@@ -193,7 +193,7 @@ export async function runExportSmoke(): Promise<void> {
       log('EXPORT', `4 concurrent exports: statuses=${statuses.join(', ')}`)
 
       const queuedCount = statuses.filter(s => s === 'queued').length
-      assert.ok(queuedCount >= 1, 'All 4 exports immediately processing , concurrency limit not enforced')
+      assert.ok(queuedCount >= 1, 'All 4 exports immediately processing, concurrency limit not enforced')
     },
 
     // ── Export without auth returns 401
@@ -211,7 +211,7 @@ export async function runExportSmoke(): Promise<void> {
       // Use a known scan ID that belongs to a different user (seed this in test data)
       const foreignScanId = process.env.FOREIGN_SCAN_ID
       if (!foreignScanId) {
-        log('EXPORT', 'Skipping cross-user test , FOREIGN_SCAN_ID not set')
+        log('EXPORT', 'Skipping cross-user test, FOREIGN_SCAN_ID not set')
         return
       }
 

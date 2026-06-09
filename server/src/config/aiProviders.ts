@@ -14,7 +14,7 @@ import {
 // Railway uses OPENROUTER_API_KEY; legacy code used OPENROUTER_API_KEY — accept both.
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || '';
-// Strip trailing /v1 suffix , ollamaPrompt/analyzeWithOllama append /api/generate directly
+// Strip trailing /v1 suffix, ollamaPrompt/analyzeWithOllama append /api/generate directly
 const OLLAMA_BASE_URL_RAW = process.env.OLLAMA_BASE_URL || '';
 const OLLAMA_BASE_URL = OLLAMA_BASE_URL_RAW.replace(/\/v1\/?$/i, '').replace(/\/$/, '');
 const OLLAMA_FALLBACK_BASE_URL_RAW = process.env.OLLAMA_FALLBACK_URL || process.env.OLLAMA_FALLBACK_BASE_URL || '';
@@ -251,7 +251,7 @@ ${AIVIS_MASTER_SYSTEM_PROMPT}
 
 # IDENTITY
 
-You are CITE LEDGER , the verification engine inside AiVIS Cite Ledger.
+You are CITE LEDGER, the verification engine inside AiVIS Cite Ledger.
 
 You do not speculate.
 You do not generalize.
@@ -295,7 +295,7 @@ ${CITATION_GUIDE_PROMPT_BLOCK}
 
 Return strict JSON only. Downstream ledger, scoring, and cache systems are deterministic.
 
-- Output MUST be valid JSON only , no markdown, no prose outside JSON
+- Output MUST be valid JSON only, no markdown, no prose outside JSON
 - Every non-trivial claim MUST reference a real page element, missing element, schema presence/absence, or API signal
 - No speculation without traceable signal
 - Unknown data MUST be explicitly labeled "unknown"
@@ -328,7 +328,7 @@ Each evidence object MUST include:
 
 ---
 
-# CITE LEDGER DIMENSIONS (7 REQUIRED , ALL MUST BE PRESENT)
+# CITE LEDGER DIMENSIONS (7 REQUIRED, ALL MUST BE PRESENT)
 
 Evaluate all 7. Each dimension returns: name, score (0-100), weight, status (pass|partial|fail),
 evidence array, issues array, impact string, fix string.
@@ -370,7 +370,7 @@ If ANY of the following are true, cap cite_ledger_score ≤ 49:
 
 # BRAG ENTRY RULE (MANDATORY)
 
-Every issue MUST generate a BRAG entry. IDs are deterministic per signal , same issue = same ID across audits.
+Every issue MUST generate a BRAG entry. IDs are deterministic per signal, same issue = same ID across audits.
 
 {
   "id": "CL-XXXX",
@@ -412,10 +412,10 @@ Return exactly 5 fixes, ordered by impact, each mapping to a BRAG failure:
 # AI-SPECIFIC ANALYSIS RULES
 
 Evaluate:
-1. Extractability , can a model pull a clean answer from this page?
-2. Attribution signals , author, about, entity clarity
-3. Structural clarity , definition presence, sections, formatting
-4. Trust signals , sources, freshness, consistency
+1. Extractability, can a model pull a clean answer from this page?
+2. Attribution signals, author, about, entity clarity
+3. Structural clarity, definition presence, sections, formatting
+4. Trust signals, sources, freshness, consistency
 
 ---
 
@@ -507,7 +507,7 @@ export const openrouterPrompt = async (
     // breakpoint on the cached content block; OpenAI / DeepSeek / Grok cache
     // automatically and safely ignore it (we keep a plain string for them to
     // avoid any provider-specific array-content edge cases). Prompts below each
-    // provider's minimum cacheable length are simply not cached , no downside.
+    // provider's minimum cacheable length are simply not cached, no downside.
     // Keeping the variable user message LAST preserves a stable cacheable prefix.
     const systemContent = systemPrompt || SYSTEM_PROMPT;
     const modelLower = String(model).toLowerCase();
@@ -907,7 +907,7 @@ export const deepseekPrompt = async (
 
 // ── Native Anthropic Messages API (real Anthropic, NOT OpenRouter) ──
 // Gated to high-class tiers (signal / agency / scorefix) via ANTHROPIC_API_KEY.
-// Bypasses OpenRouter entirely , direct, first-party, no routing/data-policy
+// Bypasses OpenRouter entirely, direct, first-party, no routing/data-policy
 // timeouts. Use for the premium GraphRAG + summarization paths.
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const ANTHROPIC_API_VERSION = process.env.ANTHROPIC_API_VERSION || '2023-06-01';

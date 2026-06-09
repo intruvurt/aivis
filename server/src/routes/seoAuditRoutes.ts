@@ -1,5 +1,5 @@
 /**
- * SEO Audit Routes , Technical SEO validation, separate from AI visibility pipeline.
+ * SEO Audit Routes, Technical SEO validation, separate from AI visibility pipeline.
  *
  * Endpoint: GET /api/seo-audit?url=...
  *
@@ -113,10 +113,10 @@ async function runSeoAudit(
     let detail = 'No <title> tag found. Title is required for search engine indexing.';
     if (len > 0 && len <= 60) {
       status = 'pass';
-      detail = `Title is ${len} characters , within optimal 1–60 character range.`;
+      detail = `Title is ${len} characters, within optimal 1–60 character range.`;
     } else if (len > 60) {
       status = 'warn';
-      detail = `Title is ${len} characters , exceeds 60 characters and may be truncated in search results.`;
+      detail = `Title is ${len} characters, exceeds 60 characters and may be truncated in search results.`;
     }
     checks.push({ id: 'title_tag', label: 'Title Tag', status, detail, impact: 'high', tier_required: 'observer' });
   }
@@ -129,13 +129,13 @@ async function runSeoAudit(
     let detail = 'No meta description found. Descriptions are used in search snippets and AI context extraction.';
     if (len >= 120 && len <= 160) {
       status = 'pass';
-      detail = `Meta description is ${len} characters , within optimal 120–160 character range.`;
+      detail = `Meta description is ${len} characters, within optimal 120–160 character range.`;
     } else if (len > 0 && len < 120) {
       status = 'warn';
-      detail = `Meta description is ${len} characters , too short. Aim for 120–160 characters for full snippet display.`;
+      detail = `Meta description is ${len} characters, too short. Aim for 120–160 characters for full snippet display.`;
     } else if (len > 160) {
       status = 'warn';
-      detail = `Meta description is ${len} characters , exceeds 160 characters and will be truncated.`;
+      detail = `Meta description is ${len} characters, exceeds 160 characters and will be truncated.`;
     }
     checks.push({ id: 'meta_description', label: 'Meta Description', status, detail, impact: 'high', tier_required: 'observer' });
   }
@@ -151,7 +151,7 @@ async function runSeoAudit(
       detail = `H1 is present: "${h1s?.first().text().trim().slice(0, 60) ?? ''}"`;
     } else if (count > 1) {
       status = 'warn';
-      detail = `${count} H1 tags found. Use exactly one H1 per page , multiple H1s weaken topic signal.`;
+      detail = `${count} H1 tags found. Use exactly one H1 per page, multiple H1s weaken topic signal.`;
     }
     checks.push({ id: 'h1_tag', label: 'H1 Heading', status, detail, impact: 'high', tier_required: 'observer' });
   }
@@ -251,7 +251,7 @@ async function runSeoAudit(
         label: 'Structured Data (JSON-LD)',
         status: count > 0 ? 'pass' : 'fail',
         detail: count > 0
-          ? `${count} JSON-LD block(s) found , types: ${types.join(', ') || 'undetected'}.`
+          ? `${count} JSON-LD block(s) found, types: ${types.join(', ') || 'undetected'}.`
           : 'No JSON-LD structured data found. Schema markup is the single highest-impact signal for AI citation readiness.',
         impact: 'high',
         tier_required: 'starter',

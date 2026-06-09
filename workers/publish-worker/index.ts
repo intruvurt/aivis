@@ -1,5 +1,5 @@
 /**
- * publish-worker , AiVIS Cite Ledger Citation Engine: Stage 5 , Persistence & Brand Protection
+ * publish-worker, AiVIS Cite Ledger Citation Engine: Stage 5, Persistence & Brand Protection
  *
  * Consumes PAGE_GENERATED from aivis_stream.
  * Persists remediation results to Supabase via server REST API (avoids direct DB access).
@@ -36,7 +36,7 @@ async function callInternalAPI(
   body: unknown,
 ): Promise<{ ok: boolean; data?: unknown; error?: string }> {
   if (!SERVER_API_SECRET) {
-    console.warn("[publish-worker] INTERNAL_API_SECRET not set , DB writes disabled");
+    console.warn("[publish-worker] INTERNAL_API_SECRET not set, DB writes disabled");
     return { ok: false, error: "no_secret" };
   }
   const ctrl = new AbortController();
@@ -135,7 +135,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
 
   // Persist remediation pages via internal API (bulk send matches server contract)
   if (pages.length === 0) {
-    console.warn(`[publish-worker] scanId=${scanId} userId=${userId} , no remediation pages to persist`);
+    console.warn(`[publish-worker] scanId=${scanId} userId=${userId}, no remediation pages to persist`);
   }
   const remediationPages = pages.map((page) => ({
     gap_query: page.gap_query,
@@ -154,7 +154,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
   if (publishResult.ok && publishResult.data) {
     const stored = Number((publishResult.data as Record<string, unknown>).stored ?? 0);
     if (stored === 0 && pages.length > 0) {
-      console.error(`[publish-worker] scanId=${scanId} , server stored 0 pages despite ${pages.length} sent`);
+      console.error(`[publish-worker] scanId=${scanId}, server stored 0 pages despite ${pages.length} sent`);
     }
     const rowId = String((publishResult.data as Record<string, unknown>).id ?? "");
     if (rowId) dbRowIds.push(rowId);
@@ -162,7 +162,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     errors.push(publishResult.error);
   }
   // Legacy per-page loop block replaced above; for compatibility keep dbRowIds/errors populated
-  for (const _page of []) {  // no-op , loop removed, keeping variable refs valid
+  for (const _page of []) {  // no-op, loop removed, keeping variable refs valid
     const result = { ok: false, data: null, error: null };
     if (result.ok && result.data) {
       const rowId = String((result.data as Record<string, unknown>).id ?? "");

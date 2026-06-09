@@ -106,7 +106,7 @@ function ClusterContent({
           </p>
         </div>
 
-        {/* Pillar (core) page , featured card */}
+        {/* Pillar (core) page, featured card */}
         {pillarPage && (
           <div style={{ marginBottom: 'var(--space-6)' }}>
             <h2
@@ -269,7 +269,7 @@ function ClusterContent({
           </div>
         )}
 
-        {/* Other pillars , cross-cluster nav */}
+        {/* Other pillars, cross-cluster nav */}
         {otherPillars.length > 0 && (
           <div
             style={{

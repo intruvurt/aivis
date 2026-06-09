@@ -23,13 +23,13 @@ Schema correctness is necessary but not sufficient because citation systems eval
 
 ## [STEPS] How do I diagnose uncited pages when schema is already technically correct?
 
-1. **Confirm entity consistency** , compare brand name, product labels, and category language across schema fields, headings, and external references to detect hidden disambiguation conflicts.
-2. **Map prompt-to-page alignment** , test whether your priority prompts are answered explicitly on the target page rather than implied across multiple pages.
-3. **Audit answer extractability** , verify short, direct answer blocks exist for high-intent questions and are positioned in structurally clear sections.
-4. **Check authority reinforcement** , validate whether external sources mention your entity and topic together, since isolated first-party claims often remain uncited.
-5. **Inspect citation competition** , identify which domains are being cited for the same prompts and what structural advantages they hold.
-6. **Measure retrieval eligibility factors** , confirm crawlability, canonical integrity, and page freshness so valid schema is actually visible to retrieval systems.
-7. **Re-test with controlled query families** , run before/after scans in identical prompt clusters to confirm whether each fix improved citation inclusion.
+1. **Confirm entity consistency**, compare brand name, product labels, and category language across schema fields, headings, and external references to detect hidden disambiguation conflicts.
+2. **Map prompt-to-page alignment**, test whether your priority prompts are answered explicitly on the target page rather than implied across multiple pages.
+3. **Audit answer extractability**, verify short, direct answer blocks exist for high-intent questions and are positioned in structurally clear sections.
+4. **Check authority reinforcement**, validate whether external sources mention your entity and topic together, since isolated first-party claims often remain uncited.
+5. **Inspect citation competition**, identify which domains are being cited for the same prompts and what structural advantages they hold.
+6. **Measure retrieval eligibility factors**, confirm crawlability, canonical integrity, and page freshness so valid schema is actually visible to retrieval systems.
+7. **Re-test with controlled query families**, run before/after scans in identical prompt clusters to confirm whether each fix improved citation inclusion.
 
 **Expected outcome after completing steps:** A concrete root-cause map explaining why valid markup did not produce citation inclusion and which non-markup fixes should be prioritized next.
 
@@ -55,13 +55,13 @@ Schema correctness is necessary but not sufficient because citation systems eval
 
 **Internal data:**
 
-- AiVIS Cite Ledger analyses show many uncited pages pass schema validation but fail in prompt-to-page alignment or entity consistency checks , AiVIS Cite Ledger diagnostic corpus, March-April 2026, n=620 page audits.
-- Domains that paired schema fixes with extractability and authority improvements showed larger citation gains than schema-only interventions , AiVIS Cite Ledger remediation tracking, Q1 2026, n=95 domains.
+- AiVIS Cite Ledger analyses show many uncited pages pass schema validation but fail in prompt-to-page alignment or entity consistency checks, AiVIS Cite Ledger diagnostic corpus, March-April 2026, n=620 page audits.
+- Domains that paired schema fixes with extractability and authority improvements showed larger citation gains than schema-only interventions, AiVIS Cite Ledger remediation tracking, Q1 2026, n=95 domains.
 
 **External citations:**
 
-1. Retrieval-augmented generation improves answer credibility through external retrieval and evaluation pipelines, indicating metadata alone is insufficient for inclusion , arXiv · Gao, Yunfan; Xiong, Yun; et al. · December 18, 2023 (revised March 27, 2024) · https://arxiv.org/abs/2312.10997
-2. Google indexing and serving depend on content quality, metadata, and relevance signals; indexing is not guaranteed even for technically valid pages , Google Search Central · Google Search Central Team · Last updated December 18, 2025 · https://developers.google.com/search/docs/fundamentals/how-search-works
+1. Retrieval-augmented generation improves answer credibility through external retrieval and evaluation pipelines, indicating metadata alone is insufficient for inclusion, arXiv · Gao, Yunfan; Xiong, Yun; et al. · December 18, 2023 (revised March 27, 2024) · https://arxiv.org/abs/2312.10997
+2. Google indexing and serving depend on content quality, metadata, and relevance signals; indexing is not guaranteed even for technically valid pages, Google Search Central · Google Search Central Team · Last updated December 18, 2025 · https://developers.google.com/search/docs/fundamentals/how-search-works
 
 **Methodology note:** Root causes are assigned only when outcome patterns repeat across controlled prompt families and at least two scan cycles.
 

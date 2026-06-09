@@ -13,9 +13,9 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] ChatGPT said something about my company that isn't true , how do I find out how widespread this is and what I can do about it?
+## [DIRECT_ANSWER] ChatGPT said something about my company that isn't true, how do I find out how widespread this is and what I can do about it?
 
-AI systems generate incorrect claims about brands when the training data or retrieval sources they consulted contained errors, outdated information, or conflicting signals about your entity. Detecting the scope of the problem requires structured testing: issue the same query to multiple AI engines and compare responses against a verified factual record of your entity. A single incorrect ChatGPT response is a data point; the same error appearing across ChatGPT, Gemini, and Perplexity indicates a systemic source-level problem , most likely an incorrect entry in a knowledge anchor (Wikipedia, Wikidata, Crunchbase) that multiple systems are reading.
+AI systems generate incorrect claims about brands when the training data or retrieval sources they consulted contained errors, outdated information, or conflicting signals about your entity. Detecting the scope of the problem requires structured testing: issue the same query to multiple AI engines and compare responses against a verified factual record of your entity. A single incorrect ChatGPT response is a data point; the same error appearing across ChatGPT, Gemini, and Perplexity indicates a systemic source-level problem, most likely an incorrect entry in a knowledge anchor (Wikipedia, Wikidata, Crunchbase) that multiple systems are reading.
 
 <!-- TODO: Add 1 external citation here before QA gate -->
 
@@ -25,12 +25,12 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 ## [STEPS] How do I systematically detect and correct wrong AI claims about my brand?
 
-1. **Build a factual entity record** , document the ground truth for your entity: official name, founding date, headquarters, products, key claims; this is the comparison baseline for all AI output testing
-2. **Issue structured test queries to each major AI engine** , test at minimum: "[brand name] overview", "what does [brand name] do", "when was [brand name] founded", "what is [brand name] known for"; record responses verbatim
-3. **Compare each response against your factual entity record** , flag any claim that is incorrect, outdated, or missing; categorize by severity (wrong fact vs. missing fact vs. hallucinated claim)
-4. **Trace each incorrect claim to its likely source** , search for the incorrect claim in Wikidata, Wikipedia, Crunchbase, and top-ranking articles; incorrect AI claims almost always originate from a specific indexed source
-5. **Correct the source, not the AI** , submit corrections to the source platform (Wikipedia edit, Crunchbase update, contact the article author); AI systems cannot be directly corrected, only the sources they read
-6. **Re-scan after 30–60 days** , verify the corrected source has been re-indexed and the AI response has updated; document the correction-to-resolution timeline in your citation ledger
+1. **Build a factual entity record**, document the ground truth for your entity: official name, founding date, headquarters, products, key claims; this is the comparison baseline for all AI output testing
+2. **Issue structured test queries to each major AI engine**, test at minimum: "[brand name] overview", "what does [brand name] do", "when was [brand name] founded", "what is [brand name] known for"; record responses verbatim
+3. **Compare each response against your factual entity record**, flag any claim that is incorrect, outdated, or missing; categorize by severity (wrong fact vs. missing fact vs. hallucinated claim)
+4. **Trace each incorrect claim to its likely source**, search for the incorrect claim in Wikidata, Wikipedia, Crunchbase, and top-ranking articles; incorrect AI claims almost always originate from a specific indexed source
+5. **Correct the source, not the AI**, submit corrections to the source platform (Wikipedia edit, Crunchbase update, contact the article author); AI systems cannot be directly corrected, only the sources they read
+6. **Re-scan after 30–60 days**, verify the corrected source has been re-indexed and the AI response has updated; document the correction-to-resolution timeline in your citation ledger
 
 **Expected outcome:** A verified factual record, a complete map of incorrect claims per AI engine, identified source origins for each error, and a traceable correction-and-verification workflow.
 
@@ -42,7 +42,7 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 | Claim Type                                | Fix Priority | Why                                                               | Correction Method                                                                   |
 | ----------------------------------------- | ------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Wrong founding date or legal name         | Critical     | Entity identity claims , errors here cause entity mis-resolution  | Update Wikidata + Wikipedia + schema simultaneously                                 |
+| Wrong founding date or legal name         | Critical     | Entity identity claims, errors here cause entity mis-resolution  | Update Wikidata + Wikipedia + schema simultaneously                                 |
 | Wrong product description or capabilities | High         | Directly affects buyer decisions                                  | Correct source article + update `description` in schema                             |
 | Wrong employee count or funding amount    | Medium       | Affects trust signals; less directly buyer-decision-critical      | Crunchbase update; LinkedIn update                                                  |
 | Hallucinated feature or service           | High         | Buyers may expect a product you don't offer                       | Source correction may not exist; add authoritative denial page with structured data |
@@ -57,8 +57,8 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 **Internal data:**
 
-- In AiVIS Cite Ledger factual accuracy tests across 50 brands, 38% had at least one materially incorrect claim returned by at least one AI engine , AiVIS Cite Ledger factual accuracy audit, February 2026, n=50 brands
-- In 14 tracked source corrections, 71% showed AI response improvement within 60 days of the source correction being indexed , AiVIS Cite Ledger correction-tracking cohort, 2025–2026, n=14 cases
+- In AiVIS Cite Ledger factual accuracy tests across 50 brands, 38% had at least one materially incorrect claim returned by at least one AI engine, AiVIS Cite Ledger factual accuracy audit, February 2026, n=50 brands
+- In 14 tracked source corrections, 71% showed AI response improvement within 60 days of the source correction being indexed, AiVIS Cite Ledger correction-tracking cohort, 2025–2026, n=14 cases
 
 **External citations:**
 
@@ -83,7 +83,7 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 **Edge cases:**
 
-- AI systems that paraphrase or summarize rather than directly cite may produce technically accurate summaries with misleading framing; the detection pipeline flags factual errors, not tone or emphasis distortions , manual review is required for framing analysis
+- AI systems that paraphrase or summarize rather than directly cite may produce technically accurate summaries with misleading framing; the detection pipeline flags factual errors, not tone or emphasis distortions, manual review is required for framing analysis
 - For entities with very low citation frequency, a "wrong answer" may not be reproducible across test runs because the AI system generates different responses for the same query when entity confidence is low
 - Errors introduced by third-party sources that the AI system trusts (Wikipedia, news publications) cannot be corrected by changing your owned content alone; you must also update or flag the originating third-party source
 

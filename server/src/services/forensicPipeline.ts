@@ -6,9 +6,9 @@
  * Architecture:
  *   EVENT LOG (append-only truth)
  *       ↓
- *   LEDGER (normalized evidence , citation_ledger rows)
+ *   LEDGER (normalized evidence, citation_ledger rows)
  *       ↓
- *   REGISTRY (derived queryable state , visibility_registry, query_coverage, authority_registry)
+ *   REGISTRY (derived queryable state, visibility_registry, query_coverage, authority_registry)
  *
  * Usage:
  *   import { pipeline } from './forensicPipeline';
@@ -320,7 +320,7 @@ class ForensicPipeline {
             [scanId, citationCoverage, answerPresence, authorityAlignment],
         );
 
-        // Upsert query coverage , group by query_id
+        // Upsert query coverage, group by query_id
         const queryMap = new Map<string, { cited: number; total: number; positions: number[] }>();
         for (const row of rows) {
             const qid = row.query_id ?? '__unlinked__';
@@ -348,7 +348,7 @@ class ForensicPipeline {
             ).catch(() => { });
         }
 
-        // Upsert authority registry , group by source_id
+        // Upsert authority registry, group by source_id
         const sourceMap = new Map<string, { mentions: number; citations: number; totalConf: number }>();
         for (const row of rows) {
             if (!row.source_id) continue;
@@ -410,7 +410,7 @@ class ForensicPipeline {
          VALUES ($1, 'citation_gap', $2, 0.75)`,
                 [
                     scanId,
-                    `Brand mentioned in ${mentionedNotCited} result(s) but never cited , trust deficit detected`,
+                    `Brand mentioned in ${mentionedNotCited} result(s) but never cited, trust deficit detected`,
                 ],
             ).catch(() => { });
         }

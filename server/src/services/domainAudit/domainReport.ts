@@ -1,5 +1,5 @@
 /**
- * Domain Report , renders a self-contained, shareable HTML report from a
+ * Domain Report, renders a self-contained, shareable HTML report from a
  * completed DomainAuditRun. Deterministic; no external assets.
  */
 
@@ -26,7 +26,7 @@ export function renderDomainReportHtml(run: DomainAuditRun): string {
   const host = esc(run.rootHost || run.rootUrl);
 
   if (!summary) {
-    return `<!doctype html><html><head><meta charset="utf-8"><title>Domain Audit , ${host}</title></head>
+    return `<!doctype html><html><head><meta charset="utf-8"><title>Domain Audit, ${host}</title></head>
 <body style="font-family:system-ui;background:#0b0f0d;color:#e5e7eb;padding:40px">
 <h1>Domain audit for ${host}</h1><p>Status: ${esc(run.status)}. No summary is available yet.</p></body></html>`;
   }
@@ -45,7 +45,7 @@ export function renderDomainReportHtml(run: DomainAuditRun): string {
     .map((r) => {
       const fix = r.fix
         ? `<div style="margin-top:10px">
-        <div style="font-size:12px;color:#9ca3af;margin-bottom:4px">Copy-paste fix , <code>${esc(r.fix.filename)}</code></div>
+        <div style="font-size:12px;color:#9ca3af;margin-bottom:4px">Copy-paste fix, <code>${esc(r.fix.filename)}</code></div>
         <pre style="background:#0a0a0a;border:1px solid #1f2937;border-radius:8px;padding:12px;overflow:auto;font-size:12px;line-height:1.5"><code>${esc(r.fix.code)}</code></pre>
       </div>`
         : '';
@@ -62,7 +62,7 @@ export function renderDomainReportHtml(run: DomainAuditRun): string {
   const issues = summary.entityConsistency.issues.map((i) => `<li>${esc(i)}</li>`).join('');
 
   const mentionsBlock = summary.externalMentions
-    ? `<h2 style="margin-top:32px;font-size:18px">External brand mentions , ${esc(summary.externalMentions.brandName)}</h2>
+    ? `<h2 style="margin-top:32px;font-size:18px">External brand mentions, ${esc(summary.externalMentions.brandName)}</h2>
   <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px">
     <tbody>${summary.externalMentions.platforms
       .map(
@@ -78,16 +78,16 @@ export function renderDomainReportHtml(run: DomainAuditRun): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Full Domain Audit , ${host} , AiVIS Cite Ledger</title>
+<title>Full Domain Audit, ${host}, AiVIS Cite Ledger</title>
 </head>
 <body style="font-family:system-ui,-apple-system,sans-serif;background:#0b0f0d;color:#e5e7eb;margin:0;padding:0">
 <div style="max-width:880px;margin:0 auto;padding:40px 24px">
-  <p style="color:#22ff6e;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:0">AiVIS Cite Ledger , Full Domain Audit</p>
+  <p style="color:#22ff6e;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:0">AiVIS Cite Ledger, Full Domain Audit</p>
 
   <!-- Score hero: the number is the first thing humans and AI read. -->
   <div style="text-align:center;margin:18px 0 8px">
     <div style="font-size:72px;font-weight:800;line-height:1;color:${scoreColor(summary.siteScore)}">${summary.siteScore}<span style="font-size:24px;color:#6b7280">/100</span></div>
-    <div style="font-size:14px;font-weight:600;color:${scoreColor(summary.siteScore)};margin-top:6px">${scoreGrade(summary.siteScore)} , AI citation readiness</div>
+    <div style="font-size:14px;font-weight:600;color:${scoreColor(summary.siteScore)};margin-top:6px">${scoreGrade(summary.siteScore)}, AI citation readiness</div>
     <h1 style="margin:6px 0 0;font-size:20px;font-weight:600;color:#e5e7eb">${host}</h1>
   </div>
 
@@ -102,7 +102,7 @@ export function renderDomainReportHtml(run: DomainAuditRun): string {
   </div>
 
   <h2 style="margin-top:32px;font-size:18px">Citation readiness heatmap</h2>
-  <p style="color:#9ca3af;font-size:13px;margin-top:4px">Green pages are citation-ready. Red pages are invisible to AI , start there.</p>
+  <p style="color:#9ca3af;font-size:13px;margin-top:4px">Green pages are citation-ready. Red pages are invisible to AI, start there.</p>
   <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px">
     <thead><tr style="color:#9ca3af;text-align:left"><th style="padding:6px 0">Page</th><th style="text-align:right">Score</th><th style="text-align:right">Status</th></tr></thead>
     <tbody>${heatRows}</tbody>
@@ -117,7 +117,7 @@ export function renderDomainReportHtml(run: DomainAuditRun): string {
 
   ${mentionsBlock}
 
-  <p style="margin-top:40px;color:#6b7280;font-size:12px">Generated ${esc(run.completedAt || '')} · Every finding is derived from your pages' real, scraped content. , aivis.biz</p>
+  <p style="margin-top:40px;color:#6b7280;font-size:12px">Generated ${esc(run.completedAt || '')} · Every finding is derived from your pages' real, scraped content., aivis.biz</p>
 </div>
 </body>
 </html>`;

@@ -1,5 +1,5 @@
 /**
- * Guest scan service , one free, no-account audit per visitor.
+ * Guest scan service, one free, no-account audit per visitor.
  *
  * Fulfills the homepage promise ("No account required for your first audit").
  * A guest runs ONE real audit through the exact same worker pipeline as signed-in
@@ -62,7 +62,7 @@ export interface GuestQuotaResult {
 
 /**
  * Atomically count + cap a guest IP's daily free scans in Redis. If Redis is
- * unavailable we fail OPEN (allow) , better to honor the promise than to wall a
+ * unavailable we fail OPEN (allow), better to honor the promise than to wall a
  * real visitor over an infra blip; the worker still enforces global safeguards.
  */
 export async function consumeGuestQuota(ip: string): Promise<GuestQuotaResult> {

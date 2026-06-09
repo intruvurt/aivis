@@ -10,7 +10,7 @@ import { getTenantWorkspaceId } from "./requestContext.js";
 
 const { Pool: PgPool } = pg;
 
-/** Railway's private network (postgres.railway.internal) speaks plaintext , SSL
+/** Railway's private network (postgres.railway.internal) speaks plaintext, SSL
  *  must NOT be forced there or the connection is reset (read ECONNRESET). Public
  *  managed Postgres endpoints do use TLS. */
 function isInternalNetworkDbUrl(input: string): boolean {
@@ -23,7 +23,7 @@ function normalizeDatabaseUrl(raw: string): string {
 
   if (!IS_PRODUCTION) return input;
 
-  // Internal Railway Postgres is plaintext on the private network , do not add
+  // Internal Railway Postgres is plaintext on the private network, do not add
   // sslmode (forcing TLS there causes ECONNRESET). SSL is applied in getPool()
   // for public/managed endpoints, or via DATABASE_CA_CERT for full verification.
   if (isInternalNetworkDbUrl(input)) {
@@ -103,8 +103,8 @@ let selfHealTimer: ReturnType<typeof setInterval> | null = null;
 
 /**
  * Background DB self-heal. If the server is running with the database
- * unavailable , e.g. it booted during a database restart or a network reset hit
- * during migrations (read ECONNRESET) , this keeps probing and re-running
+ * unavailable, e.g. it booted during a database restart or a network reset hit
+ * during migrations (read ECONNRESET), this keeps probing and re-running
  * migrations. Once the DB is reachable again it restarts the process so the FULL
  * bootstrap (determinism gate, schema-readiness, and the DB-backed worker loops
  * that were skipped) re-runs against a healthy database.
@@ -119,7 +119,7 @@ export function startDatabaseSelfHealLoop(): void {
   const intervalMs = Math.max(10_000, Number(process.env.DB_SELF_HEAL_INTERVAL_MS || 30_000));
 
   selfHealTimer = setInterval(() => {
-    if (databaseAvailable) return; // healthy , nothing to heal
+    if (databaseAvailable) return; // healthy, nothing to heal
     void (async () => {
       try {
         // runMigrations() short-circuits once migrationsRan; reset so it retries.
@@ -283,7 +283,7 @@ export function getPool(): Pool {
     //  3. Other production (public/managed) → TLS without CA verification.
     const caCert = process.env.DATABASE_CA_CERT || process.env.PG_CA_CERT;
     if (isInternalNetworkDbUrl(connectionString)) {
-      console.log("[DB SSL] Internal Railway Postgres , connecting without SSL (private network)");
+      console.log("[DB SSL] Internal Railway Postgres, connecting without SSL (private network)");
       poolConfig.ssl = false;
     } else if (caCert) {
       console.log("[DB SSL] Using CA certificate for connection");
@@ -1432,7 +1432,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_url ON fix_outcomes(url)`,
 
             // ── Ensure audits.id has a PRIMARY KEY constraint (may be missing after a
-            //    partial init batch or DB restore) , pipeline_runs FKs require it.
+            //    partial init batch or DB restore), pipeline_runs FKs require it.
             //    First deduplicate any orphan id collisions, then add the constraint. ──
             `DO $$ BEGIN
               IF NOT EXISTS (
@@ -1730,7 +1730,7 @@ export async function runMigrations(): Promise<void> {
           )`,
             `CREATE INDEX IF NOT EXISTS idx_entity_variants_entity ON entity_variants(entity_id)`,
             `CREATE INDEX IF NOT EXISTS idx_entity_variants_surface ON entity_variants(surface_name)`,
-            // Entity Evidence: CITE backbone , deduplicated cross-source evidence per entity
+            // Entity Evidence: CITE backbone, deduplicated cross-source evidence per entity
             `CREATE TABLE IF NOT EXISTS entity_evidence (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
@@ -1745,7 +1745,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_entity_evidence_entity ON entity_evidence(entity_id)`,
             `CREATE INDEX IF NOT EXISTS idx_entity_evidence_hash ON entity_evidence(hash)`,
             `CREATE INDEX IF NOT EXISTS idx_entity_evidence_type ON entity_evidence(evidence_type)`,
-            // Entity Collisions: moat table , semantic/name/category collision detection
+            // Entity Collisions: moat table, semantic/name/category collision detection
             `CREATE TABLE IF NOT EXISTS entity_collisions (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             entity_a TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
@@ -1845,7 +1845,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE TRIGGER trg_block_finalized_audit_session_update
              BEFORE UPDATE ON audit_sessions
              FOR EACH ROW EXECUTE FUNCTION block_finalized_audit_session_mutation()`,
-            // SCANS (root entity , maps 1:1 to audits but decoupled for forensic replay)
+            // SCANS (root entity, maps 1:1 to audits but decoupled for forensic replay)
             `CREATE TABLE IF NOT EXISTS scan_runs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id UUID REFERENCES audits(id) ON DELETE SET NULL,
@@ -1867,7 +1867,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
             `CREATE INDEX IF NOT EXISTS idx_scan_queries_scan ON scan_queries(scan_id)`,
-            // SOURCES (authority layer , deduplicated by domain)
+            // SOURCES (authority layer, deduplicated by domain)
             `CREATE TABLE IF NOT EXISTS sources (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               domain TEXT NOT NULL,
@@ -1878,7 +1878,7 @@ export async function runMigrations(): Promise<void> {
               UNIQUE(url)
             )`,
             `CREATE INDEX IF NOT EXISTS idx_sources_domain ON sources(domain)`,
-            // CITATION LEDGER (core immutable evidence , append-only, never update rows)
+            // CITATION LEDGER (core immutable evidence, append-only, never update rows)
             `CREATE TABLE IF NOT EXISTS citation_ledger (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
@@ -1931,7 +1931,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fix_job ON fix_artifacts(fix_job_id)`,
             `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_cite_ledger ON fix_artifacts(cite_ledger_id)`,
             `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fingerprint ON fix_artifacts(issue_fingerprint)`,
-            // ENTITY MENTIONS (link layer , entity_id references existing entities table)
+            // ENTITY MENTIONS (link layer, entity_id references existing entities table)
             `CREATE TABLE IF NOT EXISTS entity_mention_links (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
@@ -1961,7 +1961,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_entity_mentions_entity ON entity_mentions(entity_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_entity_mentions_cite_ledger ON entity_mentions(cite_ledger_id)`,
             `CREATE INDEX IF NOT EXISTS idx_entity_mentions_evidence_hash ON entity_mentions(evidence_hash)`,
-            // VISIBILITY REGISTRY (derived queryable state , upserted by pipeline)
+            // VISIBILITY REGISTRY (derived queryable state, upserted by pipeline)
             `CREATE TABLE IF NOT EXISTS visibility_registry (
               scan_id UUID PRIMARY KEY REFERENCES scan_runs(id) ON DELETE CASCADE,
               entity_clarity FLOAT,
@@ -1993,7 +1993,7 @@ export async function runMigrations(): Promise<void> {
               UNIQUE(scan_id, source_id)
             )`,
             `CREATE INDEX IF NOT EXISTS idx_authority_registry_scan ON authority_registry(scan_id)`,
-            // GAPS (what users pay for , visibility failure surface)
+            // GAPS (what users pay for, visibility failure surface)
             `CREATE TABLE IF NOT EXISTS scan_gaps (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
@@ -2418,7 +2418,7 @@ export async function runMigrations(): Promise<void> {
           const alreadyApplied = await isPatchVersionApplied(client, patchHash);
           if (alreadyApplied) {
             console.log(
-              `[DB] Schema patch skipped , version ${patchHash} already applied`,
+              `[DB] Schema patch skipped, version ${patchHash} already applied`,
             );
           } else {
             let patchOk = 0;
@@ -2484,7 +2484,7 @@ export async function runMigrations(): Promise<void> {
           const inc026Hash = computePatchHash(inc026);
           const inc026Applied = await isPatchVersionApplied(client, inc026Hash);
           if (inc026Applied) {
-            console.log(`[DB] Incremental patch 026 skipped , already applied`);
+            console.log(`[DB] Incremental patch 026 skipped, already applied`);
           } else {
             let ok026 = 0;
             let fail026 = 0;
@@ -2530,7 +2530,7 @@ export async function runMigrations(): Promise<void> {
           const inc027Hash = computePatchHash(inc027);
           const inc027Applied = await isPatchVersionApplied(client, inc027Hash);
           if (inc027Applied) {
-            console.log(`[DB] Incremental patch 027 skipped , already applied`);
+            console.log(`[DB] Incremental patch 027 skipped, already applied`);
           } else {
             let ok027 = 0;
             let fail027 = 0;
@@ -2566,7 +2566,7 @@ export async function runMigrations(): Promise<void> {
           const inc028Hash = computePatchHash(inc028);
           const inc028Applied = await isPatchVersionApplied(client, inc028Hash);
           if (inc028Applied) {
-            console.log(`[DB] Incremental patch 028 skipped , already applied`);
+            console.log(`[DB] Incremental patch 028 skipped, already applied`);
           } else {
             let ok028 = 0;
             let fail028 = 0;
@@ -2670,7 +2670,7 @@ export async function runMigrations(): Promise<void> {
           const inc029Hash = computePatchHash(inc029);
           const inc029Applied = await isPatchVersionApplied(client, inc029Hash);
           if (inc029Applied) {
-            console.log(`[DB] Incremental patch 029 skipped , already applied`);
+            console.log(`[DB] Incremental patch 029 skipped, already applied`);
           } else {
             let ok029 = 0;
             let fail029 = 0;
@@ -2710,7 +2710,7 @@ export async function runMigrations(): Promise<void> {
           const inc030Hash = computePatchHash(inc030);
           const inc030Applied = await isPatchVersionApplied(client, inc030Hash);
           if (inc030Applied) {
-            console.log(`[DB] Incremental patch 030 skipped , already applied`);
+            console.log(`[DB] Incremental patch 030 skipped, already applied`);
           } else {
             let ok030 = 0;
             let fail030 = 0;
@@ -2738,7 +2738,7 @@ export async function runMigrations(): Promise<void> {
           const inc031Hash = computePatchHash(inc031);
           const inc031Applied = await isPatchVersionApplied(client, inc031Hash);
           if (inc031Applied) {
-            console.log(`[DB] Incremental patch 031 skipped , already applied`);
+            console.log(`[DB] Incremental patch 031 skipped, already applied`);
           } else {
             let ok031 = 0;
             let fail031 = 0;
@@ -2778,7 +2778,7 @@ export async function runMigrations(): Promise<void> {
           const inc032Hash = computePatchHash(inc032);
           const inc032Applied = await isPatchVersionApplied(client, inc032Hash);
           if (inc032Applied) {
-            console.log(`[DB] Incremental patch 032 skipped , already applied`);
+            console.log(`[DB] Incremental patch 032 skipped, already applied`);
           } else {
             let ok032 = 0;
             let fail032 = 0;
@@ -2845,7 +2845,7 @@ export async function runMigrations(): Promise<void> {
           const inc033Hash = computePatchHash(inc033);
           const inc033Applied = await isPatchVersionApplied(client, inc033Hash);
           if (inc033Applied) {
-            console.log(`[DB] Incremental patch 033 skipped , already applied`);
+            console.log(`[DB] Incremental patch 033 skipped, already applied`);
           } else {
             let ok033 = 0;
             let fail033 = 0;
@@ -2888,7 +2888,7 @@ export async function runMigrations(): Promise<void> {
           const inc034Hash = computePatchHash(inc034);
           const inc034Applied = await isPatchVersionApplied(client, inc034Hash);
           if (inc034Applied) {
-            console.log(`[DB] Incremental patch 034 skipped , already applied`);
+            console.log(`[DB] Incremental patch 034 skipped, already applied`);
           } else {
             let ok034 = 0;
             let fail034 = 0;
@@ -2964,7 +2964,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_graph_edges_source_target ON graph_edges(source_node_id, target_node_id)`,
             `CREATE INDEX IF NOT EXISTS idx_graph_edges_evidence ON graph_edges(evidence_hash)`,
             `CREATE INDEX IF NOT EXISTS idx_graph_comm_scan ON graph_communities(scan_id)`,
-            // pgvector embeddings , guarded by per-statement try/catch below.
+            // pgvector embeddings, guarded by per-statement try/catch below.
             `ALTER TABLE graph_nodes ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
             `ALTER TABLE graph_communities ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
             `CREATE INDEX IF NOT EXISTS idx_graph_nodes_embedding ON graph_nodes USING hnsw (embedding vector_cosine_ops)`,
@@ -2974,7 +2974,7 @@ export async function runMigrations(): Promise<void> {
           const inc035Hash = computePatchHash(inc035);
           const inc035Applied = await isPatchVersionApplied(client, inc035Hash);
           if (inc035Applied) {
-            console.log(`[DB] Incremental patch 035 skipped , already applied`);
+            console.log(`[DB] Incremental patch 035 skipped, already applied`);
           } else {
             let ok035 = 0;
             let fail035 = 0;
@@ -3127,7 +3127,7 @@ export async function runMigrations(): Promise<void> {
           const inc036Hash = computePatchHash(inc036);
           const inc036Applied = await isPatchVersionApplied(client, inc036Hash);
           if (inc036Applied) {
-            console.log(`[DB] Incremental patch 036 skipped , already applied`);
+            console.log(`[DB] Incremental patch 036 skipped, already applied`);
           } else {
             let ok036 = 0;
             let fail036 = 0;
@@ -3175,7 +3175,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_model_invocations_model_created ON model_invocations(model_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_model_invocations_org_created ON model_invocations(org_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_model_invocations_created ON model_invocations(created_at DESC)`,
-            // Per (model, org, day) rollup , SLA + anomaly + reconciliation source.
+            // Per (model, org, day) rollup, SLA + anomaly + reconciliation source.
             `CREATE TABLE IF NOT EXISTS model_usage_daily (
                day DATE NOT NULL,
                model_id TEXT NOT NULL,
@@ -3218,7 +3218,7 @@ export async function runMigrations(): Promise<void> {
           const inc037Hash = computePatchHash(inc037);
           const inc037Applied = await isPatchVersionApplied(client, inc037Hash);
           if (inc037Applied) {
-            console.log(`[DB] Incremental patch 037 skipped , already applied`);
+            console.log(`[DB] Incremental patch 037 skipped, already applied`);
           } else {
             let ok037 = 0;
             let fail037 = 0;
@@ -3260,7 +3260,7 @@ export async function runMigrations(): Promise<void> {
                FOR EACH ROW EXECUTE FUNCTION update_graph_nodes_timestamp()`,
             // 2. weighted community membership (Leiden membership strength)
             `ALTER TABLE graph_community_membership ADD COLUMN IF NOT EXISTS membership_score DOUBLE PRECISION NOT NULL DEFAULT 1.0`,
-            // 3. node_type taxonomy CHECK , added only if absent and no row violates it,
+            // 3. node_type taxonomy CHECK, added only if absent and no row violates it,
             //    so it never fails the migration on legacy data.
             `DO $graph_check$
                BEGIN
@@ -3286,7 +3286,7 @@ export async function runMigrations(): Promise<void> {
           const inc038Hash = computePatchHash(inc038);
           const inc038Applied = await isPatchVersionApplied(client, inc038Hash);
           if (inc038Applied) {
-            console.log(`[DB] Incremental patch 038 skipped , already applied`);
+            console.log(`[DB] Incremental patch 038 skipped, already applied`);
           } else {
             let ok038 = 0;
             let fail038 = 0;
@@ -3308,7 +3308,7 @@ export async function runMigrations(): Promise<void> {
         // The Neon→Railway restore dropped the referral tables (not covered by the
         // schema-readiness check), so /api/auth/referral/me 500'd and the Profile
         // referral section showed "Referral data unavailable". Recreate them in FK
-        // order, idempotently, with RLS , same self-heal pattern as patch 036.
+        // order, idempotently, with RLS, same self-heal pattern as patch 036.
         {
           const inc039: string[] = [
             `CREATE TABLE IF NOT EXISTS referral_codes (
@@ -3361,7 +3361,7 @@ export async function runMigrations(): Promise<void> {
           const inc039Hash = computePatchHash(inc039);
           const inc039Applied = await isPatchVersionApplied(client, inc039Hash);
           if (inc039Applied) {
-            console.log(`[DB] Incremental patch 039 skipped , already applied`);
+            console.log(`[DB] Incremental patch 039 skipped, already applied`);
           } else {
             let ok039 = 0;
             let fail039 = 0;
@@ -3381,7 +3381,7 @@ export async function runMigrations(): Promise<void> {
 
         // ── Incremental patch 040: billing tables restore repair ─────────────────
         // The subscriptions/payments/usage tables live in the bootstrap CREATE
-        // batch, which is skipped on already-initialized (restored) databases ,
+        // batch, which is skipped on already-initialized (restored) databases,
         // so a DB restored from a snapshot taken before they were added lacks
         // them, and BillingReconciliation logs `relation "subscriptions" does not
         // exist`. Recreate them idempotently (mirrors the bootstrap definitions).
@@ -3427,7 +3427,7 @@ export async function runMigrations(): Promise<void> {
           const inc040Hash = computePatchHash(inc040);
           const inc040Applied = await isPatchVersionApplied(client, inc040Hash);
           if (inc040Applied) {
-            console.log(`[DB] Incremental patch 040 skipped , already applied`);
+            console.log(`[DB] Incremental patch 040 skipped, already applied`);
           } else {
             let ok040 = 0;
             let fail040 = 0;
@@ -3467,7 +3467,7 @@ export async function runMigrations(): Promise<void> {
           const inc041Hash = computePatchHash(inc041);
           const inc041Applied = await isPatchVersionApplied(client, inc041Hash);
           if (inc041Applied) {
-            console.log(`[DB] Incremental patch 041 skipped , already applied`);
+            console.log(`[DB] Incremental patch 041 skipped, already applied`);
           } else {
             let ok041 = 0;
             let fail041 = 0;
@@ -3494,7 +3494,7 @@ export async function runMigrations(): Promise<void> {
         // cancel_at_period_end / stripe_customer_id / stripe_price_id from
         // subscriptions. Those two tables are never created in the bootstrap, and
         // the subscriptions ALTERs live in the bootstrap batch that the
-        // already-initialized short-circuit skips , so on restored databases
+        // already-initialized short-circuit skips, so on restored databases
         // getWorkspaceEntitlements() throws and every workspace silently falls
         // back to observer. Create/extend them idempotently here.
         try {
@@ -3544,7 +3544,7 @@ export async function runMigrations(): Promise<void> {
           const inc042Hash = computePatchHash(inc042);
           const inc042Applied = await isPatchVersionApplied(client, inc042Hash);
           if (inc042Applied) {
-            console.log(`[DB] Incremental patch 042 skipped , already applied`);
+            console.log(`[DB] Incremental patch 042 skipped, already applied`);
           } else {
             let ok042 = 0;
             let fail042 = 0;
@@ -3581,7 +3581,7 @@ export async function runMigrations(): Promise<void> {
           const inc043Hash = computePatchHash(inc043);
           const inc043Applied = await isPatchVersionApplied(client, inc043Hash);
           if (inc043Applied) {
-            console.log(`[DB] Incremental patch 043 skipped , already applied`);
+            console.log(`[DB] Incremental patch 043 skipped, already applied`);
           } else {
             let ok043 = 0;
             let fail043 = 0;
@@ -3701,7 +3701,7 @@ export async function runMigrations(): Promise<void> {
           const inc044Hash = computePatchHash(inc044);
           const inc044Applied = await isPatchVersionApplied(client, inc044Hash);
           if (inc044Applied) {
-            console.log(`[DB] Incremental patch 044 skipped , already applied`);
+            console.log(`[DB] Incremental patch 044 skipped, already applied`);
           } else {
             let ok044 = 0;
             let fail044 = 0;
@@ -3801,7 +3801,7 @@ export async function runMigrations(): Promise<void> {
           const inc045Hash = computePatchHash(inc045);
           const inc045Applied = await isPatchVersionApplied(client, inc045Hash);
           if (inc045Applied) {
-            console.log(`[DB] Incremental patch 045 skipped , already applied`);
+            console.log(`[DB] Incremental patch 045 skipped, already applied`);
           } else {
             let ok045 = 0;
             let fail045 = 0;
@@ -3876,7 +3876,7 @@ export async function runMigrations(): Promise<void> {
           const inc046Hash = computePatchHash(inc046);
           const inc046Applied = await isPatchVersionApplied(client, inc046Hash);
           if (inc046Applied) {
-            console.log(`[DB] Incremental patch 046 skipped , already applied`);
+            console.log(`[DB] Incremental patch 046 skipped, already applied`);
           } else {
             let ok046 = 0;
             let fail046 = 0;
@@ -4001,7 +4001,7 @@ export async function runMigrations(): Promise<void> {
           const inc047Hash = computePatchHash(inc047);
           const inc047Applied = await isPatchVersionApplied(client, inc047Hash);
           if (inc047Applied) {
-            console.log(`[DB] Incremental patch 047 skipped , already applied`);
+            console.log(`[DB] Incremental patch 047 skipped, already applied`);
           } else {
             let ok047 = 0;
             let fail047 = 0;
@@ -4140,7 +4140,7 @@ export async function runMigrations(): Promise<void> {
           const inc048Hash = computePatchHash(inc048);
           const inc048Applied = await isPatchVersionApplied(client, inc048Hash);
           if (inc048Applied) {
-            console.log(`[DB] Incremental patch 048 skipped , already applied`);
+            console.log(`[DB] Incremental patch 048 skipped, already applied`);
           } else {
             let ok048 = 0;
             let fail048 = 0;
@@ -4402,7 +4402,7 @@ export async function runMigrations(): Promise<void> {
           console.log('[DB] Apache AGE enabled (openCypher graph available)');
         } catch (ageErr: any) {
           console.info(
-            `[DB] Apache AGE unavailable , using relational graph_* tables (openCypher disabled): ${String(ageErr?.message || ageErr).slice(0, 120)}`,
+            `[DB] Apache AGE unavailable, using relational graph_* tables (openCypher disabled): ${String(ageErr?.message || ageErr).slice(0, 120)}`,
           );
         }
 
@@ -4424,7 +4424,7 @@ export async function runMigrations(): Promise<void> {
       try {
         await client.query(`CREATE EXTENSION IF NOT EXISTS vector`);
       } catch (_extErr) {
-        // pgvector not installed in this Postgres instance , vector columns will be skipped
+        // pgvector not installed in this Postgres instance, vector columns will be skipped
         console.warn("[DB] pgvector extension unavailable; vector indexes will not be created");
       }
       // Batch all DDL into a single round-trip to minimize connection overhead
@@ -6080,7 +6080,7 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
       );
 
-      // Share links are now permanent , drop the NOT NULL constraint on expires_at
+      // Share links are now permanent, drop the NOT NULL constraint on expires_at
       _q(
         `ALTER TABLE public_report_links ALTER COLUMN expires_at DROP NOT NULL`,
       );
@@ -7025,7 +7025,7 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_brag_trail_created ON brag_trail(created_at DESC)`,
       );
 
-      // ── ScoreFix Learning Ledger , append-only truth for fix patterns ──
+      // ── ScoreFix Learning Ledger, append-only truth for fix patterns ──
       _q(`
       CREATE TABLE IF NOT EXISTS fix_learning_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -7066,7 +7066,7 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_fll_event ON fix_learning_ledger(lifecycle_event, created_at DESC)`,
       );
 
-      // ── ScoreFix Pattern Registry , derived aggregates for pre-gen lookup ──
+      // ── ScoreFix Pattern Registry, derived aggregates for pre-gen lookup ──
       _q(`
       CREATE TABLE IF NOT EXISTS fix_pattern_registry (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -7103,7 +7103,7 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
       );
 
-      // ── ScoreFix Job Lock , idempotency guard for concurrent multi-tenant execution ──
+      // ── ScoreFix Job Lock, idempotency guard for concurrent multi-tenant execution ──
       _q(`
       CREATE TABLE IF NOT EXISTS fix_job_locks (
         job_id UUID PRIMARY KEY,
@@ -7123,7 +7123,7 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_fjl_expires ON fix_job_locks(lock_expires_at)`,
       );
 
-      // ── Cite Ledger , cryptographic hash chain for BRAG validation trail ──
+      // ── Cite Ledger, cryptographic hash chain for BRAG validation trail ──
       _q(`
       CREATE TABLE IF NOT EXISTS cite_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -8756,7 +8756,7 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_claims_scan         ON claims (scan_id)`);
 
-      // ── Brand Integrity Monitoring , 24/7 hallucination & misattribution detection ──
+      // ── Brand Integrity Monitoring, 24/7 hallucination & misattribution detection ──
       _q(`
       CREATE TABLE IF NOT EXISTS brand_integrity_configs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -8868,7 +8868,7 @@ export async function runMigrations(): Promise<void> {
       END
       $entity_edges_indexes$`);
 
-      // claim_clusters: one cluster per (subject_id, predicate) , materialized
+      // claim_clusters: one cluster per (subject_id, predicate), materialized
       _q(`
       CREATE TABLE IF NOT EXISTS claim_clusters (
         id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -8888,7 +8888,7 @@ export async function runMigrations(): Promise<void> {
       )`);
       _q(`CREATE INDEX IF NOT EXISTS idx_cluster_members_claim ON cluster_members (claim_id)`);
 
-      // resolutions: probabilistic verdict per cluster , multiple candidates allowed
+      // resolutions: probabilistic verdict per cluster, multiple candidates allowed
       _q(`
       CREATE TABLE IF NOT EXISTS resolutions (
         id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

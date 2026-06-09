@@ -62,7 +62,7 @@ let _tableReady = false;
 
 /**
  * Ensures audit_export_jobs and its indexes exist before any query is run.
- * Idempotent , skips after first successful run. Mirrors the DDL in server.ts
+ * Idempotent, skips after first successful run. Mirrors the DDL in server.ts
  * so the worker is self-sufficient on a fresh deployment where the lazy
  * ensureAuditExportOpsTables() route-handler path has not yet been triggered.
  */
@@ -212,7 +212,7 @@ function serializeFormat(
     case "txt":
       return { body: serializeText(payload), contentType: "text/plain" };
     default:
-      // json (and pdf , pdf delivery via webhook sends json summary instead)
+      // json (and pdf, pdf delivery via webhook sends json summary instead)
       return {
         body: JSON.stringify(payload, null, 2),
         contentType: "application/json",
@@ -287,7 +287,7 @@ async function claimNextJob(): Promise<ExportJob | null> {
   const pool = getPool();
   const now = new Date().toISOString();
 
-  // SELECT FOR UPDATE SKIP LOCKED , atomic claim; avoids double-processing
+  // SELECT FOR UPDATE SKIP LOCKED, atomic claim; avoids double-processing
   const { rows } = await pool.query<ExportJob>(
     `UPDATE audit_export_jobs
         SET status = 'processing',
@@ -393,7 +393,7 @@ async function executeJob(job: ExportJob): Promise<void> {
   if (job.destination === "webhook" && job.webhook_url) {
     await deliverWebhook(job, payload, formats);
   }
-  // For non-webhook jobs (download cadence) the job record is enough ,
+  // For non-webhook jobs (download cadence) the job record is enough,
   // the download endpoint already exists. Execution here marks it done.
 
   // Write export event for each format
@@ -423,7 +423,7 @@ async function executeJob(job: ExportJob): Promise<void> {
         ],
       );
     } catch (evtErr) {
-      // Non-fatal , log and continue
+      // Non-fatal, log and continue
       console.error(
         `[ExportWorker] Failed to write export event for job ${job.id} format ${format}:`,
         evtErr,
@@ -480,7 +480,7 @@ async function runOnce(): Promise<void> {
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
- * Start the polling loop. Safe to call multiple times , only one loop runs.
+ * Start the polling loop. Safe to call multiple times, only one loop runs.
  */
 export function startExportQueueWorker(): void {
   if (_running) return;
@@ -501,7 +501,7 @@ export function startExportQueueWorker(): void {
   }
 
   console.log(
-    `[ExportWorker] Started , polling every ${POLL_INTERVAL_MS / 1000}s, max ${MAX_CONCURRENT} concurrent`,
+    `[ExportWorker] Started, polling every ${POLL_INTERVAL_MS / 1000}s, max ${MAX_CONCURRENT} concurrent`,
   );
 }
 

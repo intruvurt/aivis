@@ -268,7 +268,7 @@ export function formatValidationErrors(results: ValidationResult[]): string {
   const lines = failures
     .flatMap((result) =>
       result.errors.map(
-        (err) => `  [@type: ${result.schema}] ${err.dataPath || '/'} , ${err.message}`
+        (err) => `  [@type: ${result.schema}] ${err.dataPath || '/'}, ${err.message}`
       )
     );
 
@@ -300,7 +300,7 @@ export function validateProductionJsonLd(htmlContent: string): string[] {
         }
       });
     } catch (e) {
-      errors.push(`Block #${index + 1}: Invalid JSON , ${(e as Error).message}`);
+      errors.push(`Block #${index + 1}: Invalid JSON, ${(e as Error).message}`);
     }
   });
 

@@ -1,5 +1,5 @@
 /**
- * aloeRoutes.ts , Answer Layer Optimization Engine (ALOE)
+ * aloeRoutes.ts, Answer Layer Optimization Engine (ALOE)
  *
  * API surface for the closed-loop AI visibility engine:
  *   discover → test → detect gaps → generate → deploy → re-test → learn → repeat
@@ -8,18 +8,18 @@
  * full ALOE access; observer/starter get scoped read-only views.
  *
  * Route map:
- *   GET  /api/aloe/dashboard        , hero metrics + live opportunity feed
- *   GET  /api/aloe/prompts          , prompt table with citation status
- *   GET  /api/aloe/prompts/:id      , prompt detail + AI response overlay + AnswerPack
- *   POST /api/aloe/autofix/:id      , trigger fix for one gap
- *   POST /api/aloe/autofix/run-all  , trigger full pipeline ("Magic Button")
- *   GET  /api/aloe/gaps             , gap breakdown by type
- *   GET  /api/aloe/pages            , page-level extractability scores
- *   GET  /api/aloe/pages/:pageId    , page detail with extracted/ignored section data
- *   GET  /api/aloe/settings         , auto-optimization toggle state
- *   PUT  /api/aloe/settings         , update toggle state
- *   GET  /api/aloe/edge-injection   , injection config + per-page performance
- *   POST /api/aloe/edge-injection   , update injection config
+ *   GET  /api/aloe/dashboard       , hero metrics + live opportunity feed
+ *   GET  /api/aloe/prompts         , prompt table with citation status
+ *   GET  /api/aloe/prompts/:id     , prompt detail + AI response overlay + AnswerPack
+ *   POST /api/aloe/autofix/:id     , trigger fix for one gap
+ *   POST /api/aloe/autofix/run-all , trigger full pipeline ("Magic Button")
+ *   GET  /api/aloe/gaps            , gap breakdown by type
+ *   GET  /api/aloe/pages           , page-level extractability scores
+ *   GET  /api/aloe/pages/:pageId   , page detail with extracted/ignored section data
+ *   GET  /api/aloe/settings        , auto-optimization toggle state
+ *   PUT  /api/aloe/settings        , update toggle state
+ *   GET  /api/aloe/edge-injection  , injection config + per-page performance
+ *   POST /api/aloe/edge-injection  , update injection config
  */
 
 import { Router, type Request, type Response } from 'express';
@@ -57,10 +57,10 @@ function requireAlignment(req: Request, res: Response): boolean {
 /* ─── GET /api/aloe/dashboard ────────────────────────────────────── */
 /**
  * Returns:
- *   metrics      , visibility_score, citation_rate, missed_prompts, fixes_applied
- *   trend        , 30-day visibility score sparkline
- *   opportunities , live feed of uncited prompts with competitor context + fix strategies
- *   loop_status  , current pipeline state (idle | discovering | testing | fixing | re-testing)
+ *   metrics     , visibility_score, citation_rate, missed_prompts, fixes_applied
+ *   trend       , 30-day visibility score sparkline
+ *   opportunities, live feed of uncited prompts with competitor context + fix strategies
+ *   loop_status , current pipeline state (idle | discovering | testing | fixing | re-testing)
  */
 router.get('/dashboard', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
@@ -106,7 +106,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     const totalCount = Number(ledgerRow.total_count || 0);
     const citationRate = totalCount > 0 ? Math.round((citedCount / totalCount) * 100) : 0;
 
-    // Missed prompts , queries where cited = false in last 30 days
+    // Missed prompts, queries where cited = false in last 30 days
     const missedPrompts = totalCount > 0 ? totalCount - citedCount : 0;
 
     // Auto-fixes applied (from auto_score_fix_jobs table if it exists)
@@ -368,7 +368,7 @@ router.get('/prompts/:id', async (req: Request, res: Response) => {
 
 /* ─── POST /api/aloe/autofix/run-all ─────────────────────────────── */
 /**
- * "Magic Button" , trigger full ALOE pipeline for the user's primary URL.
+ * "Magic Button", trigger full ALOE pipeline for the user's primary URL.
  * MUST be registered before /autofix/:id to prevent route shadowing.
  * Body: { url?, mode: 'safe' | 'assisted' | 'autonomous' }
  * Returns: { pipeline_run_id, stages_queued, mode, estimated_completion_ms }
@@ -382,7 +382,7 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
     ? (req.body.mode as 'safe' | 'assisted' | 'autonomous')
     : 'safe';
 
-  // url is optional , fall back to the user's most recent audit URL
+  // url is optional, fall back to the user's most recent audit URL
   let url = String(req.body?.url || '').trim();
   if (!url) {
     try {
@@ -542,7 +542,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
 /* ─── GET /api/aloe/pages ────────────────────────────────────────── */
 /**
  * Page-level extractability scores.
- * Returns: { pages[] } , each with ai_extractability_score, sections_used, issues[]
+ * Returns: { pages[] }, each with ai_extractability_score, sections_used, issues[]
  */
 router.get('/pages', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
@@ -594,7 +594,7 @@ router.get('/pages', async (req: Request, res: Response) => {
 
 /* ─── GET /api/aloe/pages/:pageId ────────────────────────────────── */
 /**
- * Page detail , visual overlay data for extracted/ignored sections.
+ * Page detail, visual overlay data for extracted/ignored sections.
  */
 router.get('/pages/:pageId', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
@@ -959,7 +959,7 @@ function buildAnswerPackTemplate(query: string, competitors: string[]) {
   return {
     query,
     definition: {
-      text: `[AI-generated answer block for: "${query}" , to be populated by AnswerPack generator]`,
+      text: `[AI-generated answer block for: "${query}", to be populated by AnswerPack generator]`,
     },
     quick_summary: {
       bullets: [
@@ -996,7 +996,7 @@ function getGapProblem(gapType: string): string {
   const map: Record<string, string> = {
     structure_missing: 'Page does not provide a direct answer in the first 100 words',
     weak_claims: 'Claims lack verifiable specifics (numbers, comparisons, sources)',
-    missing_schema: 'No FAQPage or HowTo schema , AI cannot extract structured Q&A',
+    missing_schema: 'No FAQPage or HowTo schema, AI cannot extract structured Q&A',
     entity_confusion: 'Brand entity is not clearly disambiguated from similar concepts',
   };
   return map[gapType] ?? 'Unknown gap';
@@ -1004,7 +1004,7 @@ function getGapProblem(gapType: string): string {
 
 function getGapImpact(gapType: string): string {
   const map: Record<string, string> = {
-    structure_missing: 'Low extraction probability , AI skips unstructured intros',
+    structure_missing: 'Low extraction probability, AI skips unstructured intros',
     weak_claims: 'Claims get replaced by more specific competitor content',
     missing_schema: 'AI cannot surface your FAQ answers in direct-answer cards',
     entity_confusion: 'AI may attribute your facts to a competitor or generic concept',

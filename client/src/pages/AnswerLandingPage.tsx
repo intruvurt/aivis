@@ -21,7 +21,7 @@ export default function AnswerLandingPage() {
   // Always call the hook (rules of hooks) — feed safe values when entry missing.
   const path = `/answers/${slug ?? ''}`;
   usePageMeta({
-    title: entry?.metaTitle ?? 'Answer , AiVIS Cite Ledger',
+    title: entry?.metaTitle ?? 'Answer, AiVIS Cite Ledger',
     description: entry?.metaDescription ?? '',
     path,
     structuredData: entry

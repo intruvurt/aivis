@@ -7,13 +7,13 @@ import { buildWebPageSchema, buildBreadcrumbSchema } from "../../lib/seoSchema";
 
 export default function QueryResultsLogPage() {
   usePageMeta({
-    title: "Query Results Log , Raw SERP and AI Output Traces",
+    title: "Query Results Log, Raw SERP and AI Output Traces",
     description:
       "The Query Results Log records raw SERP snapshots and AI answer traces without interpretation. Each entry is timestamped and linked to the Cite Ledger.",
     path: "/evidence/query-results-log",
     structuredData: [
       buildWebPageSchema({
-        name: "Query Results Log , Raw SERP and AI Output Traces",
+        name: "Query Results Log, Raw SERP and AI Output Traces",
         description:
           "Raw SERP snapshots and AI answer traces, timestamped and linked to Cite Ledger entries.",
         path: "/evidence/query-results-log",
@@ -39,7 +39,7 @@ export default function QueryResultsLogPage() {
         <h2 className="text-2xl font-bold text-white mb-4">Purpose</h2>
         <p className="text-slate-300 leading-relaxed">
           The Query Results Log stores unprocessed output from SERP queries and AI answer engine
-          probes. Unlike Citation Reports , which classify outcomes , this log records the raw
+          probes. Unlike Citation Reports, which classify outcomes, this log records the raw
           response text, ranking position, and timestamp. No editorial interpretation is applied.
           The log exists to provide primary-source evidence for drift analysis and citation
           verification.

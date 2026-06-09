@@ -40,7 +40,7 @@ VITE_POSTHOG_API_HOST=https://us.i.posthog.com
    - ✅ `Cohort` (required - build user cohorts)
 
 5. **Do NOT enable:**
-   - ❌ Organization / Organization member (dangerous , can modify org)
+   - ❌ Organization / Organization member (dangerous, can modify org)
    - ❌ Project (can change ingestion settings)
    - ❌ Integration / Plugin / Webhook (unnecessary)
 

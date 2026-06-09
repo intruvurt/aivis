@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger , 350 Production Query Objects
+# AiVIS Cite Ledger, 350 Production Query Objects
 
 ```json
 [

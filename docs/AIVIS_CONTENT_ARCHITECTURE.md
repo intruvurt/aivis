@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Content Architecture , Citation Attractor System
+# AiVIS Cite Ledger Content Architecture, Citation Attractor System
 
 ## Core Insight
 
@@ -6,8 +6,8 @@ You're not building pages. You're building a **structured knowledge graph that A
 
 Two layer problem:
 
-1. **Authority Pages (100)** , Manually curated, backlink targets, definitions of truth
-2. **Context Pages (1000+)** , Templated, generated, long-tail capture, query variations
+1. **Authority Pages (100)**, Manually curated, backlink targets, definitions of truth
+2. **Context Pages (1000+)**, Templated, generated, long-tail capture, query variations
 
 ## Layer 1: Authority Pages (100)
 
@@ -613,7 +613,7 @@ At build time, the compiler:
 
 ### routes.json (Compiler Input)
 
-Create `/routes.json` , tells the Vite compiler how to classify each route. This is the **source of truth**:
+Create `/routes.json`, tells the Vite compiler how to classify each route. This is the **source of truth**:
 
 ```json
 [
@@ -628,63 +628,63 @@ Create `/routes.json` , tells the Vite compiler how to classify each route. This
     "type": "ontology",
     "priority": 0.9,
     "changeFreq": "quarterly",
-    "schema_note": "DefinedTermSet , canonical vocabulary"
+    "schema_note": "DefinedTermSet, canonical vocabulary"
   },
   {
     "path": "/audit-methodology",
     "type": "docs",
     "priority": 0.9,
     "changeFreq": "monthly",
-    "schema_note": "TechArticle , authoritative technical source"
+    "schema_note": "TechArticle, authoritative technical source"
   },
   {
     "path": "/why-ai-*",
     "type": "blog",
     "priority": 0.7,
     "changeFreq": "quarterly",
-    "schema_note": "BlogPosting , contextual insights"
+    "schema_note": "BlogPosting, contextual insights"
   },
   {
     "path": "/[dimension]-audit-for-*",
     "type": "blog",
     "priority": 0.7,
     "changeFreq": "quarterly",
-    "schema_note": "BlogPosting , dimension-specific analysis"
+    "schema_note": "BlogPosting, dimension-specific analysis"
   },
   {
     "path": "/how-*",
     "type": "blog",
     "priority": 0.7,
     "changeFreq": "quarterly",
-    "schema_note": "BlogPosting , how-to guides"
+    "schema_note": "BlogPosting, how-to guides"
   },
   {
     "path": "/dataset",
     "type": "dataset",
     "priority": 0.8,
     "changeFreq": "weekly",
-    "schema_note": "Dataset , structured data collection"
+    "schema_note": "Dataset, structured data collection"
   },
   {
     "path": "/for-*",
     "type": "page",
     "priority": 0.7,
     "changeFreq": "monthly",
-    "schema_note": "WebPage , use-case pages"
+    "schema_note": "WebPage, use-case pages"
   },
   {
     "path": "/pricing*",
     "type": "page",
     "priority": 0.8,
     "changeFreq": "monthly",
-    "schema_note": "WebPage , pricing"
+    "schema_note": "WebPage, pricing"
   }
 ]
 ```
 
 ### /url-schema.json (Crawler Discovery)
 
-Create `/public/url-schema.json` , published file that tells crawlers about your entity graph:
+Create `/public/url-schema.json`, published file that tells crawlers about your entity graph:
 
 ```json
 {

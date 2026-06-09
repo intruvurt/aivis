@@ -26,7 +26,7 @@ const CONTENT_EXTRACTABILITY_FAQ = [
   {
     question: 'Does content length affect extractability scores?',
     answer:
-      'Raw length does not improve extractability , density does. A 600-word page with three well-formed answer blocks scores higher than a 3000-word page with the same information buried in discursive prose. The extractability grader evaluates the ratio of citable content to total content length, heading-to-paragraph ratio, and the presence of structured lists and definition patterns, not total word count. Over-long content that frontloads generalities before getting to the answer typically scores poorly on direct answer confidence.',
+      'Raw length does not improve extractability, density does. A 600-word page with three well-formed answer blocks scores higher than a 3000-word page with the same information buried in discursive prose. The extractability grader evaluates the ratio of citable content to total content length, heading-to-paragraph ratio, and the presence of structured lists and definition patterns, not total word count. Over-long content that frontloads generalities before getting to the answer typically scores poorly on direct answer confidence.',
   },
   {
     question: 'How does FAQ section structure affect AI citation rates?',
@@ -195,7 +195,7 @@ export default function ContentExtractabilityPage() {
                 'Check the issues list for structural improvements',
                 'Restructure content so AI models can extract clear, citable answers',
               ]}
-              benefit="AI models prefer content with clear headings, FAQ blocks, and concise answer paragraphs , structured content gets cited more."
+              benefit="AI models prefer content with clear headings, FAQ blocks, and concise answer paragraphs, structured content gets cited more."
               accentClass="text-amber-400 border-amber-500/30 bg-amber-500/[0.06]"
               defaultCollapsed
             />
@@ -385,7 +385,7 @@ export default function ContentExtractabilityPage() {
                 This tool measures five structural dimensions that govern how reliably AI language
                 models can extract, summarise, and cite your content: heading hierarchy conformance
                 (H1 → H2 → H3 depth and order), total word count, paragraph density, list-element
-                presence (ordered and unordered), and answer-block patterns , structured
+                presence (ordered and unordered), and answer-block patterns, structured
                 question-answer pairs that AI models preferentially extract for featured snippets
                 and direct answers. A page that scores poorly on these dimensions forces AI into
                 probabilistic summarisation, which often produces generic or inaccurate paraphrases
@@ -396,7 +396,7 @@ export default function ContentExtractabilityPage() {
                 are classified as thin content and are routinely skipped by AI answer engines that
                 require sufficient context depth. Pages between 600 and 1200 words hit the core
                 extractability window, where AI models can identify a primary claim, supporting
-                evidence, and a conclusion , the three-part structure required for a coherent answer
+                evidence, and a conclusion, the three-part structure required for a coherent answer
                 citation. Pages above 1200 words with clean heading hierarchy are treated as
                 authoritative sources and are disproportionately cited in long-form AI answers.
               </p>
@@ -405,7 +405,7 @@ export default function ContentExtractabilityPage() {
             <div className="grid md:grid-cols-2 gap-4">
               <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">
-                  Failing Example , F grade (score: 15)
+                  Failing Example, F grade (score: 15)
                 </p>
                 <p className="text-sm text-white/70 leading-relaxed">
                   A 200-word page consisting of a single H1 followed by one unbroken paragraph. No
@@ -415,15 +415,15 @@ export default function ContentExtractabilityPage() {
                   low-confidence extraction or a full skip.
                 </p>
                 <ul className="text-xs text-rose-300/80 space-y-1 list-disc pl-4">
-                  <li>200 words , below the 300-word thin-content threshold</li>
-                  <li>No H2/H3 sub-headings , AI cannot segment content into extractable units</li>
-                  <li>Wall-of-text paragraph , no structural signal for primary claim location</li>
-                  <li>Zero answer blocks , AI cannot produce a direct-answer citation</li>
+                  <li>200 words, below the 300-word thin-content threshold</li>
+                  <li>No H2/H3 sub-headings, AI cannot segment content into extractable units</li>
+                  <li>Wall-of-text paragraph, no structural signal for primary claim location</li>
+                  <li>Zero answer blocks, AI cannot produce a direct-answer citation</li>
                 </ul>
               </div>
               <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  Passing Example , A grade (score: 85)
+                  Passing Example, A grade (score: 85)
                 </p>
                 <p className="text-sm text-white/70 leading-relaxed">
                   An 850-word page with one H1, four H2 section sub-headings, two ordered lists, and
@@ -433,12 +433,12 @@ export default function ContentExtractabilityPage() {
                   answers verbatim in direct-answer responses.
                 </p>
                 <ul className="text-xs text-emerald-300/80 space-y-1 list-disc pl-4">
-                  <li>850 words , above the 600-word core extractability threshold</li>
-                  <li>H1 → H2 → H3 hierarchy , clean content segmentation for AI</li>
+                  <li>850 words, above the 600-word core extractability threshold</li>
+                  <li>H1 → H2 → H3 hierarchy, clean content segmentation for AI</li>
                   <li>
-                    FAQ with H3 + answer paragraphs , directly extractable for featured snippets
+                    FAQ with H3 + answer paragraphs, directly extractable for featured snippets
                   </li>
-                  <li>Ordered lists , step-by-step processes are numbered and easily cited</li>
+                  <li>Ordered lists, step-by-step processes are numbered and easily cited</li>
                 </ul>
               </div>
             </div>
@@ -474,7 +474,7 @@ export default function ContentExtractabilityPage() {
                   </dt>
                   <dd className="text-white/60 mt-1">
                     Limit each paragraph to 3–5 sentences that address a single sub-point.
-                    Paragraphs over 150 words are harder for AI to extract cleanly , the model must
+                    Paragraphs over 150 words are harder for AI to extract cleanly, the model must
                     decide where the main claim begins, increasing paraphrase error rate in
                     citations.
                   </dd>

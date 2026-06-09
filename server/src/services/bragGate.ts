@@ -1,5 +1,5 @@
 /**
- * BRAG Validation Gate , issues BRAG IDs only for evidence-backed findings.
+ * BRAG Validation Gate, issues BRAG IDs only for evidence-backed findings.
  *
  * Primary:  calls Python FastAPI gate via /validate/brag
  * Fallback: TypeScript-side deterministic validation (same algorithm)
@@ -21,7 +21,7 @@ import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngi
 const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 12_000 });
 const BRAG_GATE_TIMEOUT_MS = 12_000; // 12s max for BRAG validation
 
-/** Severity weight map , how many points each level deducts from 100 */
+/** Severity weight map, how many points each level deducts from 100 */
 const SEVERITY_WEIGHTS: Record<string, number> = {
     critical: 15,
     high: 8,
@@ -149,11 +149,11 @@ export interface BragGateInput {
 }
 
 // ---------------------------------------------------------------------------
-// Main entry point , Python-first, TypeScript fallback
+// Main entry point, Python-first, TypeScript fallback
 // ---------------------------------------------------------------------------
 
 export async function runBragValidationGate(input: BragGateInput): Promise<BragValidationResult> {
-    // Try the Python gate first , richer NLP cross-checks
+    // Try the Python gate first, richer NLP cross-checks
     const pythonResult = await callPythonBragGate(input);
     if (pythonResult) return pythonResult;
 
@@ -521,7 +521,7 @@ function buildChain(findings: BragFinding[], timestamp: string): CiteLedgerEntry
 }
 
 // ---------------------------------------------------------------------------
-// DB persistence helper , writes validated BRAG findings to brag_trail
+// DB persistence helper, writes validated BRAG findings to brag_trail
 // ---------------------------------------------------------------------------
 
 export async function persistBragTrail(
@@ -573,7 +573,7 @@ export async function persistBragTrail(
 }
 
 // ---------------------------------------------------------------------------
-// Cite ledger persistence , stores the cryptographic chain
+// Cite ledger persistence, stores the cryptographic chain
 // ---------------------------------------------------------------------------
 
 export async function persistCiteLedger(

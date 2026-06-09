@@ -8,22 +8,22 @@
  *
  * This module implements the "ML Auditor" layer:
  *
- *   1. UPSTREAM LOCK  , hashes the raw HTML at capture time (source_html_hash).
+ *   1. UPSTREAM LOCK , hashes the raw HTML at capture time (source_html_hash).
  *      Every cite is anchored to that hash, making it fully auditable.
  *
- *   2. RELIABILITY SCORING , deterministic classifier that evaluates:
+ *   2. RELIABILITY SCORING, deterministic classifier that evaluates:
  *        - Value volatility: does the raw value look like it changes every render?
  *        - Key stability:    is the evidence_key type known to be structurally stable?
  *        - Structure bonus:  is the evidence backed by a structured-data source?
  *        - Delta correction: was this key manually corrected in a previous fix cycle?
  *          If so, apply the stored correction delta to the score.
  *
- *   3. CITATION HANDLE , sha256(evidence_key + ':' + source + ':' + stable_value + ':' + html_hash)
+ *   3. CITATION HANDLE, sha256(evidence_key + ':' + source + ':' + stable_value + ':' + html_hash)
  *      Issued ONLY when reliability_score ≥ CITATION_THRESHOLD (0.98).
- *      The handle is the "proof of citation" , it resolves back to the exact
+ *      The handle is the "proof of citation", it resolves back to the exact
  *      rendered HTML snapshot so any downstream consumer can verify the original source.
  *
- *   4. FIX-CYCLE TRAINING , when a citation is manually corrected, call
+ *   4. FIX-CYCLE TRAINING, when a citation is manually corrected, call
  *      `recordFixDelta(evidence_key, oldValue, newValue)`.
  *      The delta is stored in-process (and optionally persisted) so that
  *      future scoring tightens or loosens automatically for that evidence type.
@@ -65,7 +65,7 @@ const STABLE_KEYS = new Set([
 ]);
 
 /**
- * Evidence keys that are inherently volatile , their values are expected
+ * Evidence keys that are inherently volatile, their values are expected
  * to change between page renders (timestamps, nonces, session tokens, etc.).
  * Any cite built from these keys is disqualified regardless of the raw value.
  */
@@ -102,7 +102,7 @@ const VOLATILE_VALUE_PATTERNS: RegExp[] = [
  * than the base scorer thought. A negative delta means the opposite.
  *
  * In production this can be backed by the `analysis_cache` table or a
- * dedicated `citation_corrections` table , swap `deltaStore` for a DB query.
+ * dedicated `citation_corrections` table, swap `deltaStore` for a DB query.
  */
 interface CorrectionRecord {
   /** Cumulative score adjustment (capped to ±0.10) */
@@ -120,7 +120,7 @@ const deltaStore = new Map<string, CorrectionRecord>();
 /**
  * Record a manual fix-cycle correction.
  *
- * Call this whenever a user manually edits a citation , passes the old
+ * Call this whenever a user manually edits a citation, passes the old
  * scraped value and the corrected target value. The delta is computed and
  * stored so future scoring adjusts automatically.
  *
@@ -136,7 +136,7 @@ export function recordFixDelta(
   const existing = deltaStore.get(evidenceKey);
 
   // If the user's corrected value matches the scraped value, it was a false
-  // correction , reward reliability slightly.
+  // correction, reward reliability slightly.
   const valueDrift = oldValue.trim() === newValue.trim() ? 0.01 : -0.05;
 
   const newDelta = Math.max(-0.10, Math.min(0.10,
@@ -191,8 +191,8 @@ function assessValueVolatility(rawValue: string): number {
     }
   }
 
-  // Very short values (≤2 chars) are often flags or booleans , stable.
-  // Very long values (>2000 chars) are often HTML blobs , treat as partial.
+  // Very short values (≤2 chars) are often flags or booleans, stable.
+  // Very long values (>2000 chars) are often HTML blobs, treat as partial.
   if (rawValue.length > 2000) volatility += 0.10;
 
   return Math.min(1.0, volatility);
@@ -226,7 +226,7 @@ function scoreEvidence(
 
   const base = typeof item.confidence === 'number' ? Math.max(0, Math.min(1, item.confidence)) : 0.8;
 
-  // Volatility penalty , scaled by 0.5 so a fully volatile value removes at
+  // Volatility penalty, scaled by 0.5 so a fully volatile value removes at
   // most 0.5 points, not disqualifying structurally-stable values entirely.
   const rawVolatility = assessValueVolatility(rawValueStr);
   const volatility_penalty = rawVolatility * 0.5;
@@ -249,7 +249,7 @@ function scoreEvidence(
 // ── Citation Handle generator ─────────────────────────────────────────────────
 
 /**
- * Compute the Citation Handle , a sha256 fingerprint that:
+ * Compute the Citation Handle, a sha256 fingerprint that:
  *   - Encodes the exact evidence key and source
  *   - Encodes a stable snapshot of the value (first 512 chars)
  *   - Anchors to the html_hash of the page render
@@ -294,7 +294,7 @@ function toSignal(evidenceKey: string, value: unknown): string {
 // ── Public API ────────────────────────────────────────────────────────────────
 
 export interface CitationFilterOptions {
-  /** SHA-256 of the raw HTML snapshot (mandatory , ties every cite to its source) */
+  /** SHA-256 of the raw HTML snapshot (mandatory, ties every cite to its source) */
   htmlHash: string;
   /** Override the acceptance threshold (defaults to CITATION_THRESHOLD = 0.98) */
   threshold?: number;
@@ -339,7 +339,7 @@ export function filterCitations(
     const cite: CiteEntry = {
       id: citeId(item.evidence_key, item.source),
       raw_evidence: rawValueStr,
-      extracted_signal: `${item.evidence_key} , ${item.status}`,
+      extracted_signal: `${item.evidence_key}, ${item.status}`,
       evidence_key: item.evidence_key,
       timestamp: new Date().getTime(),
       reliability_score: scoreBreakdown.final,
@@ -358,7 +358,7 @@ export function filterCitations(
 
 /**
  * Compute the HTML snapshot hash.
- * Call once per scrape , pass the returned hash to `filterCitations()`.
+ * Call once per scrape, pass the returned hash to `filterCitations()`.
  * The hash is immutable: same HTML → same hash, always.
  */
 export function hashHtmlSnapshot(html: string): string {

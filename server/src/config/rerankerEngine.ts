@@ -1,5 +1,5 @@
 /**
- * Reranker service config , the FastAPI cross-encoder sidecar (python/reranker)
+ * Reranker service config, the FastAPI cross-encoder sidecar (python/reranker)
  * on port 8001. Separate from the deep-analysis Python service (3002): different
  * port, and auth is the `X-Internal-Key` HEADER (not a body field).
  *

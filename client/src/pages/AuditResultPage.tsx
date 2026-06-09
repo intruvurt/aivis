@@ -272,12 +272,12 @@ export default function AuditResultPage() {
     }
   };
 
-  // Handle view evidence , navigate to evidence registry filtered by this audit
+  // Handle view evidence, navigate to evidence registry filtered by this audit
   const handleViewEvidence = () => {
     navigate(`/app/evidence?auditId=${auditId}`);
   };
 
-  // Handle compare , navigate to analytics showing this audit's score in context
+  // Handle compare, navigate to analytics showing this audit's score in context
   const handleCompare = () => {
     navigate(`/app/analytics?highlight=${auditId}`);
   };
@@ -458,7 +458,7 @@ export default function AuditResultPage() {
               </section>
             )}
 
-            {/* Claim conflict panel , only rendered when scan_id is available */}
+            {/* Claim conflict panel, only rendered when scan_id is available */}
             {'visibility_score' in audit.result && (
               <GraphConflictPanel
                 result={audit.result as import('@shared/types').AnalysisResponse}
@@ -509,7 +509,7 @@ export default function AuditResultPage() {
 
               <button
                 onClick={async () => {
-                  // Generate a shareable link , use the public report path if one exists,
+                  // Generate a shareable link, use the public report path if one exists,
                   // otherwise fall back to copying the current URL
                   const base = window.location.origin;
                   const shareUrl = `${base}/report/${audit?.id ?? auditId}`;

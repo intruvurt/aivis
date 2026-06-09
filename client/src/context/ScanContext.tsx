@@ -94,11 +94,11 @@ export function ScanProvider({ children }: { children: ReactNode }) {
   const pendingFramesRef = useRef<string[]>([]);
   const drainScheduledRef = useRef(false);
 
-  // Per-scan UUID , isolates multi-scan sessions in the engine
+  // Per-scan UUID, isolates multi-scan sessions in the engine
   const scanIdRef = useRef<string>('');
 
   /**
-   * Synchronous accumulation ref , updated directly in the SSE handler
+   * Synchronous accumulation ref, updated directly in the SSE handler
    * before ingest, so the final ScanResult always reflects complete state
    * regardless of React's batched render cycle.
    */
@@ -117,7 +117,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
 
   /**
    * Schedule a non-blocking flush via requestIdleCallback (with setTimeout
-   * fallback for environments that don't support rIC , e.g. older Safari).
+   * fallback for environments that don't support rIC, e.g. older Safari).
    * Natural micro-batching: the first idle tick drains everything accumulated
    * since the last flush; subsequent ticks for the same burst are no-ops.
    */
@@ -150,7 +150,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
       pendingFramesRef.current = [];
       drainScheduledRef.current = false;
 
-      // New scan session , assign fresh UUID and reset engine + accumulator
+      // New scan session, assign fresh UUID and reset engine + accumulator
       const scanId = crypto.randomUUID();
       scanIdRef.current = scanId;
       const sid = scanId;
@@ -273,7 +273,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
             // ── Cite accumulation ───────────────────────────────────────────────
             case 'CITE_FOUND': {
               const cite = raw.cite as CiteEntry;
-              accumulatedRef.current.cites.push(cite); // sync , always accurate
+              accumulatedRef.current.cites.push(cite); // sync, always accurate
               engine.ingest(sid, { type: 'CITE_FOUND', cite });
               tap.tapEvent(raw, sid, currentSeq);
               break;
@@ -281,7 +281,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
 
             case 'cite:add': {
               const cite = raw.cite as CiteEntry;
-              accumulatedRef.current.cites.push(cite); // sync , always accurate
+              accumulatedRef.current.cites.push(cite); // sync, always accurate
               engine.ingest(sid, { type: 'CITE_FOUND', cite });
               tap.tapEvent(raw, sid, currentSeq);
               break;
@@ -290,7 +290,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
             // ── Entity accumulation ─────────────────────────────────────────────
             case 'ENTITY_EXTRACTED': {
               const entity = raw.entity as EntityRef;
-              accumulatedRef.current.entities.push(entity); // sync , always accurate
+              accumulatedRef.current.entities.push(entity); // sync, always accurate
               engine.ingest(sid, { type: 'ENTITY_FOUND', entity });
               tap.tapEvent(raw, sid, currentSeq);
               break;
@@ -304,7 +304,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
             case 'SCORE_UPDATED': {
               const layer = raw.layer as keyof LayerScores;
               const value = raw.value as number;
-              accumulatedRef.current.scores[layer] = value; // sync , always accurate
+              accumulatedRef.current.scores[layer] = value; // sync, always accurate
               const fallbackRefs = accumulatedRef.current.cites
                 .map((cite) => cite.id)
                 .filter(Boolean);
@@ -437,7 +437,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
               closeStream();
               engine.ingest(sid, { type: 'SCAN_COMPLETE', result });
               engine.flush(sid);
-              return; // skip scheduleFlush below , already flushed
+              return; // skip scheduleFlush below, already flushed
             }
 
             // ── Error ───────────────────────────────────────────────────────────
@@ -454,7 +454,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
               tap.tapEvent(raw, sid, currentSeq);
               engine.flush(sid);
               closeStream();
-              return; // skip scheduleFlush below , already flushed
+              return; // skip scheduleFlush below, already flushed
             }
           }
 

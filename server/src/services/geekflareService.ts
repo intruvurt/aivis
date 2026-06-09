@@ -1,5 +1,5 @@
 /**
- * geekflareService.ts , Geekflare API client for technical signal enrichment.
+ * geekflareService.ts, Geekflare API client for technical signal enrichment.
  *
  * APIs used (all Alignment+ tier, run in parallel alongside SERP/KG):
  *

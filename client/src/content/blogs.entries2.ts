@@ -609,7 +609,7 @@ Each rule contributes to its category score. The four category scores combine in
 
 A page with high SSFR scores gives the AI model strong structural evidence to work with, producing more accurate and specific recommendations. A page with low SSFR scores means the AI model has to infer more, which produces vaguer output.
 
-The SSFR breakdown is visible in every audit report. You can see exactly which rules passed and which failed. Every recommendation in the report traces back to a specific SSFR finding backed by a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a>. Not a guess. Not a heuristic. A deterministic rule that evaluated a specific structural element of your page. Each finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a> , the write-once evidence chain that makes every audit reproducible and verifiable.
+The SSFR breakdown is visible in every audit report. You can see exactly which rules passed and which failed. Every recommendation in the report traces back to a specific SSFR finding backed by a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a>. Not a guess. Not a heuristic. A deterministic rule that evaluated a specific structural element of your page. Each finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a>, the write-once evidence chain that makes every audit reproducible and verifiable.
 
 This is what makes AiVIS Cite Ledger different from tools that run a crawler and assign a magic number. The number comes from evidence. The evidence is transparent. The fixes are specific.
 
@@ -1938,9 +1938,9 @@ The time to fix the ranking-citation gap is now, while the window is still open 
   {
     slug: 'aivis-starter-tier-evidence-backed-ai-audits-from-15',
     path: '/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15',
-    title: 'AiVIS Cite Ledger Starter Tier , Evidence-Backed AI Audits from $15',
+    title: 'AiVIS Cite Ledger Starter Tier, Evidence-Backed AI Audits from $15',
     description:
-      'Introducing the AiVIS Cite Ledger Starter tier: 30 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links , all for $15/month.',
+      'Introducing the AiVIS Cite Ledger Starter tier: 30 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links, all for $15/month.',
     excerpt:
       'The gap between a free audit and a $49 plan was too wide. Starter closes it with paid-model accuracy, implementation code, and export features at $15/month.',
     publishedAt: '2026-04-10',
@@ -1957,27 +1957,27 @@ The time to fix the ranking-citation gap is now, while the window is still open 
     },
     content: `## Why We Built the Starter Tier
 
-When we launched <a href="/pricing">AiVIS Cite Ledger pricing</a>, the jump from Observer (free, 3 scans/month) to Alignment ($49/month) left a gap. Freelancers running a handful of client sites, solo founders validating product pages, and content creators optimising a personal brand all needed more than 3 scans , but not 100. They needed a paid AI model, not the free-tier fallback. And they needed the full fix plan, not a truncated summary.
+When we launched <a href="/pricing">AiVIS Cite Ledger pricing</a>, the jump from Observer (free, 3 scans/month) to Alignment ($49/month) left a gap. Freelancers running a handful of client sites, solo founders validating product pages, and content creators optimising a personal brand all needed more than 3 scans, but not 100. They needed a paid AI model, not the free-tier fallback. And they needed the full fix plan, not a truncated summary.
 
 Starter fills that gap.
 
 ## What Starter Includes
 
-**30 scans per month** , enough for a small portfolio of pages, weekly re-audits of key landing pages, or a focused sprint on a single domain.
+**30 scans per month**, enough for a small portfolio of pages, weekly re-audits of key landing pages, or a focused sprint on a single domain.
 
-**Paid AI model (GPT-5 Nano)** , the same model that powers <a href="/pricing">Alignment</a> audits. No free-tier rate limits, no reasoning-token overhead, no truncated responses. Every scan returns the same depth of structural analysis that paying customers get.
+**Paid AI model (GPT-5 Nano)**, the same model that powers <a href="/pricing">Alignment</a> audits. No free-tier rate limits, no reasoning-token overhead, no truncated responses. Every scan returns the same depth of structural analysis that paying customers get.
 
-**All recommendations with implementation code** , Observer shows you what is wrong. Starter shows you what is wrong and gives you the code to fix it. Every recommendation includes copy-pasteable implementation snippets: <a href="/signals/json-ld">JSON-LD blocks</a>, meta tag corrections, heading restructuring patterns, and robots.txt directives.
+**All recommendations with implementation code**, Observer shows you what is wrong. Starter shows you what is wrong and gives you the code to fix it. Every recommendation includes copy-pasteable implementation snippets: <a href="/signals/json-ld">JSON-LD blocks</a>, meta tag corrections, heading restructuring patterns, and robots.txt directives.
 
-**Content highlights** , the key structural signals the AI model identified as strengths or weaknesses, surfaced as a scannable summary before the full recommendation list.
+**Content highlights**, the key structural signals the AI model identified as strengths or weaknesses, surfaced as a scannable summary before the full recommendation list.
 
-**PDF export** , generate a branded report you can send to a client, attach to a proposal, or archive for your records. The export includes the full score breakdown, all recommendations, and implementation code.
+**PDF export**, generate a branded report you can send to a client, attach to a proposal, or archive for your records. The export includes the full score breakdown, all recommendations, and implementation code.
 
-**Shareable links** , create a public link to any audit result. Share it with a teammate, client, or stakeholder without requiring them to log in. Starter share links are not redacted , the recipient sees the full result.
+**Shareable links**, create a public link to any audit result. Share it with a teammate, client, or stakeholder without requiring them to log in. Starter share links are not redacted, the recipient sees the full result.
 
-**Force-refresh** , bypass the cache and re-run the audit with fresh data. Useful after you have implemented fixes and want to verify the score improvement immediately.
+**Force-refresh**, bypass the cache and re-run the audit with fresh data. Useful after you have implemented fixes and want to verify the score improvement immediately.
 
-**30-day report history** , access any audit you have run in the last 30 days. Compare scores over time, track improvement, and verify that fixes are holding.
+**30-day report history**, access any audit you have run in the last 30 days. Compare scores over time, track improvement, and verify that fixes are holding.
 
 ## What Starter Does Not Include
 
@@ -2014,12 +2014,12 @@ If you are evaluating AiVIS Cite Ledger for the first time, <a href="/register">
 
 ## The Evidence Trail Matters
 
-Every Starter audit includes the full <a href="/blogs/why-every-ai-visibility-audit-needs-an-evidence-trail">BRAG evidence trail</a> , verified evidence count, evidence IDs linked to specific recommendations, and the evidence benchmark score. You are not getting opinions. You are getting diagnostics backed by structural proof.
+Every Starter audit includes the full <a href="/blogs/why-every-ai-visibility-audit-needs-an-evidence-trail">BRAG evidence trail</a>, verified evidence count, evidence IDs linked to specific recommendations, and the evidence benchmark score. You are not getting opinions. You are getting diagnostics backed by structural proof.
 
 Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment">choosing the right plan</a> for your use case.`,
     keyPoints: [
       'Starter tier bridges the gap between free Observer and $49 Alignment with 30 scans/month at $15.',
-      'Uses the same paid AI model (GPT-5 Nano) as Alignment , no free-tier rate limits or truncation.',
+      'Uses the same paid AI model (GPT-5 Nano) as Alignment, no free-tier rate limits or truncation.',
       'Includes full recommendations with implementation code, PDF export, shareable links, and force-refresh.',
       'Does not include competitor tracking, citation testing, evidence clusters, or triple-check pipeline.',
       'Annual billing available at $140/year.',
@@ -2067,26 +2067,26 @@ BRAG is the zero-hallucination evidence gate that AiVIS Cite Ledger uses to link
 
 When AiVIS Cite Ledger scans a URL, it does not generate recommendations from a prompt and hope they are relevant. The pipeline works in stages:
 
-1. **Structural extraction** , Puppeteer crawls the page and extracts every machine-readable signal: <a href="/signals/json-ld">JSON-LD schemas</a>, meta tags, <a href="/signals/heading-hierarchy">heading hierarchy</a>, internal links, <a href="/signals/robots-txt">robots.txt</a> rules, <a href="/signals/llms-txt">llms.txt</a> presence, <a href="/signals/sitemap-xml">sitemap.xml</a> coverage, and content blocks.
+1. **Structural extraction**, Puppeteer crawls the page and extracts every machine-readable signal: <a href="/signals/json-ld">JSON-LD schemas</a>, meta tags, <a href="/signals/heading-hierarchy">heading hierarchy</a>, internal links, <a href="/signals/robots-txt">robots.txt</a> rules, <a href="/signals/llms-txt">llms.txt</a> presence, <a href="/signals/sitemap-xml">sitemap.xml</a> coverage, and content blocks.
 
-2. **Evidence tagging** , each extracted signal is assigned an evidence ID. A missing FAQPage schema is not just a recommendation , it is evidence item \`E-SCH-014\` with a specific structural location, expected value, and actual value.
+2. **Evidence tagging**, each extracted signal is assigned an evidence ID. A missing FAQPage schema is not just a recommendation, it is evidence item \`E-SCH-014\` with a specific structural location, expected value, and actual value.
 
-3. **AI analysis** , the evidence-tagged signals are sent to the AI model (free-tier models for <a href="/pricing">Observer</a>, GPT-5 Nano for <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> and Alignment, triple-check pipeline for <a href="/pricing">Signal</a>). The model generates recommendations that reference specific evidence IDs.
+3. **AI analysis**, the evidence-tagged signals are sent to the AI model (free-tier models for <a href="/pricing">Observer</a>, GPT-5 Nano for <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> and Alignment, triple-check pipeline for <a href="/pricing">Signal</a>). The model generates recommendations that reference specific evidence IDs.
 
-4. **Evidence manifest** , the final result includes an evidence manifest: a structured record of every evidence item, its category, the recommendation it supports, and whether it was verified against the actual page content. Every validated finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a> , a verifiable evidence chain where each entry links to the previous through content fingerprints.
+4. **Evidence manifest**, the final result includes an evidence manifest: a structured record of every evidence item, its category, the recommendation it supports, and whether it was verified against the actual page content. Every validated finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a>, a verifiable evidence chain where each entry links to the previous through content fingerprints.
 
 ## What You See in an Audit Result
 
 Every AiVIS Cite Ledger audit result includes:
 
-- **Evidence IDs on recommendations** , each recommendation lists the evidence items that support it. Click an evidence ID to see the raw structural signal.
-- **Verified evidence count** , the number of evidence items that were verified against the page. A recommendation backed by 3 verified evidence items is stronger than one backed by 1.
-- **Total evidence refs** , the total number of evidence references across all recommendations. Higher counts indicate a more thorough analysis.
-- **Evidence benchmark** , a score (0–100) that measures the overall evidence quality of the audit. It penalises recommendations that lack evidence backing and rewards recommendations with multiple verified signals.
+- **Evidence IDs on recommendations**, each recommendation lists the evidence items that support it. Click an evidence ID to see the raw structural signal.
+- **Verified evidence count**, the number of evidence items that were verified against the page. A recommendation backed by 3 verified evidence items is stronger than one backed by 1.
+- **Total evidence refs**, the total number of evidence references across all recommendations. Higher counts indicate a more thorough analysis.
+- **Evidence benchmark**, a score (0–100) that measures the overall evidence quality of the audit. It penalises recommendations that lack evidence backing and rewards recommendations with multiple verified signals.
 
 ## Why Evidence Matters for Decision-Making
 
-When a client asks "why should I add FAQPage schema?", you can point to evidence item \`E-SCH-014\` showing the page has 6 question-format H2 headings but no corresponding FAQ schema , meaning AI models can see the questions but cannot extract structured Q&A pairs.
+When a client asks "why should I add FAQPage schema?", you can point to evidence item \`E-SCH-014\` showing the page has 6 question-format H2 headings but no corresponding FAQ schema, meaning AI models can see the questions but cannot extract structured Q&A pairs.
 
 When a stakeholder asks "why did our score drop?", you can compare evidence manifests between two audits and identify exactly which structural signals changed.
 
@@ -2096,14 +2096,14 @@ When you are prioritising fixes, evidence counts help you triage. A recommendati
 
 All AiVIS Cite Ledger tiers preserve the core evidence trail:
 
-- **<a href="/pricing">Observer</a> (free)** , evidence IDs and verified evidence count on every recommendation, plus the evidence benchmark score.
-- **<a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> ($15/mo)** , full evidence trail plus the evidence manifest (the complete structured record of all evidence items).
-- **<a href="/pricing">Alignment</a> ($49/mo)** , full evidence manifest plus deep evidence artifacts (raw extraction logs, signal deltas, confidence scores).
-- **<a href="/pricing">Signal</a> ($149/mo)** , triple-check evidence: three models independently verify evidence items, with cross-model agreement scores.
+- **<a href="/pricing">Observer</a> (free)**, evidence IDs and verified evidence count on every recommendation, plus the evidence benchmark score.
+- **<a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> ($15/mo)**, full evidence trail plus the evidence manifest (the complete structured record of all evidence items).
+- **<a href="/pricing">Alignment</a> ($49/mo)**, full evidence manifest plus deep evidence artifacts (raw extraction logs, signal deltas, confidence scores).
+- **<a href="/pricing">Signal</a> ($149/mo)**, triple-check evidence: three models independently verify evidence items, with cross-model agreement scores.
 
 ## Building Trust in AI Diagnostics
 
-The AI visibility space is young. Most tools launched in 2025 or 2026. Trust is earned by transparency, not marketing claims. When an audit platform shows you exactly which signals it found, which ones it verified, and how each recommendation connects to structural proof , that is a platform you can build decisions on.
+The AI visibility space is young. Most tools launched in 2025 or 2026. Trust is earned by transparency, not marketing claims. When an audit platform shows you exactly which signals it found, which ones it verified, and how each recommendation connects to structural proof, that is a platform you can build decisions on.
 
 AiVIS Cite Ledger publishes its <a href="/methodology">scoring methodology</a>, its <a href="/signals/json-ld">signal definitions</a>, and its <a href="/blogs/how-aivis-works-under-the-hood-full-technical-breakdown">technical architecture</a>. The evidence trail is not a feature add-on. It is the foundation.
 
@@ -2130,7 +2130,7 @@ Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15"
     path: '/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment',
     title: 'Choosing the Right AI Visibility Plan: Observer vs Starter vs Alignment',
     description:
-      'A practical comparison of AiVIS Cite Ledger tiers , what each plan includes, who it is for, and how to decide which level of AI visibility auditing you need.',
+      'A practical comparison of AiVIS Cite Ledger tiers, what each plan includes, who it is for, and how to decide which level of AI visibility auditing you need.',
     excerpt:
       'Observer is free. Starter is $15. Alignment is $49. Signal is $149. Here is exactly what you get at each level and how to choose the right one.',
     publishedAt: '2026-04-10',
@@ -2157,7 +2157,7 @@ AiVIS Cite Ledger uses a 5-tier model designed around usage patterns, not artifi
 | <a href="/pricing">Signal</a> | $149/mo | 400 | Triple-check (3 models) | Citations + multi-model consensus |
 | <a href="/score-fix">Score Fix</a> | $299 one-time | 250 credits | Full pipeline | Automated GitHub PRs |
 
-## Observer , Try Before You Buy
+## Observer, Try Before You Buy
 
 **$0/month, 3 scans**
 
@@ -2177,14 +2177,14 @@ Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI 
 
 **Best for:** First-time users evaluating whether AI visibility matters for their site.
 
-## Starter , The Full Fix Plan
+## Starter, The Full Fix Plan
 
 **$15/month (or $140/year), 30 scans**
 
 <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> is the first paid tier. It uses the same AI model as Alignment (GPT-5 Nano) and unlocks the full recommendation experience: every recommendation includes implementation code, content highlights surface key structural signals, and you can export, share, and force-refresh results.
 
 **What you get (everything in Observer, plus):**
-- Paid AI model (GPT-5 Nano) , same model as Alignment
+- Paid AI model (GPT-5 Nano), same model as Alignment
 - All recommendations with copy-pasteable implementation code
 - Content highlights (strength/weakness summaries)
 - Full <a href="/blogs/why-every-ai-visibility-audit-needs-an-evidence-trail">evidence manifest</a> (complete evidence record)
@@ -2204,7 +2204,7 @@ Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI 
 
 **Best for:** Freelancers, solo founders, content creators, and anyone who needs the full fix plan without competitive analysis features.
 
-## Alignment , Competitive Intelligence
+## Alignment, Competitive Intelligence
 
 **$49/month (or $348/year billed annually), 100 scans**
 
@@ -2222,7 +2222,7 @@ Alignment is for teams and professionals who need to track competitors, research
 
 **Best for:** Agencies managing multiple client sites, in-house teams tracking competitive positioning, and professionals who need keyword and competitor data.
 
-## Signal , Multi-Model Consensus
+## Signal, Multi-Model Consensus
 
 **$149/month (or $1,348/year billed annually), 400 scans**
 
@@ -2239,7 +2239,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **Best for:** Enterprises, large agencies, and any organisation where audit accuracy directly impacts business decisions.
 
-## Score Fix , Automated Remediation
+## Score Fix, Automated Remediation
 
 **$299 one-time, 250 credits**
 
@@ -2262,7 +2262,7 @@ Annual billing is available for subscription tiers. Alignment billed annually is
 <a href="/pricing">Compare all plans →</a>`,
     keyPoints: [
       'AiVIS Cite Ledger uses a 5-tier model: Observer (free), Starter ($15/mo), Alignment ($49/mo), Signal ($149/mo), and Score Fix ($299 one-time add-on).',
-      'Observer is for evaluation , 3 free scans with basic recommendations. Starter adds paid-model accuracy and the full fix plan.',
+      'Observer is for evaluation, 3 free scans with basic recommendations. Starter adds paid-model accuracy and the full fix plan.',
       'Alignment adds competitive intelligence: competitor tracking, keyword research, brand mentions, and multi-page crawl.',
       'Signal adds multi-model consensus (triple-check pipeline) and citation testing across 10 platforms.',
       'Start with Observer, upgrade to Starter for implementation code, and move to Alignment when you need competitive data.',
@@ -2283,7 +2283,7 @@ Annual billing is available for subscription tiers. Alignment billed annually is
     description:
       'Search is no longer just about links on a results page. More and more people are asking questions inside tools that answer for them. Your site needs to be understood by machines, not just indexed.',
     excerpt:
-      'A website can still rank and still disappear from the real moment of discovery. The question is no longer whether your site ranks , it is whether it can be read, trusted, and carried forward by the systems standing between your work and the world.',
+      'A website can still rank and still disappear from the real moment of discovery. The question is no longer whether your site ranks, it is whether it can be read, trusted, and carried forward by the systems standing between your work and the world.',
     publishedAt: '2026-04-10',
     readMinutes: 9,
     category: 'aeo',
@@ -2297,11 +2297,11 @@ Annual billing is available for subscription tiers. Alignment billed annually is
       experience: '8+ years in web infrastructure, SaaS, and AI visibility systems',
     },
     keyPoints: [
-      'Search is shifting from ranking links to producing answers , your site can rank on Google and still be invisible to ChatGPT, Perplexity, and Claude.',
+      'Search is shifting from ranking links to producing answers, your site can rank on Google and still be invisible to ChatGPT, Perplexity, and Claude.',
       'AI systems do not read between the lines. They need clarity, structure, consistency, and evidence to understand, trust, and cite your content.',
-      'Traditional SEO is not dead but it is no longer the whole story , a page can be optimized for ranking and still underbuilt for AI understanding.',
+      'Traditional SEO is not dead but it is no longer the whole story, a page can be optimized for ranking and still underbuilt for AI understanding.',
       'The brands that clean up their structure, sharpen their message, and make their sites machine-legible will be harder to ignore across every discovery channel.',
-      'Machine readability is no longer a niche concern , it sits right next to growth, trust, and conversion now.',
+      'Machine readability is no longer a niche concern, it sits right next to growth, trust, and conversion now.',
     ],
     content: `For a long time, most website owners were chasing the same thing.
 
@@ -2567,7 +2567,7 @@ If you want to know whether your brand is actually being mentioned, cited, and u
 
 [Run a real AI visibility check with AiVIS Cite Ledger](https://aivis.biz/)`,
     keyPoints: [
-      'Brand authority is now determined by what AI systems can understand, repeat, and cite , not just what you publish.',
+      'Brand authority is now determined by what AI systems can understand, repeat, and cite, not just what you publish.',
       'Mention tracking should measure repeatable visibility across live queries, not just one-time appearances.',
       'Entity clarity: consistent machine-readable identity across pages reduces ambiguity and increases AI reuse.',
       'Competitors being cited instead of you is a structural gap, not just a content gap.',
@@ -2612,9 +2612,9 @@ If you want to know whether your brand is actually being mentioned, cited, and u
       experience: '8+ years in SEO, AEO, and next-generation discoverability strategy',
     },
     keyPoints: [
-      'AI citation does not inherit from Google rankings , structured schema, entity clarity, and content extractability are independent prerequisites.',
+      'AI citation does not inherit from Google rankings, structured schema, entity clarity, and content extractability are independent prerequisites.',
       'Zero Trust applied to content means: never assume you are being cited. Test it, verify it, and schedule rescans to confirm it holds.',
-      'Organization JSON-LD is the identity layer , its absence triggers a hard-blocker cap of 50 in AiVIS Cite Ledger scoring regardless of all other signals.',
+      'Organization JSON-LD is the identity layer, its absence triggers a hard-blocker cap of 50 in AiVIS Cite Ledger scoring regardless of all other signals.',
       'Blocked AI crawlers (GPTBot, ClaudeBot, PerplexityBot) in robots.txt are self-defeating and cap scores at 35.',
       'Off-page authority signals (Reddit, Hacker News, LinkedIn, G2) contribute to citation confidence in retrieval-based models.',
       'Continuous verification via scheduled rescans and citation drop alerts prevents silent decay of AI visibility over time.',
@@ -2628,7 +2628,7 @@ If you want to know whether your brand is actually being mentioned, cited, and u
     sourceMediumUrl: 'https://aivis.biz/blogs/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
     tier: 'free',
     featured: true,
-    content: `Zero Trust is a security model built on one principle: never trust, always verify. In the old network model, once your device was inside the corporate perimeter, it was trusted to move freely. The Cloudflare One platform , which consolidates Access, Secure Web Gateway, Tunnel, Data Loss Prevention, Remote Browser Isolation, CASB, and Email security , represents the industry's move away from perimeter-based trust toward continuous, identity-aware verification of every single request.
+    content: `Zero Trust is a security model built on one principle: never trust, always verify. In the old network model, once your device was inside the corporate perimeter, it was trusted to move freely. The Cloudflare One platform, which consolidates Access, Secure Web Gateway, Tunnel, Data Loss Prevention, Remote Browser Isolation, CASB, and Email security, represents the industry's move away from perimeter-based trust toward continuous, identity-aware verification of every single request.
 
 The same paradigm shift is happening in content strategy. For the past decade, websites operated on an assumption of inherited trust: if you ranked on Google, you would be found. If you had domain authority, your content would be cited. If your site was live and indexed, AI systems would know about you.
 
@@ -2652,7 +2652,7 @@ Applying Zero Trust to AI visibility means continuously verifying six layers of 
 
 - **Heading Structure**: The H1 through H6 hierarchy is the extraction skeleton of your page. It tells AI what your page covers, what questions it answers, and which entities it discusses. Pages with missing H1s, skipped heading levels, or generic headers like "Our Services" produce unreliable extraction outputs across every major AI engine.
 
-- **Meta Tags and Open Graph**: Meta descriptions are not a click-through rate signal alone. They are the first compressed representation of your page that any system , AI crawlers included , processes. A 155-character description containing your business name, primary topic, and a factual claim outperforms a generic welcome message in AI extraction contexts every time.
+- **Meta Tags and Open Graph**: Meta descriptions are not a click-through rate signal alone. They are the first compressed representation of your page that any system, AI crawlers included, processes. A 155-character description containing your business name, primary topic, and a factual claim outperforms a generic welcome message in AI extraction contexts every time.
 
 - **Crawlability and AI Crawlers**: Blocking GPTBot, ClaudeBot, or PerplexityBot in your robots.txt shuts out the crawler before the AI can verify your identity. Many sites accidentally add these rules during a CMS migration or robots.txt reset. AiVIS Cite Ledger detects blocked AI crawlers on every audit and flags them as a hard-blocker capping scores at 35.
 
@@ -2664,21 +2664,21 @@ Zero Trust security requires a verified identity for every access request. AI ci
 
 If your business card says "Acme Web Services," your LinkedIn headline says "Acme Web Services Inc.," and your Organization schema says "Acme," you have three non-convergent entity signals. AI models that attempt entity resolution across these sources will lower their confidence in your entity and either cite a competitor with a cleaner identity graph or strip the attribution from their answer entirely.
 
-Entity clarity means your name, domain, description, logo, and sameAs links to verified external profiles , LinkedIn, Crunchbase, G2, Wikipedia where applicable , are consistent everywhere they appear. AiVIS Cite Ledger evaluates this through the Entity Clarity dimension in the Citation Audit and through Organization schema validation in every visibility audit. Inconsistent naming across even two sources measurably reduces citation frequency in retrieval-based AI models.
+Entity clarity means your name, domain, description, logo, and sameAs links to verified external profiles, LinkedIn, Crunchbase, G2, Wikipedia where applicable, are consistent everywhere they appear. AiVIS Cite Ledger evaluates this through the Entity Clarity dimension in the Citation Audit and through Organization schema validation in every visibility audit. Inconsistent naming across even two sources measurably reduces citation frequency in retrieval-based AI models.
 
 Authority Verification Beyond Your Domain
 
 Zero Trust extends the authentication perimeter beyond your internal network. AI citation readiness extends the evidence requirement beyond your own domain.
 
-AI models weight off-page authority signals heavily in citation decisions. A brand discussed across independent public source categories carries implicit verification weight that a brand mentioned only on its own site does not. These co-occurrence signals confirm to AI models that the entity is real, contextually relevant, and worth citing in answers about the topic , not a self-promotional source inflating its own importance.
+AI models weight off-page authority signals heavily in citation decisions. A brand discussed across independent public source categories carries implicit verification weight that a brand mentioned only on its own site does not. These co-occurrence signals confirm to AI models that the entity is real, contextually relevant, and worth citing in answers about the topic, not a self-promotional source inflating its own importance.
 
-AiVIS Cite Ledger Brand Mention Tracking scans supported public source categories for brand mentions. The Citation Testing feature verifies whether your brand actually appears when AI models answer relevant queries. Together they close the loop between off-page authority building and in-answer citation performance , the same way Zero Trust logs and verifies every access event, not just successful logins.
+AiVIS Cite Ledger Brand Mention Tracking scans supported public source categories for brand mentions. The Citation Testing feature verifies whether your brand actually appears when AI models answer relevant queries. Together they close the loop between off-page authority building and in-answer citation performance, the same way Zero Trust logs and verifies every access event, not just successful logins.
 
 Continuous Verification: The Scheduled Rescan Loop
 
 The final Zero Trust principle is that verification is not a one-time event. It is continuous. A page that was citation-ready last month may no longer be citation-ready after a CMS update overwrites your schema. A model's training cutoff shifts. A competitor publishes better FAQ content. A robots.txt rule gets inadvertently added in a config sync. Your mention rate drops before you notice.
 
-AiVIS Cite Ledger implements continuous verification through scheduled rescans (Alignment+ tiers), automated citation drop alerts, and the citation revalidation service that re-evaluates stored citation results on a six-hour loop. The visibility score history on your Analytics page is your continuous verification log , evidence that your citation signals are holding across time, not a report you check once after launch and forget.
+AiVIS Cite Ledger implements continuous verification through scheduled rescans (Alignment+ tiers), automated citation drop alerts, and the citation revalidation service that re-evaluates stored citation results on a six-hour loop. The visibility score history on your Analytics page is your continuous verification log, evidence that your citation signals are holding across time, not a report you check once after launch and forget.
 
 Citation decay is silent. Treat it as you would an expired certificate or a leaked credential: something that must be caught and corrected before it causes visible damage, not after.
 
@@ -2723,12 +2723,12 @@ Run your first AiVIS Cite Ledger audit to start the citation verification loop a
       experience: '8+ years in SEO, AEO, and AI-readability research across 968+ live audits',
     },
     keyPoints: [
-      'Technical SEO passes on most audited sites , yet those same sites score lowest on structured data and content structure.',
+      'Technical SEO passes on most audited sites, yet those same sites score lowest on structured data and content structure.',
       'Schema markup is the weakest category across all 968 audits: missing, incomplete, or generically present with no entity clarity.',
-      'AI does not rank pages , it extracts them. Extraction fails when heading hierarchy is broken or schema declares no meaningful relationships.',
+      'AI does not rank pages, it extracts them. Extraction fails when heading hierarchy is broken or schema declares no meaningful relationships.',
       'Backlinks, domain authority, and keyword density showed no direct correlation with AI citation rates in the audited dataset.',
       'Pages scoring 65+ share four consistent traits: direct H2/H3 answers, valid FAQPage schema, complete Organization JSON-LD, and consistent entity naming.',
-      'The path from SEO to AEO to GEO is structural, not technical , and most sites are still at step one.',
+      'The path from SEO to AEO to GEO is structural, not technical, and most sites are still at step one.',
     ],
     relatedPostSlugs: [
       'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
@@ -2743,7 +2743,7 @@ Run your first AiVIS Cite Ledger audit to start the citation verification loop a
 
 Across 968+ audits, most sites passed core technical requirements: page speed, mobile responsiveness, indexability, and meta tag completeness. These signals help search engines rank pages. They do not guarantee that AI systems can understand, extract, or reuse the content.
 
-> The gap between strong SEO performance and strong AI visibility is structural , not technical.
+> The gap between strong SEO performance and strong AI visibility is structural, not technical.
 
 Schema Markup Is the Weakest Layer
 
@@ -2758,7 +2758,7 @@ Common issues found across audits:
 
 In many cases schema existed on the page but contributed no usable meaning to AI extraction. For AI systems, weak schema produces low entity-confidence, incomplete extraction, and no attribution.
 
-AI Does Not Rank Pages , It Extracts Them
+AI Does Not Rank Pages, It Extracts Them
 
 AI systems like ChatGPT, Perplexity, and Google AI Overview follow a structured extraction process on every page they process:
 
@@ -2768,7 +2768,7 @@ AI systems like ChatGPT, Perplexity, and Google AI Overview follow a structured 
 - Compress extracted segments into a coherent answer
 - Decide whether the source is trustworthy enough to cite
 
-If the structure breaks at any point in that chain, the page is skipped. AI systems do not partially cite broken pages , they move to the next available source.
+If the structure breaks at any point in that chain, the page is skipped. AI systems do not partially cite broken pages, they move to the next available source.
 
 Structural Failures That Cause Invisibility
 
@@ -2801,7 +2801,7 @@ Pages that scored 65 or above on AI visibility and showed consistent citation ra
 - Direct, factual answers placed immediately under each H2 and H3 heading
 - FAQ blocks with complete, self-contained question-answer pairs that required no context from the rest of the page
 - Valid JSON-LD using FAQPage, Article, and Organisation types with all required properties populated
-- Consistent entity references , same business name, same domain, same schema identity throughout the page
+- Consistent entity references, same business name, same domain, same schema identity throughout the page
 
 These pages give AI models less ambiguity work. Less ambiguity means higher attribution confidence. Higher attribution confidence means more citations.
 
@@ -2830,7 +2830,7 @@ Most websites are still optimised only for SEO. The gap between SEO-optimised an
 
 Visibility Now Depends on Structure
 
-AI systems do not reward presence. They reward clarity. If your content cannot be extracted cleanly , if the entities are ambiguous, the schema is generic, and the content structure forces inference , it will not be cited.
+AI systems do not reward presence. They reward clarity. If your content cannot be extracted cleanly, if the entities are ambiguous, the schema is generic, and the content structure forces inference, it will not be cited.
 
 The data across 968+ audits points to one consistent conclusion: structural optimisation is not a future consideration. It is the primary determinant of AI visibility today.
 
@@ -2840,7 +2840,7 @@ Because the content is not structured in a way that AI systems can reliably extr
 
 Does SEO help with AI visibility?
 
-Only partially. Technical SEO helps ensure the page is crawlable and indexed , a necessary prerequisite for retrieval-based AI models like Perplexity. It has no effect on whether content can be extracted, attributed, and cited. Structure and schema are the determining factors once indexation is confirmed.
+Only partially. Technical SEO helps ensure the page is crawlable and indexed, a necessary prerequisite for retrieval-based AI models like Perplexity. It has no effect on whether content can be extracted, attributed, and cited. Structure and schema are the determining factors once indexation is confirmed.
 
 What is the most common issue found across audits?
 
@@ -2848,20 +2848,20 @@ Poor or missing schema markup combined with unclear content structure. These two
 
 Can backlinks improve AI citations?
 
-Not directly. Backlinks are a link-graph signal used by search engine ranking algorithms. AI citation decisions are based on content extractability, entity clarity, and schema completeness , not on how many external sites link to the page.
+Not directly. Backlinks are a link-graph signal used by search engine ranking algorithms. AI citation decisions are based on content extractability, entity clarity, and schema completeness, not on how many external sites link to the page.
 
 How long does it take to improve AI visibility after fixing schema?
 
-Schema fixes , adding Organisation, FAQPage, and Article JSON-LD with correct properties , can be deployed in a single release and show measurable score improvement in your next AiVIS Cite Ledger audit immediately after. Content restructuring (heading fixes, FAQ section additions) typically takes one to two editing sessions per page depending on existing content depth.
+Schema fixes, adding Organisation, FAQPage, and Article JSON-LD with correct properties, can be deployed in a single release and show measurable score improvement in your next AiVIS Cite Ledger audit immediately after. Content restructuring (heading fixes, FAQ section additions) typically takes one to two editing sessions per page depending on existing content depth.
 
-Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to receive an evidence-backed score showing exactly which structural signals are failing on your site , with fixes generated specifically for your page content.`,
+Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to receive an evidence-backed score showing exactly which structural signals are failing on your site, with fixes generated specifically for your page content.`,
   },
   {
     slug: 'ai-citation-tracking-real-probabilistic-fix-2026',
     path: '/blogs/ai-citation-tracking-real-probabilistic-fix-2026',
     title: "Your Analytics Are Blind to AI Citations. Here's the Metric That Changes That.",
     description:
-      'Analytics cannot see AI citations , there is no click event when a model cites you. Learn the probabilistic approach that tracks your brand position across ChatGPT, Claude, and Gemini with a repeatable, evidence-backed workflow.',
+      'Analytics cannot see AI citations, there is no click event when a model cites you. Learn the probabilistic approach that tracks your brand position across ChatGPT, Claude, and Gemini with a repeatable, evidence-backed workflow.',
     category: 'aeo',
     tags: ['AEO', 'Citations', 'Advanced', 'AI-Tech'],
     publishedAt: '2026-04-15',
@@ -2886,7 +2886,7 @@ Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to receive 
 
 On any forum thread about AEO, you will find the same frustration repeated: there is no clean, reliable way to track whether an AI model is citing your brand or website. People try Google Analytics referral traffic. They try UTM parameters. They try Perplexity attribution. None of it works consistently.
 
-They are right. Standard analytics tools were built to measure human click events and session behaviour. AI-generated answers do not produce click events when a model cites a brand internally during inference. There is no redirect, no session, no cookie. The citation happens entirely inside the model's response generation , invisible to every conventional tracking tool.
+They are right. Standard analytics tools were built to measure human click events and session behaviour. AI-generated answers do not produce click events when a model cites a brand internally during inference. There is no redirect, no session, no cookie. The citation happens entirely inside the model's response generation, invisible to every conventional tracking tool.
 
 This is not a tooling gap that can be patched with a tag manager update. It reflects a structural incompatibility between how analytics was designed (click → session → conversion) and how AI citation works (retrieval → inference → response generation with no client-side event).
 
@@ -2894,11 +2894,11 @@ This is not a tooling gap that can be patched with a tag manager update. It refl
 
 To track AI citations you need to measure three distinct things:
 
-**1. Presence rate** , across a representative set of queries your brand could reasonably appear in, how often does an AI model include your brand in its response?
+**1. Presence rate**, across a representative set of queries your brand could reasonably appear in, how often does an AI model include your brand in its response?
 
-**2. Position** , when your brand does appear, where does it rank? Position 1 in a top-5 list is worth much more than position 9 in a long enumeration.
+**2. Position**, when your brand does appear, where does it rank? Position 1 in a top-5 list is worth much more than position 9 in a long enumeration.
 
-**3. Cross-model coverage** , different AI models have different training data and retrieval mechanisms. ChatGPT, Claude, Gemini, and Perplexity do not agree on citations. Coverage across all four is the real signal.
+**3. Cross-model coverage**, different AI models have different training data and retrieval mechanisms. ChatGPT, Claude, Gemini, and Perplexity do not agree on citations. Coverage across all four is the real signal.
 
 None of these can be measured with a pixel or a tag. They require running actual queries against actual models and parsing the structured output.
 
@@ -2910,11 +2910,11 @@ The CitationRankScore is a probabilistic measure of brand citation strength acro
 
 **Score formula**: \`mean(rank_scores_where_found) × (found_count / total_checks) × 100\`
 
-This produces a score between 0 and 100 that captures both how often your brand appears and how prominently it appears when it does. A brand cited at position 1 in 40% of queries scores much higher than a brand cited at position 15 in 80% of queries , which correctly reflects the actual visibility value.
+This produces a score between 0 and 100 that captures both how often your brand appears and how prominently it appears when it does. A brand cited at position 1 in 40% of queries scores much higher than a brand cited at position 15 in 80% of queries, which correctly reflects the actual visibility value.
 
 ## What are evidence IDs and why do they matter
 
-Every query × model combination that returns a result generates an evidence ID , a deterministic hash of the query, the model, the brand, and the excerpt from the response. For example:
+Every query × model combination that returns a result generates an evidence ID, a deterministic hash of the query, the model, the brand, and the excerpt from the response. For example:
 
 \`\`\`
 query: "best project management tools for remote teams"
@@ -2936,7 +2936,7 @@ Without evidence IDs, citation tracking is an assertion. With them, it is a veri
 
 The most common failure pattern in citation tracking is measuring the wrong thing. People search for their brand name directly and confirm it appears. That is brand recognition testing, not citation tracking.
 
-Citation tracking must use the queries your target audience is actually running , not branded queries. The test set should include:
+Citation tracking must use the queries your target audience is actually running, not branded queries. The test set should include:
 
 - Category queries: "best [product category] tools"
 - Problem queries: "how do I [problem your product solves]"
@@ -2960,22 +2960,22 @@ A brand with strong citation presence on one model but zero presence on three ot
 
 A citation monitoring workflow that actually produces useful data has four components:
 
-**1. A fixed query set** , 10 to 20 queries that represent your realistic discovery surface. Queries should be revisited quarterly. AI model training and retrieval behaviour shifts over time.
+**1. A fixed query set**, 10 to 20 queries that represent your realistic discovery surface. Queries should be revisited quarterly. AI model training and retrieval behaviour shifts over time.
 
-**2. Scheduled scan runs** , at minimum monthly, ideally weekly, using the same query set to produce comparable scores across time.
+**2. Scheduled scan runs**, at minimum monthly, ideally weekly, using the same query set to produce comparable scores across time.
 
-**3. Score trend tracking** , a CitationRankScore time series that makes improvement or regression visible. A single score point is an observation. A trend line is insight.
+**3. Score trend tracking**, a CitationRankScore time series that makes improvement or regression visible. A single score point is an observation. A trend line is insight.
 
-**4. Evidence ID archiving** , preserving the per-query evidence trail so you can verify that improvements reflect genuine changes in model behaviour, not sampling variance.
+**4. Evidence ID archiving**, preserving the per-query evidence trail so you can verify that improvements reflect genuine changes in model behaviour, not sampling variance.
 
 ## What affects citation rank most
 
 Across scans, the structural factors with the strongest correlation to citation rank improvement are:
 
-- **Schema completeness** , Organisation, Product, and Article JSON-LD with correct \`name\`, \`url\`, and \`description\` properties. Models use schema to resolve entity identity.
-- **FAQ and Q&A structure** , content organised as direct question → direct answer. This format maps cleanly to how AI models construct their own responses.
-- **Third-party mentions on authoritative sources** , citations from Wikipedia, Hacker News, Reddit (quality threads), and Stack Overflow each carry credibility weight that influences model confidence in citing a brand.
-- **Entity consistency** , the brand name appearing in exactly the same form across homepage, About page, knowledge graph entries, and external citations. Inconsistent naming causes entity resolution failures.
+- **Schema completeness**, Organisation, Product, and Article JSON-LD with correct \`name\`, \`url\`, and \`description\` properties. Models use schema to resolve entity identity.
+- **FAQ and Q&A structure**, content organised as direct question → direct answer. This format maps cleanly to how AI models construct their own responses.
+- **Third-party mentions on authoritative sources**, citations from Wikipedia, Hacker News, Reddit (quality threads), and Stack Overflow each carry credibility weight that influences model confidence in citing a brand.
+- **Entity consistency**, the brand name appearing in exactly the same form across homepage, About page, knowledge graph entries, and external citations. Inconsistent naming causes entity resolution failures.
 
 ## How often should you run citation scans?
 
@@ -2987,13 +2987,13 @@ When you deploy a schema update or restructure a key page, running a scan within
 
 A drop in CitationRankScore usually traces back to one of three causes:
 
-1. **A structural regression** , schema was accidentally removed, a key page was restructured, or content was thinned. Check the evidence IDs for the queries where presence dropped.
-2. **Model behaviour shift** , an AI model updated its retrieval or weighting. Check whether the drop is isolated to one model or affects all of them. Cross-model drops suggest a structural issue; single-model drops suggest a model update.
-3. **Sampling variance** , small query sets can show noise. If your query set is under 10 queries, a one or two query swing can produce a 10-15 point score move that does not reflect a real change.
+1. **A structural regression**, schema was accidentally removed, a key page was restructured, or content was thinned. Check the evidence IDs for the queries where presence dropped.
+2. **Model behaviour shift**, an AI model updated its retrieval or weighting. Check whether the drop is isolated to one model or affects all of them. Cross-model drops suggest a structural issue; single-model drops suggest a model update.
+3. **Sampling variance**, small query sets can show noise. If your query set is under 10 queries, a one or two query swing can produce a 10-15 point score move that does not reflect a real change.
 
 ## Start measuring what your analytics can't see
 
-Your dashboard has no record of whether AI models are citing you , AiVIS Cite Ledger does. Run a free audit at [aivis.biz](https://aivis.biz) and get your current visibility score with evidence-backed recommendations. Upgrade to Signal to run CitationRankScore scans with your own query set and get the per-query, per-model breakdown your competitors haven't started tracking yet.
+Your dashboard has no record of whether AI models are citing you, AiVIS Cite Ledger does. Run a free audit at [aivis.biz](https://aivis.biz) and get your current visibility score with evidence-backed recommendations. Upgrade to Signal to run CitationRankScore scans with your own query set and get the per-query, per-model breakdown your competitors haven't started tracking yet.
 
 **[Run your free audit →](https://aivis.biz)**`,
   },
@@ -3002,7 +3002,7 @@ Your dashboard has no record of whether AI models are citing you , AiVIS Cite Le
     path: '/blogs/mention-juice-score-source-credibility-ai-visibility-2026',
     title: "Your Brand Mention Count Is Lying to You About AI Visibility",
     description:
-      'Mention volume is a vanity metric. AI models weight sources by credibility , one Wikipedia reference outweighs hundreds of directory listings. See how Mention Juice Score measures what actually drives AI citation strength.',
+      'Mention volume is a vanity metric. AI models weight sources by credibility, one Wikipedia reference outweighs hundreds of directory listings. See how Mention Juice Score measures what actually drives AI citation strength.',
     category: 'aeo',
     tags: ['AEO', 'Visibility', 'Strategy', 'AI-Tech'],
     publishedAt: '2026-04-15',
@@ -3031,7 +3031,7 @@ It is the wrong metric for AI visibility.
 
 AI models do not count mentions. They weight them. A single thread on Hacker News where your product is discussed in technical depth carries more weight in model training data than 500 low-effort product listings on directories that were created in bulk. A Wikipedia article that references your brand carries more weight than 200 tweets. Three thoughtful Stack Overflow answers that mention your tool carry more weight than a page-three Google News story.
 
-The difference matters because AI models are trained and tuned on corpora where source quality is implicitly encoded through signals like PageRank, domain authority, editorial standards, and community engagement. Sources that consistently produce high-quality signal accumulate influence in model training , and that influence transfers to citation decisions at inference time.
+The difference matters because AI models are trained and tuned on corpora where source quality is implicitly encoded through signals like PageRank, domain authority, editorial standards, and community engagement. Sources that consistently produce high-quality signal accumulate influence in model training, and that influence transfers to citation decisions at inference time.
 
 ## How the Mention Juice Score works
 
@@ -3047,36 +3047,36 @@ A volume bonus (log₂ scale, max +15 points) rewards brands with broad legitima
 
 The 19 sources tracked are grouped into credibility tiers based on their historical influence as training data signal sources:
 
-**Tier 1 , Maximum credibility (weight 0.80–1.0)**
-- Wikipedia (1.0) , the highest-weight source. Wikipedia articles directly influence knowledge graph entries and are heavily represented in model training corpora.
-- Reddit (0.85) , community-validated content with voting mechanisms that filter low-quality posts. Long-form technical discussions on Reddit carry significant weight.
-- Hacker News (0.80) , a skilled technical audience with aggressive quality filtering. An HN front-page mention is worth more than most press coverage.
-- Stack Overflow (0.80) , cited development resources with direct technical credibility.
-- GitHub (0.75) , repositories, discussions, and issues that document real-world tool usage and developer adoption.
+**Tier 1, Maximum credibility (weight 0.80–1.0)**
+- Wikipedia (1.0), the highest-weight source. Wikipedia articles directly influence knowledge graph entries and are heavily represented in model training corpora.
+- Reddit (0.85), community-validated content with voting mechanisms that filter low-quality posts. Long-form technical discussions on Reddit carry significant weight.
+- Hacker News (0.80), a skilled technical audience with aggressive quality filtering. An HN front-page mention is worth more than most press coverage.
+- Stack Overflow (0.80), cited development resources with direct technical credibility.
+- GitHub (0.75), repositories, discussions, and issues that document real-world tool usage and developer adoption.
 
-**Tier 2 , Strong credibility (weight 0.50–0.75)**
-- Google News (0.70) , editorial media coverage with existing authority signals.
-- Product Hunt (0.65) , product launches with community engagement and discovery mechanisms.
-- Dev.to (0.60) , technical practitioner content with real usage examples.
-- Medium (0.50) , quality variance is high; weight reflects median signal value.
+**Tier 2, Strong credibility (weight 0.50–0.75)**
+- Google News (0.70), editorial media coverage with existing authority signals.
+- Product Hunt (0.65), product launches with community engagement and discovery mechanisms.
+- Dev.to (0.60), technical practitioner content with real usage examples.
+- Medium (0.50), quality variance is high; weight reflects median signal value.
 
-**Tier 3 , Moderate credibility (weight 0.25–0.49)**
-- YouTube (0.45) , demonstrated tool walkthroughs carry meaningful weight, particularly for technical products.
-- Quora (0.40) , answered questions with some quality filtering.
-- Lobsters (0.40) , a curated technical community with high entry filtering.
-- Bluesky (0.35) , emerging platform with growing practitioner presence.
-- Twitter/X (0.30) , high noise ratio reduces per-mention weight.
-- Mastodon (0.25) , decentralised signal with smaller but engaged technical communities.
+**Tier 3, Moderate credibility (weight 0.25–0.49)**
+- YouTube (0.45), demonstrated tool walkthroughs carry meaningful weight, particularly for technical products.
+- Quora (0.40), answered questions with some quality filtering.
+- Lobsters (0.40), a curated technical community with high entry filtering.
+- Bluesky (0.35), emerging platform with growing practitioner presence.
+- Twitter/X (0.30), high noise ratio reduces per-mention weight.
+- Mastodon (0.25), decentralised signal with smaller but engaged technical communities.
 
-**Tier 4 , Low credibility / filtered (weight < 0.25)**
-- Low-weight public discussion sources (0.20) , considered but weighted low.
-- DDG/Bing dork aggregations (0.12) , bulk directory content, subject to spam filtering.
+**Tier 4, Low credibility / filtered (weight < 0.25)**
+- Low-weight public discussion sources (0.20), considered but weighted low.
+- DDG/Bing dork aggregations (0.12), bulk directory content, subject to spam filtering.
 
 Sources with weight below 0.15 are automatically excluded from score calculation as spam risk.
 
 ## Why spam filtering changes everything
 
-The most common way to game mention volume is bulk directory listing , creating hundreds of identical or near-identical brand listings across low-authority directories, forum spam, or duplicated press release syndication.
+The most common way to game mention volume is bulk directory listing, creating hundreds of identical or near-identical brand listings across low-authority directories, forum spam, or duplicated press release syndication.
 
 The Mention Juice Score applies two filtering mechanisms:
 
@@ -3084,7 +3084,7 @@ The Mention Juice Score applies two filtering mechanisms:
 
 **Duplicate filter**: mentions are deduplicated by exact URL match and a near-duplicate check on the first 80 characters of the mention snippet. A single press release syndicated to 200 directories is counted once, not 200 times.
 
-After filtering, what remains is the signal that actually influences model behaviour , not the noise that inflates volume dashboards.
+After filtering, what remains is the signal that actually influences model behaviour, not the noise that inflates volume dashboards.
 
 ## Recency and sentiment multipliers
 
@@ -3115,7 +3115,7 @@ A year-old negative Reddit thread about a support failure contributes approximat
 
 ## Reddit strategy for AI visibility
 
-Reddit consistently appears in analysis of what drives AI citation presence because it scores 0.85 , the second-highest weight in the model. More importantly, Reddit content has specific properties that align with how AI models use training data:
+Reddit consistently appears in analysis of what drives AI citation presence because it scores 0.85, the second-highest weight in the model. More importantly, Reddit content has specific properties that align with how AI models use training data:
 
 **Long-form technical discussions** produce more extractable signal than short posts. A 500-word comment explaining how and why a tool solved a specific problem gives a model a concrete, attributable claim to cite.
 
@@ -3123,30 +3123,30 @@ Reddit consistently appears in analysis of what drives AI citation presence beca
 
 **Ask HN / Ask Reddit threads** mimic exactly the query format AI models see at inference time. A thread titled "What's the best tool for X?" that mentions your brand in a highly-upvoted answer is a direct training proxy for the query "what's the best tool for X?"
 
-The practical implication is that authentic participation in communities where your brand is genuinely relevant , answering questions, contributing to technical discussions, building in public , produces higher Mention Juice scores than any PR campaign targeting low-authority directories.
+The practical implication is that authentic participation in communities where your brand is genuinely relevant, answering questions, contributing to technical discussions, building in public, produces higher Mention Juice scores than any PR campaign targeting low-authority directories.
 
 ## What to do with a weak MentionJuice score
 
 A low score typically indicates one or more of:
 
-**No Tier 1 coverage** , the brand has no Wikipedia presence, no Hacker News discussion, no Stack Overflow mentions, and no Reddit threads of substance. The fix is building genuine community presence where the brand is professionally relevant, not manufacturing coverage.
+**No Tier 1 coverage**, the brand has no Wikipedia presence, no Hacker News discussion, no Stack Overflow mentions, and no Reddit threads of substance. The fix is building genuine community presence where the brand is professionally relevant, not manufacturing coverage.
 
-**Stale coverage** , coverage exists but is more than a year old. Recency multipliers reduce its contribution significantly. The fix is generating fresh activity: publishing technical content, doing product launches or updates with community announcement, engaging in current discussion threads.
+**Stale coverage**, coverage exists but is more than a year old. Recency multipliers reduce its contribution significantly. The fix is generating fresh activity: publishing technical content, doing product launches or updates with community announcement, engaging in current discussion threads.
 
-**High volume, low credibility** , many mentions exist but they are concentrated in Tier 4 sources. The fix is quality-focused outreach: a single Product Hunt launch, a genuine HN Show HN post, or a detailed case study published on Dev.to is worth more than hundreds of directory listings.
+**High volume, low credibility**, many mentions exist but they are concentrated in Tier 4 sources. The fix is quality-focused outreach: a single Product Hunt launch, a genuine HN Show HN post, or a detailed case study published on Dev.to is worth more than hundreds of directory listings.
 
 ## Find out which source tiers are costing you the most
 
-Volume is not your problem , credibility weight is. Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to get your MentionJuice score across all 19 tracked sources. See exactly which Tier 1 gaps are holding your AI visibility back and get a prioritised action plan to close them.
+Volume is not your problem, credibility weight is. Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to get your MentionJuice score across all 19 tracked sources. See exactly which Tier 1 gaps are holding your AI visibility back and get a prioritised action plan to close them.
 
 **[Check your Mention Juice score →](https://aivis.biz)**`,
   },
   {
     slug: 'mcp-query-validation-evidence-id-extraction-ai-rank-2026',
     path: '/blogs/mcp-query-validation-evidence-id-extraction-ai-rank-2026',
-    title: "See Exactly Where Your Brand Ranks in AI Answers , Query by Query, Model by Model",
+    title: "See Exactly Where Your Brand Ranks in AI Answers, Query by Query, Model by Model",
     description:
-      'Stop guessing where your brand appears in ChatGPT, Claude, and Gemini. Run real queries, get real positions, and get a signed evidence trail for every result. Citation rank , not estimated, verified.',
+      'Stop guessing where your brand appears in ChatGPT, Claude, and Gemini. Run real queries, get real positions, and get a signed evidence trail for every result. Citation rank, not estimated, verified.',
     category: 'implementation',
     tags: ['AEO', 'Technical', 'Implementation', 'Citations'],
     publishedAt: '2026-04-15',
@@ -3171,7 +3171,7 @@ Volume is not your problem , credibility weight is. Run a free AiVIS Cite Ledger
 
 The \`validate_queries_evidence\` tool is available to Alignment and Signal tier users through the AiVIS Cite Ledger MCP server at \`/api/mcp/call\`. It accepts a brand name, a brand URL, and a set of test queries, then runs each query across live AI models and extracts structured evidence from every response.
 
-The output is a CitationRankScore , a probabilistic 0-100 score representing your brand's AI citation strength , plus a full evidence record for every query × model combination tested.
+The output is a CitationRankScore, a probabilistic 0-100 score representing your brand's AI citation strength, plus a full evidence record for every query × model combination tested.
 
 This is not a simulated score. It is computed from actual model responses at the time of the call.
 
@@ -3197,7 +3197,7 @@ The tool accepts 1 to 20 queries per call. Each query is run against the AI mode
 - **Alignment tier**: GPT-5 Nano (1 model per query)
 - **Signal tier**: GPT-5 Nano + Claude Haiku 4.5 + Gemini 2.5 Flash (3 models per query)
 
-Signal tier coverage gives you cross-model validation , the ability to see whether a citation is consistent across model families or isolated to one.
+Signal tier coverage gives you cross-model validation, the ability to see whether a citation is consistent across model families or isolated to one.
 
 ## How brand detection works in model responses
 
@@ -3205,7 +3205,7 @@ AI model responses take two forms: ranked lists and prose.
 
 **Numbered list parsing**: The tool parses numbered list items using the pattern \`/^\\s*(\\d+)[.)]\\s+(.+)/\`. When your brand appears in a numbered list, it records the exact position (1-indexed). Position 1 in a list of recommended tools is captured as \`rank = 1\`.
 
-**Prose detection**: For responses where the brand appears in running text rather than a list, a position estimate of 10 is used , acknowledging the presence without assuming a specific competitive rank. This is a conservative estimate that gives partial credit for prose mentions.
+**Prose detection**: For responses where the brand appears in running text rather than a list, a position estimate of 10 is used, acknowledging the presence without assuming a specific competitive rank. This is a conservative estimate that gives partial credit for prose mentions.
 
 In both cases, a normalization step (stripping common suffixes like "Inc", "Ltd", "LLC", punctuation, and whitespace) allows flexible matching. The brand "Acme Corp" will match "Acme", "Acme Corp.", "ACME CORPORATION" in a response. Domain matching provides an additional resolution path for cases where the response uses the URL rather than the brand name.
 
@@ -3221,7 +3221,7 @@ Deterministic means: given the same inputs, the same evidence ID is always produ
 
 1. **Cross-scan deduplication**: if you run the same query against the same model twice and get the same result, the evidence IDs match. You can detect whether a citation is stable across time or whether model behaviour is shifting.
 
-2. **Audit trailability**: an evidence ID can be stored, shared, and verified independently of the full response text. A stakeholder report can include evidence IDs as citations for the claims made about citation rank , they are references, not assertions.
+2. **Audit trailability**: an evidence ID can be stored, shared, and verified independently of the full response text. A stakeholder report can include evidence IDs as citations for the claims made about citation rank, they are references, not assertions.
 
 The evidence record for each result contains:
 
@@ -3276,7 +3276,7 @@ The tool integrates naturally into AI agent workflows that perform site audits, 
 3. **Get brand mention credibility**: POST to \`/api/mentions/juice\` → get MentionJuiceScore
 4. **Cross-reference**: compare structural score, citation rank, and mention juice to identify the highest-leverage intervention
 
-When all three scores are low, the priority is structural , schema, entity clarity, content organisation. When structural is strong but citation rank is low, the gap is external signal , community presence, third-party mentions, knowledge graph entries. When citation rank is strong but mention juice is low, the risk is quality decay , bulk mentions accumulating from low-credibility sources that dilute the weighted score over time.
+When all three scores are low, the priority is structural, schema, entity clarity, content organisation. When structural is strong but citation rank is low, the gap is external signal, community presence, third-party mentions, knowledge graph entries. When citation rank is strong but mention juice is low, the risk is quality decay, bulk mentions accumulating from low-credibility sources that dilute the weighted score over time.
 
 ## Querying the stored history
 
@@ -3295,13 +3295,13 @@ Each evidence result includes a confidence value: 0.9 for positions 1–5, 0.7 f
 
 Confidence reflects position certainty, not ranking confidence. Position 1 in a numbered list is high-confidence. A prose mention estimated at position 10 is lower-confidence because the actual competitive rank cannot be determined from unstructured text.
 
-When you see a cluster of 0.7-confidence results for the same query across multiple models, it signals that your brand is appearing in AI responses but not in the primary ranked positions , a structural optimisation problem, not an absence problem. The fix is content restructuring to make your positioning clearer, not content creation to establish presence.
+When you see a cluster of 0.7-confidence results for the same query across multiple models, it signals that your brand is appearing in AI responses but not in the primary ranked positions, a structural optimisation problem, not an absence problem. The fix is content restructuring to make your positioning clearer, not content creation to establish presence.
 
 When you see 0.3 confidence (not found) consistently across all models for a specific query, that query represents a gap in your AI citation surface. Evaluate whether it is a gap worth addressing based on how closely the query matches your actual product positioning.
 
 ## Get your citation rank score across every AI model
 
-Stop estimating where your brand appears in AI answers , measure it. Signal tier users can run \`validate_queries_evidence\` at [aivis.biz](https://aivis.biz) right now. Pick 10 queries your buyers actually use, get a CitationRankScore with full evidence IDs per query and model, and turn every gap into a prioritised fix.
+Stop estimating where your brand appears in AI answers, measure it. Signal tier users can run \`validate_queries_evidence\` at [aivis.biz](https://aivis.biz) right now. Pick 10 queries your buyers actually use, get a CitationRankScore with full evidence IDs per query and model, and turn every gap into a prioritised fix.
 
 **[Start your citation audit →](https://aivis.biz)**`,
   },
@@ -3312,7 +3312,7 @@ Stop estimating where your brand appears in AI answers , measure it. Signal tier
     description:
       'Google quietly migrated its crawler IP range JSON files from /search/apis/ipranges/ to /crawling/ipranges/ and renamed googlebot.json to common-crawlers.json. The old URLs now return 200 OK with no IP data. Here\'s what happened, why it matters, and how to update your systems.',
     excerpt:
-      'The old Google crawler IP endpoints stopped returning real data on 7 April 2026, but they didn\'t 404 , they returned 200 OK with a JSON message. If your firewall, WAF, or bot verification pulls from them, you may already be running on empty allowlists.',
+      'The old Google crawler IP endpoints stopped returning real data on 7 April 2026, but they didn\'t 404, they returned 200 OK with a JSON message. If your firewall, WAF, or bot verification pulls from them, you may already be running on empty allowlists.',
     publishedAt: '2026-04-17',
     readMinutes: 11,
     category: 'technology',
@@ -3337,10 +3337,10 @@ Stop estimating where your brand appears in AI answers , measure it. Signal tier
       experience: '8+ years in search infrastructure and AI visibility',
     },
     keyPoints: [
-      'Google moved crawler IP range files from /search/apis/ipranges/ to /crawling/ipranges/ , and renamed googlebot.json to common-crawlers.json.',
+      'Google moved crawler IP range files from /search/apis/ipranges/ to /crawling/ipranges/, and renamed googlebot.json to common-crawlers.json.',
       'The old URLs return 200 OK with an "Action needed" JSON message instead of IP prefixes. No redirect, no 404.',
-      'One file (user-triggered-agents.json) still returns real but stale data from 2026-03-03 at the old URL , a different failure mode.',
-      'Systems using loose JSON parsing may silently ingest empty allowlists. Strict schemas will crash , which is actually the better outcome.',
+      'One file (user-triggered-agents.json) still returns real but stale data from 2026-03-03 at the old URL, a different failure mode.',
+      'Systems using loose JSON parsing may silently ingest empty allowlists. Strict schemas will crash, which is actually the better outcome.',
       'The fix is straightforward: update 5 endpoint URLs and add response schema validation to catch future changes.',
     ],
     relatedPostSlugs: [
@@ -3465,11 +3465,11 @@ function ensureValidResponse(data: unknown): asserts data is ResponseData {
 }
   **$299 one-time, 250 repair credits**
 
-  <a href="/score-fix">Score Fix</a> is a one-time add-on , the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle.
+  <a href="/score-fix">Score Fix</a> is a one-time add-on, the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle.
 
   **Best for:** Development teams and agencies that need continuous gap repair and automated PR remediation.
 
-If you run a platform that audits websites , or if your infrastructure uses Googlebot IP verification to decide what gets crawled, indexed, or allowed through , this migration has direct consequences for your visibility pipeline.
+If you run a platform that audits websites, or if your infrastructure uses Googlebot IP verification to decide what gets crawled, indexed, or allowed through, this migration has direct consequences for your visibility pipeline.
 
 A bot verification layer running on stale or empty IP data cannot correctly classify crawl traffic. That means:
 
@@ -3483,7 +3483,7 @@ For sites optimizing for AI answer engines (ChatGPT, Perplexity, Gemini, Claude)
 
 | Date | Event |
 |------|-------|
-| 11 February 2026, 00:00 UTC | Google announces the IP ranges URL migration on the Changelog page. Old URLs described as remaining available. The updated docs also reveal that googlebot.json was renamed to common-crawlers.json , not explicitly mentioned in the changelog. |
+| 11 February 2026, 00:00 UTC | Google announces the IP ranges URL migration on the Changelog page. Old URLs described as remaining available. The updated docs also reveal that googlebot.json was renamed to common-crawlers.json, not explicitly mentioned in the changelog. |
 | 31 March 2026, 00:00 UTC | Google announces the migration in a blog post on the Search Central Blog. Old URLs described as remaining available with redirects "within 6 months." No mention of the googlebot.json rename. |
 | 7 April 2026, 09:42 UTC | Old URLs stop returning IP range data. They begin serving a 200 OK JSON response with an "Action needed" message instead. |
 | 8 April 2026, ~06:00 UTC | The inconsistent behaviour of user-triggered-agents.json is discovered at the old URL (stale data vs. "Action needed" message on other files). |
@@ -3495,10 +3495,10 @@ This is likely a transitional state. Google may still introduce proper HTTP redi
 
 In the meantime:
 
-1. **Update your endpoints** , switch all 5 URLs to the new \`/crawling/ipranges/\` paths, including the \`googlebot.json\` → \`common-crawlers.json\` rename.
-2. **Add schema validation** , validate the response structure before ingesting IP data. A future change that breaks the schema should crash loudly, not fail silently.
-3. **Check for data gaps** , if your systems pulled from the old URLs between 7 April and your migration date, do a one-time refresh to cover the gap.
-4. **Audit your bot verification** , if you use Google's IP ranges for Googlebot verification, confirm your allowlists are current. Stale lists mean misclassified traffic.
+1. **Update your endpoints**, switch all 5 URLs to the new \`/crawling/ipranges/\` paths, including the \`googlebot.json\` → \`common-crawlers.json\` rename.
+2. **Add schema validation**, validate the response structure before ingesting IP data. A future change that breaks the schema should crash loudly, not fail silently.
+3. **Check for data gaps**, if your systems pulled from the old URLs between 7 April and your migration date, do a one-time refresh to cover the gap.
+4. **Audit your bot verification**, if you use Google's IP ranges for Googlebot verification, confirm your allowlists are current. Stale lists mean misclassified traffic.
 
 The goal is the same as any infrastructure dependency: fail fast on unexpected changes, and never let a 200 OK with a polite message become a silent production failure.
 
@@ -3544,7 +3544,7 @@ AiVIS Cite Ledger was built to close that gap. Every score, every recommendation
 
 When an AI model like ChatGPT, Perplexity, Claude, or Gemini evaluates whether to cite a source, it does not care about your domain authority number. It cares about whether it can extract structured, verifiable information from your page. Can it identify the author? Can it parse the schema? Does the content answer the query in a format it can chunk and attribute?
 
-Traditional SEO tools were never designed to answer those questions. They measure backlinks, keyword density, and page speed , signals that matter for traditional search ranking but tell you nothing about whether an AI model can actually read your content and trust it enough to cite it.
+Traditional SEO tools were never designed to answer those questions. They measure backlinks, keyword density, and page speed, signals that matter for traditional search ranking but tell you nothing about whether an AI model can actually read your content and trust it enough to cite it.
 
 The result is a generation of website operators optimizing for a scoring system that AI answer engines do not use. High domain authority, poor AI extractability. Good PageSpeed score, zero structured data. The numbers look great. The citations never come.
 
@@ -3558,7 +3558,7 @@ Before any AI model is involved, 27 deterministic rules evaluate your page acros
 
 Source evidence checks whether your page identifies its creator with verifiable schema. Signal evidence evaluates technical trust indicators like HTTPS, heading hierarchy, and security headers. Fact evidence measures the density of specific, extractable claims versus vague assertions. Relationship evidence maps how your page connects to the rest of the web through internal links, external citations, breadcrumbs, and entity consistency.
 
-Every SSFR finding is assigned a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a> , a unique identifier generated from the finding's source and content hash. That trail links the finding to the specific structural element on your page that triggered it.
+Every SSFR finding is assigned a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a>, a unique identifier generated from the finding's source and content hash. That trail links the finding to the specific structural element on your page that triggered it.
 
 ### 2. Multi-model AI analysis
 
@@ -3570,7 +3570,7 @@ Each stage writes its findings to the <a href="/methodology/cite-ledger">Cite Le
 
 ### 3. Citation verification
 
-For Signal tier and above, AiVIS Cite Ledger runs your brand through three independent search engines in parallel , DuckDuckGo HTML, Bing HTML, and DDG Instant Answer API , to verify whether your content actually appears in the search results that AI models use for retrieval-augmented generation.
+For Signal tier and above, AiVIS Cite Ledger runs your brand through three independent search engines in parallel, DuckDuckGo HTML, Bing HTML, and DDG Instant Answer API, to verify whether your content actually appears in the search results that AI models use for retrieval-augmented generation.
 
 This is the difference between "your site is optimized" and "your site actually gets cited." If Perplexity cannot find you on DuckDuckGo, it cannot cite you. Optimization without verification is a theory, not a result.
 
@@ -3593,7 +3593,7 @@ No other AI visibility tool provides this level of finding traceability. Most ca
 
 Marketing organizations are under increasing pressure from three directions:
 
-**AI answer engines are replacing traditional search for high-intent queries.** When someone asks "what is the best project management tool for remote teams," the answer increasingly comes from an AI model, not a list of ten blue links. If your structured data is incomplete, your author entity is undefined, and your content is not chunked in a way that AI models can extract, you are invisible in this new channel , regardless of your traditional SEO metrics.
+**AI answer engines are replacing traditional search for high-intent queries.** When someone asks "what is the best project management tool for remote teams," the answer increasingly comes from an AI model, not a list of ten blue links. If your structured data is incomplete, your author entity is undefined, and your content is not chunked in a way that AI models can extract, you are invisible in this new channel, regardless of your traditional SEO metrics.
 
 **Privacy and compliance regulations demand auditable attribution.** Teams need to show where their performance data comes from, how scores are calculated, and whether the methodology is reproducible. An opaque "proprietary algorithm" score is a compliance liability, not an asset.
 
@@ -3607,7 +3607,7 @@ If you run an agency managing client visibility, evidence-backed auditing change
 - **Progress is measurable.** Run an audit, implement fixes, re-audit. The score delta is tied to specific evidence changes, not model randomness. You can show exactly which structural improvements moved the needle.
 - **Competitor analysis is apples-to-apples.** When you audit a competitor URL through the same pipeline, you get the same evidence framework applied to their page. Gaps are structural, not subjective.
 
-For in-house teams, the same logic applies. Your visibility score is not a number your vendor invented. It is a composite of 27 deterministic rules, multi-model AI analysis, and verified citation testing , all recorded in an auditable chain.
+For in-house teams, the same logic applies. Your visibility score is not a number your vendor invented. It is a composite of 27 deterministic rules, multi-model AI analysis, and verified citation testing, all recorded in an auditable chain.
 
 ## The market is moving toward accountability
 
@@ -3619,7 +3619,7 @@ These are evidence problems. They deserve evidence-based answers.
 
 **See your evidence at [aivis.ing](https://aivis.ing). Run your first audit free.**`,
     keyPoints: [
-      'AiVIS Cite Ledger produces a 0-100 visibility score backed by the Cite Ledger , every finding traces to specific structural evidence, not opaque heuristics.',
+      'AiVIS Cite Ledger produces a 0-100 visibility score backed by the Cite Ledger, every finding traces to specific structural evidence, not opaque heuristics.',
       'The SSFR framework runs 27 deterministic rules across Source, Signal, Fact, and Relationship evidence before any AI model is involved.',
       'Signal tier audits use a triple-check pipeline: three independent AI models that analyze, critique, and validate the result.',
       'The Cite Ledger is a write-once evidence chain where each entry links to the previous through content fingerprints, making the full audit reproducible.',
@@ -3840,11 +3840,11 @@ That is where AI visibility stops being theory and becomes infrastructure.`,
 
 Here is the complete blueprint.
 
-## 1. Authority is not claimed , it's proven and connected
+## 1. Authority is not claimed, it's proven and connected
 
 AI doesn't "believe" you. It cross-references you.
 
-The trust model for AI systems is not declaration , it is corroboration. Your site saying you are an expert carries less weight than three independent sources referencing you as one.
+The trust model for AI systems is not declaration, it is corroboration. Your site saying you are an expert carries less weight than three independent sources referencing you as one.
 
 **What to harden**
 
@@ -3863,7 +3863,7 @@ Build a public evidence layer. "As seen in" sections, "referenced by" listings, 
 
 Search engines ranked pages. AI extracts answers inside pages.
 
-If your content isn't shaped like a clean answer, it gets skipped. The model does not struggle with your page , it simply reaches for a cleaner one.
+If your content isn't shaped like a clean answer, it gets skipped. The model does not struggle with your page, it simply reaches for a cleaner one.
 
 **Page architecture that gets cited**
 
@@ -3910,7 +3910,7 @@ AiVIS Cite Ledger runs this tracking infrastructure for you. The visibility time
 
 If this layer is weak, nothing above it matters.
 
-A beautiful content strategy running on a structurally broken site is invisible to machines. Technical readiness is not optional , it is the foundation.
+A beautiful content strategy running on a structurally broken site is invisible to machines. Technical readiness is not optional, it is the foundation.
 
 **Must-haves**
 
@@ -3933,7 +3933,7 @@ A site with 12 deeply interconnected articles on one narrow topic consistently o
 - Interlink aggressively within clusters
 - Build depth before adding new topic areas
 
-The wrong move: write 50 generic posts about AI and SEO. The right move: dominate one specific slice , like AI citation optimization , until you are the referenced source on that topic.
+The wrong move: write 50 generic posts about AI and SEO. The right move: dominate one specific slice, like AI citation optimization, until you are the referenced source on that topic.
 
 ## 7. Freshness with continuity
 
@@ -3944,7 +3944,7 @@ A page that is regularly updated signals that the information is maintained. A p
 **Update strategy**
 
 - Refresh high-value pages on a regular cadence
-- Keep URLs stable , URL churn destroys citation history
+- Keep URLs stable, URL churn destroys citation history
 - Append updates at the bottom rather than rewriting from scratch
 
 The last point matters. Appending preserves the original publication signal while adding freshness. Rewriting from scratch looks like a new page to many systems, losing accumulated trust.
@@ -3967,7 +3967,7 @@ Even small mentions compound. A ten-mention footprint beats a zero-mention footp
 
 AI skips filler intros, generic advice, and padded explanations. It favors tight answers, clear claims, and verifiable information.
 
-Most pages could cut 40% of their content and become more citeable in the process. Padding is not neutral , it dilutes the signal-to-noise ratio that models use to evaluate extraction quality.
+Most pages could cut 40% of their content and become more citeable in the process. Padding is not neutral, it dilutes the signal-to-noise ratio that models use to evaluate extraction quality.
 
 **Test:** read your top-performing page and remove every sentence that does not contain a specific claim, a concrete number, or an actionable instruction. What remains is your signal. If it is less than half the original, the page needed this edit.
 
@@ -3988,11 +3988,11 @@ These become default references. Once a model has seen your framework cited enou
 
 ## The condensed blueprint
 
-1. **Prove identity** , build an entity graph that cross-references across the open web
-2. **Structure answers** , every section should be extraction-ready
-3. **Add anchors** , quotable blocks that work as standalone units
-4. **Track visibility** , build memory so you know what is working
-5. **Validate externally** , reinforce trust signals outside your own domain
+1. **Prove identity**, build an entity graph that cross-references across the open web
+2. **Structure answers**, every section should be extraction-ready
+3. **Add anchors**, quotable blocks that work as standalone units
+4. **Track visibility**, build memory so you know what is working
+5. **Validate externally**, reinforce trust signals outside your own domain
 
 ---
 
@@ -4000,17 +4000,17 @@ The shift is simple but most teams resist it.
 
 Pages do not compete anymore. Answers do.
 
-If your page does not contain the cleanest, most reusable version of an answer, it does not exist in AI search , regardless of how it ranks on a traditional result page.
+If your page does not contain the cleanest, most reusable version of an answer, it does not exist in AI search, regardless of how it ranks on a traditional result page.
 
 The question to ask about every page you publish: if a model needed to reconstruct this topic in one paragraph, would it reach for this page or for something cleaner?
 
 If the answer is something cleaner, you know what to fix.`,
     keyPoints: [
-      'AI systems cross-reference authority , they do not accept claimed expertise, they verify it through external citations and consistent identity.',
+      'AI systems cross-reference authority, they do not accept claimed expertise, they verify it through external citations and consistent identity.',
       'Page structure must be designed for extraction: each section should stand alone so a model can lift it without surrounding context.',
-      'Citation anchors are specific passage formats , definitions, numbered frameworks, comparisons, verdict summaries , that models can quote verbatim.',
+      'Citation anchors are specific passage formats, definitions, numbered frameworks, comparisons, verdict summaries, that models can quote verbatim.',
       'Instrumenting visibility (query diffs, citation logs, AI answer snapshots) compounds advantage over teams that publish without measuring.',
-      'Topical depth on a narrow cluster consistently outperforms broad coverage , AI systems prefer consistent domain expertise over generalism.',
+      'Topical depth on a narrow cluster consistently outperforms broad coverage, AI systems prefer consistent domain expertise over generalism.',
       'External validation loops (community mentions, cross-site references, tool usage citations) are the ceiling-breaker for on-site optimization alone.',
     ],
     relatedPostSlugs: [
@@ -4029,7 +4029,7 @@ If the answer is something cleaner, you know what to fix.`,
     path: '/blogs/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
     title: 'The Fixpack Correlation Model: Which Structural Fixes Actually Move AI Citation Scores',
     description:
-      'An evidence-backed breakdown of which BRAG rule categories produce the highest score lift when resolved , drawn from thousands of verified before/after fix job measurements.',
+      'An evidence-backed breakdown of which BRAG rule categories produce the highest score lift when resolved, drawn from thousands of verified before/after fix job measurements.',
     excerpt:
       'Not all structural fixes are equal. Some BRAG rule resolutions move citation scores by 20+ points. Others barely register. Here is what the data actually shows.',
     publishedAt: '2026-05-10',
@@ -4058,7 +4058,7 @@ If the answer is something cleaner, you know what to fix.`,
 Every SEO audit tool will hand you a list of "fixes." Schema missing, title too long, meta description absent.
 What none of them tell you is: **which of these actually moves the needle for AI citation systems?**
 
-That question matters more than it ever did. When AI systems answer queries directly, they are not ranking pages , they are selecting sources. The criteria are not the same as Google's PageRank. The signals that make an entity citable in an LLM answer are different from the signals that make a page rank on SERP position one.
+That question matters more than it ever did. When AI systems answer queries directly, they are not ranking pages, they are selecting sources. The criteria are not the same as Google's PageRank. The signals that make an entity citable in an LLM answer are different from the signals that make a page rank on SERP position one.
 
 The AiVIS Cite Ledger Fixpack Correlation Model was built to answer this precisely: across thousands of completed fix jobs with verified before-and-after visibility scores, which BRAG rule categories produce the highest average score delta?
 
@@ -4068,10 +4068,10 @@ The AiVIS Cite Ledger Fixpack Correlation Model was built to answer this precise
 
 The AiVIS Cite Ledger BRAG framework groups every structural signal into four evidence families while enforcing one hard rule: if the claim cannot be retrieved or verified, it stays unknown instead of being guessed into the score.
 
-- **Source** , provenance signals: schema, authorship, entity disambiguation
-- **Signal** , semantic signals: entity clarity, topical depth, structured claims
-- **Fact** , factual density signals: verifiable claims, cited evidence, numerical precision
-- **Relationship** , graph signals: cross-entity mentions, citation backlinks, co-occurrence patterns
+- **Source**, provenance signals: schema, authorship, entity disambiguation
+- **Signal**, semantic signals: entity clarity, topical depth, structured claims
+- **Fact**, factual density signals: verifiable claims, cited evidence, numerical precision
+- **Relationship**, graph signals: cross-entity mentions, citation backlinks, co-occurrence patterns
 
 Each family maps to a different layer of how AI models evaluate a source before including it in an answer.
 
@@ -4083,7 +4083,7 @@ After analysing thousands of fix jobs where both \`score_before\` and \`score_af
 
 ### Source Fixes: Highest Median Lift
 
-Fixes in the **source** family , primarily schema corrections, entity disambiguation, and authorship signal additions , produce the highest median score delta. The average lift from a resolved Schema.org \`Organization\` entity block with linked \`sameAs\` properties is **+17.4 points**.
+Fixes in the **source** family, primarily schema corrections, entity disambiguation, and authorship signal additions, produce the highest median score delta. The average lift from a resolved Schema.org \`Organization\` entity block with linked \`sameAs\` properties is **+17.4 points**.
 
 Why? AI models use entity graphs to resolve ambiguity before citation. If the source cannot be unambiguously identified as a specific real-world entity, citation probability collapses to near zero regardless of content quality.
 
@@ -4091,17 +4091,17 @@ The fixable gap here is almost always structural, not editorial. A 200-word enti
 
 ### Signal Fixes: High Lift, High Variance
 
-**Signal family** fixes , entity clarity improvements, structured claim blocks, FAQ additions , show high average delta (+12.1) but much higher variance. The reason: signal quality interacts with domain authority. A signal fix on a high-authority domain amplifies dramatically. On a low-authority domain, the same fix produces marginal movement.
+**Signal family** fixes, entity clarity improvements, structured claim blocks, FAQ additions, show high average delta (+12.1) but much higher variance. The reason: signal quality interacts with domain authority. A signal fix on a high-authority domain amplifies dramatically. On a low-authority domain, the same fix produces marginal movement.
 
 The implication: if your entity clarity score is below 40, fixing signal-layer issues alone will not produce the score lift you expect. Source-layer fixes must come first.
 
 ### Fact Fixes: Consistent, Not Explosive
 
-Fact-family fixes , adding verifiable statistics, sourced numerical claims, specific dates and figures , produce **consistent but smaller lifts** (+5.8 average). They almost never hurt, and they compound with other fix categories. They are the "maintenance" layer of citation readiness.
+Fact-family fixes, adding verifiable statistics, sourced numerical claims, specific dates and figures, produce **consistent but smaller lifts** (+5.8 average). They almost never hurt, and they compound with other fix categories. They are the "maintenance" layer of citation readiness.
 
 ### Relationship Fixes: Ceiling-Breaker, Not Baseline
 
-Relationship fixes , cross-site mentions, co-occurrence patterns, third-party citation additions , have the highest maximum deltas observed in the dataset (+40+ points in some cases), but they are the hardest to directly control and take the longest to propagate.
+Relationship fixes, cross-site mentions, co-occurrence patterns, third-party citation additions, have the highest maximum deltas observed in the dataset (+40+ points in some cases), but they are the hardest to directly control and take the longest to propagate.
 
 ---
 
@@ -4124,11 +4124,11 @@ Meta description rewrites are the most commonly recommended fix in generic audit
 
 If you are working through an AI visibility audit, the data-backed priority order is:
 
-1. **Resolve entity disambiguation** , ensure your brand, author, and product entities are unambiguous in schema (Organization, Person, Product) with sameAs links to authoritative references.
-2. **Add structured FAQ or HowTo blocks** , direct answer-block content dramatically increases the probability of extraction.
-3. **Fix authorship signals** , Author schema with credentials, linked to a verifiable profile, increases E-E-A-T weight in citation models.
-4. **Add verifiable factual claims** , include statistics with sources, specific dates, named experiments.
-5. **Build relationship graph signals** , seek co-mentions, cross-entity citations, external reference links.
+1. **Resolve entity disambiguation**, ensure your brand, author, and product entities are unambiguous in schema (Organization, Person, Product) with sameAs links to authoritative references.
+2. **Add structured FAQ or HowTo blocks**, direct answer-block content dramatically increases the probability of extraction.
+3. **Fix authorship signals**, Author schema with credentials, linked to a verifiable profile, increases E-E-A-T weight in citation models.
+4. **Add verifiable factual claims**, include statistics with sources, specific dates, named experiments.
+5. **Build relationship graph signals**, seek co-mentions, cross-entity citations, external reference links.
 
 Deprioritise: keyword density tweaks, meta description rewrites, and image alt text unless baseline accessibility requirements are not met.
 
@@ -4136,7 +4136,7 @@ Deprioritise: keyword density tweaks, meta description rewrites, and image alt t
 
 ## The Threshold Effect
 
-One counterintuitive finding from the correlation data: there is a **threshold effect** at approximately a 45-point visibility score. Below this threshold, individual fix categories produce roughly linear score lifts. Above it, the same fixes produce compounding returns , particularly source and signal fixes.
+One counterintuitive finding from the correlation data: there is a **threshold effect** at approximately a 45-point visibility score. Below this threshold, individual fix categories produce roughly linear score lifts. Above it, the same fixes produce compounding returns, particularly source and signal fixes.
 
 This suggests a staging strategy: if your entity score is below 45, focus entirely on source-layer fixes to cross the threshold. Above 45, all categories compound.
 
@@ -4144,7 +4144,7 @@ This suggests a staging strategy: if your entity score is below 45, focus entire
 
 ## How to Access the Live Correlation Data
 
-The full BRAG rule correlation matrix , with per-rule average deltas, citation acquisition rates, and family summaries , is available in the AiVIS Cite Ledger Dataset Studio under the Fixpack Correlation tab (Alignment tier and above).
+The full BRAG rule correlation matrix, with per-rule average deltas, citation acquisition rates, and family summaries, is available in the AiVIS Cite Ledger Dataset Studio under the Fixpack Correlation tab (Alignment tier and above).
 
 The public summary statistics (platform-wide aggregates, no user data) are available without authentication at \`/api/dataset/fixpack-correlation/stats\`.
 
@@ -4154,10 +4154,10 @@ The public summary statistics (platform-wide aggregates, no user data) are avail
 
 Structural fixes are not equal. The data is unambiguous: source-layer entity disambiguation and schema completeness drive the highest citation acquisition rates and the most consistent score lifts. Signal-layer fixes amplify when built on a strong source foundation. Fact and relationship fixes compound over time.
 
-Generic fix lists tell you what is missing. The Fixpack Correlation Model tells you what is worth fixing first , with evidence.`,
+Generic fix lists tell you what is missing. The Fixpack Correlation Model tells you what is worth fixing first, with evidence.`,
     keyPoints: [
       'Source-family fixes (schema, entity disambiguation) produce the highest average citation score lift at +17.4 points.',
-      'Citation acquisition rate is more important than raw score delta , schema fixes achieve 71% citation acquisition vs 17% for meta descriptions.',
+      'Citation acquisition rate is more important than raw score delta, schema fixes achieve 71% citation acquisition vs 17% for meta descriptions.',
       'A threshold effect at ~45 visibility score means compounding returns only kick in after source-layer foundations are solid.',
       'The BRAG correlation model is derived from thousands of verified before/after fix job measurements, not inferred from theory.',
     ],
@@ -4173,9 +4173,9 @@ Generic fix lists tell you what is missing. The Fixpack Correlation Model tells 
   {
     slug: 'sonar-benchmark-2026-citation-velocity-across-industries',
     path: '/blogs/sonar-benchmark-2026-citation-velocity-across-industries',
-    title: 'Sonar Benchmark 2026: Citation Velocity Across Industries , Who AI Systems Trust and Why',
+    title: 'Sonar Benchmark 2026: Citation Velocity Across Industries, Who AI Systems Trust and Why',
     description:
-      'The first longitudinal citation velocity benchmark drawn from direct LLM probe data across 11 industry segments. FinTech, Healthcare, AI/ML, Legal , the gaps are wider than expected.',
+      'The first longitudinal citation velocity benchmark drawn from direct LLM probe data across 11 industry segments. FinTech, Healthcare, AI/ML, Legal, the gaps are wider than expected.',
     excerpt:
       'AI models are not neutral. They cite some industries dramatically more than others. Here is what direct probe data reveals about citation authority distribution in 2026.',
     publishedAt: '2026-05-10',
@@ -4203,15 +4203,15 @@ Generic fix lists tell you what is missing. The Fixpack Correlation Model tells 
 
 In traditional search, the metric that matters is position: are you on page one? In AI answer systems, position is a lagging indicator. The upstream question is: **are you cited at all?**
 
-Citation velocity , the rate at which an entity is included in LLM answers across a corpus of probes , is the leading indicator of AI visibility. It predicts future citation inclusion better than any on-page signal because it reflects the actual output of language models rather than the assumed inputs.
+Citation velocity, the rate at which an entity is included in LLM answers across a corpus of probes, is the leading indicator of AI visibility. It predicts future citation inclusion better than any on-page signal because it reflects the actual output of language models rather than the assumed inputs.
 
-The AiVIS Cite Ledger Sonar Benchmark Library captures citation velocity across 11 industry segments, drawn directly from LLM probe results stored in the visibility event ledger. This is not inferred data. Every data point is a real model output: a specific entity, probed with a specific query, in a specific model , and either present or absent in the answer.
+The AiVIS Cite Ledger Sonar Benchmark Library captures citation velocity across 11 industry segments, drawn directly from LLM probe results stored in the visibility event ledger. This is not inferred data. Every data point is a real model output: a specific entity, probed with a specific query, in a specific model, and either present or absent in the answer.
 
 ---
 
 ## Methodology
 
-The Sonar Benchmark is constructed from the AiVIS Cite Ledger visibility event ledger , an append-only record of every LLM probe the platform has executed.
+The Sonar Benchmark is constructed from the AiVIS Cite Ledger visibility event ledger, an append-only record of every LLM probe the platform has executed.
 
 For each entity, we compute:
 - **Total probes**: how many times an entity-relevant query was posed to a model in which the entity could plausibly appear
@@ -4227,7 +4227,7 @@ Probe corpus: GPT-5, Claude Sonnet 4.5, Gemini 2.5 Flash Lite. Queries span info
 
 ## The Industry Hierarchy
 
-The benchmark reveals a clear authority hierarchy that is not random , it reflects the structural characteristics of each industry's online presence.
+The benchmark reveals a clear authority hierarchy that is not random, it reflects the structural characteristics of each industry's online presence.
 
 ### Tier 1: High Authority (Citation Rate > 65%)
 
@@ -4239,11 +4239,11 @@ The structural reason: these entities have extraordinarily clean entity graphs (
 
 ### Tier 2: Established Authority (Citation Rate 40–65%)
 
-**FinTech & Banking** , the highest-performing commercial sector in the benchmark. The reason: financial entities publish highly structured, verifiable content (regulatory filings, product specifications, interest rate tables, legal disclosures). This information is factually dense, citable, and frequently referenced across the web.
+**FinTech & Banking**, the highest-performing commercial sector in the benchmark. The reason: financial entities publish highly structured, verifiable content (regulatory filings, product specifications, interest rate tables, legal disclosures). This information is factually dense, citable, and frequently referenced across the web.
 
-**Media & Publishing** , legacy publishers (NYT, The Guardian, Reuters, BBC) maintain strong citation authority despite the widespread narrative that traditional media is declining. AI systems cite authoritative publications when they hold the primary record for an event, statistic, or investigation.
+**Media & Publishing**, legacy publishers (NYT, The Guardian, Reuters, BBC) maintain strong citation authority despite the widespread narrative that traditional media is declining. AI systems cite authoritative publications when they hold the primary record for an event, statistic, or investigation.
 
-**Cybersecurity** , CVE databases, MITRE ATT&CK, and vendor threat intelligence reports are highly cited. Security content is inherently structured (CVE IDs, CVSS scores, technical indicators) and cross-referenced extensively.
+**Cybersecurity**, CVE databases, MITRE ATT&CK, and vendor threat intelligence reports are highly cited. Security content is inherently structured (CVE IDs, CVSS scores, technical indicators) and cross-referenced extensively.
 
 ### Tier 3: Emerging Authority (Citation Rate 20–40%)
 
@@ -4255,9 +4255,9 @@ The structural reason: these entities have extraordinarily clean entity graphs (
 
 ### Tier 4: Low Signal (Citation Rate < 20%)
 
-**E-commerce & Retail** , the largest sector by web presence, and the lowest citation rate in the benchmark. The reason is structural: product pages are optimised for conversion, not extraction. They lack factual claim density, authoritative entity structure, and cross-reference networks.
+**E-commerce & Retail**, the largest sector by web presence, and the lowest citation rate in the benchmark. The reason is structural: product pages are optimised for conversion, not extraction. They lack factual claim density, authoritative entity structure, and cross-reference networks.
 
-The implication for e-commerce brands: standard SEO optimisation does almost nothing for AI citation probability. A fundamentally different structural approach is required , entity-first content, authoritative factual claims, and structured product data at a level far beyond standard schema.org product markup.
+The implication for e-commerce brands: standard SEO optimisation does almost nothing for AI citation probability. A fundamentally different structural approach is required, entity-first content, authoritative factual claims, and structured product data at a level far beyond standard schema.org product markup.
 
 **Legal & Compliance** shows counterintuitively low citation rates for most private practice firms. Exceptions: authoritative legal databases (Westlaw, LexisNexis, law.cornell.edu) cluster in Tier 1. Private law firm websites, despite high-quality content, cite poorly due to entity ambiguity and weak machine-readable structure.
 
@@ -4270,15 +4270,15 @@ Citation rate measures inclusion probability. Citation velocity measures momentu
 A domain can have a moderate citation rate (45%) but high velocity if it has been increasingly included in recent probes. This often precedes a breakout into high-authority territory.
 
 The velocity signal is most useful for:
-1. **Identifying rising entities** before they reach high citation rates , early movers in a query space often become default citations as AI models converge on trusted sources.
-2. **Detecting citation decay** , a domain with high citation rate but declining velocity is often experiencing structural degradation (content removal, schema changes, entity graph updates that introduced ambiguity).
-3. **Benchmarking fix effectiveness** , if velocity increases after a fixpack deployment, the structural changes are propagating into model outputs.
+1. **Identifying rising entities** before they reach high citation rates, early movers in a query space often become default citations as AI models converge on trusted sources.
+2. **Detecting citation decay**, a domain with high citation rate but declining velocity is often experiencing structural degradation (content removal, schema changes, entity graph updates that introduced ambiguity).
+3. **Benchmarking fix effectiveness**, if velocity increases after a fixpack deployment, the structural changes are propagating into model outputs.
 
 ---
 
 ## The Citation Gap by Industry
 
-The gap between a sector's actual citation rate and the rate of comparable high-performing entities in that sector is the "citation gap" , the addressable opportunity for structural improvement.
+The gap between a sector's actual citation rate and the rate of comparable high-performing entities in that sector is the "citation gap", the addressable opportunity for structural improvement.
 
 In E-commerce, the gap between average and top performer is 52 percentage points. In AI/ML, the gap is only 18 points. This means:
 
@@ -4293,11 +4293,11 @@ In E-commerce, the gap between average and top performer is 52 percentage points
 
 **1. If you are in E-commerce:** Your SEO strategy and your AI citation strategy have almost no overlap. Start from scratch. Entity-first content, structured product claims with sourced specifications, and a clean \`Organization\` entity graph are preconditions, not optimisations.
 
-**2. If you are in SaaS:** The variance within your segment is your opportunity. Your developer documentation is the highest-leverage asset , it is inherently machine-readable and citation-friendly. Prioritise entity clarity in your product schema and documentation structure.
+**2. If you are in SaaS:** The variance within your segment is your opportunity. Your developer documentation is the highest-leverage asset, it is inherently machine-readable and citation-friendly. Prioritise entity clarity in your product schema and documentation structure.
 
 **3. If you are in Healthcare:** The regulatory content you are required to produce is citation poison. Maintain it for compliance. Additionally produce a parallel layer of entity-structured, claim-dense content written for machine extraction rather than regulatory review.
 
-**4. If you are in Finance:** You are already in an advantageous structural position. The opportunity is velocity maintenance , ensuring your entity graph stays consistent as your product evolves and your content is updated.
+**4. If you are in Finance:** You are already in an advantageous structural position. The opportunity is velocity maintenance, ensuring your entity graph stays consistent as your product evolves and your content is updated.
 
 **5. If you are in Media/Publishing:** Your advantage is primary source authority. Protect it. Any strategy that moves you toward derivative content, AI-generated copy, or low-factual-density articles directly erodes the citation authority that is your primary asset.
 
@@ -4307,7 +4307,7 @@ In E-commerce, the gap between average and top performer is 52 percentage points
 
 The Sonar Benchmark Library is a live, continuously updated index. New probe data enters the ledger in real-time, and industry summaries update as entities are probed.
 
-The benchmark is publicly accessible at [/sonar-benchmark](/sonar-benchmark) , no account required. Domain-level velocity lookups are available via the API at \`/api/sonar/domain/:domain\`.
+The benchmark is publicly accessible at [/sonar-benchmark](/sonar-benchmark), no account required. Domain-level velocity lookups are available via the API at \`/api/sonar/domain/:domain\`.
 
 For entity-level citation probability and detailed fixpack recommendations, see the full analysis pipeline.
 
@@ -4315,15 +4315,15 @@ For entity-level citation probability and detailed fixpack recommendations, see 
 
 ## Conclusion
 
-Citation velocity is the leading indicator of AI answer engine inclusion. The Sonar Benchmark reveals that industry segment is one of the strongest predictors of baseline citation authority , not because AI models are biased, but because industries have structurally different content practices.
+Citation velocity is the leading indicator of AI answer engine inclusion. The Sonar Benchmark reveals that industry segment is one of the strongest predictors of baseline citation authority, not because AI models are biased, but because industries have structurally different content practices.
 
 The gaps are large. The opportunity is real. And unlike traditional SEO, where ranking improvements take months of link building, structural citation fixes can move ledger-verified citation rates in days.
 
 The data is now public. What you do with it is the competitive advantage.`,
     keyPoints: [
       'AI/ML and Government/Academic entities lead citation authority benchmarks; E-commerce sits at the floor with average citation rates below 20%.',
-      'Citation velocity (momentum) predicts future citation inclusion before it registers in citation rates , an early-mover signal.',
-      'E-commerce has a 52-point citation gap between average and top performers , the largest addressable opportunity in any industry.',
+      'Citation velocity (momentum) predicts future citation inclusion before it registers in citation rates, an early-mover signal.',
+      'E-commerce has a 52-point citation gap between average and top performers, the largest addressable opportunity in any industry.',
       'Standard SEO optimisation has near-zero correlation with AI citation probability in E-commerce; entity-first structural approaches are required.',
     ],
     relatedPostSlugs: [
@@ -4341,7 +4341,7 @@ The data is now public. What you do with it is the competitive advantage.`,
     path: '/blogs/the-visibility-ledger-every-ai-answer-is-a-data-point',
     title: 'The Visibility Ledger: Why Every AI Answer Is a Data Point Your Competitors Are Studying',
     description:
-      'How immutable citation records from direct LLM probes create the first longitudinal evidence base for AI visibility , and why that changes competitive intelligence permanently.',
+      'How immutable citation records from direct LLM probes create the first longitudinal evidence base for AI visibility, and why that changes competitive intelligence permanently.',
     excerpt:
       'Every time an AI model answers a query, it is producing a citation event. That event is either in your ledger or not. Here is why the ledger is the only ground truth that matters.',
     publishedAt: '2026-05-10',
@@ -4367,7 +4367,7 @@ The data is now public. What you do with it is the competitive advantage.`,
     },
     content: `## The Data Point You Are Not Collecting
 
-Every time an AI model answers a query that is relevant to your entity , your brand, your product, your domain , it produces a citation event. Either your entity appears in the answer, or it does not.
+Every time an AI model answers a query that is relevant to your entity, your brand, your product, your domain, it produces a citation event. Either your entity appears in the answer, or it does not.
 
 If it appears: that is a positive citation event. The model identified your entity as relevant, trusted, and extraction-ready for that query intent.
 
@@ -4396,7 +4396,7 @@ The ledger is an append-only record in Supabase Postgres. Every row represents o
 - **entity**: the domain or entity being tracked
 - **prompt**: the exact query posed to the model
 - **model_used**: which LLM produced the answer
-- **entity_present**: boolean , was the entity cited?
+- **entity_present**: boolean, was the entity cited?
 - **position_rank**: where in the answer did the entity appear?
 - **cited_sources**: which sources were cited
 - **missing_sources**: which sources were expected but absent
@@ -4404,7 +4404,7 @@ The ledger is an append-only record in Supabase Postgres. Every row represents o
 
 No row is ever mutated after write. Score changes, visibility improvements, and competitive shifts are recorded as new events, not overwrites.
 
-This design is deliberate. A ledger that can be edited is not a ledger , it is a dashboard. The value of the visibility record comes from its immutability. When you look at a citation event from 90 days ago, you are looking at exactly what the model said on that date, not a recalculated approximation.
+This design is deliberate. A ledger that can be edited is not a ledger, it is a dashboard. The value of the visibility record comes from its immutability. When you look at a citation event from 90 days ago, you are looking at exactly what the model said on that date, not a recalculated approximation.
 
 ---
 
@@ -4417,7 +4417,7 @@ Here is what makes the visibility ledger a competitive intelligence instrument r
 When a model answers a query relevant to your industry without citing you, it cited someone. That someone is in the ledger record too. Across thousands of probe events, patterns emerge:
 
 - Competitor A is cited for product comparison queries, but not for problem-definition queries
-- Competitor B is cited by Claude but not by GPT , suggesting a structural signal that propagates differently across training data
+- Competitor B is cited by Claude but not by GPT, suggesting a structural signal that propagates differently across training data
 - Your entity is cited for long-tail queries but consistently absent for high-competition head terms
 
 These patterns are not visible in any traditional monitoring tool because they require direct LLM probing, not search result scraping.
@@ -4431,13 +4431,13 @@ A single probe event is a data point. Ten thousand probe events, collected over 
 The longitudinal view of the visibility ledger answers questions that no point-in-time audit can:
 
 **Are you gaining or losing ground?**
-A rising citation rate , more hits per probe over the past 30 days than the 30 days before , is a leading indicator of structural improvement propagating into model outputs. Falling citation rate is an early warning of structural decay.
+A rising citation rate, more hits per probe over the past 30 days than the 30 days before, is a leading indicator of structural improvement propagating into model outputs. Falling citation rate is an early warning of structural decay.
 
 **Which fixes actually worked?**
-When a fixpack is deployed and a follow-up probe is run, the ledger records the before and after states. No model is needed to compute the impact , it is in the records. This is how the Fixpack Correlation Model described earlier in this series is constructed: by correlating fix events (from the auto_score_fix_jobs table) with citation state changes (from the ledger).
+When a fixpack is deployed and a follow-up probe is run, the ledger records the before and after states. No model is needed to compute the impact, it is in the records. This is how the Fixpack Correlation Model described earlier in this series is constructed: by correlating fix events (from the auto_score_fix_jobs table) with citation state changes (from the ledger).
 
 **Which queries are you winning?**
-Aggregating probe results by query intent reveals which question types your entity reliably answers and which it does not. This is not keyword research , it is citation research. The output is a list of query intents where structural fixes would have the highest citation probability impact.
+Aggregating probe results by query intent reveals which question types your entity reliably answers and which it does not. This is not keyword research, it is citation research. The output is a list of query intents where structural fixes would have the highest citation probability impact.
 
 ---
 
@@ -4485,7 +4485,7 @@ There is a structural asymmetry in the current state of AI visibility competitio
 
 Most organisations are not running direct LLM probes. They are watching traffic, rankings, and mentions. They have no longitudinal citation event data.
 
-The organisations that are building ledger-backed citation records have an evidence advantage that compounds over time. Not because the tool is secret , it is not , but because longitudinal data cannot be fabricated retroactively. A ledger started today is worth more in six months than a ledger started in six months.
+The organisations that are building ledger-backed citation records have an evidence advantage that compounds over time. Not because the tool is secret, it is not, but because longitudinal data cannot be fabricated retroactively. A ledger started today is worth more in six months than a ledger started in six months.
 
 This is the same dynamic that made early adopters of analytics platforms (before Universal Analytics, before GA4) difficult to compete with: they had historical baselines that new entrants could not replicate.
 
@@ -4505,9 +4505,9 @@ For entities in slower-moving industries (legal, government, academic), monthly 
 
 ## The Public Record
 
-The aggregate data from the AiVIS Cite Ledger Visibility Ledger , industry citation rates, top cited domains, query fan-out patterns , is published in the Sonar Benchmark Library. This is deliberately public because citation authority is not zero-sum. Understanding that your industry has a 20% average citation rate does not prevent you from achieving 70%. It motivates the structural work required to get there.
+The aggregate data from the AiVIS Cite Ledger Visibility Ledger, industry citation rates, top cited domains, query fan-out patterns, is published in the Sonar Benchmark Library. This is deliberately public because citation authority is not zero-sum. Understanding that your industry has a 20% average citation rate does not prevent you from achieving 70%. It motivates the structural work required to get there.
 
-The entity-level data , your specific probe events, your citation state per query, your score trajectory , is private. It is your ledger record, not a public benchmark data point.
+The entity-level data, your specific probe events, your citation state per query, your score trajectory, is private. It is your ledger record, not a public benchmark data point.
 
 ---
 
@@ -4521,10 +4521,10 @@ In a space where most AI visibility claims are vague ("improve your AI presence"
 
 That is the only kind of evidence that supports a remediation decision worth making.`,
     keyPoints: [
-      'The AiVIS Cite Ledger Visibility Ledger is an append-only record of direct LLM probe events , immutable by design.',
-      'Every citation absence identifies which competitor was cited instead , making the ledger a competitive intelligence instrument.',
-      'Longitudinal citation records detect structural drift before it registers in traffic or ranking signals , a leading indicator, not a lagging one.',
-      'All scores, benchmarks, and fixpack recommendations in the AiVIS Cite Ledger system trace back to ledger events with scan_id , no synthetic data.',
+      'The AiVIS Cite Ledger Visibility Ledger is an append-only record of direct LLM probe events, immutable by design.',
+      'Every citation absence identifies which competitor was cited instead, making the ledger a competitive intelligence instrument.',
+      'Longitudinal citation records detect structural drift before it registers in traffic or ranking signals, a leading indicator, not a lagging one.',
+      'All scores, benchmarks, and fixpack recommendations in the AiVIS Cite Ledger system trace back to ledger events with scan_id, no synthetic data.',
     ],
     relatedPostSlugs: [
       'sonar-benchmark-2026-citation-velocity-across-industries',
@@ -6395,7 +6395,7 @@ A scalable agent economy is not a checkout page; it is a runtime contract enforc
   {
     slug: 'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
     path: '/blogs/your-robots-txt-is-blocking-chatgpt-claude-perplexity',
-    title: 'Your robots.txt Is Blocking ChatGPT, Claude, and Perplexity , And You Probably Do Not Know It',
+    title: 'Your robots.txt Is Blocking ChatGPT, Claude, and Perplexity, And You Probably Do Not Know It',
     description:
       'One line in robots.txt can make your site invisible to GPTBot, ClaudeBot, and PerplexityBot. Here is how to check it in 30 seconds, what each AI crawler is, and how to fix it without breaking your SEO.',
     excerpt:
@@ -6418,7 +6418,7 @@ A scalable agent economy is not a checkout page; it is a runtime contract enforc
     User-agent: ClaudeBot
     User-agent: PerplexityBot
 
-If any of them is followed by Disallow: / then you have told that AI platform, in writing, not to crawl you. It will honor that. Your content will not enter its index, and it cannot be cited in answers , especially the time-sensitive ones that get regenerated from a live crawl.
+If any of them is followed by Disallow: / then you have told that AI platform, in writing, not to crawl you. It will honor that. Your content will not enter its index, and it cannot be cited in answers, especially the time-sensitive ones that get regenerated from a live crawl.
 
 This is the most common, most invisible AI-visibility failure we see. It is invisible because nothing breaks. Your rankings hold. Your analytics look normal. Google still sends traffic. But the moment a customer asks ChatGPT, Claude, or Perplexity about the problem you solve, you are simply not in the candidate set.
 
@@ -6436,18 +6436,18 @@ The result is the same: a directive you never reviewed is quietly removing you f
 
 Not all AI crawlers do the same job, and that matters for what you allow:
 
-- GPTBot , OpenAI training and browsing for ChatGPT. Critical.
-- ChatGPT-User and OAI-SearchBot , OpenAI live browse and SearchGPT. Critical.
-- ClaudeBot and Anthropic-AI , Anthropic, for Claude. Critical.
-- Google-Extended , Google's Gemini training control. Critical.
-- Googlebot and Bingbot , classic search index, but Bingbot also feeds Copilot. Critical.
-- PerplexityBot , Perplexity's research crawler.
+- GPTBot, OpenAI training and browsing for ChatGPT. Critical.
+- ChatGPT-User and OAI-SearchBot, OpenAI live browse and SearchGPT. Critical.
+- ClaudeBot and Anthropic-AI, Anthropic, for Claude. Critical.
+- Google-Extended, Google's Gemini training control. Critical.
+- Googlebot and Bingbot, classic search index, but Bingbot also feeds Copilot. Critical.
+- PerplexityBot, Perplexity's research crawler.
 
 Blocking a critical crawler is a direct hit to whether that platform can ever cite you.
 
 ## The 30-second check (free, no account)
 
-You do not have to read raw robots.txt yourself. The free AiVIS Cite Ledger Robots Checker at aivis.biz/tools/robots-checker fetches your robots.txt, parses every user-agent block, also reads your meta robots tag and X-Robots-Tag header, and returns a separate A–F letter grade for each crawler , GPTBot, ClaudeBot, PerplexityBot, and a dozen more , plus an allowed / blocked / not-specified status. No account, no card.
+You do not have to read raw robots.txt yourself. The free AiVIS Cite Ledger Robots Checker at aivis.biz/tools/robots-checker fetches your robots.txt, parses every user-agent block, also reads your meta robots tag and X-Robots-Tag header, and returns a separate A–F letter grade for each crawler, GPTBot, ClaudeBot, PerplexityBot, and a dozen more, plus an allowed / blocked / not-specified status. No account, no card.
 
 A blocked critical crawler grades an F on that crawler's row. An allowed, unhindered crawler grades an A. If a page is crawlable but carries a noindex, every crawler's grade drops, because access without indexing still cannot be cited.
 
@@ -6467,11 +6467,11 @@ The safe baseline robots.txt explicitly allows the AI crawlers you want and keep
     User-agent: *
     Disallow: /wp-admin/
 
-Two rules of thumb: an explicit Allow: / for a named bot beats a wildcard block, and you should never rely on robots.txt to hide private content , it is a crawl directive, not access control.
+Two rules of thumb: an explicit Allow: / for a named bot beats a wildcard block, and you should never rely on robots.txt to hide private content, it is a crawl directive, not access control.
 
-## This is technical SEO , and AiVIS analyzes it by default
+## This is technical SEO, and AiVIS analyzes it by default
 
-Crawler access, meta robots, canonical correctness, and HTTP headers are classic technical SEO. They are not a separate product at AiVIS Cite Ledger , they are scored by default inside every citation-readiness audit. A large share of the AiVIS score is traditional technical and on-page SEO (Technical Trust, Meta Tags & Open Graph, Heading Structure). Citation readiness does not replace technical SEO. It contains it, then adds the AI-specific layer on top.
+Crawler access, meta robots, canonical correctness, and HTTP headers are classic technical SEO. They are not a separate product at AiVIS Cite Ledger, they are scored by default inside every citation-readiness audit. A large share of the AiVIS score is traditional technical and on-page SEO (Technical Trust, Meta Tags & Open Graph, Heading Structure). Citation readiness does not replace technical SEO. It contains it, then adds the AI-specific layer on top.
 
 Run the free Robots Checker, fix any blocked critical crawler, then run a full audit to see the other six dimensions.`,
     keyPoints: [
@@ -6479,7 +6479,7 @@ Run the free Robots Checker, fix any blocked critical crawler, then run a full a
       'AI-crawler blocks usually arrive by accident via plugins, CDN/WAF toggles, or copied templates.',
       'The free Robots Checker grades each crawler A–F separately and reads robots.txt, meta robots, and X-Robots-Tag.',
       'An explicit Allow: / for a named bot overrides a wildcard block.',
-      'Technical SEO (crawl access, meta, headers) is a large share of the AiVIS citation score , analyzed by default, not a separate product.',
+      'Technical SEO (crawl access, meta, headers) is a large share of the AiVIS citation score, analyzed by default, not a separate product.',
     ],
     faqItems: [
       { question: 'Does blocking GPTBot affect my Google ranking?', answer: 'No. GPTBot is OpenAI\'s crawler. Blocking it does not change Googlebot\'s access or your Google rankings, but it does stop ChatGPT from crawling and citing you.' },
@@ -6515,13 +6515,13 @@ Run the free Robots Checker, fix any blocked critical crawler, then run a full a
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
-    content: `llms.txt is a plain-text file you place at your domain root , yourdomain.com/llms.txt , that gives AI crawlers a curated map of your most important pages. It was proposed by Jeremy Howard (answer.ai) in 2024, and the spec lives at llmstxt.org.
+    content: `llms.txt is a plain-text file you place at your domain root, yourdomain.com/llms.txt, that gives AI crawlers a curated map of your most important pages. It was proposed by Jeremy Howard (answer.ai) in 2024, and the spec lives at llmstxt.org.
 
 It is having a moment. It is also widely oversold. Here is the honest version, the same one our own audit engine uses.
 
 ## What it actually is
 
-A community proposal , not an IETF or W3C standard. A typical file looks like this:
+A community proposal, not an IETF or W3C standard. A typical file looks like this:
 
     # Your Company
 
@@ -6539,7 +6539,7 @@ A community proposal , not an IETF or W3C standard. A typical file looks like th
 
 The idea is to hand AI crawlers a clean, link-first summary so they spend their attention on your canonical pages instead of guessing.
 
-## Who actually reads it , and who does not
+## Who actually reads it, and who does not
 
 This is where most posts get it wrong, so we will be blunt:
 
@@ -6551,27 +6551,27 @@ In other words: a missing llms.txt does not block your citations on Google, Chat
 
 ## So why bother at all?
 
-Because it is cheap, harmless, and forward-leaning. It costs ten minutes, cannot hurt you, and positions you well if adoption grows. In the AiVIS Cite Ledger scoring model it is exactly what the evidence supports: a low-severity, positive AI-readability signal , not a hard blocker. We surface it under the AI Readability dimension, we generate a correct llms.txt for you in the fix output, and we validate the one you have. We do not inflate its weight, because our own citation tests do not justify inflating it.
+Because it is cheap, harmless, and forward-leaning. It costs ten minutes, cannot hurt you, and positions you well if adoption grows. In the AiVIS Cite Ledger scoring model it is exactly what the evidence supports: a low-severity, positive AI-readability signal, not a hard blocker. We surface it under the AI Readability dimension, we generate a correct llms.txt for you in the fix output, and we validate the one you have. We do not inflate its weight, because our own citation tests do not justify inflating it.
 
 ## Where it sits in your real priority list
 
-If you have limited time, do these first , all far higher impact than llms.txt:
+If you have limited time, do these first, all far higher impact than llms.txt:
 
 1. Make sure AI crawlers are not blocked in robots.txt. (Check free at aivis.biz/tools/robots-checker.)
 2. Add Organization and, for software, SoftwareApplication schema.
-3. Add FAQPage schema to real Q&A content , cited 3.1x more often in direct-answer responses in our citation tests.
+3. Add FAQPage schema to real Q&A content, cited 3.1x more often in direct-answer responses in our citation tests.
 4. Put a self-contained direct-answer paragraph near the top of each key page.
 
 Then add llms.txt as a quick, sensible finishing touch.
 
 ## The honest takeaway
 
-llms.txt is real and worth adding , just not the silver bullet it is marketed as. The reason AiVIS Cite Ledger treats it as low-severity is the same reason you should: the evidence says so. Citation readiness is decided mostly by schema, crawl access, answer-shaped content, and technical SEO , which we analyze by default in every audit. llms.txt is the cherry, not the cake.`,
+llms.txt is real and worth adding, just not the silver bullet it is marketed as. The reason AiVIS Cite Ledger treats it as low-severity is the same reason you should: the evidence says so. Citation readiness is decided mostly by schema, crawl access, answer-shaped content, and technical SEO, which we analyze by default in every audit. llms.txt is the cherry, not the cake.`,
     keyPoints: [
       'llms.txt is a community proposal (llmstxt.org, 2024), not a W3C/IETF standard.',
       'Google AI Overviews does not use llms.txt; ChatGPT and Claude do not depend on it to cite you.',
-      'A missing llms.txt does not block citations , it is a low-severity, positive signal only.',
-      'AiVIS scores it under AI Readability, generates a correct file, and validates yours , without inflating its weight.',
+      'A missing llms.txt does not block citations, it is a low-severity, positive signal only.',
+      'AiVIS scores it under AI Readability, generates a correct file, and validates yours, without inflating its weight.',
       'Higher-impact priorities first: robots.txt access, Organization/SoftwareApplication schema, FAQPage, direct-answer blocks.',
     ],
     faqItems: [
@@ -6593,7 +6593,7 @@ llms.txt is real and worth adding , just not the silver bullet it is marketed as
     path: '/blogs/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
     title: 'The 7 Citation Dimensions AI Uses to Decide If Your Content Is Trustworthy',
     description:
-      'AiVIS Cite Ledger scores AI citation readiness across seven weighted dimensions , including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.',
+      'AiVIS Cite Ledger scores AI citation readiness across seven weighted dimensions, including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.',
     excerpt:
       'Your AI citation score is not a black box. It is seven weighted dimensions, three of which are classic technical SEO. Here is exactly what each measures.',
     publishedAt: '2026-06-02',
@@ -6608,11 +6608,11 @@ llms.txt is real and worth adding , just not the silver bullet it is marketed as
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
-    content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of seven dimensions. Same page, same evidence, same score , every time. Here is each dimension, its real weight, and what passing versus failing looks like.
+    content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of seven dimensions. Same page, same evidence, same score, every time. Here is each dimension, its real weight, and what passing versus failing looks like.
 
-A point up front for anyone worried this replaces SEO: it does not. Three of the seven dimensions , Technical Trust, Meta Tags & Open Graph, and Heading Structure , are traditional technical and on-page SEO, and together they make up a large share of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
+A point up front for anyone worried this replaces SEO: it does not. Three of the seven dimensions, Technical Trust, Meta Tags & Open Graph, and Heading Structure, are traditional technical and on-page SEO, and together they make up a large share of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
 
-## 1. Schema & Structured Data , the heaviest dimension
+## 1. Schema & Structured Data, the heaviest dimension
 
 The single heaviest dimension. AI systems use JSON-LD to classify what your entity is. Missing or malformed schema is the number-one reason a well-ranked page gets skipped.
 
@@ -6665,20 +6665,20 @@ Source-credibility signals citation engines weigh before deciding to quote you.
 
 ## How the score comes together
 
-Each dimension grades A–F on its own evidence, then the weighted composite produces your 0–100 CITE LEDGER score. Because three of the seven dimensions (Technical Trust, Meta & OG, Heading Structure) are traditional SEO, a strong technical site already has a head start , it just needs the schema, depth, and answer-shaping that the AI layer rewards.
+Each dimension grades A–F on its own evidence, then the weighted composite produces your 0–100 CITE LEDGER score. Because three of the seven dimensions (Technical Trust, Meta & OG, Heading Structure) are traditional SEO, a strong technical site already has a head start, it just needs the schema, depth, and answer-shaping that the AI layer rewards.
 
 Every finding links to a traceable evidence ID you can open and verify, then re-check after a fix. Run a free audit to see all seven dimensions on your own pages, and start with the free Robots Checker to clear Technical Trust first.`,
     keyPoints: [
-      'The CITE LEDGER score is a deterministic weighted composite of seven dimensions , same evidence, same score.',
+      'The CITE LEDGER score is a deterministic weighted composite of seven dimensions, same evidence, same score.',
       'Schema & Structured Data is the heaviest single dimension.',
-      'Three dimensions , Technical Trust, Meta & OG, Heading Structure , are traditional technical/on-page SEO, a large share of the score, analyzed by default.',
+      'Three dimensions, Technical Trust, Meta & OG, Heading Structure, are traditional technical/on-page SEO, a large share of the score, analyzed by default.',
       'FAQPage schema pages are cited 3.1x more often in direct-answer responses.',
       'Every finding links to a traceable evidence ID you can verify and re-check after a fix.',
     ],
     faqItems: [
       { question: 'Does AiVIS replace traditional SEO?', answer: 'No. A large share of the citation-readiness score is traditional technical and on-page SEO (Technical Trust, Meta & Open Graph, Heading Structure), analyzed by default. AiVIS adds the AI-specific layer on top of SEO, not instead of it.' },
       { question: 'Which dimension matters most for AI citations?', answer: 'Schema & Structured Data, the heaviest dimension. AI systems rely on JSON-LD to classify your entity, and missing or mismatched schema is the most common reason a ranked page is skipped.' },
-      { question: 'Is the score subjective?', answer: 'No. It is deterministic , the same page and evidence always produce the same score, and every finding is tied to a traceable evidence ID you can open and verify.' },
+      { question: 'Is the score subjective?', answer: 'No. It is deterministic, the same page and evidence always produce the same score, and every finding is tied to a traceable evidence ID you can open and verify.' },
     ],
     relatedPostSlugs: [
       'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
@@ -6694,9 +6694,9 @@ Every finding links to a traceable evidence ID you can open and verify, then re-
     path: '/blogs/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
     title: 'Ranked #1 on Google, Invisible to AI: Why SEO Scores Do Not Predict Citation',
     description:
-      'A page can rank first on Google and never appear in a single AI answer. Here is why traditional ranking signals like domain authority and keyword density do not predict AI citation , and what does.',
+      'A page can rank first on Google and never appear in a single AI answer. Here is why traditional ranking signals like domain authority and keyword density do not predict AI citation, and what does.',
     excerpt:
-      'Domain authority got you to position one. It does not get you into the answer. Here is the mechanical reason the two are decoupled , and the part of SEO that still matters.',
+      'Domain authority got you to position one. It does not get you into the answer. Here is the mechanical reason the two are decoupled, and the part of SEO that still matters.',
     publishedAt: '2026-06-03',
     readMinutes: 9,
     category: 'seo',
@@ -6719,7 +6719,7 @@ Classic ranking leans heavily on signals that say "this page is popular and trus
 
 ## What citation rewards
 
-An answer engine is not choosing a page to send you to. It is assembling a sentence and deciding which sources it can safely quote inside that sentence. That question , "can I extract a verifiable, attributable claim from this source right now?" , barely overlaps with popularity.
+An answer engine is not choosing a page to send you to. It is assembling a sentence and deciding which sources it can safely quote inside that sentence. That question, "can I extract a verifiable, attributable claim from this source right now?", barely overlaps with popularity.
 
 To be quotable, a page has to be:
 
@@ -6732,13 +6732,13 @@ A page can be a popularity champion and fail all four.
 
 ## We can prove the decoupling, because we do not score popularity
 
-Here is the part that surprises people: the AiVIS Cite Ledger scoring engine does not use domain authority, backlinks, or keyword density at all. None of them are inputs. The seven scored dimensions are schema, content depth, technical SEO, meta and Open Graph, AI readability, heading structure, and security/trust. That is a deliberate design choice , it is what lets the score predict citation behavior that ranking tools are blind to.
+Here is the part that surprises people: the AiVIS Cite Ledger scoring engine does not use domain authority, backlinks, or keyword density at all. None of them are inputs. The seven scored dimensions are schema, content depth, technical SEO, meta and Open Graph, AI readability, heading structure, and security/trust. That is a deliberate design choice, it is what lets the score predict citation behavior that ranking tools are blind to.
 
 It also means a brand-new site with great schema and answer-shaped content can out-cite a 20-year-old domain that has none. We watch it happen.
 
-## The part of SEO that still matters , a lot
+## The part of SEO that still matters, a lot
 
-This is not "SEO is dead." Three of the seven citation dimensions are traditional technical and on-page SEO , Technical Trust, Meta & Open Graph, and Heading Structure , a large share of the score. Crawlability, valid canonicals, clean headings, and honest meta tags are prerequisites for citation, not relics. AiVIS analyzes all of that by default. The shift is not "replace SEO." It is "SEO gets you reachable and parseable; the AI layer gets you quotable."
+This is not "SEO is dead." Three of the seven citation dimensions are traditional technical and on-page SEO, Technical Trust, Meta & Open Graph, and Heading Structure, a large share of the score. Crawlability, valid canonicals, clean headings, and honest meta tags are prerequisites for citation, not relics. AiVIS analyzes all of that by default. The shift is not "replace SEO." It is "SEO gets you reachable and parseable; the AI layer gets you quotable."
 
 ## What to do about it
 
@@ -6750,7 +6750,7 @@ This is not "SEO is dead." Three of the seven citation dimensions are traditiona
 Ranking and citation are two different races. You can win the first and not even be entered in the second.`,
     keyPoints: [
       'Ranking rewards popularity (domain authority, backlinks); citation rewards quotability (schema, extractable answers, entity identity).',
-      'The AiVIS scoring engine uses none of domain authority, backlinks, or keyword density , by design.',
+      'The AiVIS scoring engine uses none of domain authority, backlinks, or keyword density, by design.',
       'A new site with strong schema and answer-shaped content can out-cite a 20-year-old domain with none.',
       'SEO is not dead: a large share of the citation score is traditional technical/on-page SEO, analyzed by default.',
       'Reachable + parseable (SEO) is the prerequisite; quotable (AI layer) is the differentiator.',
@@ -6772,7 +6772,7 @@ Ranking and citation are two different races. You can win the first and not even
   {
     slug: 'faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
     path: '/blogs/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
-    title: 'FAQPage Schema Is a 3x Citation Amplifier , Here Is Exactly How to Add It',
+    title: 'FAQPage Schema Is a 3x Citation Amplifier, Here Is Exactly How to Add It',
     description:
       'Pages with FAQPage schema are cited 3.1x more often in AI direct-answer responses. Here is the exact JSON-LD, the one rule that makes it count, and the mistake that gets it ignored.',
     excerpt:
@@ -6823,7 +6823,7 @@ So: write the real answer on the page, then copy it into the schema. Not the oth
 ## What not to do
 
 - Do not invent questions nobody asked just to stuff schema. Use genuine FAQs.
-- Do not mark up a single Q&A as FAQPage if the page is not actually an FAQ , use the right type for the page.
+- Do not mark up a single Q&A as FAQPage if the page is not actually an FAQ, use the right type for the page.
 - Do not let the visible answer and the schema answer drift apart over time. Re-check after edits.
 
 ## How to verify it landed
@@ -6833,9 +6833,9 @@ Two free, no-account checks at aivis.biz: the Schema Validator confirms the JSON
 FAQPage is the rare case where ten minutes of correct markup measurably changes whether AI quotes you. Do it on your highest-intent pages first.`,
     keyPoints: [
       'FAQPage schema pages are cited 3.1x more often in AI direct-answer responses (AiVIS citation tests).',
-      'AI assembles direct answers from verified Q&A pairs , FAQPage hands it those pre-structured.',
+      'AI assembles direct answers from verified Q&A pairs, FAQPage hands it those pre-structured.',
       'The schema answer text must match the visible page answer verbatim, or it reduces trust instead of helping.',
-      'Write the answer on the page first, then copy it into the schema , never schema-only answers.',
+      'Write the answer on the page first, then copy it into the schema, never schema-only answers.',
       'Verify free with the Schema Validator and a full audit; FAQPage scores under the heaviest (Schema) dimension.',
     ],
     faqItems: [
@@ -6902,7 +6902,7 @@ Required: type, name, url, logo. The field that actually moves citation is sameA
 
 ## Why sameAs is the real unlock
 
-sameAs is the primary mechanism AI systems use to resolve your identity across their training data , it ties "Your Company" on your site to the same entity on Wikipedia, Wikidata, LinkedIn, or Crunchbase. Without it, the entity is treated as unverified and local, and it cannot be referenced across queries.
+sameAs is the primary mechanism AI systems use to resolve your identity across their training data, it ties "Your Company" on your site to the same entity on Wikipedia, Wikidata, LinkedIn, or Crunchbase. Without it, the entity is treated as unverified and local, and it cannot be referenced across queries.
 
 The number worth remembering: in our ledger, pages with 3+ sameAs links have a 2.4x higher citation probability for branded queries. Three is the practical threshold. One LinkedIn URL is better than nothing, but it does not anchor you to the knowledge graph the way a Wikipedia/Wikidata/Crunchbase trio does.
 
@@ -6910,10 +6910,10 @@ The number worth remembering: in our ledger, pages with 3+ sameAs links have a 2
 
 In rough order of weight for entity resolution:
 
-1. Wikidata and Wikipedia , the backbone of most knowledge graphs.
-2. Crunchbase , strong for companies and funding entities.
-3. LinkedIn company page , widely cross-referenced.
-4. GitHub , strong for developer-tool and OSS entities.
+1. Wikidata and Wikipedia, the backbone of most knowledge graphs.
+2. Crunchbase, strong for companies and funding entities.
+3. LinkedIn company page, widely cross-referenced.
+4. GitHub, strong for developer-tool and OSS entities.
 
 Use canonical URLs, and only link profiles that genuinely belong to the entity. A sameAs to a profile you do not control or that does not match hurts trust.
 
@@ -6923,16 +6923,16 @@ Schema alone is not enough if there is nowhere to extract context. Sites without
 
 ## Verify it
 
-Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it parses, then a full audit to see Organization schema and sameAs scored under Schema & Structured Data , the heaviest dimension. This is usually the single fastest way to move a stuck score.`,
+Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it parses, then a full audit to see Organization schema and sameAs scored under Schema & Structured Data, the heaviest dimension. This is usually the single fastest way to move a stuck score.`,
     keyPoints: [
-      'Pages without Organization schema have 60–80% lower AI citation probability , anonymous content is unquotable.',
+      'Pages without Organization schema have 60–80% lower AI citation probability, anonymous content is unquotable.',
       'sameAs is the real unlock: it resolves your entity across AI training data.',
       'Pages with 3+ sameAs links have 2.4x higher citation probability for branded queries.',
-      'Highest-weight sameAs targets: Wikidata/Wikipedia, Crunchbase, LinkedIn, GitHub , canonical URLs only.',
+      'Highest-weight sameAs targets: Wikidata/Wikipedia, Crunchbase, LinkedIn, GitHub, canonical URLs only.',
       'Back schema with a clear About page; its absence averages 40% lower entity-clarity score.',
     ],
     faqItems: [
-      { question: 'What is the minimum Organization schema I need?', answer: 'type, name, url, and logo are required, but the field that moves AI citation is sameAs , an array of authoritative profile URLs (Wikipedia, Wikidata, LinkedIn, Crunchbase).' },
+      { question: 'What is the minimum Organization schema I need?', answer: 'type, name, url, and logo are required, but the field that moves AI citation is sameAs, an array of authoritative profile URLs (Wikipedia, Wikidata, LinkedIn, Crunchbase).' },
       { question: 'How many sameAs links should I add?', answer: 'At least three. In the AiVIS ledger, pages with 3+ sameAs links have a 2.4x higher citation probability for branded queries than pages with none.' },
       { question: 'Why does missing Organization schema hurt so much?', answer: 'Without it, AI systems cannot attribute your content to a known entity, which correlates with 60–80% lower citation probability in answer synthesis.' },
     ],
@@ -6965,7 +6965,7 @@ Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it p
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
-    content: `When a buyer asks ChatGPT or Perplexity "what tools can I use for X?", the model is building a list. To populate that list it scans for entities it can classify as software products , and the signal it relies on is SoftwareApplication JSON-LD. If your homepage does not declare it, you are not a candidate, no matter how good the product is or how well you rank.
+    content: `When a buyer asks ChatGPT or Perplexity "what tools can I use for X?", the model is building a list. To populate that list it scans for entities it can classify as software products, and the signal it relies on is SoftwareApplication JSON-LD. If your homepage does not declare it, you are not a candidate, no matter how good the product is or how well you rank.
 
 The data is stark: in the AiVIS Cite Ledger ledger, 73% of failed citation tests for SaaS products are missing SoftwareApplication schema. It is the most common reason a SaaS gets skipped in tool-recommendation answers.
 
@@ -6986,11 +6986,11 @@ Add this to your homepage (and ideally your product/pricing page):
       }
     }
 
-Use an accurate applicationCategory: BusinessApplication, DeveloperApplication, UtilitiesApplication, or WebApplication. The wrong category is worse than a generic one , it tells the model to surface you for the wrong queries.
+Use an accurate applicationCategory: BusinessApplication, DeveloperApplication, UtilitiesApplication, or WebApplication. The wrong category is worse than a generic one, it tells the model to surface you for the wrong queries.
 
 ## Why ranking does not save you here
 
-This is the clearest example of the ranking-vs-citation gap. A SaaS can rank page one for its category and still be absent from the AI tool list, because the list is built from schema classification, not from search position. The model is not browsing rankings , it is filtering entities by type.
+This is the clearest example of the ranking-vs-citation gap. A SaaS can rank page one for its category and still be absent from the AI tool list, because the list is built from schema classification, not from search position. The model is not browsing rankings, it is filtering entities by type.
 
 ## Stack it with the other product signals
 
@@ -7002,7 +7002,7 @@ SoftwareApplication is the entry ticket. To actually get cited once you are in t
 
 ## Verify
 
-Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Structured Data (the heaviest dimension), and the audit will flag it explicitly if it is missing. Add it, re-run, and watch the dimension move , then check whether you start showing up when you ask an AI about your own category.`,
+Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Structured Data (the heaviest dimension), and the audit will flag it explicitly if it is missing. Add it, re-run, and watch the dimension move, then check whether you start showing up when you ask an AI about your own category.`,
     keyPoints: [
       '73% of failed SaaS citation tests are missing SoftwareApplication schema.',
       'AI builds "what tools for X?" lists by scanning for SoftwareApplication JSON-LD, not by ranking.',
@@ -7029,7 +7029,7 @@ Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Stru
     path: '/blogs/how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
     title: 'How ChatGPT, Perplexity, Claude, and Google AI Answer Differently (And Why It Changes Your Strategy)',
     description:
-      'Each AI answer engine sources, ranks, and cites differently. Here is how ChatGPT, Perplexity, Claude, and Google AI Overviews actually build answers , and why optimizing for one is not optimizing for all.',
+      'Each AI answer engine sources, ranks, and cites differently. Here is how ChatGPT, Perplexity, Claude, and Google AI Overviews actually build answers, and why optimizing for one is not optimizing for all.',
     excerpt:
       'Four engines, four sourcing models. ChatGPT browses, Perplexity retrieves and cites, Claude leans on training, Google uses its index. Optimizing for one is not optimizing for all.',
     publishedAt: '2026-06-05',
@@ -7044,7 +7044,7 @@ Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Stru
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
-    content: `"Optimize for AI" is not one job. The four engines that matter , ChatGPT, Perplexity, Claude, and Google AI Overviews , build answers from different sources, which means they cite different pages for the same question. AiVIS Cite Ledger tests all four because being quoted by one is not being quoted by all.
+    content: `"Optimize for AI" is not one job. The four engines that matter, ChatGPT, Perplexity, Claude, and Google AI Overviews, build answers from different sources, which means they cite different pages for the same question. AiVIS Cite Ledger tests all four because being quoted by one is not being quoted by all.
 
 Here is how each one actually works, at a practical level.
 
@@ -7056,19 +7056,19 @@ What wins here: clean crawl access, strong entity schema, and content recent eno
 
 ## Perplexity
 
-Perplexity is the most citation-native of the four. It retrieves live sources for almost every answer and shows numbered citations. That makes it the engine where "being a quotable source" is most directly rewarded , and the easiest place to see whether your optimization is working, because the citations are visible.
+Perplexity is the most citation-native of the four. It retrieves live sources for almost every answer and shows numbered citations. That makes it the engine where "being a quotable source" is most directly rewarded, and the easiest place to see whether your optimization is working, because the citations are visible.
 
 What wins here: self-contained answer paragraphs, clear sourcing, and being reachable by PerplexityBot.
 
 ## Claude (Anthropic)
 
-Claude leans more on its training distribution and, in citation-enabled surfaces, on retrieved sources. Its crawler is ClaudeBot. Entity clarity matters a lot , Claude is careful about attribution, so a page that is hard to attribute (no Organization schema, no sameAs) is a page it is reluctant to quote.
+Claude leans more on its training distribution and, in citation-enabled surfaces, on retrieved sources. Its crawler is ClaudeBot. Entity clarity matters a lot, Claude is careful about attribution, so a page that is hard to attribute (no Organization schema, no sameAs) is a page it is reluctant to quote.
 
 What wins here: strong entity identity and trustworthy, well-structured content.
 
 ## Google AI Overviews
 
-Google builds AI Overviews from its existing search index. This has a specific, important consequence we have verified: Google AI Overviews does not use llms.txt , it relies on standard indexing signals. So classic technical SEO (indexability, canonical correctness, structured data) is the lever here, more than any AI-specific file.
+Google builds AI Overviews from its existing search index. This has a specific, important consequence we have verified: Google AI Overviews does not use llms.txt, it relies on standard indexing signals. So classic technical SEO (indexability, canonical correctness, structured data) is the lever here, more than any AI-specific file.
 
 What wins here: everything that makes you indexable and structured for normal Google, plus schema.
 
@@ -7082,8 +7082,8 @@ Despite the differences, four things help on every engine: AI crawlers allowed (
     keyPoints: [
       'The four engines source answers differently, so they cite different pages for the same question.',
       'ChatGPT blends training + live browse (GPTBot, ChatGPT-User, OAI-SearchBot); freshness and crawl access matter.',
-      'Perplexity is the most citation-native , visible numbered citations make it the best feedback loop.',
-      'Google AI Overviews builds from its index and does NOT use llms.txt , classic technical SEO is the lever.',
+      'Perplexity is the most citation-native, visible numbered citations make it the best feedback loop.',
+      'Google AI Overviews builds from its index and does NOT use llms.txt, classic technical SEO is the lever.',
       'Test and track each engine separately; the shared foundation is crawl access, entity schema, answer-shaped content, and technical SEO.',
     ],
     faqItems: [
@@ -7107,7 +7107,7 @@ Despite the differences, four things help on every engine: AI crawlers allowed (
     description:
       'AI citation is not set-and-forget. Competitors add schema, models update, and your once-cited page quietly drops out of answers. Here is why citation decays and how to catch it before it costs you.',
     excerpt:
-      'You fixed your schema, got cited, moved on. Three months later you are gone from the answer and nothing on your page changed. That is citation decay , and it is measurable.',
+      'You fixed your schema, got cited, moved on. Three months later you are gone from the answer and nothing on your page changed. That is citation decay, and it is measurable.',
     publishedAt: '2026-06-05',
     readMinutes: 8,
     category: 'visibility-systems',
@@ -7120,15 +7120,15 @@ Despite the differences, four things help on every engine: AI crawlers allowed (
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
-    content: `Here is a failure mode a one-time audit cannot catch: you fix your schema, you start getting cited in AI answers, you move on , and three months later you are gone from the answer, even though nothing on your page changed. Your content did not get worse. The environment around it did.
+    content: `Here is a failure mode a one-time audit cannot catch: you fix your schema, you start getting cited in AI answers, you move on, and three months later you are gone from the answer, even though nothing on your page changed. Your content did not get worse. The environment around it did.
 
 This is citation decay, and it is one of the strongest arguments for monitoring over a single snapshot.
 
-## "Score decay" vs your CITE LEDGER score , clear this up first
+## "Score decay" vs your CITE LEDGER score, clear this up first
 
-People say "score decay," so it is worth being precise about what actually moves. Your CITE LEDGER readiness score is deterministic: the same page evidence always produces the same score. If your page does not change, your score does not drop on its own , re-run the audit and a 74 is still a 74.
+People say "score decay," so it is worth being precise about what actually moves. Your CITE LEDGER readiness score is deterministic: the same page evidence always produces the same score. If your page does not change, your score does not drop on its own, re-run the audit and a 74 is still a 74.
 
-So the thing that decays is not the readiness score. It is your real-world citation rate , how often AI answers actually quote you. That number is competitive and relative: it falls when the field around you improves, even though your page and its score held steady. "Score decay" is shorthand for that slipping position, not a claim that your readiness number quietly dropped.
+So the thing that decays is not the readiness score. It is your real-world citation rate, how often AI answers actually quote you. That number is competitive and relative: it falls when the field around you improves, even though your page and its score held steady. "Score decay" is shorthand for that slipping position, not a claim that your readiness number quietly dropped.
 
 The signature to watch for is therefore a steady score with a falling citation rate. Your page is still sound; the bar your competitors set kept rising. That gap is the whole reason monitoring beats a one-time audit.
 
@@ -7140,7 +7140,7 @@ Citation is relative, not absolute. You are competing for a slot in an answer th
 - A competitor publishes a better-structured, more answer-shaped page and displaces you.
 - The model updates or its retrieval ranking shifts, re-weighting sources.
 - A new authoritative source enters the category and absorbs the citation.
-- Your own entity signals drift , a moved page, a broken canonical, a lapsed profile in your sameAs list.
+- Your own entity signals drift, a moved page, a broken canonical, a lapsed profile in your sameAs list.
 
 None of these show up in your analytics. Your rank can hold while your citation quietly goes to zero.
 
@@ -7152,31 +7152,31 @@ A single audit tells you your citation readiness today. It cannot tell you that 
 
 This is where the Cite Ledger earns its name: it keeps an append-only, hash-locked record of every citation observation, so you can see exactly when a citation appeared, when it dropped, and what changed around it. Two views matter:
 
-1. Per-engine citation trend , your mention rate on ChatGPT, Perplexity, Claude, and Google AI tracked over time, so a slow slide on one engine is visible before it becomes a zero.
-2. Drop alerts , when mention rate falls past a threshold between samples, you get flagged instead of finding out months later.
+1. Per-engine citation trend, your mention rate on ChatGPT, Perplexity, Claude, and Google AI tracked over time, so a slow slide on one engine is visible before it becomes a zero.
+2. Drop alerts, when mention rate falls past a threshold between samples, you get flagged instead of finding out months later.
 
 The point is to catch a drop while it is a dip, not after it has become an absence.
 
 ## What to do about it
 
 - Re-run audits on a schedule, not once. Monthly is a reasonable floor; volatile categories need it tighter.
-- Watch your per-engine citation rate, not just the readiness score , the score can hold steady while citations on each engine slip at different rates.
+- Watch your per-engine citation rate, not just the readiness score, the score can hold steady while citations on each engine slip at different rates.
 - Keep your entity signals fresh: fix moved pages, broken canonicals, and dead sameAs links promptly.
 - Treat a competitor's new schema as a decay risk to your own citations, not just their gain.
 
-Citation is a position you hold, not a box you check. The sites that stay cited are the ones that watch the ledger and respond to the dip , run a baseline audit, then turn on monitoring so the next decay is something you catch, not something you discover.`,
+Citation is a position you hold, not a box you check. The sites that stay cited are the ones that watch the ledger and respond to the dip, run a baseline audit, then turn on monitoring so the next decay is something you catch, not something you discover.`,
     keyPoints: [
       'Your deterministic CITE LEDGER score holds steady on an unchanged page; what decays is your competitive citation rate.',
-      'Citation is relative , your static page can lose citations purely from changes around it.',
+      'Citation is relative, your static page can lose citations purely from changes around it.',
       'Decay sources: competitors adding schema, model/retrieval updates, new authoritative sources, your own entity-signal drift.',
       'Analytics and rank do not reveal citation decay; only repeated measurement does.',
       'The append-only Cite Ledger records when citations appear and drop; per-engine trends and drop alerts catch the slide early.',
       'Re-audit on a schedule, watch per-engine trends, and keep entity signals (canonicals, sameAs) fresh.',
     ],
     faqItems: [
-      { question: 'Does my CITE LEDGER score drop when I lose citations?', answer: 'Not necessarily. The CITE LEDGER score is deterministic , the same page evidence always yields the same score, so an unchanged page keeps its score. What decays is your citation rate (how often AI answers actually quote you), which is competitive and falls as rivals improve. A steady score with a falling citation rate is the classic decay pattern.' },
-      { question: 'Why did I lose AI citations without changing my page?', answer: 'Citation is competitive and the answer is re-synthesized constantly. Competitors adding schema, model/retrieval updates, or new authoritative sources can displace you even when your own page , and its readiness score , is unchanged.' },
-      { question: 'Can a one-time audit catch citation decay?', answer: 'No. A single audit shows readiness today. Decay is a trend, so you need repeated measurement , per-engine citation-rate tracking and drop alerts , to catch it.' },
+      { question: 'Does my CITE LEDGER score drop when I lose citations?', answer: 'Not necessarily. The CITE LEDGER score is deterministic, the same page evidence always yields the same score, so an unchanged page keeps its score. What decays is your citation rate (how often AI answers actually quote you), which is competitive and falls as rivals improve. A steady score with a falling citation rate is the classic decay pattern.' },
+      { question: 'Why did I lose AI citations without changing my page?', answer: 'Citation is competitive and the answer is re-synthesized constantly. Competitors adding schema, model/retrieval updates, or new authoritative sources can displace you even when your own page, and its readiness score, is unchanged.' },
+      { question: 'Can a one-time audit catch citation decay?', answer: 'No. A single audit shows readiness today. Decay is a trend, so you need repeated measurement, per-engine citation-rate tracking and drop alerts, to catch it.' },
       { question: 'How often should I re-audit?', answer: 'Monthly is a reasonable floor; volatile categories need tighter cadence. Watch your per-engine citation-rate trend, not just the readiness score, since the score can hold steady while citations slip.' },
     ],
     relatedPostSlugs: [
@@ -7191,11 +7191,11 @@ Citation is a position you hold, not a box you check. The sites that stay cited 
   {
     slug: 'what-answer-shaped-content-actually-means-and-how-to-audit-yours',
     path: '/blogs/what-answer-shaped-content-actually-means-and-how-to-audit-yours',
-    title: 'What "Answer-Shaped Content" Actually Means , And How to Audit Yours',
+    title: 'What "Answer-Shaped Content" Actually Means, And How to Audit Yours',
     description:
       'AI answer engines extract self-contained answers, not marketing copy. Here is what answer-shaped content is, the exact structure that gets extracted, and how to fix a page that fails it.',
     excerpt:
-      'AI does not read your page top to bottom , it scans for a liftable answer. If your content makes it hunt, it moves on. Here is how to shape content for extraction.',
+      'AI does not read your page top to bottom, it scans for a liftable answer. If your content makes it hunt, it moves on. Here is how to shape content for extraction.',
     publishedAt: '2026-06-06',
     readMinutes: 8,
     category: 'aeo',
@@ -7212,7 +7212,7 @@ Citation is a position you hold, not a box you check. The sites that stay cited 
 
 Here is the core idea: an AI answer engine does not read your page the way a person does. It scans for a self-contained chunk it can lift and attribute. If the answer to the user's question is spread across three paragraphs, buried under marketing copy, or implied rather than stated, the model moves on to a page that hands it the answer cleanly.
 
-In our audits, the failing pattern even has a name , content that does not contain a direct, extractable answer. And the fix is mechanical.
+In our audits, the failing pattern even has a name, content that does not contain a direct, extractable answer. And the fix is mechanical.
 
 ## The structure that gets extracted
 
@@ -7221,11 +7221,11 @@ For each primary question a page should answer, add a Direct Answer Block: a sel
 1. starts with the entity name (not "We are proud to..."),
 2. plainly states what it is and what it does,
 3. ends with the key differentiator or benefit,
-4. sits near the top , within the first 300 words, ideally right under the H1.
+4. sits near the top, within the first 300 words, ideally right under the H1.
 
 A worked example. Before (fails): "Welcome! For over a decade we've been passionate about helping businesses succeed with our innovative, cutting-edge solutions tailored to your needs." That says nothing extractable.
 
-After (passes): "Acme Routing is a logistics-optimization platform that plans multi-stop delivery routes for regional fleets, cutting average drive time 18% by re-sequencing stops in real time." Entity, category, function, benefit , liftable in one sentence.
+After (passes): "Acme Routing is a logistics-optimization platform that plans multi-stop delivery routes for regional fleets, cutting average drive time 18% by re-sequencing stops in real time." Entity, category, function, benefit, liftable in one sentence.
 
 The payoff is measurable: pages with a self-contained direct-answer paragraph are cited 5x more often in zero-click answer positions in the AiVIS Cite Ledger citation tests.
 
@@ -7237,7 +7237,7 @@ For each key page, ask:
 - Does it start with the entity name, or with marketing throat-clearing?
 - Is it in the first 300 words?
 - Do your H2s read like questions a user would actually ask? Question-style headings help the model map your content to queries.
-- Is the answer in plain, active voice , no "leverage," "synergy," or "passionate about"?
+- Is the answer in plain, active voice, no "leverage," "synergy," or "passionate about"?
 
 ## Pair it with structure
 
@@ -7247,14 +7247,14 @@ Answer-shaped content works best when the machine can also parse the page: quest
 
 Run a free audit at aivis.biz. A page that fails will be flagged for thin or non-answer content under the Content Depth dimension (a primary-weight signal). Rewrite the top paragraph into a Direct Answer Block, re-run, and watch the dimension move. This is usually the single highest-leverage edit a content team can make.`,
     keyPoints: [
-      'AI scans for a self-contained, liftable answer , not your whole page.',
+      'AI scans for a self-contained, liftable answer, not your whole page.',
       'Add a Direct Answer Block: 40–120 words, starts with the entity name, states function, ends with the benefit, within the first 300 words.',
       'Pages with a direct-answer paragraph are cited 5x more often in zero-click positions.',
       'Use question-style H2s, an FAQPage block (3.1x), and a TL;DR to reinforce extraction.',
       'Failing pages are flagged under the Content Depth dimension in a free audit.',
     ],
     faqItems: [
-      { question: 'What is answer-shaped content?', answer: 'Content structured so an AI can lift a self-contained answer and attribute it , typically a 40–120 word Direct Answer Block near the top that starts with the entity name, states what it does, and ends with the benefit.' },
+      { question: 'What is answer-shaped content?', answer: 'Content structured so an AI can lift a self-contained answer and attribute it, typically a 40–120 word Direct Answer Block near the top that starts with the entity name, states what it does, and ends with the benefit.' },
       { question: 'How much does a direct-answer paragraph help?', answer: 'In AiVIS citation tests, pages with a self-contained direct-answer paragraph are cited 5x more often in zero-click answer positions than pages without one.' },
       { question: 'Where should the answer block go?', answer: 'Within the first 300 words, ideally directly under the H1, in plain active voice, starting with the entity name rather than marketing language.' },
     ],
@@ -7272,7 +7272,7 @@ Run a free audit at aivis.biz. A page that fails will be flagged for thin or non
     path: '/blogs/why-big-brands-fail-ai-visibility-audits-more-than-small-ones',
     title: 'Why Big Brands Fail AI Visibility Audits More Than Small Ones',
     description:
-      'Counterintuitive but consistent: large, high-authority sites often score worse on AI citation readiness than small ones. Here is the structural reason , and why your size will not save you.',
+      'Counterintuitive but consistent: large, high-authority sites often score worse on AI citation readiness than small ones. Here is the structural reason, and why your size will not save you.',
     excerpt:
       'A 20-year-old domain with thousands of backlinks can score worse on AI citation than a six-month-old site. Domain authority does not transfer to the answer layer. Here is why.',
     publishedAt: '2026-06-06',
@@ -7293,7 +7293,7 @@ The reason is structural, and it explains why size offers no protection in the a
 
 ## Domain authority does not transfer to citation
 
-Big brands win at ranking because ranking rewards accumulated authority. But AI citation does not score authority at all , it scores whether the current page is classifiable, extractable, and attributable. A massive domain with no Organization schema, no answer-shaped content, and JavaScript-rendered pages is, to an answer engine, an anonymous blob. Authority it cannot read does not count.
+Big brands win at ranking because ranking rewards accumulated authority. But AI citation does not score authority at all, it scores whether the current page is classifiable, extractable, and attributable. A massive domain with no Organization schema, no answer-shaped content, and JavaScript-rendered pages is, to an answer engine, an anonymous blob. Authority it cannot read does not count.
 
 ## Why scale actively works against big sites
 
@@ -7314,18 +7314,18 @@ If even big, trusted brands fail these audits, "we're established, we'll be fine
 ## What this means for you, whatever your size
 
 - If you are small: this is your opening. Clean schema, answer-shaped content, and open crawl access can out-cite a giant. We watch it happen.
-- If you are big: your size is a liability here, not an asset. Audit your templates, not just individual pages , a template-level fix is a footprint-level win, and a template-level flaw is a footprint-level loss.
+- If you are big: your size is a liability here, not an asset. Audit your templates, not just individual pages, a template-level fix is a footprint-level win, and a template-level flaw is a footprint-level loss.
 
 Either way, the test is the same: run an audit and look at whether your pages are classifiable, extractable, and attributable today. Start with the free Robots Checker to confirm a WAF is not silently blocking AI crawlers, then run a full audit. Authority got you the old slot. Structure gets you the new one.`,
     keyPoints: [
       'Big, high-authority brands often score worse on AI citation readiness than small ones.',
-      'AI citation does not score domain authority , only whether the current page is classifiable, extractable, attributable.',
+      'AI citation does not score domain authority, only whether the current page is classifiable, extractable, attributable.',
       'Scale multiplies the flaws that break citation: legacy templates, JS rendering, committee copy, defensive bot rules.',
       'Small sites can out-cite giants by fixing one clean template; big sites must audit templates, not just pages.',
       'Confirm a WAF is not blocking AI crawlers (free Robots Checker), then run a full audit.',
     ],
     faqItems: [
-      { question: 'Why would a big brand fail an AI visibility audit?', answer: 'AI citation scores whether the current page is classifiable, extractable, and attributable , not domain authority. Large sites often carry legacy templates, heavy JS rendering, committee copy, and crawler-blocking WAF rules that break those signals at scale.' },
+      { question: 'Why would a big brand fail an AI visibility audit?', answer: 'AI citation scores whether the current page is classifiable, extractable, and attributable, not domain authority. Large sites often carry legacy templates, heavy JS rendering, committee copy, and crawler-blocking WAF rules that break those signals at scale.' },
       { question: 'Can a small site really out-cite a big brand?', answer: 'Yes. Because authority is not a citation input, a small site with clean schema, answer-shaped content, and open crawl access can be cited where a high-authority site with none is skipped.' },
       { question: 'What should a large site audit first?', answer: 'Templates, not just individual pages. A structural flaw in a shared template is replicated across thousands of pages, so a template-level fix is a footprint-level win.' },
     ],

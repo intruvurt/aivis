@@ -52,7 +52,7 @@ function assertSafeTenantId(id: string): string {
 /**
  * Middleware: Inject Tenant Context
  * Sets the PostgreSQL session variable for Row-Level Security (RLS) using
- * the parameterised set_config() function , fully injection-safe.
+ * the parameterised set_config() function, fully injection-safe.
  */
 async function injectTenantContext(req: Request, res: Response, next: NextFunction) {
     const tenantId =
@@ -240,7 +240,7 @@ router.get('/runs/:runId/competitors', injectTenantContext, async (req: Request,
 /**
  * GET /api/tracking/runs/:runId/ner
  * Returns Named Entity Recognition (NER) summary for a completed tracking run.
- * Entities are extracted from raw AI responses , no external API needed.
+ * Entities are extracted from raw AI responses, no external API needed.
  * Auth: caller must own the run via tenant membership.
  */
 router.get('/runs/:runId/ner', injectTenantContext, async (req: Request, res: Response) => {

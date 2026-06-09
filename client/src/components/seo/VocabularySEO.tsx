@@ -1,5 +1,5 @@
 /**
- * VocabularySEO , Injects vocabulary/guide page micro-graph
+ * VocabularySEO, Injects vocabulary/guide page micro-graph
  *
  * Usage:
  * <VocabularySEO>

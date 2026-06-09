@@ -12,10 +12,10 @@
  *      (new pages → new entities → new gaps → new pages)
  *
  * ARCHITECTURE RULES:
- *   - Only runs AFTER ledger commit (stages 7+) , never before
+ *   - Only runs AFTER ledger commit (stages 7+), never before
  *   - Never mutates analysis_cache or citation_ledger
  *   - All outputs are traceable to scan_id
- *   - Errors are isolated per stage , one failure does not abort the loop
+ *   - Errors are isolated per stage, one failure does not abort the loop
  *   - Re-entrancy guard: same scan_id cannot run feedback twice concurrently
  *
  * This implements the continuous loop described in the pipeline design:
@@ -53,7 +53,7 @@ export interface FeedbackLoopInput {
     entity: string;
     /** URL that was analyzed */
     evidence_url: string;
-    /** Gap detection output , required for content expansion */
+    /** Gap detection output, required for content expansion */
     gaps?: GapDetectionResult | null;
     /** Competitor names detected during citation testing */
     competitors?: string[];
@@ -92,7 +92,7 @@ export interface FeedbackLoopResult {
  * a node in the growing semantic intelligence graph.
  *
  * Fire-and-forget safe: callers may await or void this call.
- * Internal errors are captured in result.errors , never thrown.
+ * Internal errors are captured in result.errors, never thrown.
  */
 export async function runGraphFeedbackLoop(
     input: FeedbackLoopInput,

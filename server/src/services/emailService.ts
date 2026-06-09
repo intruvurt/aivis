@@ -12,7 +12,7 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL 
 // ─── Brand constants for email templates ──────────────────────────────────────
 const BRAND = {
   name: 'AiVIS Cite Ledger | Get Cited In AI Answers',
-  tagline: 'CITE LEDGER , BRAG Evidence-Linked Scores',
+  tagline: 'CITE LEDGER, BRAG Evidence-Linked Scores',
   logoUrl: 'https://aivis.biz/aivis-logo.png',
   siteUrl: 'https://aivis.biz',
   supportEmail: 'support@aivis.biz',
@@ -837,10 +837,10 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
               <p style="margin:0 0 28px;color:#94a3b8;font-size:14px;font-weight:500;">Your account is verified and ready to go.</p>
 
               <p style="margin:0 0 20px;color:#cbd5e1;font-size:15px;line-height:1.7;">
-                AiVIS Cite Ledger is the <strong style="color:#22d3ee;">CITE LEDGER</strong> , the verification platform
+                AiVIS Cite Ledger is the <strong style="color:#22d3ee;">CITE LEDGER</strong>, the verification platform
                 that proves whether AI search engines like ChatGPT, Perplexity, Google AI Overviews, and Claude
                 can understand, cite, and recommend your website. Every finding is evidence-linked
-                through BRAG (Based-Retrieval-Auditable-Grading) , no hallucination, no assumptions.
+                through BRAG (Based-Retrieval-Auditable-Grading), no hallucination, no assumptions.
               </p>
 
               <!-- Divider -->
@@ -1021,7 +1021,7 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
           </tr>`;
 
   return emailWrap(
-    `Welcome to ${BRAND.name} | CITE LEDGER , BRAG Evidence-Linked Scores`,
+    `Welcome to ${BRAND.name} | CITE LEDGER, BRAG Evidence-Linked Scores`,
     emailHeader() + body + emailFooter(email),
     `You received this because you verified your email at aivis.biz`
   );

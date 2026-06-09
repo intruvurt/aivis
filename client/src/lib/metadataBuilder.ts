@@ -169,7 +169,7 @@ export function validateCanonical(canonical: string): boolean {
  */
 export function buildHomepageMetadata(): FullPageMetadata {
     const base: MetadataBase = {
-        title: 'AiVIS Cite Ledger , Find Out AI Actually Cites Your Site',
+        title: 'AiVIS Cite Ledger, Find Out AI Actually Cites Your Site',
         description: 'Audit whether ChatGPT, Perplexity, Google AI Overviews, and Claude extract, trust, and cite your website. Evidence-linked fixes across content depth, schema, metadata and AI readability.',
         image: `${BASE_URL}/og-image.png`,
         canonical: BASE_URL + '/',

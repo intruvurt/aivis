@@ -4,20 +4,20 @@
  * The full 8-step existence mapping pipeline.
  *
  * This answers the only question that matters:
- *   "Does this brand exist inside AI-generated answer space , and where it
+ *   "Does this brand exist inside AI-generated answer space, and where it
  *    doesn't, why not, and what is fixable?"
  *
  * Steps:
- *   1. Identity extraction   , who this entity is (from scrape + structured data)
- *   2. Query generation      , typed, labeled, rationale-linked queries
- *   3. Parallel answer test  , run each query across web + AI; collect existence signals
- *   4. Citation capture      , every result → citation_ledger via forensicPipeline
- *   5. Authority mapping     , correlation of sources, authority, coverage
- *   6. Gap detection         , where brand should appear but doesn't
- *   7. Visibility scoring    , evidence-grounded, no synthetic metrics
- *   8. Action layer          , specific, traceable repair instructions
+ *   1. Identity extraction  , who this entity is (from scrape + structured data)
+ *   2. Query generation     , typed, labeled, rationale-linked queries
+ *   3. Parallel answer test , run each query across web + AI; collect existence signals
+ *   4. Citation capture     , every result → citation_ledger via forensicPipeline
+ *   5. Authority mapping    , correlation of sources, authority, coverage
+ *   6. Gap detection        , where brand should appear but doesn't
+ *   7. Visibility scoring   , evidence-grounded, no synthetic metrics
+ *   8. Action layer         , specific, traceable repair instructions
  *
- * Key constraint: "you don't search FOR the brand , you test whether the brand
+ * Key constraint: "you don't search FOR the brand, you test whether the brand
  * appears when it should." Every score traces to evidence. No black boxes.
  */
 
@@ -57,11 +57,11 @@ export interface PrimaryEntity {
 }
 
 // ── Canonical gap taxonomy (ai-citation-gap-detector skill) ──────────────────
-// entity_gap       , AI doesn't know the brand is a distinct real-world entity
-// extraction_gap   , AI can reach the page but can't extract usable content
-// trust_gap        , AI deprioritizes page due to missing trust signals
-// competition_gap  , Competitor has stronger signals on the same topic
-// disambiguation_gap , AI confuses the brand with another entity
+// entity_gap      , AI doesn't know the brand is a distinct real-world entity
+// extraction_gap  , AI can reach the page but can't extract usable content
+// trust_gap       , AI deprioritizes page due to missing trust signals
+// competition_gap , Competitor has stronger signals on the same topic
+// disambiguation_gap, AI confuses the brand with another entity
 // Legacy types preserved as aliases for backward compatibility.
 export type ExistenceGapType =
     | 'entity_gap'
@@ -109,20 +109,20 @@ export interface ExistenceReport {
     scanId: string;
     primaryEntity: PrimaryEntity;
 
-    // Step 2 , query set used
+    // Step 2, query set used
     queriesGenerated: TypedQuery[];
 
-    // Step 3 , raw probe results (one per query)
+    // Step 3, raw probe results (one per query)
     probeResults: ProbeResult[];
 
-    // Step 7 , visibility scoring
+    // Step 7, visibility scoring
     dimensions: VisibilityDimension[];
     overallScore: number;       // 0–100, evidence-grounded
 
-    // Step 6 , gaps
+    // Step 6, gaps
     gaps: ExistenceGap[];
 
-    // Step 8 , action layer
+    // Step 8, action layer
     actions: ActionItem[];
 
     // Meta
@@ -588,7 +588,7 @@ function augmentGaps(
     if (noMentionProbes.length > probeResults.length * 0.6) {
         gaps.push({
             type: 'entity_clarity',
-            description: `Brand absent from ${noMentionProbes.length}/${probeResults.length} tested queries , AI systems may not have a clear entity definition for this brand`,
+            description: `Brand absent from ${noMentionProbes.length}/${probeResults.length} tested queries, AI systems may not have a clear entity definition for this brand`,
             severity: 0.85,
             actionSuggestion: 'Add Organization schema with name, url, description, and sameAs links. Ensure the brand name appears in H1, meta title, and at least one JSON-LD block on every indexable page.',
         });
@@ -632,7 +632,7 @@ function gapTypeToAction(
             return `A competitor has stronger citation signals on this topic. ${competitors ? `Currently cited: ${competitors}.` : ''} Close the gap with FAQPage schema, higher content depth, and external authority citations.`;
         case 'disambiguation_gap':
             return `AI engines are confusing this brand with another entity. Add alternateName and sameAs to Organization schema, create a Wikidata entry, and ensure the brand name + category appears consistently across all indexed pages.`;
-        // ── Legacy aliases (deprecated , normalizeGapType maps these away) ─────
+        // ── Legacy aliases (deprecated, normalizeGapType maps these away) ─────
         case 'query_absence': return 'Create content targeting absent query intents. Ensure AI crawlers can access and parse it.';
         case 'citation_gap': return 'Brand is mentioned but not cited. Add authoritative structured data and verifiable citations.';
         case 'authority_gap': return `Build presence on high-authority domains. ${competitors ? `Target: ${competitors}.` : ''}`;
@@ -648,7 +648,7 @@ function computeDimensions(
 ): VisibilityDimension[] {
     const total = probeResults.length || 1;
 
-    // Entity Clarity , schema + sameAs + consistency signals
+    // Entity Clarity, schema + sameAs + consistency signals
     const entityClarityScore = Math.round(
         (entity.authoritySignals.hasOrgSchema ? 30 : 0) +
         (entity.authoritySignals.hasSameAs ? 20 : 0) +
@@ -657,11 +657,11 @@ function computeDimensions(
         (entity.authoritySignals.robotsAllowsAICrawlers ? 25 : 0),
     );
 
-    // Citation Coverage , fraction of queries where brand was mentioned
+    // Citation Coverage, fraction of queries where brand was mentioned
     const mentionRate = probeResults.filter(p => p.mentioned).length / total;
     const citationCoverageScore = Math.round(mentionRate * 100);
 
-    // Authority Alignment , avg confidence on cited results
+    // Authority Alignment, avg confidence on cited results
     const citedResults = probeResults.filter(p => p.cited);
     const authorityAlignmentScore = citedResults.length > 0
         ? Math.round(
@@ -669,11 +669,11 @@ function computeDimensions(
         )
         : 0;
 
-    // Answer Presence , fraction cited (stronger signal than mentioned)
+    // Answer Presence, fraction cited (stronger signal than mentioned)
     const citationRate = citedResults.length / total;
     const answerPresenceScore = Math.round(citationRate * 100);
 
-    // Crawl Integrity , robots access + llms.txt + aiCrawlerAccess
+    // Crawl Integrity, robots access + llms.txt + aiCrawlerAccess
     const crawlScore = Math.round(
         (entity.authoritySignals.robotsAllowsAICrawlers ? 60 : 20) +
         (entity.authoritySignals.hasLLMsTxt ? 30 : 0) +
@@ -789,13 +789,13 @@ function generateActionLayer(
             priority: 'medium',
             category: 'entity',
             instruction: 'Add an /llms.txt file at the root of the domain with a summary of the brand, its products, and key claims for AI model ingestion',
-            evidence: 'No llms.txt found , AI systems have no explicit brand context document',
+            evidence: 'No llms.txt found, AI systems have no explicit brand context document',
             targetQueries: [],
             targetSources: [],
         });
     }
 
-    // Queries where brand is absent but competitors appear , specific actions
+    // Queries where brand is absent but competitors appear, specific actions
     const absentWithCompetitors = probeResults
         .filter(p => !p.mentioned && p.competitorsDomains.length > 0)
         .sort((a, b) => b.competitorsDomains.length - a.competitorsDomains.length)
@@ -805,7 +805,7 @@ function generateActionLayer(
         actions.push({
             priority: 'high',
             category: 'content',
-            instruction: `Create content that directly answers: "${p.query}". This query currently surfaces ${p.competitorsDomains.slice(0, 3).join(', ')} , not your brand.`,
+            instruction: `Create content that directly answers: "${p.query}". This query currently surfaces ${p.competitorsDomains.slice(0, 3).join(', ')}, not your brand.`,
             evidence: `Brand absent in ${probeResults.filter(r => !r.mentioned).length} direct answer tests. Competitors dominate this query.`,
             targetQueries: [p.query],
             targetSources: p.competitorsDomains.slice(0, 3),

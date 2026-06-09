@@ -1,8 +1,8 @@
-# AiVIS Cite Ledger Stripe Safety Audit , May 2026
+# AiVIS Cite Ledger Stripe Safety Audit, May 2026
 
 ## Revenue Leakage & Entitlement Integrity Analysis
 
-**Status**: 🟡 MEDIUM-HIGH RISK , Idempotency pattern is solid but entitlement sync has timing/race condition gaps
+**Status**: 🟡 MEDIUM-HIGH RISK, Idempotency pattern is solid but entitlement sync has timing/race condition gaps
 
 ---
 
@@ -60,9 +60,9 @@ async function claimStripeEventForProcessing(event: any): Promise<boolean> {
 - ✅ `UNIQUE(stripe_events.id)` enforced at DB level
 - ✅ `ON CONFLICT (id) DO NOTHING` prevents re-insertion
 - ✅ Duplicate webhook detection returns immediate 200 (line 724-726)
-- ✅ Retry-safe , same event ID always produces same response
+- ✅ Retry-safe, same event ID always produces same response
 
-**Verdict**: 🟢 PRODUCTION-READY , This is idempotent replay protection.
+**Verdict**: 🟢 PRODUCTION-READY, This is idempotent replay protection.
 
 ---
 
@@ -109,7 +109,7 @@ try {
 }
 ```
 
-**Verdict**: 🟢 PRODUCTION-READY , Stripe SDK constructs event atomically; tampering impossible.
+**Verdict**: 🟢 PRODUCTION-READY, Stripe SDK constructs event atomically; tampering impossible.
 
 ---
 
@@ -135,9 +135,9 @@ try {
 - 🟡 If error happens during tier upgrade (lines 1368-1375), user tier IS changed but bonus grant may have failed
 - 🟡 Stripe won't retry (got 200), so failed tier upgrade isn't fixed automatically
 
-**Risk**: Medium , User gets tier but not all side effects (bonus, email, notification)
+**Risk**: Medium, User gets tier but not all side effects (bonus, email, notification)
 
-**Mitigation**: ✅ Already in place , non-critical side effects (email/notification) are `.catch()` protected, so even if they fail, tier upgrade persists.
+**Mitigation**: ✅ Already in place, non-critical side effects (email/notification) are `.catch()` protected, so even if they fail, tier upgrade persists.
 
 ---
 
@@ -275,7 +275,7 @@ if (!TIER_LIMITS[canonicalTier as CanonicalTier]?.hasApiAccess) {
 7. API key disable happens 200ms later (too late)
 ```
 
-**Verdict**: 🔴 CRITICAL , Quota enforcement is bypassable for ~500ms window
+**Verdict**: 🔴 CRITICAL, Quota enforcement is bypassable for ~500ms window
 
 ---
 
@@ -328,7 +328,7 @@ sessionStorage / localStorage (if browser caches tier)
 3. DB is updated to downgrade user to observer
 4. **BUT** Client still has cached 'signal' tier
 5. Client makes API call with old tier
-6. Server checks DB , sees observer tier
+6. Server checks DB, sees observer tier
 7. API call is rejected (correct)
 
 **Verdict**: ✅ Server is authoritative, so drift doesn't cause revenue leakage. But user experience suffers (sudden downgrade).
@@ -346,7 +346,7 @@ sessionStorage / localStorage (if browser caches tier)
 - NotificationWorker (might send email twice)
 - PRWorker (might submit PR twice)
 
-**Risk**: 🟡 MEDIUM , If job queue deduplication is missing, background workers could run multiple times per event.
+**Risk**: 🟡 MEDIUM, If job queue deduplication is missing, background workers could run multiple times per event.
 
 **Mitigation Needed**:
 
@@ -593,7 +593,7 @@ await getPool().query(
 | Tier race abuse   | $500/customer     | 0.05%       | $50-500          |
 | Worker loops      | $100/event        | 0.5%        | $500-5k          |
 | Email spam        | $0 (brand damage) | 5%          | Reputational     |
-| **Total**         | ,                 | ,           | **$750-7.5k/yr** |
+| **Total**         |,                 |,           | **$750-7.5k/yr** |
 
 ### Cost of Hardening
 

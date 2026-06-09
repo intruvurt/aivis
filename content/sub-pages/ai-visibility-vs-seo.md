@@ -13,7 +13,7 @@ prepublish_qa: BLOCKED
 
 <!-- QA_GATE: direct_answer_present=true -->
 
-## [DIRECT_ANSWER] My SEO is strong and I rank on page one , so why isn't AI citing me?
+## [DIRECT_ANSWER] My SEO is strong and I rank on page one, so why isn't AI citing me?
 
 SEO optimizes for click-through from a ranked list of results; AI visibility determines whether your entity is included in a synthesized answer that may cite no links at all. These are different problems measured by different signals. A page can rank #1 on Google and be completely absent from a ChatGPT or Perplexity answer because the criteria for inclusion differ: search engines weight relevance and authority for a query; AI citation systems weight entity clarity, cross-source consistency, and machine-legible structured signals. Good SEO is a partial input into AI visibility, not a guarantee of it.
 
@@ -25,12 +25,12 @@ SEO optimizes for click-through from a ranked list of results; AI visibility det
 
 ## [STEPS] How do I build AI visibility on top of an existing SEO foundation?
 
-1. **Audit what SEO has already given you** , high-authority backlinks, indexed content, and domain authority all contribute positively to AI visibility; identify and document these as existing assets
-2. **Identify the AI-specific gaps SEO doesn't fill** , schema entity markup, knowledge-anchor presence, and structured answer blocks are not required for SEO rank but are required for AI citation
-3. **Add entity-identity schema your SEO stack likely omits** , `Organization`, `SameAs`, `knowsAbout`, and FAQPage schema are not commonly part of standard SEO implementations
-4. **Create at least one definitive answer page per primary claim** , AI systems prefer single-source, extractable answers; SEO typically produces comprehensive multi-topic content that is harder to extract from
-5. **Map your top-ranking pages against AI citation test queries** , rank on Google for a query does not mean you appear in an AI answer for the same query; run the test and measure the gap
-6. **Treat AI visibility as a separate KPI with a separate measurement tool** , do not infer AI citation state from search rankings
+1. **Audit what SEO has already given you**, high-authority backlinks, indexed content, and domain authority all contribute positively to AI visibility; identify and document these as existing assets
+2. **Identify the AI-specific gaps SEO doesn't fill**, schema entity markup, knowledge-anchor presence, and structured answer blocks are not required for SEO rank but are required for AI citation
+3. **Add entity-identity schema your SEO stack likely omits**, `Organization`, `SameAs`, `knowsAbout`, and FAQPage schema are not commonly part of standard SEO implementations
+4. **Create at least one definitive answer page per primary claim**, AI systems prefer single-source, extractable answers; SEO typically produces comprehensive multi-topic content that is harder to extract from
+5. **Map your top-ranking pages against AI citation test queries**, rank on Google for a query does not mean you appear in an AI answer for the same query; run the test and measure the gap
+6. **Treat AI visibility as a separate KPI with a separate measurement tool**, do not infer AI citation state from search rankings
 
 **Expected outcome:** A clear map of which existing SEO assets transfer to AI visibility and which new assets must be built specifically for machine-legibility.
 
@@ -42,12 +42,12 @@ SEO optimizes for click-through from a ranked list of results; AI visibility det
 
 | SEO Signal                    | Does It Help AI Visibility?    | How Much    | What's Still Missing                                             |
 | ----------------------------- | ------------------------------ | ----------- | ---------------------------------------------------------------- |
-| High domain authority         | Yes , partially                | Medium      | Schema entity signals, answer block structure                    |
+| High domain authority         | Yes, partially                | Medium      | Schema entity signals, answer block structure                    |
 | #1 ranking for target keyword | Minimal                        | Low         | AI systems don't read SERP position; they read entity signals    |
-| High-quality backlinks        | Yes , indirectly               | Medium      | Backlinks help authority score but not entity resolution         |
-| Well-structured content       | Yes , if structured as answers | Medium-High | Must be single-question, extractable format to score highly      |
-| FAQPage schema                | Yes , directly                 | High        | Already an AI-ready signal; deploy on all Q&A pages              |
-| E-E-A-T signals               | Yes , partially                | Medium      | Entity authority overlaps; authorship and citation signals align |
+| High-quality backlinks        | Yes, indirectly               | Medium      | Backlinks help authority score but not entity resolution         |
+| Well-structured content       | Yes, if structured as answers | Medium-High | Must be single-question, extractable format to score highly      |
+| FAQPage schema                | Yes, directly                 | High        | Already an AI-ready signal; deploy on all Q&A pages              |
+| E-E-A-T signals               | Yes, partially                | Medium      | Entity authority overlaps; authorship and citation signals align |
 | Keyword density optimization  | No                             | None        | AI systems don't parse for keyword density                       |
 
 ---
@@ -58,8 +58,8 @@ SEO optimizes for click-through from a ranked list of results; AI visibility det
 
 **Internal data:**
 
-- In AiVIS Cite Ledger tests, 41% of pages ranking in position 1–3 on Google for their primary query were not cited in the corresponding AI answer , AiVIS Cite Ledger citation test dataset, Q1 2026, n=185 query/URL pairs
-- Domains with FAQPage schema were cited 2.1× more frequently in AI answer blocks versus equivalent domains without it , AiVIS Cite Ledger citation ledger, Q1 2026, n=310 citation tests
+- In AiVIS Cite Ledger tests, 41% of pages ranking in position 1–3 on Google for their primary query were not cited in the corresponding AI answer, AiVIS Cite Ledger citation test dataset, Q1 2026, n=185 query/URL pairs
+- Domains with FAQPage schema were cited 2.1× more frequently in AI answer blocks versus equivalent domains without it, AiVIS Cite Ledger citation ledger, Q1 2026, n=310 citation tests
 
 **External citations:**
 
@@ -86,7 +86,7 @@ SEO optimizes for click-through from a ranked list of results; AI visibility det
 **Edge cases:**
 
 - Domains with extremely high brand authority (Wikipedia-level) may appear in AI answers without schema markup; the guidance here applies to sub-enterprise domains
-- AI citation behavior differs by model: GPT-4o cites URLs; Claude typically does not; Perplexity cites sources inline , test results are model-specific
+- AI citation behavior differs by model: GPT-4o cites URLs; Claude typically does not; Perplexity cites sources inline, test results are model-specific
 - A page optimized exclusively for featured snippets may score well in AI extraction even without schema markup if the content is short, structured, and single-intent
 
 **Failure conditions:**

@@ -223,11 +223,11 @@ If you see any of these, deploy is working correctly.
 
 ## 📌 Critical rules going forward
 
-1. **Never remove `app.options("*", cors())`** , it's the only preflight handler
-2. **Never increase response timeout past 55s** , Railway cuts at 60s
-3. **Always set `FRONTEND_URL`** in production , CORS check requires it
-4. **Health endpoint must stay exempt from rate limiting** , external monitoring depends on it
-5. **Port must stay dynamic** , Railway assigns ports at runtime
+1. **Never remove `app.options("*", cors())`**, it's the only preflight handler
+2. **Never increase response timeout past 55s**, Railway cuts at 60s
+3. **Always set `FRONTEND_URL`** in production, CORS check requires it
+4. **Health endpoint must stay exempt from rate limiting**, external monitoring depends on it
+5. **Port must stay dynamic**, Railway assigns ports at runtime
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * ForUseCasePage , Audience-specific landing page template.
+ * ForUseCasePage, Audience-specific landing page template.
  *
  * Routes: /for-agencies, /for-seo-professionals, /for-content-teams, etc.
  * Schema: WebPage + BreadcrumbList
@@ -53,7 +53,7 @@ export default function ForUseCasePage({ slug }: Props) {
     <PublicPageFrame
       icon={Target}
       title={`AiVIS Cite Ledger for ${uc.audience}`}
-      subtitle="AI citation readiness , built for your workflow"
+      subtitle="AI citation readiness, built for your workflow"
       backTo="/pricing"
     >
       {/* Direct answer */}
@@ -118,7 +118,7 @@ export default function ForUseCasePage({ slug }: Props) {
       {/* CTA */}
       <section className="mt-10 p-6 rounded-xl border border-white/10 bg-white/[0.02] flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <div className="flex-1">
-          <p className="text-white font-medium">Start your first AI visibility audit , free</p>
+          <p className="text-white font-medium">Start your first AI visibility audit, free</p>
           <p className="text-slate-400 text-sm mt-1">
             Recommended for {uc.audience}: {uc.recommendedTier} plan.
           </p>

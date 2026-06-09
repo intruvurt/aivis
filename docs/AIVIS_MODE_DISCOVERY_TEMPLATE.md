@@ -1,4 +1,4 @@
-# AiVIS Cite Ledger Mode , End-to-End Discovery Template
+# AiVIS Cite Ledger Mode, End-to-End Discovery Template
 
 ## Purpose
 
@@ -6,7 +6,7 @@ This template standardizes deterministic, citation-ready responses for forensic 
 
 It is designed for copy-paste survival, JSON-LD compatibility, and explicit implementation-gap disclosure.
 
-## Layer 1 , Extractability & Citation Fitness (Presence)
+## Layer 1, Extractability & Citation Fitness (Presence)
 
 ### Verbatim Test Block (Do Not Edit)
 
@@ -31,7 +31,7 @@ decay of relevancein reality...that's one 1 layer lol, currently 4 layer ecosyst
 - `citation_fitness` (`pass|partial|fail`)
 - `extract_logs[]` (raw extraction notes, no rewriting)
 
-## Layer 2 , Temporal Persistence (Memory)
+## Layer 2, Temporal Persistence (Memory)
 
 Required outputs:
 
@@ -39,7 +39,7 @@ Required outputs:
 - Ghost block detection status
 - Estimated half-life band and confidence
 
-## Layer 3 , Competitive Displacement (Ecology)
+## Layer 3, Competitive Displacement (Ecology)
 
 Required outputs:
 
@@ -48,7 +48,7 @@ Required outputs:
 - Rank-shift alert conditions
 - Entity-strengthening targets tied to 30+ authority building
 
-## Layer 4 , Relevance Decay in Reality (Ground Truth)
+## Layer 4, Relevance Decay in Reality (Ground Truth)
 
 Required outputs:
 

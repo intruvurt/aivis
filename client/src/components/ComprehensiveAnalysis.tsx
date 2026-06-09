@@ -271,7 +271,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
           {totalLift > 0 && <div className="mt-3 text-sm text-emerald-300">+{totalLift} pts available from prioritized fixes</div>}
         </section>
 
-        {/* 2b. EVIDENCE PREVIEW , top evidence backing the score */}
+        {/* 2b. EVIDENCE PREVIEW, top evidence backing the score */}
         {evidencePreview.length > 0 && (
           <section className="reveal rounded-[22px] border border-slate-700 bg-slate-900 p-5">
             <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
@@ -426,7 +426,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
                   </span>
                   <span className="text-sm font-medium text-white/80">
                     {result.brag_validation.finding_count === 0
-                      ? "No issues detected , site is optimally configured"
+                      ? "No issues detected, site is optimally configured"
                       : `${result.brag_validation.finding_count} validated finding${result.brag_validation.finding_count === 1 ? '' : 's'}`}
                   </span>
                   {result.brag_validation.rejected_count > 0 && (
@@ -663,7 +663,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
         <div className="rounded-[22px] border border-slate-700 bg-slate-900 p-4">
           <div className="mb-3 text-sm font-semibold text-white">Verdict</div>
           <p className="text-sm text-white/65 mb-3">
-            CITE LEDGER score <strong className="text-white">{result.visibility_score}/100</strong> , {level.label}.{" "}
+            CITE LEDGER score <strong className="text-white">{result.visibility_score}/100</strong>, {level.label}.{" "}
             Citation readiness: <strong className="text-white">{getCitationVerdict(result.visibility_score).label}</strong>.
           </p>
           {issueRows.length > 0 && (
@@ -706,7 +706,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
               <span className="text-sm font-semibold text-white">Check your competitive position</span>
             </div>
             <p className="text-xs text-white/55 leading-relaxed mb-3">
-              AI is recommending someone. Find out who , and what they are doing differently.
+              AI is recommending someone. Find out who, and what they are doing differently.
             </p>
             <Link
               to="/app/competitors"

@@ -100,7 +100,7 @@ const FALLBACK_SAMPLES = [
 const SERVER_HEADERS_FAQ = [
   {
     question: "Why do server headers matter for AI visibility?",
-    answer: "Server headers control how AI crawlers interact with your content at the HTTP layer. The most impactful headers for AI visibility are: X-Robots-Tag (controls indexing and citation eligibility for any file type), Cache-Control (affects how quickly updated content is re-indexed after you make changes), Content-Type with charset (ensures proper text parsing , malformed charset declarations can cause AI parsers to misread content), and CORS headers (affect whether browser-based AI extensions can read your page content directly). Security headers like Strict-Transport-Security also influence trust scoring in citation models.",
+    answer: "Server headers control how AI crawlers interact with your content at the HTTP layer. The most impactful headers for AI visibility are: X-Robots-Tag (controls indexing and citation eligibility for any file type), Cache-Control (affects how quickly updated content is re-indexed after you make changes), Content-Type with charset (ensures proper text parsing, malformed charset declarations can cause AI parsers to misread content), and CORS headers (affect whether browser-based AI extensions can read your page content directly). Security headers like Strict-Transport-Security also influence trust scoring in citation models.",
   },
   {
     question: "What is HSTS and how does it affect AI citation?",
@@ -108,7 +108,7 @@ const SERVER_HEADERS_FAQ = [
   },
   {
     question: "What does X-Frame-Options have to do with AI?",
-    answer: "X-Frame-Options: DENY prevents your content from being embedded in iframes. While this is primarily a security control against clickjacking, it also signals to AI platforms that your origin is a production site with active security configuration. Pages with no security headers at all , no X-Frame-Options, no CSP, no HSTS , are statistically more common on low-quality or abandoned domains, so their presence or absence is part of the domain quality assessment that influences citation probability at the infrastructure level.",
+    answer: "X-Frame-Options: DENY prevents your content from being embedded in iframes. While this is primarily a security control against clickjacking, it also signals to AI platforms that your origin is a production site with active security configuration. Pages with no security headers at all, no X-Frame-Options, no CSP, no HSTS, are statistically more common on low-quality or abandoned domains, so their presence or absence is part of the domain quality assessment that influences citation probability at the infrastructure level.",
   },
   {
     question: "What is the Content-Security-Policy header and should I add it?",
@@ -330,7 +330,7 @@ export default function ServerHeadersPage() {
           steps={[
             "Enter any URL or domain in the form below",
             "Review the security score and header grade",
-            "Check each header category , security, caching, and meta",
+            "Check each header category, security, caching, and meta",
             "Fix flagged issues to improve both security and AI crawlability",
           ]}
           benefit="Properly configured headers signal trustworthiness to AI crawlers and ensure your content is cached and indexed correctly."
@@ -660,7 +660,7 @@ export default function ServerHeadersPage() {
               X-Content-Type-Options), caching behaviour (Cache-Control, ETag, Expires), and AI/bot access
               signals (X-Robots-Tag, Vary, CDN fingerprints). Response headers are evaluated before any page
               content is parsed, which means a single header misconfiguration can silently block every AI
-              crawler on the internet , even if your robots.txt and meta tags are perfectly configured.
+              crawler on the internet, even if your robots.txt and meta tags are perfectly configured.
             </p>
             <p className="text-sm text-white/75 leading-relaxed">
               Security headers also function as trust signals for AI systems. A page served without
@@ -673,22 +673,22 @@ export default function ServerHeadersPage() {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">Failing Example , High risk</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">Failing Example, High risk</p>
               <p className="text-sm text-white/70 leading-relaxed">
                 A page that returns{" "}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">X-Robots-Tag: noindex</code> in
                 its HTTP response headers. This header overrides any robots.txt Allow rule and any meta robots
-                tag. Every crawler , including GPTBot, ClaudeBot, and Google-Extended , will honour the
+                tag. Every crawler, including GPTBot, ClaudeBot, and Google-Extended, will honour the
                 noindex directive and exclude the page from AI answer pools entirely.
               </p>
               <ul className="text-xs text-rose-300/80 space-y-1 list-disc pl-4">
                 <li>X-Robots-Tag: noindex silently blocks AI at the HTTP layer</li>
-                <li>No HSTS header , site is vulnerable to protocol downgrade attacks</li>
-                <li>Cache-Control: no-store , AI crawlers cannot cache; re-index on every visit</li>
+                <li>No HSTS header, site is vulnerable to protocol downgrade attacks</li>
+                <li>Cache-Control: no-store, AI crawlers cannot cache; re-index on every visit</li>
               </ul>
             </div>
             <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">Passing Example , Low risk</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">Passing Example, Low risk</p>
               <p className="text-sm text-white/70 leading-relaxed">
                 A page returning{" "}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">Strict-Transport-Security: max-age=31536000</code>,{" "}
@@ -698,9 +698,9 @@ export default function ServerHeadersPage() {
                 Security headers signal a well-maintained, trustworthy origin.
               </p>
               <ul className="text-xs text-emerald-300/80 space-y-1 list-disc pl-4">
-                <li>HSTS present , enforces HTTPS, eliminates protocol downgrade risk</li>
-                <li>Cache-Control public , AI crawlers cache and re-index efficiently</li>
-                <li>No X-Robots-Tag , crawl access fully governed by robots.txt</li>
+                <li>HSTS present, enforces HTTPS, eliminates protocol downgrade risk</li>
+                <li>Cache-Control public, AI crawlers cache and re-index efficiently</li>
+                <li>No X-Robots-Tag, crawl access fully governed by robots.txt</li>
               </ul>
             </div>
           </div>

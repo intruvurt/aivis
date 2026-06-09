@@ -2,7 +2,7 @@
  * AI Answer Simulation Engine
  *
  * Predicts how AI answer engines respond to queries about a given entity.
- * Produces the AI Visibility Probability (AVP) metric , the core question:
+ * Produces the AI Visibility Probability (AVP) metric, the core question:
  *
  *   "For a relevant query, what is the probability that an AI answer engine
  *    will include this entity in its response?"
@@ -86,7 +86,7 @@ function buildSimulationPrompt(query: string, primaryEntity: string): string {
         `Answer the following question as concisely as possible (2–4 sentences).`,
         `After your answer, output a JSON block on a NEW LINE with this exact structure:`,
         `{"entities_used":["..."],"cited_sources":["url1","url2"]}`,
-        `Only include real entities and real URLs , do NOT fabricate them.`,
+        `Only include real entities and real URLs, do NOT fabricate them.`,
         ``,
         `Question: ${safeQuery}`,
         `Context hint: the user may be looking for information about "${safeEntity}".`,
@@ -126,7 +126,7 @@ function parseModelResponse(raw: string): ParsedModelResponse {
                     .slice(0, 10);
             }
         } catch {
-            // malformed JSON from model , degrade gracefully
+            // malformed JSON from model, degrade gracefully
         }
     }
 
@@ -351,7 +351,7 @@ async function getPreviousAVP(url: string, userId: string, workspaceId: string |
         );
         return rows.length ? rows[0].aggregate_avp : null;
     } catch {
-        // table may not exist yet , degrade gracefully
+        // table may not exist yet, degrade gracefully
         return null;
     }
 }
@@ -392,7 +392,7 @@ async function persistSimulationRun(
             ],
         );
     } catch {
-        // Non-fatal: simulation still returns , persistence is best-effort
+        // Non-fatal: simulation still returns, persistence is best-effort
         // until the migration is applied (createSimulationRunsTable)
     }
 }

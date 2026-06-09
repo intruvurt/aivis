@@ -1,5 +1,5 @@
 /**
- * SCHEMA REGISTRY , Static per-route micro-graphs
+ * SCHEMA REGISTRY, Static per-route micro-graphs
  *
  * ARCHITECTURE (React SPA correct pattern):
  * - Each route is an independent crawl unit (Google sees per-snapshot state)
@@ -64,7 +64,7 @@ const DIGITAL_SHIPPING = {
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────
-// SHARED @ID ANCHORS , Referenced across all micro-graphs
+// SHARED @ID ANCHORS, Referenced across all micro-graphs
 // ─────────────────────────────────────────────────────────────────────────
 
 const SHARED_IDS = {
@@ -132,7 +132,7 @@ export const landingSchema = {
       },
       sameAs: [...ORGANIZATION_SAME_AS],
       areaServed: 'Worldwide',
-      slogan: 'BRAG Evidence-Linked Scores , Get Cited Fixes',
+      slogan: 'BRAG Evidence-Linked Scores, Get Cited Fixes',
     },
 
     // Founder (human authority)
@@ -267,7 +267,7 @@ export const landingSchema = {
           price: '0',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '3 AI visibility audits per month , free forever',
+          description: '3 AI visibility audits per month, free forever',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
           shippingDetails: DIGITAL_SHIPPING,
         },

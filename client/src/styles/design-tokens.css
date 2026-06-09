@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    AiVIS Cite Ledger Design Token System
    Semantic CSS custom properties for all public-facing pages.
-   OS-native light/dark via prefers-color-scheme , zero JS toggling.
+   OS-native light/dark via prefers-color-scheme, zero JS toggling.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Spacing (8px base) ───────────────────────────────────────────────────── */
@@ -110,7 +110,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   Public page base styles , scoped to .public-shell
+   Public page base styles, scoped to .public-shell
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .public-shell {

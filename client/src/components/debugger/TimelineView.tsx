@@ -1,5 +1,5 @@
 /**
- * TimelineView.tsx , time-axis truth stream
+ * TimelineView.tsx, time-axis truth stream
  *
  * Left→right event flow, strictly ordered by seq.
  * Shows latency gaps between events.

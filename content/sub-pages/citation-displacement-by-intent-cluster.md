@@ -23,13 +23,13 @@ Measure displacement by grouping prompts into intent clusters, running the same 
 
 ## [STEPS] How do I run displacement measurement step by step without overcomplicating it?
 
-1. **Define intent clusters** , group queries into stable categories such as transactional, comparison, definition, implementation, and troubleshooting so each query is evaluated in context.
-2. **Build a fixed query set per cluster** , keep 20 to 50 prompts per cluster with controlled wording variance so changes in output reflect model behavior rather than query drift.
-3. **Run multi-engine scans** , execute the same set across ChatGPT, Perplexity, Gemini, and other priority systems to prevent single-engine bias in results.
-4. **Tag citation outcomes** , classify each response as cited-you, cited-competitor, cited-both, uncited, or ambiguous to produce comparable event records.
-5. **Calculate cluster displacement rate** , compute $\frac{\text{competitor-cited and you-uncited events}}{\text{total valid events}}$ for each cluster and each engine.
-6. **Prioritize by commercial risk** , multiply displacement rate by intent value so high-intent transactional clusters are remediated before low-intent informational clusters.
-7. **Re-run after fixes** , execute the same baseline set after schema, entity, or content changes and compare displacement deltas, not just absolute scores.
+1. **Define intent clusters**, group queries into stable categories such as transactional, comparison, definition, implementation, and troubleshooting so each query is evaluated in context.
+2. **Build a fixed query set per cluster**, keep 20 to 50 prompts per cluster with controlled wording variance so changes in output reflect model behavior rather than query drift.
+3. **Run multi-engine scans**, execute the same set across ChatGPT, Perplexity, Gemini, and other priority systems to prevent single-engine bias in results.
+4. **Tag citation outcomes**, classify each response as cited-you, cited-competitor, cited-both, uncited, or ambiguous to produce comparable event records.
+5. **Calculate cluster displacement rate**, compute $\frac{\text{competitor-cited and you-uncited events}}{\text{total valid events}}$ for each cluster and each engine.
+6. **Prioritize by commercial risk**, multiply displacement rate by intent value so high-intent transactional clusters are remediated before low-intent informational clusters.
+7. **Re-run after fixes**, execute the same baseline set after schema, entity, or content changes and compare displacement deltas, not just absolute scores.
 
 **Expected outcome after completing steps:** A ranked displacement map showing which intent clusters are losing citation share, in which engines, and which remediation queue should be executed first.
 
@@ -55,13 +55,13 @@ Measure displacement by grouping prompts into intent clusters, running the same 
 
 **Internal data:**
 
-- In AiVIS Cite Ledger test runs, prompt-level citation outcomes frequently vary while cluster-level displacement direction remains stable, making cluster aggregation more reliable for prioritization , AiVIS Cite Ledger internal telemetry dataset, April 2026, n=1,800 query events.
-- Teams using cluster baselines resolved high-risk displacement faster than teams using ad hoc prompts because remediation was scoped to repeatable intent patterns , AiVIS Cite Ledger remediation cohort review, Q1 2026, n=42 domains.
+- In AiVIS Cite Ledger test runs, prompt-level citation outcomes frequently vary while cluster-level displacement direction remains stable, making cluster aggregation more reliable for prioritization, AiVIS Cite Ledger internal telemetry dataset, April 2026, n=1,800 query events.
+- Teams using cluster baselines resolved high-risk displacement faster than teams using ad hoc prompts because remediation was scoped to repeatable intent patterns, AiVIS Cite Ledger remediation cohort review, Q1 2026, n=42 domains.
 
 **External citations:**
 
-1. LLM behavior can vary materially across time and prompt conditions, supporting repeatable cluster-level test design over one-off prompts , arXiv · Chen, Lingjiao; Zaharia, Matei; Zou, James · July 18, 2023 (revised October 31, 2023) · https://arxiv.org/abs/2307.09009
-2. Standardized scenario coverage and shared benchmark conditions improve evaluation reliability across language models , arXiv / TMLR (HELM) · Liang, Percy; Bommasani, Rishi; et al. · November 16, 2022 (revised October 1, 2023) · https://arxiv.org/abs/2211.09110
+1. LLM behavior can vary materially across time and prompt conditions, supporting repeatable cluster-level test design over one-off prompts, arXiv · Chen, Lingjiao; Zaharia, Matei; Zou, James · July 18, 2023 (revised October 31, 2023) · https://arxiv.org/abs/2307.09009
+2. Standardized scenario coverage and shared benchmark conditions improve evaluation reliability across language models, arXiv / TMLR (HELM) · Liang, Percy; Bommasani, Rishi; et al. · November 16, 2022 (revised October 1, 2023) · https://arxiv.org/abs/2211.09110
 
 **Methodology note:** Displacement is measured from structured query executions where only prompt text varies within an intent class and scoring uses consistent outcome labels across engines.
 

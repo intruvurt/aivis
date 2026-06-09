@@ -2561,7 +2561,7 @@ export default function ReportsPage() {
         }
       }
     } catch {
-      // share link generation failed , copy without it
+      // share link generation failed, copy without it
     }
 
     const lines = [
@@ -2622,12 +2622,12 @@ export default function ReportsPage() {
           <FeatureInstruction
             headline="How to use Audit Reports"
             steps={[
-              'Run audits from the Analyze page , completed AI interpretability reports appear here automatically',
+              'Run audits from the Analyze page, completed AI interpretability reports appear here automatically',
               'Use Re-analyze to refresh the same URL in place with a live citation-readiness overlay',
               'Export PDF or JSON to share results with clients or leadership',
               "Share a public link for stakeholders who don't have an account",
             ]}
-            benefit="Your reports hub , manage, compare, export, and share every audit in one place."
+            benefit="Your reports hub, manage, compare, export, and share every audit in one place."
             defaultCollapsed
           />
         </div>
@@ -3891,7 +3891,7 @@ export default function ReportsPage() {
                                 >
                                   ✗ {report.seoSummary.fail}
                                 </span>
-                                <InfoTip text="Evidence Criteria Passed · Improvement Opportunities · Blocking Issues , signals that affect AI citation readiness." />
+                                <InfoTip text="Evidence Criteria Passed · Improvement Opportunities · Blocking Issues, signals that affect AI citation readiness." />
                               </span>
                             )}
                           </div>

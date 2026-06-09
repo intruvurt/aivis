@@ -252,13 +252,13 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Distortion Resistance',
     definition:
-      "A measure of how well a page's structure prevents AI answer engines from misrepresenting its content. High distortion resistance means explicit definitions, unambiguous entity names, consistent factual claims, and structured data that constrains AI interpretation. Distortion resistance is improved through schema completeness, answer block formatting, and entity clarity , not through content volume alone.",
+      "A measure of how well a page's structure prevents AI answer engines from misrepresenting its content. High distortion resistance means explicit definitions, unambiguous entity names, consistent factual claims, and structured data that constrains AI interpretation. Distortion resistance is improved through schema completeness, answer block formatting, and entity clarity, not through content volume alone.",
     related: ['Distortion Map', 'Entity Clarity', 'Content Extractability'],
   },
   {
     term: 'Entity Confusion',
     definition:
-      'A distortion type where an AI answer engine conflates two or more distinct entities , merging a brand with a competitor, confusing an author with a similarly-named person, or attributing product features to the wrong company. Entity confusion is one of the most damaging forms of answer distortion because it erodes brand identity in AI-mediated discovery. AiVIS Cite Ledger detects entity confusion through multi-model comparison and structured schema analysis.',
+      'A distortion type where an AI answer engine conflates two or more distinct entities, merging a brand with a competitor, confusing an author with a similarly-named person, or attributing product features to the wrong company. Entity confusion is one of the most damaging forms of answer distortion because it erodes brand identity in AI-mediated discovery. AiVIS Cite Ledger detects entity confusion through multi-model comparison and structured schema analysis.',
     related: ['Entity Clarity', 'Entity Resolution (AI Context)', 'Distortion Map'],
   },
   {
@@ -282,7 +282,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Extraction Yield',
     definition:
-      "The percentage of a page's meaningful content that an AI retrieval system can usably extract during answer assembly. Low extraction yield means the AI system cannot parse most of the page's value , often due to JavaScript-rendered content, images without alt text, or unstructured prose without headings. AiVIS Cite Ledger measures extraction yield as part of the content extractability dimension and recommends structural changes to increase it.",
+      "The percentage of a page's meaningful content that an AI retrieval system can usably extract during answer assembly. Low extraction yield means the AI system cannot parse most of the page's value, often due to JavaScript-rendered content, images without alt text, or unstructured prose without headings. AiVIS Cite Ledger measures extraction yield as part of the content extractability dimension and recommends structural changes to increase it.",
     related: ['Content Extractability', 'Machine Readability', 'Answer Block Density'],
   },
   {
@@ -294,7 +294,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Ghost Audit',
     definition:
-      "A stealth analysis that reveals how AI answer engines currently render a brand without the brand's direct involvement. Ghost audits query multiple AI models with brand-related prompts and capture how the brand is described, attributed, or omitted. This surfaces distortions that the brand may not be aware of , misattribution, entity confusion, or complete invisibility. AiVIS Cite Ledger provides ghost auditing as a reverse-engineering tool for Alignment+ tiers.",
+      "A stealth analysis that reveals how AI answer engines currently render a brand without the brand's direct involvement. Ghost audits query multiple AI models with brand-related prompts and capture how the brand is described, attributed, or omitted. This surfaces distortions that the brand may not be aware of, misattribution, entity confusion, or complete invisibility. AiVIS Cite Ledger provides ghost auditing as a reverse-engineering tool for Alignment+ tiers.",
     related: ['Reverse Engineering (AI Answers)', 'Answer Distortion', 'Model Diff'],
   },
   {
@@ -312,7 +312,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Machine Legibility',
     definition:
-      'The degree to which content is not just accessible to machines (machine readable) but actually comprehensible , meaning the machine can extract correct semantic meaning, entity relationships, and factual claims. Machine legibility goes beyond valid HTML: it requires explicit definitions, unambiguous pronoun references, consistent terminology, and structural cues that prevent misinterpretation during AI parsing.',
+      'The degree to which content is not just accessible to machines (machine readable) but actually comprehensible, meaning the machine can extract correct semantic meaning, entity relationships, and factual claims. Machine legibility goes beyond valid HTML: it requires explicit definitions, unambiguous pronoun references, consistent terminology, and structural cues that prevent misinterpretation during AI parsing.',
     related: ['Machine Readability', 'Content Extractability', 'Distortion Resistance'],
   },
   {
@@ -336,7 +336,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Omission Detection',
     definition:
-      'Identifying when an AI answer engine drops key facts, features, or claims from a page during answer assembly. Omission is the most common form of answer distortion , AI systems often extract a partial summary that leaves out critical differentiators. AiVIS Cite Ledger flags omissions by comparing source content against AI-generated representations, highlighting exactly which information was lost.',
+      'Identifying when an AI answer engine drops key facts, features, or claims from a page during answer assembly. Omission is the most common form of answer distortion, AI systems often extract a partial summary that leaves out critical differentiators. AiVIS Cite Ledger flags omissions by comparing source content against AI-generated representations, highlighting exactly which information was lost.',
     related: ['Answer Distortion', 'Distortion Map', 'Content Depth Scoring'],
   },
   {
@@ -348,7 +348,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Publisher Entity',
     definition:
-      'A structured representation of the organisation responsible for publishing content, expressed through Organization schema, consistent branding, and verifiable contact information. Publisher entities anchor brand integrity and trust signals for AI answer engines. A strong publisher entity , with logo, address, founding date, sameAs social links, and linked author entities , signals to AI systems that content originates from a credible, identifiable source.',
+      'A structured representation of the organisation responsible for publishing content, expressed through Organization schema, consistent branding, and verifiable contact information. Publisher entities anchor brand integrity and trust signals for AI answer engines. A strong publisher entity, with logo, address, founding date, sameAs social links, and linked author entities, signals to AI systems that content originates from a credible, identifiable source.',
     related: ['Author Entity', 'Entity Clarity', 'Trust Signals'],
   },
   {
@@ -360,13 +360,13 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Reverse Engineering (AI Answers)',
     definition:
-      'The practice of decompiling AI-generated answers to understand how the answer engine assembled them , which sources were used, how content was transformed, and what was omitted or distorted. AiVIS Cite Ledger provides reverse-engineering tools (decompile, ghost audit, model diff, simulate) that let users trace backwards from an AI answer to the structural signals that influenced it.',
+      'The practice of decompiling AI-generated answers to understand how the answer engine assembled them, which sources were used, how content was transformed, and what was omitted or distorted. AiVIS Cite Ledger provides reverse-engineering tools (decompile, ghost audit, model diff, simulate) that let users trace backwards from an AI answer to the structural signals that influenced it.',
     related: ['Ghost Audit', 'Model Diff', 'AI Answer Assembly'],
   },
   {
     term: 'Semantic Anchor',
     definition:
-      'A content element , such as a named definition, a labelled statistic, or an explicit claim , that helps AI systems anchor meaning to a specific entity or fact. Semantic anchors reduce ambiguity during answer assembly by giving AI models concrete, extractable reference points. Pages rich in semantic anchors have higher extraction yield and lower distortion rates.',
+      'A content element, such as a named definition, a labelled statistic, or an explicit claim, that helps AI systems anchor meaning to a specific entity or fact. Semantic anchors reduce ambiguity during answer assembly by giving AI models concrete, extractable reference points. Pages rich in semantic anchors have higher extraction yield and lower distortion rates.',
     related: ['Answer Block Density', 'Content Extractability', 'Distortion Resistance'],
   },
   {
@@ -390,7 +390,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Structured Citation',
     definition:
-      'A citation in an AI-generated answer that includes verifiable source attribution , a named entity, URL, or explicit reference that allows the reader to trace the claim back to its origin. Structured citations are the goal of AI visibility optimisation. They contrast with unattributed paraphrasing, where AI incorporates content without crediting the source. AiVIS Cite Ledger measures whether structural signals make structured citations more likely.',
+      'A citation in an AI-generated answer that includes verifiable source attribution, a named entity, URL, or explicit reference that allows the reader to trace the claim back to its origin. Structured citations are the goal of AI visibility optimisation. They contrast with unattributed paraphrasing, where AI incorporates content without crediting the source. AiVIS Cite Ledger measures whether structural signals make structured citations more likely.',
     related: ['Citation Readiness', 'Citation Surface', 'Evidence Trail'],
   },
   {
@@ -554,7 +554,7 @@ export default function GlossaryPage() {
           <div className="mt-10 rounded-xl border border-cyan-400/15 bg-cyan-500/[0.04] p-6">
             <p className="text-sm text-white/65 leading-relaxed">
               <strong className="text-white">AiVIS Cite Ledger</strong> is not an SEO tool. It is AI
-              visibility infrastructure , the first platform built to measure and remediate how AI
+              visibility infrastructure, the first platform built to measure and remediate how AI
               answer engines distort, misattribute, omit, and rewrite website content. This glossary
               defines the evidence-backed measurement methods, distortion diagnostics, and fix
               protocols that constitute the AI visibility category.

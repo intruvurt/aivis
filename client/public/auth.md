@@ -1,6 +1,6 @@
 # Auth.md
 
-AiVIS Cite Ledger , Agent Authentication.
+AiVIS Cite Ledger, Agent Authentication.
 
 > Machine-readable authentication guide (auth.md) for AI agents that want to call
 > the AiVIS Cite Ledger API. See https://github.com/workos/auth.md for the format.

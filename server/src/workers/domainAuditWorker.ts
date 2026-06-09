@@ -1,5 +1,5 @@
 /**
- * Domain Audit Worker , consumes the domain-audit-page queue (BullMQ).
+ * Domain Audit Worker, consumes the domain-audit-page queue (BullMQ).
  *
  * Each job scans one page (reusing the single-page chain via scanOnePage); the
  * worker that completes the last page of a run finalizes it. No-op when Redis
@@ -20,7 +20,7 @@ export function startDomainAuditWorker(): void {
   if (worker) return;
   const connection = getBullMQConnection();
   if (!connection) {
-    console.log('[DomainAuditWorker] Redis not configured , domain audits will run inline.');
+    console.log('[DomainAuditWorker] Redis not configured, domain audits will run inline.');
     return;
   }
   const concurrency = Math.max(1, Number(process.env.DOMAIN_AUDIT_CONCURRENCY || 4));
@@ -29,7 +29,7 @@ export function startDomainAuditWorker(): void {
     async (job) => {
       const { runId } = job.data;
       // scanOnePage never throws (records failed page + increments counter), and
-      // we swallow finalize errors so the job never retries , preventing a
+      // we swallow finalize errors so the job never retries, preventing a
       // re-scan that would double-increment scanned_count.
       await scanOnePage(runId, {
         url: job.data.url,

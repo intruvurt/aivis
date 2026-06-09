@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 /**
  * Reciprocal navigation across the ALOE (Auto-Optimization Engine) surface.
  * Renders on every ALOE page so each stage links back to the Overview and to its
- * sibling stages , the engine reads as one connected, internally-linked product.
+ * sibling stages, the engine reads as one connected, internally-linked product.
  */
 const STAGES = [
   { to: '/app/home', label: 'ALOE Overview' },

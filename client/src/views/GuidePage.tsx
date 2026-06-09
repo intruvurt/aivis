@@ -238,9 +238,9 @@ export default function GuidePage() {
   };
 
   usePageMeta({
-    title: 'Guide , How AiVIS Works, Step by Step',
+    title: 'Guide, How AiVIS Works, Step by Step',
     description:
-      'A plain-language walkthrough of how AiVIS works , what it measures, what the scores mean, and how to turn findings into real improvements for your site.',
+      'A plain-language walkthrough of how AiVIS works, what it measures, what the scores mean, and how to turn findings into real improvements for your site.',
     path: '/guide',
     structuredData: [
       buildHowToSchema({
@@ -405,7 +405,7 @@ export default function GuidePage() {
           )}
         </section>
 
-        {/* Tool Map, Cadence, etc. , all follow the same clean, semantic, evidence-first style */}
+        {/* Tool Map, Cadence, etc., all follow the same clean, semantic, evidence-first style */}
       </div>
     </div>
   );

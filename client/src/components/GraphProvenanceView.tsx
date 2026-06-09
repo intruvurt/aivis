@@ -57,7 +57,7 @@ const TYPE_COLOR: Record<string, string> = {
 
 /**
  * Evidence-bound knowledge graph for one audit. Every node resolves to its
- * citation_ledger receipt (the hash + raw evidence) , the provenance payoff.
+ * citation_ledger receipt (the hash + raw evidence), the provenance payoff.
  */
 export default function GraphProvenanceView({ auditId }: { auditId: string }) {
   const [data, setData] = useState<GraphData | null>(null);
@@ -103,7 +103,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
         </h3>
         <p className="mt-2 text-sm text-white/50">
           {error
-            ? 'Graph temporarily unavailable , please retry shortly.'
+            ? 'Graph temporarily unavailable, please retry shortly.'
             : 'No evidence graph has been indexed for this audit yet. Entity nodes and relationships are extracted from the cite ledger for Signal-tier and above audits, and can take a short while to appear after a scan completes. If it stays empty, the page produced no resolvable entities to graph.'}
         </p>
       </div>
@@ -191,7 +191,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
 
               {isOpen && (
                 <div className="space-y-3 border-t border-white/6 px-3 py-3">
-                  {/* The receipt , resolves the node to its immutable cite */}
+                  {/* The receipt, resolves the node to its immutable cite */}
                   <div className="rounded-md border border-white/8 bg-black/30 p-3">
                     <p className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-white/40">
                       <FileText className="h-3 w-3" /> Cite receipt · {node.cite?.source_type || 'evidence'}

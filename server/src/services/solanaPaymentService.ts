@@ -1,16 +1,16 @@
 /**
- * Solana USDC Payment Service , agent-native micropayment settlement.
+ * Solana USDC Payment Service, agent-native micropayment settlement.
  *
  * Receive-only model: agents send USDC directly to our wallet; we VERIFY the
  * transaction on-chain (read-only RPC). No private keys are ever held here.
  *
  * Verification uses the transaction's pre/post token balances to compute the
- * exact USDC delta credited to our wallet for the USDC mint , robust across
+ * exact USDC delta credited to our wallet for the USDC mint, robust across
  * `transfer` / `transferChecked` / new-ATA cases. Idempotent: each on-chain
  * signature can settle at most one payment (DB unique index).
  *
  * Env:
- *   SOLANA_RPC_URL          (default: public mainnet-beta , use Helius/QuickNode in prod)
+ *   SOLANA_RPC_URL          (default: public mainnet-beta, use Helius/QuickNode in prod)
  *   SOLANA_WALLET_ADDRESS   (default: configured wallet)
  *   SOLANA_USDC_MINT        (default: mainnet USDC)
  *   SOLANA_NETWORK          (label, default: solana-mainnet)
@@ -146,7 +146,7 @@ export async function verifySolanaPayment(args: {
       commitment: "confirmed",
       maxSupportedTransactionVersion: 0,
     });
-    if (!tx) return { success: false, paymentId, status: "pending", error: "Transaction not found yet , retry shortly" };
+    if (!tx) return { success: false, paymentId, status: "pending", error: "Transaction not found yet, retry shortly" };
     if (tx.meta?.err) return { success: false, paymentId, status: "failed", error: "Transaction failed on-chain" };
 
     // ── Bind the transaction to THIS payment via its memo ──
@@ -213,7 +213,7 @@ export async function verifySolanaPayment(args: {
          RETURNING id`,
         [paymentId, signature, creditsToGrant],
       );
-      if (!upd.length) return false; // someone else confirmed it , idempotent no-op
+      if (!upd.length) return false; // someone else confirmed it, idempotent no-op
       if (payment.user_id && creditsToGrant > 0) {
         await client.query(
           `INSERT INTO agent_usage (user_id, date, credits_remaining)

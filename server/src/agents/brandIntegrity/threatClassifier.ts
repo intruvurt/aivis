@@ -13,11 +13,11 @@ import type {
 } from '../../../../shared/types.js';
 
 export function classifyThreatSeverity(threat: Partial<BrandThreat>): ThreatSeverity {
-  // Hallucinations and misattributions are always critical , they directly damage brand trust
+  // Hallucinations and misattributions are always critical, they directly damage brand trust
   if (threat.type === 'HALLUCINATION') return 'CRITICAL';
   if (threat.type === 'MISATTRIBUTION') return 'CRITICAL';
 
-  // Crawl blocks are critical , they prevent future citation opportunities
+  // Crawl blocks are critical, they prevent future citation opportunities
   if (threat.type === 'CRAWL_BLOCK') return 'CRITICAL';
 
   // Competitor displacement with high impact is high severity
@@ -33,10 +33,10 @@ export function classifyThreatSeverity(threat: Partial<BrandThreat>): ThreatSeve
   // Schema corruption affects discoverability
   if (threat.type === 'SCHEMA_CORRUPTION') return 'HIGH';
 
-  // Canonical conflicts are medium severity , fixable but impact visibility
+  // Canonical conflicts are medium severity, fixable but impact visibility
   if (threat.type === 'CANONICAL_CONFLICT') return 'MEDIUM';
 
-  // Citation absence depends on context , medium baseline
+  // Citation absence depends on context, medium baseline
   if (threat.type === 'CITATION_ABSENCE' && threat.estimatedImpact! > 15) {
     return 'HIGH';
   }
@@ -58,14 +58,14 @@ export function estimateThreatImpact(params: {
 
   // Base impact by threat type
   const baseImpact: Record<ThreatType, number> = {
-    HALLUCINATION: 25,              // severe , damages trust
-    MISATTRIBUTION: 30,             // severe , lost citation
-    CITATION_ABSENCE: 15,           // moderate , lost opportunity
-    COMPETITOR_DISPLACEMENT: 20,    // moderate-high , losing slots
-    ENTITY_DRIFT: 10,               // moderate , cumulative decay
-    CRAWL_BLOCK: 35,                // very high , blocks future citations
-    SCHEMA_CORRUPTION: 12,          // moderate , affects discoverability
-    CANONICAL_CONFLICT: 8,          // low-moderate , fixable
+    HALLUCINATION: 25,              // severe, damages trust
+    MISATTRIBUTION: 30,             // severe, lost citation
+    CITATION_ABSENCE: 15,           // moderate, lost opportunity
+    COMPETITOR_DISPLACEMENT: 20,    // moderate-high, losing slots
+    ENTITY_DRIFT: 10,               // moderate, cumulative decay
+    CRAWL_BLOCK: 35,                // very high, blocks future citations
+    SCHEMA_CORRUPTION: 12,          // moderate, affects discoverability
+    CANONICAL_CONFLICT: 8,          // low-moderate, fixable
   };
 
   let impact = baseImpact[type] || 10;
@@ -116,7 +116,7 @@ export function buildRemediationPath(threat: BrandThreat): string {
       return (
         'URGENT: Use your ScoreFix add-on credits to generate a PR adding rich citations and ' +
         'metadata that make your canonical URL unambiguous to AI crawlers. ' +
-        'Also consider reaching out to the competitor mentioned , their content may be conflicting with yours.'
+        'Also consider reaching out to the competitor mentioned, their content may be conflicting with yours.'
       );
 
     case 'CITATION_ABSENCE':

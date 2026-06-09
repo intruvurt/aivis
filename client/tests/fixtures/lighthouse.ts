@@ -34,7 +34,7 @@ export interface LighthouseRunResult {
     scores: AuditScores
     /** Raw Lighthouse Result object for custom assertions */
     lhr: Result
-    /** HTML report string , attach to testInfo for the Playwright HTML reporter */
+    /** HTML report string, attach to testInfo for the Playwright HTML reporter */
     report: string
 }
 
@@ -71,7 +71,7 @@ function workerPort(testInfo: TestInfo): number {
 type LighthouseFixtures = {
     /**
      * Call with an absolute URL. Returns typed scores + the raw LHR.
-     * Browser lifecycle is managed by the fixture , do not close it manually.
+     * Browser lifecycle is managed by the fixture, do not close it manually.
      */
     lighthouse: (url: string, config?: Config) => Promise<LighthouseRunResult>
 }
@@ -96,7 +96,7 @@ export const test = base.extend<LighthouseFixtures>({
             try {
                 await page.goto(url, { waitUntil: 'networkidle' })
             } catch {
-                // networkidle can time out on pages with long-polling , proceed anyway
+                // networkidle can time out on pages with long-polling, proceed anyway
             }
 
             const flags: Flags = {

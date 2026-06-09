@@ -2,7 +2,7 @@
 //
 // The Agent Crew execution engine.
 // All mutations return typed shapes that the route layer can relay directly.
-// No raw tokens are handled here , token management is in publishingCredentialService.ts.
+// No raw tokens are handled here, token management is in publishingCredentialService.ts.
 
 import { getPool } from './postgresql.js';
 import {
@@ -340,7 +340,7 @@ export async function generateDraft(
   const thread = threadRows[0];
   if (!thread) throw new CrewOwnershipError(`crew_discovery_thread/${params.discoveryThreadId}`);
 
-  // Step 1: Scout , retrieve cite ledger
+  // Step 1: Scout, retrieve cite ledger
   const ledger = params.scanId ? await getCiteLedgerForRun(params.scanId) : [];
   const bragIds = (ledger as Array<Record<string, unknown>>)
     .map((e) => String(e.brag_id ?? ''))
@@ -348,7 +348,7 @@ export async function generateDraft(
 
   const scoutCtx = buildScoutContext(ledger, thread);
 
-  // Step 2: Architect , outline
+  // Step 2: Architect, outline
   let outlineRaw = '';
   try {
     outlineRaw = await callAIProvider({
@@ -362,7 +362,7 @@ export async function generateDraft(
     console.warn('[agentCrew] Architect step failed, using fallback outline:', err);
   }
 
-  // Step 3: Publisher , write content
+  // Step 3: Publisher, write content
   let content = '';
   try {
     content = await callAIProvider({
@@ -376,7 +376,7 @@ export async function generateDraft(
     content = `[Draft generation failed at publisher step. Outline: ${outlineRaw.slice(0, 200)}]`;
   }
 
-  // Step 4: Auditor , compliance check. Fail closed when the auditor cannot
+  // Step 4: Auditor, compliance check. Fail closed when the auditor cannot
   // produce a valid decision so unverified drafts cannot enter review.
   let complianceResult: Record<string, unknown> = {
     passed: false,
@@ -404,7 +404,7 @@ export async function generateDraft(
 
   const passed = complianceResult.passed === true;
 
-  // Persist draft (even if auditor rejected , status captures this)
+  // Persist draft (even if auditor rejected, status captures this)
   const status = passed ? 'pending_review' : 'failed';
 
   const { rows: draftRows } = await pool.query<DraftRow>(
@@ -493,7 +493,7 @@ export async function publishDraft(draftId: string, userId: string): Promise<Dra
     throw new Error(`[agentCrew] No credential found for platform '${draft.platform}'. Connect account first.`);
   }
 
-  // Platform dispatch , extend as platforms are integrated
+  // Platform dispatch, extend as platforms are integrated
   let publishedUrl = '';
   try {
     publishedUrl = await dispatchToPlatform(draft.platform as SupportedPlatform, cred.accessToken, draft.content);
@@ -654,7 +654,7 @@ async function dispatchToPlatform(
     }
 
     case 'twitter': {
-      // Twitter API v2 , tweet text limit: 280 chars (free), 4000 (verified)
+      // Twitter API v2, tweet text limit: 280 chars (free), 4000 (verified)
       const text = truncate(content.replace(/\n+/g, ' '), 280);
       const postResp = await fetch('https://api.twitter.com/2/tweets', {
         method: 'POST',
@@ -676,7 +676,7 @@ async function dispatchToPlatform(
     }
 
     case 'reddit': {
-      // Reddit OAuth API , submits a self (text) post
+      // Reddit OAuth API, submits a self (text) post
       // accessToken must be a user-level OAuth token with the `submit` scope.
       // The subreddit is derived from content or defaults to u_{userId} profile page.
       // We post to r/aivis_posts or fall back to the user's own profile subreddit.
@@ -716,7 +716,7 @@ async function dispatchToPlatform(
     }
 
     case 'bluesky': {
-      // Bluesky AT Protocol , accessToken is a bsky session token (JWT from createSession)
+      // Bluesky AT Protocol, accessToken is a bsky session token (JWT from createSession)
       // The DID is embedded in the JWT or must be looked up. We use the session API.
       const sessionResp = await fetch('https://bsky.social/xrpc/com.atproto.server.getSession', {
         headers: { Authorization: `Bearer ${accessToken}` },
@@ -763,7 +763,7 @@ async function dispatchToPlatform(
     }
 
     default: {
-      // TypeScript exhaustive check , this branch should be unreachable if SupportedPlatform is correct
+      // TypeScript exhaustive check, this branch should be unreachable if SupportedPlatform is correct
       const exhaustiveCheck: never = platform;
       throw new Error(`[agentCrew] Unknown platform '${String(exhaustiveCheck)}'`);
     }

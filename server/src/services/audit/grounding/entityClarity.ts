@@ -89,7 +89,7 @@ export function computeEntityClarity(
   if (!structuredData) gaps.push('no JSON-LD structured data');
 
   const statement =
-    `Entity Clarity , ${host} scores ${score}/100 for entity resolution: ` +
+    `Entity Clarity, ${host} scores ${score}/100 for entity resolution: ` +
     `${haves.length ? `has ${haves.join(', ')}` : 'no entity signals detected'}` +
     `${gaps.length ? `. Gaps: ${gaps.join('; ')}.` : '.'}`;
 

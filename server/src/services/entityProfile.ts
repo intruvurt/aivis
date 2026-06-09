@@ -1,8 +1,8 @@
 /**
- * entityProfile.ts , deterministic entity-profile builder (no AI).
+ * entityProfile.ts, deterministic entity-profile builder (no AI).
  *
- * Reasons from a website's own copy , title, meta description, body, /about page,
- * and any known topic/keyword seeds , to derive the real niche + ranked topic
+ * Reasons from a website's own copy, title, meta description, body, /about page,
+ * and any known topic/keyword seeds, to derive the real niche + ranked topic
  * phrases that ground natural, entity-based query generation.
  *
  * Single source of truth shared by:
@@ -128,7 +128,7 @@ export interface EntityProfileInput {
   metaDescription?: string;
   /** Rendered body text, when available (audit/scrape path). */
   body?: string;
-  /** Heading texts (H1/H2) , weighted higher in topic ranking. */
+  /** Heading texts (H1/H2), weighted higher in topic ranking. */
   headings?: string[];
   /** schema.org @type values, used as a niche fallback. */
   schemaTypes?: string[];

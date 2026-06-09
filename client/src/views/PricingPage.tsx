@@ -159,7 +159,7 @@ const TIER_CORE_QUESTION: Record<string, string> = {
   alignment: 'Who is displacing me over time?',
   signal: 'Can I automate and control this?',
   agency: 'How do I run this at scale across clients?',
-  scorefix: 'Fix the gaps now , automatically.',
+  scorefix: 'Fix the gaps now, automatically.',
 };
 
 // ── Animation variants ──────────────────────────────
@@ -526,7 +526,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'What is the refund policy?',
     answer:
-      'Subscription payments include a 24-hour refund window from the date of payment. Refunds are not available after code has been pushed or a pull request has been confirmed through Score Fix. Observer is permanently free , no payment required.',
+      'Subscription payments include a 24-hour refund window from the date of payment. Refunds are not available after code has been pushed or a pull request has been confirmed through Score Fix. Observer is permanently free, no payment required.',
   },
 ] as const;
 
@@ -1251,9 +1251,9 @@ export default function PricingPage() {
   const rollingPriceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
 
   usePageMeta({
-    title: 'Plans & Pricing , Free to Agency-Scale',
+    title: 'Plans & Pricing, Free to Agency-Scale',
     description:
-      'Start free with 3 audits a month. Upgrade to get more scans, competitor comparisons, and automatic fixes , with clear evidence behind every recommendation.',
+      'Start free with 3 audits a month. Upgrade to get more scans, competitor comparisons, and automatic fixes, with clear evidence behind every recommendation.',
     path: '/pricing',
     ogTitle: 'AI Visibility Audit Pricing Plans',
     structuredData: [
@@ -1395,7 +1395,7 @@ export default function PricingPage() {
   // Check trial eligibility when authenticated
   useEffect(() => {
     if (!isAuthenticated || !token) {
-      // Show trial CTA to anonymous visitors , clicking will redirect to signup
+      // Show trial CTA to anonymous visitors, clicking will redirect to signup
       setCanStartTrial(true);
       return;
     }
@@ -2124,19 +2124,19 @@ export default function PricingPage() {
           </p>
           <ul className="space-y-2.5 text-sm text-white/75">
             <li>
-              <span className="font-semibold text-white">Observer</span> , Am I visible?
+              <span className="font-semibold text-white">Observer</span>, Am I visible?
             </li>
             <li>
-              <span className="font-semibold text-white">Starter</span> , Why am I missing?
+              <span className="font-semibold text-white">Starter</span>, Why am I missing?
             </li>
             <li>
-              <span className="font-semibold text-white">Alignment</span> , Who is replacing me?
+              <span className="font-semibold text-white">Alignment</span>, Who is replacing me?
             </li>
             <li>
-              <span className="font-semibold text-white">Signal</span> , Can I control this?
+              <span className="font-semibold text-white">Signal</span>, Can I control this?
             </li>
             <li>
-              <span className="font-semibold text-white">Score Fix</span> , Fix it now.
+              <span className="font-semibold text-white">Score Fix</span>, Fix it now.
             </li>
           </ul>
         </div>
@@ -2258,7 +2258,7 @@ export default function PricingPage() {
         </div>
       </div>
 
-      {/* Tier intro + confirmation modal , intercepts direct checkout flow */}
+      {/* Tier intro + confirmation modal, intercepts direct checkout flow */}
       {pendingTierKey && (
         <TierConfirmModal
           tierKey={pendingTierKey}

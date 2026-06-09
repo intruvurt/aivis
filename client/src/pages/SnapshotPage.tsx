@@ -91,7 +91,7 @@ export default function SnapshotPage() {
     return items.slice(0, 3);
   }, [result]);
 
-  // No result in state , redirect to analyze
+  // No result in state, redirect to analyze
   if (!result) {
     return <Navigate to="/app/analyze" replace />;
   }

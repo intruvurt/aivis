@@ -1,4 +1,4 @@
-# Stripe Configuration Implementation , Complete
+# Stripe Configuration Implementation, Complete
 
 **Status:** ✅ Implemented, integrated, typed, and hardened  
 **Date:** 2026-04-19  
@@ -39,14 +39,14 @@ export function mapSubscriptionStatus(status)
 
 **Exports:**
 
-- `StripePricingMode` , validation for pricing modes
-- `BillingPeriod` , type-safe billing period selection
-- `SubscriptionStatus` , internal status mapping
-- `StripeTierConfig` , tier configuration shape
-- `TierLimitsResult` , limits shape
-- `CheckoutSessionOptions` , complete checkout option types
-- `CheckoutRequest` , request parameter types
-- `MetadataHashResult` , CITE LEDGER-compatible hash types
+- `StripePricingMode`, validation for pricing modes
+- `BillingPeriod`, type-safe billing period selection
+- `SubscriptionStatus`, internal status mapping
+- `StripeTierConfig`, tier configuration shape
+- `TierLimitsResult`, limits shape
+- `CheckoutSessionOptions`, complete checkout option types
+- `CheckoutRequest`, request parameter types
+- `MetadataHashResult`, CITE LEDGER-compatible hash types
 - `Web hookEvent` types with specific payloads for each event
 
 **Benefits:**

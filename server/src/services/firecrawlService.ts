@@ -1,5 +1,5 @@
 /**
- * firecrawlService.ts , Firecrawl API integration for citation and answer enrichment.
+ * firecrawlService.ts, Firecrawl API integration for citation and answer enrichment.
  *
  * Standard Plan: 50 concurrent browsers, 500 requests per minute (/scrape endpoint)
  * Queue strategy: p-queue with concurrency=45 (headroom below 50), intervalCap=8 (stay <500 RPM)

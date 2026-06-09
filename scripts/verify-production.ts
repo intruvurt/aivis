@@ -89,7 +89,7 @@ const CHECKS: Record<string, Check> = {
 
     if (zeroed > 5) {
       throw new Error(
-        `Too many zero-score snapshots (${zeroed}) , placeholder logic still running`,
+        `Too many zero-score snapshots (${zeroed}), placeholder logic still running`,
       );
     }
   },

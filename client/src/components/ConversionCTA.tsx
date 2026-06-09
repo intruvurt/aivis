@@ -123,7 +123,7 @@ export default function ConversionCTA({
             <p className="text-sm font-semibold text-white">Want the full picture?</p>
             <p className="mt-1 text-sm text-white/65">
               This free check covers one signal. A full AI visibility audit scores your site across
-              schema, extractability, trust signals, and citation readiness , in one scan.
+              schema, extractability, trust signals, and citation readiness, in one scan.
             </p>
           </div>
           <Link
@@ -147,7 +147,7 @@ export default function ConversionCTA({
           <div className="min-w-0">
             <p className="text-sm font-semibold text-white">See how your site scores</p>
             <p className="mt-1 text-sm text-white/65">
-              Run a free AI visibility audit and find out whether your site is citation-ready , in
+              Run a free AI visibility audit and find out whether your site is citation-ready, in
               under 60 seconds.
             </p>
           </div>

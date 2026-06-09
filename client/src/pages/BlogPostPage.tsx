@@ -65,7 +65,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
   return elements.length <= 1 ? (elements[0] ?? text) : <>{elements}</>;
 }
 
-/** Full content block renderer , supports ## H2, ### H3, :::summary, tables, ordered/unordered lists */
+/** Full content block renderer, supports ## H2, ### H3, :::summary, tables, ordered/unordered lists */
 function renderContentBlocks(raw: string): React.ReactNode[] {
   const blocks = raw
     .split(/\n\s*\n/)
@@ -85,7 +85,7 @@ function renderContentBlocks(raw: string): React.ReactNode[] {
       );
     }
 
-    // # H1 , render as H2 in article context (generated posts use single #)
+    // # H1, render as H2 in article context (generated posts use single #)
     if (block.startsWith('# ') && !block.startsWith('## ')) {
       return (
         <h2
@@ -106,7 +106,7 @@ function renderContentBlocks(raw: string): React.ReactNode[] {
       );
     }
 
-    // :::summary ... ::: , Quick Summary box
+    // :::summary ... :::, Quick Summary box
     if (block.startsWith(':::summary')) {
       const inner = block.replace(/^:::summary\s*\n?/, '').replace(/\s*:::$/, '');
       const items = inner

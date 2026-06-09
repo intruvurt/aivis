@@ -315,7 +315,7 @@ export async function streamHeatIndex(req: Request, res: Response) {
     // Initial frame immediately
     await sendFrame();
 
-    // Push every 8 seconds , dataset visibility is a slow-moving signal
+    // Push every 8 seconds, dataset visibility is a slow-moving signal
     const interval = setInterval(sendFrame, 8_000);
 
     req.on('close', () => {

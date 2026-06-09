@@ -27,7 +27,7 @@
           "source": 1117576,
           "name": "axios",
           "dependency": "axios",
-          "title": "Axios: Incomplete Fix for CVE-2025-62718 , NO_PROXY Protection Bypassed via RFC 1122 Loopback Subnet (127.0.0.0/8) in Axios 1.15.0",
+          "title": "Axios: Incomplete Fix for CVE-2025-62718, NO_PROXY Protection Bypassed via RFC 1122 Loopback Subnet (127.0.0.0/8) in Axios 1.15.0",
           "url": "https://github.com/advisories/GHSA-pmwg-cvhr-8vh7",
           "severity": "high",
           "cwe": [

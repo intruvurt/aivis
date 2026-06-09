@@ -1,5 +1,5 @@
 /**
- * Dataset Visibility Worker , BullMQ consumer
+ * Dataset Visibility Worker, BullMQ consumer
  *
  * Processes DatasetVisibilityJobData events:
  *   1. Writes observation to dataset_visibility table
@@ -81,7 +81,7 @@ async function processVisibilityJob(data: DatasetVisibilityJobData): Promise<voi
 export function startDatasetVisibilityWorker(): void {
     const connection = getBullMQConnection();
     if (!connection) {
-        console.log('[DatasetVisibilityWorker] Redis not configured , worker disabled');
+        console.log('[DatasetVisibilityWorker] Redis not configured, worker disabled');
         return;
     }
     if (workerInstance) return;

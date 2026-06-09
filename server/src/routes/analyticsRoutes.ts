@@ -897,7 +897,7 @@ router.get('/schema-correlation', authRequired, async (req: Request, res: Respon
  * mention-count series + per-engine deltas and the overall mention-rate trend.
  *
  * Reads citation_mention_trends.platform_breakdown (engine → mention count per
- * snapshot). This is observability over already-recorded citation tests , it is
+ * snapshot). This is observability over already-recorded citation tests, it is
  * not part of, and never alters, the deterministic CITE LEDGER score.
  */
 router.get('/citation-trends', authRequired, async (req: Request, res: Response) => {

@@ -1,5 +1,5 @@
 /**
- * HOMEPAGE CONTRACT , SINGLE SOURCE OF TRUTH
+ * HOMEPAGE CONTRACT, SINGLE SOURCE OF TRUTH
  *
  * Every meta tag, OG tag, Twitter card, JSON-LD schema block, hero headline,
  * scoring category weight, and pricing number on the homepage MUST derive from
@@ -78,7 +78,7 @@ export const META = {
     title: 'You Rank on Google. AI Has Never Heard of You. | AiVIS',
     // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
     description: 'AiVIS shows whether ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you exactly what to fix, why it matters, and where to start.',
-    // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim , enforced at build time.
+    // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
     canonical: BRAND.domain,
@@ -130,7 +130,7 @@ export const HERO = {
         BRAND.product,
         // Line below carries the full brand name so the contract validator's
         // hero brand check passes (and stays aligned with the rendered h1).
-        'AiVIS Cite Ledger , evidence-backed AI visibility auditing',
+        'AiVIS Cite Ledger, evidence-backed AI visibility auditing',
         'See exactly what AI can cite, and what it cannot.',
     ] as const,
     subHeadline:

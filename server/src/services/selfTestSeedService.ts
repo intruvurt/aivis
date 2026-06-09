@@ -1,5 +1,5 @@
 /**
- * Self-Test Seed Service , AiVIS Cite Ledger internal citation monitoring seeds.
+ * Self-Test Seed Service, AiVIS Cite Ledger internal citation monitoring seeds.
  *
  * INTERNAL USE ONLY. These queries are NOT user-facing.
  * They power AiVIS Cite Ledger's own citation self-monitoring (aivis.biz) and are used
@@ -11,7 +11,7 @@
  *  - They are mutable: admins can override seeds at the DB level (self_test_queries table)
  *  - On DB absence / cold start, the compiled seeds below serve as the static fallback
  *
- * Source: aivis_cite_ledger_150_query_seedset.md , 150 production query objects
+ * Source: aivis_cite_ledger_150_query_seedset.md, 150 production query objects
  * covering commercial intent, technical intent, and discovery intent queries.
  */
 
@@ -261,7 +261,7 @@ export async function getSelfTestSeeds(
 
 /**
  * Returns just the query strings for use in citation probe pipelines.
- * These are for AiVIS Cite Ledger self-monitoring only , never expose to customer scans.
+ * These are for AiVIS Cite Ledger self-monitoring only, never expose to customer scans.
  */
 export async function getSelfTestQueryStrings(
   intents?: SeedQueryIntent[],
@@ -294,7 +294,7 @@ export async function upsertSelfTestSeed(seed: SelfTestSeedQuery & { enabled?: b
 
 /**
  * Seed the DB table from the static seed set on first install.
- * Safe to call multiple times , uses ON CONFLICT DO NOTHING.
+ * Safe to call multiple times, uses ON CONFLICT DO NOTHING.
  */
 export async function seedSelfTestTable(): Promise<void> {
   await ensureSelfTestSeedsTable();

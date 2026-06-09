@@ -1,7 +1,7 @@
 /**
  * ResultView.tsx
  *
- * RESULT phase renderer. Deterministic grid , no layout freedom.
+ * RESULT phase renderer. Deterministic grid, no layout freedom.
  * Structured output only: ScorePanel + primary insight + findings + evidence + gate.
  */
 
@@ -177,7 +177,7 @@ export function ResultView({ result }: Props) {
           />
         </div>
 
-        {/* Citation Causality Graph , rendered when server provides the graph */}
+        {/* Citation Causality Graph, rendered when server provides the graph */}
         {result.causality_graph && result.causality_graph.nodes.length > 0 && (
           <div className="mt-5 mb-5">
             <CitationCausalityGraph
@@ -190,7 +190,7 @@ export function ResultView({ result }: Props) {
           </div>
         )}
 
-        {/* Status line , single truth */}
+        {/* Status line, single truth */}
         <p className="text-white font-bold text-base mb-1 sm:text-lg">{result.status_line}</p>
         <p className="text-white/35 text-xs font-mono mb-3 break-all sm:truncate">{displayUrl}</p>
 
@@ -292,7 +292,7 @@ export function ResultView({ result }: Props) {
         {hardBlockers.length > 0 && (
           <div className="p-3.5 rounded-xl bg-red-500/8 border border-red-400/18 mb-5">
             <p className="text-[10px] text-red-400 font-bold uppercase tracking-widest mb-2">
-              Hard blockers , capping your score
+              Hard blockers, capping your score
             </p>
             <div className="space-y-1.5">
               {hardBlockers.map((b, i) => (
@@ -304,14 +304,14 @@ export function ResultView({ result }: Props) {
           </div>
         )}
 
-        {/* Evidence panel , collapsed truth graph */}
+        {/* Evidence panel, collapsed truth graph */}
         {cites.length > 0 && (
           <div className="mb-5">
             <EvidencePanel cites={cites} />
           </div>
         )}
 
-        {/* Grounded dimension findings , rich per-dimension cards */}
+        {/* Grounded dimension findings, rich per-dimension cards */}
         {Array.isArray(result.grounded_findings) && result.grounded_findings.length > 0 && (
           <div className="mb-5">
             <p className="text-[10px] text-cyan-200 font-bold uppercase tracking-widest mb-2">
@@ -360,7 +360,7 @@ export function ResultView({ result }: Props) {
               }
               className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-violet-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:from-cyan-400 hover:to-violet-500 transition-all shadow-lg shadow-violet-500/20"
             >
-              Unlock full audit , free
+              Unlock full audit, free
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"

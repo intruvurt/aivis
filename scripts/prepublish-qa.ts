@@ -149,7 +149,7 @@ function gateSectionOrderCorrect(body: string): GateResult {
       return {
         gate,
         passed: false,
-        message: `Section [${positions[i].section}] appears before [${positions[i - 1].section}] , order must be DIRECT_ANSWER → STEPS → DECISION_TABLE → EVIDENCE`,
+        message: `Section [${positions[i].section}] appears before [${positions[i - 1].section}], order must be DIRECT_ANSWER → STEPS → DECISION_TABLE → EVIDENCE`,
       };
     }
   }
@@ -181,7 +181,7 @@ function gateDirectAnswerPresent(body: string): GateResult {
 function gateNoMarketingLanguage(body: string): GateResult {
   const gate = 'no_marketing_language';
   const section = extractSectionContent(body, 'DIRECT_ANSWER');
-  if (!section) return { gate, passed: true, message: 'DIRECT_ANSWER absent , skipped (caught by section_order gate)' };
+  if (!section) return { gate, passed: true, message: 'DIRECT_ANSWER absent, skipped (caught by section_order gate)' };
   for (const pattern of BANNED_DIRECT_ANSWER_PATTERNS) {
     if (pattern.test(section)) {
       return {
@@ -203,14 +203,14 @@ function gateStepsPresent(body: string): GateResult {
     return {
       gate,
       passed: false,
-      message: `STEPS section has ${numberedItems.length} numbered verb-first items , minimum is 3`,
+      message: `STEPS section has ${numberedItems.length} numbered verb-first items, minimum is 3`,
     };
   }
   if (numberedItems.length > 7) {
     return {
       gate,
       passed: false,
-      message: `STEPS section has ${numberedItems.length} numbered items , maximum is 7`,
+      message: `STEPS section has ${numberedItems.length} numbered items, maximum is 7`,
     };
   }
   return { gate, passed: true, message: `STEPS present with ${numberedItems.length} numbered items` };
@@ -227,7 +227,7 @@ function gateDecisionTablePresent(body: string): GateResult {
     return {
       gate,
       passed: false,
-      message: `DECISION_TABLE has ${Math.max(0, dataRows.length - 1)} data rows , minimum is 3 data rows`,
+      message: `DECISION_TABLE has ${Math.max(0, dataRows.length - 1)} data rows, minimum is 3 data rows`,
     };
   }
   return { gate, passed: true, message: `DECISION_TABLE present with ${dataRows.length - 1} data rows` };
@@ -247,7 +247,7 @@ function gateExternalCitationsMinimum(body: string, required: number): GateResul
     return {
       gate,
       passed: false,
-      message: `Found ${count} valid external citation(s) , required: ${required}. Replace [CITATION REQUIRED] placeholders with real citations (Source · Author · Date · URL).`,
+      message: `Found ${count} valid external citation(s), required: ${required}. Replace [CITATION REQUIRED] placeholders with real citations (Source · Author · Date · URL).`,
     };
   }
   return { gate, passed: true, message: `${count}/${required} required external citations present` };
@@ -256,7 +256,7 @@ function gateExternalCitationsMinimum(body: string, required: number): GateResul
 function gateCitationFormatValid(body: string): GateResult {
   const gate = 'citation_format_valid';
   const section = extractSectionContent(body, 'EVIDENCE');
-  if (!section) return { gate, passed: true, message: 'EVIDENCE absent , skipped' };
+  if (!section) return { gate, passed: true, message: 'EVIDENCE absent, skipped' };
   // Find numbered list items that look like citations but lack the · separator
   const potentialCitations = section.match(/^\d+\.\s+.{20,}$/gm) || [];
   const malformed = potentialCitations.filter(
@@ -290,7 +290,7 @@ function gateNoBannedHeaders(content: string): GateResult {
       }
     }
   }
-  return { gate, passed: true, message: `${headers.length} headers checked , no banned patterns` };
+  return { gate, passed: true, message: `${headers.length} headers checked, no banned patterns` };
 }
 
 function gateCtaOutcomeLinked(body: string): GateResult {
@@ -352,7 +352,7 @@ function collectFiles(target: string): string[] {
 
 function printReport(report: FileReport): void {
   const status = report.passed ? '✅ PASS' : '❌ BLOCKED';
-  console.log(`\n${status} , ${report.file}`);
+  console.log(`\n${status}, ${report.file}`);
   console.log(`   Citations: ${report.citationCount}/${report.citationsRequired} required`);
   for (const gate of report.gates) {
     const icon = gate.passed ? '  ✓' : '  ✗';
@@ -389,7 +389,7 @@ function main(): void {
     process.exit(1);
   }
 
-  console.log(`\nAiVIS Cite Ledger Prepublish QA Gate , checking ${files.length} file(s)\n${'─'.repeat(60)}`);
+  console.log(`\nAiVIS Cite Ledger Prepublish QA Gate, checking ${files.length} file(s)\n${'─'.repeat(60)}`);
 
   const reports = files.map(validateFile);
   reports.forEach(printReport);
@@ -401,11 +401,11 @@ function main(): void {
   console.log(`Result: ${passed} passed, ${blocked} BLOCKED`);
 
   if (blocked > 0) {
-    console.log('\n🚫 PUBLISH BLOCKED , resolve all ✗ gates above before releasing.\n');
+    console.log('\n🚫 PUBLISH BLOCKED, resolve all ✗ gates above before releasing.\n');
     process.exit(1);
   }
 
-  console.log('\n✅ All gates passed , cleared for publish.\n');
+  console.log('\n✅ All gates passed, cleared for publish.\n');
   process.exit(0);
 }
 

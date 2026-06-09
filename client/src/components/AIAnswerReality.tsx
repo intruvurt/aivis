@@ -61,7 +61,7 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
             {invisibleCount >= 3
               ? `Your site is invisible on ${invisibleCount} of 4 major answer engines. When people ask about "${keywords[0] || 'your category'}", AI systems are answering without you.`
               : invisibleCount >= 1
-                ? `AI answer engines are inconsistent , ${invisibleCount} platform${invisibleCount > 1 ? 's' : ''} can't see you clearly enough to cite.`
+                ? `AI answer engines are inconsistent, ${invisibleCount} platform${invisibleCount > 1 ? 's' : ''} can't see you clearly enough to cite.`
                 : 'Your site is generally visible to AI answer engines, but there is room to strengthen citation likelihood.'
             }
           </p>
@@ -84,7 +84,7 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
         })}
       </div>
 
-      {/* Simulated AI Answer , the emotional trigger */}
+      {/* Simulated AI Answer, the emotional trigger */}
       {invisibleCount > 0 && (
         <div className="rounded-2xl border border-white/10 bg-black/30 p-4 mb-4">
           <div className="flex items-center gap-2 mb-3">

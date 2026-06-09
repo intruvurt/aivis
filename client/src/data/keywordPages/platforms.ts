@@ -10,7 +10,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your WordPress site for AI answer-engine readiness. Find schema gaps, crawl blocks, and citation failures specific to WordPress.",
     primaryKeyword: "wordpress ai visibility",
     secondaryKeyword: "wordpress ai audit",
-    hook: "WordPress powers 40%+ of the web , but default themes and plugins often break the exact signals AI models need to cite your content. This audit shows you what's missing.",
+    hook: "WordPress powers 40%+ of the web, but default themes and plugins often break the exact signals AI models need to cite your content. This audit shows you what's missing.",
     sections: [
       {
         heading: "Why WordPress Sites Struggle with AI Visibility",
@@ -22,7 +22,7 @@ export const platformPages: KeywordPage[] = [
       {
         heading: "Key Signals to Check on WordPress",
         content: [
-          "JSON-LD schema output: verify your SEO plugin emits Article, Organization, and FAQ schema on every relevant page , not just the homepage.",
+          "JSON-LD schema output: verify your SEO plugin emits Article, Organization, and FAQ schema on every relevant page, not just the homepage.",
           "Check that your caching plugin serves the same structured data to crawlers as it does to browsers. Some aggressive caching strips meta tags from cached HTML.",
           "Verify your robots.txt allows GPTBot, ClaudeBot, and PerplexityBot. Many security plugins add blanket Disallow rules that silently block AI crawlers.",
         ],
@@ -31,7 +31,7 @@ export const platformPages: KeywordPage[] = [
         heading: "WordPress-Specific Fixes",
         content: [
           "Use a single authoritative SEO plugin (Yoast, Rank Math, or SEOPress) and disable schema output from all other plugins to prevent conflicts.",
-          "Add an llms.txt file to your root directory describing your site for AI models. WordPress doesn't generate this natively , create it as a static file or use a custom rewrite rule.",
+          "Add an llms.txt file to your root directory describing your site for AI models. WordPress doesn't generate this natively, create it as a static file or use a custom rewrite rule.",
           "Test your pages with AiVIS Cite Ledger to see exactly which signals are present, missing, or malformed. The audit checks 30+ machine-readability factors automatically.",
         ],
       },
@@ -71,7 +71,7 @@ export const platformPages: KeywordPage[] = [
       "Discover why AI models skip your Shopify store. Audit product schema, crawl access, and citation readiness for Shopify sites.",
     primaryKeyword: "shopify ai visibility",
     secondaryKeyword: "shopify ai seo audit",
-    hook: "Shopify generates product schema automatically , but that doesn't mean AI models can cite your store. Liquid templates, app conflicts, and missing signals create blind spots.",
+    hook: "Shopify generates product schema automatically, but that doesn't mean AI models can cite your store. Liquid templates, app conflicts, and missing signals create blind spots.",
     sections: [
       {
         heading: "Shopify's Built-In Signals vs What AI Actually Needs",
@@ -84,7 +84,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Common Shopify AI Visibility Failures",
         content: [
           "App-injected scripts that override or duplicate schema markup. Review apps, upsell widgets, and pop-up tools often inject competing JSON-LD that confuses parsers.",
-          "Missing FAQ schema on product pages. AI models pull FAQ-formatted content for answer boxes , without the schema, your product Q&A sections are invisible.",
+          "Missing FAQ schema on product pages. AI models pull FAQ-formatted content for answer boxes, without the schema, your product Q&A sections are invisible.",
           "robots.txt lockdowns: Shopify's default robots.txt blocks many paths. Verify that AI crawlers can reach your key collection and product pages.",
         ],
       },
@@ -137,7 +137,7 @@ export const platformPages: KeywordPage[] = [
       {
         heading: "The Wix Rendering Problem",
         content: [
-          "Wix uses heavy client-side JavaScript rendering. When AI crawlers fetch your page, they often receive a minimal HTML shell with no visible content , just framework bootstrap code.",
+          "Wix uses heavy client-side JavaScript rendering. When AI crawlers fetch your page, they often receive a minimal HTML shell with no visible content, just framework bootstrap code.",
           "Wix has improved server-side rendering in recent years, but many older sites and certain templates still rely on client-side hydration that AI crawlers cannot execute.",
         ],
       },
@@ -192,7 +192,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your Squarespace site for AI citation readiness. Check schema, crawl access, and structured data gaps specific to Squarespace.",
     primaryKeyword: "squarespace ai visibility",
     secondaryKeyword: "squarespace ai audit",
-    hook: "Squarespace produces clean HTML , but its rigid templating means you can't easily fix the structured data gaps that AI models need for citations.",
+    hook: "Squarespace produces clean HTML, but its rigid templating means you can't easily fix the structured data gaps that AI models need for citations.",
     sections: [
       {
         heading: "What Squarespace Gets Right",
@@ -213,7 +213,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Fixing Squarespace for AI Engines",
         content: [
           "Use Squarespace's Code Injection feature (Business plan+) to add custom JSON-LD in the page header. Target FAQ, Organization, and Breadcrumb schema.",
-          "Manually optimize every page's SEO title and description , Squarespace defaults are often too generic for AI parsing.",
+          "Manually optimize every page's SEO title and description, Squarespace defaults are often too generic for AI parsing.",
           "Run an AiVIS Cite Ledger audit to see your current AI readiness score and get specific fix recommendations ranked by impact.",
         ],
       },
@@ -253,13 +253,13 @@ export const platformPages: KeywordPage[] = [
       "Audit your Webflow site for AI readability. Discover schema gaps, custom code opportunities, and citation-blocking issues on Webflow.",
     primaryKeyword: "webflow ai visibility",
     secondaryKeyword: "webflow ai seo",
-    hook: "Webflow gives you full HTML control , which means AI visibility success depends entirely on how you've configured your project. Most Webflow sites leave critical signals on the table.",
+    hook: "Webflow gives you full HTML control, which means AI visibility success depends entirely on how you've configured your project. Most Webflow sites leave critical signals on the table.",
     sections: [
       {
         heading: "Webflow's AI Visibility Advantage",
         content: [
           "Webflow renders static HTML with full server-side output, making all content immediately available to AI crawlers without JavaScript execution.",
-          "The platform supports custom code injection at the page, project, and component level , giving you complete control over JSON-LD, meta tags, and structured data.",
+          "The platform supports custom code injection at the page, project, and component level, giving you complete control over JSON-LD, meta tags, and structured data.",
         ],
       },
       {
@@ -274,7 +274,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Optimizing Webflow for AI Models",
         content: [
           "Add JSON-LD schema in Webflow's custom code settings for each page type. Use CMS fields to dynamically populate schema properties like author, datePublished, and FAQ entries.",
-          "Create unique meta descriptions for every CMS entry. Use Webflow's SEO settings panel , don't rely on auto-generated summaries.",
+          "Create unique meta descriptions for every CMS entry. Use Webflow's SEO settings panel, don't rely on auto-generated summaries.",
           "Host an llms.txt at your domain root using Webflow's hosting 301 redirect or a worker/proxy in front of your site.",
         ],
       },
@@ -314,7 +314,7 @@ export const platformPages: KeywordPage[] = [
       "Ensure your Next.js app is visible to AI answer engines. Audit SSR, metadata API, and structured data configuration for Next.js.",
     primaryKeyword: "next.js ai visibility",
     secondaryKeyword: "nextjs ai seo audit",
-    hook: "Next.js supports SSR, SSG, and ISR , but choosing the wrong rendering strategy for the wrong pages makes your content invisible to AI crawlers.",
+    hook: "Next.js supports SSR, SSG, and ISR, but choosing the wrong rendering strategy for the wrong pages makes your content invisible to AI crawlers.",
     sections: [
       {
         heading: "Next.js Rendering and AI Crawlers",
@@ -327,7 +327,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Critical Next.js AI Signals",
         content: [
           "Use generateMetadata() in your layout and page files to emit unique titles, descriptions, and Open Graph tags for every route.",
-          "Add JSON-LD via a <script type='application/ld+json'> tag in your page or layout components. Next.js doesn't auto-generate schema , you must build it.",
+          "Add JSON-LD via a <script type='application/ld+json'> tag in your page or layout components. Next.js doesn't auto-generate schema, you must build it.",
           "Ensure your robots.ts or robots.txt allows GPTBot, ClaudeBot, and other AI crawlers. Next.js middleware can selectively block or allow by user-agent.",
         ],
       },
@@ -336,7 +336,7 @@ export const platformPages: KeywordPage[] = [
         content: [
           "Using 'use client' on pages that should be server-rendered. This prevents pre-rendering and makes the page invisible to AI crawlers.",
           "Putting all schema in _app or layout without per-page overrides, resulting in generic Organization schema on every page instead of page-specific Article or FAQ schema.",
-          "Forgetting to handle streaming and Suspense boundaries , incomplete HTML sent during streaming can confuse crawlers that close connections early.",
+          "Forgetting to handle streaming and Suspense boundaries, incomplete HTML sent during streaming can confuse crawlers that close connections early.",
         ],
       },
     ],
@@ -376,13 +376,13 @@ export const platformPages: KeywordPage[] = [
       "Audit your Gatsby site for AI answer-engine readiness. Check static HTML output, schema plugins, and crawler access for Gatsby.",
     primaryKeyword: "gatsby ai visibility",
     secondaryKeyword: "gatsby ai seo",
-    hook: "Gatsby's static site generation gives you a head start , every page is pre-rendered HTML. But default Gatsby projects ship with zero structured data for AI models.",
+    hook: "Gatsby's static site generation gives you a head start, every page is pre-rendered HTML. But default Gatsby projects ship with zero structured data for AI models.",
     sections: [
       {
         heading: "Gatsby's SSG Advantage for AI",
         content: [
           "Gatsby builds static HTML at compile time. Every page is a fully rendered document that AI crawlers can parse immediately without JavaScript execution.",
-          "This gives Gatsby a structural advantage over client-rendered React apps , but the advantage only matters if you add the right machine-readable signals.",
+          "This gives Gatsby a structural advantage over client-rendered React apps, but the advantage only matters if you add the right machine-readable signals.",
         ],
       },
       {
@@ -398,7 +398,7 @@ export const platformPages: KeywordPage[] = [
         content: [
           "Install gatsby-plugin-sitemap and gatsby-plugin-robots-txt. Configure robots.txt to explicitly allow AI crawler user-agents.",
           "Add a reusable SEO component that injects page-specific JSON-LD (Article, FAQ, Organization) into the document head using React Helmet or Gatsby Head API.",
-          "Audit your site with AiVIS Cite Ledger to validate that static output contains all required signals , what your dev server renders may differ from the production build.",
+          "Audit your site with AiVIS Cite Ledger to validate that static output contains all required signals, what your dev server renders may differ from the production build.",
         ],
       },
     ],
@@ -406,7 +406,7 @@ export const platformPages: KeywordPage[] = [
       {
         question: "Is Gatsby good for AI visibility?",
         answer:
-          "Gatsby's static HTML output is a strong foundation. However, you must add JSON-LD schema, AI crawler rules, and unique meta data manually , none of it is included by default.",
+          "Gatsby's static HTML output is a strong foundation. However, you must add JSON-LD schema, AI crawler rules, and unique meta data manually, none of it is included by default.",
       },
       {
         question: "What Gatsby plugins help with AI visibility?",
@@ -443,7 +443,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Drupal's Strength: Server-Rendered Content",
         content: [
           "Drupal renders all content server-side by default, producing clean HTML that AI crawlers can parse without JavaScript execution.",
-          "Drupal's taxonomy, node, and field systems create highly structured content , but that structure lives in the database, not in the HTML output, unless you configure it.",
+          "Drupal's taxonomy, node, and field systems create highly structured content, but that structure lives in the database, not in the HTML output, unless you configure it.",
         ],
       },
       {
@@ -459,7 +459,7 @@ export const platformPages: KeywordPage[] = [
         content: [
           "Install and configure the Schema.org Metatag module to emit JSON-LD for your primary content types (Article, FAQ, Organization, LocalBusiness).",
           "Use Drupal's robots.txt module to explicitly allow AI crawlers (GPTBot, ClaudeBot) and ensure your sitemap module generates a clean XML sitemap.",
-          "Audit regularly , Drupal module updates can silently change output. Run an AiVIS Cite Ledger audit after every major deployment.",
+          "Audit regularly, Drupal module updates can silently change output. Run an AiVIS Cite Ledger audit after every major deployment.",
         ],
       },
     ],
@@ -498,13 +498,13 @@ export const platformPages: KeywordPage[] = [
       "Audit your Ghost blog for AI visibility. Check structured data, crawl access, and citation readiness specific to Ghost CMS.",
     primaryKeyword: "ghost cms ai visibility",
     secondaryKeyword: "ghost blog ai audit",
-    hook: "Ghost is built for publishing , clean HTML, fast rendering, and built-in structured data. But its minimalist approach means several AI signals are missing by default.",
+    hook: "Ghost is built for publishing, clean HTML, fast rendering, and built-in structured data. But its minimalist approach means several AI signals are missing by default.",
     sections: [
       {
         heading: "What Ghost Does Well for AI",
         content: [
           "Ghost renders server-side with minimal JavaScript, producing clean HTML documents that AI crawlers parse easily.",
-          "Ghost auto-generates Article schema with author, datePublished, and dateModified fields , giving AI models the attribution signals they need for citations.",
+          "Ghost auto-generates Article schema with author, datePublished, and dateModified fields, giving AI models the attribution signals they need for citations.",
         ],
       },
       {
@@ -533,7 +533,7 @@ export const platformPages: KeywordPage[] = [
       {
         question: "Does Ghost generate structured data?",
         answer:
-          "Yes , Ghost auto-generates Article schema with author and date fields. But it lacks FAQ, Organization, and Breadcrumb schema that AI models also look for.",
+          "Yes, Ghost auto-generates Article schema with author and date fields. But it lacks FAQ, Organization, and Breadcrumb schema that AI models also look for.",
       },
       {
         question: "How do I improve my Ghost blog's AI visibility?",
@@ -559,7 +559,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your HubSpot site for AI answer-engine readiness. Discover CMS limitations, schema gaps, and crawl issues for HubSpot.",
     primaryKeyword: "hubspot ai visibility",
     secondaryKeyword: "hubspot cms ai audit",
-    hook: "HubSpot CMS powers marketing sites and blogs for thousands of businesses , but its AI visibility depends on how you've configured modules, templates, and HubDB.",
+    hook: "HubSpot CMS powers marketing sites and blogs for thousands of businesses, but its AI visibility depends on how you've configured modules, templates, and HubDB.",
     sections: [
       {
         heading: "HubSpot CMS and AI Crawlers",
@@ -580,7 +580,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Improving HubSpot AI Visibility",
         content: [
           "Create custom HubSpot modules that inject JSON-LD schema into page templates. Use HubL variables to populate dynamic fields.",
-          "Ensure blog posts have rich standalone content , not just fragments that depend on embedded CTAs or forms for substance.",
+          "Ensure blog posts have rich standalone content, not just fragments that depend on embedded CTAs or forms for substance.",
           "Run an AiVIS Cite Ledger audit to identify exact gaps in your HubSpot site's AI readiness and get prioritized fix recommendations.",
         ],
       },
@@ -620,7 +620,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your Framer site for AI visibility. Check rendering, schema gaps, and crawl access for Framer-built websites.",
     primaryKeyword: "framer ai visibility",
     secondaryKeyword: "framer website ai audit",
-    hook: "Framer produces beautiful interactive sites , but animations, transitions, and client-rendered content create AI visibility blind spots that most designers don't realize exist.",
+    hook: "Framer produces beautiful interactive sites, but animations, transitions, and client-rendered content create AI visibility blind spots that most designers don't realize exist.",
     sections: [
       {
         heading: "How Framer Renders for AI",
@@ -642,7 +642,7 @@ export const platformPages: KeywordPage[] = [
         content: [
           "Use Framer's custom code injection to add JSON-LD schema in the page head. This requires writing schema manually for each page type.",
           "Ensure all important text content is in static elements, not exclusively in animated or interactive components.",
-          "Run an AiVIS Cite Ledger audit to see what AI models actually receive when they crawl your Framer site , the visual output and the machine-readable output are often very different.",
+          "Run an AiVIS Cite Ledger audit to see what AI models actually receive when they crawl your Framer site, the visual output and the machine-readable output are often very different.",
         ],
       },
     ],
@@ -681,13 +681,13 @@ export const platformPages: KeywordPage[] = [
       "Discover why AI models can't parse your Bubble.io app. Audit rendering, schema, and crawl access for no-code apps.",
     primaryKeyword: "bubble io ai visibility",
     secondaryKeyword: "bubble no-code ai audit",
-    hook: "Bubble.io builds dynamic web apps , but dynamic rendering is the enemy of AI visibility. If your Bubble app has public-facing content, AI models probably can't read it.",
+    hook: "Bubble.io builds dynamic web apps, but dynamic rendering is the enemy of AI visibility. If your Bubble app has public-facing content, AI models probably can't read it.",
     sections: [
       {
         heading: "The Bubble Rendering Challenge",
         content: [
           "Bubble renders content dynamically via JavaScript. AI crawlers fetch the page and receive a nearly empty HTML shell with JavaScript bootstrap code.",
-          "This means any content you display on Bubble pages , text, lists, pricing tables, FAQ sections , is invisible to AI models by default.",
+          "This means any content you display on Bubble pages, text, lists, pricing tables, FAQ sections, is invisible to AI models by default.",
         ],
       },
       {
@@ -702,7 +702,7 @@ export const platformPages: KeywordPage[] = [
         content: [
           "Use Bubble's SEO/metatag plugin to set basic Open Graph tags and descriptions for key pages.",
           "If you need public-facing AI-visible content on your Bubble domain, consider a prerendering service that serves static HTML to known crawler user-agents.",
-          "Run an AiVIS Cite Ledger audit to see exactly what AI crawlers receive when they visit your Bubble app , the gap is often an eye-opener.",
+          "Run an AiVIS Cite Ledger audit to see exactly what AI crawlers receive when they visit your Bubble app, the gap is often an eye-opener.",
         ],
       },
     ],
@@ -747,7 +747,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Weebly's Baseline AI Readability",
         content: [
           "Weebly renders content server-side, so AI crawlers can parse the basic HTML. The platform generates a sitemap and basic meta tags automatically.",
-          "However, Weebly's builder produces generic HTML structure with limited semantic meaning , headings are often used for styling rather than hierarchy.",
+          "However, Weebly's builder produces generic HTML structure with limited semantic meaning, headings are often used for styling rather than hierarchy.",
         ],
       },
       {
@@ -802,7 +802,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your Joomla site for AI answer-engine readiness. Check extensions, schema output, and crawl configuration for Joomla.",
     primaryKeyword: "joomla ai visibility",
     secondaryKeyword: "joomla ai seo audit",
-    hook: "Joomla's extension ecosystem can deliver strong AI visibility , but misconfigured extensions and outdated templates often leave critical gaps.",
+    hook: "Joomla's extension ecosystem can deliver strong AI visibility, but misconfigured extensions and outdated templates often leave critical gaps.",
     sections: [
       {
         heading: "Joomla's AI Visibility Potential",
@@ -863,7 +863,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your Magento or Adobe Commerce store for AI answer-engine readiness. Check product schema, crawl access, and structured data.",
     primaryKeyword: "magento ai visibility",
     secondaryKeyword: "adobe commerce ai audit",
-    hook: "Magento powers complex e-commerce , but its performance-heavy architecture and default configuration leave major AI visibility gaps on product, category, and content pages.",
+    hook: "Magento powers complex e-commerce, but its performance-heavy architecture and default configuration leave major AI visibility gaps on product, category, and content pages.",
     sections: [
       {
         heading: "Magento's E-Commerce Schema",
@@ -924,7 +924,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your BigCommerce store for AI readiness. Check product schema, crawl access, and structured data specific to BigCommerce.",
     primaryKeyword: "bigcommerce ai visibility",
     secondaryKeyword: "bigcommerce ai seo",
-    hook: "BigCommerce generates decent product schema out of the box , but category pages, content pages, and AI crawler access often need significant attention.",
+    hook: "BigCommerce generates decent product schema out of the box, but category pages, content pages, and AI crawler access often need significant attention.",
     sections: [
       {
         heading: "BigCommerce Built-In AI Signals",
@@ -936,7 +936,7 @@ export const platformPages: KeywordPage[] = [
       {
         heading: "BigCommerce AI Visibility Gaps",
         content: [
-          "Category pages receive no structured data by default , a significant gap since AI models often reference product categories in answer generation.",
+          "Category pages receive no structured data by default, a significant gap since AI models often reference product categories in answer generation.",
           "Blog content is often thin because merchants focus on product pages. AI models deprioritize sites with sparse blog content.",
           "Custom theme modifications can break schema output without obvious errors. Theme updates may silently remove JSON-LD from templates.",
         ],
@@ -945,7 +945,7 @@ export const platformPages: KeywordPage[] = [
         heading: "BigCommerce Fixes",
         content: [
           "Add JSON-LD for Collection/Category pages via BigCommerce's Script Manager or theme template customization.",
-          "Invest in blog content that targets AI answer queries about your product category , this builds citation-worthy authority.",
+          "Invest in blog content that targets AI answer queries about your product category, this builds citation-worthy authority.",
           "Run regular AiVIS Cite Ledger audits after theme updates to catch schema regressions before they impact your AI visibility.",
         ],
       },
@@ -954,7 +954,7 @@ export const platformPages: KeywordPage[] = [
       {
         question: "Does BigCommerce generate structured data?",
         answer:
-          "Yes , Product and Article schema are generated automatically. But category pages, FAQ sections, and Organization schema need manual implementation.",
+          "Yes, Product and Article schema are generated automatically. But category pages, FAQ sections, and Organization schema need manual implementation.",
       },
       {
         question: "How does BigCommerce compare to Shopify for AI?",
@@ -985,7 +985,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your Cargo portfolio site for AI visibility. Discover rendering issues, missing schema, and crawl gaps.",
     primaryKeyword: "cargo site ai visibility",
     secondaryKeyword: "cargo portfolio ai audit",
-    hook: "Cargo builds stunning portfolio sites , but design-first platforms often sacrifice machine readability for visual impact, making your work invisible to AI models.",
+    hook: "Cargo builds stunning portfolio sites, but design-first platforms often sacrifice machine readability for visual impact, making your work invisible to AI models.",
     sections: [
       {
         heading: "Cargo's Design-First Approach",
@@ -1019,12 +1019,12 @@ export const platformPages: KeywordPage[] = [
       {
         question: "Should creatives care about AI visibility?",
         answer:
-          "Yes , AI-powered search increasingly mediates client discovery. If AI models can't find or cite your work, you're missing potential clients.",
+          "Yes, AI-powered search increasingly mediates client discovery. If AI models can't find or cite your work, you're missing potential clients.",
       },
       {
         question: "What's a better alternative to Cargo for AI visibility?",
         answer:
-          "Webflow offers similar design flexibility with much better AI optimization capabilities , custom code injection, schema support, and clean HTML output.",
+          "Webflow offers similar design flexibility with much better AI optimization capabilities, custom code injection, schema support, and clean HTML output.",
       },
     ],
     internalLinks: [
@@ -1045,7 +1045,7 @@ export const platformPages: KeywordPage[] = [
       "Audit your published Notion site for AI readability. Check rendering, structured data, and crawl access for Notion-powered websites.",
     primaryKeyword: "notion sites ai visibility",
     secondaryKeyword: "notion website ai audit",
-    hook: "Notion Sites turns documentation into websites instantly , but the generated HTML lacks the structured data and crawl signals that AI answer engines need.",
+    hook: "Notion Sites turns documentation into websites instantly, but the generated HTML lacks the structured data and crawl signals that AI answer engines need.",
     sections: [
       {
         heading: "How Notion Sites Renders for AI",
@@ -1057,7 +1057,7 @@ export const platformPages: KeywordPage[] = [
       {
         heading: "Notion Sites AI Gaps",
         content: [
-          "Zero JSON-LD schema. Notion Sites doesn't generate any structured data , no Article, FAQ, Organization, or Breadcrumb schema.",
+          "Zero JSON-LD schema. Notion Sites doesn't generate any structured data, no Article, FAQ, Organization, or Breadcrumb schema.",
           "No custom meta tags beyond what Notion auto-generates from page titles and content snippets.",
           "No robots.txt customization, no sitemap control, and no ability to add an llms.txt file.",
         ],
@@ -1066,7 +1066,7 @@ export const platformPages: KeywordPage[] = [
         heading: "Working Within Notion's Limits",
         content: [
           "Use Notion's page properties to set custom descriptions and titles that will populate basic meta tags.",
-          "Structure your content with clear headings (H1, H2, H3) , Notion translates these to proper heading elements that AI models use for hierarchy.",
+          "Structure your content with clear headings (H1, H2, H3), Notion translates these to proper heading elements that AI models use for hierarchy.",
           "For serious AI visibility needs, consider using Notion as a CMS backend with a custom frontend (via Notion API) that adds proper schema and meta tags.",
         ],
       },
@@ -1075,7 +1075,7 @@ export const platformPages: KeywordPage[] = [
       {
         question: "Are Notion Sites visible to AI?",
         answer:
-          "The raw content is crawlable, but Notion Sites lacks structured data, custom meta tags, and AI crawler rules , limiting citation potential.",
+          "The raw content is crawlable, but Notion Sites lacks structured data, custom meta tags, and AI crawler rules, limiting citation potential.",
       },
       {
         question: "Can I add JSON-LD to Notion Sites?",
@@ -1106,13 +1106,13 @@ export const platformPages: KeywordPage[] = [
       "Audit your Carrd landing page for AI visibility. Check meta tags, rendering, and structured data for single-page Carrd sites.",
     primaryKeyword: "carrd ai visibility",
     secondaryKeyword: "carrd landing page ai audit",
-    hook: "Carrd builds beautiful single-page sites , but one-page layouts create unique AI visibility challenges that most builders don't consider.",
+    hook: "Carrd builds beautiful single-page sites, but one-page layouts create unique AI visibility challenges that most builders don't consider.",
     sections: [
       {
         heading: "Single-Page AI Visibility Challenges",
         content: [
           "AI models prefer content-rich pages with clear topical focus. A single-page site that covers your about, pricing, features, and FAQ in one URL gives AI less to cite specifically.",
-          "Carrd uses section-based layouts that translate to simple HTML. The content is visible to crawlers, but there's only one URL to index , limiting your citation surface area.",
+          "Carrd uses section-based layouts that translate to simple HTML. The content is visible to crawlers, but there's only one URL to index, limiting your citation surface area.",
         ],
       },
       {
@@ -1140,7 +1140,7 @@ export const platformPages: KeywordPage[] = [
       {
         question: "Should I add structured data to Carrd?",
         answer:
-          "Yes , even basic Organization and WebPage schema helps. Use Carrd Pro's embed feature to add JSON-LD in the head section.",
+          "Yes, even basic Organization and WebPage schema helps. Use Carrd Pro's embed feature to add JSON-LD in the head section.",
       },
       {
         question: "Is Carrd enough for AI visibility?",
@@ -1171,8 +1171,8 @@ export const platformPages: KeywordPage[] = [
       {
         heading: "Why React SPAs Are Invisible to AI",
         content: [
-          "A standard React SPA serves an HTML file containing <div id='root'></div> and a JavaScript bundle. AI crawlers don't execute JavaScript , they see an empty page.",
-          "This isn't a React limitation per se , it's a client-side rendering issue. Any framework that renders in the browser has the same problem.",
+          "A standard React SPA serves an HTML file containing <div id='root'></div> and a JavaScript bundle. AI crawlers don't execute JavaScript, they see an empty page.",
+          "This isn't a React limitation per se, it's a client-side rendering issue. Any framework that renders in the browser has the same problem.",
         ],
       },
       {
@@ -1201,12 +1201,12 @@ export const platformPages: KeywordPage[] = [
       {
         question: "Is Next.js the only way to fix React AI visibility?",
         answer:
-          "No , Remix, Astro, Gatsby, and custom SSR solutions all work. Any approach that serves pre-rendered HTML to crawlers solves the problem.",
+          "No, Remix, Astro, Gatsby, and custom SSR solutions all work. Any approach that serves pre-rendered HTML to crawlers solves the problem.",
       },
       {
         question: "How do I test if my React app is visible to AI?",
         answer:
-          "Run an AiVIS Cite Ledger audit. It fetches your URL like an AI crawler and reports exactly what it sees , including whether content is rendered or just JavaScript.",
+          "Run an AiVIS Cite Ledger audit. It fetches your URL like an AI crawler and reports exactly what it sees, including whether content is rendered or just JavaScript.",
       },
     ],
     internalLinks: [

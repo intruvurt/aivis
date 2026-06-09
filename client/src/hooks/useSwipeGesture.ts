@@ -7,7 +7,7 @@ interface SwipeHandlers {
 
 /**
  * Lightweight horizontal swipe detection using pointer events.
- * Attaches to a container ref , triggers onSwipeLeft/onSwipeRight
+ * Attaches to a container ref, triggers onSwipeLeft/onSwipeRight
  * when the user swipes > threshold px horizontally.
  *
  * Does NOT block vertical scrolling (passive listeners).

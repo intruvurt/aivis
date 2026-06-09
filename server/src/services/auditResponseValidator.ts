@@ -1,5 +1,5 @@
 /**
- * Audit Response Validator , 7-Dimension Enforcement
+ * Audit Response Validator, 7-Dimension Enforcement
  *
  * Validates AI-generated audit responses to ensure:
  * - Exactly 7 dimensions present in cite_ledger

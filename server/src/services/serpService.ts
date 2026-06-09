@@ -178,7 +178,7 @@ export async function fetchSERPSignals(
 
 /**
  * Save a SERP snapshot to the DB for a user/domain pair.
- * Upserts daily , one snapshot per domain per day per user.
+ * Upserts daily, one snapshot per domain per day per user.
  */
 export async function saveSERPSnapshot(
     userId: string,
@@ -272,38 +272,38 @@ export function computeSERPBoosts(signals: SERPSignals): SERPScoreBoost {
 
     if (signals.knowledge_panel) {
         entity_clarity_boost += 15;
-        reasons.push('Knowledge panel detected , strong entity disambiguation signal.');
+        reasons.push('Knowledge panel detected, strong entity disambiguation signal.');
     }
 
     if (signals.sitelinks) {
         entity_clarity_boost += 8;
-        reasons.push('Sitelinks present , Google recognises structured site hierarchy.');
+        reasons.push('Sitelinks present, Google recognises structured site hierarchy.');
     }
 
     if (signals.rich_results) {
         entity_clarity_boost += 5;
         authority_boost += 5;
-        reasons.push('Rich results detected , structured data markup is parsed by Google.');
+        reasons.push('Rich results detected, structured data markup is parsed by Google.');
     }
 
     if (signals.featured_snippet) {
         authority_boost += 10;
-        reasons.push('Featured snippet , your content ranks as an authoritative direct answer.');
+        reasons.push('Featured snippet, your content ranks as an authoritative direct answer.');
     }
 
     if (signals.organic_position !== null) {
         if (signals.organic_position <= 3) {
             authority_boost += 10;
-            reasons.push(`Organic position #${signals.organic_position} , top-3 ranking confirms strong authority.`);
+            reasons.push(`Organic position #${signals.organic_position}, top-3 ranking confirms strong authority.`);
         } else if (signals.organic_position <= 10) {
             authority_boost += 5;
-            reasons.push(`Organic position #${signals.organic_position} , first-page presence.`);
+            reasons.push(`Organic position #${signals.organic_position}, first-page presence.`);
         }
     }
 
     if (signals.paa_questions.length >= 3) {
         entity_clarity_boost += 5;
-        reasons.push(`${signals.paa_questions.length} People Also Ask questions , brand has notable public interest.`);
+        reasons.push(`${signals.paa_questions.length} People Also Ask questions, brand has notable public interest.`);
     }
 
     return { entity_clarity_boost, authority_boost, reasons };

@@ -147,7 +147,7 @@ const SCHEMA_TYPE_CATEGORY: Record<string, string> = {
 
 /**
  * Extracts real named business entities from scraper JSON-LD, OG tags, and
- * headings.  Returns a deduplicated list of EntityRef with actual names , not
+ * headings.  Returns a deduplicated list of EntityRef with actual names, not
  * SSFF family labels.
  */
 function extractNamedEntities(scrapeData: import('./scraper.js').ScrapeResult['data']): EntityRef[] {
@@ -161,7 +161,7 @@ function extractNamedEntities(scrapeData: import('./scraper.js').ScrapeResult['d
         results.push({ name: name.trim(), type, confidence });
     };
 
-    // 1. JSON-LD structured entities , highest confidence
+    // 1. JSON-LD structured entities, highest confidence
     const ldItems: unknown[] = Array.isArray(scrapeData.structuredData?.raw)
         ? scrapeData.structuredData!.raw
         : [];
@@ -192,11 +192,11 @@ function extractNamedEntities(scrapeData: import('./scraper.js').ScrapeResult['d
 
     ldItems.forEach(flattenLd);
 
-    // 2. OG site name , high confidence when set explicitly
+    // 2. OG site name, high confidence when set explicitly
     const ogSite = scrapeData.meta?.ogTitle || '';
     // ogTitle is usually page-level; prefer JSON-LD for site name
 
-    // 3. Page title brand name , split off suffix separators (| · , -)
+    // 3. Page title brand name, split off suffix separators (| ·, -)
     const titleRaw = (scrapeData.title || '').trim();
     if (titleRaw) {
         const parts = titleRaw.split(/[|·\-–,]/).map((p) => p.trim()).filter((p) => p.length > 1);
@@ -206,7 +206,7 @@ function extractNamedEntities(scrapeData: import('./scraper.js').ScrapeResult['d
         }
     }
 
-    // 4. H1 headings as entity anchors , medium confidence
+    // 4. H1 headings as entity anchors, medium confidence
     const h1s = scrapeData.headings?.h1 || [];
     for (const h of h1s.slice(0, 3)) {
         const clean = h.trim();
@@ -220,7 +220,7 @@ function extractNamedEntities(scrapeData: import('./scraper.js').ScrapeResult['d
 
 /**
  * Extracts a structured business identity card from available scraper data.
- * Never invents or infers , only surfaces what is explicitly present.
+ * Never invents or infers, only surfaces what is explicitly present.
  */
 function extractBusinessIdentity(scrapeData: import('./scraper.js').ScrapeResult['data'], url: string): {
     name: string;
@@ -552,7 +552,7 @@ function deriveInlineGaps(
         gaps.push({
             gap_type: 'authority_gap',
             severity: 'medium',
-            description: 'No sameAs links found in structured data. AI engines use sameAs to cross-reference your entity across platforms (LinkedIn, Crunchbase, Wikipedia, GitHub, etc.) , without them your entity cannot be grounded.',
+            description: 'No sameAs links found in structured data. AI engines use sameAs to cross-reference your entity across platforms (LinkedIn, Crunchbase, Wikipedia, GitHub, etc.), without them your entity cannot be grounded.',
             estimated_uplift: 10,
             fix_hint: 'Add sameAs to your Organization JSON-LD pointing to your LinkedIn company page, Crunchbase profile, Twitter/X page, GitHub org, and any Wikipedia or Wikidata entry.',
         });
@@ -779,13 +779,13 @@ export async function runScan(
     });
 
     // ── Stage 2b: Citation filter ─────────────────────────────────────────────
-    // Hash the raw HTML once , this is the immutable upstream anchor for all
+    // Hash the raw HTML once, this is the immutable upstream anchor for all
     // cites produced from this page render.
     const htmlHash = hashHtmlSnapshot(scrapeResult.data.html ?? '');
 
     // Run every evidence item through the deterministic reliability scorer.
     // Only items with reliability_score >= 0.98 are granted a Citation Handle
-    // and emitted to the stream , this is the single-writer commit gate.
+    // and emitted to the stream, this is the single-writer commit gate.
     const filterResults = filterCitations(evidence, { htmlHash });
     const accepted = filterResults.filter((r) => r.accepted);
     const rejectedCount = filterResults.length - accepted.length;

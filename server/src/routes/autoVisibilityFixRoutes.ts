@@ -6,7 +6,7 @@ import { meetsMinimumTier } from '../../../shared/types.js';
 const router = Router();
 router.use(authRequired);
 
-/* Alignment+ tier gate , observer users cannot access auto-visibility-fix */
+/* Alignment+ tier gate, observer users cannot access auto-visibility-fix */
 router.use((req: Request, res: Response, next) => {
   const userTier = String((req as any).user?.tier || 'observer');
   if (!meetsMinimumTier(userTier as any, 'alignment')) {

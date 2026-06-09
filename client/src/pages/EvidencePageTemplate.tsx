@@ -121,7 +121,7 @@ function EvidencePageContent({
           {page.title}
         </h1>
 
-        {/* Gap statement , forensic positioning */}
+        {/* Gap statement, forensic positioning */}
         <div className="dt-tldr" style={{ marginBottom: 'var(--space-5)' }}>
           <span
             style={{

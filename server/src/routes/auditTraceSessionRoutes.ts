@@ -286,7 +286,7 @@ router.get('/audit/ledger/:traceId/events', async (req: Request, res: Response) 
  * GET /api/public/audit/ledger/:traceId/verify
  *
  * Verifies the hash chain integrity for a trace.
- * O(n) , do not call in hot paths.
+ * O(n), do not call in hot paths.
  */
 router.get('/audit/ledger/:traceId/verify', async (req: Request, res: Response) => {
     try {

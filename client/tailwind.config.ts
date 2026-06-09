@@ -56,7 +56,7 @@ export default {
         "fl-node": "#4fc3f7",
       },
       width: {
-        // Forensic panel fixed widths , use w-fl-panel-side / w-fl-topbar
+        // Forensic panel fixed widths, use w-fl-panel-side / w-fl-topbar
         "fl-panel-side": "336px",
         "fl-panel-side-min": "280px",
       },
@@ -90,13 +90,13 @@ export default {
           "100%": { transform: "translateX(100%)" },
         },
         // ── Motion language: inference states ────────────────────────────────
-        // pulse-lock , confidence convergence (single cycle, sharp in/soft out)
+        // pulse-lock, confidence convergence (single cycle, sharp in/soft out)
         "pulse-lock": {
           "0%, 100%": { transform: "scale(1)", opacity: "1" },
           "40%": { transform: "scale(1.03)", opacity: "0.92" },
           "65%": { transform: "scale(1.01)", opacity: "1" },
         },
-        // drift , uncertainty field (must feel slightly uncomfortable)
+        // drift, uncertainty field (must feel slightly uncomfortable)
         "drift": {
           "0%, 100%": { transform: "translateX(0px)", opacity: "1" },
           "18%": { transform: "translateX(-3px)", opacity: "0.88" },
@@ -104,13 +104,13 @@ export default {
           "63%": { transform: "translateX(-2px)", opacity: "0.85" },
           "82%": { transform: "translateX(3px)", opacity: "0.92" },
         },
-        // field-bloom , system activation / page load (radial-esque expansion)
+        // field-bloom, system activation / page load (radial-esque expansion)
         "field-bloom": {
           "0%": { opacity: "0", transform: "scale(0.96)" },
           "60%": { opacity: "1", transform: "scale(1.01)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
-        // scan-idle , barely-visible background pulse (living system signature)
+        // scan-idle, barely-visible background pulse (living system signature)
         "scan-idle": {
           "0%, 100%": { opacity: "0.03" },
           "35%": { opacity: "0.07" },

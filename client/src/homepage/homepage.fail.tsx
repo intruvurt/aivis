@@ -1,5 +1,5 @@
 /**
- * HOMEPAGE FAIL , rendered when contract validation detects drift
+ * HOMEPAGE FAIL, rendered when contract validation detects drift
  *
  * Only shown in development. Displays the specific contract violations
  * so the developer can fix them before the build would reject them.
@@ -29,7 +29,7 @@ export function HomepageFail({ errors }: HomepageFailProps) {
         </h1>
         <p style={{ color: '#94a3b8', marginBottom: 24, fontSize: 14 }}>
           The homepage cannot render because the contract validation detected drift.
-          Fix the errors below , the build will also reject these.
+          Fix the errors below, the build will also reject these.
         </p>
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {errors.map((err) => (

@@ -50,7 +50,7 @@ export interface CCPREvent {
   type: CCPREventType;
   domainId: string;   // normalized URL / domain key
   userId: string;
-  /** Isolation root , workspaceId for agency plans, userId otherwise */
+  /** Isolation root, workspaceId for agency plans, userId otherwise */
   tenantId: string;
   ts: string;         // ISO-8601
   payload: Record<string, unknown>;
@@ -96,11 +96,11 @@ export interface CCPRTick {
 const _localBus = new EventEmitter();
 _localBus.setMaxListeners(500);
 
-/** Legacy global stream , kept for backward compat with existing consumers */
+/** Legacy global stream, kept for backward compat with existing consumers */
 const STREAM_KEY = 'ai:visibility:events';
-/** New canonical aggregate stream , all tenants, used by the consumer loop */
+/** New canonical aggregate stream, all tenants, used by the consumer loop */
 const GLOBAL_STREAM_KEY = 'ai:events:global';
-/** Per-tenant stream prefix , ai:events:{tenantId} */
+/** Per-tenant stream prefix, ai:events:{tenantId} */
 const TENANT_STREAM_PREFIX = 'ai:events';
 const CONSUMER_GROUP = 'ccpr-consumer-group';
 const CONSUMER_NAME = `ccpr-worker-${process.pid}`;
@@ -208,7 +208,7 @@ async function ensureTablesReady(): Promise<void> {
 
 /**
  * Publish a CCPR event to the Redis Stream (if available) and the local bus.
- * Non-blocking , failures are logged but never thrown.
+ * Non-blocking, failures are logged but never thrown.
  */
 export function publishCCPREvent(
   type: CCPREventType,
@@ -233,10 +233,10 @@ export function publishCCPREvent(
   // Persist to DB + Redis streams (fire-and-forget with structured failure telemetry)
   const publishTasks: Array<Promise<unknown>> = [persistEventRecord(event)];
 
-  // Local bus , always fires (in-process, zero latency)
+  // Local bus, always fires (in-process, zero latency)
   _localBus.emit('event', event);
 
-  // Redis Streams , fires when Redis is available (cross-process, durable)
+  // Redis Streams, fires when Redis is available (cross-process, durable)
   const redis = getRedis();
   if (redis) {
     const serialized = JSON.stringify(event);
@@ -245,7 +245,7 @@ export function publishCCPREvent(
       redis.xadd(`${TENANT_STREAM_PREFIX}:${tenantId}`, '*', 'event', serialized),
       // Publish to aggregate global stream (ai:events:global) for platform analytics
       redis.xadd(GLOBAL_STREAM_KEY, '*', 'event', serialized),
-      // Legacy stream , backward compat with any existing consumers
+      // Legacy stream, backward compat with any existing consumers
       redis.xadd(STREAM_KEY, '*', 'event', serialized),
     );
   }
@@ -626,7 +626,7 @@ export function startCCPRLoop(): void {
           await drainRedisMessages();
         });
       } catch {
-        // lock not acquired , another instance is consuming, that's fine
+        // lock not acquired, another instance is consuming, that's fine
       } finally {
         _loopRunning = false;
       }
@@ -636,7 +636,7 @@ export function startCCPRLoop(): void {
     void redisLoop();
     console.log('[CCPR] Redis Stream consumer loop started');
   } else {
-    console.log('[CCPR] Running without Redis , in-process event bus active');
+    console.log('[CCPR] Running without Redis, in-process event bus active');
   }
 }
 
@@ -726,7 +726,7 @@ export function verifyGitHubWebhookSignature(
   signatureHeader: string | undefined,
 ): boolean {
   const secret = process.env.CCPR_GITHUB_WEBHOOK_SECRET;
-  if (!secret) return true; // dev mode , no secret configured
+  if (!secret) return true; // dev mode, no secret configured
 
   if (!signatureHeader || !signatureHeader.startsWith('sha256=')) return false;
 

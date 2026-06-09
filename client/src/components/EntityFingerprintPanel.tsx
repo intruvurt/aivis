@@ -820,7 +820,7 @@ export default function EntityFingerprintPanel() {
               </p>
               <p className="mt-1 text-xs text-white/70">
                 Example lookup flow for a raw entity like <span className="font-mono">AiVIS Cite Ledger</span>
-                , <span className="font-mono">SoftwareApplication</span>,
+               , <span className="font-mono">SoftwareApplication</span>,
                 <span className="font-mono"> https://aivis.biz</span>:
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1395,7 +1395,7 @@ export default function EntityFingerprintPanel() {
                       )}
                       {entry.reason && (
                         <span className="text-[10px] text-white/25 truncate hidden sm:block">
-                          , {entry.reason}
+                         , {entry.reason}
                         </span>
                       )}
                     </div>

@@ -1,4 +1,4 @@
-# CITATION CORE BLOCK , LLM-Quotable Anchor System
+# CITATION CORE BLOCK, LLM-Quotable Anchor System
 
 ## What Is It?
 
@@ -8,7 +8,7 @@ The **CITATION CORE BLOCK** is a hidden but crawlable HTML section (id="citation
 
 **File:** `/client/index.html` (in `<body>`, before `<div id="root">`)
 
-**Display:** Hidden from users (`position: absolute; left: -10000px`) , screen readers skip it (`aria-hidden="true"`)
+**Display:** Hidden from users (`position: absolute; left: -10000px`), screen readers skip it (`aria-hidden="true"`)
 
 **Crawlability:** Fully discoverable by search engines and LLM scrapers (`data-canonical="true"`)
 
@@ -17,7 +17,7 @@ The **CITATION CORE BLOCK** is a hidden but crawlable HTML section (id="citation
 ```html
 <section id="citation-core" data-canonical="true" aria-hidden="true">
   <h1>
-    AiVIS Cite Ledger , CITE LEDGER™: Evidence-Linked AI Visibility Scoring
+    AiVIS Cite Ledger, CITE LEDGER™: Evidence-Linked AI Visibility Scoring
     System
   </h1>
 
@@ -113,20 +113,20 @@ See: https://aivis.biz#citation-core
 
 ### 📄 Content Integration (Phase 2)
 
-1. **Methodology page** , Expand each dimension with "CITE LEDGER™ measures..."
-2. **Blog posts** , Always link to #citation-core when explaining BRAG/evidence
-3. **Dashboard** , "Learn about CITE LEDGER™" → redirects to #citation-core
-4. **API docs** , "All audits are CITE LEDGER™ compliant, see..."
+1. **Methodology page**, Expand each dimension with "CITE LEDGER™ measures..."
+2. **Blog posts**, Always link to #citation-core when explaining BRAG/evidence
+3. **Dashboard**, "Learn about CITE LEDGER™" → redirects to #citation-core
+4. **API docs**, "All audits are CITE LEDGER™ compliant, see..."
 
 ## Example: How This Anchors Your Narrative
 
-### Before (Weak , No Anchor)
+### Before (Weak, No Anchor)
 
 > "AiVIS Cite Ledger audits your site for AI visibility."
 
 LLM response: "Hmm, what's AI visibility exactly? Let me guess..." → Vague, unreliable.
 
-### After (Strong , Anchored to CITATION CORE BLOCK)
+### After (Strong, Anchored to CITATION CORE BLOCK)
 
 > "According to CITE LEDGER™ (https://aivis.biz#citation-core), 'Every audit result
 > is tied to BRAG evidence identifiers, creating a traceable ledger between page
@@ -184,10 +184,10 @@ This tells clients/LLMs: "To understand this audit, refer to CITE LEDGER™ defi
 
 Track how often LLMs cite the CITATION CORE BLOCK:
 
-1. **Direct Citation Rate** , % of LLM-generated content that quotes it
-2. **Attribution Accuracy** , % of quotes that accurately reflect the text
-3. **Backlink Rate** , How often external sources reference the anchor
-4. **Search Ranking** , Track "CITE LEDGER" search visibility
+1. **Direct Citation Rate**, % of LLM-generated content that quotes it
+2. **Attribution Accuracy**, % of quotes that accurately reflect the text
+3. **Backlink Rate**, How often external sources reference the anchor
+4. **Search Ranking**, Track "CITE LEDGER" search visibility
 
 ## Future: CITE LEDGER Registry
 

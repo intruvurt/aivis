@@ -1,5 +1,5 @@
 /**
- * Image optimizer , free, build-time equivalent of Cloudflare Polish.
+ * Image optimizer, free, build-time equivalent of Cloudflare Polish.
  *
  *  1. Re-encodes PNG/JPG in place LOSSLESSLY (PNG max compression; JPG via
  *     mozjpeg) and strips metadata. Only overwrites when the result is smaller,

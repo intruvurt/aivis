@@ -1,7 +1,7 @@
 /**
  * Dataset Pipeline Routes
  *
- * Signal+ tier gate , high-value dataset pipeline for verified training data
+ * Signal+ tier gate, high-value dataset pipeline for verified training data
  */
 
 import { createHash, timingSafeEqual } from 'crypto';

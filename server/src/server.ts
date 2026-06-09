@@ -21176,12 +21176,19 @@ Return ONLY valid JSON:
         authority_alignment_score: 0,
         answer_presence_score: 0,
         synthesis_inclusion: {
-          synthesis_count: 0,
-          synthesis_mentions: 0,
-          snippet_citations: 0,
-          direct_quotes: 0,
-          paraphrases: 0,
-          synthesis_quality: 'not_applicable' as const,
+          brand_mention_rate: 0,
+          prompt_coverage: 0,
+          ai_share_of_voice: 0,
+          citation_share: 0,
+          contextual_citation_density: 0,
+          sentiment_alignment_score: 0,
+          information_accuracy_score: 0,
+          ai_visibility_score: 0,
+          score_weights: {
+            bmr: 0.333,
+            sov: 0.333,
+            accuracy: 0.334,
+          },
         },
       };
 

@@ -2042,6 +2042,7 @@ async function runSingleJobInner(
           workspaceId: job.payload.workspaceId ?? null,
           url: scraped.url,
           tier: auditTier,
+          scrapedData: scraped as unknown as Record<string, unknown>,
         });
       }
 

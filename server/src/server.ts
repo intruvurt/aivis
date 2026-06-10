@@ -436,6 +436,7 @@ import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
 import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
 import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorker.js";
 import { startCitationWorker } from "./workers/citationWorker.js";
+import { getCitationProbeChainHealth } from "./services/auditCitationMeasurement.js";
 import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { getQueueObservabilitySnapshot } from "./services/queueObservability.js";
@@ -6505,6 +6506,9 @@ app.get(
           ? "degraded"
           : "unhealthy";
 
+    const citationProbeChain = getCitationProbeChainHealth();
+    const probeChainOpenCount = citationProbeChain.filter((m) => m.circuitOpen).length;
+
     return res.status(runtime.auditWorkersStatus === "unavailable" ? 503 : 200).json({
       success: runtime.auditWorkersStatus !== "unavailable",
       status,
@@ -6515,6 +6519,12 @@ app.get(
       queue_core_workers_enabled: queueCoreEnabled,
       audit_worker: runtime.auditWorkersStatus,
       execution_mode: runtime.strictProductionMode ? "strict" : "fallback",
+      citation_probe_chain: {
+        models: citationProbeChain.length,
+        circuits_open: probeChainOpenCount,
+        healthy: probeChainOpenCount < Math.ceil(citationProbeChain.length / 2),
+        chain: citationProbeChain,
+      },
     });
   },
 );

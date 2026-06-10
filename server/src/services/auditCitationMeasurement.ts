@@ -14,7 +14,16 @@ import { getPool } from './postgresql.js';
 import { testMultipleQueries, calculateCitationSummary } from './citationTester.js';
 import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
 import { recordMentionTrendSnapshot } from './citationIntelligenceService.js';
+import {
+  measureCitationRate,
+  contextFromScrapedData,
+  getCitationProbeChainHealth,
+  type CitationRateMeasurement,
+} from './deterministicCitationRateMeasurement.js';
 import type { CanonicalTier } from '../../../shared/types.js';
+
+export { getCitationProbeChainHealth };
+export type { CitationRateMeasurement };
 
 export const CITATION_ENGINES = ['chatgpt', 'perplexity', 'claude', 'google_ai'] as const;
 export type CitationEngine = (typeof CITATION_ENGINES)[number];
@@ -108,6 +117,10 @@ export async function hasRecentCitationTest(userId: string, url: string): Promis
 }
 
 const MAX_PROBE_QUERIES = 3;
+// Set CITATION_MULTI_MODEL=true to use the 7-model deterministic chain instead
+// of the legacy single-model testMultipleQueries path. The multi-model path
+// includes gemini-2.5-pro, perplexity/sonar-pro, and circuit-breaker protection.
+const USE_MULTI_MODEL = String(process.env.CITATION_MULTI_MODEL || '').trim().toLowerCase() === 'true';
 
 function brandFromUrl(url: string): string {
   try {
@@ -121,7 +134,12 @@ function brandFromUrl(url: string): string {
 /**
  * Fire-and-forget LIVE per-engine citation probe for an audited URL. Self-gating:
  * does nothing unless AUDIT_AUTO_CITATION_TEST=true AND the tier is eligible AND
- * no recent test exists. Bounded to MAX_PROBE_QUERIES to cap per-audit API spend.
+ * no recent test exists.
+ *
+ * When CITATION_MULTI_MODEL=true, uses the deterministic 7-model chain
+ * (perplexity/sonar-pro, gemini-2.5-pro, haiku-4.5, gemini-flash-lite, gpt-4o-mini,
+ * mistral-small, llama-3.3-70b). Otherwise uses the legacy single-model path.
+ *
  * Persists into citation_tests/citation_results so the next audit reads measured
  * per-engine rates via loadMeasuredPlatformScores(). Never throws to the caller.
  */
@@ -131,20 +149,27 @@ export async function triggerLiveCitationMeasurement(args: {
   url: string;
   tier: CanonicalTier;
   brandName?: string;
+  /** Optional scraped page data for context-driven query generation. */
+  scrapedData?: Record<string, unknown>;
 }): Promise<void> {
   try {
     if (!isMeasurementEligible(args.tier)) return;
-    // First-party keys (OpenAI/Anthropic/Gemini) take priority inside the tester;
-    // OpenRouter is the fallback. Proceed if ANY provider is configured.
     const openRouterKey = process.env.OPENROUTER_API_KEY || '';
     const hasAnyProvider =
       openRouterKey || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY ||
-      process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY;
+      process.env.GEMINI_API_KEY;
     if (!hasAnyProvider || !args.userId || !args.url) return;
     if (await hasRecentCitationTest(args.userId, args.url)) return;
 
     const brand = (args.brandName || brandFromUrl(args.url)).trim();
     if (!brand) return;
+
+    if (USE_MULTI_MODEL) {
+      await _triggerMultiModelMeasurement({ ...args, brand, openRouterKey });
+      return;
+    }
+
+    // ── Legacy single-model path ──────────────────────────────────────────────
     const queries = buildCitationReadinessOperatorQueries(brand).filter(Boolean).slice(0, MAX_PROBE_QUERIES);
     if (queries.length === 0) return;
 
@@ -184,4 +209,94 @@ export async function triggerLiveCitationMeasurement(args: {
   } catch (err) {
     console.warn('[audit-measurement] live probe failed:', err instanceof Error ? err.message : String(err));
   }
+}
+
+// ── Multi-model path (CITATION_MULTI_MODEL=true) ──────────────────────────────
+
+async function _triggerMultiModelMeasurement(args: {
+  userId: string;
+  workspaceId: string | null;
+  url: string;
+  tier: CanonicalTier;
+  brand: string;
+  brandName?: string;
+  scrapedData?: Record<string, unknown>;
+  openRouterKey: string;
+}): Promise<void> {
+  const pool = getPool();
+
+  // Build context from scraped data if available, otherwise minimal context
+  const ctx = args.scrapedData
+    ? contextFromScrapedData(args.url, args.scrapedData)
+    : { domain: args.url.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0], brand: args.brand };
+
+  const measurement = await measureCitationRate(ctx, MAX_PROBE_QUERIES + 2, args.openRouterKey);
+
+  console.log(
+    `[audit-measurement] multi-model probe complete domain=${ctx.domain} ` +
+    `citationRate=${(measurement.citationRate * 100).toFixed(1)}% ` +
+    `basis=${measurement.basis} models=${measurement.modelsResponded}/${measurement.modelsAttempted} ` +
+    `durationMs=${measurement.durationMs}`,
+  );
+
+  // Persist as a citation_test record with multi-model summary
+  const queryStrings = measurement.queries.map((q) => q.query);
+  const { rows } = await pool.query<{ id: string }>(
+    `INSERT INTO citation_tests (user_id, workspace_id, url, queries, status, query_source)
+     VALUES ($1, $2, $3, $4, 'completed', 'multi_model_deterministic')
+     RETURNING id`,
+    [args.userId, args.workspaceId, args.url, JSON.stringify(queryStrings)],
+  );
+  const testId = rows[0]?.id;
+  if (!testId) return;
+
+  // Flatten per-model results into citation_results rows.
+  // We map each model to one of the canonical CITATION_ENGINES so the
+  // existing loadMeasuredPlatformScores() reader can consume the data.
+  const modelToPlatform = (model: string): string => {
+    if (model.includes('perplexity')) return 'perplexity';
+    if (model.includes('gemini') || model.includes('google')) return 'google_ai';
+    if (model.includes('claude') || model.includes('anthropic')) return 'claude';
+    return 'chatgpt'; // gpt / mistral / llama → chatgpt bucket for legacy compat
+  };
+
+  for (const qr of measurement.queries) {
+    for (const mr of qr.modelResults) {
+      if (mr.status !== 'cited' && mr.status !== 'not_cited') continue;
+      await pool.query(
+        `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [testId, qr.query, modelToPlatform(mr.model), mr.mentioned, 0, (mr.excerpt || '').slice(0, 2000)],
+      ).catch(() => undefined);
+    }
+  }
+
+  // Build a summary compatible with the existing calculateCitationSummary shape
+  const multiSummary = {
+    mention_rate: measurement.mentionRate,
+    citation_rate: measurement.citationRate,
+    basis: measurement.basis,
+    models_responded: measurement.modelsResponded,
+    models_attempted: measurement.modelsAttempted,
+    context_hash: measurement.contextHash,
+    per_model_mention_rate: measurement.perModelMentionRate,
+    measurement_id: measurement.measurementId,
+    platforms: Object.fromEntries(
+      Object.entries(measurement.perModelMentionRate).map(([m, r]) => [modelToPlatform(m), r]),
+    ),
+  };
+
+  const mentionedCount = measurement.queries.flatMap((q) => q.modelResults).filter((r) => r.mentioned).length;
+  const totalCount = measurement.queries.flatMap((q) => q.modelResults).filter((r) => r.status === 'cited' || r.status === 'not_cited').length;
+
+  await recordMentionTrendSnapshot(
+    args.userId, args.url, testId,
+    measurement.mentionRate, totalCount, mentionedCount,
+    multiSummary.platforms,
+  ).catch(() => undefined);
+
+  await pool.query(
+    `UPDATE citation_tests SET status = 'completed', summary = $2 WHERE id = $1`,
+    [testId, JSON.stringify(multiSummary)],
+  ).catch(() => undefined);
 }

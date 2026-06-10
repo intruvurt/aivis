@@ -133,10 +133,10 @@ export default function CompetitiveLandscapePage() {
               </caption>
               <thead className="bg-white/5">
                 <tr className="text-left">
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">
                     Tool
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th scope="col" className="px-4 py-3 font-semibold min-w-[11rem]">
                     Focus
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">
@@ -152,7 +152,7 @@ export default function CompetitiveLandscapePage() {
               </thead>
               <tbody className="divide-y divide-white/10">
                 <tr>
-                  <td className="px-4 py-3 font-semibold">Otterly.ai</td>
+                  <td className="px-4 py-3 font-semibold whitespace-nowrap">Otterly.ai</td>
                   <td className="px-4 py-3">Brand mention monitoring across AI engines</td>
                   <td className="px-4 py-3 whitespace-nowrap">$149/mo</td>
                   <td className="px-4 py-3">
@@ -165,7 +165,7 @@ export default function CompetitiveLandscapePage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold">Reaudit</td>
+                  <td className="px-4 py-3 font-semibold whitespace-nowrap">Reaudit</td>
                   <td className="px-4 py-3">GEO scoring + 11-engine tracking</td>
                   <td className="px-4 py-3 whitespace-nowrap">$149/mo</td>
                   <td className="px-4 py-3">
@@ -179,7 +179,7 @@ export default function CompetitiveLandscapePage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold">Profound</td>
+                  <td className="px-4 py-3 font-semibold whitespace-nowrap">Profound</td>
                   <td className="px-4 py-3">Enterprise LLM monitoring + prompt volumes</td>
                   <td className="px-4 py-3 whitespace-nowrap">$999/mo</td>
                   <td className="px-4 py-3">
@@ -193,7 +193,7 @@ export default function CompetitiveLandscapePage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold">SE Visible</td>
+                  <td className="px-4 py-3 font-semibold whitespace-nowrap">SE Visible</td>
                   <td className="px-4 py-3">AI monitoring inside a full SEO platform</td>
                   <td className="px-4 py-3 whitespace-nowrap">$189/mo</td>
                   <td className="px-4 py-3">
@@ -210,7 +210,7 @@ export default function CompetitiveLandscapePage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold">LLMClicks</td>
+                  <td className="px-4 py-3 font-semibold whitespace-nowrap">LLMClicks</td>
                   <td className="px-4 py-3">Hallucination detection + accuracy validation</td>
                   <td className="px-4 py-3 whitespace-nowrap">$49/mo</td>
                   <td className="px-4 py-3">

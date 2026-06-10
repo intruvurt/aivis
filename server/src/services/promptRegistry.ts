@@ -424,7 +424,8 @@ const QUERY_REALISM_RULES = `QUERY REALISM RULES:
 - Queries must not fabricate integrations or features.
 - Queries must be commercially plausible and semantically aligned to supplied evidence.
 - Avoid synthetic AI-style phrasing that humans do not actually use.
-- Prefer high-intent operational phrasing over marketing phrasing.`;
+- Prefer high-intent operational phrasing over marketing phrasing.
+- NEVER generate queries about individual people (founders, team members, executives, employees). Focus on the business, product, or service only.`;
 
 const SIGNAL_EVALUATION_MODEL = `SIGNAL EVALUATION MODEL:
 

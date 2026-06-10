@@ -424,11 +424,16 @@ export async function analyzeContent(input: ContentAnalysisInput): Promise<Conte
     findings.push({
       id: 'finding_possible_client_only_content',
       category: 'Interpretability',
-      title: 'Possible client-rendered app shell detected',
-      description: 'The HTML shows a thin content footprint and app-shell indicators that may hide primary content from non-rendered fetches.',
-      severity: 'medium',
+      title: 'Client-rendered app shell — AI crawlers see an empty page',
+      description:
+        'This site renders its content with JavaScript. AI answer engines (ChatGPT, Perplexity, Gemini, Claude) index the raw HTML without executing JavaScript, so they see a near-empty page body regardless of what loads in-browser. ' +
+        'Your <title> and meta tags are present in the static HTML and ARE found correctly. ' +
+        'The findings about missing H1, low word count, and sparse body text reflect the raw HTML that AI crawlers actually ingest — not a scraping error. ' +
+        'Fix: server-side render (SSR) or pre-render the page body so that crawlers see the full content without needing to execute JavaScript.',
+      severity: 'high',
       pageUrl: finalUrl,
-      impact: 'Static crawlers and some retrieval systems may see less content than users do in-browser.',
+      impact:
+        'AI systems cannot extract, quote, or cite body content they cannot see. Even with correct meta tags, the page is largely invisible to AI citation systems until the body content is available in the raw HTML.',
       evidenceIds: [wordCountEv],
     });
   }

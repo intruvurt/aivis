@@ -169,7 +169,14 @@ export async function buildEntityProfile(input: EntityProfileInput): Promise<Ent
     if (s.includes(' ') && s.length > 4 && !topics.includes(s)) topics.push(s);
   }
 
-  const trimmedTopics = topics.slice(0, 8);
+  // Strip person-name phrases (two capitalised words, no digits) — they originate
+  // from /about page bios and would otherwise seed queries like "who is Ryan Mason".
+  const looksLikePersonName = (phrase: string): boolean => {
+    const parts = phrase.trim().split(/\s+/);
+    return parts.length === 2 && parts.every((p) => /^[A-Z][a-z]+$/.test(p));
+  };
+
+  const trimmedTopics = topics.filter((t) => !looksLikePersonName(t)).slice(0, 8);
   const niche = deriveNiche(metaDesc, trimmedTopics, input.schemaTypes ?? []);
   const description = metaDesc || (input.body ?? '').slice(0, 220) || undefined;
 

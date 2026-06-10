@@ -326,7 +326,8 @@ function extractShareSlug(pathOrUrl?: string): string {
   try {
     const path = /^https?:\/\//i.test(raw) ? new URL(raw).pathname : raw;
     const parts = path.split('/').filter(Boolean);
-    if (parts[0] === 'audits') return parts[1] || '';
+    // /reports/public/<slug>
+    if (parts[0] === 'reports' && parts[1] === 'public' && parts[2]) return parts[2];
   } catch {
     return '';
   }
@@ -339,9 +340,7 @@ function buildCanonicalShareUrl(slug: string): string {
       ? window.location.origin
       : PUBLIC_APP_ORIGIN
   ).replace(/\/$/, '');
-  const quarter = Math.floor(new Date().getMonth() / 3) + 1;
-  const period = `q${quarter}-${new Date().getFullYear()}`;
-  return `${baseOrigin}/audits/${encodeURIComponent(slug)}/visibility-audit/${encodeURIComponent(period)}`;
+  return `${baseOrigin}/reports/public/${encodeURIComponent(slug)}`;
 }
 
 async function writeClipboardWithFallback(text: string): Promise<boolean> {
@@ -469,11 +468,11 @@ function buildAuditShareMessage(
 ): string {
   const context = getReportEntityContext(report);
   return [
-    `Audit context for ${context.entity} (${context.host})`,
+    `AiVIS Cite Ledger — AI Citation Readiness Audit`,
+    `${context.entity} (${context.host})`,
     `Visibility score: ${report.score}/100 (${context.band})`,
     `Analyzed: ${context.analyzedOn}`,
     `Recommended next step: ${context.action}.`,
-    'Context-aware public URL: opens the exact audit snapshot for evidence review and benchmark or case-study citation when the audit completed live.',
   ].join('\n');
 }
 

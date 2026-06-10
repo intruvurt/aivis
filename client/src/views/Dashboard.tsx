@@ -170,12 +170,10 @@ function extractShareSlugFromPath(pathOrUrl: string): string {
   }
 }
 
-function buildVanityShareUrl(origin: string, slug: string, track: string, period?: string): string {
+function buildVanityShareUrl(origin: string, slug: string, _track?: string, _period?: string): string {
   const safeOrigin = origin.replace(/\/$/, '');
   const safeSlug = encodeURIComponent(slug);
-  const safeTrack = encodeURIComponent(track);
-  const safePeriod = encodeURIComponent(period || getCurrentQuarterSlug());
-  return `${safeOrigin}/audits/${safeSlug}/${safeTrack}/${safePeriod}`;
+  return `${safeOrigin}/reports/public/${safeSlug}`;
 }
 
 function buildShareTemplatePack(args: {

@@ -25,8 +25,19 @@ const DIM_DATA = [
   { name: 'Security & Trust', score: 'B', pct: 68, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
 ];
 
-const SCORE_TARGET = 54;
 const CIRC = 2 * Math.PI * 33; // ≈207
+function sampleScore() {
+  // Weighted random: biased toward "needs work" range so the demo looks actionable
+  const pool = [34,38,41,44,47,49,51,53,54,56,58,61,63,66,69,72,74,77];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function scoreReadiness(n: number): { label: string; color: string; critical: number; high: number } {
+  if (n >= 80) return { label: 'Strong',    color: '#10b981', critical: 0, high: 2 };
+  if (n >= 65) return { label: 'Good',      color: '#10b981', critical: 1, high: 3 };
+  if (n >= 50) return { label: 'Moderate',  color: '#f59e0b', critical: 2, high: 5 };
+  if (n >= 35) return { label: 'Weak',      color: '#f97316', critical: 3, high: 6 };
+  return             { label: 'Critical',   color: '#ef4444', critical: 5, high: 7 };
+}
 
 type DimGrade = 'A' | 'B' | 'C' | 'D';
 const gradeColor: Record<DimGrade, string> = {
@@ -314,6 +325,8 @@ export default function Landing() {
   const [dimAnim, setDimAnim] = useState<boolean[]>(DIMS.map(() => false));
   const [fiVis, setFiVis] = useState<Record<string, boolean>>({});
   const scoreStarted = useRef(false);
+  const scoreTarget = useRef(sampleScore());
+  const readiness = scoreReadiness(scoreTarget.current);
 
   const pricingCtaHref = (plan: CanonicalTier) => {
     if (plan === 'observer') {
@@ -353,8 +366,8 @@ export default function Landing() {
     function step(now: number) {
       const p = Math.min((now - t0) / dur, 1);
       const e = 1 - Math.pow(1 - p, 3);
-      setScoreNum(Math.round(e * SCORE_TARGET));
-      setRingOffset(CIRC - CIRC * ((e * SCORE_TARGET) / 100));
+      setScoreNum(Math.round(e * scoreTarget.current));
+      setRingOffset(CIRC - CIRC * ((e * scoreTarget.current) / 100));
       if (p < 1) requestAnimationFrame(step);
     }
     const raf = setTimeout(() => requestAnimationFrame(step), 900);
@@ -934,9 +947,9 @@ export default function Landing() {
                   <div>
                     <div className="ac-lbl">CITE LEDGER Score</div>
                     <div className="ac-grade-line">
-                      Readiness: <span style={{ color: '#f59e0b' }}>Moderate</span>
+                      Readiness: <span style={{ color: readiness.color }}>{readiness.label}</span>
                     </div>
-                    <div className="ac-note-line">3 critical · 5 high priority</div>
+                    <div className="ac-note-line">{readiness.critical} critical · {readiness.high} high priority</div>
                   </div>
                 </div>
 

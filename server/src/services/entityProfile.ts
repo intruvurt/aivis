@@ -169,11 +169,27 @@ export async function buildEntityProfile(input: EntityProfileInput): Promise<Ent
     if (s.includes(' ') && s.length > 4 && !topics.includes(s)) topics.push(s);
   }
 
-  // Strip person-name phrases (two capitalised words, no digits) — they originate
-  // from /about page bios and would otherwise seed queries like "who is Ryan Mason".
+  // Strip person-name phrases that originate from /about page bios and would
+  // otherwise seed queries like "who is Ryan Mason".
+  // Topics are lowercased by extractTopicPhrases. We match a known first-name list
+  // against the first word so we don't accidentally strip product/tech phrases.
+  const COMMON_FIRST_NAMES = new Set([
+    'james','john','robert','michael','william','david','richard','joseph','thomas','charles',
+    'christopher','daniel','matthew','anthony','mark','donald','steven','paul','andrew','joshua',
+    'kenneth','kevin','brian','george','timothy','ronald','edward','jason','jeffrey','ryan',
+    'jacob','gary','nicholas','eric','jonathan','stephen','larry','justin','scott','brandon',
+    'benjamin','samuel','raymond','frank','gregory','alexander','patrick','jack','dennis','tyler',
+    'mary','patricia','jennifer','linda','barbara','elizabeth','susan','jessica','sarah','karen',
+    'lisa','nancy','betty','margaret','sandra','ashley','dorothy','kimberly','emily','donna',
+    'michelle','carol','amanda','melissa','deborah','stephanie','rebecca','sharon','laura','cynthia',
+    'kathleen','amy','angela','shirley','anna','brenda','pamela','emma','nicole','helen','samantha',
+    'ryan','mason','taylor','jordan','morgan','casey','riley','jamie','alex','drew',
+  ]);
   const looksLikePersonName = (phrase: string): boolean => {
     const parts = phrase.trim().split(/\s+/);
-    return parts.length === 2 && parts.every((p) => /^[A-Z][a-z]+$/.test(p));
+    if (parts.length !== 2) return false;
+    const [first, last] = parts;
+    return COMMON_FIRST_NAMES.has(first) && /^[a-z]{2,15}$/.test(last);
   };
 
   const trimmedTopics = topics.filter((t) => !looksLikePersonName(t)).slice(0, 8);

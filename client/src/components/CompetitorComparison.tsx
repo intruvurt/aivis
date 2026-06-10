@@ -147,6 +147,25 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
   const [copiedFormula, setCopiedFormula] = useState(false);
   const mountedRef = useRef(true);
 
+  // These must live here — before any early returns — to satisfy Rules of Hooks.
+  const insights = comparison?.competitor_insights ?? null;
+  const topCompetitors = useMemo(() => insights?.top_competitors?.slice(0, 3) ?? [], [insights]);
+  const missingList = useMemo(
+    () => [...(insights?.gaps?.missing ?? []), ...(insights?.gaps?.weak ?? [])],
+    [insights],
+  );
+  const quoteableFormula = useMemo(
+    () =>
+      insights && topCompetitors[0]
+        ? buildAnswerFormula(yourUrl, topCompetitors[0], missingList, insights.ai_behavior.fix)
+        : '',
+    [yourUrl, topCompetitors, missingList, insights],
+  );
+  const schemaBlueprint = useMemo(
+    () => (comparison && fixes ? buildSchemaBlueprint(comparison, fixes) : null),
+    [comparison, fixes],
+  );
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -307,18 +326,6 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
       </div>
     );
   }
-
-  const insights = comparison.competitor_insights;
-  const topCompetitors = insights.top_competitors.slice(0, 3);
-  const missingList = [...insights.gaps.missing, ...insights.gaps.weak];
-  const quoteableFormula = useMemo(
-    () => buildAnswerFormula(yourUrl, topCompetitors[0], missingList, insights.ai_behavior.fix),
-    [yourUrl, topCompetitors, missingList, insights.ai_behavior.fix]
-  );
-  const schemaBlueprint = useMemo(
-    () => buildSchemaBlueprint(comparison, fixes),
-    [comparison, fixes]
-  );
 
   async function copyFormula() {
     try {

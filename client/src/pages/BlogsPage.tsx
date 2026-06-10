@@ -237,7 +237,7 @@ export default function BlogsPage() {
     structuredData: [
       buildCollectionSchema(
         'AiVIS Cite Ledger Blogs',
-        'Enterprise blog on AI visibility, Answer Engine Optimization, citation readiness, and visionary content strategy.',
+        'Evidence-first blog on AI visibility, Answer Engine Optimization, citation readiness, and visionary content strategy.',
         '/blog'
       ),
       buildItemListSchema(
@@ -256,7 +256,7 @@ export default function BlogsPage() {
     <PublicPageFrame
       icon={BookOpen}
       title="AiVIS Cite Ledger Insights"
-      subtitle="Enterprise blog on AI visibility, extractability, and citations."
+      subtitle="Evidence-first blog on AI visibility, extractability, and citations."
       maxWidthClass="max-w-6xl"
       showStandardBlocks={false}
     >

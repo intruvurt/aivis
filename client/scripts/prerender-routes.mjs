@@ -4690,6 +4690,53 @@ console.log(
   `[prerender] generated sitemap index → core(${_coreSitemapRoutes.length}) + blogs(${_blogSitemapRoutes.length}) + keywords(${_keywordSitemapRoutes.length}) + entities(dynamic)`
 );
 
+// ── RSS feed auto-generation ───────────────────────────────────────────────
+// Built from the same blogContentMap that drives prerendered blog routes so
+// the feed can never reference a post the site does not render.
+const rssItems = [...blogContentMap.entries()]
+  .filter(([, entry]) => entry.publishedAt)
+  .sort(([, a], [, b]) => new Date(b.publishedAt) - new Date(a.publishedAt))
+  .slice(0, 50)
+  .map(([slug, entry]) => {
+    const canonicalPath = BLOG_SLUG_TO_CANONICAL_PATH.get(slug) || `/blogs/${slug}`;
+    const link = `${SITEMAP_BASE}${canonicalPath}`;
+    const pubDate = new Date(entry.publishedAt).toUTCString();
+    return [
+      '    <item>',
+      `      <title>${escapeHtml(entry.title)}</title>`,
+      `      <link>${escapeHtml(link)}</link>`,
+      `      <guid isPermaLink="true">${escapeHtml(link)}</guid>`,
+      `      <pubDate>${pubDate}</pubDate>`,
+      `      <description>${escapeHtml(entry.description || entry.excerpt || '')}</description>`,
+      entry.category ? `      <category>${escapeHtml(entry.category)}</category>` : null,
+      '    </item>',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  });
+
+const rssXml = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+  '  <channel>',
+  '    <title>AiVIS Cite Ledger Blog</title>',
+  `    <link>${SITEMAP_BASE}/blog</link>`,
+  '    <description>AI citation readiness, answer engine optimization, and evidence-backed visibility audits.</description>',
+  '    <language>en-us</language>',
+  `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+  `    <atom:link href="${SITEMAP_BASE}/rss.xml" rel="self" type="application/rss+xml" />`,
+  ...rssItems,
+  '  </channel>',
+  '</rss>',
+  '',
+].join('\n');
+
+for (const feedName of ['rss.xml', 'feed.xml']) {
+  fs.writeFileSync(path.resolve(process.cwd(), 'public', feedName), rssXml, 'utf8');
+  fs.writeFileSync(path.join(distDir, feedName), rssXml, 'utf8');
+}
+console.log(`[prerender] generated rss.xml + feed.xml (${rssItems.length} items)`);
+
 // ── robots.txt auto-generation ─────────────────────────────────────────────
 // Generates robots.txt from the same routes array so it is never out of sync
 // with the sitemap. Private / authenticated routes are disallowed.

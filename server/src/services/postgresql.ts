@@ -4378,6 +4378,78 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 051 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 052: team features (watch assignments, share links, digest) ──
+        // Citation Watch assignments: a tracked query/competitor/url assigned to a
+        // teammate with status + due date. Share links: revocable read-only viewer
+        // tokens scoped to one workspace+domain. Digest settings: per-workspace
+        // weekly team digest preferences + dispatch ledger.
+        try {
+          const inc052: string[] = [
+            `CREATE TABLE IF NOT EXISTS workspace_watch_assignments (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               workspace_id UUID NOT NULL,
+               assignee_user_id UUID NOT NULL,
+               assigned_by_user_id UUID NOT NULL,
+               target_type TEXT NOT NULL CHECK (target_type IN ('query','competitor','url')),
+               target_value TEXT NOT NULL,
+               note TEXT,
+               status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','done','dismissed')),
+               due_at TIMESTAMPTZ,
+               resolved_at TIMESTAMPTZ,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_watch_assignments_ws ON workspace_watch_assignments(workspace_id, status, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_watch_assignments_assignee ON workspace_watch_assignments(assignee_user_id, status)`,
+            `CREATE TABLE IF NOT EXISTS workspace_share_links (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               workspace_id UUID NOT NULL,
+               created_by_user_id UUID NOT NULL,
+               domain TEXT NOT NULL,
+               label TEXT,
+               token_hash TEXT NOT NULL UNIQUE,
+               expires_at TIMESTAMPTZ,
+               revoked_at TIMESTAMPTZ,
+               view_count INTEGER NOT NULL DEFAULT 0,
+               last_viewed_at TIMESTAMPTZ,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_share_links_ws ON workspace_share_links(workspace_id, created_at DESC)`,
+            `CREATE TABLE IF NOT EXISTS workspace_digest_settings (
+               workspace_id UUID PRIMARY KEY,
+               enabled BOOLEAN NOT NULL DEFAULT FALSE,
+               frequency TEXT NOT NULL DEFAULT 'weekly' CHECK (frequency IN ('weekly')),
+               last_sent_at TIMESTAMPTZ,
+               updated_by_user_id UUID,
+               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+          ];
+
+          await ensurePatchVersionTable(client);
+          const inc052Hash = computePatchHash(inc052);
+          const inc052Applied = await isPatchVersionApplied(client, inc052Hash);
+
+          if (inc052Applied) {
+            console.log(`[DB] Incremental patch 052 skipped, already applied`);
+          } else {
+            let ok052 = 0;
+            let fail052 = 0;
+            for (const stmt of inc052) {
+              try {
+                await client.query(stmt);
+                ok052++;
+              } catch (stmtErr: any) {
+                fail052++;
+                console.warn(`[DB] Inc052 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc052Hash);
+            console.log(`[DB] Incremental patch 052 complete: ${ok052} applied, ${fail052} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 052 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

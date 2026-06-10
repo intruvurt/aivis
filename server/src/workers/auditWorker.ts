@@ -792,14 +792,22 @@ function buildAuditArtifactSnapshot(input: {
     metaDescription: data.meta?.description || null,
     canonical: data.canonical || null,
     lang: data.lang || null,
+    // RobotsInfo (scraper.ts) has fetched/raw/allows/rules/sitemapDirectives — NOT
+    // present/userAgents/disallow/etc. Reading the wrong fields rendered the
+    // ROBOTS card as "Missing" with empty rules for every site ever audited.
     robots: {
       fetched: !!robots.fetched,
-      present: !!robots.present,
-      userAgents: Array.isArray(robots.userAgents) ? robots.userAgents.slice(0, 12) : [],
-      disallow: Array.isArray(robots.disallow) ? robots.disallow.slice(0, 12) : [],
-      allow: Array.isArray(robots.allow) ? robots.allow.slice(0, 12) : [],
-      sitemapUrls: Array.isArray(robots.sitemapUrls) ? robots.sitemapUrls.slice(0, 12) : [],
-      aiBotsAllowed: Array.isArray(robots.aiBotsAllowed) ? robots.aiBotsAllowed.slice(0, 12) : [],
+      present: !!robots.fetched && typeof robots.raw === 'string' && robots.raw.trim().length > 0,
+      userAgents: robots.rules ? Object.keys(robots.rules).slice(0, 12) : [],
+      disallow: Array.isArray(robots.rules?.['*']?.disallow) ? robots.rules['*'].disallow.slice(0, 12) : [],
+      allow: Array.isArray(robots.rules?.['*']?.allow) ? robots.rules['*'].allow.slice(0, 12) : [],
+      sitemapUrls: Array.isArray(robots.sitemapDirectives) ? robots.sitemapDirectives.slice(0, 12) : [],
+      aiBotsAllowed: robots.allows
+        ? Object.entries(robots.allows as Record<string, boolean>)
+          .filter(([agent, allowed]) => allowed && agent !== '*')
+          .map(([agent]) => agent)
+          .slice(0, 12)
+        : [],
     },
     sitemap: {
       fetched: !!sitemap.fetched,
@@ -825,30 +833,22 @@ function buildAuditArtifactSnapshot(input: {
       hasQA: !!llmsTxt.parsed?.hasQA,
       sections: Array.isArray(llmsTxt.parsed?.sections) ? llmsTxt.parsed.sections.slice(0, 12) : [],
     },
-    structuredData: {
-      itemCount: Array.isArray(structuredData?.items) ? structuredData.items.length : 0,
-      schemaTypes: (Array.isArray(structuredData?.items)
-        ? Array.from(
-          new Set(
-            structuredData.items
-              .map((item: any) => String(item?.['@type'] || item?.type || '').trim())
-              .filter((value: string) => Boolean(value)),
-          ),
-        ).slice(0, 20)
-        : []) as string[],
-      hasOrganization: Array.isArray(structuredData?.items)
-        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('organization'))
-        : false,
-      hasWebSite: Array.isArray(structuredData?.items)
-        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('website'))
-        : false,
-      hasWebPage: Array.isArray(structuredData?.items)
-        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('webpage'))
-        : false,
-      hasFAQPage: Array.isArray(structuredData?.items)
-        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('faq'))
-        : false,
-    },
+    // StructuredData (scraper.ts) has jsonLdCount/uniqueTypes/hasFAQ — NOT items.
+    // Reading the nonexistent items array rendered SCHEMAS as 0 for every site.
+    structuredData: (() => {
+      const uniqueTypes: string[] = Array.isArray(structuredData?.uniqueTypes)
+        ? structuredData.uniqueTypes.map((t: unknown) => String(t)).filter(Boolean)
+        : [];
+      const lowerTypes = uniqueTypes.map((t) => t.toLowerCase());
+      return {
+        itemCount: Number(structuredData?.jsonLdCount || 0),
+        schemaTypes: uniqueTypes.slice(0, 20),
+        hasOrganization: lowerTypes.some((t) => t.includes('organization')),
+        hasWebSite: lowerTypes.some((t) => t.includes('website')),
+        hasWebPage: lowerTypes.some((t) => t.includes('webpage')),
+        hasFAQPage: !!structuredData?.hasFAQ || lowerTypes.some((t) => t.includes('faq')),
+      };
+    })(),
     evidence: input.evidence
       ? {
         count: evidenceItems.length,

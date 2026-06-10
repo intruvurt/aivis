@@ -48,6 +48,7 @@ import { getScoreBand } from '../utils/scoreUtils';
 import { apiFetch } from '../utils/api';
 import { buildAuditExport } from '../utils/auditExport';
 import InfoTooltip from './ui/InfoTooltip';
+import ContentForensicsPanel from './ContentForensicsPanel';
 import { CiteLedgerLayers } from './CiteLedgerLayers';
 
 const MotionLink = motion(Link);
@@ -3163,6 +3164,9 @@ export default function ScanResultScreen({
           )}
         </div>
       )}
+
+      {/* ─── CONTENT FORENSICS LEDGER (replayable deep-read of the copy) ── */}
+      {result.content_forensics && <ContentForensicsPanel report={result.content_forensics} />}
 
       <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.9)] px-4 py-3 shadow-[0_12px_24px_rgba(0,0,0,0.18)]">
         <div className="flex flex-wrap items-center gap-2 mb-2">

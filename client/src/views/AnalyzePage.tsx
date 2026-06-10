@@ -2796,7 +2796,7 @@ function _LegacyRender_UNUSED(props: {
                     Aha preview
                   </p>
                   <div className="mt-2 space-y-1.5">
-                    {ahaPreviewSequence.map((item) => (
+                    {getAhaPreviewSequence(progress.percent, url).map((item) => (
                       <div key={item.key} className="flex items-start gap-2 text-xs text-[#ffe7bf]">
                         <span className="mt-[5px] h-1.5 w-1.5 rounded-full bg-[#f4b860]" />
                         <span>{item.text}</span>

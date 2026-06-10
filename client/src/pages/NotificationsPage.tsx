@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { API_URL } from '../config';
 import { useNavigate } from 'react-router-dom';
 import AppPageFrame from '../components/AppPageFrame';
 import { useAuthStore } from '../stores/authStore';

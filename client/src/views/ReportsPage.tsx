@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 import { motion } from 'framer-motion';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Spinner from '../components/Spinner';
 import AnalyzeCognitionView from './AnalyzeCognitionView';

@@ -20,6 +20,8 @@ import {
   Brain,
   Loader2,
   ExternalLink,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react';
 import { meetsMinimumTier } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';

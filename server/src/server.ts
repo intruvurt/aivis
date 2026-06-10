@@ -437,6 +437,7 @@ import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.
 import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorker.js";
 import { startCitationWorker } from "./workers/citationWorker.js";
 import { getCitationProbeChainHealth } from "./services/auditCitationMeasurement.js";
+import { runCategoryOwnershipAnalysis } from "./services/categoryOwnershipEngine.js";
 import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { getQueueObservabilitySnapshot } from "./services/queueObservability.js";
@@ -3866,6 +3867,41 @@ app.get("/sitemap-public-audits.xml", async (_req, res) => {
 app.use("/api", queryScanRoutes);
 app.use("/api/competitors", competitorRoutes);
 app.use("/api/citations", citationRoutes);
+
+// POST /api/category-ownership/analyze
+// Runs discovery probes, scores displacers by niche similarity, returns telemetry + playbook.
+// Requires auth. Only eligible tiers (signal/agency/scorefix) should call this.
+app.post(
+  "/api/category-ownership/analyze",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const { domain, brand, primaryTopic, topics, primaryCategory, customerPain, description } = req.body as Record<string, unknown>;
+      if (!domain || typeof domain !== "string") {
+        return res.status(400).json({ error: "domain is required" });
+      }
+      const userId = (req as any).user?.id || (req as any).userId;
+      if (!userId) return res.status(401).json({ error: "unauthorized" });
+
+      const ctx = {
+        domain: String(domain).replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0],
+        brand: brand ? String(brand) : String(domain).replace(/^https?:\/\//, "").replace(/^www\./, "").split(".")[0],
+        primaryTopic: primaryTopic ? String(primaryTopic) : undefined,
+        topics: Array.isArray(topics) ? (topics as unknown[]).filter((t): t is string => typeof t === "string") : undefined,
+        primaryCategory: primaryCategory ? String(primaryCategory) : undefined,
+        customerPain: customerPain ? String(customerPain) : undefined,
+        description: description ? String(description) : undefined,
+      };
+
+      const apiKey = process.env.OPENROUTER_API_KEY || "";
+      const report = await runCategoryOwnershipAnalysis(ctx, String(userId), apiKey);
+      return res.json({ ok: true, report });
+    } catch (err) {
+      console.error("[category-ownership] error:", err);
+      return res.status(500).json({ error: "analysis failed" });
+    }
+  },
+);
 app.use("/api/heatmap", heatmapRoutes);
 app.use("/api/llm-tracker", llmTrackerRoutes);
 app.use("/api/mentions", mentionRoutes);

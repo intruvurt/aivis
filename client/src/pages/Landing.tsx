@@ -448,7 +448,6 @@ export default function Landing() {
 
   /* ───── CSS ───── */
   const css = `
-    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
     :root{
       --bg:#05070f;--surface:#0d1321;--surface-2:#141c2e;--surface-3:#1c2640;
       --border:rgba(255,255,255,0.07);--border-cyan:rgba(6,182,212,0.28);
@@ -458,7 +457,7 @@ export default function Landing() {
       --red:#ef4444;--red-dim:rgba(239,68,68,0.1);
       --violet:#8b5cf6;--rose:#f43f5e;--blue:#3b82f6;--teal:#14b8a6;
       --text:#e2e8f0;--text-muted:#94a3b8;--text-dim:#64748b;
-      --fd:'Syne',sans-serif;--fm:'JetBrains Mono',monospace;--fb:'DM Sans',sans-serif;
+      --fd:'Syne Variable',sans-serif;--fm:'JetBrains Mono',monospace;--fb:'DM Sans',sans-serif;
       --r:12px;--r-sm:8px;--r-lg:16px;--r-xl:24px;--nav-h:64px;
     }
     .pg{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
@@ -530,7 +529,7 @@ export default function Landing() {
     .hero-url-input::placeholder{color:var(--text-dim)}
     .hero-url-input:focus{border-color:rgba(6,182,212,.6);background:rgba(255,255,255,0.08)}
     .hero-chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;animation:slideUp .6s .32s ease both}
-    .e-chip{font-family:var(--fm);font-size:9.5px;font-weight:500;padding:3px 9px;border-radius:4px;border:1px solid var(--border);color:var(--text-dim);background:var(--surface)}
+    .e-chip{font-family:var(--fm);font-size:9.5px;font-weight:500;padding:3px 9px;border-radius:4px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface)}
     .hero-note{font-size:11.5px;color:var(--text-dim);margin-left:4px}
 
     /* AUDIT CARD */
@@ -641,11 +640,11 @@ export default function Landing() {
     .pc:hover{border-color:rgba(6,182,212,.2);transform:translateY(-3px);box-shadow:0 20px 48px rgba(0,0,0,.25)}
     .pc-feat{background:linear-gradient(180deg,rgba(6,182,212,.055) 0%,var(--surface) 55%);border-color:rgba(6,182,212,.38);box-shadow:0 0 0 1px rgba(6,182,212,.14),0 20px 48px rgba(0,0,0,.2)}
     .p-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--cyan);color:#05070f;font-family:var(--fm);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 11px;border-radius:100px;white-space:nowrap}
-    .p-name{font-family:var(--fm);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px}
+    .p-name{font-family:var(--fm);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
     .p-price{display:flex;align-items:baseline;gap:2px;margin-bottom:3px}
     .p-curr{font-family:var(--fd);font-size:15px;color:var(--text-muted)}
     .p-num{font-family:var(--fd);font-size:34px;font-weight:800;color:var(--text);letter-spacing:-.02em}
-    .p-period{font-size:11px;color:var(--text-dim)}
+    .p-period{font-size:11px;color:var(--text-muted)}
     .p-desc{font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
     .p-feats{list-style:none;display:grid;gap:8px;margin-bottom:22px;flex:1}
     .p-feat{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--text-muted);line-height:1.5}
@@ -709,18 +708,18 @@ export default function Landing() {
     .f-brand-logo{display:flex;align-items:center;gap:8px;margin-bottom:11px;text-decoration:none}
     .f-brand-img{width:26px;height:26px;border-radius:6px}
     .f-brand-name{font-family:var(--fd);font-size:13.5px;font-weight:700;color:var(--text)}
-    .f-brand-desc{font-size:11.5px;color:var(--text-dim);line-height:1.68;margin-bottom:14px;max-width:220px}
+    .f-brand-desc{font-size:11.5px;color:var(--text-muted);line-height:1.68;margin-bottom:14px;max-width:220px}
     .f-social{display:flex;gap:7px}
-    .f-sl{width:29px;height:29px;border-radius:6px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--text-dim);transition:color .2s,border-color .2s;text-decoration:none}
+    .f-sl{width:29px;height:29px;border-radius:6px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--text-muted);transition:color .2s,border-color .2s;text-decoration:none}
     .f-sl:hover{color:var(--cyan);border-color:var(--border-cyan)}
-    .f-col-title{font-family:var(--fm);font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px}
+    .f-col-title{font-family:var(--fm);font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
     .f-links{list-style:none;display:grid;gap:9px}
     .f-link{font-size:12.5px;color:var(--text-muted);transition:color .2s;text-decoration:none;display:block}
     .f-link:hover{color:var(--cyan)}
     .footer-bottom{max-width:1200px;margin:28px auto 0;padding-top:18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-    .f-copy{font-family:var(--fm);font-size:10.5px;color:var(--text-dim)}
+    .f-copy{font-family:var(--fm);font-size:10.5px;color:var(--text-muted)}
     .f-legal{display:flex;gap:14px}
-    .f-legal-link{font-family:var(--fm);font-size:10.5px;color:var(--text-dim);transition:color .2s;text-decoration:none}
+    .f-legal-link{font-family:var(--fm);font-size:10.5px;color:var(--text-muted);transition:color .2s;text-decoration:none}
     .f-legal-link:hover{color:var(--cyan)}
 
     /* UTILS */
@@ -743,7 +742,7 @@ export default function Landing() {
       <nav className={`pg-nav${scrolled ? ' scrolled' : ''}`} aria-label="Main navigation">
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
-            <img src="/aivis-logo.png" alt="AiVIS" className="pg-logo-img" width={30} height={30} fetchPriority="high" decoding="async" />
+            <img src="/aivis-logo.png" alt="" className="pg-logo-img" width={30} height={30} fetchPriority="high" decoding="async" />
             <span className="pg-logo-text">
               AiVIS <span>Cite Ledger</span>
             </span>
@@ -1655,7 +1654,7 @@ export default function Landing() {
               to="/faq"
               style={{
                 color: 'var(--cyan)',
-                fontFamily: "'Syne',sans-serif",
+                fontFamily: "'Syne Variable',sans-serif",
                 fontSize: 14,
                 fontWeight: 700,
               }}
@@ -1725,7 +1724,7 @@ export default function Landing() {
             </p>
             <div className="f-social">
               {[
-                { href: 'https://x.com/aivis_biz', label: 'X / Twitter', ch: '𝕏' },
+                { href: 'https://x.com/aivis_biz', label: '𝕏 (X, formerly Twitter)', ch: '𝕏' },
                 { href: 'https://github.com/dobleduche/brag', label: 'GitHub, BRAG', ch: '⌥' },
                 { href: 'https://linkedin.com/in/web4aidev', label: 'LinkedIn', ch: 'in' },
                 {

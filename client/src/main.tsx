@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 // Self-hosted fonts, eliminates Google Fonts 3rd-party DNS + network cost.
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/syne';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 

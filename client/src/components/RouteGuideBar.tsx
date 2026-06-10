@@ -31,7 +31,11 @@ export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
 
       <div className="route-guide-main">
         <div className="route-guide-copy">
-          <h2 className="route-guide-title">{guide.title}</h2>
+          {/* Not a heading element: this bar renders before <main>, so a real
+              <h2> here would precede the page's <h1> and break heading order. */}
+          <p className="route-guide-title" role="presentation">
+            {guide.title}
+          </p>
           <p className="route-guide-summary" title="Concise purpose of this page in the workflow.">
             <span className="font-semibold text-white/85">What this does:</span> {whatThisDoes}
           </p>

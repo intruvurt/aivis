@@ -458,8 +458,8 @@ export function usePageMeta({
 
     // Twitter
     setMeta('twitter:card', 'summary_large_image');
-    setMeta('twitter:site', '@dobleduche');
-    setMeta('twitter:creator', '@dobleduche');
+    setMeta('twitter:site', '@aivis_biz');
+    setMeta('twitter:creator', '@aivis_biz');
     setMeta('twitter:title', ogTitle || title);
     setMeta('twitter:description', ogDescription || description);
     setMeta('twitter:image', shareImage);

@@ -451,68 +451,6 @@ export default function TripleCheckMethodologyPage() {
         </div>
       </section>
 
-      {/* ── Pipeline flow (text-based, no diagram dependency) ───── */}
-      <section id="pipeline-flow" className="mt-14">
-        <h2 className="text-xl font-semibold tracking-tight text-white mb-5">
-          Pipeline execution order
-        </h2>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 font-mono text-sm leading-8 text-white/70 overflow-x-auto">
-          <div className="flex items-center flex-wrap gap-1">
-            <span className="text-cyan-300">scrapeWebsite()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-cyan-300">extractEvidenceFromScrapedData()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-cyan-300/70">evidence ledger + contradictions</span>
-          </div>
-          <div className="flex items-center flex-wrap gap-1 mt-1">
-            <span className="pl-4 text-white/30">→</span>
-            <span className="text-orange-300">evaluateRules()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-orange-300">computeScore()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-orange-300/70">score cap + family breakdown</span>
-          </div>
-          <div className="flex items-center flex-wrap gap-1 mt-1">
-            <span className="pl-4 text-white/30">→</span>
-            <span className="text-orange-300">buildAuditPrimaryPrompt()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-orange-300">callAIProvider(AI1)</span>
-          </div>
-          <div className="flex items-center flex-wrap gap-1 mt-1">
-            <span className="pl-4 text-white/30">→</span>
-            <span className="text-orange-300">verifyRecommendationEvidence()</span>
-          </div>
-          <div className="flex items-center flex-wrap gap-1 mt-1">
-            <span className="pl-4 text-white/30">→</span>
-            <span className="text-emerald-300">[Signal+]</span>
-            <span className="text-emerald-300">buildAuditPeerReviewPrompt()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-emerald-300">callAIProvider(AI2)</span>
-          </div>
-          <div className="flex items-center flex-wrap gap-1 mt-1">
-            <span className="pl-4 text-white/30">→</span>
-            <span className="text-emerald-300">detectPeerCritiqueEvidenceConflicts()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-emerald-300">evaluateAi2PenaltyGate()</span>
-          </div>
-          <div className="flex items-center flex-wrap gap-1 mt-1">
-            <span className="pl-4 text-white/30">→</span>
-            <span className="text-emerald-300">buildAuditValidationPrompt()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-emerald-300">callAIProvider(AI3)</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-emerald-300/70">score anchoring</span>
-          </div>
-          <div className="flex items-center flex-wrap gap-1 mt-1">
-            <span className="pl-4 text-white/30">→</span>
-            <span className="text-white/50">buildAnalysisIntegrity()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-white/50">AnalysisCacheService.set()</span>
-            <ArrowRight className="h-3.5 w-3.5 text-white/25 shrink-0" />
-            <span className="text-white/50">JSON response</span>
-          </div>
-        </div>
-      </section>
 
       {/* ── Tier availability ─────────────────────────────────────── */}
       <section id="tier-availability" className="mt-14">

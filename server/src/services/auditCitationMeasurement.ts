@@ -20,6 +20,7 @@ import {
   getCitationProbeChainHealth,
   type CitationRateMeasurement,
 } from './deterministicCitationRateMeasurement.js';
+import { getDiscoveryContext, intentToPainStatement } from './discoveryContextStore.js';
 import type { CanonicalTier } from '../../../shared/types.js';
 
 export { getCitationProbeChainHealth };
@@ -229,6 +230,15 @@ async function _triggerMultiModelMeasurement(args: {
   const ctx = args.scrapedData
     ? contextFromScrapedData(args.url, args.scrapedData)
     : { domain: args.url.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0], brand: args.brand };
+
+  // Enrich with pre-scan discovery answers when the same domain was scanned
+  // recently: the user-stated intent becomes customerPain (unlocks the {pain}
+  // template) and their named competitor unlocks the {competitor} templates.
+  const discovery = getDiscoveryContext(ctx.domain);
+  if (discovery) {
+    if (!ctx.customerPain) ctx.customerPain = intentToPainStatement(discovery.intent);
+    if (!ctx.competitorHint && discovery.competitor) ctx.competitorHint = discovery.competitor;
+  }
 
   const measurement = await measureCitationRate(ctx, MAX_PROBE_QUERIES + 2, args.openRouterKey);
 

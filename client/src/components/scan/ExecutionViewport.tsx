@@ -6,6 +6,7 @@
  */
 
 import { useScan } from '../../context/ScanContext';
+import { DiscoveryView } from './DiscoveryView';
 import { ScanningView } from './ScanningView';
 import { ResultView } from './ResultView';
 
@@ -17,6 +18,9 @@ export function ExecutionViewport() {
     case 'INPUT_FOCUSED':
       // Input state: the viewport is empty, TopInputBar is the surface
       return null;
+
+    case 'DISCOVERY':
+      return <DiscoveryView url={state.url} />;
 
     case 'SCANNING':
       return <ScanningView stage={state.stage} url={state.url} />;

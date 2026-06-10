@@ -11,7 +11,7 @@ import { ClipboardPaste } from 'lucide-react';
 import { useScan } from '../../context/ScanContext';
 
 export function TopInputBar() {
-  const { state, dispatch, startScan } = useScan();
+  const { state, dispatch, beginDiscovery } = useScan();
   const [value, setValue] = useState('');
 
   // Strict visibility gate, unmount outside these two phases
@@ -21,7 +21,7 @@ export function TopInputBar() {
     e.preventDefault();
     const trimmed = value.trim();
     if (!trimmed) return;
-    startScan(trimmed);
+    beginDiscovery(trimmed);
   };
 
   const handlePaste = async () => {

@@ -17,7 +17,14 @@
 import { createContext, useContext, useReducer, useRef, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { scanReducer } from '../machines/scanMachine';
-import type { AppState, Action, ScanResult, LayerScores, ScanStage } from '../machines/scanMachine';
+import type {
+  AppState,
+  Action,
+  ScanResult,
+  LayerScores,
+  ScanStage,
+  DiscoveryAnswers,
+} from '../machines/scanMachine';
 import { ScanEngine } from '../services/scanEngine';
 import { API_URL } from '../config';
 import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
@@ -71,7 +78,9 @@ function mapLegacyEventToStage(type: string): ScanStage | null {
 interface ScanContextValue {
   state: AppState;
   dispatch: React.Dispatch<Action>;
-  startScan: (rawUrl: string) => void;
+  /** Validates the URL and enters the DISCOVERY phase (pre-scan questions). */
+  beginDiscovery: (rawUrl: string) => void;
+  startScan: (rawUrl: string, discovery?: DiscoveryAnswers) => void;
   reset: () => void;
 }
 
@@ -131,8 +140,20 @@ export function ScanProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const beginDiscovery = useCallback((rawUrl: string) => {
+    const url = normalizePublicUrlInput(rawUrl.trim());
+    if (!url || !isLikelyPublicUrl(url)) {
+      dispatch({
+        type: 'SET_ERROR',
+        message: 'Enter a valid public website URL (for example: https://example.com).',
+      });
+      return;
+    }
+    dispatch({ type: 'BEGIN_DISCOVERY', url });
+  }, []);
+
   const startScan = useCallback(
-    (rawUrl: string) => {
+    (rawUrl: string, discovery?: DiscoveryAnswers) => {
       const url = normalizePublicUrlInput(rawUrl.trim());
       if (!url || !isLikelyPublicUrl(url)) {
         dispatch({
@@ -163,8 +184,21 @@ export function ScanProvider({ children }: { children: ReactNode }) {
 
       dispatch({ type: 'START_SCAN', url });
 
+      // Discovery answers travel with the scan request so the server can
+      // record them as verification context (intent + competitor hint).
+      const discoveryParams = (() => {
+        if (!discovery) return '';
+        const parts: string[] = [];
+        if (discovery.intent && discovery.intent !== 'not_sure') {
+          parts.push(`intent=${encodeURIComponent(discovery.intent)}`);
+        }
+        const competitor = discovery.competitor.trim().slice(0, 120);
+        if (competitor) parts.push(`competitor=${encodeURIComponent(competitor)}`);
+        return parts.length > 0 ? `&${parts.join('&')}` : '';
+      })();
+
       const source = new EventSource(
-        `${API_URL}/api/analyze/stream?url=${encodeURIComponent(url)}&scanId=${encodeURIComponent(scanId)}`
+        `${API_URL}/api/analyze/stream?url=${encodeURIComponent(url)}&scanId=${encodeURIComponent(scanId)}${discoveryParams}`
       );
       esRef.current = source;
       let terminalEventReceived = false;
@@ -553,7 +587,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ScanContext.Provider value={{ state, dispatch, startScan, reset }}>
+    <ScanContext.Provider value={{ state, dispatch, beginDiscovery, startScan, reset }}>
       {children}
     </ScanContext.Provider>
   );

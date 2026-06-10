@@ -438,6 +438,7 @@ import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorke
 import { startCitationWorker } from "./workers/citationWorker.js";
 import { getCitationProbeChainHealth } from "./services/auditCitationMeasurement.js";
 import { runCategoryOwnershipAnalysis } from "./services/categoryOwnershipEngine.js";
+import { recordDiscoveryContext } from "./services/discoveryContextStore.js";
 import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { getQueueObservabilitySnapshot } from "./services/queueObservability.js";
@@ -15673,6 +15674,20 @@ app.get(
     const queryScanId =
       typeof req.query.scanId === "string" ? req.query.scanId.trim() : "";
     const scanId = queryScanId || `scan_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 7)}`;
+
+    // Pre-scan discovery answers (intent + competitor hint). Recorded so a
+    // later authenticated audit for the same domain inherits the user-stated
+    // assumption as citation probe context.
+    const discovery = recordDiscoveryContext(targetUrl, {
+      intent: req.query.intent,
+      competitor: req.query.competitor,
+    });
+    if (discovery) {
+      console.log(
+        `[scan-discovery] domain=${new URL(targetUrl).hostname} ` +
+        `intent=${discovery.intent ?? 'none'} competitor=${discovery.competitor ?? 'none'}`,
+      );
+    }
 
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");

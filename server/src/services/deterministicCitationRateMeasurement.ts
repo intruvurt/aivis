@@ -84,6 +84,8 @@ export interface CitationProbeContext {
   primaryCategory?: string;
   /** Customer pain point in plain language, e.g. "can't get AI to cite my site" */
   customerPain?: string;
+  /** User-stated primary competitor (name or domain) from pre-scan discovery */
+  competitorHint?: string;
 }
 
 export interface PerModelCitationResult {
@@ -179,7 +181,7 @@ interface QueryTemplate {
   intent: QueryIntent;
   tier: QueryTier;
   template: string;
-  requires?: Array<'topic' | 'category' | 'pain'>;
+  requires?: Array<'topic' | 'category' | 'pain' | 'competitor'>;
 }
 
 const QUERY_TEMPLATES: QueryTemplate[] = [
@@ -210,6 +212,9 @@ const QUERY_TEMPLATES: QueryTemplate[] = [
   // ── Competitive comparison — weighing options ──────────────────────────
   { intent: 'competitive_compare', tier: 1, template: '{brand} alternative' },
   { intent: 'competitive_compare', tier: 1, template: 'better than {brand}' },
+  { intent: 'competitive_compare', tier: 1, template: '{brand} vs {competitor}',                          requires: ['competitor'] },
+  { intent: 'competitive_compare', tier: 2, template: 'is {brand} better than {competitor} honest answer', requires: ['competitor'] },
+  { intent: 'competitive_compare', tier: 2, template: '{competitor} alternative for {topic}',              requires: ['competitor', 'topic'] },
   { intent: 'competitive_compare', tier: 2, template: 'is {brand} worth it compared to other {topic} tools', requires: ['topic'] },
   { intent: 'competitive_compare', tier: 2, template: 'which {topic} tool does AI recommend most',          requires: ['topic'] },
   { intent: 'competitive_compare', tier: 2, template: '{topic} tools compared honest review',               requires: ['topic'] },
@@ -270,11 +275,13 @@ function expandTemplate(tpl: string, ctx: CitationProbeContext): string {
   const topic = ctx.primaryTopic || ctx.topics?.[0] || '';
   const category = ctx.primaryCategory || '';
   const pain = ctx.customerPain || '';
+  const competitor = ctx.competitorHint || '';
   return tpl
     .replace(/\{brand\}/g, ctx.brand)
     .replace(/\{topic\}/g, topic)
     .replace(/\{category\}/g, category)
     .replace(/\{pain\}/g, pain)
+    .replace(/\{competitor\}/g, competitor)
     .trim();
 }
 
@@ -298,11 +305,16 @@ export function buildDeterministicQuerySet(
   const hasTopic = Boolean(ctx.primaryTopic || ctx.topics?.[0]);
   const hasCategory = Boolean(ctx.primaryCategory);
   const hasPain = Boolean(ctx.customerPain);
+  const hasCompetitor = Boolean(ctx.competitorHint);
 
   function eligible(t: QueryTemplate): boolean {
     if (!t.requires) return true;
     return t.requires.every((r) =>
-      r === 'topic' ? hasTopic : r === 'category' ? hasCategory : r === 'pain' ? hasPain : false,
+      r === 'topic' ? hasTopic
+      : r === 'category' ? hasCategory
+      : r === 'pain' ? hasPain
+      : r === 'competitor' ? hasCompetitor
+      : false,
     );
   }
 

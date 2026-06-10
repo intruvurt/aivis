@@ -79,11 +79,29 @@ export interface ScanResult {
   grounding_validation?: import('@shared/types').GroundingValidation;
 }
 
+// ── Discovery (pre-scan assumption capture) ───────────────────────────────────
+
+/** What the user believes / wants verified. Improves probe context server-side. */
+export type DiscoveryIntent =
+  | 'cited_at_all'        // "Are we being cited at all?"
+  | 'competitor_gap'      // "Why competitors appear more often"
+  | 'which_systems'       // "Which AI systems mention us"
+  | 'discoverability'     // "Whether our content is discoverable"
+  | 'page_influence'      // "Which pages influence citations"
+  | 'not_sure';           // "I'm not sure yet"
+
+export interface DiscoveryAnswers {
+  intent: DiscoveryIntent | null;
+  /** "Who do customers compare you against most often?" — free text, optional */
+  competitor: string;
+}
+
 // ── State ─────────────────────────────────────────────────────────────────────
 
 export type AppState =
   | { phase: 'IDLE' }
   | { phase: 'INPUT_FOCUSED' }
+  | { phase: 'DISCOVERY'; url: string }
   | {
       phase: 'SCANNING';
       url: string;
@@ -102,6 +120,7 @@ export type AppState =
 export type Action =
   | { type: 'FOCUS_INPUT' }
   | { type: 'BLUR_INPUT' }
+  | { type: 'BEGIN_DISCOVERY'; url: string }
   | { type: 'START_SCAN'; url: string }
   | {
       type: 'ADVANCE_STAGE';
@@ -129,6 +148,9 @@ export function scanReducer(state: AppState, action: Action): AppState {
     case 'BLUR_INPUT':
       if (state.phase !== 'INPUT_FOCUSED') return state;
       return { phase: 'IDLE' };
+
+    case 'BEGIN_DISCOVERY':
+      return { phase: 'DISCOVERY', url: action.url };
 
     case 'START_SCAN':
       return {

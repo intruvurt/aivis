@@ -121,7 +121,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ---
 
-#### **AGENCY (500 scans/month, $599/mo)**
+#### **AGENCY (500 scans/month, $999/mo)**
 
 | Feature             | Gate                          | Implemented         | Notes                                           |
 | ------------------- | ----------------------------- | ------------------- | ----------------------------------------------- |
@@ -362,7 +362,7 @@ signal ($149/mo)  [renamed from "premium"]
 ├─ Everything from Alignment
 └─ 90-day cache
 
-agency ($599/mo)  [renamed "Ops"]
+agency ($999/mo)  [renamed "Ops"]
 ├─ 500 scans/month
 ├─ 200 pages per scan
 ├─ 20000 API req/month

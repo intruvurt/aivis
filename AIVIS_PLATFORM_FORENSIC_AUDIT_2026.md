@@ -186,7 +186,7 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
 1. **Checkout creation** (real):
    - Stripe Session ID generated
    - Links to `PRICING` contract in shared/types.ts
-   - Prices: observer ($0), starter ($15/mo), alignment ($49/mo), signal ($149/mo), agency ($599/mo), scorefix ($299/add-on)
+   - Prices: observer ($0), starter ($15/mo), alignment ($49/mo), signal ($149/mo), agency ($999/mo), scorefix ($299/add-on)
 
 2. **Webhook handling** (FRAGILE):
    - Listens for `customer.subscription.updated`, `charge.succeeded`
@@ -651,7 +651,7 @@ Users won't know their scans didn't run.
 
 ---
 
-### Agency ($599/mo)
+### Agency ($999/mo)
 
 **Promise**: Multi-tenant benchmarking + infrastructure layer
 **Reality**:
@@ -1177,7 +1177,7 @@ Triple-model verification with consensus scoring.
 - 10 competitors
 - **Good for**: agencies, consultancies, serious SaaS
 
-#### Agency ($599/mo), **Multi-Client Operations**
+#### Agency ($999/mo), **Multi-Client Operations**
 
 Manage multiple clients, aggregated benchmarking.
 

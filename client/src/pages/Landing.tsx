@@ -98,7 +98,7 @@ const DIMS = [
     icon: '🛍️',
     wt: 'Core weight',
     name: 'Product Schema & Ecommerce',
-    desc: '[BETA] Product Schema & Ecommerce Structure (conditional, experimental) measures Schema.org/Product coverage, pricing/offer validity, availability signals, review schema completeness, and catalog coherence—because AI shopping queries require structured product data to retrieve, compare, and recommend your products.',
+    desc: 'Product Schema & Ecommerce Structure (conditional, experimental) measures Schema.org/Product coverage, pricing/offer validity, availability signals, review schema completeness, and catalog coherence—because AI shopping queries require structured product data to retrieve, compare, and recommend your products.',
     bar: 65,
     beta: true,
   },
@@ -1233,12 +1233,31 @@ export default function Landing() {
                 key={d.name}
                 className={`dim-card${dimAnim[i] ? ' dim-anim' : ''}`}
                 data-dim-card={i}
-                style={{ ['--dim-color' as string]: d.color }}
+                style={{
+                  ['--dim-color' as string]: d.color,
+                  ...(d.beta ? { background: '#000', border: '1px solid rgba(236,72,153,0.35)' } : {}),
+                }}
               >
                 <style>{`.dim-card:nth-child(${i + 1})::before{background:${d.color}}.dim-card:nth-child(${i + 1}) .dim-icon{background:${d.color}22;color:${d.color}}.dim-card:nth-child(${i + 1}) .dim-bar-fill{background:${d.color}}`}</style>
                 <div className="dim-top">
                   <div className="dim-icon">{d.icon}</div>
-                  <div className="dim-wt">{d.wt}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <div className="dim-wt">{d.wt}</div>
+                    {d.beta && (
+                      <span style={{
+                        fontFamily: 'var(--fm)',
+                        fontSize: '9px',
+                        fontWeight: 700,
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: '#ec4899',
+                        border: '1px solid rgba(236,72,153,0.35)',
+                        background: 'rgba(236,72,153,0.08)',
+                        borderRadius: '4px',
+                        padding: '1px 6px',
+                      }}>BETA</span>
+                    )}
+                  </div>
                 </div>
                 <h3 className="dim-name">{d.name}</h3>
                 <p className="dim-desc">{d.desc}</p>
@@ -1251,6 +1270,72 @@ export default function Landing() {
               </article>
             ))}
           </div>
+
+          {/* ── RETAIL ENTITY LAYER — side-tool, not a scored dimension ── */}
+          <article style={{
+            marginTop: '11px',
+            background: '#000',
+            border: '1px solid rgba(255,255,255,0.10)',
+            borderRadius: 'var(--r-lg)',
+            padding: '22px 26px',
+            position: 'relative',
+            overflow: 'hidden',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '28px',
+          }}>
+            {/* top accent line */}
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: 'linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6)' }} />
+
+            {/* left: identity */}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '12px' }}>
+                <div style={{ width: '34px', height: '34px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', background: 'rgba(245,158,11,0.10)', color: '#f59e0b' }}>⬡</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontFamily: 'var(--fm)', fontSize: '10px', fontWeight: 600, color: 'rgba(255,255,255,0.30)', textTransform: 'uppercase', letterSpacing: '0.14em' }}>Side-tool · Retail</span>
+                  <span style={{ fontFamily: 'var(--fm)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.30)', background: 'rgba(245,158,11,0.07)', borderRadius: '4px', padding: '1px 6px' }}>UNDISCLOSED</span>
+                </div>
+              </div>
+              <h3 style={{ fontFamily: 'var(--fd)', fontSize: '15px', fontWeight: 700, color: 'rgba(255,255,255,0.92)', marginBottom: '8px' }}>
+                Retail Entity Layer
+              </h3>
+              <p style={{ fontSize: '12.5px', lineHeight: 1.62, color: 'rgba(255,255,255,0.50)', marginBottom: '14px' }}>
+                A separate relational audit surface for retail, ecommerce, and Shopify properties. Audits structured product identity across commercial infrastructure—not as a scored dimension, but as a forensic cross-platform provenance trace. Methodology undisclosed.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                {['Shopify Catalog', 'Facebook Shop', 'TikTok Shop', 'Instagram Shopping', 'Google Merchant', 'Amazon Brand', 'D-U-N-S', 'StockX / Drops'].map(p => (
+                  <span key={p} style={{ fontFamily: 'var(--fm)', fontSize: '9.5px', fontWeight: 600, color: 'rgba(255,255,255,0.45)', border: '1px solid rgba(255,255,255,0.10)', background: 'rgba(255,255,255,0.03)', borderRadius: '4px', padding: '2px 8px' }}>{p}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* right: bulk meta editor */}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
+                <span style={{ fontFamily: 'var(--fm)', fontSize: '10px', fontWeight: 600, color: 'rgba(255,255,255,0.30)', textTransform: 'uppercase', letterSpacing: '0.14em' }}>Bundled tool</span>
+                <span style={{ fontFamily: 'var(--fm)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#8b5cf6', border: '1px solid rgba(139,92,246,0.30)', background: 'rgba(139,92,246,0.07)', borderRadius: '4px', padding: '1px 6px' }}>EXPERIMENTAL</span>
+              </div>
+              <h4 style={{ fontFamily: 'var(--fd)', fontSize: '13.5px', fontWeight: 700, color: 'rgba(255,255,255,0.85)', marginBottom: '7px' }}>
+                Meta Field Bulk Editor
+              </h4>
+              <p style={{ fontSize: '12px', lineHeight: 1.60, color: 'rgba(255,255,255,0.45)', marginBottom: '12px' }}>
+                Deterministically rewrites titles, descriptions, and meta fields across all connected retail platforms in a single pass—derived from canonical product identifiers (GTIN, MPN, DUNS, brand name), not AI copy generation. Output is naturally varied per platform context, grounded in your actual product data.
+              </p>
+              <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', paddingTop: '12px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px' }}>
+                {[
+                  ['Title Consistency', 'across 8 platforms'],
+                  ['GTIN / MPN match', 'cross-platform ID'],
+                  ['D-U-N-S grounding', 'entity verification'],
+                  ['Drop profile sync', 'release / resale data'],
+                ].map(([label, sub]) => (
+                  <div key={label} style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '6px', padding: '7px 9px' }}>
+                    <p style={{ fontFamily: 'var(--fm)', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.65)', marginBottom: '2px' }}>{label}</p>
+                    <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.30)' }}>{sub}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </article>
 
           <div className="tc mt-32">
             <Link to="/analyze" className="btn-p" style={{ display: 'inline-flex' }}>

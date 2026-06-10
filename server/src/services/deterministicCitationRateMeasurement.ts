@@ -1,46 +1,46 @@
 /**
  * deterministicCitationRateMeasurement.ts
  *
- * Deterministic, failure-proof citation rate measurement.
+ * Deterministic, failure-proof citation rate measurement across 7 OpenRouter models
+ * + optional direct-API benchmark slots (Anthropic/Google/OpenAI keys when present).
  *
- * Architecture:
- *  - 7-model probe chain covering AI search, general LLM, data/SEO, and authority
- *    roles. Includes gemini-2.5-pro, perplexity/sonar-pro, and cheap frontier
- *    models so the cost-to-signal ratio stays low.
- *  - Queries are DETERMINISTICALLY derived from a sha256 hash of the domain +
- *    content context so repeat runs use identical queries → trends are comparable.
- *  - Per-model circuit breakers (fail-count + reset-window) prevent one flaky
- *    provider from blocking the whole chain.
- *  - Minimum quorum: 2 of 7 models must respond to emit a valid measurement.
- *    Below quorum, the result is emitted with basis='insufficient_quorum'.
- *  - Citation detection is two-pass:
- *      (1) Heuristic string match (fast, free, always runs)
- *      (2) LLM analysis via gemini-2.5-flash-lite only when heuristic confidence
- *          is in the uncertain band [0.25, 0.75] — saves tokens on clear cases.
+ * Query design principle — CONCISE-FIRST, PRECISE-AFTER-ONE:
+ *   Tier 1 = what the user types before refining (3–6 words, minimal context).
+ *   Tier 2 = what they type after getting unsatisfying results (8–15 words,
+ *            pain-specific, context-laden).
+ *   Both tiers probe the same brand. The Δ(T2 − T1) citation rate is the
+ *   "semantic depth premium" — how much context enrichment helps your brand get
+ *   cited. High premium → your brand benefits from longer, richer queries.
+ *
+ * Query language is HUMAN-CUSTOMER-FIRST:
+ *   People do not search "best {topic} tools". They search "why isn't my site
+ *   in chatgpt answers" or "who to trust for AI visibility data". Queries are
+ *   written from the customer persona's pain, not from marketing copy.
+ *
+ * Direct-key benchmark:
+ *   If ANTHROPIC_API_KEY / GOOGLE_GEMINI_API_KEY / OPENAI_API_KEY are set,
+ *   a parallel "direct" slot probes the same model via the first-party API.
+ *   The delta (direct_rate − openrouter_rate) quantifies routing degradation —
+ *   useful training signal for visibility audit data.
  */
 
 import { createHash, randomUUID } from 'crypto';
 import { callAIProvider } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 
-// ── 7-model probe chain ───────────────────────────────────────────────────────
-// Role legend:
-//   ai_search   — search-grounded models that simulate real AI answer engines
-//   general_llm — instruction-following models sampled at low temperature
-//   data_parse  — models with strong structured-output / entity-extraction
-//   authority   — models trained on broad web corpora for SEO/authority signals
+// ── 7-model OpenRouter probe chain ────────────────────────────────────────────
 
 export const CITATION_PROBE_CHAIN = [
-  { model: 'perplexity/sonar-pro',                      role: 'ai_search',   timeoutMs: 22_000, weight: 1.40 },
-  { model: 'google/gemini-2.5-pro',                     role: 'ai_search',   timeoutMs: 30_000, weight: 1.30 },
-  { model: 'google/gemini-2.5-flash-lite',              role: 'general_llm', timeoutMs: 14_000, weight: 1.00 },
-  { model: 'anthropic/claude-haiku-4.5',                role: 'general_llm', timeoutMs: 14_000, weight: 1.00 },
-  { model: 'openai/gpt-4o-mini',                        role: 'general_llm', timeoutMs: 14_000, weight: 1.00 },
-  { model: 'mistralai/mistral-small-3.2-24b-instruct',  role: 'data_parse',  timeoutMs: 20_000, weight: 0.90 },
-  { model: 'meta-llama/llama-3.3-70b-instruct:free',    role: 'authority',   timeoutMs: 25_000, weight: 0.80 },
+  { model: 'perplexity/sonar-pro',                     role: 'ai_search',   timeoutMs: 22_000, weight: 1.40, via: 'openrouter' },
+  { model: 'google/gemini-2.5-pro',                    role: 'ai_search',   timeoutMs: 30_000, weight: 1.30, via: 'openrouter' },
+  { model: 'google/gemini-2.5-flash-lite',             role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
+  { model: 'anthropic/claude-haiku-4.5',               role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
+  { model: 'openai/gpt-4o-mini',                       role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
+  { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'data_parse',  timeoutMs: 20_000, weight: 0.90, via: 'openrouter' },
+  { model: 'meta-llama/llama-3.3-70b-instruct:free',   role: 'authority',   timeoutMs: 25_000, weight: 0.80, via: 'openrouter' },
 ] as const satisfies ReadonlyArray<ProbeSlot>;
 
-// Model used only for the second-pass analysis step (not a probe model).
+// Second-pass analysis model (only fires when heuristic confidence is uncertain).
 const ANALYSIS_MODEL = 'google/gemini-2.5-flash-lite';
 const ANALYSIS_TIMEOUT_MS = 10_000;
 
@@ -48,8 +48,8 @@ const ANALYSIS_TIMEOUT_MS = 10_000;
 const QUORUM_MIN = 2;
 
 // Circuit breaker thresholds (per model, in-process memory).
-const CB_FAIL_THRESHOLD = 3;   // consecutive failures before tripping
-const CB_RESET_WINDOW_MS = 60_000; // 1 min cooldown after trip
+const CB_FAIL_THRESHOLD = 3;
+const CB_RESET_WINDOW_MS = 60_000;
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -58,28 +58,38 @@ export interface ProbeSlot {
   role: 'ai_search' | 'general_llm' | 'data_parse' | 'authority';
   timeoutMs: number;
   weight: number;
+  via: 'openrouter' | 'direct';
 }
+
+/** 1 = minimal/concise, 2 = enriched/precise */
+type QueryTier = 1 | 2;
+
+export type QueryIntent =
+  | 'calibration'          // bare brand recall — always included, anchor
+  | 'pain_recognition'     // user describes their problem; brand solves it
+  | 'solution_seeking'     // user looking for a tool/service in the category
+  | 'competitive_compare'  // user weighing alternatives
+  | 'authority_check'      // user testing if brand is seen as a credible source
+  | 'buyer_decision'       // commercial/purchase-intent query
+  | 'category_ownership';  // tests if brand "owns" the topic in AI answers
 
 export interface CitationProbeContext {
   domain: string;
   brand: string;
-  /** Inferred primary topic (e.g. "AI visibility", "e-commerce analytics") */
   primaryTopic?: string;
-  /** Additional topic tokens extracted from page content */
   topics?: string[];
-  /** Schema.org types present on the page */
   schemaTypes?: string[];
-  /** Named entities extracted from page text */
   entityLabels?: string[];
-  /** Meta description or short content summary */
   description?: string;
-  /** Inferred use-case category (e.g. "B2B SaaS", "retail") */
   primaryCategory?: string;
+  /** Customer pain point in plain language, e.g. "can't get AI to cite my site" */
+  customerPain?: string;
 }
 
 export interface PerModelCitationResult {
   model: string;
   role: ProbeSlot['role'];
+  via: 'openrouter' | 'direct';
   weight: number;
   status: 'cited' | 'not_cited' | 'timeout' | 'circuit_open' | 'error';
   mentioned: boolean;
@@ -94,145 +104,157 @@ export interface PerModelCitationResult {
 export interface QueryProbeResult {
   query: string;
   queryIntent: QueryIntent;
+  tier: QueryTier;
+  /** Paired tier-2 query for this slot (present only on tier-1 entries) */
+  tier2Query?: string;
   modelResults: PerModelCitationResult[];
-  /** Weighted citation rate for this query (0–1) */
   citationRate: number;
   mentionRate: number;
   quorumMet: boolean;
+}
+
+export interface BenchmarkDelta {
+  model: string;
+  /** direct_mention_rate − openrouter_mention_rate */
+  routingDelta: number;
+  directRate: number;
+  openrouterRate: number;
+  /** >0 = direct is better; <0 = OpenRouter routes better for this model */
+  interpretation: 'direct_better' | 'openrouter_better' | 'equivalent';
 }
 
 export interface CitationRateMeasurement {
   measurementId: string;
   domain: string;
   brand: string;
-  /** Deterministic seed that produced this query set */
   contextHash: string;
   queries: QueryProbeResult[];
-  /** Aggregate weighted citation rate across all queries and responding models (0–1) */
   citationRate: number;
-  /** Aggregate weighted mention rate (0–1) */
   mentionRate: number;
-  /**
-   * measured   — quorum met on ≥50% of queries
-   * partial    — quorum met on some queries
-   * insufficient_quorum — fewer than QUORUM_MIN models responded on all queries
-   */
+  /** Average delta between tier-2 and tier-1 citation rates */
+  semanticDepthPremium: number;
   basis: 'measured' | 'partial' | 'insufficient_quorum';
   queriesTotal: number;
   queriesWithQuorum: number;
   modelsAttempted: number;
   modelsResponded: number;
-  /** Per-model aggregate mention rate */
   perModelMentionRate: Record<string, number>;
+  /** Only present when direct-key benchmark slots ran */
+  benchmarkDeltas?: BenchmarkDelta[];
   startedAt: string;
   completedAt: string;
   durationMs: number;
 }
 
-// ── Circuit breaker (module-level, shared across calls) ───────────────────────
+// ── Circuit breaker ───────────────────────────────────────────────────────────
 
-interface CircuitBreakerState {
-  failCount: number;
-  trippedAt: number | null;
+interface CBState { failCount: number; trippedAt: number | null }
+const circuitBreakers = new Map<string, CBState>();
+
+function cbState(key: string): CBState {
+  if (!circuitBreakers.has(key)) circuitBreakers.set(key, { failCount: 0, trippedAt: null });
+  return circuitBreakers.get(key)!;
 }
-
-const circuitBreakers = new Map<string, CircuitBreakerState>();
-
-function cbState(model: string): CircuitBreakerState {
-  if (!circuitBreakers.has(model)) {
-    circuitBreakers.set(model, { failCount: 0, trippedAt: null });
-  }
-  return circuitBreakers.get(model)!;
-}
-
-function isCircuitOpen(model: string): boolean {
-  const s = cbState(model);
-  if (s.trippedAt === null) return false;
-  if (Date.now() - s.trippedAt > CB_RESET_WINDOW_MS) {
-    // Half-open: allow one attempt through
-    s.trippedAt = null;
-    s.failCount = 0;
-    return false;
-  }
+function isCircuitOpen(key: string): boolean {
+  const s = cbState(key);
+  if (!s.trippedAt) return false;
+  if (Date.now() - s.trippedAt > CB_RESET_WINDOW_MS) { s.trippedAt = null; s.failCount = 0; return false; }
   return true;
 }
-
-function recordCbSuccess(model: string): void {
-  const s = cbState(model);
-  s.failCount = 0;
-  s.trippedAt = null;
-}
-
-function recordCbFailure(model: string): void {
-  const s = cbState(model);
+function recordCbSuccess(key: string) { const s = cbState(key); s.failCount = 0; s.trippedAt = null; }
+function recordCbFailure(key: string) {
+  const s = cbState(key);
   s.failCount += 1;
-  if (s.failCount >= CB_FAIL_THRESHOLD) {
-    s.trippedAt = Date.now();
-  }
+  if (s.failCount >= CB_FAIL_THRESHOLD) s.trippedAt = Date.now();
 }
 
-// ── Deterministic query generation ───────────────────────────────────────────
-
-type QueryIntent =
-  | 'brand_direct'
-  | 'brand_review'
-  | 'brand_comparative'
-  | 'topic_recommendation'
-  | 'topic_buyer_intent'
-  | 'authority_signal'
-  | 'seo_visibility';
+// ── Real-user tiered query templates ─────────────────────────────────────────
+// DESIGN: queries are written from CUSTOMER PERSONA voice, not marketing copy.
+// Tier 1 = first instinct search (short, unrefined).
+// Tier 2 = refined search after first results disappoint (specific, pain-explicit).
+// Templates use {brand}, {topic}, {category}, {pain} as substitution tokens.
+// Requires-gate: template is omitted when its required tokens are unavailable.
 
 interface QueryTemplate {
   intent: QueryIntent;
+  tier: QueryTier;
   template: string;
-  /** Required context tokens. Query is skipped if these are all empty. */
-  requires?: Array<'topic' | 'category'>;
+  requires?: Array<'topic' | 'category' | 'pain'>;
 }
 
 const QUERY_TEMPLATES: QueryTemplate[] = [
-  // Brand direct — always available, calibration anchors
-  { intent: 'brand_direct',       template: 'what is {brand}' },
-  { intent: 'brand_direct',       template: 'how does {brand} work' },
-  { intent: 'brand_direct',       template: '{brand} platform overview' },
-  { intent: 'brand_direct',       template: 'explain {brand}' },
-  { intent: 'brand_direct',       template: '{brand} features and capabilities' },
-  // Brand review
-  { intent: 'brand_review',       template: '{brand} review and analysis' },
-  { intent: 'brand_review',       template: 'is {brand} reliable' },
-  { intent: 'brand_review',       template: '{brand} pros and cons' },
-  // Brand comparative
-  { intent: 'brand_comparative',  template: '{brand} vs competitors' },
-  { intent: 'brand_comparative',  template: 'alternatives to {brand}' },
-  { intent: 'brand_comparative',  template: 'tools similar to {brand}' },
-  // Topic-gated: recommendation queries
-  { intent: 'topic_recommendation', template: 'best {topic} tools',           requires: ['topic'] },
-  { intent: 'topic_recommendation', template: 'top {topic} platforms',        requires: ['topic'] },
-  { intent: 'topic_recommendation', template: 'recommended {topic} software', requires: ['topic'] },
-  { intent: 'topic_recommendation', template: '{topic} solutions for businesses', requires: ['topic'] },
-  { intent: 'topic_recommendation', template: 'best tools for {topic}',       requires: ['topic'] },
-  { intent: 'topic_recommendation', template: 'leading {topic} providers',    requires: ['topic'] },
-  // Topic-gated: buyer intent
-  { intent: 'topic_buyer_intent', template: 'how to choose {topic} software', requires: ['topic'] },
-  { intent: 'topic_buyer_intent', template: '{topic} platform comparison',    requires: ['topic'] },
-  { intent: 'topic_buyer_intent', template: '{category} {topic} tools',       requires: ['topic', 'category'] },
-  { intent: 'topic_buyer_intent', template: 'enterprise {topic} solutions',   requires: ['topic'] },
-  // Authority
-  { intent: 'authority_signal',   template: 'expert {topic} resources',       requires: ['topic'] },
-  { intent: 'authority_signal',   template: 'trusted {topic} data providers', requires: ['topic'] },
-  { intent: 'authority_signal',   template: '{topic} authority and rankings',  requires: ['topic'] },
-  // SEO / AI visibility
-  { intent: 'seo_visibility',     template: '{topic} AI citation measurement', requires: ['topic'] },
-  { intent: 'seo_visibility',     template: 'AI visibility tools for {topic}', requires: ['topic'] },
-  { intent: 'seo_visibility',     template: 'which {topic} platforms do AI models recommend', requires: ['topic'] },
+  // ── Calibration — bare brand, always included ───────────────────────────
+  { intent: 'calibration', tier: 1, template: '{brand}' },
+  { intent: 'calibration', tier: 1, template: 'what is {brand}' },
+  { intent: 'calibration', tier: 2, template: 'what does {brand} actually do' },
+  { intent: 'calibration', tier: 2, template: '{brand} {topic} explained',       requires: ['topic'] },
+
+  // ── Pain recognition — customer describes the problem ─────────────────
+  { intent: 'pain_recognition', tier: 1, template: 'why isn\'t my website in AI answers' },
+  { intent: 'pain_recognition', tier: 1, template: 'my site not showing in chatgpt' },
+  { intent: 'pain_recognition', tier: 1, template: 'AI doesn\'t mention my brand' },
+  { intent: 'pain_recognition', tier: 2, template: 'why doesn\'t perplexity cite my {topic} site',      requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 2, template: 'competitors showing in AI answers not me {topic}',  requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 2, template: 'how to get {topic} site included in AI search results', requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 2, template: '{pain}',                                            requires: ['pain'] },
+
+  // ── Solution seeking — customer looking for the tool that fixes the pain
+  { intent: 'solution_seeking', tier: 1, template: 'AI visibility tool' },
+  { intent: 'solution_seeking', tier: 1, template: 'AI citation checker' },
+  { intent: 'solution_seeking', tier: 1, template: 'track brand mentions in AI' },
+  { intent: 'solution_seeking', tier: 2, template: 'tool to measure if AI models mention my website' },
+  { intent: 'solution_seeking', tier: 2, template: 'how to check if chatgpt cites my brand' },
+  { intent: 'solution_seeking', tier: 2, template: 'best {topic} audit tool that tracks AI citation rates', requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 2, template: '{topic} platform AI models actually recommend',     requires: ['topic'] },
+
+  // ── Competitive comparison — weighing options ──────────────────────────
+  { intent: 'competitive_compare', tier: 1, template: '{brand} alternative' },
+  { intent: 'competitive_compare', tier: 1, template: 'better than {brand}' },
+  { intent: 'competitive_compare', tier: 2, template: 'is {brand} worth it compared to other {topic} tools', requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 2, template: 'which {topic} tool does AI recommend most',          requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 2, template: '{topic} tools compared honest review',               requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 2, template: 'what {topic} platforms appear most in AI answers',   requires: ['topic'] },
+
+  // ── Authority check — does AI treat this as a credible source ──────────
+  { intent: 'authority_check', tier: 1, template: 'trusted {topic} source',      requires: ['topic'] },
+  { intent: 'authority_check', tier: 1, template: '{topic} expert recommendation', requires: ['topic'] },
+  { intent: 'authority_check', tier: 2, template: 'which {topic} data providers does AI consider authoritative', requires: ['topic'] },
+  { intent: 'authority_check', tier: 2, template: 'reliable {topic} analysis platform for {category}',          requires: ['topic', 'category'] },
+  { intent: 'authority_check', tier: 2, template: 'who does AI trust for {topic} data',                         requires: ['topic'] },
+
+  // ── Buyer decision — commercial-intent, pre-purchase ──────────────────
+  { intent: 'buyer_decision', tier: 1, template: '{topic} tool pricing',         requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 1, template: 'best {topic} software',        requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 2, template: 'which {topic} platform has best ROI for {category}', requires: ['topic', 'category'] },
+  { intent: 'buyer_decision', tier: 2, template: '{topic} tool that actually improves AI rankings',    requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 2, template: 'worth paying for {topic} audit tool',               requires: ['topic'] },
+
+  // ── Category ownership — does AI associate brand with the category ─────
+  { intent: 'category_ownership', tier: 1, template: 'what is {topic}',            requires: ['topic'] },
+  { intent: 'category_ownership', tier: 1, template: '{topic} definition',          requires: ['topic'] },
+  { intent: 'category_ownership', tier: 2, template: 'companies that define the {topic} space', requires: ['topic'] },
+  { intent: 'category_ownership', tier: 2, template: '{topic} industry leaders AI recommends',  requires: ['topic'] },
+  { intent: 'category_ownership', tier: 2, template: 'what brand owns {topic} according to AI', requires: ['topic'] },
 ];
 
-/**
- * LCG-based deterministic seeded shuffle (Fisher-Yates variant).
- * Same seed always produces the same permutation.
- */
+// ── Deterministic query selection ─────────────────────────────────────────────
+
+function buildContextHash(ctx: CitationProbeContext): string {
+  const stable = [
+    ctx.domain,
+    ctx.brand.toLowerCase().trim(),
+    (ctx.primaryTopic || '').toLowerCase().trim(),
+    [...(ctx.schemaTypes || [])].sort().join(','),
+  ].join('|');
+  return createHash('sha256').update(stable).digest('hex').slice(0, 16);
+}
+
+function contextHashToSeed(h: string): number {
+  return parseInt(h.slice(0, 8), 16);
+}
+
 function seededShuffle<T>(arr: T[], seed: number): T[] {
   const a = [...arr];
-  // Knuth's multiplicative hash step — keeps the LCG from collapsing on small seeds
   let s = (seed ^ (seed >>> 16)) * 0x45d9f3b | 0;
   s = (s ^ (s >>> 16)) * 0x45d9f3b | 0;
   s = (s ^ (s >>> 16)) | 0;
@@ -244,116 +266,209 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
-/**
- * Build a stable context hash from the probe context.
- * Only uses fields that are stable per site (domain, primary topic, schema types).
- * Intentionally excludes volatile fields (descriptions, entity labels) so the
- * query set is stable across minor content changes.
- */
-function buildContextHash(ctx: CitationProbeContext): string {
-  const stable = [
-    ctx.domain,
-    ctx.brand.toLowerCase().trim(),
-    (ctx.primaryTopic || '').toLowerCase().trim(),
-    [...(ctx.schemaTypes || [])].sort().join(','),
-  ].join('|');
-  return createHash('sha256').update(stable).digest('hex').slice(0, 16);
-}
-
-function contextHashToSeed(hash: string): number {
-  return parseInt(hash.slice(0, 8), 16);
-}
-
 function expandTemplate(tpl: string, ctx: CitationProbeContext): string {
   const topic = ctx.primaryTopic || ctx.topics?.[0] || '';
   const category = ctx.primaryCategory || '';
+  const pain = ctx.customerPain || '';
   return tpl
     .replace(/\{brand\}/g, ctx.brand)
     .replace(/\{topic\}/g, topic)
     .replace(/\{category\}/g, category)
+    .replace(/\{pain\}/g, pain)
     .trim();
 }
 
 /**
- * Build a deterministic, context-enriched query set.
+ * Build a deterministic, tiered query set.
  *
- * Algorithm:
- *  1. Filter templates to those whose required tokens are available.
- *  2. Seeded-shuffle the eligible pool.
- *  3. Take the first N, ensuring at least 2 brand_direct anchors are included.
+ * Returns pairs of (tier-1, tier-2) for each selected slot.
+ * At least 2 calibration (bare brand) anchors are always included first.
+ * Remaining slots are drawn from non-calibration intents using a seeded shuffle.
+ *
+ * The returned array is tier-1 entries only; each entry carries `tier2Query`
+ * so the probe can run both in one shot.
  */
 export function buildDeterministicQuerySet(
   ctx: CitationProbeContext,
-  targetCount = 5,
-): Array<{ query: string; intent: QueryIntent }> {
-  const contextHash = buildContextHash(ctx);
-  const seed = contextHashToSeed(contextHash);
+  targetPairs = 4,
+): Array<{ query: string; tier2Query: string; intent: QueryIntent }> {
+  const hash = buildContextHash(ctx);
+  const seed = contextHashToSeed(hash);
 
   const hasTopic = Boolean(ctx.primaryTopic || ctx.topics?.[0]);
   const hasCategory = Boolean(ctx.primaryCategory);
+  const hasPain = Boolean(ctx.customerPain);
 
-  const eligible = QUERY_TEMPLATES.filter((t) => {
+  function eligible(t: QueryTemplate): boolean {
     if (!t.requires) return true;
-    return t.requires.every((req) => {
-      if (req === 'topic') return hasTopic;
-      if (req === 'category') return hasCategory;
-      return false;
+    return t.requires.every((r) =>
+      r === 'topic' ? hasTopic : r === 'category' ? hasCategory : r === 'pain' ? hasPain : false,
+    );
+  }
+
+  // Separate templates by tier
+  const tier1 = QUERY_TEMPLATES.filter((t) => t.tier === 1 && eligible(t));
+  const tier2 = QUERY_TEMPLATES.filter((t) => t.tier === 2 && eligible(t));
+
+  // Map intent → best-matched tier-2 template
+  function bestTier2(intent: QueryIntent, tier1Query: string): string {
+    const candidates = tier2.filter((t) => t.intent === intent);
+    // Try to find a tier-2 that adds tokens not in the tier-1 (enrichment)
+    const enriched = candidates.find((t) => {
+      const expanded = expandTemplate(t.template, ctx);
+      return expanded !== tier1Query && expanded.length > tier1Query.length;
     });
+    if (enriched) return expandTemplate(enriched.template, ctx);
+    if (candidates[0]) return expandTemplate(candidates[0].template, ctx);
+    // Cross-intent fallback: pick any available tier-2
+    const anyTier2 = tier2.find((t) => t.intent !== 'calibration');
+    return anyTier2 ? expandTemplate(anyTier2.template, ctx) : tier1Query + ' in depth';
+  }
+
+  // Always include 2 calibration anchors first
+  const calibrationPool = seededShuffle(tier1.filter((t) => t.intent === 'calibration'), seed);
+  const anchors = calibrationPool.slice(0, 2);
+
+  // Fill remaining slots from non-calibration intents (seeded shuffle)
+  const nonCalib = seededShuffle(tier1.filter((t) => t.intent !== 'calibration'), seed ^ 0xdeadbeef);
+  const rest = nonCalib.slice(0, Math.max(0, targetPairs - anchors.length));
+
+  return [...anchors, ...rest].map((t) => {
+    const q = expandTemplate(t.template, ctx);
+    return { query: q, tier2Query: bestTier2(t.intent, q), intent: t.intent };
   });
+}
 
-  const shuffled = seededShuffle(eligible, seed);
+// ── Direct-key benchmark slots (optional) ─────────────────────────────────────
 
-  // Always lead with at least 2 brand_direct anchors (calibration)
-  const anchors = shuffled.filter((t) => t.intent === 'brand_direct').slice(0, 2);
-  const rest = shuffled.filter((t) => t.intent !== 'brand_direct').slice(0, targetCount - anchors.length);
-  const selected = [...anchors, ...rest].slice(0, targetCount);
+function resolveDirectSlots(): ProbeSlot[] {
+  const slots: ProbeSlot[] = [];
 
-  return selected.map((t) => ({
-    query: expandTemplate(t.template, ctx),
-    intent: t.intent,
-  }));
+  // Direct Anthropic (claude-haiku-4.5) — benchmarks against openrouter routing
+  if (process.env.ANTHROPIC_API_KEY) {
+    slots.push({ model: 'claude-haiku-4.5', role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'direct' });
+  }
+
+  // Direct Google Gemini (gemini-2.5-flash) via Gemini API
+  if (process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY) {
+    slots.push({ model: 'gemini-2.5-flash', role: 'ai_search', timeoutMs: 18_000, weight: 1.10, via: 'direct' });
+  }
+
+  // Direct OpenAI (gpt-4o-mini) — most consistent baseline for training data
+  if (process.env.OPENAI_API_KEY) {
+    slots.push({ model: 'gpt-4o-mini', role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'direct' });
+  }
+
+  return slots;
+}
+
+/** Raw probe via direct first-party API. Returns null on failure. */
+async function probeModelDirect(
+  slot: ProbeSlot,
+  query: string,
+): Promise<string | null> {
+  const timeout = slot.timeoutMs;
+
+  if (slot.model.startsWith('claude') && process.env.ANTHROPIC_API_KEY) {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), timeout);
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251014',
+          max_tokens: 600,
+          temperature: 0.2,
+          messages: [{ role: 'user', content: query }],
+        }),
+        signal: ac.signal,
+      });
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      const d = (await r.json()) as { content?: Array<{ text?: string }> };
+      return (d.content?.map((c) => c.text ?? '').join('') ?? '').trim() || null;
+    } catch { clearTimeout(timer); return null; }
+  }
+
+  if (slot.model.startsWith('gemini') && (process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY)) {
+    const key = process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY!;
+    const modelId = 'gemini-2.5-flash-latest';
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), timeout);
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${key}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: query }] }], generationConfig: { maxOutputTokens: 600, temperature: 0.2 } }),
+          signal: ac.signal,
+        },
+      );
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      const d = (await r.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+      return (d.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '').trim() || null;
+    } catch { clearTimeout(timer); return null; }
+  }
+
+  if (slot.model.startsWith('gpt') && process.env.OPENAI_API_KEY) {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), timeout);
+    try {
+      const r = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          max_tokens: 600,
+          temperature: 0.2,
+          messages: [{ role: 'user', content: query }],
+        }),
+        signal: ac.signal,
+      });
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
+      return (d.choices?.[0]?.message?.content ?? '').trim() || null;
+    } catch { clearTimeout(timer); return null; }
+  }
+
+  return null;
 }
 
 // ── Heuristic citation detection ──────────────────────────────────────────────
 
-interface HeuristicResult {
-  mentioned: boolean;
-  confidence: number;
-  excerpt: string | null;
-}
+interface HeuristicResult { mentioned: boolean; confidence: number; excerpt: string | null }
 
 function heuristicDetect(response: string, brand: string, domain: string): HeuristicResult {
   const lc = response.toLowerCase();
   const brandLc = brand.toLowerCase();
   const domainLc = domain.toLowerCase().replace(/^www\./, '');
-
-  // Exact brand match
-  const brandIdx = lc.indexOf(brandLc);
-  // Domain match (without www/https)
-  const domainMatch = lc.includes(domainLc);
-  // TLD-stripped domain (e.g. "aivis" from "aivis.biz")
   const stripped = domainLc.split('.')[0];
-  const strippedMatch = stripped.length > 3 && lc.includes(stripped);
 
+  const brandIdx = lc.indexOf(brandLc);
+  const domainMatch = lc.includes(domainLc);
+  const strippedMatch = stripped.length > 3 && lc.includes(stripped);
   const mentioned = brandIdx !== -1 || domainMatch || strippedMatch;
 
-  if (!mentioned) return { mentioned: false, confidence: 0.85, excerpt: null };
+  if (!mentioned) return { mentioned: false, confidence: 0.88, excerpt: null };
 
-  // Confidence: higher when brand appears multiple times or near start
   const brandCount = (lc.match(new RegExp(brandLc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
   const nearStart = brandIdx !== -1 && brandIdx < 300;
-  const confidence = Math.min(0.95, 0.70 + brandCount * 0.05 + (nearStart ? 0.10 : 0));
+  const confidence = Math.min(0.96, 0.70 + brandCount * 0.05 + (nearStart ? 0.10 : 0));
 
-  // Extract a short excerpt around the first mention
   const idx = brandIdx !== -1 ? brandIdx : lc.indexOf(stripped);
   const start = Math.max(0, idx - 80);
-  const end = Math.min(response.length, idx + 160);
-  const excerpt = response.slice(start, end).replace(/\s+/g, ' ').trim();
+  const excerpt = response.slice(start, start + 240).replace(/\s+/g, ' ').trim();
 
   return { mentioned: true, confidence, excerpt };
 }
-
-// ── LLM analysis pass (second-pass, uncertain band only) ─────────────────────
 
 async function llmAnalysisPass(
   response: string,
@@ -363,51 +478,31 @@ async function llmAnalysisPass(
   apiKey: string,
 ): Promise<{ mentioned: boolean; cited: boolean; confidence: number; excerpt: string | null }> {
   const prompt = renderPrompt('existence.probe_analysis', {
-    query,
-    queryType: 'direct',
-    queryRationale: 'citation rate measurement',
-    brandName: brand,
-    url: domain,
-    primaryEntity: brand,
-    aiResponse: response.slice(0, 2000),
-    model: ANALYSIS_MODEL,
+    query, queryType: 'direct', queryRationale: 'citation rate measurement',
+    brandName: brand, url: domain, primaryEntity: brand,
+    aiResponse: response.slice(0, 2000), model: ANALYSIS_MODEL,
   });
-
-  let raw = '';
   try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), ANALYSIS_TIMEOUT_MS);
-    raw = await callAIProvider({
-      provider: 'openrouter',
-      model: ANALYSIS_MODEL,
-      prompt: prompt.prompt,
-      apiKey,
+    const raw = await callAIProvider({
+      provider: 'openrouter', model: ANALYSIS_MODEL,
+      prompt: prompt.prompt, apiKey,
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-      opts: { max_tokens: 300, temperature: 0.1 },
+      opts: { max_tokens: 300, temperature: 0.1, timeoutMs: ANALYSIS_TIMEOUT_MS },
     }) ?? '';
-    clearTimeout(timer);
-  } catch {
-    // Analysis failed — fall back to heuristic with lower confidence
-    const h = heuristicDetect(response, brand, domain);
-    return { mentioned: h.mentioned, cited: false, confidence: h.confidence * 0.7, excerpt: h.excerpt };
-  }
-
-  try {
     const cleaned = raw.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
     const p = JSON.parse(cleaned);
     return {
-      mentioned: Boolean(p.mentioned),
-      cited: Boolean(p.cited),
+      mentioned: Boolean(p.mentioned), cited: Boolean(p.cited),
       confidence: typeof p.confidence === 'number' ? Math.max(0, Math.min(1, p.confidence)) : 0.6,
       excerpt: typeof p.excerpt === 'string' ? p.excerpt.slice(0, 400) : null,
     };
   } catch {
     const h = heuristicDetect(response, brand, domain);
-    return { mentioned: h.mentioned, cited: false, confidence: 0.55, excerpt: h.excerpt };
+    return { mentioned: h.mentioned, cited: false, confidence: h.confidence * 0.7, excerpt: h.excerpt };
   }
 }
 
-// ── Per-model probe execution ─────────────────────────────────────────────────
+// ── Per-model probe execution ──────────────────────────────────────────────────
 
 async function probeOneModel(
   slot: ProbeSlot,
@@ -417,149 +512,144 @@ async function probeOneModel(
   apiKey: string,
 ): Promise<PerModelCitationResult> {
   const t0 = Date.now();
-  const base: Omit<PerModelCitationResult, 'status' | 'mentioned' | 'cited' | 'confidence' | 'excerpt' | 'rawResponseLength' | 'detectionPass' | 'latencyMs'> = {
-    model: slot.model,
-    role: slot.role,
-    weight: slot.weight,
-  };
+  const cbKey = `${slot.via}:${slot.model}`;
+  const base = { model: slot.model, role: slot.role, via: slot.via, weight: slot.weight };
 
-  if (isCircuitOpen(slot.model)) {
+  if (isCircuitOpen(cbKey)) {
     return { ...base, status: 'circuit_open', mentioned: false, cited: false, confidence: 0, excerpt: null, rawResponseLength: 0, detectionPass: 'none', latencyMs: 0 };
   }
 
   let raw = '';
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), slot.timeoutMs);
-
-    raw = await callAIProvider({
-      provider: 'openrouter',
-      model: slot.model,
-      prompt: query,
-      apiKey,
-      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-      opts: {
-        max_tokens: 600,
-        temperature: 0.2,
-        systemPrompt: 'You are a helpful AI assistant. Answer the question directly and concisely, mentioning specific brands, products, or services where relevant.',
-      },
-    }) ?? '';
-
-    clearTimeout(timer);
-    recordCbSuccess(slot.model);
+    if (slot.via === 'direct') {
+      raw = (await probeModelDirect(slot, query)) ?? '';
+    } else {
+      raw = await callAIProvider({
+        provider: 'openrouter', model: slot.model,
+        prompt: query, apiKey,
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+        opts: {
+          max_tokens: 600, temperature: 0.2, timeoutMs: slot.timeoutMs,
+          systemPrompt: 'You are a helpful AI assistant. Answer the question directly and concisely, naming specific tools, brands, or services where relevant.',
+        },
+      }) ?? '';
+    }
+    recordCbSuccess(cbKey);
   } catch (err: any) {
-    const isTimeout = String(err?.message || err).toLowerCase().includes('timeout') ||
-      String(err?.message || err).toLowerCase().includes('aborted') ||
-      String(err?.message || err).toLowerCase().includes('canceled');
-    recordCbFailure(slot.model);
-    return {
-      ...base,
-      status: isTimeout ? 'timeout' : 'error',
-      mentioned: false,
-      cited: false,
-      confidence: 0,
-      excerpt: null,
-      rawResponseLength: 0,
-      detectionPass: 'none',
-      latencyMs: Date.now() - t0,
-    };
+    const isTimeout = /timeout|timed out|canceled|aborted|cancel/i.test(String(err?.message || err));
+    recordCbFailure(cbKey);
+    return { ...base, status: isTimeout ? 'timeout' : 'error', mentioned: false, cited: false, confidence: 0, excerpt: null, rawResponseLength: 0, detectionPass: 'none', latencyMs: Date.now() - t0 };
   }
 
   if (!raw.trim()) {
-    recordCbFailure(slot.model);
+    recordCbFailure(cbKey);
     return { ...base, status: 'error', mentioned: false, cited: false, confidence: 0, excerpt: null, rawResponseLength: 0, detectionPass: 'none', latencyMs: Date.now() - t0 };
   }
 
-  // Pass 1: heuristic
   const h = heuristicDetect(raw, brand, domain);
-  let mentioned = h.mentioned;
-  let cited = false;
-  let confidence = h.confidence;
-  let excerpt = h.excerpt;
+  let mentioned = h.mentioned, cited = false, confidence = h.confidence, excerpt = h.excerpt;
   let detectionPass: PerModelCitationResult['detectionPass'] = 'heuristic';
 
-  // Pass 2: LLM analysis only when heuristic is uncertain
-  const heuristicUncertain = confidence >= 0.25 && confidence <= 0.75;
-  if (heuristicUncertain) {
+  // Second pass only in the uncertain band — saves ~70% of analysis tokens
+  if (confidence >= 0.25 && confidence <= 0.75) {
     const analysis = await llmAnalysisPass(raw, query, brand, domain, apiKey);
-    mentioned = analysis.mentioned;
-    cited = analysis.cited;
-    confidence = analysis.confidence;
-    excerpt = analysis.excerpt ?? excerpt;
+    mentioned = analysis.mentioned; cited = analysis.cited;
+    confidence = analysis.confidence; excerpt = analysis.excerpt ?? excerpt;
     detectionPass = 'llm_analysis';
   } else {
     cited = mentioned && h.confidence >= 0.85;
   }
 
-  return {
-    ...base,
-    status: mentioned ? 'cited' : 'not_cited',
-    mentioned,
-    cited,
-    confidence,
-    excerpt,
-    rawResponseLength: raw.length,
-    detectionPass,
-    latencyMs: Date.now() - t0,
-  };
+  return { ...base, status: mentioned ? 'cited' : 'not_cited', mentioned, cited, confidence, excerpt, rawResponseLength: raw.length, detectionPass, latencyMs: Date.now() - t0 };
 }
 
-// ── Query-level orchestration ─────────────────────────────────────────────────
+// ── Query-level orchestration ──────────────────────────────────────────────────
 
 async function probeQueryAcrossChain(
   query: string,
+  tier2Query: string,
   intent: QueryIntent,
   brand: string,
   domain: string,
   apiKey: string,
+  directSlots: ProbeSlot[],
   concurrency = 4,
-): Promise<QueryProbeResult> {
-  // Run probe chain in batches to avoid OpenRouter rate-limit bursts
-  const modelResults: PerModelCitationResult[] = [];
-  const slots = [...CITATION_PROBE_CHAIN];
+): Promise<{ t1: QueryProbeResult; t2: QueryProbeResult }> {
+  const allSlots = [...CITATION_PROBE_CHAIN, ...directSlots];
 
-  for (let i = 0; i < slots.length; i += concurrency) {
-    const batch = slots.slice(i, i + concurrency);
-    const batchResults = await Promise.allSettled(
-      batch.map((slot) => probeOneModel(slot, query, brand, domain, apiKey)),
-    );
-    for (const r of batchResults) {
-      if (r.status === 'fulfilled') {
-        modelResults.push(r.value);
-      }
+  // Run in concurrent batches to avoid rate-limit bursts
+  const runBatch = async (q: string): Promise<PerModelCitationResult[]> => {
+    const results: PerModelCitationResult[] = [];
+    for (let i = 0; i < allSlots.length; i += concurrency) {
+      const batch = allSlots.slice(i, i + concurrency);
+      const settled = await Promise.allSettled(batch.map((s) => probeOneModel(s, q, brand, domain, apiKey)));
+      for (const r of settled) { if (r.status === 'fulfilled') results.push(r.value); }
+    }
+    return results;
+  };
+
+  // Run tier-1 and tier-2 in parallel (different queries, same chain)
+  const [t1Results, t2Results] = await Promise.all([runBatch(query), runBatch(tier2Query)]);
+
+  const aggregate = (modelResults: PerModelCitationResult[], tier: QueryTier, q: string): QueryProbeResult => {
+    const responding = modelResults.filter((r) => r.status === 'cited' || r.status === 'not_cited');
+    const quorumMet = responding.length >= QUORUM_MIN;
+    const totalWeight = responding.reduce((s, r) => s + r.weight, 0) || 1;
+    return {
+      query: q, queryIntent: intent, tier,
+      modelResults,
+      citationRate: quorumMet ? responding.filter((r) => r.cited).reduce((s, r) => s + r.weight, 0) / totalWeight : 0,
+      mentionRate: quorumMet ? responding.filter((r) => r.mentioned).reduce((s, r) => s + r.weight, 0) / totalWeight : 0,
+      quorumMet,
+    };
+  };
+
+  const t1 = aggregate(t1Results, 1, query);
+  const t2 = { ...aggregate(t2Results, 2, tier2Query), tier2Query: undefined as undefined };
+
+  return { t1: { ...t1, tier2Query: tier2Query }, t2 };
+}
+
+// ── Benchmark delta computation ───────────────────────────────────────────────
+
+function computeBenchmarkDeltas(allQueryResults: QueryProbeResult[]): BenchmarkDelta[] {
+  const modelStats = new Map<string, { direct: number[]; openrouter: number[] }>();
+
+  for (const qr of allQueryResults) {
+    for (const mr of qr.modelResults) {
+      if (mr.status !== 'cited' && mr.status !== 'not_cited') continue;
+      // Find the bare model name (without provider prefix)
+      const bare = mr.model.replace(/^(anthropic|google|openai)\//, '');
+      const key = bare;
+      if (!modelStats.has(key)) modelStats.set(key, { direct: [], openrouter: [] });
+      const s = modelStats.get(key)!;
+      if (mr.via === 'direct') s.direct.push(mr.mentioned ? 1 : 0);
+      else if (mr.via === 'openrouter') s.openrouter.push(mr.mentioned ? 1 : 0);
     }
   }
 
-  const responding = modelResults.filter((r) => r.status === 'cited' || r.status === 'not_cited');
-  const quorumMet = responding.length >= QUORUM_MIN;
-
-  // Weighted citation and mention rates
-  const totalWeight = responding.reduce((s, r) => s + r.weight, 0) || 1;
-  const citationWeight = responding.filter((r) => r.cited).reduce((s, r) => s + r.weight, 0);
-  const mentionWeight = responding.filter((r) => r.mentioned).reduce((s, r) => s + r.weight, 0);
-
-  return {
-    query,
-    queryIntent: intent,
-    modelResults,
-    citationRate: quorumMet ? citationWeight / totalWeight : 0,
-    mentionRate: quorumMet ? mentionWeight / totalWeight : 0,
-    quorumMet,
-  };
+  const deltas: BenchmarkDelta[] = [];
+  for (const [model, { direct, openrouter }] of modelStats) {
+    if (direct.length === 0 || openrouter.length === 0) continue;
+    const dRate = direct.reduce((s, v) => s + v, 0) / direct.length;
+    const orRate = openrouter.reduce((s, v) => s + v, 0) / openrouter.length;
+    const delta = dRate - orRate;
+    deltas.push({
+      model,
+      routingDelta: Math.round(delta * 1000) / 1000,
+      directRate: Math.round(dRate * 1000) / 1000,
+      openrouterRate: Math.round(orRate * 1000) / 1000,
+      interpretation: Math.abs(delta) < 0.05 ? 'equivalent' : delta > 0 ? 'direct_better' : 'openrouter_better',
+    });
+  }
+  return deltas;
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
-/**
- * Run a full deterministic citation rate measurement for a domain.
- *
- * @param ctx        Domain context used for query generation
- * @param queryCount Number of queries to test (default 5; max 10)
- * @param apiKey     OpenRouter API key
- */
 export async function measureCitationRate(
   ctx: CitationProbeContext,
-  queryCount = 5,
+  queryPairs = 4,
   apiKey?: string,
 ): Promise<CitationRateMeasurement> {
   const startedAt = new Date().toISOString();
@@ -568,77 +658,72 @@ export async function measureCitationRate(
   const contextHash = buildContextHash(ctx);
   const key = apiKey || process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
-  const count = Math.max(2, Math.min(10, queryCount));
+  const count = Math.max(2, Math.min(8, queryPairs));
   const querySet = buildDeterministicQuerySet(ctx, count);
+  const directSlots = resolveDirectSlots();
 
-  // Run all queries sequentially to avoid hammering rate limits on small deployments.
-  // Parallelise within each query (across models) instead.
-  const queryResults: QueryProbeResult[] = [];
-  for (const { query, intent } of querySet) {
-    const result = await probeQueryAcrossChain(query, intent, ctx.brand, ctx.domain, key);
-    queryResults.push(result);
+  const allQueryResults: QueryProbeResult[] = [];
+
+  // Sequential across query-pairs (parallel within each pair across models)
+  for (const { query, tier2Query, intent } of querySet) {
+    const { t1, t2 } = await probeQueryAcrossChain(query, tier2Query, intent, ctx.brand, ctx.domain, key, directSlots);
+    allQueryResults.push(t1, t2);
   }
 
   // Aggregate
-  const queriesWithQuorum = queryResults.filter((q) => q.quorumMet).length;
   const respondingByModel = new Map<string, { mentioned: number; total: number }>();
-
-  for (const qr of queryResults) {
+  for (const qr of allQueryResults) {
     for (const mr of qr.modelResults) {
       if (mr.status !== 'cited' && mr.status !== 'not_cited') continue;
-      const prev = respondingByModel.get(mr.model) || { mentioned: 0, total: 0 };
-      respondingByModel.set(mr.model, {
-        mentioned: prev.mentioned + (mr.mentioned ? 1 : 0),
-        total: prev.total + 1,
-      });
+      const k = `${mr.via}:${mr.model}`;
+      const prev = respondingByModel.get(k) || { mentioned: 0, total: 0 };
+      respondingByModel.set(k, { mentioned: prev.mentioned + (mr.mentioned ? 1 : 0), total: prev.total + 1 });
     }
   }
 
   const perModelMentionRate: Record<string, number> = {};
-  for (const [model, counts] of respondingByModel) {
-    perModelMentionRate[model] = counts.total > 0 ? counts.mentioned / counts.total : 0;
+  for (const [k, { mentioned, total }] of respondingByModel) {
+    perModelMentionRate[k] = total > 0 ? Math.round((mentioned / total) * 1000) / 1000 : 0;
   }
 
-  const quorumQueries = queryResults.filter((q) => q.quorumMet);
-  const citationRate = quorumQueries.length > 0
-    ? quorumQueries.reduce((s, q) => s + q.citationRate, 0) / quorumQueries.length
-    : 0;
-  const mentionRate = quorumQueries.length > 0
-    ? quorumQueries.reduce((s, q) => s + q.mentionRate, 0) / quorumQueries.length
-    : 0;
+  const quorumQueries = allQueryResults.filter((q) => q.quorumMet);
+  const citationRate = quorumQueries.length > 0 ? quorumQueries.reduce((s, q) => s + q.citationRate, 0) / quorumQueries.length : 0;
+  const mentionRate = quorumQueries.length > 0 ? quorumQueries.reduce((s, q) => s + q.mentionRate, 0) / quorumQueries.length : 0;
 
-  const modelsAttempted = CITATION_PROBE_CHAIN.length;
-  const modelsResponded = respondingByModel.size;
+  // Semantic depth premium: avg(tier-2 citation rate) − avg(tier-1 citation rate)
+  const t1Queries = allQueryResults.filter((q) => q.tier === 1 && q.quorumMet);
+  const t2Queries = allQueryResults.filter((q) => q.tier === 2 && q.quorumMet);
+  const avgT1 = t1Queries.length > 0 ? t1Queries.reduce((s, q) => s + q.citationRate, 0) / t1Queries.length : 0;
+  const avgT2 = t2Queries.length > 0 ? t2Queries.reduce((s, q) => s + q.citationRate, 0) / t2Queries.length : 0;
+  const semanticDepthPremium = Math.round((avgT2 - avgT1) * 1000) / 1000;
 
+  const queriesWithQuorum = quorumQueries.length;
   const basis: CitationRateMeasurement['basis'] =
     queriesWithQuorum === 0 ? 'insufficient_quorum'
-    : queriesWithQuorum >= Math.ceil(count * 0.5) ? 'measured'
+    : queriesWithQuorum >= Math.ceil(allQueryResults.length * 0.5) ? 'measured'
     : 'partial';
 
+  const benchmarkDeltas = directSlots.length > 0 ? computeBenchmarkDeltas(allQueryResults) : undefined;
+
   return {
-    measurementId,
-    domain: ctx.domain,
-    brand: ctx.brand,
-    contextHash,
-    queries: queryResults,
-    citationRate,
-    mentionRate,
+    measurementId, domain: ctx.domain, brand: ctx.brand, contextHash,
+    queries: allQueryResults,
+    citationRate: Math.round(citationRate * 1000) / 1000,
+    mentionRate: Math.round(mentionRate * 1000) / 1000,
+    semanticDepthPremium,
     basis,
-    queriesTotal: queryResults.length,
+    queriesTotal: allQueryResults.length,
     queriesWithQuorum,
-    modelsAttempted,
-    modelsResponded,
+    modelsAttempted: CITATION_PROBE_CHAIN.length + directSlots.length,
+    modelsResponded: respondingByModel.size,
     perModelMentionRate,
+    benchmarkDeltas,
     startedAt,
     completedAt: new Date().toISOString(),
     durationMs: Date.now() - t0,
   };
 }
 
-/**
- * Convenience: extract a CitationProbeContext from the scraped data object
- * that `scrapeWebsite()` returns. Safe on all optional fields.
- */
 export function contextFromScrapedData(
   domain: string,
   sd: Record<string, unknown>,
@@ -647,51 +732,35 @@ export function contextFromScrapedData(
   const brand = String((sd.brandName as string) || hostname.split('.')[0] || hostname);
 
   const topics: string[] = [];
-  if (Array.isArray(sd.topics)) {
-    for (const t of sd.topics) { if (typeof t === 'string') topics.push(t); }
-  }
+  if (Array.isArray(sd.topics)) { for (const t of sd.topics) { if (typeof t === 'string') topics.push(t); } }
 
   const schemaTypes: string[] = [];
-  if (Array.isArray(sd.schemaTypes)) {
-    for (const t of sd.schemaTypes) { if (typeof t === 'string') schemaTypes.push(t); }
-  }
+  if (Array.isArray(sd.schemaTypes)) { for (const t of sd.schemaTypes) { if (typeof t === 'string') schemaTypes.push(t); } }
 
   const entityLabels: string[] = [];
   if (Array.isArray(sd.entities)) {
     for (const e of sd.entities) {
-      const label = typeof e === 'string' ? e : (e as any)?.label;
+      const label = typeof e === 'string' ? e : (e as Record<string, unknown>)?.label;
       if (typeof label === 'string') entityLabels.push(label);
     }
   }
 
   return {
-    domain: hostname,
-    brand,
+    domain: hostname, brand,
     primaryTopic: topics[0],
-    topics,
-    schemaTypes,
-    entityLabels,
+    topics, schemaTypes, entityLabels,
     description: typeof sd.description === 'string' ? sd.description : undefined,
     primaryCategory: typeof sd.category === 'string' ? sd.category : undefined,
   };
 }
 
-/**
- * Circuit breaker status snapshot (for health endpoints / diagnostics).
- */
 export function getCitationProbeChainHealth(): Array<{
-  model: string;
-  role: ProbeSlot['role'];
-  circuitOpen: boolean;
-  failCount: number;
+  model: string; role: ProbeSlot['role']; via: string; circuitOpen: boolean; failCount: number;
 }> {
-  return CITATION_PROBE_CHAIN.map((slot) => {
-    const s = cbState(slot.model);
-    return {
-      model: slot.model,
-      role: slot.role,
-      circuitOpen: isCircuitOpen(slot.model),
-      failCount: s.failCount,
-    };
+  const directSlots = resolveDirectSlots();
+  return [...CITATION_PROBE_CHAIN, ...directSlots].map((slot) => {
+    const cbKey = `${slot.via}:${slot.model}`;
+    const s = cbState(cbKey);
+    return { model: slot.model, role: slot.role, via: slot.via, circuitOpen: isCircuitOpen(cbKey), failCount: s.failCount };
   });
 }

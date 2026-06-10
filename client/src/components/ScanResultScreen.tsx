@@ -2843,7 +2843,7 @@ export default function ScanResultScreen({
     }
 
     setProofCopiedKey(cardKey);
-    toast.success('Proof query copied , paste it into ChatGPT or Perplexity');
+    toast.success('Verification probe copied — run it in ChatGPT, Claude, Gemini, or Perplexity');
     setTimeout(() => {
       setProofCopiedKey((current) => (current === cardKey ? null : current));
     }, 1800);
@@ -3119,7 +3119,7 @@ export default function ScanResultScreen({
             <span className="text-xs font-mono text-white/40">Tested against real AI models</span>
           </div>
 
-          <p className="text-xs text-white/60 mb-3">These queries show where your brand appears in AI answers. Copy any query to ChatGPT/Perplexity to verify results yourself.</p>
+          <p className="text-xs text-white/60 mb-3">Every query is evidence-linked and reproducible. Run it in ChatGPT, Claude, Gemini, or Perplexity to independently validate citation visibility and attribution outcomes.</p>
 
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {displayedQueries.map((ev, i) => (

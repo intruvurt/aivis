@@ -1,6 +1,7 @@
 import { computeGoogleSchemaComplianceFromResult } from '../services/schemaComplianceService.js';
 import { createHash } from 'crypto';
 import { scrapeWebsite, prewarmBrowser } from '../services/scraper.js';
+import { runContentForensics } from '../services/contentForensics.js';
 import { getPool } from '../services/postgresql.js';
 import { publishAuditCompleted } from '../services/agencyAutomationService.js';
 import { createUserNotification } from '../services/notificationService.js';
@@ -2234,6 +2235,22 @@ async function runSingleJobInner(
         },
         scrape: scraped.data,
       };
+    }
+
+    // ── Content forensics (deterministic deep-read of the scraped copy) ─────
+    // Depth, readability, promise-match, echo-lines, stuffing, title-thread.
+    // Pure function of the scrape (no AI, no clock in verdicts), so it rides
+    // the persisted result and replays byte-identically. Non-fatal.
+    try {
+      const forensics = runContentForensics(scraped);
+      (finalResult as Record<string, unknown>).content_forensics = forensics;
+      console.log(
+        `[audit-worker] trace=${traceId} content_forensics: ${forensics.summary.clear} clear / ${forensics.summary.caution} caution / ${forensics.summary.flag} flag`,
+      );
+    } catch (forensicsErr: any) {
+      console.warn(
+        `[audit-worker] trace=${traceId} content_forensics failed (non-fatal): ${forensicsErr?.message || forensicsErr}`,
+      );
     }
 
     // ── Answer presence (deterministic, DuckDuckGo-based , zero AI dependency) ──

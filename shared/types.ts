@@ -1393,6 +1393,48 @@ export interface AnalysisResponse {
    * resolving to the canonical entity, with BF score confirming the match.
    */
   entity_correlation?: CorrelationConsensusResult;
+  /**
+   * Content Forensics , deterministic deep-read of the actual scraped copy:
+   * depth, readability, meta-description promise vs body delivery, duplicated
+   * sentences, term stuffing, and title/H1/og:title consistency. Every record
+   * is replayable (input SHA-256 + fixed thresholds + replay steps) and
+   * persists with the audit, so it is pullable through the audit fetch and
+   * JSON export paths.
+   */
+  content_forensics?: ContentForensicsReport;
+}
+
+// ─── Content Forensics ───────────────────────────────────────────────────────
+
+export type ForensicVerdict = 'clear' | 'caution' | 'flag';
+
+export interface ForensicRecord {
+  /** Stable human-readable record id, e.g. "echo-lines" */
+  id: string;
+  /** Display name, e.g. "Echo Lines" */
+  name: string;
+  verdict: ForensicVerdict;
+  /** Named measurements a human can read without the code */
+  measured: Record<string, number | string>;
+  /** The fixed rule this record was judged against, in words */
+  threshold: string;
+  /** Plain-language explanation of the verdict */
+  explanation: string;
+  /** How to reproduce this exact finding by hand */
+  replay: string;
+  /** SHA-256 of the exact text slice this record analyzed */
+  input_sha256: string;
+  /** Short verbatim excerpts grounding the verdict */
+  excerpts?: string[];
+}
+
+export interface ContentForensicsReport {
+  version: string;
+  url: string;
+  /** SHA-256 of the full analyzed body text */
+  body_sha256: string;
+  records: ForensicRecord[];
+  summary: { clear: number; caution: number; flag: number };
 }
 
 export function isValidAnalysisResponse(obj: unknown): obj is AnalysisResponse {

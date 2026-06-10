@@ -201,6 +201,12 @@ export default function AppShell() {
     close();
   }, [location.pathname, close]);
 
+  // Scroll to top on every navigation
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.getElementById('main-content')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
   // Defer GuideBot mount to avoid blocking initial render
   useEffect(() => {
     const timer = window.setTimeout(() => setGuideBotReady(true), 1200);

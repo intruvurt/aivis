@@ -55,6 +55,10 @@ export default function PublicLayout() {
   const mainRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
+  React.useEffect(() => {
     const normalizedPath =
       location.pathname && location.pathname !== '/'
         ? location.pathname.replace(/\/+$/, '')

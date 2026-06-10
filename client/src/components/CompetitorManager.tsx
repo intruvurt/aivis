@@ -19,7 +19,6 @@ import { appInputSurfaceClass, appSelectSurfaceClass } from '../lib/formStyles';
 import apiFetch from '../utils/api';
 import { toSafeHref } from '../utils/safeHref';
 import Spinner from './Spinner';
-import { TextInputWithPaste } from './ui/TextInputWithPaste';
 
 interface Competitor {
   id: string;
@@ -167,7 +166,7 @@ export default function CompetitorManager({
 
       const response = await apiFetch(`${API_URL}/api/competitors`);
       if (response.status === 401) {
-        setError('Session expired , please sign in again.');
+        setError('Session expired, please sign in again.');
         return;
       }
 
@@ -241,7 +240,7 @@ export default function CompetitorManager({
         }),
       });
       if (response.status === 401) {
-        setError('Session expired , please sign in again.');
+        setError('Session expired, please sign in again.');
         return;
       }
 
@@ -310,7 +309,7 @@ export default function CompetitorManager({
         headers: {},
       });
       if (response.status === 401) {
-        setError('Session expired , please sign in again.');
+        setError('Session expired, please sign in again.');
         return;
       }
 
@@ -635,7 +634,8 @@ export default function CompetitorManager({
           <div className="space-y-3">
             <div>
               <label className="block text-xs text-white/55 mb-1.5">Competitor URL</label>
-              <TextInputWithPaste
+              <input
+                type="text"
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
                 onKeyDown={(e) =>
@@ -653,7 +653,8 @@ export default function CompetitorManager({
             </div>
             <div>
               <label className="block text-xs text-white/55 mb-1.5">Nickname</label>
-              <TextInputWithPaste
+              <input
+                type="text"
                 value={newNickname}
                 onChange={(e) => setNewNickname(e.target.value)}
                 onKeyDown={(e) =>

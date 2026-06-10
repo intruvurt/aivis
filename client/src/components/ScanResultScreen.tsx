@@ -1,15 +1,15 @@
 /**
- * ScanResultScreen , Full-page post-scan audit result view.
+ * ScanResultScreen, Full-page post-scan audit result view.
  *
  * Sections (top → bottom):
- *  1. Top bar       , URL anchor, live dot, timestamp  (trust signal)
- *  2. Hero          , Score ring + AI engine citation status chips
- *  3. Blockers row  , Grade pill + hard-blocker callouts
- *  4. Dimensions    , score-out-of-weight cards (9/20 pts format)
- *  5. Issues        , severity-triaged, color-coded, badge-labeled
- *  6. Fix list      , ranked with estimated point impact
- *  7. BRAG evidence , keyed BRAG-ID findings tied to live page
- *  8. Bottom bar    , Re-scan | Export PDF | Upgrade CTA
+ *  1. Top bar      , URL anchor, live dot, timestamp  (trust signal)
+ *  2. Hero         , Score ring + AI engine citation status chips
+ *  3. Blockers row , Grade pill + hard-blocker callouts
+ *  4. Dimensions   , score-out-of-weight cards (9/20 pts format)
+ *  5. Issues       , severity-triaged, color-coded, badge-labeled
+ *  6. Fix list     , ranked with estimated point impact
+ *  7. BRAG evidence, keyed BRAG-ID findings tied to live page
+ *  8. Bottom bar   , Re-scan | Export PDF | Upgrade CTA
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -48,12 +48,7 @@ import { getScoreBand } from '../utils/scoreUtils';
 import { apiFetch } from '../utils/api';
 import { buildAuditExport } from '../utils/auditExport';
 import InfoTooltip from './ui/InfoTooltip';
-import ContentForensicsPanel from './ContentForensicsPanel';
 import { CiteLedgerLayers } from './CiteLedgerLayers';
-import PromptIntelligenceTable, {
-  classifyQueryIntent,
-  type QueryIntelligenceRow,
-} from './PromptIntelligenceTable';
 
 const MotionLink = motion(Link);
 
@@ -132,7 +127,7 @@ function extractShareSlugFromPath(pathOrUrl: string): string {
 
 function buildVanityShareUrl(origin: string, slug: string): string {
   const safeOrigin = origin.replace(/\/$/, '');
-  // NOTE: do NOT use `/r/<slug>` , that route is the referral redirect
+  // NOTE: do NOT use `/r/<slug>`, that route is the referral redirect
   // (ReferralRedirect), so unauthenticated viewers never reach the report.
   // `/reports/public/<slug>` is the dedicated public report route that resolves
   // the slug via /api/public/audits/:slug with no auth.
@@ -178,12 +173,12 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
   organization_schema: {
     why: 'AI models use Organization schema to verify entity identity before attributing any claim.',
     consequence:
-      'Without it, AI cannot confirm this is a real, named organisation , citation trust drops.',
+      'Without it, AI cannot confirm this is a real, named organisation, citation trust drops.',
   },
   json_ld_schemas: {
     why: 'JSON-LD is the primary machine-readable signal AI crawlers use to extract entities and facts.',
     consequence:
-      'No JSON-LD means AI must guess meaning from raw text , accuracy and citation rate drop.',
+      'No JSON-LD means AI must guess meaning from raw text, accuracy and citation rate drop.',
   },
   faq_schema: {
     why: 'FAQ schema creates structured Q&A pairs that AI can extract verbatim for answer blocks.',
@@ -191,24 +186,24 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
       'Competitors with FAQ schema get quoted directly in AI answers instead of this page.',
   },
   author_entity: {
-    why: 'AI weighting systems favour authored content , a named, verifiable author signals trustworthy source.',
+    why: 'AI weighting systems favour authored content, a named, verifiable author signals trustworthy source.',
     consequence: 'Anonymous content is down-ranked for citation; AI prefers attributable claims.',
   },
   same_as_links: {
     why: 'sameAs links connect this entity to trusted knowledge graphs (Wikidata, LinkedIn, Crunchbase).',
-    consequence: 'Without sameAs, AI cannot cross-reference the entity , it remains unverified.',
+    consequence: 'Without sameAs, AI cannot cross-reference the entity, it remains unverified.',
   },
   llms_txt: {
     why: 'llms.txt tells AI crawlers explicitly what content is available and citable.',
     consequence:
-      "Without it, AI must infer what's safe to cite , coverage gaps appear in AI answers.",
+      "Without it, AI must infer what's safe to cite, coverage gaps appear in AI answers.",
   },
   ai_crawler_access: {
     why: 'If GPTBot, ClaudeBot, or PerplexityBot are blocked, those systems cannot index the content.',
     consequence: "Blocked AI crawlers = zero chance of appearing in that AI system's answers.",
   },
   robots_txt: {
-    why: 'A missing or malformed robots.txt creates uncertainty , AI crawlers may skip the domain.',
+    why: 'A missing or malformed robots.txt creates uncertainty, AI crawlers may skip the domain.',
     consequence: 'Ambiguous crawl permissions reduce indexing confidence across all AI systems.',
   },
   title_tag: {
@@ -218,10 +213,10 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
   },
   meta_description: {
     why: 'AI uses the meta description as a summary candidate for answer synthesis.',
-    consequence: 'No description means AI generates its own summary , often less accurate.',
+    consequence: 'No description means AI generates its own summary, often less accurate.',
   },
   h1_heading: {
-    why: 'The H1 is the strongest on-page entity signal after schema , AI aligns topic identity to it.',
+    why: 'The H1 is the strongest on-page entity signal after schema, AI aligns topic identity to it.',
     consequence: 'Missing or mismatched H1 creates entity confusion; AI citation confidence drops.',
   },
   heading_hierarchy: {
@@ -231,10 +226,10 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
   word_count: {
     why: 'AI models prefer pages with sufficient depth to extract confident, citable answers.',
     consequence:
-      'Thin content is treated as low-authority , AI cites deeper competitor pages instead.',
+      'Thin content is treated as low-authority, AI cites deeper competitor pages instead.',
   },
   question_headings: {
-    why: 'Question-format headings directly match AI query patterns , they are extraction targets.',
+    why: 'Question-format headings directly match AI query patterns, they are extraction targets.',
     consequence: 'Without them, AI cannot find a pre-structured answer; citation frequency drops.',
   },
   tldr_block: {
@@ -243,16 +238,16 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
       'AI answer engines strongly prefer pages with a clear definition or summary up top.',
   },
   external_links: {
-    why: 'AI models give higher trust weight to pages that cite sources , it signals research quality.',
+    why: 'AI models give higher trust weight to pages that cite sources, it signals research quality.',
     consequence: 'Pages with zero external citations are treated as low-authority by AI systems.',
   },
   canonical_url: {
     why: 'Canonical URLs prevent AI from fragmenting authority across duplicate pages.',
     consequence:
-      'Without canonical tags, citation authority is split , AI confidence in the domain drops.',
+      'Without canonical tags, citation authority is split, AI confidence in the domain drops.',
   },
   sitemap: {
-    why: 'Sitemaps improve AI crawler coverage , pages not in the sitemap may never be indexed.',
+    why: 'Sitemaps improve AI crawler coverage, pages not in the sitemap may never be indexed.',
     consequence: 'Key pages may be invisible to AI systems that rely on sitemaps for discovery.',
   },
   og_tags: {
@@ -260,22 +255,22 @@ const AI_CITATION_IMPACT: Record<string, { why: string; consequence: string }> =
     consequence: 'Missing OG tags reduce the quality of AI citations and answer card displays.',
   },
   performance: {
-    why: 'Slow pages increase AI crawler timeout rates , content may not be fully indexed.',
+    why: 'Slow pages increase AI crawler timeout rates, content may not be fully indexed.',
     consequence:
       'High load times correlate with incomplete AI indexing and reduced citation coverage.',
   },
   image_alt_coverage: {
-    why: 'Alt text extends semantic coverage , AI uses it to understand page context more fully.',
+    why: 'Alt text extends semantic coverage, AI uses it to understand page context more fully.',
     consequence: 'Images without alt text represent missed entity signals that AI cannot read.',
   },
   link_diversity: {
     why: "Diverse internal linking signals content authority and helps AI map the site's knowledge graph.",
     consequence:
-      'Poor link diversity leaves topical authority concentrated , AI citation scope is narrow.',
+      'Poor link diversity leaves topical authority concentrated, AI citation scope is narrow.',
   },
   schema_depth: {
     why: 'Deep schema (nested entities, typed properties) lets AI extract precise, attributed facts.',
-    consequence: 'Shallow schema produces vague entity signals , AI citation confidence is low.',
+    consequence: 'Shallow schema produces vague entity signals, AI citation confidence is low.',
   },
 };
 
@@ -534,147 +529,6 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
       strategyLines,
     },
   };
-}
-
-// ─── Prompt Intelligence Row Builder ─────────────────────────────────────────
-// Converts raw answer_presence evidence + topical_keywords + ai_platform_scores
-// into structured QueryIntelligenceRow[] for the redesigned table.
-
-function buildQueryIntelligenceRows(result: AnalysisResponse): QueryIntelligenceRow[] {
-  const answerEvidence = result.answer_presence?.evidence || [];
-  const topical = (result.topical_keywords || []).filter(Boolean);
-  const gaps = result.answer_presence?.gaps || [];
-  const engines = result.ai_platform_scores || {};
-  const bragFindings = result.brag_validation?.findings || [];
-
-  // Build a map from query → gap entry for competitor lookups
-  const gapsByQuery = new Map(gaps.map((g: any) => [String(g.query || ''), g]));
-
-  // First-pass: build rows from real answer_presence evidence
-  const seenQueries = new Set<string>();
-  const rows: QueryIntelligenceRow[] = [];
-
-  for (const entry of answerEvidence) {
-    const query = String(entry?.query || '').trim();
-    if (!query || seenQueries.has(query)) continue;
-    seenQueries.add(query);
-
-    const mentioned = Boolean(entry.mentioned);
-    const hasSnippet = Boolean(entry.snippet);
-    const citationPresence = mentioned && hasSnippet ? 'cited' : mentioned ? 'partial' : 'not_cited';
-
-    const gap = gapsByQuery.get(query);
-    const competitorSources: string[] = Array.from(
-      new Set([
-        ...(entry.competitor_sources || []),
-        ...(gap?.dominant_sources || []),
-      ])
-    )
-      .map((s: string) =>
-        String(s)
-          .replace(/^https?:\/\//, '')
-          .replace(/^www\./, '')
-          .split('/')[0]
-      )
-      .filter(Boolean)
-      .slice(0, 4);
-
-    // Derive per-model citation from overall scores (proxy when per-query model data absent)
-    const avgScore = (engines.chatgpt ?? 0 + engines.perplexity ?? 0 + engines.google_ai ?? 0 + engines.claude ?? 0) / 4;
-    const modelCited = (score: number) => score > 0 ? (mentioned ? true : score >= 50 ? null : false) : null;
-
-    const evidenceId =
-      entry.evidence_id ||
-      bragFindings.find((f: any) => f.evidence_id && String(f.title || '').toLowerCase().includes(query.split(' ')[0].toLowerCase()))?.evidence_id ||
-      `ev-query-${Array.from(query).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0).toString(16).slice(0, 8)}`;
-
-    rows.push({
-      query,
-      intent: classifyQueryIntent(query),
-      citation_presence: citationPresence,
-      models: [
-        { model: 'chatgpt', cited: modelCited(engines.chatgpt ?? 0) },
-        { model: 'perplexity', cited: modelCited(engines.perplexity ?? 0) },
-        { model: 'google_ai', cited: modelCited(engines.google_ai ?? 0) },
-        { model: 'claude', cited: modelCited(engines.claude ?? 0) },
-      ],
-      evidence_id: evidenceId,
-      reproducibility: hasSnippet && mentioned ? 80 : mentioned ? 55 : 30,
-      confidence: hasSnippet ? 85 : mentioned ? 60 : 40,
-      passage: hasSnippet ? String(entry.snippet).slice(0, 300) : undefined,
-      competitor_sources: competitorSources,
-      missing_passage: !mentioned && !hasSnippet,
-    });
-
-    if (rows.length >= 15) break;
-  }
-
-  // Supplement with gap queries not already in evidence
-  for (const gap of gaps) {
-    const query = String(gap?.query || '').trim();
-    if (!query || seenQueries.has(query)) continue;
-    seenQueries.add(query);
-
-    const competitorSources = (gap.dominant_sources || [])
-      .map((s: string) =>
-        String(s).replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]
-      )
-      .filter(Boolean)
-      .slice(0, 4);
-
-    rows.push({
-      query,
-      intent: classifyQueryIntent(query),
-      citation_presence: 'not_cited',
-      models: [
-        { model: 'chatgpt', cited: false },
-        { model: 'perplexity', cited: false },
-        { model: 'google_ai', cited: false },
-        { model: 'claude', cited: false },
-      ],
-      evidence_id: `ev-gap-${Array.from(query).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0).toString(16).slice(0, 8)}`,
-      reproducibility: 35,
-      confidence: 50,
-      competitor_sources: competitorSources,
-      missing_passage: true,
-    });
-
-    if (rows.length >= 20) break;
-  }
-
-  // If still sparse, add topical fallback queries
-  if (rows.length < 5 && topical.length > 0) {
-    for (const kw of topical.slice(0, 5)) {
-      const query = `Best ${kw} tools and platforms`;
-      if (seenQueries.has(query)) continue;
-      seenQueries.add(query);
-      rows.push({
-        query,
-        intent: 'category_leader',
-        citation_presence: 'unknown',
-        models: [
-          { model: 'chatgpt', cited: null },
-          { model: 'perplexity', cited: null },
-          { model: 'google_ai', cited: null },
-          { model: 'claude', cited: null },
-        ],
-        evidence_id: `ev-topical-${Array.from(query).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0).toString(16).slice(0, 8)}`,
-        reproducibility: 20,
-        confidence: 25,
-        missing_passage: true,
-      });
-    }
-  }
-
-  // Sort: not_cited buyer/comparison first (highest-value gaps), then cited, then unknown
-  const priorityOrder = (r: QueryIntelligenceRow) => {
-    if (r.citation_presence === 'not_cited' && (r.intent === 'buyer_intent' || r.intent === 'comparison')) return 0;
-    if (r.citation_presence === 'not_cited') return 1;
-    if (r.citation_presence === 'partial') return 2;
-    if (r.citation_presence === 'cited') return 3;
-    return 4;
-  };
-  return rows.sort((a, b) => priorityOrder(a) - priorityOrder(b));
 }
 
 // ─── Strategic Summary Builder (HubSpot-style analysis) ──────────────────────────
@@ -1554,7 +1408,7 @@ function AIBehaviorSimulation({
 }
 
 // ─── Competitor Citation Theft ─────────────────────────────────────────────────
-// Shows which domains are being cited INSTEAD of the target , for every gap query.
+// Shows which domains are being cited INSTEAD of the target, for every gap query.
 
 function CompetitorCitationTheft({
   gaps,
@@ -1650,7 +1504,7 @@ function BragRow({
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
-            {/* BRAG key identifier , the differentiated trust layer */}
+            {/* BRAG key identifier, the differentiated trust layer */}
             <span className="text-[10px] font-mono text-[#22ff6e]/80 bg-[#22ff6e]/8 border border-[#22ff6e]/20 px-1.5 py-0.5 rounded">
               {finding.brag_id}
             </span>
@@ -1703,7 +1557,7 @@ function BragRow({
                   </span>
                 ))}
               </div>
-              {/* AI citation impact , the differentiated layer */}
+              {/* AI citation impact, the differentiated layer */}
               {finding.evidence_keys
                 .map((k) => AI_CITATION_IMPACT[k])
                 .filter(Boolean)
@@ -2016,20 +1870,6 @@ function DimensionGrid({
 
 // ─── Plain-language summary view ─────────────────────────────────────────────
 
-// Score-derived verdict fallback, used ONLY when no cite-backed verdict exists.
-// Shared by PlainSummary and ScanResultScreen (ExecutiveSummary verdict prop).
-function computedVerdictForScore(score: number): string {
-  return score >= 80
-    ? `This page is citation-ready. AI systems can easily find clear, trustworthy answers here and confidently quote from it. Your structure, content, and trust signals are strong.`
-    : score >= 60
-      ? `This page is close to citation-ready. AI systems can mostly understand it, but some gaps exist. Adding clearer structure or filling evidence gaps will improve citation likelihood.`
-      : score >= 40
-        ? `This page is partly readable to AI systems. The content exists, but it's unclear or poorly organized. AI systems struggle to extract a single, clean answer. Better structure and clarity will help.`
-        : score >= 20
-          ? `This page is hard for AI systems to cite. Even though your brand may be known, this specific page doesn't present information in a way AI can easily extract and quote. Clear positioning and structure are needed.`
-          : `This page has critical issues preventing AI citation. The content is either blocked, missing, or unintelligible to AI systems. Fix the blockers below first, then restructure for clarity.`;
-}
-
 function PlainSummary({
   score,
   band,
@@ -2048,10 +1888,8 @@ function PlainSummary({
   scoringContext,
   tier,
   queries,
-  result,
 }: {
   score: number;
-  result: AnalysisResponse;
   scoringContext?: string;
   band: ReturnType<typeof getScoreBand>;
   domain: string;
@@ -2076,12 +1914,6 @@ function PlainSummary({
   tier: Tier | undefined;
   queries: NonNullable<AnalysisResponse['answer_presence']>['evidence'];
 }) {
-  // CRITICAL FIX: Define these at TOP of component to ensure they're in scope for all JSX
-  const allQueries = queries || [];
-  const isObserverOrGuest = tier === 'observer' || !tier;
-  const verdictCiteRefs = evidenceVerdict?.citeRefs ?? [];
-  const verdictIsCiteBacked = !!evidenceVerdict?.text && verdictCiteRefs.length > 0;
-
   const summaryStagger = {
     hidden: { opacity: 0 },
     show: {
@@ -2107,20 +1939,34 @@ function PlainSummary({
 
   // Prefer the evidence-backed verdict written by the cite ledger. The score-only
   // string below is a labeled fallback used ONLY when no cite-backed verdict exists.
-  const computedVerdict = computedVerdictForScore(score);
+  const computedVerdict =
+    score >= 80
+      ? `This page is citation-ready. AI systems can easily find clear, trustworthy answers here and confidently quote from it. Your structure, content, and trust signals are strong.`
+      : score >= 60
+        ? `This page is close to citation-ready. AI systems can mostly understand it, but some gaps exist. Adding clearer structure or filling evidence gaps will improve citation likelihood.`
+        : score >= 40
+          ? `This page is partly readable to AI systems. The content exists, but it's unclear or poorly organized. AI systems struggle to extract a single, clean answer. Better structure and clarity will help.`
+          : score >= 20
+            ? `This page is hard for AI systems to cite. Even though your brand may be known, this specific page doesn't present information in a way AI can easily extract and quote. Clear positioning and structure are needed.`
+            : `This page has critical issues preventing AI citation. The content is either blocked, missing, or unintelligible to AI systems. Fix the blockers below first, then restructure for clarity.`;
   const verdictText =
     evidenceVerdict?.text && evidenceVerdict.text.trim().length > 0
       ? evidenceVerdict.text.trim()
       : computedVerdict;
+  const verdictCiteRefs = evidenceVerdict?.citeRefs ?? [];
+  const verdictIsCiteBacked = !!evidenceVerdict?.text && verdictCiteRefs.length > 0;
 
   // All priority fixes (high + medium) - apply tier-based cap for conversion
   const allPriorityFixes = (fixes ?? [])
     .filter((r) => r.priority === 'high' || r.priority === 'medium');
 
+  // TIER GATING: Observer/unauthenticated see capped results with upgrade CTAs
+  const isObserverOrGuest = tier === 'observer' || !tier;
   const displayedFixes = isObserverOrGuest ? allPriorityFixes.slice(0, 3) : allPriorityFixes;
   const fixesAreCapped = isObserverOrGuest && allPriorityFixes.length > 3;
 
   // Cap queries shown to observer users
+  const allQueries = queries || [];
   const displayedQueries = isObserverOrGuest ? allQueries.slice(0, 5) : allQueries;
   const queriesAreCapped = isObserverOrGuest && allQueries.length > 5;
 
@@ -2398,7 +2244,7 @@ function PlainSummary({
                     className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${val >= 70 ? 'bg-emerald-400' : val >= 40 ? 'bg-amber-400' : 'bg-red-400'}`}
                   />
                   <div>
-                    <span className="text-sm font-semibold text-white/85">{name} , </span>
+                    <span className="text-sm font-semibold text-white/85">{name}, </span>
                     <span className="text-sm text-white/55">{desc}</span>
                   </div>
                 </div>
@@ -2486,7 +2332,7 @@ function CitationDivergenceCard({ divergence }: { divergence: CitationDivergence
           <p className="text-sm font-semibold text-white/80">
             {isOffPageDominant
               ? 'Off-page authority is overriding on-page gaps'
-              : 'Strong structure , build the external footprint next'}
+              : 'Strong structure, build the external footprint next'}
           </p>
         </div>
         <span className={`shrink-0 text-xs font-bold px-2 py-1 rounded-md border ${badgeColor}`}>
@@ -2701,7 +2547,7 @@ export default function ScanResultScreen({
   const strategic = result.strategic_breakdown;
   const masterSystem = strategic?.master_system;
 
-  // Issues , sorted: critical → high → medium → low
+  // Issues, sorted: critical → high → medium → low
   const SEV_ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
   const issues = [...(result.evidence_fix_plan?.issues ?? [])].sort(
     (a, b) =>
@@ -2709,7 +2555,7 @@ export default function ScanResultScreen({
       (SEV_ORDER[b.severity as keyof typeof SEV_ORDER] ?? 3)
   );
 
-  // Fixes , sorted by priority
+  // Fixes, sorted by priority
   const fixes = [...(result.recommendations ?? [])].sort((a, b) => {
     const o = { high: 0, medium: 1, low: 2 };
     return (o[a.priority as keyof typeof o] ?? 2) - (o[b.priority as keyof typeof o] ?? 2);
@@ -2730,7 +2576,6 @@ export default function ScanResultScreen({
   const domain = getDomain(result.url ?? '');
   const ts = fmtTimestamp(result.analyzed_at);
   const visibilityDiagnosis = buildVisibilityDiagnosisModel(result);
-  const queryIntelRows = useMemo(() => buildQueryIntelligenceRows(result), [result]);
   const platformAverageScore =
     typeof strategic?.citation_state?.average_engine_score === 'number'
       ? Math.round(strategic.citation_state.average_engine_score)
@@ -2759,15 +2604,6 @@ export default function ScanResultScreen({
       : [];
     return { text, citeRefs };
   }, [result]);
-  // Tier-gated query evidence + verdict wiring. These are used directly in this
-  // component's JSX (Queries Tested section, ExecutiveSummary), so they must live
-  // in THIS scope — PlainSummary has its own copies for its own render.
-  const isObserverOrGuest = tier === 'observer' || !tier;
-  const allQueries = result.answer_presence?.evidence ?? [];
-  const displayedQueries = isObserverOrGuest ? allQueries.slice(0, 5) : allQueries;
-  const queriesAreCapped = isObserverOrGuest && allQueries.length > 5;
-  const verdictIsCiteBacked = !!evidenceVerdict?.text && evidenceVerdict.citeRefs.length > 0;
-  const computedVerdict = computedVerdictForScore(score);
   const ahaTriggers = useMemo(() => buildAhaTriggerCards(result, domain), [domain, result]);
   const showPostOnboardingHook = useMemo(
     () => ahaTriggers.slice(0, ahaVisibleCount).some((card) => card.key === 'fix'),
@@ -2843,7 +2679,7 @@ export default function ScanResultScreen({
     ts,
   ]);
 
-  // Export handler , download a clean, professionally-structured JSON report
+  // Export handler, download a clean, professionally-structured JSON report
   // (curated audit fields only; raw URL lists, page HTML, and telemetry omitted).
   const handleExport = () => {
     const report = buildAuditExport(result as unknown as Record<string, unknown>);
@@ -2857,7 +2693,7 @@ export default function ScanResultScreen({
     toast.success('JSON report downloaded');
   };
 
-  // Share handler , generates a PUBLIC report link. Never copies the current
+  // Share handler, generates a PUBLIC report link. Never copies the current
   // app page URL (e.g. /app/scan) as a "share link", and never reports success
   // unless a real public link was produced.
   const handleShare = async () => {
@@ -2865,7 +2701,7 @@ export default function ScanResultScreen({
 
     // A public link requires a persisted audit. Blank/incomplete results have no id.
     if (!resolvedId || !result.url) {
-      toast.error('This report isn’t saved yet , finish a scan before sharing.');
+      toast.error('This report isn’t saved yet, finish a scan before sharing.');
       return;
     }
 
@@ -2920,10 +2756,10 @@ export default function ScanResultScreen({
     const shareScore = Math.round(Number(result.visibility_score || 0));
     let shareHost = String(result.url || '');
     try { shareHost = new URL(result.url || '').hostname.replace(/^www\./, ''); } catch { /* keep raw */ }
-    const shareMessage = `${shareHost} scored ${shareScore}/100 on AiVIS Cite Ledger , AI citation readiness audit.`;
+    const shareMessage = `${shareHost} scored ${shareScore}/100 on AiVIS Cite Ledger, AI citation readiness audit.`;
     const clipboardPayload = `${shareMessage}\n${shareUrl}`;
 
-    // Copy to clipboard directly (no OS share sheet , that opened a dialog users
+    // Copy to clipboard directly (no OS share sheet, that opened a dialog users
     // didn't ask for). The link's own social/crawler preview is server-rendered.
     let ok = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
@@ -2990,7 +2826,7 @@ export default function ScanResultScreen({
     }
 
     setProofCopiedKey(cardKey);
-    toast.success('Verification probe copied — run it in ChatGPT, Claude, Gemini, or Perplexity');
+    toast.success('Proof query copied, paste it into ChatGPT or Perplexity');
     setTimeout(() => {
       setProofCopiedKey((current) => (current === cardKey ? null : current));
     }, 1800);
@@ -3070,122 +2906,31 @@ export default function ScanResultScreen({
         </div>
       </div>
 
-      {/* ─── CITATION READINESS SCORE COMMAND BAR ───────────────────────── */}
+      {/* ─── CITATION READINESS SCORE AT TOP ────────────────────────────── */}
       {viewMode === 'summary' && (
-        <div className="max-w-full rounded-xl border border-white/10 bg-[rgba(10,16,12,0.96)] overflow-hidden">
-          {/* Primary score row */}
-          <div className="flex flex-wrap items-center gap-0 divide-x divide-white/8">
-            {/* Score block */}
-            <div className="px-5 py-4 min-w-[130px]">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/30 mb-1">
-                Citation Score
-              </p>
-              <div className="flex items-baseline gap-2">
-                <span className="text-5xl font-extrabold text-white leading-none font-mono tabular-nums">
-                  {score}
-                </span>
-                <span className={`text-base font-bold ${getBandTextClass(score)}`}>
-                  / 100
-                </span>
-              </div>
-              <span
-                className={`mt-1.5 inline-block text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border ${
-                  score >= 80
-                    ? 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10'
-                    : score >= 60
-                      ? 'text-[#b3ff61] border-[#b3ff61]/30 bg-[#b3ff61]/8'
-                      : score >= 40
-                        ? 'text-amber-300 border-amber-500/30 bg-amber-500/8'
-                        : 'text-red-300 border-red-500/30 bg-red-500/8'
-                }`}
-              >
-                {band.label}
-              </span>
-            </div>
-
-            {/* Hard blockers count */}
-            <div className="px-4 py-4 min-w-[110px]">
-              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
-                Hard Blockers
-              </p>
-              <span
-                className={`text-2xl font-extrabold font-mono tabular-nums ${hardBlockers.length > 0 ? 'text-red-300' : 'text-emerald-300'}`}
-              >
-                {hardBlockers.length}
-              </span>
-              <p className="text-[10px] text-white/35 mt-0.5">
-                {hardBlockers.length > 0 ? 'capping score' : 'none found'}
-              </p>
-            </div>
-
-            {/* Evidence checks */}
-            <div className="px-4 py-4 min-w-[110px]">
-              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
-                Evidence Checks
-              </p>
-              <span className="text-2xl font-extrabold font-mono tabular-nums text-white/80">
-                {(result.brag_validation?.findings?.length ?? result.evidence_fix_plan?.issues?.length ?? 0)}
-              </span>
-              <p className="text-[10px] text-white/35 mt-0.5">verified signals</p>
-            </div>
-
-            {/* AI coverage (mention rate) */}
-            <div className="px-4 py-4 min-w-[110px]">
-              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
-                AI Mention Rate
-              </p>
-              <span
-                className={`text-2xl font-extrabold font-mono tabular-nums ${
-                  Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate ?? 0) >= 50
-                    ? 'text-emerald-300'
-                    : 'text-amber-300'
-                }`}
-              >
-                {Math.round(
-                  Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate ?? 0)
-                )}
-                %
-              </span>
-              <p className="text-[10px] text-white/35 mt-0.5">across AI engines</p>
-            </div>
-
-            {/* Vs community average */}
-            <div className="px-4 py-4 min-w-[110px]">
-              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
-                vs Avg
-              </p>
-              <span
-                className={`text-2xl font-extrabold font-mono tabular-nums ${score >= platformAverageScore ? 'text-emerald-300' : 'text-amber-300'}`}
-              >
-                {score >= platformAverageScore ? '+' : ''}
-                {score - platformAverageScore}
-              </span>
-              <p className="text-[10px] text-white/35 mt-0.5">avg {platformAverageScore}/100</p>
-            </div>
-
-            {/* Queries tested */}
-            <div className="px-4 py-4 min-w-[110px]">
-              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
-                Queries Tested
-              </p>
-              <span className="text-2xl font-extrabold font-mono tabular-nums text-white/80">
-                {result.answer_presence?.queries_tested ?? queryIntelRows.length ?? 0}
-              </span>
-              <p className="text-[10px] text-white/35 mt-0.5">answer probes</p>
-            </div>
+        <div className="max-w-full rounded-xl border border-white/12 bg-white/[0.03] p-5">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2">
+            Citation Readiness Score
+          </p>
+          <div className="flex items-end gap-2">
+            <span className="text-6xl font-extrabold text-white leading-none">{score}</span>
+            <span className={`text-lg font-semibold mb-2 ${getBandTextClass(score)}`}>
+              {band.label}
+            </span>
           </div>
-
-          {/* Scoring context sub-bar */}
-          <div className="px-5 py-2.5 border-t border-white/6 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <p className="text-[10px] text-white/40 leading-relaxed flex-1 min-w-[200px]">
-              Measures AI extractability: schema clarity, heading structure, entity density, crawl
-              permission, and content depth. Not a measure of brand awareness or traffic.
+          <p className="mt-3 text-xs text-white/55">
+            How easy it is for AI systems to extract and cite from this page. Not a measure of overall brand awareness.
+          </p>
+          {divergence?.scoring_context && (
+            <p className="mt-2 text-[11px] leading-relaxed text-amber-200/70 border-l-2 border-amber-300/30 pl-2.5">
+              {divergence.scoring_context}
             </p>
-            {divergence?.scoring_context && (
-              <p className="text-[10px] text-amber-300/70 border-l border-amber-500/30 pl-2.5">
-                {divergence.scoring_context}
-              </p>
-            )}
+          )}
+          <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">
+              Community Average
+            </span>
+            <span className="text-sm font-semibold text-white">{platformAverageScore}/100</span>
           </div>
         </div>
       )}
@@ -3357,7 +3102,7 @@ export default function ScanResultScreen({
             <span className="text-xs font-mono text-white/40">Tested against real AI models</span>
           </div>
 
-          <p className="text-xs text-white/60 mb-3">Every query is evidence-linked and reproducible. Run it in ChatGPT, Claude, Gemini, or Perplexity to independently validate citation visibility and attribution outcomes.</p>
+          <p className="text-xs text-white/60 mb-3">These queries show where your brand appears in AI answers. Copy any query to ChatGPT/Perplexity to verify results yourself.</p>
 
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {displayedQueries.map((ev, i) => (
@@ -3401,9 +3146,6 @@ export default function ScanResultScreen({
           )}
         </div>
       )}
-
-      {/* ─── CONTENT FORENSICS LEDGER (replayable deep-read of the copy) ── */}
-      {result.content_forensics && <ContentForensicsPanel report={result.content_forensics} />}
 
       <div className="max-w-full rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.9)] px-4 py-3 shadow-[0_12px_24px_rgba(0,0,0,0.18)]">
         <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -3476,7 +3218,7 @@ export default function ScanResultScreen({
         </div>
       </div>
 
-      {/* ─── 2. HERO , Score ring + Engine chips ────────────────────────── */}
+      {/* ─── 2. HERO, Score ring + Engine chips ────────────────────────── */}
       <div className="relative isolate overflow-hidden rounded-xl border border-[color:var(--border)] bg-[rgba(13,18,16,0.94)] shadow-[0_18px_36px_rgba(0,0,0,0.24)]">
         {/* Decorative gradient-mesh accent (inline SVG, theme-aware to score band) */}
         <svg
@@ -3526,7 +3268,7 @@ export default function ScanResultScreen({
               </p>
               <InfoTooltip
                 icon
-                label="Estimated likelihood each AI engine extracts and cites this page. High ≥ 70 · Fragmented 40–69 · Low < 40. Derived from page structure, schema, and evidence , not live per-engine queries."
+                label="Estimated likelihood each AI engine extracts and cites this page. High ≥ 70 · Fragmented 40–69 · Low < 40. Derived from page structure, schema, and evidence, not live per-engine queries."
               />
             </div>
             {(Object.entries(engines) as [string, number][]).map(([key, val]) => (
@@ -3535,11 +3277,11 @@ export default function ScanResultScreen({
           </div>
         </div>
 
-        {/* Hard-blocker callouts , directly under grade pill */}
+        {/* Hard-blocker callouts, directly under grade pill */}
         {hardBlockers.length > 0 && (
           <div className="px-5 py-4 border-t border-white/8 bg-red-500/[0.04]">
             <p className="text-[10px] font-bold uppercase tracking-widest text-red-400/70 mb-2">
-              Hard blockers , capping your score
+              Hard blockers, capping your score
             </p>
             <div className="space-y-1.5">
               {hardBlockers.map((b, i) => (
@@ -3631,8 +3373,7 @@ export default function ScanResultScreen({
             evidenceVerdict={evidenceVerdict}
             scoringContext={divergence?.scoring_context}
             tier={tier}
-            queries={result.answer_presence?.evidence || []}
-            result={result}
+            queries={result.answer_presence?.evidence}
           />
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />
@@ -3643,7 +3384,7 @@ export default function ScanResultScreen({
       {/* ─── TECHNICAL SECTIONS (shown only in technical mode) ───────── */}
       {viewMode === 'technical' && (
         <>
-          {/* Citation divergence , always shown at top of technical view when non-aligned */}
+          {/* Citation divergence, always shown at top of technical view when non-aligned */}
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />
           )}
@@ -3722,12 +3463,48 @@ export default function ScanResultScreen({
                     </div>
                   </div>
 
-                  {/* Prompt Intelligence Table — replaces flat fan-out cards */}
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-3">
-                      Prompt Intelligence
+                  <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3 space-y-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/35">
+                      Fan-Out Simulation
                     </p>
-                    <PromptIntelligenceTable rows={queryIntelRows} domain={domain} />
+                    <div className="space-y-2">
+                      {visibilityDiagnosis.inference.fanOutQueries.length === 0 && (
+                        <p className="text-sm text-white/45">
+                          No fan-out query traces available yet.
+                        </p>
+                      )}
+                      {visibilityDiagnosis.inference.fanOutQueries.map((query) => {
+                        const mapping = visibilityDiagnosis.inference.passageMappings.find(
+                          (m) => m.query === query
+                        );
+                        return (
+                          <div
+                            key={query}
+                            className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2"
+                          >
+                            <p className="text-xs font-semibold text-white/85">{query}</p>
+                            {mapping ? (
+                              <>
+                                <p className="text-xs text-emerald-300 mt-1">
+                                  Mapped passage ({mapping.source})
+                                </p>
+                                <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                                  {mapping.snippet}
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                <p className="text-xs text-red-300 mt-1">Missing passage alert</p>
+                                <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                                  Visibility Gap: no direct answer block found for this implied
+                                  sub-query. Add a Q&A section with a concise first-sentence answer.
+                                </p>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -4043,7 +3820,7 @@ export default function ScanResultScreen({
               </summary>
               <div className="mt-3 space-y-2">
                 <p className="text-[11px] text-white/45 font-mono leading-relaxed">
-                  Every audit produces one deterministic score , same page state, same result every
+                  Every audit produces one deterministic score, same page state, same result every
                   time. Seven evidence-backed dimensions are each tested independently and weighted
                   by their impact on AI citation probability.
                 </p>
@@ -4059,7 +3836,7 @@ export default function ScanResultScreen({
                   ))}
                 </div>
                 <p className="text-[10px] text-white/25 font-mono mt-1">
-                  A score below 53 with zero schema coverage is automatically capped , schema is a
+                  A score below 53 with zero schema coverage is automatically capped, schema is a
                   prerequisite for AI citation.
                 </p>
               </div>
@@ -4070,7 +3847,7 @@ export default function ScanResultScreen({
           {issues.length > 0 && (
             <Section
               icon={AlertTriangle}
-              title="Issues , Severity Triage"
+              title="Issues, Severity Triage"
               access={{ requiredTier: 'alignment', unlocked: canSeeIssues }}
               badge={`${issues.length} issues`}
             >
@@ -4176,7 +3953,7 @@ export default function ScanResultScreen({
           {bragFindings.length > 0 && (
             <Section
               icon={Shield}
-              title="BRAG Evidence , Verified Findings"
+              title="BRAG Evidence, Verified Findings"
               access={{ requiredTier: 'alignment', unlocked: canSeeBrag }}
               badge={`${bragFindings.length} findings · ${result.brag_validation?.root_hash ? 'chain verified' : 'unverified'}`}
             >
@@ -4464,7 +4241,7 @@ export default function ScanResultScreen({
             JSON
           </button>
 
-          {/* Evidence Graph , every entity resolves to its cite receipt */}
+          {/* Evidence Graph, every entity resolves to its cite receipt */}
           {(auditId || result.audit_id) && (
             <Link
               to={`/app/graph/${encodeURIComponent(String(auditId || result.audit_id))}`}
@@ -4476,7 +4253,7 @@ export default function ScanResultScreen({
             </Link>
           )}
 
-          {/* Upgrade CTA , shown when below alignment */}
+          {/* Upgrade CTA, shown when below alignment */}
           {!atLeast(tier, 'alignment') && (
             <MotionLink
               to="/pricing"
@@ -4501,7 +4278,7 @@ export default function ScanResultScreen({
           )}
         </div>
 
-        {/* Registry learning , what prior scans of this domain already taught the
+        {/* Registry learning, what prior scans of this domain already taught the
             platform. Additive context, bound to prior scans; never changes score. */}
         {result.learned_priors && result.learned_priors.prior_scans > 0 &&
           (result.learned_priors.authorities.length > 0 ||
@@ -4535,7 +4312,7 @@ export default function ScanResultScreen({
               {result.learned_priors.fix_patterns.length > 0 && (
                 <p className="mt-2.5 text-[11px] text-white/45">
                   {result.learned_priors.fix_patterns.length} proven fix pattern
-                  {result.learned_priors.fix_patterns.length === 1 ? '' : 's'} available , the fix engine
+                  {result.learned_priors.fix_patterns.length === 1 ? '' : 's'} available, the fix engine
                   reuses high-success remediations instead of regenerating from scratch.
                 </p>
               )}

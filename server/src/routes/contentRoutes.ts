@@ -338,7 +338,7 @@ function buildDeterministicPromptIntelligenceReport(args: {
     prompt_output_causality: causality.slice(0, fastLimit),
     optimized_prompt_rewrite: buildPromptRewrite(args.brand, args.prompt, args.url),
     content_blueprint_generation: {
-      opening_block: `${args.brand} must answer the query in the opening line. Define the specific use case. Attach one verifiable proof point the model can cite , not a claim it has to infer.`,
+      opening_block: `${args.brand} must answer the query in the opening line. Define the specific use case. Attach one verifiable proof point the model can cite, not a claim it has to infer.`,
 
       sections: Array.from(new Set(sections)).slice(0, args.mode === 'deep' ? 10 : 5),
       faq: faq.slice(0, args.mode === 'deep' ? 6 : 3),
@@ -1032,63 +1032,6 @@ router.post(
     } catch (err: any) {
       console.error('[ContentRoutes] generate-image failed:', err?.message || err);
       return res.status(500).json({ success: false, error: 'Image generation failed' });
-    }
-  },
-);
-
-/**
- * POST /api/content/generate-blog-post
- * AI blog generation. Signal+ tier, usage-metered.
- * Body: { topic: string, url?: string, style?: string, length?: string }
- */
-router.post(
-  '/generate-blog-post',
-  authRequired,
-  requireTier('signal'),
-  usageGate,
-  async (req: Request, res: Response) => {
-    try {
-      const topic = sanitizeInput(String(req.body?.topic || '')).slice(0, 500);
-      if (!topic || topic.length < 3) {
-        return res.status(400).json({
-          success: false,
-          error: 'Topic must be at least 3 characters',
-        });
-      }
-
-      const url = typeof req.body?.url === 'string'
-        ? sanitizeInput(req.body.url).slice(0, 2000)
-        : undefined;
-
-      const style = ['technical', 'casual', 'professional', 'narrative'].includes(req.body?.style)
-        ? req.body.style
-        : 'professional';
-
-      const length = ['short', 'medium', 'long'].includes(req.body?.length)
-        ? req.body.length
-        : 'medium';
-
-      const { generateBlog } = await import('../services/blogGenerationService.js');
-      const result = await generateBlog({
-        topic,
-        url,
-        style,
-        length,
-        userId: String((req as any).user?.id || '') || null,
-        orgId: (req as any).workspace?.id ? String((req as any).workspace.id) : null,
-      });
-
-      if (!result.success) {
-        return res.status(502).json({
-          success: false,
-          error: result.error || 'Blog generation failed',
-        });
-      }
-
-      return res.json(result);
-    } catch (err: any) {
-      console.error('[ContentRoutes] generate-blog-post failed:', err?.message || err);
-      return res.status(500).json({ success: false, error: 'Blog generation failed' });
     }
   },
 );

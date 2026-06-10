@@ -1,7 +1,6 @@
 import { computeGoogleSchemaComplianceFromResult } from '../services/schemaComplianceService.js';
 import { createHash } from 'crypto';
 import { scrapeWebsite, prewarmBrowser } from '../services/scraper.js';
-import { runContentForensics } from '../services/contentForensics.js';
 import { getPool } from '../services/postgresql.js';
 import { publishAuditCompleted } from '../services/agencyAutomationService.js';
 import { createUserNotification } from '../services/notificationService.js';
@@ -12,7 +11,6 @@ import {
 } from '../services/monitoringUrlDiscoveryService.js';
 import { captureInterpretationDriftSnapshot } from '../services/interpretationDriftService.js';
 import { trackEvent } from '../lib/analytics.js';
-import { emitAuditInitiated, emitAuditComplete } from '../services/bixMobileService.js';
 import {
   claimNextAuditJob,
   completeAuditJob,
@@ -28,7 +26,6 @@ import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/a
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
-import { buildAuditProvenance } from '../services/audit/forensicProvenance.js';
 import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
 import {
   startIngestionJob,
@@ -45,7 +42,7 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
-import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '../../../shared/types.js';
+import { TIER_LIMITS, type CanonicalTier } from '../../../shared/types.js';
 import type { ScanEvent } from '../../../shared/types.js';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
@@ -291,7 +288,7 @@ async function runModelAudit(model: string, auditPayload: string): Promise<Model
   const raw = await callAIProvider({
     providerInput,
     prompt: auditPayload,
-    apiKey: process.env.OPEN_ROUTER_API_KEY || '',
+    apiKey: process.env.OPENROUTER_API_KEY || '',
     opts: {
       systemPrompt:
         'You are an AI visibility scoring assistant. Given page evidence and deterministic rule scoring, return strict JSON only: {"score": number}. The score must be a real decimal from 0 to 1 representing AI citation readiness. Do not include prose.',
@@ -624,7 +621,7 @@ function buildRetrievalStateModel(input: {
   const entity = clamp01(schemaCount > 0 ? Math.min(1, schemaCount / 8) : 0);
 
   // ── Citation Authority ───────────────────────────────────────────────────────
-  // Previously this was wired to bragCoverageRatio , the fraction of our OWN BRAG
+  // Previously this was wired to bragCoverageRatio, the fraction of our OWN BRAG
   // findings that passed internal validation. That is a pipeline-integrity metric
   // (~1.0 whenever findings validate) and has nothing to do with the page's actual
   // citation authority, so it reported 100 even when canonical/schema/meta were all
@@ -642,7 +639,7 @@ function buildRetrievalStateModel(input: {
   const hasExternalAuthority = externalLinks > 0;
   const hasTitle = typeof sdata.title === 'string' && sdata.title.trim().length > 0;
   const citation = clamp01(
-    Number(hasCanonical) * 0.30 +        // attribution anchor , the URL an engine cites to
+    Number(hasCanonical) * 0.30 +        // attribution anchor, the URL an engine cites to
     Number(hasSchemaIdentity) * 0.30 +   // machine-readable entity identity
     Number(hasCitableSnippet) * 0.20 +   // the snippet text an engine quotes
     Number(hasExternalAuthority) * 0.10 +// outbound authority/reference signals
@@ -691,7 +688,7 @@ function buildArtifactReceiptEvents(input: {
   const evidence = input.evidence;
   const retrieval = input.retrievalState;
 
-  // Extract origin safely , source may be empty or a relative path during
+  // Extract origin safely, source may be empty or a relative path during
   // early pipeline stages when the scrape has not yet completed.
   let sourceOrigin = '';
   try {
@@ -709,7 +706,7 @@ function buildArtifactReceiptEvents(input: {
       assessment: scraped?.data?.meta?.description ? 'clear semantic alignment' : 'missing description signal',
     },
     {
-      // RobotsInfo has no `present` field , `fetched` is true only when
+      // RobotsInfo has no `present` field, `fetched` is true only when
       // robots.txt actually returned content (404/error => fetched:false).
       artifact: 'robots_txt',
       value: robots?.fetched ? 'present' : 'missing',
@@ -793,22 +790,14 @@ function buildAuditArtifactSnapshot(input: {
     metaDescription: data.meta?.description || null,
     canonical: data.canonical || null,
     lang: data.lang || null,
-    // RobotsInfo (scraper.ts) has fetched/raw/allows/rules/sitemapDirectives — NOT
-    // present/userAgents/disallow/etc. Reading the wrong fields rendered the
-    // ROBOTS card as "Missing" with empty rules for every site ever audited.
     robots: {
       fetched: !!robots.fetched,
-      present: !!robots.fetched && typeof robots.raw === 'string' && robots.raw.trim().length > 0,
-      userAgents: robots.rules ? Object.keys(robots.rules).slice(0, 12) : [],
-      disallow: Array.isArray(robots.rules?.['*']?.disallow) ? robots.rules['*'].disallow.slice(0, 12) : [],
-      allow: Array.isArray(robots.rules?.['*']?.allow) ? robots.rules['*'].allow.slice(0, 12) : [],
-      sitemapUrls: Array.isArray(robots.sitemapDirectives) ? robots.sitemapDirectives.slice(0, 12) : [],
-      aiBotsAllowed: robots.allows
-        ? Object.entries(robots.allows as Record<string, boolean>)
-          .filter(([agent, allowed]) => allowed && agent !== '*')
-          .map(([agent]) => agent)
-          .slice(0, 12)
-        : [],
+      present: !!robots.present,
+      userAgents: Array.isArray(robots.userAgents) ? robots.userAgents.slice(0, 12) : [],
+      disallow: Array.isArray(robots.disallow) ? robots.disallow.slice(0, 12) : [],
+      allow: Array.isArray(robots.allow) ? robots.allow.slice(0, 12) : [],
+      sitemapUrls: Array.isArray(robots.sitemapUrls) ? robots.sitemapUrls.slice(0, 12) : [],
+      aiBotsAllowed: Array.isArray(robots.aiBotsAllowed) ? robots.aiBotsAllowed.slice(0, 12) : [],
     },
     sitemap: {
       fetched: !!sitemap.fetched,
@@ -834,22 +823,30 @@ function buildAuditArtifactSnapshot(input: {
       hasQA: !!llmsTxt.parsed?.hasQA,
       sections: Array.isArray(llmsTxt.parsed?.sections) ? llmsTxt.parsed.sections.slice(0, 12) : [],
     },
-    // StructuredData (scraper.ts) has jsonLdCount/uniqueTypes/hasFAQ — NOT items.
-    // Reading the nonexistent items array rendered SCHEMAS as 0 for every site.
-    structuredData: (() => {
-      const uniqueTypes: string[] = Array.isArray(structuredData?.uniqueTypes)
-        ? structuredData.uniqueTypes.map((t: unknown) => String(t)).filter(Boolean)
-        : [];
-      const lowerTypes = uniqueTypes.map((t) => t.toLowerCase());
-      return {
-        itemCount: Number(structuredData?.jsonLdCount || 0),
-        schemaTypes: uniqueTypes.slice(0, 20),
-        hasOrganization: lowerTypes.some((t) => t.includes('organization')),
-        hasWebSite: lowerTypes.some((t) => t.includes('website')),
-        hasWebPage: lowerTypes.some((t) => t.includes('webpage')),
-        hasFAQPage: !!structuredData?.hasFAQ || lowerTypes.some((t) => t.includes('faq')),
-      };
-    })(),
+    structuredData: {
+      itemCount: Array.isArray(structuredData?.items) ? structuredData.items.length : 0,
+      schemaTypes: (Array.isArray(structuredData?.items)
+        ? Array.from(
+          new Set(
+            structuredData.items
+              .map((item: any) => String(item?.['@type'] || item?.type || '').trim())
+              .filter((value: string) => Boolean(value)),
+          ),
+        ).slice(0, 20)
+        : []) as string[],
+      hasOrganization: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('organization'))
+        : false,
+      hasWebSite: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('website'))
+        : false,
+      hasWebPage: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('webpage'))
+        : false,
+      hasFAQPage: Array.isArray(structuredData?.items)
+        ? structuredData.items.some((item: any) => String(item?.['@type'] || item?.type || '').toLowerCase().includes('faq'))
+        : false,
+    },
     evidence: input.evidence
       ? {
         count: evidenceItems.length,
@@ -1067,28 +1064,6 @@ async function runSingleJob() {
   if (!job) return;
   const traceId = String(job.payload.traceId || job.id);
 
-  // Law 6 — bind trace context for the rest of this job's lifetime so every
-  // downstream call (scraper, scorer, runCiteLedgerPipeline, etc.) inherits
-  // trace_id, span_id, audit_id, tenant_id, worker_id automatically.
-  const { runWithTraceContext } = await import('../services/traceContext.js');
-  return runWithTraceContext(
-    {
-      trace_id: traceId,
-      span_id: `${traceId}.${Date.now().toString(36)}`,
-      audit_id: String((job as any).payload?.auditRunId || job.id),
-      tenant_id: (job as any).payload?.userId ?? null,
-      worker_id: 'audit-worker',
-      started_at: new Date().toISOString(),
-    },
-    () => runSingleJobInner(job, traceId),
-  );
-}
-
-async function runSingleJobInner(
-  job: NonNullable<Awaited<ReturnType<typeof claimNextAuditJob>>>,
-  traceId: string,
-) {
-
   // Best-effort cite-event taxonomy emitter. Streams cite:add / score:update /
   // issue:add / scan:progress frames to the client timeline via the shared scan
   // event stream (keyed by the session id the client is subscribed to). Never
@@ -1134,12 +1109,6 @@ async function runSingleJobInner(
       return;
     }
     workerClaimed = true;
-    // BIX mobile seam — dormant unless BIX_MOBILE_EVENTS_ENABLED=true. Never throws.
-    void emitAuditInitiated({
-      userId: String(job.payload.userId || ''),
-      auditId: String(job.id),
-      url: String(job.payload.url || ''),
-    });
   } catch (claimErr: any) {
     await failAuditJob(job.id, claimErr?.message || 'Worker claim failed', { retriable: true });
     console.error(`[audit-worker] trace=${traceId} failed to claim job ${job.id}: ${claimErr?.message || claimErr}`);
@@ -1174,7 +1143,7 @@ async function runSingleJobInner(
       JSON.stringify({ stage, traceId, jobId: String(job.id), url: job.payload.url, elapsedMs, ...fields }),
     );
     // Append to the queryable execution-trace table. Fire-and-forget and
-    // non-fatal , observability must never block or fail the audit pipeline.
+    // non-fatal, observability must never block or fail the audit pipeline.
     void getPool()
       .query(
         `INSERT INTO audit_execution_trace (trace_id, job_id, url, stage, elapsed_ms, fields)
@@ -1233,7 +1202,7 @@ async function runSingleJobInner(
       }));
       const cached = await getLatestAuditForDomain(job.payload.userId, job.payload.url, job.payload.workspaceId);
       // CRITICAL: only reuse a HEALTHY prior audit. A previous blank/degraded
-      // result (score 0, success:false, or zero evidence) must NOT be re-served ,
+      // result (score 0, success:false, or zero evidence) must NOT be re-served,
       // doing so short-circuits the scrape, fail-fast, scoring, and deterministic
       // fallback below, perpetuating the blank. If the cache is unhealthy, fall
       // through to a full fresh audit.
@@ -1394,13 +1363,13 @@ async function runSingleJobInner(
         (sd.headings?.h1?.length || 0) + (sd.headings?.h2?.length || 0) + (sd.headings?.h3?.length || 0);
       // Machine-readable / public-file signals an AI crawler relies on. A
       // client-rendered SPA can have an empty body yet still expose robots.txt,
-      // llms.txt, sitemap.xml, JSON-LD, title and meta , all real, scorable
+      // llms.txt, sitemap.xml, JSON-LD, title and meta, all real, scorable
       // evidence. Count them so we never discard a site that genuinely has an
       // AI-discoverable surface.
       const titleLen = String(sd.title || '').trim().length;
       const metaLen = String(sd.meta?.description || '').trim().length;
       const linkCount = Number(sd.links?.internal || 0) + Number(sd.links?.external || 0);
-      // robots.txt has no `present` flag , `fetched` is true only when the file
+      // robots.txt has no `present` flag, `fetched` is true only when the file
       // actually returned content (404/error => fetched:false). llms.txt and
       // sitemap.xml expose an explicit `present` boolean.
       const hasRobots = Boolean(sd.robots?.fetched);
@@ -1570,7 +1539,7 @@ async function runSingleJobInner(
       }));
 
       // Registry learning: load cross-scan priors for this domain (known
-      // authorities + proven fix patterns). ADDITIVE CONTEXT ONLY , never folded
+      // authorities + proven fix patterns). ADDITIVE CONTEXT ONLY, never folded
       // into the deterministic rule score, so identical evidence → identical
       // score (no drift). Used to steer the signal model + surfaced on the result.
       let learnedPriors: DomainLearnedPriors | null = null;
@@ -1592,7 +1561,6 @@ async function runSingleJobInner(
       let tripleCheckSnapshot: ReturnType<typeof computeTripleCheck> | null = null;
       let scoringStatus: 'pending' | 'completed' | 'partial' = 'pending';
       if (auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix') {
-        console.log(`[audit-worker] Triple-Check ENABLED for tier: ${auditTier}`);
         try {
           const auditPayload =
             `URL: ${scraped.url}\n` +
@@ -1626,9 +1594,9 @@ async function runSingleJobInner(
           const failedModelResults = settledModelResults.flatMap((result, index) =>
             result.status === 'rejected'
               ? [{
-                  model: AUDIT_MODELS[index] || `model_${index + 1}`,
-                  error: String(result.reason?.message || result.reason || 'model scoring failed').slice(0, 256),
-                }]
+                model: AUDIT_MODELS[index] || `model_${index + 1}`,
+                error: String(result.reason?.message || result.reason || 'model scoring failed').slice(0, 256),
+              }]
               : [],
           );
 
@@ -1650,14 +1618,6 @@ async function runSingleJobInner(
             ...(failedModelResults.length > 0 ? { model_errors: failedModelResults } : {}),
           };
           scoringStatus = failedModelResults.length > 0 ? 'partial' : 'completed';
-          console.log(`[audit-worker] Triple-Check COMPLETED for tier=${auditTier}:`, {
-            consensus: tripleCheck.consensusScore,
-            divergence: tripleCheck.divergenceIndex,
-            agreement: tripleCheck.agreementLabel,
-            models: tripleCheck.perModel.length,
-            status: scoringStatus,
-            elapsed: tripleCheck.perModel.reduce((sum, result) => sum + result.elapsedMs, 0),
-          });
         } catch (tcErr: any) {
           scoringStatus = 'partial';
           tripleCheckMeta = {
@@ -1665,33 +1625,7 @@ async function runSingleJobInner(
             error: String(tcErr?.message || 'signal scoring unavailable').slice(0, 256),
             retry_available: true,
           };
-          console.warn(`[audit-worker] Triple-check ERROR for tier=${auditTier}: ${tcErr?.message}`);
-        }
-      } else {
-        console.log(`[audit-worker] Triple-Check SKIPPED: tier=${auditTier} is not Signal/Agency/Scorefix`);
-      }
-
-      // 4b. Detect competitor displacement (Signal/Agency tier only, non-blocking)
-      let competitorDisplacement: CompetitorDisplacementAnalysis | null = null;
-      if (auditTier === 'signal' || auditTier === 'agency') {
-        try {
-          const { detectCompetitorDisplacement } = await import('../services/competitorDisplacementService.js');
-          const displacement = await detectCompetitorDisplacement({
-            userId: job.payload.userId,
-            url: scraped.url,
-            lookbackDays: 7,
-          });
-          if (displacement?.detected && displacement.finding_count > 0) {
-            competitorDisplacement = displacement;
-            console.log(`[audit-worker] Competitor displacement detected for tier=${auditTier}:`, {
-              competitors: displacement.finding_count,
-              threat: displacement.threat_level,
-            });
-          }
-        } catch (cdErr: any) {
-          console.warn(
-            `[audit-worker] Competitor displacement detection failed (non-fatal) for tier=${auditTier}: ${cdErr?.message}`,
-          );
+          console.warn(`[audit-worker] Triple-check non-fatal error: ${tcErr?.message}`);
         }
       }
 
@@ -1710,7 +1644,7 @@ async function runSingleJobInner(
         });
       } catch (bragErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} BRAG validation FAILED (non-fatal , score ${finalScore} still delivered): ${bragErr?.message || bragErr}`,
+          `[audit-worker] trace=${traceId} BRAG validation FAILED (non-fatal, score ${finalScore} still delivered): ${bragErr?.message || bragErr}`,
         );
         bragValidation = {
           audit_id: auditRunId,
@@ -1771,7 +1705,7 @@ async function runSingleJobInner(
         }
       }
 
-      // 5. SUPERVISOR ENFORCEMENT GATE , fail-closed
+      // 5. SUPERVISOR ENFORCEMENT GATE, fail-closed
       // Before persisting audit results, verify tier, quota, and policy compliance
       const decision = await supervisorIntercept({
         traceId,
@@ -1828,7 +1762,7 @@ async function runSingleJobInner(
         });
       } catch (ledgerErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} canonical citation_ledger persistence FAILED (non-fatal , score ${finalScore} still delivered): ${ledgerErr?.message || ledgerErr}`,
+          `[audit-worker] trace=${traceId} canonical citation_ledger persistence FAILED (non-fatal, score ${finalScore} still delivered): ${ledgerErr?.message || ledgerErr}`,
         );
         auditTrace('CITATION_LEDGER_DEGRADED', {
           reason: String(ledgerErr?.message || ledgerErr).slice(0, 200),
@@ -1842,7 +1776,7 @@ async function runSingleJobInner(
       // commit so score lineage can reference immutable citation rows.
       // ── NON-FATAL: these are SECONDARY persistence side-effects. The score is
       // already computed above; a failed write here (missing table/column, RLS,
-      // transient DB error) must NEVER reset the score to 0 and blank the result ,
+      // transient DB error) must NEVER reset the score to 0 and blank the result,
       // which is exactly what the outer catch did before (SCORE_COMPUTED:50 → UI:0).
       try {
         await persistRuleResults(auditRunId, ruleResults);
@@ -1865,7 +1799,7 @@ async function runSingleJobInner(
         }
       } catch (persistErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} secondary persistence FAILED (non-fatal , score ${finalScore} still delivered): ${persistErr?.message || persistErr}`,
+          `[audit-worker] trace=${traceId} secondary persistence FAILED (non-fatal, score ${finalScore} still delivered): ${persistErr?.message || persistErr}`,
         );
         auditTrace('SECONDARY_PERSIST_DEGRADED', {
           reason: String(persistErr?.message || persistErr).slice(0, 200),
@@ -1879,7 +1813,7 @@ async function runSingleJobInner(
       // ── NON-FATAL: this is SECONDARY (graph/cite-ledger) storage. The audit has
       // already been fully scored above. A failure here (e.g. a missing scans/
       // claims/cluster_members table, or a transient graph error) must NEVER blank
-      // the user's scored result , it previously threw and aborted the whole audit
+      // the user's scored result, it previously threw and aborted the whole audit
       // via failAuditJob. Degrade gracefully and still deliver the real score.
       try {
         await runCiteLedgerPipeline({
@@ -1901,7 +1835,7 @@ async function runSingleJobInner(
         await appendForensicScanEvent(scanId, 'scan:complete', { scanId, auditRunId });
       } catch (graphErr: any) {
         console.error(
-          `[audit-worker] trace=${traceId} graph/cite-ledger persistence FAILED (non-fatal , score still delivered): ${graphErr?.message || graphErr}`,
+          `[audit-worker] trace=${traceId} graph/cite-ledger persistence FAILED (non-fatal, score still delivered): ${graphErr?.message || graphErr}`,
         );
         auditTrace('GRAPH_PERSIST_DEGRADED', {
           reason: String(graphErr?.message || graphErr).slice(0, 200),
@@ -2016,13 +1950,13 @@ async function runSingleJobInner(
       };
       const _estimatedPlatformScores = {
         // ChatGPT: content extraction + entity identity, with interpretability.
-        chatgpt:    _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
+        chatgpt: _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
         // Perplexity: citation/sourcing-led, then extractable content.
         perplexity: _clamp01to100(_blend({ citation: 0.40, extraction: 0.30, crawlerAccessibility: 0.15, entity: 0.15 })),
         // Google AI Overviews: index/schema + crawlability.
-        google_ai:  _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
+        google_ai: _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
         // Claude: interpretability + entity trust, attribution-cautious.
-        claude:     _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
+        claude: _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
       };
 
       // Prefer REAL measured per-engine citation rates when a recent citation test
@@ -2042,7 +1976,6 @@ async function runSingleJobInner(
           workspaceId: job.payload.workspaceId ?? null,
           url: scraped.url,
           tier: auditTier,
-          scrapedData: scraped as unknown as Record<string, unknown>,
         });
       }
 
@@ -2065,12 +1998,12 @@ async function runSingleJobInner(
         : _fs.renderability;
       const _categoryGrades = [
         { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },
-        { label: 'Content Depth',            ..._mkGrade100(_fs.content) },
-        { label: 'Technical Trust',          ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
-        { label: 'Meta Tags & Open Graph',   ..._mkGrade100(_fs.metadata) },
-        { label: 'AI Readability',           ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
-        { label: 'Heading Structure',        ..._mkGrade100(_headingScore) },
-        { label: 'Security & Trust',         ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
+        { label: 'Content Depth', ..._mkGrade100(_fs.content) },
+        { label: 'Technical Trust', ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
+        { label: 'Meta Tags & Open Graph', ..._mkGrade100(_fs.metadata) },
+        { label: 'AI Readability', ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
+        { label: 'Heading Structure', ..._mkGrade100(_headingScore) },
+        { label: 'Security & Trust', ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
       ];
 
       // Derive recommendations from failed rule results (severity-mapped priority).
@@ -2098,21 +2031,6 @@ async function runSingleJobInner(
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
-        // Law 1: forensic provenance built from the real audit bundle. If any
-        // required component is absent the stamp becomes NON_FORENSIC and is
-        // flagged not-suitable-for-scoring. Additive/informational here;
-        // ledger/scoring writers honor provenance.included_in_ledger downstream.
-        provenance: buildAuditProvenance({
-          scoreSource: 'evidence',
-          bundle: {
-            audit_id: auditRunId,
-            evidence_bundle: evidence?.items,
-            raw_capture: scraped?.data,
-            model_output: _recommendations,
-            brag_chain: bragValidation,
-            hash: bragValidation?.root_hash,
-          },
-        }),
         ai_platform_scores: _platformScores,
         ai_platform_basis: _platformScoresBasis,
         category_grades: _categoryGrades,
@@ -2185,17 +2103,16 @@ async function runSingleJobInner(
           },
         },
         ...(tripleCheckMeta ? { triple_check: tripleCheckMeta } : {}),
-        ...(competitorDisplacement ? { competitor_displacement: competitorDisplacement } : {}),
         ...(learnedPriors?.hasHistory
           ? {
-              learned_priors: {
-                domain: learnedPriors.domain,
-                prior_scans: learnedPriors.priorScans,
-                authorities: learnedPriors.authorities,
-                fix_patterns: learnedPriors.fixPatterns,
-                digest: learnedPriors.digest,
-              },
-            }
+            learned_priors: {
+              domain: learnedPriors.domain,
+              prior_scans: learnedPriors.priorScans,
+              authorities: learnedPriors.authorities,
+              fix_patterns: learnedPriors.fixPatterns,
+              digest: learnedPriors.digest,
+            },
+          }
           : {}),
       };
     } catch (pipelineErr: any) {
@@ -2214,7 +2131,7 @@ async function runSingleJobInner(
       }
       // Partial degradation is only allowed when we DID capture real evidence.
       // CRITICAL: preserve a score that was already computed. Zeroing it here is
-      // what turned a real SCORE_COMPUTED:50 into a UI 0/100 , a secondary failure
+      // what turned a real SCORE_COMPUTED:50 into a UI 0/100, a secondary failure
       // (persist/BRAG/graph) must never erase the user's actual result.
       const hadComputedScore = Number(finalScore) > 0;
       if (!hadComputedScore) {
@@ -2238,23 +2155,7 @@ async function runSingleJobInner(
       };
     }
 
-    // ── Content forensics (deterministic deep-read of the scraped copy) ─────
-    // Depth, readability, promise-match, echo-lines, stuffing, title-thread.
-    // Pure function of the scrape (no AI, no clock in verdicts), so it rides
-    // the persisted result and replays byte-identically. Non-fatal.
-    try {
-      const forensics = runContentForensics(scraped);
-      (finalResult as Record<string, unknown>).content_forensics = forensics;
-      console.log(
-        `[audit-worker] trace=${traceId} content_forensics: ${forensics.summary.clear} clear / ${forensics.summary.caution} caution / ${forensics.summary.flag} flag`,
-      );
-    } catch (forensicsErr: any) {
-      console.warn(
-        `[audit-worker] trace=${traceId} content_forensics failed (non-fatal): ${forensicsErr?.message || forensicsErr}`,
-      );
-    }
-
-    // ── Answer presence (deterministic, DuckDuckGo-based , zero AI dependency) ──
+    // ── Answer presence (deterministic, DuckDuckGo-based, zero AI dependency) ──
     // Previously only the synchronous analyze path produced answer_presence, so
     // queued (default) scans never got off-page citation evidence or citation
     // divergence. Wire it into the worker here. Bounded + non-fatal so it never
@@ -2486,16 +2387,7 @@ async function runSingleJobInner(
       score: finalScore,
     });
 
-    // BIX mobile seam — dormant unless BIX_MOBILE_EVENTS_ENABLED=true. Never throws.
-    void emitAuditComplete({
-      userId: String(job.payload.userId || ''),
-      auditId: String(job.id),
-      url: scraped.url,
-      score: finalScore,
-      issuesCount: Number(finalResult.brag_findings_count || 0),
-    });
-
-    // User-facing completion notification (bell) , so users who ran the audit in
+    // User-facing completion notification (bell), so users who ran the audit in
     // the background, or navigated away, learn it finished and can open the report.
     {
       let notifHost = String(scraped.url || '');
@@ -2503,7 +2395,7 @@ async function runSingleJobInner(
       void createUserNotification({
         userId: job.payload.userId,
         eventType: 'audit_completed',
-        title: `Audit complete , ${notifHost} scored ${finalScore}/100`,
+        title: `Audit complete, ${notifHost} scored ${finalScore}/100`,
         message: `Your AI citation readiness audit finished with ${finalResult.brag_findings_count || 0} evidence-backed findings. Open the report to review.`,
         metadata: { audit_id: auditRunId, url: scraped.url, score: finalScore },
       }).catch(() => undefined);
@@ -2577,7 +2469,7 @@ export function startAuditWorkerLoop() {
   void prewarmBrowser().catch(() => undefined);
   workerInterval = setInterval(async () => {
     // Continuous liveness proof for the audit-queue gate + user-facing activity
-    // surface , emitted every tick whether or not jobs are available.
+    // surface, emitted every tick whether or not jobs are available.
     markQueueHeartbeat('audit-queue', obsWorkerId);
     while (active < concurrency) {
       active += 1;

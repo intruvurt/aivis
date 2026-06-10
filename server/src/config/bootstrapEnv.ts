@@ -7,7 +7,7 @@
  * Why this exists:
  *   Railway provisions the OpenRouter key as `OPENROUTER_API_KEY`, but ~26
  *   call sites across the server historically read the legacy name
- *   `OPEN_ROUTER_API_KEY` (with an underscore) WITHOUT a fallback. On Railway
+ *   `OPENROUTER_API_KEY` (with an underscore) WITHOUT a fallback. On Railway
  *   that name is unset, so those reads silently resolved to '' — the audit
  *   worker, citation measurement, parallel audit, and the /analyze controller
  *   were all running keyless and degrading quietly (citation_tests sat empty
@@ -23,50 +23,18 @@
  */
 import 'dotenv/config';
 
-/**
- * Mirror a value across two env names so reads of either resolve.
- * `primary` is the name new/most code prefers; `alt` is the other spelling
- * (a legacy name, a provider's conventional name, or a platform-fronted name).
- * Whichever is set is copied to the empty one. If both are set, both are kept
- * (no clobber) — the operator's explicit values win.
- */
-function aliasEnv(primary: string, alt: string): void {
-  const primaryVal = process.env[primary];
-  const altVal = process.env[alt];
-  if (primaryVal && !altVal) {
-    process.env[alt] = primaryVal;
-  } else if (altVal && !primaryVal) {
-    process.env[primary] = altVal;
+/** Mirror a value across two env names so reads of either resolve. */
+function aliasEnv(canonical: string, legacy: string): void {
+  const canonicalVal = process.env[canonical];
+  const legacyVal = process.env[legacy];
+  if (canonicalVal && !legacyVal) {
+    process.env[legacy] = canonicalVal;
+  } else if (legacyVal && !canonicalVal) {
+    process.env[canonical] = legacyVal;
   }
 }
 
-// ── Env name aliases ──────────────────────────────────────────────────────────
-// Each pair reconciles two spellings of the SAME secret/config so a read of
-// either resolves regardless of which one the environment (Railway, .env, CI)
-// actually provides. This is the single boundary; do NOT re-patch call sites.
-
-// OpenRouter: Railway uses the no-underscore spelling; legacy code the underscore.
-aliasEnv('OPENROUTER_API_KEY', 'OPEN_ROUTER_API_KEY');
-// Scoring model + OpenRouter attribution headers are split across the two
-// spellings too (lib/llm.ts reads OPEN_ROUTER_*, server.ts reads OPENROUTER_*).
-// Without this, setting OPENROUTER_MODEL on Railway leaves lib/llm.ts on its
-// hardcoded fallback model — a silent scoring-quality regression.
-aliasEnv('OPENROUTER_MODEL', 'OPEN_ROUTER_MODEL');
-aliasEnv('OPENROUTER_SITE_URL', 'OPEN_ROUTER_SITE_URL');
-aliasEnv('OPENROUTER_APP_NAME', 'OPEN_ROUTER_APP_NAME');
-
-// Anthropic: the provider's conventional name is ANTHROPIC_API_KEY, but several
-// code paths (config/aiProviders.ts, auditLangGraph.ts) read only CLAUDE_API_KEY
-// with no fallback. Reconcile so either spelling works.
-aliasEnv('CLAUDE_API_KEY', 'ANTHROPIC_API_KEY');
-
-// Redis: Railway's Redis plugin fronts REDISHOST/REDISPORT/REDISPASSWORD
-// (no underscore) plus REDIS_URL. Most code uses REDIS_URL (fine), but the
-// discrete-host fallback path (infra/redis.ts) reads REDIS_HOST/REDIS_PORT.
-// Copy the platform-fronted names onto the underscore spellings so that path
-// is not silently dead when only the plugin vars are present.
-aliasEnv('REDIS_HOST', 'REDISHOST');
-aliasEnv('REDIS_PORT', 'REDISPORT');
-aliasEnv('REDIS_PASSWORD', 'REDISPASSWORD');
+// OpenRouter key: Railway uses OPENROUTER_API_KEY; legacy code uses OPENROUTER_API_KEY.
+aliasEnv('OPENROUTER_API_KEY', 'OPENROUTER_API_KEY');
 
 export {};

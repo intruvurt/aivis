@@ -88,7 +88,7 @@ The platform runs on a 6-tier canonical system.
 | `starter`     | Starter                |            15 |        $15/mo |
 | `alignment`   | Alignment [Core]       |            60 |        $49/mo |
 | `signal`      | Signal [Pro]           |           200 |       $149/mo |
-| `agency`      | Agency [VaaS]          |          1000 |       $599/mo |
+| `agency`      | Agency [VaaS]          |          1000 |       $999/mo |
 | `scorefix`    | Score Fix [AutoFix PR] |   250 credits | $299 one-time |
 
 Legacy aliases must resolve through canonical helpers, never through ad hoc string checks.

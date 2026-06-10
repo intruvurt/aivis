@@ -322,9 +322,9 @@ export const comparePages: KeywordPage[] = [
         ],
       },
       {
-        heading: "Enterprise-Scale AI Visibility",
+        heading: "Bulk AI Visibility Audits",
         content: [
-          "AiVIS Cite Ledger can audit pages individually or through bulk workflows. For enterprise teams already using BrightEdge for SEO, adding AiVIS Cite Ledger provides the AI visibility layer that BrightEdge doesn't cover.",
+          "AiVIS Cite Ledger can audit pages individually or through bulk workflows. For teams already using BrightEdge for SEO, adding AiVIS Cite Ledger provides the AI visibility layer that BrightEdge doesn't cover.",
           "Use BrightEdge for search rankings and AiVIS Cite Ledger for AI citation readiness, they address two different visibility dimensions.",
         ],
       },
@@ -336,9 +336,9 @@ export const comparePages: KeywordPage[] = [
           "BrightEdge focuses on traditional SEO at enterprise scale. It does not audit AI-specific signals like JSON-LD schema coverage, llms.txt, or AI crawler access rules.",
       },
       {
-        question: "Is AiVIS Cite Ledger enterprise-ready?",
+        question: "Who is AiVIS Cite Ledger built for?",
         answer:
-          "AiVIS Cite Ledger supports individual and bulk audits. For enterprise teams, it fills the AI visibility gap that traditional SEO platforms like BrightEdge leave unaddressed.",
+          "Solo operators, in-house teams, and agencies. It supports individual and bulk audits, and fills the AI visibility gap that traditional SEO platforms like BrightEdge leave unaddressed.",
       },
       {
         question: "Can BrightEdge data inform AiVIS Cite Ledger audits?",
@@ -348,11 +348,11 @@ export const comparePages: KeywordPage[] = [
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
-      { label: "Enterprise SaaS guide", to: "/industries/saas" },
+      { label: "SaaS guide", to: "/industries/saas" },
       { label: "Structured data deep dive", to: "/signals/json-ld" },
       { label: "All comparisons", to: "/compare" },
     ],
-    ctaText: "Audit your enterprise pages",
+    ctaText: "Audit your key pages",
     ctaLink: "/app/analyze",
   },
   {
@@ -501,7 +501,7 @@ export const comparePages: KeywordPage[] = [
       {
         heading: "Crawl Intelligence + AI Readiness",
         content: [
-          "Enterprise teams can use Botify for large-scale crawl management and AiVIS Cite Ledger for targeted AI visibility audits on high-value pages.",
+          "Teams can use Botify for large-scale crawl management and AiVIS Cite Ledger for targeted AI visibility audits on high-value pages.",
           "Botify ensures Googlebot can efficiently crawl your site. AiVIS Cite Ledger ensures AI models can actually extract and cite it.",
         ],
       },

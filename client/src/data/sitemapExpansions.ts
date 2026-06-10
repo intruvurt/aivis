@@ -750,7 +750,7 @@ export const USE_CASES: UseCaseConfig[] = [
       { label: 'Entity clarity score', detail: 'Measure how unambiguously AI systems identify your brand in response to entity queries.' },
       { label: 'Schema brand layer', detail: 'Organization, sameAs, and Knowledge Graph alignment recommendations for brand entity clarity.' },
     ],
-    testimonialContext: 'Used by brand managers and CMOs at growth-stage and enterprise companies managing AI brand presence.',
+    testimonialContext: 'Used by brand managers and CMOs at growth-stage companies and agencies managing AI brand presence.',
     recommendedTier: 'Alignment or Signal',
     relatedPaths: [
       { label: 'Alignment Tier', path: '/alignment-tier' },

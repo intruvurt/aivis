@@ -40,7 +40,7 @@ export const SITE_KEYWORDS = [
     'query coverage', 'prompt visibility', 'hallucination detection', 'source authority', 'trust signals',
     'E-E-A-T', 'evidence-based SEO', 'BRAG', 'technical SEO', 'on-page SEO', 'off-page SEO',
     'content optimization for AI', 'content marketing AI', 'digital marketing AI', 'SaaS SEO', 'agency SEO',
-    'enterprise AI visibility', 'increase AI citations', 'improve AI visibility', 'AI traffic', 'LLM traffic',
+    'agency AI visibility', 'increase AI citations', 'improve AI visibility', 'AI traffic', 'LLM traffic',
     'zero-click search', 'AI search rankings', 'website AI audit', 'AI readiness score', 'competitor AI analysis',
     'AI competitor tracking',
 ].join(', ');

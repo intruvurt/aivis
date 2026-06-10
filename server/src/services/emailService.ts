@@ -384,6 +384,108 @@ export async function sendWorkspaceInviteEmail(args: {
   }
 }
 
+// ─── Weekly team digest email ─────────────────────────────────────────────────
+
+export async function sendTeamDigestEmail(args: {
+  to: string;
+  digest: {
+    workspaceName: string;
+    auditsRunLast7d: number;
+    domains: Array<{ domain: string; latestScore: number; previousScore: number | null; delta: number | null }>;
+    openAssignments: Array<{ assigneeEmail: string; targetType: string; targetValue: string; dueAt: string | null }>;
+  };
+}): Promise<void> {
+  const { digest } = args;
+  const deltaBadge = (delta: number | null) => {
+    if (delta === null) return '<span style="color:#64748b;">new</span>';
+    if (delta > 0) return `<span style="color:#22c55e;">▲ +${delta}</span>`;
+    if (delta < 0) return `<span style="color:#ef4444;">▼ ${delta}</span>`;
+    return '<span style="color:#94a3b8;">—</span>';
+  };
+
+  const domainRows = digest.domains
+    .map(
+      (d) => `<tr>
+        <td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#e2e8f0;font-size:13px;">${d.domain}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#22d3ee;font-size:13px;font-weight:700;">${d.latestScore}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #1e293b;font-size:13px;">${deltaBadge(d.delta)}</td>
+      </tr>`,
+    )
+    .join('');
+
+  const assignmentRows = digest.openAssignments
+    .slice(0, 10)
+    .map(
+      (a) => `<tr>
+        <td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#e2e8f0;font-size:13px;">${a.targetType}: ${a.targetValue}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:13px;">${a.assigneeEmail}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:13px;">${a.dueAt ? new Date(a.dueAt).toLocaleDateString() : '—'}</td>
+      </tr>`,
+    )
+    .join('');
+
+  const body = `
+          <tr>
+            <td style="padding:40px;">
+              <h1 style="margin:0 0 8px;font-size:22px;font-weight:700;color:#ffffff;">Weekly Team Digest — ${digest.workspaceName}</h1>
+              <p style="margin:0 0 24px;color:#94a3b8;font-size:14px;">${digest.auditsRunLast7d} audit${digest.auditsRunLast7d === 1 ? '' : 's'} ran in the last 7 days.</p>
+              ${
+                digest.domains.length
+                  ? `<h2 style="margin:0 0 8px;font-size:15px;color:#22d3ee;">Score movement</h2>
+                     <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #1e293b;border-radius:8px;">
+                       <tr>
+                         <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Domain</th>
+                         <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Score</th>
+                         <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Change</th>
+                       </tr>
+                       ${domainRows}
+                     </table>`
+                  : ''
+              }
+              ${
+                digest.openAssignments.length
+                  ? `<h2 style="margin:0 0 8px;font-size:15px;color:#f59e0b;">Open citation watch items (${digest.openAssignments.length})</h2>
+                     <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #1e293b;border-radius:8px;">
+                       <tr>
+                         <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Target</th>
+                         <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Assignee</th>
+                         <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Due</th>
+                       </tr>
+                       ${assignmentRows}
+                     </table>`
+                  : ''
+              }
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center" style="padding:8px 0 0;">
+                    <a href="${FRONTEND_URL}/app/team"
+                       style="display:inline-block;background:linear-gradient(135deg,#06b6d4,#22d3ee);color:#0f172a;font-size:14px;font-weight:700;text-decoration:none;padding:12px 32px;border-radius:10px;">
+                      Open Team Workspace
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`;
+
+  await resendSend({
+    to: args.to,
+    subject: `Weekly digest — ${digest.workspaceName}: ${digest.auditsRunLast7d} audits, ${digest.openAssignments.length} open watch items`,
+    html: emailWrap(
+      `Weekly Team Digest - ${BRAND.name}`,
+      emailHeader() + body + emailFooter(args.to),
+      `You received this because your workspace enabled the weekly team digest on aivis.biz`,
+    ),
+    text: [
+      `Weekly Team Digest — ${digest.workspaceName}`,
+      `${digest.auditsRunLast7d} audits in the last 7 days.`,
+      ...digest.domains.map((d) => `${d.domain}: ${d.latestScore}${d.delta === null ? ' (new)' : ` (${d.delta > 0 ? '+' : ''}${d.delta})`}`),
+      ...digest.openAssignments.map((a) => `OPEN ${a.targetType}: ${a.targetValue} → ${a.assigneeEmail}`),
+      `${FRONTEND_URL}/app/team`,
+    ].join('\n'),
+  });
+}
+
 // ─── Usage cap upgrade email ──────────────────────────────────────────────────
 
 export async function sendUsageCapEmail(

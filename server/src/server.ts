@@ -239,6 +239,8 @@ import { getPublicBenchmarkData } from "./services/benchmarkService.js";
 import { extractContactsFromHtml } from "./lib/contactUtils.js";
 import featureRoutes from "./routes/featureRoutes.js";
 import workspaceRoutes from "./routes/workspaceRoutes.js";
+import teamFeatureRoutes from "./routes/teamFeatureRoutes.js";
+import { startTeamDigestLoop } from "./services/teamFeaturesService.js";
 import externalApiV1, { widgetPublicRouter } from "./routes/externalApiV1.js";
 import complianceRoutes from "./routes/complianceRoutes.js";
 import {
@@ -3886,6 +3888,7 @@ app.post(
 );
 app.use("/api/features", featureRoutes);
 app.use("/api/workspaces", workspaceRoutes);
+app.use("/api/team", teamFeatureRoutes);
 app.use("/api/v1/platform", platformV1Routes);
 
 const canonicalV1AliasPrefixes = ["auth", "payments", "cite-ledger", "audit"] as const;
@@ -24756,6 +24759,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     startNewsletterLoop();
     startMentionDigestLoop();
+    startTeamDigestLoop();
 
     if (runAutomationLoops) {
       startAutoScoreFixWorkerLoop();

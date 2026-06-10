@@ -152,4 +152,25 @@ router.post('/scan/email-report', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * GET /api/public/share/:token
+ *
+ * Read-only viewer payload for a workspace share link (created by team
+ * managers in /api/team/:workspaceId/share-links). Unknown, revoked, and
+ * expired tokens are indistinguishable (single 404) by design.
+ */
+router.get('/share/:token', async (req: Request, res: Response) => {
+  try {
+    const { resolveShareLink } = await import('../services/teamFeaturesService.js');
+    const payload = await resolveShareLink(String(req.params.token || ''));
+    if (!payload) {
+      return res.status(404).json({ error: 'Share link not found or no longer active.', code: 'SHARE_LINK_INVALID' });
+    }
+    return res.json({ success: true, data: payload });
+  } catch (err: any) {
+    console.error('[public-share] resolve failed:', err?.message || err);
+    return res.status(500).json({ error: 'Could not load shared report.', code: 'SHARE_RESOLVE_FAILED' });
+  }
+});
+
 export default router;

@@ -23,6 +23,7 @@ import {
 import { useWorkspaceStore, WorkspaceMember, WorkspaceRole } from '../stores/workspaceStore';
 import { useAuthStore } from '../stores/authStore';
 import { apiFetch } from '../utils/api';
+import TeamWatchPanel from '../components/TeamWatchPanel';
 import { API_URL } from '../config';
 import toast from 'react-hot-toast';
 import { uiTierFromCanonical } from '../../../shared/types';
@@ -1052,6 +1053,16 @@ export default function TeamPage() {
           </div>
         </div>
       </div>
+
+      {/* Team workflow: Citation Watch, client share links, weekly digest */}
+      {activeWorkspaceId && hasTeamAccess && (
+        <TeamWatchPanel
+          workspaceId={activeWorkspaceId}
+          members={members}
+          canManage={canManage}
+          currentUserId={String(user?.id || '')}
+        />
+      )}
     </div>
   );
 }

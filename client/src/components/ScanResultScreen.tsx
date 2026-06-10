@@ -1914,7 +1914,7 @@ function PlainSummary({
   tier: Tier | undefined;
   queries: NonNullable<AnalysisResponse['answer_presence']>['evidence'];
 }) {
-  // CRITICAL: Define these at TOP of component to ensure they're in scope for all JSX
+  // CRITICAL FIX: Define these at TOP of component to ensure they're in scope for all JSX
   const allQueries = queries || [];
   const isObserverOrGuest = tier === 'observer' || !tier;
   const verdictCiteRefs = evidenceVerdict?.citeRefs ?? [];

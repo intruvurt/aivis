@@ -73,6 +73,9 @@ describe('scoreEvidence benchmark suite', () => {
       item('title_tag', 'present', 0.9),
       item('meta_description', 'present', 0.9),
       item('og_tags', 'present', 0.9),
+      item('og_type', 'present', 0.9),
+      item('og_url_consistency', 'present', 0.9),
+      item('og_image_quality', 'present', 0.9),
       item('twitter_card', 'present', 0.9),
       item('lang_attribute', 'present', 0.9),
     ];

@@ -136,6 +136,30 @@
     },
     {
       "family": "signal",
+      "evidence_key": "og_type",
+      "value": "website",
+      "source": "scrape",
+      "status": "present",
+      "confidence": 1.0
+    },
+    {
+      "family": "signal",
+      "evidence_key": "og_url_consistency",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 1.0
+    },
+    {
+      "family": "signal",
+      "evidence_key": "og_image_quality",
+      "value": true,
+      "source": "scrape",
+      "status": "present",
+      "confidence": 0.9
+    },
+    {
+      "family": "signal",
       "evidence_key": "twitter_card",
       "value": true,
       "source": "scrape",

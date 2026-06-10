@@ -355,6 +355,7 @@ export interface ScrapeResult {
       h1: string[];
       h2: string[];
       h3: string[];
+      sequence?: Array<{ level: 1 | 2 | 3 | 4 | 5 | 6; text: string }>;
     };
     canonical?: string;
     links?: {
@@ -1065,9 +1066,25 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     return results;
   };
 
+  // Extract all headings in DOM order to validate hierarchy (H1 before H2 before H3)
+  const extractHeadingsInOrder = () => {
+    const allHeadingRe = /<(h[1-6])[^>]*>([\s\S]*?)<\/\1>/gi;
+    const sequence: Array<{ level: 1 | 2 | 3 | 4 | 5 | 6; text: string }> = [];
+    let m: RegExpExecArray | null;
+    while ((m = allHeadingRe.exec(html)) !== null) {
+      const level = parseInt(m[1].charAt(1)) as 1 | 2 | 3 | 4 | 5 | 6;
+      const text = m[2].replace(/<[^>]+>/g, '').trim();
+      if (text && sequence.length < 60) {  // Cap to prevent memory issues
+        sequence.push({ level, text });
+      }
+    }
+    return sequence;
+  };
+
   const h1 = extractHeadings('h1').slice(0, 10);
   const h2 = extractHeadings('h2').slice(0, 20);
   const h3 = extractHeadings('h3').slice(0, 30);
+  const headingSequence = extractHeadingsInOrder();
 
   const hostname = new URL(baseUrl).hostname;
   // Enhanced link extraction: collect anchor text and classify context
@@ -1154,7 +1171,7 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     tldrText: tldrText || undefined,
     tldrPosition,
     meta: { description, keywords, ogTitle, ogDescription: ogDesc, ogImage, twitterCard, twitterTitle, twitterDescription },
-    headings: { h1, h2, h3 },
+    headings: { h1, h2, h3, sequence: headingSequence },
     canonical,
     links: { internal, external, internalAnchors, descriptiveAnchorRatio },
     images,

@@ -11,6 +11,19 @@ import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
+function checkHeadingHierarchy(sequence: Array<{ level: number; text: string }>): number {
+  // Count violations where heading jumps more than 1 level (e.g., H1→H3)
+  let violations = 0;
+  for (let i = 1; i < sequence.length; i++) {
+    const prev = sequence[i - 1].level;
+    const curr = sequence[i].level;
+    if (curr > prev + 1) {
+      violations++;
+    }
+  }
+  return violations;
+}
+
 function ev(
   family: SSFRFamily,
   key: string,
@@ -166,11 +179,43 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     h1s.length > 1 ? { warning: 'Multiple H1 tags detected' } : undefined
   ));
 
-  // Heading hierarchy
+  // Heading hierarchy - CRITICAL FIX for Nike.com false positive
+  // Validates that H1 exists AND is properly positioned (ideally first or early)
   const h2s = d.headings?.h2 || [];
   const h3s = d.headings?.h3 || [];
-  items.push(ev('signal', 'heading_hierarchy', { h1: h1s.length, h2: h2s.length, h3: h3s.length },
-    h1s.length >= 1 && h2s.length >= 2 ? 'present' : 'partial'
+  const sequence = (d.headings as any)?.sequence || [];
+
+  // Determine hierarchy validity based on heading order in DOM
+  let hierarchyStatus: SSFREvidenceStatus = 'partial'; // Conservative default
+  let hierarchyWarning: string | undefined;
+
+  if (h1s.length >= 1 && h2s.length >= 2) {
+    if (sequence.length > 0) {
+      // We have DOM order data - validate proper hierarchy
+      const firstHeadingLevel = sequence[0]?.level;
+      const maxLevelJumpViolations = checkHeadingHierarchy(sequence);
+
+      // Proper hierarchy: H1 is first, no jumps greater than 1 level
+      if (firstHeadingLevel === 1 && maxLevelJumpViolations === 0) {
+        hierarchyStatus = 'present';
+      } else {
+        hierarchyStatus = 'partial';
+        if (firstHeadingLevel !== 1) {
+          hierarchyWarning = `First heading is H${firstHeadingLevel}, not H1. Breaks proper hierarchy.`;
+        } else if (maxLevelJumpViolations > 0) {
+          hierarchyWarning = `Heading hierarchy skips levels (e.g., H1→H3). Found ${maxLevelJumpViolations} violations.`;
+        }
+      }
+    }
+    // Without sequence data, default to 'partial' (conservative)
+  }
+
+  items.push(ev('signal', 'heading_hierarchy',
+    { h1: h1s.length, h2: h2s.length, h3: h3s.length, sequenceLength: sequence.length },
+    hierarchyStatus,
+    'scraper',
+    hierarchyStatus === 'present' ? 1.0 : 0.5,
+    hierarchyWarning ? { warning: hierarchyWarning } : undefined
   ));
 
   // Sitemap

@@ -1084,7 +1084,7 @@ export default function AboutPage() {
             <div className="p-4 rounded-xl border border-white/8 bg-white/[0.03] max-w-4xl mx-auto">
               <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-white/50" />
-                Enterprise Security Standards
+                Security Standards
               </h4>
               <div className="grid md:grid-cols-2 gap-1.5 text-xs text-white/55">
                 {[

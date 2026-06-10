@@ -199,7 +199,7 @@ const scoreFixJsonLd = {
       areaServed: 'Worldwide',
       audience: {
         '@type': 'Audience',
-        audienceType: 'Agencies, multi-site operators, enterprise dev teams, and service operators',
+        audienceType: 'Agencies, multi-site operators, dev teams, and service operators',
       },
       url: PAGE_URL,
     },
@@ -1062,7 +1062,7 @@ export default function ScoreFixPage() {
         </motion.section>
 
         <footer className="px-1 pb-6 pt-8 text-sm text-slate-500">
-          Last updated: March 2026 · Evidence-validated fixes for enterprise white-label delivery.
+          Last updated: March 2026 · Evidence-validated fixes for agency white-label delivery.
         </footer>
       </div>
     </>

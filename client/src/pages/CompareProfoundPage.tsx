@@ -20,7 +20,7 @@ const PROFOUND_FAQ = [
 
 export default function CompareProfoundPage() {
   usePageMeta({
-    title: `AiVIS Cite Ledger vs Profound AI: Enterprise Visibility Comparison`,
+    title: `AiVIS Cite Ledger vs Profound AI: AI Visibility Comparison`,
     description: `AiVIS Cite Ledger compared against Profound AI. Discover the differences in cost, speed, code-level execution, and agency scalability for AEO.`,
     path: '/compare/aivis-vs-profound',
     structuredData: [

@@ -2206,7 +2206,7 @@ export default function PricingPage() {
         </div>
 
         <div className="mt-6 text-center text-sm text-white/55">
-          Enterprise or volume pricing?{' '}
+          Agency or volume pricing?{' '}
           <a
             href="mailto:sales@aivis.biz"
             className="text-white/80 hover:text-white underline underline-offset-2 transition-colors"

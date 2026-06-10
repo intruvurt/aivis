@@ -334,7 +334,7 @@ export default function CompetitiveLandscapePage() {
             </li>
             <li>
               <strong className="text-white">Profound / SE Visible + AiVIS Cite Ledger:</strong>{' '}
-              enterprise teams keep their existing monitoring and reporting stack, then plug AiVIS
+              larger teams keep their existing monitoring and reporting stack, then plug AiVIS
               Cite Ledger in as a<span className="font-semibold">specialist diagnostic tool</span>{' '}
               for high-value landing pages.
             </li>

@@ -251,7 +251,7 @@ const categories: FAQCategory[] = [
         answer: [
           "Every finding in an AiVIS Cite Ledger audit report includes a BRAG evidence ID that traces back to a specific observation in the crawl record. If the finding is 'Organization schema is missing,' the evidence ID links to the raw HTML response for your URL, the JSON-LD extraction log showing no application/ld+json blocks with @type: Organization, and the timestamp of the crawl.",
           'This matters because it makes findings verifiable, disputable, and reproducible. If you believe a finding is wrong, you can check the evidence ID against your live site. If you implement a fix, you can re-audit and observe the evidence ID resolve. If you are reporting progress to a client, you can show them the before/after evidence record, not just a score that changed.',
-          "In agency and enterprise contexts, evidence chains are also legally relevant. If a client asks 'why did our AI visibility decline after this deployment?', an evidence trail pinpoints the exact crawl change, a new robots.txt rule, a rendering regression, a schema removal, at the exact timestamp it occurred.",
+          "In agency and client-reporting contexts, evidence chains are also legally relevant. If a client asks 'why did our AI visibility decline after this deployment?', an evidence trail pinpoints the exact crawl change, a new robots.txt rule, a rendering regression, a schema removal, at the exact timestamp it occurred.",
         ],
       },
       {

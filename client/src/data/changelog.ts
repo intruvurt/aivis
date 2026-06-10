@@ -201,14 +201,14 @@ const changelog: ChangelogEntry[] = [
     title: "SOC1 Security Hardening",
     description:
       "Added a security audit trail with tamper-evident logging across auth, billing, admin, data-export, and API lifecycle events. Content integrity hashing now protects every persisted audit.",
-    why: "Enterprise buyers need proof that audit data hasn't been tampered with. This brings the platform closer to SOC 1 Type I readiness.",
+    why: "Agencies and client teams need proof that audit data hasn't been tampered with. This brings the platform closer to SOC 1 Type I readiness.",
     audience: "all",
     action: "",
     category: "security",
   },
   {
     date: "2026-03-21",
-    title: "Enterprise Reports & Analytics Upgrades",
+    title: "Reports & Analytics Upgrades",
     description:
       "Reports page now supports PDF export and a score-range filter. Analytics page adds CSV export buttons for both the Trends and SEO tabs so you can pull data into your own tools.",
     why: "Power users need to share audit results with clients and stakeholders in formats they already use.",

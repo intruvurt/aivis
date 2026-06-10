@@ -20,12 +20,12 @@ export type ScanStage =
   | 'scoring';
 
 export const STAGE_LABEL: Record<ScanStage, string> = {
-  ingesting: 'ingesting and validating source…',
-  chunking: 'segmenting document into semantic chunks…',
-  embedding: 'embedding chunks and normalizing vectors…',
-  entity_resolving: 'resolving entity matches and aliases…',
-  edge_building: 'building citation graph edges…',
-  scoring: 'computing influence score…',
+  ingesting: 'fetching live page, verifying source…',
+  chunking: 'mapping content structure…',
+  embedding: 'extracting citation evidence…',
+  entity_resolving: 'identifying core entities…',
+  edge_building: 'mapping entity relationships…',
+  scoring: 'evaluating citation evidence…',
 };
 
 // Ordered list used to animate the terminal stream

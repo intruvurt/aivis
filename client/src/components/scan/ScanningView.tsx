@@ -60,12 +60,12 @@ const STAGE_META: Record<ScanStage, { prefix: string; color: string; bg: string;
 };
 
 const STAGE_DETAIL: Record<ScanStage, string> = {
-  ingesting: 'Fetching live page and validating URL safety.',
-  chunking: 'Parsing content blocks and structural sections.',
-  embedding: 'Extracting evidence keys and cite candidates.',
-  entity_resolving: 'Resolving brand and entity references across sections.',
-  edge_building: 'Linking entities, evidence, and citation graph edges.',
-  scoring: 'Computing mismatch and visibility outcomes from evidence.',
+  ingesting: 'Fetched the live page. Verifying what AI crawlers can actually see.',
+  chunking: 'Observed content blocks and structural sections.',
+  embedding: 'Extracting evidence fragments AI models could cite.',
+  entity_resolving: 'Detecting brand and entity references across sections.',
+  edge_building: 'Linking detected entities to citation evidence.',
+  scoring: 'Evaluating findings against citation evidence. No estimates.',
 };
 
 // ── Source type → dot color ───────────────────────────────────────────────────

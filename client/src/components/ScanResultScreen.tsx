@@ -50,6 +50,10 @@ import { buildAuditExport } from '../utils/auditExport';
 import InfoTooltip from './ui/InfoTooltip';
 import ContentForensicsPanel from './ContentForensicsPanel';
 import { CiteLedgerLayers } from './CiteLedgerLayers';
+import PromptIntelligenceTable, {
+  classifyQueryIntent,
+  type QueryIntelligenceRow,
+} from './PromptIntelligenceTable';
 
 const MotionLink = motion(Link);
 
@@ -530,6 +534,147 @@ function buildVisibilityDiagnosisModel(result: AnalysisResponse): VisibilityDiag
       strategyLines,
     },
   };
+}
+
+// ─── Prompt Intelligence Row Builder ─────────────────────────────────────────
+// Converts raw answer_presence evidence + topical_keywords + ai_platform_scores
+// into structured QueryIntelligenceRow[] for the redesigned table.
+
+function buildQueryIntelligenceRows(result: AnalysisResponse): QueryIntelligenceRow[] {
+  const answerEvidence = result.answer_presence?.evidence || [];
+  const topical = (result.topical_keywords || []).filter(Boolean);
+  const gaps = result.answer_presence?.gaps || [];
+  const engines = result.ai_platform_scores || {};
+  const bragFindings = result.brag_validation?.findings || [];
+
+  // Build a map from query → gap entry for competitor lookups
+  const gapsByQuery = new Map(gaps.map((g: any) => [String(g.query || ''), g]));
+
+  // First-pass: build rows from real answer_presence evidence
+  const seenQueries = new Set<string>();
+  const rows: QueryIntelligenceRow[] = [];
+
+  for (const entry of answerEvidence) {
+    const query = String(entry?.query || '').trim();
+    if (!query || seenQueries.has(query)) continue;
+    seenQueries.add(query);
+
+    const mentioned = Boolean(entry.mentioned);
+    const hasSnippet = Boolean(entry.snippet);
+    const citationPresence = mentioned && hasSnippet ? 'cited' : mentioned ? 'partial' : 'not_cited';
+
+    const gap = gapsByQuery.get(query);
+    const competitorSources: string[] = Array.from(
+      new Set([
+        ...(entry.competitor_sources || []),
+        ...(gap?.dominant_sources || []),
+      ])
+    )
+      .map((s: string) =>
+        String(s)
+          .replace(/^https?:\/\//, '')
+          .replace(/^www\./, '')
+          .split('/')[0]
+      )
+      .filter(Boolean)
+      .slice(0, 4);
+
+    // Derive per-model citation from overall scores (proxy when per-query model data absent)
+    const avgScore = (engines.chatgpt ?? 0 + engines.perplexity ?? 0 + engines.google_ai ?? 0 + engines.claude ?? 0) / 4;
+    const modelCited = (score: number) => score > 0 ? (mentioned ? true : score >= 50 ? null : false) : null;
+
+    const evidenceId =
+      entry.evidence_id ||
+      bragFindings.find((f: any) => f.evidence_id && String(f.title || '').toLowerCase().includes(query.split(' ')[0].toLowerCase()))?.evidence_id ||
+      `ev-query-${Array.from(query).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0).toString(16).slice(0, 8)}`;
+
+    rows.push({
+      query,
+      intent: classifyQueryIntent(query),
+      citation_presence: citationPresence,
+      models: [
+        { model: 'chatgpt', cited: modelCited(engines.chatgpt ?? 0) },
+        { model: 'perplexity', cited: modelCited(engines.perplexity ?? 0) },
+        { model: 'google_ai', cited: modelCited(engines.google_ai ?? 0) },
+        { model: 'claude', cited: modelCited(engines.claude ?? 0) },
+      ],
+      evidence_id: evidenceId,
+      reproducibility: hasSnippet && mentioned ? 80 : mentioned ? 55 : 30,
+      confidence: hasSnippet ? 85 : mentioned ? 60 : 40,
+      passage: hasSnippet ? String(entry.snippet).slice(0, 300) : undefined,
+      competitor_sources: competitorSources,
+      missing_passage: !mentioned && !hasSnippet,
+    });
+
+    if (rows.length >= 15) break;
+  }
+
+  // Supplement with gap queries not already in evidence
+  for (const gap of gaps) {
+    const query = String(gap?.query || '').trim();
+    if (!query || seenQueries.has(query)) continue;
+    seenQueries.add(query);
+
+    const competitorSources = (gap.dominant_sources || [])
+      .map((s: string) =>
+        String(s).replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]
+      )
+      .filter(Boolean)
+      .slice(0, 4);
+
+    rows.push({
+      query,
+      intent: classifyQueryIntent(query),
+      citation_presence: 'not_cited',
+      models: [
+        { model: 'chatgpt', cited: false },
+        { model: 'perplexity', cited: false },
+        { model: 'google_ai', cited: false },
+        { model: 'claude', cited: false },
+      ],
+      evidence_id: `ev-gap-${Array.from(query).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0).toString(16).slice(0, 8)}`,
+      reproducibility: 35,
+      confidence: 50,
+      competitor_sources: competitorSources,
+      missing_passage: true,
+    });
+
+    if (rows.length >= 20) break;
+  }
+
+  // If still sparse, add topical fallback queries
+  if (rows.length < 5 && topical.length > 0) {
+    for (const kw of topical.slice(0, 5)) {
+      const query = `Best ${kw} tools and platforms`;
+      if (seenQueries.has(query)) continue;
+      seenQueries.add(query);
+      rows.push({
+        query,
+        intent: 'category_leader',
+        citation_presence: 'unknown',
+        models: [
+          { model: 'chatgpt', cited: null },
+          { model: 'perplexity', cited: null },
+          { model: 'google_ai', cited: null },
+          { model: 'claude', cited: null },
+        ],
+        evidence_id: `ev-topical-${Array.from(query).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0).toString(16).slice(0, 8)}`,
+        reproducibility: 20,
+        confidence: 25,
+        missing_passage: true,
+      });
+    }
+  }
+
+  // Sort: not_cited buyer/comparison first (highest-value gaps), then cited, then unknown
+  const priorityOrder = (r: QueryIntelligenceRow) => {
+    if (r.citation_presence === 'not_cited' && (r.intent === 'buyer_intent' || r.intent === 'comparison')) return 0;
+    if (r.citation_presence === 'not_cited') return 1;
+    if (r.citation_presence === 'partial') return 2;
+    if (r.citation_presence === 'cited') return 3;
+    return 4;
+  };
+  return rows.sort((a, b) => priorityOrder(a) - priorityOrder(b));
 }
 
 // ─── Strategic Summary Builder (HubSpot-style analysis) ──────────────────────────
@@ -2585,6 +2730,7 @@ export default function ScanResultScreen({
   const domain = getDomain(result.url ?? '');
   const ts = fmtTimestamp(result.analyzed_at);
   const visibilityDiagnosis = buildVisibilityDiagnosisModel(result);
+  const queryIntelRows = useMemo(() => buildQueryIntelligenceRows(result), [result]);
   const platformAverageScore =
     typeof strategic?.citation_state?.average_engine_score === 'number'
       ? Math.round(strategic.citation_state.average_engine_score)
@@ -2924,31 +3070,122 @@ export default function ScanResultScreen({
         </div>
       </div>
 
-      {/* ─── CITATION READINESS SCORE AT TOP ────────────────────────────── */}
+      {/* ─── CITATION READINESS SCORE COMMAND BAR ───────────────────────── */}
       {viewMode === 'summary' && (
-        <div className="max-w-full rounded-xl border border-white/12 bg-white/[0.03] p-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2">
-            Citation Readiness Score
-          </p>
-          <div className="flex items-end gap-2">
-            <span className="text-6xl font-extrabold text-white leading-none">{score}</span>
-            <span className={`text-lg font-semibold mb-2 ${getBandTextClass(score)}`}>
-              {band.label}
-            </span>
+        <div className="max-w-full rounded-xl border border-white/10 bg-[rgba(10,16,12,0.96)] overflow-hidden">
+          {/* Primary score row */}
+          <div className="flex flex-wrap items-center gap-0 divide-x divide-white/8">
+            {/* Score block */}
+            <div className="px-5 py-4 min-w-[130px]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/30 mb-1">
+                Citation Score
+              </p>
+              <div className="flex items-baseline gap-2">
+                <span className="text-5xl font-extrabold text-white leading-none font-mono tabular-nums">
+                  {score}
+                </span>
+                <span className={`text-base font-bold ${getBandTextClass(score)}`}>
+                  / 100
+                </span>
+              </div>
+              <span
+                className={`mt-1.5 inline-block text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border ${
+                  score >= 80
+                    ? 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10'
+                    : score >= 60
+                      ? 'text-[#b3ff61] border-[#b3ff61]/30 bg-[#b3ff61]/8'
+                      : score >= 40
+                        ? 'text-amber-300 border-amber-500/30 bg-amber-500/8'
+                        : 'text-red-300 border-red-500/30 bg-red-500/8'
+                }`}
+              >
+                {band.label}
+              </span>
+            </div>
+
+            {/* Hard blockers count */}
+            <div className="px-4 py-4 min-w-[110px]">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
+                Hard Blockers
+              </p>
+              <span
+                className={`text-2xl font-extrabold font-mono tabular-nums ${hardBlockers.length > 0 ? 'text-red-300' : 'text-emerald-300'}`}
+              >
+                {hardBlockers.length}
+              </span>
+              <p className="text-[10px] text-white/35 mt-0.5">
+                {hardBlockers.length > 0 ? 'capping score' : 'none found'}
+              </p>
+            </div>
+
+            {/* Evidence checks */}
+            <div className="px-4 py-4 min-w-[110px]">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
+                Evidence Checks
+              </p>
+              <span className="text-2xl font-extrabold font-mono tabular-nums text-white/80">
+                {(result.brag_validation?.findings?.length ?? result.evidence_fix_plan?.issues?.length ?? 0)}
+              </span>
+              <p className="text-[10px] text-white/35 mt-0.5">verified signals</p>
+            </div>
+
+            {/* AI coverage (mention rate) */}
+            <div className="px-4 py-4 min-w-[110px]">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
+                AI Mention Rate
+              </p>
+              <span
+                className={`text-2xl font-extrabold font-mono tabular-nums ${
+                  Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate ?? 0) >= 50
+                    ? 'text-emerald-300'
+                    : 'text-amber-300'
+                }`}
+              >
+                {Math.round(
+                  Number(result.answer_presence?.synthesis_inclusion?.brand_mention_rate ?? 0)
+                )}
+                %
+              </span>
+              <p className="text-[10px] text-white/35 mt-0.5">across AI engines</p>
+            </div>
+
+            {/* Vs community average */}
+            <div className="px-4 py-4 min-w-[110px]">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
+                vs Avg
+              </p>
+              <span
+                className={`text-2xl font-extrabold font-mono tabular-nums ${score >= platformAverageScore ? 'text-emerald-300' : 'text-amber-300'}`}
+              >
+                {score >= platformAverageScore ? '+' : ''}
+                {score - platformAverageScore}
+              </span>
+              <p className="text-[10px] text-white/35 mt-0.5">avg {platformAverageScore}/100</p>
+            </div>
+
+            {/* Queries tested */}
+            <div className="px-4 py-4 min-w-[110px]">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-white/30 mb-1">
+                Queries Tested
+              </p>
+              <span className="text-2xl font-extrabold font-mono tabular-nums text-white/80">
+                {result.answer_presence?.queries_tested ?? queryIntelRows.length ?? 0}
+              </span>
+              <p className="text-[10px] text-white/35 mt-0.5">answer probes</p>
+            </div>
           </div>
-          <p className="mt-3 text-xs text-white/55">
-            How easy it is for AI systems to extract and cite from this page. Not a measure of overall brand awareness.
-          </p>
-          {divergence?.scoring_context && (
-            <p className="mt-2 text-[11px] leading-relaxed text-amber-200/70 border-l-2 border-amber-300/30 pl-2.5">
-              {divergence.scoring_context}
+
+          {/* Scoring context sub-bar */}
+          <div className="px-5 py-2.5 border-t border-white/6 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="text-[10px] text-white/40 leading-relaxed flex-1 min-w-[200px]">
+              Measures AI extractability: schema clarity, heading structure, entity density, crawl
+              permission, and content depth. Not a measure of brand awareness or traffic.
             </p>
-          )}
-          <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">
-              Community Average
-            </span>
-            <span className="text-sm font-semibold text-white">{platformAverageScore}/100</span>
+            {divergence?.scoring_context && (
+              <p className="text-[10px] text-amber-300/70 border-l border-amber-500/30 pl-2.5">
+                {divergence.scoring_context}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -3485,48 +3722,12 @@ export default function ScanResultScreen({
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-white/10 bg-white/[0.015] px-3 py-3 space-y-3">
-                    <p className="text-[10px] uppercase tracking-widest text-white/35">
-                      Fan-Out Simulation
+                  {/* Prompt Intelligence Table — replaces flat fan-out cards */}
+                  <div>
+                    <p className="text-[10px] uppercase tracking-widest text-white/35 mb-3">
+                      Prompt Intelligence
                     </p>
-                    <div className="space-y-2">
-                      {visibilityDiagnosis.inference.fanOutQueries.length === 0 && (
-                        <p className="text-sm text-white/45">
-                          No fan-out query traces available yet.
-                        </p>
-                      )}
-                      {visibilityDiagnosis.inference.fanOutQueries.map((query) => {
-                        const mapping = visibilityDiagnosis.inference.passageMappings.find(
-                          (m) => m.query === query
-                        );
-                        return (
-                          <div
-                            key={query}
-                            className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-2"
-                          >
-                            <p className="text-xs font-semibold text-white/85">{query}</p>
-                            {mapping ? (
-                              <>
-                                <p className="text-xs text-emerald-300 mt-1">
-                                  Mapped passage ({mapping.source})
-                                </p>
-                                <p className="text-xs text-white/60 mt-1 leading-relaxed">
-                                  {mapping.snippet}
-                                </p>
-                              </>
-                            ) : (
-                              <>
-                                <p className="text-xs text-red-300 mt-1">Missing passage alert</p>
-                                <p className="text-xs text-white/60 mt-1 leading-relaxed">
-                                  Visibility Gap: no direct answer block found for this implied
-                                  sub-query. Add a Q&A section with a concise first-sentence answer.
-                                </p>
-                              </>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <PromptIntelligenceTable rows={queryIntelRows} domain={domain} />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">

@@ -5,6 +5,7 @@ Provides:
 - Named entity extraction (organizations, products, technologies)
 - Semantic density metrics
 - Content quality indicators
+- AI-authenticity scoring (cliche-phrase density vs entity density)
 - BRAG evidence ID generation
 """
 
@@ -104,6 +105,11 @@ class NLPAnalyzer:
 
         # --- Question coverage ---
         result["question_coverage"] = self._question_coverage(text)
+
+        # --- AI-authenticity (generic/machine-filler detection) ---
+        result["ai_authenticity"] = self._ai_authenticity(
+            text, result["entities"], result["semantic_density"]
+        )
 
         # --- Evidence entries ---
         result["evidence"] = self._generate_evidence(result, url)
@@ -358,6 +364,150 @@ class NLPAnalyzer:
             ),
         }
 
+    # Phrase banks scored by _ai_authenticity. Frozen and ordered so the
+    # scan is reproducible: the same text always yields the same counts and
+    # the same evidence hash.
+    _TRANSITION_PHRASES = (
+        "furthermore", "moreover", "additionally", "consequently",
+        "therefore", "nevertheless", "however", "ultimately", "overall",
+    )
+    _GENERIC_FRAMING = (
+        "in today's digital landscape", "it is important to note",
+        "it's worth mentioning", "in an increasingly competitive environment",
+        "as technology continues to evolve", "the key takeaway is",
+        "understanding the nuances", "by leveraging",
+        "unlocking the potential of", "a crucial aspect",
+    )
+    _BUZZWORDS = (
+        "seamless", "robust", "comprehensive", "innovative", "dynamic",
+        "scalable", "transformative", "revolutionary", "cutting-edge",
+        "holistic",
+    )
+    _CONCLUSION_SIGNALS = (
+        "in conclusion", "to summarize", "in summary", "ultimately",
+        "as we've explored", "the future of",
+    )
+    _SPIKE_VERBS = (
+        "leverage", "utilize", "streamline", "enhance", "optimize",
+        "facilitate", "empower", "revolutionize", "navigate", "foster",
+    )
+
+    def _ai_authenticity(
+        self,
+        text: str,
+        entities: dict[str, Any],
+        semantic_density: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Score how much the prose reads as machine-generated filler.
+
+        Two anchor metrics, both per 1000 words so pages compare on equal
+        footing:
+          ai_phrase_density  = cliche phrases per 1000 words
+          entity_density     = unique named entities per 1000 words
+
+        High phrase density with low entity density is the signature of
+        generic AI copy: lots of filler verbs and transitions, few real
+        names, numbers, or places. Deterministic, no model calls.
+        """
+        lowered = text.lower()
+        word_count = max(len(re.findall(r"\b[\w'-]+\b", lowered)), 1)
+        per_1k = 1000.0 / word_count
+
+        def count_terms(terms: tuple[str, ...]) -> tuple[int, list[str]]:
+            hits = 0
+            found: list[str] = []
+            for term in terms:
+                if " " in term:
+                    n = lowered.count(term)
+                else:
+                    n = len(re.findall(rf"\b{re.escape(term)}\b", lowered))
+                if n:
+                    hits += n
+                    found.append(f"{term} x{n}")
+            return hits, found
+
+        transition_hits, transition_found = count_terms(self._TRANSITION_PHRASES)
+        framing_hits, framing_found = count_terms(self._GENERIC_FRAMING)
+        buzz_hits, buzz_found = count_terms(self._BUZZWORDS)
+        conclusion_hits, conclusion_found = count_terms(self._CONCLUSION_SIGNALS)
+        spike_hits, spike_found = count_terms(self._SPIKE_VERBS)
+
+        cliche_total = (
+            transition_hits + framing_hits + buzz_hits
+            + conclusion_hits + spike_hits
+        )
+        ai_phrase_density = round(cliche_total * per_1k, 2)
+
+        unique_entities = int(entities.get("total_entity_count", 0))
+        entity_density = round(unique_entities * per_1k, 2)
+
+        transition_density = round(transition_hits * per_1k, 2)
+        lexical_diversity = float(semantic_density.get("lexical_diversity", 0))
+
+        # Generic opener / closer: scan the first and last 60 words for the
+        # framing and conclusion banks. A real expert page rarely opens with
+        # "in today's digital landscape" or closes with "in conclusion".
+        words = lowered.split()
+        opener = " ".join(words[:60])
+        closer = " ".join(words[-60:])
+        generic_opener = any(p in opener for p in self._GENERIC_FRAMING)
+        generic_closer = any(p in closer for p in self._CONCLUSION_SIGNALS)
+
+        # Repeated sentence shape: identical opening trigram across sentences
+        # (e.g. every paragraph starting "This means that"). Length-normalized.
+        sentences = [s.strip() for s in re.split(r"[.!?]+", text) if s.strip()]
+        openers = Counter(
+            " ".join(s.lower().split()[:3]) for s in sentences if len(s.split()) >= 3
+        )
+        repeated_opener_count = sum(c for c in openers.values() if c >= 3)
+        repeated_structure = round(
+            repeated_opener_count / max(len(sentences), 1), 3
+        )
+
+        # Composite, 0-100, higher = reads more human. Each penalty is a
+        # measured ratio against a fixed budget, not a tuned weight.
+        score = 100.0
+        score -= min(40.0, ai_phrase_density * 5.0)        # filler load
+        score -= 12.0 if generic_opener else 0.0
+        score -= 12.0 if generic_closer else 0.0
+        score -= min(15.0, repeated_structure * 100.0)     # template shape
+        if entity_density < 3.0:
+            score -= (3.0 - entity_density) * 4.0          # thin on real names
+        if lexical_diversity and lexical_diversity < 0.4:
+            score -= (0.4 - lexical_diversity) * 50.0       # narrow vocabulary
+        human_likelihood = max(0, min(100, round(score)))
+
+        verdict = (
+            "pass" if human_likelihood >= 70
+            else "warn" if human_likelihood >= 45
+            else "fail"
+        )
+
+        return {
+            "ai_phrase_density_per_1k": ai_phrase_density,
+            "entity_density_per_1k": entity_density,
+            "transition_density_per_1k": transition_density,
+            "cliche_phrase_total": cliche_total,
+            "unique_entities": unique_entities,
+            "lexical_diversity": round(lexical_diversity, 3),
+            "repeated_structure_ratio": repeated_structure,
+            "generic_opener": generic_opener,
+            "generic_closer": generic_closer,
+            "breakdown": {
+                "transition_words": transition_hits,
+                "generic_framing": framing_hits,
+                "buzzwords": buzz_hits,
+                "conclusion_signals": conclusion_hits,
+                "spike_verbs": spike_hits,
+            },
+            "samples": (
+                transition_found + framing_found + buzz_found
+                + conclusion_found + spike_found
+            )[:12],
+            "human_likelihood": human_likelihood,
+            "verdict": verdict,
+        }
+
     def _generate_evidence(
         self, analysis: dict[str, Any], url: str
     ) -> list[dict[str, Any]]:
@@ -437,6 +587,22 @@ class NLPAnalyzer:
                 else "fail"
             ),
             "detail": f"AI query readiness: {readiness} ({qc.get('total_query_patterns', 0)} patterns found)",
+        })
+
+        # AI-authenticity evidence
+        ai = analysis.get("ai_authenticity", {})
+        human = ai.get("human_likelihood", 0)
+        evidence.append({
+            "id": _evidence_id("nlp", "ai_authenticity"),
+            "source": "nlp_analysis",
+            "key": "ai_authenticity",
+            "value": human,
+            "verdict": ai.get("verdict", "fail"),
+            "detail": (
+                f"Human-authorship likelihood: {human}/100 "
+                f"(cliche {ai.get('ai_phrase_density_per_1k', 0)}/1k words, "
+                f"entities {ai.get('entity_density_per_1k', 0)}/1k words)"
+            ),
         })
 
         return evidence

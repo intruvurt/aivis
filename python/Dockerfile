@@ -21,8 +21,11 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && \
     python -m spacy download en_core_web_sm --quiet || true
 
-# Copy worker source
-COPY . .
+# Copy worker source AS the `python` package: app.py and the workers use
+# relative imports (from .nlp_analyzer import …), so they must be imported as
+# python.app / python.<worker>, never as top-level modules (run.py documents
+# the same: uvicorn target is "python.app:app").
+COPY . python/
 
 # Remove write permissions from app files (security hardening)
 RUN chown -R aivis:aivis /app
@@ -40,7 +43,7 @@ ENV WORKER=api
 
 CMD ["sh", "-c", \
   "if [ \"$WORKER\" = 'api' ]; then \
-     uvicorn app:app --host 0.0.0.0 --port ${PORT:-3002} --workers 1 --log-level info; \
+     uvicorn python.app:app --host 0.0.0.0 --port ${PORT:-3002} --workers 1 --log-level info; \
    else \
-     python ${WORKER}.py; \
+     python -m python.${WORKER}; \
    fi"]

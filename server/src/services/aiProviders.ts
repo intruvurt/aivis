@@ -142,23 +142,25 @@ export type AiProvider = AiProviderConfig;
 // `anthropic/claude-sonnet-latest` slug returns a 400 invalid-model error.
 // Keep the runtime default pinned so scan outputs remain reproducible.
 export const aiModels = {
-  // claude-sonnet-4.6 consistently timed out via OpenRouter for this account
-  // (no fast Anthropic endpoint). Switched primary to claude-sonnet-4.5; if it is
-  // also unavailable the chain falls to gemini-2.5-flash-lite and claude-haiku-4.5,
-  // both of which respond reliably. Restore 4.6 once the provider recovers.
-  primary: "anthropic/claude-sonnet-4.5",
+  // claude-sonnet-4.5 and 4.6 both exhibit persistent OpenRouter timeout (40s+)
+  // for this account — no fast Anthropic endpoint is provisioned. Switched
+  // primary to haiku-4.5 which responds reliably; sonnet models are retained
+  // in positions 2+ of the chain so they still run if haiku fails.
+  primary: "anthropic/claude-haiku-4.5",
   // Gemini Flash Lite is the second audit model. Keep the key model-named so
   // runtime metadata and product copy do not imply unavailable Grok coverage.
   gemini: "google/gemini-2.5-flash-lite",
-  // claude-haiku-4.5: fast, strict-JSON-reliable working backstop.
-  fallback: "anthropic/claude-haiku-4.5",
+  // claude-sonnet-4.5: retained as slow fallback (times out on first attempt but
+  // may complete as a tertiary; if it consistently fails it will self-heal via
+  // the backoff circuit-breaker).
+  fallback: "anthropic/claude-sonnet-4.5",
   observer: "openai/gpt-5-nano",
 } as const;
 
 export const modelWeights = {
-  "anthropic/claude-sonnet-4.5": 1.00,
+  "anthropic/claude-haiku-4.5": 1.00,
   "google/gemini-2.5-flash-lite": 0.9,
-  "anthropic/claude-haiku-4.5": 0.82,
+  "anthropic/claude-sonnet-4.5": 0.82,
   "openai/gpt-5-nano": 0.75,
 } as const;
 

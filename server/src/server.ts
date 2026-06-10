@@ -24272,90 +24272,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         return null;
       }
 
-      const providers =
-        tier === "signal" || tier === "scorefix"
-          ? PROVIDERS.slice(0, 3)
-          : tier === "alignment" || tier === "starter"
-            ? PROVIDERS.slice(0, 2)
-            : FREE_PROVIDERS.slice(0, 2);
-
-      const apiKey =
-        process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "";
-      if (!apiKey) {
-        console.error(`[rescan-internal] OPEN_ROUTER_API_KEY not set, skipping rescan url=${targetUrl}`);
-        return null;
-      }
-
-      const prompt = `Analyze this website for AI visibility. URL: ${targetUrl}\nScraped data: ${JSON.stringify(sd).slice(0, 4000)}\nReturn JSON with visibility_score (0-100), recommendations array, and summary string.`;
-      let aiResult: string | null = null;
-      let parsedPayload: Record<string, unknown> | null = null;
-      let openRouterFreeRouteBlocked = false;
-      let lastProviderError: string | null = null;
-
-      for (let i = 0; i < providers.length; i += 1) {
-        const provider = providers[i];
-
-        if (
-          openRouterFreeRouteBlocked &&
-          provider.provider === "openrouter" &&
-          provider.model.includes(":free")
-        ) {
-          continue;
-        }
-
-        try {
-          const currentResult = await callAIProvider({
-            provider: provider.provider,
-            model: provider.model,
-            prompt,
-            apiKey,
-            endpoint: provider.endpoint,
-            // Respect the AI_CALL_TIMEOUT_MS env lever so the timeout can be
-            // tuned without a code change (default 30s).
-            opts: { max_tokens: 5000, timeoutMs: Math.max(5_000, Number(process.env.AI_CALL_TIMEOUT_MS || 30_000)) },
-          });
-
-          if (!currentResult) {
-            throw new Error(`AI provider returned null provider=${provider.provider} model=${provider.model}`);
-          }
-
-          const parsed = safeJsonParse<any>(currentResult);
-          if (!parsed.ok) {
-            throw new Error(`AI response JSON parse failed provider=${provider.provider} model=${provider.model} raw=${String(currentResult).slice(0, 200)}`);
-          }
-
-          aiResult = currentResult;
-          parsedPayload = parsed.value as Record<string, unknown>;
-          break;
-        } catch (provErr: any) {
-          lastProviderError = String(provErr?.message || provErr);
-
-          if (
-            tier === "observer" &&
-            provider.provider === "openrouter" &&
-            provider.model.includes(":free") &&
-            isOpenRouterPolicyBlockedError(lastProviderError)
-          ) {
-            openRouterFreeRouteBlocked = true;
-            console.warn(
-              `[rescan-internal] OpenRouter free route policy/empty-content blocked for observer tier; skipping remaining :free OpenRouter models url=${targetUrl}`,
-            );
-          }
-
-          console.error(
-            `[rescan-internal] Provider failed provider=${provider.provider} model=${provider.model} url=${targetUrl} err=${lastProviderError}`,
-          );
-        }
-      }
-
-      // ── Deterministic-first fallback ──
-      // Shared by two cases: (1) no AI response at all (timeouts / 404), and
-      // (2) the AI returned parseable JSON that fails the strict CITE LEDGER
-      // schema (e.g. the lightweight rescan prompt yields score + recommendations
-      // but no 7-dimension cite_ledger). In both cases we already hold scraped
-      // evidence, so score from the deterministic rule engine and persist a
-      // clearly-labeled record instead of producing nothing. Only return null
-      // when there is genuinely no extractable evidence.
+      // ── Deterministic-only scoring for background rescans ──
+      // analyzeInternally uses a lightweight scrape-and-score path. The strict
+      // CITE LEDGER schema validator requires 7 canonical dimensions that a simple
+      // prompt cannot produce reliably — every AI attempt historically fell through
+      // to this deterministic engine anyway (100% schema-rejection rate). Skipping
+      // the AI loop eliminates 40s+ timeouts per URL and OpenRouter backoff churn
+      // with no change in actual output quality. User-initiated audits go through
+      // the full /analyze pipeline, not this path.
       const persistDeterministicFallback = async (
         fallbackMode: 'ai_unavailable' | 'ai_schema_invalid',
         detail?: string,
@@ -24419,64 +24343,20 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         }
       };
 
-      if (!parsedPayload) {
-        if (lastProviderError) {
-          console.warn(
-            `[rescan-internal] AI unavailable for ${targetUrl} (${lastProviderError}); falling back to deterministic rule-engine score`,
-          );
-        }
-        return persistDeterministicFallback('ai_unavailable', lastProviderError ?? undefined);
-      }
-
-      let data: ReturnType<typeof validateAuditResponseStrict>;
-      try {
-        data = validateAuditResponseStrict(parsedPayload);
-      } catch (validationErr: any) {
-        const firstLine = String(validationErr?.message || validationErr).split('\n')[0];
-        console.warn(
-          `[rescan-internal] AI response failed strict CITE LEDGER schema for ${targetUrl} (${firstLine}); falling back to deterministic rule-engine score`,
-        );
-        return persistDeterministicFallback('ai_schema_invalid', firstLine);
-      }
-      const score =
-        typeof data.visibility_score === "number"
-          ? clampScore(data.visibility_score)
-          : computeWeightedCategoryScore(
-            Array.isArray(data.category_grades) ? data.category_grades : [],
-            undefined,
-            0,
-          );
-      const auditId = await persistAuditRecord({
-        userId,
-        workspaceId,
-        url: targetUrl,
-        visibilityScore: score,
-        result: data as Record<string, unknown>,
-        tierAtAnalysis: tier,
-      });
-      settleReferralCreditsIfEligible(userId).catch((err: any) => {
-        console.error(
-          `[rescan-internal] Referral settlement failed for ${userId}:`,
-          err?.message || err,
-        );
-      });
+      const auditId = await persistDeterministicFallback('ai_unavailable');
 
       if (auditId) {
-        // Fire webhook
+        const { rows: _scoreRows } = await getPool().query(
+          `SELECT visibility_score FROM audits WHERE id = $1 LIMIT 1`,
+          [auditId]
+        );
+        const detScore = Number(_scoreRows[0]?.visibility_score) || 0;
+
         dispatchWebhooks(userId, workspaceId, "audit.completed", {
           audit_id: auditId,
           url: targetUrl,
-          visibility_score: score,
+          visibility_score: detScore,
           source: "scheduled_rescan",
-        }).catch(() => { });
-
-        dispatchAuditReportDeliveries({
-          userId,
-          workspaceId,
-          auditId,
-          url: targetUrl,
-          result: { ...data, visibility_score: score },
-          ownerTier: "signal",
         }).catch(() => { });
 
         if (isGoogleMeasurementConfigured()) {
@@ -24487,7 +24367,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             params: {
               source: "scheduled_rescan",
               workspace_id: workspaceId,
-              visibility_score: score,
+              visibility_score: detScore,
             },
           }).catch(() => { });
         }

@@ -43,7 +43,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
   "categories": [
     {
       "category": "ai_readability",
-      "score_0_100": 50,
+      "score_0_100": 34,
     },
     {
       "category": "content_depth",
@@ -55,7 +55,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
     {
       "category": "meta_tags_og",
-      "score_0_100": 50,
+      "score_0_100": 27,
     },
     {
       "category": "schema_structured_data",
@@ -71,7 +71,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
   ],
   "hard_blocker_count": 0,
-  "overall_score": 27,
+  "overall_score": 22,
   "score_cap": null,
 }
 `;
@@ -81,7 +81,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
   "categories": [
     {
       "category": "ai_readability",
-      "score_0_100": 100,
+      "score_0_100": 74,
     },
     {
       "category": "content_depth",
@@ -93,7 +93,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
     {
       "category": "meta_tags_og",
-      "score_0_100": 100,
+      "score_0_100": 61,
     },
     {
       "category": "schema_structured_data",
@@ -109,7 +109,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
   ],
   "hard_blocker_count": 0,
-  "overall_score": 57,
+  "overall_score": 48,
   "score_cap": null,
 }
 `;
@@ -119,7 +119,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
   "categories": [
     {
       "category": "ai_readability",
-      "score_0_100": 33,
+      "score_0_100": 24,
     },
     {
       "category": "content_depth",
@@ -131,7 +131,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
     {
       "category": "meta_tags_og",
-      "score_0_100": 80,
+      "score_0_100": 48,
     },
     {
       "category": "schema_structured_data",
@@ -147,7 +147,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
   ],
   "hard_blocker_count": 0,
-  "overall_score": 32,
+  "overall_score": 26,
   "score_cap": null,
 }
 `;
@@ -169,7 +169,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
     {
       "category": "meta_tags_og",
-      "score_0_100": 57,
+      "score_0_100": 35,
     },
     {
       "category": "schema_structured_data",
@@ -185,7 +185,7 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
     },
   ],
   "hard_blocker_count": 1,
-  "overall_score": 22,
+  "overall_score": 18,
   "score_cap": 52,
 }
 `;

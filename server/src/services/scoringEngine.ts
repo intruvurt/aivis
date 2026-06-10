@@ -70,9 +70,16 @@ export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
     'organization_schema', 'json_ld_schemas', 'faq_schema',
     'author_entity', 'same_as_links', 'schema_depth',
   ],
+  // og_type, og_url_consistency, og_image_quality added per OGP spec wiring:
+  // type declaration (unset = misclassified as generic website), og:url vs
+  // canonical identity agreement, and structured image props (alt/dimensions).
+  // article_dates is deliberately NOT mapped: it is a type-specific ledger
+  // diagnostic — mapping it would zero-penalize every non-article page
+  // (absent keys score 0 at weight 1).
   meta_tags_og: [
     'title_tag', 'meta_description', 'og_tags',
     'twitter_card', 'lang_attribute',
+    'og_type', 'og_url_consistency', 'og_image_quality',
   ],
   // hreflang removed, irrelevant for English-only sites and creates systematic
   // score depression for monolingual publishers. internal_links replaces it:
@@ -115,6 +122,10 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   title_tag: 'META_REWRITE',
   meta_description: 'META_REWRITE',
   og_tags: 'META_REWRITE',
+  og_type: 'META_REWRITE',
+  og_url_consistency: 'META_REWRITE',
+  og_image_quality: 'META_REWRITE',
+  article_dates: 'META_REWRITE',
   twitter_card: 'META_REWRITE',
   lang_attribute: 'META_REWRITE',
   canonical_url: 'TECHNICAL_CONFIG_PATCH',

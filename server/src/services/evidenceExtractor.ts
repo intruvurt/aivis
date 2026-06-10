@@ -11,6 +11,41 @@ import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
+// OGP global og:type values (https://ogp.me — verticals + no-vertical globals).
+const OG_GLOBAL_TYPES = new Set([
+  'website', 'article', 'book', 'profile', 'payment.link',
+  'music.song', 'music.album', 'music.playlist', 'music.radio_station',
+  'video.movie', 'video.episode', 'video.tv_show', 'video.other',
+]);
+
+// Widely supported de-facto types (Facebook commerce era) that are not OGP
+// globals. Parseable in practice, so partial rather than invalid.
+const OG_DEFACTO_TYPES = new Set([
+  'product', 'place', 'restaurant.restaurant', 'business.business', 'product.item',
+]);
+
+function isPositiveInt(value: string): boolean {
+  return /^\d+$/.test(value) && Number.parseInt(value, 10) >= 1;
+}
+
+function isIso8601(value: string): boolean {
+  // Date with optional time component, per OGP DateTime (ISO 8601).
+  if (!/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/.test(value)) return false;
+  return Number.isFinite(new Date(value).getTime());
+}
+
+function normalizeUrlForComparison(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+    // Protocol intentionally ignored: og:url vs canonical http/https variance
+    // is a hygiene nit, not an identity contradiction.
+    return `${parsed.hostname.toLowerCase().replace(/^www\./, '')}${pathname}${parsed.search}`;
+  } catch {
+    return url.trim().toLowerCase().replace(/\/+$/, '');
+  }
+}
+
 function checkHeadingHierarchy(sequence: Array<{ level: number; text: string }>): number {
   // Count violations where heading jumps more than 1 level (e.g., H1→H3)
   let violations = 0;
@@ -163,6 +198,98 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     ogComplete ? 'present' : (hasOgTitle || hasOgDesc) ? 'partial' : 'missing'
   ));
 
+  // og:type — OGP spec: an unmarked page is *treated as* og:type=website by
+  // consumers, so omitting it on an article/product page silently misclassifies
+  // the entity in every graph that ingests it.
+  const ogType = (d.meta?.ogType || '').trim().toLowerCase();
+  if (!ogType) {
+    items.push(ev('signal', 'og_type', null, 'missing', 'scraper', 1.0,
+      { warning: 'No og:type declared. Consumers default this page to "website", which misclassifies non-generic pages.' }
+    ));
+  } else if (OG_GLOBAL_TYPES.has(ogType) || ogType.includes(':')) {
+    // Spec global type, or a user-defined CURIE (namespace:type per spec).
+    items.push(ev('signal', 'og_type', ogType, 'present'));
+  } else if (OG_DEFACTO_TYPES.has(ogType)) {
+    items.push(ev('signal', 'og_type', ogType, 'partial', 'scraper', 0.8,
+      { warning: `og:type "${ogType}" is widely supported but not an OGP global type.` }
+    ));
+  } else {
+    items.push(ev('signal', 'og_type', ogType, 'invalid', 'scraper', 1.0,
+      { warning: `og:type "${ogType}" is not an OGP global type and not a namespaced CURIE. Parsers will not recognize it.` }
+    ));
+  }
+
+  // og:url vs canonical — two machine-readable identity claims about the page.
+  // When they disagree, that is an entity contradiction, not a technicality.
+  const ogUrl = (d.meta?.ogUrl || '').trim();
+  const canonicalUrl = (d.canonical || '').trim();
+  if (!ogUrl) {
+    items.push(ev('signal', 'og_url_consistency', null, 'missing'));
+  } else if (!canonicalUrl) {
+    items.push(ev('signal', 'og_url_consistency', { ogUrl }, 'partial', 'scraper', 0.7,
+      { warning: 'og:url declared but no canonical link to corroborate it.' }
+    ));
+  } else if (normalizeUrlForComparison(ogUrl) === normalizeUrlForComparison(canonicalUrl)) {
+    items.push(ev('signal', 'og_url_consistency', { ogUrl, canonical: canonicalUrl }, 'present'));
+  } else {
+    items.push(ev('signal', 'og_url_consistency', { ogUrl, canonical: canonicalUrl }, 'invalid', 'scraper', 1.0,
+      { warning: `og:url (${ogUrl}) and canonical (${canonicalUrl}) disagree about this page's identity.` }
+    ));
+  }
+
+  // og:image structured quality — og:image:alt is the only image description a
+  // text-only consumer sees; width/height is what prevents blank-card first shares.
+  const ogImageAlt = (d.meta?.ogImageAlt || '').trim();
+  const ogImageWidth = (d.meta?.ogImageWidth || '').trim();
+  const ogImageHeight = (d.meta?.ogImageHeight || '').trim();
+  if (!hasOgImage) {
+    items.push(ev('signal', 'og_image_quality', null, 'missing'));
+  } else {
+    const widthValid = !ogImageWidth || isPositiveInt(ogImageWidth);
+    const heightValid = !ogImageHeight || isPositiveInt(ogImageHeight);
+    const hasDims = isPositiveInt(ogImageWidth) && isPositiveInt(ogImageHeight);
+    const detail = { image: d.meta?.ogImage, alt: ogImageAlt || null, width: ogImageWidth || null, height: ogImageHeight || null };
+    if (!widthValid || !heightValid) {
+      items.push(ev('signal', 'og_image_quality', detail, 'invalid', 'scraper', 1.0,
+        { warning: 'og:image:width/height declared but not parseable as positive integers (OGP requires Integer).' }
+      ));
+    } else if (ogImageAlt && hasDims) {
+      items.push(ev('signal', 'og_image_quality', detail, 'present'));
+    } else {
+      const gaps: string[] = [];
+      if (!ogImageAlt) gaps.push('og:image:alt missing (no image description for text-only consumers)');
+      if (!hasDims) gaps.push('og:image:width/height missing (risks blank card on first share)');
+      items.push(ev('signal', 'og_image_quality', detail, 'partial', 'scraper', 0.9, { warning: gaps.join('; ') }));
+    }
+  }
+
+  // article:published_time / article:modified_time — how AI engines date content.
+  // Ledger-only diagnostic: emitted when the page claims to be an article or
+  // carries date tags; intentionally NOT in CATEGORY_EVIDENCE_KEYS so generic
+  // homepages are not zero-penalized for a type-specific property.
+  const publishedTime = (d.meta?.articlePublishedTime || '').trim();
+  const modifiedTime = (d.meta?.articleModifiedTime || '').trim();
+  if (ogType === 'article' || publishedTime || modifiedTime) {
+    const publishedValid = publishedTime ? isIso8601(publishedTime) : null;
+    const modifiedValid = modifiedTime ? isIso8601(modifiedTime) : null;
+    const detail = { publishedTime: publishedTime || null, modifiedTime: modifiedTime || null };
+    if (publishedValid === false || modifiedValid === false) {
+      items.push(ev('signal', 'article_dates', detail, 'invalid', 'scraper', 1.0,
+        { warning: 'article date tags present but not valid ISO 8601 — parsers extract noise.' }
+      ));
+    } else if (publishedValid && modifiedValid) {
+      items.push(ev('signal', 'article_dates', detail, 'present'));
+    } else if (publishedValid || modifiedValid) {
+      items.push(ev('signal', 'article_dates', detail, 'partial', 'scraper', 0.9,
+        { warning: publishedValid ? 'article:modified_time missing — freshness unverifiable.' : 'article:published_time missing — publication date unverifiable.' }
+      ));
+    } else {
+      items.push(ev('signal', 'article_dates', detail, 'missing', 'scraper', 1.0,
+        { warning: 'og:type=article with no article:published_time / article:modified_time. AI engines read missing dates as unverifiable freshness.' }
+      ));
+    }
+  }
+
   // JSON-LD count
   const jsonLdCount = d.structuredData?.uniqueTypes?.length ?? 0;
   items.push(ev('signal', 'json_ld_schemas', d.structuredData?.uniqueTypes || [], jsonLdCount > 0 ? 'present' : 'missing'));
@@ -183,7 +310,7 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   // Validates that H1 exists AND is properly positioned (ideally first or early)
   const h2s = d.headings?.h2 || [];
   const h3s = d.headings?.h3 || [];
-  const sequence = (d.headings as any)?.sequence || [];
+  const sequence = d.headings?.sequence || [];
 
   // Determine hierarchy validity based on heading order in DOM
   let hierarchyStatus: SSFREvidenceStatus = 'partial'; // Conservative default

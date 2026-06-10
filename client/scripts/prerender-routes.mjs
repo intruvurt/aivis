@@ -82,6 +82,7 @@ async function loadBlogContentMap() {
       ),
       authorName: entry.author?.name || 'AiVIS Cite Ledger Team',
       publishedAt: entry.publishedAt || '',
+      updatedAt: entry.updatedAt || '',
       readMinutes: entry.readMinutes || 5,
       category: entry.category || '',
       tags: entry.tags || [],
@@ -4046,6 +4047,13 @@ function prerenderHtml(route) {
       let articleMeta = '';
       if (blogMeta.publishedAt) {
         articleMeta += `  <meta property="article:published_time" content="${blogMeta.publishedAt}T00:00:00Z" />\n`;
+      }
+      // modified_time falls back to publishedAt: the last verified change is at
+      // minimum the publication itself, and AI engines read a missing modified
+      // date as unverifiable freshness.
+      const modifiedAt = blogMeta.updatedAt || blogMeta.publishedAt;
+      if (modifiedAt) {
+        articleMeta += `  <meta property="article:modified_time" content="${modifiedAt}T00:00:00Z" />\n`;
       }
       articleMeta += `  <meta property="article:author" content="${escapeHtml(blogMeta.authorName || 'AiVIS Cite Ledger Team')}" />\n`;
       if (blogMeta.category) {

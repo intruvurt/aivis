@@ -347,6 +347,18 @@ export interface ScrapeResult {
       ogTitle?: string;
       ogDescription?: string;
       ogImage?: string;
+      /** og:type, e.g. website | article | product (OGP spec: unset is treated as website) */
+      ogType?: string;
+      /** og:url, the page's self-declared canonical identity */
+      ogUrl?: string;
+      /** og:image:alt, the only image description a text-only consumer sees */
+      ogImageAlt?: string;
+      /** og:image:width / og:image:height raw values (validated downstream as integers) */
+      ogImageWidth?: string;
+      ogImageHeight?: string;
+      /** article:published_time / article:modified_time (ISO 8601 per OGP spec) */
+      articlePublishedTime?: string;
+      articleModifiedTime?: string;
       twitterCard?: string;
       twitterTitle?: string;
       twitterDescription?: string;
@@ -417,6 +429,13 @@ type EvalData = {
     ogTitle: string;
     ogDescription: string;
     ogImage: string;
+    ogType: string;
+    ogUrl: string;
+    ogImageAlt: string;
+    ogImageWidth: string;
+    ogImageHeight: string;
+    articlePublishedTime: string;
+    articleModifiedTime: string;
     twitterCard: string;
     twitterTitle: string;
     twitterDescription: string;
@@ -425,6 +444,7 @@ type EvalData = {
     h1: string[];
     h2: string[];
     h3: string[];
+    sequence: Array<{ level: 1 | 2 | 3 | 4 | 5 | 6; text: string }>;
   };
   canonical: string;
   links: {
@@ -1041,9 +1061,18 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
 
   const description = getMeta('name', 'description');
   const keywords = getMeta('name', 'keywords');
+  // OGP spec: first tag from top wins on conflict — .match() returns the first
+  // occurrence, which satisfies that rule.
   const ogTitle = getMeta('property', 'og:title');
   const ogDesc = getMeta('property', 'og:description');
   const ogImage = getMeta('property', 'og:image');
+  const ogType = getMeta('property', 'og:type');
+  const ogUrl = getMeta('property', 'og:url');
+  const ogImageAlt = getMeta('property', 'og:image:alt');
+  const ogImageWidth = getMeta('property', 'og:image:width');
+  const ogImageHeight = getMeta('property', 'og:image:height');
+  const articlePublishedTime = getMeta('property', 'article:published_time');
+  const articleModifiedTime = getMeta('property', 'article:modified_time');
   const twitterCard = getMeta('name', 'twitter:card');
   const twitterTitle = getMeta('name', 'twitter:title');
   const twitterDescription = getMeta('name', 'twitter:description');
@@ -1170,7 +1199,12 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     hasTldr,
     tldrText: tldrText || undefined,
     tldrPosition,
-    meta: { description, keywords, ogTitle, ogDescription: ogDesc, ogImage, twitterCard, twitterTitle, twitterDescription },
+    meta: {
+      description, keywords, ogTitle, ogDescription: ogDesc, ogImage,
+      ogType, ogUrl, ogImageAlt, ogImageWidth, ogImageHeight,
+      articlePublishedTime, articleModifiedTime,
+      twitterCard, twitterTitle, twitterDescription,
+    },
     headings: { h1, h2, h3, sequence: headingSequence },
     canonical,
     links: { internal, external, internalAnchors, descriptiveAnchorRatio },
@@ -1926,6 +1960,15 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
           const ogTitle = document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '';
           const ogDescription = document.querySelector('meta[property="og:description"]')?.getAttribute('content') || '';
           const ogImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
+          // querySelector returns the first match, which satisfies the OGP
+          // first-tag-wins conflict rule.
+          const ogType = document.querySelector('meta[property="og:type"]')?.getAttribute('content') || '';
+          const ogUrl = document.querySelector('meta[property="og:url"]')?.getAttribute('content') || '';
+          const ogImageAlt = document.querySelector('meta[property="og:image:alt"]')?.getAttribute('content') || '';
+          const ogImageWidth = document.querySelector('meta[property="og:image:width"]')?.getAttribute('content') || '';
+          const ogImageHeight = document.querySelector('meta[property="og:image:height"]')?.getAttribute('content') || '';
+          const articlePublishedTime = document.querySelector('meta[property="article:published_time"]')?.getAttribute('content') || '';
+          const articleModifiedTime = document.querySelector('meta[property="article:modified_time"]')?.getAttribute('content') || '';
           const twitterCard = document.querySelector('meta[name="twitter:card"]')?.getAttribute('content') || '';
           const twitterTitle = document.querySelector('meta[name="twitter:title"]')?.getAttribute('content') || '';
           const twitterDescription = document.querySelector('meta[name="twitter:description"]')?.getAttribute('content') || '';
@@ -1938,6 +1981,14 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
           const h1 = Array.from(document.querySelectorAll('h1')).map((el) => el.textContent?.trim() || '').slice(0, 10);
           const h2 = Array.from(document.querySelectorAll('h2')).map((el) => el.textContent?.trim() || '').slice(0, 20);
           const h3 = Array.from(document.querySelectorAll('h3')).map((el) => el.textContent?.trim() || '').slice(0, 30);
+          // All headings in DOM order, for hierarchy validation (H1 first, no level skips)
+          const headingSequence = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+            .map((el) => ({
+              level: parseInt(el.tagName.charAt(1), 10) as 1 | 2 | 3 | 4 | 5 | 6,
+              text: (el.textContent || '').trim(),
+            }))
+            .filter((h) => h.text.length > 0)
+            .slice(0, 60);
 
           const allLinks = Array.from(document.querySelectorAll('a[href]'));
           const currentHost = window.location.hostname;
@@ -2000,8 +2051,13 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
             body,
             html,
             ldJson: ld,
-            meta: { description, keywords, ogTitle, ogDescription, ogImage, twitterCard, twitterTitle, twitterDescription },
-            headings: { h1, h2, h3 },
+            meta: {
+              description, keywords, ogTitle, ogDescription, ogImage,
+              ogType, ogUrl, ogImageAlt, ogImageWidth, ogImageHeight,
+              articlePublishedTime, articleModifiedTime,
+              twitterCard, twitterTitle, twitterDescription,
+            },
+            headings: { h1, h2, h3, sequence: headingSequence },
             canonical,
             links: { internal, external, internalAnchors, descriptiveAnchorRatio },
             images,

@@ -820,6 +820,10 @@ function Step3Connect({
             placeholder="glpat-••••••••••••••••••••"
             value={gitlabToken}
             onChange={(e) => setGitlabToken(e.target.value)}
+            name="aivis-gitlab-access-token"
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
             className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-amber-400/60 focus:outline-none"
           />
           <input

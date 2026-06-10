@@ -385,7 +385,7 @@ router.delete('/:workspaceId/invites/:inviteId', requireWorkspacePermission('tea
 });
 
 // List invites
-router.get('/:workspaceId/invites', async (req: Request, res: Response) => {
+router.get('/:workspaceId/invites', requireWorkspacePermission('team:manage'), async (req: Request, res: Response) => {
   try {
     const workspaceId = String(req.params.workspaceId || '');
     const actorUserId = String(req.user?.id || '');

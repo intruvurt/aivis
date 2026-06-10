@@ -670,6 +670,10 @@ export default function EntityFingerprintPanel() {
               onChange={(e) => setKgApiKeyInput(e.target.value)}
               placeholder="Paste Google KG API key"
               className="flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+              name="aivis-google-kg-api-key"
+              autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
             />
             <button
               type="button"
@@ -1041,6 +1045,10 @@ export default function EntityFingerprintPanel() {
                 onChange={(e) => setKgApiKeyInput(e.target.value)}
                 placeholder="Paste Google KG API key"
                 className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-cyan-400/50 focus:outline-none"
+                name="aivis-google-kg-api-key-settings"
+                autoComplete="off"
+                data-1p-ignore
+                data-lpignore="true"
               />
               <div className="flex flex-wrap gap-2">
                 <button

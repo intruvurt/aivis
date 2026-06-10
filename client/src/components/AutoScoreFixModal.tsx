@@ -686,6 +686,10 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
                     value={rawToken}
                     onChange={(e) => setRawToken(e.target.value)}
                     placeholder="ghp_xxxxxxxxxxxx"
+                    name="aivis-vcs-access-token"
+                    autoComplete="off"
+                    data-1p-ignore
+                    data-lpignore="true"
                     className="w-full rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-600 px-4 py-2.5 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
                   />
                   <p className="text-xs text-slate-500 mt-1">

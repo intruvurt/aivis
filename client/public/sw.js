@@ -1,7 +1,9 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker (safe, non-invasive)
 
-const SW_VERSION = 'aivis-sw-v3';
+// Bump on each release that changes the asset graph: stale runtime caches from
+// a previous deploy serve dead chunk URLs and strand SPAs on "Page failed to load".
+const SW_VERSION = 'aivis-sw-v4';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [

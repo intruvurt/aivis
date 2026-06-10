@@ -945,11 +945,14 @@ const Admin: React.FC = () => {
               className="space-y-3"
             >
               <input
-                name="adminKeyInput"
+                name="aivis-admin-api-key-unlock"
                 type="password"
                 placeholder="Admin API key"
                 className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/20"
                 autoFocus
+                autoComplete="off"
+                data-1p-ignore
+                data-lpignore="true"
               />
               <button
                 type="submit"
@@ -996,6 +999,13 @@ const Admin: React.FC = () => {
               onChange={(e) => setAdminKey(e.target.value)}
               className="bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm w-56 placeholder:text-white/40"
               placeholder="Enter admin key"
+              // Block password-manager autofill: this is an operator API key, not a
+              // login. Browsers were autofilling the user's ACCOUNT password here,
+              // leaking it into the DOM and x-admin-key headers.
+              name="aivis-admin-api-key"
+              autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
             />
             <button
               type="button"
@@ -1398,6 +1408,10 @@ const Admin: React.FC = () => {
                   onChange={(e) => setAdminKey(e.target.value)}
                   className="w-full bg-[#323a4c] text-white px-3 py-2 rounded-md text-sm"
                   placeholder="Required for newsletter admin APIs"
+                  name="aivis-admin-api-key-newsletter"
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
                 />
               </div>
               <div>

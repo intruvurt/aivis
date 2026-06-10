@@ -1870,6 +1870,20 @@ function DimensionGrid({
 
 // ─── Plain-language summary view ─────────────────────────────────────────────
 
+// Score-derived verdict fallback, used ONLY when no cite-backed verdict exists.
+// Shared by PlainSummary and ScanResultScreen (ExecutiveSummary verdict prop).
+function computedVerdictForScore(score: number): string {
+  return score >= 80
+    ? `This page is citation-ready. AI systems can easily find clear, trustworthy answers here and confidently quote from it. Your structure, content, and trust signals are strong.`
+    : score >= 60
+      ? `This page is close to citation-ready. AI systems can mostly understand it, but some gaps exist. Adding clearer structure or filling evidence gaps will improve citation likelihood.`
+      : score >= 40
+        ? `This page is partly readable to AI systems. The content exists, but it's unclear or poorly organized. AI systems struggle to extract a single, clean answer. Better structure and clarity will help.`
+        : score >= 20
+          ? `This page is hard for AI systems to cite. Even though your brand may be known, this specific page doesn't present information in a way AI can easily extract and quote. Clear positioning and structure are needed.`
+          : `This page has critical issues preventing AI citation. The content is either blocked, missing, or unintelligible to AI systems. Fix the blockers below first, then restructure for clarity.`;
+}
+
 function PlainSummary({
   score,
   band,
@@ -1888,8 +1902,10 @@ function PlainSummary({
   scoringContext,
   tier,
   queries,
+  result,
 }: {
   score: number;
+  result: AnalysisResponse;
   scoringContext?: string;
   band: ReturnType<typeof getScoreBand>;
   domain: string;
@@ -1945,16 +1961,7 @@ function PlainSummary({
 
   // Prefer the evidence-backed verdict written by the cite ledger. The score-only
   // string below is a labeled fallback used ONLY when no cite-backed verdict exists.
-  const computedVerdict =
-    score >= 80
-      ? `This page is citation-ready. AI systems can easily find clear, trustworthy answers here and confidently quote from it. Your structure, content, and trust signals are strong.`
-      : score >= 60
-        ? `This page is close to citation-ready. AI systems can mostly understand it, but some gaps exist. Adding clearer structure or filling evidence gaps will improve citation likelihood.`
-        : score >= 40
-          ? `This page is partly readable to AI systems. The content exists, but it's unclear or poorly organized. AI systems struggle to extract a single, clean answer. Better structure and clarity will help.`
-          : score >= 20
-            ? `This page is hard for AI systems to cite. Even though your brand may be known, this specific page doesn't present information in a way AI can easily extract and quote. Clear positioning and structure are needed.`
-            : `This page has critical issues preventing AI citation. The content is either blocked, missing, or unintelligible to AI systems. Fix the blockers below first, then restructure for clarity.`;
+  const computedVerdict = computedVerdictForScore(score);
   const verdictText =
     evidenceVerdict?.text && evidenceVerdict.text.trim().length > 0
       ? evidenceVerdict.text.trim()
@@ -2605,6 +2612,15 @@ export default function ScanResultScreen({
       : [];
     return { text, citeRefs };
   }, [result]);
+  // Tier-gated query evidence + verdict wiring. These are used directly in this
+  // component's JSX (Queries Tested section, ExecutiveSummary), so they must live
+  // in THIS scope — PlainSummary has its own copies for its own render.
+  const isObserverOrGuest = tier === 'observer' || !tier;
+  const allQueries = result.answer_presence?.evidence ?? [];
+  const displayedQueries = isObserverOrGuest ? allQueries.slice(0, 5) : allQueries;
+  const queriesAreCapped = isObserverOrGuest && allQueries.length > 5;
+  const verdictIsCiteBacked = !!evidenceVerdict?.text && evidenceVerdict.citeRefs.length > 0;
+  const computedVerdict = computedVerdictForScore(score);
   const ahaTriggers = useMemo(() => buildAhaTriggerCards(result, domain), [domain, result]);
   const showPostOnboardingHook = useMemo(
     () => ahaTriggers.slice(0, ahaVisibleCount).some((card) => card.key === 'fix'),
@@ -3375,6 +3391,7 @@ export default function ScanResultScreen({
             scoringContext={divergence?.scoring_context}
             tier={tier}
             queries={result.answer_presence?.evidence || []}
+            result={result}
           />
           {divergence && divergence.direction !== 'aligned' && (
             <CitationDivergenceCard divergence={divergence} />

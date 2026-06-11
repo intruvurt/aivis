@@ -3838,6 +3838,10 @@ export interface AuditEvidenceEntry {
   related_findings?: string[];
   /** Classification tags (e.g. 'trust_signal', 'citable_section') */
   tags: string[];
+  /** Alias for confidence_score used by legacy consumers */
+  confidence?: number;
+  /** Alias for source_type used by legacy consumers */
+  type?: string;
 }
 
 // ── Evidence ledger projection (claim -> evidence -> computation -> result) ──

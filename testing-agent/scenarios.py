@@ -117,24 +117,36 @@ def scenario_no_failed_requests(session, test_url: str) -> dict:
 
 
 def scenario_share_button(session, test_url: str) -> dict:
-    """EXPECTED GAP: Share button is a placeholder comment in
-    ScanResultScreen.tsx (~line 290). shareCopied state exists but no button
-    renders. Promote this scenario once the button is wired."""
-    hit = session.wait_for(text="Share", timeout_ms=3_000)
-    if hit["status"] == "visible":
-        return {"ok": True, "detail": "Share button now wired — promote this scenario"}
-    return {"gap": True, "detail": "Share button still a stub (known gap)"}
+    """Share button (wired 2026-06-11): bottom action bar renders a Share
+    button that copies the audit URL and flips to 'Copied' for 2 seconds."""
+    hit = session.wait_for(text="Share", timeout_ms=6_000)
+    if hit["status"] != "visible":
+        return {"detail": "Share button not found in bottom action bar"}
+    click = session.interact_click(text="Share")
+    if click["status"] != "clicked":
+        return {"detail": "Share button not clickable"}
+    copied = session.wait_for(text="Copied", timeout_ms=3_000)
+    session.capture_evidence("share_copied_feedback")
+    if copied["status"] != "visible":
+        return {"detail": "Share clicked but 'Copied' feedback never appeared"}
+    return {"ok": True, "detail": "share copies URL with Copied feedback"}
 
 
 def scenario_proof_query_copy(session, test_url: str) -> dict:
-    """EXPECTED GAP: proof-query copy blocks are placeholder comments in
-    ScanResultScreen.tsx (~line 278). proofCopiedKey state exists but no copy
-    UI renders inside aha-trigger cards."""
+    """Proof-query verify blocks (wired 2026-06-11): aha-trigger cards render
+    a copy button (data-testid=proof-query-copy) when the audit produced a
+    verifiable query. Data-dependent: soft-pass when no card qualifies."""
     hit = session.wait_for(selector='[data-testid="proof-query-copy"]',
-                           timeout_ms=3_000)
-    if hit["status"] == "visible":
-        return {"ok": True, "detail": "proof-query copy now wired — promote this scenario"}
-    return {"gap": True, "detail": "proof-query copy block still a stub (known gap)"}
+                           timeout_ms=4_000)
+    if hit["status"] != "visible":
+        return {"ok": True,
+                "detail": "no proof-query block for this audit's data — soft pass "
+                          "(renders only when a trigger card has a verifiable query)"}
+    click = session.interact_click(selector='[data-testid="proof-query-copy"]')
+    session.capture_evidence("proof_query_copied")
+    if click["status"] != "clicked":
+        return {"detail": "proof-query copy button visible but not clickable"}
+    return {"ok": True, "detail": "proof-query copy button works"}
 
 
 # Journey scenario must run first — everything else asserts against the

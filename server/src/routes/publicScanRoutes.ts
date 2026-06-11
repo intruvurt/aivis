@@ -89,6 +89,11 @@ router.post('/scan', async (req: Request, res: Response) => {
 });
 
 router.get('/scan/:sessionId', async (req: Request, res: Response) => {
+  // Prevent Cloudflare + browser caching of polling responses — each poll must fetch fresh data
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+
   const sessionId = String(req.params.sessionId || '');
   const token = String(req.query.t || req.query.token || '');
   if (!verifyGuestScanToken(token, sessionId)) {

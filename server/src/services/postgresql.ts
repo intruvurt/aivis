@@ -1012,6 +1012,29 @@ export async function runMigrations(): Promise<void> {
             `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_status VARCHAR(20) DEFAULT 'awaiting_fix' CHECK (remediation_status IN ('awaiting_fix','fixed','not_fixed'))`,
             `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS post_fix_check_date TIMESTAMPTZ`,
             `CREATE INDEX IF NOT EXISTS idx_audit_evidence_remediation ON audit_evidence(remediation_id, remediation_status)`,
+            // ── Phase 3: Score Decay & Persistence (longitudinal tracking moat) ──
+            `CREATE TABLE IF NOT EXISTS score_trends (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+              date DATE NOT NULL,
+              score_0_100 INT NOT NULL,
+              category_scores JSONB NOT NULL DEFAULT '{}',
+              trend_basis VARCHAR(16) NOT NULL DEFAULT 'audit' CHECK (trend_basis IN ('audit','interpolated','forecasted')),
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_score_trends_entity_date ON score_trends(entity_id, date, trend_basis)`,
+            `CREATE INDEX IF NOT EXISTS idx_score_trends_entity_created ON score_trends(entity_id, created_at DESC)`,
+            `CREATE TABLE IF NOT EXISTS decay_forecasts (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+              forecast_date DATE NOT NULL,
+              predicted_score FLOAT NOT NULL,
+              confidence FLOAT NOT NULL DEFAULT 0,
+              decay_factors JSONB NOT NULL DEFAULT '{}',
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_entity_date ON decay_forecasts(entity_id, forecast_date DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_created ON decay_forecasts(created_at DESC)`,
             // ── GSC Intelligence Console (added post-launch) ──
             `CREATE TABLE IF NOT EXISTS gsc_connections (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

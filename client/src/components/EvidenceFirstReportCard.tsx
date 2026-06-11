@@ -29,7 +29,7 @@ import {
   Zap,
   Info,
 } from 'lucide-react';
-import type { AnalysisResponse, AuditEvidenceRecord, AuditResult } from '@shared/types';
+import type { AnalysisResponse, AuditEvidenceRecord, AuditResult, AVSPillarScore } from '@shared/types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES

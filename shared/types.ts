@@ -948,6 +948,12 @@ export interface TripleCheckSummary {
   ai2_adjustment: number;
   ai3_validated: boolean;
   confidence: 'high' | 'medium' | 'low';
+  /** Peer-review critique text from AI-2 */
+  ai2_critique?: string;
+  /** Final verdict text from AI-3 validator */
+  ai3_verdict?: string;
+  /** Final blended score after peer adjustment */
+  final_score?: number;
 }
 
 export type AVSPillarKey = 'crawlability' | 'comprehension' | 'authority' | 'freshness';
@@ -2739,6 +2745,7 @@ export interface CitationDropAlert {
   drop_magnitude: number;
   alert_type: string;
   created_at: string;
+  dismissed?: boolean;
 }
 
 export interface CitationCoOccurrence {
@@ -4004,6 +4011,10 @@ export interface CiteEntry {
   confidence?: number;
   /** Origin identifier (engine name, URL fragment, or source label). */
   source?: string;
+  /** ISO timestamp when this cite was created (display only). */
+  created_at?: string;
+  /** Ledger chain hash for this cite entry. */
+  ledger_hash?: string;
 }
 
 /** Result shape returned by the citation filter for a single evidence item */
@@ -4840,6 +4851,42 @@ export interface SimulationRunResult {
   avp_delta: number | null;
   /** Model labels used in this simulation run */
   models_used: string[];
+}
+
+// ─── Compatibility aliases & missing types ────────────────────────────────────
+
+/** Alias for AuditEvidenceEntry (legacy import name used in some components) */
+export type AuditEvidenceRecord = AuditEvidenceEntry;
+
+/** Alias for AnalysisResponse (legacy import name used in some components) */
+export type AuditResult = AnalysisResponse;
+
+/**
+ * CitationEvidence — evidence record from the citation test result API.
+ * Returned by GET /api/citation-tests/:id/evidence.
+ */
+export interface CitationEvidence {
+  id: string;
+  test_id: string;
+  query: string;
+  engine: string;
+  cited: boolean;
+  excerpt?: string;
+  confidence?: number;
+  source_url?: string;
+  created_at: string;
+}
+
+/**
+ * QueryPack — a saved bundle of queries for recurring citation testing.
+ */
+export interface QueryPack {
+  id: string;
+  user_id?: string;
+  name: string;
+  queries: string[];
+  created_at?: string;
+  updated_at?: string;
 }
 
 // ── Cite Ledger Proof Objects ──────────────────────────────────────────────────

@@ -8,7 +8,7 @@ import {
   Loader2,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import type { CitationEvidence } from "../../../shared/types";
+import type { CitationEvidence } from "@shared/types";
 import { getCitationEvidence, curateEvidence, getRevCiteSuggestions } from "../api";
 import RevCiteModal from "./RevCiteModal";
 import Spinner from './Spinner';

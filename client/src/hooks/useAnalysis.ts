@@ -189,6 +189,7 @@ export function useAnalysis(options: UseAnalysisOptions) {
       events: state.timeline.events,
       scrubToFrame,
       isReplaying: state.timeline.isReplaying,
+      currentFrame: state.timeline.currentFrame ?? 0,
     },
 
     // Stage getters (convenience)

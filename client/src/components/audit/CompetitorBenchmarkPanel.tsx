@@ -324,7 +324,7 @@ const CompetitorBenchmarkPanel: React.FC<CompetitorBenchmarkPanelProps> = ({
                 {attributionInsights.failureModes.slice(0, 3).map((mode) => (
                   <div key={mode.mode} className="text-sm">
                     <p className="text-slate-200 font-medium">
-                      {mode.mode.replaceAll('_', ' ')}{' '}
+                      {mode.mode.split('_').join(' ')}{' '}
                       <span className="text-[10px] uppercase tracking-wide text-slate-500">{mode.severity}</span>
                     </p>
                     <p className="text-slate-400 text-xs">{mode.whyIgnored}</p>

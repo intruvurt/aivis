@@ -24,6 +24,14 @@ import type { FixIntent } from './fixIntentMapper.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+export interface EvidenceReceiptItem {
+    evidence_id: string;
+    rule: string;
+    selector: string | null;
+    confidence: number;
+    extracted_at: string;
+}
+
 export interface DeterministicPatch {
     ruleId: string;
     intentType: FixIntent['type'];
@@ -40,6 +48,12 @@ export interface DeterministicPatch {
     /** Validation result, callers should discard if !valid */
     validation: ValidationResult;
     is_deterministic: true;
+    /** Evidence IDs that drove this patch (BRAG evidence chain) */
+    evidence_ids: string[];
+    /** CSS/XPath selectors targeted by this patch */
+    selectors: string[];
+    /** Proof-of-evidence receipt for PR body and fixpack_status */
+    evidence_receipt: EvidenceReceiptItem[];
 }
 
 // ─── HTML DOM operations via cheerio ─────────────────────────────────────────
@@ -47,8 +61,9 @@ export interface DeterministicPatch {
 /**
  * Inject an HTML snippet before </head>. If the snippet is already present
  * (checked via the first 60 chars), it is not inserted twice.
+ * Optionally tags the injection with an AiVIS remediation comment for evidence traceability.
  */
-function injectBeforeHead(html: string, snippet: string): string {
+function injectBeforeHead(html: string, snippet: string, evidenceTag?: string): string {
     const $ = cheerio.load(html, { xml: { decodeEntities: false } });
     const normalised = snippet.trim();
 
@@ -58,7 +73,8 @@ function injectBeforeHead(html: string, snippet: string): string {
         return html; // already present
     }
 
-    $('head').append(`\n  ${normalised}`);
+    const tagComment = evidenceTag ? `\n  <!-- ${evidenceTag} -->` : '';
+    $('head').append(`${tagComment}\n  ${normalised}`);
     return $.html();
 }
 
@@ -191,16 +207,20 @@ function buildSitemapXml(targetUrl: string): string {
 /**
  * Build a deterministic patch for a given FixIntent.
  *
- * @param intent     The normalised fix intent from mapRuleResultsToIntents()
- * @param evidence   SSFR evidence items from the audit
- * @param targetUrl  The analysed URL (used in schema and canonical links)
- * @param existingContent  Current content of the target file from the repo (optional)
+ * @param intent          The normalised fix intent from mapRuleResultsToIntents()
+ * @param evidence        SSFR evidence items from the audit
+ * @param targetUrl       The analysed URL (used in schema and canonical links)
+ * @param existingContent Current content of the target file from the repo (optional)
+ * @param evidenceIds     Evidence IDs that drove this patch (BRAG evidence chain)
+ * @param selectors       CSS/XPath selectors targeted by this patch
  */
 export function buildDeterministicPatch(
     intent: FixIntent,
     evidence: SSFREvidenceItem[],
     targetUrl: string,
     existingContent?: string,
+    evidenceIds: string[] = [],
+    selectors: string[] = [],
 ): DeterministicPatch | null {
     if (!intent.canFixDeterministically) return null;
 
@@ -211,6 +231,12 @@ export function buildDeterministicPatch(
     let after: string;
     let operation: DeterministicPatch['operation'] = existingContent ? 'update' : 'create';
 
+    // Build evidence tag for HTML comment injection
+    const primaryEvidenceId = evidenceIds[0] ?? null;
+    const evidenceTag = primaryEvidenceId
+        ? `AiVIS remediation: evidence_id=${primaryEvidenceId}, rule=${intent.ruleId}`
+        : null;
+
     try {
         switch (intent.type) {
             case 'schema_insert': {
@@ -219,10 +245,11 @@ export function buildDeterministicPatch(
                 if (!asset) return null;
 
                 if (existingContent && existingContent.includes('</head>')) {
-                    after = injectBeforeHead(existingContent, asset.content);
+                    after = injectBeforeHead(existingContent, asset.content, evidenceTag ?? undefined);
                 } else if (existingContent) {
-                    // No </head>, append
-                    after = existingContent + '\n' + asset.content;
+                    // No </head>, append with evidence comment
+                    const commentLine = evidenceTag ? `\n<!-- ${evidenceTag} -->` : '';
+                    after = existingContent + commentLine + '\n' + asset.content;
                 } else {
                     // No existing content → return snippet only (PR creates new file)
                     after = asset.content;
@@ -249,9 +276,10 @@ export function buildDeterministicPatch(
                 }
 
                 if (existingContent && existingContent.includes('</head>')) {
-                    after = injectBeforeHead(existingContent, asset.content);
+                    after = injectBeforeHead(existingContent, asset.content, evidenceTag ?? undefined);
                 } else if (existingContent) {
-                    after = existingContent + '\n' + asset.content;
+                    const commentLine = evidenceTag ? `\n<!-- ${evidenceTag} -->` : '';
+                    after = existingContent + commentLine + '\n' + asset.content;
                 } else {
                     after = asset.content;
                     operation = 'create';
@@ -316,6 +344,15 @@ export function buildDeterministicPatch(
         validation = validatePatch({ type: 'meta_tag', content: after, path: intent.targetFile, operation: 'update' });
     }
 
+    // Build evidence receipt for BRAG chain
+    const evidenceReceipt: EvidenceReceiptItem[] = evidenceIds.map((eid, idx) => ({
+        evidence_id: eid,
+        rule: intent.ruleId,
+        selector: selectors[idx] ?? null,
+        confidence: 1.0,
+        extracted_at: new Date().toISOString(),
+    }));
+
     return {
         ruleId: intent.ruleId,
         intentType: intent.type,
@@ -327,6 +364,9 @@ export function buildDeterministicPatch(
         justification: `Automated fix for rule "${intent.ruleId}": ${intent.description}`,
         validation,
         is_deterministic: true,
+        evidence_ids: evidenceIds,
+        selectors,
+        evidence_receipt: evidenceReceipt,
     };
 }
 
@@ -339,13 +379,17 @@ export function buildDeterministicPatches(
     evidence: SSFREvidenceItem[],
     targetUrl: string,
     existingContentMap: Record<string, string> = {},
+    evidenceIdsMap: Record<string, string[]> = {},
+    selectorsMap: Record<string, string[]> = {},
 ): DeterministicPatch[] {
     const patches: DeterministicPatch[] = [];
 
     for (const intent of intents) {
         if (!intent.canFixDeterministically) continue;
         const existing = existingContentMap[intent.targetFile];
-        const patch = buildDeterministicPatch(intent, evidence, targetUrl, existing);
+        const evidenceIds = evidenceIdsMap[intent.ruleId] ?? [];
+        const selectors = selectorsMap[intent.ruleId] ?? [];
+        const patch = buildDeterministicPatch(intent, evidence, targetUrl, existing, evidenceIds, selectors);
         if (patch && patch.validation.valid) {
             patches.push(patch);
         }

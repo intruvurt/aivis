@@ -379,6 +379,40 @@ function buildReasoning(
   return `Weak ${displayName} - only ${present}/${total} items present. Critical gaps: ${missing.join(', ')}.`;
 }
 
+// ─── Factor Freshness (Phase 3: Longitudinal Decay) ──────────────────────────
+//
+// Computes a [0, 1] freshness decay factor for a given evidence item based on
+// how old the measurement is. Fresher evidence contributes more to the score.
+// Used by computeCategoryScore() when measured_at timestamps are available.
+
+const FRESHNESS_HALF_LIFE_DAYS = 30; // Evidence loses half its freshness weight every 30 days
+const FRESHNESS_FLOOR = 0.5;         // Minimum freshness factor (never fully discounts old evidence)
+
+/**
+ * Compute a [0, 1] freshness decay factor for an evidence item.
+ * Uses exponential decay: freshness = max(FLOOR, exp(-λ * age_days))
+ * where λ = ln(2) / HALF_LIFE_DAYS.
+ *
+ * @param factor       The evidence key (for logging)
+ * @param measured_at  ISO timestamp when the evidence was measured
+ * @returns Freshness factor in [FRESHNESS_FLOOR, 1.0]
+ */
+export function computeFactorFreshness(factor: string, measured_at: string | null | undefined): number {
+  if (!measured_at) return 1.0; // No timestamp → assume fresh
+
+  const measuredMs = new Date(measured_at).getTime();
+  if (!Number.isFinite(measuredMs)) return 1.0;
+
+  const ageMs = Date.now() - measuredMs;
+  if (ageMs <= 0) return 1.0; // Future timestamp → fully fresh
+
+  const ageDays = ageMs / (1000 * 60 * 60 * 24);
+  const lambda = Math.LN2 / FRESHNESS_HALF_LIFE_DAYS;
+  const freshness = Math.exp(-lambda * ageDays);
+
+  return Math.max(FRESHNESS_FLOOR, Math.min(1.0, freshness));
+}
+
 // ─── Citation Divergence ───────────────────────────────────────────────────
 //
 // Measures the gap between on-page technical extractability (schema, structure,

@@ -626,6 +626,82 @@ export async function searchPotentialEntityConflicts(args: {
     return filterPlatformEntities(rows);
 }
 
+// ─── Author/Publisher validation and collision detection ──────────────────────
+
+/**
+ * Validate that a citation_ledger entry has at least one of author_id or publisher_id set.
+ * Returns true if the constraint is satisfied, false otherwise.
+ * Used to enforce non-NULL author/publisher linkage on citations.
+ */
+export async function validateAuthorPublisherLink(
+    citeLedgerId: string,
+): Promise<{ valid: boolean; author_id: string | null; publisher_id: string | null }> {
+    const pool = getPool();
+    try {
+        const { rows } = await pool.query<{ author_id: string | null; publisher_id: string | null }>(
+            `SELECT author_id, publisher_id FROM citation_ledger WHERE id = $1 LIMIT 1`,
+            [citeLedgerId],
+        );
+        if (!rows[0]) return { valid: false, author_id: null, publisher_id: null };
+        const { author_id, publisher_id } = rows[0];
+        return {
+            valid: !!(author_id || publisher_id),
+            author_id: author_id || null,
+            publisher_id: publisher_id || null,
+        };
+    } catch {
+        return { valid: false, author_id: null, publisher_id: null };
+    }
+}
+
+/**
+ * Detect canonical ID collisions for authors and publishers.
+ * Extends searchPotentialEntityConflicts() to also check the authors and publishers
+ * tables for duplicate canonical_author_id / canonical_publisher_id values.
+ */
+export async function searchAuthorPublisherCollisions(args: {
+    name: string;
+    domain?: string | null;
+    excludeEntityId?: string | null;
+    limit?: number;
+}): Promise<Array<{ id: string; name: string; domain: string | null; collision_type: CollisionType; severity: number; entity_kind: 'author' | 'publisher' | 'entity' }>> {
+    const pool = getPool();
+    const normalizedName = normalizeLooseEntityName(args.name);
+    const normalizedDomain = String(args.domain || '').toLowerCase().replace(/^www\\./, '');
+    const limit = Math.min(Math.max(Number(args.limit || 5), 1), 20);
+
+    // Check authors table for canonical_author_id collisions
+    const authorCanonicalId = `author-${normalizedName}`;
+    const { rows: authorRows } = await pool.query(
+        `SELECT a.id, e.name, e.domain, 'semantic' AS collision_type, 0.9 AS severity
+         FROM authors a
+         JOIN entities e ON e.id = a.id
+         WHERE a.canonical_author_id = $1
+           AND ($2::text IS NULL OR a.id <> $2)
+         LIMIT $3`,
+        [authorCanonicalId, args.excludeEntityId ?? null, limit],
+    );
+
+    // Check publishers table for canonical_publisher_id collisions
+    const publisherCanonicalId = `publisher-${normalizedDomain}`;
+    const { rows: publisherRows } = await pool.query(
+        `SELECT p.id, e.name, e.domain, 'name' AS collision_type, 0.95 AS severity
+         FROM publishers p
+         JOIN entities e ON e.id = p.id
+         WHERE p.canonical_publisher_id = $1
+           AND ($2::text IS NULL OR p.id <> $2)
+         LIMIT $3`,
+        [publisherCanonicalId, args.excludeEntityId ?? null, limit],
+    );
+
+    const results: Array<{ id: string; name: string; domain: string | null; collision_type: CollisionType; severity: number; entity_kind: 'author' | 'publisher' | 'entity' }> = [
+        ...authorRows.map((r: any) => ({ ...r, entity_kind: 'author' as const })),
+        ...publisherRows.map((r: any) => ({ ...r, entity_kind: 'publisher' as const })),
+    ];
+
+    return filterPlatformEntities(results) as typeof results;
+}
+
 /**
  * Get the latest audit linked to an entity.
  */

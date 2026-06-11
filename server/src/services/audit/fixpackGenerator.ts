@@ -25,6 +25,14 @@ export type FixpackType =
   | 'public_proof'
   | 'content_depth';
 
+export interface EvidenceReceiptEntry {
+  evidence_id: string;
+  rule: string;
+  selector: string | null;
+  confidence: number;
+  extracted_at: string;
+}
+
 export interface Fixpack {
   title: string;
   summary: string;
@@ -37,6 +45,8 @@ export interface Fixpack {
   evidenceIds: string[];
   ruleIds: string[];
   assets: FixpackAsset[];
+  /** BRAG evidence receipt: array of evidence items that drove this fixpack */
+  evidence_receipt: EvidenceReceiptEntry[];
 }
 
 export interface FixpackAsset {
@@ -88,6 +98,25 @@ export function generateFixpacks(
   for (const item of evidence) evidenceMap.set(item.key, item);
 
   const fixpacks: Fixpack[] = [];
+  const now = new Date().toISOString();
+
+  /** Build an evidence receipt from a set of rule results */
+  function buildEvidenceReceipt(rules: RuleResult[]): EvidenceReceiptEntry[] {
+    const entries: EvidenceReceiptEntry[] = [];
+    for (const rule of rules) {
+      for (const eid of rule.evidenceIds) {
+        const evItem = evidenceMap.get(rule.ruleId);
+        entries.push({
+          evidence_id: eid,
+          rule: rule.ruleId,
+          selector: evItem ? String((evItem as any).selector || '') || null : null,
+          confidence: rule.hardBlocker ? 1.0 : 0.9,
+          extracted_at: now,
+        });
+      }
+    }
+    return entries;
+  }
 
   // 1. Foundation fixpack
   const foundationRules = failedRules.filter(
@@ -106,6 +135,7 @@ export function generateFixpacks(
       evidenceIds: [...new Set(foundationRules.flatMap((r) => r.evidenceIds))],
       ruleIds: foundationRules.map((r) => r.ruleId),
       assets: foundationRules.flatMap((r) => generateFoundationAssets(r, evidenceMap, framework)),
+      evidence_receipt: buildEvidenceReceipt(foundationRules),
     });
   }
 
@@ -124,6 +154,7 @@ export function generateFixpacks(
       evidenceIds: [...new Set(schemaRules.flatMap((r) => r.evidenceIds))],
       ruleIds: schemaRules.map((r) => r.ruleId),
       assets: schemaRules.flatMap((r) => generateSchemaAssets(r, evidenceMap, framework)),
+      evidence_receipt: buildEvidenceReceipt(schemaRules),
     });
   }
 
@@ -144,6 +175,7 @@ export function generateFixpacks(
       evidenceIds: [...new Set(readabilityRules.flatMap((r) => r.evidenceIds))],
       ruleIds: readabilityRules.map((r) => r.ruleId),
       assets: readabilityRules.flatMap((r) => generateReadabilityAssets(r, evidenceMap, framework)),
+      evidence_receipt: buildEvidenceReceipt(readabilityRules),
     });
   }
 
@@ -164,6 +196,7 @@ export function generateFixpacks(
       evidenceIds: [...new Set(proofRules.flatMap((r) => r.evidenceIds))],
       ruleIds: proofRules.map((r) => r.ruleId),
       assets: proofRules.flatMap((r) => generateProofAssets(r, evidenceMap)),
+      evidence_receipt: buildEvidenceReceipt(proofRules),
     });
   }
 
@@ -182,6 +215,7 @@ export function generateFixpacks(
       evidenceIds: [...new Set(contentRules.flatMap((r) => r.evidenceIds))],
       ruleIds: contentRules.map((r) => r.ruleId),
       assets: contentRules.flatMap((r) => generateContentAssets(r, evidenceMap)),
+      evidence_receipt: buildEvidenceReceipt(contentRules),
     });
   }
 

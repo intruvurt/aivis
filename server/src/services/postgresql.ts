@@ -4614,6 +4614,69 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 054 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 055: Phase 3 longitudinal decay + score trending ──
+        // score_trends: per-entity daily score snapshots for trend graphing.
+        // decay_forecasts: exponential-decay predictions per entity.
+        // audit_score_snapshots extensions: freshness_scores, decay_vector, prior_decay_rate.
+        // These tables are referenced by scoreTrendingService, decayForecaster, and
+        // scoreDecayService. All statements are idempotent (IF NOT EXISTS / ADD COLUMN IF NOT EXISTS).
+        try {
+          const inc055: string[] = [
+            // score_trends: longitudinal score snapshots for trend analysis
+            `CREATE TABLE IF NOT EXISTS score_trends (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              date DATE NOT NULL,
+              score_0_100 INT NOT NULL DEFAULT 0,
+              category_scores JSONB NOT NULL DEFAULT '{}'::jsonb,
+              trend_basis TEXT NOT NULL DEFAULT 'audit' CHECK (trend_basis IN ('audit','interpolated','forecasted')),
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE (entity_id, date, trend_basis)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_score_trends_entity_date ON score_trends(entity_id, date DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_score_trends_date ON score_trends(date DESC)`,
+            // decay_forecasts: exponential-decay predictions per entity
+            `CREATE TABLE IF NOT EXISTS decay_forecasts (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              forecast_date DATE NOT NULL,
+              predicted_score FLOAT NOT NULL,
+              confidence FLOAT NOT NULL DEFAULT 0,
+              decay_factors JSONB NOT NULL DEFAULT '{}'::jsonb,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE (entity_id, forecast_date)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_entity_date ON decay_forecasts(entity_id, forecast_date DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_date ON decay_forecasts(forecast_date DESC)`,
+            // Extend audit_score_snapshots with freshness and decay tracking
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS freshness_scores JSONB`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS decay_vector TEXT`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS prior_decay_rate FLOAT`,
+          ];
+          await ensurePatchVersionTable(client);
+          const inc055Hash = computePatchHash(inc055);
+          const inc055Applied = await isPatchVersionApplied(client, inc055Hash);
+          if (inc055Applied) {
+            console.log(`[DB] Incremental patch 055 skipped, already applied`);
+          } else {
+            let ok055 = 0;
+            let fail055 = 0;
+            for (const stmt of inc055) {
+              try {
+                await client.query(stmt);
+                ok055++;
+              } catch (stmtErr: any) {
+                fail055++;
+                console.warn(`[DB] Inc055 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              }
+            }
+            await recordPatchVersion(client, inc055Hash);
+            console.log(`[DB] Incremental patch 055 complete: ${ok055} applied, ${fail055} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 055 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

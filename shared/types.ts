@@ -4982,6 +4982,105 @@ export interface CiteLedgerProofEntry {
   };
 }
 
+// ─── Phase 1: Author / Publisher entity types (CITE LEDGER moat) ─────────────
+
+/** Author entity — extends the generic entity with author-specific tracking */
+export interface AuthorEntity {
+  id: string;
+  canonical_author_id: string;
+  name_variants: string[];
+  verification_status: 'unverified' | 'verified' | 'disputed';
+  authority_score: number;
+  name: string;
+  domain: string | null;
+  created_at: string;
+  updated_at: string | null;
+}
+
+/** Publisher entity — extends the generic entity with publisher-specific tracking */
+export interface PublisherEntity {
+  id: string;
+  canonical_publisher_id: string;
+  domain: string;
+  verification_status: 'unverified' | 'verified' | 'disputed';
+  authority_score: number;
+  name: string;
+  created_at: string;
+  updated_at: string | null;
+}
+
+// ─── Phase 2: Evidence receipt types (BRAG Evidence Chain) ───────────────────
+
+/** Single item in an evidence receipt — proof that a DOM fix was evidence-driven */
+export interface EvidenceReceiptItem {
+  evidence_id: string;
+  rule: string;
+  selector: string | null;
+  confidence: number;
+  extracted_at: string;
+}
+
+/** Full evidence receipt attached to a fixpack or PR */
+export interface EvidenceReceipt {
+  fixpack_id: string;
+  evidence_ids: string[];
+  items: EvidenceReceiptItem[];
+  generated_at: string;
+}
+
+// ─── Phase 3: Decay vector and forecast types (Longitudinal Decay) ────────────
+
+/** Dimension of score decay */
+export type DecayDimension = 'citation' | 'schema' | 'heading' | 'seo' | 'multi' | 'none';
+
+/** Severity of detected score decay */
+export type DecaySeverity = 'none' | 'low' | 'medium' | 'high' | 'critical';
+
+/** Per-dimension decay factor */
+export interface DecayFactorDetail {
+  dimension: string;
+  prior_score: number;
+  current_score: number;
+  delta: number;
+  pct_change: number;
+}
+
+/** Score decay detection result */
+export interface ScoreDecayResult {
+  entity_id: string;
+  total_decay: number;
+  decay_vector: DecayDimension;
+  factors: DecayFactorDetail[];
+  severity: DecaySeverity;
+  detected_at: string;
+}
+
+/** Exponential decay forecast for an entity */
+export interface DecayForecast {
+  entity_id: string;
+  forecast_date: string;
+  predicted_score: number;
+  confidence: number;
+  decay_factors: Record<string, unknown>;
+  base_score: number;
+  decay_rate: number;
+  lookback_days: number;
+}
+
+/** Score trend record for longitudinal graphing */
+export interface ScoreTrendRecord {
+  id: string;
+  entity_id: string;
+  date: string;
+  score_0_100: number;
+  category_scores: Record<string, number>;
+  trend_basis: 'audit' | 'interpolated' | 'forecasted';
+  created_at: string;
+}
+
+/** Freshness scores per evidence dimension (stored in audit_score_snapshots) */
+export type FreshnessScores = Record<string, number>;
+
 /** Aggregated citation probability derived from a set of proof entries */
 export interface CiteLedgerAggregate {
   domainId: string;

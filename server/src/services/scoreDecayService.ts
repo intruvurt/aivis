@@ -153,6 +153,29 @@ export async function detectScoreDecay(
 }
 
 /**
+ * Detect decay for an entity by comparing its two most recent audit snapshots.
+ * Convenience wrapper that resolves audit IDs from entity_id automatically.
+ *
+ * @param entityId - The entity TEXT id (e.g. 'ent-example.com')
+ * @returns Decay result or null if fewer than 2 audits exist
+ */
+export async function detectLatestScoreDecay(
+  entityId: string,
+): Promise<ScoreDecayResult | null> {
+  const pool = getPool();
+
+  const { rows } = await pool.query<{ id: string }>(
+    `SELECT id FROM audits WHERE entity_id = $1 ORDER BY created_at DESC LIMIT 2`,
+    [entityId],
+  );
+
+  if (rows.length < 2) return null;
+
+  const [currentAuditId, priorAuditId] = rows.map((r) => r.id);
+  return detectScoreDecay(currentAuditId, priorAuditId);
+}
+
+/**
  * Get the decay history for an entity (last N audits with decay analysis).
  *
  * @param entityId - The entity UUID

@@ -1025,11 +1025,13 @@ function buildOAuthProtectedResourceMetadata() {
   const issuer = getOAuthIssuer();
   const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
   return {
-    // RFC 9728 protected resource identifier
-    resource: `${issuer}/api`,
-    // RFC 9728: list OAuth/OIDC authorization server issuers trusted for this resource
-    authorization_servers: [issuer],
+    // RFC 9728: resource identifier must match the origin serving this document
+    resource: issuer,
+    // RFC 9728: authorization server issuers trusted for this resource
+    authorization_servers: [frontend],
     scopes_supported: ["read:audits", "read:analytics", "write:audits"],
+    bearer_methods_supported: ["header"],
+    resource_documentation: `${frontend}/api-docs`,
     // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
     dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
   };

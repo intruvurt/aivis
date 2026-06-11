@@ -28,6 +28,8 @@
     "test:e2e:schema": "cypress run --spec cypress/e2e/schema-smoke.cy.ts",
     "test:e2e:scan-resilience": "cypress run --spec cypress/e2e/scan-resilience.cy.ts --config baseUrl=https://aivis.biz",
     "test:e2e:programmatic": "cypress run --spec cypress/e2e/programmatic-pages-granular.cy.ts",
+    "test:e2e:smoke": "cypress run --spec cypress/e2e/production-smoke.cy.ts",
+    "test:e2e:smoke:prod": "cypress run --spec cypress/e2e/production-smoke.cy.ts --config baseUrl=https://aivis.biz",
     "test:ui": "vitest --ui",
     "lint": "eslint . --config eslint.config.cjs --ext .ts,.tsx",
     "lint:errors": "eslint . --config eslint.config.cjs --ext .ts,.tsx --quiet",

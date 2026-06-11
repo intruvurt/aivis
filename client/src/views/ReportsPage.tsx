@@ -776,7 +776,7 @@ export default function ReportsPage() {
     'all'
   );
   const [reportPage, setReportPage] = useState(1);
-  const [consolidateByUrl, setConsolidateByUrl] = useState(false);
+  const [consolidateByUrl, setConsolidateByUrl] = useState(true);
   const [share, setShare] = useState<ShareState>({ open: false });
   const [shareExpiryDays] = useState<number>(30);
   const [apiAudits, setApiAudits] = useState<ApiAudit[]>([]);
@@ -1621,8 +1621,16 @@ export default function ReportsPage() {
     const metadata: Record<string, { scanCount: number }> = {};
 
     if (!consolidateByUrl) {
+      // Exact duplicates (same URL + score + status) are collapsed in the list;
+      // the badge reflects how many identical scans the row represents.
+      const exactCounts = new Map<string, number>();
       filteredReports.forEach((report) => {
-        metadata[report.id] = { scanCount: 1 };
+        const key = `${buildReportTargetKey(report.url)}|${report.score}|${report.status}`;
+        exactCounts.set(key, (exactCounts.get(key) || 0) + 1);
+      });
+      filteredReports.forEach((report) => {
+        const key = `${buildReportTargetKey(report.url)}|${report.score}|${report.status}`;
+        metadata[report.id] = { scanCount: exactCounts.get(key) || 1 };
       });
       return metadata;
     }
@@ -1642,12 +1650,28 @@ export default function ReportsPage() {
   }, [filteredReports, consolidateByUrl]);
 
   const displayedReports = useMemo(() => {
-    if (!consolidateByUrl) return filteredReports;
+    if (!consolidateByUrl) {
+      // Even unconsolidated, collapse exact duplicates: same target URL with the
+      // same score and status is the same deterministic result — repeat rows add
+      // noise without information. Latest timestamp wins.
+      const exact = new Map<string, Report>();
+      filteredReports.forEach((report) => {
+        const key = `${buildReportTargetKey(report.url)}|${report.score}|${report.status}`;
+        const existing = exact.get(key);
+        if (!existing || report.timestamp > existing.timestamp) {
+          exact.set(key, report);
+        }
+      });
+      return Array.from(exact.values());
+    }
 
+    // Consolidated: one row per target URL, latest scan wins regardless of
+    // input ordering (history shows in the timeline view).
     const grouped = new Map<string, Report>();
     filteredReports.forEach((report) => {
       const key = buildReportTargetKey(report.url);
-      if (!grouped.has(key)) {
+      const existing = grouped.get(key);
+      if (!existing || report.timestamp > existing.timestamp) {
         grouped.set(key, report);
       }
     });

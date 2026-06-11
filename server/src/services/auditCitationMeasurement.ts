@@ -292,7 +292,7 @@ async function _triggerMultiModelMeasurement(args: {
     observations: measurement.queries.flatMap((qr) =>
       qr.modelResults
         .filter((mr) => mr.status === 'cited' || mr.status === 'not_cited')
-        .map((mr) => ({ query: qr.query, model: mr.model, cited: mr.mentioned, excerpt: mr.excerpt })),
+        .map((mr) => ({ query: qr.query, model: mr.model, cited: mr.mentioned, excerpt: mr.excerpt ?? undefined })),
     ),
   }).catch(() => undefined);
 

@@ -183,6 +183,123 @@ export async function getLatestDriftScore(entityId: string) {
     return rows[0] || null;
 }
 
+// ─── Author/Publisher Entity Specialization (CITE LEDGER moat) ─────────────────
+
+/**
+ * Resolve or create an author entity.
+ * Authors extend the generic entity with author-specific tracking (canonical_author_id, verification_status).
+ * Returns the author_id (which is also the entity_id).
+ */
+export async function resolveAuthor(
+    userId: string | null,
+    authorName: string,
+    domain?: string,
+): Promise<string> {
+    const pool = getPool();
+
+    // Create or fetch the base entity
+    const authorDomain = domain || 'author-unknown';
+    const entityId = await resolveEntity(userId, authorDomain, authorName);
+
+    // Upsert into authors table with canonical_author_id
+    // Canonical author ID is deterministic from normalized name
+    const normalizedName = normalizeLooseEntityName(authorName);
+    const canonicalAuthorId = `author-${normalizedName}`;
+
+    await pool.query(
+        `INSERT INTO authors (id, canonical_author_id, name_variants, verification_status, authority_score)
+         VALUES ($1, $2, $3, 'unverified', 0)
+         ON CONFLICT (id) DO UPDATE SET
+           name_variants = array_append(
+             CASE WHEN $3::text[] <@ authors.name_variants THEN authors.name_variants ELSE array_append(authors.name_variants, $3[1]) END,
+             $3[1]
+           ),
+           updated_at = NOW()`,
+        [entityId, canonicalAuthorId, [authorName]],
+    );
+
+    return entityId;
+}
+
+/**
+ * Resolve or create a publisher entity.
+ * Publishers extend the generic entity with publisher-specific tracking (canonical_publisher_id, domain, verification_status).
+ * Returns the publisher_id (which is also the entity_id).
+ */
+export async function resolvePublisher(
+    userId: string | null,
+    publisherDomain: string,
+    publisherName?: string,
+): Promise<string> {
+    const pool = getPool();
+
+    // Create or fetch the base entity
+    const displayName = publisherName || publisherDomain;
+    const entityId = await resolveEntity(userId, publisherDomain, displayName);
+
+    // Upsert into publishers table with canonical_publisher_id
+    // Canonical publisher ID is deterministic from normalized domain
+    const normalizedDomain = publisherDomain.toLowerCase().replace(/^www\./, '');
+    const canonicalPublisherId = `publisher-${normalizedDomain}`;
+
+    await pool.query(
+        `INSERT INTO publishers (id, canonical_publisher_id, domain, verification_status, authority_score)
+         VALUES ($1, $2, $3, 'unverified', 0)
+         ON CONFLICT (id) DO UPDATE SET
+           updated_at = NOW()`,
+        [entityId, canonicalPublisherId, normalizedDomain],
+    );
+
+    return entityId;
+}
+
+/**
+ * Get author details (extends entity info with author-specific fields).
+ */
+export async function getAuthor(authorId: string): Promise<(EntityOsRecord & { canonical_author_id: string | null; verification_status: string; authority_score: number }) | null> {
+    const pool = getPool();
+    const { rows } = await pool.query(
+        `SELECT e.id, e.name, e.canonical_name, e.normalized_name, e.domain, e.description,
+                e.entity_type, e.collision_score, e.clarity_score, e.authority_score,
+                e.status, e.created_at, e.updated_at,
+                a.canonical_author_id, a.verification_status, a.authority_score AS author_authority_score
+         FROM entities e
+         LEFT JOIN authors a ON e.id = a.id
+         WHERE e.id = $1`,
+        [authorId],
+    );
+    if (!rows[0]) return null;
+    const row = rows[0];
+    return {
+        ...row,
+        authority_score: row.author_authority_score || row.authority_score,
+    };
+}
+
+/**
+ * Get publisher details (extends entity info with publisher-specific fields).
+ */
+export async function getPublisher(publisherId: string): Promise<(EntityOsRecord & { canonical_publisher_id: string | null; domain: string | null; verification_status: string; authority_score: number }) | null> {
+    const pool = getPool();
+    const { rows } = await pool.query(
+        `SELECT e.id, e.name, e.canonical_name, e.normalized_name, e.domain, e.description,
+                e.entity_type, e.collision_score, e.clarity_score, e.authority_score,
+                e.status, e.created_at, e.updated_at,
+                p.canonical_publisher_id, p.domain AS publisher_domain, p.verification_status, p.authority_score AS publisher_authority_score
+         FROM entities e
+         LEFT JOIN publishers p ON e.id = p.id
+         WHERE e.id = $1`,
+        [publisherId],
+    );
+    if (!rows[0]) return null;
+    const row = rows[0];
+    return {
+        ...row,
+        domain: row.publisher_domain || row.domain,
+        authority_score: row.publisher_authority_score || row.authority_score,
+    };
+}
+
 // ─── Entity OS Core: audit linkage ───────────────────────────────────────────
 
 /**

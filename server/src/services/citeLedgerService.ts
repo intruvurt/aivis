@@ -366,6 +366,87 @@ export async function anchorEvidenceToEntity(
   );
 }
 
+/**
+ * Link authors and publishers to citation_ledger entries for a given audit run.
+ * Parses entity_refs from extracted_signal JSONB, resolves author/publisher entities,
+ * and updates citation_ledger.author_id / .publisher_id.
+ * Also creates cite_ledger_entity_links with role='author' or 'publisher'.
+ */
+export async function linkAuthorsAndPublishersToCiteLedger(
+  auditRunId: string,
+  userId: string | null,
+): Promise<void> {
+  const pool = getPool();
+
+  // Get all citation ledger entries for this audit run with extracted_signal
+  const { rows: citeLedgerRows } = await pool.query(
+    `SELECT id, extracted_signal, source_id FROM citation_ledger
+     WHERE audit_run_id = $1 AND extracted_signal IS NOT NULL`,
+    [auditRunId],
+  );
+
+  for (const row of citeLedgerRows) {
+    const citeLedgerId = row.id as string;
+    const extractedSignal = row.extracted_signal as Record<string, unknown> || {};
+    const entityRefs = (extractedSignal.entity_refs || []) as Array<{ name: string; type: string; role?: string }>;
+
+    // Track author and publisher IDs resolved during this iteration
+    let authorId: string | null = null;
+    let publisherId: string | null = null;
+
+    for (const ref of entityRefs) {
+      const refType = String(ref.type || '').toLowerCase();
+      const refRole = String(ref.role || 'subject').toLowerCase();
+      const refName = String(ref.name || '').trim();
+
+      if (!refName) continue;
+
+      // Resolve author or publisher based on role or type
+      try {
+        if (refRole === 'author' || refType === 'person') {
+          const { resolveAuthor } = await import('./entityService.js');
+          authorId = await resolveAuthor(userId, refName);
+        } else if (refRole === 'publisher' || refType === 'organization') {
+          const { resolvePublisher } = await import('./entityService.js');
+          publisherId = await resolvePublisher(userId, refName);
+        }
+      } catch (err) {
+        console.warn(
+          `[cite-ledger] Failed to link author/publisher: cite_ledger_id=${citeLedgerId} ` +
+          `ref_name=${refName} ref_type=${refType} error=${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
+
+    // Update citation_ledger with resolved author/publisher IDs
+    if (authorId || publisherId) {
+      await pool.query(
+        `UPDATE citation_ledger SET author_id = $1, publisher_id = $2 WHERE id = $3`,
+        [authorId, publisherId, citeLedgerId],
+      );
+
+      // Also create cite_ledger_entity_links for author and publisher with role
+      if (authorId) {
+        await pool.query(
+          `INSERT INTO cite_ledger_entity_links (cite_ledger_id, audit_run_id, entity_id, role)
+           VALUES ($1, $2, $3, 'author')
+           ON CONFLICT (cite_ledger_id, entity_id) DO NOTHING`,
+          [citeLedgerId, auditRunId, authorId],
+        );
+      }
+
+      if (publisherId) {
+        await pool.query(
+          `INSERT INTO cite_ledger_entity_links (cite_ledger_id, audit_run_id, entity_id, role)
+           VALUES ($1, $2, $3, 'publisher')
+           ON CONFLICT (cite_ledger_id, entity_id) DO NOTHING`,
+          [citeLedgerId, auditRunId, publisherId],
+        );
+      }
+    }
+  }
+}
+
 // ─── Full pipeline orchestration ──────────────────────────────────────────────
 
 /**
@@ -512,6 +593,10 @@ async function processCiteLedgerPipelineInner(
     // 2. Anchor existing cite_ledger + evidence rows to this entity
     await anchorCiteLedgerToEntity(opts.auditRunId, entityId);
     await anchorEvidenceToEntity(opts.auditRunId, entityId);
+
+    // 2a. CITE LEDGER moat — link authors and publishers to citation ledger entries
+    // Parses entity_refs from extracted_signal and resolves author/publisher entities.
+    await linkAuthorsAndPublishersToCiteLedger(opts.auditRunId, opts.userId);
 
     // 2b. Law 7 — alias capture. Record the surface names this audit observed
     // (brand name + URL host) as entity_variants so the canonical entity

@@ -1001,6 +1001,17 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_fixpack_status_lifecycle_state ON fixpack_status(lifecycle_state)`,
             `CREATE INDEX IF NOT EXISTS idx_fixpack_status_status ON fixpack_status(status)`,
             `CREATE INDEX IF NOT EXISTS idx_fixpack_status_verification_status ON fixpack_status(verification_status)`,
+            // Extend fixpack_status with evidence-remediation tracking (BRAG evidence chain)
+            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS evidence_ids UUID[] DEFAULT '{}'::uuid[]`,
+            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS evidence_selectors JSONB DEFAULT '{}'::jsonb`,
+            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS remediation_outcome VARCHAR(20) DEFAULT 'pending' CHECK (remediation_outcome IN ('pending','applied','verified','failed'))`,
+            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS remediation_verified_at TIMESTAMPTZ`,
+            `CREATE INDEX IF NOT EXISTS idx_fixpack_status_remediation_outcome ON fixpack_status(remediation_outcome)`,
+            // Extend audit_evidence with remediation tracking
+            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_id UUID REFERENCES fixpack_status(id) ON DELETE SET NULL`,
+            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_status VARCHAR(20) DEFAULT 'awaiting_fix' CHECK (remediation_status IN ('awaiting_fix','fixed','not_fixed'))`,
+            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS post_fix_check_date TIMESTAMPTZ`,
+            `CREATE INDEX IF NOT EXISTS idx_audit_evidence_remediation ON audit_evidence(remediation_id, remediation_status)`,
             // ── GSC Intelligence Console (added post-launch) ──
             `CREATE TABLE IF NOT EXISTS gsc_connections (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1761,6 +1772,32 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_entity_collisions_type ON entity_collisions(collision_type)`,
             // Composite unique: prevent duplicate collision pairs regardless of direction
             `CREATE UNIQUE INDEX IF NOT EXISTS idx_entity_collisions_pair ON entity_collisions(LEAST(entity_a, entity_b), GREATEST(entity_a, entity_b), collision_type)`,
+            // ── Author & Publisher Entity Specialization (extends entities, CITE LEDGER moat) ──
+            // Authors: person entities with author-specific tracking
+            `CREATE TABLE IF NOT EXISTS authors (
+              id TEXT PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE,
+              canonical_author_id TEXT UNIQUE,
+              name_variants TEXT[],
+              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
+              authority_score FLOAT DEFAULT 0,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_canonical ON authors(canonical_author_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_verification ON authors(verification_status)`,
+            // Publishers: organization entities with publisher-specific tracking
+            `CREATE TABLE IF NOT EXISTS publishers (
+              id TEXT PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE,
+              canonical_publisher_id TEXT UNIQUE,
+              domain TEXT,
+              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
+              authority_score FLOAT DEFAULT 0,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_canonical ON publishers(canonical_publisher_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_domain ON publishers(domain)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_verification ON publishers(verification_status)`,
             // Link audits to the Entity OS identity layer
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE SET NULL`,
             `CREATE INDEX IF NOT EXISTS idx_audits_entity_id ON audits(entity_id)`,
@@ -1902,6 +1939,11 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_query ON citation_ledger(query_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_source ON citation_ledger(source_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_cited ON citation_ledger(scan_id, cited)`,
+            // Extend citation_ledger with author and publisher references (CITE LEDGER moat)
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS author_id TEXT REFERENCES authors(id) ON DELETE SET NULL`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS publisher_id TEXT REFERENCES publishers(id) ON DELETE SET NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_author ON citation_ledger(author_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_publisher ON citation_ledger(publisher_id)`,
             // FIX ARTIFACTS (evidence-bound executable patches)
             `CREATE TABLE IF NOT EXISTS fix_jobs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -2209,11 +2251,13 @@ export async function runMigrations(): Promise<void> {
               cite_ledger_id UUID NOT NULL REFERENCES cite_ledger(id) ON DELETE CASCADE,
               audit_run_id UUID NOT NULL,
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              role TEXT DEFAULT 'subject' CHECK (role IN ('author','publisher','subject')),
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(cite_ledger_id, entity_id)
             )`,
             `CREATE INDEX IF NOT EXISTS idx_clel_entity ON cite_ledger_entity_links(entity_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_clel_audit_run ON cite_ledger_entity_links(audit_run_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_clel_role ON cite_ledger_entity_links(role)`,
             `CREATE OR REPLACE FUNCTION block_citation_ledger_mutation()
              RETURNS trigger AS $$
              BEGIN

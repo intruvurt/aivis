@@ -23,6 +23,7 @@ import * as cheerio from 'cheerio';
 import type { AnswerPresenceResult, QueryEvidence, GapItem } from '../../../shared/types.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
+import { synthesizeQueriesFromCorpus } from './queryIntelligenceSynthesis.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -897,8 +898,37 @@ export async function runAnswerPresenceAnalysis(
     ? sanitizeName(brandName)
     : identity.primaryEntity;
 
-  // STEP 2: Query generation (deterministic, no randomness)
-  const queries = generateQueries({ ...identity, primaryEntity: resolvedBrand });
+  // STEP 2: Query generation. Preferred path: corpus-driven synthesis (one
+  // LLM proposal pass + deterministic validation) so probes test queries real
+  // users actually ask. Falls back to the deterministic template generator
+  // when the model is unavailable/under-delivers — outcome is ALWAYS labeled
+  // via query_generation so the UI can disclose which path produced the rows.
+  const synthIdentity = { ...identity, primaryEntity: resolvedBrand };
+  const $corpus = cheerio.load(html);
+  const corpus = {
+    metaDescription: $corpus('meta[name="description"]').attr('content') || undefined,
+    bodyExcerpt: $corpus('body').text().replace(/\s+/g, ' ').trim().slice(0, 1500) || undefined,
+    faqQuestions: $corpus('h2, h3, [itemprop="name"]')
+      .map((_, el) => $corpus(el).text().trim())
+      .get()
+      .filter((t) => t.length > 12 && t.length < 160 && /\?$/.test(t))
+      .slice(0, 8),
+  };
+  const synthesisOutcome = await synthesizeQueriesFromCorpus({
+    identity: synthIdentity,
+    corpus,
+    templateFallback: () => generateQueries(synthIdentity),
+  });
+  const queries = synthesisOutcome.queries;
+  if (synthesisOutcome.generation === 'template') {
+    console.info(
+      `[AnswerPresence] Query synthesis fell back to templates (${synthesisOutcome.fallback_reason})`,
+    );
+  } else {
+    console.info(
+      `[AnswerPresence] Corpus query synthesis: ${queries.length} queries via ${synthesisOutcome.model} (prompt ${synthesisOutcome.prompt_hash})`,
+    );
+  }
   const valueSignals = [
     ...identity.h1Texts,
     ...identity.repeatedPhrases,
@@ -959,6 +989,8 @@ export async function runAnswerPresenceAnalysis(
     gaps,
     ...scores,
     synthesis_inclusion: synthesis,
+    query_generation: synthesisOutcome.generation,
+    query_generation_model: synthesisOutcome.model,
   };
 
   if (spaReport) {

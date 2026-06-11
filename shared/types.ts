@@ -2451,6 +2451,16 @@ export interface AnswerPresenceResult {
   answer_presence_score: number;
   /** Synthesis Inclusion metrics aligned to modern AI answer visibility measurement */
   synthesis_inclusion: SynthesisInclusionMetrics;
+  /**
+   * Which path generated the tested queries:
+   *  - 'corpus': LLM-synthesized from the page's actual content, then
+   *    deterministically validated (preferred — niche-specific, real phrasing)
+   *  - 'template': deterministic stem templates (fallback)
+   * UI must disclose this; absent on legacy payloads.
+   */
+  query_generation?: 'corpus' | 'template';
+  /** Model that performed corpus synthesis, when query_generation='corpus' */
+  query_generation_model?: string;
 }
 
 /* ── NIST AI RMF Trustworthiness Profile ────────────────────────────────── */

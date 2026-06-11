@@ -97,7 +97,18 @@ export async function loadMeasuredPlatformScores(
  */
 export function isMeasurementEligible(tier: CanonicalTier): boolean {
   if (String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() !== 'true') return false;
-  return tier === 'signal' || tier === 'agency' || tier === 'scorefix';
+  // Phase 2: MEASURED probing is standard on every PAID tier so per-model
+  // citation data stops being a top-tier exclusive. Spend stays bounded by
+  // MAX_PROBE_QUERIES, the recent-test dedupe window, and the env master
+  // switch above. Observer (free) remains excluded here — its single free
+  // probe ships with the Phase 3 lock/conversion work.
+  return (
+    tier === 'starter' ||
+    tier === 'alignment' ||
+    tier === 'signal' ||
+    tier === 'agency' ||
+    tier === 'scorefix'
+  );
 }
 
 /** True when a recent test already exists, so the live trigger can dedupe. */

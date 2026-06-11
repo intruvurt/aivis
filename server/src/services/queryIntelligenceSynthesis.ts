@@ -1,0 +1,250 @@
+/**
+ * Query Intelligence Synthesis — corpus-driven query generation.
+ *
+ * Replaces template-stem queries ("what is X", "best {h1} tools") with
+ * queries synthesized from the audited page's ACTUAL corpus: headings, meta
+ * description, body language, schema types, and locality. The goal is queries
+ * phrased the way real users ask AI assistants in 2026 — niche-specific,
+ * long-tail, intent-bearing — so citation probes test demand that exists.
+ *
+ * Truth contract:
+ *  - One LLM synthesis call per audit (cheap, ~700 output tokens), then a
+ *    DETERMINISTIC validation layer rejects malformed/generic/brand-leaking
+ *    candidates. The model proposes; the validator disposes.
+ *  - Every accepted query carries synthesis='corpus'. If the model is
+ *    unavailable or yields fewer than MIN_VALID queries, we fall back to the
+ *    deterministic template generator and label synthesis='template' — the
+ *    UI must surface which generation path produced the rows. No silent mixing.
+ *  - The exact prompt is hashed (sha256) and returned for reproducibility.
+ */
+
+import { createHash } from 'node:crypto';
+import { callAIProvider, SIGNAL_AI1 } from './aiProviders.js';
+
+// Mirrors the shapes in answerPresenceService.ts (kept structurally identical
+// so the synthesizer can drop into STEP 2 without import cycles).
+export interface SynthesisIdentity {
+  primaryEntity: string;
+  aliases: string[];
+  domain: string;
+  schemaTypes: string[];
+  h1Texts: string[];
+  repeatedPhrases: string[];
+  addressLocality?: string;
+  businessCategory: 'local_service' | 'software' | 'media' | 'ecommerce' | 'generic';
+}
+
+export interface SynthesisCorpus {
+  metaDescription?: string;
+  /** First ~1500 chars of visible body text */
+  bodyExcerpt?: string;
+  /** FAQ question strings found on the page, if any */
+  faqQuestions?: string[];
+}
+
+export type SynthesizedIntent = 'direct' | 'intent' | 'comparative' | 'longtail';
+
+export interface SynthesizedQuery {
+  text: string;
+  intent: SynthesizedIntent;
+  rationale: string;
+  /** Which generation path produced this query */
+  synthesis: 'corpus' | 'template';
+}
+
+export interface SynthesisOutcome {
+  queries: SynthesizedQuery[];
+  generation: 'corpus' | 'template';
+  /** Present only for corpus generation */
+  model?: string;
+  prompt_hash?: string;
+  /** Why template fallback happened, when it did */
+  fallback_reason?: string;
+}
+
+const MIN_VALID = 6;
+const MAX_QUERIES = 14;
+const SYNTH_TIMEOUT_MS = 20_000;
+
+// ── Deterministic validation ─────────────────────────────────────────────────
+
+const BANNED_STEMS = [
+  /^what is /i, // identity template stem — template path already covers it
+  /^tell me about /i,
+  /^who is /i,
+];
+
+function normalizeQuery(q: string): string {
+  return q
+    .toLowerCase()
+    .replace(/["'""''`]/g, '')
+    .replace(/^\s*[\d.)-]+\s*/, '') // strip list numbering artifacts
+    .replace(/[?.!]+$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function queryStem(q: string): string {
+  // First five tokens form the dedupe stem
+  return normalizeQuery(q).split(' ').slice(0, 5).join(' ');
+}
+
+/**
+ * Deterministic acceptance rules. Returns null when valid, else the
+ * rejection reason (kept for debuggability).
+ */
+export function rejectReason(
+  raw: string,
+  identity: SynthesisIdentity,
+  seenStems: Set<string>,
+): string | null {
+  const q = normalizeQuery(raw);
+  const words = q.split(' ').filter(Boolean);
+
+  if (words.length < 4) return 'too_short';
+  if (words.length > 16) return 'too_long';
+  if (/https?:\/\//.test(q) || q.includes(identity.domain)) return 'contains_url';
+  if (BANNED_STEMS.some((re) => re.test(q))) return 'template_stem';
+
+  // Brand fragments must not leak into category slots ("best {brand} tools"
+  // tests nothing — the user already knows the brand).
+  const brandTokens = identity.primaryEntity
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t.length >= 4);
+  const categorySlot = /\b(best|top|leading|cheapest|fastest|good)\b/.test(q);
+  if (categorySlot && brandTokens.some((t) => q.includes(t))) {
+    return 'brand_in_category_slot';
+  }
+
+  const stem = queryStem(q);
+  if (seenStems.has(stem)) return 'duplicate_stem';
+  seenStems.add(stem);
+
+  return null;
+}
+
+// ── Prompt construction ──────────────────────────────────────────────────────
+
+function buildSynthesisPrompt(identity: SynthesisIdentity, corpus: SynthesisCorpus): string {
+  const lines: string[] = [
+    `You generate the queries a REAL person would type into ChatGPT, Perplexity, or Gemini in 2026 when they have the problem this business solves — WITHOUT knowing the business exists yet (except for 2-3 reputation queries that may use the brand name).`,
+    ``,
+    `Business: ${identity.primaryEntity}`,
+    `Category: ${identity.businessCategory}`,
+    identity.addressLocality ? `Location: ${identity.addressLocality}` : '',
+    identity.schemaTypes.length ? `Schema types on page: ${identity.schemaTypes.slice(0, 6).join(', ')}` : '',
+    identity.h1Texts.length ? `Page headings: ${identity.h1Texts.slice(0, 5).join(' | ')}` : '',
+    corpus.metaDescription ? `Meta description: ${corpus.metaDescription.slice(0, 240)}` : '',
+    corpus.faqQuestions?.length ? `FAQ questions on page: ${corpus.faqQuestions.slice(0, 5).join(' | ')}` : '',
+    corpus.bodyExcerpt ? `Body excerpt: ${corpus.bodyExcerpt.slice(0, 900)}` : '',
+    ``,
+    `Produce exactly ${MAX_QUERIES} queries as a JSON array. Each element:`,
+    `{"text": "<the query, 5-14 words, natural phrasing, niche-specific>", "intent": "direct|intent|comparative|longtail", "rationale": "<one short sentence: why a real user asks this>"}`,
+    ``,
+    `Rules:`,
+    `- Cover: recommendations, comparisons, buyer-intent, category leadership, definitions a buyer would ask, competitor discovery, research, product specifics${identity.addressLocality ? ', local discovery' : ''}.`,
+    `- NEVER put the brand name inside "best/top/leading" queries.`,
+    `- 2-3 queries MAY use the brand name (reputation/trust checks) — intent "direct".`,
+    `- Long-tail and specific beats generic: "chiropractor that takes walk-ins and bills United in Gainesville" beats "best chiropractor".`,
+    `- Output ONLY the JSON array. No prose, no markdown fences.`,
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
+function parseModelJson(raw: string): Array<{ text?: string; intent?: string; rationale?: string }> {
+  const cleaned = raw
+    .replace(/^```(?:json)?/m, '')
+    .replace(/```\s*$/m, '')
+    .trim();
+  const start = cleaned.indexOf('[');
+  const end = cleaned.lastIndexOf(']');
+  if (start === -1 || end === -1 || end <= start) return [];
+  try {
+    const parsed = JSON.parse(cleaned.slice(start, end + 1));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+const VALID_INTENTS = new Set<SynthesizedIntent>(['direct', 'intent', 'comparative', 'longtail']);
+
+// ── Main entry ───────────────────────────────────────────────────────────────
+
+/**
+ * Synthesize corpus-driven queries. Falls back to the provided template
+ * generator (caller passes its own deterministic path) when the model is
+ * unavailable or under-delivers — the outcome is ALWAYS labeled.
+ */
+export async function synthesizeQueriesFromCorpus(args: {
+  identity: SynthesisIdentity;
+  corpus: SynthesisCorpus;
+  templateFallback: () => Array<{ text: string; intent: SynthesizedIntent; rationale: string }>;
+}): Promise<SynthesisOutcome> {
+  const { identity, corpus, templateFallback } = args;
+
+  const labelTemplates = (reason: string): SynthesisOutcome => ({
+    queries: templateFallback().map((q) => ({ ...q, synthesis: 'template' as const })),
+    generation: 'template',
+    fallback_reason: reason,
+  });
+
+  const apiKey = process.env.OPENROUTER_API_KEY || '';
+  if (!apiKey) return labelTemplates('no_api_key');
+  if (String(process.env.AUDIT_QUERY_SYNTHESIS || 'true').trim().toLowerCase() === 'false') {
+    return labelTemplates('disabled_by_env');
+  }
+
+  const prompt = buildSynthesisPrompt(identity, corpus);
+  const promptHash = createHash('sha256').update(prompt).digest('hex').slice(0, 16);
+
+  let raw = '';
+  try {
+    raw = await callAIProvider({
+      providerInput: SIGNAL_AI1,
+      prompt,
+      apiKey,
+      opts: { temperature: 0.4, max_tokens: 900, timeoutMs: SYNTH_TIMEOUT_MS },
+    });
+  } catch (err) {
+    return labelTemplates(
+      `provider_error:${err instanceof Error ? err.message.slice(0, 80) : 'unknown'}`,
+    );
+  }
+
+  const candidates = parseModelJson(raw);
+  if (candidates.length === 0) return labelTemplates('unparseable_model_output');
+
+  const seenStems = new Set<string>();
+  const accepted: SynthesizedQuery[] = [];
+  for (const c of candidates) {
+    if (accepted.length >= MAX_QUERIES) break;
+    const text = typeof c.text === 'string' ? normalizeQuery(c.text) : '';
+    if (!text) continue;
+    if (rejectReason(text, identity, seenStems) !== null) continue;
+    const intent = VALID_INTENTS.has(c.intent as SynthesizedIntent)
+      ? (c.intent as SynthesizedIntent)
+      : 'longtail';
+    accepted.push({
+      text,
+      intent,
+      rationale:
+        typeof c.rationale === 'string' && c.rationale.trim()
+          ? c.rationale.trim().slice(0, 200)
+          : 'Corpus-synthesized user query',
+      synthesis: 'corpus',
+    });
+  }
+
+  if (accepted.length < MIN_VALID) {
+    return labelTemplates(`insufficient_valid:${accepted.length}`);
+  }
+
+  return {
+    queries: accepted,
+    generation: 'corpus',
+    model: SIGNAL_AI1.model,
+    prompt_hash: promptHash,
+  };
+}

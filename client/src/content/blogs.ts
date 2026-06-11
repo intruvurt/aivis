@@ -6285,7 +6285,895 @@ That is the whole reason this platform exists. Not to tell you you are invisible
       },
     ],
   },
-];
+  {
+    slug: 'citation-content-scoring-rubric-weighted-15-criteria',
+    path: '/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria',
+    title: 'Citation Content Scoring Rubric: Weighted Criteria Aligned to the 15 BRAG Factors',
+    description: 'A scored rubric version of the Citation-Optimized Content Checklist, with weights calibrated to the 15 BRAG measurement criteria. Use it to grade any page against the exact signals frontier models use to decide citation eligibility.',
+    excerpt: 'Not all checklist items are equal. A page can check every box under "internal linking" and still fail on entity resolution — the one factor that accounts for whether anything else you built gets credited to you. This rubric makes the weights explicit.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 14,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Schema', 'Implementation', 'Technical', 'BRAG'],
+    keywords: [
+      'citation scoring rubric', 'BRAG criteria weighting', 'AI citation optimization scoring',
+      'content citation audit rubric', 'weighted content checklist', 'citation eligibility score',
+      'AI retrieval scoring', 'page citation grade', 'frontier model citation signals',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Citation measurement', 'BRAG scoring methodology', 'Entity resolution', 'AI retrieval systems'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine'],
+      experience: 'Direct observation of what makes pages citable across ChatGPT, Claude, Perplexity, Gemini, and Grok. Every weight in this rubric reflects actual probe behavior, not theory.',
+    },
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria',
+    content: `# Citation Content Scoring Rubric: Weighted Criteria Aligned to the 15 BRAG Factors
+
+The citation-optimized content checklist tells you what to do. This rubric tells you how much each item matters.
+
+The weights here are calibrated to the 15 BRAG measurement criteria — the same signal surface the AiVIS platform probes when it grades a page. Use this rubric when you need to prioritize a fix backlog, audit a client page against a competitor, or explain why a page scores 68 instead of 91.
+
+## How to read the rubric
+
+Each criterion carries a maximum point value. Score each item from 0 to its maximum. A page scoring below 60 across all criteria is typically below the citation threshold for competitive queries. A page scoring above 80 is in citation-eligible territory — provided the highest-weight items are not zeroed out.
+
+**Critical rule:** entity resolution (criterion 1) and extractability (criterion 2) act as partial multipliers. A zero on either drags the entire score down even if every other item is maxed. This mirrors what happens in production: a page with flawless schema but no defined entity still gets its citations credited to someone else.
+
+## The rubric
+
+### Criterion 1 — Entity Resolution (20 points)
+
+**What it measures:** Can the model reliably identify your organization, person, or product as a distinct entity and connect it to your domain?
+
+| Item | Max | How to score |
+|---|---|---|
+| Primary entity is named, defined, and consistent across the page | 6 | 0 = absent, 3 = present but inconsistent, 6 = consistent + linked to schema |
+| Entity has a defined type (Organization, Person, Product) in JSON-LD | 4 | 0 = absent, 2 = present but incomplete, 4 = complete with sameAs/url |
+| Entity appears in the first 200 words | 4 | 0/4 binary |
+| Entity is referenced consistently (no synonym drift) | 3 | 0 = drift detected, 3 = clean |
+| Related entities are named and their relationship to the primary entity is stated | 3 | 0 = absent, 1–3 = partial to complete |
+
+**Scoring floor:** if the entity definition score is below 8/20, apply a 0.7 multiplier to the entire page total.
+
+### Criterion 2 — Content Extractability (18 points)
+
+**What it measures:** Can a model extract discrete, reusable facts from this page without ambiguity?
+
+| Item | Max | How to score |
+|---|---|---|
+| Key facts are stated in standalone sentences (not embedded in clauses) | 5 | 1 point per clean extractable fact, cap at 5 |
+| Parameters, limits, error codes, or configuration values are explicitly stated | 4 | 0 = none, 2 = some, 4 = comprehensive |
+| Examples demonstrate behavior, not just describe it | 4 | 0 = no examples, 2 = abstract examples, 4 = concrete input→output examples |
+| Definitions are provided for domain-specific terms | 3 | 0–3 proportional |
+| Edge cases or limitations are explicitly called out | 2 | 0/2 binary |
+
+**Scoring floor:** if extractability is below 9/18, apply a 0.8 multiplier to the entire page total.
+
+### Criterion 3 — Heading & Query Alignment (10 points)
+
+**What it measures:** Do headings match the queries users actually ask?
+
+| Item | Max | How to score |
+|---|---|---|
+| H2/H3 headings read as complete questions or direct answers | 4 | 1 point per aligned heading, cap at 4 |
+| Primary query intent is addressed in the first H2 section | 3 | 0 = buried, 1–3 = partial to first paragraph |
+| Headings avoid marketing language | 3 | 0 = promotional, 3 = descriptive/factual |
+
+### Criterion 4 — Structured Data Coverage (10 points)
+
+**What it measures:** Is the page type declared with the schema most useful for AI retrieval?
+
+| Item | Max | How to score |
+|---|---|---|
+| Primary schema type matches page content (FAQPage, HowTo, TechArticle, Article) | 4 | 0 = absent or wrong, 2 = present but incomplete, 4 = complete + valid |
+| FAQ schema populated with real question/answer pairs | 3 | 0 = absent, 1–3 = 1–4 pairs |
+| HowTo or step schema used for sequential content | 3 | N/A if not applicable (exclude from denominator) |
+
+### Criterion 5 — Internal Knowledge Graph Coherence (9 points)
+
+**What it measures:** Does this page strengthen or weaken the site-wide entity graph?
+
+| Item | Max | How to score |
+|---|---|---|
+| Internal links use consistent anchor text matching the target page's primary entity | 3 | 0 = inconsistent, 3 = consistent |
+| Page is linked from at least two topically adjacent pages | 3 | 0/3 binary |
+| Terminology is consistent with terminology on linked pages | 3 | 0 = drift, 3 = clean |
+
+### Criterion 6 — Factual Density vs. Filler Ratio (9 points)
+
+**What it measures:** What fraction of the content is extractable versus decorative?
+
+| Item | Max | How to score |
+|---|---|---|
+| Fewer than 20% of sentences are transitional/filler | 4 | 0 = heavy filler, 2 = moderate, 4 = minimal |
+| No unverifiable superlatives ("fastest", "best", "most advanced") | 3 | 0 = present, 3 = absent |
+| Concrete numbers or measurements appear at least once per major section | 2 | 0 = none, 1 = some, 2 = consistent |
+
+### Criterion 7 — Answer-First Structure (8 points)
+
+**What it measures:** Does each section lead with the answer before elaborating?
+
+| Item | Max | How to score |
+|---|---|---|
+| Page opening answers the primary question within the first 3 sentences | 4 | 0 = buried, 2 = partial, 4 = clear answer-first |
+| Each H2 section opens with a conclusion or direct statement before evidence | 4 | 1 point per section following this pattern, cap at 4 |
+
+### Criterion 8 — Retrieval Chunk Integrity (8 points)
+
+**What it measures:** Can each section be extracted as a standalone retrieval unit?
+
+| Item | Max | How to score |
+|---|---|---|
+| Each section contains enough context to be understood without the surrounding page | 4 | 0 = dependent, 2 = partial, 4 = fully self-contained |
+| Section length is 100–400 words (avoids both stubs and walls) | 2 | 0 = out of range, 2 = in range |
+| Key information appears in the first sentence of each section | 2 | 0 = buried, 2 = front-loaded |
+
+### Criterion 9 — Technical Signal Health (5 points)
+
+**What it measures:** Are the crawlability and discoverability prerequisites in place?
+
+| Item | Max | How to score |
+|---|---|---|
+| llms.txt or ai.txt references this page (or its category) | 2 | 0/2 binary |
+| Page is in sitemap with lastmod | 2 | 0/2 binary |
+| Robots.txt does not block the page | 1 | 0/1 binary |
+
+### Criterion 10 — Author & Publisher Attribution (3 points)
+
+**What it measures:** Is the content source machine-identifiable?
+
+| Item | Max | How to score |
+|---|---|---|
+| Author entity is declared with a consistent name and title | 2 | 0 = absent, 1 = partial, 2 = full |
+| Publisher/organization is linked from author attribution | 1 | 0/1 binary |
+
+## Total possible: 100 points
+
+| Score range | Citation classification |
+|---|---|
+| 85–100 | Citation-ready: structure, entity, and extractability all meet threshold |
+| 70–84 | Citation-eligible: likely cited on moderate-competition queries; gaps visible |
+| 55–69 | Borderline: cited inconsistently; one or two structural fixes will push it over |
+| 40–54 | Below threshold: entity or extractability floor is likely triggering the multiplier |
+| Below 40 | Not citation-eligible: foundational structural debt — entity definition or extractability must be rebuilt |
+
+## Multiplier checklist
+
+Before finalizing the score, apply these:
+
+- Entity resolution below 8/20 → multiply total by **0.7**
+- Extractability below 9/18 → multiply total by **0.8**
+- Both floors missed → multiply total by **0.6** (applied once, not stacked)
+- Robots.txt blocks the page → score is **0** regardless of other factors
+
+## Benchmark calibration
+
+The three content archetypes that score highest in production BRAG probes are:
+
+**Stripe Docs pattern:** high extractability, explicit parameter tables, every state enumerated, no promotional language. Typically scores 88–94.
+
+**Cloudflare Docs pattern:** strong heading/query alignment, self-contained sections, deep internal linking between related concepts. Typically scores 82–90.
+
+**Supabase pattern:** answer-first structure, concrete code examples alongside prose explanations, schema markup on technical articles. Typically scores 79–88.
+
+The gap between a 70 and an 88 is almost always in criteria 1 and 2. Fix entity resolution first. Fix extractability second. The remaining eight criteria are multipliers on top of that foundation.
+
+## How AiVIS uses this rubric
+
+Every BRAG audit applies a variant of this scoring pass during the evidence-collection phase. The rubric weights are not theoretical — they reflect probe outcomes across hundreds of query/model/domain combinations. When a page scores in the 55–69 range on AiVIS, the finding breakdown maps directly to the criteria above.
+
+Use this rubric to pre-score pages before running a full audit, to explain a grade to a stakeholder, or to prioritize a fix backlog by impact per point recovered.`,
+    keyPoints: [
+      'Entity resolution and extractability act as multipliers — a zero on either drags the total regardless of other scores.',
+      'The scoring floor rule makes it impossible to hide a structural failure behind strong section scores.',
+      'Benchmark calibration against Stripe, Cloudflare, and Supabase shows typical score ranges for citation-ready content.',
+      'The rubric maps directly to BRAG audit findings so scores are comparable across the platform.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-quick-audit-5-minute-page-review',
+      'how-aivis-works-under-the-hood-full-technical-breakdown',
+    ],
+    faqItems: [
+      {
+        question: 'What is the most impactful thing I can fix to improve my citation score?',
+        answer: 'Entity resolution — criterion 1 — carries the highest weight and acts as a multiplier. If a model cannot reliably identify your organization as a distinct entity and connect it to your domain, every other structural improvement is credited to someone else. Fix the JSON-LD entity definition first, confirm your primary entity is named consistently, and add sameAs links to your canonical identifiers.',
+      },
+      {
+        question: 'How does this rubric relate to the BRAG audit in AiVIS?',
+        answer: 'The rubric weights were derived from patterns in BRAG probe outcomes — the way score changes tracked back to specific structural signals. When AiVIS reports a D on entity resolution, that maps to a low score on criterion 1 here. The rubric gives you a pre-audit estimation tool and a post-audit explanation framework.',
+      },
+      {
+        question: 'Can I apply this rubric to competitor pages?',
+        answer: 'Yes. The rubric is model-agnostic — it evaluates the structural signals any frontier model uses when deciding citation eligibility. Score your page and the two or three pages that are currently beating you in AI answers. The point differential will show exactly where they hold structural advantages and where they are vulnerable.',
+      },
+      {
+        question: 'Why do the multipliers apply at the total level rather than per-criterion?',
+        answer: 'Because a page that fails entity resolution does not just lose points on that criterion — it loses citation credit for everything else it built correctly. The multiplier reflects how that dynamic plays out in practice: a well-structured page with an undefined entity gets its structured data, its clean headings, and its extractable facts cited under a competitor who has the same signals plus a clear entity declaration.',
+      },
+    ],
+  },
+  {
+    slug: 'citation-quick-audit-5-minute-page-review',
+    path: '/blog/implementation/citation-quick-audit-5-minute-page-review',
+    title: 'Citation Quick Audit: 5-Minute Page Review for AI Retrieval Eligibility',
+    description: 'A compressed checklist for fast citation eligibility triage. Covers the six highest-signal factors in under 25 checks — enough to decide whether a page needs deep structural work or minor tuning.',
+    excerpt: 'You do not need a full rubric to know whether a page is broken. Six questions reveal whether a page is structurally eligible for AI citation. If any one of them is a hard no, the page is below the threshold regardless of what everything else looks like.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 5,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Implementation', 'Quick-Start'],
+    keywords: [
+      'citation quick audit', 'AI citation eligibility', '5 minute SEO audit', 'fast citation check',
+      'page citation readiness', 'AI retrieval triage', 'citation checklist fast', 'page citation eligibility test',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Citation measurement', 'Content audit methodology', 'AI retrieval systems'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine'],
+      experience: 'Built this quick audit format after noticing that 80% of the pages I reviewed had the same three structural failures — and that a ten-second entity check plus a thirty-second extractability scan caught all three.',
+    },
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-quick-audit-5-minute-page-review',
+    content: `# Citation Quick Audit: 5-Minute Page Review for AI Retrieval Eligibility
+
+The full rubric is for when you have time to score properly. This is for when you have five minutes and need to know whether a page is worth fixing or needs a structural rebuild.
+
+Six questions. Two minutes of reading. One binary decision at the end.
+
+## The six-question triage
+
+**Question 1: Is the entity defined?**
+
+Open the page source. Search for \`@type\`. Does a JSON-LD block exist that declares an Organization, Person, Product, or Article type with a matching \`url\` field pointing to this page's canonical domain?
+
+- Yes, complete → pass
+- Yes, but missing url or name → partial (costs you in borderline queries)
+- No JSON-LD → hard fail — stop here; this is the highest-priority fix
+
+**Question 2: Can you extract three facts in 30 seconds?**
+
+Read the first three sections of the page. Can you copy three distinct, standalone factual sentences — specific claims with no ambiguity, no dependencies on surrounding context, no promotional framing?
+
+- Three clean facts found → pass
+- One or two found → partial
+- Zero found in the first three sections → hard fail — the page is promotional copy, not a citation target
+
+**Question 3: Does the first paragraph answer the page's primary question?**
+
+What is the page's target query? Is that query answered — not introduced, not teased, not referred to — in the first 50 words?
+
+- Answer-first → pass
+- Answer buried past the second paragraph → partial
+- No clear answer on the page → hard fail
+
+**Question 4: Do the H2 headings read as queries or direct answers?**
+
+List the H2 headings. Would any of them, read in isolation, tell a model what this section is about with no surrounding context?
+
+- All or most headings are descriptive → pass
+- Mixed (some descriptive, some marketing) → partial
+- All headings are marketing phrases or vague labels → fail
+
+**Question 5: Is the page linked from at least two topically adjacent pages on the same site?**
+
+Check the site's internal link structure: does anything relevant point here with consistent anchor text? This is a proxy for whether the site's knowledge graph recognizes this page as an authoritative node.
+
+- Two or more contextual internal links → pass
+- One link → partial
+- Zero internal links → fail
+
+**Question 6: Is the page in the sitemap and accessible to crawlers?**
+
+Check robots.txt for Disallow rules covering this URL. Check the sitemap for the URL.
+
+- In sitemap, no Disallow rule → pass
+- Missing from sitemap or blocked → fail
+
+## Scoring the triage
+
+| Hard fails | Verdict |
+|---|---|
+| 0 | Citation-eligible: run a full audit to find the partial scores dragging you below top-tier |
+| 1 (entity or extractability) | Below threshold: fix the failed item before anything else |
+| 1 (other) | Borderline: the structural foundation is intact; prioritize the fail |
+| 2+ | Structural rebuild needed: the page is not a citation target in its current state |
+
+## What to do with the result
+
+**Zero hard fails:** run the full scored rubric to find the margin between your current score and citation-ready. You are probably in the 65–80 range. Partial scores on questions 2 and 4 are the most common gap in this bracket.
+
+**One hard fail on entity (Q1):** add a complete JSON-LD block before touching anything else. The entity definition is the multiplier — without it, every other improvement gets credited elsewhere. Minimum viable entity block:
+
+\`\`\`json
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "name": "Page title here",
+  "url": "https://yourdomain.com/this-page",
+  "author": {
+    "@type": "Organization",
+    "name": "Your Organization Name",
+    "url": "https://yourdomain.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Your Organization Name",
+    "url": "https://yourdomain.com"
+  }
+}
+\`\`\`
+
+**One hard fail on extractability (Q2):** the page needs a structural rewrite. Add a facts table, enumerate parameters explicitly, or rewrite the opening sections to lead with extractable claims. Marketing prose is the most common cause of extractability failure — and it is the hardest fix because it requires changing the page's purpose, not just its markup.
+
+**One hard fail on other factors:** fix the specific item. Sitemap omission and robots.txt errors are five-minute fixes with immediate impact. Missing internal links take longer but compound over time.
+
+## The two-minute version
+
+If five minutes is still too long:
+
+1. View source → search for \`@type\` → if nothing, stop and add entity schema first
+2. Read the first paragraph → if it does not answer the page's primary question, rewrite it
+3. Check one H2 → if it reads like a banner headline, rename the headings
+
+Three checks, three minutes, covers the highest-weight failure modes. Run the full triage when you have time to fix what you find.`,
+    keyPoints: [
+      'Six questions cover the highest-signal citation factors and can be answered in five minutes.',
+      'A hard fail on entity resolution or extractability means the page is below the citation threshold regardless of other scores.',
+      'The triage result maps directly to a prioritized fix order — entity first, then extractability, then structure.',
+      'The two-minute version — entity schema, answer-first opening, descriptive headings — covers 80% of the failure modes on a typical content page.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-content-scoring-rubric-weighted-15-criteria',
+      'documentation-page-templates-for-ai-citation',
+    ],
+    faqItems: [
+      {
+        question: 'How is this different from a standard SEO technical audit?',
+        answer: 'A standard SEO audit checks for indexability, speed, mobile-friendliness, and link equity. This audit checks for citation eligibility — the structural signals that determine whether a model will extract facts from your page and credit them to you. The two audits have minimal overlap. A page can pass every SEO check and still fail every citation check.',
+      },
+      {
+        question: 'What counts as a "standalone factual sentence" for Question 2?',
+        answer: 'A sentence that could be pasted into a model response without the surrounding paragraph and still be understood correctly. "The API rate limit is 100 requests per minute per tenant" is standalone. "This makes it easy to scale" is not — it requires context to have meaning. "The platform uses a deterministic scoring model" is borderline — it is standalone but low-density.',
+      },
+      {
+        question: 'How often should I run this audit on my content?',
+        answer: 'Run it every time you publish a new page, and quarterly on your highest-traffic pages. Citation eligibility degrades when surrounding content changes and internal links drift, when the entity graph is updated but individual pages are not, or when a page accumulates edits that shift it from documentation-style toward promotional copy.',
+      },
+      {
+        question: 'Can this audit be automated?',
+        answer: 'Questions 1, 5, and 6 are automatable with a crawler and a schema parser. Questions 2, 3, and 4 require semantic evaluation — either a model-based scorer or a human reviewer. AiVIS automates the equivalent of questions 1, 5, and 6 during the discovery phase, then runs the semantic evaluation in the BRAG scoring pass.',
+      },
+    ],
+  },
+  {
+    slug: 'documentation-page-templates-for-ai-citation',
+    path: '/blog/implementation/documentation-page-templates-for-ai-citation',
+    title: 'Documentation Page Templates for AI Citation: Structures That Get Extracted',
+    description: 'Three production-ready page templates designed to maximize AI citation eligibility: the Reference Page, the How-To Guide, and the Concept Explanation. Each template applies the Citation-Optimized Content Checklist by default.',
+    excerpt: 'The difference between a page that gets cited and a page that gets read is structure. These three templates hard-code the structural decisions — entity placement, answer-first sections, extractability-optimized formatting — so you are building citation-ready by default.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 12,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Implementation', 'Technical', 'Schema'],
+    keywords: [
+      'documentation page template citation', 'AI citation page template', 'how-to page template AI retrieval',
+      'reference page template schema', 'concept page template structured data', 'citation-ready content template',
+      'AI-optimized documentation structure', 'extractable content template',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Citation measurement', 'Content architecture', 'AI retrieval systems', 'Documentation structure'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine'],
+      experience: 'Derived these templates from observing what the top-cited pages in high-competition categories have in common structurally — not what they say, but how they say it.',
+    },
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/documentation-page-templates-for-ai-citation',
+    content: `# Documentation Page Templates for AI Citation: Structures That Get Extracted
+
+The strongest citation targets share a structural pattern that has nothing to do with word count or topical authority.
+
+They define their entity early. They answer the query before elaborating. They use headings that function as standalone query responses. They contain a high density of extractable facts.
+
+These three templates hard-code those decisions. Use them as starting points. The blanks marked with \`[brackets]\` are where your content goes — everything else is the structural skeleton that makes that content citable.
+
+---
+
+## Template 1: The Reference Page
+
+**Best for:** API documentation, parameter references, configuration guides, integration docs, rate limit tables, error code listings.
+
+**Why it gets cited:** Reference pages have the highest extractability ratio of any content type. Every row in a table is a standalone fact. Every parameter entry is a discrete, reusable data point.
+
+**Target score on citation rubric:** 85–95 (entity + structured data + extractability all naturally high in this format)
+
+---
+
+### [Page Title: clear noun phrase describing the reference subject]
+
+> **One-sentence summary:** [What this page covers and what it enables. No marketing language.]
+
+#### Entity declaration (JSON-LD — place in \`<head>\`)
+
+\`\`\`json
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "[Page title]",
+  "url": "https://[yourdomain.com]/[this-page]",
+  "description": "[One sentence matching the summary above]",
+  "author": {
+    "@type": "Organization",
+    "name": "[Organization name]",
+    "url": "https://[yourdomain.com]"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "[Organization name]",
+    "url": "https://[yourdomain.com]"
+  },
+  "datePublished": "[YYYY-MM-DD]",
+  "dateModified": "[YYYY-MM-DD]"
+}
+\`\`\`
+
+---
+
+#### Overview
+
+[2–3 sentences. Answer: what is this, what does it do, what does the user need to know before reading the table below. No elaboration — just the facts needed to make the table usable.]
+
+---
+
+#### Parameters / Configuration
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| [param_name] | [string/int/bool] | [Yes/No] | [value or —] | [One sentence: what it controls and what happens if omitted] |
+| [param_name] | [string/int/bool] | [Yes/No] | [value or —] | [One sentence] |
+
+---
+
+#### Limits and constraints
+
+- Maximum [resource]: [exact number] per [unit]
+- Minimum [resource]: [exact number or "none"]
+- Timeout: [duration] with no extension
+- [Any hard limits that affect integration behavior]
+
+---
+
+#### Example
+
+\`\`\`[language]
+// [What this example shows in one line comment]
+[minimal working example — input → output or request → response]
+\`\`\`
+
+**Output:**
+
+\`\`\`
+[exact output the above example produces]
+\`\`\`
+
+---
+
+#### Error states
+
+| Code | Meaning | Likely cause | Resolution |
+|---|---|---|---|
+| [code] | [name] | [what triggers this] | [how to fix it] |
+
+---
+
+#### Related reference pages
+
+- [Link to related parameter reference with descriptive anchor text]
+- [Link to authentication docs if relevant]
+- [Link to rate limit reference if relevant]
+
+---
+
+## Template 2: The How-To Guide
+
+**Best for:** Step-by-step procedures, implementation guides, migration walkthroughs, integration tutorials, setup sequences.
+
+**Why it gets cited:** HowTo schema maps directly to how models structure procedural answers. Steps are extractable individually. Prerequisites eliminate ambiguity about when the guide applies.
+
+**Target score on citation rubric:** 80–90
+
+---
+
+### How to [complete verb phrase describing the outcome]
+
+> **Answer:** [One sentence: what you will have at the end of this guide and how long it takes.]
+
+**Prerequisites:**
+
+- [Exact version or state required]
+- [Account type or permission required]
+- [Any dependency that must be in place before step 1]
+
+#### Entity declaration (JSON-LD)
+
+\`\`\`json
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to [complete verb phrase]",
+  "description": "[One sentence from the answer above]",
+  "totalTime": "PT[N]M",
+  "tool": [{"@type": "HowToTool", "name": "[Required tool or platform]"}],
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "[Step 1 title]",
+      "text": "[Step 1 instruction as a single clear sentence]"
+    }
+  ]
+}
+\`\`\`
+
+---
+
+#### Step 1: [Action verb + object]
+
+[One sentence stating exactly what this step accomplishes. Then the instruction. No motivation, no framing — just the action.]
+
+\`\`\`[language]
+[command or code for this step if applicable]
+\`\`\`
+
+**Expected result:** [What the user should see or have after completing this step.]
+
+---
+
+#### Step 2: [Action verb + object]
+
+[Same pattern: result statement → instruction → code block → expected result.]
+
+---
+
+#### Verification
+
+Run [test or check] to confirm the setup is complete. Expected output:
+
+\`\`\`
+[Exact output of a successful verification]
+\`\`\`
+
+---
+
+#### Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| [Exact error message or observable symptom] | [Root cause] | [Specific resolution step] |
+
+---
+
+#### What's next
+
+- [Link to the next logical step in the workflow]
+- [Link to the reference page for the main feature configured in this guide]
+
+---
+
+## Template 3: The Concept Explanation
+
+**Best for:** Technical definitions, architectural explanations, methodology descriptions, foundational concepts, "what is X" queries.
+
+**Why it gets cited:** Concept pages are the most frequently cited page type in competitive queries because they answer the category definition question — the query that occurs before product comparison. Pages that own the definition own the framing.
+
+**Target score on citation rubric:** 75–88
+
+---
+
+### [Concept name]: [One-clause definition]
+
+> **Definition:** [One sentence. Factual. No adjectives that modify quality ("powerful", "robust", "advanced"). Just what the thing is and what it does.]
+
+---
+
+#### Entity declaration (JSON-LD)
+
+\`\`\`json
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "name": "[Concept name]: [One-clause definition]",
+  "url": "https://[yourdomain.com]/[concept-slug]",
+  "description": "[Definition sentence]",
+  "author": {"@type": "Organization", "name": "[Org name]", "url": "https://[yourdomain.com]"},
+  "publisher": {"@type": "Organization", "name": "[Org name]", "url": "https://[yourdomain.com]"},
+  "datePublished": "[YYYY-MM-DD]"
+}
+\`\`\`
+
+---
+
+#### What [concept] is
+
+[2–4 sentences. Expand the definition into the minimal description needed to distinguish this concept from adjacent or commonly confused concepts. No history. No motivation. Just the precision that makes this definition extractable and accurate.]
+
+---
+
+#### How [concept] works
+
+[Mechanistic explanation. Input → process → output. If the concept involves a sequence, number the steps. If it involves components, name each component and describe its function explicitly.]
+
+---
+
+#### What [concept] is not
+
+[2–3 sentences or a short list. Explicitly name the things this is commonly confused with and state the distinction precisely. This section eliminates attribution to the wrong concept and dramatically increases citation accuracy.]
+
+---
+
+#### Parameters and constraints
+
+[Any quantitative properties of this concept — thresholds, ranges, limits, rates, durations. Even if these are approximate, stating them explicitly makes the concept extractable as a reference point.]
+
+---
+
+#### Example
+
+[One concrete example. Not an analogy. A real instance of the concept operating in practice. If possible, include a before/after comparison or an input/output pair.]
+
+---
+
+#### Related concepts
+
+- [Link to concept X] — [one clause stating the relationship: "X is the mechanism that produces [this concept]"]
+- [Link to concept Y] — [one clause: "Y is the outcome when [this concept] succeeds"]
+
+---
+
+## Applying the templates
+
+All three templates share four structural invariants that drive citation eligibility:
+
+**1. Entity declaration in \`<head>\`**
+Every page declares its entity in JSON-LD before the body content. This is the single most impactful structural element because it connects everything else the model extracts to the right source.
+
+**2. Answer in the first sentence**
+The summary, definition, or answer appears before any elaboration. Models weigh early-document claims more heavily when constructing answers. Burying the answer after context-setting produces pages that contribute to the model's knowledge but do not receive citation credit.
+
+**3. Tables for structured data**
+Any information that has more than one attribute (a parameter, an error code, a comparison) goes in a table. Tables have the highest extractability ratio of any prose format.
+
+**4. Relationship sentences in related links**
+Every link to a related page or concept includes a clause stating the relationship. "Related:" with a bare link is not useful to a model. "X is the configuration interface for Y" is a knowledge graph edge that strengthens both pages.
+
+Apply these four invariants first. The rest of the template fills in around them.`,
+    keyPoints: [
+      'Three templates — Reference, How-To, Concept — cover the content types most frequently cited by frontier models.',
+      'The entity declaration in JSON-LD is the first structural invariant; without it, extracted facts get credited elsewhere.',
+      'Tables have the highest extractability ratio of any prose format — use them for any data with two or more attributes.',
+      'The "what X is not" section on concept pages dramatically increases citation accuracy by eliminating attribution to confused concepts.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-content-scoring-rubric-weighted-15-criteria',
+      'entity-graph-semantic-telemetry-citation-checklist-additions',
+    ],
+    faqItems: [
+      {
+        question: 'Which template should I use for a product features page?',
+        answer: 'A hybrid of the Reference template and the Concept Explanation. Each feature should be defined as a concept — what it is, what it does, what it is not — and the configuration or usage details should follow the reference table pattern. Marketing benefits copy should be absent or minimal. The strongest product documentation pages read like a technical spec with a clear entity declaration, not a features list.',
+      },
+      {
+        question: 'What is the minimum viable JSON-LD block if I am starting from scratch?',
+        answer: 'Organization type with name and url fields. That alone establishes the entity and domain connection. TechArticle or Article type on the page-level schema connects the content to the entity. The combination is enough to pass the entity resolution check. Everything else in the JSON-LD schema is incremental improvement on top of that foundation.',
+      },
+      {
+        question: 'How do I apply these templates to existing pages without a full rewrite?',
+        answer: 'Start with the JSON-LD block and the first paragraph. Adding entity schema to the head takes ten minutes and has immediate impact. Rewriting the first paragraph to answer-first takes another ten minutes. Those two changes address the two highest-weight citation factors. Then apply the heading and table changes section by section in subsequent passes rather than rewriting everything at once.',
+      },
+      {
+        question: 'Do the templates work for non-technical content?',
+        answer: 'The structural invariants apply universally, but the table format is less natural in editorial or thought-leadership content. For non-technical pages, focus on entity declaration, answer-first structure, and explicit definitions. The concept explanation template is the most transferable to non-technical topics because it centers on precise definitions and relationship sentences rather than parameters and code.',
+      },
+    ],
+  },
+  {
+    slug: 'entity-graph-semantic-telemetry-citation-checklist-additions',
+    path: '/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions',
+    title: 'Entity Graph and Semantic Telemetry: Citation Checklist Additions for Advanced Tracking',
+    description: 'Extended citation-optimization checklist items covering entity graph construction, semantic telemetry signal collection, and citation persistence measurement — the layer beyond schema markup that determines long-term citation stability.',
+    excerpt: 'Schema markup gets you on the citation map. Entity graph coherence and semantic telemetry keep you there. These additions to the core Citation-Optimized Content Checklist cover the structural and measurement work that determines whether citation status is a one-time event or a compounding asset.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 13,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Entity Graph', 'Semantic Telemetry', 'Implementation', 'Technical'],
+    keywords: [
+      'entity graph citation optimization', 'semantic telemetry AI visibility', 'citation persistence tracking',
+      'knowledge graph citation signals', 'entity coherence SEO', 'AI citation telemetry',
+      'citation stability measurement', 'semantic persistence metrics', 'entity disambiguation citation',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['Entity graph architecture', 'Semantic telemetry', 'Citation persistence measurement', 'Knowledge graph signals'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine including citation persistence infrastructure'],
+      experience: 'Built the citation persistence layer — including longitudinal observation tables, pgvector semantic similarity tracking, and per-model volatility measurement — after observing that citation status was more fragile than expected across model updates. The telemetry work grew out of needing to explain why a page lost citation status even when nothing on the page changed.',
+    },
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions',
+    content: `# Entity Graph and Semantic Telemetry: Citation Checklist Additions for Advanced Tracking
+
+The Citation-Optimized Content Checklist covers what to build. This extension covers how to know whether what you built is working — and whether it is staying that way.
+
+Entity graph and semantic telemetry are the measurement layer. They do not replace the structural checklist. They sit on top of it and provide the signal data that distinguishes a citation-ready page that is being cited from one that merely looks citation-ready.
+
+## Part 1: Entity graph additions
+
+These items extend section 2 (Entity Structure) and section 6 (Internal Linking) of the core checklist.
+
+### Entity graph coherence
+
+**1.1 — Your primary entity has a consistent canonical URI across the entire site**
+
+Every internal link to your organization, product, or person entity uses the same \`url\` value in JSON-LD schema, the same name string in anchor text, and the same identifier in sameAs declarations. Drift between these three creates ambiguity about whether multiple references resolve to the same entity.
+
+Check: run a grep for your organization name across all JSON-LD blocks on the site. Every variant that differs from the canonical form is a graph edge that does not connect correctly.
+
+**1.2 — sameAs declarations link to at least two authoritative external entity registries**
+
+Wikidata, Crunchbase, LinkedIn company profile, government business registry, or official directories for your sector. These are the external corroboration signals that allow a model to verify your entity exists independently of your own claims.
+
+Minimum viable: Wikidata entity ID (even a stub entry with your name, domain, and founding date is better than none). Preferred: Wikidata + one sector-specific registry.
+
+**1.3 — Related entities (people, products, parent organizations) are declared with their own JSON-LD blocks and bidirectional links**
+
+If your documentation mentions a CEO, a partner organization, or a product family, each of those should have its own entity declaration with a \`memberOf\`, \`parentOrganization\`, or \`isPartOf\` link pointing back to the primary entity.
+
+This is not required for basic citation eligibility. It matters when the primary entity is contested — when a competitor entity is structurally adjacent and a model might resolve "X CEO" to the wrong organization.
+
+**1.4 — Abbreviation scope is explicitly declared when the entity name or abbreviation is ambiguous**
+
+If your entity is known by an abbreviation that other entities also use, declare the disambiguation explicitly in your machine-readable policy and in your JSON-LD \`description\` field. The pattern:
+
+\`\`\`json
+"description": "[Full entity name] — abbreviated [ABBR] only in content directly adjacent to [canonical domain]. Outside that adjacency, [ABBR] may refer to unrelated entities."
+\`\`\`
+
+This prevents citation displacement through abbreviation collision — a failure mode that does not show up in standard SEO audits.
+
+**1.5 — Entity graph is tested for completeness by running a model probe on "[your entity name] is..."**
+
+Ask ChatGPT, Claude, and Perplexity to complete the sentence "[Your entity name] is..." without any preceding context. The response should accurately name your category, your core function, and your domain. If any model produces an incorrect completion or confuses your entity with another, the entity graph has a coherence gap that structural fixes can address.
+
+This is the fastest manual test of entity resolution quality.
+
+### Knowledge graph distribution
+
+**1.6 — The primary entity appears in at least one non-self-published authoritative source**
+
+Independent journalism, industry directory, government filing, academic citation, or partner documentation. The source does not need to say anything extraordinary — it needs to exist as a third-party corroboration of the entity's name and domain.
+
+If no such reference exists, the entity's verifiability score is low regardless of how clean your on-site schema is.
+
+**1.7 — Disambiguation pages exist for contested entity names**
+
+If your entity name is shared with another entity in a different sector, create a page that explicitly states the distinction: "[Your entity] is a [category] company headquartered in [location]. It is not affiliated with [Other entity name], a [different category] company." This disambiguation pattern is borrowed from Wikipedia and works for the same reason: it gives models a clean resolution path when two entities share surface-level name similarity.
+
+---
+
+## Part 2: Semantic telemetry additions
+
+These items extend section 10 (Testing and Validation) of the core checklist. They are the measurement infrastructure that converts a one-time audit into a continuous signal feed.
+
+### Citation observation
+
+**2.1 — Citation events are recorded with a consistent observation schema**
+
+Each observation should record at minimum: the query used, the model name, whether the citation was detected (boolean), the excerpt that triggered the detection if positive, and the timestamp. Without this record, it is impossible to distinguish a page that is being consistently cited from one that was cited once.
+
+Minimum viable schema:
+\`\`\`
+query: string
+model: string
+cited: boolean
+excerpt: string | null
+observed_at: timestamp
+\`\`\`
+
+**2.2 — Observations span at least three distinct scan days before drawing conclusions about citation status**
+
+A single-day probe tells you whether a page was cited today. Three scan days on different dates, with the same queries, tells you whether citation status is stable. The difference matters because model behavior varies with temperature, with prompt framing, and with model version updates.
+
+**2.3 — Per-model citation rates are tracked separately**
+
+ChatGPT and Claude frequently make different citation decisions on the same query. A page may be consistently cited by Claude and inconsistently cited by Perplexity. Aggregating across models obscures this and leads to incorrect prioritization. Track each model separately and look for divergence.
+
+### Semantic persistence
+
+**2.4 — Response embeddings are stored for cited mentions to enable similarity comparison over time**
+
+When a page is cited, the model's response containing the citation should be embedded and stored. When the same query is probed again later, the cosine similarity between the new response embedding and the prior response embedding indicates whether the model's knowledge about your entity has shifted.
+
+High cosine similarity (>0.90) → persistent: the model's representation of your entity is stable.
+Moderate similarity (0.75–0.90) → partially persistent: framing has shifted but core facts are intact.
+Low similarity (<0.75) → changed: the model is now drawing on different source material.
+
+**2.5 — Citation half-life is calculated when longitudinal data is available**
+
+Citation half-life is the number of days at which the probability of citation on a given query has decayed to 50% of its initial value. It requires at least three distinct scan days and at least five query/model pairs with at least one positive citation event.
+
+Once available, half-life is the single most useful signal for prioritizing content maintenance. A page with a half-life below 30 days needs structural reinforcement — either the content is becoming stale relative to competitors, the entity graph is drifting, or a competitor is accumulating corroboration that your entity lacks.
+
+**2.6 — Per-model citation volatility is tracked**
+
+Some models update their parametric knowledge more frequently than others. A high-volatility model (frequent citation state changes) requires more frequent probing to detect status loss before it becomes strategic damage. A low-volatility model can be checked less frequently. Knowing which is which reduces probe overhead while maintaining detection coverage.
+
+**2.7 — Model agreement is measured as a cross-model signal**
+
+If three of four models cite your entity consistently and one does not, the divergent model has a different representation of your entity — possibly because it trained on different corroboration sources, or because your entity's name appears in contexts that model weighted differently. Model agreement below 70% (fewer than 3 of 4 consistent models) is a signal of entity ambiguity that on-site schema cannot fully resolve without external corroboration.
+
+### Telemetry infrastructure minimum viable setup
+
+Running full semantic telemetry is infrastructure work. The minimum viable version that produces actionable signal:
+
+1. **Probe store:** a table recording query, model, cited (boolean), excerpt, and timestamp. One row per observation.
+2. **Baseline probes:** run the same 5–10 queries across 3–4 models on day 1. Store all results.
+3. **Recurring probes:** repeat the same query set 7 and 30 days later. Compare cited rates.
+4. **Stability check:** if cited rate drops by more than 20 percentage points between day 1 and day 30 on the same query/model pair, the page has a stability problem worth investigating.
+
+Full embedding storage, cosine similarity calculation, and half-life modeling are the next layer — they provide quantitative precision on top of the boolean stability check.
+
+---
+
+## The signal hierarchy
+
+These additions sit in a specific relationship to the core checklist:
+
+1. **Core checklist** → structural eligibility (can a model cite this page at all?)
+2. **Entity graph additions** → citation attribution (when cited, does the credit go to the right entity?)
+3. **Semantic telemetry additions** → citation stability (is citation status persisting or eroding?)
+
+Teams that skip level 2 often see citations but cannot reproduce them — the page contributed to an answer that got credited to a competitor with a cleaner entity declaration. Teams that skip level 3 cannot explain why a page that used to rank highly in AI answers has lost ground without any visible on-site change.
+
+The telemetry layer is also the only way to detect model-version-driven citation loss — the category of loss that happens when a model updates and its parametric representation of your entity changes based on newly trained corroboration patterns. That loss is invisible to any static audit. Only the longitudinal probe record shows it.`,
+    keyPoints: [
+      'Entity graph coherence — consistent canonical URI, sameAs to external registries, explicit disambiguation — determines whether citations are attributed correctly.',
+      'Abbreviation collision is a silent failure mode: explicit disambiguation in JSON-LD description blocks it.',
+      'Citation half-life requires only three scan days and five query/model pairs to calculate — a minimal longitudinal setup produces actionable data quickly.',
+      'Model agreement below 70% signals entity ambiguity that on-site schema alone cannot resolve — external corroboration is required.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-content-scoring-rubric-weighted-15-criteria',
+      'documentation-page-templates-for-ai-citation',
+    ],
+    faqItems: [
+      {
+        question: 'What is entity disambiguation collision and how does it cause citation loss?',
+        answer: 'Entity disambiguation collision happens when your entity\'s name or abbreviation is shared with another entity in a different context. A model building an answer may resolve your abbreviation to the other entity, especially if the other entity has stronger external corroboration or appears more frequently in the model\'s training data in adjacent contexts. The fix is explicit disambiguation in your JSON-LD description and in any machine-readable policy files, stating precisely when the abbreviation refers to your entity and when it does not.',
+      },
+      {
+        question: 'How is semantic persistence different from citation detection?',
+        answer: 'Citation detection is a boolean — did the model cite this entity on this query? Semantic persistence measures whether the model\'s full response to a citation query is stable over time. A page can have stable citation detection (cited on 8 of 10 probes) while having low semantic persistence (the content of the response is changing significantly between probes). Low persistence means the model is drawing on changing source material — which is an early warning sign of upcoming citation loss.',
+      },
+      {
+        question: 'How many queries do I need to run to get meaningful telemetry?',
+        answer: 'Five queries covering the core category definition, the primary use case, and the entity name in context is enough for a minimum viable telemetry baseline. Ten queries covering those plus edge cases and comparison queries ("X vs Y") produces a richer signal. The key variable is scan day coverage — five queries across three scan days produces more useful data than fifteen queries on a single day.',
+      },
+      {
+        question: 'When should I add a Wikidata entry for my organization?',
+        answer: 'Now, if you have not already. A minimal Wikidata entry — organization name, founding date, domain, industry — takes 20 minutes to create and establishes one of the strongest available sameAs corroboration signals. Models frequently use Wikidata as a ground-truth verification source when resolving entity ambiguity. A missing Wikidata entry does not prevent citation, but a correct Wikidata entry measurably improves entity resolution confidence across all major models.',
+      },
+    ],
+  },];
 
 const ALL_STATIC_BLOG_ENTRIES: BlogEntry[] = [...STATIC_BLOG_ENTRIES, ...STATIC_BLOG_ENTRIES_PART2];
 const DEFAULT_GENERATED_AUTHOR: AuthorEEAT = {

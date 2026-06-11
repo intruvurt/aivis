@@ -345,7 +345,9 @@ function AnalyzeEntryRedirect() {
     return <Navigate to={scanTarget} replace />;
   }
 
-  return <Navigate to={`/auth?mode=signup&redirect=${encodeURIComponent(scanTarget)}`} replace />;
+  // Open gate: anonymous visitors get the public scan, not a signup wall.
+  // The CTA promises "Free · no card" — the route has to keep that promise.
+  return <Navigate to={`/scan${location.search}${location.hash}`} replace />;
 }
 
 export default function App() {

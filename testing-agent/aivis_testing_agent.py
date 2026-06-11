@@ -1,0 +1,383 @@
+"""
+AiVIS Dynamic Real-User Testing Agent
+=====================================
+
+Simulates real user interactions on the AiVIS platform with Playwright and
+(optionally) lets a Mistral model drive the session via tool calling.
+
+Two modes:
+  --mode deterministic   Run the scripted ScanResultScreen scenarios (CI-safe,
+                         no API key needed). Exit code 1 on any hard failure.
+  --mode agent           Mistral tool-calling loop: the model decides which
+                         tools to call. Requires MISTRAL_API_KEY.
+
+Every tool call is logged to an evidence chain compatible with the platform's
+BRAG/CITE LEDGER convention: deterministic EV-{sha256} ids, screenshots,
+console errors, and failed network requests, written to runs/<run_id>/.
+
+Environment:
+  AIVIS_BASE_URL        Target origin (default http://localhost:3001 — Vite dev).
+  AIVIS_STORAGE_STATE   Optional path to a Playwright storage-state JSON for
+                        authenticated /app/* routes.
+  AIVIS_HEADED          Set to "1" to watch the browser.
+  MISTRAL_API_KEY       Required for --mode agent only.
+
+Usage:
+  pip install -r requirements.txt && playwright install chromium
+  python aivis_testing_agent.py --mode deterministic
+  python aivis_testing_agent.py --mode agent --task "Test the re-scan button"
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
+
+BASE_URL = os.getenv("AIVIS_BASE_URL", "http://localhost:3001")
+RUNS_DIR = Path(__file__).parent / "runs"
+DEFAULT_TIMEOUT_MS = 15_000
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _evidence_id(payload: dict) -> str:
+    digest = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, default=str).encode()
+    ).hexdigest()
+    return f"EV-{digest[:16]}"
+
+
+# ── Browser session with evidence capture ────────────────────────────────────
+
+class BrowserSession:
+    """Owns the Playwright browser plus the evidence chain for one run."""
+
+    def __init__(self, base_url: str = BASE_URL, headed: bool = False):
+        self.base_url = base_url.rstrip("/")
+        self.headed = headed
+        self.run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
+        self.run_dir = RUNS_DIR / self.run_id
+        self.run_dir.mkdir(parents=True, exist_ok=True)
+        self.console_errors: list[dict] = []
+        self.failed_requests: list[dict] = []
+        self.evidence: list[dict] = []
+        self._pw = None
+        self._browser = None
+        self.page = None
+
+    def start(self):
+        self._pw = sync_playwright().start()
+        self._browser = self._pw.chromium.launch(headless=not self.headed)
+        context_args = {"viewport": {"width": 1440, "height": 900}}
+        storage_state = os.getenv("AIVIS_STORAGE_STATE")
+        if storage_state and Path(storage_state).exists():
+            context_args["storage_state"] = storage_state
+        context = self._browser.new_context(**context_args)
+        self.page = context.new_page()
+        self.page.set_default_timeout(DEFAULT_TIMEOUT_MS)
+
+        self.page.on("console", self._on_console)
+        self.page.on("requestfailed", self._on_request_failed)
+        self.page.on("response", self._on_response)
+        return self
+
+    def stop(self):
+        if self._browser:
+            self._browser.close()
+        if self._pw:
+            self._pw.stop()
+
+    def _on_console(self, msg):
+        if msg.type in ("error", "warning"):
+            self.console_errors.append(
+                {"type": msg.type, "text": msg.text, "at": _now()}
+            )
+
+    def _on_request_failed(self, request):
+        self.failed_requests.append(
+            {"url": request.url, "failure": str(request.failure), "at": _now()}
+        )
+
+    def _on_response(self, response):
+        if response.status >= 500:
+            self.failed_requests.append(
+                {"url": response.url, "status": response.status, "at": _now()}
+            )
+
+    def _record(self, tool: str, args: dict, result: dict) -> dict:
+        entry = {"tool": tool, "args": args, "result": result, "at": _now()}
+        entry["evidence_id"] = _evidence_id(entry)
+        self.evidence.append(entry)
+        return {**result, "evidence_id": entry["evidence_id"]}
+
+    # ── Tools (each returns a JSON-serialisable dict) ─────────────────────
+
+    def navigate_to(self, url: str) -> dict:
+        target = url if url.startswith("http") else f"{self.base_url}{url}"
+        try:
+            resp = self.page.goto(target, wait_until="domcontentloaded")
+            result = {"status": "navigated", "url": target,
+                      "http_status": resp.status if resp else None}
+        except PlaywrightTimeout:
+            result = {"status": "timeout", "url": target}
+        return self._record("navigate_to", {"url": url}, result)
+
+    def interact_click(self, selector: str | None = None, text: str | None = None) -> dict:
+        locator = (self.page.locator(selector) if selector
+                   else self.page.get_by_text(text, exact=False))
+        try:
+            locator.first.click()
+            result = {"status": "clicked", "target": selector or text}
+        except PlaywrightTimeout:
+            result = {"status": "not_found", "target": selector or text}
+        return self._record("interact_click", {"selector": selector, "text": text}, result)
+
+    def fill_input(self, selector: str, value: str) -> dict:
+        try:
+            self.page.locator(selector).first.fill(value)
+            result = {"status": "filled", "field": selector}
+        except PlaywrightTimeout:
+            result = {"status": "not_found", "field": selector}
+        return self._record("fill_input", {"selector": selector, "value": value}, result)
+
+    def press_key(self, key: str) -> dict:
+        self.page.keyboard.press(key)
+        return self._record("press_key", {"key": key}, {"status": "pressed", "key": key})
+
+    def wait_for(self, selector: str | None = None, text: str | None = None,
+                 timeout_ms: int = DEFAULT_TIMEOUT_MS) -> dict:
+        locator = (self.page.locator(selector) if selector
+                   else self.page.get_by_text(text, exact=False))
+        try:
+            locator.first.wait_for(state="visible", timeout=timeout_ms)
+            result = {"status": "visible", "target": selector or text}
+        except PlaywrightTimeout:
+            result = {"status": "timeout", "target": selector or text}
+        return self._record("wait_for", {"selector": selector, "text": text}, result)
+
+    def read_text(self, selector: str) -> dict:
+        try:
+            value = self.page.locator(selector).first.inner_text(timeout=5_000)
+            result = {"status": "ok", "text": value[:500]}
+        except PlaywrightTimeout:
+            result = {"status": "not_found", "selector": selector}
+        return self._record("read_text", {"selector": selector}, result)
+
+    def assert_visible(self, selector: str | None = None, text: str | None = None) -> dict:
+        out = self.wait_for(selector=selector, text=text, timeout_ms=8_000)
+        out["assertion"] = "pass" if out["status"] == "visible" else "fail"
+        return out
+
+    def run_audit_flow(self, test_url: str, scan_route: str = "/app/scan") -> dict:
+        """End-to-end: open scan page, paste URL, submit, wait for result screen."""
+        self.navigate_to(scan_route)
+        fill = self.fill_input('input[placeholder="paste url"]', test_url)
+        if fill["status"] != "filled":
+            return self._record("run_audit_flow", {"test_url": test_url},
+                                {"status": "failed", "reason": "url input not found"})
+        self.press_key("Enter")
+        # Result screen hero label — audits can take a while.
+        landed = self.wait_for(text="CITATION READINESS", timeout_ms=240_000)
+        result = {"status": "completed" if landed["status"] == "visible" else "failed",
+                  "test_url": test_url}
+        return self._record("run_audit_flow", {"test_url": test_url}, result)
+
+    def capture_evidence(self, step: str) -> dict:
+        safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in step)[:60]
+        shot = self.run_dir / f"{safe}.png"
+        self.page.screenshot(path=str(shot), full_page=False)
+        result = {
+            "status": "captured",
+            "screenshot": str(shot),
+            "console_errors": self.console_errors[-10:],
+            "failed_requests": self.failed_requests[-10:],
+        }
+        return self._record("capture_evidence", {"step": step}, result)
+
+    def get_console_errors(self) -> dict:
+        return self._record("get_console_errors", {}, {
+            "status": "ok",
+            "count": len(self.console_errors),
+            "errors": self.console_errors[-25:],
+        })
+
+    def write_report(self, extra: dict | None = None) -> Path:
+        report = {
+            "run_id": self.run_id,
+            "base_url": self.base_url,
+            "finished_at": _now(),
+            "console_error_count": len(self.console_errors),
+            "failed_request_count": len(self.failed_requests),
+            "evidence_chain": self.evidence,
+            **(extra or {}),
+        }
+        path = self.run_dir / "report.json"
+        path.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
+        return path
+
+
+# ── Mistral tool-calling mode ────────────────────────────────────────────────
+
+MISTRAL_TOOLS = [
+    {"type": "function", "function": {
+        "name": "navigate_to",
+        "description": "Navigate to an AiVIS page. Accepts a path like /app/scan or a full URL.",
+        "parameters": {"type": "object", "properties": {
+            "url": {"type": "string"}}, "required": ["url"]}}},
+    {"type": "function", "function": {
+        "name": "interact_click",
+        "description": "Click a button, link, or element by CSS selector or visible text.",
+        "parameters": {"type": "object", "properties": {
+            "selector": {"type": "string"}, "text": {"type": "string"}}}}},
+    {"type": "function", "function": {
+        "name": "fill_input",
+        "description": "Fill a form input identified by CSS selector.",
+        "parameters": {"type": "object", "properties": {
+            "selector": {"type": "string"}, "value": {"type": "string"}},
+            "required": ["selector", "value"]}}},
+    {"type": "function", "function": {
+        "name": "press_key",
+        "description": "Press a keyboard key (e.g. Enter, Tab, Escape).",
+        "parameters": {"type": "object", "properties": {
+            "key": {"type": "string"}}, "required": ["key"]}}},
+    {"type": "function", "function": {
+        "name": "wait_for",
+        "description": "Wait for an element (CSS selector) or visible text to appear.",
+        "parameters": {"type": "object", "properties": {
+            "selector": {"type": "string"}, "text": {"type": "string"},
+            "timeout_ms": {"type": "integer"}}}}},
+    {"type": "function", "function": {
+        "name": "read_text",
+        "description": "Read the inner text of an element by CSS selector.",
+        "parameters": {"type": "object", "properties": {
+            "selector": {"type": "string"}}, "required": ["selector"]}}},
+    {"type": "function", "function": {
+        "name": "run_audit_flow",
+        "description": "End-to-end: open the scan page, enter a URL, run the scan, wait for the result screen.",
+        "parameters": {"type": "object", "properties": {
+            "test_url": {"type": "string"}}, "required": ["test_url"]}}},
+    {"type": "function", "function": {
+        "name": "capture_evidence",
+        "description": "Take a screenshot plus console/network log snapshot for the BRAG evidence chain.",
+        "parameters": {"type": "object", "properties": {
+            "step": {"type": "string"}}, "required": ["step"]}}},
+    {"type": "function", "function": {
+        "name": "get_console_errors",
+        "description": "Return browser console errors and warnings collected so far.",
+        "parameters": {"type": "object", "properties": {}}}},
+]
+
+SYSTEM_PROMPT = (
+    "You are the AiVIS Real-User Testing Agent. You validate UI wiring, inputs, "
+    "buttons, and flows on the AiVIS platform by driving a real browser through "
+    "tools. Ground rules: (1) capture_evidence after every meaningful interaction; "
+    "(2) when an element is missing, report it as a wiring gap with the selector "
+    "you tried — do not silently move on; (3) check get_console_errors before "
+    "finishing; (4) finish with a concise pass/fail summary listing every gap found. "
+    "Known platform facts: scan page is /app/scan (auth) with input "
+    "placeholder 'paste url', submitted with Enter. The result screen shows "
+    "'CITATION READINESS', a 'Re-scan Page' button, and a LIVE/CACHED indicator."
+)
+
+
+def run_agent_mode(session: BrowserSession, task: str, model: str) -> str:
+    from mistralai import Mistral
+
+    api_key = os.getenv("MISTRAL_API_KEY")
+    if not api_key:
+        sys.exit("MISTRAL_API_KEY is required for --mode agent")
+    client = Mistral(api_key=api_key)
+
+    tools_map = {
+        "navigate_to": session.navigate_to,
+        "interact_click": session.interact_click,
+        "fill_input": session.fill_input,
+        "press_key": session.press_key,
+        "wait_for": session.wait_for,
+        "read_text": session.read_text,
+        "run_audit_flow": session.run_audit_flow,
+        "capture_evidence": session.capture_evidence,
+        "get_console_errors": session.get_console_errors,
+    }
+
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": task},
+    ]
+
+    for _ in range(40):  # hard cap on iterations
+        response = client.chat.complete(
+            model=model, messages=messages, tools=MISTRAL_TOOLS, tool_choice="auto"
+        )
+        msg = response.choices[0].message
+        if not msg.tool_calls:
+            return msg.content or "(no summary returned)"
+
+        messages.append(msg)
+        for tool_call in msg.tool_calls:
+            func_name = tool_call.function.name
+            args = json.loads(tool_call.function.arguments or "{}")
+            print(f"[AGENT] {func_name}({args})")
+            try:
+                result = tools_map[func_name](**args)
+            except Exception as exc:  # surface tool crashes to the model
+                result = {"status": "tool_error", "error": str(exc)}
+            messages.append({
+                "role": "tool",
+                "name": func_name,
+                "content": json.dumps(result, default=str),
+                "tool_call_id": tool_call.id,
+            })
+    return "Iteration cap reached without a final summary."
+
+
+# ── Entry point ──────────────────────────────────────────────────────────────
+
+def main():
+    parser = argparse.ArgumentParser(description="AiVIS real-user testing agent")
+    parser.add_argument("--mode", choices=["deterministic", "agent"],
+                        default="deterministic")
+    parser.add_argument("--task", default=(
+        "Test the ScanResultScreen: run an audit on https://example.com, verify "
+        "the score ring and engine chips render, click Re-scan Page, and capture "
+        "evidence for every interaction."))
+    parser.add_argument("--model", default="mistral-medium-latest")
+    parser.add_argument("--test-url", default="https://example.com",
+                        help="URL to audit in deterministic scenarios")
+    args = parser.parse_args()
+
+    session = BrowserSession(headed=os.getenv("AIVIS_HEADED") == "1").start()
+    exit_code = 0
+    try:
+        if args.mode == "agent":
+            summary = run_agent_mode(session, args.task, args.model)
+            print("\n=== AGENT SUMMARY ===\n" + summary)
+            session.write_report({"mode": "agent", "summary": summary})
+        else:
+            from scenarios import run_all_scenarios
+            results = run_all_scenarios(session, test_url=args.test_url)
+            report_path = session.write_report(
+                {"mode": "deterministic", "scenarios": results})
+            failures = [r for r in results if r["status"] == "fail"]
+            print(f"\nReport: {report_path}")
+            for r in results:
+                print(f"  [{r['status'].upper():12}] {r['name']} — {r.get('detail', '')}")
+            if failures:
+                exit_code = 1
+    finally:
+        session.stop()
+    sys.exit(exit_code)
+
+
+if __name__ == "__main__":
+    main()

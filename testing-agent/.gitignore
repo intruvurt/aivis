@@ -1,0 +1,10 @@
+# Run artifacts (screenshots, evidence reports)
+runs/
+
+# Playwright auth storage state — contains live session cookies, NEVER commit
+auth_state.json
+*.storage-state.json
+
+__pycache__/
+*.pyc
+.venv/

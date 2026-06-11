@@ -27,7 +27,7 @@
  */
 
 import { useMemo, useRef, useEffect, useState } from 'react';
-import type { CausalityGraph, CausalityNode, CausalityEdge } from '../../../../shared/types';
+import type { CausalityGraph, CausalityNode, CausalityEdge } from '@shared/types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

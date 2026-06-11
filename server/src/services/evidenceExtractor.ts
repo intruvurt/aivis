@@ -150,6 +150,21 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   const llmsPresent = d.llmsTxt?.present ?? false;
   items.push(ev('source', 'llms_txt', llmsPresent, llmsPresent ? 'present' : 'missing'));
 
+  // llms.txt depth — content quality beyond mere presence (items 4/12/13)
+  const llmsParsed = d.llmsTxt?.parsed;
+  items.push(ev('source', 'llms_txt_depth',
+    llmsParsed
+      ? { sections: llmsParsed.sectionCount, links: llmsParsed.linkCount, has_entity: llmsParsed.hasEntityInfo, has_qa: llmsParsed.hasQA }
+      : null,
+    llmsParsed && llmsParsed.sectionCount >= 2 && llmsParsed.hasEntityInfo ? 'present'
+      : llmsParsed && (llmsParsed.sectionCount >= 1 || llmsParsed.linkCount >= 1) ? 'partial'
+      : 'missing',
+    'scraper',
+    llmsParsed
+      ? Math.min((llmsParsed.sectionCount + (llmsParsed.hasEntityInfo ? 2 : 0) + (llmsParsed.hasQA ? 1 : 0)) / 6, 1.0)
+      : 0,
+  ));
+
   // ai.txt, per-agent AI usage policy (training/inference/citation)
   const aiTxt = d.aiTxt;
   items.push(ev('source', 'ai_txt', aiTxt?.parsed ?? aiTxt?.present ?? false,
@@ -349,6 +364,22 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   const sitemapPresent = d.sitemap?.present ?? false;
   items.push(ev('signal', 'sitemap', d.sitemap, sitemapPresent ? 'present' : 'missing'));
 
+  // Sitemap freshness + quality — agent-aware coverage (item 9)
+  const sitemapUrlCount = d.sitemap?.urlCount ?? 0;
+  const sitemapHasLastmod = d.sitemap?.hasLastmod ?? false;
+  const sitemapFreshestMod = d.sitemap?.freshestMod;
+  const sitemapAgeDays = sitemapFreshestMod
+    ? Math.floor((Date.now() - new Date(sitemapFreshestMod).getTime()) / 86400000)
+    : null;
+  items.push(ev('signal', 'sitemap_freshness',
+    { url_count: sitemapUrlCount, has_lastmod: sitemapHasLastmod, freshest_mod: sitemapFreshestMod, age_days: sitemapAgeDays },
+    sitemapPresent && sitemapHasLastmod && sitemapAgeDays !== null && sitemapAgeDays <= 30 ? 'present'
+      : sitemapPresent && sitemapUrlCount > 0 ? 'partial'
+      : 'missing',
+    'scraper',
+    sitemapAgeDays !== null && sitemapAgeDays <= 30 ? 1.0 : sitemapPresent ? 0.5 : 0,
+  ));
+
   // Language tag
   items.push(ev('signal', 'lang_attribute', d.lang, present(d.lang)));
 
@@ -388,6 +419,60 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   const intLinks = d.links?.internal ?? 0;
   items.push(ev('fact', 'internal_links', intLinks,
     intLinks >= 3 ? 'present' : intLinks >= 1 ? 'partial' : 'missing'
+  ));
+
+  // Internal link quality — descriptive anchor ratio + content-link distribution (item 3)
+  const anchorRatio = d.links?.descriptiveAnchorRatio ?? 0;
+  const contentAnchors = (d.links?.internalAnchors ?? []).filter((a) => a.context === 'content');
+  items.push(ev('fact', 'internal_link_quality',
+    { descriptive_ratio: anchorRatio, content_anchors: contentAnchors.length, total: intLinks },
+    anchorRatio >= 0.5 && intLinks >= 5 ? 'present'
+      : anchorRatio >= 0.3 || intLinks >= 3 ? 'partial'
+      : 'missing',
+    'scraper', anchorRatio > 0 ? anchorRatio : 0,
+  ));
+
+  // Documentation depth — /docs, /help, /faq, /api pages linked from site (item 6)
+  const docAnchors = (d.links?.internalAnchors ?? []).filter((a) =>
+    /\/(docs?|help|faq|support|api|guide|tutorial|reference|knowledge(-base)?)\b/i.test(a.href),
+  );
+  items.push(ev('fact', 'docs_depth',
+    { doc_links_found: docAnchors.length, examples: docAnchors.slice(0, 3).map((a) => a.href) },
+    docAnchors.length >= 3 ? 'present' : docAnchors.length >= 1 ? 'partial' : 'missing',
+  ));
+
+  // Content export paths — RSS/feed/JSON API export for agent consumption (item 12)
+  const exportAnchors = (d.links?.internalAnchors ?? []).filter((a) =>
+    /\/(feed|rss|atom)\b/i.test(a.href) || /\.(xml|json)$/.test(a.href),
+  );
+  items.push(ev('source', 'content_export',
+    { export_paths: exportAnchors.slice(0, 5).map((a) => a.href) },
+    exportAnchors.length >= 1 ? 'present' : 'missing',
+  ));
+
+  // Agent routing — MCP endpoint, agent skill manifest, .well-known agent paths (item 15)
+  const agentAnchors = (d.links?.internalAnchors ?? []).filter((a) =>
+    /\/(mcp|\.well-known\/(mcp|agent[-_]skills?|agent)|copilot)\b/i.test(a.href),
+  );
+  const hasWellKnownAgent = agentAnchors.some((a) => /\.well-known/i.test(a.href));
+  items.push(ev('source', 'agent_routing',
+    { agent_paths: agentAnchors.slice(0, 3).map((a) => a.href), has_well_known: hasWellKnownAgent },
+    hasWellKnownAgent ? 'present' : agentAnchors.length >= 1 ? 'partial' : 'missing',
+  ));
+
+  // Retrieval chunk quality — avg words-per-section estimate (item 13)
+  // Heading tags define natural chunk boundaries; 150–600 words/section is
+  // optimal for vector retrieval (context window headroom without dilution).
+  const sectionCount = h2s.length + h3s.length + (h1s.length > 0 ? 1 : 0);
+  const avgWordsPerSection = sectionCount > 0 ? Math.round(wc / sectionCount) : wc;
+  items.push(ev('fact', 'chunk_quality',
+    { avg_words_per_section: avgWordsPerSection, section_count: sectionCount, total_words: wc },
+    avgWordsPerSection >= 150 && avgWordsPerSection <= 600 ? 'present'
+      : avgWordsPerSection > 0 && avgWordsPerSection <= 1200 ? 'partial'
+      : 'missing',
+    'scraper',
+    avgWordsPerSection >= 150 && avgWordsPerSection <= 600 ? 1.0
+      : avgWordsPerSection > 0 ? 0.5 : 0,
   ));
 
   // External links

@@ -59,9 +59,11 @@ export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
 // ─── Evidence key → category mapping ────────────────────────────────────────
 
 export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
+  // docs_depth rewards /docs, /help, /faq, /api links — content topology that
+  // agents use to locate supporting documentation for citation grounding.
   content_depth: [
     'word_count', 'question_headings', 'tldr_block',
-    'external_links', 'image_alt_coverage',
+    'external_links', 'image_alt_coverage', 'docs_depth',
   ],
   heading_structure: [
     'h1_heading', 'heading_hierarchy',
@@ -82,16 +84,26 @@ export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
     'og_type', 'og_url_consistency', 'og_image_quality',
   ],
   // hreflang removed, irrelevant for English-only sites and creates systematic
-  // score depression for monolingual publishers. internal_links replaces it:
-  // site-wide internal linking structure is a universal technical quality signal.
+  // score depression for monolingual publishers. internal_link_quality replaces
+  // plain internal_links count — it measures descriptive anchor ratio and
+  // content-link distribution, the signals agents actually traverse.
+  // sitemap_freshness upgrades the binary present/missing sitemap signal to
+  // include lastmod currency and URL coverage for agent-aware crawling.
   technical_seo: [
-    'robots_txt', 'sitemap', 'canonical_url', 'performance', 'internal_links',
+    'robots_txt', 'sitemap_freshness', 'canonical_url', 'performance',
+    'internal_links', 'internal_link_quality',
   ],
   // faq_schema added as third key: FAQPage markup creates machine-readable Q&A
   // pairs that AI models extract directly for citation. Its presence is the
   // single strongest individual AI-readability signal beyond crawler access.
+  // llms_txt_depth upgrades binary presence to content quality (sections, entity
+  // info, QA pairs). agent_routing rewards MCP/.well-known/agent-skills wiring.
+  // content_export rewards RSS/feed/JSON export paths for agent consumption.
+  // chunk_quality estimates avg words-per-section from heading count + word
+  // count — optimal 150–600 words/section for vector retrieval context windows.
   ai_readability: [
-    'llms_txt', 'ai_crawler_access', 'faq_schema', 'cf_markdown_agents',
+    'llms_txt', 'llms_txt_depth', 'ai_crawler_access', 'faq_schema',
+    'cf_markdown_agents', 'agent_routing', 'content_export', 'chunk_quality',
   ],
   // Decoupled from schema_structured_data: same_as_links and author_entity
   // already contribute to the schema category. Reusing them here was creating
@@ -131,13 +143,20 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   canonical_url: 'TECHNICAL_CONFIG_PATCH',
   robots_txt: 'CRAWLABILITY_REPAIR',
   sitemap: 'TECHNICAL_CONFIG_PATCH',
+  sitemap_freshness: 'TECHNICAL_CONFIG_PATCH',
   performance: 'TECHNICAL_CONFIG_PATCH',
   hreflang: 'TECHNICAL_CONFIG_PATCH',
   llms_txt: 'LLMS_TXT_CREATE',
+  llms_txt_depth: 'LLMS_TXT_CREATE',
   ai_crawler_access: 'CRAWLABILITY_REPAIR',
   cf_markdown_agents: 'TECHNICAL_CONFIG_PATCH',
   internal_links: 'INTERNAL_LINK_PATCH',
+  internal_link_quality: 'INTERNAL_LINK_PATCH',
   link_diversity: 'INTERNAL_LINK_PATCH',
+  docs_depth: 'CONTENT_REWRITE',
+  content_export: 'TECHNICAL_CONFIG_PATCH',
+  agent_routing: 'TECHNICAL_CONFIG_PATCH',
+  chunk_quality: 'CONTENT_REWRITE',
 };
 
 const WHITEPAPER_SCHEMA_ZERO_CAP = 52;

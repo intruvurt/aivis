@@ -733,7 +733,7 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
           schema · content · trust · citations · authority · technical · entity · 7 weighted dimensions · scored out of 100
         </p>
         <p className="text-[9px] font-mono text-white/18 text-center -mt-5">
-          + product schema dimension for ecommerce · NIST RMF profiling · forensic evidence ledger
+          NIST RMF profiling · forensic evidence ledger
         </p>
       </div>
     </motion.div>

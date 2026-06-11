@@ -208,6 +208,13 @@ export const SCOREFIX_AI3 = normalizeAiProvider(auditModelChain[2]);
 
 export const ALIGNMENT_PRIMARY = normalizeAiProvider(auditModelChain[0]);
 
+// Upload/document audit primary: llama-3.3-70b-instruct (paid, not :free) is
+// strong at long-document parsing and citation-readiness scoring, and it is
+// not part of the main audit chain — so the upload path doesn't compete with
+// live-scan traffic for the same model rate limits. auditModelChain models
+// remain behind it as fallbacks in the upload route.
+export const UPLOAD_AUDIT_PRIMARY = normalizeAiProvider('meta-llama/llama-3.3-70b-instruct');
+
 // ── Free model providers (Observer tier - $0.00 per scan) ──
 // Ordered by guardrail compatibility first, then JSON-output reliability.
 // Google/Gemma :free models are placed last, they 404 on accounts with strict

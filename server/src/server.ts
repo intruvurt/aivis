@@ -139,6 +139,7 @@ import {
   SCOREFIX_AI2,
   SCOREFIX_AI3,
   ALIGNMENT_PRIMARY,
+  UPLOAD_AUDIT_PRIMARY,
   callAIProvider,
   isProviderInBackoff,
   clearProviderBackoff,
@@ -19915,18 +19916,19 @@ app.post(
       }).join("\n");
 
       const uploadTier = uiTierFromCanonical(userTier);
+      // Document/content uploads lead with UPLOAD_AUDIT_PRIMARY
+      // (meta-llama/llama-3.3-70b-instruct): strong long-document parsing +
+      // citation-readiness scoring, off the main audit chain's rate limits.
+      // The regular audit chain follows as fallback.
       const uploadAi1 = uploadTier === "scorefix" ? SCOREFIX_AI1 : SIGNAL_AI1;
-      const providers = ["signal", "scorefix"].includes(uploadTier)
-        ? [
-          uploadAi1,
-          ...PROVIDERS.filter((p) => p.model !== uploadAi1.model),
-          ...getPaidNonOpenRouterFallbacks(),
-        ]
-        : [
-          ALIGNMENT_PRIMARY,
-          ...PROVIDERS.filter((p) => p.model !== ALIGNMENT_PRIMARY.model),
-          ...getPaidNonOpenRouterFallbacks(),
-        ];
+      const uploadFallbacks = ["signal", "scorefix"].includes(uploadTier)
+        ? [uploadAi1, ...PROVIDERS.filter((p) => p.model !== uploadAi1.model)]
+        : [ALIGNMENT_PRIMARY, ...PROVIDERS.filter((p) => p.model !== ALIGNMENT_PRIMARY.model)];
+      const providers = [
+        UPLOAD_AUDIT_PRIMARY,
+        ...uploadFallbacks.filter((p) => p.model !== UPLOAD_AUDIT_PRIMARY.model),
+        ...getPaidNonOpenRouterFallbacks(),
+      ];
 
       const distinctKinds = [
         ...new Set(extractedByFile.map((f) => f.uploadKind)),

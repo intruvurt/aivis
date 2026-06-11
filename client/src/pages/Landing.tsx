@@ -169,21 +169,6 @@ const EVIDENCE = [
     finding: 'HTTPS enforced, HSTS header confirmed, technical trust baseline passes',
     grade: 'B' as DimGrade,
   },
-  {
-    id: 'BRAG-EC-001',
-    finding: 'Product schema detected with complete pricing, availability, and review data across all product pages',
-    grade: 'A' as DimGrade,
-  },
-  {
-    id: 'BRAG-EC-002',
-    finding: 'Product SKU/GTIN identifiers present and consistent across platform—enables cross-platform product matching for AI shopping queries',
-    grade: 'A' as DimGrade,
-  },
-  {
-    id: 'BRAG-EC-003',
-    finding: 'Aggregate rating schema includes review count and date—AI can assess recency and credibility of product reviews',
-    grade: 'A' as DimGrade,
-  },
 ];
 
 const FAQS = [

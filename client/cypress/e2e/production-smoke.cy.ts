@@ -82,11 +82,10 @@ describe('Blog internal linking', () => {
   it('blog index renders and the first post link resolves', () => {
     cy.visit('/blog');
     assertPageHealthy();
-    cy.get('a[href^="/blog/"]', { timeout: 20000 }).first().then(($a) => {
-      const href = $a.attr('href')!;
-      cy.visit(href);
-      assertPageHealthy();
-    });
+    // Click a blog post link (React Router SPA navigation — no full-page reload,
+    // no window.load wait) then assert the post rendered without a failure state.
+    cy.get('a[href^="/blog/"]', { timeout: 20000 }).first().click();
+    assertPageHealthy();
   });
 });
 

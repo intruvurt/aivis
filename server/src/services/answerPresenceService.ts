@@ -33,6 +33,8 @@ interface IdentityExtraction {
   schemaTypes: string[];
   h1Texts: string[];
   repeatedPhrases: string[];
+  addressLocality?: string;   // city/town extracted from JSON-LD address
+  businessCategory: 'local_service' | 'software' | 'media' | 'ecommerce' | 'generic';
 }
 
 type QueryIntent = 'direct' | 'intent' | 'comparative' | 'longtail';
@@ -227,7 +229,7 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
   const copyMatch = /©\s*\d{4}\s+([A-Z][A-Za-z0-9 &,.-]{2,40})/.exec(bodyText);
   if (copyMatch?.[1]) candidates.push(copyMatch[1].trim());
 
-  // Deduplicate preserving insertion order, prefer shorter names for primary
+  // Deduplicate preserving insertion order (og:site_name inserted first → highest priority)
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const c of candidates) {
@@ -235,10 +237,23 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     if (!seen.has(key)) { seen.add(key); unique.push(c); }
   }
 
-  // Primary = shortest candidate (less likely to be a full title phrase)
-  unique.sort((a, b) => a.length - b.length);
-  const primary = unique[0] ?? domain.split('.')[0];
-  const aliases = unique.slice(1, 4);
+  // Generic/bad candidates to reject as primary: pure location words, single-word
+  // cities/state codes, UI labels, stop-phrases. These are fine as aliases but should
+  // never be the headline entity name (e.g. "Gainesville" must not win over "Optimum Wellness").
+  const REJECT_AS_PRIMARY = /^(home|welcome|about|contact|services?|blog|news|search|login|sign\s*in|get\s*started)$/i;
+  const isLikelyPureLocation = (s: string) => {
+    const words = s.trim().split(/\s+/);
+    // Single title-case word or state abbreviation with no service/brand signal
+    return words.length <= 2 && words.every((w) => /^[A-Z][a-z]{2,}$/.test(w) || /^[A-Z]{2}$/.test(w));
+  };
+
+  // Priority: use first candidate that isn't a pure location or generic label.
+  // Insertion order already encodes source priority: og:site_name > title > h1 > JSON-LD > copyright.
+  const goodCandidates = unique.filter(
+    (c) => !REJECT_AS_PRIMARY.test(c.trim()) && !(isLikelyPureLocation(c) && unique.length > 1),
+  );
+  const primary = goodCandidates[0] ?? unique[0] ?? domain.replace(/\.[^.]+$/, '');
+  const aliases = unique.filter((c) => c !== primary).slice(0, 4);
 
   // Collect schema types
   const schemaTypes: string[] = [];
@@ -276,13 +291,60 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     .slice(0, 5)
     .map(([phrase]) => phrase);
 
+  // Extract address locality (city) from JSON-LD for local business queries
+  let addressLocality: string | undefined;
+  $('script[type="application/ld+json"]').each((_i, el) => {
+    if (addressLocality) return;
+    try {
+      const d = JSON.parse($(el).html() ?? '{}');
+      const entries = schemaEntriesFromJsonLd(d);
+      for (const entry of entries) {
+        const addr = entry?.['address'] as Record<string, unknown> | undefined;
+        const locality = addr?.['addressLocality'] ?? addr?.['addressRegion'];
+        if (typeof locality === 'string' && locality.length > 1) {
+          addressLocality = locality.trim();
+          break;
+        }
+      }
+    } catch { /* ignore */ }
+  });
+
+  // Determine business category for query template selection
+  const deduped = [...new Set(schemaTypes)];
+  const LOCAL_SERVICE_TYPES = new Set([
+    'LocalBusiness', 'MedicalBusiness', 'HealthAndBeautyBusiness', 'Physician',
+    'MedicalClinic', 'Dentist', 'LegalService', 'FinancialService', 'Optician',
+    'HairSalon', 'SpaOrBeautyBusiness', 'AutoRepair', 'HomeAndConstructionBusiness',
+    'FoodEstablishment', 'Restaurant', 'CafeOrCoffeeShop', 'Plumber', 'Electrician',
+    'RealEstateAgent', 'InsuranceAgency', 'AccountingService', 'VeterinaryCare',
+  ]);
+  const SOFTWARE_TYPES = new Set(['SoftwareApplication', 'WebApplication']);
+  const MEDIA_TYPES = new Set(['Article', 'Blog', 'NewsArticle', 'WebPage', 'BlogPosting']);
+  const ECOMMERCE_TYPES = new Set(['Product', 'ItemList', 'Store', 'ShoppingCenter']);
+
+  let businessCategory: IdentityExtraction['businessCategory'] = 'generic';
+  if (deduped.some((t) => SOFTWARE_TYPES.has(t))) businessCategory = 'software';
+  else if (deduped.some((t) => ECOMMERCE_TYPES.has(t))) businessCategory = 'ecommerce';
+  else if (deduped.some((t) => MEDIA_TYPES.has(t))) businessCategory = 'media';
+  else if (deduped.some((t) => LOCAL_SERVICE_TYPES.has(t))) businessCategory = 'local_service';
+  else if (
+    // Heuristic: domain or H1 contains health/service keywords and no software schema
+    /chiro|dental|clinic|wellness|therapy|physio|optom|vet|plumb|hvac|roofing|landscap|salon|spa|attorney|lawyer|cpa\b/i.test(
+      domain + ' ' + (h1Texts[0] ?? ''),
+    )
+  ) {
+    businessCategory = 'local_service';
+  }
+
   return {
     primaryEntity: sanitizeName(primary),
     aliases: aliases.map(sanitizeName),
     domain,
-    schemaTypes: [...new Set(schemaTypes)].slice(0, 6),
+    schemaTypes: deduped.slice(0, 6),
     h1Texts: h1Texts.slice(0, 4),
     repeatedPhrases,
+    addressLocality,
+    businessCategory,
   };
 }
 
@@ -290,83 +352,164 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
 
 /**
  * Generate a deterministic, diverse set of queries that simulate how users and
- * AI systems ask about this entity.  Maximum 16 queries to stay within rate limits.
+ * AI systems ask about this entity. Business-type-aware: local services, software,
+ * media, and e-commerce each get domain-appropriate query templates.
+ * Maximum 16 queries to stay within rate limits.
  */
 export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] {
-  const { primaryEntity: name, domain, h1Texts, schemaTypes } = identity;
+  const { primaryEntity: name, domain, h1Texts, schemaTypes, addressLocality, businessCategory } = identity;
   const queries: GeneratedQuery[] = [];
 
-  // ── A. Direct queries
+  // ── A. Universal direct queries (work for all business types)
   queries.push({
     text: `what is ${name}`,
     intent: 'direct',
     rationale: 'Core identity query, tests whether AI knows this entity exists',
   });
   queries.push({
-    text: `${name} review`,
+    text: `${name} reviews`,
     intent: 'direct',
     rationale: 'Reputation query, tests review site citation presence',
   });
-  queries.push({
-    text: `${name} ${domain}`,
-    intent: 'direct',
-    rationale: 'Combined brand+domain query, tests direct association',
-  });
 
-  // ── B. Intent-based queries from cleaned category language, not raw hero slogans.
-  const softwareLike = schemaTypes.some((type) => ['SoftwareApplication', 'WebApplication', 'Service'].includes(type));
-  const category = softwareLike ? 'AI citation audit platform' : sanitizeQueryPhrase(h1Texts[0] ?? schemaTypes[0] ?? 'tools');
-  queries.push({
-    text: `best ${category} tools`,
-    intent: 'intent',
-    rationale: `Intent query from normalized category: "${category}", tests category presence`,
-  });
-  queries.push({
-    text: `how to improve AI citation visibility`,
-    intent: 'intent',
-    rationale: 'Problem-solving query, tests solution-space presence',
-  });
-  if (h1Texts[1]) {
-    const secondary = sanitizeQueryPhrase(h1Texts[1]);
-    if (secondary && !/^(you|your)\b/i.test(secondary)) {
+  // ── B. Business-type-specific intent queries
+  if (businessCategory === 'local_service') {
+    // Local businesses: city + service queries are how people actually search
+    const city = addressLocality?.trim() || '';
+
+    // Detect the service type from H1 or schema or domain
+    const serviceH1 = sanitizeQueryPhrase(h1Texts[0] ?? '');
+    const serviceDomain = domain.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z]/g, ' ').trim();
+    const serviceRaw = serviceH1 || serviceDomain;
+    // Strip the brand name and location from service phrase so we get "chiropractor" not "Optimum Wellness Gainesville chiropractor"
+    const serviceClean = serviceRaw
+      .replace(new RegExp(name.split(/\s+/)[0], 'gi'), '')
+      .replace(new RegExp(city, 'gi'), '')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+      .slice(0, 40) || 'services';
+
+    if (city) {
       queries.push({
-        text: `${secondary} solution`,
+        text: `${serviceClean} in ${city}`,
         intent: 'intent',
-        rationale: `Secondary heading intent: "${secondary.slice(0, 30)}"`,
+        rationale: `Local service discovery: service + city (${city})`,
+      });
+      queries.push({
+        text: `best ${serviceClean} ${city}`,
+        intent: 'intent',
+        rationale: `Local service ranking query: best service in city`,
+      });
+      queries.push({
+        text: `${name} ${city}`,
+        intent: 'direct',
+        rationale: 'Brand + city association query',
+      });
+    } else {
+      queries.push({
+        text: `best ${serviceClean} near me`,
+        intent: 'intent',
+        rationale: 'Local service discovery without known city',
+      });
+      queries.push({
+        text: `${serviceClean} appointment`,
+        intent: 'intent',
+        rationale: 'Booking-intent query for local service',
       });
     }
-  }
-
-  // ── C. Comparative queries
-  queries.push({
-    text: `${name} vs competitors`,
-    intent: 'comparative',
-    rationale: 'Comparative query, tests competitive citation presence',
-  });
-  queries.push({
-    text: `${name} alternative`,
-    intent: 'comparative',
-    rationale: 'Alternative query, tests category authority',
-  });
-
-  // ── D. Long-tail AI-style queries
-  queries.push({
-    text: `is ${name} legitimate`,
-    intent: 'longtail',
-    rationale: 'Trust query, tests presence on trust/review aggregators',
-  });
-  queries.push({
-    text: `${name} pricing`,
-    intent: 'longtail',
-    rationale: 'Commercial intent query, tests product page indexing',
-  });
-  if (schemaTypes.includes('SoftwareApplication') || schemaTypes.includes('WebApplication')) {
     queries.push({
-      text: `${name} app features`,
+      text: `${name} ${serviceClean}`,
       intent: 'longtail',
-      rationale: 'SoftwareApplication schema detected, product feature query',
+      rationale: 'Brand + service type query',
+    });
+    queries.push({
+      text: `is ${name} a good ${serviceClean}`,
+      intent: 'longtail',
+      rationale: 'Trust query for local service',
+    });
+
+  } else if (businessCategory === 'software') {
+    // Software / SaaS: tools, features, alternatives
+    const category = sanitizeQueryPhrase(h1Texts[0] ?? schemaTypes[0] ?? 'platform');
+    queries.push({
+      text: `best ${category} tools`,
+      intent: 'intent',
+      rationale: `Software category query: "${category}"`,
+    });
+    queries.push({
+      text: `${name} vs competitors`,
+      intent: 'comparative',
+      rationale: 'Competitive comparison query',
+    });
+    queries.push({
+      text: `${name} alternative`,
+      intent: 'comparative',
+      rationale: 'Alternative-seeking query, tests category authority',
+    });
+    queries.push({
+      text: `${name} pricing`,
+      intent: 'longtail',
+      rationale: 'Commercial intent query',
+    });
+    if (schemaTypes.includes('SoftwareApplication') || schemaTypes.includes('WebApplication')) {
+      queries.push({
+        text: `${name} features`,
+        intent: 'longtail',
+        rationale: 'Product feature query',
+      });
+    }
+
+  } else if (businessCategory === 'ecommerce') {
+    const product = sanitizeQueryPhrase(h1Texts[0] ?? 'products');
+    queries.push({
+      text: `buy ${product}`,
+      intent: 'intent',
+      rationale: 'Purchase-intent query',
+    });
+    queries.push({
+      text: `${name} shipping`,
+      intent: 'longtail',
+      rationale: 'E-commerce trust query',
+    });
+    queries.push({
+      text: `is ${name} legit`,
+      intent: 'longtail',
+      rationale: 'Trust/scam-check query common for e-commerce',
+    });
+
+  } else {
+    // Generic / media / organization — use H1-derived intent queries
+    const category = sanitizeQueryPhrase(h1Texts[0] ?? schemaTypes[0] ?? '');
+    if (category && category.length > 3) {
+      queries.push({
+        text: `${category}`,
+        intent: 'intent',
+        rationale: `Category/topic query from H1: "${category.slice(0, 40)}"`,
+      });
+    }
+    if (h1Texts[1]) {
+      const secondary = sanitizeQueryPhrase(h1Texts[1]);
+      if (secondary && !/^(you|your)\b/i.test(secondary) && secondary.length > 3) {
+        queries.push({
+          text: `${secondary}`,
+          intent: 'intent',
+          rationale: `Secondary heading topic: "${secondary.slice(0, 30)}"`,
+        });
+      }
+    }
+    queries.push({
+      text: `${name} vs competitors`,
+      intent: 'comparative',
+      rationale: 'Comparative query, tests competitive citation presence',
+    });
+    queries.push({
+      text: `is ${name} legitimate`,
+      intent: 'longtail',
+      rationale: 'Trust query',
     });
   }
+
+  // ── C. Schema-gated extras (all business types)
   if (schemaTypes.includes('Organization') || schemaTypes.includes('Corporation')) {
     queries.push({
       text: `${name} company`,
@@ -379,7 +522,7 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
   const seen = new Set<string>();
   return queries
     .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text) }))
-    .filter((q) => q.text.length > 0)
+    .filter((q) => q.text.length > 3)
     .filter((q) => {
       const key = q.text.toLowerCase().trim();
       if (seen.has(key)) return false;

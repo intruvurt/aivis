@@ -21,6 +21,7 @@ import {
   type CitationRateMeasurement,
 } from './deterministicCitationRateMeasurement.js';
 import { getDiscoveryContext, intentToPainStatement } from './discoveryContextStore.js';
+import { recordCitationObservations } from './citationPersistenceService.js';
 import type { CanonicalTier } from '../../../shared/types.js';
 
 export { getCitationProbeChainHealth };
@@ -280,6 +281,20 @@ async function _triggerMultiModelMeasurement(args: {
       ).catch(() => undefined);
     }
   }
+
+  // Longitudinal persistence stream: one observation per query × model so
+  // persistence rate / half-life / semantic stability accrue across scans.
+  // Fire-and-forget — never blocks the measurement, never touches the score.
+  recordCitationObservations({
+    userId: args.userId,
+    domain: ctx.domain,
+    measurementId: measurement.measurementId,
+    observations: measurement.queries.flatMap((qr) =>
+      qr.modelResults
+        .filter((mr) => mr.status === 'cited' || mr.status === 'not_cited')
+        .map((mr) => ({ query: qr.query, model: mr.model, cited: mr.mentioned, excerpt: mr.excerpt })),
+    ),
+  }).catch(() => undefined);
 
   // Build a summary compatible with the existing calculateCitationSummary shape
   const multiSummary = {

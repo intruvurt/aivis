@@ -4450,6 +4450,64 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 052 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 053: citation persistence (longitudinal observations + embeddings) ──
+        // One row per query × model × scan so persistence rate, citation half-life,
+        // per-model volatility, and model agreement are computable over time.
+        // Response excerpts are embedded (pgvector) so semantic persistence survives
+        // rewording. The embeddings table is separate so the observation stream
+        // works even if pgvector is unavailable on this instance.
+        try {
+          const inc053: string[] = [
+            `CREATE TABLE IF NOT EXISTS citation_observations (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               user_id UUID NOT NULL,
+               domain TEXT NOT NULL,
+               measurement_id TEXT NOT NULL,
+               query TEXT NOT NULL,
+               model_name TEXT NOT NULL,
+               citation_detected BOOLEAN NOT NULL,
+               excerpt TEXT,
+               observed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_obs_user_domain ON citation_observations(user_id, domain, observed_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_obs_measurement ON citation_observations(measurement_id)`,
+            `CREATE TABLE IF NOT EXISTS citation_response_embeddings (
+               observation_id UUID PRIMARY KEY REFERENCES citation_observations(id) ON DELETE CASCADE,
+               embedding VECTOR(1536),
+               embedding_model TEXT NOT NULL,
+               embedding_provider TEXT NOT NULL,
+               dimensions INTEGER NOT NULL,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_resp_emb ON citation_response_embeddings
+               USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100)`,
+          ];
+
+          await ensurePatchVersionTable(client);
+          const inc053Hash = computePatchHash(inc053);
+          const inc053Applied = await isPatchVersionApplied(client, inc053Hash);
+
+          if (inc053Applied) {
+            console.log(`[DB] Incremental patch 053 skipped, already applied`);
+          } else {
+            let ok053 = 0;
+            let fail053 = 0;
+            for (const stmt of inc053) {
+              try {
+                await client.query(stmt);
+                ok053++;
+              } catch (stmtErr: any) {
+                fail053++;
+                console.warn(`[DB] Inc053 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc053Hash);
+            console.log(`[DB] Incremental patch 053 complete: ${ok053} applied, ${fail053} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 053 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

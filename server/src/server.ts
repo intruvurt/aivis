@@ -439,6 +439,7 @@ import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorke
 import { startCitationWorker } from "./workers/citationWorker.js";
 import { getCitationProbeChainHealth } from "./services/auditCitationMeasurement.js";
 import { runCategoryOwnershipAnalysis } from "./services/categoryOwnershipEngine.js";
+import { computeCitationPersistence } from "./services/citationPersistenceService.js";
 import { recordDiscoveryContext } from "./services/discoveryContextStore.js";
 import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
@@ -3901,6 +3902,33 @@ app.post(
     } catch (err) {
       console.error("[category-ownership] error:", err);
       return res.status(500).json({ error: "analysis failed" });
+    }
+  },
+);
+
+// GET /api/citation-persistence?domain=example.com&windowDays=90
+// Longitudinal citation durability: persistence rate, citation half-life,
+// semantic persistence (pgvector cosine of latest vs prior model responses),
+// per-model volatility, and model agreement. Read-only over the
+// citation_observations stream recorded by multi-model measurements.
+app.get(
+  "/api/citation-persistence",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const domain = String(req.query.domain || "").trim();
+      if (!domain) return res.status(400).json({ error: "domain query param is required" });
+      const userId = (req as any).user?.id || (req as any).userId;
+      if (!userId) return res.status(401).json({ error: "unauthorized" });
+
+      const windowDaysRaw = Number(req.query.windowDays);
+      const windowDays = Number.isFinite(windowDaysRaw) ? Math.max(1, Math.min(365, windowDaysRaw)) : 90;
+
+      const metrics = await computeCitationPersistence(String(userId), domain, windowDays);
+      return res.json({ ok: true, metrics });
+    } catch (err) {
+      console.error("[citation-persistence] error:", err);
+      return res.status(500).json({ error: "persistence computation failed" });
     }
   },
 );

@@ -146,6 +146,15 @@ export default function BlogsPage() {
     strategy: 'Strategy & Growth',
     'case-study': 'Case Studies',
     implementation: 'Implementation',
+    'ai-search': 'AI Search',
+    'visibility-systems': 'Visibility Systems',
+    'founder-notes': 'Founder Notes',
+    infrastructure: 'Infrastructure',
+    security: 'Security',
+    'market-analysis': 'Market Analysis',
+    comparison: 'Comparisons',
+    playbook: 'Playbooks',
+    methodology: 'Methodology',
   };
 
   const categoryIcons: Record<BlogCategory, string> = {
@@ -157,6 +166,15 @@ export default function BlogsPage() {
     strategy: '🧠',
     'case-study': '📈',
     implementation: '🚀',
+    'ai-search': '🤖',
+    'visibility-systems': '👁',
+    'founder-notes': '✏️',
+    infrastructure: '🏗',
+    security: '🔒',
+    'market-analysis': '📉',
+    comparison: '⚖️',
+    playbook: '📋',
+    methodology: '🔬',
   };
 
   const toggleTag = (tag: BlogTag) => {

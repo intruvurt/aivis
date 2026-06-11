@@ -42,7 +42,8 @@ export function useAnalysis(options: UseAnalysisOptions) {
       }
 
       case 'partial': {
-        const { entities, citations, score, visibility } = event.data || {};
+        const d = event.data as Record<string, unknown> | undefined;
+        const { entities, citations, score, visibility } = d || {};
 
         if (entities) {
           dispatch({
@@ -80,7 +81,8 @@ export function useAnalysis(options: UseAnalysisOptions) {
       }
 
       case 'error': {
-        const errorMsg = event.data?.message || 'Unknown error';
+        const errData = event.data as { message?: string } | undefined;
+        const errorMsg = errData?.message || 'Unknown error';
         dispatch({
           type: 'ERROR',
           payload: { message: errorMsg },

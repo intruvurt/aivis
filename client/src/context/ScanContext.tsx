@@ -41,11 +41,17 @@ import { useDebugStore } from '../stores/debugStore';
 const PIPELINE_STAGE_MAP: Record<PipelineScanStage, ScanStage | null> = {
   ingesting: 'ingesting',
   chunking: 'chunking',
+  chunked: 'chunking',
   embedding: 'embedding',
   entity_resolving: 'entity_resolving',
+  entity_resolved: 'entity_resolving',
+  claim_writing: 'entity_resolving',
   edge_building: 'edge_building',
+  edge_generation: 'edge_building',
   scoring: 'scoring',
   complete: null,
+  ingestion_complete: null,
+  ingestion_failed: null,
   error: null,
 };
 

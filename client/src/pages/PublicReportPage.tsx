@@ -518,8 +518,8 @@ export default function PublicReportPage() {
   // Real extracted page facts (surfaces the scraped numbers, word count, headings,
   // links, images, so the audit shows the data it actually measured).
   const pageFacts = useMemo(() => {
-    const ca = (reportResult as { content_analysis?: Record<string, unknown> })?.content_analysis;
-    const ts = (reportResult as { technical_signals?: Record<string, unknown> })?.technical_signals;
+    const ca = (reportResult as unknown as { content_analysis?: Record<string, unknown> })?.content_analysis;
+    const ts = (reportResult as unknown as { technical_signals?: Record<string, unknown> })?.technical_signals;
     if (!ca && !ts) return null;
     const h = (ca?.headings ?? {}) as { h1?: number; h2?: number; h3?: number };
     return {

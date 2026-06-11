@@ -48,7 +48,8 @@ export type BusEvent =
   | { id: string; scanId: string; seq: number; timestamp: number; type: 'SCAN_ERROR'; message: string };
 
 /** Payload shape passed to `ingest()`, id/scanId/seq/timestamp are assigned by the engine. */
-export type BusEventPayload = Omit<BusEvent, 'id' | 'scanId' | 'seq' | 'timestamp'>;
+type DistributiveOmit<T, K extends keyof T> = T extends T ? Omit<T, K> : never;
+export type BusEventPayload = DistributiveOmit<BusEvent, 'id' | 'scanId' | 'seq' | 'timestamp'>;
 
 // ── Event Bus (buffer layer) ───────────────────────────────────────────────────
 

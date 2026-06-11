@@ -910,6 +910,8 @@ export interface CategoryGrade {
   summary: string;
   strengths: string[];
   improvements: string[];
+  /** Optional machine-readable category identifier */
+  category?: string;
 }
 
 export interface ContentHighlight {
@@ -1335,7 +1337,7 @@ export interface AnalysisResponse {
   /** Contradiction report from multi-model analysis */
   contradiction_report?: ContradictionReport;
   /** Threat intelligence from security scan */
-  threat_intel?: { risk_level?: string;[key: string]: unknown };
+  threat_intel?: UrlRiskAssessment;
   /** SEO diagnostics computed from scrape data */
   seo_diagnostics?: SeoDiagnostics;
   /** Strict rubric scoring system with gates and fixpacks */
@@ -1434,6 +1436,58 @@ export interface AnalysisResponse {
   };
   /** On-page technical readiness score (7-category framework). Equal to visibility_score when no citation data. */
   technical_readiness_score?: number;
+  /** Geekflare Lighthouse and performance data (populated when geekflare scan is included). */
+  geekflare?: {
+    lighthouse?: {
+      performance?: number;
+      seo?: number;
+      accessibility?: number;
+      best_practices?: number;
+      [key: string]: unknown;
+    };
+    [key: string]: unknown;
+  };
+  /** Proportion of queries where this entity was cited (0–1). */
+  citation_rate?: number;
+  /** Critical issues that block AI citation regardless of other scores. */
+  hard_blockers?: string[];
+  /** Writing audit results from structured content review pipeline. */
+  writing_audit?: {
+    verdict: 'keep' | 'refresh' | 'rebuild' | 'merge' | 'kill';
+    content_type?: string;
+    overall_score?: number;
+    readability_level?: string;
+    rubric_scores?: {
+      content: number; facts: number; structure: number;
+      seo: number; aeo: number; business: number;
+    };
+    seo_title?: string;
+    seo_title_score?: number;
+    hook?: string;
+    hook_score?: number;
+    de_ai_score?: number;
+    information_gain_score?: number;
+    citation_readiness_score?: number;
+    entity_clarity?: {
+      score: number;
+      name?: string; what?: string; who?: string; why?: string;
+    };
+    fact_check_items?: Array<{ claim: string; status: string; note?: string }>;
+    facts?: Array<{ claim: string; status: 'verified' | 'unverified' | 'disputed' | 'missing_source'; source?: string }>;
+    freshness_findings?: string[];
+    de_ai_findings?: string[];
+    chunking_issues?: string[];
+    rewrite?: {
+      title?: string; intro?: string;
+      body_sections?: Array<{ heading: string; content: string }>;
+      diff?: Array<{ type: string; reason?: string; original?: string; revised?: string }>;
+      no_emdash_passed?: boolean;
+      rewritten_text?: string;
+    };
+    refresh_suggestions?: string[];
+    merge_target?: string;
+    kill_reason?: string;
+  };
 }
 
 // ─── Content Forensics ───────────────────────────────────────────────────────
@@ -2503,7 +2557,7 @@ export interface BragPipelineStep {
 export const TRIAL_LIMIT_MODIFIER = 0.5;
 
 /* ── Text summary depth helper ──────────────────────────────────────────── */
-export type TextSummaryDepth = 'minimal' | 'brief' | 'standard' | 'detailed';
+export type TextSummaryDepth = 'minimal' | 'brief' | 'standard' | 'detailed' | 'full';
 
 export function getTextSummaryDepth(tier: CanonicalTier): TextSummaryDepth {
   switch (tier) {
@@ -2539,6 +2593,15 @@ export interface SupportTicket {
   ticket_number?: string;
   /** ISO timestamp when the ticket was resolved/closed. */
   resolved_at?: string;
+}
+
+export interface SupportTicketMessage {
+  id: string;
+  ticket_id: string;
+  user_id: string;
+  message: string;
+  is_staff_reply?: boolean;
+  created_at: string;
 }
 
 export interface AuditWithCiteLedger {
@@ -4916,6 +4979,9 @@ export interface RevCiteSuggestion {
   rationale: string;
   impact_score?: number;
   created_at?: string;
+  query?: string;
+  expected_competition?: 'low' | 'medium' | 'high';
+  intent_alignment?: number;
 }
 
 // ── Cite Ledger Proof Objects ──────────────────────────────────────────────────
@@ -5075,6 +5141,40 @@ export interface CiteLedgerProofEntry {
     model_version: string;
     /** Pipeline version that generated this entry */
     pipeline_version: string;
+  };
+}
+
+/** URL threat intelligence assessment from external provider scans. */
+export interface UrlRiskAssessment {
+  hostname: string;
+  risk_level: 'low' | 'medium' | 'high' | 'critical';
+  risk_score: number;
+  flags: string[];
+  providers: {
+    urlhaus?: { listed: boolean; threat?: string; tags?: string[]; error?: string };
+    google_safe_browsing?: {
+      listed: boolean;
+      skipped?: boolean | string;
+      threats?: string[];
+      matches?: Array<{ threatType: string; platformType?: string; [key: string]: unknown }>;
+      error?: string;
+    };
+    [key: string]: unknown;
+  };
+  scanned_at?: string;
+}
+
+/** SSFR audit result returned by the /api/audit/:id/ssfr endpoint. */
+export interface SSFRAuditResult {
+  evidence: SSFREvidenceItem[];
+  rule_results: SSFRRuleResult[];
+  fixpacks: SSFRFixpack[];
+  summary: {
+    passed_rules: number;
+    total_rules: number;
+    hard_blockers: number;
+    effective_score_cap?: number | null;
+    families: Partial<Record<SSFRFamily, { passed: number; failed: number }>>;
   };
 }
 

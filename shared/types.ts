@@ -1228,6 +1228,14 @@ export interface AnalysisResponse {
   metadata?: Record<string, unknown>;
 
   ai_platform_scores: AIPlatformScores;
+  /**
+   * Provenance of ai_platform_scores:
+   *  - 'measured': real per-engine citation test results (live LLM probes)
+   *  - 'partial': measured for some engines, estimated for the rest
+   *  - 'estimated': readiness model derived from on-page evidence; NO live probes ran
+   * Emitted by auditWorker (loadMeasuredPlatformScores). Absent on legacy payloads.
+   */
+  ai_platform_basis?: 'measured' | 'partial' | 'estimated';
   recommendations: Recommendation[];
 
   schema_markup: SchemaMarkup;

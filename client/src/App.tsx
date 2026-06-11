@@ -110,6 +110,9 @@ const CompareRankScalePage = React.lazy(() => import('./pages/CompareRankScalePa
 const AiVisibilityPlatformBenchmark2026Page = React.lazy(
   () => import('./pages/AiVisibilityPlatformBenchmark2026Page')
 );
+const MethodologyBenchmark2026Page = React.lazy(
+  () => import('./pages/MethodologyBenchmark2026Page')
+);
 const OriginalResearchCitationPatterns2026Page = React.lazy(
   () => import('./pages/OriginalResearchCitationPatterns2026Page')
 );
@@ -445,6 +448,7 @@ export default function App() {
             <Route path="/compare/aivis-vs-semrush" element={<CompareSemrushPage />} />
             <Route path="/compare/aivis-vs-ahrefs" element={<CompareAhrefsPage />} />
             <Route path="/compare/aivis-vs-rankscale" element={<CompareRankScalePage />} />
+            <Route path="/compare/methodology-benchmark-2026" element={<MethodologyBenchmark2026Page />} />
             <Route path="/competitive-landscape" element={<CompetitiveLandscapePage />} />
             <Route path="/integrations" element={<IntegrationsHubPage />} />
             <Route path="/tools" element={<ToolsHubPage />} />
@@ -713,6 +717,7 @@ export default function App() {
               path="/compare/ai-visibility-platform-benchmark-2026"
               element={<AiVisibilityPlatformBenchmark2026Page />}
             />
+            <Route path="/compare/methodology-benchmark-2026" element={<MethodologyBenchmark2026Page />} />
             <Route path="/competitive-landscape" element={<CompetitiveLandscapePage />} />
             <Route
               path="/research/ai-citation-patterns-2026"

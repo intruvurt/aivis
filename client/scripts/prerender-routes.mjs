@@ -682,6 +682,14 @@ const routes = [
     ogType: 'article',
   },
   {
+    path: '/compare/methodology-benchmark-2026',
+    title:
+      'AI Visibility Methodology Benchmark 2026: Profound vs Otterly vs Peec vs Ahrefs vs AiVIS',
+    description:
+      'How Profound, Otterly, Peec, and Ahrefs cover the 15 BRAG citation criteria — and how 8 reference documentation sites score under each methodology. Evidence-grounded comparison, not a feature grid.',
+    ogType: 'article',
+  },
+  {
     path: '/glossary',
     title: 'AI Visibility & AEO Glossary - 60+ Terms Defined | AiVIS Cite Ledger',
     description:

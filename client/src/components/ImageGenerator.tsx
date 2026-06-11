@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ImagePlus, Loader2, Download, Sparkles } from 'lucide-react';
 import { API_URL } from '../config';
 import { apiFetch } from '../utils/api';
+import { TextareaWithPaste } from './ui/TextareaWithPaste';
 
 const PURPOSE_PRESETS = [
   { key: 'blog_hero', label: 'Blog hero' },
@@ -67,7 +68,7 @@ export default function ImageGenerator({ defaultPrompt = '' }: { defaultPrompt?:
         <ImagePlus className="h-4 w-4 text-violet-400" /> AI Image Generator
       </h3>
       <p className="mb-3 text-xs text-white/45">
-        Blog heroes, audit visuals, entity art, generated via OpenRouter (FLUX.1 Schnell).
+        Blog heroes, audit visuals, entity art , generated via OpenRouter (FLUX.1 Schnell).
       </p>
 
       <div className="mb-2 flex flex-wrap gap-1.5">
@@ -86,11 +87,11 @@ export default function ImageGenerator({ defaultPrompt = '' }: { defaultPrompt?:
         ))}
       </div>
 
-      <textarea
+      <TextareaWithPaste
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         rows={3}
-        placeholder="Describe the image, e.g. 'minimal isometric illustration of a knowledge graph, cyan and violet, dark background'"
+        placeholder="Describe the image , e.g. 'minimal isometric illustration of a knowledge graph, cyan and violet, dark background'"
         className="w-full resize-y rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white/80 outline-none placeholder:text-white/30 focus:border-violet-400/40"
       />
 

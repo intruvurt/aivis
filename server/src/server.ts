@@ -1,4 +1,32 @@
 // server/src/server.ts
+
+// ── Silence AggregateError[ECONNREFUSED] spam ─────────────────────────────────
+// ioredis / BullMQ duplicate connections call console.error(rawErrorObject)
+// directly when a background service (Redis, Python sidecar) is unavailable.
+// These log as `{ name: 'AggregateError', message: '', stack: '...' }` and
+// bypass the unhandledRejection/uncaughtException handlers registered below.
+// Intercept here — before any imports — so no retry cycle floods the logs.
+{
+  const _origConsoleError = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    const first = args[0];
+    if (first != null && typeof first === 'object') {
+      const f = first as Record<string, unknown>;
+      if (
+        f['name'] === 'AggregateError' &&
+        typeof f['stack'] === 'string' &&
+        f['stack'].includes('ECONNREFUSED')
+      ) return; // suppress: expected when background services are unavailable
+    }
+    if (
+      first instanceof Error &&
+      first.name === 'AggregateError' &&
+      (first.stack || '').includes('ECONNREFUSED')
+    ) return;
+    _origConsoleError(...args);
+  };
+}
+
 import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
 import type { Request, Response, NextFunction } from "express";
 
@@ -149,9 +177,27 @@ import { runCryptoScan } from "./services/cryptoScanner.js";
 import { runPrivateExposureScan } from "./services/privateExposureScanService.js";
 import { assessUrlRisk } from "./services/threatIntel.js";
 import { buildCitationParityAudit } from "./services/citationParityAudit.js";
+import { buildAuditApiResponse, normalizeFinalAuditSchema, type AudienceRole } from "./services/auditFormatter.js";
+import { GraphRAGTelemetry } from "./services/graphRAGTelemetry.js";
+import { AgentCrewOrchestrator } from "./agents/crewOrchestrator.js";
+import { startProbeQueueWorker, stopProbeQueueWorker, enqueuePresenceProbe, enqueuePersistenceProbe, getProbeQueueStats } from "./workers/probeQueueWorker.js";
+import { graphRAGTelemetryService } from "./telemetry/graphRAGTelemetryService.js";
+
+// ── Helper: Map user tier to audience role for voice-specific explanations ────
+function inferAudienceRole(userTier: string | undefined): AudienceRole {
+  const tier = String(userTier || "observer").toLowerCase();
+  if (tier === "founder" || tier === "startup") return "founder";
+  if (tier === "agency" || tier === "enterprise") return "agency";
+  if (tier === "freelancer") return "freelancer";
+  if (tier === "developer" || tier === "engineer") return "developer";
+  if (tier === "observer" || tier === "free") return "generic";
+  // Default: infer from workspace metadata (fallback to generic)
+  return "generic";
+}
 import { computeGoogleSchemaComplianceFromResult } from "./services/schemaComplianceService.js";
 import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
+import { bindTraceContext, enrichTraceContext, getTraceString, getTraceContext, runWithTraceContext } from "./services/traceContext.js";
 import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
@@ -159,6 +205,7 @@ import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
 import { billingUsageGate, consumeBillingAuditUsage } from "./middleware/billingEntitlementGate.js";
 import { enforceApiProtection } from "./middleware/apiProtection.js";
+import { x402PaymentGate, logPaymentEvents, verifyX402Payment } from "./middleware/x402PaymentGate.js";
 import { csrfSessionGuard } from "./middleware/csrfGuard.js";
 import { executionSupervisorGuard } from "./middleware/executionSupervisorGuard.js";
 import { handleAssistantMessage } from "./controllers/assistantController.js";
@@ -184,7 +231,7 @@ import {
   createAuditSession,
   getAuditSessionById,
 } from "./services/auditTraceSessionService.js";
-import { enqueueAuditJob } from "./infra/queues/auditQueue.js";
+import { enqueueAuditJob, getAuditJob } from "./infra/queues/auditQueue.js";
 import {
   getCitationGuideReferenceIds,
   getCitationGuideReferences,
@@ -193,6 +240,8 @@ import { getPublicBenchmarkData } from "./services/benchmarkService.js";
 import { extractContactsFromHtml } from "./lib/contactUtils.js";
 import featureRoutes from "./routes/featureRoutes.js";
 import workspaceRoutes from "./routes/workspaceRoutes.js";
+import teamFeatureRoutes from "./routes/teamFeatureRoutes.js";
+import { startTeamDigestLoop } from "./services/teamFeaturesService.js";
 import externalApiV1, { widgetPublicRouter } from "./routes/externalApiV1.js";
 import complianceRoutes from "./routes/complianceRoutes.js";
 import {
@@ -388,6 +437,9 @@ import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
 import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
 import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorker.js";
 import { startCitationWorker } from "./workers/citationWorker.js";
+import { getCitationProbeChainHealth } from "./services/auditCitationMeasurement.js";
+import { runCategoryOwnershipAnalysis } from "./services/categoryOwnershipEngine.js";
+import { recordDiscoveryContext } from "./services/discoveryContextStore.js";
 import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { getQueueObservabilitySnapshot } from "./services/queueObservability.js";
@@ -425,6 +477,7 @@ import { loadEvidenceForRun, extractEvidenceFromScrapedData } from "./services/a
 import { evaluateRules, computeScore as computeRuleScore, persistRuleResults, persistScoreSnapshot } from "./services/audit/ruleEngine.js";
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from "./services/bragGate.js";
 import { runCiteLedgerPipeline } from "./services/citeLedgerService.js";
+import { buildAuditProvenance } from "./services/audit/forensicProvenance.js";
 import { runAnswerPresenceAnalysis } from "./services/answerPresenceService.js";
 import {
   extractEvidenceFromScrape,
@@ -507,7 +560,7 @@ function backgroundWithTimeout<T>(
 ): void {
   const timer = setTimeout(() => {
     console.warn(
-      `[Background] ${label} exceeded ${timeoutMs}ms deadline, abandoned`,
+      `[Background] ${label} exceeded ${timeoutMs}ms deadline , abandoned`,
     );
   }, timeoutMs);
   promise
@@ -531,6 +584,13 @@ function normalizeOrigin(origin: string): string {
 }
 
 const app = express();
+
+// Law 6: Observability Before Features
+// Bind trace context FIRST (before all other middleware) so every request, job,
+// and operation carries trace_id, span_id, audit_id, tenant_id, worker_id.
+// Without a trace, the event does not exist.
+app.use(bindTraceContext);
+
 const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
     // Keep CORS checks aligned with the universal handler below so blocked origins
@@ -552,9 +612,11 @@ const corsOptions = {
     'X-Service-Key',
     'x-workspace-id',
     'x-request-id',
+    'x-trace-id',
     'X-Forwarded-For',
+    'traceparent',
   ],
-  exposedHeaders: ['X-Total-Count'],
+  exposedHeaders: ['X-Total-Count', 'x-trace-id', 'x-span-id'],
   optionsSuccessStatus: 204,
   maxAge: 86400,
 };
@@ -591,6 +653,33 @@ app.get("/api/cors-check", (req: Request, res: Response) => {
 });
 
 // Keep platform liveness probes independent from downstream middleware/runtime state.
+
+// Railway health checks: root-level probes.
+// /health   → deployment fingerprint + status
+// /ready    → readiness for traffic (liveness only, not dependency checks)
+// /live     → basic liveness
+app.get('/health', (_req: Request, res: Response) => {
+  res.status(200).json(DEPLOYMENT_FINGERPRINT);
+});
+
+app.get('/ready', (_req: Request, res: Response) => {
+  // Readiness probe: just liveness, not dependency checks.
+  // In production, this gates traffic; do not block on downstream services.
+  res.status(200).json({
+    status: 'ready',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/live', (_req: Request, res: Response) => {
+  // Liveness probe: heartbeat only.
+  res.status(200).json({
+    status: 'alive',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Detailed API health endpoints (legacy + new specialized checks)
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
@@ -602,7 +691,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
 
 
 app.get("/api/health/scoring", (_req: Request, res: Response) => {
-  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY;
+  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   const llmModel =
     process.env.AI_SCORING_MODEL ||
     process.env.SCORING_MODEL ||
@@ -652,7 +741,7 @@ app.get("/api/health/analyze", async (_req: Request, res: Response) => {
     redis = "unavailable";
   }
 
-  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY;
+  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   const llmModel = String(
     process.env.AI_SCORING_MODEL ||
     process.env.SCORING_MODEL ||
@@ -766,6 +855,122 @@ app.get("/health", (_req: Request, res: Response) => {
   });
 });
 
+// ── System telemetry: Graph RAG + Agent Crew health ─────────────────────────
+app.get("/api/health/graph-rag", authRequired, (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    graphRAG: GraphRAGTelemetry.snapshot(),
+    agentCrew: {
+      running: AgentCrewOrchestrator.running,
+      agents: AgentCrewOrchestrator.health(),
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// ── Perplexity Probe API ────────────────────────────────────────────────────
+/**
+ * POST /api/probe/presence
+ * Enqueue a presence probe (is entity/claim present?)
+ */
+app.post("/api/probe/presence", authRequired, async (req: Request, res: Response) => {
+  const { url, target_entities, content_snippet, scanId } = req.body || {};
+
+  if (!url || !Array.isArray(target_entities) || target_entities.length === 0) {
+    return res.status(400).json({
+      error: "Missing required: url, target_entities (array)",
+      code: "INVALID_INPUT",
+    });
+  }
+
+  try {
+    const job = await enqueuePresenceProbe(
+      { url, target_entities, content_snippet },
+      scanId,
+    );
+
+    if (!job) {
+      return res.status(503).json({
+        error: "Probe queue unavailable",
+        code: "QUEUE_UNAVAILABLE",
+      });
+    }
+
+    res.status(202).json({
+      ok: true,
+      job_id: job.id,
+      status: "queued",
+      message: "Presence probe enqueued",
+    });
+  } catch (err: any) {
+    console.error("[Probe API] Presence enqueue failed:", err?.message);
+    res.status(500).json({
+      error: "Failed to enqueue probe",
+      code: "PROBE_ENQUEUE_FAILED",
+      details: err?.message,
+    });
+  }
+});
+
+/**
+ * POST /api/probe/persistence
+ * Enqueue a persistence probe (detect drift vs historical)
+ */
+app.post("/api/probe/persistence", authRequired, async (req: Request, res: Response) => {
+  const { url, current, historical_brag, scanId } = req.body || {};
+
+  if (!url || !current) {
+    return res.status(400).json({
+      error: "Missing required: url, current",
+      code: "INVALID_INPUT",
+    });
+  }
+
+  try {
+    const job = await enqueuePersistenceProbe(
+      { url, current, historical_brag },
+      scanId,
+    );
+
+    if (!job) {
+      return res.status(503).json({
+        error: "Probe queue unavailable",
+        code: "QUEUE_UNAVAILABLE",
+      });
+    }
+
+    res.status(202).json({
+      ok: true,
+      job_id: job.id,
+      status: "queued",
+      message: "Persistence probe enqueued",
+    });
+  } catch (err: any) {
+    console.error("[Probe API] Persistence enqueue failed:", err?.message);
+    res.status(500).json({
+      error: "Failed to enqueue probe",
+      code: "PROBE_ENQUEUE_FAILED",
+      details: err?.message,
+    });
+  }
+});
+
+/**
+ * GET /api/health/probes
+ * Check probe queue status
+ */
+app.get("/api/health/probes", authRequired, async (_req: Request, res: Response) => {
+  const stats = await getProbeQueueStats();
+
+  res.json({
+    ok: true,
+    probes: {
+      queue: stats || { disabled: "Redis unavailable" },
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
 function setAgentDiscoveryLinkHeaders(res: Response) {
   // RFC 8288 Link headers for agent / tool discovery (RFC 9727 §3 compliant).
   //
@@ -790,6 +995,7 @@ function getOAuthIssuer(): string {
 
 function buildOAuthAuthorizationServerMetadata() {
   const issuer = getOAuthIssuer();
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
   return {
     issuer,
     authorization_endpoint: `${issuer}/api/oauth/authorize`,
@@ -801,7 +1007,7 @@ function buildOAuthAuthorizationServerMetadata() {
     scopes_supported: ["read:audits", "read:analytics", "write:audits"],
     token_endpoint_auth_methods_supported: ["client_secret_post"],
     code_challenge_methods_supported: ["plain"],
-    // auth.md agent-registration block, how an agent obtains client credentials.
+    // auth.md agent-registration block , how an agent obtains client credentials.
     agent_auth: {
       register_uri: `${issuer}/api/oauth/clients`,
       documentation_uri: "https://aivis.biz/auth.md",
@@ -809,17 +1015,22 @@ function buildOAuthAuthorizationServerMetadata() {
       credential_types_supported: ["client_secret"],
       revocation_uri: `${issuer}/api/oauth/revoke`,
     },
+    // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
+    dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
   };
 }
 
 function buildOAuthProtectedResourceMetadata() {
   const issuer = getOAuthIssuer();
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
   return {
     // RFC 9728 protected resource identifier
     resource: `${issuer}/api`,
     // RFC 9728: list OAuth/OIDC authorization server issuers trusted for this resource
     authorization_servers: [issuer],
     scopes_supported: ["read:audits", "read:analytics", "write:audits"],
+    // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
+    dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
   };
 }
 
@@ -978,7 +1189,7 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
 //   3. No trailing slash (except root "/")
 //   4. Strips unfilled SearchAction template variable (?url={target_url})
 // Runs BEFORE CORS so redirect responses still carry correct CORS headers.
-// Skips /api/*, /.well-known/*, /assets/*, no canonicalization for those.
+// Skips /api/*, /.well-known/*, /assets/* , no canonicalization for those.
 app.use((req: Request, res: Response, next: NextFunction) => {
   const p = req.path;
   // Skip API, internal, and static asset paths
@@ -1088,7 +1299,29 @@ const STRICT_STARTUP_ENV_RAW = String(
 const STRICT_STARTUP_ENV_ENABLED = ["1", "true", "yes", "on"].includes(
   STRICT_STARTUP_ENV_RAW,
 );
-const PORT = Number(process.env.PORT) || 10000;
+// HTTP server port: use HTTP_PORT if set, otherwise check if PORT is reasonable
+// (Railway sometimes injects PORT=5432 from PostgreSQL, which we must avoid).
+// Valid HTTP ports are typically 3000-9999; reject low numbers like 5432.
+const HTTP_PORT = (() => {
+  const httpPort = process.env.HTTP_PORT ? Number(process.env.HTTP_PORT) : null;
+  if (httpPort && httpPort > 1024 && httpPort < 65535) return httpPort;
+
+  const port = process.env.PORT ? Number(process.env.PORT) : null;
+  if (port && port > 1024 && port < 65535 && port !== 5432) return port;
+
+  return 3000; // Fallback for local dev
+})();
+
+/** Forensic-telemetry deployment fingerprint for determinism traceability. */
+const DEPLOYMENT_FINGERPRINT = {
+  status: 'ok',
+  commit_sha: process.env.RAILWAY_GIT_COMMIT_SHA || process.env.GIT_SHA || 'unknown',
+  build_time: process.env.BUILD_TIME || new Date().toISOString(),
+  version: process.env.APP_VERSION || '1.0.0',
+  environment: process.env.NODE_ENV || 'development',
+  railway: Boolean(process.env.RAILWAY_ENVIRONMENT),
+  timestamp: new Date().toISOString(),
+};
 let PUBLIC_REPORT_SIGNING_SECRET =
   process.env.PUBLIC_REPORT_SIGNING_SECRET || process.env.JWT_SECRET || "";
 if (!PUBLIC_REPORT_SIGNING_SECRET && process.env.NODE_ENV === "production") {
@@ -2118,7 +2351,7 @@ function renderPublicAuditHtml(args: {
       .map(
         (it, idx) =>
           `<li id="evidence-${escapeHtmlInline(it.id)}">` +
-          `<strong>${escapeHtmlInline(it.title)}</strong>, ${escapeHtmlInline(it.status)}. ` +
+          `<strong>${escapeHtmlInline(it.title)}</strong> , ${escapeHtmlInline(it.status)}. ` +
           `<a href="/evidence/${encodeURIComponent(String(it.id))}">View ledger entry</a>` +
           `</li>`,
       )
@@ -2385,7 +2618,7 @@ function assertCriticalEnvForProduction(): void {
   if (!IS_PRODUCTION) return;
 
   const hasAiProviderKey = Boolean(
-    process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY,
+    process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY,
   );
   const missing: string[] = [];
 
@@ -2394,7 +2627,7 @@ function assertCriticalEnvForProduction(): void {
   if (!process.env.API_KEY_PEPPER?.trim()) missing.push("API_KEY_PEPPER");
   if (!FRONTEND_URL.trim()) missing.push("FRONTEND_URL");
   if (!hasAiProviderKey)
-    missing.push("OPENROUTER_API_KEY (or OPENROUTER_API_KEY)");
+    missing.push("OPEN_ROUTER_API_KEY (or OPEN_ROUTER_API_KEY)");
   if (!process.env.STRIPE_WEBHOOK_SECRET?.trim())
     missing.push("STRIPE_WEBHOOK_SECRET");
 
@@ -2946,7 +3179,7 @@ if (IS_PRODUCTION) {
   });
 }
 
-// Response compression (gzip/brotli), skip for SSE streams (event-stream) and webhooks
+// Response compression (gzip/brotli) , skip for SSE streams (event-stream) and webhooks
 app.use(
   compression({
     filter: (req, res) => {
@@ -2998,8 +3231,13 @@ if (IS_PRODUCTION) {
     res.on("finish", () => {
       const duration = new Date().getTime() - start;
       const userId = (req as any).user?.id || (req as any).mcpUserId || "-";
+      // Law 6 — enrich the active trace with tenant_id once auth is resolved
+      // so downstream structured logs / queue jobs inherit it via AsyncLocalStorage.
+      if (userId && userId !== "-") {
+        try { enrichTraceContext({ tenant_id: String(userId) }); } catch { /* trace optional */ }
+      }
       console.log(
-        `[audit] ${req.method} ${req.path} ip=${clientIp} auth=${authType} uid=${userId} status=${res.statusCode} ${duration}ms ua="${ua.slice(0, 120)}"`,
+        `[audit] ${req.method} ${req.path} ip=${clientIp} auth=${authType} uid=${userId} status=${res.statusCode} ${duration}ms ua="${ua.slice(0, 120)}" ${getTraceString()}`,
       );
     });
     next();
@@ -3041,7 +3279,7 @@ app.use(
 );
 app.use('/api/traces', traceRoutes);
 app.get("/api/pricing", getPricingInfo);
-// Agent pricing table, publicly accessible, machine-readable pricing for AI agents
+// Agent pricing table , publicly accessible, machine-readable pricing for AI agents
 // Agents read this before initiating a session to pre-compute credit costs per action
 app.get("/api/agent/pricing", (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=3600");
@@ -3068,7 +3306,7 @@ app.get("/api/agent/pricing", (_req, res) => {
 });
 app.use("/api/graph", graphRoutes);
 
-// RSS 2.0 feed, publicly accessible (no auth required)
+// RSS 2.0 feed , publicly accessible (no auth required)
 // Consumed by LLM ingestion surfaces and search engine crawlers
 app.get("/api/feed.xml", async (req, res) => {
   try {
@@ -3631,6 +3869,41 @@ app.get("/sitemap-public-audits.xml", async (_req, res) => {
 app.use("/api", queryScanRoutes);
 app.use("/api/competitors", competitorRoutes);
 app.use("/api/citations", citationRoutes);
+
+// POST /api/category-ownership/analyze
+// Runs discovery probes, scores displacers by niche similarity, returns telemetry + playbook.
+// Requires auth. Only eligible tiers (signal/agency/scorefix) should call this.
+app.post(
+  "/api/category-ownership/analyze",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const { domain, brand, primaryTopic, topics, primaryCategory, customerPain, description } = req.body as Record<string, unknown>;
+      if (!domain || typeof domain !== "string") {
+        return res.status(400).json({ error: "domain is required" });
+      }
+      const userId = (req as any).user?.id || (req as any).userId;
+      if (!userId) return res.status(401).json({ error: "unauthorized" });
+
+      const ctx = {
+        domain: String(domain).replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0],
+        brand: brand ? String(brand) : String(domain).replace(/^https?:\/\//, "").replace(/^www\./, "").split(".")[0],
+        primaryTopic: primaryTopic ? String(primaryTopic) : undefined,
+        topics: Array.isArray(topics) ? (topics as unknown[]).filter((t): t is string => typeof t === "string") : undefined,
+        primaryCategory: primaryCategory ? String(primaryCategory) : undefined,
+        customerPain: customerPain ? String(customerPain) : undefined,
+        description: description ? String(description) : undefined,
+      };
+
+      const apiKey = process.env.OPENROUTER_API_KEY || "";
+      const report = await runCategoryOwnershipAnalysis(ctx, String(userId), apiKey);
+      return res.json({ ok: true, report });
+    } catch (err) {
+      console.error("[category-ownership] error:", err);
+      return res.status(500).json({ error: "analysis failed" });
+    }
+  },
+);
 app.use("/api/heatmap", heatmapRoutes);
 app.use("/api/llm-tracker", llmTrackerRoutes);
 app.use("/api/mentions", mentionRoutes);
@@ -3654,6 +3927,7 @@ app.post(
 );
 app.use("/api/features", featureRoutes);
 app.use("/api/workspaces", workspaceRoutes);
+app.use("/api/team", teamFeatureRoutes);
 app.use("/api/v1/platform", platformV1Routes);
 
 const canonicalV1AliasPrefixes = ["auth", "payments", "cite-ledger", "audit"] as const;
@@ -3850,7 +4124,7 @@ app.get("/.well-known/mcp/server-card.json", (_req, res) => {
   });
 });
 
-// A2A Agent Card (A2A protocol, agent-to-agent discovery)
+// A2A Agent Card (A2A protocol , agent-to-agent discovery)
 app.get("/.well-known/agent-card.json", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   const mcpUrl = "https://api.aivis.biz/api/mcp";
@@ -3884,6 +4158,141 @@ app.get("/.well-known/agent-card.json", (_req, res) => {
   });
 });
 
+// A2A (Agent-to-Agent) Discovery Metadata
+// Provides comprehensive discovery for autonomous agents including auth, payment, and endpoint details
+app.get("/.well-known/a2a.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
+
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    schema_version: "1.0.0",
+    name: "aivis-a2a-discovery",
+    display_name: "AiVIS Agent-to-Agent Communication",
+    description:
+      "Agent-to-agent discovery and communication protocol for AiVIS Cite Ledger. Enables autonomous agents to discover, authenticate, and interact with AiVIS services without human intervention.",
+    service_uri: apiBase,
+    api_base: `${apiBase}/api`,
+    a2a_enabled: true,
+    discovery_methods: [
+      {
+        method: "dns-aid",
+        description: "RFC 9460 DNS SVCB service discovery",
+        endpoint: "/.well-known/dns-aid",
+        priority: 1,
+        latency_ms: 5,
+        notes: "Zero-trust DNS-based discovery, no HTTP required",
+      },
+      {
+        method: "http-oauth",
+        description: "RFC 8414 OAuth 2.0 authorization server metadata",
+        endpoint: "/.well-known/oauth-authorization-server",
+        priority: 2,
+        latency_ms: 50,
+        notes: "Standard HTTP discovery with bearer token support",
+      },
+      {
+        method: "x402-payment",
+        description: "x402 Universal Commerce Protocol payment discovery",
+        endpoint: "/.well-known/x402",
+        priority: 3,
+        latency_ms: 50,
+        notes: "Autonomous blockchain payment discovery",
+      },
+    ],
+    authentication_methods: [
+      {
+        type: "bearer_token",
+        scheme: "oauth2",
+        endpoint: `${apiBase}/api/oauth/token`,
+        grant_types: ["authorization_code"],
+        scopes: ["read:audits", "read:analytics", "write:audits"],
+        description: "OAuth 2.0 bearer token authentication",
+      },
+      {
+        type: "x402_blockchain",
+        chains: ["evm", "svm"],
+        facilitator: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
+        description: "Blockchain micropayments via x402 protocol",
+      },
+    ],
+    a2a_endpoints: [
+      {
+        path: "/api/v1/audit",
+        method: "POST",
+        description: "Audit a URL for AI citation readiness",
+        authentication: ["bearer_token", "x402_blockchain"],
+        request_schema: {
+          url: "string (required)",
+          deep_audit: "boolean (optional, default: false)",
+        },
+      },
+      {
+        path: "/api/v1/analyze",
+        method: "POST",
+        description: "Analyze content and return visibility metrics",
+        authentication: ["bearer_token", "x402_blockchain"],
+        request_schema: {
+          url: "string (required)",
+          content: "string (optional)",
+        },
+      },
+    ],
+    payment_methods: [
+      {
+        type: "blockchain",
+        chains: ["evm", "svm"],
+        facilitator: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
+        cost_per_request: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+        unit: "microcredits",
+        description: "Pay for API access with cryptocurrency",
+      },
+      {
+        type: "credit_card",
+        endpoint: `${apiBase}/api/billing/stripe`,
+        description: "Purchase credit packs via Stripe",
+      },
+      {
+        type: "subscription",
+        endpoint: `${apiBase}/api/billing/subscription`,
+        description: "Monthly subscription plans",
+      },
+    ],
+    network_requirements: {
+      protocol: "HTTPS",
+      alpn: ["h2", "h3"],
+      port: 443,
+      tls_version_min: "1.3",
+      dns_based_discovery: {
+        enabled: true,
+        records: ["_index._agents.aivis.biz SVCB", "_a2a._agents.aivis.biz SVCB"],
+      },
+    },
+    compliance: {
+      standards: [
+        "RFC 9460 (DNS SVCB/HTTPS)",
+        "RFC 8414 (OAuth 2.0 Authorization Server Metadata)",
+        "RFC 9728 (OAuth 2.0 Protected Resource Metadata)",
+        "x402.org (Universal Commerce Protocol)",
+      ],
+      dnssec_signed: false,
+    },
+    support: {
+      documentation: `${frontend}/api-docs`,
+      auth_guide: `${frontend}/auth.md`,
+      support_email: "support@aivis.biz",
+      github: "https://github.com/intruvurt/aivis",
+    },
+    provider: {
+      organization: "AiVIS",
+      url: frontend,
+      contact: "support@aivis.biz",
+    },
+  });
+});
+
 // OAuth 2.0 Authorization Server Metadata (RFC 8414)
 app.get("/.well-known/oauth-authorization-server", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
@@ -3908,6 +4317,124 @@ app.get("/.well-known/openid-configuration", (_req, res) => {
 app.get("/.well-known/oauth-protected-resource", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   return res.json(buildOAuthProtectedResourceMetadata());
+});
+
+// DNS for AI Discovery (DNS-AID) metadata (RFC 9460 SVCB/HTTPS service discovery)
+// Enables agents to discover this service via DNS-AID SVCB/HTTPS records.
+// Requires corresponding SVCB records:
+//   _index._agents.aivis.biz 3600 IN SVCB 1 api.aivis.biz (alpn=h2,h3 endpoint=api.aivis.biz:443)
+//   _a2a._agents.aivis.biz 3600 IN SVCB 1 api.aivis.biz (alpn=h2,h3 endpoint=api.aivis.biz:443)
+app.get("/.well-known/dns-aid", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
+  const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
+
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    // DNS-AID service discovery document
+    service_name: "aivis-cite-ledger",
+    version: "1.0",
+    description: "AiVIS Cite Ledger - AI Visibility and Citation Discovery Service",
+    service_uri: apiBase,
+    dns_names: [
+      {
+        name: "_index._agents.aivis.biz",
+        priority: 1,
+        weight: 100,
+        svcb_params: {
+          alpn: ["h2", "h3"],
+          endpoint: "api.aivis.biz:443",
+          ech: null,
+        },
+      },
+      {
+        name: "_a2a._agents.aivis.biz",
+        priority: 1,
+        weight: 100,
+        svcb_params: {
+          alpn: ["h2", "h3"],
+          endpoint: "api.aivis.biz:443",
+          ech: null,
+        },
+      },
+    ],
+    capabilities: {
+      protocols: ["oauth2", "oauth2_client_credentials", "bearer_token"],
+      transports: ["https"],
+      dnssec_signed: false, // DNSSEC must be configured at DNS provider
+    },
+    oauth_resource: `${apiBase}/api`,
+    authorization_server: `${frontend}/.well-known/oauth-authorization-server`,
+    documentation_uri: `${frontend}/auth.md`,
+    support_uri: "mailto:support@aivis.biz",
+  });
+});
+
+// x402 Payment Protocol discovery endpoint (RFC x402 / Universal Commerce Protocol)
+// Enables AI agents to discover payment capabilities and methods
+app.get("/.well-known/x402", logPaymentEvents(), (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
+  const facilitator = process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator";
+  const walletAddress = process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS || "";
+  const enabled = process.env.X402_ENABLED === "true";
+
+  res.type("application/json");
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    // x402 Payment Protocol discovery document
+    protocol: "x402",
+    version: "2.11.0",
+    enabled,
+    description: "Universal Commerce Protocol payment support for AiVIS Cite Ledger API",
+    service_uri: apiBase,
+    payment_facilitator: facilitator,
+    merchant_wallet: walletAddress,
+    supported_chains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm").split(","),
+    pricing: {
+      model: "per_request",
+      currency: "microcredits",
+      cost_per_request: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+      description: "Cost to access protected endpoints without OAuth bearer token",
+    },
+    payment_methods: [
+      {
+        type: "blockchain",
+        chains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm").split(","),
+        description: "Pay with cryptocurrency via x402 protocol",
+        facilitator,
+      },
+      {
+        type: "credit_card",
+        endpoint: `${apiBase}/billing/stripe`,
+        description: "Purchase credit pack via Stripe",
+      },
+      {
+        type: "oauth",
+        endpoint: `${apiBase}/.well-known/oauth-authorization-server`,
+        description: "Register OAuth client for free/subscription tier access",
+      },
+    ],
+    endpoints: [
+      {
+        path: "/api/v1/audit",
+        method: "POST",
+        requires_payment: !enabled,
+        cost_microcredits: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+        oauth_alternative: true,
+      },
+      {
+        path: "/api/v1/analyze",
+        method: "POST",
+        requires_payment: !enabled,
+        cost_microcredits: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
+        oauth_alternative: true,
+      },
+    ],
+    documentation: "https://x402.org",
+    learn_more: "https://aivis.biz/api-docs",
+  });
 });
 
 // JWKS endpoint for auth metadata discovery.
@@ -3987,7 +4514,7 @@ app.get("/.well-known/ucp", (_req, res) => {
 });
 
 // Agent/API discovery catalog for HTTP Link relation targets.
-// RFC 9727 API Catalog, a linkset (RFC 9264) for automated API discovery.
+// RFC 9727 API Catalog , a linkset (RFC 9264) for automated API discovery.
 // Content-Type MUST be application/linkset+json; each member uses "anchor" (the
 // API) plus link relations service-desc (OpenAPI), service-doc (docs), status
 // (health). See RFC 9727 Appendix A.
@@ -4807,7 +5334,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
     // ── Consecutive-day streak (independent 30-day window, range-agnostic) ─
     // Uses a dedicated query so the range filter on `audits` never truncates it.
     // Grace period: if the user hasn't scanned yet today, the streak is still
-    // alive, we start counting from yesterday instead of today.
+    // alive , we start counting from yesterday instead of today.
     let streakDays = 0;
     {
       const streakResult = await pool.query(
@@ -5932,7 +6459,7 @@ async function computeHealthStatus() {
     api_keys: exposeInternalHealth
       ? {
         openrouter: !!(
-          process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY
+          process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY
         ),
         exa: !!process.env.EXA_API_KEY,
         deepseek: !!process.env.DEEPSEEK_API_KEY,
@@ -6017,6 +6544,9 @@ app.get(
           ? "degraded"
           : "unhealthy";
 
+    const citationProbeChain = getCitationProbeChainHealth();
+    const probeChainOpenCount = citationProbeChain.filter((m) => m.circuitOpen).length;
+
     return res.status(runtime.auditWorkersStatus === "unavailable" ? 503 : 200).json({
       success: runtime.auditWorkersStatus !== "unavailable",
       status,
@@ -6027,6 +6557,12 @@ app.get(
       queue_core_workers_enabled: queueCoreEnabled,
       audit_worker: runtime.auditWorkersStatus,
       execution_mode: runtime.strictProductionMode ? "strict" : "fallback",
+      citation_probe_chain: {
+        models: citationProbeChain.length,
+        circuits_open: probeChainOpenCount,
+        healthy: probeChainOpenCount < Math.ceil(citationProbeChain.length / 2),
+        chain: citationProbeChain,
+      },
     });
   },
 );
@@ -6419,7 +6955,7 @@ app.get(
   },
 );
 
-// ── Public live findings, anonymised aggregate patterns from audit DB ──────
+// ── Public live findings , anonymised aggregate patterns from audit DB ──────
 app.get(
   "/api/public/insights",
   ipRateLimit({ maxRequests: 30, windowMs: 60_000 }),
@@ -6580,7 +7116,7 @@ app.get(
       const ts = new Date().toISOString();
       const dateRange = {
         from: r.earliest_job ? new Date(r.earliest_job).toISOString() : ts,
-        to: r.latest_job ? new Date(r.latest_job).toISOString() : ts,
+        to:   r.latest_job   ? new Date(r.latest_job).toISOString()   : ts,
       };
       const positiveN = Number(r.positive_delta_count || 0);
       const methodBase = `n=${n} completed ScoreFix jobs with score_before and score_after. Date range: ${dateRange.from} – ${dateRange.to}. Meets OMB M-19-15 §3 pre-dissemination review standards.`;
@@ -6623,12 +7159,12 @@ app.get(
           methodology: `PERCENTILE_CONT(0.5) of (rescan_completed_at - created_at) in days. ${methodBase}`,
         },
         before_distribution: { '0-29': Number(r.before_0_29 || 0), '30-49': Number(r.before_30_49 || 0), '50-69': Number(r.before_50_69 || 0), '70+': Number(r.before_70plus || 0) },
-        after_distribution: { '0-29': Number(r.after_0_29 || 0), '30-49': Number(r.after_30_49 || 0), '50-69': Number(r.after_50_69 || 0), '70+': Number(r.after_70plus || 0) },
+        after_distribution:  { '0-29': Number(r.after_0_29  || 0), '30-49': Number(r.after_30_49  || 0), '50-69': Number(r.after_50_69  || 0), '70+': Number(r.after_70plus  || 0) },
         examples: (examplesResult.rows || []).map((ex: any) => ({
           domain: String(ex.domain || '').replace(/^www\./, ''),
           score_before: Number(ex.score_before),
-          score_after: Number(ex.score_after),
-          delta: Number(ex.delta),
+          score_after:  Number(ex.score_after),
+          delta:        Number(ex.delta),
           days_to_result: Number(ex.days_to_result ?? 0),
         })),
         latest_job_at: dateRange.to,
@@ -8713,7 +9249,7 @@ async function validateUrl(urlString: string): Promise<{
 
 function getServerApiKey(): string | null {
   return (
-    process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || null
+    process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null
   );
 }
 
@@ -12411,7 +12947,7 @@ app.get(
               return;
             }
           }
-        } catch { /* Redis unavailable, fall through to 404 */ }
+        } catch { /* Redis unavailable , fall through to 404 */ }
       }
       return res.status(404).json({
         error: "Audit progress stream not found",
@@ -14789,7 +15325,7 @@ app.get(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Public audit by UUID, unauthenticated, used by share links (/audits/:id)
+// Public audit by UUID , unauthenticated, used by share links (/audits/:id)
 // ─────────────────────────────────────────────────────────────────────────────
 app.get(
   "/api/public/audits/id/:auditId",
@@ -14909,7 +15445,7 @@ app.get(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Preview scan, public, no auth, returns a mini audit result
+// Preview scan , public, no auth, returns a mini audit result
 // ─────────────────────────────────────────────────────────────────────────────
 app.post(
   "/api/analyze/preview",
@@ -14969,7 +15505,7 @@ app.post(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Streaming scan, public, no auth, Server-Sent Events
+// Streaming scan , public, no auth, Server-Sent Events
 // GET /api/analyze/stream?url=<encoded-url>
 // ─────────────────────────────────────────────────────────────────────────────
 app.get(
@@ -15140,6 +15676,20 @@ app.get(
       typeof req.query.scanId === "string" ? req.query.scanId.trim() : "";
     const scanId = queryScanId || `scan_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 7)}`;
 
+    // Pre-scan discovery answers (intent + competitor hint). Recorded so a
+    // later authenticated audit for the same domain inherits the user-stated
+    // assumption as citation probe context.
+    const discovery = recordDiscoveryContext(targetUrl, {
+      intent: req.query.intent,
+      competitor: req.query.competitor,
+    });
+    if (discovery) {
+      console.log(
+        `[scan-discovery] domain=${new URL(targetUrl).hostname} ` +
+        `intent=${discovery.intent ?? 'none'} competitor=${discovery.competitor ?? 'none'}`,
+      );
+    }
+
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
@@ -15192,7 +15742,7 @@ app.get(
       emitEnriched(event);
     };
 
-    // Keep-alive heartbeat, prevents Cloudflare/Railway proxy from closing
+    // Keep-alive heartbeat , prevents Cloudflare/Railway proxy from closing
     // idle SSE connections before runScan emits its terminal event.
     const heartbeat = setInterval(() => {
       if (streamClosed) return;
@@ -15431,7 +15981,7 @@ app.post(
       await bindTimelineOwner(requestId, ownerUserId).catch(() => undefined);
       res.setHeader("X-Audit-Request-Id", requestId);
 
-      // Deterministic ledger context, serialises all writes for this trace.
+      // Deterministic ledger context , serialises all writes for this trace.
       // requestId is the trace_id; all writes are fire-and-forget after res.json().
       const ledger = createAnalysisLedgerContext(requestId);
       const citationGuideReferenceIds = getCitationGuideReferenceIds();
@@ -15487,7 +16037,7 @@ app.post(
       const useAsyncAnalyzeFlow = requestedAnalyzeMode !== "sync";
 
       if (noLocalAuditWorker) {
-        console.error("[analyze] Worker pool unavailable, rejecting request", {
+        console.error("[analyze] Worker pool unavailable , rejecting request", {
           request_id: requestId,
           requested_mode: requestedAnalyzeMode,
           worker_role: workerStatus.role,
@@ -15811,9 +16361,16 @@ app.post(
             ...(cachedNistProfile ? { nist_rmf_profile: cachedNistProfile } : {}),
             text_summary: cachedTextSummary,
           };
-          return res.json(
-            applyTierResultStripping(cachedPayload, normalizedRequestTier),
-          );
+
+          // ── Enrich cached response with causal context + voice ───────────────────
+          const cachedAudience = inferAudienceRole((req as any).user?.tier);
+          const cachedEnriched = buildAuditApiResponse(cachedPayload, 'full', true, cachedAudience);
+          const cachedResponse = {
+            ...applyTierResultStripping(cachedEnriched, normalizedRequestTier),
+            causal_context: cachedEnriched.causalContext,
+            voice_explanations: cachedEnriched.voiceExplanations,
+          };
+          return res.json(cachedResponse);
         }
         console.log(
           `[${requestId}] Skipping cached result for ${cacheKey} (score: ${cachedScore}, reason: ${cacheDecision.reason}) - will re-analyze`,
@@ -16008,10 +16565,10 @@ app.post(
 
       // ── Evidence-first guardrail ──
       // If evidence extraction yielded zero "present" items, no scoring can be
-      // evidence-derived. Return score 0 immediately, no exceptions.
+      // evidence-derived. Return score 0 immediately , no exceptions.
       const presentEvidence = evidenceLedger.items.filter(i => i.status === 'present');
       if (presentEvidence.length === 0) {
-        console.warn(`[${requestId}] Evidence-first guardrail: 0 present evidence items, returning score 0`);
+        console.warn(`[${requestId}] Evidence-first guardrail: 0 present evidence items , returning score 0`);
         pipelineStages.push({
           stage: 'ai_analysis', status: 'skipped', note: 'No evidence to score',
         });
@@ -16073,7 +16630,7 @@ app.post(
         const ai1 = isscorefixTier ? SCOREFIX_AI1 : SIGNAL_AI1;
         // Include paid-tier fallbacks so a primary model timeout does not skip
         // straight to deterministic.  AI2/AI3 (triple-check critique stages)
-        // are NOT suitable fallbacks for AI1, they use different prompts.
+        // are NOT suitable fallbacks for AI1 , they use different prompts.
         const ai1Fallbacks = PROVIDERS.filter((p) => p.model !== ai1.model);
         providers = [ai1, ...ai1Fallbacks, ...getPaidNonOpenRouterFallbacks()];
       } else if (isFree) {
@@ -16105,7 +16662,7 @@ app.post(
         usePythonPayload: boolean;
       } = { ocrData: null, crossCheck: null, usePythonPayload: false };
 
-      // Default body snippet, recomputed after OCR validation if Python fallback activates
+      // Default body snippet , recomputed after OCR validation if Python fallback activates
       let bodySnippet: string = (sd.body || "").substring(0, 2000);
       let ocrFallbackApplied = false;
 
@@ -17033,7 +17590,7 @@ app.post(
           .map((img) => img.ocrText)
           .join("\n\n")
           .substring(0, 3000);
-        bodySnippet = `${(sd.body || "").substring(0, 1200)}\n\n[OCR-EXTRACTED IMAGE CONTENT, validated by Python cross-check at ${ocrValidationResult.crossCheck?.evidence_quality ?? 0}% quality]:\n${ocrTextBlock}`;
+        bodySnippet = `${(sd.body || "").substring(0, 1200)}\n\n[OCR-EXTRACTED IMAGE CONTENT , validated by Python cross-check at ${ocrValidationResult.crossCheck?.evidence_quality ?? 0}% quality]:\n${ocrTextBlock}`;
         ocrFallbackApplied = true;
         evidenceManifest["ev_body"] = bodySnippet.substring(0, 500);
         console.log(
@@ -17431,7 +17988,7 @@ For each recommendation:
             elapsedMs: new Date().getTime() - startTime,
             budgetMs: aiBudgetMs,
             providerDiagnostics: {
-              apiKeyMissing: !(process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY),
+              apiKeyMissing: !(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY),
               responseEmpty: msg.includes("returned null") || msg.includes("empty"),
               jsonParseFailed: msg.includes("json parse failed") || msg.includes("unterminated"),
               timedOut: msg.includes("timed out") || msg.includes("timeout") || msg.includes("deadline"),
@@ -17979,7 +18536,7 @@ For each recommendation:
         typeof tripleCheckResult.ai2_adjustment === "number"
       ) {
         // AI2 peer critique can only LOWER the evidence-anchored score, never inflate it.
-        // The LLM must not generate the score, it may only identify missing evidence that
+        // The LLM must not generate the score , it may only identify missing evidence that
         // warrants a penalty. Positive nudges are forbidden per the no-sycophancy invariant.
         const boundedAi2Adjustment = Math.max(
           -8,
@@ -17999,7 +18556,7 @@ For each recommendation:
 
       // Guardrail: AI models may only reduce the evidence-anchored score, never inflate it.
       // The evidence-anchored score is the ceiling. AI2/AI3 can only detect missing evidence
-      // that lowers the score, never apply optimism or positive overrides.
+      // that lowers the score , never apply optimism or positive overrides.
       if (tripleCheckResult.enabled && isTripleCheck) {
         const minAllowed = clampScore(evidenceAnchoredScore - 8);
         const maxAllowed = evidenceAnchoredScore; // AI cannot inflate beyond evidence-derived score
@@ -18111,6 +18668,13 @@ For each recommendation:
         const partial = attachTruthSignals({
           visibility_score: deterministicFinalScore,
           score_source: "deterministic_fallback" as const,
+          // Law 2: this is a deterministic fallback (AI providers unavailable).
+          // Stamp it SYNTHETIC so it is labeled everywhere and excluded from
+          // scoring/ledger — it must never masquerade as a production audit.
+          provenance: buildAuditProvenance({
+            scoreSource: "deterministic_fallback",
+            syntheticReason: "AI providers unavailable; deterministic fallback result",
+          }),
           ai_platform_scores: derivePlatformScores(
             deterministicFinalScore,
             sd,
@@ -18418,7 +18982,7 @@ For each recommendation:
         });
       }
 
-      // ── BRAG Validation Gate, single source of truth for scoring ──
+      // ── BRAG Validation Gate , single source of truth for scoring ──
       // Every finding (rule engine + AI recommendations) must pass through
       // the BRAG gate to earn a BRAG ID. Only BRAG-validated findings surface
       // to the user. Score is derived purely from validated findings:
@@ -18447,7 +19011,7 @@ For each recommendation:
           },
         });
 
-        // BRAG-derived score IS the final visibility score, evidence is the single source of truth.
+        // BRAG-derived score IS the final visibility score , evidence is the single source of truth.
         // The AI-derived score (evidenceAnchoredScore) is kept for diagnostics only.
         if (bragValidation) {
           finalVisibilityScore = Math.round(bragValidation.derived_score);
@@ -18456,7 +19020,7 @@ For each recommendation:
           // The rule engine is more conservative and must win when it asserts a hard cap.
           if (ruleSnapshot.scoreCap !== null && finalVisibilityScore > ruleSnapshot.scoreCap) {
             console.warn(
-              `[${requestId}] BRAG score (${finalVisibilityScore}) exceeds rule engine hard cap (${ruleSnapshot.scoreCap}), clamping`,
+              `[${requestId}] BRAG score (${finalVisibilityScore}) exceeds rule engine hard cap (${ruleSnapshot.scoreCap}) , clamping`,
             );
             finalVisibilityScore = ruleSnapshot.scoreCap;
           }
@@ -18834,6 +19398,11 @@ For each recommendation:
             tierAtAnalysis: normalizedRequestTier,
           });
 
+          // Enrich trace context with audit_id for observability (Law 6)
+          if (dbAuditId) {
+            enrichTraceContext({ audit_id: dbAuditId, tenant_id: userId });
+          }
+
           const autoSeedCandidates = discoverHighIntentMonitoringUrlsFromScrape(sd, targetUrl);
           if (autoSeedCandidates.length > 0 && workspaceId) {
             const autoSeedOutcome = await autoSeedScheduledRescans({
@@ -18950,7 +19519,7 @@ For each recommendation:
               /* non-fatal */
             }
 
-            // Find shared signals, use word-boundary matching and exclude own brand
+            // Find shared signals , use word-boundary matching and exclude own brand
             const analyzedKeywordsLower = topicalKeywords.map((k) =>
               k.toLowerCase(),
             );
@@ -18963,7 +19532,7 @@ For each recommendation:
             const sharedBrands = brandEntities.filter((b) => {
               if (!b || typeof b !== "string") return false;
               const bLow = b.toLowerCase();
-              // Skip the user's own brand name, not a competitor signal
+              // Skip the user's own brand name , not a competitor signal
               if (
                 userBrandName &&
                 (bLow === userBrandName ||
@@ -19100,11 +19669,45 @@ For each recommendation:
         ...(nistRmfProfile ? { nist_rmf_profile: nistRmfProfile } : {}),
         text_summary: textSummary,
       };
-      const responsePayload = applyTierResultStripping(
-        fullPayload,
-        normalizedRequestTier,
-      );
+
+      // ── Build response with causal context + voice-specific explanations ────────
+      const audience = inferAudienceRole((req as any).user?.tier);
+      const enrichedResponse = buildAuditApiResponse(fullPayload, 'full', false, audience);
+
+      // Merge enriched response with tier-stripped payload
+      const responsePayload = {
+        ...applyTierResultStripping(enrichedResponse, normalizedRequestTier),
+        // Preserve causal context and voice explanations even after tier stripping
+        causal_context: enrichedResponse.causalContext,
+        voice_explanations: enrichedResponse.voiceExplanations,
+      };
       res.json(responsePayload);
+
+      // ── Fire telemetry probes (non-blocking) ───────────────────────────────
+      // After audit completes successfully, record presence/persistence telemetry
+      (async () => {
+        try {
+          // Extract target entities from the audit result
+          const targetEntities = [
+            (result as any).url || '',
+            ...(Array.isArray((result as any).brand_entities) ? ((result as any).brand_entities as string[]) : []),
+          ].filter(Boolean);
+
+          if (targetEntities.length > 0) {
+            await graphRAGTelemetryService.runFullAudit(
+              targetUrl,
+              targetEntities,
+              requestId,
+            );
+            console.log(`[GraphRAGTelemetry] Probes fired for audit ${requestId}`);
+          }
+        } catch (telemetryErr: any) {
+          console.warn(
+            `[GraphRAGTelemetry] Probe firing failed (non-fatal) for audit ${requestId}:`,
+            telemetryErr?.message,
+          );
+        }
+      })();
 
       // Fire audit-complete notification (non-blocking)
       {
@@ -19219,8 +19822,8 @@ For each recommendation:
 
           // ── Background niche ranking (fire-and-forget, no response delay) ──
           const rankingApiKey =
-            process.env.OPENROUTER_API_KEY ||
-            process.env.OPENROUTER_API_KEY ||
+            process.env.OPEN_ROUTER_API_KEY ||
+            process.env.OPEN_ROUTER_API_KEY ||
             null;
           const userTier = ((req as any).user?.tier || "observer") as string;
           const canRank =
@@ -19275,10 +19878,19 @@ For each recommendation:
 
           // ── Background deterministic audit layer (fire-and-forget) ──
           if (dbAuditId && scraped) {
+            const traceCtx = getTraceContext();
             backgroundWithTimeout(
               `deterministic:${requestId}`,
-              runDeterministicAuditLayer(dbAuditId, userId, scraped).then(
-                async (deterministicResult) => {
+              (async () => {
+                // Run within the original request's trace context (Law 6)
+                return runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, async () => {
+                  const deterministicResult = await runDeterministicAuditLayer(dbAuditId, userId, scraped);
                   if (deterministicResult) {
                     const additions =
                       buildDeterministicResponseAdditions(deterministicResult);
@@ -19292,60 +19904,79 @@ For each recommendation:
                       );
                     });
                   }
-                },
-              ),
+                });
+              })(),
             );
           }
 
           // ── Background SSFR evidence + rule engine + fixpack generation ──
           if (dbAuditId && scraped) {
+            const traceCtx = getTraceContext();
             backgroundWithTimeout(
               `ssfr:${requestId}`,
               (async () => {
-                const ssfrEvidence = extractEvidenceFromScrape(scraped);
-                const enriched = enrichEvidenceFromAnalysis(
-                  ssfrEvidence,
-                  result as any,
-                );
-                const ruleResults = evaluateSSFRRules(enriched);
-                const fixpacks = generateFixpacks(
-                  ruleResults,
-                  enriched,
-                  targetUrl,
-                );
-                const pool = getPool();
-                await persistSSFRResults(
-                  pool,
-                  dbAuditId!,
-                  enriched,
-                  ruleResults,
-                  fixpacks,
-                );
-                const summary = buildSSFRSummary(ruleResults);
-                console.log(
-                  `[${requestId}] SSFR pipeline complete: ${summary.passed_rules}/${summary.total_rules} rules passed, ${fixpacks.length} fixpacks, cap=${summary.effective_score_cap ?? "none"}`,
-                );
+                return runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, async () => {
+                  const ssfrEvidence = extractEvidenceFromScrape(scraped);
+                  const enriched = enrichEvidenceFromAnalysis(
+                    ssfrEvidence,
+                    result as any,
+                  );
+                  const ruleResults = evaluateSSFRRules(enriched);
+                  const fixpacks = generateFixpacks(
+                    ruleResults,
+                    enriched,
+                    targetUrl,
+                  );
+                  const pool = getPool();
+                  await persistSSFRResults(
+                    pool,
+                    dbAuditId!,
+                    enriched,
+                    ruleResults,
+                    fixpacks,
+                  );
+                  const summary = buildSSFRSummary(ruleResults);
+                  console.log(
+                    `[${requestId}] SSFR pipeline complete: ${summary.passed_rules}/${summary.total_rules} rules passed, ${fixpacks.length} fixpacks, cap=${summary.effective_score_cap ?? "none"}`,
+                  );
+                });
               })(),
             );
           }
 
           // ── Background Python deep analysis + cryptographic evidence ledger ──
           if (dbAuditId && scraped) {
+            const traceCtx = getTraceContext();
+
             // Persist rule engine results + score snapshot (fire-and-forget)
             backgroundWithTimeout(
               `rule-engine:${requestId}`,
               (async () => {
-                await persistRuleResults(dbAuditId!, ruleResults);
-                await persistScoreSnapshot(
-                  dbAuditId!,
-                  userId,
-                  targetUrl,
-                  ruleSnapshot,
-                  undefined,
-                );
-                console.log(
-                  `[${requestId}] Rule engine persisted: score=${ruleSnapshot.finalScore}, blockers=${ruleSnapshot.hardBlockerCount}, cap=${ruleSnapshot.scoreCap ?? "none"}`,
-                );
+                return runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, async () => {
+                  await persistRuleResults(dbAuditId!, ruleResults);
+                  await persistScoreSnapshot(
+                    dbAuditId!,
+                    userId,
+                    targetUrl,
+                    ruleSnapshot,
+                    undefined,
+                  );
+                  console.log(
+                    `[${requestId}] Rule engine persisted: score=${ruleSnapshot.finalScore}, blockers=${ruleSnapshot.hardBlockerCount}, cap=${ruleSnapshot.scoreCap ?? "none"}`,
+                  );
+                });
               })(),
             );
 
@@ -19354,12 +19985,20 @@ For each recommendation:
               backgroundWithTimeout(
                 `brag-trail:${requestId}`,
                 (async () => {
-                  const pool = getPool();
-                  await persistBragTrail(pool, dbAuditId!, bragValidation!);
-                  await persistCiteLedger(pool, dbAuditId!, bragValidation!.cite_ledger);
-                  console.log(
-                    `[${requestId}] BRAG trail persisted: ${bragValidation!.finding_count} findings, root_hash=${bragValidation!.root_hash.slice(0, 12)}…`,
-                  );
+                  return runWithTraceContext(traceCtx || {
+                    trace_id: requestId,
+                    span_id: randomUUID(),
+                    audit_id: dbAuditId,
+                    tenant_id: userId,
+                    started_at: new Date().toISOString(),
+                  }, async () => {
+                    const pool = getPool();
+                    await persistBragTrail(pool, dbAuditId!, bragValidation!);
+                    await persistCiteLedger(pool, dbAuditId!, bragValidation!.cite_ledger);
+                    console.log(
+                      `[${requestId}] BRAG trail persisted: ${bragValidation!.finding_count} findings, root_hash=${bragValidation!.root_hash.slice(0, 12)}…`,
+                    );
+                  });
                 })(),
               );
             }
@@ -19369,7 +20008,13 @@ For each recommendation:
               const domain = (() => { try { return new URL(targetUrl).hostname; } catch { return targetUrl; } })();
               backgroundWithTimeout(
                 `cite-ledger:${requestId}`,
-                runCiteLedgerPipeline({
+                runWithTraceContext(traceCtx || {
+                  trace_id: requestId,
+                  span_id: randomUUID(),
+                  audit_id: dbAuditId,
+                  tenant_id: userId,
+                  started_at: new Date().toISOString(),
+                }, () => runCiteLedgerPipeline({
                   userId,
                   domain,
                   url: targetUrl,
@@ -19377,7 +20022,7 @@ For each recommendation:
                   score: finalVisibilityScore,
                   evidenceCount: presentEvidenceCount,
                   scoreSource: pipelineScoreSource,
-                }),
+                })),
               );
             }
 
@@ -19387,17 +20032,26 @@ For each recommendation:
               const domain = (() => { try { return new URL(targetUrl).hostname; } catch { return targetUrl; } })();
               // Mark answer_presence as pending; set to ready when complete
               (fullPayload as Record<string, unknown>).answer_presence_status = 'pending';
+              const traceCtx = getTraceContext();
               backgroundWithTimeout(
                 `answer-presence:${requestId}`,
-                runAnswerPresenceAnalysis({
-                  url: targetUrl,
-                  domain,
-                  html: (scraped.data?.html || scraped.data?.body || '') as string,
-                  brandName: (fullPayload as Record<string, unknown>)?.brand_entities
-                    ? ((fullPayload as Record<string, unknown>).brand_entities as string[])[0]
-                    : undefined,
-                  scrapeResult: scraped,
-                }).then((result) => {
+                (async () => {
+                  return runWithTraceContext(traceCtx || {
+                    trace_id: requestId,
+                    span_id: randomUUID(),
+                    audit_id: dbAuditId,
+                    tenant_id: userId,
+                    started_at: new Date().toISOString(),
+                  }, () => runAnswerPresenceAnalysis({
+                    url: targetUrl,
+                    domain,
+                    html: (scraped.data?.html || scraped.data?.body || '') as string,
+                    brandName: (fullPayload as Record<string, unknown>)?.brand_entities
+                      ? ((fullPayload as Record<string, unknown>).brand_entities as string[])[0]
+                      : undefined,
+                    scrapeResult: scraped,
+                  }));
+                })().then((result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;
                   (fullPayload as Record<string, unknown>).answer_presence_status = 'ready';
 
@@ -19551,6 +20205,142 @@ For each recommendation:
       });
     } finally {
       releaseAnalyzeLock(analyzeLockKey);
+    }
+  },
+);
+
+/**
+ * POST /api/analyze - URL audit endpoint
+ *
+ * Accepts a URL, enqueues an audit job, waits for completion, and returns the full AnalysisResponse.
+ * This is a synchronous blocking endpoint with a 55-second timeout (Railway proxy limit).
+ */
+app.post(
+  "/api/analyze",
+  authRequired,
+  workspaceRequired,
+  requireWorkspacePermission("audit:run"),
+  tieredRateLimit("analyze"),
+  usageGate,
+  incrementUsage,
+  async (req: Request, res: Response) => {
+    const startTime = new Date().getTime();
+    const requestId =
+      ((req.body as any)?.requestId as string) ||
+      (req.headers["x-request-id"] as string) ||
+      `req_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
+
+    req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
+    res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
+      if (res.headersSent) return;
+      return res.status(408).json({
+        error: "Analysis timed out before completion",
+        code: "ANALYZE_TIMEOUT",
+        request_id: requestId,
+      });
+    });
+
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      const url = String((req.body as any)?.url || "").trim();
+      const forceRefresh = (req.body as any)?.forceRefresh === true;
+
+      if (!userId) {
+        return res.status(401).json({
+          error: "Unauthorized",
+          code: "NO_USER",
+          request_id: requestId,
+        });
+      }
+
+      if (!url) {
+        return res.status(400).json({
+          error: "URL is required",
+          code: "INVALID_URL",
+          request_id: requestId,
+        });
+      }
+
+      // Validate and normalize URL
+      const normalized = normalizePublicHttpUrl(url);
+      if (!normalized.ok) {
+        return res.status(400).json({
+          error: normalized.error || "Invalid URL format",
+          code: "INVALID_URL",
+          request_id: requestId,
+        });
+      }
+
+      if (IS_PRODUCTION && isPrivateOrLocalHost(normalized.hostname)) {
+        return res.status(400).json({
+          error: "Private and localhost URLs are not allowed",
+          code: "INVALID_URL",
+          request_id: requestId,
+        });
+      }
+
+      // Enqueue audit job
+      const jobId = await enqueueAuditJob({
+        url: normalized.url,
+        userId,
+        workspaceId: (req as any).workspace?.id,
+        priority: "high",
+      });
+
+      // Poll for job completion with timeout
+      const POLL_INTERVAL_MS = 500;
+      const MAX_WAIT_MS = ANALYZE_ROUTE_TIMEOUT_MS - 5000; // Leave 5s buffer for response
+      const pollStartTime = Date.now();
+
+      let lastKnownJob = await getAuditJob(jobId);
+      while (Date.now() - pollStartTime < MAX_WAIT_MS) {
+        const job = await getAuditJob(jobId);
+        lastKnownJob = job;
+
+        if (!job) {
+          // Job completed and moved to DB
+          const pool = getPool();
+          const { rows } = await pool.query(
+            `SELECT result FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+            [jobId, userId]
+          );
+          if (rows.length && rows[0].result) {
+            return res.json(rows[0].result);
+          }
+          // Wait a bit longer in case DB write is still in flight
+          await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+          continue;
+        }
+
+        if (job.result && Object.keys(job.result).length > 0) {
+          return res.json(job.result);
+        }
+
+        // Job still running, wait and retry
+        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+      }
+
+      // Timeout: return current state or error
+      if (lastKnownJob?.result && Object.keys(lastKnownJob.result).length > 0) {
+        return res.json(lastKnownJob.result);
+      }
+
+      // Still in progress after timeout
+      return res.status(408).json({
+        error: "Analysis is still processing. Check back in a moment.",
+        code: "ANALYZE_TIMEOUT",
+        request_id: requestId,
+        jobId,
+      });
+    } catch (err: any) {
+      console.error(`[${requestId}] Analyze error:`, err);
+      const code = err.code || "INTERNAL_ERROR";
+      const status = Number(err?.status) || 500;
+      return res.status(status).json({
+        error: "Analysis failed. Please try again.",
+        code,
+        request_id: requestId,
+      });
     }
   },
 );
@@ -20438,10 +21228,42 @@ Return ONLY valid JSON:
         result as Record<string, any>,
         observerCheckTier,
       );
+      // Populate answer_presence with minimal values derived from the upload
+      // (full answer_presence computation requires external AI queries, skipped for upload)
+      const minimalAnswerPresence: Record<string, unknown> = {
+        primary_entity: sd.title || primaryFileName || 'uploaded-document',
+        aliases: [],
+        queries_tested: 0,
+        mentions_found: 0,
+        evidence: [],
+        gaps: [],
+        entity_clarity_score: 0,
+        citation_coverage_score: 0,
+        authority_alignment_score: 0,
+        answer_presence_score: 0,
+        synthesis_inclusion: {
+          brand_mention_rate: 0,
+          prompt_coverage: 0,
+          ai_share_of_voice: 0,
+          citation_share: 0,
+          contextual_citation_density: 0,
+          sentiment_alignment_score: 0,
+          information_accuracy_score: 0,
+          ai_visibility_score: 0,
+          score_weights: {
+            bmr: 0.333,
+            sov: 0.333,
+            accuracy: 0.334,
+          },
+        },
+      };
+
       const uploadPayload = {
         ...result,
         ...(uploadNistProfile ? { nist_rmf_profile: uploadNistProfile } : {}),
         text_summary: uploadTextSummary,
+        answer_presence: minimalAnswerPresence,
+        answer_presence_status: 'skipped' as const,
       };
       res.json(applyTierResultStripping(uploadPayload, observerCheckTier));
 
@@ -20492,7 +21314,7 @@ Return ONLY valid JSON:
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Intelligence Analysis endpoint, modular engine pipeline (Phase 1)
+// Intelligence Analysis endpoint , modular engine pipeline (Phase 1)
 // Runs Citation + Trust + Entity engines concurrently, writes AuditEvidenceEntry
 // rows to citation_ledger (truth contract), then assembles response.
 // Observer/Starter fall back to legacy /api/analyze (scored by brag gate).
@@ -20876,7 +21698,7 @@ app.post("/api/admin/indexnow/submit", adminLimiter, async (req, res) => {
   }
 });
 
-// ─── Admin: Audit paid-tier users (Signal/Alignment), identify freeloaders ──
+// ─── Admin: Audit paid-tier users (Signal/Alignment) , identify freeloaders ──
 app.get("/api/admin/tier-audit", adminLimiter, async (req, res) => {
   if (!requireAdminKey(req, res)) return;
 
@@ -22145,7 +22967,7 @@ app.get("/sitemap-index.xml", async (_req, res) => {
 // ── Themed sub-sitemap endpoints ─────────────────────────────────────────────
 // Serve the pregenerated split sitemaps produced by prerender-routes.mjs.
 // These are static files so they get a 1-hour cache. No dynamic fallback
-// needed, the sitemap-index.xml fallback above covers bootstrapping.
+// needed , the sitemap-index.xml fallback above covers bootstrapping.
 for (const sub of ["sitemap-core.xml", "sitemap-blogs.xml", "sitemap-keywords.xml"]) {
   app.get(`/${sub}`, async (_req, res) => {
     res.type("application/xml");
@@ -22225,7 +23047,7 @@ app.use((err: any, req: any, res: any, _next: any) => {
 });
 
 // Serve compiled frontend (single-service)
-const clientDist = path.resolve(process.cwd(), "dist/client");
+const clientDist = path.resolve(process.cwd(), "client/dist");
 if (existsSync(clientDist)) {
   // Hashed assets get immutable cache; everything else gets short cache with revalidation
   app.use(
@@ -22270,7 +23092,7 @@ if (existsSync(clientDist)) {
 
 // ── Internal Worker API ───────────────────────────────────────────────────────
 // These routes are called by stream workers via X-Worker-Secret header.
-// Never exposed to the public, no authRequired middleware.
+// Never exposed to the public , no authRequired middleware.
 const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET ?? "";
 
 function requireWorkerSecret(req: Request, res: Response): boolean {
@@ -22409,7 +23231,7 @@ app.post("/api/internal/worker/publish-page", express.json({ limit: "64kb" }), a
     // Persist each remediation page to citation_tests table
     const pages = Array.isArray(remediationPages) ? remediationPages : [];
     if (pages.length === 0) {
-      console.warn(`[worker/publish-page] scanId=${scanId} received 0 pages, contract mismatch or empty worker output`);
+      console.warn(`[worker/publish-page] scanId=${scanId} received 0 pages , contract mismatch or empty worker output`);
     }
     for (const page of pages.slice(0, 20)) {
       await pool.query(
@@ -22438,7 +23260,7 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
     return res.status(400).json({ error: "scanId, userId required" });
   }
   if (!entityName || String(entityName).trim() === "") {
-    console.warn(`[worker/brand-mention] scanId=${scanId} received blank entityName, contract mismatch`);
+    console.warn(`[worker/brand-mention] scanId=${scanId} received blank entityName , contract mismatch`);
   }
   try {
     const pool = getPool();
@@ -22456,7 +23278,7 @@ app.post("/api/internal/worker/brand-mention", express.json({ limit: "16kb" }), 
 });
 
 // Server-rendered META for shared public reports. The share URL is the SPA route
-// /reports/public/:slug, without this, crawlers (GPTBot, ClaudeBot, PerplexityBot,
+// /reports/public/:slug , without this, crawlers (GPTBot, ClaudeBot, PerplexityBot,
 // Grok, Twitterbot, Slack/Discord/WhatsApp scrapers) only ever see the generic
 // homepage shell, so the shared card shows no score and no custom message. We
 // inject the real score, a custom share message, report JSON-LD, and a <noscript>
@@ -22494,8 +23316,8 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     const weakest = ranked[ranked.length - 1];
     const band = score >= 80 ? "Strong" : score >= 65 ? "Good" : score >= 50 ? "Moderate" : "Needs work";
 
-    const title = `${host}, CITE LEDGER ${score}/100 · AI Citation Audit`;
-    const parts = [`${host} scored ${score}/100 (${band}) on AiVIS Cite Ledger, AI citation readiness across seven dimensions.`];
+    const title = `${host} , CITE LEDGER ${score}/100 · AI Citation Audit`;
+    const parts = [`${host} scored ${score}/100 (${band}) on AiVIS Cite Ledger , AI citation readiness across seven dimensions.`];
     if (strongest?.label) parts.push(`Strongest: ${strongest.label} (${strongest.grade}).`);
     if (weakest?.label && weakest !== strongest) parts.push(`Weakest: ${weakest.label} (${weakest.grade}).`);
     parts.push("Evidence-backed, BRAG-linked findings.");
@@ -22504,7 +23326,7 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     const ogImage = `https://aivis.biz/api/public/audits/og-image?token=${encodeURIComponent(slug)}`;
 
     // Pull real citation-ledger rows for this audit so the public page can show
-    // actual evidence hashes, proving the immutable ledger is real, not marketing copy.
+    // actual evidence hashes , proving the immutable ledger is real, not marketing copy.
     const { rows: ledgerRows } = await pool.query<{
       id: string;
       evidence_hash: string | null;
@@ -22551,32 +23373,32 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
       .replace(/(<meta name="twitter:image" content=")[^"]*(")/i, `$1${esc(ogImage)}$2`);
 
     // Build the ledger-evidence panel shown to crawlers and no-JS visitors.
-    // Real hash values prove the immutable ledger exists, not marketing copy.
+    // Real hash values prove the immutable ledger exists , not marketing copy.
     const ledgerPanel = ledgerRows.length > 0
       ? `<section id="cite-ledger-evidence" style="font-family:monospace;font-size:11px;color:#94a3b8;background:#05070f;border-top:1px solid rgba(255,255,255,0.07);padding:20px 24px;margin:0">` +
-      `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
-      `<table style="border-collapse:collapse;width:100%;font-size:10px">` +
-      `<thead><tr style="color:#475569">` +
-      `<th style="text-align:left;padding:3px 8px 3px 0">Evidence Hash</th>` +
-      `<th style="text-align:left;padding:3px 8px">Ledger Hash</th>` +
-      `<th style="text-align:left;padding:3px 8px">Source</th>` +
-      `<th style="text-align:left;padding:3px 8px">Cited</th>` +
-      `</tr></thead><tbody>` +
-      ledgerRows.map((r) => {
-        const evHash = esc(String(r.evidence_hash || "").slice(0, 16));
-        const lgHash = esc(String(r.ledger_hash || "").slice(0, 16));
-        const src = esc(String(r.source_type || r.model || "rule_engine"));
-        const cited = r.cited ? "yes" : "no";
-        return `<tr>` +
-          `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
-          `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : ","}</td>` +
-          `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
-          `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
-          `</tr>`;
-      }).join("") +
-      `</tbody></table>` +
-      `<p style="margin-top:8px;color:#374151">Audit ID: ${esc(String(resolved.auditId))}</p>` +
-      `</section>`
+        `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
+        `<table style="border-collapse:collapse;width:100%;font-size:10px">` +
+        `<thead><tr style="color:#475569">` +
+        `<th style="text-align:left;padding:3px 8px 3px 0">Evidence Hash</th>` +
+        `<th style="text-align:left;padding:3px 8px">Ledger Hash</th>` +
+        `<th style="text-align:left;padding:3px 8px">Source</th>` +
+        `<th style="text-align:left;padding:3px 8px">Cited</th>` +
+        `</tr></thead><tbody>` +
+        ledgerRows.map((r) => {
+          const evHash = esc(String(r.evidence_hash || "").slice(0, 16));
+          const lgHash = esc(String(r.ledger_hash || "").slice(0, 16));
+          const src = esc(String(r.source_type || r.model || "rule_engine"));
+          const cited = r.cited ? "yes" : "no";
+          return `<tr>` +
+            `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
+            `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : ","}</td>` +
+            `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
+            `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
+            `</tr>`;
+        }).join("") +
+        `</tbody></table>` +
+        `<p style="margin-top:8px;color:#374151">Audit ID: ${esc(String(resolved.auditId))}</p>` +
+        `</section>`
       : "";
 
     const noscript =
@@ -22639,8 +23461,8 @@ app.get("/r/:domain/:findingSlug", async (req: Request, res: Response, next: Nex
       const p = String(match.priority || match.severity || "").toLowerCase();
       priorityStr = p === "critical" || p === "high" ? "Critical finding"
         : p === "medium" ? "Priority finding"
-          : p === "low" ? "High opportunity"
-            : "Finding";
+        : p === "low" ? "High opportunity"
+        : "Finding";
       break;
     }
 
@@ -22730,74 +23552,82 @@ function ensureHttpServerStarted() {
 }
 
 function startHttpServer() {
-  const server = app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://0.0.0.0:${PORT} (${NODE_ENV})`);
+  const server = app.listen(HTTP_PORT, "0.0.0.0", () => {
+    console.log(`Server running on http://0.0.0.0:${HTTP_PORT} (${NODE_ENV})`);
     _httpServer = server;
     // Prevent MaxListenersExceededWarning from BullMQ + graceful-shutdown
     // attaching multiple 'close' listeners across restarts.
     server.setMaxListeners(0);
 
     // Validate Stripe configuration on startup
-    import("./config/stripeConfig.js").then(({ validateStripeConfig }) => {
-      const validation = validateStripeConfig();
-      if (!validation.isValid) {
-        console.error(
-          "[Stripe] Configuration invalid - missing prices:\n  " +
-          validation.missingPrices.join("\n  "),
-        );
-      }
-      if (validation.warnings.length) {
-        console.warn(
-          "[Stripe] Configuration warnings:\n  " +
-          validation.warnings.join("\n  "),
-        );
-      }
-      if (validation.isValid && validation.warnings.length === 0) {
-        console.log("[Stripe] Configuration validated ✓");
-      }
-    });
+    import("./config/stripeConfig.js")
+      .then(({ validateStripeConfig }) => {
+        const validation = validateStripeConfig();
+        if (!validation.isValid) {
+          console.error(
+            "[Stripe] Configuration invalid - missing prices:\n  " +
+            validation.missingPrices.join("\n  "),
+          );
+        }
+        if (validation.warnings.length) {
+          console.warn(
+            "[Stripe] Configuration warnings:\n  " +
+            validation.warnings.join("\n  "),
+          );
+        }
+        if (validation.isValid && validation.warnings.length === 0) {
+          console.log("[Stripe] Configuration validated ✓");
+        }
+      })
+      .catch((err) => {
+        console.warn("[Stripe] Configuration validation failed (non-fatal):", err instanceof Error ? err.message : String(err));
+      });
 
     if (NODE_ENV === "development") {
-      import("./config/stripeConfig.js").then(({ default: STRIPE_PRICING }) => {
-        const driftErrors: string[] = [];
-        const check = (label: string, actual: number, expected: number) => {
-          if (actual !== expected)
-            driftErrors.push(`${label}: got ${actual}, expected ${expected}`);
-        };
-        check(
-          "alignment monthly cents",
-          STRIPE_PRICING.alignment?.amountCents,
-          PRICING.alignment.billing.monthly * 100,
-        );
-        check(
-          "alignment yearly cents",
-          STRIPE_PRICING.alignment?.yearlyAmountCents,
-          PRICING.alignment.billing.yearly * 100,
-        );
-        check(
-          "signal monthly cents",
-          STRIPE_PRICING.signal?.amountCents,
-          PRICING.signal.billing.monthly * 100,
-        );
-        check(
-          "signal yearly cents",
-          STRIPE_PRICING.signal?.yearlyAmountCents,
-          PRICING.signal.billing.yearly * 100,
-        );
-        check(
-          "scorefix monthly cents",
-          STRIPE_PRICING.scorefix?.amountCents,
-          PRICING.scorefix.billing.monthly * 100,
-        );
-        if (driftErrors.length) {
-          console.error(
-            "[Pricing Drift] Stripe config does not match PRICING contract:\n  " +
-            driftErrors.join("\n  "),
+      import("./config/stripeConfig.js")
+        .then(({ default: STRIPE_PRICING }) => {
+          const driftErrors: string[] = [];
+          const check = (label: string, actual: number, expected: number) => {
+            if (actual !== expected)
+              driftErrors.push(`${label}: got ${actual}, expected ${expected}`);
+          };
+          check(
+            "alignment monthly cents",
+            STRIPE_PRICING.alignment?.amountCents,
+            PRICING.alignment.billing.monthly * 100,
           );
-        } else {
-          console.log("[Pricing] All Stripe amounts match PRICING contract ✓");
-        }
-      });
+          check(
+            "alignment yearly cents",
+            STRIPE_PRICING.alignment?.yearlyAmountCents,
+            PRICING.alignment.billing.yearly * 100,
+          );
+          check(
+            "signal monthly cents",
+            STRIPE_PRICING.signal?.amountCents,
+            PRICING.signal.billing.monthly * 100,
+          );
+          check(
+            "signal yearly cents",
+            STRIPE_PRICING.signal?.yearlyAmountCents,
+            PRICING.signal.billing.yearly * 100,
+          );
+          check(
+            "scorefix monthly cents",
+            STRIPE_PRICING.scorefix?.amountCents,
+            PRICING.scorefix.billing.monthly * 100,
+          );
+          if (driftErrors.length) {
+            console.error(
+              "[Pricing Drift] Stripe config does not match PRICING contract:\n  " +
+              driftErrors.join("\n  "),
+            );
+          } else {
+            console.log("[Pricing] All Stripe amounts match PRICING contract ✓");
+          }
+        })
+        .catch((err) => {
+          console.warn("[Pricing] Pricing drift check failed (non-fatal):", err instanceof Error ? err.message : String(err));
+        });
     }
   });
 
@@ -22816,7 +23646,7 @@ function startHttpServer() {
 
 // Graceful shutdown
 async function shutdown(signal: string) {
-  console.log(`[${signal}] Shutting down, stopping background loops`);
+  console.log(`[${signal}] Shutting down , stopping background loops`);
   stopTrialExpiryLoop();
   stopRescanLoop();
   stopFrontierRecoveryLoop();
@@ -22834,12 +23664,17 @@ async function shutdown(signal: string) {
   void stopCiteLedgerWorker();
   void stopGraphRagWorker();
   stopExtractionCacheCleanupLoop();
+  stopProbeQueueWorker();
+  GraphRAGTelemetry.stop();
+  void GraphRAGTelemetry.flush();
+  void AgentCrewOrchestrator.stop();
+  await graphRAGTelemetryService.shutdown();
 
   // Close HTTP server first so no new connections are accepted while we drain.
   if (_httpServer) {
     await new Promise<void>((resolve) => {
       const timer = setTimeout(() => {
-        console.warn("[Shutdown] HTTP server did not close in 10s, forcing drain");
+        console.warn("[Shutdown] HTTP server did not close in 10s , forcing drain");
         resolve();
       }, 10_000);
       _httpServer!.close(() => {
@@ -22882,7 +23717,7 @@ function isOcrWorkerError(err: unknown): boolean {
  * Detect recoverable client-socket errors. A client disconnecting from a
  * long-lived response (SSE progress streams, downloads) can produce a
  * write-after-end / broken-pipe / reset. These are scoped to a single dead
- * connection and must NEVER take down the whole API process, which is exactly
+ * connection and must NEVER take down the whole API process , which is exactly
  * what happened when an audit-progress SSE write raced a disconnect.
  */
 function isRecoverableSocketError(err: unknown): boolean {
@@ -22899,7 +23734,7 @@ function isRecoverableSocketError(err: unknown): boolean {
 process.on("uncaughtException", (e) => {
   if (isTransientDbDisconnect(e)) {
     console.error(
-      "[uncaughtException] Transient DB disconnect detected, resetting pool and continuing:",
+      "[uncaughtException] Transient DB disconnect detected , resetting pool and continuing:",
       e,
     );
     resetPool();
@@ -22919,6 +23754,18 @@ process.on("uncaughtException", (e) => {
     );
     return;
   }
+  // Suppress ECONNREFUSED AggregateErrors from background health checks/retries
+  // NOTE: AggregateError [ECONNREFUSED] has an empty .message — must check .stack too.
+  const errorMsg = e instanceof Error ? e.message : String(e || "");
+  const errorStack = e instanceof Error ? (e.stack || "") : "";
+  if (
+    e instanceof Error &&
+    e.name === "AggregateError" &&
+    (errorMsg.includes("ECONNREFUSED") || errorStack.includes("ECONNREFUSED"))
+  ) {
+    // Silently ignore these—they're expected when background workers probe unavailable services
+    return;
+  }
   console.error("[uncaughtException] Fatal - shutting down:", e);
   if (process.env.SENTRY_DSN) Sentry.captureException(e);
   shutdown("EXCEPTION");
@@ -22927,7 +23774,7 @@ process.on("uncaughtException", (e) => {
 process.on("unhandledRejection", (reason) => {
   if (isTransientDbDisconnect(reason)) {
     console.error(
-      "[unhandledRejection] Transient DB disconnect detected, resetting pool and continuing:",
+      "[unhandledRejection] Transient DB disconnect detected , resetting pool and continuing:",
       reason,
     );
     resetPool();
@@ -22967,8 +23814,21 @@ process.on("unhandledRejection", (reason) => {
     );
     return;
   }
+  // Suppress ECONNREFUSED AggregateErrors from background health checks/retries
+  // (background tasks trying to reach unavailable services). These are non-fatal
+  // and don't indicate a server issue—just log once and continue.
+  // NOTE: AggregateError [ECONNREFUSED] has an empty .message — must check .stack too.
+  const reasonStack = reason instanceof Error ? (reason.stack || "") : "";
+  if (
+    reason instanceof Error &&
+    reason.name === "AggregateError" &&
+    (reasonMsg.includes("ECONNREFUSED") || reasonStack.includes("ECONNREFUSED"))
+  ) {
+    // Silently ignore these—they're expected when background workers probe unavailable services
+    return;
+  }
   console.error(
-    "[unhandledRejection] Unhandled promise rejection, initiating shutdown:",
+    "[unhandledRejection] Unhandled promise rejection , initiating shutdown:",
     reason,
   );
   if (process.env.SENTRY_DSN)
@@ -23018,11 +23878,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
   // ── Worker role gating ──────────────────────────────────────────────────
   // WORKER_ROLE controls which background processes this container starts.
-  //   web        (default), HTTP server + lightweight maintenance loops only
-  //   api                , legacy alias of web
-  //   queue               , all Redis queue consumers + shared loops
-  //   automation          , AI-driven background loops + shared loops
-  //   fix                 , fix/PR workers + queue-core audit workers + shared loops
+  //   web        (default) , HTTP server + lightweight maintenance loops only
+  //   api                 , legacy alias of web
+  //   queue                , all Redis queue consumers + shared loops
+  //   automation           , AI-driven background loops + shared loops
+  //   fix                  , fix/PR workers + queue-core audit workers + shared loops
   // Enables clean role-splitting on Railway without multiple Dockerfiles.
   const rawWorkerRole = String(process.env.WORKER_ROLE || "web").trim().toLowerCase();
   const normalizedWorkerRole = rawWorkerRole === "api" ? "web" : rawWorkerRole;
@@ -23079,8 +23939,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     const redisUrl = String(process.env.REDIS_URL || "").trim();
     if (!redisUrl) {
-      console.error("[Startup] FATAL: REDIS_URL is required in production for queue workers and streaming integrity.");
-      process.exit(1);
+      console.warn("[Startup] WARNING: REDIS_URL not configured. Disabling queue workers, automation loops, and fix workers.");
+      console.warn("[Startup] API will continue to serve requests. Set REDIS_URL and restart to enable workers.");
+      // Force API-only mode (web) when Redis is unavailable
+      process.env.WORKER_ROLE = "web";
     }
   }
 
@@ -23088,8 +23950,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   const missingVars: string[] = [];
   if (!process.env.DATABASE_URL) missingVars.push("DATABASE_URL");
   if (!process.env.JWT_SECRET) missingVars.push("JWT_SECRET");
-  if (!(process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY))
-    missingVars.push("OPENROUTER_API_KEY (or OPENROUTER_API_KEY)");
+  if (!(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY))
+    missingVars.push("OPENROUTER_API_KEY (or OPEN_ROUTER_API_KEY)");
   if (missingVars.length && NODE_ENV === "production") {
     const missingText = missingVars.join(", ");
     if (STRICT_STARTUP_ENV_ENABLED) {
@@ -23107,7 +23969,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     );
   }
   const scoringEnvDiagnostics = (() => {
-    const keyPresent = Boolean(process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
+    const keyPresent = Boolean(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
     const model = String(
       process.env.SCORING_MODEL ||
       process.env.AI_SCORING_MODEL ||
@@ -23161,7 +24023,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     });
   }
 
-  // Validate FRONTEND_URL at startup, a missing or schemeless value causes malformed OAuth redirects
+  // Validate FRONTEND_URL at startup , a missing or schemeless value causes malformed OAuth redirects
   const _frontendUrlVal = String(process.env.FRONTEND_URL || '').trim();
   if (NODE_ENV === 'production') {
     if (!_frontendUrlVal) {
@@ -23352,7 +24214,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   }
 
   // Seed validated citation-remediation fix patterns into the dataset evidence
-  // registry. Idempotent, uses ON CONFLICT DO NOTHING so safe on every deploy.
+  // registry. Idempotent , uses ON CONFLICT DO NOTHING so safe on every deploy.
   if (databaseReady) {
     void measureStartupPhase(
       "validated_fix_catalog_seed",
@@ -23361,7 +24223,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     )
       .then((n) => {
         if (n > 0) console.log(`[Startup] Seeded ${n} validated fix patterns into dataset registry`);
-        else console.log('[Startup] Validated fix catalog already current, no new entries');
+        else console.log('[Startup] Validated fix catalog already current , no new entries');
       })
       .catch((err: Error) => {
         console.warn('[Startup] Validated fix seeder error (non-fatal):', err.message);
@@ -23473,90 +24335,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         return null;
       }
 
-      const providers =
-        tier === "signal" || tier === "scorefix"
-          ? PROVIDERS.slice(0, 3)
-          : tier === "alignment" || tier === "starter"
-            ? PROVIDERS.slice(0, 2)
-            : FREE_PROVIDERS.slice(0, 2);
-
-      const apiKey =
-        process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "";
-      if (!apiKey) {
-        console.error(`[rescan-internal] OPENROUTER_API_KEY not set, skipping rescan url=${targetUrl}`);
-        return null;
-      }
-
-      const prompt = `Analyze this website for AI visibility. URL: ${targetUrl}\nScraped data: ${JSON.stringify(sd).slice(0, 4000)}\nReturn JSON with visibility_score (0-100), recommendations array, and summary string.`;
-      let aiResult: string | null = null;
-      let parsedPayload: Record<string, unknown> | null = null;
-      let openRouterFreeRouteBlocked = false;
-      let lastProviderError: string | null = null;
-
-      for (let i = 0; i < providers.length; i += 1) {
-        const provider = providers[i];
-
-        if (
-          openRouterFreeRouteBlocked &&
-          provider.provider === "openrouter" &&
-          provider.model.includes(":free")
-        ) {
-          continue;
-        }
-
-        try {
-          const currentResult = await callAIProvider({
-            provider: provider.provider,
-            model: provider.model,
-            prompt,
-            apiKey,
-            endpoint: provider.endpoint,
-            // Respect the AI_CALL_TIMEOUT_MS env lever so the timeout can be
-            // tuned without a code change (default 30s).
-            opts: { max_tokens: 5000, timeoutMs: Math.max(5_000, Number(process.env.AI_CALL_TIMEOUT_MS || 30_000)) },
-          });
-
-          if (!currentResult) {
-            throw new Error(`AI provider returned null provider=${provider.provider} model=${provider.model}`);
-          }
-
-          const parsed = safeJsonParse<any>(currentResult);
-          if (!parsed.ok) {
-            throw new Error(`AI response JSON parse failed provider=${provider.provider} model=${provider.model} raw=${String(currentResult).slice(0, 200)}`);
-          }
-
-          aiResult = currentResult;
-          parsedPayload = parsed.value as Record<string, unknown>;
-          break;
-        } catch (provErr: any) {
-          lastProviderError = String(provErr?.message || provErr);
-
-          if (
-            tier === "observer" &&
-            provider.provider === "openrouter" &&
-            provider.model.includes(":free") &&
-            isOpenRouterPolicyBlockedError(lastProviderError)
-          ) {
-            openRouterFreeRouteBlocked = true;
-            console.warn(
-              `[rescan-internal] OpenRouter free route policy/empty-content blocked for observer tier; skipping remaining :free OpenRouter models url=${targetUrl}`,
-            );
-          }
-
-          console.error(
-            `[rescan-internal] Provider failed provider=${provider.provider} model=${provider.model} url=${targetUrl} err=${lastProviderError}`,
-          );
-        }
-      }
-
-      // ── Deterministic-first fallback ──
-      // Shared by two cases: (1) no AI response at all (timeouts / 404), and
-      // (2) the AI returned parseable JSON that fails the strict CITE LEDGER
-      // schema (e.g. the lightweight rescan prompt yields score + recommendations
-      // but no 7-dimension cite_ledger). In both cases we already hold scraped
-      // evidence, so score from the deterministic rule engine and persist a
-      // clearly-labeled record instead of producing nothing. Only return null
-      // when there is genuinely no extractable evidence.
+      // ── Deterministic-only scoring for background rescans ──
+      // analyzeInternally uses a lightweight scrape-and-score path. The strict
+      // CITE LEDGER schema validator requires 7 canonical dimensions that a simple
+      // prompt cannot produce reliably — every AI attempt historically fell through
+      // to this deterministic engine anyway (100% schema-rejection rate). Skipping
+      // the AI loop eliminates 40s+ timeouts per URL and OpenRouter backoff churn
+      // with no change in actual output quality. User-initiated audits go through
+      // the full /analyze pipeline, not this path.
       const persistDeterministicFallback = async (
         fallbackMode: 'ai_unavailable' | 'ai_schema_invalid',
         detail?: string,
@@ -23620,64 +24406,20 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         }
       };
 
-      if (!parsedPayload) {
-        if (lastProviderError) {
-          console.warn(
-            `[rescan-internal] AI unavailable for ${targetUrl} (${lastProviderError}); falling back to deterministic rule-engine score`,
-          );
-        }
-        return persistDeterministicFallback('ai_unavailable', lastProviderError ?? undefined);
-      }
-
-      let data: ReturnType<typeof validateAuditResponseStrict>;
-      try {
-        data = validateAuditResponseStrict(parsedPayload);
-      } catch (validationErr: any) {
-        const firstLine = String(validationErr?.message || validationErr).split('\n')[0];
-        console.warn(
-          `[rescan-internal] AI response failed strict CITE LEDGER schema for ${targetUrl} (${firstLine}); falling back to deterministic rule-engine score`,
-        );
-        return persistDeterministicFallback('ai_schema_invalid', firstLine);
-      }
-      const score =
-        typeof data.visibility_score === "number"
-          ? clampScore(data.visibility_score)
-          : computeWeightedCategoryScore(
-            Array.isArray(data.category_grades) ? data.category_grades : [],
-            undefined,
-            0,
-          );
-      const auditId = await persistAuditRecord({
-        userId,
-        workspaceId,
-        url: targetUrl,
-        visibilityScore: score,
-        result: data as Record<string, unknown>,
-        tierAtAnalysis: tier,
-      });
-      settleReferralCreditsIfEligible(userId).catch((err: any) => {
-        console.error(
-          `[rescan-internal] Referral settlement failed for ${userId}:`,
-          err?.message || err,
-        );
-      });
+      const auditId = await persistDeterministicFallback('ai_unavailable');
 
       if (auditId) {
-        // Fire webhook
+        const { rows: _scoreRows } = await getPool().query(
+          `SELECT visibility_score FROM audits WHERE id = $1 LIMIT 1`,
+          [auditId]
+        );
+        const detScore = Number(_scoreRows[0]?.visibility_score) || 0;
+
         dispatchWebhooks(userId, workspaceId, "audit.completed", {
           audit_id: auditId,
           url: targetUrl,
-          visibility_score: score,
+          visibility_score: detScore,
           source: "scheduled_rescan",
-        }).catch(() => { });
-
-        dispatchAuditReportDeliveries({
-          userId,
-          workspaceId,
-          auditId,
-          url: targetUrl,
-          result: { ...data, visibility_score: score },
-          ownerTier: "signal",
         }).catch(() => { });
 
         if (isGoogleMeasurementConfigured()) {
@@ -23688,7 +24430,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             params: {
               source: "scheduled_rescan",
               workspace_id: workspaceId,
-              visibility_score: score,
+              visibility_score: detScore,
             },
           }).catch(() => { });
         }
@@ -23960,6 +24702,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     startNewsletterLoop();
     startMentionDigestLoop();
+    startTeamDigestLoop();
 
     if (runAutomationLoops) {
       startAutoScoreFixWorkerLoop();
@@ -24230,6 +24973,30 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
     progressTracker.startSync(5000); // Sync metrics every 5 seconds
     console.log('[WorkerProgress] Tracker initialized and syncing');
+
+    // ── Graph RAG Telemetry ─────────────────────────────────────────────────
+    await GraphRAGTelemetry.init();
+
+    // ── Agent Crew Orchestrator ─────────────────────────────────────────────
+    AgentCrewOrchestrator.start();
+
+    // ── Perplexity Probe Queue Worker ────────────────────────────────────────
+    if (redisAvailable && runQueueWorkers) {
+      startProbeQueueWorker();
+    } else if (!redisAvailable) {
+      console.warn('[Workers] Probe queue worker disabled (Redis unavailable)');
+    } else {
+      console.log(`[Workers] Probe queue worker skipped (role=${workerRole})`);
+    }
+
+    // ── GraphRAG Telemetry Service ───────────────────────────────────────────
+    if (databaseReady) {
+      await graphRAGTelemetryService.init();
+      console.log('[GraphRAGTelemetry] Service initialized');
+    } else {
+      console.warn('[GraphRAGTelemetry] Service init skipped (database unavailable)');
+    }
+
     if (runAutomationLoops) {
       startScheduler();
       startSelfHealingLoop();
@@ -24291,11 +25058,11 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   console.log(
     `[WorkerCapabilities] Snapshot: ${JSON.stringify(Array.from(workerCapabilitySnapshots.values()))}`,
   );
-  console.log(`[Startup] Bootstrap complete in ${startupTotalDurationMs}ms, background initialization complete`);
+  console.log(`[Startup] Bootstrap complete in ${startupTotalDurationMs}ms , background initialization complete`);
 
   // Self-heal: if we booted with the database unavailable (e.g. a DB restart or
   // an ECONNRESET during migrations), keep probing and restart into a clean boot
-  // once it recovers, instead of staying degraded until a manual redeploy.
+  // once it recovers , instead of staying degraded until a manual redeploy.
   startDatabaseSelfHealLoop();
 })();
 

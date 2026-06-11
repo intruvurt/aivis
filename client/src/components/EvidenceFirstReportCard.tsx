@@ -184,7 +184,7 @@ type SchemaComplianceView = {
 };
 
 function getSchemaCompliance(result: AnalysisResponse | AuditResult): SchemaComplianceView | null {
-  const record = result as Record<string, unknown>;
+  const record = result as unknown as Record<string, unknown>;
   const candidate =
     record.google_schema_compliance && typeof record.google_schema_compliance === 'object'
       ? (record.google_schema_compliance as Record<string, unknown>)

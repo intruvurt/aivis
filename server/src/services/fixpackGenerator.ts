@@ -13,7 +13,7 @@ import type {
   SSFRFixpackAsset,
   SSFRFixpackType,
   SSFRRuleSeverity,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 const SEVERITY_PRIORITY: Record<SSFRRuleSeverity, number> = {
   critical: 1,

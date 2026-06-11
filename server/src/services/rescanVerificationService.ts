@@ -16,7 +16,7 @@ import type {
   ScoringResult,
   CategoryScore,
   PipelineRunStatus,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 /**
  * Re-scan a URL after fixpacks were applied, store the new score,

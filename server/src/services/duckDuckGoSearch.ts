@@ -2,7 +2,7 @@
 // DuckDuckGo Instant Answer API - completely free, no API key required.
 // Used to verify web presence via DuckDuckGo's knowledge graph and instant answers.
 
-import type { WebSearchPresenceResult, WebSearchResultEntry } from '@shared/types';
+import type { WebSearchPresenceResult, WebSearchResultEntry } from '../../../shared/types.js';
 import { textMentionsBrand, resultMatchesCompetitor } from './searchDisambiguation.js';
 
 /**

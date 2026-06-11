@@ -21,7 +21,7 @@ import type {
   LlmTrackerRow,
   LlmTrackerSurface,
   TrackerSentiment,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 const ENGINES: CitationEngine[] = ['chatgpt', 'perplexity', 'claude', 'google_ai'];
 

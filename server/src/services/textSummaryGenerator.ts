@@ -15,7 +15,7 @@ import type {
   TextSummaryFinding,
   Recommendation,
   CategoryGrade,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

@@ -4,7 +4,7 @@
  * (Chrome Web Store, Bing, DuckDuckGo) and keyword relevance.
  */
 
-import type { TechnicalSignals, SeoDiagnostics, KeywordIntelligence, ContentAnalysis } from '@shared/types';
+import type { TechnicalSignals, SeoDiagnostics, KeywordIntelligence, ContentAnalysis } from '../../../shared/types.js';
 
 export interface SearchEngineIndexability {
   engine: 'chrome_web_store' | 'bing' | 'duckduckgo';

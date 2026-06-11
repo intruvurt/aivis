@@ -10,7 +10,7 @@ import { getUserById } from '../models/User.js';
 import { buildScoreChangeReason, detectSubstantialChange } from './changeDetectionService.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { createUserNotification } from './notificationService.js';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types';
+import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 import { computeFrontierPriority, getFrontierQueue } from '../infra/queues/frontierQueue.js';
 import { runWithDistributedLock } from './distributedLock.js';
 import { processDueInterpretationDriftSnapshots } from './interpretationDriftService.js';

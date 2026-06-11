@@ -21,8 +21,8 @@ import {
 import { authRequired } from "../middleware/authRequired.js";
 import { getPool } from "../services/postgresql.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
-import { meetsMinimumTier } from "@shared/types";
-import type { CanonicalTier, LegacyTier } from "@shared/types";
+import { meetsMinimumTier } from "../../../shared/types.js";
+import type { CanonicalTier, LegacyTier } from "../../../shared/types.js";
 
 export const citeLedgerRoutes = Router();
 

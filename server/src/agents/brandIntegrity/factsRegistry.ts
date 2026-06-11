@@ -15,7 +15,7 @@ import type {
   CanonicalFact,
   FactCategory,
   DriftScoreResult,
-} from '../@shared/types';
+} from '../../../../shared/types.js';
 
 /**
  * Register or update canonical facts for a user.

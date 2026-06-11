@@ -11,8 +11,8 @@
 import { Router, type Request, type Response } from 'express';
 import * as cheerio from 'cheerio';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '@shared/types';
-import type { CanonicalTier } from '@shared/types';
+import { meetsMinimumTier } from '../../../shared/types.js';
+import type { CanonicalTier } from '../../../shared/types.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 
 const router = Router();

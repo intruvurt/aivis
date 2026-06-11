@@ -11,7 +11,7 @@ import type {
   FixClass,
   ClassifiedFinding,
   ClassificationResult,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 // ─── Rule → Fix Class mapping ───────────────────────────────────────────────
 

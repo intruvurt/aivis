@@ -6,7 +6,7 @@ import {
   uiTierFromCanonical,
   type CanonicalTier,
   type LegacyTier,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 type DriftLevel = 'stable' | 'warning' | 'critical';
 

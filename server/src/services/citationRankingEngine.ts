@@ -11,7 +11,7 @@
 import { callAIProvider } from './aiProviders.js';
 import { randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
-import type { NicheRankingEntry, NicheRankingResult, ModelShortName, ModelRole } from '@shared/types';
+import type { NicheRankingEntry, NicheRankingResult, ModelShortName, ModelRole } from '../../../shared/types.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 

@@ -11,12 +11,12 @@
  * never mutates the deterministic score.
  */
 
-import type { SSFREvidenceItem } from '../../@shared/types';
+import type { SSFREvidenceItem } from '../../../../../shared/types.js';
 import { generateGroundedFindings, type GroundedFinding } from './findingGenerator.js';
 import { validateGrounding, type GroundingValidation } from './groundingValidator.js';
 import { computeEntityClarity, type EntityClarityResult } from './entityClarity.js';
 import { analyzeAllModels } from '../modelCitationProfiles.js';
-import type { ModelCitationResult } from '../../@shared/types';
+import type { ModelCitationResult } from '../../../../../shared/types.js';
 
 export * from './findingGenerator.js';
 export * from './selfReferenceGuard.js';

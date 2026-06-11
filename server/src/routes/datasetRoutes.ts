@@ -7,9 +7,9 @@
 import { createHash, timingSafeEqual } from 'crypto';
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '../../../shared/types.js';
 import { getUserEntitlements } from '../services/entitlementGuard.js';
-import type { CanonicalTier, LegacyTier } from '@shared/types';
+import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import type { Request, Response, NextFunction } from 'express';
 import {
     getVerticals,

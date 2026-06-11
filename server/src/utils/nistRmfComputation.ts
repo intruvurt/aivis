@@ -14,7 +14,7 @@ import type {
   NistRmfFinding,
   NistRmfPillar,
   CanonicalTier,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 /**
  * Computes NIST RMF Trustworthiness Profile from analysis result.

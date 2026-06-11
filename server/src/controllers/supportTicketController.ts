@@ -6,7 +6,7 @@ import type {
   SupportTicketCategory,
   SupportTicketPriority,
   SupportTicketStatus,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 /* ────────────────────────────────────────────────────────────────────────── */
 

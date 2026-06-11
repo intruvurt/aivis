@@ -10,7 +10,7 @@
  */
 
 import { getPool } from './postgresql.js';
-import { PRICING } from '@shared/types';
+import { PRICING } from '../../../shared/types.js';
 
 // ── Environment ─────────────────────────────────────────────────────────────
 

@@ -19,7 +19,7 @@ import type {
   SSFREvidenceItem,
   ScoringCategory,
   SSFREvidenceStatus,
-} from '../../@shared/types';
+} from '../../../../../shared/types.js';
 import {
   CATEGORY_EVIDENCE_KEYS,
   CATEGORY_DISPLAY_NAMES,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { aggregateDomainAudit, type AggregatorPageInput } from '../services/domainAudit/domainAggregator.js';
-import type { GroundedFinding } from '@shared/types';
+import type { GroundedFinding } from '../../../shared/types.js';
 
 function finding(dimension: string, status: GroundedFinding['status']): GroundedFinding {
   return {

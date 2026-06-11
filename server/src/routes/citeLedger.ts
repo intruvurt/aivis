@@ -4,8 +4,8 @@
 
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '@shared/types';
-import type { CanonicalTier, LegacyTier } from '@shared/types';
+import { meetsMinimumTier } from '../../../shared/types.js';
+import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 import type { Request, Response, NextFunction } from 'express';
 import { getUserEntities } from '../services/entityService.js';
 import { getDriftHistory, getLatestDriftScore } from '../services/entityService.js';

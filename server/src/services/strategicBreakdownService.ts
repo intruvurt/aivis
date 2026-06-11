@@ -5,7 +5,7 @@ import type {
     StrategicBreakdown,
     StrategicOperatingStage,
     CitationStateBand,
-} from '@shared/types';
+} from '../../../shared/types.js';
 import { AIVIS_MASTER_SYSTEM_PROFILE } from '../constants/masterSystemProfile.js';
 import type { AiVisDimensions } from '../types/score.js';
 

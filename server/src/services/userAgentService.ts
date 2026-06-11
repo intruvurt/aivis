@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
 import {
   agentBlueprints,
   isAgentBlueprintKey,

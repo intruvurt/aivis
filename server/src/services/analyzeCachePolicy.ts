@@ -1,4 +1,4 @@
-import type { CanonicalTier } from '@shared/types';
+import type { CanonicalTier } from '../../../shared/types.js';
 
 export type AnalyzeCacheDecision = {
   shouldServe: boolean;

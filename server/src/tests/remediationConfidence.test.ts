@@ -12,7 +12,7 @@ import {
   isAutoApplySafe,
   annotateRecommendation,
 } from '../services/remediationConfidence.js';
-import type { Recommendation } from '@shared/types';
+import type { Recommendation } from '../../../shared/types.js';
 
 function rec(overrides: Partial<Recommendation> = {}): Recommendation {
   return {

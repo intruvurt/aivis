@@ -13,7 +13,7 @@ import type {
   SynthesisInclusionMetrics,
   AnswerPresenceResult,
   CitationDivergenceSignal,
-} from '@shared/types';
+} from '../../../shared/types.js';
 import type { ScrapeResult } from './scraper.js';
 import { getPool } from './postgresql.js';
 

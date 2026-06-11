@@ -1,4 +1,4 @@
-import type { BlogGenerationResponse } from '@shared/types';
+import type { BlogGenerationResponse } from '../../../shared/types.js';
 import { ALIGNMENT_PRIMARY, callAIProvider } from './aiProviders.js';
 
 interface GenerateBlogInput {

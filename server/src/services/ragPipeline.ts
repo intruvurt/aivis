@@ -37,7 +37,7 @@ import type { ContextExtractionResult } from './contextExtractor.js';
 import type { EvidenceGraph } from './entityGraphBuilder.js';
 import type { EvidenceScorerResult } from './evidenceScorer.js';
 import type { SourceTrustScore } from './sourceTrustScoringEngine.js';
-import type { PipelineScanStage, ScanEvent } from '@shared/types';
+import type { PipelineScanStage, ScanEvent } from '../../../shared/types.js';
 
 // ── Input ─────────────────────────────────────────────────────────────────────
 

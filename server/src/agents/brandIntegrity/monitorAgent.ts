@@ -30,7 +30,7 @@ import type {
   BrandConfig,
   BrandThreat,
   IntegrityReport,
-} from '../@shared/types';
+} from '../../../../shared/types.js';
 
 export class BrandIntegrityMonitorAgent {
   async runCycle(userId: string, brandConfig: BrandConfig): Promise<IntegrityReport> {

@@ -1,7 +1,7 @@
 import { executeTransaction } from './postgresql.js';
 import { getAvailablePackCredits, consumePackCredits } from './scanPackCredits.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
-import type { CanonicalTier, LegacyTier } from '@shared/types';
+import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types.js';
+import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
 
 export class QuotaEnforcementError extends Error {
   readonly code: string;

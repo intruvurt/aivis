@@ -11,7 +11,7 @@ import type {
   GroundedFinding,
   DomainAuditSummary,
   DomainEntityConsistency,
-} from '../@shared/types';
+} from '../../../../shared/types.js';
 import { snippetForDimension } from './remediationSnippets.js';
 
 export interface AggregatorPageInput {

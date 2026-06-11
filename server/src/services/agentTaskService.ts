@@ -3,7 +3,7 @@
 import { getPool } from './postgresql.js';
 import { createUserNotification } from './notificationService.js';
 import { trackBrandMentions, persistMentionScan } from './mentionTracker.js';
-import type { CanonicalTier } from '@shared/types';
+import type { CanonicalTier } from '../../../shared/types.js';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Types

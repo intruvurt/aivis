@@ -1,4 +1,4 @@
-import type { CanonicalTier } from '@shared/types';
+import type { CanonicalTier } from '../../../shared/types.js';
 
 export const SYSTEM_CONFIG = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',

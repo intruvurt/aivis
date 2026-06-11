@@ -12,7 +12,7 @@ import type {
   SSFRRuleResult,
   SSFRFixpack,
   SSFRVerificationStatus,
-} from '@shared/types';
+} from '../../../shared/types.js';
 import { evaluateSSFRRules } from './ssfrRuleEngine.js';
 
 // ─── Persistence helpers ────────────────────────────────────────────────────

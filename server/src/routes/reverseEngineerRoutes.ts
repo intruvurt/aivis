@@ -5,7 +5,7 @@ import type {
   ModelPreferenceDiff,
   VisibilitySimulation,
   ModelAnalysis,
-} from '@shared/types';
+} from '../../../shared/types.js';
 
 /** Hard deadline for any single reverse-engineer operation (ms) */
 const RE_DEADLINE_MS = 30_000;

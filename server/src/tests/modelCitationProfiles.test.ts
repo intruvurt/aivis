@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { SSFREvidenceItem } from '@shared/types';
+import type { SSFREvidenceItem } from '../../../shared/types.js';
 import { analyzeAllModels, analyzeModelCitation } from '../services/audit/modelCitationProfiles.js';
 
 function ev(key: string, value: unknown, status: SSFREvidenceItem['status'], family: SSFREvidenceItem['family'] = 'source'): SSFREvidenceItem {

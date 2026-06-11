@@ -12,7 +12,7 @@
  * its outputs are appended to the audit JSON under citation_model_rank.
  */
 
-import type { ScoringCategory, ScoringResult } from '@shared/types';
+import type { ScoringCategory, ScoringResult } from '../../../shared/types.js';
 
 // ─── Public interfaces ────────────────────────────────────────────────────
 

@@ -20,7 +20,7 @@
  * cite the page regardless of other signals, so the score is capped.
  */
 
-import type { SSFREvidenceItem } from '../@shared/types';
+import type { SSFREvidenceItem } from '../../../../shared/types.js';
 
 export type CitationModelId = 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
 

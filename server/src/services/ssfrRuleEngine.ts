@@ -6,7 +6,7 @@
  * Failed rules with is_hard_blocker=true impose score caps.
  */
 
-import type { SSFREvidenceItem, SSFRRuleResult, SSFRFamily, SSFRRuleSeverity } from '@shared/types';
+import type { SSFREvidenceItem, SSFRRuleResult, SSFRFamily, SSFRRuleSeverity } from '../../../shared/types.js';
 
 // ─── Rule definition ────────────────────────────────────────────────────────
 

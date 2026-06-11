@@ -1402,6 +1402,26 @@ export interface AnalysisResponse {
    * JSON export paths.
    */
   content_forensics?: ContentForensicsReport;
+  /**
+   * Score composition metadata — present when citation presence data was available
+   * at audit time and blended into visibility_score.
+   *
+   * When blend_applied=true:
+   *   visibility_score = blended (on-page + off-page weighted)
+   *   technical_readiness_score = on-page-only score (7-category technical foundation)
+   *
+   * When blend_applied=false (insufficient citation data):
+   *   visibility_score = technical_readiness_score = on-page only
+   */
+  score_composition?: {
+    blended_score: number;
+    on_page_score: number;
+    off_page_score: number | null;
+    blend_applied: boolean;
+    blend_weight_effective: number;
+  };
+  /** On-page technical readiness score (7-category framework). Equal to visibility_score when no citation data. */
+  technical_readiness_score?: number;
 }
 
 // ─── Content Forensics ───────────────────────────────────────────────────────

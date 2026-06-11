@@ -49,7 +49,7 @@ import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } 
 import type { ScanEvent } from '../../../shared/types.js';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
-import { computeCitationDivergence } from '../services/scoringEngine.js';
+import { computeCitationDivergence, computeBlendedAIVisibilityScore } from '../services/scoringEngine.js';
 import {
   claimWorkerExecution,
   completeWorkerExecution,
@@ -2286,8 +2286,19 @@ async function runSingleJobInner(
               answerPresence.spa_visibility_report;
           }
           try {
-            (finalResult as Record<string, unknown>).citation_divergence =
-              computeCitationDivergence(finalScore, answerPresence);
+            const divergence = computeCitationDivergence(finalScore, answerPresence);
+            (finalResult as Record<string, unknown>).citation_divergence = divergence;
+
+            // Blend citation reality into the headline visibility score.
+            // A site can have strong on-page hygiene (72) but near-zero AI citations (2).
+            // The headline number must reflect both what you've built AND whether it's working.
+            const blend = computeBlendedAIVisibilityScore(finalScore, divergence);
+            (finalResult as Record<string, unknown>).score_composition = blend;
+            if (blend.blend_applied) {
+              (finalResult as Record<string, unknown>).technical_readiness_score = finalScore;
+              finalScore = blend.blended_score;
+              (finalResult as Record<string, unknown>).visibility_score = finalScore;
+            }
           } catch {
             /* non-fatal */
           }

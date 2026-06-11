@@ -504,3 +504,57 @@ export function computeCitationDivergence(
     ...(scoringContext ? { scoring_context: scoringContext } : {}),
   };
 }
+
+/**
+ * Blend on-page technical readiness with off-page citation reality into a
+ * single AI Visibility Score.
+ *
+ * The platform's value prop is AI citation, not pure on-page hygiene, so the
+ * headline number must reflect both what you've built AND whether it's working.
+ *
+ * Formula (when citation data is available with sufficient confidence):
+ *   blended = 0.60 * on_page + 0.40 * off_page
+ *   effective_blend = blend_weight * confidence  (ramps from 0→0.40 as confidence rises)
+ *   ai_visibility = on_page * (1 - effective_blend) + off_page * effective_blend
+ *
+ * When confidence < MIN_CONFIDENCE (not enough citation data), the score is
+ * on-page only — new/low-traffic sites are not penalised for sparse AP data.
+ *
+ * @returns { blended_score, on_page_score, off_page_score, blend_applied, blend_weight }
+ */
+const CITATION_BLEND_WEIGHT = 0.40; // max 40% off-page when fully confident
+const MIN_CONFIDENCE_FOR_BLEND = 0.25; // require at least ~3 queries tested
+
+export function computeBlendedAIVisibilityScore(
+  onPageScore: number,
+  divergence: CitationDivergenceSignal | null | undefined,
+): {
+  blended_score: number;
+  on_page_score: number;
+  off_page_score: number | null;
+  blend_applied: boolean;
+  blend_weight_effective: number;
+} {
+  if (!divergence || divergence.confidence < MIN_CONFIDENCE_FOR_BLEND) {
+    return {
+      blended_score: onPageScore,
+      on_page_score: onPageScore,
+      off_page_score: divergence?.off_page_score ?? null,
+      blend_applied: false,
+      blend_weight_effective: 0,
+    };
+  }
+
+  const effectiveBlend = CITATION_BLEND_WEIGHT * divergence.confidence;
+  const blended = Math.round(
+    onPageScore * (1 - effectiveBlend) + divergence.off_page_score * effectiveBlend,
+  );
+
+  return {
+    blended_score: Math.max(0, Math.min(100, blended)),
+    on_page_score: onPageScore,
+    off_page_score: divergence.off_page_score,
+    blend_applied: true,
+    blend_weight_effective: Math.round(effectiveBlend * 100) / 100,
+  };
+}

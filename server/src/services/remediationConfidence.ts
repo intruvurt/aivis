@@ -30,7 +30,7 @@
  * render-time.
  */
 
-import type { Recommendation, RemediationTier } from '../../../shared/types.js';
+import type { Recommendation, RemediationTier } from '@shared/types';
 
 export interface RemediationTierAssignment {
   tier: RemediationTier;

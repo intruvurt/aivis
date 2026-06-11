@@ -9,7 +9,7 @@ import {
   type AiProvider,
 } from '../services/aiProviders.js';
 import { getPool } from '../services/postgresql.js';
-import { TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '../../../shared/types.js';
+import { TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
 import { createTask, type AgentTaskType } from '../services/agentTaskService.js'; // FIX: removed unused DAILY_TASK_LIMITS
 import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { getBranding } from '../services/brandingService.js';

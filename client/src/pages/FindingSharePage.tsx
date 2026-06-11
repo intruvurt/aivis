@@ -41,7 +41,7 @@ interface FindingPayload {
 /* ── Helpers ─────────────────────────────────────────────────────────────── */
 const PRIORITY_META: Record<
   FindingPayload['priority'],
-  { label: string; Icon: typeof ShieldAlert; color: string; badge: string; ring: string }
+  { label: string; Icon: typeof ShieldAlert; color: string; badge: string; ring: string; dot: string }
 > = {
   critical: {
     label: 'Critical finding',
@@ -49,6 +49,7 @@ const PRIORITY_META: Record<
     color: 'text-red-400',
     badge: 'border-red-500/35 bg-red-500/10 text-red-300',
     ring: 'border-red-500/30',
+    dot: 'bg-red-400',
   },
   priority: {
     label: 'Priority finding',
@@ -56,6 +57,7 @@ const PRIORITY_META: Record<
     color: 'text-amber-400',
     badge: 'border-amber-500/35 bg-amber-500/10 text-amber-300',
     ring: 'border-amber-500/30',
+    dot: 'bg-amber-400',
   },
   opportunity: {
     label: 'High opportunity',
@@ -63,6 +65,7 @@ const PRIORITY_META: Record<
     color: 'text-emerald-400',
     badge: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300',
     ring: 'border-emerald-500/30',
+    dot: 'bg-emerald-400',
   },
   info: {
     label: 'Finding',
@@ -70,6 +73,7 @@ const PRIORITY_META: Record<
     color: 'text-blue-400',
     badge: 'border-blue-500/35 bg-blue-500/10 text-blue-300',
     ring: 'border-blue-500/30',
+    dot: 'bg-blue-400',
   },
 };
 

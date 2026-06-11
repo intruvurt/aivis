@@ -16,7 +16,7 @@
 
 import * as cheerio from 'cheerio';
 
-import type { SSFREvidenceItem } from '../../../shared/types.js';
+import type { SSFREvidenceItem } from '@shared/types';
 import { getTemplateByRuleId } from './fixpackGenerator.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
 import { validatePatch, validateJsonLdSchema, type ValidationResult } from './fixValidationService.js';

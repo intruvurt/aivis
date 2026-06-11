@@ -1,6 +1,6 @@
 import { getPool } from './postgresql.js';
 import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
-import type { AuditTruthHistoryEntry, ContradictionReport, GeoSignalProfile } from '../../../shared/types.js';
+import type { AuditTruthHistoryEntry, ContradictionReport, GeoSignalProfile } from '@shared/types';
 
 function extractTruthEntry(row: any): AuditTruthHistoryEntry {
   const geo = row?.geo_signal_profile && typeof row.geo_signal_profile === 'object'

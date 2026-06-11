@@ -25,7 +25,7 @@ import type {
   PublicBenchmarkPayload,
   FixOutcomeStudy,
   IQAStat,
-} from '../../../server/src/services/publicBenchmarkService';
+} from '@shared/types';
 
 // ─── IQA stat tooltip ─────────────────────────────────────────────────────────
 
@@ -188,7 +188,7 @@ function FixOutcomePanel({ study }: { study: FixOutcomeStudy }) {
 export default function BenchmarksPage() {
   const { user, isHydrated } = useAuthStore();
   const userTier = (user?.tier as string) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'starter');
+  const hasAccess = meetsMinimumTier(userTier as Parameters<typeof meetsMinimumTier>[0], 'starter');
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);

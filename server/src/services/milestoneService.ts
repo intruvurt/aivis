@@ -5,7 +5,7 @@ import {
   MILESTONES,
   type MilestoneKey,
   type MilestoneDefinition,
-} from '../../../shared/types.js';
+} from '@shared/types';
 
 /* ────────── helpers ────────── */
 

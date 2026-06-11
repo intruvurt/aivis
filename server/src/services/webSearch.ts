@@ -4,7 +4,7 @@
 
 import { randomInt } from 'node:crypto';
 
-import type { WebSearchPresenceResult, WebSearchResultEntry } from '../../../shared/types.js';
+import type { WebSearchPresenceResult, WebSearchResultEntry } from '@shared/types';
 import type { SearchLocaleProfile } from './searchLocale.js';
 import { inferSearchLocaleProfile } from './searchLocale.js';
 import { textMentionsBrand, resultMatchesCompetitor } from './searchDisambiguation.js';

@@ -4,7 +4,7 @@
  * Enforces strict typing for Stripe pricing, checkout, and webhook handling.
  */
 
-import type { CanonicalTier } from "../../../shared/types.js";
+import type { CanonicalTier } from "@shared/types";
 
 /**
  * Stripe pricing modes

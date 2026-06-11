@@ -45,8 +45,8 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
-import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '../../../shared/types.js';
-import type { ScanEvent } from '../../../shared/types.js';
+import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '@shared/types';
+import type { ScanEvent } from '@shared/types';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
 import { computeCitationDivergence, computeBlendedAIVisibilityScore } from '../services/scoringEngine.js';

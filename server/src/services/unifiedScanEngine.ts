@@ -17,8 +17,8 @@
  * STEP 5, EVENTUAL CUTOVER (when divergence < 5% for 7 days)
  */
 
-import type { CanonicalTier, IntelligenceAnalysisResponse } from '../../../shared/types.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
+import type { CanonicalTier, IntelligenceAnalysisResponse } from '@shared/types';
+import { meetsMinimumTier } from '@shared/types';
 
 // ── Request / Response types ──────────────────────────────────────────────────
 

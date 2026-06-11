@@ -1118,7 +1118,7 @@ function CognitionOverlay({
 
   const stageFilteredNodeIds = useMemo(() => {
     const matchesStage = (node: (typeof visibleNodes)[number]) => {
-      switch (selectedStage) {
+      switch (selectedStage as string) {
         case 'conflict':
           return (
             node.status === 'conflict' ||
@@ -1573,7 +1573,7 @@ function CognitionOverlay({
             <div className="mt-0.5 text-[10px] text-cyan-100/70">Host: {scannedHost}</div>
           )}
           <div className="mt-0.5 text-[10px] text-cyan-100/70">
-            This page appears to be: {result?.page_signals?.title || 'still collecting enough crawl evidence to identify the page'}
+            This page appears to be: {(result as unknown as { page_signals?: { title?: string } } | null)?.page_signals?.title || 'still collecting enough crawl evidence to identify the page'}
           </div>
           <div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-cyan-100/85">
             <div>HTTP: {formatMetric((result as any)?.technical_signals?.status_code)}</div>
@@ -1873,7 +1873,7 @@ function CognitionOverlay({
                 <div className="mt-0.5 text-white/55">{item.detail}</div>
                 <div className="mt-0.5 text-[10px] text-white/40">
                   {item.priority ? `priority ${item.priority}` : 'priority n/a'}
-                  {item.difficulty ? ` · difficulty ${item.difficulty}` : ''}
+                  {(item as { difficulty?: string }).difficulty ? ` · difficulty ${(item as { difficulty?: string }).difficulty}` : ''}
                   {item.evidenceBound ? ' · evidence bound' : ' · evidence binding missing'}
                 </div>
               </li>
@@ -2163,17 +2163,23 @@ export default function AnalyzeCognitionView({
     setTimeout(() => setDismissed(false), 420);
   }, [onReset]);
 
-  // Add safe defaults
-  const hasResult = !!result?.data?.length ||
-                    !!result?.scores ||
-                    !!result?.cognition?.length ||
+  // Add safe defaults. This wrapper accepts both the canonical AnalysisResponse
+  // and the legacy cognition payload shape ({ data, scores, cognition }).
+  const legacyShape = result as unknown as {
+    data?: unknown[];
+    scores?: { baseline?: number };
+    cognition?: unknown[];
+  } | null;
+  const hasResult = !!legacyShape?.data?.length ||
+                    !!legacyShape?.scores ||
+                    !!legacyShape?.cognition?.length ||
                     false;
 
-  const safeData = result || {
+  const safeData = result ?? ({
     data: [],
     scores: { baseline: 0 },
-    cognition: []
-  };
+    cognition: [],
+  } as unknown as NonNullable<typeof result>);
   const showOverlay = !dismissed && (loading || hasResult);
   const showIdle = !showOverlay;
 

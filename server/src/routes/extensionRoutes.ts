@@ -5,7 +5,7 @@ import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 import { getPool } from '../services/postgresql.js';
 import { enqueueAuditJob } from '../infra/queues/auditQueue.js';
-import { TIER_LIMITS } from '../../../shared/types.js';
+import { TIER_LIMITS } from '@shared/types';
 
 const router = Router();
 let setupPromise: Promise<void> | null = null;

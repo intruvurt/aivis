@@ -1128,7 +1128,7 @@ const AnalyzePage: React.FC = () => {
         undefined;
 
       return {
-        ...(rawAnalysis as AnalysisResponse),
+        ...(rawAnalysis as unknown as AnalysisResponse),
         url:
           typeof rawAnalysis.url === 'string' && rawAnalysis.url.trim().length > 0
             ? rawAnalysis.url
@@ -1832,7 +1832,7 @@ const AnalyzePage: React.FC = () => {
     if (normalized === 'timeout') return 99;
     if (normalized === 'complete') return 100;
 
-    const idx = PIPELINE_KEYS.indexOf(normalized);
+    const idx = (PIPELINE_KEYS as readonly string[]).indexOf(normalized);
     return idx >= 0 ? idx + 1 : 0;
   }
 
@@ -2042,7 +2042,7 @@ const AnalyzePage: React.FC = () => {
             onReset={handleResetToIdle}
             activeUrl={scannedUrl}
             progressArtifacts={progress.artifacts}
-            timelineScanId={result?.timeline_scan_id || activeTimelineScanId}
+            timelineScanId={(result as AnalysisResponse | null)?.timeline_scan_id || activeTimelineScanId}
             timelineEvents={timelineEvents}
           />
         </SafePanel>

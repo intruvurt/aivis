@@ -2,7 +2,7 @@
 // Heuristic-based citation strength - NO AI calls.
 // This avoids competing with the main AI1 pipeline for OpenRouter rate limits
 // and eliminates provider-backoff poisoning that was causing deterministic fallbacks.
-import type { CitationStrength } from '../../../shared/types.js';
+import type { CitationStrength } from '@shared/types';
 
 type Strength = 'high' | 'medium' | 'low' | 'unknown';
 

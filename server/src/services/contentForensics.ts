@@ -27,7 +27,7 @@ import type {
   ContentForensicsReport,
   ForensicRecord,
   ForensicVerdict,
-} from '../../../shared/types.js';
+} from '@shared/types';
 
 export type { ContentForensicsReport, ForensicRecord, ForensicVerdict };
 

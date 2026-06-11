@@ -5,7 +5,7 @@ import {
   type ToolAction,
   type CanonicalTier,
   uiTierFromCanonical,
-} from '../../../shared/types.js';
+} from '@shared/types';
 import crypto from 'crypto';
 
 /* ────────── helpers ────────── */

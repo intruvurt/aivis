@@ -201,8 +201,9 @@ export default function SiteCrawlPage() {
     path: '/site-crawl',
   });
 
+  const pageCap = limits.pagesPerScan === 'custom' ? 200 : limits.pagesPerScan;
   const [url, setUrl] = useState('');
-  const [maxPages, setMaxPages] = useState(Math.min(50, limits.pagesPerScan));
+  const [maxPages, setMaxPages] = useState(Math.min(50, pageCap));
   const [maxDepth, setMaxDepth] = useState(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -336,11 +337,11 @@ export default function SiteCrawlPage() {
                       id="crawl-max-pages"
                       type="number"
                       min={1}
-                      max={limits.pagesPerScan}
+                      max={pageCap}
                       value={maxPages}
                       onChange={(e) =>
                         setMaxPages(
-                          Math.min(limits.pagesPerScan, Math.max(1, Number(e.target.value) || 1))
+                          Math.min(pageCap, Math.max(1, Number(e.target.value) || 1))
                         )
                       }
                       className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"

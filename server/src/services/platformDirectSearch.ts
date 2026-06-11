@@ -3,7 +3,7 @@
 // No API keys required. Used by authority check to bypass DDG/Bing scraping
 // for Reddit, Hacker News, GitHub, Stack Overflow, Wikipedia, Medium, and Product Hunt.
 
-import type { AuthorityPlatform } from '../../../shared/types.js';
+import type { AuthorityPlatform } from '@shared/types';
 
 export type PlatformRow = { title: string; snippet: string; href: string };
 

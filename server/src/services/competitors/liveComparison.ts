@@ -14,7 +14,7 @@ import type {
   LiveComparisonRow,
   LiveComparisonResult,
   SSFREvidenceItem,
-} from '../../../../shared/types.js';
+} from '../@shared/types';
 
 function hostOf(url: string): string {
   try {

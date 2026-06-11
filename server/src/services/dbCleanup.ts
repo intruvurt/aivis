@@ -15,7 +15,7 @@
  */
 
 import { getPool, isDatabaseAvailable } from './postgresql.js';
-import { TIER_LIMITS, type CanonicalTier, type TierLimits } from '../../../shared/types.js';
+import { TIER_LIMITS, type CanonicalTier, type TierLimits } from '@shared/types';
 
 const CLEANUP_INTERVAL_MS = 6 * 60 * 60_000; // 6 hours
 const RATE_LIMIT_RETENTION_DAYS = 30;

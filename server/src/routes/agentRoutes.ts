@@ -8,7 +8,7 @@ import {
   cancelTask,
   type AgentTaskType,
 } from '../services/agentTaskService.js';
-import type { CanonicalTier } from '../../../shared/types.js';
+import type { CanonicalTier } from '@shared/types';
 import {
   deployUserAgent,
   getAgentExecutions,

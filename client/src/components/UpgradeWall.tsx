@@ -12,7 +12,7 @@ interface UpgradeWallProps {
   /** Short description of what the feature does */
   description: string;
   /** Minimum tier required (for display purposes) */
-  requiredTier?: 'alignment' | 'signal' | 'scorefix';
+  requiredTier?: 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
   /** Optional icon to display (defaults to Lock) */
   icon?: React.ReactElement;
   /**

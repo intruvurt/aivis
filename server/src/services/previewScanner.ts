@@ -6,8 +6,8 @@
  * a real slice of value before auth.
  */
 
-import type { SSFREvidenceItem } from '../../../shared/types.js';
-import type { ScoringResult } from '../../../shared/types.js';
+import type { SSFREvidenceItem } from '@shared/types';
+import type { ScoringResult } from '@shared/types';
 
 // ─── Human-readable finding descriptions per evidence key ───────────────────
 

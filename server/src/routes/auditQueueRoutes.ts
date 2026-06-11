@@ -4,7 +4,7 @@ import { authRequired } from "../middleware/authRequired.js";
 import { workspaceRequired } from "../middleware/workspaceRequired.js";
 import { tieredRateLimit } from "../middleware/tieredRateLimiter.js";
 import { enqueueAuditJob, getAuditJob } from "../infra/queues/auditQueue.js";
-import { TIER_LIMITS } from "../../../shared/types.js";
+import { TIER_LIMITS } from "@shared/types";
 import { getOrCreateTraceId } from '../services/controlPlane.js';
 import { enforceAuditQuotaOrThrow, QuotaEnforcementError } from '../services/quotaEnforcement.js';
 import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';

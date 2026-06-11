@@ -1,5 +1,5 @@
 // Re-export shared types
-export * from "../../../shared/types.js";
+export * from "@shared/types";
 export * from "../../../shared/types/analytics.js";
 // Explicitly re-export from audit.ts (this defines AuditResult, etc.)
 export type {

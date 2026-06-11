@@ -8,7 +8,7 @@ import {
   aggregateEntities,
   filterEntities,
 } from './nerService.js';
-import type { NERRunSummary } from '../../../shared/types.js';
+import type { NERRunSummary } from '@shared/types';
 
 const MODEL_TIMEOUT_MS = 10_000;
 
@@ -1486,7 +1486,7 @@ export async function getEntityClarityWithSERP(
   runId: string,
   tier: string,
 ): Promise<EntityClarityWithSERP | null> {
-  const { meetsMinimumTier } = await import('../../../shared/types.js');
+  const { meetsMinimumTier } = await import('@shared/types');
   const eligibleForSERP = meetsMinimumTier(tier as any, 'alignment');
 
   // Base entity clarity (always computed)

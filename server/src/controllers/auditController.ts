@@ -5,7 +5,7 @@ import type { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { runForensicPipeline } from "../utils/forensicPipeline.js";
-import { TIER_LIMITS, uiTierFromCanonical } from "../../../shared/types.js";
+import { TIER_LIMITS, uiTierFromCanonical } from "@shared/types";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
 
 const Audit = AuditModel as any;

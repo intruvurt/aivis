@@ -2603,12 +2603,13 @@ export interface SupportTicket {
   resolved_at?: string;
 }
 
+/** Mirrors the support_ticket_messages table (postgresql.ts DDL). */
 export interface SupportTicketMessage {
   id: string;
   ticket_id: string;
-  user_id: string;
+  sender_type: 'user' | 'staff' | 'system' | string;
+  sender_id?: string | null;
   message: string;
-  is_staff_reply?: boolean;
   created_at: string;
 }
 
@@ -3963,6 +3964,8 @@ export interface EvidenceLedgerEntry {
   result: {
     status: 'pass' | 'fail' | 'partial';
     impactScore: number;
+    /** Optional human-readable fix guidance attached to this ledger entry */
+    recommendation?: string;
   };
   actionableFix?: {
     type: 'json_ld_patch' | 'html_refactor' | 'content_rewrite' | 'citation_enrichment';
@@ -5149,6 +5152,86 @@ export interface CiteLedgerProofEntry {
     model_version: string;
     /** Pipeline version that generated this entry */
     pipeline_version: string;
+  };
+}
+
+/* ── Public benchmark types (shared by server service + client BenchmarksPage) ── */
+
+/**
+ * IQA-compliant stat label — every benchmark claim exposed publicly
+ * carries sample size, methodology, and date range so consumers can
+ * evaluate reproducibility. Mirrors OMB M-19-15 §3 pre-dissemination
+ * review requirements for influential statistical information.
+ */
+export interface IQAStat {
+  value: number | string;
+  /** Human-readable unit or description of the value */
+  unit: string;
+  /** Number of data points the value is derived from */
+  n: number;
+  /** ISO-8601 date range of the sample */
+  date_range: { from: string; to: string };
+  /** Plain-English description of how the value was computed */
+  methodology: string;
+  /** Optional confidence level (0-1) if applicable */
+  confidence?: number;
+}
+
+export interface FixOutcomeStudy {
+  /** Total ScoreFix jobs with a completed rescan */
+  sample_n: number;
+  /** % of completed jobs where score_delta > 0 */
+  pct_positive_delta: IQAStat;
+  /** Average absolute score improvement across positive-delta jobs */
+  avg_improvement_points: IQAStat;
+  /** % of completed jobs where score improved 15+ points */
+  pct_15plus_improvement: IQAStat;
+  /** % of completed jobs where score improved 30+ points */
+  pct_30plus_improvement: IQAStat;
+  /** Median days from job creation to rescan completion */
+  median_days_to_result: IQAStat;
+  /** Score distribution: before vs after */
+  before_distribution: Record<string, number>;
+  after_distribution: Record<string, number>;
+  /** Top 5 anonymised before/after examples (no PII) */
+  examples: Array<{
+    domain: string;
+    score_before: number;
+    score_after: number;
+    delta: number;
+    days_to_result: number;
+  }>;
+  /** ISO timestamp of the most recent included job */
+  latest_job_at: string | null;
+  /** IQA methodology statement */
+  methodology: string;
+}
+
+export interface PublicBenchmarkPayload {
+  success: true;
+  benchmarks: {
+    total_audits: number;
+    avg_score: number;
+    median_score: number;
+    min_score: number;
+    max_score: number;
+    distribution: Record<string, number>;
+    category_averages: Array<{ label: string; avg_score: number; sample_count: number }>;
+    generated_at: string;
+    source_breakdown: {
+      audits_rows: number;
+      cache_only_rows: number;
+      imported_rows: number;
+    };
+    latest_audit_at: string | null;
+    methodology: string;
+    reliability: {
+      avg_drift: number;
+      high_drift_rows: number;
+      legacy_normalized_rows: number;
+    };
+    /** Real before/after study from completed ScoreFix jobs */
+    fix_outcome_study: FixOutcomeStudy | null;
   };
 }
 

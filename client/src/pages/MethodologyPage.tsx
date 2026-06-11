@@ -45,7 +45,7 @@ const dimensions = CITE_LEDGER_DIMENSIONS.map(
     signals,
     whyItMatters,
   })
-) as const;
+);
 
 /* ─── Score bands ────────────────────────────────────────────────────── */
 

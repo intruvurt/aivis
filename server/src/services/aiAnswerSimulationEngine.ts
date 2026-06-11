@@ -31,7 +31,7 @@ import type {
     ModelSimulationOutput,
     QuerySimulationResult,
     SimulationRunResult,
-} from '../../../shared/types.js';
+} from '@shared/types';
 
 type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 

@@ -30,8 +30,8 @@ import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorksp
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
 import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
-import { uiTierFromCanonical } from '../../../shared/types.js';
-import type { SSFRRuleResult, SSFREvidenceItem } from '../../../shared/types.js';
+import { uiTierFromCanonical } from '@shared/types';
+import type { SSFRRuleResult, SSFREvidenceItem } from '@shared/types';
 import { publishCCPREvent } from './citationControlPlane.js';
 import { fetchScreenshot } from './geekflareService.js';
 import { persistRemoteScreenshot } from './screenshotArtifactStore.js';
@@ -799,7 +799,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
 
   if (mode === 'production_pr') {
     // Require alignment+ tier
-    const { meetsMinimumTier, uiTierFromCanonical } = await import('../../../shared/types.js');
+    const { meetsMinimumTier, uiTierFromCanonical } = await import('@shared/types');
     const { rows: userRows } = await pool.query(
       `SELECT tier, production_override_token FROM users WHERE id = $1`,
       [input.userId],

@@ -7,7 +7,7 @@
  */
 
 import type { ScrapeResult } from './scraper.js';
-import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus } from '../../../shared/types.js';
+import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus } from '@shared/types';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 

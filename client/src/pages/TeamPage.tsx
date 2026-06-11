@@ -162,7 +162,7 @@ export default function TeamPage() {
   const hasTeamAccess = tierLimits.hasTeamWorkspaces;
   const hasInviteManagement = tierLimits.hasTeamWorkspaces && maxSeats !== 0;
   const hasCitationTesting = hasTeamAccess;
-  const hasCompetitorTracking = tierLimits.competitors > 0;
+  const hasCompetitorTracking = tierLimits.competitors === 'custom' || tierLimits.competitors > 0;
 
   const [revokingInviteId, setRevokingInviteId] = useState<string | null>(null);
 

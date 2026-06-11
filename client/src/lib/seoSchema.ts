@@ -411,7 +411,7 @@ export function buildClaimReviewSchema(claim: {
 }
 
 export function buildFaqSchema(
-  items: FaqItem[],
+  items: readonly FaqItem[],
   options?: { id?: string; path?: string }
 ): Record<string, unknown> {
   const faqId = options?.id ?? (options?.path ? `${BASE_URL}${options.path}#faq` : undefined);

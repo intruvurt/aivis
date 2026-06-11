@@ -8,7 +8,7 @@
 import { getPool } from './postgresql.js';
 import { BrandIntegrityMonitorAgent } from '../agents/brandIntegrity/monitorAgent.js';
 import { canAutoRemediate } from '../agents/brandIntegrity/threatClassifier.js';
-import type { BrandConfig, BrandThreat, CanonicalFact } from '../../../shared/types.js';
+import type { BrandConfig, BrandThreat, CanonicalFact } from '@shared/types';
 import { workerRetryBackoff } from './workerRetryBackoff.js';
 
 let loopRunning = false;

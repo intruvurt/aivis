@@ -15,7 +15,7 @@
 import { callAIProvider } from './aiProviders.js';
 import { checkWebSearchPresence, checkBingSearchPresence } from './webSearch.js';
 import { renderPrompt } from './promptRegistry.js';
-import type { WebSearchPresenceResult } from '../../../shared/types.js';
+import type { WebSearchPresenceResult } from '@shared/types';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const PROBE_AI_MODEL = 'google/gemma-3-27b-it:free';

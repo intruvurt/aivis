@@ -35,7 +35,7 @@ import type {
   PublicLedgerEntry,
   PublicLedgerRedactionLevel,
   PublicLedgerView,
-} from '../../../shared/types.js';
+} from '@shared/types';
 import type { PoolClient } from 'pg';
 import { computeEvidenceHash, computeLedgerHash, type CiteLedgerInsert, type CiteLedgerSourceType } from '../lib/citeLedgerPipeline.js';
 

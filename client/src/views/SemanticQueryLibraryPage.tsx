@@ -5,7 +5,7 @@ import SemanticQueryPanel from '../components/SemanticQueryPanel';
 import { useAnalysisStore } from '../stores/analysisStore';
 
 export default function SemanticQueryLibraryPage() {
-  const latestUrl = useAnalysisStore((s) => s.latestResult?.url ?? '');
+  const latestUrl = useAnalysisStore((s) => s.result?.url ?? '');
 
   return (
     <AppPageFrame

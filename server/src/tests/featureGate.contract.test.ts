@@ -3,7 +3,7 @@ import {
   TIER_LIMITS,
   meetsMinimumTier,
   type CanonicalTier,
-} from '../../../shared/types.js';
+} from '@shared/types';
 import { getTierFeatures, hasFeatureAccess, type GatedFeature } from '../middleware/featureGate.js';
 
 const TIERS: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'];

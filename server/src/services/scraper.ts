@@ -11,7 +11,7 @@ import { fetchBrowserWorkerCitableSignals } from './browserWorkerClient.js';
 import { getPool } from './postgresql.js';
 import { hashNormalizedUrl } from '../utils/urlHash.js';
 import { getCachedOrFreshExtraction as getIngestPipelineCache } from './ingestPipeline.js';
-import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep, JavaScriptDetectionReport, JavaScriptSiteClassification } from '../../../shared/types.js';
+import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep, JavaScriptDetectionReport, JavaScriptSiteClassification } from '@shared/types';
 
 export interface ScrapeWebsiteOptions {
   tier?: CanonicalTier | string;

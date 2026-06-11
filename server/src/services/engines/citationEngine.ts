@@ -6,7 +6,7 @@
  */
 
 import * as cheerio from 'cheerio';
-import type { CitationReadinessOutput, CitableSection } from '../../../../shared/types.js';
+import type { CitationReadinessOutput, CitableSection } from '../@shared/types';
 
 interface CitationEngineInput {
   html: string;

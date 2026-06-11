@@ -33,7 +33,7 @@ import type {
   ScoringResult,
   ClassificationResult,
   LevelledFixpack,
-} from '../../../shared/types.js';
+} from '@shared/types';
 
 // ─── Pipeline execution ─────────────────────────────────────────────────────
 

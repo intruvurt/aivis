@@ -18,7 +18,7 @@ import {
   triggerAutoRemediation as triggerAutoRemediationService,
 } from '../services/brandIntegrityService.js';
 import { registerCanonicalFacts, getCanonicalFacts } from '../agents/brandIntegrity/factsRegistry.js';
-import type { BrandThreat, CanonicalFact } from '../../../shared/types.js';
+import type { BrandThreat, CanonicalFact } from '@shared/types';
 
 type BrandIntegrityConfigResponse = {
   monitoringEnabled: boolean;

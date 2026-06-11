@@ -12,7 +12,7 @@
  */
 
 import crypto from 'crypto';
-import type { BragFinding, BragValidationResult, CiteLedgerEntry } from '../../../shared/types.js';
+import type { BragFinding, BragValidationResult, CiteLedgerEntry } from '@shared/types';
 import type { EvidenceItem } from './audit/evidenceLedger.js';
 import type { RuleResult } from './audit/ruleEngine.js';
 import { isPythonServiceAvailable } from './deepAnalysisClient.js';

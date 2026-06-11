@@ -6,7 +6,7 @@ import { mapExistence } from '../services/existenceMapper.js';
 import { generateBixInsights } from '../services/bixInsightService.js';
 import { generateQueries, prioritizeQueries } from '../services/queryGenerator.js';
 import { testMultipleQueries, calculateCitationSummary, buildCitationPrompt, excerptHasSubstantiveSupport, containsNegativeMentionContext } from '../services/citationTester.js';
-import type { CitationTest, AICitationResult } from '../../../shared/types.js';
+import type { CitationTest, AICitationResult } from '@shared/types';
 import {
   runNicheRanking,
   getNicheRankingById,
@@ -27,7 +27,7 @@ import type {
   AuthorityPlatform,
   CitationIdentityResponse,
   ContentNature,
-} from '../../../shared/types.js';
+} from '@shared/types';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import {
   getFingerprint,
@@ -43,7 +43,7 @@ import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
-import { uiTierFromCanonical } from '../../../shared/types.js';
+import { uiTierFromCanonical } from '@shared/types';
 
 /** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
@@ -78,7 +78,7 @@ import type {
   CitationDropAlert,
   CitationCoOccurrence,
   ConsistencyMatrixCell,
-} from '../../../shared/types.js';
+} from '@shared/types';
 import {
   enqueueCitationResult,
   computeCitationJobId,

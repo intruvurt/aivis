@@ -21,7 +21,7 @@ import type {
   LevelledFixpack,
   FixpackLevel,
   PipelinePatch,
-} from '../../../shared/types.js';
+} from '@shared/types';
 import { generateFixpacks } from './fixpackGenerator.js';
 
 // ─── Fix class → level mapping ──────────────────────────────────────────────

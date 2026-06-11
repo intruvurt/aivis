@@ -515,7 +515,7 @@ export default function McpConsolePage() {
     const toolsByName = Object.fromEntries(tools.map((t) => [t.name, t]));
     for (const [key, cat] of Object.entries(TOOL_CATEGORIES)) {
       const items = cat.tools.map((n) => toolsByName[n]).filter(Boolean);
-      if (items.length > 0) groups.push({ key, label: cat.label, icon: cat.icon, items });
+      if (items.length > 0) groups.push({ key, label: cat.label, summary: cat.summary, icon: cat.icon, items });
     }
     // catch any tools not in a known category
     const known = new Set(Object.values(TOOL_CATEGORIES).flatMap((c) => c.tools));

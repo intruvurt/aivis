@@ -10,7 +10,7 @@ vi.mock('../middleware/workspaceRequired.js', () => ({
   workspaceRequired: (_req: any, _res: any, next: any) => next(),
 }));
 
-vi.mock('../../../shared/types.js', () => ({
+vi.mock('@shared/types', () => ({
   meetsMinimumTier: vi.fn(() => true),
 }));
 

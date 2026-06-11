@@ -1,5 +1,5 @@
-import { getTierDisplayName, uiTierFromCanonical } from '../../../shared/types.js';
-import type { AnalysisResponse, CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { getTierDisplayName, uiTierFromCanonical } from '@shared/types';
+import type { AnalysisResponse, CanonicalTier, LegacyTier } from '@shared/types';
 import { getPool } from './postgresql.js';
 
 function slugify(input: string): string {

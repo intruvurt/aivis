@@ -36,7 +36,7 @@ import { isRecaptchaEnforced, verifyRecaptchaToken } from '../services/recaptcha
 import { enforceEffectiveTier, getAllowlistedElevatedEmails } from '../services/entitlementGuard.js';
 import { trackEvent } from '../lib/analytics.js';
 import { discoverCompetitorsFromHistory } from './competitors.controllers.js';
-import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types';
 import { profileUpdateSchema, sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
 
 const MAX_PROFILE_IMAGE_BYTES = 400 * 1024;

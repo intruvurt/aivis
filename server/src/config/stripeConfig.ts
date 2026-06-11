@@ -7,7 +7,7 @@
  * - Checkout session helpers
  */
 
-import { PRICING, TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { PRICING, TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types';
 import { CANONICAL_BILLING_PLANS, getPlanPriceId, findPlanByStripePriceId } from '../../../shared/billing/plans.js';
 
 // ============================================================================

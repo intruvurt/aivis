@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { SSFREvidenceItem } from '../../../shared/types.js';
+import type { SSFREvidenceItem } from '@shared/types';
 import {
   buildGroundedAudit,
   generateGroundedFindings,

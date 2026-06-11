@@ -13,7 +13,7 @@ The enterprise audit engine is ready for API integration. This guide shows how t
 ```typescript
 import { buildEnterpriseAudit } from "../services/enterpriseAuditEngine.js";
 import { callAIProvider } from "../services/aiProviders.js";
-import type { CanonicalTier } from "../../../shared/types.js";
+import type { CanonicalTier } from "@shared/types";
 
 async function handleAnalyze(req: AuthRequest, res: Response) {
   const tier: CanonicalTier = req.user.tier;

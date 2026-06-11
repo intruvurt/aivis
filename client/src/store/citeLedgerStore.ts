@@ -109,7 +109,16 @@ const initialState: Omit<
   | 'seekTimeline' | 'reset'
 > = {
   cites: {},
-  scoreRefs: { crawl: [], semantic: [], authority: [] },
+  scoreRefs: {
+    retrieval: [],
+    entity: [],
+    citation: [],
+    interpretation: [],
+    competitor: [],
+    crawl: [],
+    semantic: [],
+    authority: [],
+  },
   scoresComputed: {
     retrieval: 0,
     entity: 0,
@@ -161,8 +170,9 @@ export const useCiteLedgerStore = create<UIState>((set) => ({
       const newCites = { ...state.cites };
       delete newCites[hash];
 
-      // Rebuild refs to exclude this cite
+      // Rebuild refs to exclude this cite (preserve all other layers)
       const scoreRefs = {
+        ...state.scoreRefs,
         crawl: state.scoreRefs.crawl.filter((h) => h !== hash),
         semantic: state.scoreRefs.semantic.filter((h) => h !== hash),
         authority: state.scoreRefs.authority.filter((h) => h !== hash),

@@ -36,7 +36,7 @@
     "lint:fix": "eslint . --config eslint.config.cjs --ext .ts,.tsx --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
-    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "analyze:routes": "node ./scripts/validate-route-intelligence.mjs",
     "analyze:seo": "node ./scripts/analyze-cite-graph.mjs",
     "test:lighthouse": "playwright test --config playwright.config.ts",

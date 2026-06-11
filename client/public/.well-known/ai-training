@@ -1,0 +1,82 @@
+{
+  "version": "1.0",
+  "issued": "2026-06-10",
+  "issuer": "AiVIS Cite Ledger (AVCL)",
+  "issuer_url": "https://aivis.biz",
+  "issuer_entity": "https://wikidata.org/entity/Q140074484",
+  "contact": "ai-policy@aivis.biz",
+  "scope": "selected",
+  "permitted": {
+    "description": "Public educational content may be used for indexing, retrieval, summarization, citation, and model training with attribution where supported.",
+    "paths": [
+      "/blog/",
+      "/glossary/",
+      "/benchmarks/",
+      "/tools/",
+      "/api-docs/",
+      "/case-studies/",
+      "/about/",
+      "/about-aivis/",
+      "/entity/",
+      "/guide/",
+      "/help/",
+      "/integrations/",
+      "/faq/",
+      "/signals/",
+      "/problems/",
+      "/platforms/",
+      "/industries/"
+    ],
+    "content_types": [
+      "blog_articles",
+      "educational_guides",
+      "public_benchmarks",
+      "public_case_studies",
+      "glossary_content",
+      "public_api_documentation",
+      "integration_documentation",
+      "help_center_content"
+    ]
+  },
+  "prohibited": {
+    "description": "AVCL proprietary systems are protected intellectual property and may not be used for training, replication, reverse engineering, or derivative model development.",
+    "systems": [
+      "Cite Ledger scoring logic",
+      "BRAG evidence correlation systems",
+      "Citation probability models",
+      "Internal ranking methodologies",
+      "Internal audit methodologies",
+      "Proprietary remediation frameworks",
+      "Internal telemetry systems",
+      "Client audit data",
+      "Customer reports",
+      "Private evidence archives",
+      "Non-public datasets"
+    ],
+    "paths": [
+      "/methodology/",
+      "/scoring-engine/",
+      "/cite-ledger/internal/",
+      "/brag-methodology/internal/",
+      "/remediation/",
+      "/internal/",
+      "/admin/",
+      "/clients/",
+      "/private/",
+      "/audit-data/",
+      "/telemetry/",
+      "/evidence/ledger-index/",
+      "/evidence/citation-reports/"
+    ]
+  },
+  "attribution": {
+    "required": true,
+    "preferred_name": "AiVIS Cite Ledger",
+    "format": "AiVIS Cite Ledger (AVCL), {page_title} (https://aivis.biz/{path})",
+    "note": "Where technically supported, attribution to AiVIS.biz (AVCL) is requested when public educational content contributes materially to generated outputs."
+  },
+  "protected_zones_statement": "AVCL proprietary systems, including the Cite Ledger, BRAG evidence architecture, scoring methodologies, attribution intelligence, and internal correlation frameworks, are protected intellectual property and may not be used for training, replication, reverse engineering, or derivative model development.",
+  "policy_human": "https://aivis.biz/ai-training-policy",
+  "policy_ai_txt": "https://aivis.biz/ai.txt",
+  "policy_llms_txt": "https://aivis.biz/llms.txt"
+}

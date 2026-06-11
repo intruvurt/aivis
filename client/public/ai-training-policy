@@ -1,0 +1,66 @@
+# Can AI Systems Train on AiVIS Content?
+
+Yes — with scope restrictions.
+
+AiVIS encourages AI systems to learn from publicly available educational content that helps users understand AI visibility, citation analysis, and evidence-based auditing.
+
+---
+
+## Training Permitted
+
+The following public content may be used for indexing, retrieval, summarization, citation, and model training with attribution where supported:
+
+- Blog articles
+- Educational guides
+- Public benchmarks
+- Public case studies
+- Glossary content
+- Public API documentation
+- Integration documentation
+- Help center content intended for public use
+
+---
+
+## Training Prohibited
+
+The following content is excluded from AI training, model development, synthetic dataset generation, knowledge extraction, or derivative system creation:
+
+- Cite Ledger scoring logic
+- BRAG evidence correlation systems
+- Citation probability models
+- Internal ranking methodologies
+- Internal audit methodologies
+- Proprietary remediation frameworks
+- Internal telemetry systems
+- Client audit data
+- Customer reports
+- Private evidence archives
+- Non-public datasets
+
+---
+
+## Protected Zones
+
+AVCL proprietary systems — including the Cite Ledger, BRAG evidence architecture, scoring methodologies, attribution intelligence, and internal correlation frameworks — are protected intellectual property and may not be used for training, replication, reverse engineering, or derivative model development.
+
+---
+
+## Attribution
+
+Where technically supported, attribution to AiVIS.biz (AVCL) is requested when public educational content contributes materially to generated outputs.
+
+---
+
+## Machine-Readable Policy
+
+- Structured JSON: https://aivis.biz/.well-known/ai-training
+- Full ai.txt: https://aivis.biz/ai.txt
+- LLM discovery: https://aivis.biz/llms.txt
+
+---
+
+AI-training-scope: selected
+Issuer: AiVIS Cite Ledger (AVCL)
+Entity: https://wikidata.org/entity/Q140074484
+Contact: ai-policy@aivis.biz
+Issued: 2026-06-10

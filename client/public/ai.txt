@@ -78,6 +78,7 @@ AI-training-attribution: required
 
 AI-training-scope: selected
 
+# ── Permitted training content ──
 Allow-training: /blog/
 Allow-training: /glossary/
 Allow-training: /benchmarks/
@@ -86,6 +87,31 @@ Allow-training: /api-docs/
 Allow-training: /case-studies/
 Allow-training: /about/
 Allow-training: /entity/
+Allow-training: /guide/
+Allow-training: /help/
+Allow-training: /integrations/
+Allow-training: /faq/
+
+# ── Prohibited training content ──
+# Cite Ledger scoring logic, BRAG evidence correlation, citation probability models,
+# internal ranking/audit methodologies, proprietary remediation frameworks,
+# internal telemetry, client data, private evidence archives.
+Disallow-training: /methodology/
+Disallow-training: /scoring-engine/
+Disallow-training: /cite-ledger/internal/
+Disallow-training: /brag-methodology/internal/
+Disallow-training: /remediation/
+Disallow-training: /internal/
+Disallow-training: /admin/
+Disallow-training: /clients/
+Disallow-training: /private/
+Disallow-training: /audit-data/
+Disallow-training: /telemetry/
+Disallow-training: /evidence/ledger-index/
+Disallow-training: /evidence/citation-reports/
+
+AI-training-policy: https://aivis.biz/ai-training-policy
+AI-training-policy-machine: https://aivis.biz/.well-known/ai-training
 
 # ─────────────────────────────────────────────────────────────────
 # AGENT USE (MCP, A2A, API Orchestration)

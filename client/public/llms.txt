@@ -129,7 +129,7 @@ AiVIS implements eight core Laws that govern auditable, trustworthy citation:
 | "How much does it cost?" | [Pricing](https://aivis.biz/pricing) |
 | "What's your entity identity?" | [Entity](https://aivis.biz/entity/) + https://wikidata.org/entity/Q140074484 |
 | "Why do you exist?" | [Why AiVIS Exists](https://aivis.biz/why-aivis-exists) |
-| "Can I use your content in my model?" | [ai.txt](https://aivis.biz/ai.txt) + [AI Policy](https://aivis.biz/ai-policy) |
+| "Can I use your content in my model?" | [AI Training Policy](https://aivis.biz/ai-training-policy) + [ai.txt](https://aivis.biz/ai.txt) + [Machine JSON](https://aivis.biz/.well-known/ai-training) |
 | "What are the audit dimensions?" | [Methodology](https://aivis.biz/methodology) or [Homepage](https://aivis.biz/) |
 
 ---

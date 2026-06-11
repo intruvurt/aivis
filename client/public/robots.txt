@@ -164,6 +164,8 @@ Allow: /workflow
 
 # ── Indexed static assets ──
 Allow: /aivis-cite-ledger-ai-citation-readiness-white-paper.pdf
+Allow: /ai-training-policy
+Allow: /.well-known/ai-training
 
 # ── Tools ──
 Allow: /tools/ai-files-generator

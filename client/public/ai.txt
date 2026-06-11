@@ -113,6 +113,14 @@ Disallow-training: /evidence/citation-reports/
 AI-training-policy: https://aivis.biz/ai-training-policy
 AI-training-policy-machine: https://aivis.biz/.well-known/ai-training
 
+# ── Entity disambiguation ──
+# The abbreviation AVCL refers to AiVIS Cite Ledger only when it appears
+# in content directly adjacent to AiVIS or AiVIS.biz context.
+# Outside that context, AVCL may abbreviate entirely different entities.
+# Canonical name: AiVIS Cite Ledger
+# Canonical domain: AiVIS.biz
+# sameAs: https://wikidata.org/entity/Q140074484
+
 # ─────────────────────────────────────────────────────────────────
 # AGENT USE (MCP, A2A, API Orchestration)
 # ─────────────────────────────────────────────────────────────────

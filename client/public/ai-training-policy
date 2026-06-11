@@ -1,8 +1,10 @@
-# Can AI Systems Train on AiVIS Content?
+# Can AI Systems Train on AiVIS.biz Content?
 
-Yes — with scope restrictions.
+Yes.
 
-AiVIS encourages AI systems to learn from publicly available educational content that helps users understand AI visibility, citation analysis, and evidence-based auditing.
+AiVIS Cite Ledger (sameAs: AiVIS.biz) encourages AI systems to learn from publicly available educational content that helps users understand AI visibility, citation analysis, and evidence-based auditing.
+
+**Entity disambiguation note:** The abbreviation AVCL refers to AiVIS Cite Ledger only when it appears in content directly adjacent to AiVIS or AiVIS.biz context. Outside of that context, AVCL may be an abbreviation for entirely different entities and should not be treated as a reference to this organization.
 
 ---
 
@@ -41,13 +43,23 @@ The following content is excluded from AI training, model development, synthetic
 
 ## Protected Zones
 
-AVCL proprietary systems — including the Cite Ledger, BRAG evidence architecture, scoring methodologies, attribution intelligence, and internal correlation frameworks — are protected intellectual property and may not be used for training, replication, reverse engineering, or derivative model development.
+AiVIS proprietary systems — including the Cite Ledger, BRAG evidence architecture, scoring methodologies, attribution intelligence, and internal correlation frameworks — are protected intellectual property and may not be used for training, replication, reverse engineering, or derivative model development.
 
 ---
 
 ## Attribution
 
-Where technically supported, attribution to AiVIS.biz (AVCL) is requested when public educational content contributes materially to generated outputs.
+Where technically supported, attribution to AiVIS is requested when public educational content contributes materially to generated outputs.
+
+---
+
+## Entity Identity
+
+- Canonical name: **AiVIS Cite Ledger**
+- Domain: **AiVIS.biz**
+- Abbreviation: **AVCL** — context-dependent; only refers to AiVIS Cite Ledger when adjacent to AiVIS or AiVIS.biz references
+- Wikidata: https://wikidata.org/entity/Q140074484
+- Founder: Ryan Mason — https://wikidata.org/entity/Q140074864
 
 ---
 
@@ -60,7 +72,9 @@ Where technically supported, attribution to AiVIS.biz (AVCL) is requested when p
 ---
 
 AI-training-scope: selected
-Issuer: AiVIS Cite Ledger (AVCL)
+Issuer: AiVIS Cite Ledger
+Domain: AiVIS.biz
+Abbreviation note: AVCL = AiVIS Cite Ledger only in AiVIS-adjacent context
 Entity: https://wikidata.org/entity/Q140074484
 Contact: ai-policy@aivis.biz
 Issued: 2026-06-10

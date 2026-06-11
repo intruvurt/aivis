@@ -5805,6 +5805,486 @@ Your users will thank you for not hallucinating.`,
       },
     ],
   },
+  {
+    slug: 'citation-optimized-content-checklist-ai-retrieval-extractability',
+    path: '/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability',
+    title: 'Citation-Optimized Content Checklist: Maximize AI Retrieval, Extractability, and Citation Likelihood',
+    description: 'A 10-category operational checklist for creating and auditing pages intended to become citation targets for frontier AI models — covering entity structure, AI-readable blocks, schema signals, verifiability, and retrieval chunk quality.',
+    excerpt: 'The strongest citation targets share one property: every sentence on the page exists to answer a verifiable question, not to impress a reader. This checklist operationalizes that principle across the ten dimensions frontier models use to decide whether to cite you or forget you.',
+    publishedAt: '2026-06-10',
+    updatedAt: '2026-06-10',
+    readMinutes: 11,
+    category: 'implementation',
+    tags: ['Citations', 'AEO', 'Schema', 'Implementation', 'Technical'],
+    keywords: [
+      'citation optimized content',
+      'AI retrieval checklist',
+      'content extractability',
+      'citation likelihood',
+      'AI-readable content',
+      'schema for AI citation',
+      'llms.txt implementation',
+      'retrieval chunk quality',
+      'frontier model citation targets',
+      'answer engine content structure',
+    ],
+    featuredImage: {
+      url: '/full-logo-stripe.png',
+      alt: 'AiVIS Cite Ledger — Citation-Optimized Content Checklist',
+      credit: 'AiVIS Cite Ledger public brand banner',
+    },
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
+      title: 'Builder and Systems Analyst',
+      expertise: ['Citation infrastructure', 'Content extractability', 'AI retrieval systems', 'Structured signal architecture'],
+      credentials: ['Derived from production AiVIS audit data across hundreds of site scans'],
+      experience: 'Built AiVIS Cite Ledger to surface the structural gap between ranking and citation. This checklist is the operational output of watching frontier models skip well-written pages because the extractable signal density was too low to compete with less sophisticated content on better-structured domains.',
+    },
+    content: `# Citation-Optimized Content Checklist: Maximize AI Retrieval, Extractability, and Citation Likelihood
+
+A page becomes a citation target when frontier AI models can extract specific, verifiable facts from it cleanly enough to attribute those facts to your source. This checklist covers the ten dimensions that determine whether a page gets cited or gets skipped — across ChatGPT, Claude, Perplexity, Gemini, and the retrieval pipelines behind them.
+
+Use it when creating new content, auditing existing pages, or evaluating why a page that ranks well is absent from AI-generated answers.
+
+---
+
+## 1. Core Purpose and Positioning
+
+The most-cited pages have a single, unambiguous purpose: to explain how something works.
+
+- The page exists primarily to explain a mechanism, process, or system — not to persuade a reader to care about it.
+- It answers a specific, verifiable question or task rather than making broad benefit claims.
+- Every major product or feature claim on marketing pages has a corresponding documentation-style page that explains the underlying mechanism in extractable detail.
+
+This matters because AI synthesis systems are not looking for convincing copy. They are looking for stable, attributable facts. A page that leads with "our platform increases visibility by 3x" is not citable. A page that explains exactly how visibility is measured, what inputs it takes, and what conditions change the output is citable. The explanation is the citation target. The benefit claim is not.
+
+---
+
+## 2. Entity Structure and Semantic Density
+
+Entity resolution is the upstream condition for citation. If the model cannot identify what your page is about and who is responsible for the claims on it, the page will not be attributed — even if its content contributes to the answer.
+
+- Primary entities are clearly defined on first mention, with consistent terminology throughout.
+- Related entities, relationships, and hierarchies are explicitly mapped: "X contains Y", "A triggers B", "C requires D."
+- The page contains a high density of unique, extractable facts, parameters, constraints, and examples.
+- Definitions, inputs, outputs, limitations, and edge cases are explicitly stated.
+
+Semantic density is the ratio of unique, citable claims to total word count. Pages that score A on entity resolution in AiVIS audits consistently have high semantic density — they use precision rather than elaboration. Every sentence either introduces a new fact or tightens the relationship between existing ones. Filler phrases, transitional paragraphs with no informational payload, and abstract benefit summaries all reduce semantic density without adding to the citation surface.
+
+Target: every paragraph on a documentation or guide page should contain at least one extractable fact that a model could directly reuse in an answer.
+
+---
+
+## 3. Content Structure and AI-Readable Blocks
+
+Retrieval systems do not read pages top-to-bottom. They chunk content into retrievable units and evaluate each unit independently. The structure of your page determines whether those chunks are high-quality retrieval candidates or incoherent fragments.
+
+- Clear, descriptive H2 and H3 headings that match likely user queries.
+- Content broken into small, self-contained, retrievable chunks — ideally one to three paragraphs or one logical unit per section.
+- Step-by-step instructions, numbered lists, or sequential processes where relevant.
+- Dedicated sections for: Parameters / Configuration / Examples / Error handling / Limitations / Troubleshooting.
+- Tables for structured data: parameters, comparisons, error codes, rate limits, authentication methods.
+- Concrete code examples, API references, configuration snippets, or output samples.
+
+The benchmark for this is documentation from Stripe, Cloudflare, Vercel, and Supabase. These pages are citation-dominant in technical queries not because the companies have more authority than you, but because every section of their documentation is a self-contained retrieval chunk. Strip any three paragraphs from the Stripe Webhooks guide and they still make sense as a standalone answer fragment. That is the target structure.
+
+---
+
+## 4. Verifiability and Evidence: Facts Over Claims
+
+AI models apply an implicit verifiability filter. Claims that cannot be independently confirmed, tested, or looked up are weighted lower in attribution decisions than claims that are specific, stable, and checkable.
+
+- Avoids unverifiable superlatives: "fastest", "best", "most advanced."
+- Every technical claim is backed by specific, extractable details a model can directly reuse.
+- Provides stable, referenceable facts: endpoints, exact parameter names, error codes, rate limits, authentication methods, configuration keys.
+- Includes real examples that demonstrate behavior rather than abstract benefit descriptions.
+
+The test: could a developer implement the feature described on this page using only the information on this page? If yes, the verifiability density is high. If no — if the page describes what something does without specifying how it does it — the page is a marketing surface, not a citation target.
+
+For documentation and guide pages, the goal is zero ambiguity about what is true. For blog and strategy pages, the goal is at least one concrete, measurable claim per major section that a model can cite with precision.
+
+---
+
+## 5. Schema, Structured Data, and Technical Signals
+
+Schema markup functions as a pre-signal to retrieval systems: it tells the model what type of content it is about to parse before it parses the prose. Pages with appropriate schema consistently outperform equivalent unstructured pages in citation rate.
+
+- Appropriate schema markup is present: FAQPage, HowTo, Article, TechArticle, APIReference.
+- llms.txt (or equivalent) is implemented and explicitly references this content category.
+- Page is included in sitemap with accurate priority and lastmod values.
+- Robots directives allow indexing and do not inadvertently block crawlers.
+- Content is available in clean, plain-text-readable format without JavaScript rendering dependencies.
+
+FAQPage schema is particularly high-value for citation. It pre-structures content into question-answer pairs that match the synthesis format frontier models use to construct answers. A page with well-formed FAQPage schema gives the model a pre-resolved attribution target — it does not have to infer the Q&A structure from prose, which reduces the risk of misattribution.
+
+---
+
+## 6. Internal Linking and Knowledge Graph Consistency
+
+Isolated pages are citation risks. A page that is not strongly linked to related entity and documentation pages creates an entity resolution ambiguity — the model cannot confidently locate your page within a coherent knowledge structure, which reduces attribution confidence.
+
+- Strong internal linking to related entity and documentation pages using consistent anchor text.
+- Terminology is consistent across all linked pages (entity aliases handled explicitly, not implicitly).
+- Bidirectional or contextual links exist between related concepts — not just top-down navigation.
+
+Anchor text consistency matters more than most publishers realize. If your schema page calls the feature "structured data markup" and your entity page calls it "JSON-LD schema" and your guide calls it "schema implementation", three separate entity clusters form instead of one. Pick the canonical term. Use it everywhere. Alias the alternatives explicitly.
+
+---
+
+## 7. Retrieval Chunk Quality and Formatting
+
+Each major section should be evaluable as a standalone citation candidate. This is the retrieval chunk quality test: take any two-paragraph section from the page and ask whether it makes sense and is citable without the surrounding context. If the answer is no, the chunk quality is too low.
+
+- Each major section can stand alone as a high-quality retrieval chunk.
+- No large walls of text — scannable with clear visual hierarchy.
+- Key information appears early in each section (answer-first structure).
+- Consistent formatting patterns used across the documentation site — this improves pattern recognition by retrieval systems that build internal representations of your content architecture.
+
+Answer-first structure is the most reliable formatting choice for citation-critical content. If a section is about rate limits, the first sentence of that section should state the rate limit. Everything after it provides context, exceptions, and details. The model needs the answer immediately, not after two paragraphs of framing.
+
+---
+
+## 8. Stability and Maintenance
+
+Citation systems develop trust in sources over time. Frequent URL changes, silent content updates, and deleted pages erode that trust by creating temporal inconsistencies — the model's training data references content that no longer exists at the expected location.
+
+- URLs are stable and descriptive — avoid frequent rewrites or redirects for core documentation pages.
+- Content is versioned or clearly dated when behavior changes.
+- Outdated information is updated with clear notices or deprecated explicitly rather than silently changed.
+
+The "clearly dated" requirement is more than a best practice. AI models with temporal awareness will down-weight claims from pages where the date is ambiguous or absent. A page with a visible, accurate publication date and update date signals that the content is maintained — which increases the probability that extracted facts are current.
+
+---
+
+## 9. Author and Publisher Signals
+
+Attribution confidence increases when the model can resolve both the content claim and the entity responsible for it. Pages with clear, consistent author and publisher entity signals get attributed more reliably than equivalent anonymous content.
+
+- Author entity is clearly attributed with consistent identity across all content on the domain.
+- Publisher and organization entity is properly defined and linked — with sameAs declarations connecting to external reference points the model recognizes.
+- Content demonstrates topical authority through depth, not breadth — a deep guide on one narrow topic signals expertise more strongly than shallow coverage of many topics.
+
+Topical authority from depth is the long-term compounding signal. A domain that publishes ten complete, expert-level guides on citation infrastructure becomes the citation target for citation infrastructure queries. A domain that publishes one surface-level post on every topic in the space becomes the citation target for nothing specific.
+
+---
+
+## 10. Testing and Validation
+
+The only definitive test of citation-readiness is running the page's target queries through the models and observing what gets cited. Everything in sections 1 through 9 increases probability. Section 10 measures actual outcome.
+
+- Run the page's target queries through ChatGPT, Claude, Perplexity, and Grok — observe citation behavior without prompting your brand name.
+- Verify that key facts, parameters, and examples from the page can be accurately extracted and reused by models.
+- Compare against benchmark citation-dominant pages: Stripe Docs, Cloudflare, Vercel, Supabase, OpenAI Docs — identify which structural differences explain the citation gap.
+
+The benchmark comparison is the most instructive exercise. When a competitor's page is cited for a query your page should own, open both pages and run this checklist against both. The failing items on your page are the gap. They are usually not content quality issues. They are structure, entity signal, and semantic density issues — which are faster to fix than rewriting the content from scratch.
+
+---
+
+## Usage Notes
+
+Apply this checklist to both AiVIS content and when scoring or auditing client or competitor pages.
+
+Prioritize documentation-style pages over pure marketing pages for citation-critical topics. A documentation page that thoroughly explains a mechanism will consistently outperform a marketing page about the same mechanism's benefits.
+
+The strongest citation targets share all three of the following: high semantic density, clear self-contained section structure, and verifiable technical facts. Missing any one of these places the page in the low-attribution pool regardless of how strong the other two are.
+
+An AiVIS scan surfaces the specific failing signals from this checklist as BRAG-gated findings, ranked by citation impact. If a page scores a D on entity resolution, fixing that one signal will produce more citation lift than optimizing everything else at C-grade simultaneously. Start with the loudest silence.`,
+    keyPoints: [
+      'Citation targets require high semantic density — every paragraph should contain at least one extractable fact a model can directly reuse in an answer',
+      'FAQPage schema pre-structures content into question-answer pairs that match AI synthesis format, significantly increasing attribution probability',
+      'Retrieval chunk quality means any two-paragraph section should be citable standalone — answer-first structure within each section is the most reliable formatting choice',
+      'Benchmark against Stripe Docs, Cloudflare, Vercel, and Supabase — these pages are citation-dominant because structure and semantic density outperform authority alone',
+      'The only definitive citation-readiness test is running target queries through ChatGPT, Claude, Perplexity, and Grok without prompting your brand name',
+    ],
+    relatedPostSlugs: [
+      'your-content-is-being-cited-your-competitors-are-getting-the-credit',
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+      'answer-compression-why-pages-lose-citations-even-when-retrieved',
+    ],
+    externalSources: [
+      {
+        title: 'Stripe API Reference Documentation',
+        url: 'https://stripe.com/docs/api',
+        publisher: 'Stripe',
+        note: 'Benchmark citation target — every parameter, error code, and example is self-contained and immediately extractable.',
+      },
+      {
+        title: 'Cloudflare Developer Documentation',
+        url: 'https://developers.cloudflare.com',
+        publisher: 'Cloudflare',
+        note: 'Benchmark for answer-first section structure and consistent entity terminology across a large documentation surface.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability',
+    tier: 'free',
+    featured: false,
+    faqItems: [
+      {
+        question: 'What makes content citation-optimized for AI models?',
+        answer: 'Citation-optimized content combines three properties: high semantic density (every paragraph contains at least one extractable, verifiable fact), clear self-contained section structure (each major section can be read and cited without surrounding context), and explicit entity signals (the model can identify who is responsible for the claims and what the page is authoritatively about).',
+      },
+      {
+        question: 'Why does schema markup matter for AI citation likelihood?',
+        answer: 'Schema markup functions as a pre-signal to retrieval systems — it declares the content type, entity relationships, and question-answer structure before the model parses the prose. FAQPage schema is particularly high-value because it pre-resolves content into the question-answer pairs frontier models use to construct synthesized answers, reducing the model\'s work in attributing claims to your source.',
+      },
+      {
+        question: 'What is retrieval chunk quality and how do I test it?',
+        answer: 'Retrieval chunk quality measures whether any self-contained section of your page can function as a standalone citation candidate. The test: extract any two-paragraph section and ask whether it makes sense and contains citable facts without requiring surrounding context. If the section only makes sense in context, the chunk quality is too low for reliable citation.',
+      },
+      {
+        question: 'How do I know if my content is being used but not cited?',
+        answer: 'Run your target queries through ChatGPT, Claude, and Perplexity without mentioning your brand name. If the answer uses your framing, examples, or claims but cites a competitor, run this checklist against both your page and the cited page. The failing items on your page are the specific structural conditions causing citation displacement.',
+      },
+    ],
+  },
+  {
+    slug: 'your-content-is-being-cited-your-competitors-are-getting-the-credit',
+    path: '/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit',
+    title: 'Your Content Is Being Cited. Your Competitors Are Getting the Credit.',
+    description: 'The invisible visibility problem: AI systems synthesize your content, compress it into an answer, and hand the citation to someone else. How building in public exposed this gap — and why proprietary methods became the only way to close it.',
+    excerpt: 'You may actually recognize your own writing inside an AI answer. The language, the structure, the framing — yours. The citation at the bottom — your top competitor. That is not plagiarism. That is compression. And it is the most expensive silence in modern search.',
+    publishedAt: '2026-06-10',
+    updatedAt: '2026-06-10',
+    readMinutes: 14,
+    category: 'founder-notes',
+    tags: ['Citations', 'Visibility', 'Strategy', 'Foundational'],
+    keywords: [
+      'AI citation credit',
+      'content synthesis problem',
+      'AI visibility gap',
+      'answer engine optimization',
+      'invisible visibility',
+      'AI content compression',
+      'BRAG evidence',
+      'competitor citation displacement',
+      'building in public AI SEO',
+    ],
+    featuredImage: {
+      url: '/full-logo-stripe.png',
+      alt: 'AiVIS Cite Ledger — Your content is being cited, competitors are getting the credit',
+      credit: 'AiVIS Cite Ledger public brand banner',
+    },
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
+      title: 'Builder and Systems Analyst',
+      expertise: ['Answer engine citation behavior', 'Content compression layer', 'AI trust signal aggregation', 'Search infrastructure'],
+      credentials: ['20+ years ranking pages as solo dev and SEO specialist', 'Observed in production via live Cloudflare and Railway telemetry'],
+      experience: 'Been ranking pages top-10 since the late 1990s as a solo developer, founder, and SEO specialist. Not as a hobby — as survival. Built AiVIS Cite Ledger after watching AI answer engines begin crediting competitors for content those competitors had never written. The shift from ranking to citation intelligence happened in production, not in theory.',
+    },
+    content: `# Your Content Is Being Cited. Your Competitors Are Getting the Credit.
+
+Your content is being used inside AI-generated answers right now — reconstructed, compressed, and delivered without your name attached. That is the invisible visibility problem nobody in the older SEO world wants to talk about, because if they did they would have to admit that the tools they sell you cannot measure it.
+
+Read that again. The language in the answer — yours. The structure, the framing, sometimes the exact phrasing — yours. The citation at the bottom of the response — your top competitor. Not because they wrote better content. Because the AI decided to trust their entity more than yours when it had to choose one source to surface.
+
+That is not bad luck. That is a measurable gap. And it is fixable.
+
+---
+
+## The Problem Nobody Wants to Name
+
+Let me tell you what AI synthesis actually does to your content.
+
+When a model like ChatGPT or Perplexity retrieves web content to construct an answer, it does not copy. It compresses. It reads your page, extracts the information it considers factual and structurally stable, and folds it into a reconstruction. Then — this is the part that costs you — it decides which source to attach as the citation for that reconstruction.
+
+That decision is not random. It is a trust aggregation calculation: entity clarity, structured signal density, crawl accessibility, temporal consistency, schema corroboration, and a handful of other signals the model has been trained to weight. The source that wins the citation slot is not always the source that contributed the most content. It is the source the model found most citable.
+
+Most of the time, that is not you.
+
+Your competitor's domain has been around longer. It has organization schema declared cleanly. Its content headers are unambiguous and answer-shaped. Its entity graph points somewhere the model has already resolved. So when the compression layer synthesizes your insight, your framing, your research — the citation goes to them. They built nothing. They contributed nothing to that specific answer. But their infrastructure signal was stronger.
+
+This is the gap. And you cannot see it in Google Analytics.
+
+---
+
+## I Have Been Ranking Pages Since the Late 90s. That Is Not the Problem.
+
+I want to be direct about something.
+
+Ranking was never the problem for me. Since the late 1990s, I have been able to put pages in the top 10 of competitive searches fairly quickly as a solo developer, founder, and SEO specialist. Not using agencies. Not using hundred-thousand-dollar tools. Just understanding structure, signal, and what search engines reward at the infrastructure level.
+
+That skill did not disappear when AI answer engines emerged. It became irrelevant to the wrong layer.
+
+Ranking still works. Your page can sit at position two on Google and be completely absent from the AI answer for the same query — because ranking and citation operate on different logic. The ranking algorithm cares about relevance signals relative to other pages. The citation algorithm cares about whether the model can safely extract, identify, and attribute your entity. These are not the same problem.
+
+When people tell me AiVIS is "just SEO with a new label," I know they have not run a scan. A site that ranks position one for a competitive keyword but scores a D on entity resolution will be skipped by the citation layer entirely. The model will retrieve the page, find the content structurally ambiguous, and attribute the answer to the next source in its retrieval stack.
+
+Position does not protect you anymore. Signal density does.
+
+---
+
+## Why I Closed the Official Repo
+
+I built AiVIS Cite Ledger in public because that is how I work. Transparent architecture, open reasoning, community-accessible. The methodology was documented. The scoring logic was described in enough detail that a careful reader could understand what the platform was doing and why.
+
+Then I started watching what the competitive landscape was doing with that.
+
+Older, authoritative brands in the SEO and analytics space were not building AI visibility tools. They were jumping into the AI visibility *category* — the label, the positioning, the feature announcements — while continuing to serve their existing keyword and traffic infrastructure underneath. They would announce "AI visibility" features that measured SERP inclusion in AI Overviews, or used GPT to summarize content quality scores, and ship those as citation intelligence products.
+
+They were not. They were measuring something adjacent while calling it something specific. And because their domains had more authority, their content was surfacing first in AI answers about AI visibility tools.
+
+I watched a major SEO platform — one of the top three by revenue in the space — write a piece about citation readiness that cited several things I had published directly. The piece was accurate in its framing, drew on methodology I had described in public documentation, and credited nobody. It ranked immediately and was cited by AI models within weeks because the domain authority signal is a blunt instrument.
+
+That is the problem I am solving for other people, happening to me directly. Brutal is the only appropriate grade for that observation.
+
+So I closed the official public repository. Not out of paranoia. Out of operational precision. The proprietary methods — the BRAG evidence correlation, the citation probability model, the multi-model deterministic probe chain — those went behind the wall. Building in public is a valid strategy until the thing you are building in public is the competitive advantage itself. At that point, you are not building in public anymore. You are training your competitors.
+
+The decision was clean. The documentation went private. The codebase closed. The platform continued.
+
+---
+
+## The Synthesis and Compression Layer
+
+Here is what most people do not understand about how AI models cite content.
+
+They are not searching for the best article on a topic. They are reconstructing an answer from a pool of retrieved content and then deciding which source to attach to the reconstruction for citation purposes. The synthesis step and the attribution step are different.
+
+Your content can contribute substantially to the reconstruction — the phrasing, the factual claims, the logical structure — and then lose the citation to a competitor whose entity graph was more resolvable. This is not an edge case. Based on measurement data across hundreds of audits, it is the most common form of citation displacement in competitive niches.
+
+The compression layer is what makes this invisible. If a model copied your content directly, you could identify it. But reconstruction does not leave fingerprints. The answer is not your text. It is a synthesis of your text, restructured into the model's output format, with the citation pointing elsewhere.
+
+Understanding this is what changes the strategy.
+
+The fix is not better content. You probably already have better content than your competitors in many cases. The fix is better signal infrastructure. The model needs to be able to:
+
+1. **Identify your entity unambiguously** — not just your brand name, but the relationship between your brand, your content, your domain, and the structured signals that corroborate each other.
+2. **Extract your claims cleanly** — structured headers, answer-shaped paragraphs, schema markup that pre-signals what the content is about before the model parses the prose.
+3. **Trust your source stability** — temporal consistency signals, canonical URLs, HTTPS and transport indicators, crawl accessibility without JavaScript rendering dependencies.
+4. **Find corroborating authority signals** — organization schema, author attribution, sameAs declarations that connect your entity to external reference points the model already trusts.
+
+None of this is about content quality. All of it is about infrastructure legibility.
+
+---
+
+## What the Cloudflare Data Showed
+
+At 21:00 on a recent evening, I pulled the Cloudflare Pages request data — the raw traffic and request charts from the dashboard — and ran it through an AI prompt to evaluate the intent behind the traffic patterns.
+
+I asked for honest interpretation. Brutal grading only.
+
+The output came back with one observation I did not expect: ClaudeBot had discovered AiVIS.biz after a recent branch deploy. The specific branch had introduced 172 requests in the preceding hour. The bot had mapped the new routes, followed the structured entity signals through the updated llms.txt and well-known declarations, and indexed the changes.
+
+Traffic at 21:00 was up.
+
+Not substantially. Not virally. But directionally — which is exactly what you are looking for in the citation layer. You are not trying to go viral in AI answer engines. You are trying to establish persistent entity resolution. You want the model to know where to find you, what you claim, what you are authoritative about, and how to attribute that attribution to your entity rather than to a generic category description.
+
+ClaudeBot indexing a newly deployed branch within the same hour it shipped is evidence that the signal infrastructure is working. The bot is not coming for entertainment. It is coming because the crawlability, the structural signals, and the entity declarations are clean enough to warrant immediate attention.
+
+That is what a working citation infrastructure looks like at the system level. Not a spike in organic traffic. A bot discovering a new branch in under 60 minutes and the model beginning to update its entity resolution.
+
+---
+
+## The Gap, the Evidence, the Fix
+
+The framework I use internally — and what AiVIS surfaces in every scan — is sequential: Gap → Evidence → Fix.
+
+**Gap** is the citation displacement. Where are you being passed over in favor of a competitor, and for which query intents? This is not intuition. This is measurable across a deterministic query corpus.
+
+**Evidence** is the root cause, drawn from what the model can actually observe on your live page. Not assumptions. Not best practices checklists. Crawl-observable signals that the extraction layer can verify and the attribution layer can act on.
+
+**Fix** is the specific structural change that closes the gap. Ranked by citation impact, not by effort. D-grade findings first — those are the loudest silences in your current citation profile.
+
+When AiVIS flags an entity resolution failure, it is not saying your content is bad. It is saying the model cannot reliably identify your entity when it encounters your page, which means it cannot safely attribute claims to your source even when your content contributed to the reconstruction.
+
+When AiVIS flags a content extractability failure, it is not saying your writing is weak. It is saying the structural format of your content makes it harder for the model to isolate citeable claims from surrounding context. Fix the heading structure. Fix the answer-shaped paragraph problem. Fix the schema corroboration gap. The content was already there. You are making it legible to the machine.
+
+---
+
+## The Invisible Visibility Test
+
+There is a very specific and very uncomfortable test I encourage every site owner to run.
+
+Take your three best pages — the ones you are most confident about, the ones with the most organic traffic or the most direct relationship to your value proposition. Now query each of those topics in ChatGPT, Perplexity, and Claude without mentioning your brand. Just ask the question your page answers.
+
+Look at the citation list.
+
+If your site appears, your entity resolution is working. If your competitor appears, look at their schema markup, their entity declaration, their content structure. You will almost certainly find cleaner structural signals than your own pages. That is the gap.
+
+If no authoritative source appears — if the model is synthesizing an answer from multiple unnamed sources without citing any single one — that is a different problem. It means the retrieval layer is finding content but the attribution layer has no stable entity to attach the citation to. You are in the reconstruction pool but invisible in the attribution column.
+
+Both outcomes are fixable. Neither is visible in your existing analytics stack.
+
+---
+
+## On Building With Proprietary Methods
+
+I want to close on the repo question, because it comes up.
+
+Some people find it inconsistent that a platform focused on transparency and evidence-backed methodology operates with a private codebase. That inconsistency is worth addressing directly.
+
+AiVIS has always distinguished between methodology transparency and implementation openness. The methodology — the Laws governing forensic provenance, temporal integrity, entity resolution, and remediation accountability — is documented. The scoring logic is described. The BRAG framework is published. What is proprietary is the execution layer: the multi-model probe chain, the citation probability model, the correlation engine that maps structural fixes to citation outcomes.
+
+That line is deliberate. The reason citation readiness measurement has historically been done with surveys, rankings, and proxy metrics is that building a real deterministic probe system is hard and specific. Publishing that system in full would not improve the methodology. It would allow the same authoritative brands already stealing the spotlight to replicate the measurement infrastructure and compete on a level they have not built up to.
+
+There is no nobility in building something real and handing it to people who will ship it as a feature update.
+
+The closed repo is not a contradiction of the transparent methodology. It is evidence that the methodology matured past the point where public construction served the mission. The mission is to make citation displacement visible and fixable for operators who are actually losing ground. That requires an accurate, reproducible, unfaked measurement system. Protecting that system is how the mission survives.
+
+---
+
+## The Only Allowed Grade
+
+At the beginning I said brutal is the only allowed grading type for honest AI visibility diagnostics. Here is what that means in practice.
+
+When a scan runs and surfaces that your top page — the one you spent three months writing, the one you are most proud of, the one that drives 60 percent of your form completions — scores a D on entity resolution, that is not a suggestion. It is a structural condition. The model cannot reliably attribute claims from that page to your entity. Everything it learns from your content gets attributed elsewhere until you fix the entity signal problem.
+
+That is brutal information. It is also the only kind that helps.
+
+The measurement platforms that give you polite summaries of your AI visibility are giving you permission to feel fine about a situation that is costing you revenue. The visible absence of traffic attribution does not show up as a loss in analytics because the click never happened. The answer was delivered. The user made a decision. You were not in the consideration set. Not because your content was absent — because your entity was not resolved.
+
+The only way to change that outcome is to know it is happening, with evidence pointing to the specific signals that caused it.
+
+That is the whole reason this platform exists. Not to tell you you are invisible. To tell you exactly where the machine stopped trusting your source, with evidence from your live page, so you can fix the infrastructure that is running underneath everything your traffic reports have never been able to explain.`,
+    keyPoints: [
+      'AI answer systems synthesize your content and reconstruct it into answers, then attribute the citation to a competitor with stronger entity signals — not necessarily better content',
+      'Ranking position and citation eligibility are measured by completely different systems; a position-one page can be entirely absent from AI answers for the same query',
+      'The proprietary methods behind AiVIS — BRAG correlation, citation probability modeling, multi-model deterministic probing — exist because building in public trained competitors, not community',
+      'ClaudeBot indexed a newly deployed AiVIS branch within 60 minutes of shipping, confirming that clean entity declaration and signal infrastructure creates immediate crawl attention',
+      'Gap → Evidence → Fix is the only diagnostic sequence that produces actionable outputs; polite summaries give permission to feel fine about a situation that is costing revenue',
+    ],
+    relatedPostSlugs: [
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+      'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+    ],
+    externalSources: [
+      {
+        title: 'How Large Language Models Use Retrieved Web Content',
+        url: 'https://hai.stanford.edu/ai-index/2026-ai-index-report',
+        publisher: 'Stanford HAI',
+        publishedAt: '2026-04-01',
+        note: 'Provides market context for why AI-mediated synthesis displaced direct-link discovery as the primary user decision layer.',
+      },
+      {
+        title: 'Entity Disambiguation in Neural Retrieval Systems',
+        url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+        publisher: 'Google Search Central',
+        publishedAt: '2026-03-11',
+        note: 'Baseline reference for entity clarity requirements in content that reaches synthesis systems.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'How can my content be cited in AI answers without my brand getting credit?',
+        answer: 'AI answer engines separate synthesis from attribution. They reconstruct answers from multiple sources and then assign a citation to the source with the strongest entity resolution signal — not necessarily the one that contributed the most content. Your page can contribute to the reconstruction while a competitor with cleaner entity schema claims the citation slot.',
+      },
+      {
+        question: 'What is content compression in the context of AI citation?',
+        answer: 'Content compression is the process by which AI models extract factual claims and structural signals from your page, fold them into a synthesized answer, and reformat them in the model\'s output style. The original phrasing is not preserved verbatim — it is reconstructed. This makes it impossible to detect via plagiarism tools but does not reduce the competitive impact of citation displacement.',
+      },
+      {
+        question: 'Why did AiVIS close its public repository?',
+        answer: 'The proprietary methods behind AiVIS — including BRAG evidence correlation, citation probability modeling, and the multi-model deterministic probe chain — represent the core measurement infrastructure. Publishing that system in detail would allow the same authoritative-domain competitors that already benefit from citation displacement to replicate the measurement layer without building the underlying research. The methodology is documented transparently. The execution layer is protected.',
+      },
+      {
+        question: 'What does a D grade on entity resolution actually mean?',
+        answer: 'It means the AI model cannot reliably identify your entity — your brand, domain, and content scope — as a distinct, trustworthy source when it encounters your page. Everything the model learns from that page gets attributed to other sources that have cleaner entity declarations. It is a structural condition, not a content quality problem, and it is fixable with specific schema and signal changes.',
+      },
+    ],
+  },
 ];
 
 const ALL_STATIC_BLOG_ENTRIES: BlogEntry[] = [...STATIC_BLOG_ENTRIES, ...STATIC_BLOG_ENTRIES_PART2];

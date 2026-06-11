@@ -418,6 +418,65 @@ async function recordPatchVersion(
     [hash],
   );
 }
+
+/**
+ * Self-healing column reconciler for critical tables.
+ *
+ * Why this exists: `CREATE TABLE IF NOT EXISTS` silently skips when the table
+ * already exists, so any column added to the canonical CREATE statement AFTER
+ * the table first materialized never appears — and a hash-gated patch that was
+ * recorded after partial failures never retries. This reconciler runs UN-GATED
+ * on every boot and converges critical tables to their canonical column set
+ * with cheap idempotent `ADD COLUMN IF NOT EXISTS` statements (~no-ops when
+ * the schema is already correct).
+ *
+ * Columns are added WITHOUT NOT NULL so reconciliation can never fail on
+ * populated tables; the canonical CREATE keeps full constraints for fresh
+ * installs. PK/FK identity columns are deliberately excluded — if those are
+ * missing the table is unusable and needs human attention, not auto-repair.
+ *
+ * Failures here are logged as ERRORS (never swallowed silently).
+ */
+async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> {
+  const critical: Record<string, string[]> = {
+    citation_ledger: [
+      `source_type TEXT`,
+      `position INT`,
+      `mentioned BOOLEAN DEFAULT FALSE`,
+      `cited BOOLEAN DEFAULT FALSE`,
+      `context TEXT`,
+      `sentiment TEXT`,
+      `confidence NUMERIC(4,3)`,
+      `model TEXT`,
+      `raw_evidence TEXT`,
+      `extracted_signal JSONB DEFAULT '{}'`,
+      `evidence_hash TEXT`,
+      `ledger_hash TEXT`,
+      `created_at TIMESTAMPTZ DEFAULT NOW()`,
+      `author_id TEXT`,
+      `publisher_id TEXT`,
+    ],
+  };
+
+  for (const [table, columns] of Object.entries(critical)) {
+    const exists = await client.query(`SELECT to_regclass($1) AS reg`, [`public.${table}`]);
+    if (!exists.rows[0]?.reg) continue; // fresh install: canonical CREATE handles it
+    let repaired = 0;
+    for (const colDef of columns) {
+      try {
+        await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${colDef}`);
+        repaired++;
+      } catch (err: any) {
+        console.error(
+          `[DB] RECONCILE FAILURE on ${table}: could not ensure column "${colDef}" — ${String(err?.message || err).slice(0, 140)}`,
+        );
+      }
+    }
+    if (repaired === columns.length) {
+      console.log(`[DB] Reconciler: ${table} converged (${columns.length} columns verified)`);
+    }
+  }
+}
 // ─────────────────────────────────────────────────────────────────────────────
 
 function assertLegacySnapshotRetired(): void {
@@ -2503,7 +2562,13 @@ export async function runMigrations(): Promise<void> {
                 );
               }
             }
-            await recordPatchVersion(client, patchHash);
+            if (patchFail === 0) {
+              await recordPatchVersion(client, patchHash);
+            } else {
+              console.error(
+                `[DB] Patch ${patchHash} NOT recorded: ${patchFail} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(
               `[DB] Schema patch complete: ${patchOk} applied, ${patchFail} skipped (hash ${patchHash})`,
             );
@@ -2564,7 +2629,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc026 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc026Hash);
+            if (fail026 === 0) {
+              await recordPatchVersion(client, inc026Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc026Hash} NOT recorded: ${fail026} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 026 complete: ${ok026} applied, ${fail026} skipped`);
           }
         }
@@ -2610,7 +2681,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc027 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc027Hash);
+            if (fail027 === 0) {
+              await recordPatchVersion(client, inc027Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc027Hash} NOT recorded: ${fail027} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 027 complete: ${ok027} applied, ${fail027} skipped`);
           }
         }
@@ -2646,7 +2723,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc028 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc028Hash);
+            if (fail028 === 0) {
+              await recordPatchVersion(client, inc028Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc028Hash} NOT recorded: ${fail028} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 028 complete: ${ok028} applied, ${fail028} skipped`);
           }
         }
@@ -2750,7 +2833,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc029 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc029Hash);
+            if (fail029 === 0) {
+              await recordPatchVersion(client, inc029Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc029Hash} NOT recorded: ${fail029} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 029 complete: ${ok029} applied, ${fail029} skipped`);
           }
         }
@@ -2790,7 +2879,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc030 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc030Hash);
+            if (fail030 === 0) {
+              await recordPatchVersion(client, inc030Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc030Hash} NOT recorded: ${fail030} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 030 complete: ${ok030} applied, ${fail030} skipped`);
           }
         }
@@ -2818,7 +2913,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc031 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc031Hash);
+            if (fail031 === 0) {
+              await recordPatchVersion(client, inc031Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc031Hash} NOT recorded: ${fail031} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 031 complete: ${ok031} applied, ${fail031} skipped`);
           }
         }
@@ -2858,7 +2959,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc032 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc032Hash);
+            if (fail032 === 0) {
+              await recordPatchVersion(client, inc032Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc032Hash} NOT recorded: ${fail032} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 032 complete: ${ok032} applied, ${fail032} skipped`);
           }
         }
@@ -2925,7 +3032,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc033 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc033Hash);
+            if (fail033 === 0) {
+              await recordPatchVersion(client, inc033Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc033Hash} NOT recorded: ${fail033} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 033 complete: ${ok033} applied, ${fail033} skipped`);
           }
         }
@@ -2968,7 +3081,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc034 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc034Hash);
+            if (fail034 === 0) {
+              await recordPatchVersion(client, inc034Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc034Hash} NOT recorded: ${fail034} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 034 complete: ${ok034} applied, ${fail034} skipped`);
           }
         }
@@ -3054,7 +3173,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc035 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc035Hash);
+            if (fail035 === 0) {
+              await recordPatchVersion(client, inc035Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc035Hash} NOT recorded: ${fail035} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 035 complete: ${ok035} applied, ${fail035} skipped`);
           }
         }
@@ -3207,7 +3332,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc036 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
               }
             }
-            await recordPatchVersion(client, inc036Hash);
+            if (fail036 === 0) {
+              await recordPatchVersion(client, inc036Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc036Hash} NOT recorded: ${fail036} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 036 complete: ${ok036} applied, ${fail036} skipped`);
           }
         }
@@ -3298,7 +3429,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc037 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
               }
             }
-            await recordPatchVersion(client, inc037Hash);
+            if (fail037 === 0) {
+              await recordPatchVersion(client, inc037Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc037Hash} NOT recorded: ${fail037} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 037 complete: ${ok037} applied, ${fail037} skipped`);
           }
         }
@@ -3366,7 +3503,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc038 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc038Hash);
+            if (fail038 === 0) {
+              await recordPatchVersion(client, inc038Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc038Hash} NOT recorded: ${fail038} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 038 complete: ${ok038} applied, ${fail038} skipped`);
           }
         }
@@ -3441,7 +3584,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc039 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc039Hash);
+            if (fail039 === 0) {
+              await recordPatchVersion(client, inc039Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc039Hash} NOT recorded: ${fail039} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 039 complete: ${ok039} applied, ${fail039} skipped`);
           }
         }
@@ -3507,7 +3656,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc040 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc040Hash);
+            if (fail040 === 0) {
+              await recordPatchVersion(client, inc040Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc040Hash} NOT recorded: ${fail040} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 040 complete: ${ok040} applied, ${fail040} skipped`);
           }
         }
@@ -3547,7 +3702,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc041 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc041Hash);
+            if (fail041 === 0) {
+              await recordPatchVersion(client, inc041Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc041Hash} NOT recorded: ${fail041} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 041 complete: ${ok041} applied, ${fail041} skipped`);
           }
         } catch (err: any) {
@@ -3624,7 +3785,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc042 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc042Hash);
+            if (fail042 === 0) {
+              await recordPatchVersion(client, inc042Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc042Hash} NOT recorded: ${fail042} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 042 complete: ${ok042} applied, ${fail042} skipped`);
           }
         } catch (err: any) {
@@ -3661,7 +3828,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc043 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc043Hash);
+            if (fail043 === 0) {
+              await recordPatchVersion(client, inc043Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc043Hash} NOT recorded: ${fail043} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 043 complete: ${ok043} applied, ${fail043} skipped`);
           }
         } catch (err: any) {
@@ -3781,7 +3954,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc044 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc044Hash);
+            if (fail044 === 0) {
+              await recordPatchVersion(client, inc044Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc044Hash} NOT recorded: ${fail044} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 044 complete: ${ok044} applied, ${fail044} skipped`);
           }
         } catch (err: any) {
@@ -3881,7 +4060,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc045 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc045Hash);
+            if (fail045 === 0) {
+              await recordPatchVersion(client, inc045Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc045Hash} NOT recorded: ${fail045} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 045 complete: ${ok045} applied, ${fail045} skipped`);
           }
         } catch (err: any) {
@@ -3956,7 +4141,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc046 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc046Hash);
+            if (fail046 === 0) {
+              await recordPatchVersion(client, inc046Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc046Hash} NOT recorded: ${fail046} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 046 complete: ${ok046} applied, ${fail046} skipped`);
           }
         } catch (err: any) {
@@ -4081,7 +4272,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc047 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc047Hash);
+            if (fail047 === 0) {
+              await recordPatchVersion(client, inc047Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc047Hash} NOT recorded: ${fail047} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 047 complete: ${ok047} applied, ${fail047} skipped`);
           }
         } catch (err: any) {
@@ -4220,7 +4417,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc048 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc048Hash);
+            if (fail048 === 0) {
+              await recordPatchVersion(client, inc048Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc048Hash} NOT recorded: ${fail048} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 048 complete: ${ok048} applied, ${fail048} skipped`);
           }
         } catch (err: any) {
@@ -4296,7 +4499,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc049 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc049Hash);
+            if (fail049 === 0) {
+              await recordPatchVersion(client, inc049Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc049Hash} NOT recorded: ${fail049} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 049 complete: ${ok049} applied, ${fail049} skipped`);
           }
         } catch (err: any) {
@@ -4376,7 +4585,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc050 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc050Hash);
+            if (fail050 === 0) {
+              await recordPatchVersion(client, inc050Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc050Hash} NOT recorded: ${fail050} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 050 complete: ${ok050} applied, ${fail050} skipped`);
           }
         } catch (err: any) {
@@ -4438,7 +4653,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc051 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc051Hash);
+            if (fail051 === 0) {
+              await recordPatchVersion(client, inc051Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc051Hash} NOT recorded: ${fail051} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 051 complete: ${ok051} applied, ${fail051} skipped`);
           }
         } catch (err: any) {
@@ -4510,7 +4731,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc052 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc052Hash);
+            if (fail052 === 0) {
+              await recordPatchVersion(client, inc052Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc052Hash} NOT recorded: ${fail052} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 052 complete: ${ok052} applied, ${fail052} skipped`);
           }
         } catch (err: any) {
@@ -4568,7 +4795,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc053 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc053Hash);
+            if (fail053 === 0) {
+              await recordPatchVersion(client, inc053Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc053Hash} NOT recorded: ${fail053} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 053 complete: ${ok053} applied, ${fail053} skipped`);
           }
         } catch (err: any) {
@@ -4630,11 +4863,25 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc054 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc054Hash);
+            if (fail054 === 0) {
+              await recordPatchVersion(client, inc054Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc054Hash} NOT recorded: ${fail054} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 054 complete: ${ok054} applied, ${fail054} skipped`);
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 054 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Self-healing reconciler: converge critical tables to canonical
+        // columns every boot (un-gated; ~no-op when schema is already correct).
+        try {
+          await reconcileCriticalTableColumns(client);
+        } catch (err: any) {
+          console.error(`[DB] Critical-table reconciler failed: ${err?.message || 'unknown error'}`);
         }
 
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables

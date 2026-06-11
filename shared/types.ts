@@ -725,6 +725,12 @@ export interface Recommendation {
   verified_by_rescan?: boolean;
   /** Set true once a human (or trusted automation) has approved auto-apply. */
   verified_by_approval?: boolean;
+  /** Evidence verification status for BRAG trail display */
+  verification_status?: 'verified' | 'partial' | 'unverified';
+  /** Number of evidence refs that have been verified */
+  verified_evidence_count?: number;
+  /** Total evidence refs linked to this recommendation */
+  total_evidence_refs?: number;
 }
 
 /* ========================= Content & structural analysis ========================= */
@@ -4873,8 +4879,11 @@ export interface CitationEvidence {
   cited: boolean;
   excerpt?: string;
   confidence?: number;
+  confidence_score?: number;
   source_url?: string;
   created_at: string;
+  starred?: boolean;
+  curated?: boolean;
 }
 
 /**
@@ -4885,8 +4894,24 @@ export interface QueryPack {
   user_id?: string;
   name: string;
   queries: string[];
+  client_name?: string;
+  description?: string;
+  execution_count?: number;
+  last_executed_at?: string;
   created_at?: string;
   updated_at?: string;
+}
+
+/**
+ * RevCiteSuggestion — a reverse citation suggestion for improving citability.
+ */
+export interface RevCiteSuggestion {
+  id: string;
+  evidence_id: string;
+  suggestion: string;
+  rationale: string;
+  impact_score?: number;
+  created_at?: string;
 }
 
 // ── Cite Ledger Proof Objects ──────────────────────────────────────────────────

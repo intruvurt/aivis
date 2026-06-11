@@ -4508,6 +4508,68 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 053 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 054: fix_pattern_registry table + citation_ledger.llm_provider ──
+        // fix_pattern_registry was added to the initial DDL but never backfilled via a patch,
+        // so it never existed on already-initialized databases.
+        // citation_ledger.llm_provider was added to the CREATE TABLE but the table already
+        // existed without that column — ALTER TABLE backfills it.
+        try {
+          const inc054: string[] = [
+            `CREATE TABLE IF NOT EXISTS fix_pattern_registry (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               issue_signature VARCHAR(256) NOT NULL,
+               route_key VARCHAR(120),
+               viewport_bucket VARCHAR(32),
+               platform VARCHAR(32),
+               tier VARCHAR(32),
+               attempts INTEGER DEFAULT 0,
+               successes INTEGER DEFAULT 0,
+               regressions INTEGER DEFAULT 0,
+               total_score_delta NUMERIC(10,2) DEFAULT 0,
+               total_citation_delta INTEGER DEFAULT 0,
+               median_score_delta NUMERIC(6,2),
+               median_citation_delta INTEGER,
+               success_rate NUMERIC(5,4),
+               regression_rate NUMERIC(5,4),
+               best_patch_hash VARCHAR(64),
+               best_patch_type VARCHAR(60),
+               best_confidence NUMERIC(5,4) DEFAULT 0,
+               last_seen_at TIMESTAMPTZ,
+               created_at TIMESTAMPTZ DEFAULT NOW(),
+               updated_at TIMESTAMPTZ DEFAULT NOW(),
+               UNIQUE(issue_signature, route_key, viewport_bucket, platform, tier)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
+            `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS llm_provider VARCHAR(50)`,
+          ];
+
+          await ensurePatchVersionTable(client);
+          const inc054Hash = computePatchHash(inc054);
+          const inc054Applied = await isPatchVersionApplied(client, inc054Hash);
+
+          if (inc054Applied) {
+            console.log(`[DB] Incremental patch 054 skipped, already applied`);
+          } else {
+            let ok054 = 0;
+            let fail054 = 0;
+            for (const stmt of inc054) {
+              try {
+                await client.query(stmt);
+                ok054++;
+              } catch (stmtErr: any) {
+                fail054++;
+                console.warn(`[DB] Inc054 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            await recordPatchVersion(client, inc054Hash);
+            console.log(`[DB] Incremental patch 054 complete: ${ok054} applied, ${fail054} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 054 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
         // above are the source of truth and fully functional without it. Attempt
         // best-effort enablement each boot; never block startup if AGE is absent

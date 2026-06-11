@@ -69,6 +69,58 @@ type DiagnosisTab = 'inference' | 'training';
 // All other types remain exactly as in the original file
 // (FanOutMapping, VisibilityDiagnosisModel, AuditLocationHint, etc.)
 
+// ─── Utilities ────────────────────────────────────────────────────────────────
+
+function getDomain(url: string): string {
+  try { return new URL(url.startsWith('http') ? url : `https://${url}`).hostname.replace(/^www\./, ''); }
+  catch { return url; }
+}
+
+function fmtTimestamp(iso?: string | null): string {
+  if (!iso) return '—';
+  try { return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); }
+  catch { return iso; }
+}
+
+// ─── Local sub-components ──────────────────────────────────────────────────────
+
+const ENGINE_LABELS: Record<string, string> = {
+  chatgpt: 'ChatGPT',
+  perplexity: 'Perplexity',
+  claude: 'Claude',
+  google_ai: 'Gemini',
+};
+
+function ScoreRing({ score }: { score: number }) {
+  const r = 54;
+  const circ = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, score)) / 100;
+  const color = score >= 75 ? '#22d3ee' : score >= 50 ? '#f59e0b' : '#ef4444';
+  return (
+    <div className="relative flex items-center justify-center w-36 h-36">
+      <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full -rotate-90">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="8"
+          strokeDasharray={`${circ * pct} ${circ}`} strokeLinecap="round" />
+      </svg>
+      <div className="relative text-center">
+        <p className="text-4xl font-bold text-white leading-none">{score}</p>
+        <p className="text-[10px] text-white/50 mt-1 uppercase tracking-widest">/ 100</p>
+      </div>
+    </div>
+  );
+}
+
+function EngineChip({ name, score }: { name: string; score: number }) {
+  const color = score >= 70 ? 'text-emerald-400' : score >= 40 ? 'text-amber-400' : 'text-red-400';
+  return (
+    <div className="flex flex-col gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+      <span className="text-[10px] text-white/50 uppercase tracking-wider">{name}</span>
+      <span className={`text-lg font-semibold font-mono ${color}`}>{score}</span>
+    </div>
+  );
+}
+
 // ─── Enhanced Motion Variants ─────────────────────────────────────────────────
 
 const containerVariants = {
@@ -85,7 +137,7 @@ const cardVariants = {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { type: 'spring', stiffness: 110, damping: 20 },
+    transition: { type: 'spring' as const, stiffness: 110, damping: 20 },
   },
 };
 
@@ -109,14 +161,32 @@ export default function ScanResultScreen({
   const [proofCopiedKey, setProofCopiedKey] = useState<string | null>(null);
   const [ahaVisibleCount, setAhaVisibleCount] = useState(1);
 
-  // All original computed values, hooks, and memoized data remain unchanged
-  // (engines, dims, hardBlockers, fixes, queryIntelRows, etc.)
-
   const isLive = !result.cached;
   const domain = getDomain(result.url ?? '');
   const ts = fmtTimestamp(result.analyzed_at);
 
-  // ... (rest of your existing computations: visibilityDiagnosis, strategic, etc.)
+  const engines: Record<string, number> = result.ai_platform_scores
+    ? { ...result.ai_platform_scores }
+    : {};
+
+  const ahaTriggers = useMemo(() => {
+    const triggers: Array<{ key: string; title: string; value: string; helper?: string; atSecond?: string; tone?: 'default' | 'warning' }> = [];
+    const citiationScore = result.citation_rate ?? result.visibility_score ?? 0;
+    if (citiationScore <= 20) {
+      triggers.push({ key: 'low_citation', title: 'AI platforms are ignoring this site', value: `${citiationScore}/100 citation rate`, helper: 'Less than 20% of test queries return a citation from this domain.', atSecond: 'Critical', tone: 'warning' });
+    }
+    if (result.hard_blockers && result.hard_blockers.length > 0) {
+      triggers.push({ key: 'blockers', title: 'Hard blockers detected', value: `${result.hard_blockers.length} issue${result.hard_blockers.length > 1 ? 's' : ''}`, helper: result.hard_blockers[0], atSecond: 'Blocking', tone: 'warning' });
+    }
+    if (result.visibility_score && result.visibility_score >= 75) {
+      triggers.push({ key: 'strong', title: 'Strong AI visibility foundation', value: `${result.visibility_score}/100`, helper: 'Core signals are healthy. Citation gaps may be content depth or authority.' });
+    }
+    if (result.recommendations && result.recommendations.length > 0) {
+      const high = result.recommendations.filter((r) => r.priority === 'high');
+      if (high.length) triggers.push({ key: 'top_rec', title: 'Top priority fix', value: high[0].title, helper: high[0].description, atSecond: 'High impact' });
+    }
+    return triggers;
+  }, [result]);
 
   return (
     <div className="min-h-screen bg-[#0a0c0f] pb-28">

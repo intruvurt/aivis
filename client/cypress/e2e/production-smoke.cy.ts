@@ -82,16 +82,10 @@ describe('Blog internal linking', () => {
   it('blog index renders and the first post link resolves', () => {
     cy.visit('/blog');
     assertPageHealthy();
-    // KNOWN ISSUE: blog post pages do not fire the window `load` event within
-    // 60s in production (some resource hangs), so a full cy.visit() times out.
-    // Until that is fixed, verify the post URL serves successfully and carries
-    // content via cy.request — this still catches 404s and broken slugs.
     cy.get('a[href^="/blog/"]', { timeout: 20000 }).first().then(($a) => {
       const href = $a.attr('href')!;
-      cy.request({ url: href, failOnStatusCode: false }).then((resp) => {
-        expect(resp.status, `${href} should serve`).to.be.lessThan(400);
-        expect(String(resp.body).length, 'post should have body content').to.be.greaterThan(1000);
-      });
+      cy.visit(href);
+      assertPageHealthy();
     });
   });
 });

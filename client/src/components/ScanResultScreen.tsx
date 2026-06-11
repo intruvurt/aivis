@@ -169,6 +169,24 @@ export default function ScanResultScreen({
     ? { ...result.ai_platform_scores }
     : {};
 
+  // Reset share feedback after 2 seconds
+  useEffect(() => {
+    if (shareCopied) {
+      const timeout = setTimeout(() => setShareCopied(false), 2000);
+      return () => clearTimeout(timeout);
+    }
+  }, [shareCopied]);
+
+  const handleShare = () => {
+    const shareUrl = result.url || window.location.href;
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      setShareCopied(true);
+      toast.success('Audit URL copied');
+    }).catch(() => {
+      toast.error('Failed to copy');
+    });
+  };
+
   const ahaTriggers = useMemo(() => {
     const triggers: Array<{ key: string; title: string; value: string; helper?: string; atSecond?: string; tone?: 'default' | 'warning' }> = [];
     const citiationScore = result.citation_rate ?? result.visibility_score ?? 0;
@@ -298,7 +316,24 @@ export default function ScanResultScreen({
               Re-scan Page
             </motion.button>
 
-            {/* Additional buttons with similar polish */}
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.985 }}
+              onClick={handleShare}
+              className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/5 text-white px-6 py-3.5 font-semibold hover:bg-white/10 transition-all"
+            >
+              {shareCopied ? (
+                <>
+                  <Check className="h-5 w-5 text-emerald-400" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-5 w-5" />
+                  Share
+                </>
+              )}
+            </motion.button>
           </div>
         </div>
       </div>

@@ -21,7 +21,7 @@
  * items confirmed live with reciprocal links).
  */
 
-import type { CanonicalFact } from '../@shared/types.js';
+import type { CanonicalFact } from '@shared/types.js';
 
 // Single verification timestamp for this grounding pass, the session date.
 const VERIFIED_AT = '2026-06-05T00:00:00Z';

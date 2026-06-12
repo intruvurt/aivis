@@ -107,7 +107,7 @@ async function identifyDecayVector(
   const catScores = rows.map((r) => (r.category_scores || {}) as Record<string, number>);
   const dimensions = ['citation', 'schema', 'heading', 'seo'] as const;
   let maxDecline = 0;
-  let decayingDim: (typeof dimensions)[number] = 'multi';
+  let decayingDim: (typeof dimensions)[number] = 'citation';
 
   for (const dim of dimensions) {
     const scores = catScores.map((cs) => cs[dim] ?? 0).filter((s) => s > 0);

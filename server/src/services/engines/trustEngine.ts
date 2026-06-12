@@ -7,7 +7,7 @@
 
 import * as cheerio from 'cheerio';
 import { parse } from 'url';
-import type { TrustLayerOutput } from '../@shared/types.js';
+import type { TrustLayerOutput } from '@shared/types.js';
 
 interface TrustEngineInput {
   html: string;

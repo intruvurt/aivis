@@ -11,7 +11,7 @@
  * Pure/deterministic. Never throws.
  */
 
-import type { SSFREvidenceItem } from '../../@shared/types.js';
+import type { SSFREvidenceItem } from '@shared/types.js';
 import type { GroundedFinding } from './findingGenerator.js';
 import { scanForSelfReferences } from './selfReferenceGuard.js';
 

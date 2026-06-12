@@ -4,7 +4,7 @@ import type {
   AuditFix,
   AuditModuleResult,
   AuditScoreBreakdown,
-} from '../@shared/types/audit.js';
+} from '@shared/types/audit.js';
 
 export interface CloudflareUrlScannerInput {
   url: string;

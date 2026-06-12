@@ -11,7 +11,7 @@
  * Identical evidence → identical score (reproducible, no model input).
  */
 
-import type { SSFREvidenceItem } from '../../@shared/types.js';
+import type { SSFREvidenceItem } from '@shared/types.js';
 
 export interface EntityClarityResult {
   score: number; // 0–100

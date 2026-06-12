@@ -9,7 +9,7 @@ import type { EntityClarityResult } from './entityClarity.js';
 import type { TechnicalAnalysisResult } from './technicalAnalysis.js';
 import type { PrivateExposureLiteResult } from './privateExposureLite.js';
 import type { CloudflareUrlScannerResult } from './cloudflareUrlScannerService.js';
-import type { AuditEvidence, AuditFinding, AuditFix, AuditScoreBreakdown } from '../@shared/types/audit.js';
+import type { AuditEvidence, AuditFinding, AuditFix, AuditScoreBreakdown } from '@shared/types/audit.js';
 
 export interface AuditOrchestrationInput {
   scrapeResult: ScrapeResult;

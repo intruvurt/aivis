@@ -1193,7 +1193,7 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
           );
 
           if (fixpackStatusRows.length > 0) {
-            const allReceipts = [];
+            const allReceipts: any[] = [];
             for (const fixpackRow of fixpackStatusRows) {
               const receipts = await getEvidenceReceipt(String(fixpackRow.id));
               allReceipts.push(...receipts);

@@ -447,6 +447,161 @@ export async function linkAuthorsAndPublishersToCiteLedger(
   }
 }
 
+// ─── Author/Publisher Collision Detection ──────────────────────────────────
+
+/**
+ * Detect author/publisher collisions within a cite_ledger snapshot.
+ * Identifies when multiple author_ids or publisher_ids may refer to the same person/org
+ * based on name normalization and canonical ID matching.
+ * Raises collision alerts for human review without blocking the pipeline.
+ */
+async function detectAuthorPublisherCollisions(
+  auditRunId: string,
+): Promise<void> {
+  const pool = getPool();
+
+  try {
+    // Fetch all authors linked to citations in this audit
+    const { rows: authorRows } = await pool.query(
+      `SELECT DISTINCT cl.author_id, a.name_variants, a.canonical_author_id
+         FROM citation_ledger cl
+         LEFT JOIN authors a ON cl.author_id = a.id
+        WHERE cl.audit_run_id = $1 AND cl.author_id IS NOT NULL`,
+      [auditRunId],
+    );
+
+    // Group by canonical_author_id to detect multiple author_ids with same canonical
+    const canonicalToIds = new Map<string, string[]>();
+    for (const row of authorRows) {
+      const authorId = row.author_id as string;
+      const canonicalId = row.canonical_author_id as string | null;
+      if (canonicalId) {
+        if (!canonicalToIds.has(canonicalId)) {
+          canonicalToIds.set(canonicalId, []);
+        }
+        const ids = canonicalToIds.get(canonicalId)!;
+        if (!ids.includes(authorId)) {
+          ids.push(authorId);
+        }
+      }
+    }
+
+    // Alert on collisions: same canonical_author_id with multiple author_ids
+    for (const [canonicalId, authorIds] of canonicalToIds) {
+      if (authorIds.length > 1) {
+        console.warn(
+          `[cite-ledger-collision] Multiple author entities map to canonical '${canonicalId}': ` +
+          `[${authorIds.join(', ')}] in audit ${auditRunId}`,
+        );
+
+        // Record collision alert (best-effort)
+        // Use LEAST/GREATEST to maintain canonical pair ordering
+        const [minId, maxId] = [authorIds[0], authorIds[1]].sort();
+        await pool.query(
+          `INSERT INTO entity_collisions (entity_a, entity_b, collision_type, severity)
+           VALUES ($1, $2, 'author_canonical', $3)
+           ON CONFLICT (LEAST(entity_a, entity_b), GREATEST(entity_a, entity_b), collision_type)
+           DO UPDATE SET severity = GREATEST(entity_collisions.severity, $3)`,
+          [minId, maxId, 3], // severity as number (high=3)
+        ).catch(() => undefined);
+      }
+    }
+
+    // Fetch all publishers linked to citations in this audit
+    const { rows: publisherRows } = await pool.query(
+      `SELECT DISTINCT cl.publisher_id, p.domain, p.canonical_publisher_id
+         FROM citation_ledger cl
+         LEFT JOIN publishers p ON cl.publisher_id = p.id
+        WHERE cl.audit_run_id = $1 AND cl.publisher_id IS NOT NULL`,
+      [auditRunId],
+    );
+
+    // Group by canonical_publisher_id to detect collisions
+    const pubCanonicalToIds = new Map<string, string[]>();
+    for (const row of publisherRows) {
+      const publisherId = row.publisher_id as string;
+      const canonicalId = row.canonical_publisher_id as string | null;
+      if (canonicalId) {
+        if (!pubCanonicalToIds.has(canonicalId)) {
+          pubCanonicalToIds.set(canonicalId, []);
+        }
+        const ids = pubCanonicalToIds.get(canonicalId)!;
+        if (!ids.includes(publisherId)) {
+          ids.push(publisherId);
+        }
+      }
+    }
+
+    // Alert on publisher collisions
+    for (const [canonicalId, publisherIds] of pubCanonicalToIds) {
+      if (publisherIds.length > 1) {
+        console.warn(
+          `[cite-ledger-collision] Multiple publisher entities map to canonical '${canonicalId}': ` +
+          `[${publisherIds.join(', ')}] in audit ${auditRunId}`,
+        );
+
+        // Record collision alert
+        const [minId, maxId] = [publisherIds[0], publisherIds[1]].sort();
+        await pool.query(
+          `INSERT INTO entity_collisions (entity_a, entity_b, collision_type, severity)
+           VALUES ($1, $2, 'publisher_canonical', $3)
+           ON CONFLICT (LEAST(entity_a, entity_b), GREATEST(entity_a, entity_b), collision_type)
+           DO UPDATE SET severity = GREATEST(entity_collisions.severity, $3)`,
+          [minId, maxId, 3], // severity as number (high=3)
+        ).catch(() => undefined);
+      }
+    }
+  } catch (err) {
+    console.warn(
+      `[cite-ledger] Collision detection failed for audit ${auditRunId}: ` +
+      `${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+}
+
+/**
+ * Enforce citation_ledger integrity constraint: every citation must have
+ * at least one of (author_id OR publisher_id) if extracted from sources
+ * where author/publisher was detectable.
+ *
+ * Logs warnings for orphaned citations (extracted_signal.entity_refs present
+ * but both author_id and publisher_id NULL), flagging potential data quality issues.
+ */
+async function enforceAuthorPublisherIntegrity(
+  auditRunId: string,
+): Promise<void> {
+  const pool = getPool();
+
+  try {
+    // Find citations with entity_refs in extracted_signal but NO author_id and NO publisher_id
+    const { rows: orphanedRows } = await pool.query(
+      `SELECT id, source_id, extracted_signal
+         FROM citation_ledger
+        WHERE audit_run_id = $1
+          AND author_id IS NULL
+          AND publisher_id IS NULL
+          AND extracted_signal IS NOT NULL
+          AND extracted_signal->'entity_refs' IS NOT NULL
+          AND extracted_signal->'entity_refs' <> 'null'::jsonb
+          AND extracted_signal->'entity_refs' <> '[]'::jsonb`,
+      [auditRunId],
+    );
+
+    if (orphanedRows.length > 0) {
+      console.warn(
+        `[cite-ledger-integrity] Found ${orphanedRows.length} citations with entity_refs but no author/publisher linkage ` +
+        `in audit ${auditRunId}. Examples: [${orphanedRows.slice(0, 3).map(r => r.id).join(', ')}]`,
+      );
+    }
+  } catch (err) {
+    // Integrity check is best-effort, do not block pipeline
+    console.warn(
+      `[cite-ledger] Integrity check failed for audit ${auditRunId}: ` +
+      `${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+}
+
 // ─── Full pipeline orchestration ──────────────────────────────────────────────
 
 /**
@@ -597,6 +752,14 @@ async function processCiteLedgerPipelineInner(
     // 2a. CITE LEDGER moat — link authors and publishers to citation ledger entries
     // Parses entity_refs from extracted_signal and resolves author/publisher entities.
     await linkAuthorsAndPublishersToCiteLedger(opts.auditRunId, opts.userId);
+
+    // 2a-i. CITE LEDGER moat — detect author/publisher collisions
+    // Identifies when multiple author_ids or publisher_ids map to same canonical entity.
+    await detectAuthorPublisherCollisions(opts.auditRunId);
+
+    // 2a-ii. CITE LEDGER moat — enforce integrity constraints
+    // Flags citations with entity_refs but no author/publisher linkage.
+    await enforceAuthorPublisherIntegrity(opts.auditRunId);
 
     // 2b. Law 7 — alias capture. Record the surface names this audit observed
     // (brand name + URL host) as entity_variants so the canonical entity

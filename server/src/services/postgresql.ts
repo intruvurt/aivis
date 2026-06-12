@@ -2021,7 +2021,35 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_query ON citation_ledger(query_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_source ON citation_ledger(source_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_cited ON citation_ledger(scan_id, cited)`,
-            // Extend citation_ledger with author and publisher references (CITE LEDGER moat)
+            // Phase 5a: Author/Publisher Entity Specialization (CITE LEDGER moat)
+            `CREATE TABLE IF NOT EXISTS authors (
+              id TEXT PRIMARY KEY,
+              entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              canonical_author_id TEXT UNIQUE,
+              name_variants TEXT[] DEFAULT '{}',
+              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
+              authority_score FLOAT DEFAULT 0,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_entity ON authors(entity_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_canonical ON authors(canonical_author_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_authority ON authors(authority_score DESC)`,
+            `CREATE TABLE IF NOT EXISTS publishers (
+              id TEXT PRIMARY KEY,
+              entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              canonical_publisher_id TEXT UNIQUE,
+              domain TEXT,
+              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
+              authority_score FLOAT DEFAULT 0,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_entity ON publishers(entity_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_canonical ON publishers(canonical_publisher_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_domain ON publishers(domain)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_authority ON publishers(authority_score DESC)`,
+            // Extend citation_ledger with author and publisher references
             `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS author_id TEXT REFERENCES authors(id) ON DELETE SET NULL`,
             `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS publisher_id TEXT REFERENCES publishers(id) ON DELETE SET NULL`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_author ON citation_ledger(author_id)`,

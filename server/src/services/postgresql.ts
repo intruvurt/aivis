@@ -9435,6 +9435,77 @@ export async function runMigrations(): Promise<void> {
       )`);
       _q(`CREATE INDEX IF NOT EXISTS idx_resolutions_cluster ON resolutions (cluster_id)`);
 
+      // ── A2A OAuth Tables (RFC 9728, auth.md, RFC 7523, RFC 7009) ──────────────────
+      // Agent registration state: tracks pending/completed registrations with claim ceremony tokens
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_registrations (
+        registration_id TEXT        PRIMARY KEY,
+        registration_type TEXT      NOT NULL CHECK (registration_type IN ('identity_assertion','service_auth','anonymous')),
+        claim_token     TEXT        UNIQUE,
+        user_code       TEXT        UNIQUE,
+        agent_id        TEXT,
+        agent_email     TEXT,
+        user_email      TEXT,
+        id_jag_issuer   TEXT,
+        id_jag_sub      TEXT,
+        verified_at     TIMESTAMPTZ,
+        expires_at      TIMESTAMPTZ NOT NULL,
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at      TIMESTAMPTZ DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_claim ON agent_registrations(claim_token)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_code ON agent_registrations(user_code)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_agent ON agent_registrations(agent_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_email ON agent_registrations(agent_email)`);
+
+      // Agent access tokens: stores issued tokens with scope and expiration
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_tokens (
+        token_id        UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        token_hash      TEXT        UNIQUE NOT NULL,
+        agent_id        TEXT        NOT NULL,
+        scopes          TEXT[],
+        issued_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        expires_at      TIMESTAMPTZ NOT NULL,
+        revoked_at      TIMESTAMPTZ,
+        jti             TEXT        UNIQUE
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_agent ON agent_tokens(agent_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_expires ON agent_tokens(expires_at)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_revoked ON agent_tokens(revoked_at)`);
+
+      // Agent identities: maps agents to verified email addresses
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_identities (
+        agent_id        TEXT        PRIMARY KEY,
+        email           TEXT        UNIQUE NOT NULL,
+        verified_at     TIMESTAMPTZ NOT NULL,
+        id_jag_iss      TEXT,
+        id_jag_sub      TEXT,
+        name            TEXT,
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at      TIMESTAMPTZ DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_email ON agent_identities(email)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_jag ON agent_identities(id_jag_iss, id_jag_sub)`);
+
+      // Security Event Token (RFC 8935) delivery log: tracks SET events pushed to agents
+      _q(`
+      CREATE TABLE IF NOT EXISTS set_events (
+        event_id        UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        agent_id        TEXT        NOT NULL,
+        event_type      TEXT        NOT NULL,
+        iss             TEXT        NOT NULL,
+        sub             TEXT        NOT NULL,
+        aud             TEXT,
+        event_timestamp BIGINT      NOT NULL,
+        events          JSONB       NOT NULL,
+        delivered_at    TIMESTAMPTZ,
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`);
+
       // Enforce RLS on all public tables created by bootstrap migrations.
       _q(`
       DO $$

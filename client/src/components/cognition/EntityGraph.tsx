@@ -406,9 +406,11 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
     gl.viewport(0, 0, iw, ih);
 
     // Physics constants tuned for smoother dark-UI readability.
-    const K_REPULSE = 5400;
-    const K_SPRING = 124;
-    const DAMPING = 0.87;
+    // Mobile: reduce forces for less aggressive repulsion, easier interaction
+    const isMobile = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 768px)').matches;
+    const K_REPULSE = isMobile ? 3200 : 5400;
+    const K_SPRING = isMobile ? 80 : 124;
+    const DAMPING = isMobile ? 0.92 : 0.87;  // Higher damping = less oscillation on touch
     const CENTER_PULL = 0.0014;
     const reduceMotion =
       document.documentElement.classList.contains('reduce-motion') ||

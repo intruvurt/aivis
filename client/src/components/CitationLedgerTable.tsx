@@ -103,49 +103,77 @@ export default function CitationLedgerTable({ url }: { url: string }) {
           history.
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm text-white/70">
-            <thead>
-              <tr className="border-b border-white/10 text-[10px] uppercase tracking-wide text-white/40">
-                <th className="px-3 py-3">Created</th>
-                <th className="px-3 py-3">Query pack</th>
-                <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Mention rate</th>
-                <th className="px-3 py-3">Queries</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageTests.map((test) => (
-                <tr key={test.id} className="border-b border-white/10 last:border-b-0">
-                  <td className="px-3 py-3 align-top text-white/70">
-                    {formatIsoDate(test.created_at)}
-                    <div className="text-[11px] text-white/30">
-                      {formatIsoDate(test.completed_at)}
-                    </div>
-                  </td>
-                  <td className="px-3 py-3 align-top text-white/80">
-                    {test.query_source || 'Generated queries'}
-                  </td>
-                  <td className="px-3 py-3 align-top">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusPill(test.status)}`}
-                    >
-                      {test.status}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3 align-top font-mono text-white/70">
-                    {test.summary?.mention_rate !== undefined
-                      ? `${test.summary.mention_rate.toFixed(1)}%`
-                      : ','}
-                  </td>
-                  <td className="px-3 py-3 align-top text-white/70">
-                    {test.summary?.total_queries ?? ','}
-                  </td>
+        <>
+          {/* Mobile: Card layout */}
+          <div className="space-y-3 sm:hidden">
+            {pageTests.map((test) => (
+              <div key={test.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-white/40 font-mono">{formatIsoDate(test.created_at)}</p>
+                    <p className="text-xs text-white/60 truncate">{test.query_source || 'Generated queries'}</p>
+                  </div>
+                  <span
+                    className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusPill(test.status)}`}
+                  >
+                    {test.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-white/70 pt-1 border-t border-white/10">
+                  <span className="font-mono">
+                    {test.summary?.mention_rate !== undefined ? `${test.summary.mention_rate.toFixed(1)}%` : '—'}
+                  </span>
+                  <span>{test.summary?.total_queries ?? '—'} queries</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop: Table layout */}
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="min-w-full text-left text-sm text-white/70">
+              <thead>
+                <tr className="border-b border-white/10 text-[10px] uppercase tracking-wide text-white/40">
+                  <th className="px-3 py-3">Created</th>
+                  <th className="px-3 py-3">Query pack</th>
+                  <th className="px-3 py-3">Status</th>
+                  <th className="px-3 py-3">Mention rate</th>
+                  <th className="px-3 py-3">Queries</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {pageTests.map((test) => (
+                  <tr key={test.id} className="border-b border-white/10 last:border-b-0">
+                    <td className="px-3 py-3 align-top text-white/70">
+                      {formatIsoDate(test.created_at)}
+                      <div className="text-[11px] text-white/30">
+                        {formatIsoDate(test.completed_at)}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3 align-top text-white/80">
+                      {test.query_source || 'Generated queries'}
+                    </td>
+                    <td className="px-3 py-3 align-top">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusPill(test.status)}`}
+                      >
+                        {test.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3 align-top font-mono text-white/70">
+                      {test.summary?.mention_rate !== undefined
+                        ? `${test.summary.mention_rate.toFixed(1)}%`
+                        : ','}
+                    </td>
+                    <td className="px-3 py-3 align-top text-white/70">
+                      {test.summary?.total_queries ?? ','}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );

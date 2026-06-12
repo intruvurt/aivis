@@ -58,7 +58,7 @@ const DIMS = [
     icon: '🗂️',
     wt: 'Primary weight',
     name: 'Schema & Structured Data',
-    desc: 'Schema & Structured Data (JSON-LD) coverage, schema type accuracy, and entity linkage represent the single highest-impact signal for AI citation—because it tells models what your page is actually about. Missing or malformed schema is reason #1 why AI skips your page entirely.',
+    desc: 'Schema tells AI models what your page is about. It is the #1 signal for AI citation. Missing or broken schema is the primary reason AI skips your page.',
     bar: 100,
   },
   {
@@ -66,7 +66,7 @@ const DIMS = [
     icon: '📝',
     wt: 'Primary weight',
     name: 'Content Depth',
-    desc: 'Content Depth measures word count, topical coverage, answer density, and cite-worthiness signals—because AI models synthesize answers from pages that genuinely answer questions, not pages that gesture at them in 200 words.',
+    desc: 'AI models cite pages that answer questions fully, not pages that hint at answers. Content Depth measures whether your page is deep enough to quote.',
     bar: 90,
   },
   {
@@ -74,7 +74,7 @@ const DIMS = [
     icon: '🔒',
     wt: 'High weight',
     name: 'Technical Trust',
-    desc: "Technical Trust includes HTTPS enforcement, crawlability, robots.txt integrity, speed signals, and sitemap quality—because if a crawler can't reliably access and parse your page, citation readiness is zero before anything else is checked.",
+    desc: "AI crawlers need reliable access to your page. HTTPS, speed, crawlability, and sitemap quality are the foundation. Without them, citation readiness is zero.",
     bar: 75,
   },
   {
@@ -90,7 +90,7 @@ const DIMS = [
     icon: '🤖',
     wt: 'Core weight',
     name: 'AI Readability',
-    desc: 'AI Readability measures llms.txt and ai.txt presence, machine-readable formatting, semantic clarity, and extraction surface—the emerging standard for explicitly declaring how AI systems should access your content.',
+    desc: 'Llms.txt and ai.txt tell AI systems how to access your content. AI Readability measures formatting clarity so extractors can quote you accurately.',
     bar: 60,
   },
   {
@@ -114,7 +114,7 @@ const DIMS = [
     icon: '🛍️',
     wt: 'Core weight',
     name: 'Product Schema & Ecommerce',
-    desc: 'Product Schema & Ecommerce Structure (conditional, experimental) measures Schema.org/Product coverage, pricing/offer validity, availability signals, review schema completeness, and catalog coherence—because AI shopping queries require structured product data to retrieve, compare, and recommend your products.',
+    desc: 'AI shopping assistants need structured product data. Price, availability, reviews, and catalog schema help AI systems find and recommend your products.',
     bar: 65,
     beta: true,
   },

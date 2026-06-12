@@ -160,7 +160,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         '@type': 'Organization',
         '@id': ORGANIZATION_ID,
         name: 'AiVIS Cite Ledger',
-        alternateName: 'AiVIS Cite Ledger | Forensic AI visibility audits',
+        alternateName: 'AiVIS | AI Citation Audit Tool',
         url: BRAND.domain,
         logo: {
             '@type': 'ImageObject',
@@ -169,7 +169,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         },
         image: `${BASE_URL}/aivis-logo.png`,
         description:
-            'AiVIS Cite Ledger is a forensic AI visibility engine that audits how answer systems read, resolve, and cite websites using CITE LEDGER, entity fingerprinting, and the BRAG zero-hallucination evidence gate.',
+            'AiVIS Cite Ledger audits whether ChatGPT, Perplexity, Claude, and Google AI can cite your website. Get a 0-to-100 score with evidence-backed fixes to improve AI citation readiness.',
         founder: {
             '@type': 'Person',
             '@id': FOUNDER_ID,

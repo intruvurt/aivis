@@ -140,16 +140,30 @@ export function startBrandIntegrityLoop(): void {
           // Phase 4: Check decay forecast for preemptive audit trigger
           try {
             const { checkAndTriggerPreemptiveAudit } = await import('./decayForecaster.js');
-            // Check forecast for canonical URL (normalized)
-            const normalizedUrl = config.canonicalUrl
-              .toLowerCase()
-              .replace(/\/+$/, '') // remove trailing slashes
-              .split('?')[0]; // remove query params
+            const { resolveEntity } = await import('./entityService.js');
 
-            const shouldTrigger = await checkAndTriggerPreemptiveAudit(normalizedUrl);
+            // Extract domain from canonical URL and resolve entity
+            let urlObj: URL;
+            try {
+              urlObj = new URL(config.canonicalUrl);
+            } catch {
+              console.warn(`[BrandIntegrity] Invalid canonical URL: ${config.canonicalUrl}`);
+              throw new Error('Invalid canonical URL');
+            }
+
+            const domain = urlObj.hostname || '';
+            if (!domain) {
+              console.warn(`[BrandIntegrity] Cannot extract domain from: ${config.canonicalUrl}`);
+              throw new Error('Cannot extract domain from URL');
+            }
+
+            // Resolve entity using domain (ensures consistent ent-{domain} ID)
+            const entityId = await resolveEntity(userId, domain);
+
+            const shouldTrigger = await checkAndTriggerPreemptiveAudit(entityId);
             if (shouldTrigger && shouldTrigger.triggered) {
               console.log(
-                `[BrandIntegrity] Phase 4 Decay Alert: Preemptive audit triggered for ${normalizedUrl}: ${shouldTrigger.reason}`,
+                `[BrandIntegrity] Phase 4 Decay Alert: Preemptive audit triggered for ${entityId} (${config.canonicalUrl}): ${shouldTrigger.reason}`,
               );
               // Insert decay alert into notifications for user visibility
               await pool.query(
@@ -159,7 +173,8 @@ export function startBrandIntegrityLoop(): void {
                   userId,
                   'BRAND_DECAY_FORECAST',
                   JSON.stringify({
-                    url: normalizedUrl,
+                    url: config.canonicalUrl,
+                    entityId,
                     message: shouldTrigger.reason,
                     actionRequired: 'Review preemptive audit results',
                     timestamp: new Date().toISOString(),

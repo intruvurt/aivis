@@ -72,6 +72,7 @@
     "i18next-browser-languagedetector": "^8.2.1",
     "is-callable": "^1.2.7",
     "lucide-react": "1.8.0",
+    "monaco-editor": "^0.53.0",
     "motion": "^12.38.0",
     "motion-dom": "12.15.0",
     "posthog-js": "^1.279.2",

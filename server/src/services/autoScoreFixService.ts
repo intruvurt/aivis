@@ -1825,7 +1825,7 @@ export function startAutoScoreFixPostMergeLoop(
         );
         const scoreAfter = Number(scoreRow.rows[0]?.visibility_score || 0);
         const scoreBefore = inferScoreBefore(row);
-        const scoreDelta = Math.round((scoreAfter - scoreBefore) * 100) / 100);
+        const scoreDelta = Math.round((scoreAfter - scoreBefore) * 100) / 100;
 
         // Phase 3: Verify evidence remediation outcome after post-merge rescan
         try {

@@ -248,28 +248,39 @@ export async function persistAuditRecord(args: {
 
   // Phase 4: Populate score_trends for decay forecasting
   try {
-    const categoryScores = (enrichedResult.category_scores || {}) as Record<string, number>;
-    await pool.query(
-      `INSERT INTO score_trends (entity_id, date, score_0_100, category_scores, trend_basis, created_at)
-       VALUES ($1, $2, $3, $4::jsonb, 'audit', $5)
-       ON CONFLICT (entity_id, date) DO UPDATE SET
-         score_0_100 = EXCLUDED.score_0_100,
-         category_scores = EXCLUDED.category_scores,
-         trend_basis = 'audit'`,
-      [normalizedUrl, createdAt.toISOString().split('T')[0], Math.round(args.visibilityScore), JSON.stringify(categoryScores), createdAt.toISOString()],
-    );
+    const { resolveEntity } = await import('./entityService.js');
+    const urlObj = new URL(args.url);
+    const domain = urlObj.hostname || '';
 
-    // Phase 4: Generate and persist decay forecast for this entity
-    const { forecastEntityScore, persistForecast, checkAndTriggerPreemptiveAudit } = await import(
-      './decayForecaster.js'
-    );
-    const forecast = await forecastEntityScore(normalizedUrl, 30);
-    if (forecast) {
-      await persistForecast(forecast);
-      // Check if preemptive audit should be triggered (>10pt drop in 7 days)
-      const shouldTrigger = await checkAndTriggerPreemptiveAudit(normalizedUrl);
-      if (shouldTrigger && shouldTrigger.triggered) {
-        console.log(`[Phase 4] Preemptive audit scheduled for ${normalizedUrl}: ${shouldTrigger.reason}`);
+    if (!domain) {
+      console.warn('[Phase 4] Cannot resolve entity from URL:', args.url);
+    } else {
+      // Resolve entity for this domain (creates if doesn't exist)
+      const entityId = await resolveEntity(args.userId, domain);
+
+      const categoryScores = (enrichedResult.category_scores || {}) as Record<string, number>;
+      await pool.query(
+        `INSERT INTO score_trends (entity_id, date, score_0_100, category_scores, trend_basis, created_at)
+         VALUES ($1, $2, $3, $4::jsonb, 'audit', $5)
+         ON CONFLICT (entity_id, date) DO UPDATE SET
+           score_0_100 = EXCLUDED.score_0_100,
+           category_scores = EXCLUDED.category_scores,
+           trend_basis = 'audit'`,
+        [entityId, createdAt.toISOString().split('T')[0], Math.round(args.visibilityScore), JSON.stringify(categoryScores), createdAt.toISOString()],
+      );
+
+      // Phase 4: Generate and persist decay forecast for this entity
+      const { forecastEntityScore, persistForecast, checkAndTriggerPreemptiveAudit } = await import(
+        './decayForecaster.js'
+      );
+      const forecast = await forecastEntityScore(entityId, 30);
+      if (forecast) {
+        await persistForecast(forecast);
+        // Check if preemptive audit should be triggered (>10pt drop in 7 days)
+        const shouldTrigger = await checkAndTriggerPreemptiveAudit(entityId);
+        if (shouldTrigger && shouldTrigger.triggered) {
+          console.log(`[Phase 4] Preemptive audit scheduled for ${entityId} (${domain}): ${shouldTrigger.reason}`);
+        }
       }
     }
   } catch (decayErr: any) {

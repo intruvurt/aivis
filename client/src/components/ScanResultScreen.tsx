@@ -13,6 +13,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -201,6 +202,7 @@ function TierGate({
   description: string;
   price?: string;
 }) {
+  const { t } = useTranslation();
   if (tierHasAccess(userTier, requiredTier)) return null;
   return (
     <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-950/20 to-transparent p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -220,7 +222,7 @@ function TierGate({
         href="/pricing"
         className="flex items-center gap-1.5 shrink-0 rounded-xl bg-amber-500 hover:bg-amber-400 text-black px-4 py-2 text-xs font-bold transition-colors"
       >
-        Unlock{price ? ` · ${price}` : ''} <ArrowRight className="h-3.5 w-3.5" />
+        {t('tierGate.unlock', 'Unlock')}{price ? ` · ${price}` : ''} <ArrowRight className="h-3.5 w-3.5" />
       </a>
     </div>
   );
@@ -258,6 +260,7 @@ export default function ScanResultScreen({
   onOnboardingNext,
   onOnboardingDismiss,
 }: Props) {
+  const { t } = useTranslation();
   const score = result.visibility_score ?? 0;
   const band = getScoreBand(score);
   const [shareCopied, setShareCopied] = useState(false);
@@ -461,7 +464,7 @@ export default function ScanResultScreen({
               <div
                 className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/30'}`}
               />
-              {isLive ? 'LIVE' : 'CACHED'}
+              {isLive ? t('scanResults.liveScore', 'LIVE SCAN') : t('scanResults.cached', 'CACHED')}
             </div>
             <span className="font-mono text-white/40">{ts}</span>
           </div>
@@ -494,7 +497,7 @@ export default function ScanResultScreen({
             <div className="flex flex-col gap-4 p-8 lg:p-10 lg:border-r border-white/8">
               <div className="flex items-center gap-2">
                 <span className="text-[9px] uppercase tracking-widest text-white/25 font-mono">
-                  CITATION READINESS
+                  {t('scanResults.citationReadiness', 'Citation Readiness')}
                 </span>
                 <ProvenanceBadge
                   source={result.score_composition?.blend_applied ? 'measured' : 'structural'}
@@ -530,7 +533,7 @@ export default function ScanResultScreen({
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/20'}`}
                   />
-                  {isLive ? 'LIVE SCAN' : 'CACHED'}
+                  {isLive ? t('scanResults.liveScore', 'LIVE SCAN') : t('scanResults.cached', 'CACHED')}
                 </span>
                 <span className="text-white/15">·</span>
                 <span>{ts}</span>
@@ -582,8 +585,8 @@ export default function ScanResultScreen({
               <TierGate
                 requiredTier="alignment"
                 userTier={tier}
-                feature="Live AI model citation testing"
-                description="Measure exactly which queries ChatGPT, Perplexity, Claude, and Gemini respond to — with your brand cited. Real API calls per model, not estimates."
+                feature={t('tierGate.liveAiTesting', 'Live AI model citation testing')}
+                description={t('tierGate.liveAiTestingDesc', 'Measure exactly which queries ChatGPT, Perplexity, Claude, and Gemini respond to — citing your brand. Real API calls per model, not estimates.')}
                 price="$49/mo"
               />
             </div>
@@ -610,9 +613,9 @@ export default function ScanResultScreen({
             }`}>
               <Activity className="h-4 w-4 text-white/35 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-white/85">Why two different numbers?</p>
+                <p className="text-sm font-semibold text-white/85">{t('scanResults.gapExplainerTitle', 'Why two different numbers?')}</p>
                 <p className="text-xs text-white/35 mt-0.5">
-                  Readiness is measured from your code. Coverage is measured from real searches. The gap is the diagnosis.
+                  {t('scanResults.gapExplainerSub', 'Readiness is measured from your code. Coverage is measured from real searches. The gap is the diagnosis.')}
                 </p>
               </div>
             </div>
@@ -622,7 +625,7 @@ export default function ScanResultScreen({
               <div className="p-6">
                 <div className="flex items-center gap-2 mb-3">
                   <p className="text-[10px] uppercase tracking-widest text-white/35">
-                    Site readiness
+                    {t('scanResults.siteReadiness', 'Site readiness')}
                   </p>
                   <ProvenanceBadge source="structural" compact />
                 </div>
@@ -630,7 +633,7 @@ export default function ScanResultScreen({
                   {structuralScore}
                 </p>
                 <p className="text-xs text-white/40 mt-2 leading-relaxed">
-                  From your page&apos;s own code: schema, headings, meta tags, crawl rules.
+                  {t('scanResults.siteReadinessSub', 'From your page\'s own code: schema, headings, meta tags, crawl rules.')}
                 </p>
               </div>
 
@@ -638,7 +641,7 @@ export default function ScanResultScreen({
               <div className="p-6">
                 <div className="flex items-center gap-2 mb-3">
                   <p className="text-[10px] uppercase tracking-widest text-white/35">
-                    Citation coverage
+                    {t('scanResults.citationCoverage', 'Citation coverage')}
                   </p>
                   <ProvenanceBadge source="observed" compact />
                 </div>
@@ -650,7 +653,7 @@ export default function ScanResultScreen({
                   {observedCitation}
                 </p>
                 <p className="text-xs text-white/40 mt-2 leading-relaxed">
-                  How often you appeared across {ap?.queries_tested ?? 0} live searches in this audit.
+                  {t('scanResults.citationCoverageSub', 'How often you appeared in {{count}} live searches during this audit.', { count: ap?.queries_tested ?? 0 })}
                 </p>
               </div>
 
@@ -667,10 +670,7 @@ export default function ScanResultScreen({
                       </span>
                     </div>
                     <p className="text-sm text-white/65 leading-relaxed">
-                      Your page is structurally ready but not being cited. The gap is almost always{' '}
-                      <span className="text-amber-300/90 font-medium">authority</span> — credible
-                      external sources mentioning you — not your code. The roadmap below starts
-                      with fixes that close it.
+                      {t('scanResults.scoreGapNarrative', 'Your page is structurally ready but not being cited. The gap is almost always authority — the number of credible external sources that cite you — not your code.')}
                     </p>
                   </div>
                 ) : (
@@ -758,8 +758,8 @@ export default function ScanResultScreen({
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
             <SectionHead
               icon={BookOpen}
-              title="What we found"
-              sub="Plain-language summary of this audit's findings."
+              title={t('scanResults.whatWeFound', 'What we found')}
+              sub={t('scanResults.whatWeFoundSub', 'Plain-language summary of what this audit discovered.')}
             />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-4">
@@ -788,12 +788,12 @@ export default function ScanResultScreen({
               </div>
               {result.key_takeaways && result.key_takeaways.length > 0 && (
                 <div className="border-l border-white/8 pl-6">
-                  <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">Key takeaways</p>
+                  <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">{t('scanResults.keyTakeaways', 'Key takeaways')}</p>
                   <ul className="space-y-2.5">
-                    {result.key_takeaways.map((t, i) => (
+                    {result.key_takeaways.map((takeaway, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm text-white/70 leading-relaxed">
                         <span className="text-white/30 mt-0.5 shrink-0">—</span>
-                        {t}
+                        {takeaway}
                       </li>
                     ))}
                   </ul>
@@ -808,8 +808,8 @@ export default function ScanResultScreen({
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
             <SectionHead
               icon={Shield}
-              title="Where your score comes from"
-              sub="Each dimension is computed from your page's actual code — same page, same score, every time."
+              title={t('scanResults.dimensionsTitle', 'Where your score comes from')}
+              sub={t('scanResults.dimensionsSub', 'Each dimension is calculated from your page\'s actual code — same page, same score every time.')}
               badge={<ProvenanceBadge source="structural" />}
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -834,26 +834,26 @@ export default function ScanResultScreen({
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
             <SectionHead
               icon={Eye}
-              title="Web search presence"
-              sub={`${ap.queries_tested} real queries were run in live web search for "${ap.primary_entity}". This is search presence — not AI-model answers.`}
+              title={t('scanResults.webSearchPresence', 'Web Search Presence')}
+              sub={t('scanResults.webSearchPresenceSub', '{{count}} real queries run for "{{entity}}". This is search presence, not AI model answers.', { count: ap.queries_tested, entity: ap.primary_entity })}
               badge={<ProvenanceBadge source="observed" />}
             />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <StatTile label="Queries tested" value={ap.queries_tested} />
+              <StatTile label={t('scanResults.queriesTestd', 'Queries tested')} value={ap.queries_tested} />
               <StatTile
-                label="You appeared in"
+                label={t('scanResults.mentionsFound', 'You appeared in')}
                 value={ap.mentions_found}
                 suffix={`of ${ap.queries_tested}`}
                 tone={ap.mentions_found === 0 ? 'bad' : ap.mentions_found >= ap.queries_tested / 2 ? 'good' : 'default'}
               />
               <StatTile
-                label="Citation coverage"
+                label={t('scanResults.citationCoverageScore', 'Citation coverage')}
                 value={Math.round(ap.citation_coverage_score)}
                 suffix="/100"
                 tone={ap.citation_coverage_score <= 25 ? 'bad' : ap.citation_coverage_score >= 60 ? 'good' : 'default'}
               />
               <StatTile
-                label="Share of voice"
+                label={t('scanResults.shareOfVoice', 'Share of voice')}
                 value={Math.round(ap.synthesis_inclusion?.ai_share_of_voice ?? 0)}
                 suffix="%"
               />
@@ -862,7 +862,7 @@ export default function ScanResultScreen({
             {ap.gaps && ap.gaps.length > 0 && (
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
-                  Gaps found — and what to do about each
+                  {t('scanResults.gapsFoundTitle', 'Gaps found — and what to do about each')}
                 </p>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   {ap.gaps.map((gap, i) => (
@@ -876,7 +876,7 @@ export default function ScanResultScreen({
                       <p className="text-sm text-white/80 leading-relaxed">{gap.description}</p>
                       {gap.query && (
                         <p className="text-xs font-mono text-white/45 mt-2">
-                          Revealed by: &ldquo;{gap.query}&rdquo;
+                          {t('scanResults.revealedBy', 'Revealed by:')} &ldquo;{gap.query}&rdquo;
                         </p>
                       )}
                       {gap.dominant_sources && gap.dominant_sources.length > 0 && (
@@ -889,7 +889,7 @@ export default function ScanResultScreen({
                         </div>
                       )}
                       <p className="text-xs text-emerald-300/80 mt-2.5 leading-relaxed">
-                        <span className="uppercase tracking-wider text-[9px] text-emerald-400/60 mr-1.5">Action</span>
+                        <span className="uppercase tracking-wider text-[9px] text-emerald-400/60 mr-1.5">{t('scanResults.action', 'Action')}</span>
                         {gap.action}
                       </p>
                     </div>
@@ -912,12 +912,12 @@ export default function ScanResultScreen({
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-base font-semibold tracking-tight text-white">
-                      Query intelligence
+                      {t('scanResults.queryIntelligenceTitle', 'Query intelligence')}
                     </h2>
                     <ProvenanceBadge source="observed" />
                   </div>
                   <p className="text-xs text-white/35 mt-0.5">
-                    {promptRows.length} web searches run · per-query evidence · expand any row
+                    {t('scanResults.queryIntelligenceSub', '{{count}} web searches run · per-query evidence · expand any row', { count: promptRows.length })}
                   </p>
                 </div>
               </div>
@@ -928,10 +928,10 @@ export default function ScanResultScreen({
                   <Cpu className="h-3.5 w-3.5 text-amber-400/70 shrink-0" />
                   <div>
                     <p className="text-[10px] text-amber-300/85 font-semibold leading-tight">
-                      AI model testing · locked
+                      {t('scanResults.liveModelTestingLocked', 'AI model testing · locked')}
                     </p>
                     <p className="text-[10px] text-amber-200/40 mt-0.5">
-                      Alignment plan · ChatGPT / Perplexity / Claude / Gemini
+                      {t('scanResults.liveModelTestingLockedDesc', 'Alignment plan · ChatGPT / Perplexity / Claude / Gemini')}
                     </p>
                   </div>
                   <a
@@ -948,19 +948,15 @@ export default function ScanResultScreen({
             <div className="flex items-start gap-3 px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
               <Eye className="h-3.5 w-3.5 text-white/25 shrink-0 mt-px" />
               <p className="text-[11px] text-white/40 leading-relaxed">
-                <span className="text-white/60 font-medium">What you're seeing:</span>{' '}
-                real web search presence across {promptRows.length} queries tested live during this
-                audit. The four AI model columns{' '}
+                {t('scanResults.webSearchSourceBanner', 'What you\'re seeing: real web search presence for {{count}} queries tested during this audit.', { count: promptRows.length })}{' '}
                 {tierHasAccess(tier, 'alignment') ? (
-                  'show real per-model citation rates when a live citation test has run for this domain.'
+                  t('scanResults.modelColumnsRequire', 'The four AI model columns require Alignment — they show real per-model citation rates only when live citation testing is run for this domain. We never fill model columns with guesses.')
                 ) : (
                   <>
-                    require{' '}
+                    {t('scanResults.modelColumnsRequire', 'The four AI model columns require Alignment — they show real per-model citation rates only when live citation testing is run for this domain. We never fill model columns with guesses.')}{' '}
                     <a href="/pricing" className="text-amber-400/70 hover:text-amber-300 font-medium underline underline-offset-2">
-                      Alignment plan
-                    </a>{' '}
-                    — they show real ChatGPT, Perplexity, Claude, and Gemini citation rates, not
-                    estimates. We never fill model columns with guesses.
+                      {t('tierGate.alignmentPlan', 'Alignment plan')}
+                    </a>
                   </>
                 )}
               </p>
@@ -977,8 +973,8 @@ export default function ScanResultScreen({
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
             <SectionHead
               icon={Zap}
-              title="What to fix, in order"
-              sub="Ordered by impact. Each fix is tied to evidence found on your page during this audit."
+              title={t('scanResults.remediationTitle', 'What to fix, in order')}
+              sub={t('scanResults.remediationSub', 'Sorted by impact. Each fix is tied to evidence found on your page during this audit.')}
             />
             <div className="space-y-2.5">
               {sortedRecs.map((rec, i) => {
@@ -1005,12 +1001,12 @@ export default function ScanResultScreen({
                       </span>
                       {rec.verification_status === 'verified' && (
                         <span className="flex items-center gap-1 text-[10px] text-emerald-300/80 shrink-0">
-                          <CheckCircle2 className="h-3 w-3" /> evidence verified
+                          <CheckCircle2 className="h-3 w-3" /> {t('scanResults.evidenceVerified', 'evidence verified')}
                         </span>
                       )}
                       {rec.verification_status === 'partial' && (
                         <span className="flex items-center gap-1 text-[10px] text-amber-300/80 shrink-0">
-                          <AlertCircle className="h-3 w-3" /> partially verified
+                          <AlertCircle className="h-3 w-3" /> {t('scanResults.partiallyVerified', 'partially verified')}
                         </span>
                       )}
                       {rec.impact && (
@@ -1038,7 +1034,7 @@ export default function ScanResultScreen({
                           <div className="rounded-xl border border-white/10 bg-[#0d1014] p-3.5">
                             <div className="flex items-center justify-between mb-2">
                               <p className="text-[9px] uppercase tracking-widest text-white/35">
-                                Copy-paste fix
+                                {t('scanResults.copyFix', 'Copy-paste fix')}
                               </p>
                               <button
                                 type="button"
@@ -1088,10 +1084,10 @@ export default function ScanResultScreen({
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-white/75">
-              Share your audit · earn free months
+              {t('referral.shareTitle', 'Share your audit · earn free months')}
             </p>
             <p className="text-xs text-white/35 mt-0.5">
-              When someone subscribes using your link, you earn one month free. No minimum.
+              {t('referral.shareDesc', 'When someone subscribes using your link, you get a month free. No minimum.')}
             </p>
           </div>
           <button
@@ -1101,11 +1097,11 @@ export default function ScanResultScreen({
           >
             {shareCopied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" /> Link copied
+                <Check className="h-3.5 w-3.5 text-emerald-400" /> {t('referral.linkCopied', 'Link copied')}
               </>
             ) : (
               <>
-                <Share2 className="h-3.5 w-3.5" /> Copy audit link
+                <Share2 className="h-3.5 w-3.5" /> {t('referral.copyLink', 'Copy audit link')}
               </>
             )}
           </button>
@@ -1133,12 +1129,12 @@ export default function ScanResultScreen({
               {shareCopied ? (
                 <>
                   <Check className="h-5 w-5 text-emerald-400" />
-                  Copied
+                  {t('common.copied', 'Copied!')}
                 </>
               ) : (
                 <>
                   <Share2 className="h-5 w-5" />
-                  Share
+                  {t('referral.copyLink', 'Copy audit link')}
                 </>
               )}
             </motion.button>

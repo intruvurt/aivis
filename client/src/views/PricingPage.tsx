@@ -21,6 +21,7 @@ import { useAuthStore } from '../stores/authStore';
 import apiFetch from '../utils/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useTranslation } from 'react-i18next';
+import { useLocaleFormat } from '../hooks/useLocaleFormat';
 import { TIER_BRAND_PALETTE } from '../constants/uiPalette';
 import {
   SOFTWARE_APPLICATION_ID,
@@ -829,6 +830,7 @@ function PricingCard({
   canStartTrial?: boolean;
   isStartingTrial?: boolean;
 }) {
+  const fmt = useLocaleFormat();
   const pricing = tier.pricing;
   const isOneTime = tier.billingModel === 'one_time';
   const price = isOneTime
@@ -936,9 +938,17 @@ function PricingCard({
               </p>
             </div>
           ) : (
-            <div className="flex items-baseline gap-1">
-              <span className="text-4xl font-bold text-white">${price?.amount ?? 0}</span>
-              <span className="text-white/60">/month</span>
+            <div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-4xl font-bold text-white">${price?.amount ?? 0}</span>
+                <span className="text-white/60">/month</span>
+              </div>
+              {(() => {
+                const both = fmt.currencyBoth(price?.amount ?? 0);
+                return both.showLocal && both.local ? (
+                  <p className="text-xs text-white/35 mt-0.5">≈ {both.local}/mo</p>
+                ) : null;
+              })()}
             </div>
           )}
 
@@ -1082,6 +1092,7 @@ function PricingPageSkeleton() {
 
 export default function PricingPage() {
   const { t } = useTranslation();
+  const fmt = useLocaleFormat();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, token, isAuthenticated, logout } = useAuthStore();

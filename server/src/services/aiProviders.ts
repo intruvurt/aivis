@@ -150,6 +150,9 @@ export const aiModels = {
   // Gemini Flash Lite is the second audit model. Keep the key model-named so
   // runtime metadata and product copy do not imply unavailable Grok coverage.
   gemini: "google/gemini-2.5-flash-lite",
+  // OpenRouter native fallback: Mistral Small is fast, cheap, and reliable.
+  // Bypasses provider backoff by using direct OpenRouter routing.
+  openrouterFallback: "mistralai/mistral-small",
   // claude-sonnet-4.5: retained as slow fallback (times out on first attempt but
   // may complete as a tertiary; if it consistently fails it will self-heal via
   // the backoff circuit-breaker).
@@ -159,6 +162,7 @@ export const aiModels = {
 
 export const modelWeights = {
   "anthropic/claude-haiku-4.5": 1.00,
+  "mistralai/mistral-small": 0.88,  // Fast OpenRouter fallback
   "google/gemini-2.5-flash-lite": 0.9,
   "anthropic/claude-sonnet-4.5": 0.82,
   "openai/gpt-5-nano": 0.75,
@@ -177,6 +181,7 @@ export function isHighClassTier(tier?: string | null): boolean {
 
 export const auditModelChain = [
   aiModels.primary,
+  aiModels.openrouterFallback,  // Quick fallback if Claude Haiku is rate-limited
   aiModels.gemini,
   aiModels.fallback,
   aiModels.observer,
@@ -184,6 +189,7 @@ export const auditModelChain = [
 
 export const auditRoles = {
   primary: aiModels.primary,
+  openrouterFallback: aiModels.openrouterFallback,
   gemini: aiModels.gemini,
   fallback: aiModels.fallback,
   observer: aiModels.observer,

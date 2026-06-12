@@ -20,7 +20,7 @@ import {
     getTierSnapshot,
 } from './homepage.contract';
 import { generateHomepageMeta } from './homepage.meta';
-import { META_TAG_CHAR_REQUIREMENTS } from '@shared/types';
+import { META_TAG_CHAR_REQUIREMENTS } from '../../shared/types';
 
 export interface ValidationError {
     code: string;

@@ -76,6 +76,7 @@ import entityRoutes from "./routes/entity.js";
 import citeLedgerRoutes from "./routes/citeLedgerRoutes.js";
 import brandIntegrityRoutes from "./routes/brandIntegrityRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
+import a2aOAuthRoutes from "./routes/a2aOAuthRoutes.js";
 import { getRssFeedXml } from "./services/rssFeedService.js";
 import AutoScoreFixRoutes from "./routes/autoScoreFixRoutes.js";
 import CCPRRoutes from "./routes/ccprRoutes.js";
@@ -3308,6 +3309,10 @@ app.get("/api/agent/pricing", (_req, res) => {
   });
 });
 app.use("/api/graph", graphRoutes);
+
+// Phase 5b: A2A OAuth Agent Authentication (RFC 9728 + auth.md)
+// Publicly accessible agent discovery and registration endpoints
+app.use("/", a2aOAuthRoutes);
 
 // RSS 2.0 feed , publicly accessible (no auth required)
 // Consumed by LLM ingestion surfaces and search engine crawlers

@@ -73,8 +73,8 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    // 56 chars — within 52-58 SERP sweet spot. Clear product identity.
-    title: 'AiVIS Cite Ledger: AI Citation Audit Tool',
+    // 57 chars — within 52-58 SERP sweet spot. Clear product identity.
+    title: 'AiVIS Cite Ledger: AI Citation Audit Tool for Websites',
     // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
     description: 'AiVIS shows whether ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you exactly what to fix, why it matters, and where to start.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.

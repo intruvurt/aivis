@@ -137,6 +137,41 @@ export function startBrandIntegrityLoop(): void {
           const agent = new BrandIntegrityMonitorAgent();
           const report = await agent.runCycle(userId, config);
 
+          // Phase 4: Check decay forecast for preemptive audit trigger
+          try {
+            const { checkAndTriggerPreemptiveAudit } = await import('./decayForecaster.js');
+            // Check forecast for canonical URL (normalized)
+            const normalizedUrl = config.canonicalUrl
+              .toLowerCase()
+              .replace(/\/+$/, '') // remove trailing slashes
+              .split('?')[0]; // remove query params
+
+            const shouldTrigger = await checkAndTriggerPreemptiveAudit(normalizedUrl);
+            if (shouldTrigger && shouldTrigger.triggered) {
+              console.log(
+                `[BrandIntegrity] Phase 4 Decay Alert: Preemptive audit triggered for ${normalizedUrl}: ${shouldTrigger.reason}`,
+              );
+              // Insert decay alert into notifications for user visibility
+              await pool.query(
+                `INSERT INTO notifications (user_id, type, payload, priority, created_at)
+                 VALUES ($1, $2, $3, $4, NOW())`,
+                [
+                  userId,
+                  'BRAND_DECAY_FORECAST',
+                  JSON.stringify({
+                    url: normalizedUrl,
+                    message: shouldTrigger.reason,
+                    actionRequired: 'Review preemptive audit results',
+                    timestamp: new Date().toISOString(),
+                  }),
+                  'high',
+                ],
+              );
+            }
+          } catch (decayErr) {
+            console.warn(`[BrandIntegrity] Phase 4 decay check failed for user ${userId}:`, decayErr);
+          }
+
           // Extract critical threats
           const critical = report.threats.filter((t) => t.severity === 'CRITICAL');
           if (critical.length > 0) {

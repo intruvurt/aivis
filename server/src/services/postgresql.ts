@@ -9506,6 +9506,53 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`);
 
+      // ── Phase 5d: Multi-Tenant RLS Policies ─────────────────────────────────────
+      // Row-Level Security for tenant isolation. Each table with tenant_id gets a policy:
+      // - User can read/write rows where tenant_id matches current_setting('app.tenant_id')
+      // - Admins/service accounts can override via current_setting('app.bypass_rls')
+      // - System tables (no tenant_id) have no RLS
+
+      // Helper: Create RLS policy for a tenant-aware table
+      _q(`
+      DO $$
+      DECLARE
+        tables_with_tenant TEXT[] := ARRAY[
+          'tenants', 'tenant_users', 'tracking_projects', 'llm_visibility_supervisor_runs',
+          'audits', 'audit_runs', 'audit_evidence', 'citation_ledger', 'cite_ledger_entity_links',
+          'drift_scores', 'author_entities', 'entity_variants', 'entity_collisions',
+          'authors', 'publishers', 'agent_registrations', 'agent_tokens', 'agent_identities',
+          'set_events', 'score_trends', 'decay_forecasts', 'fixpack_status'
+        ];
+        tbl TEXT;
+      BEGIN
+        FOREACH tbl IN ARRAY tables_with_tenant
+        LOOP
+          -- Drop existing policies if they exist
+          BEGIN
+            EXECUTE format('DROP POLICY IF EXISTS %I_tenant_isolation ON %I', tbl || '_rls', tbl);
+          EXCEPTION WHEN OTHERS THEN NULL;
+          END;
+
+          -- Create tenant isolation policy: users see only their tenant's rows
+          EXECUTE format(
+            'CREATE POLICY %I ON %I AS PERMISSIVE FOR ALL TO PUBLIC
+             USING (
+               COALESCE(current_setting(''app.bypass_rls''), ''false'')::boolean = true
+               OR tenant_id IS NULL
+               OR tenant_id = COALESCE(current_setting(''app.tenant_id'')::uuid, ''00000000-0000-0000-0000-000000000000''::uuid)
+             )
+             WITH CHECK (
+               COALESCE(current_setting(''app.bypass_rls''), ''false'')::boolean = true
+               OR tenant_id IS NULL
+               OR tenant_id = COALESCE(current_setting(''app.tenant_id'')::uuid, ''00000000-0000-0000-0000-000000000000''::uuid)
+             )',
+            tbl || '_rls',
+            tbl
+          );
+        END LOOP;
+      END
+      $$`);
+
       // Enforce RLS on all public tables created by bootstrap migrations.
       _q(`
       DO $$
@@ -9579,7 +9626,76 @@ export const pool = new Proxy({} as Pool, {
 });
 
 export async function getConnection(): Promise<PoolClient> {
-  return getPool().connect();
+  const client = await getPool().connect();
+  // Set tenant context for this connection from current trace
+  await setTenantContextFromTrace(client).catch(() => {
+    // If setting tenant context fails, connection still works but without RLS isolation
+  });
+  return client;
+}
+
+/**
+ * Set tenant context for RLS enforcement.
+ * All subsequent queries in this connection will be filtered by tenant_id.
+ */
+export async function setTenantContext(
+  client: PoolClient,
+  tenantId: string | null,
+  bypassRls: boolean = false,
+): Promise<void> {
+  if (tenantId) {
+    await client.query("SELECT set_config('app.tenant_id', $1, false)", [tenantId]);
+  } else {
+    await client.query("SELECT set_config('app.tenant_id', NULL, false)");
+  }
+
+  if (bypassRls) {
+    await client.query("SELECT set_config('app.bypass_rls', 'true', false)");
+  } else {
+    await client.query("SELECT set_config('app.bypass_rls', 'false', false)");
+  }
+}
+
+/**
+ * Clear tenant context (reset to no tenant restriction).
+ */
+export async function clearTenantContext(client: PoolClient): Promise<void> {
+  await client.query("SELECT set_config('app.tenant_id', NULL, false)");
+  await client.query("SELECT set_config('app.bypass_rls', 'false', false)");
+}
+
+/**
+ * Set tenant context from trace context.
+ * Reads tenant_id from async local storage and applies it to the connection.
+ * This ensures RLS policies filter results by the current request's tenant.
+ */
+export async function setTenantContextFromTrace(client: PoolClient): Promise<void> {
+  try {
+    // Import traceContext dynamically to avoid circular dependency
+    const { getTraceContext } = await import('./traceContext.js');
+    const trace = getTraceContext();
+    const tenantId = trace?.tenant_id || null;
+    await setTenantContext(client, tenantId, false);
+  } catch (err) {
+    // If trace context unavailable, continue without tenant isolation
+    await clearTenantContext(client);
+  }
+}
+
+/**
+ * Execute a query with automatic tenant context isolation.
+ * This is the recommended way to execute queries to ensure RLS policies are applied.
+ */
+export async function queryWithTenantContext(
+  text: string,
+  values?: any[],
+): Promise<any> {
+  const client = await getConnection();
+  try {
+    return await client.query(text, values);
+  } finally {
+    client.release();
+  }
 }
 
 export async function executeTransaction<T>(
@@ -9587,6 +9703,11 @@ export async function executeTransaction<T>(
 ): Promise<T> {
   const client = await getPool().connect();
   try {
+    // Set tenant context for this transaction from current trace
+    await setTenantContextFromTrace(client).catch(() => {
+      // Continue even if tenant context fails
+    });
+
     await client.query("BEGIN");
     const result = await callback(client);
     await client.query("COMMIT");

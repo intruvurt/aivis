@@ -22,12 +22,12 @@ export async function detectCompetitorDisplacement(
     // Query competitor_tracking table for this user
     const { rows } = await pool.query(
       `SELECT
-        ct.competitor_domain,
+        ct.competitor_url,
         COUNT(*) as slot_count
        FROM competitor_tracking ct
        WHERE ct.user_id = $1
-         AND ct.detected_at > NOW() - INTERVAL '${lookbackDays} days'
-       GROUP BY ct.competitor_domain
+         AND ct.updated_at > NOW() - INTERVAL '${lookbackDays} days'
+       GROUP BY ct.competitor_url
        ORDER BY slot_count DESC
        LIMIT 5`,
       [userId],
@@ -40,7 +40,7 @@ export async function detectCompetitorDisplacement(
     // Map rows to findings
     const totalSlots = rows.reduce((sum: number, r: any) => sum + (r.slot_count || 0), 0);
     const findings: CompetitorDisplacementFinding[] = rows.map((r: any) => ({
-      competitor_domain: r.competitor_domain,
+      competitor_domain: r.competitor_url,
       slot_count: r.slot_count || 0,
       citation_percentage: totalSlots > 0 ? Math.round((r.slot_count / totalSlots) * 100) : 0,
       trend: 'stable', // Could be enhanced with trend analysis

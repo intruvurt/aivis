@@ -14,7 +14,7 @@ import { createHash } from 'crypto';
 import { buildLlmTrackerSurface } from './llmTrackerBuilder.js';
 import { createUserNotification } from './notificationService.js';
 import { emitBackboneEvent } from './eventBackbone.js';
-import type { CitationEngine, LlmTrackerRow, LlmTrackerSurface } from '../../../shared/types.js';
+import type { CitationEngine, LlmTrackerRow, LlmTrackerSurface } from '@shared/types.js';
 
 const ENGINE_LABEL: Record<CitationEngine, string> = {
   chatgpt: 'ChatGPT',

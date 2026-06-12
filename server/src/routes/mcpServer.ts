@@ -17,7 +17,7 @@ import { getPool } from '../services/postgresql.js';
 import { validateApiKey } from '../services/apiKeyService.js';
 import { getRequestAuthToken } from '../lib/authSession.js';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';
-import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types.js';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
 import { enforceEffectiveTier } from '../services/entitlementGuard.js';
@@ -1269,11 +1269,11 @@ async function handleMcpCall(req: Request, res: Response) {
         completedPayload.execution_context
           ? completedPayload
           : withMcpExecutionContext(req, completedPayload, {
-              status: 'success',
-              toolName: requestedName,
-              canonicalToolName: tool.name,
-              idempotencyKey,
-            }),
+            status: 'success',
+            toolName: requestedName,
+            canonicalToolName: tool.name,
+            idempotencyKey,
+          }),
       );
     }
     if (claim.status === 'in_progress') {

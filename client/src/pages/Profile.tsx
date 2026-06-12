@@ -26,8 +26,8 @@ import {
   getTierPositioning,
   getTierAudience,
   uiTierFromCanonical,
-} from '../../../shared/types';
-import type { CanonicalTier } from '../../../shared/types';
+} from '@shared/types';
+import type { CanonicalTier } from '@shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import LiveActivityPanel from '../components/LiveActivityPanel';
 import BrandCompletenessCard from '../components/BrandCompletenessCard';
@@ -124,7 +124,9 @@ export default function ProfilePage() {
     };
   }, [token]);
 
-  const tierKey = uiTierFromCanonical(((user?.tier as CanonicalTier) || 'observer') as CanonicalTier);
+  const tierKey = uiTierFromCanonical(
+    ((user?.tier as CanonicalTier) || 'observer') as CanonicalTier
+  );
   const tierDisplay = getTierDisplayName(tierKey);
   const tierPositioning = getTierPositioning(tierKey);
   const tierAudience = getTierAudience(tierKey);
@@ -180,14 +182,15 @@ export default function ProfilePage() {
   const tc = TIER_COLORS[tierKey];
 
   const usageUsed = featureStatus?.usage?.usedThisMonth ?? 0;
-  const rawLimit = featureStatus?.usage?.monthlyLimit ??
+  const rawLimit =
+    featureStatus?.usage?.monthlyLimit ??
     (typeof limits.auditsPerMonth === 'number' ? limits.auditsPerMonth : null);
   const usageLimit = rawLimit ?? null;
-  const usageRemaining = featureStatus?.usage?.remainingThisMonth ??
+  const usageRemaining =
+    featureStatus?.usage?.remainingThisMonth ??
     (usageLimit !== null ? Math.max(0, usageLimit - usageUsed) : null);
-  const usagePct = usageLimit && usageLimit > 0
-    ? Math.min(100, Math.round((usageUsed / usageLimit) * 100))
-    : 0;
+  const usagePct =
+    usageLimit && usageLimit > 0 ? Math.min(100, Math.round((usageUsed / usageLimit) * 100)) : 0;
 
   // Real lifetime pages audited (actual crawled pages, not URLs) and audits completed
   const totalPagesAudited = featureStatus?.usage?.totalPagesAudited ?? null;
@@ -312,13 +315,17 @@ export default function ProfilePage() {
                 <p className="text-lg font-bold">
                   {typeof limits.competitors === 'number' && limits.competitors > 0
                     ? limits.competitors
-                    : limits.competitors === 0 ? ',' : '∞'}
+                    : limits.competitors === 0
+                      ? ','
+                      : '∞'}
                 </p>
                 <p className="text-[10px] uppercase tracking-wide text-white/50">Competitors</p>
               </div>
               <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
                 <p className="text-lg font-bold">
-                  {totalPagesAudited !== null ? totalPagesAudited.toLocaleString() : (pagesPerScanCap ?? '∞')}
+                  {totalPagesAudited !== null
+                    ? totalPagesAudited.toLocaleString()
+                    : (pagesPerScanCap ?? '∞')}
                 </p>
                 <p className="text-[10px] uppercase tracking-wide text-white/50">
                   {totalPagesAudited !== null ? 'Pages Audited' : 'Pages/Scan'}
@@ -444,7 +451,7 @@ export default function ProfilePage() {
               <p className="text-sm font-semibold mt-0.5">
                 {featureStatus?.features?.scheduledRescans?.available
                   ? `${Number(featureStatus?.features?.scheduledRescans?.count || 0)} active`
-                  : (['signal','agency','scorefix','alignment'].includes(tierKey))
+                  : ['signal', 'agency', 'scorefix', 'alignment'].includes(tierKey)
                     ? '0 active'
                     : 'Not on this plan'}
               </p>
@@ -454,7 +461,7 @@ export default function ProfilePage() {
               <p className="text-sm font-semibold mt-0.5">
                 {featureStatus?.features?.apiAccess?.available
                   ? `${Number(featureStatus?.features?.apiAccess?.keyCount || 0)} active`
-                  : (['signal','agency','scorefix','alignment'].includes(tierKey))
+                  : ['signal', 'agency', 'scorefix', 'alignment'].includes(tierKey)
                     ? '0 active'
                     : 'Not on this plan'}
               </p>
@@ -557,4 +564,3 @@ export default function ProfilePage() {
     </ThemeScope>
   );
 }
-

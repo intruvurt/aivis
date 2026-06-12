@@ -4,7 +4,7 @@ import type {
   AuditFix,
   AuditModuleResult,
   AuditScoreBreakdown,
-} from '../../../../shared/types/audit.js';
+} from '../@shared/types/audit.js';
 
 export interface CloudflareUrlScannerInput {
   url: string;
@@ -475,39 +475,39 @@ export async function analyzeWithCloudflareUrlScanner(
 
   const cfSecurityScore = clampScore(
     100 -
-      penalty(isMalicious, 80) -
-      penalty(isPhishing, 80) -
-      penalty(isSuspicious && !isMalicious && !isPhishing, 30),
+    penalty(isMalicious, 80) -
+    penalty(isPhishing, 80) -
+    penalty(isSuspicious && !isMalicious && !isPhishing, 30),
   );
 
   const cfPerformanceScore = clampScore(
     100 -
-      penalty(pageLoadMs != null && pageLoadMs > 10_000, 40) -
-      penalty(pageLoadMs != null && pageLoadMs > 5_000 && pageLoadMs <= 10_000, 20) -
-      penalty(perf.lcp != null && perf.lcp > 4_000, 20) -
-      penalty(perf.cls != null && perf.cls > 0.25, 15),
+    penalty(pageLoadMs != null && pageLoadMs > 10_000, 40) -
+    penalty(pageLoadMs != null && pageLoadMs > 5_000 && pageLoadMs <= 10_000, 20) -
+    penalty(perf.lcp != null && perf.lcp > 4_000, 20) -
+    penalty(perf.cls != null && perf.cls > 0.25, 15),
   );
 
   const cfAccessibilityScore = clampScore(
     a11yScore != null
       ? a11yScore
       : 100 -
-          penalty(criticalA11y.length > 0, Math.min(50, criticalA11y.length * 12)) -
-          penalty(a11yIssues.length > 5, 10),
+      penalty(criticalA11y.length > 0, Math.min(50, criticalA11y.length * 12)) -
+      penalty(a11yIssues.length > 5, 10),
   );
 
   const completeness = clampScore(
     100 -
-      penalty(!scanResult.verdicts, 20) -
-      penalty(!scanResult.performance, 20) -
-      penalty(!scanResult.accessibility, 20) -
-      penalty(!scanResult.seo, 20),
+    penalty(!scanResult.verdicts, 20) -
+    penalty(!scanResult.performance, 20) -
+    penalty(!scanResult.accessibility, 20) -
+    penalty(!scanResult.seo, 20),
   );
 
   const confidence = clampScore(
     90 -
-      penalty(isMalicious || isPhishing, 10) -
-      penalty(!scanResult.performance, 10),
+    penalty(isMalicious || isPhishing, 10) -
+    penalty(!scanResult.performance, 10),
   );
 
   return {

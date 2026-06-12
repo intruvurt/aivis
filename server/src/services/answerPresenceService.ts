@@ -20,7 +20,7 @@
  */
 
 import * as cheerio from 'cheerio';
-import type { AnswerPresenceResult, QueryEvidence, GapItem } from '../../../shared/types.js';
+import type { AnswerPresenceResult, QueryEvidence, GapItem } from '@shared/types.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus } from './queryIntelligenceSynthesis.js';

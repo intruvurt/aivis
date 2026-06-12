@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import apiFetch from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, uiTierFromCanonical } from '../../../shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import UpgradeWall from '../components/UpgradeWall';
 import type {
   DatasetVertical,
@@ -28,7 +28,7 @@ import type {
   DatasetEntryOrigin,
   DatasetVerticalSummary,
   DatasetAuditProof,
-} from '../../../shared/types';
+} from '@shared/types';
 import toast from 'react-hot-toast';
 
 /* ── Constants ─────────────────────────────────────────────────────────── */
@@ -393,9 +393,7 @@ export default function DatasetStudioPage() {
       });
       const d = await r.json();
       if (d.success) {
-        toast.success(
-          `${d.audited ?? d.proofs?.length ?? 0} entries audited`
-        );
+        toast.success(`${d.audited ?? d.proofs?.length ?? 0} entries audited`);
         loadEntries();
         loadSummaries();
       } else {
@@ -453,7 +451,9 @@ export default function DatasetStudioPage() {
           Invisible Visibility
         </h1>
         <p className="text-sm text-white/50 mt-1">
-          Invisible Visibility measures answer compression (extraction yield): semantic fidelity, claim survival, entity preservation, specificity survival, and citation inclusion lag across the deterministic dataset pipeline.
+          Invisible Visibility measures answer compression (extraction yield): semantic fidelity,
+          claim survival, entity preservation, specificity survival, and citation inclusion lag
+          across the deterministic dataset pipeline.
         </p>
       </motion.div>
 

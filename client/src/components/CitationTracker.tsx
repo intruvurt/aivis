@@ -34,8 +34,8 @@ import type {
   BrandMentionTimelinePoint,
   MentionKPIData,
   NERRunSummary,
-} from '../../../shared/types';
-import { meetsMinimumTier } from '../../../shared/types';
+} from '@shared/types';
+import { meetsMinimumTier } from '@shared/types';
 
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';

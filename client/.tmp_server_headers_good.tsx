@@ -1,40 +1,46 @@
-import React, { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Shield, Clock3, Database, Search, Globe, Copy, Download, AlertTriangle } from "lucide-react";
-import toast from "react-hot-toast";
-import { usePageMeta } from "../hooks/usePageMeta";
-import { checkServerHeaders } from "../services/api";
-import type { ServerHeadersCheckResult } from "../../../shared/types";
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Shield,
+  Clock3,
+  Database,
+  Search,
+  Globe,
+  Copy,
+  Download,
+  AlertTriangle,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { checkServerHeaders } from '../services/api';
+import type { ServerHeadersCheckResult } from '../types/api';
 
-const SAMPLE_URLS = [
-  "https://aivis.biz",
-  "https://github.com",
-  "https://developer.mozilla.org",
-];
+const SAMPLE_URLS = ['https://aivis.biz', 'https://github.com', 'https://developer.mozilla.org'];
 
 const SECURITY_LABELS: Record<string, string> = {
-  hsts: "HSTS",
-  csp: "CSP",
-  xFrameOptions: "X-Frame-Options",
-  xContentTypeOptions: "X-Content-Type-Options",
-  referrerPolicy: "Referrer-Policy",
-  permissionsPolicy: "Permissions-Policy",
-  crossOriginOpenerPolicy: "COOP",
-  crossOriginEmbedderPolicy: "COEP",
-  crossOriginResourcePolicy: "CORP",
+  hsts: 'HSTS',
+  csp: 'CSP',
+  xFrameOptions: 'X-Frame-Options',
+  xContentTypeOptions: 'X-Content-Type-Options',
+  referrerPolicy: 'Referrer-Policy',
+  permissionsPolicy: 'Permissions-Policy',
+  crossOriginOpenerPolicy: 'COOP',
+  crossOriginEmbedderPolicy: 'COEP',
+  crossOriginResourcePolicy: 'CORP',
 };
 
 export default function ServerHeadersPage() {
   const navigate = useNavigate();
-  const [url, setUrl] = useState("https://aivis.biz");
+  const [url, setUrl] = useState('https://aivis.biz');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ServerHeadersCheckResult | null>(null);
 
   usePageMeta({
-    title: "Server Headers Check",
-    description: "Inspect HTTP response headers for security policy, caching, and server behavior.",
-    path: "/server-headers",
+    title: 'Server Headers Check',
+    description: 'Inspect HTTP response headers for security policy, caching, and server behavior.',
+    path: '/server-headers',
   });
 
   const securityCount = useMemo(() => {
@@ -50,9 +56,9 @@ export default function ServerHeadersPage() {
     try {
       const response = await checkServerHeaders({ url });
       setResult(response.result);
-      toast.success("Headers loaded");
+      toast.success('Headers loaded');
     } catch (err: any) {
-      const message = err?.message || "Failed to check headers";
+      const message = err?.message || 'Failed to check headers';
       setError(message);
       setResult(null);
       toast.error(message);
@@ -74,24 +80,24 @@ export default function ServerHeadersPage() {
       `DDoS Risk: ${result.attack_surface.ddos.risk} (${result.attack_surface.ddos.score})`,
       `Top Actions:`,
       ...result.executive.top_actions.map((item, index) => `${index + 1}. ${item}`),
-    ].join("\n");
+    ].join('\n');
 
     await navigator.clipboard.writeText(text);
-    toast.success("Executive summary copied");
+    toast.success('Executive summary copied');
   };
 
   const exportJson = () => {
     if (!result) return;
-    const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
     const href = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
+    const anchor = document.createElement('a');
     anchor.href = href;
-    anchor.download = `server-headers-audit-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.json`;
+    anchor.download = `server-headers-audit-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(href);
-    toast.success("JSON export downloaded");
+    toast.success('JSON export downloaded');
   };
 
   const exportImplementationPlan = () => {
@@ -120,26 +126,26 @@ export default function ServerHeadersPage() {
       ...result.remediation_artifacts.checklist.map((item) => `- ${item}`),
       ``,
       `## NGINX Snippet`,
-      "```nginx",
+      '```nginx',
       result.remediation_artifacts.implementation_snippets.nginx,
-      "```",
+      '```',
       ``,
       `## Express Snippet`,
-      "```ts",
+      '```ts',
       result.remediation_artifacts.implementation_snippets.express,
-      "```",
-    ].join("\n");
+      '```',
+    ].join('\n');
 
-    const blob = new Blob([markdown], { type: "text/markdown" });
+    const blob = new Blob([markdown], { type: 'text/markdown' });
     const href = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
+    const anchor = document.createElement('a');
     anchor.href = href;
-    anchor.download = `server-headers-implementation-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.md`;
+    anchor.download = `server-headers-implementation-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.md`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(href);
-    toast.success("Implementation plan exported");
+    toast.success('Implementation plan exported');
   };
 
   return (
@@ -157,14 +163,18 @@ export default function ServerHeadersPage() {
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Shield className="w-6 h-6 text-white/80" /> Server Headers Check
             </h1>
-            <p className="text-sm text-white/60">Check HTTP response headers, security policy, and cache behavior for any website.</p>
+            <p className="text-sm text-white/60">
+              Check HTTP response headers, security policy, and cache behavior for any website.
+            </p>
           </div>
         </div>
 
         <div className="surface-structured rounded-2xl p-6 mb-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="block">
-              <span className="text-sm text-white/70 mb-2 block">Enter a website URL or domain</span>
+              <span className="text-sm text-white/70 mb-2 block">
+                Enter a website URL or domain
+              </span>
               <div className="flex flex-col md:flex-row gap-3">
                 <div className="relative flex-1">
                   <Globe className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/45" />
@@ -181,7 +191,7 @@ export default function ServerHeadersPage() {
                   className="inline-flex items-center justify-center gap-2 w-full md:w-auto px-5 py-3 rounded-xl bg-charcoal-light border border-white/10 text-white hover:bg-charcoal disabled:opacity-60"
                 >
                   <Search className="w-4 h-4" />
-                  {loading ? "Checking..." : "Check Headers"}
+                  {loading ? 'Checking...' : 'Check Headers'}
                 </button>
               </div>
             </label>
@@ -201,44 +211,84 @@ export default function ServerHeadersPage() {
           </div>
 
           <p className="mt-4 text-sm text-white/65">
-            This checker returns response headers such as security policy, cache lifetime, content type, server hints, and robots directives.
+            This checker returns response headers such as security policy, cache lifetime, content
+            type, server hints, and robots directives.
           </p>
         </div>
 
         {error ? (
-          <div className="rounded-2xl border border-red-400/25 bg-red-500/10 p-4 text-sm text-red-100 mb-6">{error}</div>
+          <div className="rounded-2xl border border-red-400/25 bg-red-500/10 p-4 text-sm text-red-100 mb-6">
+            {error}
+          </div>
         ) : null}
 
         {result ? (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <StatCard icon={<Shield className="w-5 h-5 text-white/80" />} label="Security headers" value={`${securityCount}/9`} />
-              <StatCard icon={<Clock3 className="w-5 h-5 text-white/80" />} label="Response time" value={`${result.responseTimeMs} ms`} />
-              <StatCard icon={<Database className="w-5 h-5 text-white/80" />} label="Method used" value={result.methodUsed} />
-              <StatCard icon={<Globe className="w-5 h-5 text-white/80" />} label="Status" value={`${result.statusCode}${result.ok ? " OK" : ""}`} />
+              <StatCard
+                icon={<Shield className="w-5 h-5 text-white/80" />}
+                label="Security headers"
+                value={`${securityCount}/9`}
+              />
+              <StatCard
+                icon={<Clock3 className="w-5 h-5 text-white/80" />}
+                label="Response time"
+                value={`${result.responseTimeMs} ms`}
+              />
+              <StatCard
+                icon={<Database className="w-5 h-5 text-white/80" />}
+                label="Method used"
+                value={result.methodUsed}
+              />
+              <StatCard
+                icon={<Globe className="w-5 h-5 text-white/80" />}
+                label="Status"
+                value={`${result.statusCode}${result.ok ? ' OK' : ''}`}
+              />
             </div>
 
             <div className="surface-structured rounded-2xl p-6">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
                 <h2 className="text-lg font-semibold">Executive enrichment</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full md:w-auto">
-                  <button onClick={copyExecutiveSummary} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-charcoal-light border border-white/10 hover:bg-charcoal text-sm" type="button">
+                  <button
+                    onClick={copyExecutiveSummary}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-charcoal-light border border-white/10 hover:bg-charcoal text-sm"
+                    type="button"
+                  >
                     <Copy className="w-4 h-4" /> Copy Summary
                   </button>
-                  <button onClick={exportJson} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-charcoal-light border border-white/10 hover:bg-charcoal text-sm" type="button">
+                  <button
+                    onClick={exportJson}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-charcoal-light border border-white/10 hover:bg-charcoal text-sm"
+                    type="button"
+                  >
                     <Download className="w-4 h-4" /> Export JSON
                   </button>
-                  <button onClick={exportImplementationPlan} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-charcoal-light border border-white/10 hover:bg-charcoal text-sm" type="button">
+                  <button
+                    onClick={exportImplementationPlan}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-charcoal-light border border-white/10 hover:bg-charcoal text-sm"
+                    type="button"
+                  >
                     <Download className="w-4 h-4" /> Export Plan
                   </button>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                <MetaRow label="Overall Score" value={`${result.executive.overall_score} (${result.executive.grade})`} />
+                <MetaRow
+                  label="Overall Score"
+                  value={`${result.executive.overall_score} (${result.executive.grade})`}
+                />
                 <MetaRow label="Readiness" value={result.executive.readiness} />
-                <MetaRow label="XSS Risk" value={`${result.attack_surface.xss.risk} (${result.attack_surface.xss.score})`} />
-                <MetaRow label="DDoS Risk" value={`${result.attack_surface.ddos.risk} (${result.attack_surface.ddos.score})`} />
+                <MetaRow
+                  label="XSS Risk"
+                  value={`${result.attack_surface.xss.risk} (${result.attack_surface.xss.score})`}
+                />
+                <MetaRow
+                  label="DDoS Risk"
+                  value={`${result.attack_surface.ddos.risk} (${result.attack_surface.ddos.score})`}
+                />
               </div>
 
               <p className="text-sm text-white/75 mt-4">{result.executive.executive_brief}</p>
@@ -249,10 +299,13 @@ export default function ServerHeadersPage() {
               <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                 <MetaRow label="Requested URL" value={result.url} />
                 <MetaRow label="Final URL" value={result.finalUrl} />
-                <MetaRow label="Server" value={result.server.server || "Hidden / not sent"} />
-                <MetaRow label="Powered by" value={result.server.poweredBy || "Not sent"} />
-                <MetaRow label="Content-Type" value={result.server.contentType || "Not sent"} />
-                <MetaRow label="Content-Encoding" value={result.server.contentEncoding || "Not sent"} />
+                <MetaRow label="Server" value={result.server.server || 'Hidden / not sent'} />
+                <MetaRow label="Powered by" value={result.server.poweredBy || 'Not sent'} />
+                <MetaRow label="Content-Type" value={result.server.contentType || 'Not sent'} />
+                <MetaRow
+                  label="Content-Encoding"
+                  value={result.server.contentEncoding || 'Not sent'}
+                />
               </dl>
             </div>
 
@@ -261,10 +314,15 @@ export default function ServerHeadersPage() {
                 <h2 className="text-lg font-semibold mb-4">Security policy</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {Object.entries(SECURITY_LABELS).map(([key, label]) => (
-                    <div key={key} className="rounded-xl border border-white/10 bg-charcoal-light/45 px-4 py-3 flex items-center justify-between gap-3">
+                    <div
+                      key={key}
+                      className="rounded-xl border border-white/10 bg-charcoal-light/45 px-4 py-3 flex items-center justify-between gap-3"
+                    >
                       <span className="text-sm text-white/85">{label}</span>
-                      <span className={`text-xs px-2.5 py-1 rounded-full border ${result.security[key] ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200" : "border-white/10 bg-charcoal text-white/60"}`}>
-                        {result.security[key] ? "Present" : "Missing"}
+                      <span
+                        className={`text-xs px-2.5 py-1 rounded-full border ${result.security[key] ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200' : 'border-white/10 bg-charcoal text-white/60'}`}
+                      >
+                        {result.security[key] ? 'Present' : 'Missing'}
                       </span>
                     </div>
                   ))}
@@ -274,11 +332,21 @@ export default function ServerHeadersPage() {
               <div className="surface-structured rounded-2xl p-6">
                 <h2 className="text-lg font-semibold mb-4">Caching details</h2>
                 <dl className="space-y-3 text-sm">
-                  <MetaRow label="Cache-Control" value={result.caching.cacheControl || "Not sent"} />
-                  <MetaRow label="Expires" value={result.caching.expires || "Not sent"} />
-                  <MetaRow label="ETag" value={result.caching.etag || "Not sent"} />
-                  <MetaRow label="Age" value={result.caching.age || "Not sent"} />
-                  <MetaRow label="Max-Age" value={result.caching.maxAgeSeconds === null ? "Not parsed" : `${result.caching.maxAgeSeconds} seconds`} />
+                  <MetaRow
+                    label="Cache-Control"
+                    value={result.caching.cacheControl || 'Not sent'}
+                  />
+                  <MetaRow label="Expires" value={result.caching.expires || 'Not sent'} />
+                  <MetaRow label="ETag" value={result.caching.etag || 'Not sent'} />
+                  <MetaRow label="Age" value={result.caching.age || 'Not sent'} />
+                  <MetaRow
+                    label="Max-Age"
+                    value={
+                      result.caching.maxAgeSeconds === null
+                        ? 'Not parsed'
+                        : `${result.caching.maxAgeSeconds} seconds`
+                    }
+                  />
                 </dl>
               </div>
             </div>
@@ -288,11 +356,18 @@ export default function ServerHeadersPage() {
               {result.insights.length ? (
                 <ul className="space-y-2 text-sm text-white/80">
                   {result.insights.map((insight) => (
-                    <li key={insight} className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3">{insight}</li>
+                    <li
+                      key={insight}
+                      className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3"
+                    >
+                      {insight}
+                    </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-white/70">No obvious issues detected from the returned headers.</p>
+                <p className="text-sm text-white/70">
+                  No obvious issues detected from the returned headers.
+                </p>
               )}
             </div>
 
@@ -304,13 +379,27 @@ export default function ServerHeadersPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                   <MetaRow label="Eligibility" value={result.rich_results.eligibility} />
                   <MetaRow label="Score" value={String(result.rich_results.score)} />
-                  <MetaRow label="JSON-LD" value={String(result.rich_results.signals.json_ld_count)} />
+                  <MetaRow
+                    label="JSON-LD"
+                    value={String(result.rich_results.signals.json_ld_count)}
+                  />
                   <MetaRow label="H1 count" value={String(result.rich_results.signals.h1_count)} />
                 </div>
                 <ul className="space-y-2 text-sm text-white/80">
-                  {result.rich_results.recommendations.length ? result.rich_results.recommendations.map((item) => (
-                    <li key={item} className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3">{item}</li>
-                  )) : <li className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3">Rich result signals look stable.</li>}
+                  {result.rich_results.recommendations.length ? (
+                    result.rich_results.recommendations.map((item) => (
+                      <li
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3"
+                      >
+                        {item}
+                      </li>
+                    ))
+                  ) : (
+                    <li className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3">
+                      Rich result signals look stable.
+                    </li>
+                  )}
                 </ul>
               </div>
 
@@ -318,13 +407,29 @@ export default function ServerHeadersPage() {
                 <h2 className="text-lg font-semibold mb-4">Evidence-based remediation</h2>
                 <p className="text-sm text-white/70 mb-3">Missing headers</p>
                 <div className="flex flex-wrap gap-2 mb-4">
-                  {result.remediation_artifacts.missing_headers.length ? result.remediation_artifacts.missing_headers.map((header) => (
-                    <span key={header} className="px-3 py-1.5 rounded-full text-xs border border-white/10 bg-charcoal-light/45 text-white/80">{header}</span>
-                  )) : <span className="text-sm text-white/70">No critical missing security headers detected.</span>}
+                  {result.remediation_artifacts.missing_headers.length ? (
+                    result.remediation_artifacts.missing_headers.map((header) => (
+                      <span
+                        key={header}
+                        className="px-3 py-1.5 rounded-full text-xs border border-white/10 bg-charcoal-light/45 text-white/80"
+                      >
+                        {header}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-sm text-white/70">
+                      No critical missing security headers detected.
+                    </span>
+                  )}
                 </div>
                 <ul className="space-y-2 text-sm text-white/80">
                   {result.remediation_artifacts.checklist.map((item) => (
-                    <li key={item} className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3">{item}</li>
+                    <li
+                      key={item}
+                      className="rounded-xl border border-white/10 bg-charcoal-light/35 px-4 py-3"
+                    >
+                      {item}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -341,12 +446,16 @@ export default function ServerHeadersPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {Object.entries(result.headers).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => (
-                      <tr key={key} className="border-t border-white/10 align-top">
-                        <td className="px-4 py-3 text-white/85 font-medium whitespace-nowrap">{key}</td>
-                        <td className="px-4 py-3 text-white/70 break-all">{value}</td>
-                      </tr>
-                    ))}
+                    {Object.entries(result.headers)
+                      .sort(([a], [b]) => a.localeCompare(b))
+                      .map(([key, value]) => (
+                        <tr key={key} className="border-t border-white/10 align-top">
+                          <td className="px-4 py-3 text-white/85 font-medium whitespace-nowrap">
+                            {key}
+                          </td>
+                          <td className="px-4 py-3 text-white/70 break-all">{value}</td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
@@ -361,7 +470,10 @@ export default function ServerHeadersPage() {
 function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="surface-structured rounded-2xl p-5">
-      <div className="flex items-center gap-3 mb-3">{icon}<span className="text-sm text-white/65">{label}</span></div>
+      <div className="flex items-center gap-3 mb-3">
+        {icon}
+        <span className="text-sm text-white/65">{label}</span>
+      </div>
       <div className="text-xl font-semibold text-white">{value}</div>
     </div>
   );

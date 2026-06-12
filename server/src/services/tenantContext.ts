@@ -20,7 +20,7 @@
  */
 
 import { getPool } from './postgresql.js';
-import type { CanonicalTier } from '../../../shared/types.js';
+import type { CanonicalTier } from '@shared/types.js';
 
 // ─── Isolation mode ───────────────────────────────────────────────────────────
 
@@ -43,12 +43,12 @@ export interface TenantLimits {
 }
 
 const TENANT_LIMITS_BY_TIER: Record<CanonicalTier, TenantLimits> = {
-  observer:  { scansPerDay: 1,   concurrentJobs: 1,  eventRetentionDays: 7,  ccprIntervalMs: 300_000 },
-  starter:   { scansPerDay: 3,   concurrentJobs: 2,  eventRetentionDays: 14, ccprIntervalMs: 300_000 },
-  alignment: { scansPerDay: 10,  concurrentJobs: 4,  eventRetentionDays: 30, ccprIntervalMs: 120_000 },
-  signal:    { scansPerDay: 30,  concurrentJobs: 10, eventRetentionDays: 60, ccprIntervalMs: 30_000  },
-  agency:    { scansPerDay: 100, concurrentJobs: 50, eventRetentionDays: 90, ccprIntervalMs: 60_000  },
-  scorefix:  { scansPerDay: 15,  concurrentJobs: 5,  eventRetentionDays: 30, ccprIntervalMs: 120_000 },
+  observer: { scansPerDay: 1, concurrentJobs: 1, eventRetentionDays: 7, ccprIntervalMs: 300_000 },
+  starter: { scansPerDay: 3, concurrentJobs: 2, eventRetentionDays: 14, ccprIntervalMs: 300_000 },
+  alignment: { scansPerDay: 10, concurrentJobs: 4, eventRetentionDays: 30, ccprIntervalMs: 120_000 },
+  signal: { scansPerDay: 30, concurrentJobs: 10, eventRetentionDays: 60, ccprIntervalMs: 30_000 },
+  agency: { scansPerDay: 100, concurrentJobs: 50, eventRetentionDays: 90, ccprIntervalMs: 60_000 },
+  scorefix: { scansPerDay: 15, concurrentJobs: 5, eventRetentionDays: 30, ccprIntervalMs: 120_000 },
 };
 
 export function getTenantLimits(tier: CanonicalTier): TenantLimits {

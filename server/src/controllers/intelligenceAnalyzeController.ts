@@ -18,8 +18,8 @@ import { getPool, getConnection, resetPool, isDatabaseAvailable } from "../servi
 import { persistAuditRecord } from "../services/auditPersistenceService.js";
 import { createAuditEvidenceEntry } from "../services/citeLedgerService.js";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
-import type { CanonicalTier } from "../../../shared/types.js";
-import { uiTierFromCanonical, getTierLimits, meetsMinimumTier } from "../../../shared/types.js";
+import type { CanonicalTier } from "@shared/types.js";
+import { uiTierFromCanonical, getTierLimits, meetsMinimumTier } from "@shared/types.js";
 import { lookupDomainAgeYears } from "../lib/utils/domainAge.js";
 import { arbitrate, type SignalLayer } from "../services/truthArbiterService.js";
 import { runCitationEvolutionEngine, enforceCitationIntegrity, type CitationEvolutionResult } from "../services/citationEvolutionEngine.js";

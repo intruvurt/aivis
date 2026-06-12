@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
-import type { ConsistencyMatrixCell, CitationMentionTrend } from '../../../shared/types';
+import type { ConsistencyMatrixCell, CitationMentionTrend } from '@shared/types';
 
 interface Props {
   url: string;

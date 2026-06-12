@@ -134,7 +134,7 @@ import {
 } from '../lib/seoSchema';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
-import { PRICING } from '../../../shared/types';
+import { PRICING } from '@shared/types';
 import { formatTierLimit, getClientTierLimits } from '../lib/clientTierLimits';
 
 const observerLimits = getClientTierLimits('observer');
@@ -405,7 +405,11 @@ export default function AboutPage() {
             </FadeUp>
             <FadeUp delay={0.15}>
               <p className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed">
-                AiVIS helps brands, founders, agencies, consultants, and teams understand how AI systems may interpret, cite, confuse, or overlook their website. Instead of only tracking rankings, keywords, or traffic, AiVIS audits citation readiness, entity clarity, source confidence, trust signals, and structured context so teams can take clear remediation steps with evidence-backed reports.
+                AiVIS helps brands, founders, agencies, consultants, and teams understand how AI
+                systems may interpret, cite, confuse, or overlook their website. Instead of only
+                tracking rankings, keywords, or traffic, AiVIS audits citation readiness, entity
+                clarity, source confidence, trust signals, and structured context so teams can take
+                clear remediation steps with evidence-backed reports.
               </p>
             </FadeUp>
             <FadeUp delay={0.2}>
@@ -494,7 +498,8 @@ export default function AboutPage() {
               To show what AI can actually read, trust and cite from your site.
             </p>
             <p className="text-sm text-white/45 leading-relaxed">
-              Not what legacy dashboards imply. What answer engines can actually extract and reference.
+              Not what legacy dashboards imply. What answer engines can actually extract and
+              reference.
             </p>
           </section>
         </SlideIn>
@@ -1222,12 +1227,12 @@ export default function AboutPage() {
                 back to the original crawl evidence.
               </p>
               <p>
-                The BRAG gate, AiVIS Cite Ledger's zero-hallucination evidence gate, then
-                evaluates the crawl findings against a fixed rubric. The score starts at 100 and
-                decrements for each confirmed gap. Critical findings (missing product schema, absent
-                canonical URL, response time above three seconds) each cost 15 points. High-priority
-                gaps like thin content below 300 words or missing FAQ structure cost 8 points each.
-                Medium findings cost 4 points. The math is transparent and fully reproducible.
+                The BRAG gate, AiVIS Cite Ledger's zero-hallucination evidence gate, then evaluates
+                the crawl findings against a fixed rubric. The score starts at 100 and decrements
+                for each confirmed gap. Critical findings (missing product schema, absent canonical
+                URL, response time above three seconds) each cost 15 points. High-priority gaps like
+                thin content below 300 words or missing FAQ structure cost 8 points each. Medium
+                findings cost 4 points. The math is transparent and fully reproducible.
               </p>
               <p>
                 The output is a structured JSON report containing the overall visibility score, a
@@ -1267,17 +1272,16 @@ export default function AboutPage() {
                 Pricing and access tiers
               </h3>
               <p>
-                The Observer tier is permanently free and provides $
-                {observerLimits.auditsPerMonth} AI visibility scans per month. It is designed
-                for baseline detection: run a scan, see the score, identify the top deductions. The
-                Starter tier increases scan capacity to ${starterLimits.auditsPerMonth} per
-                month and unlocks evidence-linked finding details. The Alignment tier at $
-                {alignmentLimits.auditsPerMonth} scans per month adds SERP enrichment through
-                the SerpAPI integration, which increases entity clarity and authority score
-                accuracy. The Signal tier provides ${signalLimits.auditsPerMonth} scans per
-                month with a triple-model reasoning pipeline that cross-validates findings using
-                Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5. The ScoreFix add-on provides $
-                {PRICING.scorefix.credits}
+                The Observer tier is permanently free and provides ${observerLimits.auditsPerMonth}{' '}
+                AI visibility scans per month. It is designed for baseline detection: run a scan,
+                see the score, identify the top deductions. The Starter tier increases scan capacity
+                to ${starterLimits.auditsPerMonth} per month and unlocks evidence-linked finding
+                details. The Alignment tier at ${alignmentLimits.auditsPerMonth} scans per month
+                adds SERP enrichment through the SerpAPI integration, which increases entity clarity
+                and authority score accuracy. The Signal tier provides $
+                {signalLimits.auditsPerMonth} scans per month with a triple-model reasoning pipeline
+                that cross-validates findings using Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and
+                Claude Haiku 4.5. The ScoreFix add-on provides ${PRICING.scorefix.credits}
                 remediation credits redeemable against any URL for automated fix generation.
               </p>
             </div>

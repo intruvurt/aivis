@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import { callAIProvider } from './aiProviders.js';
-import type { AICitationResult, WebSearchPresenceResult } from '../../../shared/types.js';
+import type { AICitationResult, WebSearchPresenceResult } from '@shared/types.js';
 import { modelShortName } from './citationRankingEngine.js';
 import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence } from './webSearch.js';
 import { checkDDGPresence } from './duckDuckGoSearch.js';

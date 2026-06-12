@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAnalysisStore } from '../stores/analysisStore';
 import { useAuthStore } from '../stores/authStore';
-import type { KeywordIntelligence } from '../../../shared/types';
+import type { KeywordIntelligence } from '@shared/types';
 import {
   ArrowLeft,
   Search,
@@ -38,7 +38,6 @@ const KEYWORDS_FAQ = [
     question: 'What does Opportunity Score mean?',
     answer:
       'The Opportunity Score (0–100) estimates how much citation gain you could achieve by improving a specific cluster. It combines search demand, competition, AI extractability, and gap size. Higher scores = higher ROI potential.',
-      
   },
 ];
 
@@ -51,7 +50,9 @@ export default function KeywordsPage() {
   const [search, setSearch] = useState('');
   const [intentFilter, setIntentFilter] = useState<'all' | string>('all');
   const [opportunityFilter, setOpportunityFilter] = useState<'all' | '40' | '70'>('all');
-  const [sortKey, setSortKey] = useState<'opportunity' | 'volume' | 'competition' | 'keyword'>('opportunity');
+  const [sortKey, setSortKey] = useState<'opportunity' | 'volume' | 'competition' | 'keyword'>(
+    'opportunity'
+  );
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
   const [starred, setStarred] = useState<Set<string>>(new Set());
   const [showStarredOnly, setShowStarredOnly] = useState(false);
@@ -92,7 +93,8 @@ export default function KeywordsPage() {
 
     // Merge server data
     Object.entries(serverHosts).forEach(([host, data]) => {
-      if (!map.has(host)) map.set(host, { keywords: new Map(), auditCount: 0, latestUrl: data.latestUrl });
+      if (!map.has(host))
+        map.set(host, { keywords: new Map(), auditCount: 0, latestUrl: data.latestUrl });
       const record = map.get(host)!;
       record.auditCount = Math.max(record.auditCount, data.auditCount);
       data.keywords?.forEach((kw: any) => record.keywords.set(kw.keyword, kw));
@@ -131,19 +133,33 @@ export default function KeywordsPage() {
     list.sort((a, b) => {
       let diff = 0;
       if (sortKey === 'opportunity') diff = (b.opportunity ?? 0) - (a.opportunity ?? 0);
-      else if (sortKey === 'volume') diff = (b.volume_tier || '').localeCompare(a.volume_tier || '');
-      else if (sortKey === 'competition') diff = (b.competition || '').localeCompare(a.competition || '');
+      else if (sortKey === 'volume')
+        diff = (b.volume_tier || '').localeCompare(a.volume_tier || '');
+      else if (sortKey === 'competition')
+        diff = (b.competition || '').localeCompare(a.competition || '');
       else diff = a.keyword.localeCompare(b.keyword);
       return sortDir === 'desc' ? -diff : diff;
     });
 
     return list;
-  }, [keywords, search, intentFilter, opportunityFilter, showStarredOnly, starred, sortKey, sortDir]);
+  }, [
+    keywords,
+    search,
+    intentFilter,
+    opportunityFilter,
+    showStarredOnly,
+    starred,
+    sortKey,
+    sortDir,
+  ]);
 
   const exportCSV = () => {
     if (!filtered.length) return;
     const header = 'Keyword,Intent,Volume,Competition,Opportunity,Trend';
-    const rows = filtered.map((k) => `"${k.keyword}",${k.intent},${k.volume_tier},${k.competition},${k.opportunity ?? 0},${k.trend}`);
+    const rows = filtered.map(
+      (k) =>
+        `"${k.keyword}",${k.intent},${k.volume_tier},${k.competition},${k.opportunity ?? 0},${k.trend}`
+    );
     const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -252,7 +268,9 @@ export default function KeywordsPage() {
               <tr key={kw.keyword} className="hover:bg-white/5 transition">
                 <td className="px-6 py-4 font-medium">{kw.keyword}</td>
                 <td className="px-4 py-4">
-                  <span className="capitalize text-xs px-3 py-1 rounded-full bg-white/10">{kw.intent}</span>
+                  <span className="capitalize text-xs px-3 py-1 rounded-full bg-white/10">
+                    {kw.intent}
+                  </span>
                 </td>
                 <td className="px-4 py-4 text-sm">{kw.volume_tier}</td>
                 <td className="px-4 py-4 text-sm">{kw.competition}</td>
@@ -279,7 +297,9 @@ export default function KeywordsPage() {
                       setStarred(next);
                     }}
                   >
-                    <Star className={`w-4 h-4 ${starred.has(kw.keyword) ? 'fill-current text-yellow-400' : 'text-white/40'}`} />
+                    <Star
+                      className={`w-4 h-4 ${starred.has(kw.keyword) ? 'fill-current text-yellow-400' : 'text-white/40'}`}
+                    />
                   </button>
                 </td>
               </tr>

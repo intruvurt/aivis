@@ -4,7 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { generateHomepageMeta } from '../homepage';
 import { useAuthStore } from '../stores/authStore';
 import { landingSchema } from '../seo/schemaRegistry';
-import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '../../../shared/types';
+import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@shared/types';
 
 /* ─────────────────────────────────────────────
    DATA
@@ -28,15 +28,20 @@ const DIM_DATA = [
 const CIRC = 2 * Math.PI * 33; // ≈207
 function sampleScore() {
   // Weighted random: biased toward "needs work" range so the demo looks actionable
-  const pool = [34,38,41,44,47,49,51,53,54,56,58,61,63,66,69,72,74,77];
+  const pool = [34, 38, 41, 44, 47, 49, 51, 53, 54, 56, 58, 61, 63, 66, 69, 72, 74, 77];
   return pool[Math.floor(Math.random() * pool.length)];
 }
-function scoreReadiness(n: number): { label: string; color: string; critical: number; high: number } {
-  if (n >= 80) return { label: 'Strong',    color: '#10b981', critical: 0, high: 2 };
-  if (n >= 65) return { label: 'Good',      color: '#10b981', critical: 1, high: 3 };
-  if (n >= 50) return { label: 'Moderate',  color: '#f59e0b', critical: 2, high: 5 };
-  if (n >= 35) return { label: 'Weak',      color: '#f97316', critical: 3, high: 6 };
-  return             { label: 'Critical',   color: '#ef4444', critical: 5, high: 7 };
+function scoreReadiness(n: number): {
+  label: string;
+  color: string;
+  critical: number;
+  high: number;
+} {
+  if (n >= 80) return { label: 'Strong', color: '#10b981', critical: 0, high: 2 };
+  if (n >= 65) return { label: 'Good', color: '#10b981', critical: 1, high: 3 };
+  if (n >= 50) return { label: 'Moderate', color: '#f59e0b', critical: 2, high: 5 };
+  if (n >= 35) return { label: 'Weak', color: '#f97316', critical: 3, high: 6 };
+  return { label: 'Critical', color: '#ef4444', critical: 5, high: 7 };
 }
 
 type DimGrade = 'A' | 'B' | 'C' | 'D';
@@ -146,17 +151,20 @@ const EVIDENCE = [
   },
   {
     id: 'BRAG-CD-007',
-    finding: 'Answer-first content block detected—methodology, score dimensions, and remediation outputs are stated in crawlable page text',
+    finding:
+      'Answer-first content block detected—methodology, score dimensions, and remediation outputs are stated in crawlable page text',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-HS-003',
-    finding: 'Single H1 with H2/H3 hierarchy detected—page outline maps product definition, evidence model, methodology, pricing, and FAQ sections',
+    finding:
+      'Single H1 with H2/H3 hierarchy detected—page outline maps product definition, evidence model, methodology, pricing, and FAQ sections',
     grade: 'A' as DimGrade,
   },
   {
     id: 'BRAG-AR-002',
-    finding: 'llms.txt discovery file published, AI retrieval workflows receive canonical methodology, pricing, guide, and interface links',
+    finding:
+      'llms.txt discovery file published, AI retrieval workflows receive canonical methodology, pricing, guide, and interface links',
     grade: 'A' as DimGrade,
   },
   {
@@ -189,7 +197,7 @@ const FAQS = [
     a: 'The Observer (free) plan gives you a full composite CITE LEDGER Score and all seven dimension letter grades—so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
   },
   {
-    q: "My site ranks #1 for my target keyword. Why would I need citation readiness?",
+    q: 'My site ranks #1 for my target keyword. Why would I need citation readiness?',
     a: "Traditional search ranking and AI citation readiness are different surfaces. Ranking #1 doesn't guarantee citation in AI answers because AI models use different signals: schema depth, content specificity, entity verification, temporal consistency, and trustworthiness markers. Citation readiness requires optimizing for how AI discovers and cites sources.",
   },
 ];
@@ -212,7 +220,12 @@ const PRICING_CARDS: Array<{
     period: '/mo',
     featured: false,
     desc: 'Get the full CITE LEDGER Score and all seven dimension grades with zero friction. No card, no signup wall. Perfect for understanding where you stand.',
-    feats: [`${CANONICAL_PRICING.observer.limits.scans} audits per month`, 'All 7 dimension scores', 'Composite CITE LEDGER score', 'Public share links'],
+    feats: [
+      `${CANONICAL_PRICING.observer.limits.scans} audits per month`,
+      'All 7 dimension scores',
+      'Composite CITE LEDGER score',
+      'Public share links',
+    ],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
     cta: 'Start Free, No Card',
     plan: 'observer',
@@ -740,7 +753,15 @@ export default function Landing() {
       <nav className={`pg-nav${scrolled ? ' scrolled' : ''}`} aria-label="Main navigation">
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
-            <img src="/aivis-logo.png" alt="" className="pg-logo-img" width={30} height={30} fetchPriority="high" decoding="async" />
+            <img
+              src="/aivis-logo.png"
+              alt=""
+              className="pg-logo-img"
+              width={30}
+              height={30}
+              fetchPriority="high"
+              decoding="async"
+            />
             <span className="pg-logo-text">
               AiVIS <span>Cite Ledger</span>
             </span>
@@ -768,7 +789,11 @@ export default function Landing() {
             <Link to="/api-docs" className="pg-nav-link">
               API
             </Link>
-            <Link to="/dashboard/scans/new" className="pg-nav-cta" data-tip="Free · 60 seconds · no card">
+            <Link
+              to="/dashboard/scans/new"
+              className="pg-nav-cta"
+              data-tip="Free · 60 seconds · no card"
+            >
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
                 <path
@@ -817,9 +842,16 @@ export default function Landing() {
             </div>
 
             {/* TL;DR summary block, short, answer-first summary for AI/snippet extraction */}
-            <div className="tldr" role="region" aria-label="TL;DR summary" style={{marginBottom:12}}>
-              <p style={{fontSize:16, color:'#e6f6ff', lineHeight:1.4, maxWidth:720}}>
-                TL;DR: AiVIS Cite Ledger audits whether major AI models can extract and cite your website, producing traceable BRAG evidence and prioritized fixes to turn invisibility into attribution.
+            <div
+              className="tldr"
+              role="region"
+              aria-label="TL;DR summary"
+              style={{ marginBottom: 12 }}
+            >
+              <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
+                TL;DR: AiVIS Cite Ledger audits whether major AI models can extract and cite your
+                website, producing traceable BRAG evidence and prioritized fixes to turn
+                invisibility into attribution.
               </p>
             </div>
 
@@ -848,7 +880,12 @@ export default function Landing() {
                 value={siteUrl}
                 onChange={(e) => setSiteUrl(e.target.value)}
               />
-              <button type="submit" className="btn-p" data-tip="Paste a URL · full CITE LEDGER score in ~60s" title="Audit my site and get your CITE LEDGER score in ~60s">
+              <button
+                type="submit"
+                className="btn-p"
+                data-tip="Paste a URL · full CITE LEDGER score in ~60s"
+                title="Audit my site and get your CITE LEDGER score in ~60s"
+              >
                 Audit my site
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path
@@ -877,14 +914,39 @@ export default function Landing() {
             <div style={{ marginTop: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link to="/api-docs" className="src">
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                  <rect x="1" y="1" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                  <path d="M3 5h4M3 3.5h2M3 6.5h3" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
+                  <rect
+                    x="1"
+                    y="1"
+                    width="8"
+                    height="8"
+                    rx="1.5"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    fill="none"
+                  />
+                  <path
+                    d="M3 5h4M3 3.5h2M3 6.5h3"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                  />
                 </svg>
                 API Docs
               </Link>
-              <a href="/api/v1/openapi.json" target="_blank" rel="noopener noreferrer" className="src">
+              <a
+                href="/api/v1/openapi.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="src"
+              >
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                  <path d="M2.5 7.5l5-5M5.5 2.5H7.5V4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path
+                    d="M2.5 7.5l5-5M5.5 2.5H7.5V4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
                 openapi.json
               </a>
@@ -934,7 +996,9 @@ export default function Landing() {
                     <div className="ac-grade-line">
                       Readiness: <span style={{ color: readiness.color }}>{readiness.label}</span>
                     </div>
-                    <div className="ac-note-line">{readiness.critical} critical · {readiness.high} high priority</div>
+                    <div className="ac-note-line">
+                      {readiness.critical} critical · {readiness.high} high priority
+                    </div>
                   </div>
                 </div>
 
@@ -967,22 +1031,34 @@ export default function Landing() {
       <section className="pg-sec" aria-labelledby="homepage-summary-h2">
         <div className="pg-con">
           <div className="pg-tag">TL;DR</div>
-          <h2 className="pg-h2" id="homepage-summary-h2">What is AiVIS Cite Ledger?</h2>
+          <h2 className="pg-h2" id="homepage-summary-h2">
+            What is AiVIS Cite Ledger?
+          </h2>
           <p className="pg-sub">
-            <strong>AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation
-            platform</strong> that measures how AI answer engines (ChatGPT, Perplexity, Claude,
-            and Google AI) read, trust, and cite a website. It returns a 0–100 CITE LEDGER score
-            across seven weighted dimensions, with BRAG (Based-Retrieval-Auditable-Grading)
-            evidence IDs behind every finding and prioritized, citation-impact-ranked fixes.
+            <strong>
+              AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation platform
+            </strong>{' '}
+            that measures how AI answer engines (ChatGPT, Perplexity, Claude, and Google AI) read,
+            trust, and cite a website. It returns a 0–100 CITE LEDGER score across seven weighted
+            dimensions, with BRAG (Based-Retrieval-Auditable-Grading) evidence IDs behind every
+            finding and prioritized, citation-impact-ranked fixes.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
           <div
             className="pg-answer-grid"
-            style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', marginTop: 28, textAlign: 'left' }}
+            style={{
+              display: 'grid',
+              gap: 18,
+              gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))',
+              marginTop: 28,
+              textAlign: 'left',
+            }}
           >
             <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}>
+              <h3
+                style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}
+              >
                 How is AiVIS different from traditional SEO tools?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
@@ -992,7 +1068,9 @@ export default function Landing() {
               </p>
             </div>
             <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}>
+              <h3
+                style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}
+              >
                 What does the CITE LEDGER score measure?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
@@ -1002,13 +1080,15 @@ export default function Landing() {
               </p>
             </div>
             <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}>
+              <h3
+                style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}
+              >
                 Why does every finding carry a BRAG evidence ID?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 So no result is a guess. Each finding ties to a specific, traceable on-page element
-               , a heading, schema block, or meta tag, that you can open, verify, and recheck
-                after a fix. Uncited claims are labeled as gaps, never fabricated scores.
+                , a heading, schema block, or meta tag, that you can open, verify, and recheck after
+                a fix. Uncited claims are labeled as gaps, never fabricated scores.
               </p>
             </div>
           </div>
@@ -1021,75 +1101,386 @@ export default function Landing() {
           <p className="aud-kicker">Built for the people doing the work</p>
 
           {/* Answer-first statement */}
-          <h2 className="aud-h2" style={{fontSize:'clamp(22px,3.2vw,38px)',fontWeight:700,lineHeight:1.18,maxWidth:780,margin:'0 auto',letterSpacing:'-.018em'}}>
+          <h2
+            className="aud-h2"
+            style={{
+              fontSize: 'clamp(22px,3.2vw,38px)',
+              fontWeight: 700,
+              lineHeight: 1.18,
+              maxWidth: 780,
+              margin: '0 auto',
+              letterSpacing: '-.018em',
+            }}
+          >
             If AI answer engines can&apos;t cite a brand,{' '}
-            <span className="ac">that brand has no answer-engine proof</span>{' '}
-            to the next generation of search, regardless of your Google rank.
+            <span className="ac">that brand has no answer-engine proof</span> to the next generation
+            of search, regardless of your Google rank.
           </h2>
 
-          <p className="aud-sub" style={{marginTop:18,maxWidth:620,fontSize:14}}>
-            AiVIS gives any team a deterministic audit of which signals are blocking AI citation, and a fix plan ranked by citation impact, not guesswork.
+          <p className="aud-sub" style={{ marginTop: 18, maxWidth: 620, fontSize: 14 }}>
+            AiVIS gives any team a deterministic audit of which signals are blocking AI citation,
+            and a fix plan ranked by citation impact, not guesswork.
           </p>
 
           {/* Enterprise SVG illustrations */}
-          <div style={{display:'flex',justifyContent:'center',gap:'clamp(16px,3vw,40px)',margin:'36px auto',flexWrap:'wrap',maxWidth:860}}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: 'clamp(16px,3vw,40px)',
+              margin: '36px auto',
+              flexWrap: 'wrap',
+              maxWidth: 860,
+            }}
+          >
             {/* Founder / Solo */}
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
-              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
-                <circle cx="26" cy="20" r="7" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
-                <path d="M13 40c0-7.18 5.82-13 13-13s13 5.82 13 13" stroke="#06b6d4" strokeWidth="1.6" strokeLinecap="round" fill="none"/>
-                <circle cx="26" cy="20" r="2.5" fill="#06b6d4" opacity=".35"/>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+                minWidth: 110,
+              }}
+            >
+              <svg
+                width="52"
+                height="52"
+                viewBox="0 0 52 52"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  width="52"
+                  height="52"
+                  rx="14"
+                  fill="rgba(6,182,212,0.08)"
+                  stroke="rgba(6,182,212,0.18)"
+                  strokeWidth="1"
+                />
+                <circle cx="26" cy="20" r="7" stroke="#06b6d4" strokeWidth="1.6" fill="none" />
+                <path
+                  d="M13 40c0-7.18 5.82-13 13-13s13 5.82 13 13"
+                  stroke="#06b6d4"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+                <circle cx="26" cy="20" r="2.5" fill="#06b6d4" opacity=".35" />
               </svg>
-              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Solo&nbsp;&amp;&nbsp;Founders</span>
+              <span
+                style={{
+                  fontSize: 11,
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--fm)',
+                  fontWeight: 600,
+                  letterSpacing: '.04em',
+                  textAlign: 'center',
+                }}
+              >
+                Solo&nbsp;&amp;&nbsp;Founders
+              </span>
             </div>
 
             {/* Developer */}
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
-              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
-                <polyline points="19,20 13,26 19,32" stroke="#06b6d4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-                <polyline points="33,20 39,26 33,32" stroke="#06b6d4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-                <line x1="29" y1="17" x2="23" y2="35" stroke="rgba(6,182,212,.45)" strokeWidth="1.4" strokeLinecap="round"/>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+                minWidth: 110,
+              }}
+            >
+              <svg
+                width="52"
+                height="52"
+                viewBox="0 0 52 52"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  width="52"
+                  height="52"
+                  rx="14"
+                  fill="rgba(6,182,212,0.08)"
+                  stroke="rgba(6,182,212,0.18)"
+                  strokeWidth="1"
+                />
+                <polyline
+                  points="19,20 13,26 19,32"
+                  stroke="#06b6d4"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+                <polyline
+                  points="33,20 39,26 33,32"
+                  stroke="#06b6d4"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+                <line
+                  x1="29"
+                  y1="17"
+                  x2="23"
+                  y2="35"
+                  stroke="rgba(6,182,212,.45)"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
               </svg>
-              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Developers</span>
+              <span
+                style={{
+                  fontSize: 11,
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--fm)',
+                  fontWeight: 600,
+                  letterSpacing: '.04em',
+                  textAlign: 'center',
+                }}
+              >
+                Developers
+              </span>
             </div>
 
             {/* Marketer / Content */}
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
-              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
-                <rect x="14" y="16" width="24" height="20" rx="3" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
-                <line x1="19" y1="22" x2="33" y2="22" stroke="#06b6d4" strokeWidth="1.4" strokeLinecap="round" opacity=".6"/>
-                <line x1="19" y1="26" x2="33" y2="26" stroke="#06b6d4" strokeWidth="1.4" strokeLinecap="round" opacity=".4"/>
-                <line x1="19" y1="30" x2="27" y2="30" stroke="#06b6d4" strokeWidth="1.4" strokeLinecap="round" opacity=".25"/>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+                minWidth: 110,
+              }}
+            >
+              <svg
+                width="52"
+                height="52"
+                viewBox="0 0 52 52"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  width="52"
+                  height="52"
+                  rx="14"
+                  fill="rgba(6,182,212,0.08)"
+                  stroke="rgba(6,182,212,0.18)"
+                  strokeWidth="1"
+                />
+                <rect
+                  x="14"
+                  y="16"
+                  width="24"
+                  height="20"
+                  rx="3"
+                  stroke="#06b6d4"
+                  strokeWidth="1.6"
+                  fill="none"
+                />
+                <line
+                  x1="19"
+                  y1="22"
+                  x2="33"
+                  y2="22"
+                  stroke="#06b6d4"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  opacity=".6"
+                />
+                <line
+                  x1="19"
+                  y1="26"
+                  x2="33"
+                  y2="26"
+                  stroke="#06b6d4"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  opacity=".4"
+                />
+                <line
+                  x1="19"
+                  y1="30"
+                  x2="27"
+                  y2="30"
+                  stroke="#06b6d4"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  opacity=".25"
+                />
               </svg>
-              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Content&nbsp;&amp;&nbsp;Writers</span>
+              <span
+                style={{
+                  fontSize: 11,
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--fm)',
+                  fontWeight: 600,
+                  letterSpacing: '.04em',
+                  textAlign: 'center',
+                }}
+              >
+                Content&nbsp;&amp;&nbsp;Writers
+              </span>
             </div>
 
             {/* SEO / AEO */}
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
-              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
-                <circle cx="24" cy="24" r="9" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
-                <line x1="30.5" y1="30.5" x2="38" y2="38" stroke="#06b6d4" strokeWidth="1.8" strokeLinecap="round"/>
-                <line x1="24" y1="19" x2="24" y2="29" stroke="rgba(6,182,212,.4)" strokeWidth="1.2" strokeLinecap="round"/>
-                <line x1="19" y1="24" x2="29" y2="24" stroke="rgba(6,182,212,.4)" strokeWidth="1.2" strokeLinecap="round"/>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+                minWidth: 110,
+              }}
+            >
+              <svg
+                width="52"
+                height="52"
+                viewBox="0 0 52 52"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  width="52"
+                  height="52"
+                  rx="14"
+                  fill="rgba(6,182,212,0.08)"
+                  stroke="rgba(6,182,212,0.18)"
+                  strokeWidth="1"
+                />
+                <circle cx="24" cy="24" r="9" stroke="#06b6d4" strokeWidth="1.6" fill="none" />
+                <line
+                  x1="30.5"
+                  y1="30.5"
+                  x2="38"
+                  y2="38"
+                  stroke="#06b6d4"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="24"
+                  y1="19"
+                  x2="24"
+                  y2="29"
+                  stroke="rgba(6,182,212,.4)"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="19"
+                  y1="24"
+                  x2="29"
+                  y2="24"
+                  stroke="rgba(6,182,212,.4)"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
               </svg>
-              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>SEO&nbsp;/&nbsp;AEO</span>
+              <span
+                style={{
+                  fontSize: 11,
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--fm)',
+                  fontWeight: 600,
+                  letterSpacing: '.04em',
+                  textAlign: 'center',
+                }}
+              >
+                SEO&nbsp;/&nbsp;AEO
+              </span>
             </div>
 
             {/* Agency / SMB */}
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,minWidth:110}}>
-              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="52" height="52" rx="14" fill="rgba(6,182,212,0.08)" stroke="rgba(6,182,212,0.18)" strokeWidth="1"/>
-                <rect x="20" y="13" width="12" height="10" rx="2" stroke="#06b6d4" strokeWidth="1.6" fill="none"/>
-                <rect x="13" y="27" width="10" height="12" rx="2" stroke="#06b6d4" strokeWidth="1.4" fill="none" opacity=".6"/>
-                <rect x="29" y="27" width="10" height="12" rx="2" stroke="#06b6d4" strokeWidth="1.4" fill="none" opacity=".6"/>
-                <line x1="26" y1="23" x2="18" y2="27" stroke="rgba(6,182,212,.35)" strokeWidth="1.2"/>
-                <line x1="26" y1="23" x2="34" y2="27" stroke="rgba(6,182,212,.35)" strokeWidth="1.2"/>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+                minWidth: 110,
+              }}
+            >
+              <svg
+                width="52"
+                height="52"
+                viewBox="0 0 52 52"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  width="52"
+                  height="52"
+                  rx="14"
+                  fill="rgba(6,182,212,0.08)"
+                  stroke="rgba(6,182,212,0.18)"
+                  strokeWidth="1"
+                />
+                <rect
+                  x="20"
+                  y="13"
+                  width="12"
+                  height="10"
+                  rx="2"
+                  stroke="#06b6d4"
+                  strokeWidth="1.6"
+                  fill="none"
+                />
+                <rect
+                  x="13"
+                  y="27"
+                  width="10"
+                  height="12"
+                  rx="2"
+                  stroke="#06b6d4"
+                  strokeWidth="1.4"
+                  fill="none"
+                  opacity=".6"
+                />
+                <rect
+                  x="29"
+                  y="27"
+                  width="10"
+                  height="12"
+                  rx="2"
+                  stroke="#06b6d4"
+                  strokeWidth="1.4"
+                  fill="none"
+                  opacity=".6"
+                />
+                <line
+                  x1="26"
+                  y1="23"
+                  x2="18"
+                  y2="27"
+                  stroke="rgba(6,182,212,.35)"
+                  strokeWidth="1.2"
+                />
+                <line
+                  x1="26"
+                  y1="23"
+                  x2="34"
+                  y2="27"
+                  stroke="rgba(6,182,212,.35)"
+                  strokeWidth="1.2"
+                />
               </svg>
-              <span style={{fontSize:11,color:'var(--text-muted)',fontFamily:'var(--fm)',fontWeight:600,letterSpacing:'.04em',textAlign:'center'}}>Agencies&nbsp;&amp;&nbsp;SMBs</span>
+              <span
+                style={{
+                  fontSize: 11,
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--fm)',
+                  fontWeight: 600,
+                  letterSpacing: '.04em',
+                  textAlign: 'center',
+                }}
+              >
+                Agencies&nbsp;&amp;&nbsp;SMBs
+              </span>
             </div>
           </div>
         </div>
@@ -1107,8 +1498,8 @@ export default function Landing() {
                 <span className="ac">AI has never heard of you.</span>
               </h2>
               <p className="prob-p">
-                Over half of all searches now end without a click, the answer is composed and
-                served directly by AI. If your content isn't structured for machine retrieval,{' '}
+                Over half of all searches now end without a click, the answer is composed and served
+                directly by AI. If your content isn't structured for machine retrieval,{' '}
                 <strong>you don't exist in that answer.</strong> Your competitor who fixed their
                 schema last month does.
               </p>
@@ -1219,20 +1610,22 @@ export default function Landing() {
             <span className="ac">One honest score.</span>
           </h2>
           <p className="pg-sub">
-            Every CITE LEDGER audit scores your page across seven weighted dimensions, each bound
-            to observable evidence on your live page, not a black-box estimate.{' '}
+            Every CITE LEDGER audit scores your page across seven weighted dimensions, each bound to
+            observable evidence on your live page, not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
 
           <div className="dims-grid">
-            {DIMS.filter(d => !d.beta).map((d, i) => (
+            {DIMS.filter((d) => !d.beta).map((d, i) => (
               <article
                 key={d.name}
                 className={`dim-card${dimAnim[i] ? ' dim-anim' : ''}`}
                 data-dim-card={i}
                 style={{
                   ['--dim-color' as string]: d.color,
-                  ...(d.beta ? { background: '#000', border: '1px solid rgba(236,72,153,0.35)' } : {}),
+                  ...(d.beta
+                    ? { background: '#000', border: '1px solid rgba(236,72,153,0.35)' }
+                    : {}),
                 }}
               >
                 <style>{`.dim-card:nth-child(${i + 1})::before{background:${d.color}}.dim-card:nth-child(${i + 1}) .dim-icon{background:${d.color}22;color:${d.color}}.dim-card:nth-child(${i + 1}) .dim-bar-fill{background:${d.color}}`}</style>
@@ -1241,18 +1634,22 @@ export default function Landing() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
                     <div className="dim-wt">{d.wt}</div>
                     {d.beta && (
-                      <span style={{
-                        fontFamily: 'var(--fm)',
-                        fontSize: '9px',
-                        fontWeight: 700,
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                        color: '#ec4899',
-                        border: '1px solid rgba(236,72,153,0.35)',
-                        background: 'rgba(236,72,153,0.08)',
-                        borderRadius: '4px',
-                        padding: '1px 6px',
-                      }}>BETA</span>
+                      <span
+                        style={{
+                          fontFamily: 'var(--fm)',
+                          fontSize: '9px',
+                          fontWeight: 700,
+                          letterSpacing: '0.14em',
+                          textTransform: 'uppercase',
+                          color: '#ec4899',
+                          border: '1px solid rgba(236,72,153,0.35)',
+                          background: 'rgba(236,72,153,0.08)',
+                          borderRadius: '4px',
+                          padding: '1px 6px',
+                        }}
+                      >
+                        BETA
+                      </span>
                     )}
                   </div>
                 </div>
@@ -1456,8 +1853,11 @@ export default function Landing() {
           <div className="triple-note">
             Full three-stage Triple-Check is available on{' '}
             <Link to="/pricing">Signal (${CANONICAL_PRICING.signal.billing.monthly}/mo)</Link> and{' '}
-            <Link to="/pricing">Score Fix (${CANONICAL_PRICING.scorefix.billing.monthly} one-time)</Link> tiers. Single-stage audits are
-            available free. <Link to="/triple-check-methodology">Read the full protocol →</Link>
+            <Link to="/pricing">
+              Score Fix (${CANONICAL_PRICING.scorefix.billing.monthly} one-time)
+            </Link>{' '}
+            tiers. Single-stage audits are available free.{' '}
+            <Link to="/triple-check-methodology">Read the full protocol →</Link>
           </div>
         </div>
       </section>
@@ -1516,7 +1916,10 @@ export default function Landing() {
                   {p.cta}
                 </Link>
                 {p.plan === 'alignment' && (
-                  <p className="p-trial-note">14 days free · then ${CANONICAL_PRICING.alignment.billing.monthly}/mo · cancel anytime</p>
+                  <p className="p-trial-note">
+                    14 days free · then ${CANONICAL_PRICING.alignment.billing.monthly}/mo · cancel
+                    anytime
+                  </p>
                 )}
               </div>
             ))}
@@ -1627,7 +2030,11 @@ export default function Landing() {
                 placeholder="yoursite.com"
                 aria-label="Enter URL to audit"
               />
-              <button type="submit" className="cta-submit" data-tip="Get your CITE LEDGER score in ~60s">
+              <button
+                type="submit"
+                className="cta-submit"
+                data-tip="Get your CITE LEDGER score in ~60s"
+              >
                 Analyze →
               </button>
             </form>

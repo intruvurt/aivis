@@ -23,7 +23,7 @@
  * Every action must increase at least one term in V.
  */
 
-import type { IntelligenceAnalysisResponse } from '../../../shared/types.js';
+import type { IntelligenceAnalysisResponse } from '@shared/types.js';
 import {
     detectVisibilityGaps,
     type GapDetectionResult,

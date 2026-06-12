@@ -13,7 +13,7 @@
 import { getPool } from './postgresql.js';
 import { sendTrialEmail, type TrialEmailType } from './trialEmailTemplates.js';
 import { createUserNotification } from './notificationService.js';
-import type { CanonicalTier } from '../../../shared/types.js';
+import type { CanonicalTier } from '@shared/types.js';
 
 const TRIAL_DURATION_DAYS = 14;
 const TRIAL_TIER: CanonicalTier = 'alignment';
@@ -82,7 +82,7 @@ export async function startTrial(userId: string, email: string): Promise<StartTr
     `INSERT INTO trial_email_log (user_id, email_type) VALUES ($1, $2)
      ON CONFLICT (user_id, email_type) DO NOTHING`,
     [userId, 'trial_started'],
-  ).catch(() => {});
+  ).catch(() => { });
 
   console.log(`[TrialService] Trial started for user ${userId} - ends ${trialEndsAt.toISOString()}`);
 
@@ -92,7 +92,7 @@ export async function startTrial(userId: string, email: string): Promise<StartTr
     title: '14-Day Alignment Trial Activated',
     message: `Your free Alignment trial is active until ${trialEndsAt.toLocaleDateString()}. Enjoy advanced visibility diagnostics and remediation workflows.`,
     metadata: { tier: TRIAL_TIER, trialEndsAt: trialEndsAt.toISOString() },
-  }).catch(() => {});
+  }).catch(() => { });
 
   return { ok: true, message: 'Trial started.', trialEndsAt: trialEndsAt.toISOString() };
 }
@@ -164,7 +164,7 @@ export async function handleTrialConversionFromStripe(
       `INSERT INTO trial_email_log (user_id, email_type) VALUES ($1, $2)
        ON CONFLICT (user_id, email_type) DO NOTHING`,
       [userId, 'trial_converted'],
-    ).catch(() => {});
+    ).catch(() => { });
   }
 
   console.log(`[TrialService] Trial conversion recorded for user ${userId} → ${newTier}`);
@@ -175,7 +175,7 @@ export async function handleTrialConversionFromStripe(
     title: `Welcome to ${newTier.charAt(0).toUpperCase() + newTier.slice(1)}!`,
     message: `Your trial has been converted to a paid ${newTier} plan. Thank you for subscribing!`,
     metadata: { newTier },
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 // ─── Expire Stale Trials ─────────────────────────────────────────────────────
@@ -204,7 +204,7 @@ export async function expireStaleTrials(): Promise<number> {
       title: `${String(row.trial_tier || 'signal').charAt(0).toUpperCase()}${String(row.trial_tier || 'signal').slice(1)} Trial Ended`,
       message: `Your 14-day ${String(row.trial_tier || 'signal')} trial has expired. Upgrade to keep premium features.`,
       metadata: { previousTier: String(row.trial_tier || 'signal') },
-    }).catch(() => {});
+    }).catch(() => { });
 
     if (row.email) {
       sendTrialEmail(row.email, 'trial_expired', {}).catch((err) => {
@@ -214,7 +214,7 @@ export async function expireStaleTrials(): Promise<number> {
         `INSERT INTO trial_email_log (user_id, email_type) VALUES ($1, $2)
          ON CONFLICT (user_id, email_type) DO NOTHING`,
         [row.id, 'trial_expired'],
-      ).catch(() => {});
+      ).catch(() => { });
     }
   }
 
@@ -255,7 +255,7 @@ export async function sendTrialWarningEmails(): Promise<number> {
         `INSERT INTO trial_email_log (user_id, email_type) VALUES ($1, $2)
          ON CONFLICT (user_id, email_type) DO NOTHING`,
         [row.id, emailType],
-      ).catch(() => {});
+      ).catch(() => { });
       sent++;
     }
   }

@@ -26,7 +26,7 @@ import { apiFetch } from '../utils/api';
 import TeamWatchPanel from '../components/TeamWatchPanel';
 import { API_URL } from '../config';
 import toast from 'react-hot-toast';
-import { uiTierFromCanonical } from '../../../shared/types';
+import { uiTierFromCanonical } from '@shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 
 /** Build headers with workspace context + JSON content type */

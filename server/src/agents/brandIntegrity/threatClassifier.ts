@@ -10,7 +10,7 @@ import type {
   BrandThreat,
   ThreatType,
   ThreatSeverity,
-} from '../../../../shared/types.js';
+} from '../@shared/types.js';
 
 export function classifyThreatSeverity(threat: Partial<BrandThreat>): ThreatSeverity {
   // Hallucinations and misattributions are always critical, they directly damage brand trust

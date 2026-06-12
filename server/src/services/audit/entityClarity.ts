@@ -5,7 +5,7 @@ import type {
   AuditFix,
   AuditModuleResult,
   AuditScoreBreakdown,
-} from '../../../../shared/types/audit.js';
+} from '../@shared/types/audit.js';
 
 export interface EntityClarityInput {
   html: string;
@@ -196,23 +196,23 @@ export async function analyzeEntityClarity(input: EntityClarityInput): Promise<E
 
   const trustEntityClarity = clampScore(
     100 -
-      penalty(!orgSchema.types.length, 24) -
-      penalty(socialSignals.profileCount === 0, 12) -
-      penalty(
-        contactSignals.phoneCount === 0 &&
-          contactSignals.emailCount === 0 &&
-          contactSignals.contactLinks.length === 0,
-        20,
-      ) -
-      penalty(
-        !aboutSignals.hasAboutHeading &&
-          !aboutSignals.hasFounderSignal &&
-          !aboutSignals.hasTeamSignal,
-        14,
-      ) -
-      penalty(!trustDocs.hasPrivacy, 12) -
-      penalty(!trustDocs.hasTerms, 6) -
-      penalty(brandVariance > 0.35, 10),
+    penalty(!orgSchema.types.length, 24) -
+    penalty(socialSignals.profileCount === 0, 12) -
+    penalty(
+      contactSignals.phoneCount === 0 &&
+      contactSignals.emailCount === 0 &&
+      contactSignals.contactLinks.length === 0,
+      20,
+    ) -
+    penalty(
+      !aboutSignals.hasAboutHeading &&
+      !aboutSignals.hasFounderSignal &&
+      !aboutSignals.hasTeamSignal,
+      14,
+    ) -
+    penalty(!trustDocs.hasPrivacy, 12) -
+    penalty(!trustDocs.hasTerms, 6) -
+    penalty(brandVariance > 0.35, 10),
   );
 
   const completeness = clampScore(100 - penalty(!html.trim(), 70) - penalty(normalizedBrandMentions.length === 0, 15));

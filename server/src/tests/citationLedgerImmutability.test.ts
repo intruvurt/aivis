@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import type { AuditEvidenceEntry, CiteEntry } from '../../../shared/types.js';
+import type { AuditEvidenceEntry, CiteEntry } from '@shared/types.js';
 
 // ─── Type shape tests (compile-time + runtime) ────────────────────────────────
 
@@ -136,7 +136,7 @@ describe('CiteEntry, citation stream contract', () => {
 
 describe('Ledger hash stability', () => {
     it('produces identical hash for identical evidence content', () => {
-           const content = JSON.stringify({
+        const content = JSON.stringify({
             audit_id: 'audit_001',
             source_url: 'https://example.com',
             claim_text: 'Brand appears in AI answers.',
@@ -148,7 +148,7 @@ describe('Ledger hash stability', () => {
     });
 
     it('produces different hash for different evidence content', () => {
-           const content1 = JSON.stringify({ confidence_score: 85 });
+        const content1 = JSON.stringify({ confidence_score: 85 });
         const content2 = JSON.stringify({ confidence_score: 86 });
         const hash1 = createHash('sha256').update(content1).digest('hex');
         const hash2 = createHash('sha256').update(content2).digest('hex');

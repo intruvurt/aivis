@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PRICING } from '../../../shared/types';
+import { PRICING } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';

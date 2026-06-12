@@ -19,14 +19,14 @@ import {
 import { Link } from 'react-router-dom';
 import apiFetch from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, uiTierFromCanonical } from '../../../shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import UpgradeWall from '../components/UpgradeWall';
 import type {
   PipelineRun,
   PipelineRunStatus,
   RemediationMode,
   LevelledFixpack,
-} from '../../../shared/types';
+} from '@shared/types';
 import toast from 'react-hot-toast';
 
 /* ── Status badge helpers ──────────────────────────────────────────────── */

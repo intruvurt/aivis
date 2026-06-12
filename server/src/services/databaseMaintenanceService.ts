@@ -9,7 +9,7 @@
  */
 
 import { getPool } from './postgresql.js';
-import { TIER_LIMITS } from '../../../shared/types.js';
+import { TIER_LIMITS } from '@shared/types.js';
 
 const logger = {
   info: (...args: unknown[]) => console.log(...args),
@@ -86,7 +86,7 @@ async function evictStaleCache(): Promise<number> {
     // For each tier, delete cache entries older than tier's cacheDays limit
     for (const [tierName, tierLimits] of Object.entries(TIER_LIMITS)) {
       const cacheDays = tierLimits.cacheDays || 3; // Default 3 days
-      
+
       try {
         const result = await pool.query(
           `DELETE FROM analysis_cache 
@@ -141,7 +141,7 @@ async function archiveOldJobs(): Promise<number> {
  */
 async function executeMaintenanceCycle(): Promise<CleanupResult> {
   const startTime = new Date().getTime();
-  
+
   logger.info('[DB Maintenance] Starting maintenance cycle');
 
   const oauthDeleted = await cleanupExpiredOAuthTokens();

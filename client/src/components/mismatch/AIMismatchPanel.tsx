@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import type { EvidenceLedgerEntry } from '../../../../shared/types';
+import type { EvidenceLedgerEntry } from '../@shared/types';
 
 export type MismatchStatus = 'correct' | 'missing' | 'distorted' | 'weak';
 

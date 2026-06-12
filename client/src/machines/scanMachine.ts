@@ -7,7 +7,7 @@
  * Components are dumb renderers; this machine owns every transition.
  */
 
-import type { CiteEntry, EntityRef, CausalityGraph } from '../../../shared/types';
+import type { CiteEntry, EntityRef, CausalityGraph } from '@shared/types';
 
 // ── Stage ─────────────────────────────────────────────────────────────────────
 
@@ -49,33 +49,33 @@ export interface TimelineEvent {
 // ── Result ────────────────────────────────────────────────────────────────────
 
 export interface LayerScores {
-  crawl:     number;
-  semantic:  number;
+  crawl: number;
+  semantic: number;
   authority: number;
 }
 
 export interface ScanResult {
-  url:             string;
-  score:           number;
-  status_line:     string;
-  findings:        string[];
-  recommendation:  string;
-  hard_blockers:   string[];
-  scanned_at:      string;
-  cite_count:      number;
-  entity_count:    number;
-  processing_ms:   number;
-  cites:           CiteEntry[];
-  entities:        EntityRef[];
-  scores:          LayerScores;
-  audit_id?:       string;
-  analyzed_at?:    string;
-  sonar_score?:    number;
-  timeline?:       TimelineEvent[];
+  url: string;
+  score: number;
+  status_line: string;
+  findings: string[];
+  recommendation: string;
+  hard_blockers: string[];
+  scanned_at: string;
+  cite_count: number;
+  entity_count: number;
+  processing_ms: number;
+  cites: CiteEntry[];
+  entities: EntityRef[];
+  scores: LayerScores;
+  audit_id?: string;
+  analyzed_at?: string;
+  sonar_score?: number;
+  timeline?: TimelineEvent[];
   causality_graph?: CausalityGraph;
   /** Grounded layer, deterministic, target-specific narrative + findings + validation */
-  grounded_summary?:     string;
-  grounded_findings?:    import('@shared/types').GroundedFinding[];
+  grounded_summary?: string;
+  grounded_findings?: import('@shared/types').GroundedFinding[];
   grounding_validation?: import('@shared/types').GroundingValidation;
 }
 
@@ -103,15 +103,15 @@ export type AppState =
   | { phase: 'INPUT_FOCUSED' }
   | { phase: 'DISCOVERY'; url: string }
   | {
-      phase: 'SCANNING';
-      url: string;
-      stage: ScanStage;
-      stageProgress: number;
-      timeline: TimelineEvent[];
-      cites: CiteEntry[];
-      entities: EntityRef[];
-      scores: Partial<LayerScores>;
-    }
+    phase: 'SCANNING';
+    url: string;
+    stage: ScanStage;
+    stageProgress: number;
+    timeline: TimelineEvent[];
+    cites: CiteEntry[];
+    entities: EntityRef[];
+    scores: Partial<LayerScores>;
+  }
   | { phase: 'RESULT'; result: ScanResult }
   | { phase: 'ERROR'; error: string };
 
@@ -123,13 +123,13 @@ export type Action =
   | { type: 'BEGIN_DISCOVERY'; url: string }
   | { type: 'START_SCAN'; url: string }
   | {
-      type: 'ADVANCE_STAGE';
-      stage: ScanStage;
-      progress?: number;
-      timestamp?: number;
-      data?: Record<string, unknown>;
-      sourceType?: string;
-    }
+    type: 'ADVANCE_STAGE';
+    stage: ScanStage;
+    progress?: number;
+    timestamp?: number;
+    data?: Record<string, unknown>;
+    sourceType?: string;
+  }
   | { type: 'ACCUMULATE_CITE'; cite: CiteEntry }
   | { type: 'ACCUMULATE_ENTITY'; entity: EntityRef }
   | { type: 'UPDATE_SCORE'; layer: keyof LayerScores; value: number }

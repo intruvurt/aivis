@@ -6,7 +6,7 @@
  */
 
 import type { Request, Response } from 'express';
-import { DATASET_VERTICALS, type DatasetVertical, type DatasetEntryStage, type DatasetEntryOrigin } from '../../../shared/types.js';
+import { DATASET_VERTICALS, type DatasetVertical, type DatasetEntryStage, type DatasetEntryOrigin } from '@shared/types.js';
 import {
     ingestEntry,
     annotateEntry,

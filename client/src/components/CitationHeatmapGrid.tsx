@@ -23,7 +23,7 @@ import type {
   HeatmapCell,
   HeatmapDelta,
   CitationEngine,
-} from '../../../shared/types';
+} from '@shared/types';
 import { apiFetch } from '../utils/api';
 
 // ─── Engine display config ────────────────────────────────────────────────────
@@ -430,7 +430,8 @@ export const CitationHeatmapGrid: React.FC<CitationHeatmapGridProps> = ({ url })
   if (!surface || surface.rows.length === 0) {
     return (
       <div className="citation-heatmap" style={{ padding: 24, color: '#6b7280', fontSize: 13 }}>
-        No citation test data yet for this URL. Run a citation scan to populate the grid.
+        No citation test data yet for this URL. Run audit or citation presence scan to populate the
+        grid.
       </div>
     );
   }
@@ -455,8 +456,8 @@ export const CitationHeatmapGrid: React.FC<CitationHeatmapGridProps> = ({ url })
             Citation Grid
           </h3>
           <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2 }}>
-            {surface.totalCited}/{surface.totalQueries} queries cited · {surface.rows.length} query
-            × {ENGINES.length} engine surface
+            {surface.totalCited}/{surface.totalQueries} queries that include brand ·{' '}
+            {surface.rows.length} query × {ENGINES.length} engine surface
           </div>
         </div>
 
@@ -525,7 +526,7 @@ export const CitationHeatmapGrid: React.FC<CitationHeatmapGridProps> = ({ url })
         <div
           style={{ marginLeft: 12, width: 60, fontSize: 10, color: '#4b5563', textAlign: 'right' }}
         >
-          PROB
+          PROBABILITY
         </div>
       </div>
 
@@ -601,7 +602,9 @@ export const CitationHeatmapGrid: React.FC<CitationHeatmapGridProps> = ({ url })
           />
           Strong (2×+)
         </span>
-        <span style={{ marginLeft: 'auto', color: '#374151' }}>Click any row for action graph</span>
+        <span style={{ marginLeft: 'auto', color: '#374151' }}>
+          Click any row for action graph expansion
+        </span>
       </div>
 
       {/* Tooltip */}

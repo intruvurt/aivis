@@ -10,7 +10,7 @@
  *   - Anchor text for pillar: "AiVIS Cite Ledger AI visibility audit methodology"
  */
 
-import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '../../../shared/types';
+import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
 
 export const BASE_URL = 'https://aivis.biz';
 export const LAST_MOD = '2026-04-28';
@@ -588,7 +588,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     title: `Starter Tier, Full Citation Audit at $${PRICING.starter.billing.monthly}/mo`,
     headline: 'Starter, Full Citation Audit',
     directAnswer: `The Starter tier gives you ${TIER_LIMITS.starter.scansPerMonth} scans per month with specific fixes ranked by impact. See what's keeping you out of AI answers and get a prioritized action plan. At $${PRICING.starter.billing.monthly}/month, it's for teams ready to improve.`,
-    price: `$${PRICING.starter.billing.monthly} / month (or $${Math.round(PRICING.starter.billing.yearly/12)}/mo billed annually)`,
+    price: `$${PRICING.starter.billing.monthly} / month (or $${Math.round(PRICING.starter.billing.yearly / 12)}/mo billed annually)`,
     scans: `${TIER_LIMITS.starter.scansPerMonth} scans / month`,
     positioning: 'full citation audit, complete evidence scan with prioritized fix actions tied to ledger gaps',
     audience: 'solo founders • side-project owners • early-stage builders who need fixes not just scores',
@@ -902,11 +902,11 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
 
 // ─── Audit-for-* pages (dimension × use case) ────────────────────────────────
 export const AUDIT_USE_CASES = [
-  { slug: 'agencies',        label: 'Agencies' },
-  { slug: 'saas-companies',  label: 'SaaS Companies' },
-  { slug: 'ecommerce',       label: 'E-commerce' },
-  { slug: 'content-creators',label: 'Content Creators' },
-  { slug: 'brands',          label: 'Brands' },
+  { slug: 'agencies', label: 'Agencies' },
+  { slug: 'saas-companies', label: 'SaaS Companies' },
+  { slug: 'ecommerce', label: 'E-commerce' },
+  { slug: 'content-creators', label: 'Content Creators' },
+  { slug: 'brands', label: 'Brands' },
 ];
 
 // ─── How-* guide pages ────────────────────────────────────────────────────────

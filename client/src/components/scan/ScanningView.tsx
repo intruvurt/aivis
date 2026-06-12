@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SCAN_STAGE_ORDER, STAGE_LABEL } from '../../machines/scanMachine';
 import type { ScanStage } from '../../machines/scanMachine';
 import { useScan } from '../../context/ScanContext';
-import type { CiteEntry, EntityRef } from '../../../../shared/types';
+import type { CiteEntry, EntityRef } from '../@shared/types';
 
 interface Props {
   stage: ScanStage;

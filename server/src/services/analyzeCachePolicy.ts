@@ -1,17 +1,17 @@
-import type { CanonicalTier } from '../../../shared/types.js';
+import type { CanonicalTier } from '@shared/types.js';
 
 export type AnalyzeCacheDecision = {
   shouldServe: boolean;
   reason:
-    | 'live_analysis_required'
-    | 'eligible'
-    | 'missing'
-    | 'tier_mismatch'
-    | 'stale'
-    | 'zero_or_missing_score'
-    | 'thin_warning'
-    | 'scrape_warning'
-    | 'partial_failure_or_fallback';
+  | 'live_analysis_required'
+  | 'eligible'
+  | 'missing'
+  | 'tier_mismatch'
+  | 'stale'
+  | 'zero_or_missing_score'
+  | 'thin_warning'
+  | 'scrape_warning'
+  | 'partial_failure_or_fallback';
 };
 
 type CacheLikePayload = {

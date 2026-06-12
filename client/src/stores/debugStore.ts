@@ -17,7 +17,7 @@
  */
 
 import { create } from 'zustand';
-import type { ScanEvent } from '../../../shared/types';
+import type { ScanEvent } from '@shared/types';
 
 // ── Debug graph primitives ────────────────────────────────────────────────────
 
@@ -96,7 +96,7 @@ type DebugState = {
 function eventToNodeType(event: ScanEvent): DebugNodeType {
   switch (event.type) {
     case 'SCAN_STARTED': return 'AGENT';
-    case 'CITE_FOUND':   return 'VOTE';
+    case 'CITE_FOUND': return 'VOTE';
     case 'SCORE_UPDATED': return 'REDUCE';
     case 'SCAN_COMPLETED': return 'REDUCE';
     default: return 'EVENT';
@@ -111,12 +111,12 @@ function extractConfidence(event: ScanEvent): number | undefined {
 
 function agentLaneKey(event: ScanEvent): string {
   switch (event.type) {
-    case 'CITE_FOUND':        return 'CitationVoter';
-    case 'ENTITY_EXTRACTED':  return 'EntityAgent';
-    case 'INTERPRETATION':    return 'InterpretAgent';
-    case 'SCORE_UPDATED':     return `Reducer:${event.layer}`;
-    case 'SCAN_COMPLETED':    return 'Finaliser';
-    default:                  return 'Orchestrator';
+    case 'CITE_FOUND': return 'CitationVoter';
+    case 'ENTITY_EXTRACTED': return 'EntityAgent';
+    case 'INTERPRETATION': return 'InterpretAgent';
+    case 'SCORE_UPDATED': return `Reducer:${event.layer}`;
+    case 'SCAN_COMPLETED': return 'Finaliser';
+    default: return 'Orchestrator';
   }
 }
 
@@ -155,7 +155,7 @@ function detectConflicts(nodes: DebugNode[], newNode: DebugNode): DebugConflict[
       n.eventType === 'CITE_FOUND' &&
       n.scanId === newNode.scanId &&
       (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.evidence_key ===
-        cite.evidence_key,
+      cite.evidence_key,
   );
 
   if (sameKey.length >= 2) {

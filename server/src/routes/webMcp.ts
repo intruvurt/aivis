@@ -21,7 +21,7 @@ import {
   meetsMinimumTier,
   type CanonicalTier,
   type LegacyTier,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
 import { enforceEffectiveTier } from '../services/entitlementGuard.js';
@@ -303,24 +303,24 @@ async function enforceWebMcpQuota(
   detection: AgentDetection,
 ): Promise<
   | {
-      ok: true;
-      isAgent: boolean;
-      dailyUsed: number;
-      monthlyUsed: number;
-      dailyLimit: number;
-      monthlyLimit: number;
-    }
+    ok: true;
+    isAgent: boolean;
+    dailyUsed: number;
+    monthlyUsed: number;
+    dailyLimit: number;
+    monthlyLimit: number;
+  }
   | {
-      ok: false;
-      status: number;
-      code: string;
-      message: string;
-      isAgent: boolean;
-      dailyUsed: number;
-      monthlyUsed: number;
-      dailyLimit: number;
-      monthlyLimit: number;
-    }
+    ok: false;
+    status: number;
+    code: string;
+    message: string;
+    isAgent: boolean;
+    dailyUsed: number;
+    monthlyUsed: number;
+    dailyLimit: number;
+    monthlyLimit: number;
+  }
 > {
   const isAgent = detection.isAgent;
   const quota = quotaForAction(action, tier, isAgent);
@@ -577,7 +577,7 @@ async function webMcpAuth(req: Request, res: Response, next: NextFunction) {
     (req as any).mcpTier = tier;
 
     const { rows: wsRows } = await pool.query(
-       `SELECT w.id FROM workspaces w
+      `SELECT w.id FROM workspaces w
         JOIN workspace_members wm ON wm.workspace_id = w.id
         WHERE wm.user_id = $1
         ORDER BY w.is_default DESC, w.created_at ASC
@@ -612,7 +612,7 @@ async function webMcpAuth(req: Request, res: Response, next: NextFunction) {
     (req as any).mcpTier = tier;
 
     const { rows: wsRows } = await pool.query(
-       `SELECT w.id FROM workspaces w
+      `SELECT w.id FROM workspaces w
         JOIN workspace_members wm ON wm.workspace_id = w.id
         WHERE wm.user_id = $1
         ORDER BY w.is_default DESC, w.created_at ASC

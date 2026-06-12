@@ -5,7 +5,7 @@ import type {
   AuditFix,
   AuditModuleResult,
   AuditScoreBreakdown,
-} from '../../../../shared/types/audit.js';
+} from '../@shared/types/audit.js';
 
 export interface ContentAnalysisInput {
   html: string;
@@ -440,36 +440,36 @@ export async function analyzeContent(input: ContentAnalysisInput): Promise<Conte
 
   const interpretability = clampScore(
     100 -
-      penalty(!title, 22) -
-      penalty(!metaDescription, 10) -
-      penalty(headingCounts.h1 === 0, 16) -
-      penalty(wordCount < 250, 20) -
-      penalty(paragraphCount < 3, 8) -
-      penalty(appShellRisk, 12),
+    penalty(!title, 22) -
+    penalty(!metaDescription, 10) -
+    penalty(headingCounts.h1 === 0, 16) -
+    penalty(wordCount < 250, 20) -
+    penalty(paragraphCount < 3, 8) -
+    penalty(appShellRisk, 12),
   );
 
   const extractability = clampScore(
     100 -
-      penalty(!canonical, 12) -
-      penalty(Boolean(finalUrl) && !!canonical && normalizeComparableUrl(canonical) !== normalizeComparableUrl(finalUrl), 18) -
-      penalty(robots.toLowerCase().includes('noindex'), 45) -
-      penalty(!schemaInfo.types.length, 20) -
-      penalty(internalLinkCount < 2 && wordCount > 350, 6),
+    penalty(!canonical, 12) -
+    penalty(Boolean(finalUrl) && !!canonical && normalizeComparableUrl(canonical) !== normalizeComparableUrl(finalUrl), 18) -
+    penalty(robots.toLowerCase().includes('noindex'), 45) -
+    penalty(!schemaInfo.types.length, 20) -
+    penalty(internalLinkCount < 2 && wordCount > 350, 6),
   );
 
   const structuralClarity = clampScore(
     100 -
-      penalty(headingCounts.h1 === 0, 20) -
-      penalty(headingCounts.h1 > 1, 10) -
-      penalty(headingCounts.h2 === 0 && wordCount > 400, 18) -
-      penalty(!title, 12),
+    penalty(headingCounts.h1 === 0, 20) -
+    penalty(headingCounts.h1 > 1, 10) -
+    penalty(headingCounts.h2 === 0 && wordCount > 400, 18) -
+    penalty(!title, 12),
   );
 
   const evidenceAvailability = clampScore(
     100 -
-      penalty(wordCount < 250, 35) -
-      penalty(wordCount >= 250 && wordCount < 600, 15) -
-      penalty(faqSignals.count === 0 && answerBlocks.count < 2 && wordCount > 500, 10),
+    penalty(wordCount < 250, 35) -
+    penalty(wordCount >= 250 && wordCount < 600, 15) -
+    penalty(faqSignals.count === 0 && answerBlocks.count < 2 && wordCount > 500, 10),
   );
 
   const freshnessIntegrity = clampScore(

@@ -3,7 +3,7 @@
 // The old implementation used invalid model ID 'gpt-3.5-turbo' (not a valid
 // OpenRouter model) which failed on every call and poisoned the provider backoff
 // table. This heuristic version is instant, free, and reliable.
-import type { ReviewSentimentResult } from '../../../shared/types.js';
+import type { ReviewSentimentResult } from '@shared/types.js';
 
 // Positive/negative signal words for basic sentiment classification
 const POSITIVE_WORDS = [

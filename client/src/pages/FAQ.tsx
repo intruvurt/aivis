@@ -13,7 +13,7 @@ import {
   CITE_LEDGER_WEIGHT_SUMMARY,
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
 } from '../config/citeLedgerDimensions';
-import { PRICING } from '../../../shared/types';
+import { PRICING } from '@shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 
 interface FAQItem {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PRICING } from '../../../shared/types';
+import { PRICING } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
@@ -109,7 +109,7 @@ export default function TermsPage() {
               <Link to="/disclosures" className={linkCls}>
                 Consumer Disclosures
               </Link>
-             , which are incorporated by reference.
+              , which are incorporated by reference.
             </p>
           </section>
 
@@ -296,8 +296,8 @@ export default function TermsPage() {
                 <strong className="text-white">
                   Alignment (${PRICING.alignment.billing.monthly}/mo):
                 </strong>{' '}
-                {PRICING.alignment.limits.scans} scans per month. Expanded allowance, exports,
-                force refresh, competitor tracking, mention digests.
+                {PRICING.alignment.limits.scans} scans per month. Expanded allowance, exports, force
+                refresh, competitor tracking, mention digests.
               </li>
               <li>
                 <strong className="text-white">
@@ -311,9 +311,9 @@ export default function TermsPage() {
                 <strong className="text-white">
                   Agency (${PRICING.agency.billing.monthly}/mo):
                 </strong>{' '}
-                {PRICING.agency.limits.scans} scans per month. Multi-client orchestration,
-                higher API and webhook limits, white-label-capable reporting surfaces, and
-                portfolio-scale evidence operations.
+                {PRICING.agency.limits.scans} scans per month. Multi-client orchestration, higher
+                API and webhook limits, white-label-capable reporting surfaces, and portfolio-scale
+                evidence operations.
               </li>
               <li>
                 <strong className="text-white">
@@ -616,7 +616,7 @@ export default function TermsPage() {
               <Link to="/disclosures" className={linkCls}>
                 Consumer Disclosures
               </Link>
-             , constitute the entire agreement between you and AiVIS Cite Ledger with respect to
+              , constitute the entire agreement between you and AiVIS Cite Ledger with respect to
               the Service and supersede all prior agreements and understandings.
             </p>
           </section>

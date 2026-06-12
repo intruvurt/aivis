@@ -12,7 +12,7 @@ import type {
   BlocklistEntryType,
   CollisionCluster,
   CollisionDetectionResult,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 
 let entitySchemaInitPromise: Promise<void> | null = null;
 

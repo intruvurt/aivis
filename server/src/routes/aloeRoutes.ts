@@ -26,7 +26,7 @@ import { Router, type Request, type Response } from 'express';
 import { getPool } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
+import { meetsMinimumTier } from '@shared/types.js';
 
 const router = Router();
 router.use(authRequired);

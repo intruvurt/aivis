@@ -17,7 +17,7 @@ import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
-import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types.js';
 
 const router = Router();
 

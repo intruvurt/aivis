@@ -1,6 +1,6 @@
 import { getPool } from './postgresql.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
 import { getBranding } from './brandingService.js';
 import { consumePackCredits, getAvailablePackCredits } from './scanPackCredits.js';
 import { generateAuditPdfBuffer } from './reportPdfService.js';
@@ -262,22 +262,22 @@ async function deliverWebhookTarget(args: {
     summary: payload.result?.summary || null,
     top_recommendations: Array.isArray(payload.result?.recommendations)
       ? payload.result.recommendations.slice(0, 3).map((rec: any) => ({
-          title: rec?.title,
-          priority: rec?.priority,
-          category: rec?.category,
-        }))
+        title: rec?.title,
+        priority: rec?.priority,
+        category: rec?.category,
+      }))
       : [],
     failed_gates: Array.isArray(payload.result?.strict_rubric?.gates)
       ? (payload.result.strict_rubric.gates as Array<Record<string, unknown>>)
-          .filter((g) => g.status === 'fail')
-          .map((g) => ({ gate_id: g.id, label: g.label, score: g.score_0_100, threshold: g.threshold_pass }))
+        .filter((g) => g.status === 'fail')
+        .map((g) => ({ gate_id: g.id, label: g.label, score: g.score_0_100, threshold: g.threshold_pass }))
       : [],
     required_fixpacks: Array.isArray(payload.result?.strict_rubric?.required_fixpacks)
       ? (payload.result.strict_rubric.required_fixpacks as Array<Record<string, unknown>>).map((fp) => ({
-          id: fp.id,
-          label: fp.label,
-          estimated_lift: `${fp.estimated_score_lift_min}–${fp.estimated_score_lift_max}`,
-        }))
+        id: fp.id,
+        label: fp.label,
+        estimated_lift: `${fp.estimated_score_lift_min}–${fp.estimated_score_lift_max}`,
+      }))
       : [],
     reliability_index: (payload.result?.strict_rubric as Record<string, unknown> | undefined)?.reliability_index_0_100 ?? null,
   };
@@ -378,14 +378,14 @@ export async function dispatchAuditReportDeliveries(args: {
 
   const shareLink = enabledTargets.some((target) => target.include_share_link)
     ? (
-        await createOrRefreshPublicReportLink({
-          auditId,
-          userId,
-          workspaceId,
-          targetUrl: url,
-          entityName: String(result?.name || '').trim() || undefined,
-        })
-      ).publicUrl
+      await createOrRefreshPublicReportLink({
+        auditId,
+        userId,
+        workspaceId,
+        targetUrl: url,
+        entityName: String(result?.name || '').trim() || undefined,
+      })
+    ).publicUrl
     : null;
   const wantsBrandedPdf = enabledTargets.some((target) => target.include_pdf && target.branded);
   const wantsPlainPdf = enabledTargets.some((target) => target.include_pdf && !target.branded);

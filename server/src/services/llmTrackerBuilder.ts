@@ -21,7 +21,7 @@ import type {
   LlmTrackerRow,
   LlmTrackerSurface,
   TrackerSentiment,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 
 const ENGINES: CitationEngine[] = ['chatgpt', 'perplexity', 'claude', 'google_ai'];
 
@@ -212,9 +212,9 @@ export async function buildLlmTrackerSurface(
       const topBrands = rankByFrequency(agg.brands, 5);
       const visibility = agg.cited
         ? Math.min(
-            100,
-            60 + Math.min(40, agg.count * 10) + (agg.bestRank && agg.bestRank <= 3 ? 10 : 0),
-          )
+          100,
+          60 + Math.min(40, agg.count * 10) + (agg.bestRank && agg.bestRank <= 3 ? 10 : 0),
+        )
         : 0;
       rows.push({
         prompt: agg.prompt,

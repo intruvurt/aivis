@@ -7,7 +7,7 @@
  */
 
 import type { ScrapeResult } from './scraper.js';
-import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus } from '../../../shared/types.js';
+import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus } from '@shared/types.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -158,7 +158,7 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
       : null,
     llmsParsed && llmsParsed.sectionCount >= 2 && llmsParsed.hasEntityInfo ? 'present'
       : llmsParsed && (llmsParsed.sectionCount >= 1 || llmsParsed.linkCount >= 1) ? 'partial'
-      : 'missing',
+        : 'missing',
     'scraper',
     llmsParsed
       ? Math.min((llmsParsed.sectionCount + (llmsParsed.hasEntityInfo ? 2 : 0) + (llmsParsed.hasQA ? 1 : 0)) / 6, 1.0)
@@ -375,7 +375,7 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     { url_count: sitemapUrlCount, has_lastmod: sitemapHasLastmod, freshest_mod: sitemapFreshestMod, age_days: sitemapAgeDays },
     sitemapPresent && sitemapHasLastmod && sitemapAgeDays !== null && sitemapAgeDays <= 30 ? 'present'
       : sitemapPresent && sitemapUrlCount > 0 ? 'partial'
-      : 'missing',
+        : 'missing',
     'scraper',
     sitemapAgeDays !== null && sitemapAgeDays <= 30 ? 1.0 : sitemapPresent ? 0.5 : 0,
   ));
@@ -428,7 +428,7 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     { descriptive_ratio: anchorRatio, content_anchors: contentAnchors.length, total: intLinks },
     anchorRatio >= 0.5 && intLinks >= 5 ? 'present'
       : anchorRatio >= 0.3 || intLinks >= 3 ? 'partial'
-      : 'missing',
+        : 'missing',
     'scraper', anchorRatio > 0 ? anchorRatio : 0,
   ));
 
@@ -469,7 +469,7 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     { avg_words_per_section: avgWordsPerSection, section_count: sectionCount, total_words: wc },
     avgWordsPerSection >= 150 && avgWordsPerSection <= 600 ? 'present'
       : avgWordsPerSection > 0 && avgWordsPerSection <= 1200 ? 'partial'
-      : 'missing',
+        : 'missing',
     'scraper',
     avgWordsPerSection >= 150 && avgWordsPerSection <= 600 ? 1.0
       : avgWordsPerSection > 0 ? 0.5 : 0,

@@ -22,7 +22,7 @@ import {
 } from './deterministicCitationRateMeasurement.js';
 import { getDiscoveryContext, intentToPainStatement } from './discoveryContextStore.js';
 import { recordCitationObservations } from './citationPersistenceService.js';
-import type { CanonicalTier } from '../../../shared/types.js';
+import type { CanonicalTier } from '@shared/types.js';
 
 export { getCitationProbeChainHealth };
 export type { CitationRateMeasurement };

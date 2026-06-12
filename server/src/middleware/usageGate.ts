@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { pool } from '../services/postgresql.js';
-import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@shared/types.js';
+import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 
 // Tier upgrade ladder — observer → starter → alignment → signal → scorefix → agency

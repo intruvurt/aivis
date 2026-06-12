@@ -4,7 +4,7 @@
  * Measures entity clarity, schema completeness, heading hierarchy, metadata quality, and topical depth.
  */
 
-import type { DomainIntelligence, ContentAnalysis, SchemaMarkup } from '../../../shared/types.js';
+import type { DomainIntelligence, ContentAnalysis, SchemaMarkup } from '@shared/types.js';
 
 export interface LLMReadabilityScore {
   overall_score: number; // 0-100
@@ -347,10 +347,10 @@ export function validateLLMReadability(
 
   const overallScore = Math.round(
     entityClarity.score * weights.entity_clarity +
-      schemaCompleteness.score * weights.schema +
-      headingHierarchy.score * weights.heading +
-      metadataQuality.score * weights.metadata +
-      topicalDepth.score * weights.topical
+    schemaCompleteness.score * weights.schema +
+    headingHierarchy.score * weights.heading +
+    metadataQuality.score * weights.metadata +
+    topicalDepth.score * weights.topical
   );
 
   // Determine priority

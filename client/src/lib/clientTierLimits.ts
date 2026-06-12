@@ -1,5 +1,5 @@
-import type { CanonicalTier, TierLimits } from '../../../shared/types';
-import { PRICING, getTierLimitsForUser } from '../../../shared/types';
+import type { CanonicalTier, TierLimits } from '@shared/types';
+import { PRICING, getTierLimitsForUser } from '@shared/types';
 
 export type AiVisTier = CanonicalTier;
 export type AiVISTier = AiVisTier;

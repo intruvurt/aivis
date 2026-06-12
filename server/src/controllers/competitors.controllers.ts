@@ -7,14 +7,14 @@ import type {
   AnalysisResponse,
   CompetitorInsights,
   CompetitorFixPayload,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 import {
   TIER_LIMITS,
   meetsMinimumTier,
   uiTierFromCanonical,
   type CanonicalTier,
   type LegacyTier,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { gateToolAction } from '../services/toolCreditGate.js';
 import { checkCompetitorMilestones } from '../services/milestoneService.js';

@@ -11,8 +11,8 @@
 import { Router, type Request, type Response } from 'express';
 import * as cheerio from 'cheerio';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
-import type { CanonicalTier } from '../../../shared/types.js';
+import { meetsMinimumTier } from '@shared/types.js';
+import type { CanonicalTier } from '@shared/types.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 
 const router = Router();
@@ -228,8 +228,8 @@ async function runSeoAudit(
       let detail = ogCount >= 3
         ? 'Open Graph tags present (title, description, image).'
         : ogCount > 0
-        ? `Only ${ogCount}/3 key Open Graph tags found. Add og:title, og:description, and og:image.`
-        : 'No Open Graph tags found. OG tags improve link preview quality in AI-generated content and social contexts.';
+          ? `Only ${ogCount}/3 key Open Graph tags found. Add og:title, og:description, and og:image.`
+          : 'No Open Graph tags found. OG tags improve link preview quality in AI-generated content and social contexts.';
       checks.push({ id: 'og_tags', label: 'Open Graph Tags', status, detail, impact: 'medium', tier_required: 'starter' });
     }
 

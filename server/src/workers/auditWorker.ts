@@ -45,8 +45,8 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
-import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '../../../shared/types.js';
-import type { ScanEvent } from '../../../shared/types.js';
+import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '@shared/types.js';
+import type { ScanEvent } from '@shared/types.js';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
 import { computeCitationDivergence, computeBlendedAIVisibilityScore } from '../services/scoringEngine.js';
@@ -1626,9 +1626,9 @@ async function runSingleJobInner(
           const failedModelResults = settledModelResults.flatMap((result, index) =>
             result.status === 'rejected'
               ? [{
-                  model: AUDIT_MODELS[index] || `model_${index + 1}`,
-                  error: String(result.reason?.message || result.reason || 'model scoring failed').slice(0, 256),
-                }]
+                model: AUDIT_MODELS[index] || `model_${index + 1}`,
+                error: String(result.reason?.message || result.reason || 'model scoring failed').slice(0, 256),
+              }]
               : [],
           );
 
@@ -2016,13 +2016,13 @@ async function runSingleJobInner(
       };
       const _estimatedPlatformScores = {
         // ChatGPT: content extraction + entity identity, with interpretability.
-        chatgpt:    _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
+        chatgpt: _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
         // Perplexity: citation/sourcing-led, then extractable content.
         perplexity: _clamp01to100(_blend({ citation: 0.40, extraction: 0.30, crawlerAccessibility: 0.15, entity: 0.15 })),
         // Google AI Overviews: index/schema + crawlability.
-        google_ai:  _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
+        google_ai: _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
         // Claude: interpretability + entity trust, attribution-cautious.
-        claude:     _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
+        claude: _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
       };
 
       // Prefer REAL measured per-engine citation rates when a recent citation test
@@ -2065,12 +2065,12 @@ async function runSingleJobInner(
         : _fs.renderability;
       const _categoryGrades = [
         { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },
-        { label: 'Content Depth',            ..._mkGrade100(_fs.content) },
-        { label: 'Technical Trust',          ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
-        { label: 'Meta Tags & Open Graph',   ..._mkGrade100(_fs.metadata) },
-        { label: 'AI Readability',           ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
-        { label: 'Heading Structure',        ..._mkGrade100(_headingScore) },
-        { label: 'Security & Trust',         ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
+        { label: 'Content Depth', ..._mkGrade100(_fs.content) },
+        { label: 'Technical Trust', ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
+        { label: 'Meta Tags & Open Graph', ..._mkGrade100(_fs.metadata) },
+        { label: 'AI Readability', ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
+        { label: 'Heading Structure', ..._mkGrade100(_headingScore) },
+        { label: 'Security & Trust', ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
       ];
 
       // Derive recommendations from failed rule results (severity-mapped priority).
@@ -2188,14 +2188,14 @@ async function runSingleJobInner(
         ...(competitorDisplacement ? { competitor_displacement: competitorDisplacement } : {}),
         ...(learnedPriors?.hasHistory
           ? {
-              learned_priors: {
-                domain: learnedPriors.domain,
-                prior_scans: learnedPriors.priorScans,
-                authorities: learnedPriors.authorities,
-                fix_patterns: learnedPriors.fixPatterns,
-                digest: learnedPriors.digest,
-              },
-            }
+            learned_priors: {
+              domain: learnedPriors.domain,
+              prior_scans: learnedPriors.priorScans,
+              authorities: learnedPriors.authorities,
+              fix_patterns: learnedPriors.fixPatterns,
+              digest: learnedPriors.digest,
+            },
+          }
           : {}),
       };
     } catch (pipelineErr: any) {

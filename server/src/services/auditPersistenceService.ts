@@ -4,7 +4,7 @@ import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
 import { checkAuditMilestones, checkScoreImprovementMilestone } from './milestoneService.js';
 import { ensureWorkspaceProjectForUrl } from './workspaceProjectService.js';
 import { logWorkspaceActivity } from './workspaceActivityService.js';
-import type { ContradictionReport, GeoSignalProfile } from '../../../shared/types.js';
+import type { ContradictionReport, GeoSignalProfile } from '@shared/types.js';
 import { trackScoreImprovement } from './benchmarkService.js';
 import { generateDatasetEntriesFromAudit } from './datasetPipeline.js';
 import { computeGoogleSchemaComplianceFromResult } from './schemaComplianceService.js';

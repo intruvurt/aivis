@@ -731,6 +731,8 @@ export interface Recommendation {
   verified_evidence_count?: number;
   /** Total evidence refs linked to this recommendation */
   total_evidence_refs?: number;
+  /** Estimated numeric point gain from this fix (0–100 scale, for roadmap display) */
+  estimated_score_improvement?: number;
 }
 
 /* ========================= Content & structural analysis ========================= */

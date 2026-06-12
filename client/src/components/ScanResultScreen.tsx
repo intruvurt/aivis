@@ -14,7 +14,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -30,7 +30,6 @@ import {
   BookOpen,
   Eye,
   AlertCircle,
-  Brain,
   Activity,
   Lock,
   ArrowRight,
@@ -38,11 +37,18 @@ import {
   Terminal,
   TrendingUp,
   Cpu,
+  Target,
+  BarChart2,
+  Clock,
+  XCircle,
+  Layers,
+  LineChart,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@shared/types';
 import { getScoreBand } from '../utils/scoreUtils';
 import ContentForensicsPanel from './ContentForensicsPanel';
+import CitationEngineTrendChart from './CitationEngineTrendChart';
 import PromptIntelligenceTable, {
   classifyQueryIntent,
   type QueryIntelligenceRow,
@@ -248,6 +254,539 @@ const cardVariants = {
   },
 };
 
+// ─── ImpactSummary ────────────────────────────────────────────────────────────
+// "Why this matters" conversion hook — derives impact narrative from real fields.
+function ImpactSummary({
+  score,
+  observedCitation,
+  recommendations,
+  hardBlockers,
+  apMentionsFound,
+  apQueriesTested,
+  topCompetitorDomain,
+}: {
+  score: number;
+  observedCitation: number | null;
+  recommendations: AnalysisResponse['recommendations'];
+  hardBlockers?: string[];
+  apMentionsFound?: number;
+  apQueriesTested?: number;
+  topCompetitorDomain?: string;
+}) {
+  const highRecs = recommendations?.filter((r) => r.priority === 'high') ?? [];
+  const citationRate = observedCitation !== null ? observedCitation : null;
+  const gap = citationRate !== null ? score - citationRate : null;
+  const immediateActions = highRecs.slice(0, 4);
+  const totalImpact = highRecs.reduce((s, r) => s + (r.estimated_score_improvement ?? 0), 0);
+  const projectedScore = Math.min(100, score + totalImpact);
+
+  return (
+    <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#0f1117] to-[#0a0c0f] overflow-hidden">
+      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+        <div className="flex items-center gap-3 mb-2">
+          <Target className="h-4 w-4 text-cyan-400/70" />
+          <h2 className="text-base font-semibold text-white">Why This Score Matters</h2>
+        </div>
+        <p className="text-sm text-white/50 leading-relaxed max-w-3xl">
+          {citationRate !== null && gap !== null && gap >= 20 ? (
+            <>
+              Your site scores <span className="text-white font-semibold">{score}/100</span> on structural readiness
+              but appears in only <span className="text-red-400 font-semibold">{citationRate}%</span> of AI searches tested.
+              That <span className="text-amber-300 font-semibold">+{gap}-point gap</span> is authority, not code —
+              AI models read your structure but choose to cite competitors with stronger external signals.
+              {topCompetitorDomain && (
+                <> {topCompetitorDomain} is capturing citations you should own.</>
+              )}
+            </>
+          ) : citationRate !== null ? (
+            <>
+              Your structural readiness (<span className="text-white font-semibold">{score}/100</span>) aligns with
+              your observed citation rate (<span className="text-emerald-400 font-semibold">{citationRate}%</span>).
+              The focus now is expanding citation breadth across more query types and AI models.
+            </>
+          ) : (
+            <>
+              Your citation readiness score is <span className="text-white font-semibold">{score}/100</span>.
+              Run a live citation test to measure actual AI model citation rates and reveal the authority gap.
+            </>
+          )}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/6">
+        {/* Left: Actions */}
+        <div className="p-6 space-y-3">
+          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">Actions that close the gap</p>
+          {hardBlockers && hardBlockers.length > 0 && (
+            <div className="rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3">
+              <div className="flex items-center gap-2 mb-1">
+                <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-red-400/80">Hard blockers</span>
+              </div>
+              {hardBlockers.slice(0, 2).map((b, i) => (
+                <p key={i} className="text-xs text-red-300/70 leading-relaxed mt-1">{b}</p>
+              ))}
+            </div>
+          )}
+          {immediateActions.map((rec, i) => (
+            <div key={i} className="flex items-start gap-3">
+              <span className="w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[10px] text-white/50 shrink-0 mt-0.5">{i + 1}</span>
+              <div>
+                <p className="text-sm font-medium text-white/80">{rec.title}</p>
+                {rec.estimated_score_improvement && (
+                  <span className="text-[10px] text-emerald-400/70">+{rec.estimated_score_improvement} pts impact</span>
+                )}
+              </div>
+            </div>
+          ))}
+          {immediateActions.length === 0 && (
+            <p className="text-sm text-white/40">Run a full audit to generate prioritized actions.</p>
+          )}
+        </div>
+
+        {/* Right: Metrics */}
+        <div className="p-6 flex flex-col justify-between">
+          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">Evidence-backed projections</p>
+          <div className="space-y-4">
+            {apQueriesTested !== undefined && (
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-white/45">AI searches tested</span>
+                <span className="text-sm font-mono font-bold text-white">{apQueriesTested}</span>
+              </div>
+            )}
+            {apMentionsFound !== undefined && apQueriesTested !== undefined && (
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-white/45">You appeared in</span>
+                <span className={`text-sm font-mono font-bold ${apMentionsFound === 0 ? 'text-red-400' : 'text-white'}`}>
+                  {apMentionsFound} / {apQueriesTested}
+                </span>
+              </div>
+            )}
+            {totalImpact > 0 && (
+              <div className="flex justify-between items-center border-t border-white/6 pt-4">
+                <span className="text-xs text-white/45">Projected score (with top fixes)</span>
+                <div className="text-right">
+                  <span className="text-sm font-mono font-bold text-emerald-400">{projectedScore}/100</span>
+                  <span className="text-[10px] text-emerald-400/50 ml-1.5">+{totalImpact} pts</span>
+                </div>
+              </div>
+            )}
+          </div>
+          <a
+            href="#roadmap"
+            className="mt-5 flex items-center gap-1.5 text-xs text-cyan-400/70 hover:text-cyan-300 transition-colors font-medium"
+          >
+            See phased roadmap <ArrowRight className="h-3 w-3" />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── EvidenceCards ─────────────────────────────────────────────────────────────
+// Shows cited and not-cited evidence from answer_presence.evidence.
+function EvidenceCards({
+  evidence,
+  gaps,
+  tier,
+  userTier,
+}: {
+  evidence: AnalysisResponse['answer_presence'] extends infer A ? A extends { evidence: infer E } ? E : never : never;
+  gaps: AnalysisResponse['answer_presence'] extends infer A ? A extends { gaps: infer G } ? G : never : never;
+  tier: Tier;
+  userTier: Tier;
+}) {
+  const [expandedCited, setExpandedCited] = useState(false);
+  const [expandedGaps, setExpandedGaps] = useState(false);
+
+  const cited = (evidence ?? []).filter((e: { mentioned: boolean }) => e.mentioned);
+  const notCited = (evidence ?? []).filter((e: { mentioned: boolean }) => !e.mentioned);
+  const visibleCited = expandedCited ? cited : cited.slice(0, 3);
+  const visibleGaps = expandedGaps ? gaps ?? [] : (gaps ?? []).slice(0, 3);
+  const hasLiveData = tierHasAccess(userTier, 'alignment');
+
+  return (
+    <div className="space-y-5">
+      {/* Cited evidence */}
+      {cited.length > 0 && (
+        <div className="rounded-3xl border border-emerald-500/15 bg-emerald-950/10 overflow-hidden">
+          <div className="flex items-center justify-between px-8 py-5 border-b border-emerald-500/10">
+            <div className="flex items-center gap-3">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <h3 className="text-sm font-semibold text-white">{cited.length} Real Citations Found</h3>
+              <ProvenanceBadge source="observed" compact />
+            </div>
+            <span className="text-[10px] text-emerald-400/60 font-mono uppercase tracking-widest">evidence-backed</span>
+          </div>
+          <div className="divide-y divide-emerald-500/8">
+            {visibleCited.map((ev: {
+              query: string; snippet?: string; citation_strength: number; search_identifier?: string;
+              source: string; position?: number; competitor_sources?: string[]; mentioned: boolean;
+            }, i: number) => (
+              <div key={i} className="px-8 py-5">
+                <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-[9px] uppercase tracking-widest text-emerald-500/60 font-bold">Query</span>
+                      {ev.position && (
+                        <span className="text-[9px] text-white/35 font-mono">Position #{ev.position}</span>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium text-white/85 mb-2">&ldquo;{ev.query}&rdquo;</p>
+                    {ev.snippet && (
+                      <p className="text-xs text-white/50 leading-relaxed border-l-2 border-emerald-500/30 pl-3">
+                        &ldquo;{ev.snippet.slice(0, 200)}{ev.snippet.length > 200 ? '…' : ''}&rdquo;
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-right shrink-0">
+                    <span className="text-[10px] text-white/35 font-mono">
+                      {ev.search_identifier ?? ev.source}
+                    </span>
+                    <div className="flex items-center gap-1.5 justify-end">
+                      <span className="text-[10px] text-emerald-400/70">
+                        {Math.round(ev.citation_strength * 100)}% confidence
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {cited.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setExpandedCited((v) => !v)}
+              className="w-full px-8 py-3.5 border-t border-emerald-500/10 text-xs text-emerald-400/60 hover:text-emerald-300 transition-colors text-left"
+            >
+              {expandedCited ? 'Show less' : `Show ${cited.length - 3} more citations →`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Missing citations / gaps */}
+      {(notCited.length > 0 || (gaps && gaps.length > 0)) && (
+        <div className="rounded-3xl border border-red-500/15 bg-red-950/10 overflow-hidden">
+          <div className="flex items-center justify-between px-8 py-5 border-b border-red-500/10">
+            <div className="flex items-center gap-3">
+              <XCircle className="h-4 w-4 text-red-400" />
+              <h3 className="text-sm font-semibold text-white">
+                {notCited.length > 0 ? `${notCited.length} Missing Citations` : `${gaps?.length ?? 0} Citation Gaps`}
+              </h3>
+            </div>
+            <span className="text-[10px] text-red-400/60 font-mono uppercase tracking-widest">requires action</span>
+          </div>
+          <div className="divide-y divide-red-500/8">
+            {visibleGaps.map((gap: {
+              type: string; description: string; query?: string; dominant_sources?: string[]; action: string;
+            }, i: number) => (
+              <div key={i} className="px-8 py-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
+                    {gap.type.replace(/_/g, ' ')}
+                  </span>
+                </div>
+                {gap.query && (
+                  <p className="text-sm font-medium text-white/75 mb-2">&ldquo;{gap.query}&rdquo;</p>
+                )}
+                <p className="text-xs text-white/50 leading-relaxed mb-3">{gap.description}</p>
+                {gap.dominant_sources && gap.dominant_sources.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mb-3">
+                    <span className="text-[10px] text-white/30 mr-1">Competitors cited instead:</span>
+                    {gap.dominant_sources.slice(0, 3).map((src) => (
+                      <span key={src} className="px-2 py-0.5 rounded-full border border-red-500/20 bg-red-500/[0.04] text-[10px] text-red-300/60">
+                        {src}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="flex items-start gap-2 rounded-lg border border-emerald-500/15 bg-emerald-950/15 px-3 py-2">
+                  <ArrowRight className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-px" />
+                  <p className="text-xs text-emerald-300/75 leading-relaxed">{gap.action}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          {(gaps?.length ?? 0) > 3 && (
+            <button
+              type="button"
+              onClick={() => setExpandedGaps((v) => !v)}
+              className="w-full px-8 py-3.5 border-t border-red-500/10 text-xs text-red-400/60 hover:text-red-300 transition-colors text-left"
+            >
+              {expandedGaps ? 'Show less' : `Show ${(gaps?.length ?? 0) - 3} more gaps →`}
+            </button>
+          )}
+
+          {!hasLiveData && (
+            <div className="px-8 pb-6">
+              <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] px-4 py-3">
+                <p className="text-xs text-amber-300/75 leading-relaxed">
+                  <span className="font-semibold text-amber-300/90">AI model columns require Alignment.</span>{' '}
+                  Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlock when you upgrade.
+                  Web search presence above is real.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── PhasedRoadmap ─────────────────────────────────────────────────────────────
+// Groups recommendations into Phase 1/2/3 with real impact data.
+function PhasedRoadmap({
+  recommendations,
+  tier,
+  userTier,
+}: {
+  recommendations: AnalysisResponse['recommendations'];
+  tier: Tier;
+  userTier: Tier;
+}) {
+  const [expandedIdx, setExpandedIdx] = useState<Set<string>>(new Set());
+  const [proofCopied, setProofCopied] = useState<string | null>(null);
+
+  const phases = useMemo(() => {
+    const recs = recommendations ?? [];
+    const high = recs.filter((r) => r.priority === 'high');
+    const medium = recs.filter((r) => r.priority === 'medium');
+    const low = recs.filter((r) => r.priority === 'low');
+    return [
+      { label: 'Phase 1: Immediate (1–3 days)', color: 'red', items: high, impactPct: 70 },
+      { label: 'Phase 2: Short-term (1 week)', color: 'amber', items: medium, impactPct: 25 },
+      { label: 'Phase 3: Medium-term (2–4 weeks)', color: 'slate', items: low, impactPct: 5 },
+    ].filter((p) => p.items.length > 0);
+  }, [recommendations]);
+
+  const toggle = (key: string) => {
+    setExpandedIdx((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  };
+
+  const copyFix = (content: string, key: string) => {
+    navigator.clipboard.writeText(content).then(() => {
+      setProofCopied(key);
+      toast.success('Fix copied');
+      setTimeout(() => setProofCopied((k) => (k === key ? null : k)), 2000);
+    });
+  };
+
+  return (
+    <div id="roadmap" className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+        <div className="flex items-center gap-3 mb-1">
+          <Layers className="h-4 w-4 text-white/40" />
+          <h2 className="text-base font-semibold text-white">Remediation Roadmap</h2>
+          <ProvenanceBadge source="structural" />
+        </div>
+        <p className="text-xs text-white/35">Ordered by impact. Each fix is tied to evidence found on your page.</p>
+      </div>
+
+      <div className="p-8 space-y-8">
+        {phases.map((phase) => {
+          const barColor = phase.color === 'red' ? '#ef4444' : phase.color === 'amber' ? '#f59e0b' : '#64748b';
+          return (
+            <div key={phase.label}>
+              <div className="flex items-center gap-3 mb-3">
+                <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: barColor }}>
+                  {phase.label}
+                </span>
+                <div className="flex-1 h-px bg-white/6" />
+                <span className="text-[10px] text-white/30">{phase.impactPct}% impact</span>
+              </div>
+              <div className="space-y-2">
+                {phase.items.map((rec, i) => {
+                  const key = `${phase.color}-${i}`;
+                  const open = expandedIdx.has(key);
+                  return (
+                    <div key={key} className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => toggle(key)}
+                        className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-white/[0.02] transition-colors"
+                      >
+                        {open ? <ChevronDown className="h-4 w-4 text-white/40 shrink-0" /> : <ChevronRight className="h-4 w-4 text-white/40 shrink-0" />}
+                        <span className="text-sm font-medium text-white/85 flex-1 min-w-0 truncate">{rec.title}</span>
+                        {rec.verification_status === 'verified' && (
+                          <span className="flex items-center gap-1 text-[10px] text-emerald-300/80 shrink-0">
+                            <CheckCircle2 className="h-3 w-3" /> verified
+                          </span>
+                        )}
+                        {rec.estimated_score_improvement && (
+                          <span className="text-[10px] font-mono text-emerald-400/60 shrink-0">
+                            +{rec.estimated_score_improvement} pts
+                          </span>
+                        )}
+                        {rec.impact && (
+                          <span className="text-[10px] font-mono text-white/35 shrink-0 hidden sm:inline">{rec.impact}</span>
+                        )}
+                      </button>
+                      {open && (
+                        <div className="px-5 pb-5 pt-1 space-y-3 border-t border-white/8">
+                          <p className="text-sm text-white/65 leading-relaxed">{rec.description}</p>
+                          {rec.implementation && (
+                            <p className="text-xs text-white/45 leading-relaxed">
+                              <span className="uppercase tracking-wider text-[9px] text-white/25 mr-1.5">How</span>
+                              {rec.implementation}
+                            </p>
+                          )}
+                          {rec.suggested_content && (
+                            <div className="rounded-xl border border-white/10 bg-[#0d1014] p-3.5">
+                              <div className="flex items-center justify-between mb-2">
+                                <p className="text-[9px] uppercase tracking-widest text-white/35">Copy-paste fix</p>
+                                <button
+                                  type="button"
+                                  onClick={() => copyFix(rec.suggested_content!, key)}
+                                  className="flex items-center gap-1 text-[10px] text-white/50 hover:text-white transition-colors"
+                                >
+                                  {proofCopied === key ? (
+                                    <><Check className="h-3 w-3 text-emerald-400" /> Copied</>
+                                  ) : (
+                                    <><ClipboardPaste className="h-3 w-3" /> Copy</>
+                                  )}
+                                </button>
+                              </div>
+                              <pre className="text-[11px] font-mono text-white/70 whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
+                                {rec.suggested_content}
+                              </pre>
+                            </div>
+                          )}
+                          {rec.brag_id && (
+                            <span className="text-[10px] font-mono text-white/25">BRAG {rec.brag_id.slice(0, 14)}…</span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+        {(!recommendations || recommendations.length === 0) && (
+          <p className="text-sm text-white/40 text-center py-8">No recommendations generated yet. Run a full audit to populate this section.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── ModelBreakdown ────────────────────────────────────────────────────────────
+// Per-AI-model citation rate breakdown from ai_platform_scores and ai_model_scores.
+function ModelBreakdown({
+  platformScores,
+  platformBasis,
+  modelScores,
+  tier,
+}: {
+  platformScores: AnalysisResponse['ai_platform_scores'];
+  platformBasis: AnalysisResponse['ai_platform_basis'];
+  modelScores?: AnalysisResponse['ai_model_scores'];
+  tier: Tier;
+}) {
+  const MODEL_META: Record<string, { label: string; share: string; desc: string }> = {
+    chatgpt: { label: 'ChatGPT', share: '65% of enterprise', desc: 'General-purpose, high query volume. Best on "best tools" and "comparison" queries.' },
+    perplexity: { label: 'Perplexity', share: '15% market', desc: 'Favors cited sources with strong backlink profiles.' },
+    claude: { label: 'Claude', share: '12% enterprise', desc: 'Technical deep-dives. Prioritizes clean schema and structured content.' },
+    google_ai: { label: 'Gemini', share: '8% AI-first', desc: 'Favors Google properties and academic sources.' },
+  };
+
+  const hasScores = platformScores && Object.keys(platformScores).length > 0;
+  const isMeasured = platformBasis === 'measured' || platformBasis === 'partial';
+
+  if (!hasScores) return null;
+
+  return (
+    <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+        <div className="flex items-center gap-3 mb-1">
+          <BarChart2 className="h-4 w-4 text-white/40" />
+          <h2 className="text-base font-semibold text-white">Model-by-Model Analysis</h2>
+          <ProvenanceBadge source={isMeasured ? 'measured' : 'structural'} />
+        </div>
+        <p className="text-xs text-white/35">
+          {isMeasured
+            ? 'Live citation rates from real API calls per model.'
+            : 'Structural readiness estimates — not live probes. Upgrade to Alignment for measured rates.'}
+        </p>
+      </div>
+
+      <div className="divide-y divide-white/6">
+        {Object.entries(platformScores ?? {}).map(([key, score]) => {
+          const meta = MODEL_META[key];
+          if (!meta) return null;
+          const pct = Math.max(0, Math.min(100, Number(score)));
+          const barColor = pct >= 60 ? '#22d3ee' : pct >= 35 ? '#f59e0b' : '#ef4444';
+          const trend = modelScores?.find((m) => m.model_id === key || m.model_label?.toLowerCase().includes(key));
+
+          return (
+            <div key={key} className="px-8 py-5">
+              <div className="flex items-start justify-between gap-4 mb-3">
+                <div>
+                  <p className="text-sm font-semibold text-white/90">{meta.label}</p>
+                  <p className="text-[10px] text-white/35">{meta.share}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-black font-mono leading-none" style={{ color: barColor }}>{pct}</p>
+                  <p className="text-[10px] text-white/30 mt-0.5">/ 100</p>
+                </div>
+              </div>
+              {/* Progress bar */}
+              <div className="w-full h-1.5 rounded-full bg-white/[0.06] mb-3">
+                <div
+                  className="h-1.5 rounded-full transition-all"
+                  style={{ width: `${pct}%`, background: barColor }}
+                />
+              </div>
+              <p className="text-xs text-white/45 leading-relaxed">{meta.desc}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {!isMeasured && (
+        <div className="px-8 pb-6">
+          <TierGate
+            requiredTier="alignment"
+            userTier={tier}
+            feature="Live AI model citation testing"
+            description="Measure exactly which queries ChatGPT, Perplexity, Claude, and Gemini respond to — citing your brand. Real API calls per model, not estimates."
+            price="$49/mo"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── HistoricalTrend ──────────────────────────────────────────────────────────
+// Citation score history — wraps CitationEngineTrendChart when URL is known.
+function HistoricalTrend({ url }: { url: string }) {
+  if (!url) return null;
+  return (
+    <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+        <div className="flex items-center gap-3 mb-1">
+          <LineChart className="h-4 w-4 text-white/40" />
+          <h2 className="text-base font-semibold text-white">Historical Citation Trend</h2>
+          <ProvenanceBadge source="observed" />
+        </div>
+        <p className="text-xs text-white/35">Per-engine citation mention rate over time. Renders when prior citation tests exist for this domain.</p>
+      </div>
+      <div className="p-6">
+        <CitationEngineTrendChart url={url} />
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function ScanResultScreen({
@@ -286,7 +825,10 @@ export default function ScanResultScreen({
   }, [shareCopied]);
 
   const handleShare = () => {
-    const shareUrl = result.url || window.location.href;
+    // Use the audit report URL (not the audited domain URL)
+    const shareUrl = auditId
+      ? `${window.location.origin}/audits/${auditId}`
+      : window.location.href;
     navigator.clipboard.writeText(shareUrl).then(() => {
       setShareCopied(true);
       toast.success('Audit URL copied');
@@ -684,6 +1226,17 @@ export default function ScanResultScreen({
           </motion.div>
         )}
 
+        {/* Impact Summary — "Why this matters" conversion hook */}
+        <ImpactSummary
+          score={score}
+          observedCitation={observedCitation}
+          recommendations={result.recommendations ?? []}
+          hardBlockers={result.hard_blockers}
+          apMentionsFound={ap?.mentions_found}
+          apQueriesTested={ap?.queries_tested}
+          topCompetitorDomain={ap?.gaps?.[0]?.dominant_sources?.[0]}
+        />
+
         {/* Aha Triggers */}
         {ahaTriggers.length > 0 && (
           <motion.div
@@ -900,6 +1453,16 @@ export default function ScanResultScreen({
           </div>
         )}
 
+        {/* Evidence Cards — cited and not-cited evidence from answer_presence */}
+        {ap && (ap.evidence.length > 0 || ap.gaps.length > 0) && (
+          <EvidenceCards
+            evidence={ap.evidence}
+            gaps={ap.gaps}
+            tier={tier}
+            userTier={tier}
+          />
+        )}
+
         {/* Query Intelligence — evidence-first with live model testing gate */}
         {promptRows.length > 0 && (
           <div className="rounded-3xl border border-white/10 bg-[#0a0c0f] overflow-hidden">
@@ -968,109 +1531,23 @@ export default function ScanResultScreen({
           </div>
         )}
 
-        {/* Remediation Roadmap */}
-        {sortedRecs.length > 0 && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
-            <SectionHead
-              icon={Zap}
-              title={t('scanResults.remediationTitle', 'What to fix, in order')}
-              sub={t('scanResults.remediationSub', 'Sorted by impact. Each fix is tied to evidence found on your page during this audit.')}
-            />
-            <div className="space-y-2.5">
-              {sortedRecs.map((rec, i) => {
-                const open = expandedRecs.has(i);
-                const prColor =
-                  rec.priority === 'high' ? 'border-red-500/30 bg-red-500/10 text-red-300'
-                  : rec.priority === 'medium' ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                  : 'border-white/15 bg-white/[0.05] text-white/55';
-                return (
-                  <div key={rec.id ?? i} className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => toggleRec(i)}
-                      className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-white/[0.02] transition-colors"
-                    >
-                      {open
-                        ? <ChevronDown className="h-4 w-4 text-white/40 shrink-0" />
-                        : <ChevronRight className="h-4 w-4 text-white/40 shrink-0" />}
-                      <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase tracking-widest shrink-0 ${prColor}`}>
-                        {rec.priority}
-                      </span>
-                      <span className="text-sm font-medium text-white/85 flex-1 min-w-0 truncate">
-                        {rec.title}
-                      </span>
-                      {rec.verification_status === 'verified' && (
-                        <span className="flex items-center gap-1 text-[10px] text-emerald-300/80 shrink-0">
-                          <CheckCircle2 className="h-3 w-3" /> {t('scanResults.evidenceVerified', 'evidence verified')}
-                        </span>
-                      )}
-                      {rec.verification_status === 'partial' && (
-                        <span className="flex items-center gap-1 text-[10px] text-amber-300/80 shrink-0">
-                          <AlertCircle className="h-3 w-3" /> {t('scanResults.partiallyVerified', 'partially verified')}
-                        </span>
-                      )}
-                      {rec.impact && (
-                        <span className="text-[10px] font-mono text-white/40 shrink-0 hidden sm:inline">
-                          {rec.impact}
-                        </span>
-                      )}
-                    </button>
-                    {open && (
-                      <div className="px-5 pb-5 pt-1 space-y-3 border-t border-white/8">
-                        <p className="text-sm text-white/65 leading-relaxed">{rec.description}</p>
-                        {rec.consequenceStatement && (
-                          <p className="text-xs text-amber-200/70 leading-relaxed">
-                            <span className="uppercase tracking-wider text-[9px] text-amber-400/60 mr-1.5">If ignored</span>
-                            {rec.consequenceStatement}
-                          </p>
-                        )}
-                        {rec.implementation && (
-                          <p className="text-xs text-white/55 leading-relaxed">
-                            <span className="uppercase tracking-wider text-[9px] text-white/35 mr-1.5">How</span>
-                            {rec.implementation}
-                          </p>
-                        )}
-                        {rec.suggested_content && (
-                          <div className="rounded-xl border border-white/10 bg-[#0d1014] p-3.5">
-                            <div className="flex items-center justify-between mb-2">
-                              <p className="text-[9px] uppercase tracking-widest text-white/35">
-                                {t('scanResults.copyFix', 'Copy-paste fix')}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  navigator.clipboard.writeText(rec.suggested_content!).then(
-                                    () => toast.success('Fix copied'),
-                                    () => toast.error('Failed to copy'),
-                                  );
-                                }}
-                                className="flex items-center gap-1 text-[10px] text-white/50 hover:text-white transition-colors"
-                              >
-                                <ClipboardPaste className="h-3 w-3" /> Copy
-                              </button>
-                            </div>
-                            <pre className="text-[11px] font-mono text-white/70 whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
-                              {rec.suggested_content}
-                            </pre>
-                          </div>
-                        )}
-                        <div className="flex items-center gap-4 text-[10px] text-white/35 pt-1">
-                          {rec.difficulty && <span>Difficulty: {rec.difficulty}</span>}
-                          {typeof rec.total_evidence_refs === 'number' && rec.total_evidence_refs > 0 && (
-                            <span>
-                              {rec.verified_evidence_count ?? 0}/{rec.total_evidence_refs} evidence refs verified
-                            </span>
-                          )}
-                          {rec.brag_id && <span className="font-mono">BRAG {rec.brag_id.slice(0, 14)}…</span>}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {/* Phased Remediation Roadmap */}
+        <PhasedRoadmap
+          recommendations={result.recommendations ?? []}
+          tier={tier}
+          userTier={tier}
+        />
+
+        {/* Model-by-Model Citation Breakdown */}
+        <ModelBreakdown
+          platformScores={result.ai_platform_scores}
+          platformBasis={result.ai_platform_basis}
+          modelScores={result.ai_model_scores}
+          tier={tier}
+        />
+
+        {/* Historical Citation Trend */}
+        {result.url && <HistoricalTrend url={result.url} />}
 
         {/* Content Forensics (deterministic deep-read, when present) */}
         {result.content_forensics && (

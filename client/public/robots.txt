@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-09, 451 public routes
+# Auto-generated 2026-06-12, 458 public routes
 
 User-agent: *
 # Content usage preferences (https://contentsignals.org/):
@@ -164,8 +164,6 @@ Allow: /workflow
 
 # ── Indexed static assets ──
 Allow: /aivis-cite-ledger-ai-citation-readiness-white-paper.pdf
-Allow: /ai-training-policy
-Allow: /.well-known/ai-training
 
 # ── Tools ──
 Allow: /tools/ai-files-generator
@@ -205,12 +203,18 @@ Allow: /blog/eeat/building-author-authority-for-citations-e-e-a-t-in-ai-era
 Allow: /blog/eeat/eeat-blueprint-17-trust-signals-google-ai-citation
 Allow: /blog/eeat/google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that
 Allow: /blog/founder-notes/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai
+Allow: /blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit
 Allow: /blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix
 Allow: /blog/geo/geo-adaptive-ai-ranking-location-intelligence-shapes-answers
 Allow: /blog/implementation/7-step-implementation-roadmap-audit-to-live-citations-30-days
 Allow: /blog/implementation/agent-economy-mcp-monetization-playbook-2026
 Allow: /blog/implementation/aivis-api-access-explained-build-on-the-visibility-layer
+Allow: /blog/implementation/citation-content-scoring-rubric-weighted-15-criteria
+Allow: /blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability
+Allow: /blog/implementation/citation-quick-audit-5-minute-page-review
 Allow: /blog/implementation/citation-testing-explained-how-to-verify-ai-models-can-find-you
+Allow: /blog/implementation/documentation-page-templates-for-ai-citation
+Allow: /blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions
 Allow: /blog/implementation/free-tools-schema-validator-robots-checker-content-extractability
 Allow: /blog/implementation/gap-evidence-fix-answer-compression-playbook
 Allow: /blog/implementation/google-search-console-data-ai-visibility-monitoring
@@ -348,6 +352,7 @@ Allow: /compare/aivis-vs-serpstat
 Allow: /compare/aivis-vs-sitebulb
 Allow: /compare/aivis-vs-surfer
 Allow: /compare/aivis-vs-ubersuggest
+Allow: /compare/methodology-benchmark-2026
 
 # ── Platform pages ──
 Allow: /platforms

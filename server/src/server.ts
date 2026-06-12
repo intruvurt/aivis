@@ -14292,12 +14292,44 @@ async function seedFixpackLifecycleRows(
   for (const fixpack of requiredFixpacks) {
     const fixpackId = String(fixpack?.id || "").trim();
     if (!fixpackId) continue;
-    await pool.query(
+
+    const { rows } = await pool.query(
       `INSERT INTO fixpack_status (user_id, audit_id, fixpack_id, status, verification_status)
        VALUES ($1, $2, $3, 'open', 'not_requested')
-       ON CONFLICT (user_id, audit_id, fixpack_id) DO NOTHING`,
+       ON CONFLICT (user_id, audit_id, fixpack_id) DO UPDATE SET updated_at = NOW()
+       RETURNING id`,
       [userId, auditId, fixpackId],
     );
+
+    // Phase 3: Link evidence to this fixpack (BRAG evidence chain moat)
+    if (rows[0]) {
+      const fixpackStatusId = rows[0].id as string;
+      const evidenceIds = Array.isArray(fixpack?.evidenceIds)
+        ? (fixpack.evidenceIds as string[])
+        : [];
+
+      if (evidenceIds.length > 0) {
+        try {
+          const { linkEvidenceToFixpack } = await import(
+            './services/evidenceRemediationService.js'
+          );
+          // Build evidence metadata map from evidenceIds
+          const evidenceMap: Record<string, { selector?: string | null; rule?: string; confidence?: number }> = {};
+          for (const evId of evidenceIds) {
+            evidenceMap[evId] = {
+              rule: String(fixpack?.type || 'unknown'),
+              confidence: 0.95,
+            };
+          }
+          await linkEvidenceToFixpack(fixpackStatusId, evidenceMap);
+        } catch (err) {
+          console.warn(
+            `[Phase 3] Failed to link evidence to fixpack: fixpack_status_id=${fixpackStatusId} ` +
+            `evidence_count=${evidenceIds.length} error=${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
+      }
+    }
   }
 }
 

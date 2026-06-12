@@ -104,6 +104,7 @@
     "lighthouse": "^13.3.0",
     "playwright": "^1.60.0",
     "terser": "^5.46.2",
+    "tsc-alias": "^1.8.17",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vite": "^8.0.10",

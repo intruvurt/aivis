@@ -31,6 +31,12 @@ import {
   AlertCircle,
   Brain,
   Activity,
+  Lock,
+  ArrowRight,
+  Globe,
+  Terminal,
+  TrendingUp,
+  Cpu,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@shared/types';
@@ -86,6 +92,14 @@ const ENGINE_LABELS: Record<string, string> = {
   claude: 'Claude',
   google_ai: 'Gemini',
 };
+
+const TIER_RANK: Record<Tier, number> = {
+  observer: 0, starter: 1, alignment: 2, signal: 3, agency: 4, scorefix: 5,
+};
+
+function tierHasAccess(userTier: Tier, required: Tier): boolean {
+  return TIER_RANK[userTier] >= TIER_RANK[required];
+}
 
 function ScoreRing({ score }: { score: number }) {
   const r = 54;
@@ -170,6 +184,44 @@ function StatTile({ label, value, suffix, tone = 'default' }: {
         {value}
         {suffix && <span className="text-xs text-white/40 font-normal ml-1">{suffix}</span>}
       </p>
+    </div>
+  );
+}
+
+function TierGate({
+  requiredTier,
+  userTier,
+  feature,
+  description,
+  price,
+}: {
+  requiredTier: Tier;
+  userTier: Tier;
+  feature: string;
+  description: string;
+  price?: string;
+}) {
+  if (tierHasAccess(userTier, requiredTier)) return null;
+  return (
+    <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-950/20 to-transparent p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+      <div className="flex items-center justify-center w-9 h-9 rounded-xl border border-amber-500/30 bg-amber-500/10 shrink-0">
+        <Lock className="h-4 w-4 text-amber-400" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5 mb-1">
+          <span className="text-[9px] uppercase tracking-widest text-amber-500/70 font-bold">
+            {requiredTier.toUpperCase()} PLAN
+          </span>
+        </div>
+        <p className="text-sm font-semibold text-white/90">{feature}</p>
+        <p className="text-xs text-white/45 mt-0.5 leading-relaxed">{description}</p>
+      </div>
+      <a
+        href="/pricing"
+        className="flex items-center gap-1.5 shrink-0 rounded-xl bg-amber-500 hover:bg-amber-400 text-black px-4 py-2 text-xs font-bold transition-colors"
+      >
+        Unlock{price ? ` · ${price}` : ''} <ArrowRight className="h-3.5 w-3.5" />
+      </a>
     </div>
   );
 }
@@ -380,7 +432,29 @@ export default function ScanResultScreen({
             </a>
           </div>
 
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex items-center gap-3 text-xs">
+            {/* Inline language switcher — always visible in audit view */}
+            <div className="flex items-center gap-0.5 rounded-lg border border-white/8 bg-white/[0.025] overflow-hidden">
+              {(['EN', 'RU'] as const).map((lang) => (
+                <a
+                  key={lang}
+                  href={`?lang=${lang.toLowerCase()}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    try {
+                      import('../i18n').then((m) => m.default.changeLanguage(lang.toLowerCase()));
+                    } catch {
+                      // non-critical
+                    }
+                  }}
+                  className="px-2.5 py-1 text-[10px] font-bold tracking-widest text-white/35 hover:text-white/70 hover:bg-white/[0.04] transition-colors"
+                  title={lang === 'EN' ? 'English' : 'Русский'}
+                >
+                  {lang}
+                </a>
+              ))}
+            </div>
+
             <div
               className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400' : 'text-white/40'}`}
             >
@@ -395,114 +469,214 @@ export default function ScanResultScreen({
       </div>
 
       <div className="max-w-screen-2xl mx-auto px-6 pt-10 space-y-10">
-        {/* Hero Score */}
+        {/* Hero Score — Bloomberg-terminal editorial layout */}
         <motion.div
-          className="relative rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-950 to-[#0a0c0f] p-10 shadow-2xl overflow-hidden"
+          className="relative rounded-3xl border border-white/10 overflow-hidden"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
+          style={{
+            background: 'linear-gradient(135deg, #0d0f13 0%, #0a0c0f 55%, rgba(0,212,180,0.025) 100%)',
+          }}
         >
-          <div className="flex flex-col lg:flex-row gap-12 items-center">
-            <div className="flex-shrink-0">
-              <ScoreRing score={score} />
-            </div>
+          {/* Terminal grid overlay */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px)',
+              backgroundSize: '60px 60px',
+            }}
+          />
 
-            <div className="flex-1 space-y-6 w-full">
-              <div>
-                <div className="flex items-center gap-2.5 mb-2 flex-wrap">
-                  <p className="uppercase tracking-[0.125em] text-xs text-white/50">
-                    CITATION READINESS
-                  </p>
-                  <ProvenanceBadge
-                    source={result.score_composition?.blend_applied ? 'measured' : 'structural'}
-                    qualifier={result.score_composition?.blend_applied ? 'blended with on-page score' : undefined}
-                  />
-                </div>
-                <p className="text-5xl font-semibold tracking-tighter text-white">{band.label}</p>
+          <div className="relative grid grid-cols-1 lg:grid-cols-[5fr_7fr]">
+            {/* Left: Score panel */}
+            <div className="flex flex-col gap-4 p-8 lg:p-10 lg:border-r border-white/8">
+              <div className="flex items-center gap-2">
+                <span className="text-[9px] uppercase tracking-widest text-white/25 font-mono">
+                  CITATION READINESS
+                </span>
+                <ProvenanceBadge
+                  source={result.score_composition?.blend_applied ? 'measured' : 'structural'}
+                  compact
+                />
               </div>
 
-              {Object.keys(engines).length > 0 && (
+              <div className="flex items-end gap-3">
+                <p
+                  className="font-black tracking-tighter leading-none text-white"
+                  style={{ fontSize: 'clamp(56px, 8vw, 88px)', fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {score}
+                </p>
+                <div className="pb-2">
+                  <p className="text-[11px] text-white/20 font-mono">/ 100</p>
+                </div>
+              </div>
+
+              <p className="text-lg font-semibold text-white/75">{band.label}</p>
+
+              {scoreGap !== null && scoreGap >= 20 && (
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-500/20 bg-amber-500/8 w-fit">
+                  <TrendingUp className="h-3 w-3 text-amber-400 shrink-0" />
+                  <span className="text-[11px] text-amber-300/90 font-medium">
+                    {scoreGap}-pt gap vs observed coverage
+                  </span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 text-[10px] text-white/25 font-mono border-t border-white/6 pt-4 mt-auto">
+                <span className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400/80' : ''}`}>
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/20'}`}
+                  />
+                  {isLive ? 'LIVE SCAN' : 'CACHED'}
+                </span>
+                <span className="text-white/15">·</span>
+                <span>{ts}</span>
+                {auditId && (
+                  <>
+                    <span className="text-white/15">·</span>
+                    <span>#{auditId.slice(0, 8)}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Platform intelligence + gate */}
+            <div className="flex flex-col gap-5 p-8 lg:p-10">
+              {Object.keys(engines).length > 0 ? (
                 <div>
-                  <div className="flex items-center gap-2.5 mb-2.5 flex-wrap">
-                    <p className="text-[10px] uppercase tracking-widest text-white/40">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Terminal className="h-3 w-3 text-white/25" />
+                    <p className="text-[10px] uppercase tracking-widest text-white/30 font-mono">
                       {engineBasis.source === 'measured'
-                        ? 'Measured citation rate by model'
-                        : 'Citation readiness by platform'}
+                        ? 'LIVE CITATION RATE · PER MODEL'
+                        : 'READINESS ESTIMATE · PER PLATFORM'}
                     </p>
-                    <ProvenanceBadge source={engineBasis.source} qualifier={engineBasis.qualifier} compact />
+                    <ProvenanceBadge source={engineBasis.source} compact />
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {Object.entries(engines).map(([key, val]) => (
                       <EngineChip key={key} name={ENGINE_LABELS[key] ?? key} score={val} />
                     ))}
                   </div>
                   {engineBasis.source === 'unmeasured' && (
-                    <p className="text-[11px] text-white/40 mt-2.5 leading-relaxed">
-                      These are readiness estimates computed from your page structure — no live
-                      AI-model test has run for this URL yet. When a live citation test completes,
-                      these become measured per-model rates.
+                    <p className="text-[11px] text-white/30 mt-3 leading-relaxed">
+                      Structural estimates only — no live AI model probed this URL yet.
                     </p>
                   )}
                 </div>
+              ) : (
+                <div className="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+                  <Cpu className="h-4 w-4 text-white/25 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium text-white/65">No platform data yet</p>
+                    <p className="text-xs text-white/35 mt-1">
+                      Run a full audit to generate per-model citation estimates.
+                    </p>
+                  </div>
+                </div>
               )}
+
+              <TierGate
+                requiredTier="alignment"
+                userTier={tier}
+                feature="Live AI model citation testing"
+                description="Measure exactly which queries ChatGPT, Perplexity, Claude, and Gemini respond to — with your brand cited. Real API calls per model, not estimates."
+                price="$49/mo"
+              />
             </div>
           </div>
         </motion.div>
 
-        {/* Readiness vs Citation gap explainer */}
+        {/* Readiness vs Observed gap — magazine 3-column layout */}
         {observedCitation !== null && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.1 }}
-            className={`rounded-3xl border p-8 ${
+            className={`rounded-3xl border overflow-hidden ${
               scoreGap !== null && scoreGap >= 25
-                ? 'border-amber-500/25 bg-gradient-to-br from-amber-950/20 to-transparent'
-                : 'border-white/10 bg-white/[0.015]'
+                ? 'border-amber-500/20'
+                : 'border-white/10'
             }`}
           >
-            <SectionHead
-              icon={Activity}
-              title="Why two different numbers?"
-              sub="Your code readiness and your real-world citation presence are measured separately — the gap between them is the diagnosis."
-            />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <p className="text-[10px] uppercase tracking-widest text-white/45">Site readiness</p>
+            {/* Header strip */}
+            <div className={`px-8 py-4 border-b flex items-center gap-3 ${
+              scoreGap !== null && scoreGap >= 25
+                ? 'border-amber-500/15 bg-amber-950/15'
+                : 'border-white/6 bg-white/[0.01]'
+            }`}>
+              <Activity className="h-4 w-4 text-white/35 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-white/85">Why two different numbers?</p>
+                <p className="text-xs text-white/35 mt-0.5">
+                  Readiness is measured from your code. Coverage is measured from real searches. The gap is the diagnosis.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/6">
+              {/* Readiness score */}
+              <div className="p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <p className="text-[10px] uppercase tracking-widest text-white/35">
+                    Site readiness
+                  </p>
                   <ProvenanceBadge source="structural" compact />
                 </div>
-                <p className="text-4xl font-bold font-mono text-white">{structuralScore}</p>
-                <p className="text-xs text-white/50 mt-1.5 leading-relaxed">
+                <p className="text-5xl font-black font-mono text-white tracking-tighter">
+                  {structuralScore}
+                </p>
+                <p className="text-xs text-white/40 mt-2 leading-relaxed">
                   From your page&apos;s own code: schema, headings, meta tags, crawl rules.
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <p className="text-[10px] uppercase tracking-widest text-white/45">Citation coverage</p>
+
+              {/* Observed citation coverage */}
+              <div className="p-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <p className="text-[10px] uppercase tracking-widest text-white/35">
+                    Citation coverage
+                  </p>
                   <ProvenanceBadge source="observed" compact />
                 </div>
-                <p className={`text-4xl font-bold font-mono ${observedCitation <= 25 ? 'text-red-300' : 'text-white'}`}>
+                <p
+                  className={`text-5xl font-black font-mono tracking-tighter ${
+                    observedCitation <= 25 ? 'text-red-400' : 'text-white'
+                  }`}
+                >
                   {observedCitation}
                 </p>
-                <p className="text-xs text-white/50 mt-1.5 leading-relaxed">
-                  How often you actually appeared across {ap?.queries_tested ?? 0} live web searches
-                  run for this audit.
+                <p className="text-xs text-white/40 mt-2 leading-relaxed">
+                  How often you appeared across {ap?.queries_tested ?? 0} live searches in this audit.
                 </p>
               </div>
-              <div>
+
+              {/* Narrative */}
+              <div className="p-6 flex items-center">
                 {scoreGap !== null && scoreGap >= 25 ? (
-                  <p className="text-sm text-white/70 leading-relaxed">
-                    Your site is technically ready to be cited, but the live searches show you far
-                    less often than your structure deserves. That gap is usually{' '}
-                    <span className="text-amber-300 font-medium">authority and trust</span> — how
-                    often other credible places on the web mention you — not your code. The roadmap
-                    below starts with the fixes that close it.
-                  </p>
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-3xl font-black font-mono text-amber-400">
+                        +{scoreGap}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-widest text-amber-400/60">
+                        gap
+                      </span>
+                    </div>
+                    <p className="text-sm text-white/65 leading-relaxed">
+                      Your page is structurally ready but not being cited. The gap is almost always{' '}
+                      <span className="text-amber-300/90 font-medium">authority</span> — credible
+                      external sources mentioning you — not your code. The roadmap below starts
+                      with fixes that close it.
+                    </p>
+                  </div>
                 ) : (
-                  <p className="text-sm text-white/60 leading-relaxed">
-                    Your structural readiness and observed search presence are roughly aligned.
-                    Improvements to either side will move both over time.
+                  <p className="text-sm text-white/55 leading-relaxed">
+                    Readiness and observed presence are roughly aligned. Improvements to either
+                    side compound over time.
                   </p>
                 )}
               </div>
@@ -726,25 +900,75 @@ export default function ScanResultScreen({
           </div>
         )}
 
-        {/* Prompt Intelligence */}
+        {/* Query Intelligence — evidence-first with live model testing gate */}
         {promptRows.length > 0 && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
-            <SectionHead
-              icon={Brain}
-              title="Query intelligence"
-              sub="Every query below was actually run — expand a row to see what was found, who appeared instead, and the exact passage matched on your page."
-              badge={<ProvenanceBadge source="observed" />}
-            />
-            <div className="rounded-xl border border-sky-500/15 bg-sky-500/[0.04] px-4 py-3 mb-4">
-              <p className="text-xs text-sky-200/70 leading-relaxed">
-                <span className="font-semibold text-sky-200">Data source:</span> live web search
-                results ({promptRows.length} queries). The four model columns show
-                &ldquo;no data&rdquo; because no AI model was probed for these rows — when a live
-                citation test runs for this domain, real per-model results appear here. We never
-                fill those columns with guesses.
+          <div className="rounded-3xl border border-white/10 bg-[#0a0c0f] overflow-hidden">
+            {/* Section header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-8 pt-7 pb-5 border-b border-white/6">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-8 h-8 rounded-lg border border-white/10 bg-white/[0.04]">
+                  <Terminal className="h-4 w-4 text-white/55" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-base font-semibold tracking-tight text-white">
+                      Query intelligence
+                    </h2>
+                    <ProvenanceBadge source="observed" />
+                  </div>
+                  <p className="text-xs text-white/35 mt-0.5">
+                    {promptRows.length} web searches run · per-query evidence · expand any row
+                  </p>
+                </div>
+              </div>
+
+              {/* Live model testing gate chip */}
+              {!tierHasAccess(tier, 'alignment') && (
+                <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04]">
+                  <Cpu className="h-3.5 w-3.5 text-amber-400/70 shrink-0" />
+                  <div>
+                    <p className="text-[10px] text-amber-300/85 font-semibold leading-tight">
+                      AI model testing · locked
+                    </p>
+                    <p className="text-[10px] text-amber-200/40 mt-0.5">
+                      Alignment plan · ChatGPT / Perplexity / Claude / Gemini
+                    </p>
+                  </div>
+                  <a
+                    href="/pricing"
+                    className="shrink-0 text-[10px] font-bold text-amber-400 hover:text-amber-300 transition-colors ml-1"
+                  >
+                    Unlock →
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* Evidence source banner */}
+            <div className="flex items-start gap-3 px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
+              <Eye className="h-3.5 w-3.5 text-white/25 shrink-0 mt-px" />
+              <p className="text-[11px] text-white/40 leading-relaxed">
+                <span className="text-white/60 font-medium">What you're seeing:</span>{' '}
+                real web search presence across {promptRows.length} queries tested live during this
+                audit. The four AI model columns{' '}
+                {tierHasAccess(tier, 'alignment') ? (
+                  'show real per-model citation rates when a live citation test has run for this domain.'
+                ) : (
+                  <>
+                    require{' '}
+                    <a href="/pricing" className="text-amber-400/70 hover:text-amber-300 font-medium underline underline-offset-2">
+                      Alignment plan
+                    </a>{' '}
+                    — they show real ChatGPT, Perplexity, Claude, and Gemini citation rates, not
+                    estimates. We never fill model columns with guesses.
+                  </>
+                )}
               </p>
             </div>
-            <PromptIntelligenceTable rows={promptRows} domain={getDomain(result.url ?? '')} />
+
+            <div className="p-8 pt-5">
+              <PromptIntelligenceTable rows={promptRows} domain={getDomain(result.url ?? '')} />
+            </div>
           </div>
         )}
 
@@ -856,6 +1080,36 @@ export default function ScanResultScreen({
         {result.content_forensics && (
           <ContentForensicsPanel report={result.content_forensics} />
         )}
+
+        {/* Referral / Affiliate CTA */}
+        <div className="rounded-3xl border border-white/8 bg-white/[0.01] px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] shrink-0">
+            <Globe className="h-4 w-4 text-white/35" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-white/75">
+              Share your audit · earn free months
+            </p>
+            <p className="text-xs text-white/35 mt-0.5">
+              When someone subscribes using your link, you earn one month free. No minimum.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="flex items-center gap-2 shrink-0 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white/90 px-4 py-2 text-xs font-semibold transition-colors"
+          >
+            {shareCopied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" /> Link copied
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5" /> Copy audit link
+              </>
+            )}
+          </button>
+        </div>
 
         {/* Bottom Action Bar */}
         <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[#0a0c0f]/95 backdrop-blur-2xl px-6 py-5">

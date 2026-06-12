@@ -30,6 +30,7 @@ import useGlobalSearch, {
 import { apiFetch } from '../utils/api';
 import { useSettingsStore, useTheme } from '../stores/settingsStore';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
+import LanguageSwitcher from './LanguageSwitcher';
 
 interface AppTopBarProps {
   onMenuClick?: () => void;
@@ -345,7 +346,10 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
           )}
         </div>
 
-        {/* Documentation */}
+        {/* Language switcher — always visible */}
+        <LanguageSwitcher />
+
+        {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}

@@ -23,7 +23,7 @@ import ScanStageTimeline, {
 } from '../components/cognition/ScanStageTimeline';
 import StageDeepView from '../components/cognition/StageDeepView';
 import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
-import { EntityGraph } from '../components/cognition/EntityGraph';
+import CytoscapeGraph from '../components/cognition/CytoscapeGraph';
 import {
   buildCognitionData,
 } from '../components/cognition/buildCognitionData';
@@ -1497,7 +1497,7 @@ function CognitionOverlay({
           </div>
         }
       >
-        <EntityGraph
+        <CytoscapeGraph
           nodes={focusedNodes}
           edges={focusedEdges}
           selectedNodeId={selectedNodeId}

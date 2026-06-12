@@ -4836,11 +4836,11 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 053 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
-        // ── Incremental patch 054: fix_pattern_registry table + citation_ledger.llm_provider ──
+        // ── Incremental patch 054: fix_pattern_registry table + citation_ledger columns ──
         // fix_pattern_registry was added to the initial DDL but never backfilled via a patch,
         // so it never existed on already-initialized databases.
-        // citation_ledger.llm_provider was added to the CREATE TABLE but the table already
-        // existed without that column — ALTER TABLE backfills it.
+        // citation_ledger.audit_run_id and citation_ledger.llm_provider were added to the
+        // CREATE TABLE but the table already existed without those columns — ALTER TABLE backfills them.
         try {
           const inc054: string[] = [
             `CREATE TABLE IF NOT EXISTS fix_pattern_registry (
@@ -4870,6 +4870,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
             `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
             `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS llm_provider VARCHAR(50)`,
           ];
 

@@ -281,11 +281,37 @@ async function generateAIInsight(
     const weakest = Object.entries(dims).sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'unknown';
     const prompt = `CITE LEDGER audit for ${url}: score ${score}/100, grade ${grade}. Weakest dimension: ${weakest}. One sentence (≤20 words), primary citation risk, no filler.`;
 
-    const model = process.env.ANTHROPIC_API_KEY
+    // Use fallback chain: Haiku → Mistral → Sonnet for resilience
+    let model = process.env.ANTHROPIC_API_KEY
       ? new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-haiku-4-5-20251014', maxTokens: 80 })
-      : new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini', maxTokens: 80 });
+      : null;
 
-    const resp = await model.invoke([{ role: 'user', content: prompt }]);
+    let resp;
+    try {
+      if (model) {
+        resp = await model.invoke([{ role: 'user', content: prompt }]);
+        return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
+      }
+    } catch (haikusError) {
+      // Fallback to OpenRouter Mistral if Haiku fails
+      try {
+        const openRouterKey = process.env.OPENROUTER_API_KEY;
+        if (!openRouterKey) throw new Error('No OpenRouter key');
+        model = new ChatOpenAI({
+          apiKey: openRouterKey,
+          baseURL: 'https://openrouter.ai/api/v1',
+          modelName: 'mistralai/mistral-small',
+        });
+        resp = await model.invoke([{ role: 'user', content: prompt }]);
+        return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
+      } catch {
+        // Final fallback to GPT
+      }
+    }
+
+    // Final fallback: GPT-4o mini
+    model = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini', maxTokens: 80 });
+    resp = await model.invoke([{ role: 'user', content: prompt }]);
     return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
   } catch {
     return '';

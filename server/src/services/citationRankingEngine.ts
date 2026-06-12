@@ -127,6 +127,7 @@ const RANKING_MODEL_CHAIN: Array<{ model: string; role: ModelRole }> = [
 const CITATION_VERIFY_CHAIN: Array<{ model: string; role: ModelRole; platform: string }> = [
   { model: 'openai/gpt-5-nano', role: 'primary', platform: 'chatgpt' },
   { model: 'anthropic/claude-haiku-4.5', role: 'primary', platform: 'claude' },
+  { model: 'mistralai/mistral-small', role: 'fallback', platform: 'claude' },
   { model: 'deepseek/deepseek-v3.2', role: 'primary', platform: 'perplexity' },
   { model: 'google/gemini-2.5-flash', role: 'fallback', platform: 'google_ai' },
 ];

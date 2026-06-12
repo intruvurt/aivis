@@ -54,6 +54,7 @@ const CACHE_TTL_SECONDS = 60 * 60 * 8;
 const ALL_MODELS = [
   'openai/gpt-5-nano',
   'anthropic/claude-haiku-4.5',
+  'mistralai/mistral-small',  // Fallback if Haiku is rate-limited
   'meta-llama/llama-3.3-70b-instruct',
 ];
 

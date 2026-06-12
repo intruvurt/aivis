@@ -460,32 +460,6 @@ export default function App() {
             <Route path="/tools/ai-files-generator" element={<AIFilesGeneratorPage />} />
           </Route>
 
-          {/* ═══ Gold Page Shell, authenticated utility pages ═══ */}
-          <Route
-            element={
-              <ProtectedRoute>
-                <GoldPageShell />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="/app/profile" element={<Profile />} />
-            <Route path="/app/referrals" element={<ReferralsPage />} />
-            <Route path="/app/settings" element={<SettingsPage />} />
-            <Route path="/app/billing" element={<BillingPage />} />
-            <Route path="/app/welcome" element={<TierWelcomePage />} />
-            <Route path="/app/compliance-dashboard" element={<ComplianceDashboardPage />} />
-            <Route path="/app/domain-rating" element={<DomainRatingPage />} />
-            <Route path="/app/mcp" element={<McpConsolePage />} />
-            <Route path="/app/gsc" element={<GscConsolePage />} />
-            <Route path="/app/workflow" element={<PlatformWorkflowPage />} />
-            <Route path="/app/api-docs" element={<ApiDocsPage />} />
-            <Route path="/app/integrations" element={<IntegrationsHubPage />} />
-            <Route path="/app/schema-validator" element={<SchemaValidatorPage />} />
-            <Route path="/app/server-headers" element={<ServerHeadersPage />} />
-            <Route path="/app/robots-checker" element={<RobotsCheckerPage />} />
-            <Route path="/app/content-extractability" element={<ContentExtractabilityPage />} />
-            <Route path="/app/language-checker" element={<LanguageCheckerPage />} />
-          </Route>
 
           {/* ═══ Public Marketing Shell ═══ */}
           <Route element={<PublicLayout />}>

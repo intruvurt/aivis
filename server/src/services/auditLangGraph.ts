@@ -142,31 +142,54 @@ async function initNode(state: AuditStateType): Promise<Partial<AuditStateType>>
 
 async function crawlTraceNode(state: AuditStateType): Promise<Partial<AuditStateType>> {
   const t0 = Date.now();
-  return withLangSmithTrace('audit:crawl', { url: state.url }, async () => {
-    await dbProgress(state.auditRunId, 'crawl', 10);
-    // Actual crawl runs inside auditWorker — this node just instruments it
-    return { stageDone: { crawl: true }, stageTimings: { crawl: Date.now() - t0 } };
-  });
+  try {
+    return await withStageTimeout('crawl_trace', () =>
+      withLangSmithTrace('audit:crawl', { url: state.url }, async () => {
+        await dbProgress(state.auditRunId, 'crawl', 10);
+        return { stageDone: { crawl: true }, stageTimings: { crawl: Date.now() - t0 } };
+      }),
+    );
+  } catch (err) {
+    const errorMsg = String((err as Error)?.message || 'Crawl stage failed');
+    console.error(`[AuditGraph] crawl stage error: ${errorMsg}`);
+    return { errors: [errorMsg], stageDone: { crawl: true }, stageTimings: { crawl: Date.now() - t0 } };
+  }
 }
 
 // ─── Node: extract_trace ──────────────────────────────────────────────────────
 
 async function extractTraceNode(state: AuditStateType): Promise<Partial<AuditStateType>> {
   const t0 = Date.now();
-  return withLangSmithTrace('audit:extract', { url: state.url }, async () => {
-    await dbProgress(state.auditRunId, 'extract', 35);
-    return { stageDone: { extract: true }, stageTimings: { extract: Date.now() - t0 } };
-  });
+  try {
+    return await withStageTimeout('extract_trace', () =>
+      withLangSmithTrace('audit:extract', { url: state.url }, async () => {
+        await dbProgress(state.auditRunId, 'extract', 35);
+        return { stageDone: { extract: true }, stageTimings: { extract: Date.now() - t0 } };
+      }),
+    );
+  } catch (err) {
+    const errorMsg = String((err as Error)?.message || 'Extract stage failed');
+    console.error(`[AuditGraph] extract stage error: ${errorMsg}`);
+    return { errors: [errorMsg], stageDone: { extract: true }, stageTimings: { extract: Date.now() - t0 } };
+  }
 }
 
 // ─── Node: evidence_trace ─────────────────────────────────────────────────────
 
 async function evidenceTraceNode(state: AuditStateType): Promise<Partial<AuditStateType>> {
   const t0 = Date.now();
-  return withLangSmithTrace('audit:evidence', { url: state.url, tier: state.tier }, async () => {
-    await dbProgress(state.auditRunId, 'evidence', 55);
-    return { stageDone: { evidence: true }, stageTimings: { evidence: Date.now() - t0 } };
-  });
+  try {
+    return await withStageTimeout('evidence_trace', () =>
+      withLangSmithTrace('audit:evidence', { url: state.url, tier: state.tier }, async () => {
+        await dbProgress(state.auditRunId, 'evidence', 55);
+        return { stageDone: { evidence: true }, stageTimings: { evidence: Date.now() - t0 } };
+      }),
+    );
+  } catch (err) {
+    const errorMsg = String((err as Error)?.message || 'Evidence stage failed');
+    console.error(`[AuditGraph] evidence stage error: ${errorMsg}`);
+    return { errors: [errorMsg], stageDone: { evidence: true }, stageTimings: { evidence: Date.now() - t0 } };
+  }
 }
 
 // ─── Node: score — pulls real score from DB (set by existing worker) ──────────
@@ -235,31 +258,39 @@ async function scoreNode(state: AuditStateType): Promise<Partial<AuditStateType>
 async function graphRagTraceNode(state: AuditStateType): Promise<Partial<AuditStateType>> {
   if (!isHighClassTier(state.tier)) return {};
   const t0 = Date.now();
-  return withLangSmithTrace('audit:graphrag', { url: state.url, tier: state.tier }, async () => {
-    await dbProgress(state.auditRunId, 'graphrag', 88);
+  try {
+    return await withStageTimeout('graphrag_trace', () =>
+      withLangSmithTrace('audit:graphrag', { url: state.url, tier: state.tier }, async () => {
+        await dbProgress(state.auditRunId, 'graphrag', 88);
 
-    // Read graph stats from DB after the worker's graphrag pass
-    try {
-      const pool = getPool();
-      const { rows } = await pool.query(
-        `SELECT COUNT(*)::int AS nodes FROM graph_nodes WHERE audit_run_id = $1`,
-        [state.auditRunId],
-      ).catch(() => ({ rows: [{ nodes: 0 }] }));
-      const { rows: eRows } = await pool.query(
-        `SELECT COUNT(*)::int AS edges FROM graph_edges WHERE audit_run_id = $1`,
-        [state.auditRunId],
-      ).catch(() => ({ rows: [{ edges: 0 }] }));
+        // Read graph stats from DB after the worker's graphrag pass
+        try {
+          const pool = getPool();
+          const { rows } = await pool.query(
+            `SELECT COUNT(*)::int AS nodes FROM graph_nodes WHERE audit_run_id = $1`,
+            [state.auditRunId],
+          ).catch(() => ({ rows: [{ nodes: 0 }] }));
+          const { rows: eRows } = await pool.query(
+            `SELECT COUNT(*)::int AS edges FROM graph_edges WHERE audit_run_id = $1`,
+            [state.auditRunId],
+          ).catch(() => ({ rows: [{ edges: 0 }] }));
 
-      return {
-        graphNodes: Number(rows[0]?.nodes ?? 0),
-        graphEdges: Number(eRows[0]?.edges ?? 0),
-        stageDone: { graphrag: true },
-        stageTimings: { graphrag: Date.now() - t0 },
-      };
-    } catch {
-      return { stageDone: { graphrag: true }, stageTimings: { graphrag: Date.now() - t0 } };
-    }
-  });
+          return {
+            graphNodes: Number(rows[0]?.nodes ?? 0),
+            graphEdges: Number(eRows[0]?.edges ?? 0),
+            stageDone: { graphrag: true },
+            stageTimings: { graphrag: Date.now() - t0 },
+          };
+        } catch {
+          return { stageDone: { graphrag: true }, stageTimings: { graphrag: Date.now() - t0 } };
+        }
+      }),
+    );
+  } catch (err) {
+    const errorMsg = String((err as Error)?.message || 'GraphRAG stage failed');
+    console.error(`[AuditGraph] graphrag stage error: ${errorMsg}`);
+    return { errors: [errorMsg], stageDone: { graphrag: true }, stageTimings: { graphrag: Date.now() - t0 } };
+  }
 }
 
 // ─── Node: persist_trace ──────────────────────────────────────────────────────

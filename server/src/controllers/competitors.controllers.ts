@@ -266,6 +266,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const suggWorkspaceId = (req as any).workspace?.id ?? null;
 
     const nicheParam = String(req.query.niche || '').trim().toLowerCase();
     const targetUrl = String(req.query.url || '').trim();
@@ -292,8 +293,9 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
           const { rows: auditRows } = await pool.query(
             `SELECT result->'topical_keywords' AS keywords
              FROM audits WHERE user_id = $1 AND url ILIKE $2
+               AND workspace_id IS NOT DISTINCT FROM $3
              ORDER BY created_at DESC LIMIT 1`,
-            [userId, `%${targetDomain}%`],
+            [userId, `%${targetDomain}%`, suggWorkspaceId],
           );
 
           const targetKeywords: string[] = Array.isArray(auditRows[0]?.keywords)
@@ -302,8 +304,8 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
 
           // Build set of domains to exclude (already-tracked + target itself)
           const { rows: tracked } = await pool.query(
-            'SELECT competitor_url FROM competitor_tracking WHERE user_id = $1',
-            [userId],
+            'SELECT competitor_url FROM competitor_tracking WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2',
+            [userId, suggWorkspaceId],
           );
           const excludeDomains = new Set<string>();
           excludeDomains.add(targetDomain);
@@ -318,10 +320,11 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                url, result->'topical_keywords' AS keywords
              FROM audits
              WHERE user_id = $1 AND url NOT ILIKE $2
+               AND workspace_id IS NOT DISTINCT FROM $3
              ORDER BY lower(regexp_replace(regexp_replace(url, '^https?://(www\\.)?', ''), '/+$', '')),
                       created_at DESC
              LIMIT 40`,
-            [userId, `%${targetDomain}%`],
+            [userId, `%${targetDomain}%`, suggWorkspaceId],
           );
 
           for (const c of candidates) {
@@ -519,6 +522,7 @@ export async function listCompetitors(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const workspaceId = (req as any).workspace?.id ?? null;
 
     const pool = getPool();
     // Only fetch the columns CompetitorManager actually uses, no result JSON, no lateral join.
@@ -534,8 +538,9 @@ export async function listCompetitors(req: Request, res: Response) {
         ct.created_at, ct.updated_at
        FROM competitor_tracking ct
        WHERE ct.user_id = $1
+         AND ct.workspace_id IS NOT DISTINCT FROM $2
        ORDER BY ct.created_at DESC`,
-      [userId]
+      [userId, workspaceId]
     );
 
     return res.json({ success: true, competitors: rows });
@@ -705,6 +710,7 @@ export async function getCompetitorComparison(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.id;
     const yourUrl = req.query.url as string;
+    const workspaceId = (req as any).workspace?.id ?? null;
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
     if (!yourUrl) return res.status(400).json({ error: 'URL parameter required' });
@@ -720,6 +726,7 @@ export async function getCompetitorComparison(req: Request, res: Response) {
     const { rows: yourAudits } = await pool.query(
       `SELECT * FROM audits
        WHERE user_id = $1
+         AND workspace_id IS NOT DISTINCT FROM $3
          AND (
            url = $2
            OR lower(regexp_replace(url, '/+$', '')) = lower(regexp_replace($2, '/+$', ''))
@@ -729,7 +736,7 @@ export async function getCompetitorComparison(req: Request, res: Response) {
          CASE WHEN url = $2 THEN 0 ELSE 1 END,
          created_at DESC
        LIMIT 1`,
-      [userId, normalized.url]
+      [userId, normalized.url, workspaceId]
     );
 
     if (!yourAudits.length) {
@@ -751,12 +758,14 @@ export async function getCompetitorComparison(req: Request, res: Response) {
        LEFT JOIN LATERAL (
          SELECT result FROM audits
          WHERE user_id = $1
+           AND workspace_id IS NOT DISTINCT FROM $2
            AND lower(regexp_replace(regexp_replace(url, '^https?://(www\\.)?', ''), '/+$', ''))
                = lower(regexp_replace(regexp_replace(ct.competitor_url, '^https?://(www\\.)?', ''), '/+$', ''))
          ORDER BY created_at DESC LIMIT 1
        ) fb ON ct.latest_audit_id IS NULL OR a.result IS NULL
-       WHERE ct.user_id = $1`,
-      [userId]
+       WHERE ct.user_id = $1
+         AND ct.workspace_id IS NOT DISTINCT FROM $2`,
+      [userId, workspaceId]
     );
 
     const competitorData: any[] = competitors.map((comp: any) => ({

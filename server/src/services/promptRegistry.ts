@@ -910,7 +910,7 @@ Quotable passages: ${highlightList}
 Feature themes: ${themeList}
 FAQ sections: ${args.faqCount > 0 ? args.faqCount + ' FAQ entries detected' : 'none'}${gscBlock}
 
-━━━ INTENT CATEGORIES — generate 2–3 queries per category, ${args.count} queries total ━━━
+━━━ INTENT CATEGORIES — distribute ${args.count} queries across these categories (at least 3 per category) ━━━
 
 Use the brand context above to make EVERY query specific. Never write a generic placeholder query.
 

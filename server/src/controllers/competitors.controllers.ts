@@ -641,10 +641,11 @@ export async function createCompetitor(req: Request, res: Response) {
       try {
         const { rows: auditMatch } = await pool.query(
           `SELECT id, (result->>'visibility_score')::int AS score FROM audits
-           WHERE lower(regexp_replace(regexp_replace(url, '^https?://(www\\.)?', ''), '/+$', ''))
+           WHERE user_id = $2
+             AND lower(regexp_replace(regexp_replace(url, '^https?://(www\\.)?', ''), '/+$', ''))
                = lower(regexp_replace(regexp_replace($1, '^https?://(www\\.)?', ''), '/+$', ''))
            ORDER BY created_at DESC LIMIT 1`,
-          [normalized.url]
+          [normalized.url, userId]
         );
         if (auditMatch.length > 0) {
           await pool.query(
@@ -749,8 +750,9 @@ export async function getCompetitorComparison(req: Request, res: Response) {
        LEFT JOIN audits a ON ct.latest_audit_id = a.id
        LEFT JOIN LATERAL (
          SELECT result FROM audits
-         WHERE lower(regexp_replace(regexp_replace(url, '^https?://(www\\.)?', ''), '/+$', ''))
-             = lower(regexp_replace(regexp_replace(ct.competitor_url, '^https?://(www\\.)?', ''), '/+$', ''))
+         WHERE user_id = $1
+           AND lower(regexp_replace(regexp_replace(url, '^https?://(www\\.)?', ''), '/+$', ''))
+               = lower(regexp_replace(regexp_replace(ct.competitor_url, '^https?://(www\\.)?', ''), '/+$', ''))
          ORDER BY created_at DESC LIMIT 1
        ) fb ON ct.latest_audit_id IS NULL OR a.result IS NULL
        WHERE ct.user_id = $1`,

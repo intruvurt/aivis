@@ -150,7 +150,7 @@ const ANSWER_PRESENCE_FAQ = [
   {
     question: 'Which AI platforms are scanned?',
     answer:
-      'The scan evaluates ChatGPT, Perplexity, Claude, and Google AI surfaces. Each engine is measured with the same prompt set to produce comparable citation-state evidence.',
+      'By default, the scan evaluates AI-indexed web citation signals (DuckDuckGo/Bing). Live probing of ChatGPT, Perplexity, Claude, and Google AI surfaces is available on Alignment+ plans with AI probing enabled. Each engine uses the same prompt set for comparable evidence.',
   },
   {
     question: 'What is competitor displacement?',

@@ -400,7 +400,18 @@ export default function ALOEDashboardPage() {
   const handleFix = async (promptId: string) => {
     setFixingId(promptId);
     try {
-      await apiFetch(`/api/aloe/autofix/${promptId}`, { method: 'POST' });
+      const r = await apiFetch(`/api/aloe/autofix/${promptId}`, { method: 'POST' });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        const msg = body?.error || `Fix failed (${r.status})`;
+        if (r.status === 503) {
+          toast.error('Fix queue is offline — Redis may be down. Try again shortly.', { duration: 6000 });
+        } else {
+          toast.error(msg, { duration: 5000 });
+        }
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Fix request failed', { duration: 5000 });
     } finally {
       setFixingId(null);
     }

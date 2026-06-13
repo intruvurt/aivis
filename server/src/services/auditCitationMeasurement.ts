@@ -95,6 +95,11 @@ export async function loadMeasuredPlatformScores(
  * higher paid tiers AND require AUDIT_AUTO_CITATION_TEST=true to be enabled at
  * all. Default is off so no audit silently incurs per-engine API spend.
  */
+// Log once at startup so operators know probing is off (H-2 visibility)
+if (String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() !== 'true') {
+  console.warn('[AuditCitation] AUDIT_AUTO_CITATION_TEST is not set — live LLM citation probing is disabled. Set AUDIT_AUTO_CITATION_TEST=true in Railway env to enable real AI probing.');
+}
+
 export function isMeasurementEligible(tier: CanonicalTier): boolean {
   if (String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() !== 'true') return false;
   // Phase 2: MEASURED probing is standard on every PAID tier so per-model

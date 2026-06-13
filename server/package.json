@@ -43,6 +43,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.102.0",
     "@aws-sdk/client-s3": "^3.1050.0",
+    "@geekflare/api-node": "^0.1.6",
     "@google/genai": "^2.7.0",
     "@google/generative-ai": "^0.24.1",
     "@langchain/anthropic": "^1.4.0",

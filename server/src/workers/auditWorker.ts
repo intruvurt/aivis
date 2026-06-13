@@ -25,6 +25,8 @@ import {
 } from '../infra/queues/auditQueue.js';
 import { markQueueHeartbeat, observeQueueDepth } from '../services/queueObservability.js';
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
+import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
+import { fetchGeekflareHTMLForCrossRef, isGeekflareAvailable } from '../services/geekflareService.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
@@ -1372,6 +1374,13 @@ async function runSingleJobInner(
       discoverySelection,
       diff: { pageChecks: diff.pageChecks },
     }));
+    // Fire GF cross-reference HTML scrape in parallel with Playwright — non-blocking.
+    // We capture the promise now and settle it after Playwright completes so we don't
+    // add to the critical path. If GF times out or errors, we degrade gracefully.
+    const gfCrossRefPromise: Promise<string | null> = isGeekflareAvailable()
+      ? fetchGeekflareHTMLForCrossRef(job.payload.url).catch(() => null)
+      : Promise.resolve(null);
+
     const scraped = await Promise.race([
       scrapeWebsite(job.payload.url, { tier: auditTier }),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
@@ -1479,8 +1488,34 @@ async function runSingleJobInner(
     let finalResult: Record<string, unknown> = {};
 
     try {
-      // 1. Extract evidence from scraped data
+      // 1. Extract evidence from scraped data (Playwright primary)
       evidence = extractEvidenceFromScrapedData(auditRunId, scraped);
+
+      // 1b. Cross-reference with GeekFlare independent render to reduce false positives.
+      // GF fetch was fired in parallel above; settle it here with a short additional
+      // wait (it's already been running while Playwright + extraction happened).
+      try {
+        const gfHTML = await Promise.race([
+          gfCrossRefPromise,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+        ]);
+        if (gfHTML && gfHTML.length > 500) {
+          const gfSignals = parseGFHTML(gfHTML);
+          const mergedItems = mergeEvidenceWithGF(evidence.items, gfSignals);
+          const withInjected = injectGFOnlyItems(mergedItems, gfSignals, auditRunId);
+          evidence = { ...evidence, items: withInjected };
+          auditTrace('GF_CROSSREF_MERGED', {
+            gfHTMLBytes: gfHTML.length,
+            gfH1Count: gfSignals.h1s.length,
+            gfSchemaCount: gfSignals.jsonLdCount,
+            disputeItems: withInjected.filter((i) => i.source?.includes('dispute')).length,
+            confirmedAbsent: withInjected.filter((i) => i.source?.includes('confirmed-absent')).length,
+          });
+        }
+      } catch {
+        // GF cross-ref is best-effort — never fail the audit over it
+      }
+
       auditTrace('EXTRACTION_COMPLETED', {
         evidenceItems: evidence.items.length,
         presentItems: evidence.items.filter((i) => i.status === 'present').length,

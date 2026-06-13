@@ -1101,13 +1101,13 @@ export interface StrategicBreakdown {
     version: string;
     tagline: string;
     score_weights: {
-      schema_structured_data: number;
-      content_depth: number;
-      technical_trust: number;
-      meta_tags_open_graph: number;
-      ai_readability: number;
-      heading_structure: number;
-      security_trust: number;
+      entity_integrity: number;
+      answer_readiness: number;
+      structured_data_quality: number;
+      retrieval_crawl_authority: number;
+      freshness_maintenance: number;
+      external_corroboration: number;
+      interpretation_stability: number;
     };
     source_policy: {
       minimum_sources_required: number;
@@ -1120,13 +1120,13 @@ export interface StrategicBreakdown {
     }>;
     module_scores: Array<{
       key:
-      | 'schema_structured_data'
-      | 'content_depth'
-      | 'technical_trust'
-      | 'meta_tags_open_graph'
-      | 'ai_readability'
-      | 'heading_structure'
-      | 'security_trust';
+      | 'entity_integrity'
+      | 'answer_readiness'
+      | 'structured_data_quality'
+      | 'retrieval_crawl_authority'
+      | 'freshness_maintenance'
+      | 'external_corroboration'
+      | 'interpretation_stability';
       label: string;
       weight: number;
       score: number;

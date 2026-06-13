@@ -479,6 +479,37 @@ export async function fetchScreenshot(url: string): Promise<GeekflareScreenshotP
   }
 }
 
+/**
+ * Fetch raw JS-rendered HTML from GeekFlare for cross-reference evidence merging.
+ * Separate from scrapeGeekflare() — always requests 'html-llm' format and is
+ * cached independently (1h TTL). Returns null on any error so callers degrade
+ * gracefully without disrupting the main audit pipeline.
+ */
+export async function fetchGeekflareHTMLForCrossRef(url: string): Promise<string | null> {
+  if (!isGeekflareAvailable()) return null;
+  const ck = `${url.trim().toLowerCase()}::crossref-html`;
+  const cached = await cacheGet<string | null>('crossref', ck);
+  if (cached) return cached;
+  try {
+    const raw = await gfPostFirst<any>(
+      ['/web-scraping', '/scrape', '/v1/scrape'],
+      { url, format: 'html-llm', js_rendering: true },
+    );
+    const data = raw?.data ?? raw;
+    const html =
+      typeof data?.html === 'string' ? data.html :
+      typeof data?.content === 'string' ? data.content :
+      typeof raw?.html === 'string' ? raw.html :
+      typeof raw?.content === 'string' ? raw.content :
+      null;
+    if (!html || html.length < 200) return null;
+    await cacheSet('crossref', ck, html, SCRAPE_CACHE_TTL);
+    return html;
+  } catch {
+    return null;
+  }
+}
+
 export async function assessLighthouseQuality(url: string): Promise<LighthouseQualityGate> {
   const lh = await fetchLighthouseScores(url);
   if (!lh) {

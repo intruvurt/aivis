@@ -138,10 +138,11 @@ export async function hasRecentCitationTest(userId: string, url: string): Promis
 }
 
 const MAX_PROBE_QUERIES = 3;
-// Set CITATION_MULTI_MODEL=true to use the 7-model deterministic chain instead
-// of the legacy single-model testMultipleQueries path. The multi-model path
-// includes gemini-2.5-pro, perplexity/sonar-pro, and circuit-breaker protection.
-const USE_MULTI_MODEL = String(process.env.CITATION_MULTI_MODEL || '').trim().toLowerCase() === 'true';
+// Multi-model deterministic chain (7 OpenRouter models + direct-key benchmarks
+// when ANTHROPIC/OPENAI/GEMINI keys are present) is the canonical citation
+// measurement path. Set CITATION_MULTI_MODEL=false to fall back to the legacy
+// single-model testMultipleQueries path if a regression is observed.
+const USE_MULTI_MODEL = String(process.env.CITATION_MULTI_MODEL || 'true').trim().toLowerCase() !== 'false';
 
 function brandFromUrl(url: string): string {
   try {

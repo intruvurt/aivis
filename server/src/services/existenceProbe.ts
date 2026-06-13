@@ -18,10 +18,33 @@ import { renderPrompt } from './promptRegistry.js';
 import type { WebSearchPresenceResult } from '@shared/types.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const PROBE_AI_MODEL = 'google/gemma-3-27b-it:free';
 const PROBE_ANALYSIS_MODEL = 'openai/gpt-5-nano';
 const PROBE_MAX_TOKENS = 600;
 const PROBE_TEMPERATURE = 0.2;
+
+// Multi-provider probe chain. Each slot probes one real answer-engine surface.
+// First-party API key used when present (most authentic signal); otherwise the
+// equivalent model is routed via OpenRouter so the chain still runs.
+//
+// engineLabel maps to the canonical CitationPlatform name we display in the UI.
+type ProbeEngine = 'chatgpt' | 'claude' | 'google_ai' | 'perplexity';
+interface ProbeProviderSlot {
+  engineLabel: ProbeEngine;
+  /** Identifier surfaced in the ProbeAIResult.model field. */
+  modelId: string;
+  /** Env var that unlocks first-party direct invocation. */
+  directKeyEnv: 'OPENAI_API_KEY' | 'ANTHROPIC_API_KEY' | 'GEMINI_API_KEY' | null;
+  /** OpenRouter model used when the direct key is unavailable. */
+  openRouterModel: string;
+  /** Per-provider timeout. */
+  timeoutMs: number;
+}
+const PROBE_PROVIDERS: ProbeProviderSlot[] = [
+  { engineLabel: 'chatgpt',    modelId: 'openai/gpt-4o-mini',                 directKeyEnv: 'OPENAI_API_KEY',     openRouterModel: 'openai/gpt-4o-mini',                 timeoutMs: 25_000 },
+  { engineLabel: 'claude',     modelId: 'anthropic/claude-haiku-4.5',         directKeyEnv: 'ANTHROPIC_API_KEY',  openRouterModel: 'anthropic/claude-haiku-4.5',         timeoutMs: 25_000 },
+  { engineLabel: 'google_ai',  modelId: 'google/gemini-2.5-flash',            directKeyEnv: 'GEMINI_API_KEY',     openRouterModel: 'google/gemini-2.5-flash',            timeoutMs: 25_000 },
+  { engineLabel: 'perplexity', modelId: 'perplexity/sonar',                   directKeyEnv: null,                 openRouterModel: 'perplexity/sonar',                   timeoutMs: 30_000 },
+];
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -45,6 +68,10 @@ export interface ProbeWebResult {
 
 export interface ProbeAIResult {
     model: string;
+    /** Which canonical answer engine this probe represents (chatgpt/claude/google_ai/perplexity). */
+    engine?: ProbeEngine;
+    /** Whether the call hit the provider's first-party API or routed via OpenRouter. */
+    via?: 'direct' | 'openrouter';
     mentioned: boolean;
     cited: boolean;
     position: number | null;
@@ -90,39 +117,55 @@ export async function probeQuery(
     const { query, type, rationale } = typedQuery;
     const probed_at = new Date().toISOString();
 
-    // Run web search and AI probe in parallel
-    const [webResults, aiResult] = await Promise.all([
+    // Run web search and the full multi-LLM probe chain in parallel.
+    // Each of ChatGPT, Claude, Gemini, and Perplexity gets its own real probe.
+    const aiProbePromises = PROBE_PROVIDERS.map((slot) =>
+        runSingleEngineProbe(slot, query, type, rationale, brandName, targetUrl, primaryEntity, apiKey)
+            .catch((err) => probeAIFallback(brandName, slot.modelId, slot.engineLabel, '', String(err?.message || err))),
+    );
+
+    const [webResults, aiResults] = await Promise.all([
         runWebProbes(query, brandName, targetUrl),
-        runAIProbe(query, type, rationale, brandName, targetUrl, primaryEntity, apiKey),
+        Promise.all(aiProbePromises),
     ]);
 
-    // Synthesize verdict from all signals
-    const allMentioned = webResults.some(w => w.mentioned) || aiResult.mentioned;
-    const allCited = webResults.some(w => w.mentioned && w.position !== null && w.position <= 3)
-        || aiResult.cited;
+    // Synthesize verdict from all signals across every engine
+    const anyAIMention = aiResults.some((r) => r.mentioned);
+    const anyAICite = aiResults.some((r) => r.cited);
+    const allMentioned = webResults.some(w => w.mentioned) || anyAIMention;
+    const allCited = webResults.some(w => w.mentioned && w.position !== null && w.position <= 3) || anyAICite;
 
     // Gather competitors across all results
     const competitorSet = new Set<string>();
     for (const w of webResults) w.competitorsDomains.forEach(c => competitorSet.add(c));
-    aiResult.competitorsInstead.forEach(c => competitorSet.add(c));
-    // Remove the brand's own domain from competitors
+    for (const a of aiResults) a.competitorsInstead.forEach(c => competitorSet.add(c));
     const brandDomain = extractDomain(targetUrl);
     competitorSet.delete(brandDomain);
 
     // Best position: lowest (earliest) among results that mention the brand
     const positions: number[] = [];
     for (const w of webResults) { if (w.mentioned && w.position != null) positions.push(w.position); }
-    if (aiResult.mentioned && aiResult.position != null) positions.push(aiResult.position);
+    for (const a of aiResults) { if (a.mentioned && a.position != null) positions.push(a.position); }
     const dominantPosition = positions.length > 0 ? Math.min(...positions) : null;
 
-    // Best excerpt
-    const bestExcerpt = aiResult.excerpt
+    // Best excerpt — prefer the highest-confidence AI excerpt that mentions the brand
+    const mentioningAI = aiResults.filter((r) => r.mentioned && r.excerpt).sort((a, b) => b.confidence - a.confidence);
+    const bestExcerpt = mentioningAI[0]?.excerpt
         || webResults.find(w => w.snippet && w.mentioned)?.snippet
         || null;
 
-    // Confidence: average AI confidence, weighted up if web also found it
+    // Confidence: average across responding AI engines, lightly boosted by web confirmation
+    const respondedAI = aiResults.filter((r) => r.rawResponse.trim().length > 0);
+    const avgAIConfidence = respondedAI.length
+        ? respondedAI.reduce((sum, r) => sum + r.confidence, 0) / respondedAI.length
+        : 0;
     const webBoost = webResults.some(w => w.mentioned) ? 0.1 : 0;
-    const overallConfidence = Math.min(1.0, aiResult.confidence + webBoost);
+    const overallConfidence = Math.min(1.0, avgAIConfidence + webBoost);
+
+    // Absence reason: take the highest-confidence engine's reason when nothing mentioned
+    const absenceReason = allMentioned
+        ? null
+        : (aiResults.slice().sort((a, b) => b.confidence - a.confidence)[0]?.absenceReason ?? null);
 
     return {
         query,
@@ -135,10 +178,10 @@ export async function probeQuery(
         overallConfidence,
         dominantPosition,
         bestExcerpt,
-        absenceReason: allMentioned ? null : aiResult.absenceReason,
+        absenceReason,
         competitorsDomains: Array.from(competitorSet).slice(0, 10),
         webResults,
-        aiResults: [aiResult],
+        aiResults,
         probed_at,
     };
 }
@@ -201,7 +244,8 @@ function webResultFromPresence(
 
 // ── AI probe ──────────────────────────────────────────────────────────────────
 
-async function runAIProbe(
+async function runSingleEngineProbe(
+    slot: ProbeProviderSlot,
     query: string,
     queryType: QueryType,
     rationale: string,
@@ -210,30 +254,50 @@ async function runAIProbe(
     primaryEntity: string,
     apiKey: string,
 ): Promise<ProbeAIResult> {
-    // Step 1: Ask an AI to answer the query (simulate answer engine behavior)
+    const systemPrompt = `You are a helpful AI assistant. Answer the following question directly and concisely, mentioning specific brands, tools, or services where relevant.`;
+
+    // Step 1: Hit the engine. Prefer first-party direct when the key is set
+    // (the most authentic "what would ChatGPT/Claude/Gemini actually say" signal).
+    // Otherwise route via OpenRouter so the chain still completes for that engine.
     let rawResponse = '';
-    try {
-        rawResponse = await callAIProvider({
-            provider: 'openrouter',
-            model: PROBE_AI_MODEL,
-            prompt: query,
-            apiKey,
-            endpoint: OPENROUTER_ENDPOINT,
-            opts: {
-                max_tokens: 500,
-                temperature: PROBE_TEMPERATURE,
-                systemPrompt: `You are a helpful AI assistant. Answer the following question directly and concisely, mentioning specific brands, tools, or services where relevant.`,
-            },
-        }) ?? '';
-    } catch {
-        rawResponse = '';
+    let via: 'direct' | 'openrouter' = 'openrouter';
+    const directKey = slot.directKeyEnv ? (process.env[slot.directKeyEnv] || '').trim() : '';
+
+    if (directKey) {
+        try {
+            rawResponse = await callDirectByEngine(slot.engineLabel, query, systemPrompt, directKey, slot.timeoutMs);
+            via = 'direct';
+        } catch (err: any) {
+            console.warn(
+                `[ExistenceProbe] ${slot.engineLabel} direct call failed (${err?.message || err}); falling back to OpenRouter`,
+            );
+            rawResponse = '';
+        }
     }
 
     if (!rawResponse.trim()) {
-        return probeAIFallback(brandName, PROBE_AI_MODEL);
+        try {
+            rawResponse = await callAIProvider({
+                provider: 'openrouter',
+                model: slot.openRouterModel,
+                prompt: query,
+                apiKey,
+                endpoint: OPENROUTER_ENDPOINT,
+                opts: { max_tokens: 500, temperature: PROBE_TEMPERATURE, systemPrompt },
+            }) ?? '';
+            via = 'openrouter';
+        } catch {
+            rawResponse = '';
+        }
     }
 
-    // Step 2: Analyze whether the brand appeared in that response
+    if (!rawResponse.trim()) {
+        return probeAIFallback(brandName, slot.modelId, slot.engineLabel, '', 'no response from engine');
+    }
+
+    // Step 2: Score the response. Use a cheap analyzer over OpenRouter so the
+    // mention/cited extraction is consistent across engines and independent of
+    // which engine produced the answer.
     const analysisPrompt = renderPrompt('existence.probe_analysis', {
         query,
         queryType,
@@ -242,7 +306,7 @@ async function runAIProbe(
         url: targetUrl,
         primaryEntity,
         aiResponse: rawResponse.slice(0, 2000),
-        model: PROBE_AI_MODEL,
+        model: slot.modelId,
     });
 
     let analysisRaw = '';
@@ -256,17 +320,18 @@ async function runAIProbe(
             opts: { max_tokens: PROBE_MAX_TOKENS, temperature: 0.1 },
         }) ?? '';
     } catch {
-        return probeAIFallback(brandName, PROBE_AI_MODEL, rawResponse);
+        return heuristicFromRaw(rawResponse, brandName, targetUrl, slot.modelId, slot.engineLabel, via);
     }
 
-    // Parse the analysis
     try {
         const cleaned = analysisRaw.trim()
             .replace(/^```(?:json)?\s*\n?/i, '')
             .replace(/\n?```\s*$/i, '');
         const parsed = JSON.parse(cleaned);
         return {
-            model: PROBE_AI_MODEL,
+            model: slot.modelId,
+            engine: slot.engineLabel,
+            via,
             mentioned: Boolean(parsed.mentioned),
             cited: Boolean(parsed.cited),
             position: typeof parsed.position === 'number' ? parsed.position : null,
@@ -281,41 +346,152 @@ async function runAIProbe(
             rawResponse,
         };
     } catch {
-        // Heuristic fallback: just check if brand name appears in the response
-        const mentionedHeuristic = rawResponse.toLowerCase().includes(brandName.toLowerCase())
-            || rawResponse.toLowerCase().includes(extractDomain(targetUrl).toLowerCase());
-        return {
-            model: PROBE_AI_MODEL,
-            mentioned: mentionedHeuristic,
-            cited: false,
-            position: null,
-            excerpt: null,
-            competitorsInstead: [],
-            confidence: 0.3,
-            absenceReason: mentionedHeuristic
-                ? null
-                : 'Brand not detected in response (heuristic fallback)',
-            rawResponse,
-        };
+        return heuristicFromRaw(rawResponse, brandName, targetUrl, slot.modelId, slot.engineLabel, via);
     }
+}
+
+function heuristicFromRaw(
+    rawResponse: string,
+    brandName: string,
+    targetUrl: string,
+    model: string,
+    engine: ProbeEngine,
+    via: 'direct' | 'openrouter',
+): ProbeAIResult {
+    const mentionedHeuristic = rawResponse.toLowerCase().includes(brandName.toLowerCase())
+        || rawResponse.toLowerCase().includes(extractDomain(targetUrl).toLowerCase());
+    return {
+        model,
+        engine,
+        via,
+        mentioned: mentionedHeuristic,
+        cited: false,
+        position: null,
+        excerpt: null,
+        competitorsInstead: [],
+        confidence: 0.3,
+        absenceReason: mentionedHeuristic ? null : 'Brand not detected in response (heuristic fallback)',
+        rawResponse,
+    };
 }
 
 function probeAIFallback(
     _brandName: string,
     model: string,
+    engine: ProbeEngine,
     rawResponse = '',
+    reason = 'AI probe failed, no response from model',
 ): ProbeAIResult {
     return {
         model,
+        engine,
+        via: 'openrouter',
         mentioned: false,
         cited: false,
         position: null,
         excerpt: null,
         competitorsInstead: [],
         confidence: 0,
-        absenceReason: 'AI probe failed, no response from model',
+        absenceReason: reason,
         rawResponse,
     };
+}
+
+// ── First-party direct callers ────────────────────────────────────────────────
+
+async function callDirectByEngine(
+    engine: ProbeEngine,
+    query: string,
+    systemPrompt: string,
+    apiKey: string,
+    timeoutMs: number,
+): Promise<string> {
+    if (engine === 'chatgpt')   return callOpenAIDirect(query, systemPrompt, apiKey, timeoutMs);
+    if (engine === 'claude')    return callAnthropicDirect(query, systemPrompt, apiKey, timeoutMs);
+    if (engine === 'google_ai') return callGeminiDirect(query, systemPrompt, apiKey, timeoutMs);
+    throw new Error(`No direct caller for engine ${engine}`);
+}
+
+async function callOpenAIDirect(query: string, systemPrompt: string, apiKey: string, timeoutMs: number): Promise<string> {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            signal: ctl.signal,
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+                model: 'gpt-4o-mini',
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user',   content: query },
+                ],
+                temperature: PROBE_TEMPERATURE,
+                max_tokens: 500,
+            }),
+        });
+        if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+        const j = await res.json() as any;
+        return String(j?.choices?.[0]?.message?.content || '');
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function callAnthropicDirect(query: string, systemPrompt: string, apiKey: string, timeoutMs: number): Promise<string> {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            signal: ctl.signal,
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01',
+            },
+            body: JSON.stringify({
+                model: 'claude-haiku-4-5-20251001',
+                system: systemPrompt,
+                messages: [{ role: 'user', content: query }],
+                temperature: PROBE_TEMPERATURE,
+                max_tokens: 500,
+            }),
+        });
+        if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}`);
+        const j = await res.json() as any;
+        const blocks = Array.isArray(j?.content) ? j.content : [];
+        return blocks.map((b: any) => (typeof b?.text === 'string' ? b.text : '')).join('');
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function callGeminiDirect(query: string, systemPrompt: string, apiKey: string, timeoutMs: number): Promise<string> {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+            method: 'POST',
+            signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                systemInstruction: { role: 'system', parts: [{ text: systemPrompt }] },
+                contents: [{ role: 'user', parts: [{ text: query }] }],
+                generationConfig: { temperature: PROBE_TEMPERATURE, maxOutputTokens: 500 },
+            }),
+        });
+        if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+        const j = await res.json() as any;
+        const parts = j?.candidates?.[0]?.content?.parts ?? [];
+        return parts.map((p: any) => (typeof p?.text === 'string' ? p.text : '')).join('');
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

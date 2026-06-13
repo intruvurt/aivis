@@ -201,7 +201,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       trend,
       opportunities,
       loop_status: 'idle' as const,
-      ...(ledgerDbError && { data_warning: 'citation_data_unavailable' }),
+      ...(ledgerDbError ? { data_warning: 'citation_data_unavailable' } : {}),
     });
   } catch (err: any) {
     console.error('[ALOE /dashboard]', err?.message);
@@ -310,8 +310,7 @@ router.get('/prompts/:id', async (req: Request, res: Response) => {
   if (!promptId) return res.status(400).json({ success: false, error: 'Prompt ID required' });
 
   try {
-    const row = await pool
-      .query(
+    const row = await tenantQuery(
         `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors,
                 ct.sources, ct.engine, ct.ai_response, ct.intent, ct.created_at
          FROM citation_tests ct
@@ -382,8 +381,7 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
   let url = String(req.body?.url || '').trim();
   if (!url) {
     try {
-      const row = await pool
-        .query(`SELECT url FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`, [uid])
+      const row = await tenantQuery(`SELECT url FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`, [uid])
         .then((r: any) => r.rows[0] || null);
       url = row?.url ? String(row.url) : '';
     } catch {
@@ -440,8 +438,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
 
   try {
     // Pull recommendations from the latest complete audit
-    const auditRow = await pool
-      .query(
+    const auditRow = await tenantQuery(
         `SELECT result FROM audits WHERE user_id = $1 AND status = 'complete' ORDER BY created_at DESC LIMIT 1`,
         [uid],
       )
@@ -547,8 +544,7 @@ router.get('/pages', async (req: Request, res: Response) => {
 
 
   try {
-    const rows = await pool
-      .query(
+    const rows = await tenantQuery(
         `SELECT id, url, visibility_score, result, created_at
          FROM audits
          WHERE user_id = $1
@@ -600,8 +596,7 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
   const pageId = String(req.params.pageId || '');
 
   try {
-    const row = await pool
-      .query(
+    const row = await tenantQuery(
         `SELECT id, url, visibility_score, result, created_at FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
         [pageId, uid],
       )

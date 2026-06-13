@@ -356,6 +356,11 @@ function AnalyzeEntryRedirect() {
   return <Navigate to={`/scan${location.search}${location.hash}`} replace />;
 }
 
+function _ReferralLegacyRedirect() {
+  const { code } = useParams<{ code: string }>();
+  return <Navigate to={`/ref/${code ?? ''}`} replace />;
+}
+
 export default function App() {
   useInitializeSettings();
   const isHydrated = useAuthStore((s) => s.isHydrated);
@@ -649,7 +654,9 @@ export default function App() {
             <Route path="/evidence/query-results-log" element={<QueryResultsLogPage />} />
 
             <Route path="/partnership-payments" element={<PartnershipPaymentPage />} />
-            <Route path="/r/:code" element={<ReferralRedirect />} />
+            <Route path="/ref/:code" element={<ReferralRedirect />} />
+            {/* backward-compat redirect — preserves existing referral links */}
+            <Route path="/r/:code" element={<_ReferralLegacyRedirect />} />
             <Route path="/changelog" element={<ChangelogPage />} />
             <Route path="/compare" element={<ComparisonPage />} />
             <Route path="/compare/aivis-vs-otterly" element={<CompareOtterlyPage />} />

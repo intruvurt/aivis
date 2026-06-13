@@ -408,28 +408,31 @@ router.get('/:slug/referral-stats', async (req: Request, res: Response) => {
   }
 });
 
-/* ── GET /r/:code - trackable referral link (tracks visit, returns redirect info) */
-router.get('/r/:code', async (req: Request, res: Response) => {
+/* ── GET /ref/:code - canonical referral link (semantic rename of /r/:code) */
+async function _handleReferralCode(req: Request, res: Response): Promise<void> {
   try {
     const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
     const ua = (req.headers['user-agent'] as string) || 'unknown';
     const referrer = (req.headers['referer'] as string) || undefined;
 
     const result = await trackReferralVisit(req.params.code as string, ip, ua, referrer);
-    if (!result) return res.status(404).json({ error: 'Invite link not found or expired.' });
+    if (!result) { res.status(404).json({ error: 'Invite link not found or expired.' }); return; }
 
     const redirectUrl = `${FRONTEND_URL}/partnership-terms?token=${encodeURIComponent(result.access_token ?? '')}&ref=${encodeURIComponent(String(req.params.code))}`;
 
-    // If request accepts JSON (client fetch), return JSON. Otherwise 302 redirect (direct browser navigation).
     if (req.headers.accept?.includes('application/json')) {
-      return res.json({ redirect_url: redirectUrl });
+      res.json({ redirect_url: redirectUrl }); return;
     }
-    return res.redirect(302, redirectUrl);
+    res.redirect(302, redirectUrl);
   } catch (err) {
     console.error('[Agreements] Referral redirect error:', err);
-    return res.status(500).json({ error: 'Internal server error.' });
+    res.status(500).json({ error: 'Internal server error.' });
   }
-});
+}
+
+router.get('/ref/:code', _handleReferralCode);
+/* ── GET /r/:code - backward-compat alias (kept so existing links continue to work) */
+router.get('/r/:code', _handleReferralCode);
 
 /* ── POST /:slug/extend - reset signing deadline + status (admin only) ─────── */
 router.post('/:slug/extend', async (req: Request, res: Response) => {

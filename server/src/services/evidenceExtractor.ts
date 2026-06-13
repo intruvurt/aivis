@@ -321,39 +321,68 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     h1s.length > 1 ? { warning: 'Multiple H1 tags detected' } : undefined
   ));
 
-  // Heading hierarchy - CRITICAL FIX for Nike.com false positive
-  // Validates that H1 exists AND is properly positioned (ideally first or early)
+  // Heading hierarchy — deterministic status + continuous score reflecting
+  // actual page state. Previously this defaulted to 'partial' whenever h1=0,
+  // making a page with NO headings score the same as a slightly-broken page.
   const h2s = d.headings?.h2 || [];
   const h3s = d.headings?.h3 || [];
   const sequence = d.headings?.sequence || [];
 
-  // Determine hierarchy validity based on heading order in DOM
-  let hierarchyStatus: SSFREvidenceStatus = 'partial'; // Conservative default
+  const violations = sequence.length > 0 ? checkHeadingHierarchy(sequence) : 0;
+  const firstHeadingLevel = sequence[0]?.level ?? null;
+  const h1StartsDom = firstHeadingLevel === 1;
+
+  let hierarchyStatus: SSFREvidenceStatus;
   let hierarchyWarning: string | undefined;
+  // Continuous 0–100 score, persisted in `value` so the audit worker can roll
+  // it up without re-bucketing via the 3-stop status mapping.
+  let hierarchyScore = 0;
 
-  if (h1s.length >= 1 && h2s.length >= 2) {
-    if (sequence.length > 0) {
-      // We have DOM order data - validate proper hierarchy
-      const firstHeadingLevel = sequence[0]?.level;
-      const maxLevelJumpViolations = checkHeadingHierarchy(sequence);
+  if (h1s.length === 0) {
+    hierarchyStatus = 'missing';
+    hierarchyWarning = 'No H1 on the page. AI engines have no anchor for the page topic.';
+    hierarchyScore = 0;
+  } else if (h1s.length > 1) {
+    hierarchyStatus = 'partial';
+    hierarchyWarning = `Multiple H1 tags (${h1s.length}). Use exactly one H1 stating the page topic.`;
+    hierarchyScore = Math.max(20, 50 - (h1s.length - 1) * 10);
+  } else {
+    // Exactly one H1. Quality now depends on subsection coverage + DOM order +
+    // level-jump violations.
+    let score = 60; // baseline for "one clean H1"
+    if (h2s.length >= 2) score += 15;
+    else if (h2s.length === 1) score += 7;
+    if (h3s.length >= 2) score += 10;
+    else if (h3s.length === 1) score += 5;
+    if (sequence.length > 0 && h1StartsDom) score += 10;
+    score -= Math.min(40, violations * 10);
+    score = Math.max(0, Math.min(100, score));
+    hierarchyScore = score;
 
-      // Proper hierarchy: H1 is first, no jumps greater than 1 level
-      if (firstHeadingLevel === 1 && maxLevelJumpViolations === 0) {
-        hierarchyStatus = 'present';
-      } else {
-        hierarchyStatus = 'partial';
-        if (firstHeadingLevel !== 1) {
-          hierarchyWarning = `First heading is H${firstHeadingLevel}, not H1. Breaks proper hierarchy.`;
-        } else if (maxLevelJumpViolations > 0) {
-          hierarchyWarning = `Heading hierarchy skips levels (e.g., H1→H3). Found ${maxLevelJumpViolations} violations.`;
-        }
+    if (score >= 85) {
+      hierarchyStatus = 'present';
+    } else {
+      hierarchyStatus = 'partial';
+      if (sequence.length > 0 && !h1StartsDom) {
+        hierarchyWarning = `First heading is H${firstHeadingLevel}, not H1.`;
+      } else if (violations > 0) {
+        hierarchyWarning = `Heading hierarchy skips levels (e.g. H1→H3). Found ${violations} violation(s).`;
+      } else if (h2s.length < 2) {
+        hierarchyWarning = `H1 present but only ${h2s.length} H2 subsection(s). Add 2+ descriptive H2s for AI chunking.`;
       }
     }
-    // Without sequence data, default to 'partial' (conservative)
   }
 
   items.push(ev('signal', 'heading_hierarchy',
-    { h1: h1s.length, h2: h2s.length, h3: h3s.length, sequenceLength: sequence.length },
+    {
+      h1: h1s.length,
+      h2: h2s.length,
+      h3: h3s.length,
+      sequenceLength: sequence.length,
+      firstHeadingLevel,
+      levelJumpViolations: violations,
+      score: hierarchyScore,
+    },
     hierarchyStatus,
     'scraper',
     hierarchyStatus === 'present' ? 1.0 : 0.5,

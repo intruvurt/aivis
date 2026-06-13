@@ -2055,13 +2055,23 @@ async function runSingleJobInner(
       const _fs = scoreSnapshot.familyScores;
       const _avgFs = (...ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
       // Heading Structure has no dedicated rule family; derive it from the real
-      // heading evidence items (h1 + hierarchy). Fall back to renderability.
+      // heading evidence items. Prefer the continuous score the extractor now
+      // persists on heading_hierarchy.value.score (reflects h1/h2/h3 counts +
+      // DOM order + level-jump violations). h1_heading contributes one of
+      // 0/50/100 since it is a binary signal (missing/multiple/single).
       const _statusScore = (st: string) => (st === 'present' ? 100 : st === 'partial' ? 50 : 0);
       const _headingItems = evidence.items.filter(
         (i) => i.category === 'heading_structure' || /heading|(^|_)h1(_|$)/i.test(i.key),
       );
+      const _scoreFromHeadingItem = (item: { key?: string; value?: unknown; status: string }): number => {
+        const v = item.value as { score?: number } | null | undefined;
+        if (item.key === 'heading_hierarchy' && v && typeof v.score === 'number') {
+          return Math.max(0, Math.min(100, v.score));
+        }
+        return _statusScore(item.status);
+      };
       const _headingScore = _headingItems.length
-        ? _avgFs(..._headingItems.map((i) => _statusScore(i.status)))
+        ? _avgFs(..._headingItems.map(_scoreFromHeadingItem))
         : _fs.renderability;
       const _categoryGrades = [
         { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },

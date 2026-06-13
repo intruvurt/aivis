@@ -252,15 +252,13 @@ export default function AppShell() {
           Skip to content
         </a>
 
-        {/* Mobile sidebar */}
-        <div className="lg:hidden">
-          <div
-            className={`aurora-overlay ${sidebarOpen ? 'is-open' : ''}`}
-            onClick={close}
-            aria-hidden="true"
-          />
-          <AppSidebar isOpen={sidebarOpen} onClose={close} />
-        </div>
+        {/* Sidebar overlay — available on all screen sizes in immersive mode */}
+        <div
+          className={`aurora-overlay ${sidebarOpen ? 'is-open' : ''}`}
+          onClick={close}
+          aria-hidden="true"
+        />
+        <AppSidebar isOpen={sidebarOpen} onClose={close} />
 
         {/* Immersive top bar */}
         <header
@@ -297,6 +295,8 @@ export default function AppShell() {
               <NavPill to="/app/scan">Audit</NavPill>
               <NavPill to="/app/evidence">Evidence</NavPill>
               <NavPill to="/app/score-fix">Fixes</NavPill>
+              <NavPill to="/app/competitors">Competitors</NavPill>
+              <NavPill to="/app/prompt-intelligence">Prompts</NavPill>
               <NavPill to="/app/pipeline">Pipeline</NavPill>
             </nav>
 

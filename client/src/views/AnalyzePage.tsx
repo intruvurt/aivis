@@ -554,6 +554,8 @@ const AnalyzePage: React.FC = () => {
   const [scanLimitReached, setScanLimitReached] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
+  const [shareSlug, setShareSlug] = useState<string | undefined>();
+  const [shareMessage, setShareMessage] = useState<string | undefined>();
   const [resultTabView, setResultTabView] = useState<'results' | 'replay'>(() => {
     try {
       const stored = window.localStorage.getItem('aivis.resultView.preference');
@@ -1392,6 +1394,8 @@ const AnalyzePage: React.FC = () => {
       setError(null);
       setScanLimitReached(false);
       setResult(null);
+      setShareSlug(undefined);
+      setShareMessage(undefined);
       setTimelineEvents([]);
       setActiveTimelineScanId(null);
       setActiveTimelineScanId(null);
@@ -1525,6 +1529,8 @@ const AnalyzePage: React.FC = () => {
       setError(null);
       setScanLimitReached(false);
       setResult(null);
+      setShareSlug(undefined);
+      setShareMessage(undefined);
       setTimelineEvents([]);
       latestTimelineSeqRef.current = -1;
       setResultView('summary');
@@ -1687,6 +1693,11 @@ const AnalyzePage: React.FC = () => {
         }
         data = await waitForAsyncAnalyzeCompletion(parsedPayload, normalizedUrl, abortSignal);
       } else {
+        // Extract share info before casting to AnalysisResponse
+        const slug = (parsedPayload as any)?.slug;
+        const message = (parsedPayload as any)?.share_message;
+        if (slug) setShareSlug(slug);
+        if (message) setShareMessage(message);
         data = parsedPayload as AnalysisResponse;
       }
       if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
@@ -2275,6 +2286,8 @@ const AnalyzePage: React.FC = () => {
                 }
                 auditId={result.audit_id}
                 analyzedAt={result.analyzed_at}
+                shareSlug={shareSlug}
+                shareMessage={shareMessage}
                 onboardingHintVisible={onboardingStep === 'results'}
                 onOnboardingNext={handleAdvanceToScoreFix}
                 onOnboardingDismiss={handleDismissOnboarding}

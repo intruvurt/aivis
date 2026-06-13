@@ -66,6 +66,8 @@ interface Props {
   onRerunAudit?: () => void;
   auditId?: string;
   analyzedAt?: string;
+  shareSlug?: string;
+  shareMessage?: string;
   onboardingHintVisible?: boolean;
   onOnboardingNext?: () => void;
   onOnboardingDismiss?: () => void;
@@ -795,6 +797,8 @@ export default function ScanResultScreen({
   onRerunAudit,
   auditId,
   analyzedAt,
+  shareSlug,
+  shareMessage,
   onboardingHintVisible = false,
   onOnboardingNext,
   onOnboardingDismiss,
@@ -825,13 +829,15 @@ export default function ScanResultScreen({
   }, [shareCopied]);
 
   const handleShare = () => {
-    // Use the audit report URL (not the audited domain URL)
-    const shareUrl = auditId
-      ? `${window.location.origin}/audits/${auditId}`
-      : window.location.href;
+    // Use the slug-based audit URL (not the UUID URL)
+    const shareUrl = shareSlug
+      ? `${window.location.origin}/audits/${shareSlug}/visibility-audit/${new Date().getFullYear()}-q${Math.floor(new Date().getMonth() / 3) + 1}`
+      : auditId
+        ? `${window.location.origin}/audits/${auditId}`
+        : window.location.href;
     navigator.clipboard.writeText(shareUrl).then(() => {
       setShareCopied(true);
-      toast.success('Audit URL copied');
+      toast.success(`${shareMessage || 'Audit'} URL copied`);
     }).catch(() => {
       toast.error('Failed to copy');
     });

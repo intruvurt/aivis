@@ -58,9 +58,9 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
         normalizeAiProvider({ ...ALIGNMENT_PRIMARY, label: ALIGNMENT_PRIMARY.displayName ?? 'Claude Haiku 4.5' }),
         normalizeAiProvider({
             provider: 'openrouter',
-            model: 'mistralai/mistral-small',
+            model: 'mistralai/mistral-small-3.2-24b-instruct',
             endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-            label: 'Mistral Small (Fallback)',
+            label: 'Mistral Small 3.2 (Fallback)',
         }),
     ],
     signal: [

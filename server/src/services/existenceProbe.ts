@@ -40,7 +40,7 @@ interface ProbeProviderSlot {
   timeoutMs: number;
 }
 const PROBE_PROVIDERS: ProbeProviderSlot[] = [
-  { engineLabel: 'chatgpt',    modelId: 'openai/gpt-4o-mini',                 directKeyEnv: 'OPENAI_API_KEY',     openRouterModel: 'openai/gpt-4o-mini',                 timeoutMs: 25_000 },
+  { engineLabel: 'chatgpt',    modelId: 'openai/gpt-4o-mini-2024-07-18',       directKeyEnv: 'OPENAI_API_KEY',     openRouterModel: 'openai/gpt-4o-mini-2024-07-18',       timeoutMs: 25_000 },
   { engineLabel: 'claude',     modelId: 'anthropic/claude-haiku-4.5',         directKeyEnv: 'ANTHROPIC_API_KEY',  openRouterModel: 'anthropic/claude-haiku-4.5',         timeoutMs: 25_000 },
   { engineLabel: 'google_ai',  modelId: 'google/gemini-2.5-flash',            directKeyEnv: 'GEMINI_API_KEY',     openRouterModel: 'google/gemini-2.5-flash',            timeoutMs: 25_000 },
   { engineLabel: 'perplexity', modelId: 'perplexity/sonar',                   directKeyEnv: null,                 openRouterModel: 'perplexity/sonar',                   timeoutMs: 30_000 },

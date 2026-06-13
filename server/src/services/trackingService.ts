@@ -365,7 +365,7 @@ async function runSerpFallback(query: string, domain: string): Promise<TrackingM
 
 export async function runAcrossModels(query: string, domain: string): Promise<TrackingModelResponse[]> {
   const tasks = [
-    withTimeout(runOpenRouterModel(query, 'openai/gpt-4o-mini', 'openrouter-gpt-4o-mini'), MODEL_TIMEOUT_MS, 'openrouter-gpt-4o-mini'),
+    withTimeout(runOpenRouterModel(query, 'openai/gpt-4o-mini-2024-07-18', 'openrouter-gpt-4o-mini'), MODEL_TIMEOUT_MS, 'openrouter-gpt-4o-mini'),
     withTimeout(runOpenRouterModel(query, 'perplexity/sonar', 'openrouter-perplexity-sonar'), MODEL_TIMEOUT_MS, 'openrouter-perplexity-sonar'),
     withTimeout(runSerpFallback(query, domain), MODEL_TIMEOUT_MS, 'serp-fallback'),
   ];
@@ -624,7 +624,7 @@ export async function runAcrossModelsCached(
   const models = [
     {
       model: 'openrouter-gpt-4o-mini',
-      fn: () => runOpenRouterModel(query, 'openai/gpt-4o-mini', 'openrouter-gpt-4o-mini'),
+      fn: () => runOpenRouterModel(query, 'openai/gpt-4o-mini-2024-07-18', 'openrouter-gpt-4o-mini'),
     },
     {
       model: 'openrouter-perplexity-sonar',
@@ -1093,7 +1093,7 @@ async function callExtractionLLM(prompt: string): Promise<string> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'openai/gpt-4o-mini',
+        model: 'openai/gpt-4o-mini-2024-07-18',
         messages: [{ role: 'user', content: prompt }],
         max_tokens: 200,
         response_format: { type: 'json_object' },

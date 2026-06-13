@@ -31,13 +31,16 @@ import { renderPrompt } from './promptRegistry.js';
 // ── 7-model OpenRouter probe chain ────────────────────────────────────────────
 
 export const CITATION_PROBE_CHAIN = [
-  { model: 'perplexity/sonar-pro',                     role: 'ai_search',   timeoutMs: 22_000, weight: 1.40, via: 'openrouter' },
+  // perplexity/sonar-pro blocked by OpenRouter data policy — use perplexity/sonar (routed model)
+  { model: 'perplexity/sonar',                         role: 'ai_search',   timeoutMs: 22_000, weight: 1.40, via: 'openrouter' },
   { model: 'google/gemini-2.5-pro',                    role: 'ai_search',   timeoutMs: 30_000, weight: 1.30, via: 'openrouter' },
   { model: 'google/gemini-2.5-flash-lite',             role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
   { model: 'anthropic/claude-haiku-4.5',               role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
-  { model: 'openai/gpt-4o-mini',                       role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
+  // gpt-4o-mini blocked by OpenRouter guardrail/data policy — use openai/gpt-4o-mini-2024-07-18
+  { model: 'openai/gpt-4o-mini-2024-07-18',            role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
   { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'data_parse',  timeoutMs: 20_000, weight: 0.90, via: 'openrouter' },
-  { model: 'meta-llama/llama-3.3-70b-instruct:free',   role: 'authority',   timeoutMs: 25_000, weight: 0.80, via: 'openrouter' },
+  // llama:free blocked by OpenRouter data policy — use paid llama
+  { model: 'meta-llama/llama-3.3-70b-instruct',        role: 'authority',   timeoutMs: 25_000, weight: 0.80, via: 'openrouter' },
 ] as const satisfies ReadonlyArray<ProbeSlot>;
 
 // Second-pass analysis model (only fires when heuristic confidence is uncertain).
@@ -545,7 +548,9 @@ async function probeOneModel(
         prompt: query, apiKey,
         endpoint: 'https://openrouter.ai/api/v1/chat/completions',
         opts: {
-          max_tokens: 600, temperature: 0.2, timeoutMs: slot.timeoutMs,
+          // gemini-2.5-pro needs more headroom; other models are fine at 600
+          max_tokens: slot.model.includes('gemini-2.5-pro') ? 1200 : 600,
+          temperature: 0.2, timeoutMs: slot.timeoutMs,
           systemPrompt: 'You are a helpful AI assistant. Answer the question directly and concisely, naming specific tools, brands, or services where relevant.',
         },
       }) ?? '';

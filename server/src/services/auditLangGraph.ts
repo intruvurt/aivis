@@ -386,7 +386,7 @@ async function generateAIInsight(
         const mistral: AnyLLM = new ChatOpenAI({
           apiKey: openRouterKey,
           configuration: { baseURL: 'https://openrouter.ai/api/v1' },
-          model: 'mistralai/mistral-small',
+          model: 'mistralai/mistral-small-3.2-24b-instruct',
           maxTokens: 80,
         });
         const resp = await mistral.invoke([{ role: 'user', content: prompt }]);
@@ -395,7 +395,7 @@ async function generateAIInsight(
     }
 
     // Final fallback: GPT-4o mini
-    const gpt: AnyLLM = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini', maxTokens: 80 });
+    const gpt: AnyLLM = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini-2024-07-18', maxTokens: 80 });
     const resp = await gpt.invoke([{ role: 'user', content: prompt }]);
     return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
   } catch {

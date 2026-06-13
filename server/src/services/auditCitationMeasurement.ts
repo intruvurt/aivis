@@ -158,8 +158,8 @@ function brandFromUrl(url: string): string {
  * no recent test exists.
  *
  * When CITATION_MULTI_MODEL=true, uses the deterministic 7-model chain
- * (perplexity/sonar-pro, gemini-2.5-pro, haiku-4.5, gemini-flash-lite, gpt-4o-mini,
- * mistral-small, llama-3.3-70b). Otherwise uses the legacy single-model path.
+ * (perplexity/sonar, gemini-2.5-pro, haiku-4.5, gemini-flash-lite, gpt-4o-mini-2024-07-18,
+ * mistral-small-3.2-24b-instruct, llama-3.3-70b-instruct). Otherwise uses the legacy single-model path.
  *
  * Persists into citation_tests/citation_results so the next audit reads measured
  * per-engine rates via loadMeasuredPlatformScores(). Never throws to the caller.

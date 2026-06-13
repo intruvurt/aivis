@@ -152,7 +152,7 @@ export const aiModels = {
   gemini: "google/gemini-2.5-flash-lite",
   // OpenRouter native fallback: Mistral Small is fast, cheap, and reliable.
   // Bypasses provider backoff by using direct OpenRouter routing.
-  openrouterFallback: "mistralai/mistral-small",
+  openrouterFallback: "mistralai/mistral-small-3.2-24b-instruct",
   // claude-sonnet-4.5: retained as slow fallback (times out on first attempt but
   // may complete as a tertiary; if it consistently fails it will self-heal via
   // the backoff circuit-breaker).
@@ -162,7 +162,7 @@ export const aiModels = {
 
 export const modelWeights = {
   "anthropic/claude-haiku-4.5": 1.00,
-  "mistralai/mistral-small": 0.88,  // Fast OpenRouter fallback
+  "mistralai/mistral-small-3.2-24b-instruct": 0.88,
   "google/gemini-2.5-flash-lite": 0.9,
   "anthropic/claude-sonnet-4.5": 0.82,
   "openai/gpt-5-nano": 0.75,

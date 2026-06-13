@@ -70,39 +70,27 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
   chatgpt: [
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
   ],
   perplexity: [
-    // perplexity/sonar-pro is the best search-grounded Perplexity model on
-    // OpenRouter (real retrieval + richer citations), making it the most authentic
-    // primary for testing whether Perplexity would actually cite the page.
-    // perplexity/sonar is the cheaper search-grounded fallback; non-search models
-    // below remain as last-resort cheaper fallbacks. Swap to Perplexity's direct
-    // API later by adding a 'perplexity' provider candidate above these.
-    { provider: 'openrouter', model: 'perplexity/sonar-pro', endpoint: OPENROUTER_ENDPOINT },
+    // perplexity/sonar-pro blocked by OpenRouter data policy; use perplexity/sonar (search-grounded)
     { provider: 'openrouter', model: 'perplexity/sonar', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'deepseek/deepseek-v3.2', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
   ],
   claude: [
     { provider: 'openrouter', model: 'anthropic/claude-haiku-4.5', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'mistralai/mistral-small', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'anthropic/claude-sonnet-4', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
   google_ai: [
     { provider: 'openrouter', model: 'google/gemini-2.5-flash', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
   ],
 };

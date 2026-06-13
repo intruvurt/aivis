@@ -1119,7 +1119,7 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
     const response = await axios.post(
       'https://openrouter.ai/api/v1/chat/completions',
       {
-        model: 'meta-llama/llama-3.3-70b-instruct:free',
+        model: 'meta-llama/llama-3.3-70b-instruct',
         messages: [
           {
             role: 'system',
@@ -1144,7 +1144,7 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
       success: true,
       data: response.data.choices[0].message.content,
       provider: 'OpenRouter',
-      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      model: 'meta-llama/llama-3.3-70b-instruct',
     };
   } catch (error: any) {
     const msg =

@@ -1,6 +1,159 @@
 # Agent-discovery docs served by the API origin (must precede the SPA catch-all).
 /openapi.json   https://api.aivis.biz/openapi.json   302
 
+# ── /blogs/* → /blog/ (old flat path, migrated to /blog/category/slug/) ─────
+/blogs   /blog/   301
+/blogs/   /blog/   301
+/blogs/*   /blog/   301
+
+# ── Compare short aliases → canonical aivis-vs-X pages ──────────────────────
+/compare/otterly   /compare/aivis-vs-otterly/   301
+/compare/profound   /compare/aivis-vs-profound/   301
+/compare/rankscale   /compare/aivis-vs-rankscale/   301
+/compare/reaudit   /compare/aivis-vs-reaudit/   301
+/compare/semrush   /compare/aivis-vs-semrush/   301
+/compare/ahrefs   /compare/aivis-vs-ahrefs/   301
+/compare/vs-hubspot-seo   /compare/   301
+
+# ── Old / removed paths → nearest live page ──────────────────────────────────
+/about-aivis   /about/   301
+/about-aivis/   /about/   301
+/why-aivis-exists   /about/   301
+/why-aivis-exists/   /about/   301
+/for-agencies   /industries/agencies/   301
+/for-agencies/   /industries/agencies/   301
+/for-publishers   /about/   301
+/for-publishers/   /about/   301
+
+/brag-methodology   /methodology/   301
+/brag-methodology/   /methodology/   301
+/triple-check-methodology   /methodology/   301
+/triple-check-methodology/   /methodology/   301
+/determinism   /methodology/   301
+/determinism/   /methodology/   301
+/ai-citation-readiness-explained   /methodology/   301
+/ai-citation-readiness-explained/   /methodology/   301
+/aeo-playbook-2026   /methodology/   301
+/aeo-playbook-2026/   /methodology/   301
+/ai-search-visibility-2026   /methodology/   301
+/ai-search-visibility-2026/   /methodology/   301
+/geo-ai-ranking-2026   /guide/   301
+/geo-ai-ranking-2026/   /guide/   301
+/conversational-query-playbook-2026   /guide/   301
+/conversational-query-playbook-2026/   /guide/   301
+/voice-search-ai-answer-optimization-2026   /guide/   301
+/voice-search-ai-answer-optimization-2026/   /guide/   301
+
+/cite-ledger   /what-is-cite-ledger/   301
+/cite-ledger/   /what-is-cite-ledger/   301
+/visibility-ledger   /what-is-cite-ledger/   301
+/visibility-ledger/   /what-is-cite-ledger/   301
+
+/competitive-landscape   /compare/   301
+/competitive-landscape/   /compare/   301
+/compliance   /terms/   301
+/compliance/   /terms/   301
+
+/content-extractability   /tools/content-extractability/   301
+/content-extractability/   /tools/content-extractability/   301
+/robots-checker   /tools/robots-checker/   301
+/robots-checker/   /tools/robots-checker/   301
+/schema-validator   /tools/schema-validator/   301
+/schema-validator/   /tools/schema-validator/   301
+/language-checker   /tools/language-checker/   301
+/language-checker/   /tools/language-checker/   301
+
+/how-llms-choose-sources   /problems/how-ai-tools-choose-sources/   301
+/how-llms-choose-sources/   /problems/how-ai-tools-choose-sources/   301
+/how-ai-reads-your-website   /problems/how-ai-models-read-websites/   301
+/how-ai-reads-your-website/   /problems/how-ai-models-read-websites/   301
+/how-improve-ai-visibility   /problems/how-to-fix-ai-search-visibility/   301
+/how-improve-ai-visibility/   /problems/how-to-fix-ai-search-visibility/   301
+/why-ai-doesnt-cite-your-site   /problems/why-ai-doesnt-cite-my-website/   301
+/why-ai-doesnt-cite-your-site/   /problems/why-ai-doesnt-cite-my-website/   301
+
+/citation-readiness   /methodology/   301
+/citation-readiness/   /methodology/   301
+/domain-rating   /methodology/   301
+/domain-rating/   /methodology/   301
+/sonar-benchmark   /methodology/   301
+/sonar-benchmark/   /methodology/   301
+
+/ai-parsability-audit-for-agencies   /ai-parsability-audit/   301
+/ai-parsability-audit-for-agencies/   /ai-parsability-audit/   301
+/ai-parsability-audit-for-ecommerce   /ai-parsability-audit/   301
+/ai-parsability-audit-for-ecommerce/   /ai-parsability-audit/   301
+/citation-likelihood-audit-for-agencies   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-agencies/   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-brands   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-brands/   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-content-creators   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-content-creators/   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-ecommerce   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-ecommerce/   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-saas-companies   /citation-likelihood-audit/   301
+/citation-likelihood-audit-for-saas-companies/   /citation-likelihood-audit/   301
+/distributed-signals-audit-for-agencies   /distributed-signals-audit/   301
+/distributed-signals-audit-for-agencies/   /distributed-signals-audit/   301
+/distributed-signals-audit-for-brands   /distributed-signals-audit/   301
+/distributed-signals-audit-for-brands/   /distributed-signals-audit/   301
+/distributed-signals-audit-for-saas-companies   /distributed-signals-audit/   301
+/distributed-signals-audit-for-saas-companies/   /distributed-signals-audit/   301
+/entity-resolution-audit-for-saas-companies   /entity-resolution-audit/   301
+/entity-resolution-audit-for-saas-companies/   /entity-resolution-audit/   301
+/indexation-audit-for-agencies   /indexation-audit/   301
+/indexation-audit-for-agencies/   /indexation-audit/   301
+/indexation-audit-for-saas-companies   /indexation-audit/   301
+/indexation-audit-for-saas-companies/   /indexation-audit/   301
+/semantic-consistency-audit-for-agencies   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-agencies/   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-brands   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-brands/   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-content-creators   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-content-creators/   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-ecommerce   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-ecommerce/   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-saas-companies   /semantic-consistency-audit/   301
+/semantic-consistency-audit-for-saas-companies/   /semantic-consistency-audit/   301
+/structured-data-audit-for-content-creators   /structured-data-audit/   301
+/structured-data-audit-for-content-creators/   /structured-data-audit/   301
+/structured-data-audit-for-saas-companies   /structured-data-audit/   301
+/structured-data-audit-for-saas-companies/   /structured-data-audit/   301
+/trust-vectors-audit-for-brands   /trust-vectors-audit/   301
+/trust-vectors-audit-for-brands/   /trust-vectors-audit/   301
+/trust-vectors-audit-for-saas-companies   /trust-vectors-audit/   301
+/trust-vectors-audit-for-saas-companies/   /trust-vectors-audit/   301
+
+/sample-report   /analyze/   301
+/sample-report/   /analyze/   301
+/site-crawl   /analyze/   301
+/site-crawl/   /analyze/   301
+
+/glossary   /guide/   301
+/glossary/   /guide/   301
+/why-ai-structured-data   /signals/schema-org/   301
+/why-ai-structured-data/   /signals/schema-org/   301
+/why-ai-visibility   /what-is-ai-visibility/   301
+/why-ai-visibility/   /what-is-ai-visibility/   301
+
+/evidence/citation-reports   /app/   301
+/evidence/citation-reports/   /app/   301
+/evidence/drift-analysis   /app/   301
+/evidence/drift-analysis/   /app/   301
+/evidence/ledger-index   /app/   301
+/evidence/ledger-index/   /app/   301
+/evidence/query-results-log   /app/   301
+/evidence/query-results-log/   /app/   301
+
+/methodology/brag-evidence-trails   /methodology/   301
+/methodology/brag-evidence-trails/   /methodology/   301
+/methodology/cite-ledger   /methodology/   301
+/methodology/cite-ledger/   /methodology/   301
+/methodology/entity-resolution-model   /methodology/   301
+/methodology/entity-resolution-model/   /methodology/   301
+/methodology/triple-check-protocol   /methodology/   301
+/methodology/triple-check-protocol/   /methodology/   301
+
 /app/*     /index.html   200
 /analyze   /index.html   200
 /auth      /index.html   200

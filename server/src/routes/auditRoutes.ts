@@ -1,10 +1,11 @@
 import express from "express";
-import { body } from "express-validator";
+import { body, param } from "express-validator";
 import {
   createAudit,
   getAudits,
   getAuditById,
-  updateAuditStatus
+  updateAuditStatus,
+  cancelAudit
 } from "../controllers/auditController.js";
 import { authRequired } from "../middleware/authRequired.js";
 
@@ -29,6 +30,15 @@ router.put(
     body("id").optional().isUUID().withMessage("ID must be a valid UUID")
   ],
   updateAuditStatus
+);
+
+router.post(
+  "/:id/cancel",
+  authRequired,
+  [
+    param("id").isUUID().withMessage("ID must be a valid UUID")
+  ],
+  cancelAudit
 );
 
 export default router;

@@ -745,7 +745,27 @@ export function contextFromScrapedData(
   sd: Record<string, unknown>,
 ): CitationProbeContext {
   const hostname = domain.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
-  const brand = String((sd.brandName as string) || hostname.split('.')[0] || hostname);
+
+  // Brand resolution priority:
+  // 1. Explicit brandName override
+  // 2. og:site_name from meta (e.g. "Supabase")
+  // 3. JSON-LD Organization name
+  // 4. Hostname stem (supabase.com → "Supabase")
+  const data = (sd.data as Record<string, unknown> | undefined) ?? sd;
+  const ogSiteName = String((data.meta as Record<string, unknown> | undefined)?.['og:site_name'] || '').trim();
+  const jsonLdOrg = (() => {
+    try {
+      const items = (data.structuredData as any)?.items || (data.structuredData as any)?.['@graph'] || [];
+      for (const item of items) {
+        if (item?.['@type'] === 'Organization' && item?.name) return String(item.name).trim();
+      }
+    } catch { /* ignore */ }
+    return '';
+  })();
+  const hostStem = (hostname.split('.')[0] || hostname).replace(/[-_]/g, ' ');
+  const hostBrand = hostStem.charAt(0).toUpperCase() + hostStem.slice(1);
+
+  const brand = String((sd.brandName as string) || ogSiteName || jsonLdOrg || hostBrand);
 
   const topics: string[] = [];
   if (Array.isArray(sd.topics)) { for (const t of sd.topics) { if (typeof t === 'string') topics.push(t); } }

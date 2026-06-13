@@ -113,7 +113,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/team", labelKey: "sidebar.team", iconName: "Users" },
             { to: "/app/settings", labelKey: "sidebar.settings", iconName: "Settings" },
             { to: "/app/integrations", labelKey: "sidebar.integrations", iconName: "Network", minTier: "alignment" },
-            { to: "/app/agency", labelKey: "sidebar.agency", iconName: "Building2", minTier: "agency" },
+            { to: "/app/agency", labelKey: "sidebar.agency", iconName: "Users", minTier: "agency" },
             { to: "/app/compliance-dashboard", labelKey: "sidebar.compliance", iconName: "Shield", minTier: "agency" },
             { to: "/app/api-docs", labelKey: "sidebar.apiDocs", iconName: "Code2", minTier: "signal" },
             { to: "/app/help", labelKey: "sidebar.help", iconName: "HelpCircle" },

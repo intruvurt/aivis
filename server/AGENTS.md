@@ -13,11 +13,16 @@
 
 4. ENTITY EXTRACTION
    - scraper.ts
+   - buildEntityProfile() — deterministic niche/topic; filters marketing taglines from headings;
+     brand resolved via og:site_name → JSON-LD Organization → hostname stem
    - build entity graph
 
 5. PARALLEL SIGNAL LAYER (FORK)
    MUST RUN CONCURRENTLY:
    - citationTester (CORE TRUTH ENGINE)
+     Flow: fetchWebSearchResults(Bing scrape) → LLM scores real pages 0-100 rubric
+     → parseScorePagesFromResponse → check brand/domain in top-scored pages
+     NOT a simulation; all model paths receive real retrieved web pages
    - webSearch (DDG + Bing HTML)
    - duckDuckGoSearch (instant graph)
    - aiProviders (multi-model inference)

@@ -232,7 +232,7 @@ SUB-SCORES:
 VERDICT:
 [2-3 sentence plain explanation of whether AI will quote this page and why]
 
-EVIDENCE SOURCES ACTIVE: [list APIs used]
+EVIDENCE LAYERS ACTIVE: [list active functional layers: Traffic Physics Layer, Technical Health Layer, Entity Authority Layer, Demand Intent Layer (Alignment+ only)]
 
 TOP FIXES (each tied to a specific evidence gap):
 

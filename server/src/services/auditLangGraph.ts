@@ -31,6 +31,32 @@ import { langsmithEnabled, withLangSmithTrace } from './langsmithTrace.js';
 import { getPool } from './postgresql.js';
 import { isHighClassTier } from './aiProviders.js';
 
+// ─── Stage timeout constants ──────────────────────────────────────────────────
+
+const STAGE_TIMEOUTS_MS = {
+  init: 5_000,
+  crawl_trace: 60_000,
+  extract_trace: 90_000,
+  evidence_trace: 120_000,
+  score: 60_000,
+  graphrag_trace: 90_000,
+  persist_trace: 30_000,
+} as const;
+
+// Helper to wrap async function with timeout
+async function withStageTimeout<T>(
+  stageName: keyof typeof STAGE_TIMEOUTS_MS,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const timeoutMs = STAGE_TIMEOUTS_MS[stageName];
+  return Promise.race([
+    fn(),
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`Stage ${stageName} timeout after ${timeoutMs}ms`)), timeoutMs),
+    ),
+  ]);
+}
+
 // ─── State schema ─────────────────────────────────────────────────────────────
 
 const AuditState = Annotation.Root({
@@ -91,17 +117,25 @@ async function dbProgress(auditRunId: string, stage: string, pct: number): Promi
 
 async function initNode(state: AuditStateType): Promise<Partial<AuditStateType>> {
   const t0 = Date.now();
-  return withLangSmithTrace(
-    'audit:init',
-    { url: state.url, tier: state.tier, auditRunId: state.auditRunId },
-    async () => {
-      await dbProgress(state.auditRunId, 'init', 2);
-      if (langsmithEnabled) {
-        console.log(`[AuditGraph] ▶ ${state.url} (${state.tier}) — LangSmith project: ${process.env.LANGCHAIN_PROJECT}`);
-      }
-      return { stageDone: { init: true }, stageTimings: { init: Date.now() - t0 } };
-    },
-  );
+  try {
+    return await withStageTimeout('init', () =>
+      withLangSmithTrace(
+        'audit:init',
+        { url: state.url, tier: state.tier, auditRunId: state.auditRunId },
+        async () => {
+          await dbProgress(state.auditRunId, 'init', 2);
+          if (langsmithEnabled) {
+            console.log(`[AuditGraph] ▶ ${state.url} (${state.tier}) — LangSmith project: ${process.env.LANGCHAIN_PROJECT}`);
+          }
+          return { stageDone: { init: true }, stageTimings: { init: Date.now() - t0 } };
+        },
+      ),
+    );
+  } catch (err) {
+    const errorMsg = String((err as Error)?.message || 'Unknown error');
+    console.error(`[AuditGraph] init stage failed: ${errorMsg}`);
+    return { errors: [errorMsg], stageDone: { init: true }, stageTimings: { init: Date.now() - t0 } };
+  }
 }
 
 // ─── Node: crawl_trace — marks crawl phase in LangSmith ──────────────────────
@@ -139,53 +173,61 @@ async function evidenceTraceNode(state: AuditStateType): Promise<Partial<AuditSt
 
 async function scoreNode(state: AuditStateType): Promise<Partial<AuditStateType>> {
   const t0 = Date.now();
-  return withLangSmithTrace('audit:score', { url: state.url, tier: state.tier }, async () => {
-    await dbProgress(state.auditRunId, 'score', 72);
+  try {
+    return await withStageTimeout('score', () =>
+      withLangSmithTrace('audit:score', { url: state.url, tier: state.tier }, async () => {
+        await dbProgress(state.auditRunId, 'score', 72);
 
-    // Read score from DB (the existing worker will have written it by now,
-    // or this runs concurrently and we get 0 — safe, the worker persists truth)
-    try {
-      const pool = getPool();
-      const { rows } = await pool.query(
-        `SELECT visibility_score,
-                result->>'grade' AS grade,
-                result->'category_grades' AS category_grades
-         FROM audits WHERE id = $1 LIMIT 1`,
-        [state.auditRunId],
-      );
-      const r = rows[0] ?? {};
+        // Read score from DB (the existing worker will have written it by now,
+        // or this runs concurrently and we get 0 — safe, the worker persists truth)
+        try {
+          const pool = getPool();
+          const { rows } = await pool.query(
+            `SELECT visibility_score,
+                    result->>'grade' AS grade,
+                    result->'category_grades' AS category_grades
+             FROM audits WHERE id = $1 LIMIT 1`,
+            [state.auditRunId],
+          );
+          const r = rows[0] ?? {};
 
-      // Build dimension map from category_grades array if present
-      const dims: Record<string, number> = {};
-      if (Array.isArray(r.category_grades)) {
-        for (const g of r.category_grades as Array<{ label?: string; score?: number }>) {
-          if (g.label && typeof g.score === 'number') dims[g.label] = g.score;
+          // Build dimension map from category_grades array if present
+          const dims: Record<string, number> = {};
+          if (Array.isArray(r.category_grades)) {
+            for (const g of r.category_grades as Array<{ label?: string; score?: number }>) {
+              if (g.label && typeof g.score === 'number') dims[g.label] = g.score;
+            }
+          }
+
+          // AI insight for high-class tiers
+          let aiInsight = '';
+          if (isHighClassTier(state.tier) && r.visibility_score) {
+            aiInsight = await generateAIInsight(
+              state.url,
+              Number(r.visibility_score),
+              String(r.grade ?? 'F'),
+              dims,
+            );
+          }
+
+          return {
+            visibilityScore: r.visibility_score ? Number(r.visibility_score) : null,
+            grade: r.grade ? String(r.grade) : null,
+            dimensionScores: dims,
+            aiInsight,
+            stageDone: { score: true },
+            stageTimings: { score: Date.now() - t0 },
+          };
+        } catch {
+          return { stageDone: { score: true }, stageTimings: { score: Date.now() - t0 } };
         }
-      }
-
-      // AI insight for high-class tiers
-      let aiInsight = '';
-      if (isHighClassTier(state.tier) && r.visibility_score) {
-        aiInsight = await generateAIInsight(
-          state.url,
-          Number(r.visibility_score),
-          String(r.grade ?? 'F'),
-          dims,
-        );
-      }
-
-      return {
-        visibilityScore: r.visibility_score ? Number(r.visibility_score) : null,
-        grade: r.grade ? String(r.grade) : null,
-        dimensionScores: dims,
-        aiInsight,
-        stageDone: { score: true },
-        stageTimings: { score: Date.now() - t0 },
-      };
-    } catch {
-      return { stageDone: { score: true }, stageTimings: { score: Date.now() - t0 } };
-    }
-  });
+      }),
+    );
+  } catch (err) {
+    const errorMsg = String((err as Error)?.message || 'Score stage failed');
+    console.error(`[AuditGraph] score stage error: ${errorMsg}`);
+    return { errors: [errorMsg], stageDone: { score: true }, stageTimings: { score: Date.now() - t0 } };
+  }
 }
 
 // ─── Node: graphrag_trace ─────────────────────────────────────────────────────
@@ -224,49 +266,64 @@ async function graphRagTraceNode(state: AuditStateType): Promise<Partial<AuditSt
 
 async function persistTraceNode(state: AuditStateType): Promise<Partial<AuditStateType>> {
   const t0 = Date.now();
-  return withLangSmithTrace(
-    'audit:persist',
-    {
-      url: state.url,
-      score: state.visibilityScore,
-      grade: state.grade,
-      graphNodes: state.graphNodes,
-      graphEdges: state.graphEdges,
-      aiInsight: Boolean(state.aiInsight),
-    },
-    async () => {
-      await dbProgress(state.auditRunId, 'persist', 97);
-      // Write LangGraph metadata back to the audit row
-      try {
-        const pool = getPool();
-        await pool.query(
-          `UPDATE audits
-           SET result = COALESCE(result, '{}'::jsonb) ||
-                 jsonb_build_object(
-                   'ai_insight', $2::text,
-                   'graph_nodes', $3::int,
-                   'graph_edges', $4::int,
-                   'stage_timings', $5::jsonb,
-                   'langgraph_run', true,
-                   'pipeline_stage', 'completed',
-                   'pipeline_progress', 100
-                 ),
-               updated_at = NOW()
-           WHERE id = $1`,
-          [
-            state.auditRunId,
-            state.aiInsight || null,
-            state.graphNodes,
-            state.graphEdges,
-            JSON.stringify(state.stageTimings),
-          ],
-        ).catch(() => undefined);
-      } catch {
-        /* non-fatal */
-      }
-      return { completed: true, stageDone: { persist: true }, stageTimings: { persist: Date.now() - t0 } };
-    },
-  );
+  try {
+    return await withStageTimeout(
+      'persist_trace',
+      () =>
+        withLangSmithTrace(
+          'audit:persist',
+          {
+            url: state.url,
+            score: state.visibilityScore,
+            grade: state.grade,
+            graphNodes: state.graphNodes,
+            graphEdges: state.graphEdges,
+            aiInsight: Boolean(state.aiInsight),
+          },
+          async () => {
+            await dbProgress(state.auditRunId, 'persist', 97);
+            // Write LangGraph metadata back to the audit row
+            try {
+              const pool = getPool();
+              await pool.query(
+                `UPDATE audits
+                 SET result = COALESCE(result, '{}'::jsonb) ||
+                       jsonb_build_object(
+                         'ai_insight', $2::text,
+                         'graph_nodes', $3::int,
+                         'graph_edges', $4::int,
+                         'stage_timings', $5::jsonb,
+                         'langgraph_run', true,
+                         'pipeline_stage', 'completed',
+                         'pipeline_progress', 100
+                       ),
+                     updated_at = NOW()
+                 WHERE id = $1`,
+                [
+                  state.auditRunId,
+                  state.aiInsight || null,
+                  state.graphNodes,
+                  state.graphEdges,
+                  JSON.stringify(state.stageTimings),
+                ],
+              ).catch(() => undefined);
+            } catch {
+              /* non-fatal */
+            }
+            return { completed: true, stageDone: { persist: true }, stageTimings: { persist: Date.now() - t0 } };
+          },
+        ),
+    );
+  } catch (err) {
+    const errorMsg = String((err as Error)?.message || 'Persist stage failed');
+    console.error(`[AuditGraph] persist stage error: ${errorMsg}`);
+    return {
+      errors: [...state.errors, errorMsg],
+      completed: true,
+      stageDone: { persist: true },
+      stageTimings: { persist: Date.now() - t0 },
+    };
+  }
 }
 
 // ─── AI insight helper ────────────────────────────────────────────────────────

@@ -73,7 +73,7 @@ export default defineConfig(async ({ mode }) => ({
     sourcemap: mode !== "production",
     modulePreload: true,
     cssCodeSplit: true,
-    chunkSizeWarningLimit: 550,
+    chunkSizeWarningLimit: 400,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -83,6 +83,11 @@ export default defineConfig(async ({ mode }) => ({
           // to avoid temporal-dead-zone initialization order issues in production bundles.
 
           if (!id.includes("node_modules")) return;
+
+          // Heavy deps isolated so they never land in the main bundle.
+          // These are only loaded when the user navigates to pages that need them.
+          if (id.includes("monaco-editor") || id.includes("@monaco-editor/")) return "monaco";
+          if (id.includes("cytoscape")) return "cytoscape";
 
           // Keep React internals in one shared vendor path to avoid stale split-chunk mismatches.
           if (id.includes('/react/') || id.includes('/react-dom') || id.includes('/react-router') || id.includes('/scheduler/')) return 'react-vendor';

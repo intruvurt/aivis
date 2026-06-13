@@ -95,10 +95,19 @@
     transform: translateX(-100%);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+    /* Safe-area: avoid notch / Dynamic Island on iOS */
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
   }
 
   .aurora-sidebar.is-open {
     transform: translateX(0);
+  }
+
+  /* Increase sidebar nav link touch target to ≥44px on mobile */
+  .aurora-sidebar-link {
+    padding: 11px 12px;
+    min-height: 44px;
   }
 }
 
@@ -322,8 +331,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(103, 232, 249, 0.12);

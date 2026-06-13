@@ -82,6 +82,9 @@
     />
     <meta property="og:url" content="https://aivis.biz/" />
     <meta property="og:image" content="https://aivis.biz/full-logo.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -437,41 +440,47 @@
         </section>
 
         <section aria-labelledby="static-dimensions-h2">
-          <h2 id="static-dimensions-h2">Seven weighted CITE LEDGER dimensions</h2>
-          <h3>Schema and structured data</h3>
+          <h2 id="static-dimensions-h2">Seven weighted CITE LEDGER dimensions (2026 framework)</h2>
+          <h3>Entity Integrity — 22%</h3>
           <p>
-            This dimension checks JSON-LD coverage, schema type fit, entity graph consistency,
-            sameAs identity links, FAQ availability, and validation quality.
+            Canonical identity establishment — who or what this entity is. AI models must resolve
+            identity before citing. Checks Organization schema, sameAs links, founder/author markup,
+            and entity graph consistency. A score of zero caps the composite at 50.
           </p>
-          <h3>Content depth</h3>
+          <h3>Answer Readiness — 20%</h3>
           <p>
-            This dimension checks whether the page has enough crawlable, specific, answer-ready text
-            to support a citation rather than a vague mention.
+            Whether the page can be directly quoted by an answer engine. Checks FAQ schema,
+            heading hierarchy, answer-first definitions, descriptive H1, evidence-backed
+            explanations, and extractable answer blocks.
           </p>
-          <h3>Technical trust</h3>
+          <h3>Structured Data Quality — 17%</h3>
           <p>
-            This dimension checks HTTPS, canonical presence, internal links, response performance,
-            semantic landmarks, and accessibility cues such as image alt coverage.
+            JSON-LD completeness and accuracy across all schema types present. Checks type fit,
+            required property coverage, validation errors, and alignment between visible content
+            and machine-readable markup.
           </p>
-          <h3>Meta tags and Open Graph</h3>
+          <h3>Retrieval and Crawl Authority — 14%</h3>
           <p>
-            This dimension checks title length, meta description quality, Open Graph alignment,
-            social preview clarity, and attribution consistency.
+            Whether AI crawlers can reliably retrieve and index this page. Checks robots policy,
+            sitemap presence, llms.txt guidance, canonical URLs, HTTPS, and load-time signals.
           </p>
-          <h3>AI readability</h3>
+          <h3>Freshness and Maintenance — 11%</h3>
           <p>
-            This dimension checks whether schema, headings, FAQ entities, and answer-style copy
-            align so models can parse the page without guessing.
+            Recency signals that influence citation preference. Over 65% of 2026 AI citations
+            target content under one year old. Checks article dates, dateModified markup, sitemap
+            lastmod, and content update cadence.
           </p>
-          <h3>Heading structure</h3>
+          <h3>External Corroboration — 10%</h3>
           <p>
-            This dimension checks for one descriptive H1, useful H2 sections, granular H3
-            subsections, and a semantic outline that maps the page intent.
+            Third-party validation of the entity and its claims. Checks inbound citations from
+            authoritative sources, mention presence in AI model responses, web-search corroboration,
+            and external sameAs reference quality.
           </p>
-          <h3>Security and trust signals</h3>
+          <h3>Interpretation Stability — 6%</h3>
           <p>
-            This dimension checks HTTPS, sameAs links, author or publisher signals, policy links,
-            contact signals, and other cues that support source trust.
+            Whether repeated AI queries produce consistent answers about this entity. Checks semantic
+            drift between scan runs, hallucination frequency, and whether entity definitions remain
+            stable across different model versions.
           </p>
         </section>
 

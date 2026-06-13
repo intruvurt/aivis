@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { getRedis } from '../redis.js';
+import { getPool } from '../../services/postgresql.js';
 import {
   observeQueueJobStart,
   observeQueueJobCompleted,
@@ -411,13 +412,29 @@ export async function completeAuditJob(id: string, result: unknown) {
   job.workerId = undefined;
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
+
+  // Persist analysis result to the database so the public API can retrieve it
+  const r = (result || {}) as Record<string, unknown>;
+  const analysisResult = r.analysis_result;
+  const score = r.score;
+  if (analysisResult && id) {
+    try {
+      const pool = getPool();
+      await pool.query(
+        `UPDATE audits SET result = $1, visibility_score = $2 WHERE id = $3`,
+        [JSON.stringify(analysisResult), score, id],
+      );
+    } catch (err) {
+      console.error('[AuditComplete] Failed to persist result to database:', err);
+    }
+  }
+
   // Release dedup slot so the same URL can be re-audited after completion
   void releaseDedupSlot(
     job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`,
     id,
   );
   observeQueueJobCompleted(AUDIT_QUEUE_OBS_NAME, obsWorkerId({ workerId: undefined }), obsJob(job));
-  const r = (result || {}) as Record<string, unknown>;
   throughput.completed += 1;
   const rtMs = Number(r.runtimeMs);
   if (Number.isFinite(rtMs) && rtMs > 0) {

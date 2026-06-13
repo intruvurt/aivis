@@ -2018,6 +2018,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ DEFAULT NOW()
             )`,
+            `ALTER TABLE authors ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
             `CREATE INDEX IF NOT EXISTS idx_authors_entity ON authors(entity_id)`,
             `CREATE INDEX IF NOT EXISTS idx_authors_canonical ON authors(canonical_author_id)`,
             `CREATE INDEX IF NOT EXISTS idx_authors_authority ON authors(authority_score DESC)`,
@@ -2031,6 +2032,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ DEFAULT NOW()
             )`,
+            `ALTER TABLE publishers ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
             `CREATE INDEX IF NOT EXISTS idx_publishers_entity ON publishers(entity_id)`,
             `CREATE INDEX IF NOT EXISTS idx_publishers_canonical ON publishers(canonical_publisher_id)`,
             `CREATE INDEX IF NOT EXISTS idx_publishers_domain ON publishers(domain)`,
@@ -2052,6 +2054,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
+            `ALTER TABLE fix_jobs ADD COLUMN IF NOT EXISTS legacy_fix_id UUID REFERENCES v1_fixes(id) ON DELETE SET NULL`,
             `CREATE INDEX IF NOT EXISTS idx_fix_jobs_issue ON fix_jobs(issue_id)`,
             `CREATE INDEX IF NOT EXISTS idx_fix_jobs_cite_ledger ON fix_jobs(cite_ledger_id)`,
             `CREATE UNIQUE INDEX IF NOT EXISTS idx_fix_jobs_legacy_fix ON fix_jobs(legacy_fix_id) WHERE legacy_fix_id IS NOT NULL`,
@@ -2351,6 +2354,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(cite_ledger_id, entity_id)
             )`,
+            `ALTER TABLE cite_ledger_entity_links ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'subject' CHECK (role IN ('author','publisher','subject'))`,
             `CREATE INDEX IF NOT EXISTS idx_clel_entity ON cite_ledger_entity_links(entity_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_clel_audit_run ON cite_ledger_entity_links(audit_run_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_clel_role ON cite_ledger_entity_links(role)`,

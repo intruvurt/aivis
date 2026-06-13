@@ -74,6 +74,7 @@ const BillingPage = React.lazy(() => import('./pages/BillingPage'));
 const ComplianceDashboardPage = React.lazy(() => import('./views/ComplianceDashboardPage'));
 const AboutPage = React.lazy(() => import('./pages/AboutPage'));
 const FAQ = React.lazy(() => import('./pages/FAQ'));
+const KidsDictionary = React.lazy(() => import('./pages/KidsDictionary'));
 const PrivacyPage = React.lazy(() => import('./pages/PrivacyPage'));
 const TermsPage = React.lazy(() => import('./pages/TermsPage'));
 const DisclosuresPage = React.lazy(() => import('./pages/DisclosuresPage'));
@@ -455,6 +456,7 @@ export default function App() {
             <Route path="/app/sample-report" element={<Navigate to="/sample-report" replace />} />
             <Route path="/press" element={<PressPage />} />
             <Route path="/faq" element={<FAQ />} />
+            <Route path="/kids-dictionary" element={<KidsDictionary />} />
             <Route path="/guide" element={<GuidePage />} />
             <Route
               path="/case-studies/m3-mobile-mechanic-gainesville"

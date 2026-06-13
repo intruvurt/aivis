@@ -1,13 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { BookOpen, ChevronDown, Search } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
-import {
-  buildBreadcrumbSchema,
-  buildFaqSchema,
-  buildWebPageSchema,
-  buildSharedProductSchema,
-} from '../lib/seoSchema';
 
 interface DictionaryTerm {
   term: string;
@@ -129,36 +123,17 @@ export default function KidsDictionary() {
     );
   }, [searchQuery]);
 
-  const breadcrumbs = [
-    { name: 'Home', url: '/' },
-    { name: 'Dictionary', url: '/kids-dictionary' },
-  ];
-
-  const schemas = [
-    buildWebPageSchema({
-      title: 'AiVIS Words for Little Helpers',
-      description: 'Simple explanations of AiVIS Cite Ledger terms',
-      url: '/kids-dictionary',
-    }),
-    buildBreadcrumbSchema(breadcrumbs),
-    buildSharedProductSchema(),
-  ];
-
   return (
-    <PublicPageFrame breadcrumbs={breadcrumbs} schemas={schemas}>
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl sm:text-5xl font-bold text-blue-600 mb-4">
-            ■ AiVIS Words<br />for Little Helpers
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 mb-4">
-            Super simple explanations so even a 5-year-old can understand what AiVIS Cite Ledger does!
-          </p>
-          <p className="text-base text-gray-700 dark:text-gray-300 max-w-2xl mx-auto">
-            These are special words from AiVIS — a robot helper that checks if big smart computers (like ChatGPT) can find websites and talk about them nicely. Each word has a simple meaning and a fun example, just like when grown-ups explain things with toys and stories.
-          </p>
-        </div>
+    <PublicPageFrame
+      icon={BookOpen}
+      title="AiVIS Words for Little Helpers"
+      subtitle="Super simple explanations so even a 5-year-old can understand what AiVIS Cite Ledger does!"
+      backTo="/"
+    >
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <p className="text-base text-gray-700 dark:text-gray-300 max-w-2xl mx-auto text-center mb-8">
+          These are special words from AiVIS — a robot helper that checks if big smart computers (like ChatGPT) can find websites and talk about them nicely. Each word has a simple meaning and a fun example, just like when grown-ups explain things with toys and stories.
+        </p>
 
         {/* Search Bar */}
         <div className="mb-8">

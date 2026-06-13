@@ -281,37 +281,34 @@ async function generateAIInsight(
     const weakest = Object.entries(dims).sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'unknown';
     const prompt = `CITE LEDGER audit for ${url}: score ${score}/100, grade ${grade}. Weakest dimension: ${weakest}. One sentence (≤20 words), primary citation risk, no filler.`;
 
-    // Use fallback chain: Haiku → Mistral → Sonnet for resilience
-    let model = process.env.ANTHROPIC_API_KEY
-      ? new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-haiku-4-5-20251014', maxTokens: 80 })
-      : null;
+    // Use fallback chain: Haiku → Mistral (OpenRouter) → GPT-4o-mini
+    type AnyLLM = { invoke(msgs: { role: string; content: string }[]): Promise<{ content: unknown }> };
 
-    let resp;
-    try {
-      if (model) {
-        resp = await model.invoke([{ role: 'user', content: prompt }]);
-        return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
-      }
-    } catch (haikusError) {
-      // Fallback to OpenRouter Mistral if Haiku fails
+    if (process.env.ANTHROPIC_API_KEY) {
       try {
-        const openRouterKey = process.env.OPENROUTER_API_KEY;
-        if (!openRouterKey) throw new Error('No OpenRouter key');
-        model = new ChatOpenAI({
-          apiKey: openRouterKey,
-          baseURL: 'https://openrouter.ai/api/v1',
-          modelName: 'mistralai/mistral-small',
-        });
-        resp = await model.invoke([{ role: 'user', content: prompt }]);
+        const haiku: AnyLLM = new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-haiku-4-5-20251014', maxTokens: 80 });
+        const resp = await haiku.invoke([{ role: 'user', content: prompt }]);
         return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
-      } catch {
-        // Final fallback to GPT
-      }
+      } catch { /* fall through */ }
+    }
+
+    const openRouterKey = process.env.OPENROUTER_API_KEY;
+    if (openRouterKey) {
+      try {
+        const mistral: AnyLLM = new ChatOpenAI({
+          apiKey: openRouterKey,
+          configuration: { baseURL: 'https://openrouter.ai/api/v1' },
+          model: 'mistralai/mistral-small',
+          maxTokens: 80,
+        });
+        const resp = await mistral.invoke([{ role: 'user', content: prompt }]);
+        return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
+      } catch { /* fall through */ }
     }
 
     // Final fallback: GPT-4o mini
-    model = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini', maxTokens: 80 });
-    resp = await model.invoke([{ role: 'user', content: prompt }]);
+    const gpt: AnyLLM = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini', maxTokens: 80 });
+    const resp = await gpt.invoke([{ role: 'user', content: prompt }]);
     return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
   } catch {
     return '';

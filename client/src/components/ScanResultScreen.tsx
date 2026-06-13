@@ -1083,6 +1083,15 @@ export default function ScanResultScreen({
                   <>
                     <span className="text-white/15">·</span>
                     <span>#{auditId.slice(0, 8)}</span>
+                    <span className="text-white/15">·</span>
+                    <a
+                      href={`/app/graph/${auditId}`}
+                      className="inline-flex items-center gap-1 text-violet-400/70 hover:text-violet-300 font-mono"
+                      title="Evidence Graph — LangGraph pipeline trace"
+                    >
+                      <Activity className="h-2.5 w-2.5" />
+                      evidence graph
+                    </a>
                   </>
                 )}
               </div>

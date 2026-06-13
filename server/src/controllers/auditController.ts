@@ -1,6 +1,7 @@
 import * as AuditModel from "../models/Audit.js";
 import * as WebsiteModel from "../models/Website.js";
 import * as UserModel from "../models/User.js";
+import { updateUserById } from "../models/User.js";
 import type { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
@@ -98,9 +99,9 @@ export const createAudit = async (req: Request, res: Response) => {
 
     // Reset usage count if needed
     if (usageCheck.resetNeeded) {
+      await updateUserById(userId, { usage_count: 0, last_reset_date: new Date() } as any);
       user.usageCount = 0;
       user.lastResetDate = new Date();
-      await user.save();
     }
 
     let domain;
@@ -130,7 +131,7 @@ export const createAudit = async (req: Request, res: Response) => {
 
     // Increment user usage count
     user.usageCount += 1;
-    await user.save();
+    await updateUserById(userId, { usage_count: user.usageCount } as any);
 
     const audit = await Audit.create({
       websiteId: website._id,

@@ -300,9 +300,12 @@ function AuthRouteGate() {
   if (isAuthenticated || hasValidToken) {
     const params = new URLSearchParams(location.search);
     let redirect = params.get('redirect') || '/app/home';
-    // Prevent open redirect: only allow relative paths (no protocol or //)
-    if (redirect.includes('://') || redirect.startsWith('//')) {
-      redirect = '/';
+    // Prevent open redirect: validate same-origin (blocks javascript:, data:, //evil.com, etc.)
+    try {
+      const parsed = new URL(redirect, window.location.origin);
+      if (parsed.origin !== window.location.origin) redirect = '/app/home';
+    } catch {
+      redirect = '/app/home';
     }
     return <Navigate to={redirect} replace />;
   }
@@ -424,40 +427,9 @@ export default function App() {
       {/* App only renders after boot is complete */}
       <React.Suspense fallback={<PageLoadingSpinner />}>
         <Routes>
-          {/* ═══ Gold Page Shell, public info/tool pages ═══ */}
+          {/* ═══ Gold Page Shell, static reference pages ═══ */}
           <Route element={<GoldPageShell />}>
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/disclosures" element={<DisclosuresPage />} />
-            <Route path="/trust" element={<TrustPage />} />
-            <Route path="/methodology" element={<MethodologyPage />} />
-            <Route path="/determinism" element={<DeterminismExplainerPage />} />
-            <Route path="/audit-methodology" element={<Navigate to="/methodology" replace />} />
             <Route path="/white-paper" element={<WhitePaperPage />} />
-            <Route path="/reset-auth" element={<ResetAuth />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
-            <Route path="/verify-license" element={<VerifyLicensePage />} />
-            <Route path="/payment-success" element={<PaymentSuccessPage />} />
-            <Route path="/payment-canceled" element={<PaymentCanceledPage />} />
-            <Route path="/compare" element={<ComparisonPage />} />
-            <Route path="/compare/aivis-vs-otterly" element={<CompareOtterlyPage />} />
-            <Route path="/compare/aivis-vs-reaudit" element={<CompareReauditPage />} />
-            <Route path="/compare/aivis-vs-profound" element={<CompareProfoundPage />} />
-            <Route path="/compare/aivis-vs-semrush" element={<CompareSemrushPage />} />
-            <Route path="/compare/aivis-vs-ahrefs" element={<CompareAhrefsPage />} />
-            <Route path="/compare/aivis-vs-rankscale" element={<CompareRankScalePage />} />
-            <Route path="/compare/methodology-benchmark-2026" element={<MethodologyBenchmark2026Page />} />
-            <Route path="/competitive-landscape" element={<CompetitiveLandscapePage />} />
-            <Route path="/integrations" element={<IntegrationsHubPage />} />
-            <Route path="/tools" element={<ToolsHubPage />} />
-            <Route path="/tools/schema-validator" element={<SchemaValidatorPage />} />
-            <Route path="/tools/robots-checker" element={<RobotsCheckerPage />} />
-            <Route path="/tools/content-extractability" element={<ContentExtractabilityPage />} />
-            <Route path="/tools/server-headers" element={<ServerHeadersPage />} />
-            <Route path="/tools/language-checker" element={<LanguageCheckerPage />} />
-            <Route path="/tools/ai-files-generator" element={<AIFilesGeneratorPage />} />
           </Route>
 
 
@@ -487,7 +459,6 @@ export default function App() {
             <Route path="/api-docs" element={<ApiDocsPage />} />
             <Route path="/docs" element={<Navigate to="/api-docs" replace />} />
             <Route path="/help" element={<HelpCenter />} />
-            <Route path="/app/agent-crew" element={<AgentCrewPage />} />
             <Route path="/support" element={<Navigate to="/help" replace />} />
             <Route path="/drift-agent" element={<DriftAgentPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
@@ -842,7 +813,7 @@ export default function App() {
             <Route path="llm-tracker" element={<LlmTrackerPage />} />
             <Route path="semantic-queries" element={<SemanticQueryLibraryPage />} />
             <Route path="brand-integrity" element={<BrandIntegrityPage />} />
-            <Route path="score-fix" element={<Navigate to="/score-fix" replace />} />
+            <Route path="score-fix" element={<ScoreFixPage />} />
             <Route path="site-crawl" element={<SiteCrawlPage />} />
             <Route path="ai-site-crawl" element={<AiSiteCrawlPage />} />
             <Route path="pipeline" element={<PipelinePage />} />
@@ -923,7 +894,6 @@ export default function App() {
           />
           <Route path="/answer-presence" element={<Navigate to="/app/answer-presence" replace />} />
           <Route path="/brand-integrity" element={<Navigate to="/app/brand-integrity" replace />} />
-          <Route path="/score-fix" element={<Navigate to="/app/score-fix" replace />} />
           <Route path="/site-crawl" element={<Navigate to="/ai-site-crawl" replace />} />
           <Route path="/pipeline" element={<Navigate to="/app/pipeline" replace />} />
           <Route

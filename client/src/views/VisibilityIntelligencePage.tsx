@@ -246,13 +246,29 @@ export default function VisibilityIntelligencePage() {
   if (error) {
     return (
       <div
-        className={`rounded-3xl border p-6 ${
+        className={`rounded-3xl border p-8 flex flex-col items-center gap-4 text-center ${
           isLightTheme
-            ? 'border-red-300/60 bg-red-50 text-red-700'
+            ? 'border-red-300/60 bg-red-50'
             : 'border-red-400/25 bg-red-500/8'
         }`}
       >
-        <p className={`text-sm ${isLightTheme ? 'text-red-700' : 'text-red-200'}`}>{error}</p>
+        <AlertTriangle className={`w-8 h-8 ${isLightTheme ? 'text-red-500' : 'text-red-400'}`} />
+        <div>
+          <p className={`font-semibold text-sm mb-1 ${isLightTheme ? 'text-red-700' : 'text-red-300'}`}>
+            Analytics unavailable
+          </p>
+          <p className={`text-xs ${isLightTheme ? 'text-red-600/80' : 'text-red-400/80'}`}>{error}</p>
+        </div>
+        <button
+          onClick={() => window.location.reload()}
+          className={`text-xs px-4 py-1.5 rounded-full border transition-colors ${
+            isLightTheme
+              ? 'border-red-300 text-red-700 hover:bg-red-100'
+              : 'border-red-400/40 text-red-300 hover:bg-red-500/10'
+          }`}
+        >
+          Retry
+        </button>
       </div>
     );
   }

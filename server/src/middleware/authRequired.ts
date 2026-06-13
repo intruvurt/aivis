@@ -8,7 +8,7 @@ import { getUserById } from '../models/User.js';
 // Tracks failed attempts per IP; lockout after threshold is reached.
 // Separate from the tiered rate-limiter so it persists across window resets.
 
-interface LockoutEntry { failures: number; lockedUntil: number; }
+interface LockoutEntry { failures: number; lockedUntil: number; firstFailureAt: number; }
 const credentialFailures = new Map<string, LockoutEntry>();
 const LOCKOUT_FAILURES = 10;           // lock after N failures
 const LOCKOUT_DURATION_MS = 15 * 60_000; // 15 min lockout
@@ -16,10 +16,11 @@ const LOCKOUT_WINDOW_MS = 10 * 60_000;   // failures counted over 10 min
 
 export function recordCredentialFailure(ip: string): void {
   const now = Date.now();
-  const entry = credentialFailures.get(ip) ?? { failures: 0, lockedUntil: 0 };
-  // Reset counter if last failure was outside the counting window
-  if (now - entry.lockedUntil > LOCKOUT_WINDOW_MS && entry.lockedUntil === 0) {
+  const entry = credentialFailures.get(ip) ?? { failures: 0, lockedUntil: 0, firstFailureAt: now };
+  // Reset counter if first failure was outside the counting window and not currently locked
+  if (entry.lockedUntil === 0 && now - entry.firstFailureAt > LOCKOUT_WINDOW_MS) {
     entry.failures = 0;
+    entry.firstFailureAt = now;
   }
   entry.failures += 1;
   if (entry.failures >= LOCKOUT_FAILURES) {

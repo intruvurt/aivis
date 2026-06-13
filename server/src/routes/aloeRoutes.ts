@@ -88,6 +88,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     const result: any = auditRow?.result ?? {};
 
     // Compute citation rate from cite_ledger if available
+    let ledgerDbError = false;
     const ledgerRow = await pool
       .query(
         `SELECT
@@ -100,7 +101,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
         [uid],
       )
       .then((r: any) => r.rows[0] || { cited_count: '0', total_count: '0' })
-      .catch(() => ({ cited_count: '0', total_count: '0' }));
+      .catch(() => { ledgerDbError = true; return { cited_count: '0', total_count: '0' }; });
 
     const citedCount = Number(ledgerRow.cited_count || 0);
     const totalCount = Number(ledgerRow.total_count || 0);
@@ -204,6 +205,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       trend,
       opportunities,
       loop_status: 'idle' as const,
+      ...(ledgerDbError && { data_warning: 'citation_data_unavailable' }),
     });
   } catch (err: any) {
     console.error('[ALOE /dashboard]', err?.message);

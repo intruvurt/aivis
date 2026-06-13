@@ -86,22 +86,28 @@ function clearLegacyAuthStorage() {
 }
 
 function readPersistedToken() {
-    if (!canUseSessionStorage()) return null;
+    if (!canUseLocalStorage()) return null;
     try {
-        return normalizeAuthToken(window.sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY));
+        // Migrate any legacy sessionStorage token to localStorage on first read
+        const legacy = window.sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+        if (legacy) {
+            window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, legacy);
+            window.sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        }
+        return normalizeAuthToken(window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY));
     } catch {
         return null;
     }
 }
 
 function writePersistedToken(token: string | null) {
-    if (!canUseSessionStorage()) return;
+    if (!canUseLocalStorage()) return;
     try {
         const normalized = normalizeAuthToken(token);
         if (normalized) {
-            window.sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, normalized);
+            window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, normalized);
         } else {
-            window.sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+            window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
         }
     } catch {
         // ignore storage failures

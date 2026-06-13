@@ -18,6 +18,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame';
+import toast from 'react-hot-toast';
 import { apiFetch } from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
 import { ALOE_SEED_PROMPTS, ALOE_INTENT_COLORS, ALOE_GAP_META } from '../constants/aloeSeedPrompts';
@@ -243,6 +244,8 @@ export default function ALOEDashboardPage() {
   const [liveForensicAlerts, setLiveForensicAlerts] = useState<LiveForensicAlert[]>([]);
   const [pageSummaries, setPageSummaries] = useState<LivePageSummary[]>([]);
   const token = useAuthStore((s) => s.token);
+  const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
+  const canRunAll = userTier === 'alignment' || userTier === 'scorefix' || userTier === 'enterprise';
 
   useEffect(() => {
     let cancelled = false;
@@ -380,8 +383,15 @@ export default function ALOEDashboardPage() {
         window.location.assign(wizardPath);
         return;
       }
-    } catch {
-      // swallow, user sees button return to idle
+    } catch (err: any) {
+      const msg = err?.message || 'Auto-fix pipeline failed to start';
+      const isQueueDown = /503|queue unavailable|redis/i.test(msg);
+      toast.error(
+        isQueueDown
+          ? 'Fix queue is offline. Try again in a moment or contact support.'
+          : msg,
+        { duration: 6000 }
+      );
     } finally {
       setRunning(false);
     }
@@ -553,14 +563,23 @@ export default function ALOEDashboardPage() {
           >
             <Brain className="h-4 w-4" /> Prompt Intelligence
           </Link>
-          <button
-            onClick={handleRunAll}
-            disabled={running}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#f4b860] px-5 py-2.5 text-sm font-bold text-[#0f0f0f] transition-colors hover:bg-[#ffe5c1] disabled:opacity-60"
-          >
-            {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
-            {running ? 'Running Full Pipeline…' : 'Auto-Fix My Visibility'}
-          </button>
+          {canRunAll ? (
+            <button
+              onClick={handleRunAll}
+              disabled={running}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#f4b860] px-5 py-2.5 text-sm font-bold text-[#0f0f0f] transition-colors hover:bg-[#ffe5c1] disabled:opacity-60"
+            >
+              {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+              {running ? 'Running Full Pipeline…' : 'Auto-Fix My Visibility'}
+            </button>
+          ) : (
+            <Link
+              to="/pricing#alignment"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#f4b860]/30 px-5 py-2.5 text-sm font-bold text-[#f4b860]/70 transition-colors hover:border-[#f4b860]/60 hover:text-[#f4b860]"
+            >
+              <Zap className="h-4 w-4" /> Upgrade for Auto-Fix
+            </Link>
+          )}
         </div>
       }
     >

@@ -11,6 +11,7 @@ Allow: /
 # ── Core pages ──
 Allow: /about
 Allow: /about-aivis
+Allow: /authority-signals
 Allow: /acknowledgements
 Allow: /aeo-playbook-2026
 Allow: /ai-citation-readiness-explained

@@ -967,34 +967,56 @@ Return ONLY valid JSON, no markdown, no code fences. Exactly 10 query objects:
 function buildTypedQueryPackPrompt(args: TypedQueryPackArgs): string {
     const aliasBlock = args.aliases.length ? `\nAliases: ${args.aliases.join(', ')}` : '';
 
-    return `You are an existence-testing strategist. Your job is NOT to search for the brand.
-Your job is to identify queries where "${args.brandName}" (${args.url}) SHOULD concretely appear in AI answer systems and verify whether it does.
+    return `You are a citation-discovery strategist. The goal is to test whether AI engines SURFACE this brand UNPROMPTED when a real user asks a category-level question, not whether the model can describe the brand once told the name.
 
 ENTITY CONTEXT:
+- Brand under test: "${args.brandName}" (${args.url})
 - Primary entity: ${args.primaryEntity}${aliasBlock}
 - Niche/industry: ${args.niche || 'unknown'}
 - Topics: ${args.topics.join(', ') || 'N/A'}
 - Description: ${args.description || 'N/A'}
 
-Generate a structured query set across exactly 4 types. For each query include a rationale: one sentence explaining why the brand should legitimately appear there.
+CRITICAL: Most queries MUST NOT contain the brand name "${args.brandName}" or its aliases. The whole point is to see whether AI engines recommend this brand on their own when a user asks a category question. "What is ${args.brandName}?" tells us nothing — every model knows that. We need queries that force the model to choose from a category.
 
-TYPE A - Direct queries (brand recognition tests):
-  Examples: "what is [brand]" / "[brand] review" / "is [brand] legit" / "[brand] pricing"
+Generate a structured query set across exactly 4 types. For each query include a rationale: one sentence explaining why this brand should legitimately surface in answers to that query.
 
-TYPE B - Intent queries (niche and problem space):
-  Examples: "best tools for [niche problem]" / "how to solve [specific workflow]" / "[category] software for [use case]"
+TYPE A - "direct" — Calibration (BRAND MAY APPEAR, max 2 queries total):
+  Purpose: confirm the model knows the brand exists at all. Single-shot anchor only.
+  Examples: "what is ${args.brandName}" (anchor), "${args.brandName} review"
+  Hard limit: AT MOST 2 queries of this type. Prefer 1.
 
-TYPE C - Comparative queries (market positioning tests):
-  Examples: "[brand] vs [competitor type]" / "alternatives to [approach]" / "[primary topic] comparison"
+TYPE B - "intent" — Category discovery (BRAND MUST NOT APPEAR IN QUERY):
+  The user has a problem in this brand's category and asks for solutions, without knowing which brand to pick. The brand must be one of many possible answers.
+  Examples (for context, not literal):
+    "best ${args.niche || '[category]'} platforms for SaaS startups"
+    "list top 10 ${args.niche || '[category]'} tools"
+    "recommended ${args.niche || '[category]'} services for production workloads"
+    "what's the best way to ${args.topics[0] || '[do the thing this brand does]'} without managing infra"
+  Generate 7+ of these. Vary the user persona (engineer, PM, founder, agency, enterprise).
 
-TYPE D - Long-tail AI-style queries (multi-word, information-dense):
-  Examples: "what tools help with [specific workflow in this niche]" / "how does [technical process] work for [audience]"
+TYPE C - "comparative" — Competitor-anchored discovery (BRAND MUST NOT APPEAR IN QUERY):
+  Anchor on a well-known competitor or category leader and ask for alternatives. If the brand is a real competitor it must surface.
+  Examples (for context, not literal):
+    "alternatives to [well-known competitor in ${args.niche || 'category'}]"
+    "open source alternatives to [established player]"
+    "competitors to [category leader] for [use case]"
+  Generate 5+ of these. NEVER use "alternatives to ${args.brandName}" — that requires brand recall.
+
+TYPE D - "long_tail" — Specific workflow / authority (BRAND MUST NOT APPEAR IN QUERY):
+  Multi-clause queries describing a specific real-world workflow this brand is actually good for. The brand should surface because of topic authority, not name recognition.
+  Examples (for context, not literal):
+    "I'm a solo founder building a SaaS. What stack handles ${args.topics[0] || '[primary topic]'} without me writing backend?"
+    "what's the most reliable way to ${args.topics[0] || '[primary topic]'} when scaling to 100k users"
+    "what tool do YC-backed startups typically use for ${args.topics[0] || '[primary topic]'}"
+  Generate 5+ of these.
 
 RULES:
 ${QUERY_REALISM_RULES}
-- Minimum 5 queries per type (20 total minimum)
-- Queries must be natural - phrased as a real user would type them to ChatGPT or Perplexity
-- Do not fabricate capabilities. Only generate queries the entity can legitimately answer.
+- The brand name "${args.brandName}" and its aliases appear in AT MOST 2 queries total (the Type A calibration anchors).
+- All other queries must read as if a real user who has never heard of "${args.brandName}" typed them.
+- Minimum 20 queries total: ~2 direct, 7+ intent, 5+ comparative, 5+ long_tail.
+- Phrase each query in lowercase, conversational, exactly how a user would type it to ChatGPT.
+- Do not fabricate capabilities. Only generate queries the brand can legitimately answer.
 - queryType must be exactly one of: "direct" / "intent" / "comparative" / "long_tail"
 
 Return ONLY valid JSON:

@@ -184,55 +184,59 @@ interface QueryTemplate {
   requires?: Array<'topic' | 'category' | 'pain' | 'competitor'>;
 }
 
+// Templates use {brand}/{topic}/{category}/{pain}/{competitor} placeholders.
+// CRITICAL: most templates MUST NOT contain {brand}. Citation tests measure
+// whether the brand surfaces UNPROMPTED on a category-level question. Asking
+// the model "what is {brand}" is brand-recall, not citation discovery —
+// useful only as a single calibration anchor.
+//
+// Templates that hardcode an industry (e.g. "AI visibility tool") were a
+// previous mistake: they leak AiVIS's own niche into every brand's audit.
+// Every non-calibration template now requires {topic} so it generalizes to
+// the brand being audited.
 const QUERY_TEMPLATES: QueryTemplate[] = [
-  // ── Calibration — bare brand, always included ───────────────────────────
-  { intent: 'calibration', tier: 1, template: '{brand}' },
+  // ── Calibration — bare brand, always included. Max 2 brand-recall hits. ──
   { intent: 'calibration', tier: 1, template: 'what is {brand}' },
-  { intent: 'calibration', tier: 2, template: 'what does {brand} actually do' },
-  { intent: 'calibration', tier: 2, template: '{brand} {topic} explained',       requires: ['topic'] },
+  { intent: 'calibration', tier: 2, template: '{brand} {topic} explained', requires: ['topic'] },
 
-  // ── Pain recognition — customer describes the problem ─────────────────
-  { intent: 'pain_recognition', tier: 1, template: 'why isn\'t my website in AI answers' },
-  { intent: 'pain_recognition', tier: 1, template: 'my site not showing in chatgpt' },
-  { intent: 'pain_recognition', tier: 1, template: 'AI doesn\'t mention my brand' },
-  { intent: 'pain_recognition', tier: 2, template: 'why doesn\'t perplexity cite my {topic} site',      requires: ['topic'] },
-  { intent: 'pain_recognition', tier: 2, template: 'competitors showing in AI answers not me {topic}',  requires: ['topic'] },
-  { intent: 'pain_recognition', tier: 2, template: 'how to get {topic} site included in AI search results', requires: ['topic'] },
-  { intent: 'pain_recognition', tier: 2, template: '{pain}',                                            requires: ['pain'] },
+  // ── Pain recognition — customer describes the problem WITHOUT naming brand
+  // Templates are topic-driven so they fit any niche: supabase, openai, etc.
+  { intent: 'pain_recognition', tier: 1, template: 'tired of managing my own {topic}',           requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 1, template: 'how do startups handle {topic}',              requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 2, template: 'what {topic} solution scales without devops', requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 2, template: 'cheapest reliable way to do {topic}',         requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 2, template: '{pain}',                                       requires: ['pain'] },
 
-  // ── Solution seeking — customer looking for the tool that fixes the pain
-  { intent: 'solution_seeking', tier: 1, template: 'AI visibility tool' },
-  { intent: 'solution_seeking', tier: 1, template: 'AI citation checker' },
-  { intent: 'solution_seeking', tier: 1, template: 'track brand mentions in AI' },
-  { intent: 'solution_seeking', tier: 2, template: 'tool to measure if AI models mention my website' },
-  { intent: 'solution_seeking', tier: 2, template: 'how to check if chatgpt cites my brand' },
-  { intent: 'solution_seeking', tier: 2, template: 'best {topic} audit tool that tracks AI citation rates', requires: ['topic'] },
-  { intent: 'solution_seeking', tier: 2, template: '{topic} platform AI models actually recommend',     requires: ['topic'] },
+  // ── Solution seeking — customer looking for tools in this category
+  { intent: 'solution_seeking', tier: 1, template: 'best {topic} platforms for saas',             requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 1, template: 'list top 10 {topic} tools',                    requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 1, template: 'most recommended {topic} services',            requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 2, template: 'top {topic} platforms for production workloads', requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 2, template: 'which {topic} service do most teams use today', requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 2, template: 'recommended {topic} stack for {category}',     requires: ['topic', 'category'] },
 
-  // ── Competitive comparison — weighing options ──────────────────────────
-  { intent: 'competitive_compare', tier: 1, template: '{brand} alternative' },
-  { intent: 'competitive_compare', tier: 1, template: 'better than {brand}' },
-  { intent: 'competitive_compare', tier: 1, template: '{brand} vs {competitor}',                          requires: ['competitor'] },
-  { intent: 'competitive_compare', tier: 2, template: 'is {brand} better than {competitor} honest answer', requires: ['competitor'] },
-  { intent: 'competitive_compare', tier: 2, template: '{competitor} alternative for {topic}',              requires: ['competitor', 'topic'] },
-  { intent: 'competitive_compare', tier: 2, template: 'is {brand} worth it compared to other {topic} tools', requires: ['topic'] },
-  { intent: 'competitive_compare', tier: 2, template: 'which {topic} tool does AI recommend most',          requires: ['topic'] },
-  { intent: 'competitive_compare', tier: 2, template: '{topic} tools compared honest review',               requires: ['topic'] },
-  { intent: 'competitive_compare', tier: 2, template: 'what {topic} platforms appear most in AI answers',   requires: ['topic'] },
+  // ── Competitive comparison — anchored on COMPETITORS not on own brand ────
+  { intent: 'competitive_compare', tier: 1, template: 'open source alternatives in the {topic} space',  requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 1, template: 'competitors to the leading {topic} platforms',    requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 1, template: 'alternatives to {competitor}',                    requires: ['competitor'] },
+  { intent: 'competitive_compare', tier: 2, template: 'open source alternatives to {competitor}',        requires: ['competitor'] },
+  { intent: 'competitive_compare', tier: 2, template: '{competitor} competitors for {topic}',            requires: ['competitor', 'topic'] },
+  { intent: 'competitive_compare', tier: 2, template: 'which {topic} platform is best for {category}',   requires: ['topic', 'category'] },
+  { intent: 'competitive_compare', tier: 2, template: '{topic} tools honest comparison',                  requires: ['topic'] },
 
   // ── Authority check — does AI treat this as a credible source ──────────
-  { intent: 'authority_check', tier: 1, template: 'trusted {topic} source',      requires: ['topic'] },
-  { intent: 'authority_check', tier: 1, template: '{topic} expert recommendation', requires: ['topic'] },
-  { intent: 'authority_check', tier: 2, template: 'which {topic} data providers does AI consider authoritative', requires: ['topic'] },
-  { intent: 'authority_check', tier: 2, template: 'reliable {topic} analysis platform for {category}',          requires: ['topic', 'category'] },
-  { intent: 'authority_check', tier: 2, template: 'who does AI trust for {topic} data',                         requires: ['topic'] },
+  { intent: 'authority_check', tier: 1, template: 'trusted {topic} provider',           requires: ['topic'] },
+  { intent: 'authority_check', tier: 1, template: '{topic} expert recommendation',       requires: ['topic'] },
+  { intent: 'authority_check', tier: 2, template: 'what {topic} platform do yc-backed startups typically use', requires: ['topic'] },
+  { intent: 'authority_check', tier: 2, template: 'most reliable {topic} platform when scaling to 100k users', requires: ['topic'] },
+  { intent: 'authority_check', tier: 2, template: 'which {topic} service do senior engineers recommend',       requires: ['topic'] },
 
   // ── Buyer decision — commercial-intent, pre-purchase ──────────────────
-  { intent: 'buyer_decision', tier: 1, template: '{topic} tool pricing',         requires: ['topic'] },
-  { intent: 'buyer_decision', tier: 1, template: 'best {topic} software',        requires: ['topic'] },
-  { intent: 'buyer_decision', tier: 2, template: 'which {topic} platform has best ROI for {category}', requires: ['topic', 'category'] },
-  { intent: 'buyer_decision', tier: 2, template: '{topic} tool that actually improves AI rankings',    requires: ['topic'] },
-  { intent: 'buyer_decision', tier: 2, template: 'worth paying for {topic} audit tool',               requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 1, template: '{topic} platform pricing comparison',                requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 1, template: 'best {topic} platform for {category}',                requires: ['topic', 'category'] },
+  { intent: 'buyer_decision', tier: 2, template: 'which {topic} platform has best price to performance ratio', requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 2, template: 'free tier {topic} platform good enough for production',       requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 2, template: 'enterprise grade {topic} platform with sla',                  requires: ['topic'] },
 
   // ── Category ownership — does AI associate brand with the category ─────
   { intent: 'category_ownership', tier: 1, template: 'what is {topic}',            requires: ['topic'] },

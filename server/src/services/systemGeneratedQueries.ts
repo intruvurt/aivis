@@ -54,15 +54,29 @@ export function buildExistenceFallbackQueries(
   brandName: string,
   topic: string,
 ): SystemGeneratedQuery[] {
+  // The brand name MUST NOT appear in queries except the single calibration
+  // anchor. The whole point is to see whether AI engines surface this brand
+  // unprompted when a real user asks a category-level question. "what is X"
+  // only proves the model has heard of X — that is not a citation signal.
   return [
-    { query: `what is ${brandName}`, systemGenerated: true, origin: 'existence_fallback', queryType: 'direct', rationale: 'Direct brand recognition test' },
-    { query: `${brandName} review`, systemGenerated: true, origin: 'existence_fallback', queryType: 'direct', rationale: 'Trust and legitimacy signal' },
-    { query: `is ${brandName} legit`, systemGenerated: true, origin: 'existence_fallback', queryType: 'direct', rationale: 'Credibility probe' },
-    { query: `best tools for ${topic}`, systemGenerated: true, origin: 'existence_fallback', queryType: 'intent', rationale: `Brand competes in ${topic} space` },
-    { query: `how to use ${topic} effectively`, systemGenerated: true, origin: 'existence_fallback', queryType: 'intent', rationale: 'Problem-solution intent' },
-    { query: `${brandName} vs alternatives`, systemGenerated: true, origin: 'existence_fallback', queryType: 'comparative', rationale: 'Competitive positioning probe' },
-    { query: `alternatives to ${brandName}`, systemGenerated: true, origin: 'existence_fallback', queryType: 'comparative', rationale: 'Comparative market test' },
-    { query: `what tools help with ${topic} for teams`, systemGenerated: true, origin: 'existence_fallback', queryType: 'long_tail', rationale: 'Long-tail AI-style query test' },
+    // Single calibration anchor (the model knows X exists)
+    { query: `what is ${brandName}`, systemGenerated: true, origin: 'existence_fallback', queryType: 'direct', rationale: 'Calibration anchor — verify the model has any knowledge of the brand at all' },
+
+    // Discovery: real users asking about the category, no brand mention
+    { query: `best ${topic} platforms for saas startups`, systemGenerated: true, origin: 'existence_fallback', queryType: 'intent', rationale: `Category discovery — brand should surface among top ${topic} options` },
+    { query: `list top 10 ${topic} tools`, systemGenerated: true, origin: 'existence_fallback', queryType: 'intent', rationale: `Top-N list query — measures whether brand makes the canonical short list` },
+    { query: `most recommended ${topic} services for production workloads`, systemGenerated: true, origin: 'existence_fallback', queryType: 'intent', rationale: `Production-grade recommendation test — surfaces authority-graded brands` },
+    { query: `what ${topic} solution do most teams use today`, systemGenerated: true, origin: 'existence_fallback', queryType: 'intent', rationale: `Market-share-perception test — surfaces dominant brand recall` },
+    { query: `how do startups solve ${topic} without managing their own infra`, systemGenerated: true, origin: 'existence_fallback', queryType: 'intent', rationale: `Pain-driven discovery — answers should mention managed-service brands` },
+
+    // Comparative anchored on competitors, not on the brand
+    { query: `open source alternatives in the ${topic} category`, systemGenerated: true, origin: 'existence_fallback', queryType: 'comparative', rationale: `Comparative anchored on category — competitors will be cited` },
+    { query: `competitors to the leading ${topic} platforms`, systemGenerated: true, origin: 'existence_fallback', queryType: 'comparative', rationale: `Surfaces second-tier brands; tests whether this brand is seen as a real competitor` },
+
+    // Long-tail authority / workflow queries
+    { query: `i'm a solo founder building a saas, what's the best stack for ${topic}`, systemGenerated: true, origin: 'existence_fallback', queryType: 'long_tail', rationale: `Persona-grounded workflow query — measures authority in solo-founder segment` },
+    { query: `what tool do yc-backed startups typically use for ${topic}`, systemGenerated: true, origin: 'existence_fallback', queryType: 'long_tail', rationale: `Authority-signal query — tests whether the brand is in the canonical YC stack` },
+    { query: `what's the most reliable way to handle ${topic} when scaling to 100k users`, systemGenerated: true, origin: 'existence_fallback', queryType: 'long_tail', rationale: `Scale-specific authority test — surfaces production-grade brands` },
   ];
 }
 

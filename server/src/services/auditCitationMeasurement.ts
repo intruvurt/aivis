@@ -12,7 +12,6 @@
 
 import { getPool } from './postgresql.js';
 import { testMultipleQueries, calculateCitationSummary } from './citationTester.js';
-import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
 import { recordMentionTrendSnapshot } from './citationIntelligenceService.js';
 import {
   measureCitationRate,
@@ -192,7 +191,17 @@ export async function triggerLiveCitationMeasurement(args: {
     }
 
     // ── Legacy single-model path ──────────────────────────────────────────────
-    const queries = buildCitationReadinessOperatorQueries(brand).filter(Boolean).slice(0, MAX_PROBE_QUERIES);
+    // buildCitationReadinessOperatorQueries returns GOOGLE SEARCH OPERATOR
+    // syntax (intitle:, inurl:, filetype:). Sending that to an LLM is
+    // nonsense — the LLM will just answer literally. Use natural-language
+    // category-discovery queries instead, like the multi-model path.
+    const topicForFallback = (args.scrapedData?.entityProfile as { niche?: string } | undefined)?.niche
+      || brand;
+    const queries = [
+      `best ${topicForFallback} platforms for saas startups`,
+      `list top 10 ${topicForFallback} tools`,
+      `most recommended ${topicForFallback} services for production workloads`,
+    ].filter(Boolean).slice(0, MAX_PROBE_QUERIES);
     if (queries.length === 0) return;
 
     const pool = getPool();

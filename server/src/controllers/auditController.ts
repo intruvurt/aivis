@@ -8,6 +8,7 @@ import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { runForensicPipeline } from "../utils/forensicPipeline.js";
 import { TIER_LIMITS, uiTierFromCanonical } from "@shared/types.js";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
+import { getPool } from "../services/postgresql.js";
 
 const Audit = AuditModel as any;
 const Website = WebsiteModel as any;

@@ -884,58 +884,85 @@ Return ONLY valid JSON:
 }
 
 function buildQueryPackPrompt(args: QueryPackArgs): string {
-    const topicList = args.topics.join(', ') || 'N/A';
-    const entityList = args.entities.join(', ') || 'N/A';
-    const keywordList = args.keywordIntelligence.join(', ') || 'N/A';
-    const highlightList = args.quotableHighlights.join(' | ') || 'N/A';
-    const themeList = args.recommendationThemes.join(', ') || 'N/A';
+    const topicList = args.topics.slice(0, 8).join(', ') || 'N/A';
+    const entityList = args.entities.slice(0, 6).join(', ') || 'N/A';
+    const keywordList = args.keywordIntelligence.slice(0, 8).join(', ') || 'N/A';
+    const highlightList = args.quotableHighlights.slice(0, 5).join(' | ') || 'N/A';
+    const themeList = args.recommendationThemes.slice(0, 5).join(', ') || 'N/A';
 
     const gscBlock = Array.isArray(args.gscSeedQueries) && args.gscSeedQueries.length > 0
-        ? `\nGSC VERIFIED SEED QUERIES (real queries that already drive traffic to this URL, anchor your output to these, expand with variants, do not duplicate them verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
+        ? `\nGSC VERIFIED SEED QUERIES (anchor your output to these — expand with intent variants, never duplicate verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
         : '';
 
-    return `You are an enterprise search-query strategist building a real citation test pack.
-Generate ${args.count} realistic search queries that people would ask AI assistants (ChatGPT, Perplexity, Claude, Google AI) where "${args.brandName}" or the site "${args.url}" SHOULD legitimately appear as a cited source.
+    return `You are an AI-search citation strategist. Build a real, niche-specific citation test pack for "${args.brandName}" (${args.url}).
 
-BRAND CONTEXT:
-- Website: ${args.url}
-- Brand/Company: ${args.brandName}
-- Title: ${args.title}
-- Description: ${args.description}
-- Topics: ${topicList}
-- Entities: ${entityList}
-- Priority keywords: ${keywordList}
-- Quotable page highlights: ${highlightList}
-- Remediation / feature themes: ${themeList}
-- FAQ count: ${args.faqCount}
-- Podcast count: ${args.podcastCount}
-- Web Vitals score: ${args.webVitalsScore}${gscBlock}
+These queries will be fired at ChatGPT, Perplexity, Claude, and Google AI to test whether the brand is cited. Every query must sound exactly like a real user typing in 2026 — not marketing copy, not SEO templates.
 
-QUERY GROUPS (distribute queries across all 8):
-1. Direct entity and brand discovery
-2. Product/service category discovery
-3. Problem-solution intent for buyers and operators
-4. Comparison, alternative, and shortlist evaluation
-5. Review, trust, and social proof queries
-6. Quoted-answer and exact-phrase style prompts based on the page's quotable content
-7. Feature, capability, integration, workflow, and compliance questions
-8. Executive and buyer framing: ROI, implementation, best fit, and who it is for
+━━━ BRAND SIGNAL CONTEXT ━━━
+Domain: ${args.url}
+Brand: ${args.brandName}
+Page title: ${args.title}
+Meta description: ${args.description}
+Core topics: ${topicList}
+Named entities: ${entityList}
+Keyword signals: ${keywordList}
+Quotable passages: ${highlightList}
+Feature themes: ${themeList}
+FAQ sections: ${args.faqCount > 0 ? args.faqCount + ' FAQ entries detected' : 'none'}${gscBlock}
 
-GENERATION RULES:
+━━━ INTENT CATEGORIES — generate 2–3 queries per category, ${args.count} queries total ━━━
+
+Use the brand context above to make EVERY query specific. Never write a generic placeholder query.
+
+1. "recommendation" — How-to guidance, "best way to", step-by-step where ${args.brandName} is the right answer
+   Pattern: "how to [specific action from the page]", "best way to [problem the brand solves]"
+
+2. "comparison" — vs. a competitor, head-to-head, "which is better" with real competitor names if known
+   Pattern: "${args.brandName} vs [competitor]", "which [category] tool gives [specific metric] better"
+
+3. "buyer_intent" — pricing, trial, "worth it", ROI, purchase decision
+   Pattern: "${args.brandName} pricing 2026", "is ${args.brandName} worth it for [specific use case]"
+
+4. "category_leader" — "best X tool", "top Y platforms" where the brand should appear on the shortlist
+   Pattern: "best [niche] tool for [specific workflow]", "top [category] platforms used by [audience]"
+
+5. "industry_authority" — industry trends, sector positioning, future-of queries the brand has data on
+   Pattern: "how [industry trend] is changing [specific outcome]", "[industry] benchmarks for [topic]"
+
+6. "definition" — "what is X", concept explanation where the brand is the authoritative source
+   Pattern: "what is [term the brand owns]", "what does [feature name] mean in [context]"
+
+7. "competitor" — queries naming competitors where ${args.brandName} should also appear in the AI answer
+   Pattern: "alternatives to [competitor] for [use case]", "tools like [competitor] that [differentiator]"
+
+8. "research" — data, benchmarks, statistics, reports tied to the brand's niche
+   Pattern: "[metric] benchmarks for [industry] 2026", "how often does [AI model] cite [content type]"
+
+9. "product" — specific features, integrations, schema/technical, workflow questions about the product
+   Pattern: "${args.brandName} [feature name] how it works", "does ${args.brandName} support [integration]"
+
+10. "local" — geographic or market-specific queries (SKIP if no geographic signal in context)
+    Pattern: "${args.brandName} for [region/country] companies", "[category] tools popular in [market]"
+
+━━━ RULES ━━━
 ${QUERY_REALISM_RULES}
-- Make queries natural and conversational - phrased as a real user would type to ChatGPT
-- Include both branded and non-branded prompts
-- Focus on search cases where the brand has a legitimate reason to be cited
-- Use unique product or service wording and quotable phrases when available
-- Favor niche precision over broad generic prompts
-- Queries must be 3-18 words long
+- Use ACTUAL terminology from the brand context — specific feature names, topics, entities
+- 4–20 words per query, natural 2026 conversational phrasing
+- At least 40% non-branded (category/problem/intent, no mention of ${args.brandName})
 - No duplicates or near-duplicates
+- Skip "local" category entirely if no geographic signal exists
+- No marketing language, no promotional tone
+- Use real feature names, specific problems, exact competitor names when evident
 
-Return ONLY valid JSON (no markdown, no fences):
+━━━ OUTPUT FORMAT ━━━
+Return ONLY valid JSON, no markdown, no code fences:
 {
-  "industry": "<detected industry/niche>",
-  "queries": ["query 1", "query 2"],
-  "topics": ["topic 1", "topic 2"]
+  "industry": "<specific niche e.g. 'AI citation monitoring for B2B SaaS'>",
+  "topics": ["topic1", "topic2"],
+  "queries": [
+    { "query": "<query text>", "intent": "<one of the 10 category IDs above>" },
+    ...
+  ]
 }`;
 }
 

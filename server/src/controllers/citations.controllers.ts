@@ -444,9 +444,11 @@ function buildPromptCoverageDiagnostics(params: {
 type CitationQueryBundle = {
   identity: CitationIdentityResponse;
   queries: string[];
+  queriesWithIntent?: Array<{ query: string; intent: string }>;
   top20Queries: string[];
   querySuggestions: Array<{
     query: string;
+    intent?: string;
     query_source: 'system_generated';
     system_generated: true;
     generation_mode: 'ai_generated' | 'fallback';
@@ -454,6 +456,7 @@ type CitationQueryBundle = {
   industry: string;
   topics: string[];
   fallback: boolean;
+  generatingModel?: string;
   workerEnrichment: {
     enabled: boolean;
     citable_block_count?: number;
@@ -568,6 +571,16 @@ async function buildCitationQueryBundle(params: {
   const top20Queries = prioritized.slice(0, 20);
   const generationMode = generated.fallback === true ? 'fallback' : 'ai_generated';
 
+  // Build intent map from AI-generated queries with intent labels
+  const intentMap = new Map<string, string>(
+    (generated.queriesWithIntent ?? []).map((q) => [q.query, q.intent]),
+  );
+  // Rebuild queriesWithIntent aligned to the prioritized order
+  const prioritizedWithIntent = prioritized.map((q) => ({
+    query: q,
+    intent: intentMap.get(q) ?? 'product',
+  }));
+
   const coverageDiagnostics = buildPromptCoverageDiagnostics({
     faqCount: content.faqCount,
     entityCount: Array.isArray(content.entities) ? content.entities.length : 0,
@@ -578,9 +591,11 @@ async function buildCitationQueryBundle(params: {
   return {
     identity,
     queries: prioritized,
+    queriesWithIntent: prioritizedWithIntent,
     top20Queries,
     querySuggestions: top20Queries.map((query) => ({
       query,
+      intent: intentMap.get(query) ?? 'product',
       query_source: 'system_generated',
       system_generated: true,
       generation_mode: generationMode,
@@ -588,6 +603,7 @@ async function buildCitationQueryBundle(params: {
     industry: generated.industry,
     topics: generated.topics,
     fallback: generated.fallback === true,
+    generatingModel: generated.generatingModel,
     workerEnrichment: workerEnrichmentPayload
       ? {
         enabled: true,
@@ -1837,11 +1853,13 @@ export async function generateTestQueries(req: Request, res: Response) {
       query_source: 'system_generated',
       system_generated_queries: true,
       queries: queryBundle.queries,
+      queries_with_intent: queryBundle.queriesWithIntent,
       top20_queries: queryBundle.top20Queries,
       query_suggestions: queryBundle.querySuggestions,
       industry: queryBundle.industry,
       topics: queryBundle.topics,
       fallback: queryBundle.fallback,
+      generating_model: queryBundle.generatingModel,
       worker_enrichment: queryBundle.workerEnrichment,
       coverage_diagnostics: queryBundle.coverageDiagnostics,
       prompt_mapping: queryBundle.promptMapping,

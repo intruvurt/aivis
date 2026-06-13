@@ -196,6 +196,8 @@ export default function PromptIntelligencePage() {
   const [isFallback, setIsFallback] = useState(false);
 
   const [queryResults, setQueryResults] = useState<any[] | null>(null);
+  const [queriesWithIntent, setQueriesWithIntent] = useState<Array<{ query: string; intent: string }> | null>(null);
+  const [generatingModel, setGeneratingModel] = useState<string | null>(null);
   const [promptMapping, setPromptMapping] = useState<PromptMappingHint[]>([]);
   const [coverageDiagnostics, setCoverageDiagnostics] = useState<PromptCoverageDiagnostics | null>(
     null
@@ -337,6 +339,8 @@ export default function PromptIntelligencePage() {
         const mapping = Array.isArray(data.prompt_mapping) ? data.prompt_mapping : [];
 
         setQueryResults(queries);
+        setQueriesWithIntent(Array.isArray(data.queries_with_intent) ? data.queries_with_intent : null);
+        setGeneratingModel(typeof data.generating_model === 'string' ? data.generating_model : null);
         setPromptMapping(mapping);
         setCoverageDiagnostics(data.coverage_diagnostics || null);
         setIdentity(data.identity || null);
@@ -619,18 +623,30 @@ export default function PromptIntelligencePage() {
               </div>
             )}
 
-            <div className="p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-sm text-white/75">
-              Prompt source:{' '}
-              <span className="font-semibold text-white">
-                {isFallback ? 'Template fallback' : 'AI-generated pack'}
-              </span>{' '}
-              | Fast pass:{' '}
-              <span className="font-semibold text-white">
-                {hasFastPassReport ? 'Ready' : 'Pending'}
-              </span>{' '}
-              | Deep pass:{' '}
-              <span className="font-semibold text-white">
-                {hasFastPassReport ? 'Unlocked' : 'Locked until fast pass completes'}
+            <div className="p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-xs text-white/60 flex flex-wrap gap-x-4 gap-y-1">
+              <span>
+                Source:{' '}
+                <span className="font-semibold text-white">
+                  {isFallback ? 'Template fallback' : 'AI-generated'}
+                </span>
+              </span>
+              {generatingModel && !isFallback && (
+                <span>
+                  Model:{' '}
+                  <span className="font-mono font-semibold text-emerald-400">{generatingModel}</span>
+                </span>
+              )}
+              <span>
+                Fast pass:{' '}
+                <span className="font-semibold text-white">
+                  {hasFastPassReport ? 'Ready' : 'Pending'}
+                </span>
+              </span>
+              <span>
+                Deep pass:{' '}
+                <span className="font-semibold text-white">
+                  {hasFastPassReport ? 'Unlocked' : 'Locked'}
+                </span>
               </span>
             </div>
 
@@ -642,14 +658,23 @@ export default function PromptIntelligencePage() {
               <div className="space-y-2">
                 {visiblePrompts.map((prompt, index) => {
                   const status = ledgerState.get(normalizePromptValue(prompt));
+                  const intentData = queriesWithIntent?.find((q) => q.query === prompt);
+                  const intent = intentData?.intent ?? null;
                   return (
                     <div
                       key={`${prompt}-${index}`}
                       className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm text-white">{prompt}</p>
-                        <div className="flex flex-col items-end gap-1">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm text-white">{prompt}</p>
+                          {intent && (
+                            <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded border border-white/10 text-white/50">
+                              {intent.replace(/_/g, ' ')}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
                           <EvidenceOriginBadge origin={promptEvidenceOrigin} />
                           {status === 'appearing' ? (
                             <span className="inline-flex items-center gap-1 ui-accent-text text-xs font-semibold">

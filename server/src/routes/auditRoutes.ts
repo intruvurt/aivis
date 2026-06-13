@@ -21,6 +21,14 @@ router.post(
 
 router.get("/", authRequired, getAudits);
 router.get("/:id", authRequired, getAuditById);
-router.put("/:id", authRequired, updateAuditStatus);
+router.put(
+  "/:id",
+  authRequired,
+  [
+    body("status").optional().isIn(['pending', 'processing', 'completed', 'failed']).withMessage("Invalid status value"),
+    body("id").optional().isUUID().withMessage("ID must be a valid UUID")
+  ],
+  updateAuditStatus
+);
 
 export default router;

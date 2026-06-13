@@ -116,6 +116,41 @@ function normalizePromptValue(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+function queryEvidenceId(query: string): string {
+  // Deterministic short hash for evidence traceability
+  let h = 0x811c9dc5;
+  for (let i = 0; i < query.length; i++) {
+    h ^= query.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `pi-${h.toString(16).padStart(8, '0').slice(0, 7)}`;
+}
+
+const INTENT_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  recommendation:     { bg: 'bg-violet-500/10', text: 'text-violet-300', border: 'border-violet-500/30' },
+  comparison:         { bg: 'bg-blue-500/10',   text: 'text-blue-300',   border: 'border-blue-500/30'   },
+  buyer_intent:       { bg: 'bg-emerald-500/10',text: 'text-emerald-300',border: 'border-emerald-500/30'},
+  category_leadership:{ bg: 'bg-amber-500/10',  text: 'text-amber-300',  border: 'border-amber-500/30'  },
+  authority:          { bg: 'bg-orange-500/10', text: 'text-orange-300', border: 'border-orange-500/30' },
+  definition:         { bg: 'bg-sky-500/10',    text: 'text-sky-300',    border: 'border-sky-500/30'    },
+  competitor:         { bg: 'bg-rose-500/10',   text: 'text-rose-300',   border: 'border-rose-500/30'   },
+  research:           { bg: 'bg-teal-500/10',   text: 'text-teal-300',   border: 'border-teal-500/30'   },
+  product:            { bg: 'bg-indigo-500/10', text: 'text-indigo-300', border: 'border-indigo-500/30' },
+  local:              { bg: 'bg-lime-500/10',   text: 'text-lime-300',   border: 'border-lime-500/30'   },
+  calibration:        { bg: 'bg-slate-500/10',  text: 'text-slate-300',  border: 'border-slate-500/30'  },
+};
+
+function IntentChip({ intent }: { intent: string }) {
+  const normalized = intent.toLowerCase().replace(/[\s-]/g, '_');
+  const colors = INTENT_COLORS[normalized] ?? { bg: 'bg-slate-700/40', text: 'text-slate-300', border: 'border-slate-600/40' };
+  const label = intent.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return (
+    <span className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase tracking-widest ${colors.bg} ${colors.text} ${colors.border}`}>
+      {label}
+    </span>
+  );
+}
+
 type EvidenceOrigin = 'ai' | 'deterministic';
 
 function EvidenceOriginBadge({ origin, detail }: { origin: EvidenceOrigin; detail?: string }) {
@@ -651,95 +686,171 @@ export default function PromptIntelligencePage() {
             </div>
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
-              <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <ListChecks className="w-5 h-5 ui-accent-text-strong" />
-                1. Prompts You Should Appear In
-              </h2>
-              <div className="space-y-2">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wider">
+                  <ListChecks className="w-4 h-4 ui-accent-text-strong" />
+                  Query Coverage Matrix
+                </h2>
+                <div className="flex items-center gap-3 text-[10px] text-white/40 font-mono">
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />CITED</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400 inline-block" />MISSING</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-slate-600 inline-block" />UNVERIFIED</span>
+                </div>
+              </div>
+
+              {/* Column headers */}
+              <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2 mb-2 px-3 text-[9px] font-bold uppercase tracking-widest text-white/30">
+                <span>Query · Intent</span>
+                <span className="text-right">Status</span>
+                <span className="text-right">Source</span>
+                <span className="text-right font-mono">EV.ID</span>
+              </div>
+
+              <div className="space-y-1.5">
                 {visiblePrompts.map((prompt, index) => {
                   const status = ledgerState.get(normalizePromptValue(prompt));
                   const intentData = queriesWithIntent?.find((q) => q.query === prompt);
                   const intent = intentData?.intent ?? null;
+                  const evId = queryEvidenceId(prompt);
+
+                  const isCited   = status === 'appearing';
+                  const isMissing = status === 'missing';
+
                   return (
                     <div
                       key={`${prompt}-${index}`}
-                      className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"
+                      onClick={() => setSelectedPrompt(prompt)}
+                      className={[
+                        'grid grid-cols-[1fr_auto_auto_auto] gap-2 items-center rounded-lg border px-3 py-2.5 cursor-pointer transition-colors',
+                        isCited   ? 'border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10'
+                          : isMissing ? 'border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/10'
+                          : 'border-slate-700/60 bg-slate-950/40 hover:bg-slate-800/40',
+                        selectedPrompt === prompt ? 'ring-1 ring-[#c8a96e]/40' : '',
+                      ].join(' ')}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm text-white">{prompt}</p>
-                          {intent && (
-                            <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded border border-white/10 text-white/50">
-                              {intent.replace(/_/g, ' ')}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-col items-end gap-1 shrink-0">
-                          <EvidenceOriginBadge origin={promptEvidenceOrigin} />
-                          {status === 'appearing' ? (
-                            <span className="inline-flex items-center gap-1 ui-accent-text text-xs font-semibold">
-                              <CheckCircle2 className="w-4 h-4" /> Appearing
-                            </span>
-                          ) : status === 'missing' ? (
-                            <span className="inline-flex items-center gap-1 text-rose-300 text-xs font-semibold">
-                              <XCircle className="w-4 h-4" /> Missing
-                            </span>
-                          ) : (
-                            <span className="text-white/40 text-xs font-semibold">
-                              Not yet verified
-                            </span>
-                          )}
-                        </div>
+                      {/* Query text + intent chip */}
+                      <div className="min-w-0">
+                        <p className="text-[13px] text-white/90 leading-snug truncate">{prompt}</p>
+                        {intent && (
+                          <div className="mt-1">
+                            <IntentChip intent={intent} />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Citation status */}
+                      <div className="shrink-0 text-right">
+                        {isCited ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                            <CheckCircle2 className="w-3 h-3" /> Cited
+                          </span>
+                        ) : isMissing ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-400 uppercase tracking-wider">
+                            <XCircle className="w-3 h-3" /> Missing
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold text-white/25 uppercase tracking-wider">—</span>
+                        )}
+                      </div>
+
+                      {/* Evidence origin */}
+                      <div className="shrink-0">
+                        <EvidenceOriginBadge origin={promptEvidenceOrigin} />
+                      </div>
+
+                      {/* Evidence ID */}
+                      <div className="shrink-0 text-right">
+                        <span className="font-mono text-[9px] text-white/30 select-all">{evId}</span>
                       </div>
                     </div>
                   );
                 })}
               </div>
+
+              {visiblePrompts.length === 0 && (
+                <p className="text-sm text-white/40 text-center py-8">Enter a URL above to generate query coverage analysis.</p>
+              )}
             </section>
 
             <PromptIntelCompactMonitor url={normalizePublicUrlInput(urlInput)} />
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
-              <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 ui-accent-text-strong" />
-                2. Why You Are Not Appearing
-              </h2>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wider">
+                  <AlertTriangle className="w-4 h-4 text-rose-400" />
+                  Citation Resistance Factors
+                </h2>
+                {coverageDiagnostics?.coverage_score !== undefined && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-white/40 uppercase tracking-wider">Coverage</span>
+                    <span className={`text-sm font-bold tabular-nums ${
+                      coverageDiagnostics.coverage_score >= 70 ? 'text-emerald-400'
+                      : coverageDiagnostics.coverage_score >= 40 ? 'text-amber-400'
+                      : 'text-rose-400'
+                    }`}>
+                      {Math.round(coverageDiagnostics.coverage_score)}<span className="text-[10px] text-white/40">/100</span>
+                    </span>
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-2">
                 {(coverageDiagnostics?.reasons || []).map((reason, idx) => (
                   <div
                     key={`reason-${idx}`}
-                    className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-sm text-rose-200"
+                    className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3"
                   >
-                    {reason}
+                    <XCircle className="w-3.5 h-3.5 text-rose-400 mt-0.5 shrink-0" />
+                    <p className="text-[12px] text-rose-200 leading-relaxed">{reason}</p>
                   </div>
                 ))}
-                {!coverageDiagnostics?.reasons?.length && (
-                  <p className="text-sm text-white/50">Analyze a URL to get exclusion reasons.</p>
+                {(coverageDiagnostics?.strengths || []).map((strength, idx) => (
+                  <div
+                    key={`strength-${idx}`}
+                    className="flex items-start gap-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
+                    <p className="text-[12px] text-emerald-200 leading-relaxed">{strength}</p>
+                  </div>
+                ))}
+                {!coverageDiagnostics?.reasons?.length && !coverageDiagnostics?.strengths?.length && (
+                  <p className="text-sm text-white/40 text-center py-6">Resistance factors surface after URL analysis runs.</p>
                 )}
               </div>
             </section>
 
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
-              <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 ui-accent-text-strong" />
-                3. Prompt → Content Mapping
+              <h2 className="text-sm font-bold text-white mb-4 flex items-center gap-2 uppercase tracking-wider">
+                <Sparkles className="w-4 h-4 ui-accent-text-strong" />
+                Query → Content Action Map
               </h2>
               <div className="space-y-2">
                 {promptMapping.slice(0, 10).map((row, idx) => (
                   <div
                     key={`${row.prompt}-${idx}`}
-                    className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"
+                    className="rounded-lg border border-slate-700/60 bg-slate-950/40 p-3 grid grid-cols-1 gap-1.5"
                   >
-                    <p className="text-sm font-medium text-white">{row.prompt}</p>
-                    <p className="mt-1 text-xs text-white/50">
-                      Intent: {row.intent} · Block: {row.recommended_block} · Schema:{' '}
-                      {row.recommended_schema}
-                    </p>
-                    <p className="mt-1 text-xs ui-accent-text">{row.reason}</p>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-[13px] font-medium text-white/90 leading-snug flex-1">{row.prompt}</p>
+                      {row.intent && <IntentChip intent={row.intent} />}
+                    </div>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      <span className="text-[10px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-white/50">
+                        <span className="text-white/25">Block →</span> {row.recommended_block}
+                      </span>
+                      <span className="text-[10px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-white/50">
+                        <span className="text-white/25">Schema →</span> {row.recommended_schema}
+                      </span>
+                    </div>
+                    {row.reason && (
+                      <p className="text-[11px] ui-accent-text leading-relaxed border-l-2 border-[#c8a96e]/30 pl-2">
+                        {row.reason}
+                      </p>
+                    )}
                   </div>
                 ))}
                 {!promptMapping.length && (
-                  <p className="text-sm text-white/50">Prompt mapping appears after analysis.</p>
+                  <p className="text-sm text-white/40 text-center py-6">Content action map generates after query analysis completes.</p>
                 )}
               </div>
             </section>

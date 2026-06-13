@@ -7,6 +7,7 @@ import GlobalCommandPalette from './GlobalCommandPalette';
 import TrialBanner from './TrialBanner';
 import ScanFlowBanner from './ScanFlowBanner';
 import RouteGuideBar from './RouteGuideBar';
+import LanguageSwitcher from './LanguageSwitcher';
 import { getRouteGuide } from '../config/routeIntelligence';
 import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery';
 import { useAuthStore } from '../stores/authStore';
@@ -300,8 +301,9 @@ export default function AppShell() {
               <NavPill to="/app/pipeline">Pipeline</NavPill>
             </nav>
 
-            {/* Right, utility pills */}
+            {/* Right, utility pills — LanguageSwitcher always visible regardless of nav mode */}
             <div className="flex items-center gap-1.5">
+              <LanguageSwitcher />
               <UtilPill to="/app/help">
                 <span className="hidden sm:inline">Help</span>
               </UtilPill>

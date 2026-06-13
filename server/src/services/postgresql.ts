@@ -244,6 +244,18 @@ export async function withTenantConnection<T>(
   }
 }
 
+/**
+ * Convenience wrapper: run a single parameterised query inside a tenant-scoped
+ * transaction so RLS policies see the correct `app.current_workspace_id`.
+ * Equivalent to `withTenantConnection(c => c.query(text, values))`.
+ */
+export async function tenantQuery<R extends import('pg').QueryResultRow = Record<string, unknown>>(
+  text: string,
+  values?: unknown[],
+): Promise<import('pg').QueryResult<R>> {
+  return withTenantConnection((client) => client.query<R>(text, values ?? []));
+}
+
 export function getPool(): Pool {
   if (!dbConfigured) {
     throw new Error("DATABASE_URL not configured");

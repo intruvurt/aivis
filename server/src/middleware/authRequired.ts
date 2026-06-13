@@ -3,21 +3,53 @@ import type { Request, Response, NextFunction } from 'express';
 import { getRequestAuthToken } from '../lib/authSession.js';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
+import { getRedis } from '../infra/redis.js';
 
 // ── Brute-force guard for credential endpoints ────────────────────────────────
-// Tracks failed attempts per IP; lockout after threshold is reached.
-// Separate from the tiered rate-limiter so it persists across window resets.
+// Tracks failed attempts per IP in Redis (when available) or an in-process Map.
+// Redis-backed storage survives rolling restarts and multi-instance deployments.
 
 interface LockoutEntry { failures: number; lockedUntil: number; firstFailureAt: number; }
-const credentialFailures = new Map<string, LockoutEntry>();
-const LOCKOUT_FAILURES = 10;           // lock after N failures
-const LOCKOUT_DURATION_MS = 15 * 60_000; // 15 min lockout
-const LOCKOUT_WINDOW_MS = 10 * 60_000;   // failures counted over 10 min
+const _localMap = new Map<string, LockoutEntry>(); // in-process fallback
+const LOCKOUT_FAILURES = 10;
+const LOCKOUT_DURATION_MS = 15 * 60_000;
+const LOCKOUT_WINDOW_MS  = 10 * 60_000;
+const REDIS_KEY = (ip: string) => `lockout:cred:${ip}`;
+const REDIS_TTL_S = Math.ceil((LOCKOUT_DURATION_MS + LOCKOUT_WINDOW_MS) / 1000); // 25 min
 
-export function recordCredentialFailure(ip: string): void {
+async function _getEntry(ip: string): Promise<LockoutEntry | null> {
+  const redis = getRedis();
+  if (redis) {
+    try {
+      const raw = await redis.get(REDIS_KEY(ip));
+      return raw ? (JSON.parse(raw) as LockoutEntry) : null;
+    } catch { /* fall through to map */ }
+  }
+  return _localMap.get(ip) ?? null;
+}
+
+async function _setEntry(ip: string, entry: LockoutEntry): Promise<void> {
+  const redis = getRedis();
+  if (redis) {
+    try {
+      await redis.set(REDIS_KEY(ip), JSON.stringify(entry), 'EX', REDIS_TTL_S);
+      return;
+    } catch { /* fall through to map */ }
+  }
+  _localMap.set(ip, entry);
+}
+
+async function _delEntry(ip: string): Promise<void> {
+  const redis = getRedis();
+  if (redis) {
+    try { await redis.del(REDIS_KEY(ip)); return; } catch { /* fall through */ }
+  }
+  _localMap.delete(ip);
+}
+
+export async function recordCredentialFailure(ip: string): Promise<void> {
   const now = Date.now();
-  const entry = credentialFailures.get(ip) ?? { failures: 0, lockedUntil: 0, firstFailureAt: now };
-  // Reset counter if first failure was outside the counting window and not currently locked
+  const entry = (await _getEntry(ip)) ?? { failures: 0, lockedUntil: 0, firstFailureAt: now };
   if (entry.lockedUntil === 0 && now - entry.firstFailureAt > LOCKOUT_WINDOW_MS) {
     entry.failures = 0;
     entry.firstFailureAt = now;
@@ -26,42 +58,44 @@ export function recordCredentialFailure(ip: string): void {
   if (entry.failures >= LOCKOUT_FAILURES) {
     entry.lockedUntil = now + LOCKOUT_DURATION_MS;
   }
-  credentialFailures.set(ip, entry);
+  await _setEntry(ip, entry);
 }
 
-export function clearCredentialFailures(ip: string): void {
-  credentialFailures.delete(ip);
+export async function clearCredentialFailures(ip: string): Promise<void> {
+  await _delEntry(ip);
 }
 
-export function isCredentialLocked(ip: string): boolean {
-  const entry = credentialFailures.get(ip);
+export async function isCredentialLocked(ip: string): Promise<boolean> {
+  const entry = await _getEntry(ip);
   if (!entry) return false;
   if (entry.lockedUntil > Date.now()) return true;
-  if (entry.lockedUntil > 0) {
-    credentialFailures.delete(ip);  // lockout expired
-  }
+  if (entry.lockedUntil > 0) await _delEntry(ip); // lockout expired
   return false;
 }
 
-/** Middleware: reject requests from locked-out IPs before hitting credential logic. */
-export function credentialBruteForceGuard(req: Request, res: Response, next: NextFunction): void {
+/** Middleware: reject requests from locked-out IPs before credential logic. */
+export async function credentialBruteForceGuard(req: Request, res: Response, next: NextFunction): Promise<void> {
   const ip = req.ip || req.socket?.remoteAddress || 'unknown';
-  if (isCredentialLocked(ip)) {
-    res.status(429).json({
-      error: 'Too many failed attempts. Please try again later.',
-      code: 'CREDENTIAL_LOCKOUT',
-    });
-    return;
+  try {
+    if (await isCredentialLocked(ip)) {
+      res.status(429).json({
+        error: 'Too many failed attempts. Please try again later.',
+        code: 'CREDENTIAL_LOCKOUT',
+      });
+      return;
+    }
+  } catch {
+    // On Redis error, fail open (never block legitimate traffic due to lockout store failure)
   }
   next();
 }
 
-// Periodic cleanup so the map doesn't grow forever
+// Periodic cleanup of the local map (Redis TTLs handle expiry automatically)
 setInterval(() => {
   const now = Date.now();
-  for (const [key, entry] of credentialFailures) {
+  for (const [key, entry] of _localMap) {
     if (entry.lockedUntil > 0 && now > entry.lockedUntil + LOCKOUT_DURATION_MS) {
-      credentialFailures.delete(key);
+      _localMap.delete(key);
     }
   }
 }, 30 * 60_000).unref?.();

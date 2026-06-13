@@ -23,13 +23,16 @@
  */
 
 import { Router, type Request, type Response } from 'express';
-import { getPool } from '../services/postgresql.js';
+import { tenantQuery } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { resolveTenantContext } from '../middleware/tenantContext.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
 import { meetsMinimumTier } from '@shared/types.js';
 
 const router = Router();
-router.use(authRequired);
+// authRequired → workspaceRequired → resolveTenantContext binds workspace GUC for RLS
+router.use(authRequired, workspaceRequired, resolveTenantContext);
 
 /* ─── helpers ────────────────────────────────────────────────────── */
 
@@ -68,12 +71,9 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   const uid = userId(req);
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
 
-  const pool = getPool();
-
   try {
     // Pull the latest audit for this user to seed real metrics
-    const auditRow = await pool
-      .query(
+    const auditRow = await tenantQuery(
         `SELECT id, url, visibility_score, created_at, result
          FROM audits
          WHERE user_id = $1
@@ -89,8 +89,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
 
     // Compute citation rate from cite_ledger if available
     let ledgerDbError = false;
-    const ledgerRow = await pool
-      .query(
+    const ledgerRow = await tenantQuery(
         `SELECT
            COUNT(*) FILTER (WHERE cr.mentioned = true)  AS cited_count,
            COUNT(*)                                      AS total_count
@@ -113,8 +112,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     // Auto-fixes applied (from auto_score_fix_jobs table if it exists)
     let fixesApplied = 0;
     try {
-      const fixRow = await pool
-        .query(
+      const fixRow = await tenantQuery(
           `SELECT COUNT(*) AS n FROM auto_score_fix_jobs WHERE user_id = $1 AND status = 'merged'`,
           [uid],
         )
@@ -127,8 +125,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     // 30-day visibility trend sparkline (daily snapshots)
     let trend: Array<{ date: string; score: number }> = [];
     try {
-      const trendRows = await pool
-        .query(
+      const trendRows = await tenantQuery(
           `SELECT
              DATE_TRUNC('day', created_at)::date::text AS date,
              ROUND(AVG(visibility_score))::int           AS score
@@ -151,8 +148,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     }
 
     // Opportunity feed: uncited citation_results (mentioned = false) in last 30 days
-    const opportunityRows = await pool
-      .query(
+    const opportunityRows = await tenantQuery(
         `SELECT
            ct.id,
            cr.query,
@@ -227,7 +223,7 @@ router.get('/prompts', async (req: Request, res: Response) => {
   const uid = userId(req);
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
 
-  const pool = getPool();
+
   const intent = String(req.query.intent || '').toLowerCase();
   const status = String(req.query.status || '').toLowerCase();
   const page = Math.max(1, Number(req.query.page ?? 1));
@@ -249,11 +245,9 @@ router.get('/prompts', async (req: Request, res: Response) => {
     const whereClause = conditions.join(' AND ');
 
     const [countRow, rows] = await Promise.all([
-      pool
-        .query(`SELECT COUNT(*) AS n FROM citation_tests ct WHERE ${whereClause}`, params)
+      tenantQuery(`SELECT COUNT(*) AS n FROM citation_tests ct WHERE ${whereClause}`, params)
         .then((r: any) => r.rows[0]),
-      pool
-        .query(
+      tenantQuery(
           `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors, ct.intent, ct.engine, ct.created_at
            FROM citation_tests ct
            WHERE ${whereClause}
@@ -310,7 +304,7 @@ router.get('/prompts/:id', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
   const promptId = String(req.params.id || '');
 
   if (!promptId) return res.status(400).json({ success: false, error: 'Prompt ID required' });
@@ -379,7 +373,7 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
   const mode = (['safe', 'assisted', 'autonomous'] as const).includes(req.body?.mode)
     ? (req.body.mode as 'safe' | 'assisted' | 'autonomous')
     : 'safe';
@@ -442,7 +436,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
 
   try {
     // Pull recommendations from the latest complete audit
@@ -550,7 +544,7 @@ router.get('/pages', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
 
   try {
     const rows = await pool
@@ -602,7 +596,7 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
   const pageId = String(req.params.pageId || '');
 
   try {
@@ -663,15 +657,13 @@ router.get('/settings', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
 
   try {
     // Try user_settings table; fall back to defaults
     let settings: AloeSettings = defaultAloeSettings();
 
     try {
-      const row = await pool
-        .query(`SELECT aloe_settings FROM user_settings WHERE user_id = $1 LIMIT 1`, [uid])
+      const row = await tenantQuery(`SELECT aloe_settings FROM user_settings WHERE user_id = $1 LIMIT 1`, [uid])
         .then((r: any) => r.rows[0] || null);
 
       if (row?.aloe_settings && typeof row.aloe_settings === 'object') {
@@ -693,7 +685,6 @@ router.put('/settings', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
 
   const incoming = req.body ?? {};
   const allowed: (keyof AloeSettings)[] = [
@@ -717,7 +708,7 @@ router.put('/settings', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'No valid settings provided' });
   }
 
-  await pool.query(
+  await tenantQuery(
     `INSERT INTO user_settings (user_id, aloe_settings, updated_at)
      VALUES ($1, $2::jsonb, NOW())
      ON CONFLICT (user_id) DO UPDATE
@@ -737,13 +728,11 @@ router.get('/edge-injection', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
 
   // Pull latest injection records from auto_score_fix_jobs (merged = deployed)
   let injections: any[] = [];
   try {
-    injections = await pool
-      .query(
+    injections = await tenantQuery(
         `SELECT id, target_url, fix_type, status, created_at, metadata
          FROM auto_score_fix_jobs
          WHERE user_id = $1

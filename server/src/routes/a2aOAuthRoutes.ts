@@ -17,6 +17,106 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { getPool } from '../services/postgresql.js';
 import type { PoolClient } from 'pg';
+import jwt from 'jsonwebtoken';
+import jwksRsa from 'jwks-rsa';
+
+// ── A2A JWT verification ──────────────────────────────────────────────────────
+// Trust list: our own issuer always trusted; external IdPs added via env var.
+// A2A_TRUSTED_ISSUERS: comma-separated issuer URLs, e.g. "https://idp.example.com"
+const OWN_ISSUER = process.env.A2A_OWN_ISSUER || 'https://auth.aivis.biz/';
+const TRUSTED_ISSUERS = new Set<string>([
+  OWN_ISSUER,
+  ...(process.env.A2A_TRUSTED_ISSUERS || '').split(',').map((s) => s.trim()).filter(Boolean),
+]);
+
+// Per-issuer JWKS client cache (initialized lazily on first use per issuer)
+const _jwksClients = new Map<string, jwksRsa.JwksClient>();
+
+function _getJwksClient(issuer: string): jwksRsa.JwksClient {
+  let client = _jwksClients.get(issuer);
+  if (!client) {
+    client = jwksRsa({
+      jwksUri: issuer.replace(/\/$/, '') + '/.well-known/jwks.json',
+      cache: true,
+      cacheMaxEntries: 10,
+      cacheMaxAge: 10 * 60 * 1000, // 10 min
+      rateLimit: true,
+      jwksRequestsPerMinute: 5,
+    });
+    _jwksClients.set(issuer, client);
+  }
+  return client;
+}
+
+interface AgentJwtClaims {
+  sub: string;
+  iss: string;
+  aud: string | string[];
+  exp: number;
+  iat: number;
+  email?: string;
+  agent_id?: string;
+}
+
+/**
+ * Verifies an agent JWT (ID-JAG) from a trusted issuer.
+ * Fetches the signing key from the issuer's JWKS endpoint, validates the
+ * signature, and checks iss/aud/exp standard claims.
+ */
+async function verifyAgentJwt(token: string): Promise<AgentJwtClaims> {
+  // Decode header to get kid and iss without verifying (needed to pick JWKS)
+  const decoded = jwt.decode(token, { complete: true });
+  if (!decoded || typeof decoded === 'string') {
+    throw Object.assign(new Error('Malformed JWT — could not decode header'), { code: 'INVALID_JWT' });
+  }
+
+  // Extract issuer from payload before verification so we know which JWKS to fetch
+  const rawIss = (decoded.payload as Record<string, unknown>).iss as string | undefined;
+  if (!rawIss || !TRUSTED_ISSUERS.has(rawIss)) {
+    throw Object.assign(new Error(`Untrusted issuer: ${rawIss || '(missing)'}`), { code: 'UNTRUSTED_ISSUER' });
+  }
+
+  const kid = decoded.header.kid as string | undefined;
+  const client = _getJwksClient(rawIss);
+
+  const signingKey = await new Promise<string>((resolve, reject) => {
+    client.getSigningKey(kid, (err, key) => {
+      if (err) return reject(err);
+      resolve(key!.getPublicKey());
+    });
+  });
+
+  // Full verification: signature + aud + exp
+  const verified = jwt.verify(token, signingKey, {
+    audience: [OWN_ISSUER, 'https://api.aivis.biz/', process.env.A2A_AUDIENCE || 'https://api.aivis.biz/'],
+    issuer: [...TRUSTED_ISSUERS],
+    algorithms: ['RS256', 'ES256', 'EdDSA'],
+  }) as AgentJwtClaims;
+
+  return verified;
+}
+
+// ── Identity assertion JWT signing (our own assertions) ──────────────────────
+const JWT_SECRET = process.env.JWT_SECRET || '';
+const ASSERTION_TTL_S = 24 * 60 * 60; // 24 h
+
+function signIdentityAssertion(agentId: string, agentEmail: string, registrationId: string): string {
+  if (!JWT_SECRET) throw new Error('JWT_SECRET env var not set — cannot sign identity assertions');
+  return jwt.sign(
+    {
+      sub: agentId,
+      email: agentEmail,
+      registration_id: registrationId,
+      aud: 'https://api.aivis.biz/',
+    },
+    JWT_SECRET,
+    {
+      issuer: OWN_ISSUER,
+      expiresIn: ASSERTION_TTL_S,
+      algorithm: 'HS256',
+    },
+  );
+}
 
 const router = Router();
 
@@ -145,11 +245,18 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
         });
       }
 
-      // TODO: Verify ID-JAG JWT signature, check aud/iss/exp/sub
-      // For now, stub: extract email from JWT claims (normally decoded after sig verification)
-      // In production: verify against trust list of IdPs
+      let idJagClaims: AgentJwtClaims;
+      try {
+        idJagClaims = await verifyAgentJwt(idJag);
+      } catch (verifyErr: any) {
+        return res.status(401).json({
+          error: 'invalid_client',
+          error_description: `id_jag verification failed: ${verifyErr.message}`,
+          code: verifyErr.code || 'JWT_VERIFY_FAILED',
+        });
+      }
 
-      const agentEmail = email || `agent_${Date.now()}@idp.example.com`;
+      const agentEmail = idJagClaims.email || email || `agent_${idJagClaims.sub}@idp.aivis.biz`;
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       // Check for email collision: another agent already verified with this email
@@ -201,9 +308,9 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
         [agentId, agentEmail, now.toISOString()],
       ).catch(() => undefined);
 
-      // Issue identity_assertion (signed JWT)
-      const identityAssertionJwt = `eyJ...${registrationId}...` as any; // TODO: Sign JWT with service key
-      const assertionExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      // Issue identity_assertion (real signed JWT, HS256 with JWT_SECRET)
+      const identityAssertionJwt = signIdentityAssertion(agentId, agentEmail, registrationId);
+      const assertionExpires = new Date(Date.now() + ASSERTION_TTL_S * 1000);
 
       return res.json({
         registration_id: registrationId,
@@ -434,9 +541,19 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
       });
     }
 
-    // TODO: Verify JWT signature, check aud/iss/exp claims
-    // For now, stub implementation accepts and issues token
-    const agentId = `agent_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    // Real JWT-bearer verification: signature, aud, iss, exp
+    let bearerClaims: AgentJwtClaims;
+    try {
+      bearerClaims = await verifyAgentJwt(assertion);
+    } catch (verifyErr: any) {
+      return res.status(401).json({
+        error: 'invalid_client',
+        error_description: `assertion verification failed: ${verifyErr.message}`,
+        code: verifyErr.code || 'JWT_VERIFY_FAILED',
+      });
+    }
+
+    const agentId = bearerClaims.agent_id || bearerClaims.sub;
     const accessToken = generateSecureToken();
     const tokenHash = hashToken(accessToken);
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);

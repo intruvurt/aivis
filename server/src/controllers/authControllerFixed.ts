@@ -20,6 +20,7 @@ import { sendPasswordResetEmail } from '../services/emailService.js';
 import { sendWelcomeOnboardingEmail } from '../services/emailService.js';
 import { setSessionCookie } from '../lib/authSession.js';
 import { signUserToken } from '../lib/utils/jwt.js';
+import { recordCredentialFailure, clearCredentialFailures } from '../middleware/authRequired.js';
 import {
   attachReferralAtSignup,
   getReferralAttributionForUser,
@@ -468,6 +469,8 @@ export const login = async (req: Request, res: Response) => {
     const isMatch = await comparePassword(password, user.password_hash);
     if (!isMatch) {
       await incrementLoginAttempts(email);
+      const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+      void recordCredentialFailure(ip);
       return res.status(401).json({
         success: false,
         error: 'Invalid email or password',
@@ -519,6 +522,8 @@ export const login = async (req: Request, res: Response) => {
 
     // Reset login attempts on successful login
     await resetLoginAttempts(email);
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    void clearCredentialFailures(ip);
 
     const effectiveTier = await enforceEffectiveTier(user);
 

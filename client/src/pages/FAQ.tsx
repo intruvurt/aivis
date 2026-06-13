@@ -838,12 +838,12 @@ function AccordionItem({
           {item.question}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-slate-500 transition dark:text-white/45 ${isOpen ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 shrink-0 text-slate-500 transition dark:text-white/70 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
       {isOpen ? (
         <div id={panelId} className="mt-4 space-y-3">
-          <p className="text-sm leading-7 text-slate-700 dark:text-white/82">{quickAnswer}</p>
+          <p className="text-sm leading-7 text-slate-700 dark:text-white/90">{quickAnswer}</p>
 
           {detailedAnswer.length > 0 ? (
             <div className="space-y-3">
@@ -857,7 +857,7 @@ function AccordionItem({
 
               {showFullAnswer
                 ? detailedAnswer.map((para, i) => (
-                    <p key={i} className="text-sm leading-7 text-slate-600 dark:text-white/64">
+                    <p key={i} className="text-sm leading-7 text-slate-600 dark:text-white/85">
                       {para}
                     </p>
                   ))
@@ -922,16 +922,16 @@ export default function FAQ() {
     >
       <main id="faq-main-content" aria-label="FAQ content">
         <section className="rounded-3xl border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-white/[0.03]">
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-white/48">
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-white/70">
             Search the FAQ
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/34" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/60" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Try: Why ChatGPT ignores my site, pricing, scoring, API access..."
-              className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400/70 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-white/32"
+              className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400/70 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-white/50"
             />
           </div>
         </section>

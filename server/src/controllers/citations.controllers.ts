@@ -504,7 +504,7 @@ async function buildCitationQueryBundle(params: {
   const workerEnrichmentPayload = await fetchBrowserWorkerCitableSignals({
     url: identity.normalized_url,
     brandName: content.brandName || extractDomainLabel(identity.normalized_url),
-    maxQueries: Math.min(Math.max(Number(params.count) || 20, 10), 20),
+    maxQueries: 10,
     maxBlocks: 12,
   });
 
@@ -568,7 +568,7 @@ async function buildCitationQueryBundle(params: {
     mergedQueryUniverse,
     content.brandName || extractDomainLabel(identity.normalized_url),
   );
-  const top20Queries = prioritized.slice(0, 20);
+  const top20Queries = prioritized.slice(0, 5);
   const generationMode = generated.fallback === true ? 'fallback' : 'ai_generated';
 
   // Build intent map from AI-generated queries with intent labels
@@ -1822,7 +1822,7 @@ export async function generateTestQueries(req: Request, res: Response) {
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
     const workspaceId = getWorkspaceId(req);
 
-    const { url, count = 50 } = req.body;
+    const { url, count = 10 } = req.body;
 
     if (!url) {
       return res.status(400).json({ error: 'URL is required' });

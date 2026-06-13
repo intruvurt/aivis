@@ -910,9 +910,9 @@ Quotable passages: ${highlightList}
 Feature themes: ${themeList}
 FAQ sections: ${args.faqCount > 0 ? args.faqCount + ' FAQ entries detected' : 'none'}${gscBlock}
 
-━━━ INTENT CATEGORIES — distribute ${args.count} queries across these categories (at least 3 per category) ━━━
+━━━ INTENT CATEGORIES — generate exactly 1 query per category (10 total) ━━━
 
-Use the brand context above to make EVERY query specific. Never write a generic placeholder query.
+For each category, write the single most niche-specific, highest-citation-probability query you can derive from the brand context above. Never write a generic placeholder.
 
 1. "recommendation" — How-to guidance, "best way to", step-by-step where ${args.brandName} is the right answer
    Pattern: "how to [specific action from the page]", "best way to [problem the brand solves]"
@@ -948,14 +948,12 @@ Use the brand context above to make EVERY query specific. Never write a generic 
 ${QUERY_REALISM_RULES}
 - Use ACTUAL terminology from the brand context — specific feature names, topics, entities
 - 4–20 words per query, natural 2026 conversational phrasing
-- At least 40% non-branded (category/problem/intent, no mention of ${args.brandName})
-- No duplicates or near-duplicates
-- Skip "local" category entirely if no geographic signal exists
+- Mix branded and non-branded queries across the 10
+- If no geographic signal exists, replace "local" with a second "product" query
 - No marketing language, no promotional tone
-- Use real feature names, specific problems, exact competitor names when evident
 
 ━━━ OUTPUT FORMAT ━━━
-Return ONLY valid JSON, no markdown, no code fences:
+Return ONLY valid JSON, no markdown, no code fences. Exactly 10 query objects:
 {
   "industry": "<specific niche e.g. 'AI citation monitoring for B2B SaaS'>",
   "topics": ["topic1", "topic2"],

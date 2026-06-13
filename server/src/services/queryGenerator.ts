@@ -164,7 +164,7 @@ export async function generateQueries(
         prompt: promptConfig.prompt,
         apiKey,
         endpoint,
-        opts: { max_tokens: 2400 },
+        opts: { max_tokens: 800 },
       });
 
       if (!response) continue;

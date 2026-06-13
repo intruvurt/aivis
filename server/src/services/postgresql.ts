@@ -692,6 +692,7 @@ export async function runMigrations(): Promise<void> {
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
               slug VARCHAR(140) NOT NULL UNIQUE,
+              share_message TEXT,
               public_token TEXT NOT NULL,
               expires_at TIMESTAMPTZ NOT NULL,
               is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -699,6 +700,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
+            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS share_message TEXT`,
             `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
             `CREATE INDEX IF NOT EXISTS idx_public_report_links_workspace ON public_report_links(workspace_id)`,
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,

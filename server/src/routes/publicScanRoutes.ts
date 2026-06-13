@@ -113,13 +113,25 @@ router.get('/scan/:sessionId', async (req: Request, res: Response) => {
   }
 
   if (job.state === 'completed') {
-    const result = job.result as { analysis_result?: unknown; audit_id?: string } | undefined;
-    return res.json({
+    const result = job.result as { analysis_result?: unknown; audit_id?: string; slug?: string; share_message?: string } | undefined;
+    const payload = (result?.analysis_result ?? result) ?? null;
+
+    // Include slug and message if available
+    const response: any = {
       state: 'completed',
       progress: 100,
       stage: 'completed',
-      result: (result?.analysis_result ?? result) ?? null,
-    });
+      result: payload,
+    };
+
+    if (result?.slug) {
+      response.slug = result.slug;
+    }
+    if (result?.share_message) {
+      response.share_message = result.share_message;
+    }
+
+    return res.json(response);
   }
 
   return res.json({

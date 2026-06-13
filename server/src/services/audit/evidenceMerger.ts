@@ -19,6 +19,7 @@
 
 import * as cheerio from 'cheerio';
 import type { EvidenceItem } from './evidenceLedger.js';
+import type { GFMetaSignals } from '../geekflareService.js';
 
 // Keys where a single-source "missing" is treated as "partial" pending cross-ref.
 // These are the highest false-positive risk signals.
@@ -123,31 +124,47 @@ export function parseGFHTML(html: string): GFStructuralSignals {
 
 /**
  * Build a lightweight evidence map from GeekFlare structural signals.
+ * Optionally enriched with GFMetaSignals from metaScrape (more reliable for meta/OG).
  * Keys match the evidence keys used in evidenceLedger.ts so they can be
  * cross-referenced 1:1.
  */
-export function gfSignalsToEvidenceMap(gf: GFStructuralSignals): Map<string, { status: 'present' | 'absent'; value: unknown }> {
+export function gfSignalsToEvidenceMap(
+  gf: GFStructuralSignals,
+  meta?: GFMetaSignals | null,
+): Map<string, { status: 'present' | 'absent'; value: unknown }> {
   const m = new Map<string, { status: 'present' | 'absent'; value: unknown }>();
 
   const set = (key: string, present: boolean, value: unknown) =>
     m.set(key, { status: present ? 'present' : 'absent', value });
 
+  // Structural signals from HTML parse
   set('headings', gf.h1s.length > 0, { h1: gf.h1s, h2: gf.h2s, h3: gf.h3s });
   set('structured_data', gf.jsonLdCount > 0, { count: gf.jsonLdCount, types: gf.jsonLdTypes });
-  set('title', !!gf.title, gf.title);
-  set('meta_description', !!gf.metaDescription, gf.metaDescription);
-  set('canonical', !!gf.canonical, gf.canonical);
-  set('og_title', !!gf.ogTitle, gf.ogTitle);
-  set('og_description', !!gf.ogDescription, gf.ogDescription);
-  set('og_image', !!gf.ogImage, gf.ogImage);
-  set('twitter_card', !!gf.twitterCard, gf.twitterCard);
-  set('lang', !!gf.lang, gf.lang);
   set('word_count', gf.wordCount >= 50, gf.wordCount);
   set('json_ld_completeness', gf.jsonLdCount > 0, {
     hasOrganization: gf.hasOrganizationSchema,
     hasFAQ: gf.hasFAQSchema,
     types: gf.jsonLdTypes,
   });
+
+  // Meta signals: prefer metaScrape (dedicated API) over HTML parse when available
+  const title = meta?.title ?? gf.title;
+  const metaDescription = meta?.description ?? gf.metaDescription;
+  const canonical = meta?.canonical ?? gf.canonical;
+  const ogTitle = meta?.ogTitle ?? gf.ogTitle;
+  const ogDescription = meta?.ogDescription ?? gf.ogDescription;
+  const ogImage = meta?.ogImage ?? gf.ogImage;
+  const twitterCard = meta?.twitterCard ?? gf.twitterCard;
+  const lang = meta?.lang ?? gf.lang;
+
+  set('title', !!title, title);
+  set('meta_description', !!metaDescription, metaDescription);
+  set('canonical', !!canonical, canonical);
+  set('og_title', !!ogTitle, ogTitle);
+  set('og_description', !!ogDescription, ogDescription);
+  set('og_image', !!ogImage, ogImage);
+  set('twitter_card', !!twitterCard, twitterCard);
+  set('lang', !!lang, lang);
 
   return m;
 }
@@ -162,8 +179,9 @@ type EvidenceStatus = 'present' | 'absent' | 'partial' | 'error';
 export function mergeEvidenceWithGF(
   pwItems: EvidenceItem[],
   gfSignals: GFStructuralSignals,
+  gfMeta?: GFMetaSignals | null,
 ): EvidenceItem[] {
-  const gfMap = gfSignalsToEvidenceMap(gfSignals);
+  const gfMap = gfSignalsToEvidenceMap(gfSignals, gfMeta);
 
   return pwItems.map((item): EvidenceItem => {
     const gf = gfMap.get(item.key);

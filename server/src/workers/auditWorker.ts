@@ -26,7 +26,7 @@ import {
 import { markQueueHeartbeat, observeQueueDepth } from '../services/queueObservability.js';
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
-import { fetchGeekflareHTMLForCrossRef, isGeekflareAvailable } from '../services/geekflareService.js';
+import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, isGeekflareAvailable } from '../services/geekflareService.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
@@ -1374,11 +1374,14 @@ async function runSingleJobInner(
       discoverySelection,
       diff: { pageChecks: diff.pageChecks },
     }));
-    // Fire GF cross-reference HTML scrape in parallel with Playwright — non-blocking.
-    // We capture the promise now and settle it after Playwright completes so we don't
-    // add to the critical path. If GF times out or errors, we degrade gracefully.
+    // Fire GF cross-reference scrapes in parallel with Playwright — non-blocking.
+    // Both promises run during Playwright execution (longest part of the pipeline).
+    // If either times out or errors, degrade gracefully — never fail the audit over them.
     const gfCrossRefPromise: Promise<string | null> = isGeekflareAvailable()
       ? fetchGeekflareHTMLForCrossRef(job.payload.url).catch(() => null)
+      : Promise.resolve(null);
+    const gfMetaPromise = isGeekflareAvailable()
+      ? fetchGeekflareMetaSignals(job.payload.url).catch(() => null)
       : Promise.resolve(null);
 
     const scraped = await Promise.race([
@@ -1495,19 +1498,34 @@ async function runSingleJobInner(
       // GF fetch was fired in parallel above; settle it here with a short additional
       // wait (it's already been running while Playwright + extraction happened).
       try {
-        const gfHTML = await Promise.race([
-          gfCrossRefPromise,
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+        // Settle both GF promises (they've been running since before Playwright).
+        const [gfHTML, gfMeta] = await Promise.all([
+          Promise.race([gfCrossRefPromise, new Promise<null>((r) => setTimeout(() => r(null), 4_000))]),
+          Promise.race([gfMetaPromise, new Promise<null>((r) => setTimeout(() => r(null), 4_000))]),
         ]);
-        if (gfHTML && gfHTML.length > 500) {
-          const gfSignals = parseGFHTML(gfHTML);
-          const mergedItems = mergeEvidenceWithGF(evidence.items, gfSignals);
+
+        const hasHTML = !!gfHTML && gfHTML.length > 500;
+        const hasMeta = !!gfMeta;
+
+        if (hasHTML || hasMeta) {
+          const gfSignals = hasHTML ? parseGFHTML(gfHTML!) : {
+            h1s: [], h2s: [], h3s: [], jsonLdTypes: [], jsonLdCount: 0,
+            title: null, metaDescription: null, canonical: null,
+            ogTitle: null, ogDescription: null, ogImage: null,
+            twitterCard: null, lang: null, wordCount: 0,
+            hasOrganizationSchema: false, hasFAQSchema: false,
+          };
+          const mergedItems = mergeEvidenceWithGF(evidence.items, gfSignals, gfMeta);
           const withInjected = injectGFOnlyItems(mergedItems, gfSignals, auditRunId);
           evidence = { ...evidence, items: withInjected };
           auditTrace('GF_CROSSREF_MERGED', {
-            gfHTMLBytes: gfHTML.length,
+            hasHTML,
+            hasMeta,
+            gfHTMLBytes: gfHTML?.length ?? 0,
             gfH1Count: gfSignals.h1s.length,
             gfSchemaCount: gfSignals.jsonLdCount,
+            gfMetaTitle: !!gfMeta?.title,
+            gfMetaOG: !!gfMeta?.ogTitle,
             disputeItems: withInjected.filter((i) => i.source?.includes('dispute')).length,
             confirmedAbsent: withInjected.filter((i) => i.source?.includes('confirmed-absent')).length,
           });

@@ -95,18 +95,21 @@ export async function loadMeasuredPlatformScores(
  * higher paid tiers AND require AUDIT_AUTO_CITATION_TEST=true to be enabled at
  * all. Default is off so no audit silently incurs per-engine API spend.
  */
-// Log once at startup so operators know probing is off (H-2 visibility)
-if (String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() !== 'true') {
-  console.warn('[AuditCitation] AUDIT_AUTO_CITATION_TEST is not set — live LLM citation probing is disabled. Set AUDIT_AUTO_CITATION_TEST=true in Railway env to enable real AI probing.');
+// AUDIT_AUTO_CITATION_TEST is no longer required — live probing is on by default
+// for all paid tiers. Cost is bounded by MAX_PROBE_QUERIES (3) and the dedup window.
+// Set AUDIT_AUTO_CITATION_TEST=false to explicitly disable if needed.
+const CITATION_PROBING_DISABLED =
+  String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() === 'false';
+
+if (CITATION_PROBING_DISABLED) {
+  console.warn('[AuditCitation] Live LLM citation probing explicitly disabled via AUDIT_AUTO_CITATION_TEST=false.');
 }
 
 export function isMeasurementEligible(tier: CanonicalTier): boolean {
-  if (String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() !== 'true') return false;
-  // Phase 2: MEASURED probing is standard on every PAID tier so per-model
-  // citation data stops being a top-tier exclusive. Spend stays bounded by
-  // MAX_PROBE_QUERIES, the recent-test dedupe window, and the env master
-  // switch above. Observer (free) remains excluded here — its single free
-  // probe ships with the Phase 3 lock/conversion work.
+  if (CITATION_PROBING_DISABLED) return false;
+  // Real AI probing runs on every paid tier. Spend is bounded by MAX_PROBE_QUERIES
+  // and the dedup window. Observer (free) is excluded — they get the DDG web
+  // presence signal only.
   return (
     tier === 'starter' ||
     tier === 'alignment' ||

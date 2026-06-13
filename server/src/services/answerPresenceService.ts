@@ -4,7 +4,7 @@
  * Spec (§2 pipeline):
  *   STEP 1  Identity Extraction , primary entity, aliases, structured data
  *   STEP 2  Query Generation    , direct / intent / comparative / long-tail
- *   STEP 3  Parallel Testing    , DDG search per query, brand detection
+ *   STEP 3  Parallel Testing    , web search presence check per query (DDG HTML scrape, free signal)
  *   STEP 4  Citation Ledger     , evidence entry per query result
  *   STEP 5  Authority Mapping   , source rank correlation
  *   STEP 6  Gap Detection       , content / citation / authority / entity gaps
@@ -566,7 +566,10 @@ function parseDDGResults(html: string): RawSearchResult[] {
   return results.slice(0, 10);
 }
 
-/** Test a single query for brand presence via DuckDuckGo HTML scrape */
+/** Web search presence check via DuckDuckGo HTML scrape (free, no key). This is a web
+ *  ranking signal — NOT an AI model citation test. Real AI probing runs separately via
+ *  triggerLiveCitationMeasurement (citationTester.ts → OpenRouter). Results are labeled
+ *  source:'web_search_presence' so the UI can display them accurately. */
 async function testOneQuery(
   query: GeneratedQuery,
   brandName: string,
@@ -653,8 +656,8 @@ async function testOneQuery(
     return {
       query: query.text,
       intent: query.intent,
-      source: 'ddg_web',
-      search_identifier: 'ddg_web',
+      source: 'web_search_presence',
+      search_identifier: 'web_search_presence',
       mentioned,
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
@@ -673,8 +676,8 @@ async function testOneQuery(
     return {
       query: query.text,
       intent: query.intent,
-      source: 'ddg_web',
-      search_identifier: 'ddg_web',
+      source: 'web_search_presence',
+      search_identifier: 'web_search_presence',
       mentioned: false,
       citation_strength: 0,
       results_inspected: 0,

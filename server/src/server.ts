@@ -1956,7 +1956,16 @@ function applyDimensionAliases(
   input: Record<string, unknown>,
 ): Record<string, unknown> {
   const out: Record<string, unknown> = { ...input };
+  // New canonical keys (first) → legacy fallback keys (second)
   const aliasPairs: ReadonlyArray<readonly [string, string]> = [
+    ["entity_integrity", "schema_structured_data"],
+    ["answer_readiness", "content_depth"],
+    ["structured_data_quality", "schema_structured_data"],
+    ["retrieval_crawl_authority", "technical_seo"],
+    ["freshness_maintenance", "technical_seo"],
+    ["external_corroboration", "security_trust"],
+    ["interpretation_stability", "meta_tags_og"],
+    // retain legacy aliases for stored audit rows
     ["schema_structured_data", "schema_readiness"],
     ["content_depth", "content_depth_quality"],
     ["technical_seo", "technical_trust"],

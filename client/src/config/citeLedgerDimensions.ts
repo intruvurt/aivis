@@ -1,4 +1,4 @@
-import { AlertTriangle, BarChart3, CheckCircle2, FileCode2, Layers, Search, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, ExternalLink, FileCode2, Fingerprint, RefreshCw, Search } from 'lucide-react';
 
 function fnv1aHash(input: string): string {
   let hash = 0x811c9dc5;
@@ -13,12 +13,20 @@ function toPlainLanguageLabel(
   methodologyName: (typeof CITE_LEDGER_DIMENSIONS)[number]['methodologyName']
 ): string {
   switch (methodologyName) {
-    case 'Schema & Structured Data':
-      return 'schema';
-    case 'Meta Tags & Open Graph':
-      return 'metadata';
-    case 'Security & Trust':
-      return 'security signals';
+    case 'Entity Integrity':
+      return 'entity identity';
+    case 'Answer Readiness':
+      return 'answer structure';
+    case 'Structured Data Quality':
+      return 'structured data';
+    case 'Retrieval & Crawl Authority':
+      return 'crawl authority';
+    case 'Freshness & Maintenance':
+      return 'content freshness';
+    case 'External Corroboration':
+      return 'external validation';
+    case 'Interpretation Stability':
+      return 'interpretation stability';
     default:
       return methodologyName.toLowerCase();
   }
@@ -33,81 +41,81 @@ function toOxfordList(items: string[]): string {
 
 export const CITE_LEDGER_DIMENSIONS = [
   {
-    name: 'Schema and Structured Data',
-    methodologyName: 'Schema & Structured Data',
+    name: 'Entity Integrity',
+    methodologyName: 'Entity Integrity',
+    weight: 22,
+    icon: Fingerprint,
+    detail: 'Whether your entity can be unambiguously resolved by AI models.',
+    signals:
+      'Organization/SoftwareApplication/WebPage schema with sameAs and identifier fields, consistent entity mentions with links to about/author pages, DefinedTerm markup for key claims, Author/Person schema with verifiable profiles.',
+    whyItMatters:
+      'Models must resolve "who/what this is" before trusting or citing. Weak identity leads to hallucination risk or competitor substitution. Hard-blocker: zero Entity Integrity caps composite score at 50.',
+  },
+  {
+    name: 'Answer Readiness',
+    methodologyName: 'Answer Readiness',
     weight: 20,
-    icon: FileCode2,
-    detail: 'Whether your page speaks the language AI parsers use.',
-    signals:
-      'JSON-LD presence, type appropriateness (Organization, Article, FAQ, Product, HowTo), relationship completeness, entity references, and schema validity. AiVIS Cite Ledger evaluates over 18 schema.org types.',
-    whyItMatters:
-      'Structured data is the only machine-readable declaration of what a page is, who published it, and when. Without JSON-LD, AI models must infer entity identity from context and often infer incorrectly. Hard-blocker: zero structured data caps composite score at 52.',
-  },
-  {
-    name: 'Content Depth',
-    methodologyName: 'Content Depth',
-    weight: 18,
-    icon: Layers,
-    detail: 'Whether your page has enough substance to be worth extracting.',
-    signals:
-      'Word count, topical coverage breadth, factual claim density, evidence presence, explanatory depth, and originality of claims.',
-    whyItMatters:
-      'When two sources cover the same topic, AI models preferentially extract from the source with denser, more specific claims.',
-  },
-  {
-    name: 'Technical Trust',
-    methodologyName: 'Technical Trust',
-    weight: 15,
-    icon: ShieldCheck,
-    detail: 'Whether your delivery stack signals reliability to crawlers.',
-    signals:
-      'Robots.txt crawler access (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Applebot-Extended), sitemap presence, llms.txt governance, canonical correctness, and machine-readable delivery paths.',
-    whyItMatters:
-      'If an AI crawler is blocked at robots level, the rest of the audit is irrelevant.',
-  },
-  {
-    name: 'Meta Tags and Open Graph',
-    methodologyName: 'Meta Tags & Open Graph',
-    weight: 15,
-    icon: BarChart3,
-    detail: 'Whether page identity and intent are clearly declared.',
-    signals:
-      'Title specificity, meta description quality, Open Graph completeness, canonical URL consistency, hreflang presence, and image metadata.',
-    whyItMatters:
-      'AI models use meta descriptions and OG tags as pre-compressed summaries.',
-  },
-  {
-    name: 'AI Readability',
-    methodologyName: 'AI Readability',
-    weight: 12,
     icon: Search,
-    detail: 'Whether content structure is machine-extractable.',
+    detail: 'Whether your content is structured for direct, extractable answers.',
     signals:
-      'Direct answer density, Q&A structure, extractable factual claims, concise phrasing, answer completeness, and resistance to hallucination triggers.',
+      'Answer-first paragraphs under 60 words, TL;DR/summary blocks near the top, question-style headings with direct answers, self-contained chunks (134–167 words ideal), inline evidence with stats and sources.',
     whyItMatters:
-      'AI answer engines extract fragments, not full pages.',
+      'Frontier models (especially RAG-heavy ones like Perplexity) extract clean, quotable passages. This is the #1 predictor of actual inclusion in generated answers.',
   },
   {
-    name: 'Heading Structure',
-    methodologyName: 'Heading Structure',
+    name: 'Structured Data Quality',
+    methodologyName: 'Structured Data Quality',
+    weight: 17,
+    icon: FileCode2,
+    detail: 'Whether machine-readable markup is complete, valid, and semantically appropriate.',
+    signals:
+      'Valid JSON-LD with no errors, high-value schema types (FAQPage, HowTo, Product, Article, SoftwareApplication), coverage depth beyond basic fields, llms.txt with entity declarations and QA pairs, no conflicting markup.',
+    whyItMatters:
+      'Provides explicit ground truth that models cross-reference against text. Critical for zero-hallucination citation.',
+  },
+  {
+    name: 'Retrieval & Crawl Authority',
+    methodologyName: 'Retrieval & Crawl Authority',
+    weight: 14,
+    icon: Activity,
+    detail: 'Whether your page is reliably discoverable and indexable by AI crawlers.',
+    signals:
+      'Load time under 3 seconds, core web vitals, proper canonicals and internal linking, sitemap freshness with lastmod coverage, llms.txt and robots.txt AI bot allowances, HTTPS, semantic HTML landmarks.',
+    whyItMatters:
+      'AI systems have strict crawl budgets and timeouts. Poor signals mean the page is never retrieved, making everything else irrelevant.',
+  },
+  {
+    name: 'Freshness & Maintenance',
+    methodologyName: 'Freshness & Maintenance',
+    weight: 11,
+    icon: RefreshCw,
+    detail: 'Whether your content signals ongoing relevance and active stewardship.',
+    signals:
+      'dateModified vs datePublished delta, explicit "Last updated" indicators, content update cadence evidence, broken link rate, policy staleness.',
+    whyItMatters:
+      'Strong recency bias in 2026 models: 65%+ of citations target content published or updated within the last year. Stale pages suffer rapid decay in citation probability.',
+  },
+  {
+    name: 'External Corroboration',
+    methodologyName: 'External Corroboration',
     weight: 10,
+    icon: ExternalLink,
+    detail: 'Whether your entity and claims are validated outside the page itself.',
+    signals:
+      'Publisher and author authority signals, external mentions detectable via link graph diversity, Review/AggregateRating schema with real data, E-E-A-T markers (experience, expertise, authoritativeness, trustworthiness).',
+    whyItMatters:
+      'Models increasingly cross-check claims against external sources. External validation dramatically boosts trust score and citation probability.',
+  },
+  {
+    name: 'Interpretation Stability',
+    methodologyName: 'Interpretation Stability',
+    weight: 6,
     icon: AlertTriangle,
-    detail: 'Whether topic hierarchy is clear and consistent.',
+    detail: 'Whether your entity resists misinterpretation or competitive displacement.',
     signals:
-      'Single H1 presence, title-H1 alignment, heading hierarchy logic, section density, specificity of sub-headings, and question-oriented structure.',
+      'Low-ambiguity language, competitive substitution risk signals, consistent title and description identity, schema and content alignment, og:type and canonical URL consistency.',
     whyItMatters:
-      'Headings are a primary structural signal for AI extraction.',
-  },
-  {
-    name: 'Security and Trust',
-    methodologyName: 'Security & Trust',
-    weight: 10,
-    icon: CheckCircle2,
-    detail: 'Whether domain and transport signals support legitimacy.',
-    signals:
-      'HTTPS enforcement, mixed-content safety, certificate validity, and baseline trust signals that reduce citation risk during retrieval and rendering.',
-    whyItMatters:
-      'Answer systems avoid citing sources that look unstable or unsafe.',
+      'Prevents models from substituting competitors or hallucinating entity variations when synthesizing answers.',
   },
 ] as const;
 
@@ -134,8 +142,8 @@ const CITE_LEDGER_CONTRACT_HASH_INPUT = [
 ].join('||');
 
 export const CITE_LEDGER_SCORING_MANIFEST = {
-  version: '2026.05.15',
-  lastUpdated: '2026-05-15',
+  version: '2026.06.13',
+  lastUpdated: '2026-06-13',
   dimensionCount: CITE_LEDGER_DIMENSIONS.length,
   weightTotal: CITE_LEDGER_DIMENSIONS.reduce((sum, dimension) => sum + dimension.weight, 0),
   weightSummary: CITE_LEDGER_WEIGHT_SUMMARY,

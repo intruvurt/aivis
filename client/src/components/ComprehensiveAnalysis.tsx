@@ -67,13 +67,21 @@ const GATE_LABELS: Record<string, string> = {
   gate_metadata_integrity: "Metadata Integrity",
   gate_structural_extractability: "Structural Extractability",
   gate_cross_platform_parity: "Cross-platform Parity",
-  gate_content_depth: "Content Depth",
-  gate_schema_coverage: "Schema & Structured Data",
-  gate_technical_trust: "Technical Trust",
+  gate_entity_integrity: "Entity Integrity",
+  gate_answer_readiness: "Answer Readiness",
+  gate_structured_data_quality: "Structured Data Quality",
+  gate_retrieval_crawl_authority: "Retrieval & Crawl Authority",
+  gate_freshness_maintenance: "Freshness & Maintenance",
+  gate_external_corroboration: "External Corroboration",
+  gate_interpretation_stability: "Interpretation Stability",
   gate_citation_readiness: "Citation Readiness",
-  gate_heading_structure: "Heading Structure",
-  gate_ai_readability: "AI Readability",
-  gate_security_trust: "Security & Trust",
+  // Legacy keys — kept for backward compatibility with pre-2026 audit records
+  gate_content_depth: "Answer Readiness",
+  gate_schema_coverage: "Structured Data Quality",
+  gate_technical_trust: "Retrieval & Crawl Authority",
+  gate_heading_structure: "Answer Readiness",
+  gate_ai_readability: "Answer Readiness",
+  gate_security_trust: "External Corroboration",
 };
 
 function humanizeGateId(id: string): string {

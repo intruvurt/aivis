@@ -71,14 +71,14 @@ function buildStreamingContentPatch(params: {
 }
 
 // Categories that contribute to each display layer
-const CRAWL_CATEGORIES: ScoringCategory[] = ['technical_seo'];
-const AUTHORITY_CATEGORIES: ScoringCategory[] = ['security_trust'];
+const CRAWL_CATEGORIES: ScoringCategory[] = ['retrieval_crawl_authority'];
+const AUTHORITY_CATEGORIES: ScoringCategory[] = ['external_corroboration'];
 const SEMANTIC_CATEGORIES: ScoringCategory[] = [
-    'content_depth',
-    'heading_structure',
-    'schema_structured_data',
-    'meta_tags_og',
-    'ai_readability',
+    'answer_readiness',
+    'structured_data_quality',
+    'interpretation_stability',
+    'freshness_maintenance',
+    'entity_integrity',
 ];
 
 function avgScore(cats: ScoringCategory[], categoryMap: Map<ScoringCategory, number>): number {

@@ -28,22 +28,22 @@ function evidenceSet(pairs: Record<string, SSFREvidenceItem['status']>, confiden
   return Object.entries(pairs).map(([k, s]) => item(k, s, confidence));
 }
 
-// Every evidence key the canonical scorer reads across the 7 dimensions.
+// Every evidence key the canonical scorer reads across the 7 dimensions (2026+ framework).
 const ALL_KEYS = [
-  // schema_structured_data
-  'organization_schema', 'json_ld_schemas', 'faq_schema',
-  // content_depth
-  'word_count', 'question_headings', 'tldr_block', 'fact_density_high', 'citation_readiness',
-  // technical_seo
-  'https_enabled', 'canonical_tag', 'robots_directive_valid', 'internal_link_density_good',
-  // meta_tags_og
-  'title_tag', 'meta_description', 'og_tags', 'twitter_card', 'lang_attribute',
-  // ai_readability
-  'llms_txt', 'ai_crawler_access',
-  // heading_structure
-  'h1_heading', 'heading_hierarchy',
-  // security_trust
-  'external_reference_links',
+  // entity_integrity
+  'organization_schema', 'author_entity', 'same_as_links', 'schema_depth',
+  // answer_readiness
+  'word_count', 'question_headings', 'tldr_block', 'h1_heading', 'heading_hierarchy', 'chunk_quality', 'image_alt_coverage',
+  // structured_data_quality
+  'json_ld_schemas', 'faq_schema', 'llms_txt_depth', 'agent_routing', 'content_export',
+  // retrieval_crawl_authority
+  'robots_txt', 'sitemap_freshness', 'canonical_url', 'performance', 'internal_links', 'internal_link_quality', 'llms_txt', 'ai_crawler_access', 'cf_markdown_agents', 'docs_depth',
+  // freshness_maintenance
+  'article_dates',
+  // external_corroboration
+  'link_diversity', 'external_links', 'og_tags', 'twitter_card', 'og_image_quality',
+  // interpretation_stability
+  'title_tag', 'meta_description', 'lang_attribute', 'og_type', 'og_url_consistency',
 ];
 
 const SCENARIOS: Record<string, SSFREvidenceItem[]> = {
@@ -93,8 +93,8 @@ describe('scoreEvidence golden snapshots (drift safety net)', () => {
 
   it('emits all seven canonical categories, every scenario', () => {
     const expected = [
-      'ai_readability', 'content_depth', 'heading_structure', 'meta_tags_og',
-      'schema_structured_data', 'security_trust', 'technical_seo',
+      'answer_readiness', 'entity_integrity', 'external_corroboration', 'freshness_maintenance',
+      'interpretation_stability', 'retrieval_crawl_authority', 'structured_data_quality',
     ];
     for (const evidence of Object.values(SCENARIOS)) {
       const cats = scoreEvidence(evidence).categories.map((c) => c.category).sort();

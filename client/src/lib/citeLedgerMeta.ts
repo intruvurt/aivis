@@ -153,19 +153,19 @@ export function generateScoresFromAudit(auditPayload: any): CiteLedgerScores {
     // Map grades to numeric scores
     const grades = auditPayload?.category_grades || {};
 
-    // Calculate machine-readability as average of relevant categories
+    // Calculate machine-readability as average of relevant categories (2026+ keys)
     const readabilityRelevant = [
-        gradeToScore(grades.schema_structured_data ?? 'C'),
-        gradeToScore(grades.meta_tags_open_graph ?? 'C'),
-        gradeToScore(grades.heading_structure ?? 'C'),
+        gradeToScore(grades['Entity Integrity'] ?? grades.entity_integrity ?? grades.schema_structured_data ?? 'C'),
+        gradeToScore(grades['Answer Readiness'] ?? grades.answer_readiness ?? grades.ai_readability ?? 'C'),
+        gradeToScore(grades['Structured Data Quality'] ?? grades.structured_data_quality ?? grades.heading_structure ?? 'C'),
     ];
     const machineReadability =
         readabilityRelevant.reduce((a: number, b: number) => a + b, 0) / readabilityRelevant.length;
 
     return {
-        crawl: gradeToScore(grades.technical_trust ?? 'C'),
-        semantic: gradeToScore(grades.schema_structured_data ?? 'C'),
-        authority: gradeToScore(grades.content_depth_quality ?? 'C'),
+        crawl: gradeToScore(grades['Retrieval & Crawl Authority'] ?? grades.retrieval_crawl_authority ?? grades.technical_trust ?? 'C'),
+        semantic: gradeToScore(grades['Entity Integrity'] ?? grades.entity_integrity ?? grades.schema_structured_data ?? 'C'),
+        authority: gradeToScore(grades['External Corroboration'] ?? grades.external_corroboration ?? grades.content_depth_quality ?? 'C'),
         machine_readability: Math.round(machineReadability),
         citation_readiness: auditPayload?.visibility_score ?? 50,
     };

@@ -570,7 +570,7 @@ router.get('/pages', async (req: Request, res: Response) => {
         sections_total: sectionsExtracted.length + missingStructures.length,
         sections_extracted: sectionsExtracted.length,
         sections_ignored: missingStructures.length,
-        has_schema: Boolean(result?.scores?.schema_structured_data > 50),
+        has_schema: Boolean((result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 50),
         top_gap: missingStructures[0] ?? null,
         last_analyzed: new Date(row.created_at).toISOString(),
         fix_available: extractabilityScore < 70,
@@ -620,7 +620,7 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
       sections_total: extractedSecs.length + ignoredSecs.length,
       sections_extracted: extractedSecs.length,
       sections_ignored: ignoredSecs.length,
-      has_schema: Boolean(result?.scores?.schema_structured_data > 50),
+      has_schema: Boolean((result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 50),
       top_gap: missingStructs[0] ?? null,
       sections: [
         ...extractedSecs.map((h, i) => ({ id: `ext_${i}`, heading: h, extracted: true })),
@@ -865,9 +865,9 @@ function mapIntent(raw: string): 'buyer' | 'research' | 'comparison' {
 
 function computeExtractabilityScore(result: any, visScore: number): number {
   const scores = result?.scores ?? {};
-  const schema = Number(scores.schema_structured_data ?? scores.schema_readiness ?? 0);
-  const readability = Number(scores.ai_readability ?? 0);
-  const content = Number(scores.content_depth ?? scores.content_depth_quality ?? 0);
+  const schema = Number(scores.structured_data_quality ?? scores.schema_structured_data ?? scores.schema_readiness ?? 0);
+  const readability = Number(scores.answer_readiness ?? scores.ai_readability ?? 0);
+  const content = Number(scores.answer_readiness ?? scores.content_depth ?? scores.content_depth_quality ?? 0);
   if (schema || readability || content) {
     return Math.round((schema * 0.4 + readability * 0.35 + content * 0.25) / 100 * 100);
   }
@@ -878,10 +878,10 @@ function extractSectionsUsed(result: any): string[] {
   const recs: any[] = Array.isArray(result?.recommendations) ? result.recommendations : [];
   const sections = new Set<string>();
 
-  if (result?.scores?.schema_structured_data > 50) sections.add('Schema markup');
-  if (result?.scores?.heading_structure > 50) sections.add('Heading structure');
-  if (result?.scores?.meta_tags_open_graph > 50) sections.add('Meta description');
-  if (result?.scores?.content_depth_quality > 60) sections.add('Main body content');
+  if ((result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 50) sections.add('Schema markup');
+  if ((result?.scores?.answer_readiness ?? result?.scores?.heading_structure ?? 0) > 50) sections.add('Heading structure');
+  if ((result?.scores?.interpretation_stability ?? result?.scores?.meta_tags_open_graph ?? 0) > 50) sections.add('Meta description');
+  if ((result?.scores?.answer_readiness ?? result?.scores?.content_depth_quality ?? 0) > 60) sections.add('Main body content');
   if (recs.some((r) => /faq/i.test(r.title))) sections.add('FAQ section');
 
   return Array.from(sections);
@@ -891,12 +891,12 @@ function extractMissingStructures(result: any): string[] {
   const missing: string[] = [];
   const scores = result?.scores ?? {};
 
-  if (!scores.schema_structured_data || scores.schema_structured_data < 50)
+  if (!(scores.structured_data_quality ?? scores.schema_structured_data) || (scores.structured_data_quality ?? scores.schema_structured_data ?? 0) < 50)
     missing.push('FAQ Schema (FAQPage)');
-  if (!scores.ai_readability || scores.ai_readability < 50) missing.push('Answer block (TL;DR)');
-  if (!scores.content_depth_quality || scores.content_depth_quality < 50)
+  if (!(scores.answer_readiness ?? scores.ai_readability) || (scores.answer_readiness ?? scores.ai_readability ?? 0) < 50) missing.push('Answer block (TL;DR)');
+  if (!(scores.answer_readiness ?? scores.content_depth_quality) || (scores.answer_readiness ?? scores.content_depth_quality ?? 0) < 50)
     missing.push('Structured content depth');
-  if (!scores.heading_structure || scores.heading_structure < 50)
+  if ((scores.answer_readiness ?? scores.heading_structure ?? 0) < 50)
     missing.push('Question-format H2s');
 
   return missing;
@@ -906,7 +906,7 @@ function extractIgnoredSections(result: any): string[] {
   const ignored: string[] = [];
   const scores = result?.scores ?? {};
 
-  if (scores.schema_structured_data < 30) ignored.push('Schema markup region (malformed)');
+  if ((scores.structured_data_quality ?? scores.schema_structured_data ?? 0) < 30) ignored.push('Schema markup region (malformed)');
   if (!result?.evidence_manifest) ignored.push('Footer content');
   ignored.push('Navigation elements', 'Cookie consent banners');
 
@@ -918,8 +918,8 @@ function extractSchemaBlocks(result: any): string[] {
   const recs: any[] = Array.isArray(result?.recommendations) ? result.recommendations : [];
 
   const hasFaq = recs.some((r) => /faq/i.test(r.title + r.description));
-  const hasOrg = result?.scores?.schema_structured_data > 60;
-  const hasArticle = result?.scores?.content_depth_quality > 60;
+  const hasOrg = (result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 60;
+  const hasArticle = (result?.scores?.answer_readiness ?? result?.scores?.content_depth_quality ?? 0) > 60;
 
   if (!hasFaq) blocks.push('FAQPage (missing)');
   if (!hasOrg) blocks.push('Organization (missing)');
@@ -1001,7 +1001,7 @@ function getGapImpact(gapType: string): string {
 function detectAnswerBlock(result: any): boolean {
   const recs: any[] = Array.isArray(result?.recommendations) ? result.recommendations : [];
   const noAnswerBlock = recs.some((r) => /answer.?block|tldr|summary/i.test(r.title + r.description));
-  return !noAnswerBlock && (result?.scores?.ai_readability ?? 0) > 60;
+  return !noAnswerBlock && (result?.scores?.answer_readiness ?? result?.scores?.ai_readability ?? 0) > 60;
 }
 
 function computeAvgUplift(injections: any[]): number | null {

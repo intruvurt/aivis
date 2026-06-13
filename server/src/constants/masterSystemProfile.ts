@@ -6,13 +6,13 @@ export type MasterSourceKey =
     | 'geekflare';
 
 export type MasterModuleKey =
-    | 'schema_structured_data'
-    | 'content_depth'
-    | 'technical_trust'
-    | 'meta_tags_open_graph'
-    | 'ai_readability'
-    | 'heading_structure'
-    | 'security_trust';
+    | 'entity_integrity'
+    | 'answer_readiness'
+    | 'structured_data_quality'
+    | 'retrieval_crawl_authority'
+    | 'freshness_maintenance'
+    | 'external_corroboration'
+    | 'interpretation_stability';
 
 export type MasterOutputModeKey =
     | 'instant_audit'
@@ -54,13 +54,13 @@ export const AIVIS_MASTER_SYSTEM_PROFILE = {
         evidence_tied_remediation: 'Every fix action is generated from a specific ledger gap, no generic advice without a traceable evidence root.',
     } as const,
     scoring_weights: {
-        schema_structured_data: 20,
-        content_depth: 18,
-        technical_trust: 15,
-        meta_tags_open_graph: 15,
-        ai_readability: 12,
-        heading_structure: 10,
-        security_trust: 10,
+        entity_integrity:          22,
+        answer_readiness:          20,
+        structured_data_quality:   17,
+        retrieval_crawl_authority: 14,
+        freshness_maintenance:     11,
+        external_corroboration:    10,
+        interpretation_stability:   6,
     } satisfies Record<MasterModuleKey, number>,
     source_requirements: {
         minimum_sources_required: 3,
@@ -74,39 +74,39 @@ export const AIVIS_MASTER_SYSTEM_PROFILE = {
     },
     modules: [
         {
-            key: 'schema_structured_data',
-            label: 'Schema & Structured Data',
-            intent: 'Entity and schema graph completeness for machine attribution and extraction.',
+            key: 'entity_integrity',
+            label: 'Entity Integrity',
+            intent: 'Canonical identity establishment — who/what this entity is. Models must resolve identity before citing. Missing identity = hallucination risk or competitor substitution.',
         },
         {
-            key: 'content_depth',
-            label: 'Content Depth',
-            intent: 'Topical coverage and factual depth for answer reconstruction reliability.',
+            key: 'answer_readiness',
+            label: 'Answer Readiness',
+            intent: 'Degree to which content is structured for direct, extractable answers rather than narrative flow. Answer-first paragraphs, TL;DR blocks, question-format headings, self-contained chunks.',
         },
         {
-            key: 'technical_trust',
-            label: 'Technical Trust',
-            intent: 'Technical crawl/index trust and rendering integrity required for citation inclusion.',
+            key: 'structured_data_quality',
+            label: 'Structured Data Quality',
+            intent: 'Completeness, validity, and semantic fit of machine-readable markup. Provides explicit ground truth models cross-reference against text for zero-hallucination citation.',
         },
         {
-            key: 'meta_tags_open_graph',
-            label: 'Meta Tags & Open Graph',
-            intent: 'Metadata clarity and social graph consistency for robust retrieval framing.',
+            key: 'retrieval_crawl_authority',
+            label: 'Retrieval & Crawl Authority',
+            intent: 'Technical and accessibility signals that make the page reliably discoverable by AI crawlers. Strict crawl budgets mean poor signals = never retrieved.',
         },
         {
-            key: 'ai_readability',
-            label: 'AI Readability',
-            intent: 'Answer-block clarity, extraction-ready phrasing, and machine-parseable narrative flow.',
+            key: 'freshness_maintenance',
+            label: 'Freshness & Maintenance',
+            intent: 'Signals of ongoing relevance and active stewardship. 65%+ of citations in 2026 target content <1 year old. Stale pages suffer rapid decay in citation probability.',
         },
         {
-            key: 'heading_structure',
-            label: 'Heading Structure',
-            intent: 'Hierarchy integrity and query-aligned sectioning for structured extraction.',
+            key: 'external_corroboration',
+            label: 'External Corroboration',
+            intent: 'Evidence that entity/claims are validated outside the page itself. Models increasingly cross-check claims; external validation dramatically boosts trust score.',
         },
         {
-            key: 'security_trust',
-            label: 'Security & Trust',
-            intent: 'Transport/session/security trust signals that influence model confidence in source reliability.',
+            key: 'interpretation_stability',
+            label: 'Interpretation Stability',
+            intent: 'Resistance to misinterpretation, competitive displacement, or drift over time. Prevents models from substituting competitors or hallucinating entity variations.',
         },
     ] as const,
     output_modes: [
@@ -203,15 +203,15 @@ Each signal source is an evidence layer feeding one coherent citation truth ledg
 
 ## SCORING SYSTEM
 
-Weights (canonical 7-dimension model):
+Weights (canonical 7-dimension model, 2026+, sum = 100%):
 
-- Schema & Structured Data: 20%
-- Content Depth: 18%
-- Technical Trust: 15%
-- Meta Tags & Open Graph: 15%
-- AI Readability: 12%
-- Heading Structure: 10%
-- Security & Trust: 10%
+- Entity Integrity: 22% — foundational gate; models must resolve entity identity before citing
+- Answer Readiness: 20% — direct extractable answers; #1 predictor of inclusion in generated answers
+- Structured Data Quality: 17% — machine-readable markup completeness and validity
+- Retrieval & Crawl Authority: 14% — technical discoverability by AI crawlers
+- Freshness & Maintenance: 11% — recency signals; 65%+ of citations target content <1 year old
+- External Corroboration: 10% — external validation of claims; boosts model trust score
+- Interpretation Stability: 6% — resistance to misinterpretation or competitive displacement
 
 ## OUTPUT MODE: INSTANT AUDIT
 
@@ -221,13 +221,13 @@ AI CITATION TRUTH SCORE: [X]/100
 
 SUB-SCORES:
 
-- Schema & Structured Data: X
-- Content Depth: X
-- Technical Trust: X
-- Meta Tags & Open Graph: X
-- AI Readability: X
-- Heading Structure: X
-- Security & Trust: X
+- Entity Integrity: X
+- Answer Readiness: X
+- Structured Data Quality: X
+- Retrieval & Crawl Authority: X
+- Freshness & Maintenance: X
+- External Corroboration: X
+- Interpretation Stability: X
 
 VERDICT:
 [2-3 sentence plain explanation of whether AI will quote this page and why]

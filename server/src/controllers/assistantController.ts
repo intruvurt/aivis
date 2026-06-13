@@ -607,14 +607,14 @@ Company: AiVIS Cite Ledger, B2B service provider in Georgia (Atlanta).
 6. The AI scores the site across 7 categories (0-100 each) and generates an overall visibility score.
 7. Results are cached for performance and stored in the audits table for history.
 
-## 7 Scoring Categories
-1. **Schema & Structured Data** (20%) - JSON-LD markup types and completeness. FAQ, HowTo, Organization, Product schema help AI extract structured facts.
-2. **Content Depth** (18%) - word count, topical coverage, authority. Does the content have enough depth for an AI to confidently summarize it?
-3. **Technical Trust** (15%) - robots.txt access, sitemap/llms governance, canonical reachability, and delivery reliability. Can AI crawlers actually access and classify the page?
-4. **Meta Tags & Open Graph** (15%) - title tag, meta description, OG/Twitter cards. These are often the first things AI systems read.
-5. **AI Readability** (12%) - FAQ structure, definition patterns, extractable facts. Is the content written in a way an AI can quote?
-6. **Heading Structure** (10%) - H1 tag presence, H2/H3 hierarchy, keyword usage. Clear heading hierarchy helps AI parse sections.
-7. **Security & Trust** (10%) - HTTPS integrity, trust-page coverage, author entity verification, sameAs links, and link diversity.
+## 7 Scoring Dimensions (2026+ framework, weights sum to 100%)
+1. **Entity Integrity** (22%) — Canonical identity: Organization/Person/SoftwareApp schema with sameAs, identifiers, author markup. Foundational gate — models must resolve who/what this is before citing. Hard-blocker: zero score caps composite at 50.
+2. **Answer Readiness** (20%) — Direct extractable answers: answer-first paragraphs under 60 words, TL;DR blocks, question-format headings, self-contained chunks. #1 predictor of inclusion in generated answers.
+3. **Structured Data Quality** (17%) — Machine-readable markup completeness and validity: JSON-LD validity, FAQPage, HowTo, Article, SoftwareApplication schema, llms.txt depth with entity declarations.
+4. **Retrieval & Crawl Authority** (14%) — Technical discoverability: robots.txt AI bot allowances, sitemap freshness, canonical correctness, load time, internal link quality, llms.txt crawl permissions.
+5. **Freshness & Maintenance** (11%) — Recency signals: dateModified presence, "Last updated" indicators, content update cadence. 65%+ of citations in 2026 target content under 1 year old.
+6. **External Corroboration** (10%) — External validation: link diversity, external links, publisher authority signals, Review/AggregateRating schema, E-E-A-T markers.
+7. **Interpretation Stability** (6%) — Resistance to misinterpretation: consistent title/description identity, og:type and canonical URL alignment, low-ambiguity language.
 
 Scores use an A-F grading scale. Most sites score C or D on their first audit.
 
@@ -775,14 +775,14 @@ MASTER SYSTEM PROFILE:
 - Platform identity: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.platform_name}
 - Tagline: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.tagline}
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
-- Canonical weighted modules:
-  - Schema & Structured Data (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.schema_structured_data}%)
-  - Content Depth (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.content_depth}%)
-  - Technical Trust (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.technical_trust}%)
-  - Meta Tags & Open Graph (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.meta_tags_open_graph}%)
-  - AI Readability (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.ai_readability}%)
-  - Heading Structure (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.heading_structure}%)
-  - Security & Trust (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.security_trust}%)
+- Canonical weighted modules (2026+ framework):
+  - Entity Integrity (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.entity_integrity}%)
+  - Answer Readiness (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.answer_readiness}%)
+  - Structured Data Quality (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.structured_data_quality}%)
+  - Retrieval & Crawl Authority (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.retrieval_crawl_authority}%)
+  - Freshness & Maintenance (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.freshness_maintenance}%)
+  - External Corroboration (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.external_corroboration}%)
+  - Interpretation Stability (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.interpretation_stability}%)
 - Required live sources: minimum ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} of ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.canonical_sources.length} canonical signals per execution.
 - Canonical source set: ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.canonical_sources.join(', ')}
 - Output modes:

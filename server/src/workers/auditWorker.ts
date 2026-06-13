@@ -2061,7 +2061,7 @@ async function runSingleJobInner(
       // 0/50/100 since it is a binary signal (missing/multiple/single).
       const _statusScore = (st: string) => (st === 'present' ? 100 : st === 'partial' ? 50 : 0);
       const _headingItems = evidence.items.filter(
-        (i) => i.category === 'heading_structure' || /heading|(^|_)h1(_|$)/i.test(i.key),
+        (i) => i.category === 'answer_readiness' || i.category === 'heading_structure' || /heading|(^|_)h1(_|$)/i.test(i.key),
       );
       const _scoreFromHeadingItem = (item: { key?: string; value?: unknown; status: string }): number => {
         const v = item.value as { score?: number } | null | undefined;

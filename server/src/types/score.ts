@@ -1,10 +1,10 @@
 export type AiVisDimensionKey =
-  | 'schema_structured_data'
-  | 'content_depth'
-  | 'technical_trust'
-  | 'meta_tags_open_graph'
-  | 'ai_readability'
-  | 'heading_structure'
-  | 'security_trust';
+  | 'entity_integrity'
+  | 'answer_readiness'
+  | 'structured_data_quality'
+  | 'retrieval_crawl_authority'
+  | 'freshness_maintenance'
+  | 'external_corroboration'
+  | 'interpretation_stability';
 
 export type AiVisDimensions = Record<AiVisDimensionKey, number>;

@@ -3376,15 +3376,15 @@ export type FixClass =
   | 'LLMS_TXT_CREATE'
   | 'CRAWLABILITY_REPAIR';
 
-/** Scoring categories for deterministic evidence-based scoring. */
+/** Scoring categories for deterministic evidence-based scoring (2026+ framework). */
 export type ScoringCategory =
-  | 'content_depth'
-  | 'heading_structure'
-  | 'schema_structured_data'
-  | 'meta_tags_og'
-  | 'technical_seo'
-  | 'ai_readability'
-  | 'security_trust';
+  | 'entity_integrity'
+  | 'answer_readiness'
+  | 'structured_data_quality'
+  | 'retrieval_crawl_authority'
+  | 'freshness_maintenance'
+  | 'external_corroboration'
+  | 'interpretation_stability';
 
 /** A single scored category with evidence-backed reasoning. */
 /**

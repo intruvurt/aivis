@@ -1,11 +1,10 @@
 /**
  * Scoring Engine - Deterministic evidence-based scoring.
  *
- * Core composite follows the canonical seven-dimension framework
- * aligned with published UI/FAQ and masterSystemProfile weights:
- * Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%),
- * Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%),
- * Security & Trust (10%).
+ * Core composite follows the canonical seven-dimension framework (2026+):
+ * Entity Integrity (22%), Answer Readiness (20%), Structured Data Quality (17%),
+ * Retrieval & Crawl Authority (14%), Freshness & Maintenance (11%),
+ * External Corroboration (10%), Interpretation Stability (6%).
  *
  * No AI calls - purely deterministic based on evidence status.
  */
@@ -28,17 +27,18 @@ import {
 } from '../constants/citationGuideRegistry.js';
 
 // ─── Core category weights (canonical 7-dimension, sum = 1.0) ─────────────
-// Aligned with UI/FAQ, HelpCenter, and masterSystemProfile.ts.
-// security_trust is now a scored composite dimension, not diagnostic-only.
+// Aligned with UI/FAQ, HelpCenter, and masterSystemProfile.ts (2026+ framework).
+// Weights reflect 2026 frontier model citation mechanics: identity gating first,
+// extractability second, machine markup third, then freshness and corroboration.
 
 export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
-  ['schema_structured_data', 0.20],
-  ['content_depth', 0.18],
-  ['technical_seo', 0.15],
-  ['meta_tags_og', 0.15],
-  ['ai_readability', 0.12],
-  ['heading_structure', 0.10],
-  ['security_trust', 0.10],
+  ['entity_integrity',          0.22],
+  ['answer_readiness',          0.20],
+  ['structured_data_quality',   0.17],
+  ['retrieval_crawl_authority', 0.14],
+  ['freshness_maintenance',     0.11],
+  ['external_corroboration',    0.10],
+  ['interpretation_stability',  0.06],
 ];
 
 // No diagnostic-only categories remain, all seven dimensions contribute
@@ -47,71 +47,68 @@ export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, num
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
 
 export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
-  schema_structured_data: 'Schema & Structured Data',
-  content_depth: 'Content Depth',
-  technical_seo: 'Technical Trust',
-  meta_tags_og: 'Meta Tags & Open Graph',
-  ai_readability: 'AI Readability',
-  heading_structure: 'Heading Structure',
-  security_trust: 'Security & Trust',
+  entity_integrity:          'Entity Integrity',
+  answer_readiness:          'Answer Readiness',
+  structured_data_quality:   'Structured Data Quality',
+  retrieval_crawl_authority: 'Retrieval & Crawl Authority',
+  freshness_maintenance:     'Freshness & Maintenance',
+  external_corroboration:    'External Corroboration',
+  interpretation_stability:  'Interpretation Stability',
 };
 
-// ─── Evidence key → category mapping ────────────────────────────────────────
+// ─── Evidence key → category mapping (2026+ framework) ────────────────────
 
 export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
-  // docs_depth rewards /docs, /help, /faq, /api links — content topology that
-  // agents use to locate supporting documentation for citation grounding.
-  content_depth: [
+  // Entity Integrity (22%): canonical identity — who/what this entity IS.
+  // Models must resolve entity identity before trusting or citing.
+  // Weak identity → hallucination risk or competitor substitution.
+  entity_integrity: [
+    'organization_schema', 'author_entity', 'same_as_links', 'schema_depth',
+  ],
+
+  // Answer Readiness (20%): direct extractable answers — structure for quotability.
+  // Frontier RAG models (Perplexity et al.) extract clean quotable passages.
+  // This is the #1 predictor of actual inclusion in generated answers.
+  answer_readiness: [
     'word_count', 'question_headings', 'tldr_block',
-    'external_links', 'image_alt_coverage', 'docs_depth',
+    'h1_heading', 'heading_hierarchy', 'chunk_quality', 'image_alt_coverage',
   ],
-  heading_structure: [
-    'h1_heading', 'heading_hierarchy',
+
+  // Structured Data Quality (17%): markup completeness and semantic validity.
+  // Provides explicit ground truth that models cross-reference against text.
+  // Critical for zero-hallucination citation. llms_txt governs AI consumption.
+  structured_data_quality: [
+    'json_ld_schemas', 'faq_schema', 'llms_txt_depth', 'agent_routing', 'content_export',
   ],
-  schema_structured_data: [
-    'organization_schema', 'json_ld_schemas', 'faq_schema',
-    'author_entity', 'same_as_links', 'schema_depth',
-  ],
-  // og_type, og_url_consistency, og_image_quality added per OGP spec wiring:
-  // type declaration (unset = misclassified as generic website), og:url vs
-  // canonical identity agreement, and structured image props (alt/dimensions).
-  // article_dates is deliberately NOT mapped: it is a type-specific ledger
-  // diagnostic — mapping it would zero-penalize every non-article page
-  // (absent keys score 0 at weight 1).
-  meta_tags_og: [
-    'title_tag', 'meta_description', 'og_tags',
-    'twitter_card', 'lang_attribute',
-    'og_type', 'og_url_consistency', 'og_image_quality',
-  ],
-  // hreflang removed, irrelevant for English-only sites and creates systematic
-  // score depression for monolingual publishers. internal_link_quality replaces
-  // plain internal_links count — it measures descriptive anchor ratio and
-  // content-link distribution, the signals agents actually traverse.
-  // sitemap_freshness upgrades the binary present/missing sitemap signal to
-  // include lastmod currency and URL coverage for agent-aware crawling.
-  technical_seo: [
+
+  // Retrieval & Crawl Authority (14%): technical discoverability by AI crawlers.
+  // AI systems have strict crawl budgets and timeouts — poor signals = never retrieved.
+  // sitemap_freshness upgraded from binary to lastmod+coverage for agent-aware crawling.
+  retrieval_crawl_authority: [
     'robots_txt', 'sitemap_freshness', 'canonical_url', 'performance',
-    'internal_links', 'internal_link_quality',
+    'internal_links', 'internal_link_quality', 'llms_txt', 'ai_crawler_access',
+    'cf_markdown_agents', 'docs_depth',
   ],
-  // faq_schema added as third key: FAQPage markup creates machine-readable Q&A
-  // pairs that AI models extract directly for citation. Its presence is the
-  // single strongest individual AI-readability signal beyond crawler access.
-  // llms_txt_depth upgrades binary presence to content quality (sections, entity
-  // info, QA pairs). agent_routing rewards MCP/.well-known/agent-skills wiring.
-  // content_export rewards RSS/feed/JSON export paths for agent consumption.
-  // chunk_quality estimates avg words-per-section from heading count + word
-  // count — optimal 150–600 words/section for vector retrieval context windows.
-  ai_readability: [
-    'llms_txt', 'llms_txt_depth', 'ai_crawler_access', 'faq_schema',
-    'cf_markdown_agents', 'agent_routing', 'content_export', 'chunk_quality',
+
+  // Freshness & Maintenance (11%): signals of ongoing relevance and stewardship.
+  // 65%+ of citations in 2026 target content <1 year old. Stale pages decay rapidly.
+  // article_dates previously excluded; now the primary freshness signal.
+  freshness_maintenance: [
+    'article_dates',
   ],
-  // Decoupled from schema_structured_data: same_as_links and author_entity
-  // already contribute to the schema category. Reusing them here was creating
-  // a double-penalty for the same missing element across two dimensions.
-  // Link profile signals are the correct trust proxy, they measure external
-  // credibility through the diversity and balance of the site's link graph.
-  security_trust: [
-    'link_diversity', 'external_links', 'internal_links',
+
+  // External Corroboration (10%): evidence the entity/claims are validated outside the page.
+  // Models increasingly cross-check claims; external validation boosts trust score.
+  // og_tags + twitter_card = publisher authority signals, not just metadata.
+  external_corroboration: [
+    'link_diversity', 'external_links', 'og_tags', 'twitter_card', 'og_image_quality',
+  ],
+
+  // Interpretation Stability (6%): resistance to misinterpretation or competitive drift.
+  // title_tag + meta_description = unambiguous identity declaration for the model.
+  // og_type, og_url_consistency prevent entity substitution during inference.
+  interpretation_stability: [
+    'title_tag', 'meta_description', 'lang_attribute', 'og_type', 'og_url_consistency',
   ],
 };
 
@@ -159,7 +156,10 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   chunk_quality: 'CONTENT_REWRITE',
 };
 
-const WHITEPAPER_SCHEMA_ZERO_CAP = 52;
+// Hard-blocker cap: when Entity Integrity scores 0 (no identity schema at all),
+// the composite is capped regardless of other signals. Entity identity is the
+// foundational gate — models cannot cite what they cannot resolve.
+const WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP = 50;
 
 // ─── Score helpers ──────────────────────────────────────────────────────────
 
@@ -351,14 +351,14 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     Math.max(0, Math.round(weightedCore)),
   );
 
-  const schemaScore = categories.find((c) => c.category === 'schema_structured_data')?.score_0_100 ?? 0;
-  const schemaCapTriggered = schemaScore === 0;
-  const overallScore = schemaCapTriggered
-    ? Math.min(WHITEPAPER_SCHEMA_ZERO_CAP, uncappedScore)
+  const entityIntegrityScore = categories.find((c) => c.category === 'entity_integrity')?.score_0_100 ?? 0;
+  const entityCapTriggered = entityIntegrityScore === 0;
+  const overallScore = entityCapTriggered
+    ? Math.min(WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP, uncappedScore)
     : uncappedScore;
 
-  const hardBlockers = schemaCapTriggered
-    ? ['Schema & Structured Data is 0 - composite score capped at 52 per white-paper specification.']
+  const hardBlockers = entityCapTriggered
+    ? ['Entity Integrity is 0 — no identity schema, author markup, or sameAs links detected. Composite score capped at 50 per white-paper specification. Models cannot resolve entity identity and will not cite.']
     : [];
 
   const guideReferences = getCitationGuideReferences().map((guide) => ({
@@ -373,9 +373,9 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     overall_score: overallScore,
     categories,
     hard_blockers: hardBlockers,
-    score_cap: schemaCapTriggered ? WHITEPAPER_SCHEMA_ZERO_CAP : null,
-    score_cap_reason: schemaCapTriggered
-      ? 'Schema & Structured Data hard-blocker: composite capped at 52'
+    score_cap: entityCapTriggered ? WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP : null,
+    score_cap_reason: entityCapTriggered
+      ? 'Entity Integrity hard-blocker: composite capped at 50'
       : null,
     citation_reason_codes: Array.from(citationReasonCodes),
     guidance_references: guideReferences,

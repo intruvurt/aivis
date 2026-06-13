@@ -1354,36 +1354,60 @@ const executors: Record<string, ToolExecutor> = {
           grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
         },
         {
-          key: 'technical_signals',
-          label: 'Technical Retrieval Signals',
-          weight: 0.2,
+          key: 'entity_integrity',
+          label: 'Entity Integrity',
+          weight: 0.22,
           description:
-            'HTTPS, response time, canonical tags, meta descriptions, open graph, mobile readiness, crawlability, and retrievability signals.',
-          grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
+            'Canonical identity signals: Organization/Person schema, sameAs links, author markup, schema @id depth. Models must resolve who/what this entity is before citing. Hard-blocker: zero score caps composite at 50.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
         {
-          key: 'schema_markup',
-          label: 'Schema, Taxonomy & Structured Data',
-          weight: 0.2,
+          key: 'answer_readiness',
+          label: 'Answer Readiness',
+          weight: 0.20,
           description:
-            'JSON-LD presence, schema type coverage, FAQ/HowTo/Article markup, breadcrumbs, entity annotation, product taxonomy, and disambiguation anchors.',
-          grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
+            'Direct extractable answers: answer-first paragraphs, TL;DR blocks, question-format headings, self-contained chunks, clean heading hierarchy. #1 predictor of inclusion in generated answers.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
         {
-          key: 'authority_trust',
-          label: 'Authority, Trust & Citation Footprint',
-          weight: 0.2,
+          key: 'structured_data_quality',
+          label: 'Structured Data Quality',
+          weight: 0.17,
           description:
-            'E-E-A-T signals, author attribution, retrieval authority, citation footprint, third-party evidence, brand entity recognition, and backlink authority indicators.',
-          grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
+            'Valid JSON-LD, high-value schema types (FAQPage, HowTo, Article, SoftwareApplication), llms.txt depth, agent routing. Machine-readable ground truth models cross-reference against text.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
         {
-          key: 'ai_readability',
-          label: 'AI Readability, Extractability & Clarity',
-          weight: 0.15,
+          key: 'retrieval_crawl_authority',
+          label: 'Retrieval & Crawl Authority',
+          weight: 0.14,
           description:
-            'How cleanly AI models can parse the page: heading hierarchy, list usage, direct answers, noise ratio, machine-parseable formatting, semantic clarity, and query consistency.',
-          grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
+            'robots.txt AI bot allowances, sitemap freshness, canonical correctness, load time, internal link quality, Cloudflare Markdown for Agents. Poor signals = page never retrieved.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'freshness_maintenance',
+          label: 'Freshness & Maintenance',
+          weight: 0.11,
+          description:
+            'dateModified presence, content update cadence. 65%+ of 2026 citations target content under 1 year old — recency is a primary citation selection factor.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'external_corroboration',
+          label: 'External Corroboration',
+          weight: 0.10,
+          description:
+            'Link diversity, publisher authority signals, Review/AggregateRating schema, E-E-A-T markers, Open Graph completeness. Models increasingly cross-check claims externally.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'interpretation_stability',
+          label: 'Interpretation Stability',
+          weight: 0.06,
+          description:
+            'Consistent title/description identity, og:type and canonical alignment, lang attribute. Prevents models from substituting competitors or hallucinating entity variations.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
       ],
       diagnostic_dimensions: [

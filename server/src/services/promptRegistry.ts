@@ -128,15 +128,14 @@ export type GraphRagExtractionArgs = {
  * "Technical Trust" per the 7-dimension model.
  */
 const SCOREFIX_CATEGORIES = [
-    'schema_structured_data',
-    'meta_tags',
-    'heading_structure',
-    'content_depth',
-    'technical_seo',
-    'ai_readability',
+    'entity_integrity',
+    'answer_readiness',
+    'structured_data_quality',
+    'retrieval_crawl_authority',
+    'freshness_maintenance',
+    'external_corroboration',
+    'interpretation_stability',
     'image_accessibility',
-    'internal_linking',
-    'robots_access',
 ] as const;
 
 export type ScorefixCategory = (typeof SCOREFIX_CATEGORIES)[number];
@@ -197,13 +196,13 @@ const EVIDENCE_KEYS = [
 
 /** Required category_grades labels. Must match exactly across all prompt outputs. */
 const REQUIRED_CATEGORY_LABELS = [
-    'Schema & Structured Data',
-    'Content Depth',
-    'Technical Trust',
-    'Meta Tags & Open Graph',
-    'AI Readability',
-    'Heading Structure',
-    'Security & Trust',
+    'Entity Integrity',
+    'Answer Readiness',
+    'Structured Data Quality',
+    'Retrieval & Crawl Authority',
+    'Freshness & Maintenance',
+    'External Corroboration',
+    'Interpretation Stability',
 ] as const;
 
 // ── Shared Writing Style Contract ─────────────────────────────────────────────
@@ -515,9 +514,9 @@ NEVER replace missing evidence with generalized assumptions.`;
 // ── JSON Output Schema (shared reference) ────────────────────────────────────
 
 const CITE_LEDGER_DIMENSION_SCHEMA = `{
-  "name": "<Schema & Structured Data|Content Depth|Technical Trust|Meta Tags & Open Graph|AI Readability|Heading Structure|Security & Trust>",
+  "name": "<Entity Integrity|Answer Readiness|Structured Data Quality|Retrieval & Crawl Authority|Freshness & Maintenance|External Corroboration|Interpretation Stability>",
   "score": <0-100>,
-  "weight": <20|18|15|15|12|10|10>,
+  "weight": <22|20|17|14|11|10|6>,
   "status": "pass|partial|fail",
   "evidence": ["<real page element or API signal>"],
   "issues": ["<specific missing or broken element>"],
@@ -566,7 +565,7 @@ Base ALL findings on the evidence below. Be DETERMINISTICALLY honest - most site
 MASTER SYSTEM CONTRACT (mandatory):
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
 - This is not rank tracking. Evaluate citation probability and corrective action readiness.
-- Weighted modules (7 dimensions, ALL REQUIRED): Schema & Structured Data (${weights.schema_structured_data}%) / Content Depth (${weights.content_depth}%) / Technical Trust (${weights.technical_trust}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / AI Readability (${weights.ai_readability}%) / Heading Structure (${weights.heading_structure}%) / Security & Trust (${weights.security_trust}%)
+- Weighted modules (7 dimensions, ALL REQUIRED): Entity Integrity (${weights.entity_integrity}%) / Answer Readiness (${weights.answer_readiness}%) / Structured Data Quality (${weights.structured_data_quality}%) / Retrieval & Crawl Authority (${weights.retrieval_crawl_authority}%) / Freshness & Maintenance (${weights.freshness_maintenance}%) / External Corroboration (${weights.external_corroboration}%) / Interpretation Stability (${weights.interpretation_stability}%)
 - Confidence discipline: if fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} independent signal classes are present, cap confidence and explain coverage gaps clearly.
 - Hard-blocker rule: a single hard blocker (robots block, no schema, no crawlable body text) caps the composite score at 40 regardless of other signal strength.
 
@@ -616,16 +615,16 @@ RECOMMENDATION CONTRACT - every recommendation MUST follow this contract:
 8. estimatedTimeMinutes must be realistic implementation time in minutes: 5, 15, 30, 60, or 120.
 
 ADDITIONAL CHECKS (flag as recommendations when detected):
-- ICP clarity: if the page does not name a specific target audience (e.g. "for SEO managers" or "built for content teams"), recommend adding an explicit audience statement in the hero or subheadline. Category: content_depth.
-- Jargon and unexplained acronyms: if the page uses domain-specific acronyms without expansion on first use, recommend plain-language alternatives or inline definitions. Category: ai_readability.
-- Benefit vs feature framing: if pricing or feature sections list technical capabilities without stating the user outcome (e.g. "CSV export" instead of "Export reports to share with your team"), recommend rewriting as benefit-first statements. Category: content_depth.
-- Schema completeness: check for Review/AggregateRating (social proof), Product schema with Offer and pricing, FAQPage with 8+ items, and HowTo steps. Recommend adding any that are missing. Category: schema_structured_data.
-- Scannability: if the H1 or subheadline exceeds 80 characters or if sections lack subheadings, recommend splitting for mobile readability. Category: heading_structure.
-  - llms.txt governance: if no llms.txt or ai-policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: Technical Trust.
-- Citation anchor density: if fewer than 3 self-contained factual statements exist in the body (statements that answer a question without surrounding context), flag this as a critical AI readability gap. Category: ai_readability.
+- ICP clarity: if the page does not name a specific target audience (e.g. "for SEO managers" or "built for content teams"), recommend adding an explicit audience statement in the hero or subheadline. Category: answer_readiness.
+- Jargon and unexplained acronyms: if the page uses domain-specific acronyms without expansion on first use, recommend plain-language alternatives or inline definitions. Category: answer_readiness.
+- Benefit vs feature framing: if pricing or feature sections list technical capabilities without stating the user outcome (e.g. "CSV export" instead of "Export reports to share with your team"), recommend rewriting as benefit-first statements. Category: answer_readiness.
+- Schema completeness: check for Review/AggregateRating (social proof), Product schema with Offer and pricing, FAQPage with 8+ items, and HowTo steps. Recommend adding any that are missing. Category: structured_data_quality.
+- Scannability: if the H1 or subheadline exceeds 80 characters or if sections lack subheadings, recommend splitting for mobile readability. Category: answer_readiness.
+  - llms.txt governance: if no llms.txt or ai-policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: retrieval_crawl_authority.
+- Citation anchor density: if fewer than 3 self-contained factual statements exist in the body (statements that answer a question without surrounding context), flag this as a critical AI readability gap. Category: answer_readiness.
 
 GRADING SCALE: A=90-100 / B=75-89 / C=50-74 / D=25-49 / F=0-24. Grade letter MUST match numeric score.
-REQUIRED category_grades labels: ${REQUIRED_CATEGORY_LABELS.map((l) => `"${l}"`).join(' | ')}
+REQUIRED category_grades labels (EXACT MATCH, no legacy labels): ${REQUIRED_CATEGORY_LABELS.map((l) => `"${l}"`).join(' | ')}
 
 Return ONLY valid JSON (no fences, no prose):
 {
@@ -730,8 +729,8 @@ Return ONLY valid JSON (no fences, no prose):
 
 CITE LEDGER rules (STRICT ENFORCEMENT, no deviations):
 - All 7 dimensions MUST be present exactly once. Any missing dimension is a FAILURE condition.
-- Dimension names MUST match exactly: "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", "Security & Trust".
-- Weights MUST match exactly: 20, 18, 15, 15, 12, 10, 10. Any incorrect weight is a FAILURE condition.
+- Dimension names MUST match exactly: "Entity Integrity", "Answer Readiness", "Structured Data Quality", "Retrieval & Crawl Authority", "Freshness & Maintenance", "External Corroboration", "Interpretation Stability".
+- Weights MUST match exactly: 22, 20, 17, 14, 11, 10, 6. Any incorrect weight is a FAILURE condition.
 - Do NOT output legacy labels from the previous scoring model. Legacy labels = automatic rejection.
 - cite_ledger_score must equal visibility_score exactly.
 - brag_entries must cover every failing dimension with a real [ev_*] citation.

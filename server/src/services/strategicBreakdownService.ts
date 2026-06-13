@@ -137,13 +137,13 @@ export function buildStrategicBreakdown(
     const sourceRequirementMet = monitorSignalsCount >= minSources;
 
     const moduleScores: AiVisDimensions = {
-        schema_structured_data: pickCategoryScore(input.categoryGrades, /schema|structured/i, input.visibilityScore),
-        content_depth: pickCategoryScore(input.categoryGrades, /content|depth/i, input.visibilityScore),
-        technical_trust: pickCategoryScore(input.categoryGrades, /technical|crawl|index|trust/i, input.visibilityScore),
-        meta_tags_open_graph: pickCategoryScore(input.categoryGrades, /meta|open graph/i, input.visibilityScore),
-        ai_readability: pickCategoryScore(input.categoryGrades, /readability|citability|extract/i, input.visibilityScore),
-        heading_structure: pickCategoryScore(input.categoryGrades, /heading|h1|h2|h3/i, input.visibilityScore),
-        security_trust: pickCategoryScore(input.categoryGrades, /security|authority|entity|trust/i, input.visibilityScore),
+        entity_integrity: pickCategoryScore(input.categoryGrades, /entity|integrity|organization|person|author/i, input.visibilityScore),
+        answer_readiness: pickCategoryScore(input.categoryGrades, /answer|readiness|heading|content|depth|readability|extract/i, input.visibilityScore),
+        structured_data_quality: pickCategoryScore(input.categoryGrades, /schema|structured|json.?ld/i, input.visibilityScore),
+        retrieval_crawl_authority: pickCategoryScore(input.categoryGrades, /technical|crawl|index|retrieval|sitemap|robots/i, input.visibilityScore),
+        freshness_maintenance: pickCategoryScore(input.categoryGrades, /fresh|maintenance|date|recency/i, input.visibilityScore),
+        external_corroboration: pickCategoryScore(input.categoryGrades, /external|corroboration|authority|security|trust|link/i, input.visibilityScore),
+        interpretation_stability: pickCategoryScore(input.categoryGrades, /meta|open graph|stability|interpretation/i, input.visibilityScore),
     };
 
     const monitorStage: StrategicOperatingStage = {

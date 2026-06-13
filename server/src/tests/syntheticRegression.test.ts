@@ -182,7 +182,7 @@ describe('Synthetic Regression Harness', () => {
       final_score: baseline.final_score + 3,
       category_scores: {
         ...baseline.category_scores,
-        schema_structured_data: baseline.category_scores.schema_structured_data + 5,
+        structured_data_quality: (baseline.category_scores.structured_data_quality ?? 0) + 5,
       },
     };
 
@@ -197,6 +197,6 @@ describe('Synthetic Regression Harness', () => {
           : `Score declined ${Math.abs(analysis.score_delta)} points.`;
 
     expect(narrative).toContain('improved');
-    expect(analysis.category_deltas.schema_structured_data).toBe(5);
+    expect(analysis.category_deltas.structured_data_quality).toBe(5);
   });
 });

@@ -30,19 +30,17 @@ AiVIS measures all three, ties each gap to evidence, and links each gap to a fix
 
 ## The seven dimensions
 
-Every audit scores the same seven dimensions. None are skipped. Schema carries the most weight; the supporting signals carry the least.
+Every audit scores the same seven dimensions. None are skipped.
 
-| Dimension                    | What it checks                                                                   |
-| ---------------------------- | -------------------------------------------------------------------------------- |
-| **Schema & Structured Data** | JSON-LD coverage, entity identity (Organization, sameAs), FAQ and product markup |
-| **Content Depth**            | Enough real, answer-shaped text to be worth quoting                              |
-| **Technical Trust**          | Crawl access, HTTPS, canonical correctness, render stability                     |
-| **Meta Tags & Open Graph**   | Title, description, and OG signals that tell AI who published the page           |
-| **AI Readability**           | Machine-legible structure, llms.txt, clean extraction surface                    |
-| **Heading Structure**        | One H1, a logical outline AI can map to questions                                |
-| **Security & Trust**         | Headers, TLS, and the credibility signals citation engines weigh                 |
-
-Three of the seven — Technical Trust, Meta & Open Graph, and Heading Structure — are classic technical and on-page SEO. **AiVIS analyzes traditional SEO by default.** Citation readiness contains SEO, then adds the AI-specific layer on top.
+| Rank | Dimension | Weight | What it checks |
+| ---- | --------- | ------ | -------------- |
+| 1 | **Entity Integrity** | 22% | Canonical identity: Organization/Person schema, sameAs links, author markup. Models must resolve who/what this entity is before citing. Hard-blocker at zero: composite capped at 50. |
+| 2 | **Answer Readiness** | 20% | Direct extractable answers: answer-first paragraphs, TL;DR blocks, question-format headings, self-contained chunks. #1 predictor of inclusion in generated answers. |
+| 3 | **Structured Data Quality** | 17% | Valid JSON-LD, high-value types (FAQPage, HowTo, Article, SoftwareApp), llms.txt depth. Machine-readable ground truth models cross-reference against text. |
+| 4 | **Retrieval & Crawl Authority** | 14% | robots.txt AI bot allowances, sitemap freshness, canonical correctness, load time, internal link quality. Poor signals = page never retrieved. |
+| 5 | **Freshness & Maintenance** | 11% | dateModified presence, content update cadence, broken link rate. 65%+ of 2026 citations target content under 1 year old. |
+| 6 | **External Corroboration** | 10% | Link diversity, publisher authority signals, Review/AggregateRating schema, E-E-A-T markers. Models increasingly cross-check claims externally. |
+| 7 | **Interpretation Stability** | 6% | Consistent title/description identity, og:type and canonical alignment. Prevents models from substituting competitors or hallucinating entity variations. |
 
 **Grade bands:** A = 85–100 · B = 70–84 · C = 50–69 · D = 30–49 · F = 0–29.
 

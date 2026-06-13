@@ -19,6 +19,7 @@ import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import useFeatureStatus from '../hooks/useFeatureStatus';
 import ThemeScope from '../components/ThemeScope';
+import ApiKeyPanel from '../components/ApiKeyPanel';
 import { buildReferralInviteLink, shareReferralInvite } from '../utils/referralShare';
 import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity';
 import {
@@ -445,32 +446,23 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-white/10 bg-charcoal-light/40 px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-white/50">Scheduled Rescans</p>
-              <p className="text-sm font-semibold mt-0.5">
-                {featureStatus?.features?.scheduledRescans?.available
-                  ? `${Number(featureStatus?.features?.scheduledRescans?.count || 0)} active`
-                  : ['signal', 'agency', 'scorefix', 'alignment'].includes(tierKey)
-                    ? '0 active'
-                    : 'Not on this plan'}
-              </p>
-            </div>
-            <div className="rounded-lg border border-white/10 bg-charcoal-light/40 px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-white/50">API Keys</p>
-              <p className="text-sm font-semibold mt-0.5">
-                {featureStatus?.features?.apiAccess?.available
-                  ? `${Number(featureStatus?.features?.apiAccess?.keyCount || 0)} active`
-                  : ['signal', 'agency', 'scorefix', 'alignment'].includes(tierKey)
-                    ? '0 active'
-                    : 'Not on this plan'}
-              </p>
-            </div>
+          <div className="rounded-lg border border-white/10 bg-charcoal-light/40 px-3 py-2.5 w-full sm:w-1/2">
+            <p className="text-[10px] uppercase tracking-wide text-white/50">Scheduled Rescans</p>
+            <p className="text-sm font-semibold mt-0.5">
+              {featureStatus?.features?.scheduledRescans?.available
+                ? `${Number(featureStatus?.features?.scheduledRescans?.count || 0)} active`
+                : ['signal', 'agency', 'scorefix', 'alignment'].includes(tierKey)
+                  ? '0 active'
+                  : 'Not on this plan'}
+            </p>
           </div>
           {featureStatusUpdatedAt && (
             <p className="text-[11px] text-white/40 mt-2">Updated {featureStatusUpdatedAt}</p>
           )}
         </div>
+
+        {/* ──── API Key Management ──── */}
+        <ApiKeyPanel />
 
         {/* ──── Referral Program ──── */}
         <div className="rounded-2xl border border-white/12 bg-charcoal-deep/50 p-5">

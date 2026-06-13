@@ -46,103 +46,134 @@ export interface NavGroup {
 }
 
 export const APP_NAV_GROUPS: NavGroup[] = [
-    // ── 1. SCAN OPERATIONS: run and maintain scan workflows ───────────────
+    // ── 1. CORE OPERATIONS: primary audit and scan workflows ──────────────
     {
-        key: "scan",
-        titleKey: "sidebar.scan",
+        key: "core",
+        titleKey: "sidebar.coreOperations",
         iconClass: "text-[#22ff6e]",
         iconBg: "bg-[#22ff6e]/10",
         items: [
-            { to: "/app/scan", labelKey: "sidebar.seeVisibility", iconName: "Search" },
-            { to: "/app/reports", labelKey: "sidebar.reports", iconName: "FileText" },
-            { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap" },
-            { to: "/app/site-crawl", labelKey: "sidebar.siteCrawl", iconName: "Globe" },
-            { to: "/app/domain-audit", labelKey: "sidebar.domainAudit", iconName: "Globe" },
-            { to: "/app/ai-site-crawl", labelKey: "sidebar.aiSiteCrawl", iconName: "Network", minTier: "alignment" },
+            { to: "/app/home", labelKey: "sidebar.dashboard", iconName: "LayoutDashboard" },
+            { to: "/app/scan", labelKey: "sidebar.newAudit", iconName: "Search" },
+            { to: "/app/instant-audit", labelKey: "sidebar.instantAudit", iconName: "Zap", minTier: "alignment" },
+            { to: "/app/reports", labelKey: "sidebar.auditHistory", iconName: "FileText" },
+            { to: "/app/snapshot", labelKey: "sidebar.snapshot", iconName: "Camera", minTier: "alignment" },
         ],
     },
-    // ── 2. ALERTS CENTER: immediate visibility shift notifications ────────
+    // ── 2. REMEDIATION: fix gaps and automate improvements ────────────────
     {
-        key: "alerts",
-        titleKey: "sidebar.alertsCenter",
+        key: "remediation",
+        titleKey: "sidebar.remediation",
         iconClass: "text-[#ff5757]",
         iconBg: "bg-[#ff5757]/10",
         items: [
-            {
-                to: "/app/notifications?type=entity-drift",
-                labelKey: "sidebar.entityDriftAlerts",
-                iconName: "Activity",
-                minTier: "alignment",
-            },
-            {
-                to: "/app/notifications?type=citation-loss",
-                labelKey: "sidebar.citationLossAlerts",
-                iconName: "TrendingUp",
-                minTier: "alignment",
-            },
-            {
-                to: "/app/notifications?type=hallucination",
-                labelKey: "sidebar.hallucinationAlerts",
-                iconName: "FileSearch",
-                minTier: "signal",
-            },
+            { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap", minTier: "starter" },
+            { to: "/app/aloe/gaps", labelKey: "sidebar.gapAnalysis", iconName: "Brain", minTier: "alignment" },
+            { to: "/app/aloe/auto-optimize", labelKey: "sidebar.autoOptimize", iconName: "Cpu", minTier: "signal" },
         ],
     },
-    // ── 3. EVIDENCE PILLAR: retrieval and verification data ───────────────
+    // ── 3. CRAWLING & ANALYSIS: page exploration and content extraction ────
     {
-        key: "evidence",
-        titleKey: "sidebar.evidencePillar",
+        key: "crawling",
+        titleKey: "sidebar.crawling",
+        iconClass: "text-[#f4b860]",
+        iconBg: "bg-[#f4b860]/10",
+        items: [
+            { to: "/app/site-crawl", labelKey: "sidebar.siteCrawl", iconName: "Globe" },
+            { to: "/app/ai-site-crawl", labelKey: "sidebar.aiSiteCrawl", iconName: "Network", minTier: "alignment" },
+            { to: "/app/domain-audit", labelKey: "sidebar.domainAudit", iconName: "BarChart3" },
+            { to: "/app/seo-audit", labelKey: "sidebar.seoAudit", iconName: "Eye", minTier: "alignment" },
+            { to: "/app/aloe/pages", labelKey: "sidebar.pageAnalysis", iconName: "FileText", minTier: "alignment" },
+        ],
+    },
+    // ── 4. CITATION INTELLIGENCE: real-world AI model testing ──────────────
+    {
+        key: "citation",
+        titleKey: "sidebar.citationIntelligence",
         iconClass: "text-[#ffb830]",
         iconBg: "bg-[#ffb830]/10",
         items: [
-            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3", minTier: "observer" },
-            { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", minTier: "alignment" },
+            { to: "/app/prompt-intelligence", labelKey: "sidebar.promptIntelligence", iconName: "Brain", minTier: "alignment" },
+            { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
+            { to: "/app/llm-tracker", labelKey: "sidebar.llmTracker", iconName: "Activity", minTier: "alignment" },
             { to: "/app/citations", labelKey: "sidebar.citations", iconName: "FlaskConical", minTier: "alignment" },
             { to: "/app/competitors", labelKey: "sidebar.competitors", iconName: "Users", minTier: "alignment" },
         ],
     },
-    // ── 4. REGISTRY PILLAR: optimization and remediation engine ───────────
+    // ── 5. INTELLIGENCE REGISTRY: evidence, queries, and visibility ────────
     {
-        key: "registry",
-        titleKey: "sidebar.registryPillar",
-        iconClass: "text-[#22ff6e]",
-        iconBg: "bg-[#22ff6e]/10",
+        key: "intelligence",
+        titleKey: "sidebar.intelligence",
+        iconClass: "text-[#60a5fa]",
+        iconBg: "bg-[#60a5fa]/10",
         items: [
-            { to: "/app/prompt-intelligence", labelKey: "sidebar.queryGaps", iconName: "Brain", minTier: "alignment" },
-            { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
-            { to: "/app/llm-tracker", labelKey: "sidebar.llmTracker", iconName: "Activity", minTier: "alignment" },
+            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3", minTier: "observer" },
+            { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", minTier: "alignment" },
             { to: "/app/semantic-queries", labelKey: "sidebar.semanticQueries", iconName: "Layers", minTier: "alignment" },
+            { to: "/app/niche-discovery", labelKey: "sidebar.nicheDiscovery", iconName: "TrendingUp", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
-            { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", minTier: "alignment" },
-            { to: "/app/crosspage-visibility-forge", labelKey: "sidebar.cpvf", iconName: "Layers", minTier: "alignment" },
-            { to: "/app/agent-crew", labelKey: "sidebar.agentCrew", iconName: "Cpu", minTier: "signal" },
-            { to: "/app/ai-terminal", labelKey: "sidebar.aiTerminal", iconName: "Activity", minTier: "signal" },
-            { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Activity", minTier: "alignment" },
             { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
         ],
     },
-    // ── 5. ALOE ENGINE: closed-loop AI visibility automation ──────────────
+    // ── 6. ADVANCED TOOLS: deep analysis and automation ───────────────────
     {
-        key: "aloe",
-        titleKey: "sidebar.aloe",
-        iconClass: "text-[#f4b860]",
-        iconBg: "bg-[#f4b860]/10",
+        key: "advanced",
+        titleKey: "sidebar.advancedTools",
+        iconClass: "text-[#a78bfa]",
+        iconBg: "bg-[#a78bfa]/10",
         items: [
-            { to: "/app/home", labelKey: "sidebar.aloeDashboard", iconName: "Zap", minTier: "alignment" },
-            { to: "/app/aloe/gaps", labelKey: "sidebar.aloeGaps", iconName: "Brain", minTier: "alignment" },
-            { to: "/app/aloe/pages", labelKey: "sidebar.aloePages", iconName: "BarChart3", minTier: "alignment" },
-            { to: "/app/aloe/edge", labelKey: "sidebar.aloeEdge", iconName: "Layers", minTier: "alignment" },
+            { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Activity", minTier: "alignment" },
+            { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", minTier: "alignment" },
+            { to: "/app/crosspage-visibility-forge", labelKey: "sidebar.cpvf", iconName: "Layers", minTier: "alignment" },
+            { to: "/app/agent-crew", labelKey: "sidebar.agentCrew", iconName: "Cpu", minTier: "signal" },
+            { to: "/app/ai-terminal", labelKey: "sidebar.aiTerminal", iconName: "Code2", minTier: "signal" },
+            { to: "/app/drift-agent", labelKey: "sidebar.driftAgent", iconName: "Activity", minTier: "alignment" },
+            { to: "/app/dataset", labelKey: "sidebar.dataset", iconName: "Database", minTier: "alignment" },
         ],
     },
-    // ── 6. SETTINGS: identity, billing, operator access ───────────────────
+    // ── 7. TOOLBOX: utility validators and checkers ──────────────────────
+    {
+        key: "tools",
+        titleKey: "sidebar.toolbox",
+        iconClass: "text-[#4ade80]",
+        iconBg: "bg-[#4ade80]/10",
+        items: [
+            { to: "/app/schema-validator", labelKey: "sidebar.schemaValidator", iconName: "FileSearch" },
+            { to: "/app/robots-checker", labelKey: "sidebar.robotsChecker", iconName: "Shield" },
+            { to: "/app/server-headers", labelKey: "sidebar.serverHeaders", iconName: "Network" },
+            { to: "/app/content-extractability", labelKey: "sidebar.contentExtractability", iconName: "FileText" },
+            { to: "/app/language-checker", labelKey: "sidebar.languageChecker", iconName: "Languages" },
+            { to: "/app/domain-rating", labelKey: "sidebar.domainRating", iconName: "Award" },
+        ],
+    },
+    // ── 8. ORGANIZATION: team, billing, integrations ──────────────────────
+    {
+        key: "organization",
+        titleKey: "sidebar.organization",
+        iconClass: "text-[#fb923c]",
+        iconBg: "bg-[#fb923c]/10",
+        items: [
+            { to: "/app/team", labelKey: "sidebar.team", iconName: "Users" },
+            { to: "/app/agency", labelKey: "sidebar.agency", iconName: "Building2", minTier: "agency" },
+            { to: "/app/referrals", labelKey: "sidebar.referrals", iconName: "Award" },
+            { to: "/app/integrations", labelKey: "sidebar.integrations", iconName: "Network", minTier: "alignment" },
+            { to: "/app/mcp", labelKey: "sidebar.mcpConsole", iconName: "Code2", minTier: "signal" },
+            { to: "/app/gsc", labelKey: "sidebar.gscConsole", iconName: "BarChart3", minTier: "alignment" },
+        ],
+    },
+    // ── 9. ACCOUNT: personal settings, billing, workspace ───────────────────
     {
         key: "account",
         titleKey: "sidebar.account",
         iconClass: "text-[color:var(--text-dim)]",
         iconBg: "bg-[rgba(17,24,20,0.92)]",
         items: [
+            { to: "/app/profile", labelKey: "sidebar.profile", iconName: "Settings" },
             { to: "/app/billing", labelKey: "sidebar.billing", iconName: "CreditCard" },
             { to: "/app/settings", labelKey: "sidebar.settings", iconName: "Settings" },
+            { to: "/app/compliance-dashboard", labelKey: "sidebar.compliance", iconName: "Shield", minTier: "agency" },
+            { to: "/app/api-docs", labelKey: "sidebar.apiDocs", iconName: "Code2", minTier: "signal" },
+            { to: "/app/help", labelKey: "sidebar.help", iconName: "HelpCircle" },
         ],
     },
 ];

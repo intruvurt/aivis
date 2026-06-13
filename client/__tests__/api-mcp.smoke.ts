@@ -9,7 +9,7 @@ import { strict as assert } from 'assert'
 import {
   CONFIG, req, getSessionToken, assertStatus, assertField,
   assertRange, assertNoLeak, log, runSuite, sleep,
-} from '../lib/harness'
+} from './harness'
 
 // ─── API Smoke Tests ──────────────────────────────────────────────────────────
 

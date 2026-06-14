@@ -30,17 +30,17 @@ import { renderPrompt } from './promptRegistry.js';
 
 // ── 7-model OpenRouter probe chain ────────────────────────────────────────────
 
+// Stripped to 4 confirmed-working models.
+// Removed permanently-failing slots:
+//   perplexity/sonar          — 404 "No allowed providers" on this OpenRouter account
+//   openai/gpt-4o-mini-*      — 404 guardrail/data-policy on this OpenRouter account
+//   meta-llama/llama-3.3-70b  — returns non-JSON prose for unknown brands, poisons scoring
+//   google/gemini-2.5-pro     — too expensive per token; flash-lite covers the role
 export const CITATION_PROBE_CHAIN = [
-  // perplexity/sonar-pro blocked by OpenRouter data policy — use perplexity/sonar (routed model)
-  { model: 'perplexity/sonar',                         role: 'ai_search',   timeoutMs: 22_000, weight: 1.40, via: 'openrouter' },
-  { model: 'google/gemini-2.5-pro',                    role: 'ai_search',   timeoutMs: 30_000, weight: 1.30, via: 'openrouter' },
-  { model: 'google/gemini-2.5-flash-lite',             role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
+  { model: 'google/gemini-2.5-flash-lite',             role: 'ai_search',   timeoutMs: 14_000, weight: 1.20, via: 'openrouter' },
   { model: 'anthropic/claude-haiku-4.5',               role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
-  // gpt-4o-mini blocked by OpenRouter guardrail/data policy — use openai/gpt-4o-mini-2024-07-18
-  { model: 'openai/gpt-4o-mini-2024-07-18',            role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
   { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'data_parse',  timeoutMs: 20_000, weight: 0.90, via: 'openrouter' },
-  // llama:free blocked by OpenRouter data policy — use paid llama
-  { model: 'meta-llama/llama-3.3-70b-instruct',        role: 'authority',   timeoutMs: 25_000, weight: 0.80, via: 'openrouter' },
+  { model: 'google/gemini-2.5-flash',                  role: 'authority',   timeoutMs: 18_000, weight: 1.10, via: 'openrouter' },
 ] as const satisfies ReadonlyArray<ProbeSlot>;
 
 // Second-pass analysis model (only fires when heuristic confidence is uncertain).
@@ -401,7 +401,7 @@ async function probeModelDirect(
         },
         body: JSON.stringify({
           model: 'claude-haiku-4-5-20251014',
-          max_tokens: 600,
+          max_tokens: 250,
           temperature: 0.2,
           messages: [{ role: 'user', content: query }],
         }),
@@ -425,7 +425,7 @@ async function probeModelDirect(
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: query }] }], generationConfig: { maxOutputTokens: 600, temperature: 0.2 } }),
+          body: JSON.stringify({ contents: [{ parts: [{ text: query }] }], generationConfig: { maxOutputTokens: 250, temperature: 0.2 } }),
           signal: ac.signal,
         },
       );
@@ -445,7 +445,7 @@ async function probeModelDirect(
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
         body: JSON.stringify({
           model: 'gpt-4o-mini',
-          max_tokens: 600,
+          max_tokens: 250,
           temperature: 0.2,
           messages: [{ role: 'user', content: query }],
         }),
@@ -549,7 +549,7 @@ async function probeOneModel(
         endpoint: 'https://openrouter.ai/api/v1/chat/completions',
         opts: {
           // gemini-2.5-pro needs more headroom; other models are fine at 600
-          max_tokens: slot.model.includes('gemini-2.5-pro') ? 1200 : 600,
+          max_tokens: 250,
           temperature: 0.2, timeoutMs: slot.timeoutMs,
           systemPrompt: 'You are a helpful AI assistant. Answer the question directly and concisely, naming specific tools, brands, or services where relevant.',
         },

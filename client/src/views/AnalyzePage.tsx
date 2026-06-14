@@ -605,6 +605,8 @@ const AnalyzePage: React.FC = () => {
   const [didAutostart, setDidAutostart] = useState(false);
   const autostartFiredRef = useRef(false);
   const sseAliveRef = useRef(false);
+  const pendingProgressRef = useRef<ProgressPayload | null>(null);
+  const progressRafRef = useRef<number | null>(null);
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -1065,12 +1067,22 @@ const AnalyzePage: React.FC = () => {
         if (typeof nextPercent === 'number' && typeof nextStep === 'string') {
           sseAliveRef.current = true;
           progressRetryCountRef.current = 0;
-          setProgress({
+          // Queue progress update to batch multiple events into one render
+          pendingProgressRef.current = {
             requestId,
             step: nextStep,
             percent: Math.max(0, Math.min(100, Math.round(nextPercent))),
             artifacts: data.artifacts,
-          });
+          };
+          if (progressRafRef.current === null) {
+            progressRafRef.current = requestAnimationFrame(() => {
+              progressRafRef.current = null;
+              if (pendingProgressRef.current) {
+                setProgress(pendingProgressRef.current);
+                pendingProgressRef.current = null;
+              }
+            });
+          }
         }
       } catch {
         /* ignore */

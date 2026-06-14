@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import * as cheerio from 'cheerio';
 import { embedText } from './embeddingService.js';
+import { searchYouComApi } from './webSearch.js';
 
 export interface VisibilityCompilerFinding {
   brag_id: string;
@@ -434,22 +435,9 @@ export async function trackCitationVelocity(input: {
   const trendPoints = await Promise.all(
     queries.map(async (query) => {
       try {
-        const response = await fetch(`https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
-          signal: AbortSignal.timeout(12000),
-          headers: {
-            'User-Agent': 'AiVIS Cite Ledger-VisibilityCompiler/1.0 (+https://aivis.biz)',
-            Accept: 'text/html',
-          },
-        });
-
-        if (!response.ok) {
-          return { query, cited: false, rank: null, excerpt: '' };
-        }
-
-        const html = await response.text();
-        const results = parseSearchResults(html);
-        const hitIndex = results.findIndex((row) =>
-          `${row.title} ${row.url} ${row.snippet}`.toLowerCase().includes(domain)
+        const results = await searchYouComApi(query, 20);
+        const hitIndex = results.findIndex((r) =>
+          `${r.title} ${r.href} ${r.snippet}`.toLowerCase().includes(domain)
         );
 
         if (hitIndex === -1) {

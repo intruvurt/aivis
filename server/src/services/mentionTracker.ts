@@ -71,7 +71,7 @@ const SOURCE_AUTHORITY_WEIGHT: Record<string, number> = {
   twitter: 0.3,
   mastodon: 0.25,
   lemmy: 0.2,
-  ddg_dork: 0.12,
+  web_dork: 0.12,
   bing_dork: 0.12,
 };
 
@@ -81,7 +81,7 @@ const SOURCE_SEARCH_IDENTIFIER: Record<string, string> = {
   reddit: 'reddit_api',
   hackernews: 'hn_api',
   mastodon: 'mastodon_api',
-  ddg_dork: 'ddg_web',
+  web_dork: 'web_search',
   bing_dork: 'bing_web',
   google_news: 'google_news_rss',
   github: 'github_search',
@@ -912,7 +912,7 @@ const ALL_SOURCES = [
   { name: 'reddit', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanReddit(b) },
   { name: 'hackernews', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanHackerNews(b) },
   { name: 'mastodon', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanMastodon(b) },
-  { name: 'ddg_dork', fn: (b: string, d: string, op?: MentionOperatorConfig) => scanDuckDuckGoDork(b, d, op) },
+  { name: 'web_dork', fn: (b: string, d: string, op?: MentionOperatorConfig) => scanDuckDuckGoDork(b, d, op) },
   { name: 'bing_dork', fn: (b: string, d: string, op?: MentionOperatorConfig) => scanBingDork(b, d, op) },
   { name: 'google_news', fn: (b: string, _d: string) => scanGoogleNewsRss(b) },
   { name: 'github', fn: (b: string, _d: string, _op?: MentionOperatorConfig) => scanGitHub(b) },

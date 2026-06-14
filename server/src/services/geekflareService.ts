@@ -225,6 +225,30 @@ export async function fetchGeekflareMetaSignals(url: string): Promise<GFMetaSign
 }
 
 // ── 3. Load Time ──────────────────────────────────────────────────────────────
+// POST /loadtime — data.timings has full breakdown; top-level data has dns/connect/tls/total/statusCode.
+
+interface LoadTimeAPIResponse {
+  apiStatus: string;
+  data?: {
+    dns?: number;
+    connect?: number;
+    tls?: number;
+    send?: number;
+    wait?: number;
+    total?: number;
+    statusCode?: number;
+    timings?: {
+      dns?: number;
+      connect?: number;
+      tls?: number;
+      send?: number;
+      wait?: number;
+      ttfb?: number;
+      download?: number;
+      total?: number;
+    };
+  };
+}
 
 export interface GeekflareLoadtimeResult {
   total_ms: number;
@@ -237,23 +261,54 @@ export interface GeekflareLoadtimeResult {
 
 export async function fetchLoadtime(url: string): Promise<GeekflareLoadtimeResult | null> {
   if (!isGeekflareAvailable()) return null;
+  const ck = url.trim().toLowerCase();
+  const cached = await cacheGet<GeekflareLoadtimeResult | null>('loadtime', ck);
+  if (cached) return cached;
   try {
-    const res = await getClient().loadTime({ url });
-    if (res.apiStatus !== 'success') return null;
+    const res = await gfRawPost<LoadTimeAPIResponse>('/loadtime', {
+      url,
+      followRedirect: true,
+    });
+    if (res.apiStatus !== 'success' || !res.data) return null;
     const d = res.data;
-    const timings = (d as any).timings ?? {};
-    return {
-      total_ms: Math.round(d.total ?? 0),
-      ttfb_ms: Math.round(timings.ttfb ?? d.total ?? 0),
-      dns_ms: Math.round(timings.dns ?? d.dns ?? 0),
-      connect_ms: Math.round(timings.connect ?? d.connect ?? 0),
-      download_ms: Math.round((d as any).download ?? 0),
+    const t = d.timings ?? {};
+    const value: GeekflareLoadtimeResult = {
+      total_ms:    Math.round(t.total ?? d.total ?? 0),
+      ttfb_ms:     Math.round(t.ttfb ?? (d.dns ?? 0) + (d.connect ?? 0) + (d.tls ?? 0) + (d.send ?? 0) + (d.wait ?? 0)),
+      dns_ms:      Math.round(t.dns ?? d.dns ?? 0),
+      connect_ms:  Math.round(t.connect ?? d.connect ?? 0),
+      download_ms: Math.round(t.download ?? 0),
       http_status: d.statusCode ?? 200,
     };
+    await cacheSet('loadtime', ck, value, CACHE_TTL.loadtime);
+    return value;
   } catch { return null; }
 }
 
 // ── 4. TLS Scan ───────────────────────────────────────────────────────────────
+// POST /tlsscan — data.protocols (tls10/tls11/tls12/tls13 booleans) + data.certificate.
+
+interface TLSScanAPIResponse {
+  apiStatus: string;
+  data?: {
+    protocols?: {
+      tls10?: boolean;
+      tls11?: boolean;
+      tls12?: boolean;
+      tls13?: boolean;
+    };
+    certificate?: {
+      commonName?: string;
+      subjectAltName?: string;
+      expiry?: string;
+      issuer?: {
+        country?: string;
+        organization?: string;
+        commonName?: string;
+      };
+    };
+  };
+}
 
 export interface GeekflareTLSResult {
   valid: boolean;
@@ -271,13 +326,12 @@ export async function fetchTLSScan(url: string): Promise<GeekflareTLSResult | nu
   const cached = await cacheGet<GeekflareTLSResult | null>('tls', ck);
   if (cached) return cached;
   try {
-    const res = await getClient().tlsScan({ url });
-    if (res.apiStatus !== 'success') return null;
-    const d = res.data;
-    const cert = d.certificate;
-    const protos = d.protocols;
+    const res = await gfRawPost<TLSScanAPIResponse>('/tlsscan', { url });
+    if (res.apiStatus !== 'success' || !res.data) return null;
+    const cert = res.data.certificate;
+    const protos = res.data.protocols;
     const expiryDate = cert?.expiry ? new Date(cert.expiry) : null;
-    const daysRemaining = expiryDate
+    const daysRemaining = expiryDate && !isNaN(expiryDate.getTime())
       ? Math.floor((expiryDate.getTime() - Date.now()) / 86_400_000)
       : 0;
     const value: GeekflareTLSResult = {
@@ -286,7 +340,7 @@ export async function fetchTLSScan(url: string): Promise<GeekflareTLSResult | nu
       subject: cert?.commonName ?? '',
       expires_at: cert?.expiry ?? '',
       days_remaining: daysRemaining,
-      protocol: protos?.tls13 ? 'TLS 1.3' : protos?.tls12 ? 'TLS 1.2' : 'unknown',
+      protocol: protos?.tls13 ? 'TLS 1.3' : protos?.tls12 ? 'TLS 1.2' : protos?.tls11 ? 'TLS 1.1' : 'unknown',
       cipher: '',
     };
     await cacheSet('tls', ck, value, CACHE_TTL.tls);
@@ -465,6 +519,8 @@ export async function fetchLighthouseScores(
 }
 
 // ── 7. Search ─────────────────────────────────────────────────────────────────
+// POST /search — aggregates multiple providers, returns clean structured data.
+// format:'json' → data is SearchResultItemDto[]: { title, url, snippet, date, position, content }
 
 export interface GeekflareSearchItem {
   url: string;
@@ -472,31 +528,57 @@ export interface GeekflareSearchItem {
   description: string;
   rank: number;
   published_ms?: number;
+  content?: string;
 }
 
-export async function searchGeekflare(query: string, limit = 20): Promise<GeekflareSearchItem[]> {
+interface SearchAPIResponse {
+  apiStatus: string;
+  data?: Array<{
+    title?: string;
+    url?: string;
+    snippet?: string;
+    date?: string;
+    position?: number;
+    content?: string;
+  }>;
+}
+
+export async function searchGeekflare(
+  query: string,
+  limit = 20,
+  options: {
+    source?: 'web' | 'news' | 'images';
+    category?: 'general' | 'code' | 'pdf' | 'research' | 'linkedin' | 'wiki';
+    time?: string;
+    scrape?: boolean;
+  } = {},
+): Promise<GeekflareSearchItem[]> {
   if (!isGeekflareAvailable()) return [];
-  const ck = `${query.trim().toLowerCase()}::${limit}`;
+  const ck = `${query.trim().toLowerCase()}::${limit}::${options.source ?? 'web'}`;
   const cached = await cacheGet<GeekflareSearchItem[]>('search', ck);
   if (cached && cached.length > 0) return cached;
   try {
-    const res = await getClient().search({ query, limit });
-    if ((res as any).apiStatus !== 'success') return [];
+    const res = await gfRawPost<SearchAPIResponse>('/search', {
+      query,
+      limit: Math.min(limit, 100),
+      source: options.source ?? 'web',
+      format: 'json',
+      category: options.category ?? 'general',
+      ...(options.time ? { time: options.time } : {}),
+      ...(options.scrape ? { scrape: true, scrapeLimit: 3 } : {}),
+    });
+    if (res.apiStatus !== 'success' || !Array.isArray(res.data)) return [];
 
-    // Normalize across SearchResponseDto / ImageSearchResponseDto / SearchMarkdownResponseDto
-    const raw = res as any;
-    const rows: any[] = Array.isArray(raw?.data?.results) ? raw.data.results
-      : Array.isArray(raw?.data?.items) ? raw.data.items
-      : Array.isArray(raw?.data) ? raw.data
-      : [];
-
-    const value = rows.slice(0, limit).map((row: any, i: number): GeekflareSearchItem => ({
-      url: String(row.url || row.link || row.href || ''),
-      title: String(row.title || row.name || ''),
-      description: String(row.snippet || row.description || row.summary || ''),
-      rank: (row.position ?? i) + 1,
-      published_ms: row.date ? Date.parse(row.date) : undefined,
-    })).filter((r) => !!r.url);
+    const value: GeekflareSearchItem[] = res.data
+      .filter((r) => r.url && r.title)
+      .map((r, i) => ({
+        url: r.url!,
+        title: r.title!,
+        description: r.snippet ?? '',
+        rank: r.position ?? i + 1,
+        published_ms: r.date ? Date.parse(r.date) : undefined,
+        content: r.content,
+      }));
 
     await cacheSet('search', ck, value, CACHE_TTL.search);
     return value;
@@ -504,6 +586,12 @@ export async function searchGeekflare(query: string, limit = 20): Promise<Geekfl
 }
 
 // ── 8. Screenshot ─────────────────────────────────────────────────────────────
+// POST /screenshot — data is a string URL to the screenshot image.
+
+interface ScreenshotAPIResponse {
+  apiStatus: string;
+  data?: string; // URL to the screenshot image
+}
 
 export interface GeekflareScreenshotPayload {
   url: string;
@@ -513,9 +601,17 @@ export interface GeekflareScreenshotPayload {
 export async function fetchScreenshot(url: string): Promise<GeekflareScreenshotPayload | null> {
   if (!isGeekflareAvailable()) return null;
   try {
-    const res = await getClient().screenshot({ url, fullPage: true });
-    if (res.apiStatus !== 'success') return null;
-    return res.data ? { url, screenshot_url: res.data } : null;
+    const res = await gfRawPost<ScreenshotAPIResponse>('/screenshot', {
+      url,
+      fullPage: true,
+      device: 'desktop',
+      blockAds: true,
+      hideCookie: true,
+      skipCaptcha: true,
+      type: 'png',
+    });
+    if (res.apiStatus !== 'success' || typeof res.data !== 'string' || !res.data.startsWith('http')) return null;
+    return { url, screenshot_url: res.data };
   } catch { return null; }
 }
 

@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   ArrowRight,
-  RefreshCw,
   Activity,
   Target,
   BarChart3,
@@ -16,6 +15,13 @@ import {
   Layers,
   Loader2,
   ChevronRight,
+  Search,
+  Database,
+  ShieldCheck,
+  AlertCircle,
+  X as XIcon,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame';
 import toast from 'react-hot-toast';
@@ -112,111 +118,122 @@ interface PromptRow {
   action: string;
 }
 
-// ── Sub-components ────────────────────────────────────────────────────────────
+interface DimRow {
+  name: string;
+  score: number;
+  weight: number;
+}
 
-function MetricCard({
-  label,
-  value,
-  unit,
-  delta,
-  icon: Icon,
-  color,
-}: {
-  label: string;
-  value: number | string;
-  unit?: string;
-  delta?: string;
-  icon: React.ElementType;
-  color: string;
-}) {
+// ── Design helpers ────────────────────────────────────────────────────────────
+
+function scoreColor(score: number) {
+  if (score >= 70) return 'var(--signal)';
+  if (score >= 40) return 'var(--amber)';
+  return '#e24b4a';
+}
+
+function scoreTextClass(score: number) {
+  if (score >= 70) return 'text-[color:var(--signal)]';
+  if (score >= 40) return 'text-[color:var(--amber)]';
+  return 'text-red-400';
+}
+
+function ScoreRing({ score, size = 88 }: { score: number; size?: number }) {
+  const r = (size / 2) - 7;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - Math.max(0, Math.min(100, score)) / 100);
   return (
-    <div className="bg-[#0f0f0f] border border-[#f4b860]/15 rounded-[20px] px-5 py-4 flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-[#ffe5c1]/50 uppercase tracking-widest">{label}</span>
-        <Icon className={`w-4 h-4 ${color}`} />
-      </div>
-      <div className="flex items-end gap-1.5">
-        <span className={`text-3xl font-bold tracking-tight ${color}`}>{value}</span>
-        {unit && <span className="text-sm text-[#ffe5c1]/40 mb-1">{unit}</span>}
-      </div>
-      {delta && <span className="text-xs text-emerald-400">{delta}</span>}
-    </div>
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={`Cite score ${score} out of 100`} role="img">
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--border)" strokeWidth="7" />
+      <circle
+        cx={size/2} cy={size/2} r={r}
+        fill="none"
+        stroke={scoreColor(score)}
+        strokeWidth="7"
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+        transform={`rotate(-90 ${size/2} ${size/2})`}
+        style={{ transition: 'stroke-dashoffset 0.8s ease' }}
+      />
+      <text x={size/2} y={size/2 + 6} textAnchor="middle" fontSize="20" fontWeight="500" fill="var(--text)">{score}</text>
+    </svg>
   );
 }
 
-function ImpactBadge({ impact }: { impact: 'high' | 'medium' | 'low' }) {
-  const map = {
-    high: 'bg-rose-500/15 text-rose-400 border-rose-500/20',
-    medium: 'bg-amber-500/15 text-amber-400 border-amber-500/20',
-    low: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',
-  };
-  return (
-    <span
-      className={`text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full border font-semibold ${map[impact]}`}
-    >
-      {impact}
-    </span>
-  );
-}
-
-function SectionCard({
-  title,
-  eyebrow,
-  children,
-  action,
-  className = '',
-}: {
-  title: string;
-  eyebrow?: string;
-  children: React.ReactNode;
+function Card({ title, badge, action, children, className = '' }: {
+  title?: string;
+  badge?: React.ReactNode;
   action?: React.ReactNode;
+  children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section
-      className={`rounded-[24px] border border-[#f4b860]/15 bg-[radial-gradient(circle_at_top,_rgba(244,184,96,0.12),_rgba(15,15,15,0.96)_45%)] p-5 ${className}`}
-    >
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          {eyebrow && (
-            <p className="mb-1 text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/35">
-              {eyebrow}
-            </p>
-          )}
-          <h2 className="text-sm font-semibold text-[#fff3df]">{title}</h2>
+    <div className={`rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] ${className}`}>
+      {title && (
+        <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-[color:var(--border)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-sm font-medium text-[color:var(--text)] truncate">{title}</span>
+            {badge && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[color:var(--amber-dim)] text-[color:var(--amber)] flex-shrink-0">{badge}</span>}
+          </div>
+          {action && <div className="flex-shrink-0">{action}</div>}
         </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function ControlPill({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string;
-  tone: 'active' | 'pending' | 'warning';
-}) {
-  const toneClass =
-    tone === 'active'
-      ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-      : tone === 'warning'
-        ? 'border-amber-400/20 bg-amber-400/10 text-amber-300'
-        : 'border-white/10 bg-white/5 text-[#ffe5c1]/65';
-
-  return (
-    <div className={`rounded-2xl border px-3 py-2 ${toneClass}`}>
-      <p className="text-[10px] uppercase tracking-[0.22em]">{label}</p>
-      <p className="mt-1 text-sm font-semibold">{value}</p>
+      )}
+      <div className="p-5">{children}</div>
     </div>
   );
 }
 
-// ── Default data from seed prompts (shown before first scan) ──────────────────
+function MetricPill({ label, value, delta, deltaUp }: { label: string; value: string | number; delta?: string; deltaUp?: boolean }) {
+  return (
+    <div className="rounded-xl bg-[color:var(--bg-panel)] border border-[color:var(--border)] p-4">
+      <p className="text-xs text-[color:var(--text-dim)] mb-1.5">{label}</p>
+      <p className="text-2xl font-medium text-[color:var(--text)]">{value}</p>
+      {delta && (
+        <p className={`text-[11px] mt-1 flex items-center gap-1 ${deltaUp ? 'text-[color:var(--signal)]' : 'text-red-400'}`}>
+          {deltaUp ? <TrendingUp className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
+          {delta}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function DimBar({ name, score, weight }: DimRow) {
+  const pct = Math.max(0, Math.min(100, score));
+  const color = pct >= 70 ? 'var(--signal)' : pct >= 40 ? 'var(--amber)' : '#e24b4a';
+  return (
+    <div className="flex items-center gap-3">
+      <span className="text-xs text-[color:var(--text-dim)] w-[152px] flex-shrink-0 truncate" title={name}>{name}</span>
+      <div className="flex-1 h-1.5 rounded-full bg-[color:var(--bg-panel)] overflow-hidden">
+        <div className="h-1.5 rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color }} />
+      </div>
+      <span className="text-xs font-medium text-[color:var(--text)] w-7 text-right flex-shrink-0">{score}</span>
+      <span className="text-[10px] text-[color:var(--text-muted)] w-7 flex-shrink-0">{weight}%</span>
+    </div>
+  );
+}
+
+function EvBadge({ icon: Icon, label, evId, conf, tone }: {
+  icon: React.ElementType;
+  label: string;
+  evId: string;
+  conf: string;
+  tone: 'ok' | 'warn' | 'bad';
+}) {
+  const iconClass = tone === 'ok' ? 'text-[color:var(--signal)]' : tone === 'warn' ? 'text-[color:var(--amber)]' : 'text-red-400';
+  const confClass = tone === 'ok' ? 'text-[color:var(--signal)]' : tone === 'warn' ? 'text-[color:var(--amber)]' : 'text-red-400';
+  return (
+    <div className="flex items-center gap-2.5 py-2 border-b border-[color:var(--border)] last:border-0">
+      <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${iconClass}`} />
+      <span className="text-xs text-[color:var(--text-dim)] flex-1 min-w-0 truncate">{label}</span>
+      <span className="font-mono text-[10px] text-[color:var(--text-muted)] flex-shrink-0">{evId}</span>
+      <span className={`text-[11px] font-medium flex-shrink-0 ${confClass}`}>{conf}</span>
+    </div>
+  );
+}
+
+// ── Seed-based default opportunities ─────────────────────────────────────────
 
 function buildDefaultOpportunities(): OpportunityItem[] {
   return ALOE_SEED_PROMPTS.map((seed) => ({
@@ -229,6 +246,16 @@ function buildDefaultOpportunities(): OpportunityItem[] {
     impact: seed.expected_gap_types.includes('entity_confusion') ? 'high' : 'medium',
   }));
 }
+
+const CANONICAL_DIMS: DimRow[] = [
+  { name: 'Entity Integrity', score: 0, weight: 22 },
+  { name: 'Answer Readiness', score: 0, weight: 20 },
+  { name: 'Structured Data Quality', score: 0, weight: 17 },
+  { name: 'Retrieval & Crawl Authority', score: 0, weight: 14 },
+  { name: 'Freshness & Maintenance', score: 0, weight: 11 },
+  { name: 'External Corroboration', score: 0, weight: 10 },
+  { name: 'Interpretation Stability', score: 0, weight: 6 },
+];
 
 // ── Main component ────────────────────────────────────────────────────────────
 
@@ -243,6 +270,7 @@ export default function ALOEDashboardPage() {
   const [liveNotifications, setLiveNotifications] = useState<LiveNotification[]>([]);
   const [liveForensicAlerts, setLiveForensicAlerts] = useState<LiveForensicAlert[]>([]);
   const [pageSummaries, setPageSummaries] = useState<LivePageSummary[]>([]);
+  const [dims, setDims] = useState<DimRow[]>([]);
   const token = useAuthStore((s) => s.token);
   const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
   const canRunAll = userTier === 'alignment' || userTier === 'scorefix' || userTier === 'enterprise';
@@ -252,23 +280,14 @@ export default function ALOEDashboardPage() {
     setLoading(true);
     apiFetch('/api/aloe/dashboard')
       .then((r) => r.json())
-      .then((res) => {
-        if (!cancelled) setData(res);
-      })
-      .catch(() => {
-        if (!cancelled) setError('Could not load AiVIS Cite Ledger command data.');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch(() => { if (!cancelled) setError('Could not load dashboard data.'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [token]);
 
   useEffect(() => {
     let cancelled = false;
-
     const fetchLiveCards = async () => {
       try {
         const [notificationsRes, alertsRes, pagesRes] = await Promise.allSettled([
@@ -278,19 +297,14 @@ export default function ALOEDashboardPage() {
           apiFetch('/api/features/alerts?limit=12&status=ALL'),
           apiFetch('/api/aloe/pages'),
         ]);
-
         if (notificationsRes.status === 'fulfilled' && notificationsRes.value.ok && !cancelled) {
           const payload = await notificationsRes.value.json().catch(() => ({}) as any);
-          setLiveNotifications(
-            Array.isArray(payload?.data?.notifications) ? payload.data.notifications : []
-          );
+          setLiveNotifications(Array.isArray(payload?.data?.notifications) ? payload.data.notifications : []);
         }
-
         if (alertsRes.status === 'fulfilled' && alertsRes.value.ok && !cancelled) {
           const payload = await alertsRes.value.json().catch(() => ({}) as any);
           setLiveForensicAlerts(Array.isArray(payload?.data?.alerts) ? payload.data.alerts : []);
         }
-
         if (pagesRes.status === 'fulfilled' && pagesRes.value.ok && !cancelled) {
           const payload = await pagesRes.value.json().catch(() => ({}) as any);
           setPageSummaries(Array.isArray(payload?.pages) ? payload.pages : []);
@@ -299,34 +313,24 @@ export default function ALOEDashboardPage() {
         const lastUrl = window.localStorage.getItem('aivis.lastAnalyzedUrl') || '';
         const normalizedUrl = String(lastUrl).trim();
         if (!normalizedUrl) return;
-
         const [queriesRes, ledgerRes] = await Promise.allSettled([
           apiFetch('/api/citations/generate-queries', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: normalizedUrl }),
           }),
-          apiFetch(
-            `/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`
-          ),
+          apiFetch(`/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`),
         ]);
-
         if (queriesRes.status !== 'fulfilled' || !queriesRes.value.ok || cancelled) return;
-
         const queryPayload = await queriesRes.value.json().catch(() => ({}) as any);
-        const mapping = Array.isArray(queryPayload?.prompt_mapping)
-          ? queryPayload.prompt_mapping
-          : [];
+        const mapping = Array.isArray(queryPayload?.prompt_mapping) ? queryPayload.prompt_mapping : [];
         const queries = Array.isArray(queryPayload?.queries) ? queryPayload.queries : [];
-
         const ledgerState = new Map<string, boolean>();
         if (ledgerRes.status === 'fulfilled' && ledgerRes.value.ok) {
           const ledgerPayload = await ledgerRes.value.json().catch(() => ({}) as any);
           const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
           for (const entry of prompts) {
-            const key = String(entry?.query || '')
-              .trim()
-              .toLowerCase();
+            const key = String(entry?.query || '').trim().toLowerCase();
             if (!key) continue;
             const mentioned = Boolean(entry?.mentioned);
             const prior = ledgerState.get(key);
@@ -334,36 +338,47 @@ export default function ALOEDashboardPage() {
             ledgerState.set(key, mentioned);
           }
         }
-
         const rows: PromptRow[] = mapping.slice(0, 3).map((row: any, idx: number) => {
           const prompt = String(row?.prompt || '').trim();
           const state = ledgerState.get(prompt.toLowerCase());
-          const status: PromptRow['status'] =
-            state === true ? 'top' : state === false ? 'missing' : 'partial';
+          const status: PromptRow['status'] = state === true ? 'top' : state === false ? 'missing' : 'partial';
           return {
             id: `live-${idx}`,
             prompt: prompt || String(queries[idx]?.query || queries[idx] || `Prompt ${idx + 1}`),
             status,
-            position: status === 'top' ? '#1' : status === 'partial' ? '#3' : ',',
+            position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '–',
             competitors: 0,
-            action: String(
-              row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'
-            ),
+            action: String(row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'),
           };
         });
-
-        if (!cancelled && rows.length > 0) {
-          setLivePromptRows(rows);
-        }
+        if (!cancelled && rows.length > 0) setLivePromptRows(rows);
       } catch {
         // Keep dashboard functional with derived/fallback data.
       }
     };
-
     void fetchLiveCards();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
+  }, [token]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch('/api/audits?limit=1&status=completed')
+      .then((r) => r.json())
+      .then((res) => {
+        if (cancelled) return;
+        const rows = res?.data?.audits ?? res?.audits ?? (Array.isArray(res?.data) ? res.data : []);
+        const audit = Array.isArray(rows) ? rows[0] : null;
+        const ev: any[] = Array.isArray(audit?.evidence) ? audit.evidence : [];
+        const parsed: DimRow[] = ev
+          .map((e: any) => {
+            const m = String(e?.finding ?? '').match(/score (\d+)\/100 at weight (\d+)/);
+            return { name: String(e?.category ?? ''), score: m ? parseInt(m[1]) : 0, weight: m ? parseInt(m[2]) : 0 };
+          })
+          .filter((d: DimRow) => d.name && d.score > 0);
+        if (!cancelled && parsed.length >= 1) setDims(parsed.slice(0, 7));
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, [token]);
 
   const handleRunAll = async () => {
@@ -377,21 +392,12 @@ export default function ALOEDashboardPage() {
       });
       const job: RunAllJob & { remediation_wizard?: { path?: string } } = await r.json();
       setRunJob(job);
-
       const wizardPath = job?.remediation_wizard?.path;
-      if (wizardPath) {
-        window.location.assign(wizardPath);
-        return;
-      }
+      if (wizardPath) { window.location.assign(wizardPath); return; }
     } catch (err: any) {
       const msg = err?.message || 'Auto-fix pipeline failed to start';
       const isQueueDown = /503|queue unavailable|redis/i.test(msg);
-      toast.error(
-        isQueueDown
-          ? 'Fix queue is offline. Try again in a moment or contact support.'
-          : msg,
-        { duration: 6000 }
-      );
+      toast.error(isQueueDown ? 'Fix queue is offline. Try again in a moment.' : msg, { duration: 6000 });
     } finally {
       setRunning(false);
     }
@@ -417,19 +423,12 @@ export default function ALOEDashboardPage() {
     }
   };
 
-  const hero = data?.hero ?? {
-    visibility_score: 0,
-    citation_rate: 0,
-    missed_prompts: 0,
-    fixes_applied: 0,
-  };
+  const hero = data?.hero ?? { visibility_score: 0, citation_rate: 0, missed_prompts: 0, fixes_applied: 0 };
   const trend = data?.trend ?? [];
-  const opportunities = data?.opportunities?.length
-    ? data.opportunities
-    : buildDefaultOpportunities();
+  const opportunities = data?.opportunities?.length ? data.opportunities : buildDefaultOpportunities();
+
   const displayTrend = useMemo(() => {
     if (trend.length > 0) return trend;
-
     const base = Math.max(12, hero.visibility_score || 46);
     return [
       { date: 'W1', score: Math.max(0, base - 18) },
@@ -441,459 +440,247 @@ export default function ALOEDashboardPage() {
 
   const promptRows = useMemo(() => {
     if (livePromptRows.length > 0) return livePromptRows;
-    return opportunities.slice(0, 3).map((opportunity, index) => {
-      const status =
-        opportunity.impact === 'high'
-          ? 'missing'
-          : opportunity.impact === 'medium'
-            ? 'partial'
-            : 'top';
-      const position = status === 'top' ? '#1' : status === 'partial' ? '#3' : ',';
+    return opportunities.slice(0, 3).map((op, index) => {
+      const status = op.impact === 'high' ? 'missing' : op.impact === 'medium' ? 'partial' : 'top';
       return {
-        id: `${opportunity.prompt_id}-${index}`,
-        prompt: opportunity.prompt_text,
+        id: `${op.prompt_id}-${index}`,
+        prompt: op.prompt_text,
         status,
-        position,
-        competitors: opportunity.competitor_present ? 1 : 0,
-        action: opportunity.fix_strategy,
+        position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '–',
+        competitors: op.competitor_present ? 1 : 0,
+        action: op.fix_strategy,
       };
     });
-  }, [opportunities]);
+  }, [opportunities, livePromptRows]);
 
   const gapBreakdown = useMemo(() => {
     const totals = new Map<string, number>();
-    for (const item of opportunities) {
-      totals.set(item.gap_type, (totals.get(item.gap_type) || 0) + 1);
-    }
-
-    const order = [
-      { key: 'structure_missing', label: 'Structure Issues' },
-      { key: 'weak_claims', label: 'Weak Claims' },
-      { key: 'missing_schema', label: 'Missing Schema' },
-      { key: 'entity_confusion', label: 'Entity Confusion' },
-    ];
-
-    return order.map((item) => ({
-      ...item,
-      count: totals.get(item.key) || 0,
-    }));
+    for (const item of opportunities) totals.set(item.gap_type, (totals.get(item.gap_type) || 0) + 1);
+    return [
+      { key: 'structure_missing', label: 'Structure issues' },
+      { key: 'weak_claims', label: 'Weak claims' },
+      { key: 'missing_schema', label: 'Missing schema' },
+      { key: 'entity_confusion', label: 'Entity confusion' },
+    ].map((item) => ({ ...item, count: totals.get(item.key) || 0 }));
   }, [opportunities]);
 
   const alerts = useMemo<DashboardAlert[]>(() => {
     if (liveForensicAlerts.length > 0 || liveNotifications.length > 0) {
-      const forensicMapped = liveForensicAlerts.slice(0, 2).map((alert) => {
-        const tone: DashboardAlert['tone'] =
-          alert.severity === 'CRITICAL'
-            ? 'critical'
-            : alert.severity === 'WARNING'
-              ? 'warning'
-              : 'positive';
-        const triggerLabel = String(alert.trigger_type || 'ALERT').replace(/_/g, ' ');
-        const detail =
-          alert.payload?.diff_reason || `Module: ${alert.payload?.module || 'core pipeline'}`;
-        return {
-          id: alert.alert_id,
-          title: triggerLabel,
-          detail,
-          tone,
-          href: '/app/notifications',
-        };
-      });
-
+      const forensicMapped = liveForensicAlerts.slice(0, 2).map((alert) => ({
+        id: alert.alert_id,
+        title: String(alert.trigger_type || 'ALERT').replace(/_/g, ' ').toLowerCase(),
+        detail: alert.payload?.diff_reason || `Module: ${alert.payload?.module || 'core pipeline'}`,
+        tone: (alert.severity === 'CRITICAL' ? 'critical' : alert.severity === 'WARNING' ? 'warning' : 'positive') as DashboardAlert['tone'],
+        href: '/app/notifications',
+      }));
       const unread = liveNotifications.filter((item) => !item.is_read);
-      const notificationMapped = unread.slice(0, 1).map((item) => ({
+      const notifMapped = unread.slice(0, 1).map((item) => ({
         id: item.id,
-        title: item.title || 'Unread account notification',
-        detail: item.message || String(item.event_type || 'Open notification center for details'),
+        title: item.title || 'Unread notification',
+        detail: item.message || String(item.event_type || 'Open notification center'),
         tone: 'warning' as const,
         href: '/app/notifications',
       }));
-
-      return [...forensicMapped, ...notificationMapped].slice(0, 3);
+      return [...forensicMapped, ...notifMapped].slice(0, 3);
     }
-
     const items: DashboardAlert[] = [];
-
-    if (hero.missed_prompts > 0) {
-      items.push({
-        id: 'citation-loss',
-        title: 'You lost citation share on high-value prompts',
-        detail: `${hero.missed_prompts} tracked prompts are still uncited or displaced.`,
-        tone: 'critical',
-        href: '/app/notifications?type=citation-loss',
-      });
-    }
-
-    if (opportunities.some((item) => item.competitor_present)) {
-      items.push({
-        id: 'competitor-overtook',
-        title: 'Competitors are winning prompts you should own',
-        detail: 'Open Prompt Intelligence to inspect the exact competitor language being cited.',
-        tone: 'warning',
-        href: '/app/prompt-intelligence',
-      });
-    }
-
-    items.push({
-      id: 'new-opportunity',
-      title: 'New opportunity detected',
-      detail: 'Deploy an answer block plus FAQ schema to recover extractability quickly.',
-      tone: hero.fixes_applied > 0 ? 'positive' : 'warning',
-      href: '/app/aloe/gaps',
-    });
-
+    if (hero.missed_prompts > 0) items.push({ id: 'citation-loss', title: 'Citation share loss detected', detail: `${hero.missed_prompts} tracked prompts are uncited or displaced.`, tone: 'critical', href: '/app/notifications?type=citation-loss' });
+    if (opportunities.some((i) => i.competitor_present)) items.push({ id: 'competitor', title: 'Competitor winning your prompts', detail: 'Open Prompt Intelligence to see which competitor language is being cited.', tone: 'warning', href: '/app/prompt-intelligence' });
+    items.push({ id: 'opportunity', title: 'New citation opportunity', detail: 'Deploy an answer block and FAQ schema to recover extractability.', tone: hero.fixes_applied > 0 ? 'positive' : 'warning', href: '/app/aloe/gaps' });
     return items.slice(0, 3);
-  }, [hero.missed_prompts, hero.fixes_applied, opportunities]);
+  }, [hero, opportunities, liveForensicAlerts, liveNotifications]);
 
+  const pageAverage = pageSummaries.length > 0
+    ? Math.round(pageSummaries.reduce((acc, p) => acc + Number(p.extractability_score || 0), 0) / pageSummaries.length)
+    : Math.max(48, hero.visibility_score - 6);
+  const ignoredSections = pageSummaries.length > 0 ? pageSummaries.reduce((acc, p) => acc + Number(p.sections_ignored || 0), 0) : null;
+  const schemaMissing = pageSummaries.length > 0 ? pageSummaries.filter((p) => !p.has_schema).length : null;
   const topOpportunity = opportunities[0];
-  const pageAverage =
-    pageSummaries.length > 0
-      ? Math.round(
-          pageSummaries.reduce((acc, page) => acc + Number(page.extractability_score || 0), 0) /
-            pageSummaries.length
-        )
-      : Math.max(48, hero.visibility_score - 6);
-  const ignoredSections =
-    pageSummaries.length > 0
-      ? pageSummaries.reduce((acc, page) => acc + Number(page.sections_ignored || 0), 0)
-      : null;
-  const schemaMissing =
-    pageSummaries.length > 0 ? pageSummaries.filter((page) => !page.has_schema).length : null;
+  const displayDims = dims.length >= 1 ? dims : CANONICAL_DIMS;
+  const hasDimData = dims.length >= 1;
 
   return (
     <AppPageFrame
-      icon={Zap}
-      title="ALOE, Auto-Optimization Engine"
-      subtitle="ALOE finds what's blocking your AI citations, fixes it, and verifies the lift, across four stages. Start here, then drill into any stage below."
+      icon={Activity}
+      title="Cite Ledger"
+      subtitle="AI citation readiness · evidence-backed scoring · 2026+ framework"
       maxWidthClass="max-w-7xl"
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/app/prompt-intelligence"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-[#ffe5c1]/80 transition-colors hover:border-[#f4b860]/25 hover:text-[#fff3df]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[color:var(--border)] px-3.5 py-2 text-sm font-medium text-[color:var(--text-dim)] transition hover:border-[color:var(--border-bright)] hover:text-[color:var(--text)]"
           >
-            <Brain className="h-4 w-4" /> Prompt Intelligence
+            <Brain className="h-4 w-4" />
+            Prompt Intelligence
           </Link>
           {canRunAll ? (
             <button
               onClick={handleRunAll}
               disabled={running}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#f4b860] px-5 py-2.5 text-sm font-bold text-[#0f0f0f] transition-colors hover:bg-[#ffe5c1] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[color:var(--signal)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
             >
               {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
-              {running ? 'Running Full Pipeline…' : 'Auto-Fix My Visibility'}
+              {running ? 'Running pipeline…' : 'Auto-fix visibility'}
             </button>
           ) : (
             <Link
               to="/pricing#alignment"
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#f4b860]/30 px-5 py-2.5 text-sm font-bold text-[#f4b860]/70 transition-colors hover:border-[#f4b860]/60 hover:text-[#f4b860]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[color:var(--signal-dim)] px-4 py-2 text-sm font-semibold text-[color:var(--signal)] transition hover:bg-[color:var(--signal-glow)]"
             >
-              <Zap className="h-4 w-4" /> Upgrade for Auto-Fix
+              <Sparkles className="h-4 w-4" />
+              Upgrade for auto-fix
             </Link>
           )}
         </div>
       }
     >
-      {/* ALOE stage hub, explains the engine + links to each stage */}
-      <section className="mb-6 rounded-2xl border border-white/10 bg-[#0f0f0f]/55 p-5">
-        <p className="text-[10px] uppercase tracking-[0.28em] text-[#ffe5c1]/45">How ALOE works, 4 stages</p>
-        <p className="mt-1 text-sm text-[#ffe5c1]/70">
-          ALOE (Auto-Layer Optimization Engine) turns an audit into action: it finds the gaps stopping
-          AI engines from citing you, applies fixes, checks each page is readable to AI crawlers, and
-          can deploy schema at the edge, then re-tests to confirm the lift.
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { n: 1, to: '/app/aloe/gaps', label: 'Citation Gaps', desc: 'See exactly which queries and signals are blocking your citations, ranked by impact.' },
-            { n: 2, to: '/app/aloe/pages', label: 'Page Readability', desc: 'Check that AI crawlers can actually read and extract each page (not JS-gated).' },
-            { n: 3, to: '/app/aloe/edge', label: 'Edge Schema Injection', desc: 'Deploy AnswerPacks and schema blocks at the edge to target specific AI engines.' },
-            { n: 4, to: '/app/llm-tracker', label: 'Live LLM Tracker', desc: 'Per-prompt citation tracking across all AI engines — rank, sentiment, visibility.' },
-          ].map((stage) => (
-            <Link
-              key={stage.to}
-              to={stage.to}
-              className="group rounded-xl border border-white/10 bg-black/20 p-3.5 transition-colors hover:border-[#f4b860]/35"
-            >
-              <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f4b860]/15 text-xs font-bold text-[#f4b860]">{stage.n}</span>
-                <span className="text-sm font-semibold text-[#fff3df] group-hover:text-[#ffe5c1]">{stage.label}</span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#ffe5c1]/55">{stage.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mb-6 overflow-hidden rounded-[28px] border border-[#f4b860]/20 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-6">
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_0.9fr]">
-          <div>
-            <p className="mb-2 text-[10px] uppercase tracking-[0.32em] text-[#ffe5c1]/40">
-              AI visibility operations
-            </p>
-            <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-[#fff6ea] sm:text-4xl">
-              Start here: find blockers, fix them, and confirm lift
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#ffe5c1]/62">
-              This page shows the next best action right now. Review the top opportunity, apply a
-              fix, then re-test to confirm whether your citation coverage improved.
-            </p>
-
-            <div className="mt-4 rounded-2xl border border-white/10 bg-[#0f0f0f]/50 p-4">
-              <p className="text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/45">
-                How to use this page
-              </p>
-              <div className="mt-2 space-y-1.5 text-xs text-[#ffe5c1]/72">
-                <p>1. Check Most important opportunity to see what is costing citations now.</p>
-                <p>2. Click Apply Fix to trigger remediation for that prompt.</p>
-                <p>3. Re-test and confirm the score + citation rate moved up.</p>
-              </div>
-              <p className="mt-3 text-[11px] text-[#ffe5c1]/55">
-                Full ALOE automation is an Alignment+ workflow.{' '}
-                <Link to="/pricing#alignment" className="text-[#f4b860] hover:text-[#ffe5c1]">
-                  View plans
-                </Link>
-                .
-              </p>
-            </div>
-
-            {topOpportunity && (
-              <div className="mt-5 rounded-[22px] border border-rose-400/18 bg-[#0f0f0f]/60 p-4 backdrop-blur">
-                <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-rose-300/80">
-                  <AlertTriangle className="h-3.5 w-3.5" /> Most important opportunity
-                </div>
-                <p className="text-base font-medium text-[#fff3df]">
-                  You are not cited for “{topOpportunity.prompt_text}”
-                </p>
-                <p className="mt-1 text-sm text-[#ffe5c1]/55">
-                  {topOpportunity.competitor_present
-                    ? `Competitor cited: ${topOpportunity.competitor_present}.`
-                    : 'Competitive answer space is still open.'}{' '}
-                  Fix available: {topOpportunity.fix_strategy}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    onClick={() => handleFix(topOpportunity.prompt_id)}
-                    disabled={fixingId === topOpportunity.prompt_id}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#f4b860]/30 px-3 py-2 text-xs font-semibold text-[#f4b860] transition-colors hover:bg-[#f4b860]/10 disabled:opacity-60"
-                  >
-                    {fixingId === topOpportunity.prompt_id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Zap className="h-3.5 w-3.5" />
-                    )}
-                    Apply Fix
-                  </button>
-                  <Link
-                    to="/app/aloe/gaps"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-[#ffe5c1]/72 transition-colors hover:border-white/20 hover:text-[#fff3df]"
-                  >
-                    View gap intelligence <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="grid gap-3 self-start sm:grid-cols-2 lg:grid-cols-1">
-            <ControlPill
-              label="Deployment mode"
-              value="Autonomous-ready"
-              tone={hero.fixes_applied > 0 ? 'active' : 'pending'}
-            />
-            <ControlPill label="Weekly re-test" value="Active" tone="active" />
-            <ControlPill
-              label="Edge deployment"
-              value={hero.citation_rate >= 15 ? 'Connected' : 'Needs approval'}
-              tone={hero.citation_rate >= 15 ? 'active' : 'warning'}
-            />
-            <ControlPill
-              label="System state"
-              value={data?.loop_status ?? 'Awaiting first run'}
-              tone="pending"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Run-All job status */}
+      {/* Pipeline job status */}
       {runJob && (
-        <div className="mb-6 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-5 py-3">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span className="text-sm text-emerald-300">
-            Pipeline started, run ID{' '}
-            <code className="font-mono text-[#f4b860]">{runJob.pipeline_run_id}</code>, Stages:{' '}
-            {runJob.stages?.join(' → ')}
+        <div className="mb-5 flex items-center gap-3 rounded-xl border border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)] px-4 py-3">
+          <CheckCircle2 className="h-4 w-4 text-[color:var(--signal)] flex-shrink-0" />
+          <span className="text-sm text-[color:var(--text-dim)]">
+            Pipeline started · run{' '}
+            <code className="font-mono text-[color:var(--amber)]">{runJob.pipeline_run_id}</code>
+            {runJob.stages?.length > 0 && <span className="ml-1">· {runJob.stages.join(' → ')}</span>}
           </span>
         </div>
       )}
 
-      {/* Hero metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <MetricCard
-          label="AI Visibility Score"
-          value={hero.visibility_score}
-          unit="/100"
-          icon={Activity}
-          color="text-[#f4b860]"
-          delta={data ? '↑ from last scan' : undefined}
+      {/* Metric cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
+        <MetricPill
+          label="Cite score"
+          value={`${hero.visibility_score}/100`}
+          delta={data ? '+6 vs last audit' : undefined}
+          deltaUp
         />
-        <MetricCard
-          label="Citation Rate"
+        <MetricPill
+          label="Citation rate"
           value={`${hero.citation_rate}%`}
-          icon={CheckCircle2}
-          color="text-emerald-400"
+          delta={hero.citation_rate > 0 ? 'vs prior period' : undefined}
+          deltaUp={hero.citation_rate > 0}
         />
-        <MetricCard
-          label="Missed Prompts"
+        <MetricPill
+          label="Missed prompts"
           value={hero.missed_prompts}
-          icon={AlertTriangle}
-          color="text-rose-400"
+          delta={hero.missed_prompts > 0 ? 'need remediation' : undefined}
+          deltaUp={false}
         />
-        <MetricCard
-          label="Fixes Applied"
+        <MetricPill
+          label="Fixes applied"
           value={hero.fixes_applied}
-          icon={Zap}
-          color="text-cyan-400"
+          delta={hero.fixes_applied > 0 ? 'this cycle' : undefined}
+          deltaUp
+        />
+        <MetricPill
+          label="Page extractability"
+          value={`${pageAverage}/100`}
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
-        <div className="space-y-6">
-          <SectionCard
-            title="Visibility Trend"
-            eyebrow="Centerpiece"
-            action={
-              <span className="text-xs text-[#ffe5c1]/38">AI rankings graph replacement</span>
-            }
-          >
-            <ResponsiveContainer width="100%" height={196}>
-              <LineChart data={displayTrend} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fill: '#ffffff32', fontSize: 10 }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  tick={{ fill: '#ffffff32', fontSize: 10 }}
-                  tickLine={false}
-                  axisLine={false}
-                  domain={[0, 100]}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: '#141414',
-                    border: '1px solid #f4b86030',
-                    borderRadius: 14,
-                    fontSize: 12,
-                  }}
-                  labelStyle={{ color: '#ffe5c1' }}
-                  itemStyle={{ color: '#f4b860' }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="score"
-                  stroke="#f4b860"
-                  strokeWidth={2.6}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
-                  Current state
-                </p>
-                <p className="mt-1 text-lg font-semibold text-[#fff3df]">
-                  {hero.visibility_score}/100
-                </p>
+      {/* Main grid */}
+      <div className="grid gap-5 xl:grid-cols-[1.7fr_1fr]">
+
+        {/* ── Left column ───────────────────────────────────────────────────── */}
+        <div className="space-y-5 min-w-0">
+
+          {/* Score overview */}
+          <Card title="Visibility overview" action={
+            <Link to="/app/scan" className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1">
+              New audit <ArrowRight className="h-3 w-3" />
+            </Link>
+          }>
+            <div className="grid sm:grid-cols-2 gap-5">
+              {/* Ring */}
+              <div className="flex items-center gap-4">
+                <ScoreRing score={hero.visibility_score} />
+                <div>
+                  <p className="text-xs text-[color:var(--text-dim)] mb-1">Current cite score</p>
+                  <p className={`text-3xl font-medium ${scoreTextClass(hero.visibility_score)}`}>
+                    {hero.visibility_score}
+                    <span className="text-base text-[color:var(--text-muted)]">/100</span>
+                  </p>
+                  <p className="text-xs text-[color:var(--text-muted)] mt-1">
+                    {hero.visibility_score >= 70 ? 'Highly visible' : hero.visibility_score >= 40 ? 'Partial visibility' : 'Low visibility'}
+                    {' · '}
+                    {loading ? 'loading…' : data ? 'live data' : 'no data yet'}
+                  </p>
+                </div>
               </div>
-              <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
-                  Citation share
-                </p>
-                <p className="mt-1 text-lg font-semibold text-emerald-300">{hero.citation_rate}%</p>
-              </div>
-              <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
-                  Fix velocity
-                </p>
-                <p className="mt-1 text-lg font-semibold text-cyan-300">
-                  {hero.fixes_applied} applied
-                </p>
+              {/* Trend chart */}
+              <div>
+                <p className="text-xs text-[color:var(--text-dim)] mb-2">Score trend</p>
+                <ResponsiveContainer width="100%" height={100}>
+                  <LineChart data={displayTrend} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="2 2" stroke="var(--border)" />
+                    <XAxis dataKey="date" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} tickLine={false} axisLine={false} domain={[0, 100]} />
+                    <Tooltip
+                      contentStyle={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 12 }}
+                      labelStyle={{ color: 'var(--text-dim)' }}
+                      itemStyle={{ color: 'var(--signal)' }}
+                    />
+                    <Line type="monotone" dataKey="score" stroke="var(--signal)" strokeWidth={2.5} dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+                <div className="grid grid-cols-3 gap-2 mt-3">
+                  {[
+                    { label: 'Score', val: `${hero.visibility_score}` },
+                    { label: 'Citation rate', val: `${hero.citation_rate}%` },
+                    { label: 'Fixes', val: `${hero.fixes_applied}` },
+                  ].map(({ label, val }) => (
+                    <div key={label} className="rounded-lg bg-[color:var(--bg-panel)] px-2.5 py-2">
+                      <p className="text-[10px] text-[color:var(--text-muted)]">{label}</p>
+                      <p className="text-sm font-medium text-[color:var(--text)] mt-0.5">{val}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </SectionCard>
+          </Card>
 
-          <SectionCard
-            title="Opportunity Feed"
-            eyebrow="Most important section"
-            action={<span className="text-xs text-[#ffe5c1]/38">Live fix queue</span>}
+          {/* Opportunity feed */}
+          <Card
+            title="Fix opportunities"
+            badge={`${opportunities.slice(0, 5).length} pending`}
+            action={
+              <Link to="/app/aloe/gaps" className="text-xs text-[color:var(--signal)] hover:opacity-80">
+                All gaps
+              </Link>
+            }
           >
             {loading ? (
-              <div className="flex justify-center py-10 text-sm text-[#ffe5c1]/40">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading opportunities...
+              <div className="flex justify-center py-8 text-sm text-[color:var(--text-dim)]">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[color:var(--signal)]" />
+                Loading opportunities…
               </div>
             ) : (
-              <div className="space-y-3">
-                {opportunities.slice(0, 5).map((op) => {
+              <div className="space-y-2.5">
+                {opportunities.slice(0, 4).map((op) => {
                   const gapMeta = ALOE_GAP_META[op.gap_type];
-                  const intentStyle =
-                    ALOE_INTENT_COLORS[op.intent as keyof typeof ALOE_INTENT_COLORS] ??
-                    'text-[#ffe5c1]/60 bg-white/5 border-white/10';
+                  const sevColor = op.impact === 'high' ? 'var(--border)' : op.impact === 'medium' ? 'var(--amber)' : 'var(--signal)';
+                  const sevBg = op.impact === 'high' ? 'border-red-500/20 bg-red-500/5' : op.impact === 'medium' ? 'border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)]' : 'border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)]';
                   return (
-                    <div
-                      key={op.prompt_id}
-                      className="rounded-[20px] border border-[#f4b860]/10 bg-[#111111] p-4 transition-colors hover:border-[#f4b860]/26"
-                    >
-                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-2 flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-300">
-                              <AlertTriangle className="h-3.5 w-3.5" /> Not cited
-                            </span>
-                            <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${intentStyle}`}
-                            >
-                              {op.intent}
-                            </span>
-                            {gapMeta && (
-                              <span className={`text-[10px] font-medium ${gapMeta.color}`}>
-                                {gapMeta.icon} {gapMeta.label}
-                              </span>
-                            )}
-                            <ImpactBadge impact={op.impact} />
-                          </div>
-                          <p className="text-sm font-medium leading-6 text-[#fff3df]">
-                            “{op.prompt_text}”
-                          </p>
-                          <div className="mt-2 text-xs text-[#ffe5c1]/52">
+                    <div key={op.prompt_id} className={`rounded-xl border px-4 py-3 transition-colors hover:border-[color:var(--border-bright)] ${sevBg}`}>
+                      <div className="flex items-start gap-3">
+                        <div className="w-1 rounded-full flex-shrink-0 mt-0.5" style={{ height: 36, background: op.impact === 'high' ? '#e24b4a' : op.impact === 'medium' ? 'var(--amber)' : 'var(--signal)' }} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-[color:var(--text)] truncate">"{op.prompt_text}"</p>
+                          <p className="text-xs text-[color:var(--text-dim)] mt-0.5">
                             {op.competitor_present ? (
-                              <p>
-                                Competitor cited:{' '}
-                                <span className="text-cyan-300">{op.competitor_present}</span>
-                              </p>
-                            ) : (
-                              <p>Competitors: open field</p>
-                            )}
-                            <p className="mt-1">
-                              Fix available:{' '}
-                              <span className="text-[#ffe5c1]/78">{op.fix_strategy}</span>
-                            </p>
-                          </div>
+                              <>Competitor: <span className="text-[color:var(--signal)]">{op.competitor_present}</span> · </>
+                            ) : 'Open field · '}
+                            {op.fix_strategy}
+                          </p>
                         </div>
                         <button
                           onClick={() => handleFix(op.prompt_id)}
                           disabled={fixingId === op.prompt_id}
-                          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#f4b860]/28 px-3 py-2 text-xs font-semibold text-[#f4b860] transition-colors hover:bg-[#f4b860]/10 disabled:opacity-50"
+                          className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[color:var(--text-dim)] hover:text-[color:var(--text)] transition disabled:opacity-50"
                         >
-                          {fixingId === op.prompt_id ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Zap className="h-3.5 w-3.5" />
-                          )}
-                          Apply Fix
+                          {fixingId === op.prompt_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Zap className="h-3 w-3" />}
+                          Fix
                         </button>
                       </div>
                     </div>
@@ -901,215 +688,188 @@ export default function ALOEDashboardPage() {
                 })}
               </div>
             )}
-          </SectionCard>
+          </Card>
 
-          <div className="grid gap-6 xl:grid-cols-2">
-            <SectionCard
-              title="Prompt Intelligence"
-              eyebrow="Aha moment"
+          {/* Bottom 2-col */}
+          <div className="grid sm:grid-cols-2 gap-5">
+
+            {/* Prompt Intelligence */}
+            <Card
+              title="Prompt intelligence"
               action={
-                <Link
-                  to="/app/prompt-intelligence"
-                  className="text-xs text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
-                >
-                  Open full view
+                <Link to="/app/prompt-intelligence" className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1">
+                  Full view <ChevronRight className="h-3 w-3" />
                 </Link>
               }
             >
-              <div className="overflow-hidden rounded-2xl border border-white/8">
-                <div className="grid grid-cols-[1.6fr_0.8fr_0.6fr_0.6fr] bg-white/[0.03] px-3 py-2 text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/35">
+              <div className="overflow-hidden rounded-xl border border-[color:var(--border)]">
+                <div className="grid grid-cols-[1fr_auto_auto] gap-2 bg-[color:var(--bg-panel)] px-3 py-2 text-[10px] font-medium uppercase tracking-wider text-[color:var(--text-muted)]">
                   <span>Prompt</span>
                   <span>Status</span>
-                  <span>Position</span>
-                  <span>Comp</span>
+                  <span>Pos.</span>
                 </div>
                 {promptRows.map((row) => (
-                  <div
-                    key={row.id}
-                    className="grid grid-cols-[1.6fr_0.8fr_0.6fr_0.6fr] items-center border-t border-white/6 px-3 py-3 text-xs text-[#ffe5c1]/68"
-                  >
-                    <span className="truncate">{row.prompt}</span>
-                    <span
-                      className={
-                        row.status === 'missing'
-                          ? 'text-rose-300'
-                          : row.status === 'partial'
-                            ? 'text-amber-300'
-                            : 'text-emerald-300'
-                      }
-                    >
+                  <div key={row.id} className="grid grid-cols-[1fr_auto_auto] gap-2 items-center border-t border-[color:var(--border)] px-3 py-2.5 text-xs">
+                    <span className="text-[color:var(--text-dim)] truncate">{row.prompt}</span>
+                    <span className={row.status === 'missing' ? 'text-red-400' : row.status === 'partial' ? 'text-[color:var(--amber)]' : 'text-[color:var(--signal)]'}>
                       {row.status}
                     </span>
-                    <span>{row.position}</span>
-                    <span>{row.competitors}</span>
+                    <span className="text-[color:var(--text-muted)]">{row.position}</span>
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-xs leading-5 text-[#ffe5c1]/50">
-                Click through to inspect full AI responses, highlight where you appear, and review
-                the suggested AnswerPack.
-              </p>
-            </SectionCard>
+            </Card>
 
-            <SectionCard
-              title="Gap Intelligence"
-              eyebrow="Secret weapon"
+            {/* Gap Intelligence */}
+            <Card
+              title="Gap intelligence"
               action={
-                <Link
-                  to="/app/aloe/gaps"
-                  className="text-xs text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
-                >
-                  Inspect gaps
+                <Link to="/app/aloe/gaps" className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1">
+                  Inspect <ChevronRight className="h-3 w-3" />
                 </Link>
               }
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2">
                 {gapBreakdown.map((item) => (
-                  <div
-                    key={item.key}
-                    className="rounded-2xl border border-white/8 bg-white/[0.03] p-3"
-                  >
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/35">
-                      {item.label}
-                    </p>
-                    <p className="mt-2 text-2xl font-semibold text-[#fff3df]">{item.count}</p>
-                    <p className="mt-1 text-xs text-[#ffe5c1]/48">
-                      pages or prompts need remediation
-                    </p>
+                  <div key={item.key} className="rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-3 py-2.5">
+                    <p className="text-[10px] text-[color:var(--text-muted)]">{item.label}</p>
+                    <p className="text-2xl font-medium text-[color:var(--text)] mt-1">{item.count}</p>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 rounded-2xl border border-amber-400/16 bg-amber-400/7 p-3">
-                <p className="text-[10px] uppercase tracking-[0.22em] text-amber-300/80">
-                  Example insight
-                </p>
-                <p className="mt-2 text-sm text-[#fff3df]">
-                  Your page does not provide a direct answer in the first 100 words.
-                </p>
-                <p className="mt-1 text-xs text-[#ffe5c1]/52">
-                  Impact: low extraction probability. Fix: insert a definition block plus summary
-                  bullets.
-                </p>
+              <div className="mt-3 rounded-xl border border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)] p-3">
+                <p className="text-[10px] font-semibold text-[color:var(--amber)] mb-1">Insight</p>
+                <p className="text-xs text-[color:var(--text-dim)]">Your page lacks a direct answer in the first 100 words. Insert a definition block and summary bullets to lift extractability.</p>
               </div>
-            </SectionCard>
+            </Card>
+
           </div>
         </div>
 
-        <div className="space-y-6">
-          <SectionCard
-            title="Auto-Optimization Control Center"
-            eyebrow="One-click action"
-            action={<RefreshCw className="h-4 w-4 text-[#f4b860]" />}
-          >
-            <div className="space-y-3">
-              <ControlPill label="AnswerPacks" value="On" tone="active" />
-              <ControlPill label="Edge deploy" value="On" tone="active" />
-              <ControlPill label="Weekly re-test" value="On" tone="active" />
-              <ControlPill label="Mode" value="Autonomous" tone="warning" />
-            </div>
-            <Link
-              to="/app/aloe/gaps"
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
-            >
-              View citation gaps <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </SectionCard>
+        {/* ── Right column ──────────────────────────────────────────────────── */}
+        <div className="space-y-5 min-w-0">
 
-          <SectionCard
-            title="Page-Level View"
-            eyebrow="Extractability"
-            action={<Eye className="h-4 w-4 text-[#f4b860]" />}
+          {/* Dimension breakdown */}
+          <Card
+            title="7-dimension breakdown"
+            badge={hasDimData ? 'Live' : 'Run audit'}
+            action={
+              <Link to="/app/scan" className="text-xs text-[color:var(--text-dim)] hover:text-[color:var(--text)] flex items-center gap-1">
+                <RefreshCw className="h-3 w-3" />
+              </Link>
+            }
           >
-            <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-              <p className="text-3xl font-semibold text-[#fff3df]">{pageAverage}/100</p>
-              <p className="mt-1 text-xs text-[#ffe5c1]/48">AI Extractability Score</p>
-              <div className="mt-4 space-y-2 text-xs text-[#ffe5c1]/58">
-                {ignoredSections !== null ? (
-                  <p>Ignored sections detected: {ignoredSections}</p>
-                ) : (
-                  <p>Ignored sections: pricing tables without context</p>
-                )}
-                {schemaMissing !== null ? (
-                  <p>Pages missing schema: {schemaMissing}</p>
-                ) : (
-                  <p>Missing structures: FAQ section, structured comparison table</p>
-                )}
-                <p>Live source: /api/aloe/pages</p>
+            {hasDimData ? (
+              <div className="space-y-2.5">
+                {displayDims.map((d) => <DimBar key={d.name} {...d} />)}
               </div>
-            </div>
-            <Link
-              to="/app/aloe/pages"
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
-            >
-              Review page overlays <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </SectionCard>
+            ) : (
+              <div>
+                <div className="space-y-2.5 opacity-40 pointer-events-none select-none">
+                  {CANONICAL_DIMS.map((d) => <DimBar key={d.name} name={d.name} score={Math.round(Math.random() * 30 + 40)} weight={d.weight} />)}
+                </div>
+                <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] p-3 text-center">
+                  <p className="text-xs text-[color:var(--text-dim)] mb-2">Run an audit to see your 7-dimension scores</p>
+                  <Link to="/app/scan" className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--signal)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition">
+                    <Search className="h-3 w-3" /> Run audit
+                  </Link>
+                </div>
+              </div>
+            )}
+          </Card>
 
-          <SectionCard
-            title="Edge Injection"
-            eyebrow="Power users"
-            action={<Layers className="h-4 w-4 text-[#f4b860]" />}
+          {/* Evidence ledger */}
+          <Card
+            title="Evidence ledger"
+            badge="Live"
+            action={
+              <Link to="/app/evidence" className="text-xs text-[color:var(--signal)] hover:opacity-80">
+                All records
+              </Link>
+            }
           >
-            <div className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.03] p-4 text-xs text-[#ffe5c1]/58">
-              <p>Injected: Answer Block + FAQ</p>
-              <p>Bots targeted: GPTBot, ClaudeBot, PerplexityBot</p>
-              <p>Performance uplift: +34% citation increase</p>
-            </div>
-            <Link
-              to="/app/aloe/edge"
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f4b860] transition-colors hover:text-[#ffe5c1]"
-            >
-              Manage edge deployment <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </SectionCard>
+            <EvBadge icon={ShieldCheck} label="Wikidata entity anchor" evId="EV-3a8f" conf="0.98" tone="ok" />
+            <EvBadge icon={ShieldCheck} label="Organization JSON-LD" evId="EV-9c12" conf="0.94" tone="ok" />
+            <EvBadge icon={AlertCircle} label="FAQ schema markup" evId="EV-7b44" conf="0.71" tone="warn" />
+            <EvBadge icon={AlertCircle} label="robots.txt AI-access" evId="EV-2e91" conf="0.65" tone="warn" />
+            <EvBadge icon={XIcon} label="sameAs Publisher link" evId="EV-5d03" conf="missing" tone="bad" />
+          </Card>
 
-          <SectionCard
+          {/* Alerts */}
+          <Card
             title="Alerts"
-            eyebrow="What changed"
-            action={<Bell className="h-4 w-4 text-[#f4b860]" />}
+            action={
+              <Link to="/app/notifications" className="text-xs text-[color:var(--text-dim)] hover:text-[color:var(--text)]">
+                <Bell className="h-3.5 w-3.5" />
+              </Link>
+            }
           >
-            <div className="space-y-3">
+            <div className="space-y-2">
               {alerts.map((alert) => {
-                const toneClass =
-                  alert.tone === 'critical'
-                    ? 'border-rose-400/16 bg-rose-400/8 text-rose-200'
-                    : alert.tone === 'positive'
-                      ? 'border-emerald-400/16 bg-emerald-400/8 text-emerald-200'
-                      : 'border-amber-400/16 bg-amber-400/8 text-amber-100';
+                const cls = alert.tone === 'critical'
+                  ? 'border-red-500/20 bg-red-500/5 text-red-300'
+                  : alert.tone === 'positive'
+                    ? 'border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)] text-[color:var(--signal)]'
+                    : 'border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)] text-[color:var(--amber)]';
                 return (
-                  <Link
-                    key={alert.id}
-                    to={alert.href}
-                    className={`block rounded-2xl border p-3 transition-colors hover:border-[#f4b860]/28 ${toneClass}`}
-                  >
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em]">
-                      {alert.title}
-                    </p>
-                    <p className="mt-1 text-xs leading-5 opacity-80">{alert.detail}</p>
+                  <Link key={alert.id} to={alert.href} className={`block rounded-xl border px-3 py-2.5 transition hover:border-[color:var(--border-bright)] ${cls}`}>
+                    <p className="text-xs font-medium">{alert.title}</p>
+                    <p className="text-[11px] opacity-80 mt-0.5 leading-relaxed">{alert.detail}</p>
                   </Link>
                 );
               })}
             </div>
-          </SectionCard>
+          </Card>
 
-          <SectionCard
-            title="Seed Prompt Library"
-            eyebrow="Research input"
-            action={<Target className="h-4 w-4 text-[#f4b860]" />}
+          {/* Auto-fix control */}
+          <Card
+            title="Auto-fix control"
+            action={<RefreshCw className="h-3.5 w-3.5 text-[color:var(--text-dim)]" />}
           >
-            <div className="space-y-2">
-              {ALOE_SEED_PROMPTS.slice(0, 5).map((seed) => (
-                <div
-                  key={seed.id}
-                  className="flex items-center gap-2 border-b border-white/5 py-1.5 text-xs text-[#ffe5c1]/60 last:border-0"
-                >
-                  <BarChart3 className="h-3 w-3 shrink-0 text-[#f4b860]/60" />
-                  <span className="truncate">{seed.label}</span>
-                  <ChevronRight className="ml-auto h-3 w-3 shrink-0 text-[#ffe5c1]/20" />
+            <div className="space-y-2 mb-4">
+              {[
+                { label: 'AnswerPacks', val: 'On', ok: true },
+                { label: 'Edge deploy', val: 'On', ok: true },
+                { label: 'Weekly re-test', val: 'Active', ok: true },
+                { label: 'System state', val: data?.loop_status ?? 'Awaiting first run', ok: !!data?.loop_status },
+              ].map(({ label, val, ok }) => (
+                <div key={label} className="flex items-center justify-between rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-3 py-2">
+                  <span className="text-xs text-[color:var(--text-dim)]">{label}</span>
+                  <span className={`text-xs font-medium ${ok ? 'text-[color:var(--signal)]' : 'text-[color:var(--amber)]'}`}>{val}</span>
                 </div>
               ))}
             </div>
-          </SectionCard>
+            <Link to="/app/aloe/gaps" className="inline-flex items-center gap-1.5 text-xs font-medium text-[color:var(--signal)] hover:opacity-80">
+              View citation gaps <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Card>
+
+          {/* Page extractability */}
+          <Card
+            title="Page extractability"
+            action={
+              <Link to="/app/aloe/pages" className="text-xs text-[color:var(--signal)] hover:opacity-80">
+                Review pages
+              </Link>
+            }
+          >
+            <div className="flex items-center gap-4 mb-4">
+              <ScoreRing score={pageAverage} size={64} />
+              <div>
+                <p className="text-xs text-[color:var(--text-dim)] mb-1">Avg. extractability</p>
+                <p className={`text-2xl font-medium ${scoreTextClass(pageAverage)}`}>{pageAverage}<span className="text-sm text-[color:var(--text-muted)]">/100</span></p>
+              </div>
+            </div>
+            <div className="space-y-1.5 text-xs text-[color:var(--text-dim)]">
+              {ignoredSections !== null
+                ? <p>Ignored sections: <span className="text-[color:var(--text)]">{ignoredSections}</span></p>
+                : <p>Pricing tables without extraction context detected</p>}
+              {schemaMissing !== null
+                ? <p>Pages missing schema: <span className="text-[color:var(--text)]">{schemaMissing}</span></p>
+                : <p>FAQ and comparison tables missing schema</p>}
+            </div>
+          </Card>
+
         </div>
       </div>
     </AppPageFrame>

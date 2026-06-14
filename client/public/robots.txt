@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-12, 458 public routes
+# Auto-generated 2026-06-14, 409 public routes
 
 User-agent: *
 # Content usage preferences (https://contentsignals.org/):
@@ -11,7 +11,6 @@ Allow: /
 # ── Core pages ──
 Allow: /about
 Allow: /about-aivis
-Allow: /authority-signals
 Allow: /acknowledgements
 Allow: /aeo-playbook-2026
 Allow: /ai-citation-readiness-explained
@@ -86,6 +85,7 @@ Allow: /industries
 Allow: /insights
 Allow: /integrations
 Allow: /keywords
+Allow: /kids-dictionary
 Allow: /landing
 Allow: /language-checker
 Allow: /llm-seo-vs-traditional-seo
@@ -167,12 +167,6 @@ Allow: /workflow
 Allow: /aivis-cite-ledger-ai-citation-readiness-white-paper.pdf
 
 # ── Tools ──
-Allow: /tools/ai-files-generator
-Allow: /tools/content-extractability
-Allow: /tools/language-checker
-Allow: /tools/robots-checker
-Allow: /tools/schema-validator
-Allow: /tools/server-headers
 
 # ── Blogs ──
 Allow: /blog
@@ -278,51 +272,7 @@ Allow: /blog/technology/webmcp-third-party-tool-calling-aivis-the-headless-audit
 Allow: /blog/technology/why-every-ai-visibility-audit-needs-an-evidence-trail
 Allow: /blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later
 Allow: /blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you
-Allow: /blogs/7-step-implementation-roadmap-audit-to-live-citations-30-days
-Allow: /blogs/ai-visibility-starter-tier-evidence-backed-ai-audits-from-15
-Allow: /blogs/ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure
-Allow: /blogs/aivis-api-access-explained-build-on-the-visibility-layer
-Allow: /blogs/aivis-platform-source-of-truth-every-feature-and-tool-explained
-Allow: /blogs/answer-engine-optimization-2026-why-citation-readiness-matters
-Allow: /blogs/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother
 Allow: /blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother
-Allow: /blogs/before-you-build-another-saas-run-this-30-second-reality-check
-Allow: /blogs/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants
-Allow: /blogs/brand-authority-mention-tracking-entity-clarity-ai
-Allow: /blogs/brand-mention-tracking-where-ai-discovers-new-sources
-Allow: /blogs/building-author-authority-for-citations-e-e-a-t-in-ai-era
-Allow: /blogs/cannot-access-before-initialization-react-vite-production-tdz-fix
-Allow: /blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment
-Allow: /blogs/citation-testing-explained-how-to-verify-ai-models-can-find-you
-Allow: /blogs/competitor-tracking-find-the-structural-gaps-and-win
-Allow: /blogs/free-tools-schema-validator-robots-checker-content-extractability
-Allow: /blogs/from-invisible-to-cited-case-study-brand-citation-growth
-Allow: /blogs/geo-adaptive-ai-ranking-location-intelligence-shapes-answers
-Allow: /blogs/google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it
-Allow: /blogs/google-search-console-2026-what-actually-matters-now
-Allow: /blogs/google-search-console-data-ai-visibility-monitoring
-Allow: /blogs/how-aivis-works-under-the-hood-full-technical-breakdown
-Allow: /blogs/how-llms-parse-your-content-technical-breakdown
-Allow: /blogs/how-mcp-audit-workflows-change-everything-for-dev-teams
-Allow: /blogs/how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide
-Allow: /blogs/reverse-engineering-competitors-decompile-ghost-audit-simulate
-Allow: /blogs/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it
-Allow: /blogs/score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility
-Allow: /blogs/ssfr-evidence-framework-the-scoring-engine-behind-aivis
-Allow: /blogs/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era
-Allow: /blogs/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing
-Allow: /blogs/team-workspaces-how-aivis-handles-multi-client-agency-operations
-Allow: /blogs/the-old-saas-model-was-simple
-Allow: /blogs/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web
-Allow: /blogs/webmcp-is-the-protocol-seo-aeo-geo-never-had
-Allow: /blogs/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine
-Allow: /blogs/why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility
-Allow: /blogs/why-aivis-is-different-from-every-other-seo-aeo-platform
-Allow: /blogs/why-every-ai-visibility-audit-needs-an-evidence-trail
-Allow: /blogs/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai
-Allow: /blogs/why-traditional-seo-tactics-fail-for-ai-visibility
-Allow: /blogs/your-website-can-rank-and-still-disappear
-Allow: /blogs/your-website-is-not-competing-for-clicks-anymore
 
 # ── Compare pages ──
 Allow: /compare

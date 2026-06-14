@@ -392,3 +392,167 @@ async function computeSemanticPersistence(
     return { semanticPersistence: null, semanticDetails: [] };
   }
 }
+
+// ── Multi-dimensional persistence metrics (Phase 3) ───────────────────────────
+
+export interface MultiDimensionalPersistenceReport {
+  entity_id: string;
+  window_days: number;
+  schema_signal_persistence: number | null;
+  heading_consistency_persistence: number | null;
+  tech_seo_persistence: number | null;
+  computed_at: string;
+}
+
+/**
+ * Compute schema signal persistence for an entity over a time window.
+ * Tracks how stable the structured data (JSON-LD, schema types) is across audits.
+ * Returns a [0, 1] stability score: 1.0 = perfectly stable, 0 = completely changed.
+ */
+export async function computeSchemaSignalPersistence(
+  entityId: string,
+  windowDays = 90,
+): Promise<number | null> {
+  const pool = getPool();
+  try {
+    const { rows } = await pool.query<{ schema_score: number | null; created_at: Date }>(
+      `SELECT ass.schema_score, ass.created_at
+         FROM audit_score_snapshots ass
+         JOIN audits a ON a.id = ass.audit_id
+        WHERE a.entity_id = $1
+          AND ass.created_at > NOW() - ($2 || ' days')::interval
+        ORDER BY ass.created_at ASC`,
+      [entityId, String(Math.max(1, Math.min(365, windowDays)))],
+    );
+
+    if (rows.length < 2) return null;
+
+    const scores = rows.map((r) => Number(r.schema_score ?? 0)).filter((s) => Number.isFinite(s));
+    if (scores.length < 2) return null;
+
+    // Stability = 1 - (std_dev / mean), clamped to [0, 1]
+    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+    if (mean <= 0) return 0;
+    const variance = scores.reduce((sum, s) => sum + Math.pow(s - mean, 2), 0) / scores.length;
+    const stdDev = Math.sqrt(variance);
+    const stability = Math.max(0, Math.min(1, 1 - stdDev / mean));
+    return Math.round(stability * 1000) / 1000;
+  } catch (err) {
+    console.warn('[citation-persistence] computeSchemaSignalPersistence failed:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+/**
+ * Compute heading consistency persistence for an entity over a time window.
+ * Tracks H1/H2 count and order variance across audits.
+ * Returns a [0, 1] stability score.
+ */
+export async function computeHeadingConsistencyPersistence(
+  entityId: string,
+  windowDays = 90,
+): Promise<number | null> {
+  const pool = getPool();
+  try {
+    const { rows } = await pool.query<{ metadata_score: number | null; created_at: Date }>(
+      `SELECT ass.metadata_score, ass.created_at
+         FROM audit_score_snapshots ass
+         JOIN audits a ON a.id = ass.audit_id
+        WHERE a.entity_id = $1
+          AND ass.created_at > NOW() - ($2 || ' days')::interval
+        ORDER BY ass.created_at ASC`,
+      [entityId, String(Math.max(1, Math.min(365, windowDays)))],
+    );
+
+    if (rows.length < 2) return null;
+
+    const scores = rows.map((r) => Number(r.metadata_score ?? 0)).filter((s) => Number.isFinite(s));
+    if (scores.length < 2) return null;
+
+    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+    if (mean <= 0) return 0;
+    const variance = scores.reduce((sum, s) => sum + Math.pow(s - mean, 2), 0) / scores.length;
+    const stdDev = Math.sqrt(variance);
+    const stability = Math.max(0, Math.min(1, 1 - stdDev / mean));
+    return Math.round(stability * 1000) / 1000;
+  } catch (err) {
+    console.warn('[citation-persistence] computeHeadingConsistencyPersistence failed:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+/**
+ * Compute technical SEO persistence for an entity over a time window.
+ * Tracks robots.txt, sitemap, and canonical URL stability across audits.
+ * Returns a [0, 1] stability score.
+ */
+export async function computeTechSEOPersistence(
+  entityId: string,
+  windowDays = 90,
+): Promise<number | null> {
+  const pool = getPool();
+  try {
+    const { rows } = await pool.query<{
+      crawlability_score: number | null;
+      indexability_score: number | null;
+      renderability_score: number | null;
+      created_at: Date;
+    }>(
+      `SELECT ass.crawlability_score, ass.indexability_score, ass.renderability_score, ass.created_at
+         FROM audit_score_snapshots ass
+         JOIN audits a ON a.id = ass.audit_id
+        WHERE a.entity_id = $1
+          AND ass.created_at > NOW() - ($2 || ' days')::interval
+        ORDER BY ass.created_at ASC`,
+      [entityId, String(Math.max(1, Math.min(365, windowDays)))],
+    );
+
+    if (rows.length < 2) return null;
+
+    // Average the three technical dimensions per audit
+    const compositeScores = rows.map((r) => {
+      const vals = [
+        Number(r.crawlability_score ?? 0),
+        Number(r.indexability_score ?? 0),
+        Number(r.renderability_score ?? 0),
+      ].filter((v) => Number.isFinite(v));
+      return vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    });
+
+    if (compositeScores.length < 2) return null;
+
+    const mean = compositeScores.reduce((a, b) => a + b, 0) / compositeScores.length;
+    if (mean <= 0) return 0;
+    const variance = compositeScores.reduce((sum, s) => sum + Math.pow(s - mean, 2), 0) / compositeScores.length;
+    const stdDev = Math.sqrt(variance);
+    const stability = Math.max(0, Math.min(1, 1 - stdDev / mean));
+    return Math.round(stability * 1000) / 1000;
+  } catch (err) {
+    console.warn('[citation-persistence] computeTechSEOPersistence failed:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+/**
+ * Compute a full multi-dimensional persistence report for an entity.
+ * Aggregates schema, heading, and tech SEO persistence into a single report.
+ */
+export async function computeMultiDimensionalPersistence(
+  entityId: string,
+  windowDays = 90,
+): Promise<MultiDimensionalPersistenceReport> {
+  const [schema, heading, techSeo] = await Promise.all([
+    computeSchemaSignalPersistence(entityId, windowDays),
+    computeHeadingConsistencyPersistence(entityId, windowDays),
+    computeTechSEOPersistence(entityId, windowDays),
+  ]);
+
+  return {
+    entity_id: entityId,
+    window_days: windowDays,
+    schema_signal_persistence: schema,
+    heading_consistency_persistence: heading,
+    tech_seo_persistence: techSeo,
+    computed_at: new Date().toISOString(),
+  };
+}

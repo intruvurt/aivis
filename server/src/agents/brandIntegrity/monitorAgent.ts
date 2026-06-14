@@ -26,6 +26,7 @@ import {
   measureAnswerDrift,
   filterHighQualityFacts,
 } from './factsRegistry.js';
+import { shouldSchedulePreemptiveAudit, forecastScoreDecay } from '../../services/decayForecaster.js';
 import type {
   BrandConfig,
   BrandThreat,
@@ -185,9 +186,12 @@ export class BrandIntegrityMonitorAgent {
 
   /**
    * Detect score/presence decay between audit cycles.
+   * Integrates with decayForecaster to surface proactive decay alerts
+   * when a projected score drop exceeds 10 points within 7 days.
    */
   private async measureEntityDrift(config: BrandConfig): Promise<Partial<BrandThreat>[]> {
     const pool = getPool();
+    const threats: Partial<BrandThreat>[] = [];
 
     try {
       const { rows } = await pool.query(
@@ -199,28 +203,75 @@ export class BrandIntegrityMonitorAgent {
         [config.userId],
       );
 
-      if (rows.length < 2) return [];
+      if (rows.length >= 2) {
+        const current = rows[0];
+        const previous = rows[1];
+        const scoreDelta = current.score - previous.score;
 
-      const current = rows[0];
-      const previous = rows[1];
-      const scoreDelta = current.score - previous.score;
-
-      if (scoreDelta < -5) {
-        return [
-          {
+        if (scoreDelta < -5) {
+          threats.push({
             type: 'ENTITY_DRIFT',
             severity: scoreDelta < -15 ? 'CRITICAL' : 'HIGH',
             evidence: `Score dropped from ${previous.score} to ${current.score} (Δ${scoreDelta})`,
             affectedModels: ['all'],
-          },
-        ];
+          });
+        }
       }
-
-      return [];
     } catch (err) {
       console.error('[BrandIntegrity] Entity drift measurement failed:', err);
-      return [];
     }
+
+    // ── Proactive decay forecast integration ──────────────────────────────
+    // Resolve entity_id from the brand config domain, then check if a
+    // preemptive audit is warranted based on the exponential decay forecast.
+    try {
+      const { rows: entityRows } = await pool.query<{ entity_id: string | null }>(
+        `SELECT entity_id FROM audits WHERE user_id = $1 AND entity_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`,
+        [config.userId],
+      );
+      const entityId = entityRows[0]?.entity_id ?? null;
+
+      if (entityId) {
+        // Check if forecast predicts >10 pt drop in 7 days
+        const preemptiveNeeded = await shouldSchedulePreemptiveAudit(entityId, 10, 7).catch(() => false);
+
+        if (preemptiveNeeded) {
+          // Get the 14-day forecast for the alert message
+          const forecastDate14d = new Date();
+          forecastDate14d.setDate(forecastDate14d.getDate() + 14);
+          const forecast14d = await forecastScoreDecay(
+            entityId,
+            forecastDate14d.toISOString().split('T')[0],
+          ).catch(() => null);
+
+          const { rows: currentScoreRows } = await pool.query<{ visibility_score: number | null }>(
+            `SELECT visibility_score FROM audits WHERE entity_id = $1 ORDER BY created_at DESC LIMIT 1`,
+            [entityId],
+          );
+          const currentScore = Number(currentScoreRows[0]?.visibility_score ?? 0);
+          const predictedDrop = forecast14d
+            ? Math.round(currentScore - forecast14d.predicted_score)
+            : null;
+
+          const evidenceMsg = predictedDrop != null && predictedDrop > 0
+            ? `Projected ${predictedDrop}-point score drop in 14 days based on citation decay trajectory` +
+              (forecast14d ? ` (confidence: ${Math.round(forecast14d.confidence * 100)}%)` : '')
+            : 'Preemptive audit recommended: decay trajectory detected';
+
+          threats.push({
+            type: 'ENTITY_DRIFT',
+            severity: predictedDrop != null && predictedDrop >= 18 ? 'HIGH' : 'MEDIUM',
+            evidence: evidenceMsg,
+            affectedModels: ['all'],
+          });
+        }
+      }
+    } catch (err) {
+      // Forecast integration is best-effort — never block the monitor cycle
+      console.warn('[BrandIntegrity] Decay forecast integration failed:', err instanceof Error ? err.message : String(err));
+    }
+
+    return threats;
   }
 
   /**

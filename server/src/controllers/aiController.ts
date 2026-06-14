@@ -65,11 +65,10 @@ function mapValidatedAuditToLegacyShape(validatedResponse: any) {
 }
 
 export const analyzeWebsite = async (req: Request, res: Response) => {
+  const { auditId } = req.body;
+  const userId = (req as any).user?.id;
+  const workspaceId = (req as any).workspace?.id ?? null;
   try {
-    const { auditId } = req.body;
-    const userId = (req as any).user?.id;
-
-    const workspaceId = (req as any).workspace?.id ?? null;
     const auditResult = await pool.query(
       `SELECT * FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3 LIMIT 1`,
       [auditId, userId, workspaceId],

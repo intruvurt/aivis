@@ -284,9 +284,6 @@ async function _triggerMultiModelMeasurement(args: {
     if (tier === 'high' || tier === 'medium') {
       if (crawlSignal.primaryTopic) ctx.primaryTopic = crawlSignal.primaryTopic;
       if (crawlSignal.productSummary && !ctx.description) ctx.description = crawlSignal.productSummary;
-      if (crawlSignal.targetUser && !(ctx as Record<string, unknown>).targetUser) {
-        (ctx as Record<string, unknown>).targetUser = crawlSignal.targetUser;
-      }
     }
 
     if (tier === 'high') {

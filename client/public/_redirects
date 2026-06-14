@@ -81,50 +81,15 @@
 /sonar-benchmark   /methodology/   301
 /sonar-benchmark/   /methodology/   301
 
-/ai-parsability-audit-for-agencies   /ai-parsability-audit/   301
-/ai-parsability-audit-for-agencies/   /ai-parsability-audit/   301
-/ai-parsability-audit-for-ecommerce   /ai-parsability-audit/   301
-/ai-parsability-audit-for-ecommerce/   /ai-parsability-audit/   301
-/citation-likelihood-audit-for-agencies   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-agencies/   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-brands   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-brands/   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-content-creators   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-content-creators/   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-ecommerce   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-ecommerce/   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-saas-companies   /citation-likelihood-audit/   301
-/citation-likelihood-audit-for-saas-companies/   /citation-likelihood-audit/   301
-/distributed-signals-audit-for-agencies   /distributed-signals-audit/   301
-/distributed-signals-audit-for-agencies/   /distributed-signals-audit/   301
-/distributed-signals-audit-for-brands   /distributed-signals-audit/   301
-/distributed-signals-audit-for-brands/   /distributed-signals-audit/   301
-/distributed-signals-audit-for-saas-companies   /distributed-signals-audit/   301
-/distributed-signals-audit-for-saas-companies/   /distributed-signals-audit/   301
-/entity-resolution-audit-for-saas-companies   /entity-resolution-audit/   301
-/entity-resolution-audit-for-saas-companies/   /entity-resolution-audit/   301
-/indexation-audit-for-agencies   /indexation-audit/   301
-/indexation-audit-for-agencies/   /indexation-audit/   301
-/indexation-audit-for-saas-companies   /indexation-audit/   301
-/indexation-audit-for-saas-companies/   /indexation-audit/   301
-/semantic-consistency-audit-for-agencies   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-agencies/   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-brands   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-brands/   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-content-creators   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-content-creators/   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-ecommerce   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-ecommerce/   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-saas-companies   /semantic-consistency-audit/   301
-/semantic-consistency-audit-for-saas-companies/   /semantic-consistency-audit/   301
-/structured-data-audit-for-content-creators   /structured-data-audit/   301
-/structured-data-audit-for-content-creators/   /structured-data-audit/   301
-/structured-data-audit-for-saas-companies   /structured-data-audit/   301
-/structured-data-audit-for-saas-companies/   /structured-data-audit/   301
-/trust-vectors-audit-for-brands   /trust-vectors-audit/   301
-/trust-vectors-audit-for-brands/   /trust-vectors-audit/   301
-/trust-vectors-audit-for-saas-companies   /trust-vectors-audit/   301
-/trust-vectors-audit-for-saas-companies/   /trust-vectors-audit/   301
+# ── Audience-specific audit pages → base audit page (splat, was 44 rules) ────
+/ai-parsability-audit-for-*          /ai-parsability-audit/          301
+/citation-likelihood-audit-for-*     /citation-likelihood-audit/     301
+/distributed-signals-audit-for-*     /distributed-signals-audit/     301
+/entity-resolution-audit-for-*       /entity-resolution-audit/       301
+/indexation-audit-for-*              /indexation-audit/              301
+/semantic-consistency-audit-for-*    /semantic-consistency-audit/    301
+/structured-data-audit-for-*         /structured-data-audit/         301
+/trust-vectors-audit-for-*           /trust-vectors-audit/           301
 
 /sample-report   /analyze/   301
 /sample-report/   /analyze/   301
@@ -138,24 +103,13 @@
 /why-ai-visibility   /what-is-ai-visibility/   301
 /why-ai-visibility/   /what-is-ai-visibility/   301
 
-/evidence/citation-reports   /app/   301
-/evidence/citation-reports/   /app/   301
-/evidence/drift-analysis   /app/   301
-/evidence/drift-analysis/   /app/   301
-/evidence/ledger-index   /app/   301
-/evidence/ledger-index/   /app/   301
-/evidence/query-results-log   /app/   301
-/evidence/query-results-log/   /app/   301
+# ── Deprecated /evidence/* paths → app (splat, was 8 rules) ─────────────────
+/evidence/*   /app/   301
 
-/methodology/brag-evidence-trails   /methodology/   301
-/methodology/brag-evidence-trails/   /methodology/   301
-/methodology/cite-ledger   /methodology/   301
-/methodology/cite-ledger/   /methodology/   301
-/methodology/entity-resolution-model   /methodology/   301
-/methodology/entity-resolution-model/   /methodology/   301
-/methodology/triple-check-protocol   /methodology/   301
-/methodology/triple-check-protocol/   /methodology/   301
+# ── Removed /methodology/* sub-pages → /methodology/ (:page = no-slash case) ─
+/methodology/:page   /methodology/   301
 
+# ── SPA fallback (must be last) ──────────────────────────────────────────────
 /app/*     /index.html   200
 /analyze   /index.html   200
 /auth      /index.html   200

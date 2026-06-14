@@ -160,9 +160,8 @@ export default function CytoscapeGraph({
       layout: {
         name: 'cose',
         randomize: false,
-        nodeSpacing: 10,
         padding: 30,
-      },
+      } as any,
       wheelSensitivity: 0.1,
       autoungrabify: false,
     });

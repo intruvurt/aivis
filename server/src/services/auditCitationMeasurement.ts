@@ -23,6 +23,8 @@ import {
 } from './deterministicCitationRateMeasurement.js';
 import { getDiscoveryContext, intentToPainStatement } from './discoveryContextStore.js';
 import { recordCitationObservations } from './citationPersistenceService.js';
+import { computeEvidenceMetrics, type EvidenceMetrics } from './audit/evidenceMetrics.js';
+import type { EvidenceLedger } from './audit/evidenceLedger.js';
 import type { CanonicalTier } from '@shared/types.js';
 
 export { getCitationProbeChainHealth };
@@ -363,6 +365,56 @@ async function _triggerMultiModelMeasurement(args: {
     ),
   }).catch(() => undefined);
 
+  // ── Evidence metrics at citation_evaluation checkpoint ────────────────────
+  // Synthesize a minimal EvidenceLedger from measurement results so we can
+  // compute provenance and relevance decay without re-parsing HTML.
+  let evidenceMetrics: EvidenceMetrics | null = null;
+  try {
+    const syntheticLedger: EvidenceLedger = {
+      auditRunId: measurement.measurementId,
+      url: args.url,
+      extractedAt: new Date().toISOString(),
+      items: measurement.queries.map((qr, idx) => {
+        const citedResults = qr.modelResults.filter((r) => r.mentioned);
+        const excerpt = citedResults[0]?.excerpt ?? '';
+        return {
+          evidence_id: `EV-probe-${idx}`,
+          category: 'citation_probe',
+          key: `probe_${idx}`,
+          label: qr.query,
+          value: { query: qr.query, citedBy: citedResults.map((r) => r.model) },
+          // source = URL of the audited page (the crawl's canonical source)
+          source: args.url,
+          // selector = query itself as the "span" referencing original content
+          selector: qr.query.slice(0, 200),
+          status: citedResults.length > 0 ? 'present' : 'absent',
+          // confidence drawn from model agreement: 1 = all cited, fraction = partial
+          confidence: qr.modelResults.filter((r) => r.status === 'cited' || r.status === 'not_cited').length > 0
+            ? citedResults.length / qr.modelResults.filter((r) => r.status === 'cited' || r.status === 'not_cited').length
+            : 0,
+          notes: excerpt ? [`excerpt: ${excerpt.slice(0, 100)}`] : [],
+        };
+      }),
+      contradictions: [],
+    };
+
+    evidenceMetrics = computeEvidenceMetrics({
+      ledger: syntheticLedger,
+      initialRelevance: measurement.citationRate,
+    });
+
+    console.log(
+      `[audit-measurement] evidence-metrics domain=${ctx.domain} ` +
+      `provenance=${evidenceMetrics.provenanceScore.toFixed(3)} ` +
+      `relevance=${evidenceMetrics.relevanceScore.toFixed(3)} ` +
+      `halfLife=${evidenceMetrics.halfLifeDays}d ` +
+      `weaklyGrounded=${evidenceMetrics.weaklyGrounded} ` +
+      `citationGapRisk=${evidenceMetrics.citationGapRisk}`,
+    );
+  } catch {
+    // never blocks measurement
+  }
+
   // Build a summary compatible with the existing calculateCitationSummary shape
   const multiSummary = {
     mention_rate: measurement.mentionRate,
@@ -376,6 +428,7 @@ async function _triggerMultiModelMeasurement(args: {
     platforms: Object.fromEntries(
       Object.entries(measurement.perModelMentionRate).map(([m, r]) => [modelToPlatform(m), r]),
     ),
+    evidence_metrics: evidenceMetrics,
   };
 
   const mentionedCount = measurement.queries.flatMap((q) => q.modelResults).filter((r) => r.mentioned).length;

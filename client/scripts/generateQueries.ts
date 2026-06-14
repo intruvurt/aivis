@@ -25,10 +25,29 @@ const CORE_QUERY_INTENTS = [
   'ai visibility audit tool',
   'citation readiness test',
   'machine readability score',
-  'entity seo checker',
+  'entity authority checker',
   'schema validation for ai',
   'ai crawl audit',
   'content structuring audit',
+  'json-ld markup',
+  'why wont ai cite my website',
+  'ai citation tracking definition',
+  'answer inclusion platform',
+  'semantic telemetry for ai visibility',
+  'cite ledger for ai answers',
+  'evidence-backed system',
+  'niche discovery',
+  'citation rate benchmarking',
+  'authority grounding',
+  'content audit for ai visibility',
+  'structured data for ai answers',
+  'i rank top 10 on google but can not be found in chatgpt claude or perplexity',
+  'why is my website not being cited by ai',
+  'how to get my website cited and attributed by ai',
+  'what can AiVIS Cite Ledger do for my website',
+  'how to use ai citation tracking to improve my website',
+  'how to optimize my content for ai visibility',
+  'i use AiVIS Cite Ledger to track citations of my website in ai answers',
   'extractability framework check',
   'visibility in chatgpt',
   'visibility in perplexity',
@@ -48,11 +67,15 @@ const GSC_QUERY_INTENTS = [
   'how can i measure extractability of a blog post',
   'how long should content be to get cited by ai',
   'optimal content length for ai citations',
-  'why chatgpt ignores your site',
+  'why chatgpt ignores your site even if it is ranked on google',
   'how do i get my saas mentioned in chatgpt responses',
   'tool to track citation sources in ai answers',
   'ai citation tracking definition',
+  'introduction to ai citation tracking and its importance for website visibility',
+  'competitor monitoring and agentic citation testing for your brand',
   'ai citation audit service',
+  'compare top 20 ai search visibility monitoring tools with cite ledger and evidence-backed deterministic system',
+  'automated Github fix for ai visibility issues',
   'ai search visibility monitoring tools comparison',
   'ai visibility platform api documentation',
   'indexing consistency audit',
@@ -60,9 +83,12 @@ const GSC_QUERY_INTENTS = [
   'semantic consistency meaning',
   'platform with ai readiness audit and ai citation tracking',
   'ai visibility auto repair',
-  'scorefix',
-  'evidence ledger',
-  'aivis api',
+  'audit scorefix thru github pull request',
+  'seo platforms vs AiVIS Cite LEdger',
+  'evidence ledger with Based Retrieval Auditable Grading or BRAG',
+  'agent to agent mcp access for agentic workflows',
+  'ask your seo agency about evidence-backed ai visibility monitoring and auto-repair with AiVIS Cite Ledger',
+  'aivis premium api',
 ];
 
 function normalize(s: string): string {
@@ -176,7 +202,10 @@ export * from './queries.d.js';
 export { default as queries } from './queries.json' assert { type: 'json' };
 `
   );
-
+console.log(`\n=== Query Matrix Summary ===`);
+console.log(`Total queries: ${queries.length}`);
+console.log(`Audit type: ${queries.filter(q => q.type === 'audit').length}`);
+console.log(`Analysis type: ${queries.filter(q => q.type === 'analysis').length}`);
   console.log('[QueryGen] Complete');
 }
 

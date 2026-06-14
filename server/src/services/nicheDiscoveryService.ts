@@ -10,7 +10,7 @@
  */
 import { getPool } from './postgresql.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
-import { scrapeDDGRaw, scrapeBingRaw } from './webSearch.js';
+import { scrapeDDGRaw, scrapeBingRaw, searchYouComApi } from './webSearch.js';
 import { createScheduledRescan } from './scheduledRescanService.js';
 import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
 import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types.js';
@@ -127,6 +127,13 @@ async function discoverUrlsViaWebSearch(
   const searchWarnings: string[] = [];
 
   const runSearchPair = async (query: string) => {
+    // You.com Search API (structured JSON) takes priority when YOU_API_KEY is set.
+    // Falls back to HTML scraping (DDG + Bing) when key is absent or returns empty.
+    const youResults = await searchYouComApi(query, 20);
+    if (youResults.length > 0) {
+      return youResults;
+    }
+
     const [ddgResult, bingResult] = await Promise.allSettled([
       scrapeDDGRaw(query, 20),
       scrapeBingRaw(query, 15),

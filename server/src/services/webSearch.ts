@@ -737,3 +737,56 @@ function emptyYahooResult(): WebSearchPresenceResult {
     source: 'yahoo_web',
   };
 }
+
+/**
+ * You.com Search API — structured JSON results, no HTML scraping.
+ * Requires YOU_API_KEY env var.
+ * Falls back gracefully (returns []) if key is missing or request fails.
+ *
+ * Response shape: { results: { web: [{ url, title, description, snippets[] }] } }
+ */
+export async function searchYouComApi(
+  query: string,
+  maxResults = 20
+): Promise<Array<{ title: string; snippet: string; href: string }>> {
+  const apiKey = process.env.SEARCH_API_KEY;
+  if (!apiKey) return [];
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
+  try {
+    const url = new URL('https://api.ydc-index.io/search');
+    url.searchParams.set('query', query);
+    url.searchParams.set('count', String(Math.min(maxResults, 20)));
+
+    const res = await fetch(url.toString(), {
+      headers: {
+        'X-API-Key': apiKey,
+        'Accept': 'application/json',
+      },
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      console.warn('[YouCom] search failed', { status: res.status, query });
+      return [];
+    }
+
+    const data = await res.json() as {
+      results?: { web?: Array<{ url?: string; title?: string; description?: string; snippets?: string[] }> };
+    };
+
+    return (data?.results?.web ?? [])
+      .filter((r) => r.url && r.title)
+      .map((r) => ({
+        title: r.title ?? '',
+        snippet: r.snippets?.[0] ?? r.description ?? '',
+        href: r.url ?? '',
+      }))
+      .slice(0, maxResults);
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}

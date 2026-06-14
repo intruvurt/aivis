@@ -568,7 +568,7 @@ export async function failAuditJob(
   }
 }
 
-export async function recoverStuckAuditJobs(maxLockAgeMs = Math.max(30_000, Number(process.env.AUDIT_QUEUE_STUCK_LOCK_MS || 5 * 60 * 1000))): Promise<number> {
+export async function recoverStuckAuditJobs(maxLockAgeMs = Math.max(30_000, Number(process.env.AUDIT_QUEUE_STUCK_LOCK_MS || 3.5 * 60 * 1000))): Promise<number> {
   let cursor = '0';
   let recovered = 0;
   const nowMs = Date.now();

@@ -1224,6 +1224,7 @@ async function runSingleJobInner(
 
     const gateReport = await runProductionHardChecks();
     if (!gateReport.ok) {
+      clearDeadline();
       await failAuditJob(job.id, 'Determinism gate failed before job execution', { retriable: true });
       if (workerClaimed) {
         await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
@@ -1386,6 +1387,7 @@ async function runSingleJobInner(
             }),
           });
         }
+        clearDeadline();
         return;
       }
     }
@@ -1868,6 +1870,7 @@ async function runSingleJobInner(
       });
 
       if (!decision.approved) {
+        clearDeadline();
         await failAuditJob(job.id, `Audit persistence rejected by supervisor: policy/quota violation (traceId: ${decision.traceId})`, { retriable: false });
         if (workerClaimed) {
           await failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });

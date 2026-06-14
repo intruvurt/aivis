@@ -235,7 +235,7 @@ export default function AppShell() {
 
     return (
       <div
-        className={`aivis-theme-shell shell-${appTheme} flex h-[100dvh] flex-col overflow-hidden bg-[var(--shell-bg)] text-[color:var(--text)]`}
+        className={`aivis-theme-shell aivis-immersive-shell shell-${appTheme} flex h-[100dvh] flex-col overflow-hidden bg-[var(--shell-bg)] text-[color:var(--text)]`}
       >
         {/* Skip-to-content, amber accent, dark text */}
         <a

@@ -127,7 +127,7 @@ function NavSection({
             <span className="aurora-nav-icon">
               <Icon className={`w-[15px] h-[15px] ${iconClass}`} />
             </span>
-            <span className="truncate">{t(item.labelKey)}</span>
+            <span className="aurora-nav-label">{t(item.labelKey)}</span>
             {locked && (
               <span className="aurora-sidebar-lock">
                 {item.minTier ? formatTierGateLabel(item.minTier) : null}

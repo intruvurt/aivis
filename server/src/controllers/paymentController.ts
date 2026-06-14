@@ -1051,6 +1051,10 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
           await handlePaymentIntentFailed(event.data.object, client as StripeWebhookLedgerClient);
           break;
 
+        case WEBHOOK_EVENTS.CHARGE_REFUNDED:
+          await handleChargeRefunded(event.data.object, client as StripeWebhookLedgerClient);
+          break;
+
         // ---- Connect events ----
         case WEBHOOK_EVENTS.PAYOUT_FAILED:
           await handleConnectPayoutFailed(event.data.object, connectedAccountId, livemode);
@@ -1497,14 +1501,13 @@ async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebh
       },
       userId,
     );
-  } else if (['past_due', 'canceled', 'unpaid', 'incomplete_expired'].includes(subscription.status) && userId) {
+  } else if (['canceled', 'unpaid', 'incomplete_expired'].includes(subscription.status) && userId) {
+    // Hard-cancel statuses: downgrade immediately
     await updateUserTierTransactional(userId, 'observer', null, null, _client);
-    // Also clear trial state
     await db.query(
       `UPDATE users SET trial_ends_at = NULL, updated_at = NOW() WHERE id = $1`,
       [userId]
     );
-
     createUserNotification({
       userId,
       eventType: 'plan_downgraded',
@@ -1512,6 +1515,38 @@ async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebh
       message: `Your subscription status changed to ${subscription.status}. You've been moved to the Observer plan.`,
       metadata: { reason: subscription.status },
     }).catch((err: any) => { console.warn('[Subscription Updated] Downgrade notification failed:', err?.message); });
+  } else if (subscription.status === 'past_due' && userId) {
+    // Grace period: 3 days before downgrade. Notify immediately but don't revoke access yet.
+    const gracePeriodDays = 3;
+    const graceCutoff = new Date(Date.now() - gracePeriodDays * 24 * 60 * 60 * 1000);
+    const subCurrentPeriodEnd = subscription.current_period_end
+      ? new Date(subscription.current_period_end * 1000)
+      : null;
+
+    // Only downgrade if grace window has passed (current_period_end + 3 days ago)
+    if (subCurrentPeriodEnd && subCurrentPeriodEnd < graceCutoff) {
+      await updateUserTierTransactional(userId, 'observer', null, null, _client);
+      await db.query(
+        `UPDATE users SET trial_ends_at = NULL, updated_at = NOW() WHERE id = $1`,
+        [userId]
+      );
+      createUserNotification({
+        userId,
+        eventType: 'plan_downgraded',
+        title: 'Plan Downgraded',
+        message: 'Your payment is overdue and the grace period has ended. You\'ve been moved to the Observer plan.',
+        metadata: { reason: 'past_due_grace_expired' },
+      }).catch((err: any) => { console.warn('[Subscription Updated] Downgrade notification failed:', err?.message); });
+    } else {
+      // Within grace window — send warning but keep access
+      createUserNotification({
+        userId,
+        eventType: 'payment_past_due',
+        title: 'Payment Past Due',
+        message: `Your payment failed. Please update your payment method within ${gracePeriodDays} days to keep your plan.`,
+        metadata: { reason: 'past_due', grace_period_days: gracePeriodDays },
+      }).catch((err: any) => { console.warn('[Subscription Updated] Past-due notification failed:', err?.message); });
+    }
   }
 }
 
@@ -1760,17 +1795,104 @@ async function handleInvoicePaymentFailed(invoice: any, _client?: StripeWebhookL
 }
 
 /**
- * Handle successful one-time payment (e.g., buyout)
+ * Handle successful one-time payment (e.g., buyout).
+ * checkout.session.completed is the canonical grant path for all checkout flows;
+ * this handler only fires for direct PaymentIntent creation (not checkout), so it
+ * validates metadata carefully before acting.
  */
 async function handlePaymentIntentSucceeded(paymentIntent: any, _client?: StripeWebhookLedgerClient) {
-  console.log(`[Payment Intent Succeeded] ID: ${paymentIntent.id}`);
+  const db = _client ?? getPool();
+  const piId: string = String(paymentIntent.id || '');
+  console.log(`[Payment Intent Succeeded] ID: ${piId}`);
 
-  const userId = paymentIntent.metadata?.userId;
-  const tierKey = paymentIntent.metadata?.tier_key;
+  const userId: string | undefined = paymentIntent.metadata?.userId;
+  const tierKey: string | undefined = paymentIntent.metadata?.tier_key;
+  const amountReceived: number = paymentIntent.amount_received ?? 0;
 
-  if (userId && tierKey === 'buyout') {
-    await updateUserTierTransactional(userId, 'buyout', null, null, _client);
-    console.log(`[Buyout Complete] User ${userId} set to signal tier`);
+  if (!userId || !tierKey) {
+    // PI without user metadata — may be a Stripe Connect PI or unrelated charge; skip silently.
+    return;
+  }
+
+  // Guard: only act on known one-time tier keys to prevent metadata spoofing
+  const ONE_TIME_TIER_KEYS = ['buyout', 'scorefix'] as const;
+  if (!ONE_TIME_TIER_KEYS.includes(tierKey as any)) {
+    console.log(`[Payment Intent Succeeded] Ignoring unknown tier_key=${tierKey} for user=${userId}`);
+    return;
+  }
+
+  if (amountReceived <= 0) {
+    console.warn(`[Payment Intent Succeeded] Zero amount for PI=${piId} user=${userId} — skipping tier grant`);
+    return;
+  }
+
+  // Record payment if not already present (keyed by stripe_last_event_id = PI id)
+  await db.query(
+    `INSERT INTO payments (user_id, tier, method, status, metadata, stripe_last_event_id, completed_at, updated_at)
+     VALUES ($1, $2, 'stripe_payment_intent', 'completed', $3::jsonb, $4, NOW(), NOW())
+     ON CONFLICT (stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL DO NOTHING`,
+    [userId, tierKey, JSON.stringify({ paymentIntentId: piId, amountReceived }), piId]
+  );
+
+  if (tierKey === 'buyout') {
+    await updateUserTierTransactional(userId, 'signal', null, null, _client);
+    console.log(`[Buyout Complete] User ${userId} granted signal tier via PI ${piId}`);
+  }
+}
+
+/**
+ * Handle charge refunds (charge.refunded).
+ * Reverses credit grants for one-time purchases; subscription refunds are handled
+ * via subscription.deleted → observer downgrade, so we only act on one-time purchases here.
+ */
+async function handleChargeRefunded(charge: any, _client?: StripeWebhookLedgerClient) {
+  const db = _client ?? getPool();
+  const chargeId: string = String(charge.id || '');
+  const piId: string = String(charge.payment_intent || '');
+  const amountRefunded: number = charge.amount_refunded ?? 0;
+  const fullyRefunded: boolean = charge.refunded === true;
+
+  console.log(`[Charge Refunded] charge=${chargeId} pi=${piId} amount_refunded=${amountRefunded} fully=${fullyRefunded}`);
+
+  if (!piId) return;
+
+  // Look up the payment record tied to this PI
+  const result = await db.query(
+    `SELECT user_id, tier FROM payments
+     WHERE metadata ->> 'paymentIntentId' = $1 AND status = 'completed'
+     LIMIT 1`,
+    [piId]
+  );
+
+  const payment = result.rows[0];
+  if (!payment) {
+    console.log(`[Charge Refunded] No completed payment found for PI=${piId} — nothing to reverse`);
+    return;
+  }
+
+  const { user_id: userId, tier: tierKey } = payment;
+
+  // Mark the payment as refunded
+  await db.query(
+    `UPDATE payments
+     SET status = 'refunded', updated_at = NOW(),
+         metadata = metadata || $2::jsonb
+     WHERE metadata ->> 'paymentIntentId' = $1`,
+    [piId, JSON.stringify({ refundedAt: new Date().toISOString(), amountRefunded, fullyRefunded })]
+  );
+
+  // For one-time purchases (buyout/scorefix), revoke entitlements on full refund
+  if (fullyRefunded && ['buyout', 'scorefix', 'signal'].includes(tierKey)) {
+    await updateUserTierTransactional(userId, 'observer', null, null, _client);
+    console.log(`[Charge Refunded] Revoked tier=${tierKey} for user=${userId} after full refund`);
+
+    createUserNotification({
+      userId,
+      eventType: 'plan_downgraded',
+      title: 'Refund Processed',
+      message: 'Your refund has been processed. Your account has been moved to the Observer plan.',
+      metadata: { reason: 'charge_refunded', chargeId, amountRefunded },
+    }).catch((err: any) => { console.warn('[Charge Refunded] Notification failed:', err?.message); });
   }
 }
 

@@ -2152,10 +2152,10 @@ async function runCitationTestAsync(
   const pool = getPool();
 
   try {
-    // Update status to running
+    // Update status to running — scope to owning user to prevent cross-tenant mutation
     await pool.query(
-      'UPDATE citation_tests SET status = $1 WHERE id = $2',
-      ['running', testId]
+      'UPDATE citation_tests SET status = $1 WHERE id = $2 AND user_id = $3',
+      ['running', testId, userId]
     );
 
     // Get brand name, prefer entity fingerprint if set
@@ -2375,8 +2375,8 @@ async function runCitationTestAsync(
       yahoo_search_by_query: Object.keys(yahooSearchByQuery).length > 0 ? yahooSearchByQuery : undefined,
     };
     await pool.query(
-      `UPDATE citation_tests SET status = $1, results = $2, summary = $3, completed_at = NOW() WHERE id = $4`,
-      ['completed', JSON.stringify(storedPayload), JSON.stringify(summary), testId]
+      `UPDATE citation_tests SET status = $1, results = $2, summary = $3, completed_at = NOW() WHERE id = $4 AND user_id = $5`,
+      ['completed', JSON.stringify(storedPayload), JSON.stringify(summary), testId, userId]
     );
 
     console.log(`[CitationTest ${testId}] Completed successfully`);
@@ -2403,10 +2403,10 @@ async function runCitationTestAsync(
   } catch (err: any) {
     console.error(`[CitationTest ${testId}] Error:`, err);
 
-    // Update test as failed
+    // Update test as failed — scope to owning user
     await pool.query(
-      `UPDATE citation_tests SET status = $1, results = $2 WHERE id = $3`,
-      ['failed', JSON.stringify({ error: err.message }), testId]
+      `UPDATE citation_tests SET status = $1, results = $2 WHERE id = $3 AND user_id = $4`,
+      ['failed', JSON.stringify({ error: err.message }), testId, userId]
     );
   }
 }
@@ -2850,10 +2850,10 @@ export async function executeQueryPack(req: Request, res: Response) {
       [packId, testId]
     );
 
-    // Update pack execution count
+    // Update pack execution count — scope to owning user/workspace
     await pool.query(
-      `UPDATE query_packs SET execution_count = execution_count + 1, last_executed_at = NOW() WHERE id = $1`,
-      [packId]
+      `UPDATE query_packs SET execution_count = execution_count + 1, last_executed_at = NOW() WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
+      [packId, userId, workspaceId]
     );
 
     // Start test asynchronously
@@ -3026,10 +3026,14 @@ export async function getRevCiteSuggestions(req: Request, res: Response) {
     // Generate Rev-Cite suggestions (alternative queries with similar intent but less competitive)
     const suggestions = generateRevCiteSuggestions(originalQuery, excerpt);
 
-    // Store suggestions
+    // Store suggestions — re-assert ownership via JOIN to prevent cross-tenant write
     await pool.query(
-      'UPDATE citation_evidences SET rev_cite_suggestions = $1 WHERE id = $2',
-      [JSON.stringify(suggestions), evidenceId]
+      `UPDATE citation_evidences e
+       SET rev_cite_suggestions = $1
+       FROM citation_results cr
+       JOIN citation_tests ct ON ct.id = cr.citation_test_id
+       WHERE e.id = $2 AND e.citation_result_id = cr.id AND ct.user_id = $3 AND ct.workspace_id IS NOT DISTINCT FROM $4`,
+      [JSON.stringify(suggestions), evidenceId, userId, workspaceId]
     );
 
     return res.json({

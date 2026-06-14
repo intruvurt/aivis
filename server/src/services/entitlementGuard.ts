@@ -155,12 +155,12 @@ async function getActiveTrialTier(userId: string): Promise<CanonicalTier | null>
   const paid = await hasConfirmedStripePayment(userId);
   if (paid) return null; // Let the normal paid-tier path handle it
 
-  // No payment after trial expired → downgrade to observer
+  // No payment after trial expired → downgrade to observer (only write if not already observer)
   console.log(`[EntitlementGuard] Trial expired for user ${userId} - downgrading to observer`);
   await pool.query(
     `UPDATE users
      SET tier = 'observer', trial_ends_at = NULL, updated_at = NOW()
-     WHERE id = $1`,
+     WHERE id = $1 AND (tier != 'observer' OR trial_ends_at IS NOT NULL)`,
     [userId]
   );
   return null; // Caller will resolve to observer

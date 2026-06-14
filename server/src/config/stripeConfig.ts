@@ -390,6 +390,9 @@ export const WEBHOOK_EVENTS = {
   PAYMENT_INTENT_SUCCEEDED: 'payment_intent.succeeded',
   PAYMENT_INTENT_FAILED: 'payment_intent.payment_failed',
 
+  // Refund events
+  CHARGE_REFUNDED: 'charge.refunded',
+
   // Connect Accounts v2 events
   CONNECT_V2_ACCOUNT_CLOSED: 'v2.core.account.closed',
   CONNECT_V2_ACCOUNT_UPDATED: 'v2.core.account.updated',

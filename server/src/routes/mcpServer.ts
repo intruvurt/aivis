@@ -818,8 +818,8 @@ const executors: Record<string, ToolExecutor> = {
     // Best-effort: update goal/platform_focus if migration has added those columns
     if (goal || (platform_focus && platform_focus.length)) {
       pool.query(
-        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1`,
-        [auditId, goal || null, JSON.stringify(platform_focus || [])],
+        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1 AND user_id = $4 AND workspace_id IS NOT DISTINCT FROM $5`,
+        [auditId, goal || null, JSON.stringify(platform_focus || []), userId, workspaceId],
       ).catch(() => { /* columns may not exist yet, safe to ignore */ });
     }
 
@@ -1574,8 +1574,8 @@ router.post('/scan-url', async (req: Request, res: Response) => {
     );
     if (goal || (platform_focus && platform_focus.length)) {
       pool.query(
-        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1`,
-        [auditId, goal || null, JSON.stringify(platform_focus || [])],
+        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1 AND user_id = $4 AND workspace_id IS NOT DISTINCT FROM $5`,
+        [auditId, goal || null, JSON.stringify(platform_focus || []), userId, workspaceId],
       ).catch(() => { /* columns may not exist yet */ });
     }
 

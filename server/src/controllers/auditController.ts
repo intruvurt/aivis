@@ -357,10 +357,10 @@ export const cancelAudit = async (req: Request, res: Response) => {
       });
     }
 
-    // Mark as cancelled
+    // Mark as cancelled — re-assert user_id to close the SELECT→UPDATE race
     await pool.query(
-      `UPDATE audits SET status = 'cancelled', updated_at = NOW() WHERE id = $1`,
-      [id]
+      `UPDATE audits SET status = 'cancelled', updated_at = NOW() WHERE id = $1 AND user_id = $2`,
+      [id, userId]
     );
 
     res.json({

@@ -85,8 +85,8 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
     }
 
     await pool.query(
-      `UPDATE audits SET status = 'processing', updated_at = NOW() WHERE id = $1`,
-      [auditId],
+      `UPDATE audits SET status = 'processing', updated_at = NOW() WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
+      [auditId, userId, workspaceId],
     );
 
     const startTime = new Date().getTime();
@@ -223,8 +223,8 @@ Do NOT change canonical weights.`;
        SET status = 'failed',
            error_message = $1,
            updated_at = NOW()
-       WHERE id = $2`,
-      [error instanceof Error ? error.message : String(error), req.body.auditId],
+       WHERE id = $2 AND user_id = $3 AND workspace_id IS NOT DISTINCT FROM $4`,
+      [error instanceof Error ? error.message : String(error), req.body.auditId, userId, workspaceId],
     ).catch(() => undefined);
 
     return sendAiError(

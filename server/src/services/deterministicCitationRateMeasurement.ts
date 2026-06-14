@@ -852,28 +852,61 @@ export function contextFromScrapedData(
 // Replaces weak sd.topics[0] with a product-specific primaryTopic and optional
 // customerPain derived from the page's actual H1 + description + intro copy.
 
+import { z } from 'zod';
+
 export interface CrawlSignal {
   productSummary: string;
-  /** 2-5 word specific category, e.g. "database hosting" not "software" */
+  /** 3-8 word specific topic, e.g. "AI citation readiness auditing" not "software" */
   primaryTopic: string;
   /** Customer-voice problem statement, e.g. "can't get my site cited by AI" */
   customerPain?: string;
-  /** 0-1. < 0.5 means the page was too ambiguous to enrich reliably. */
+  /** Quoted page fragments supporting the extraction — used for validation */
+  evidence?: string;
+  /** Optional: who the product is built for */
+  targetUser?: string;
+  /** Optional: functional product type, e.g. "audit tool", "analytics dashboard" */
+  productType?: string;
+  /** 0-1. < 0.5 = too ambiguous; use with confidence routing below */
   confidence: number;
+  /** Notes from the model about extraction difficulty */
+  notes?: string;
 }
 
-const SIGNAL_EXTRACTION_MODEL = 'google/gemini-2.5-flash-lite';
-const SIGNAL_EXTRACTION_TIMEOUT_MS = 10_000;
+const CrawlSignalSchema = z.object({
+  productSummary: z.string().max(300).default(''),
+  primaryTopic: z.string().max(120),
+  customerPain: z.string().max(200).optional().nullable(),
+  evidence: z.string().max(300).optional().nullable(),
+  targetUser: z.string().max(100).optional().nullable(),
+  productType: z.string().max(80).optional().nullable(),
+  confidence: z.number().min(0).max(1),
+  notes: z.string().max(200).optional().nullable(),
+});
 
-// Bare category words that indicate the LLM produced a generic answer.
-const GENERIC_TOPIC_WORDS = new Set([
+const SIGNAL_EXTRACTION_MODEL = 'google/gemini-2.5-flash-lite';
+const SIGNAL_EXTRACTION_TIMEOUT_MS = 12_000;
+
+// Single bare-word topics that prove the model returned a generic category.
+const GENERIC_SINGLE_WORDS = new Set([
   'software', 'platform', 'tool', 'service', 'website', 'app', 'product',
   'media', 'content', 'information', 'company', 'business', 'startup',
+  'blog', 'news', 'agency', 'consultancy', 'solutions',
 ]);
 
-function extractPageSignals(sd: Record<string, unknown>): { h1: string; description: string; intro: string } {
+// ── Page signal extractor ─────────────────────────────────────────────────────
+
+interface RawPageSignals {
+  h1: string;
+  description: string;
+  introText: string;
+  ctaText: string;
+  repeatedPhrases: string;
+}
+
+function extractPageSignals(sd: Record<string, unknown>): RawPageSignals {
   const data = (sd.data as Record<string, unknown> | undefined) ?? sd;
   const headings = data.headings as Record<string, string[]> | undefined;
+
   const h1 = ((headings?.h1?.[0] ?? '') as string).trim().slice(0, 200);
 
   const meta = data.meta as Record<string, string> | undefined;
@@ -883,22 +916,103 @@ function extractPageSignals(sd: Record<string, unknown>): { h1: string; descript
     String((data.description as string | undefined) ?? (sd.description as string | undefined) ?? '')
   ).trim().slice(0, 300);
 
-  // First few non-trivial body sentences as intro
+  // First few non-trivial body lines as intro
   const bodyText = String((data.body as string | undefined) ?? (data.bodyText as string | undefined) ?? '').trim();
   const introLines = bodyText
     .split(/\n+/)
     .map((l) => l.trim())
     .filter((l) => l.length > 40)
-    .slice(0, 3);
-  const intro = introLines.join(' ').slice(0, 400);
+    .slice(0, 4);
+  const introText = introLines.join(' ').slice(0, 500);
 
-  return { h1, description, intro };
+  // CTA text: button labels, short callout lines (<= 12 words, imperative)
+  const ctaLines = bodyText
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter((l) => l.length >= 6 && l.length <= 80 && l.split(/\s+/).length <= 12)
+    .filter((l) => /^(get|start|try|see|build|run|track|measure|discover|improve|fix|audit|learn)/i.test(l))
+    .slice(0, 3);
+  const ctaText = ctaLines.join(' | ').slice(0, 200);
+
+  // Repeated phrases: h2/h3 headings that often encode key value props
+  const h2s: string[] = Array.isArray(headings?.h2) ? (headings!.h2 as string[]) : [];
+  const h3s: string[] = Array.isArray(headings?.h3) ? (headings!.h3 as string[]) : [];
+  const repeatedPhrases = [...h2s.slice(0, 3), ...h3s.slice(0, 3)]
+    .map((s) => String(s).trim())
+    .filter((s) => s.length > 5)
+    .join(' | ')
+    .slice(0, 250);
+
+  return { h1, description, introText, ctaText, repeatedPhrases };
 }
 
+// ── Prompt builder ────────────────────────────────────────────────────────────
+
+function buildExtractionPrompt(signals: RawPageSignals): string {
+  const lines: string[] = [
+    'You are preparing inputs for brandless probe queries from a webpage.',
+    '',
+    'Input:',
+    signals.h1          ? `- H1: ${signals.h1}` : '',
+    signals.description ? `- Meta description: ${signals.description}` : '',
+    signals.introText   ? `- First visible paragraph: ${signals.introText}` : '',
+    signals.ctaText     ? `- CTA text: ${signals.ctaText}` : '',
+    signals.repeatedPhrases ? `- Repeated phrases / subheadings: ${signals.repeatedPhrases}` : '',
+    '',
+    'Infer the page\'s actual product meaning, not its category label.',
+    '',
+    'Return JSON with:',
+    '- productSummary: one sentence — what this product or service does and who it helps',
+    '- primaryTopic: 3 to 8 words, specific and product-oriented',
+    '- customerPain: 3 to 12 words, the user problem the product addresses (customer voice)',
+    '- evidence: brief quote fragments from the input that support the extraction',
+    '- targetUser: who this is built for (optional)',
+    '- productType: functional form — "audit tool", "analytics dashboard", etc. (optional)',
+    '- confidence: 0 to 1',
+    '- notes: one sentence about extraction difficulty or ambiguity (optional)',
+    '',
+    'Rules:',
+    '- primaryTopic must be specific enough that a search query built from it would reveal relevant competitors or alternatives.',
+    '- Avoid generic single-word labels like "media", "newsletter", "platform", "software", "service" unless the page truly describes only that and contains no more specific signal.',
+    '- customerPain uses real customer search language, e.g. "why isn\'t my site in chatgpt answers".',
+    '- If multiple interpretations exist, choose the one best supported by the H1 and description.',
+    '- Do not invent features, audiences, or use cases that are not present in the input.',
+    '- confidence < 0.5 if the page is a login wall, opaque landing page, or truly generic.',
+    '- Return valid JSON only. No markdown fences, no extra text.',
+  ].filter((l) => l !== '');
+
+  return lines.join('\n');
+}
+
+// ── Confidence routing ────────────────────────────────────────────────────────
+
+export const SIGNAL_CONFIDENCE_THRESHOLDS = {
+  /** Use primaryTopic + customerPain directly, full probe count */
+  HIGH: 0.8,
+  /** Use primaryTopic, limit probe count, skip customerPain if weak */
+  MEDIUM: 0.5,
+  /** Skip product-specific probes; use conservative fallback or skip */
+  LOW: 0,
+} as const;
+
+export function signalConfidenceTier(confidence: number): 'high' | 'medium' | 'low' {
+  if (confidence >= SIGNAL_CONFIDENCE_THRESHOLDS.HIGH) return 'high';
+  if (confidence >= SIGNAL_CONFIDENCE_THRESHOLDS.MEDIUM) return 'medium';
+  return 'low';
+}
+
+// ── Main extraction function ──────────────────────────────────────────────────
+
 /**
- * Call a fast LLM to distil page H1 + description + intro into a structured
- * CrawlSignal used to generate product-specific citation probe queries.
- * Returns null if the extraction fails or the page is too thin to analyse.
+ * Call a fast LLM to distil page signals into a structured CrawlSignal used
+ * to generate product-specific citation probe queries.
+ *
+ * Confidence routing (apply in the caller):
+ *   >= 0.8  high  → use primaryTopic + customerPain, full probe count
+ *   >= 0.5  medium → use primaryTopic, consider limiting probe count
+ *   < 0.5   low   → fall back to contextFromScrapedData topic or skip probes
+ *
+ * Returns null on failure, thin page, or missing key.
  */
 export async function extractCrawlSignal(
   scrapedData: Record<string, unknown> | undefined,
@@ -906,32 +1020,10 @@ export async function extractCrawlSignal(
 ): Promise<CrawlSignal | null> {
   if (!scrapedData || !openRouterKey) return null;
 
-  const { h1, description, intro } = extractPageSignals(scrapedData);
-  if (!h1 && !description && !intro) return null;
+  const signals = extractPageSignals(scrapedData);
+  if (!signals.h1 && !signals.description && !signals.introText) return null;
 
-  const pageContext = [
-    h1 ? `H1: ${h1}` : '',
-    description ? `Meta description: ${description}` : '',
-    intro ? `Intro copy: ${intro}` : '',
-  ].filter(Boolean).join('\n');
-
-  const prompt = `Extract product intelligence from this web page for AI citation query generation.
-
-${pageContext}
-
-Return ONLY valid JSON with exactly these fields:
-{
-  "productSummary": "one sentence — what this product or service does and who it helps",
-  "primaryTopic": "2-5 word specific category (e.g. 'database hosting', 'AI citation auditing', 'payroll software')",
-  "customerPain": "the problem customers type into search when frustrated — customer voice, omit if unclear",
-  "confidence": 0.0
-}
-
-Rules:
-- primaryTopic must be specific to this product's space. Single generic words like 'software', 'platform', 'tool', 'service', 'media' alone are failures.
-- customerPain should read like a real search query, e.g. "why isn't my site in chatgpt answers"
-- confidence = 0-1. Set < 0.5 if the page is a login wall, entirely generic, or lacks enough copy to identify the product.
-- Return ONLY the JSON object. No markdown fences, no explanation.`;
+  const prompt = buildExtractionPrompt(signals);
 
   try {
     const raw = await callAIProvider({
@@ -941,7 +1033,7 @@ Rules:
       endpoint: OPENROUTER_ENDPOINT,
       prompt,
       opts: {
-        max_tokens: 220,
+        max_tokens: 320,
         temperature: 0.1,
         timeoutMs: SIGNAL_EXTRACTION_TIMEOUT_MS,
         responseFormat: 'json_object',
@@ -949,26 +1041,31 @@ Rules:
     });
 
     const cleaned = raw.trim().replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
-    const parsed = JSON.parse(cleaned) as Record<string, unknown>;
-    if (typeof parsed !== 'object' || parsed === null) return null;
+    const parsed: unknown = JSON.parse(cleaned);
 
-    const primaryTopic = String(parsed.primaryTopic ?? '').trim().slice(0, 80);
-    const confidence = Math.max(0, Math.min(1, Number(parsed.confidence) || 0));
+    const result = CrawlSignalSchema.safeParse(parsed);
+    if (!result.success) return null;
 
-    // Downgrade confidence if the model returned a generic category word
-    const topicWords = primaryTopic.toLowerCase().split(/\s+/);
-    const isGeneric = topicWords.length === 1 && GENERIC_TOPIC_WORDS.has(topicWords[0]);
+    const { data } = result;
+    const primaryTopic = data.primaryTopic.trim();
+    let confidence = data.confidence;
 
-    const signal: CrawlSignal = {
-      productSummary: String(parsed.productSummary ?? '').trim().slice(0, 200),
+    // Downgrade if the model returned a single generic word despite instructions
+    const words = primaryTopic.toLowerCase().split(/\s+/);
+    if (words.length === 1 && GENERIC_SINGLE_WORDS.has(words[0])) {
+      confidence = Math.min(confidence, 0.3);
+    }
+
+    return {
+      productSummary: data.productSummary,
       primaryTopic,
-      customerPain: parsed.customerPain
-        ? String(parsed.customerPain).trim().slice(0, 150)
-        : undefined,
-      confidence: isGeneric ? Math.min(confidence, 0.3) : confidence,
+      customerPain: data.customerPain ?? undefined,
+      evidence: data.evidence ?? undefined,
+      targetUser: data.targetUser ?? undefined,
+      productType: data.productType ?? undefined,
+      confidence,
+      notes: data.notes ?? undefined,
     };
-
-    return signal;
   } catch {
     return null;
   }

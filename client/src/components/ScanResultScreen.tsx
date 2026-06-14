@@ -1123,7 +1123,7 @@ export default function ScanResultScreen({
                   </div>
                   {engineBasis.source === 'unmeasured' && (
                     <p className="text-[11px] text-white/30 mt-3 leading-relaxed">
-                      Structural estimates only — no live AI model probed this URL yet.
+                      Structural estimates based on your content. Live AI model probing is available on Alignment and above.
                     </p>
                   )}
                 </div>

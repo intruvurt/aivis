@@ -17,8 +17,9 @@ import {
 import { authRequired, credentialBruteForceGuard } from '../middleware/authRequired.js';
 import { getPool } from '../services/postgresql.js';
 import { createOAuthUser, getUserByEmail, updateUserById } from '../models/User.js';
-import { clearSessionCookie, setSessionCookie } from '../lib/authSession.js';
-import { signUserToken } from '../lib/utils/jwt.js';
+import { clearSessionCookie, setSessionCookie, getRefreshCookieToken } from '../lib/authSession.js';
+import { signUserToken, verifyRefreshToken } from '../lib/utils/jwt.js';
+import { getUserById } from '../models/User.js';
 import { attachReferralAtSignup, normalizeReferralCodeInput, validateReferralCode } from '../services/referralCredits.js';
 import { saveVcsToken } from '../services/autoScoreFixService.js';
 
@@ -577,6 +578,38 @@ router.get('/profile', authRequired, getMe);
 router.post('/logout', (_req, res) => {
   clearSessionCookie(res);
   return res.json({ success: true });
+});
+
+// TOKEN REFRESH — exchanges a valid refresh cookie for a new access token + rotated refresh token
+router.post('/refresh', async (req, res) => {
+  try {
+    const rawRefresh = getRefreshCookieToken(req);
+    if (!rawRefresh) return res.status(401).json({ error: 'No refresh token' });
+
+    let payload: ReturnType<typeof verifyRefreshToken>;
+    try {
+      payload = verifyRefreshToken(rawRefresh);
+    } catch {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: 'Refresh token invalid or expired' });
+    }
+
+    // Re-fetch user to get current tier (may have changed since token was issued)
+    const user = await getUserById(payload.userId).catch(() => null);
+    if (!user) {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: 'User not found' });
+    }
+
+    // Issue new access token with current tier
+    const newAccessToken = signUserToken({ userId: user.id, tier: user.tier ?? 'observer', email: user.email });
+    setSessionCookie(res, newAccessToken);
+
+    return res.json({ success: true });
+  } catch (err: any) {
+    console.error('[Auth] Refresh error:', err?.message);
+    return res.status(500).json({ error: 'Token refresh failed' });
+  }
 });
 router.put('/profile', authRequired, updateProfile);
 

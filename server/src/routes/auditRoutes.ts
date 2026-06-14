@@ -8,20 +8,27 @@ import {
   cancelAudit
 } from "../controllers/auditController.js";
 import { authRequired } from "../middleware/authRequired.js";
+import { usageGate } from "../middleware/usageGate.js";
+import { incrementUsage } from "../middleware/incrementUsage.js";
 
 const router = express.Router();
 
+// POST /api/audits — creates and queues a new audit; counts against monthly quota
 router.post(
   "/",
   authRequired,
+  usageGate,
   [
     body("url").isURL().withMessage("Valid URL is required")
   ],
+  incrementUsage,
   createAudit
 );
 
 router.get("/", authRequired, getAudits);
 router.get("/:id", authRequired, getAuditById);
+
+// PUT /api/audits/:id — status mutations don't consume quota (admin/internal use)
 router.put(
   "/:id",
   authRequired,
@@ -32,6 +39,7 @@ router.put(
   updateAuditStatus
 );
 
+// POST /api/audits/:id/cancel — cancellation doesn't consume quota
 router.post(
   "/:id/cancel",
   authRequired,

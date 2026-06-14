@@ -109,7 +109,7 @@ export default function KidsDictionary() {
   usePageMeta({
     title: 'AiVIS Words for Little Helpers | AiVIS Cite Ledger',
     description: 'Super simple explanations so even a 5-year-old can understand what AiVIS Cite Ledger does!',
-    canonical: '/kids-dictionary',
+    path: '/kids-dictionary',
   });
 
   const filteredTerms = useMemo(() => {

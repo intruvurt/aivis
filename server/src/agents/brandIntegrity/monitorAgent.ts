@@ -26,7 +26,7 @@ import {
   measureAnswerDrift,
   filterHighQualityFacts,
 } from './factsRegistry.js';
-import { shouldSchedulePreemptiveAudit, forecastScoreDecay } from '../../services/decayForecaster.js';
+import { checkAndTriggerPreemptiveAudit, forecastEntityScore } from '../../services/decayForecaster.js';
 import type {
   BrandConfig,
   BrandThreat,
@@ -233,16 +233,12 @@ export class BrandIntegrityMonitorAgent {
 
       if (entityId) {
         // Check if forecast predicts >10 pt drop in 7 days
-        const preemptiveNeeded = await shouldSchedulePreemptiveAudit(entityId, 10, 7).catch(() => false);
+        const preemptiveResult = await checkAndTriggerPreemptiveAudit(entityId).catch(() => null);
+        const preemptiveNeeded = preemptiveResult?.triggered ?? false;
 
         if (preemptiveNeeded) {
           // Get the 14-day forecast for the alert message
-          const forecastDate14d = new Date();
-          forecastDate14d.setDate(forecastDate14d.getDate() + 14);
-          const forecast14d = await forecastScoreDecay(
-            entityId,
-            forecastDate14d.toISOString().split('T')[0],
-          ).catch(() => null);
+          const forecast14d = await forecastEntityScore(entityId, 14).catch(() => null);
 
           const { rows: currentScoreRows } = await pool.query<{ visibility_score: number | null }>(
             `SELECT visibility_score FROM audits WHERE entity_id = $1 ORDER BY created_at DESC LIMIT 1`,

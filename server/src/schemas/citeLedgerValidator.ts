@@ -1,17 +1,17 @@
 /**
- * 7-Dimension Cite Ledger Validator
+ * 7-Dimension Cite Ledger Validator — 2026+ Framework
  *
  * Enforces strict schema contract for citation readiness audit dimensions.
  * Rejects any response that deviates from the 7-dimension canonical model.
  *
- * CANONICAL DIMENSIONS (IMMUTABLE):
- * 1. Schema & Structured Data (weight: 20)
- * 2. Content Depth (weight: 18)
- * 3. Technical Trust (weight: 15)
- * 4. Meta Tags & Open Graph (weight: 15)
- * 5. Heading Structure (weight: 10)
- * 6. AI Readability (weight: 12)
- * 7. Security & Trust (weight: 10)
+ * CANONICAL DIMENSIONS (IMMUTABLE — 2026+ framework):
+ * 1. Entity Integrity          (weight: 22)
+ * 2. Answer Readiness          (weight: 20)
+ * 3. Structured Data Quality   (weight: 17)
+ * 4. Retrieval & Crawl Authority (weight: 14)
+ * 5. Freshness & Maintenance   (weight: 11)
+ * 6. External Corroboration    (weight: 10)
+ * 7. Interpretation Stability  (weight:  6)
  */
 
 import { z } from 'zod';
@@ -19,23 +19,23 @@ import { z } from 'zod';
 // ── Canonical Dimension Definitions ──────────────────────────────────────
 
 export const CANONICAL_DIMENSIONS = [
-  'Schema & Structured Data',
-  'Content Depth',
-  'Technical Trust',
-  'Meta Tags & Open Graph',
-  'AI Readability',
-  'Heading Structure',
-  'Security & Trust',
+  'Entity Integrity',
+  'Answer Readiness',
+  'Structured Data Quality',
+  'Retrieval & Crawl Authority',
+  'Freshness & Maintenance',
+  'External Corroboration',
+  'Interpretation Stability',
 ] as const;
 
 export const CANONICAL_WEIGHTS = {
-  'Schema & Structured Data': 20,
-  'Content Depth': 18,
-  'Technical Trust': 15,
-  'Meta Tags & Open Graph': 15,
-  'AI Readability': 12,
-  'Heading Structure': 10,
-  'Security & Trust': 10,
+  'Entity Integrity':           22,
+  'Answer Readiness':           20,
+  'Structured Data Quality':    17,
+  'Retrieval & Crawl Authority':14,
+  'Freshness & Maintenance':    11,
+  'External Corroboration':     10,
+  'Interpretation Stability':    6,
 } as const;
 
 export const TOTAL_WEIGHT_SUM = 100;
@@ -43,6 +43,15 @@ export const TOTAL_WEIGHT_SUM = 100;
 // ── Legacy/Forbidden Labels (auto-rejection) ─────────────────────────────
 
 const LEGACY_FORBIDDEN_LABELS = new Set([
+  // Pre-2026 dimension names — hard reject
+  'Schema & Structured Data',
+  'Content Depth',
+  'Technical Trust',
+  'Meta Tags & Open Graph',
+  'AI Readability',
+  'Heading Structure',
+  'Security & Trust',
+  // Older legacy names
   'Technical SEO',
   'Metadata Quality',
   'Schema Coverage',
@@ -286,7 +295,7 @@ export function validateCiteLedgerDimensionsStrict(dimensions: unknown[]): CiteL
   if (!result.valid) {
     const errorList = result.errors.map((e) => `[${e.code}] ${e.message}`).join('\n');
     throw new Error(
-      `Citation readiness validator rejected response:\n${errorList}\n\nDimensions must be:\n- Exactly 7 in count\n- All canonical names present\n- All weights matching canonical set (20,18,15,15,12,10,10)\n- No legacy labels\n- No duplicates`
+      `Citation readiness validator rejected response:\n${errorList}\n\nDimensions must be:\n- Exactly 7 in count\n- All canonical names present (2026+ framework)\n- All weights matching canonical set (22,20,17,14,11,10,6)\n- No legacy labels (pre-2026 names are hard-rejected)\n- No duplicates`
     );
   }
 

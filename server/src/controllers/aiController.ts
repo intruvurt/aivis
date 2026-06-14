@@ -104,50 +104,50 @@ Return JSON with this strict schema (all fields required):
     "data_confidence": "high|medium|low",
     "dimensions": [
       {
-        "name": "Schema & Structured Data",
+        "name": "Entity Integrity",
+        "weight": 22,
+        "score": <0-100>,
+        "evidence": ["..."],
+        "issues": ["..."]
+      },
+      {
+        "name": "Answer Readiness",
         "weight": 20,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Content Depth",
-        "weight": 18,
+        "name": "Structured Data Quality",
+        "weight": 17,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Technical Trust",
-        "weight": 15,
+        "name": "Retrieval & Crawl Authority",
+        "weight": 14,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Meta Tags & Open Graph",
-        "weight": 15,
+        "name": "Freshness & Maintenance",
+        "weight": 11,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "AI Readability",
-        "weight": 12,
-        "score": <0-100>,
-        "evidence": ["..."],
-        "issues": ["..."]
-      },
-      {
-        "name": "Heading Structure",
+        "name": "External Corroboration",
         "weight": 10,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Security & Trust",
-        "weight": 10,
+        "name": "Interpretation Stability",
+        "weight": 6,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
@@ -165,7 +165,7 @@ Return JSON with this strict schema (all fields required):
   }
 }
 
-Do NOT output legacy labels like "Technical SEO" or "Metadata Quality".
+Do NOT output pre-2026 labels like "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", or "Security & Trust".
 Do NOT return fewer or more than 7 dimensions.
 Do NOT change canonical weights.`;
 

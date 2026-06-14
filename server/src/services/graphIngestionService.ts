@@ -318,6 +318,15 @@ export async function ingestEntityGraph(
       }
 
       let entityId = mention.entity_id || '';
+      // Verify the Python-supplied entity_id actually exists in graph_entities.
+      // Python may return IDs it generated locally that were never persisted here.
+      if (entityId) {
+        const exists = await client.query<{ id: string }>(
+          `SELECT id FROM graph_entities WHERE id = $1 LIMIT 1`,
+          [entityId],
+        );
+        if (exists.rows.length === 0) entityId = '';
+      }
       if (!entityId && mention.entity_name) {
         entityId = entityNameToUuid.get(mention.entity_name.toLowerCase()) || '';
         if (!entityId) {

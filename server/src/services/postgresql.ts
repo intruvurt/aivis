@@ -4959,6 +4959,37 @@ export async function runMigrations(): Promise<void> {
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 055 skipped due to error: ${err?.message || 'unknown error'}`);
         }
+        // ── Incremental patch 056: fix entity_mentions FK to reference graph_entities ──
+        // entity_mentions.entity_id was created with REFERENCES entities(id) but
+        // resolveOrCreateEntity inserts into graph_entities, causing FK violations
+        // on every audit (swallowed as GRAPH_PERSIST_DEGRADED). Re-point the FK.
+        try {
+          const inc056Stmts = [
+            `ALTER TABLE entity_mentions DROP CONSTRAINT IF EXISTS entity_mentions_entity_id_fkey`,
+            `ALTER TABLE entity_mentions ADD CONSTRAINT entity_mentions_entity_id_fkey
+               FOREIGN KEY (entity_id) REFERENCES graph_entities(id) ON DELETE CASCADE`,
+          ];
+          const inc056Hash = 'inc056:entity_mentions_fk_graph_entities';
+          const inc056Already = await checkPatchVersion(client, inc056Hash);
+          if (inc056Already) {
+            console.log(`[DB] Incremental patch 056 skipped, already applied`);
+          } else {
+            let ok056 = 0, fail056 = 0;
+            for (const stmt of inc056Stmts) {
+              try {
+                await client.query(stmt);
+                ok056++;
+              } catch {
+                fail056++;
+              }
+            }
+            await recordPatchVersion(client, inc056Hash);
+            console.log(`[DB] Incremental patch 056 complete: ${ok056} applied, ${fail056} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 056 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {

@@ -343,7 +343,7 @@ function MetricTile({
 
 // ─── Main overlay ────────────────────────────────────────────────────────────────
 
-export default function LiveAuditProgress({
+function LiveAuditProgress({
   step,
   percent,
   artifacts,
@@ -618,3 +618,5 @@ export default function LiveAuditProgress({
     </div>
   );
 }
+
+export default React.memo(LiveAuditProgress);

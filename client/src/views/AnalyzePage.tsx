@@ -572,6 +572,12 @@ const AnalyzePage: React.FC = () => {
   const [browsingPromptVisible, setBrowsingPromptVisible] = useState(false);
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   const [activeTimelineScanId, setActiveTimelineScanId] = useState<string | null>(null);
+  // Incremental counters — updated during event insertion, never derived from full array.
+  const liveCitesRef = useRef(0);
+  const liveIssuesRef = useRef(0);
+  const liveScoreByLayerRef = useRef<Record<string, number>>({});
+  const [liveCounts, setLiveCounts] = useState({ cites: 0, issues: 0 });
+  const [liveScore, setLiveScore] = useState<number | null>(null);
   const [showReplay, setShowReplay] = useState(false);
   const browsingPromptRef = useRef<HTMLDivElement>(null);
   const [onboardingStep, setLocalOnboardingStep] = useState(() => getOnboardingStep());
@@ -766,9 +772,11 @@ const AnalyzePage: React.FC = () => {
       try {
         if (timelinePollInFlightRef.current) return 1800;
         timelinePollInFlightRef.current = true;
-        if (loading && timelineStreamAliveRef.current) return 1800;
+        // Skip poll entirely while SSE stream is alive — both updating simultaneously
+        // causes event explosion and O(n²) re-render churn.
+        if (timelineStreamAliveRef.current) return 3000;
         const response = await apiFetch(
-          `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=300`
+          `${API_URL}/api/analyze/timeline/${encodeURIComponent(scanId)}?limit=50`
         );
         if (!response.ok) {
           if (response.status === 429) return document.hidden ? 10000 : 6000;
@@ -950,6 +958,7 @@ const AnalyzePage: React.FC = () => {
       let requiresSort = false;
       let lastSeq = merged[merged.length - 1]?.seq ?? -1;
 
+      let countsChanged = false;
       for (const event of validEvents) {
         if (seenIds.has(event.id) || seenSeqs.has(event.seq)) continue;
         seenIds.add(event.id);
@@ -958,12 +967,32 @@ const AnalyzePage: React.FC = () => {
         lastSeq = Math.max(lastSeq, event.seq);
         merged.push(event);
         changed = true;
+        // Maintain incremental counters so useMemo full-array scans aren't needed.
+        const t = event?.event?.type;
+        if (t === 'cite:add') { liveCitesRef.current += 1; countsChanged = true; }
+        else if (t === 'issue:add') { liveIssuesRef.current += 1; countsChanged = true; }
+        else if (t === 'score:update') {
+          const e = event.event as { layer?: string; value?: number };
+          if (typeof e.value === 'number' && e.layer) {
+            liveScoreByLayerRef.current[e.layer] = e.value;
+            countsChanged = true;
+          }
+        }
+      }
+      if (countsChanged) {
+        setLiveCounts({ cites: liveCitesRef.current, issues: liveIssuesRef.current });
+        const vals = Object.values(liveScoreByLayerRef.current);
+        setLiveScore(vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null);
       }
 
       if (!changed) return prev;
 
       if (requiresSort) {
         merged.sort((left, right) => left.seq - right.seq);
+      }
+      const MAX_TIMELINE_EVENTS = 300;
+      if (merged.length > MAX_TIMELINE_EVENTS) {
+        merged.splice(0, merged.length - MAX_TIMELINE_EVENTS);
       }
       const latestSeq = merged[merged.length - 1]?.seq ?? -1;
       if (latestSeq > latestTimelineSeqRef.current) latestTimelineSeqRef.current = latestSeq;
@@ -999,7 +1028,7 @@ const AnalyzePage: React.FC = () => {
       console.warn('[openTimelineStream] Could not construct SSE URL, skipping timeline stream:', urlErr);
       return;
     }
-    timelineUrl.searchParams.set('limit', '300');
+    timelineUrl.searchParams.set('limit', '50');
     timelineUrl.searchParams.set('fromSeq', String(Math.max(-1, latestTimelineSeqRef.current)));
     if (token) timelineUrl.searchParams.set('authToken', token);
 
@@ -1410,8 +1439,9 @@ const AnalyzePage: React.FC = () => {
       setShareMessage(undefined);
       setTimelineEvents([]);
       setActiveTimelineScanId(null);
-      setActiveTimelineScanId(null);
       latestTimelineSeqRef.current = -1;
+      liveCitesRef.current = 0; liveIssuesRef.current = 0; liveScoreByLayerRef.current = {};
+      setLiveCounts({ cites: 0, issues: 0 }); setLiveScore(null);
       setResultView('summary');
       sseAliveRef.current = false;
       const requestId = createRequestId();
@@ -1545,6 +1575,8 @@ const AnalyzePage: React.FC = () => {
       setShareMessage(undefined);
       setTimelineEvents([]);
       latestTimelineSeqRef.current = -1;
+      liveCitesRef.current = 0; liveIssuesRef.current = 0; liveScoreByLayerRef.current = {};
+      setLiveCounts({ cites: 0, issues: 0 }); setLiveScore(null);
       setResultView('summary');
       sseAliveRef.current = false;
       const requestId = createRequestId();
@@ -1819,33 +1851,8 @@ const AnalyzePage: React.FC = () => {
     () => (latestTimelineStage ? mapTimelineStageToProgress(latestTimelineStage) : null),
     [latestTimelineStage]
   );
-  // Live cite/issue counts derived from the streamed cite-event taxonomy.
-  const liveEventCounts = useMemo(() => {
-    let cites = 0;
-    let issues = 0;
-    for (const entry of timelineEvents) {
-      const t = entry?.event?.type;
-      if (t === 'cite:add') cites += 1;
-      else if (t === 'issue:add') issues += 1;
-    }
-    return { cites, issues };
-  }, [timelineEvents]);
-
-  // Progressive score: the audit streams a `score:update` frame per layer
-  // (crawl/semantic/authority/interpretation) before the terminal result lands.
-  // Render the building score live off those frames instead of only on completion.
-  const liveScore = useMemo(() => {
-    const latestByLayer: Record<string, number> = {};
-    for (const entry of timelineEvents) {
-      const e = entry?.event as { type?: string; layer?: string; value?: number } | undefined;
-      if (e?.type === 'score:update' && typeof e.value === 'number' && e.layer) {
-        latestByLayer[e.layer] = e.value;
-      }
-    }
-    const vals = Object.values(latestByLayer);
-    if (vals.length === 0) return null;
-    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-  }, [timelineEvents]);
+  // liveEventCounts and liveScore are maintained incrementally via refs during event
+  // insertion — no full-array scan on every new event. See liveCounts/liveScore state.
 
   function progressStepRank(step: string): number {
     const normalized = (step || '').toLowerCase().trim();
@@ -2019,8 +2026,8 @@ const AnalyzePage: React.FC = () => {
         artifacts={progress.artifacts}
         activeUrl={scannedUrl}
         timelineCount={timelineEvents.length}
-        liveCiteCount={liveEventCounts.cites}
-        liveIssueCount={liveEventCounts.issues}
+        liveCiteCount={liveCounts.cites}
+        liveIssueCount={liveCounts.issues}
         liveScore={liveScore}
         onMinimize={() => setAuditMinimized(true)}
         onCancel={() => {

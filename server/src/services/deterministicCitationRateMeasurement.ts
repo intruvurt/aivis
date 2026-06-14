@@ -571,8 +571,8 @@ async function probeOneModel(
   let mentioned = h.mentioned, cited = false, confidence = h.confidence, excerpt = h.excerpt;
   let detectionPass: PerModelCitationResult['detectionPass'] = 'heuristic';
 
-  // Second pass only in the uncertain band — saves ~70% of analysis tokens
-  if (confidence >= 0.25 && confidence <= 0.75) {
+  // Second pass only in the very uncertain band — tightened to save analysis tokens
+  if (confidence >= 0.40 && confidence <= 0.65) {
     const analysis = await llmAnalysisPass(raw, query, brand, domain, apiKey);
     mentioned = analysis.mentioned; cited = analysis.cited;
     confidence = analysis.confidence; excerpt = analysis.excerpt ?? excerpt;

@@ -27,6 +27,7 @@
 import { createHash, randomUUID } from 'crypto';
 import { callAIProvider } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
+import { researchYouCom } from './webSearch.js';
 
 // ── 7-model OpenRouter probe chain ────────────────────────────────────────────
 
@@ -58,10 +59,10 @@ const CB_RESET_WINDOW_MS = 60_000;
 
 export interface ProbeSlot {
   model: string;
-  role: 'ai_search' | 'general_llm' | 'data_parse' | 'authority';
+  role: 'ai_search' | 'general_llm' | 'data_parse' | 'authority' | 'web_research';
   timeoutMs: number;
   weight: number;
-  via: 'openrouter' | 'direct';
+  via: 'openrouter' | 'direct' | 'youcom_research';
 }
 
 /** 1 = minimal/concise, 2 = enriched/precise */
@@ -94,7 +95,7 @@ export interface CitationProbeContext {
 export interface PerModelCitationResult {
   model: string;
   role: ProbeSlot['role'];
-  via: 'openrouter' | 'direct';
+  via: 'openrouter' | 'direct' | 'youcom_research';
   weight: number;
   status: 'cited' | 'not_cited' | 'timeout' | 'circuit_open' | 'error';
   mentioned: boolean;
@@ -378,6 +379,12 @@ function resolveDirectSlots(): ProbeSlot[] {
     slots.push({ model: 'gpt-4o-mini', role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'direct' });
   }
 
+  // You.com Research API — agentic web research: checks if brand URL appears in cited sources.
+  // High-signal because it reflects real web visibility, not just LLM training data.
+  if (process.env.SEARCH_API_KEY) {
+    slots.push({ model: 'youcom_research_lite', role: 'web_research', timeoutMs: 18_000, weight: 1.30, via: 'youcom_research' });
+  }
+
   return slots;
 }
 
@@ -536,6 +543,52 @@ async function probeOneModel(
 
   if (isCircuitOpen(cbKey)) {
     return { ...base, status: 'circuit_open', mentioned: false, cited: false, confidence: 0, excerpt: null, rawResponseLength: 0, detectionPass: 'none', latencyMs: 0 };
+  }
+
+  // ── You.com Research API probe ──
+  if (slot.via === 'youcom_research') {
+    try {
+      const result = await researchYouCom(query, 'lite');
+      if (!result) {
+        recordCbFailure(cbKey);
+        return { ...base, status: 'error', mentioned: false, cited: false, confidence: 0, excerpt: null, rawResponseLength: 0, detectionPass: 'none', latencyMs: Date.now() - t0 };
+      }
+      recordCbSuccess(cbKey);
+      const domainLc = domain.toLowerCase().replace(/^www\./, '');
+      const strippedDomain = domainLc.split('.')[0];
+      const citedInSources = result.sources.some((s) => {
+        const sUrl = s.url.toLowerCase();
+        return sUrl.includes(domainLc) || (strippedDomain.length > 3 && sUrl.includes(strippedDomain));
+      });
+      const contentLc = result.content.toLowerCase();
+      const brandLc = brand.toLowerCase();
+      const mentionedInContent = contentLc.includes(brandLc) || contentLc.includes(domainLc) ||
+        (strippedDomain.length > 3 && contentLc.includes(strippedDomain));
+
+      const mentioned = citedInSources || mentionedInContent;
+      const cited = citedInSources;
+      const confidence = citedInSources ? 0.95 : mentionedInContent ? 0.70 : 0.90;
+
+      let excerpt: string | null = null;
+      if (mentioned) {
+        const idx = contentLc.indexOf(brandLc) !== -1 ? contentLc.indexOf(brandLc) : contentLc.indexOf(strippedDomain);
+        if (idx !== -1) excerpt = result.content.slice(Math.max(0, idx - 60), idx + 200).replace(/\s+/g, ' ').trim();
+        if (!excerpt && result.sources[0]) excerpt = result.sources[0].title + ' — ' + result.sources[0].url;
+      }
+
+      return {
+        ...base,
+        status: mentioned ? 'cited' : 'not_cited',
+        mentioned, cited, confidence, excerpt,
+        rawResponseLength: result.content.length + result.sources.length * 80,
+        detectionPass: 'heuristic',
+        latencyMs: Date.now() - t0,
+      };
+    } catch (err: any) {
+      const isTimeout = /timeout|aborted|abort/i.test(String(err?.message || err));
+      recordCbFailure(cbKey);
+      return { ...base, status: isTimeout ? 'timeout' : 'error', mentioned: false, cited: false, confidence: 0, excerpt: null, rawResponseLength: 0, detectionPass: 'none', latencyMs: Date.now() - t0 };
+    }
   }
 
   let raw = '';

@@ -687,3 +687,83 @@ export async function searchYouComApi(
     clearTimeout(timeout);
   }
 }
+
+// ── You.com Research API ──────────────────────────────────────────────────────
+// Performs agentic web research: reads multiple sources, synthesizes a cited
+// markdown answer. Used for citation probing with natural-language human queries.
+// Same SEARCH_API_KEY as the Search API.
+
+export type YouResearchEffort = 'lite' | 'standard' | 'deep' | 'exhaustive';
+
+export interface YouResearchSource {
+  url: string;
+  title: string;
+  snippets: string[];
+}
+
+export interface YouResearchResult {
+  content: string;
+  content_type: 'text' | 'object';
+  sources: YouResearchSource[];
+}
+
+/**
+ * Calls the You.com Research API with a natural-language question.
+ * Returns the synthesized answer (markdown) and cited sources.
+ * Returns null if the API key is missing or the call fails.
+ */
+export async function researchYouCom(
+  query: string,
+  effort: YouResearchEffort = 'lite',
+  options: { includeDomains?: string[]; excludeDomains?: string[] } = {}
+): Promise<YouResearchResult | null> {
+  const apiKey = process.env.SEARCH_API_KEY;
+  if (!apiKey) return null;
+
+  const timeoutMs = effort === 'lite' ? 15_000 : effort === 'standard' ? 25_000 : effort === 'deep' ? 45_000 : 70_000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const body: Record<string, unknown> = { input: query, research_effort: effort };
+    if (options.includeDomains?.length) body.source_control = { include_domains: options.includeDomains };
+    else if (options.excludeDomains?.length) body.source_control = { exclude_domains: options.excludeDomains };
+
+    const res = await fetch('https://api.you.com/v1/research', {
+      method: 'POST',
+      headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      console.warn('[YouResearch] failed', { status: res.status, query: query.slice(0, 60) });
+      return null;
+    }
+
+    const data = await res.json() as {
+      output?: {
+        content?: string;
+        content_type?: string;
+        sources?: Array<{ url?: string; title?: string; snippets?: string[] }>;
+      };
+    };
+
+    const output = data?.output;
+    if (!output) return null;
+
+    return {
+      content: output.content ?? '',
+      content_type: (output.content_type ?? 'text') as 'text' | 'object',
+      sources: (output.sources ?? [])
+        .map((s) => ({ url: s.url ?? '', title: s.title ?? '', snippets: s.snippets ?? [] }))
+        .filter((s) => s.url),
+    };
+  } catch (err: any) {
+    const reason = err?.name === 'AbortError' ? 'timeout' : (err?.message ?? 'unknown');
+    console.warn('[YouResearch] error', { reason, query: query.slice(0, 60) });
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}

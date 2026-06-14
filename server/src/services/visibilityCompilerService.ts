@@ -392,33 +392,6 @@ export async function compileFixpack(input: {
   };
 }
 
-function parseSearchResults(html: string): Array<{ title: string; url: string; snippet: string }> {
-  const $ = cheerio.load(html);
-  const rows: Array<{ title: string; url: string; snippet: string }> = [];
-
-  $('.result').each((_i, el) => {
-    const title = normalizeWhitespace($(el).find('.result__title').text());
-    const url = normalizeWhitespace($(el).find('.result__url').text());
-    const snippet = normalizeWhitespace($(el).find('.result__snippet').text());
-    if (title || url || snippet) {
-      rows.push({ title, url, snippet });
-    }
-  });
-
-  if (rows.length === 0) {
-    $('article[data-testid="result"]').each((_i, el) => {
-      const title = normalizeWhitespace($(el).find('h2').text());
-      const url = normalizeWhitespace($(el).find('a').attr('href') || '');
-      const snippet = normalizeWhitespace($(el).find('span[class*="snippet"]').text());
-      if (title || url || snippet) {
-        rows.push({ title, url, snippet });
-      }
-    });
-  }
-
-  return rows.slice(0, 10);
-}
-
 export async function trackCitationVelocity(input: {
   domain: string;
   querySet: string[];

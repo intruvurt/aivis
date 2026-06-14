@@ -1,6 +1,5 @@
 // server/src/services/keywordEnrichment.ts
-// Enriches AI-extracted keywords with real search suggestion data from
-// DuckDuckGo autocomplete and Bing - completely free, no API keys.
+// Enriches AI-extracted keywords with real search suggestion data from Bing autocomplete.
 
 import { randomInt } from 'node:crypto';
 
@@ -10,36 +9,6 @@ const BROWSER_UAS = [
 ];
 
 function pickUA(): string { return BROWSER_UAS[randomInt(0, BROWSER_UAS.length)]; }
-
-// ── DDG autocomplete ────────────────────────────────────────────────────────
-
-interface DDGSuggestion { phrase: string }
-
-async function fetchDDGSuggestions(query: string): Promise<string[]> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8_000);
-  try {
-    const url = `https://duckduckgo.com/ac/?q=${encodeURIComponent(query)}&type=list`;
-    const res = await fetch(url, {
-      headers: { 'User-Agent': pickUA(), Accept: 'application/json' },
-      signal: controller.signal,
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    // DDG ac endpoint returns [{phrase: "..."}, ...] or ["query", ["s1","s2",...]]
-    if (Array.isArray(data) && data.length >= 2 && Array.isArray(data[1])) {
-      return (data[1] as string[]).filter(Boolean);
-    }
-    if (Array.isArray(data) && data[0]?.phrase !== undefined) {
-      return (data as DDGSuggestion[]).map(s => s.phrase).filter(Boolean);
-    }
-    return [];
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timeout);
-  }
-}
 
 // ── Bing autocomplete ───────────────────────────────────────────────────────
 
@@ -80,7 +49,7 @@ export interface EnrichedKeyword {
 }
 
 /**
- * Enriches a batch of keywords by querying DDG + Bing autocomplete.
+ * Enriches a batch of keywords by querying Bing autocomplete.
  * Rate-limits itself to avoid hammering search engines.
  * @param keywords  Array of keyword strings (max 20 per call)
  */
@@ -93,13 +62,10 @@ export async function enrichKeywords(keywords: string[]): Promise<EnrichedKeywor
     const batch = capped.slice(i, i + 4);
     const batchResults = await Promise.all(
       batch.map(async (kw) => {
-        const [ddg, bing] = await Promise.all([
-          fetchDDGSuggestions(kw),
-          fetchBingSuggestions(kw),
-        ]);
+        const bing = await fetchBingSuggestions(kw);
 
         const allSuggestions = new Set<string>();
-        for (const s of [...ddg, ...bing]) {
+        for (const s of bing) {
           allSuggestions.add(s.toLowerCase().trim());
         }
 

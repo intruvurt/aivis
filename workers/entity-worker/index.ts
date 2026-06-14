@@ -13,6 +13,7 @@
  *   - No storing of raw HTML; entity hints only
  */
 import Redis from "ioredis";
+import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
@@ -23,6 +24,7 @@ const KG_ENDPOINT = "https://kgsearch.googleapis.com/v1/entities:search";
 const KG_TIMEOUT_MS = 8_000;
 
 const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3 });
+registerShutdownHandlers(redis, 'entity-worker');
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface KGEntity {
@@ -247,7 +249,13 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
     await processEvent(event);
     await redis.xack(STREAM_KEY, CONSUMER_GROUP, msgId);
   } catch (e: unknown) {
-    console.error(`[entity-worker] failed msgId=${msgId}:`, (e as Error).message);
+    await handleDeliveryFailure(redis, {
+      stream: STREAM_KEY, group: CONSUMER_GROUP, msgId,
+      workerName: 'entity-worker',
+      eventType: String(event.type ?? 'unknown'),
+      rawPayload: fields[idx + 1] ?? '',
+      error: (e as Error).message ?? String(e),
+    });
   }
 }
 

@@ -13,6 +13,7 @@
  *   - All Redis keys namespaced by userId+url hash
  */
 import Redis from "ioredis";
+import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 import * as crypto from "crypto";
 
 // ── Config ────────────────────────────────────────────────────────────────────
@@ -31,6 +32,7 @@ const RESCAN_THRESHOLD = 0.25;
 const VELOCITY_TTL_SECONDS = 90 * 24 * 3600;
 
 const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3 });
+registerShutdownHandlers(redis, 'feedback-loop-worker');
 
 // ── PostHog event capture ─────────────────────────────────────────────────────
 async function trackPostHogEvent(
@@ -227,7 +229,13 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
     await processEvent(event);
     await redis.xack(STREAM_KEY, CONSUMER_GROUP, msgId);
   } catch (e: unknown) {
-    console.error(`[feedback-worker] failed msgId=${msgId}:`, (e as Error).message);
+    await handleDeliveryFailure(redis, {
+      stream: STREAM_KEY, group: CONSUMER_GROUP, msgId,
+      workerName: 'feedback-loop-worker',
+      eventType: String(event.type ?? 'unknown'),
+      rawPayload: fields[idx + 1] ?? '',
+      error: (e as Error).message ?? String(e),
+    });
   }
 }
 

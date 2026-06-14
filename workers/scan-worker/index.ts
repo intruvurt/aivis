@@ -16,6 +16,7 @@
  *   - Consumer group semantics: messages only acked on success
  */
 import Redis from "ioredis";
+import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 import * as https from "https";
 import * as http from "http";
 import * as dns from "dns/promises";
@@ -39,6 +40,7 @@ const RATE_LIMIT_WINDOW_MS = 30_000;
 // ── Redis clients ─────────────────────────────────────────────────────────────
 const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3, lazyConnect: false });
 const rlRedis = new Redis(REDIS_URL, { maxRetriesPerRequest: 2, lazyConnect: false });
+registerShutdownHandlers(redis, 'scan-worker');
 
 // ── URL Security ──────────────────────────────────────────────────────────────
 const PRIVATE_RANGES = [
@@ -338,8 +340,13 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
     await processAnalyzeCreated(event);
     await redis.xack(STREAM_KEY, CONSUMER_GROUP, msgId);
   } catch (e: unknown) {
-    // leave un-acked for retry
-    console.error(`[scan-worker] failed msgId=${msgId}: ${(e as Error).message}`);
+    await handleDeliveryFailure(redis, {
+      stream: STREAM_KEY, group: CONSUMER_GROUP, msgId,
+      workerName: 'scan-worker',
+      eventType: String(event.type ?? 'unknown'),
+      rawPayload: fields[idx + 1] ?? '',
+      error: (e as Error).message ?? String(e),
+    });
   }
 }
 

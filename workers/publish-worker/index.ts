@@ -13,6 +13,7 @@
  *   - DB writes scoped to user_id always
  */
 import Redis from "ioredis";
+import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
@@ -29,6 +30,7 @@ const CF_API_TOKEN = process.env.CF_API_TOKEN || "";
 const CF_ACCOUNT_ID = process.env.CF_ACCOUNT_ID || "";
 
 const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3 });
+registerShutdownHandlers(redis, 'publish-worker');
 
 // ── Internal API client ────────────────────────────────────────────────────────
 async function callInternalAPI(
@@ -240,7 +242,13 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
     await processEvent(event);
     await redis.xack(STREAM_KEY, CONSUMER_GROUP, msgId);
   } catch (e: unknown) {
-    console.error(`[publish-worker] failed msgId=${msgId}:`, (e as Error).message);
+    await handleDeliveryFailure(redis, {
+      stream: STREAM_KEY, group: CONSUMER_GROUP, msgId,
+      workerName: 'publish-worker',
+      eventType: String(event.type ?? 'unknown'),
+      rawPayload: fields[idx + 1] ?? '',
+      error: (e as Error).message ?? String(e),
+    });
   }
 }
 

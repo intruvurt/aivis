@@ -15,6 +15,7 @@
  *   - Generated content length capped at 2000 chars per item
  */
 import Redis from "ioredis";
+import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
@@ -27,6 +28,7 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const CONTENT_MODEL = "openai/gpt-4o-mini";
 
 const redis = new Redis(REDIS_URL, { maxRetriesPerRequest: 3 });
+registerShutdownHandlers(redis, 'page-worker');
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface FAQItem {
@@ -295,7 +297,13 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
     await processEvent(event);
     await redis.xack(STREAM_KEY, CONSUMER_GROUP, msgId);
   } catch (e: unknown) {
-    console.error(`[page-worker] failed msgId=${msgId}:`, (e as Error).message);
+    await handleDeliveryFailure(redis, {
+      stream: STREAM_KEY, group: CONSUMER_GROUP, msgId,
+      workerName: 'page-worker',
+      eventType: String(event.type ?? 'unknown'),
+      rawPayload: fields[idx + 1] ?? '',
+      error: (e as Error).message ?? String(e),
+    });
   }
 }
 

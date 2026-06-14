@@ -116,10 +116,10 @@ export default function CytoscapeGraph({
               const radius = nodeData?.radius || 30;
               return Math.max(30, radius * 2);
             },
-            'shape': (ele: NodeSingular) => {
+            'shape': ((ele: NodeSingular) => {
               const type = ele.data('type');
               return type === 'category' ? 'square' : 'circle';
-            },
+            }) as any,
             'opacity': (ele: NodeSingular) => {
               const confidence = ele.data('confidence');
               return 0.6 + confidence * 0.4;
@@ -130,7 +130,7 @@ export default function CytoscapeGraph({
           selector: 'edge',
           style: {
             'line-color': '#06b6d4',
-            'stroke-opacity': 0.3,
+            'line-opacity': 0.3,
             'width': (ele: EdgeSingular) => {
               const strength = ele.data('strength') || 0.5;
               return 1 + strength * 2;
@@ -159,7 +159,6 @@ export default function CytoscapeGraph({
       ],
       layout: {
         name: 'cose',
-        directed: false,
         randomize: false,
         nodeSpacing: 10,
         padding: 30,

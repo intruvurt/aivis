@@ -110,7 +110,7 @@ export default function GuideBot() {
       }
     };
 
-    recognition.onerror = () => setIsListening(false);
+    (recognition as any).onerror = () => setIsListening(false);
     recognition.onend = () => setIsListening(false);
 
     recognitionRef.current = recognition;

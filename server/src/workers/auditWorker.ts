@@ -1186,6 +1186,27 @@ async function runSingleJobInner(
       .catch(() => undefined);
   };
 
+  // Global deadline: fail the job if the entire pipeline exceeds this limit.
+  // The scrape step has its own 55s timeout; this covers post-scrape hangs
+  // (BRAG validation, DB writes, ledger commits) that previously left jobs
+  // frozen at 48% until the 5-minute stuck-job recovery kicked in.
+  const GLOBAL_JOB_DEADLINE_MS = Number(process.env.AUDIT_GLOBAL_DEADLINE_MS || 3 * 60 * 1000);
+  let deadlineTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
+    console.error(
+      `[audit-worker] trace=${traceId} GLOBAL DEADLINE exceeded (${GLOBAL_JOB_DEADLINE_MS}ms) for job ${job.id} — forcing fail`,
+    );
+    void failAuditJob(job.id, `Audit exceeded global deadline of ${GLOBAL_JOB_DEADLINE_MS}ms`, { retriable: true });
+    if (workerClaimed) {
+      void failWorkerExecution({ jobType: 'audit', jobId: String(job.id), dedupeKey });
+    }
+  }, GLOBAL_JOB_DEADLINE_MS);
+  const clearDeadline = () => {
+    if (deadlineTimer) {
+      clearTimeout(deadlineTimer);
+      deadlineTimer = null;
+    }
+  };
+
   try {
     console.log(`[audit-worker] trace=${traceId} starting job ${job.id} for ${job.payload.url}`);
     trackEvent(
@@ -2590,6 +2611,7 @@ async function runSingleJobInner(
       answerPresence: (finalResult as Record<string, unknown>).answer_presence_status ?? 'n/a',
       runtimeMs: new Date().getTime() - startedAt,
     });
+    clearDeadline();
     console.log(`[audit-worker] trace=${traceId} completed job ${job.id} score=${finalScore}`);
 
     if (workerClaimed) {
@@ -2606,6 +2628,7 @@ async function runSingleJobInner(
       });
     }
   } catch (err: any) {
+    clearDeadline();
     auditTrace('AUDIT_ABORT', {
       reason: String(err?.message || err || 'unknown').slice(0, 300),
       evidenceCount: evidence?.items?.length ?? 0,

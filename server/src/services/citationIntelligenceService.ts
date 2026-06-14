@@ -352,7 +352,7 @@ export async function detectAndStoreDropAlert(
 // ─── 6. Co-occurrence Scan ───────────────────────────────────────────────────
 
 /**
- * Search for unlinked brand mentions on the web using DDG HTML search.
+ * Search for unlinked brand mentions on the web using You.com/Geekflare search.
  * Stores any found co-occurrences in citation_cooccurrences.
  * Returns the newly-found entries.
  */

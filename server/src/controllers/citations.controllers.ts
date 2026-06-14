@@ -51,7 +51,7 @@ function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   try { return JSON.parse(raw); } catch { return fallback; }
 }
 
-import { scrapeBingRaw } from '../services/webSearch.js';
+import { scrapeBingRaw, scrapeSearchRaw } from '../services/webSearch.js';
 import { hasDirectApi, searchPlatformDirect } from '../services/platformDirectSearch.js';
 import { gateToolAction } from '../services/toolCreditGate.js';
 import { checkCitationMilestones } from '../services/milestoneService.js';
@@ -884,18 +884,6 @@ async function analyzeTargetTrustSignals(targetUrl: string | null) {
   };
 }
 
-function resolveResultUrl(rawHref: string): string {
-  const cleaned = decodeHtmlEntities(rawHref);
-  try {
-    const withBase = cleaned.startsWith('http') ? cleaned : `https://duckduckgo.com${cleaned}`;
-    const parsed = new URL(withBase);
-    const redirect = parsed.searchParams.get('uddg');
-    if (redirect) return decodeURIComponent(redirect);
-    return withBase;
-  } catch {
-    return cleaned;
-  }
-}
 
 // ── Brand signal extraction & multi-signal relevance filtering ────────
 
@@ -1253,69 +1241,6 @@ function scoreAuthority(platform: AuthorityPlatform, rank: number, snippet: stri
   return Math.max(0, Math.min(100, base + rankBoost + hintBoost));
 }
 
-function parseDuckDuckGoResults(html: string): Array<{ title: string; snippet: string; href: string }> {
-  // DDG HTML lite page uses class="result__a" for result links.
-  // Also try obfuscated class names DDG sometimes uses, and broader result-block patterns.
-  const scopedAnchorRegex = /<a[^>]*class="[^"]*(?:result__a|eVNpHGjtxRBq_gLOfGDr)[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  const resultBlockRegex = /<div[^>]*class="[^"]*(?:result__|links_main|web-result)[^"]*"[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  const genericAnchorRegex = /<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  const snippetRegex = /<(?:a|div|span|p)[^>]*class="[^"]*(?:result__snippet|result-snippet)[^"]*"[^>]*>([\s\S]*?)<\/(?:a|div|span|p)>/gi;
-
-  const anchors: Array<{ href: string; title: string }> = [];
-  const snippets: string[] = [];
-  const seen = new Set<string>();
-
-  let match: RegExpExecArray | null;
-
-  // Pass 1: scoped DDG result anchors
-  while ((match = scopedAnchorRegex.exec(html)) !== null) {
-    const href = resolveResultUrl(match[1]);
-    const title = stripHtml(match[2]);
-    if (!href || !title || seen.has(href)) continue;
-    seen.add(href);
-    anchors.push({ href, title });
-  }
-
-  // Pass 2: result-block patterns (broader catch)
-  if (anchors.length === 0) {
-    while ((match = resultBlockRegex.exec(html)) !== null) {
-      const href = resolveResultUrl(match[1]);
-      const title = stripHtml(match[2]);
-      if (!href || !title || seen.has(href)) continue;
-      if (!/^https?:\/\//i.test(href)) continue;
-      if (href.includes('duckduckgo.com')) continue;
-      seen.add(href);
-      anchors.push({ href, title });
-      if (anchors.length >= 15) break;
-    }
-  }
-
-  // Collect snippets
-  while ((match = snippetRegex.exec(html)) !== null) {
-    const snippet = stripHtml(match[1] || '');
-    if (snippet) snippets.push(snippet);
-  }
-
-  // Pass 3: generic anchor fallback
-  if (anchors.length === 0) {
-    while ((match = genericAnchorRegex.exec(html)) !== null) {
-      const href = resolveResultUrl(match[1]);
-      const title = stripHtml(match[2]);
-      if (!href || !title || seen.has(href)) continue;
-      if (!/^https?:\/\//i.test(href)) continue;
-      if (href.includes('duckduckgo.com') || href.includes('/y.js') || href.includes('/about')) continue;
-      seen.add(href);
-      anchors.push({ href, title });
-      if (anchors.length >= 15) break;
-    }
-  }
-
-  return anchors.slice(0, 10).map((a, index) => ({
-    title: a.title,
-    snippet: snippets[index] || '',
-    href: a.href,
-  }));
-}
 
 const BROWSER_USER_AGENTS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -1505,40 +1430,13 @@ export async function authorityGranularCheck(req: Request, res: Response) {
               }
             }
 
-            // ── DDG + Bing scrape path for platforms without a direct API ──
+            // ── You.com/Geekflare/Bing scrape path for platforms without a direct API ──
             if (parsedRows.length === 0) {
-              // Strategy: run DDG and Bing in parallel with the primary site: probe.
-              // If both return nothing, try additional probe queries sequentially.
-              // Final fallback: branded non-site: query filtered to platform domain.
               const primaryProbe = probeQueries[0];
 
-              const [ddgParsed, bingParsed] = await Promise.all([
-                (async () => {
-                  try {
-                    const ddgSearchUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(primaryProbe)}`;
-                    const response = await fetchWithTimeout(ddgSearchUrl, 8000);
-                    if (!response.ok) {
-                      console.warn(`[AuthorityCheck] DDG returned ${response.status} for platform=${platform}`);
-                      return [];
-                    }
-                    return parseDuckDuckGoResults(await response.text());
-                  } catch (err: any) {
-                    const reason = err?.name === 'AbortError' ? 'timeout' : (err?.message || 'unknown');
-                    console.warn(`[AuthorityCheck] DDG fetch failed for platform=${platform}: ${reason}`);
-                    return [];
-                  }
-                })(),
-                (async () => {
-                  try {
-                    return await scrapeBingRaw(primaryProbe, 10);
-                  } catch (bingErr: any) {
-                    console.warn(`[AuthorityCheck] Bing failed for platform=${platform}: ${bingErr?.message}`);
-                    return [];
-                  }
-                })(),
-              ]);
+              const primaryResults = await scrapeSearchRaw(primaryProbe, 10).catch(() => []);
 
-              for (const row of [...ddgParsed, ...bingParsed]) {
+              for (const row of primaryResults) {
                 if (!row.href || seenHref.has(row.href)) continue;
                 seenHref.add(row.href);
                 parsedRows.push(row);

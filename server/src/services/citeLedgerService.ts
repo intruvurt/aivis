@@ -861,6 +861,37 @@ export function citeLedgerHash(input: string): string {
   return 'ev_' + createHash('sha256').update(input).digest('hex').slice(0, 12);
 }
 
+// ─── Evidence-remediation link recording (Phase 2 BRAG chain) ─────────────────
+
+/**
+ * Record a link between a cite-ledger evidence entry and a fixpack remediation.
+ * Updates audit_evidence.remediation_id and sets remediation_status = 'awaiting_fix'.
+ * Called from the cite-ledger pipeline after a fixpack is applied.
+ *
+ * This is the Phase 2 integration point: evidence → fixpack → PR → verification.
+ */
+export async function recordEvidenceRemediationLink(
+  evidenceId: string,
+  remediationId: string,
+): Promise<void> {
+  const pool = getPool();
+  try {
+    await pool.query(
+      `UPDATE audit_evidence
+          SET remediation_id = $1::uuid,
+              remediation_status = 'awaiting_fix'
+        WHERE (id::text = $2 OR evidence_id = $2)
+          AND remediation_id IS NULL`,
+      [remediationId, evidenceId],
+    );
+  } catch (err) {
+    console.warn(
+      `[cite-ledger] recordEvidenceRemediationLink failed: evidence_id=${evidenceId} remediation_id=${remediationId} ` +
+      `error=${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+}
+
 // ─── Unified citation ledger write (Truth Contract) ───────────────────────────
 
 /**

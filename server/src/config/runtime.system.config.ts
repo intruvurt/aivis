@@ -11,7 +11,7 @@ export const SYSTEM_CONFIG = {
     },
 
     citation: {
-        engines: ['ddg', 'bing', 'instant', 'wikipedia'] as const,
+        engines: ['youcom', 'geekflare', 'bing', 'wikipedia'] as const,
         requireMultiEngineAgreement: true,
         minConfidenceThreshold: 0.72,
     },

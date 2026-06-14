@@ -7,7 +7,7 @@
  *  3. Cross-platform consistency matrix
  *  4. Mention quality score computation
  *  5. Drop alert detection
- *  6. Unlinked co-occurrence scanning via DDG web search
+ *  6. Unlinked co-occurrence scanning via You.com/Geekflare web search
  */
 
 import { getPool } from './postgresql.js';

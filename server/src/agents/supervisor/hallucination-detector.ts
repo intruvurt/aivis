@@ -2,7 +2,7 @@
  * AiVIS Cite Ledger LAMs Supervisor, Hallucination Detector
  *
  * Cross-references every extracted claim against:
- *   1. Citation engine results (ddg_web, bing_web, ddg_instant)
+ *   1. Citation engine results (web_search, bing_web)
  *   2. Crawled page content + meta
  *   3. Known entity signals
  *
@@ -99,7 +99,7 @@ function detectFabricatedCitation(
       return {
         isHallucination: true,
         kind: 'fabricated_citation',
-        conflicting: `URL "${url}" not found in any citation engine result (ddg_web, bing_web, ddg_instant)`,
+        conflicting: `URL "${url}" not found in any citation engine result (web_search, bing_web)`,
       };
     }
   }

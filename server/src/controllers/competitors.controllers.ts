@@ -390,7 +390,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                 'review',
                 'reviews',
               ]);
-              const [ddgBatch, bingBatch, exaBatch] = await Promise.all([
+              const [webBatch, bingBatch, exaBatch] = await Promise.all([
                 Promise.all(discoveryQueries.map((q) => scrapeSearchRaw(q, 10).catch(() => []))),
                 Promise.all(discoveryQueries.map((q) => scrapeBingRaw(q, 8).catch(() => []))),
                 Promise.all(discoveryQueries.slice(0, 3).map((q) =>
@@ -402,7 +402,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                 )),
               ]);
 
-              const ddgResults = ddgBatch.flat();
+              const webResults = webBatch.flat();
               const bingResults = bingBatch.flat();
               const exaResults = exaBatch.flat();
 
@@ -411,7 +411,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                 title: r.title,
                 snippet: r.snippet,
               }));
-              const allResults = [...exaNormalized, ...ddgResults, ...bingResults];
+              const allResults = [...exaNormalized, ...webResults, ...bingResults];
               const NOISE_DOMAINS = new Set([
                 'wikipedia.org', 'youtube.com', 'reddit.com', 'facebook.com',
                 'twitter.com', 'x.com', 'instagram.com', 'linkedin.com',

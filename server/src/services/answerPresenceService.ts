@@ -4,7 +4,7 @@
  * Spec (§2 pipeline):
  *   STEP 1  Identity Extraction , primary entity, aliases, structured data
  *   STEP 2  Query Generation    , direct / intent / comparative / long-tail
- *   STEP 3  Parallel Testing    , web search presence check per query (DDG HTML scrape, free signal)
+ *   STEP 3  Parallel Testing    , web search presence check per query (You.com/Geekflare)
  *   STEP 4  Citation Ledger     , evidence entry per query result
  *   STEP 5  Authority Mapping   , source rank correlation
  *   STEP 6  Gap Detection       , content / citation / authority / entity gaps

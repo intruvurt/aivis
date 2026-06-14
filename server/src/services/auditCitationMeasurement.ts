@@ -107,7 +107,7 @@ if (CITATION_PROBING_DISABLED) {
 export function isMeasurementEligible(tier: CanonicalTier): boolean {
   if (CITATION_PROBING_DISABLED) return false;
   // Real AI probing runs on every paid tier. Spend is bounded by MAX_PROBE_QUERIES
-  // and the dedup window. Observer (free) is excluded — they get the DDG web
+  // and the dedup window. Observer (free) is excluded — they get the web
   // presence signal only.
   return (
     tier === 'starter' ||

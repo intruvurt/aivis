@@ -276,7 +276,7 @@ router.get('/prompts', async (req: Request, res: Response) => {
         competitors: competitors.slice(0, 4),
         competitor_count: competitors.length,
         priority_score: computeOpportunityPriority(competitors.length),
-        engine: String(row.engine || 'ddg_web'),
+        engine: String(row.engine || 'web_search'),
         detected_at: new Date(row.created_at).toISOString(),
         action: cited ? (position && position <= 2 ? 'improve' : 'optimize') : 'fix',
       };
@@ -337,7 +337,7 @@ router.get('/prompts/:id', async (req: Request, res: Response) => {
         intent: mapIntent(String(row.intent || 'research')),
         cited: Boolean(row.cited),
         position: Number(row.position ?? null) || null,
-        engine: String(row.engine || 'ddg_web'),
+        engine: String(row.engine || 'web_search'),
         detected_at: new Date(row.created_at).toISOString(),
       },
       ai_response_snapshot: aiResponse

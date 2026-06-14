@@ -70,6 +70,6 @@ aliasEnv('REDIS_PORT', 'REDISPORT');
 aliasEnv('REDIS_PASSWORD', 'REDISPASSWORD');
 
 // You.com Search API: structured JSON results for niche discovery.
-// Set SEARCH_API_KEY on Railway to enable; falls back to DDG/Bing HTML scraping when absent.
+// Set SEARCH_API_KEY on Railway to enable; Bing HTML is the last-resort fallback.
 
 export {};

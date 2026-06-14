@@ -40,11 +40,11 @@ export interface CitationTestResult {
   query: string;
   results: AICitationResult[];
   tested_at: string;
-  /** Real web search verification (DDG HTML search), always runs - free, no key */
+  /** Real web search verification (You.com/Geekflare), always runs */
   web_search?: WebSearchPresenceResult;
   /** Bing web search verification, always runs - free, no key */
   bing_search?: WebSearchPresenceResult;
-  /** DuckDuckGo Instant Answer presence check - always runs (free, no key) */
+  /** Legacy field — always undefined; kept for response shape compat */
   ddg_search?: WebSearchPresenceResult;
   /** Brave web search verification - always runs, free, no key */
   brave_search?: WebSearchPresenceResult;
@@ -795,7 +795,7 @@ export async function testQueryCitations(
 
   const webSearchPromise = checkWebSearchPresence(config.query, config.brandName, config.url, competitorUrls)
     .catch((error: unknown) => {
-      console.warn(`[CitationTester] DDG Web Search failed: ${toErrorMessage(error)}`);
+      console.warn(`[CitationTester] Web Search failed: ${toErrorMessage(error)}`);
       return null;
     });
 

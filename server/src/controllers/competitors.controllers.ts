@@ -18,7 +18,7 @@ import {
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { gateToolAction } from '../services/toolCreditGate.js';
 import { checkCompetitorMilestones } from '../services/milestoneService.js';
-import { scrapeDDGRaw, scrapeBingRaw } from '../services/webSearch.js';
+import { scrapeSearchRaw, scrapeBingRaw } from '../services/webSearch.js';
 import { searchExaRaw } from '../services/exaService.js';
 import {
   buildCompetitorMonitoringOperatorQueries,
@@ -391,7 +391,7 @@ export async function getCompetitorSuggestions(req: Request, res: Response) {
                 'reviews',
               ]);
               const [ddgBatch, bingBatch, exaBatch] = await Promise.all([
-                Promise.all(discoveryQueries.map((q) => scrapeDDGRaw(q, 10).catch(() => []))),
+                Promise.all(discoveryQueries.map((q) => scrapeSearchRaw(q, 10).catch(() => []))),
                 Promise.all(discoveryQueries.map((q) => scrapeBingRaw(q, 8).catch(() => []))),
                 Promise.all(discoveryQueries.slice(0, 3).map((q) =>
                   searchExaRaw(q, {

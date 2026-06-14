@@ -4970,7 +4970,7 @@ export async function runMigrations(): Promise<void> {
                FOREIGN KEY (entity_id) REFERENCES graph_entities(id) ON DELETE CASCADE`,
           ];
           const inc056Hash = 'inc056:entity_mentions_fk_graph_entities';
-          const inc056Already = await checkPatchVersion(client, inc056Hash);
+          const inc056Already = await isPatchVersionApplied(client, inc056Hash);
           if (inc056Already) {
             console.log(`[DB] Incremental patch 056 skipped, already applied`);
           } else {

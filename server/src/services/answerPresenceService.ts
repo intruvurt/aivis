@@ -24,6 +24,7 @@ import type { AnswerPresenceResult, QueryEvidence, GapItem } from '@shared/types
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus } from './queryIntelligenceSynthesis.js';
+import { searchYouComApi } from './webSearch.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -541,69 +542,19 @@ interface RawSearchResult {
   snippet: string;
 }
 
-/** Parse DuckDuckGo HTML results page (no API key needed) */
-function parseDDGResults(html: string): RawSearchResult[] {
-  const $ = cheerio.load(html);
-  const results: RawSearchResult[] = [];
-
-  $('.result').each((_i, el) => {
-    const title = $(el).find('.result__title').text().trim();
-    const href = $(el).find('.result__url').text().trim();
-    const snippet = $(el).find('.result__snippet').text().trim();
-    if (title || href) results.push({ title, url: href, snippet });
-  });
-
-  if (results.length === 0) {
-    // Try alternate DDG HTML structure
-    $('article[data-testid="result"]').each((_i, el) => {
-      const title = $(el).find('h2').text().trim();
-      const href = $(el).find('a').attr('href') ?? '';
-      const snippet = $(el).find('span[class*="snippet"]').text().trim();
-      results.push({ title, url: href, snippet });
-    });
-  }
-
-  return results.slice(0, 10);
-}
-
-/** Web search presence check via DuckDuckGo HTML scrape (free, no key). This is a web
- *  ranking signal — NOT an AI model citation test. Real AI probing runs separately via
- *  triggerLiveCitationMeasurement (citationTester.ts → OpenRouter). Results are labeled
- *  source:'web_search_presence' so the UI can display them accurately. */
+/** Web search via You.com API. Results are labeled source:'web_search_presence'. */
 async function testOneQuery(
   query: GeneratedQuery,
   brandName: string,
   targetDomain: string,
   valueSignals: string[],
 ): Promise<QueryEvidence> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
   const nameLower = brandName.toLowerCase();
   const domainLower = toRootDomain(targetDomain);
 
   try {
-    const searchUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(query.text)}`;
-    const res = await fetch(searchUrl, {
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; AivisBot/1.0)',
-        Accept: 'text/html',
-      },
-    });
-
-    if (!res.ok) {
-      return {
-        query: query.text,
-        intent: query.intent,
-        source: 'ddg_web',
-        search_identifier: 'ddg_web',
-        mentioned: false,
-        citation_strength: 0,
-      };
-    }
-
-    const html = await res.text();
-    const results = parseDDGResults(html);
+    const raw = await searchYouComApi(query.text, 10);
+    const results: RawSearchResult[] = raw.map((r) => ({ title: r.title, url: r.href, snippet: r.snippet }));
 
     let mentioned = false;
     let position: number | undefined;
@@ -690,8 +641,6 @@ async function testOneQuery(
       sentiment: 'neutral',
       accuracy_pass: false,
     };
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

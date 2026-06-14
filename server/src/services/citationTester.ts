@@ -4,7 +4,6 @@ import { callAIProvider } from './aiProviders.js';
 import type { AICitationResult, WebSearchPresenceResult } from '@shared/types.js';
 import { modelShortName } from './citationRankingEngine.js';
 import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
-import { checkDDGPresence } from './duckDuckGoSearch.js';
 import { checkWikipediaPresence } from './wikipediaSearch.js';
 
 type ModelRole = 'primary' | 'fallback';
@@ -806,12 +805,6 @@ export async function testQueryCitations(
       return null;
     });
 
-  const ddgPromise = checkDDGPresence(config.query, config.brandName, config.url, competitorUrls)
-    .catch((error: unknown) => {
-      console.warn(`[CitationTester] DuckDuckGo Instant failed: ${toErrorMessage(error)}`);
-      return null;
-    });
-
   const bravePromise = checkBraveSearchPresence(config.query, config.brandName, config.url, competitorUrls)
     .catch((error: unknown) => {
       console.warn(`[CitationTester] Brave Web Search failed: ${toErrorMessage(error)}`);
@@ -861,10 +854,9 @@ export async function testQueryCitations(
     }
   }
 
-  const [webSearchResult, bingResult, ddgResult, braveResult, wikiResult, yahooResult] = await Promise.all([
+  const [webSearchResult, bingResult, braveResult, wikiResult, yahooResult] = await Promise.all([
     webSearchPromise,
     bingPromise,
-    ddgPromise,
     bravePromise,
     wikiPromise,
     yahooPromise,
@@ -876,7 +868,7 @@ export async function testQueryCitations(
     tested_at: new Date().toISOString(),
     web_search: webSearchResult ?? undefined,
     bing_search: bingResult ?? undefined,
-    ddg_search: ddgResult ?? undefined,
+    ddg_search: undefined,
     brave_search: braveResult ?? undefined,
     wikipedia_search: wikiResult ?? undefined,
     yahoo_search: yahooResult ?? undefined,

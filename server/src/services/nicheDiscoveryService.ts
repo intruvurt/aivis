@@ -10,8 +10,7 @@
  */
 import { getPool } from './postgresql.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
-import { scrapeDDGRaw, scrapeBingRaw, searchYouComApi } from './webSearch.js';
-import { searchGeekflare, isGeekflareAvailable } from './geekflareService.js';
+import { scrapeSearchRaw } from './webSearch.js';
 import { createScheduledRescan } from './scheduledRescanService.js';
 import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
 import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types.js';
@@ -128,42 +127,11 @@ async function discoverUrlsViaWebSearch(
   const searchWarnings: string[] = [];
 
   const runSearchPair = async (query: string) => {
-    // Priority chain: You.com → Geekflare /search → DDG+Bing HTML scrape
-    const youResults = await searchYouComApi(query, 20);
-    if (youResults.length > 0) return youResults;
-
-    if (isGeekflareAvailable()) {
-      const gfResults = await searchGeekflare(query, 20, { source: 'web', category: 'general' });
-      if (gfResults.length > 0) {
-        return gfResults.map((r) => ({ title: r.title, href: r.url, snippet: r.description }));
-      }
-    }
-
-    const [ddgResult, bingResult] = await Promise.allSettled([
-      scrapeDDGRaw(query, 20),
-      scrapeBingRaw(query, 15),
-    ]);
-
-    if (ddgResult.status === 'rejected') {
-      const message = ddgResult.reason instanceof Error ? ddgResult.reason.message : String(ddgResult.reason);
-      searchWarnings.push(`DDG failed for "${query}": ${message}`);
-      console.error('[NicheDiscovery] DDG search failed', { query, error: message });
-    }
-    if (bingResult.status === 'rejected') {
-      const message = bingResult.reason instanceof Error ? bingResult.reason.message : String(bingResult.reason);
-      searchWarnings.push(`Bing failed for "${query}": ${message}`);
-      console.error('[NicheDiscovery] Bing search failed', { query, error: message });
-    }
-
-    return [
-      ...(ddgResult.status === 'fulfilled' ? ddgResult.value : []),
-      ...(bingResult.status === 'fulfilled' ? bingResult.value : []),
-    ];
+    // Priority chain: You.com → Geekflare → Bing HTML scrape
+    return scrapeSearchRaw(query, 20);
   };
 
-  // Run DDG + Bing searches in parallel for each query (up to 2 queries to avoid rate limits).
-  // A single engine failure is logged and surfaced in the terminal, but the other
-  // engine can still contribute evidence-backed discovery candidates.
+  // Run searches for each query (up to 2 queries to avoid rate limits).
   for (const query of queries.slice(0, 2)) {
     const merged = await runSearchPair(query);
 

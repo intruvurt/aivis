@@ -1,6 +1,6 @@
 // server/src/services/webSearch.ts
-// DuckDuckGo HTML + Bing web search - completely free, no API keys required.
-// Scrapes DDG HTML lite and Bing search with realistic browser headers.
+// Web search via You.com API (primary) and Geekflare (secondary). Bing HTML scrape retained as
+// a last-resort fallback for non-presence checks only.
 
 import { randomInt } from 'node:crypto';
 
@@ -8,6 +8,7 @@ import type { WebSearchPresenceResult, WebSearchResultEntry } from '@shared/type
 import type { SearchLocaleProfile } from './searchLocale.js';
 import { inferSearchLocaleProfile } from './searchLocale.js';
 import { textMentionsBrand, resultMatchesCompetitor } from './searchDisambiguation.js';
+import { searchGeekflare, isGeekflareAvailable } from './geekflareService.js';
 
 const BROWSER_USER_AGENTS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -41,122 +42,25 @@ function stripHtml(input: string): string {
   return decodeHtmlEntities(input.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
-function resolveResultUrl(rawHref: string): string {
-  const cleaned = decodeHtmlEntities(rawHref);
-  try {
-    const withBase = cleaned.startsWith('http') ? cleaned : `https://duckduckgo.com${cleaned}`;
-    const parsed = new URL(withBase);
-    const redirect = parsed.searchParams.get('uddg');
-    if (redirect) return decodeURIComponent(redirect);
-    return withBase;
-  } catch {
-    return cleaned;
-  }
-}
-
-function parseDDGHtmlResults(html: string): Array<{ title: string; snippet: string; href: string }> {
-  const scopedAnchorRegex = /<a[^>]*class="[^"]*(?:result__a|eVNpHGjtxRBq_gLOfGDr)[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  const resultBlockRegex = /<div[^>]*class="[^"]*(?:result__|links_main|web-result)[^"]*"[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  const genericAnchorRegex = /<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  const snippetRegex = /<(?:a|div|span|p)[^>]*class="[^"]*(?:result__snippet|result-snippet)[^"]*"[^>]*>([\s\S]*?)<\/(?:a|div|span|p)>/gi;
-
-  const anchors: Array<{ href: string; title: string }> = [];
-  const snippets: string[] = [];
-  const seen = new Set<string>();
-  let match: RegExpExecArray | null;
-
-  // Pass 1: scoped DDG result anchors
-  while ((match = scopedAnchorRegex.exec(html)) !== null) {
-    const href = resolveResultUrl(match[1]);
-    const title = stripHtml(match[2]);
-    if (!href || !title || seen.has(href)) continue;
-    seen.add(href);
-    anchors.push({ href, title });
-  }
-
-  // Pass 2: result-block patterns
-  if (anchors.length === 0) {
-    while ((match = resultBlockRegex.exec(html)) !== null) {
-      const href = resolveResultUrl(match[1]);
-      const title = stripHtml(match[2]);
-      if (!href || !title || seen.has(href)) continue;
-      if (!/^https?:\/\//i.test(href)) continue;
-      if (href.includes('duckduckgo.com')) continue;
-      seen.add(href);
-      anchors.push({ href, title });
-      if (anchors.length >= 20) break;
-    }
-  }
-
-  // Collect snippets
-  while ((match = snippetRegex.exec(html)) !== null) {
-    const snippet = stripHtml(match[1] || '');
-    if (snippet) snippets.push(snippet);
-  }
-
-  // Pass 3: generic anchor fallback
-  if (anchors.length === 0) {
-    while ((match = genericAnchorRegex.exec(html)) !== null) {
-      const href = resolveResultUrl(match[1]);
-      const title = stripHtml(match[2]);
-      if (!href || !title || seen.has(href)) continue;
-      if (!/^https?:\/\//i.test(href)) continue;
-      if (href.includes('duckduckgo.com') || href.includes('/y.js') || href.includes('/about')) continue;
-      seen.add(href);
-      anchors.push({ href, title });
-      if (anchors.length >= 20) break;
-    }
-  }
-
-  return anchors.slice(0, 20).map((a, index) => ({
-    title: a.title,
-    snippet: snippets[index] || '',
-    href: a.href,
-  }));
-}
-
 /**
- * Query DuckDuckGo HTML search and check if a brand/URL appears in results.
- * Completely free - no API key, no signup.
- * Drop-in replacement for the old checkBraveSearchPresence().
+ * Web search presence check. Uses You.com API (SEARCH_API_KEY) as primary,
+ * Geekflare search as secondary. Returns empty result if neither is available.
  */
 export async function checkWebSearchPresence(
   query: string,
   brandName: string,
   targetUrl: string,
   competitorUrls: string[] = [],
-  localeProfile: SearchLocaleProfile = inferSearchLocaleProfile(targetUrl)
+  _localeProfile: SearchLocaleProfile = inferSearchLocaleProfile(targetUrl)
 ): Promise<WebSearchPresenceResult> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15_000);
-
   try {
-    const searchUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}&kl=${encodeURIComponent(localeProfile.ddgRegion)}`;
+    let parsed: Array<{ title: string; snippet: string; href: string }> = [];
 
-    const res = await fetch(searchUrl, {
-      method: 'GET',
-      headers: {
-        'User-Agent': pickUserAgent(),
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': `${localeProfile.bingLanguage},en;q=0.8`,
-        'Accept-Encoding': 'gzip, deflate',
-        'DNT': '1',
-        'Connection': 'keep-alive',
-        'Upgrade-Insecure-Requests': '1',
-      },
-      signal: controller.signal,
-    });
+    parsed = await searchYouComApi(query, 20);
 
-    if (!res.ok) {
-      console.warn(`[WebSearch] DDG returned ${res.status} for query="${query.slice(0, 60)}"`);
-      return emptyDDGResult();
-    }
-
-    const html = await res.text();
-    const parsed = parseDDGHtmlResults(html);
-
-    if (parsed.length === 0 && html.length > 0) {
-      console.warn(`[WebSearch] DDG returned HTML (${html.length} chars) but parser found 0 results for query="${query.slice(0, 60)}"`);
+    if (parsed.length === 0 && isGeekflareAvailable()) {
+      const gfResults = await searchGeekflare(query, 20, { source: 'web' });
+      parsed = gfResults.map((r) => ({ title: r.title, snippet: r.description, href: r.url }));
     }
 
     const targetHostname = extractHost(targetUrl);
@@ -205,18 +109,16 @@ export async function checkWebSearchPresence(
       matching_results: matchingResults,
       competitor_urls_found: competitorUrlsFound,
       top_results: topResults.slice(0, 10),
-      source: 'ddg_web',
+      source: 'web_search',
     };
   } catch (err: any) {
     const reason = err?.name === 'AbortError' ? 'timeout' : (err?.message || 'unknown');
-    console.warn(`[WebSearch] DDG fetch failed: ${reason} for query="${query.slice(0, 60)}"`);
-    return emptyDDGResult();
-  } finally {
-    clearTimeout(timeout);
+    console.warn(`[WebSearch] search failed: ${reason} for query="${query.slice(0, 60)}"`);
+    return emptySearchResult();
   }
 }
 
-function emptyDDGResult(): WebSearchPresenceResult {
+function emptySearchResult(): WebSearchPresenceResult {
   return {
     found: false,
     position: 0,
@@ -224,7 +126,7 @@ function emptyDDGResult(): WebSearchPresenceResult {
     matching_results: [],
     competitor_urls_found: [],
     top_results: [],
-    source: 'ddg_web',
+    source: 'web_search',
   };
 }
 
@@ -386,9 +288,7 @@ function emptyBingResult(): WebSearchPresenceResult {
 }
 
 /**
- * Raw Bing HTML scrape - returns parsed {title, snippet, href}[] without
- * any brand-matching logic. Used as fallback for authority checks when DDG
- * is rate-limited.
+ * Raw Bing HTML scrape — returns parsed {title, snippet, href}[] without brand-matching logic.
  */
 export async function scrapeBingRaw(
   query: string,
@@ -422,39 +322,28 @@ export async function scrapeBingRaw(
 }
 
 /**
- * Raw DuckDuckGo HTML scrape - returns parsed {title, snippet, href}[] without
- * any brand-matching logic. Mirrors scrapeBingRaw() interface.
+ * Unified raw search — You.com API primary, Geekflare secondary, Bing HTML last resort.
+ * Returns {title, snippet, href}[] without brand-matching. Replaces removed scrapeDDGRaw.
  */
-export async function scrapeDDGRaw(
+export async function scrapeSearchRaw(
   query: string,
   maxResults = 20
 ): Promise<Array<{ title: string; snippet: string; href: string }>> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15_000);
-  try {
-    const searchUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-    const res = await fetch(searchUrl, {
-      method: 'GET',
-      headers: {
-        'User-Agent': pickUserAgent(),
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9',
-        'Accept-Encoding': 'gzip, deflate',
-        'DNT': '1',
-        'Connection': 'keep-alive',
-        'Upgrade-Insecure-Requests': '1',
-      },
-      signal: controller.signal,
-    });
-    if (!res.ok) return [];
-    const html = await res.text();
-    return parseDDGHtmlResults(html).slice(0, maxResults);
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timeout);
+  const youResults = await searchYouComApi(query, maxResults);
+  if (youResults.length > 0) return youResults;
+
+  if (isGeekflareAvailable()) {
+    const gfResults = await searchGeekflare(query, maxResults, { source: 'web' });
+    if (gfResults.length > 0) {
+      return gfResults.map((r) => ({ title: r.title, snippet: r.description, href: r.url }));
+    }
   }
+
+  return scrapeBingRaw(query, maxResults);
 }
+
+/** @deprecated Use scrapeSearchRaw instead */
+export const scrapeDDGRaw = scrapeSearchRaw;
 
 // ── Brave Web Search (HTML scrape) ──────────────────────────────────────────
 
@@ -739,25 +628,24 @@ function emptyYahooResult(): WebSearchPresenceResult {
 }
 
 /**
- * You.com Search API — structured JSON results, no HTML scraping.
- * Requires YOU_API_KEY env var.
- * Falls back gracefully (returns []) if key is missing or request fails.
- *
- * Response shape: { results: { web: [{ url, title, description, snippets[] }] } }
+ * You.com Search API with livecrawl — returns structured results with full page markdown.
+ * Requires SEARCH_API_KEY env var. Returns [] if key missing or request fails.
  */
 export async function searchYouComApi(
   query: string,
   maxResults = 20
-): Promise<Array<{ title: string; snippet: string; href: string }>> {
+): Promise<Array<{ title: string; snippet: string; href: string; markdown?: string }>> {
   const apiKey = process.env.SEARCH_API_KEY;
   if (!apiKey) return [];
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10_000);
+  const timeout = setTimeout(() => controller.abort(), 15_000);
   try {
     const url = new URL('https://api.ydc-index.io/search');
     url.searchParams.set('query', query);
     url.searchParams.set('count', String(Math.min(maxResults, 20)));
+    url.searchParams.set('livecrawl', 'all');
+    url.searchParams.set('livecrawl_formats', 'markdown');
 
     const res = await fetch(url.toString(), {
       headers: {
@@ -773,7 +661,15 @@ export async function searchYouComApi(
     }
 
     const data = await res.json() as {
-      results?: { web?: Array<{ url?: string; title?: string; description?: string; snippets?: string[] }> };
+      results?: {
+        web?: Array<{
+          url?: string;
+          title?: string;
+          description?: string;
+          snippets?: string[];
+          contents?: { markdown?: string };
+        }>;
+      };
     };
 
     return (data?.results?.web ?? [])
@@ -782,6 +678,7 @@ export async function searchYouComApi(
         title: r.title ?? '',
         snippet: r.snippets?.[0] ?? r.description ?? '',
         href: r.url ?? '',
+        markdown: r.contents?.markdown,
       }))
       .slice(0, maxResults);
   } catch {

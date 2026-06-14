@@ -1,10 +1,10 @@
 // server/src/services/mentionTracker.ts
-// Brand mention tracker - scans free public sources for brand/domain mentions.
-// No API keys required from the user. All sources are free public endpoints.
+// Brand mention tracker - scans public sources for brand/domain mentions.
 
 import { getPool } from './postgresql.js';
 import { textMentionsBrand } from './searchDisambiguation.js';
 import { buildBrandMentionOperatorQueries } from './searchOperatorIntelligence.js';
+import { scrapeSearchRaw } from './webSearch.js';
 
 export interface MentionRow {
   source: string;
@@ -395,7 +395,7 @@ async function scanMastodon(brand: string): Promise<MentionRow[]> {
   return rows;
 }
 
-// ── Source: DuckDuckGo HTML dork ────────────────────────────────────────────
+// ── Source: Web search dork (You.com → Geekflare → Bing) ────────────────────
 
 async function scanDuckDuckGoDork(brand: string, domain: string, operatorConfig?: MentionOperatorConfig): Promise<MentionRow[]> {
   const rows: MentionRow[] = [];
@@ -403,26 +403,19 @@ async function scanDuckDuckGoDork(brand: string, domain: string, operatorConfig?
   const seen = new Set<string>();
   for (const query of queries.slice(0, 8)) {
     if (rows.length >= 25) break;
-    const url = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-    const res = await fetchWithTimeout(url);
-    if (!res?.ok) continue;
     try {
-      const html = await res.text();
-      const resultRegex = /<a[^>]*class="result__a"[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
-      let match: RegExpExecArray | null;
-      while ((match = resultRegex.exec(html)) !== null && rows.length < 25) {
-        const href = decodeURIComponent(match[1].replace(/\/\/duckduckgo\.com\/l\/\?uddg=/, '').split('&')[0]);
-        const title = stripHtml(match[2]);
-        const snippet = stripHtml(match[3]);
-        if (!href || href.includes(domain) || seen.has(href)) continue;
-        seen.add(href);
+      const results = await scrapeSearchRaw(query, 15);
+      for (const r of results) {
+        if (!r.href || r.href.includes(domain) || seen.has(r.href)) continue;
+        seen.add(r.href);
         rows.push({
-          source: 'ddg_dork',
-          url: href,
-          title: truncate(title, 200),
-          snippet: truncate(snippet, 300),
+          source: 'web_dork',
+          url: r.href,
+          title: truncate(r.title, 200),
+          snippet: truncate(r.snippet, 300),
           detected_at: new Date().toISOString(),
         });
+        if (rows.length >= 25) break;
       }
     } catch { /* skip */ }
   }

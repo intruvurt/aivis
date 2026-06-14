@@ -16,6 +16,7 @@ import { recordMentionTrendSnapshot } from './citationIntelligenceService.js';
 import {
   measureCitationRate,
   contextFromScrapedData,
+  extractCrawlSignal,
   getCitationProbeChainHealth,
   type CitationRateMeasurement,
 } from './deterministicCitationRateMeasurement.js';
@@ -261,10 +262,34 @@ async function _triggerMultiModelMeasurement(args: {
     ? contextFromScrapedData(args.url, args.scrapedData)
     : { domain: args.url.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0], brand: args.brand };
 
-  // Enrich with pre-scan discovery answers when the same domain was scanned
-  // recently: the user-stated intent becomes customerPain (unlocks the {pain}
-  // template) and their named competitor unlocks the {competitor} templates.
-  const discovery = getDiscoveryContext(ctx.domain);
+  // LLM-based signal extraction: replace weak sd.topics[0] with a product-specific
+  // primaryTopic and customerPain derived from the page's actual H1, description,
+  // and intro copy. Runs concurrently with discovery context lookup; failures are
+  // silent (we fall back to whatever contextFromScrapedData produced).
+  const [crawlSignal, discovery] = await Promise.all([
+    extractCrawlSignal(args.scrapedData, args.openRouterKey).catch(() => null),
+    Promise.resolve(getDiscoveryContext(ctx.domain)),
+  ]);
+
+  if (crawlSignal && crawlSignal.confidence >= 0.5) {
+    if (crawlSignal.primaryTopic) ctx.primaryTopic = crawlSignal.primaryTopic;
+    if (crawlSignal.customerPain && !ctx.customerPain) ctx.customerPain = crawlSignal.customerPain;
+    if (crawlSignal.productSummary && !ctx.description) ctx.description = crawlSignal.productSummary;
+    console.log(
+      `[audit-measurement] crawl-signal extracted domain=${ctx.domain} ` +
+      `topic="${crawlSignal.primaryTopic}" pain="${crawlSignal.customerPain ?? 'n/a'}" ` +
+      `confidence=${crawlSignal.confidence.toFixed(2)}`,
+    );
+  } else if (crawlSignal) {
+    console.log(
+      `[audit-measurement] crawl-signal low-confidence domain=${ctx.domain} ` +
+      `confidence=${crawlSignal.confidence.toFixed(2)} — using fallback topic="${ctx.primaryTopic ?? 'none'}"`,
+    );
+  }
+
+  // Enrich with pre-scan discovery answers (user-stated intent + competitor).
+  // Discovery overrides crawl signal for customerPain only when explicitly stated
+  // by the user during pre-scan, since that is higher-signal than LLM inference.
   if (discovery) {
     if (!ctx.customerPain) ctx.customerPain = intentToPainStatement(discovery.intent);
     if (!ctx.competitorHint && discovery.competitor) ctx.competitorHint = discovery.competitor;

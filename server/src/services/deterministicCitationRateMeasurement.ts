@@ -848,6 +848,132 @@ export function contextFromScrapedData(
   };
 }
 
+// ── LLM-based crawl signal extraction ────────────────────────────────────────
+// Replaces weak sd.topics[0] with a product-specific primaryTopic and optional
+// customerPain derived from the page's actual H1 + description + intro copy.
+
+export interface CrawlSignal {
+  productSummary: string;
+  /** 2-5 word specific category, e.g. "database hosting" not "software" */
+  primaryTopic: string;
+  /** Customer-voice problem statement, e.g. "can't get my site cited by AI" */
+  customerPain?: string;
+  /** 0-1. < 0.5 means the page was too ambiguous to enrich reliably. */
+  confidence: number;
+}
+
+const SIGNAL_EXTRACTION_MODEL = 'google/gemini-2.5-flash-lite';
+const SIGNAL_EXTRACTION_TIMEOUT_MS = 10_000;
+
+// Bare category words that indicate the LLM produced a generic answer.
+const GENERIC_TOPIC_WORDS = new Set([
+  'software', 'platform', 'tool', 'service', 'website', 'app', 'product',
+  'media', 'content', 'information', 'company', 'business', 'startup',
+]);
+
+function extractPageSignals(sd: Record<string, unknown>): { h1: string; description: string; intro: string } {
+  const data = (sd.data as Record<string, unknown> | undefined) ?? sd;
+  const headings = data.headings as Record<string, string[]> | undefined;
+  const h1 = ((headings?.h1?.[0] ?? '') as string).trim().slice(0, 200);
+
+  const meta = data.meta as Record<string, string> | undefined;
+  const description = (
+    meta?.['og:description'] ||
+    meta?.['description'] ||
+    String((data.description as string | undefined) ?? (sd.description as string | undefined) ?? '')
+  ).trim().slice(0, 300);
+
+  // First few non-trivial body sentences as intro
+  const bodyText = String((data.body as string | undefined) ?? (data.bodyText as string | undefined) ?? '').trim();
+  const introLines = bodyText
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 40)
+    .slice(0, 3);
+  const intro = introLines.join(' ').slice(0, 400);
+
+  return { h1, description, intro };
+}
+
+/**
+ * Call a fast LLM to distil page H1 + description + intro into a structured
+ * CrawlSignal used to generate product-specific citation probe queries.
+ * Returns null if the extraction fails or the page is too thin to analyse.
+ */
+export async function extractCrawlSignal(
+  scrapedData: Record<string, unknown> | undefined,
+  openRouterKey: string,
+): Promise<CrawlSignal | null> {
+  if (!scrapedData || !openRouterKey) return null;
+
+  const { h1, description, intro } = extractPageSignals(scrapedData);
+  if (!h1 && !description && !intro) return null;
+
+  const pageContext = [
+    h1 ? `H1: ${h1}` : '',
+    description ? `Meta description: ${description}` : '',
+    intro ? `Intro copy: ${intro}` : '',
+  ].filter(Boolean).join('\n');
+
+  const prompt = `Extract product intelligence from this web page for AI citation query generation.
+
+${pageContext}
+
+Return ONLY valid JSON with exactly these fields:
+{
+  "productSummary": "one sentence — what this product or service does and who it helps",
+  "primaryTopic": "2-5 word specific category (e.g. 'database hosting', 'AI citation auditing', 'payroll software')",
+  "customerPain": "the problem customers type into search when frustrated — customer voice, omit if unclear",
+  "confidence": 0.0
+}
+
+Rules:
+- primaryTopic must be specific to this product's space. Single generic words like 'software', 'platform', 'tool', 'service', 'media' alone are failures.
+- customerPain should read like a real search query, e.g. "why isn't my site in chatgpt answers"
+- confidence = 0-1. Set < 0.5 if the page is a login wall, entirely generic, or lacks enough copy to identify the product.
+- Return ONLY the JSON object. No markdown fences, no explanation.`;
+
+  try {
+    const raw = await callAIProvider({
+      provider: 'openrouter',
+      model: SIGNAL_EXTRACTION_MODEL,
+      apiKey: openRouterKey,
+      endpoint: OPENROUTER_ENDPOINT,
+      prompt,
+      opts: {
+        max_tokens: 220,
+        temperature: 0.1,
+        timeoutMs: SIGNAL_EXTRACTION_TIMEOUT_MS,
+        responseFormat: 'json_object',
+      },
+    });
+
+    const cleaned = raw.trim().replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
+    const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+    if (typeof parsed !== 'object' || parsed === null) return null;
+
+    const primaryTopic = String(parsed.primaryTopic ?? '').trim().slice(0, 80);
+    const confidence = Math.max(0, Math.min(1, Number(parsed.confidence) || 0));
+
+    // Downgrade confidence if the model returned a generic category word
+    const topicWords = primaryTopic.toLowerCase().split(/\s+/);
+    const isGeneric = topicWords.length === 1 && GENERIC_TOPIC_WORDS.has(topicWords[0]);
+
+    const signal: CrawlSignal = {
+      productSummary: String(parsed.productSummary ?? '').trim().slice(0, 200),
+      primaryTopic,
+      customerPain: parsed.customerPain
+        ? String(parsed.customerPain).trim().slice(0, 150)
+        : undefined,
+      confidence: isGeneric ? Math.min(confidence, 0.3) : confidence,
+    };
+
+    return signal;
+  } catch {
+    return null;
+  }
+}
+
 export function getCitationProbeChainHealth(): Array<{
   model: string; role: ProbeSlot['role']; via: string; circuitOpen: boolean; failCount: number;
 }> {

@@ -1030,7 +1030,7 @@ export async function extractCrawlSignal(
       provider: 'openrouter',
       model: SIGNAL_EXTRACTION_MODEL,
       apiKey: openRouterKey,
-      endpoint: OPENROUTER_ENDPOINT,
+      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
       prompt,
       opts: {
         max_tokens: 320,

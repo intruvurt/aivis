@@ -28,7 +28,7 @@ function toPlainLanguageLabel(
     case 'Interpretation Stability':
       return 'interpretation stability';
     default:
-      return methodologyName.toLowerCase();
+      return (methodologyName as string).toLowerCase();
   }
 }
 

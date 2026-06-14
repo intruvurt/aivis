@@ -111,6 +111,13 @@ function extractResponseString(data: string | Record<string, unknown>): string {
 }
 
 // ── 1. Web Scrape (HTML cross-reference) ─────────────────────────────────────
+// Endpoint: POST /webscraping
+// format is an array; fileOutput:false returns inline content in data.
+
+interface WebScrapeAPIResponse {
+  apiStatus: string;
+  data?: string | Record<string, unknown>;
+}
 
 /**
  * Fetch JS-rendered HTML for cross-reference evidence merging in evidenceMerger.ts.
@@ -122,16 +129,18 @@ export async function fetchGeekflareHTMLForCrossRef(url: string): Promise<string
   const cached = await cacheGet<string | null>('crossref', ck);
   if (cached) return cached;
   try {
-    const res = await getClient().webScrape({
+    const res = await gfRawPost<WebScrapeAPIResponse>('/webscraping', {
       url,
+      device: 'desktop',
       renderJS: true,
       stealth: true,
       waitTime: 2,
-      format: ['html-llm'],
       blockAds: true,
+      format: ['html-llm'],
+      fileOutput: false,
     });
     if (res.apiStatus !== 'success') return null;
-    const html = extractResponseString(res.data);
+    const html = extractResponseString(res.data as string | Record<string, unknown>);
     if (!html || html.length < 200) return null;
     await cacheSet('crossref', ck, html, CACHE_TTL.crossref);
     return html;
@@ -139,6 +148,8 @@ export async function fetchGeekflareHTMLForCrossRef(url: string): Promise<string
 }
 
 // ── 2. Meta Scrape (structured meta signal extraction) ────────────────────────
+// Endpoint: POST /metascraping
+// With format:'json' + fileOutput:false, data is an inline object (not a URL).
 
 export interface GFMetaSignals {
   title: string | null;
@@ -156,29 +167,34 @@ export interface GFMetaSignals {
   raw: Record<string, unknown>;
 }
 
-/**
- * Fetch structured meta/OG tags via GeekFlare's dedicated metaScrape endpoint.
- * Returns pre-parsed signals — no HTML parsing needed. Useful as a fast
- * cross-reference for interpretation_stability and external_corroboration signals.
- */
+interface MetaScrapeAPIResponse {
+  apiStatus: string;
+  data?: string | Record<string, unknown>;
+}
+
 export async function fetchGeekflareMetaSignals(url: string): Promise<GFMetaSignals | null> {
   if (!isGeekflareAvailable()) return null;
   const ck = url.trim().toLowerCase();
   const cached = await cacheGet<GFMetaSignals | null>('meta', ck);
   if (cached) return cached;
   try {
-    const res = await getClient().metaScrape({
+    const res = await gfRawPost<MetaScrapeAPIResponse>('/metascraping', {
       url,
+      device: 'desktop',
       renderJS: true,
-      format: 'json',
       blockAds: true,
+      format: 'json',
+      fileOutput: false,
     });
     if (res.apiStatus !== 'success') return null;
 
+    // data is inline object when format:'json' + fileOutput:false
     const raw: Record<string, unknown> =
       typeof res.data === 'object' && res.data !== null
         ? (res.data as Record<string, unknown>)
         : {};
+
+    if (Object.keys(raw).length === 0) return null;
 
     const pick = (...keys: string[]): string | null => {
       for (const k of keys) {
@@ -189,18 +205,18 @@ export async function fetchGeekflareMetaSignals(url: string): Promise<GFMetaSign
     };
 
     const value: GFMetaSignals = {
-      title: pick('title', 'og:title'),
+      title:       pick('title', 'og:title'),
       description: pick('description', 'meta:description', 'og:description'),
-      ogTitle: pick('og:title', 'ogTitle'),
+      ogTitle:     pick('og:title', 'ogTitle'),
       ogDescription: pick('og:description', 'ogDescription'),
-      ogImage: pick('og:image', 'ogImage'),
+      ogImage:     pick('og:image', 'ogImage'),
       twitterCard: pick('twitter:card', 'twitterCard'),
-      canonical: pick('canonical', 'link:canonical'),
-      lang: pick('lang', 'language'),
-      robots: pick('robots', 'meta:robots'),
-      h1: pick('h1'),
-      charset: pick('charset'),
-      viewport: pick('viewport'),
+      canonical:   pick('canonical', 'link:canonical'),
+      lang:        pick('lang', 'language'),
+      robots:      pick('robots', 'meta:robots'),
+      h1:          pick('h1'),
+      charset:     pick('charset'),
+      viewport:    pick('viewport'),
       raw,
     };
     await cacheSet('meta', ck, value, CACHE_TTL.meta);
@@ -283,25 +299,60 @@ export async function fetchTLSScan(url: string): Promise<GeekflareTLSResult | nu
 export interface GeekflareBrokenLinkResult {
   broken_count: number;
   total_checked: number;
-  broken_urls: string[];
+  redirect_count: number;
+  server_error_count: number;
+  broken_urls: Array<{ link: string; status: number | null }>;
+}
+
+interface BrokenLinkAPIResponse {
+  apiStatus: string;
+  summary?: {
+    total?: number;
+    successful?: number;
+    redirects?: number;
+    broken?: number;
+    serverError?: number;
+  };
+  data?: Array<{ link?: string; status?: number } | string>;
 }
 
 export async function fetchBrokenLinks(url: string): Promise<GeekflareBrokenLinkResult | null> {
   if (!isGeekflareAvailable()) return null;
+  const ck = url.trim().toLowerCase();
+  const cached = await cacheGet<GeekflareBrokenLinkResult | null>('brokenlink', ck);
+  if (cached) return cached;
   try {
-    const res = await getClient().brokenLink({ url });
+    const res = await gfRawPost<BrokenLinkAPIResponse>('/brokenlink', {
+      url,
+      followRedirect: true,
+    });
     if (res.apiStatus !== 'success') return null;
-    const broken_count = res.summary?.broken ?? 0;
-    const total_checked = res.summary?.total ?? 0;
-    // data is Array<string> of all link URLs; filter broken ones from summary
-    const broken_urls = Array.isArray(res.data)
-      ? res.data.slice(0, 10)
-      : [];
-    return { broken_count, total_checked, broken_urls };
+
+    const items = Array.isArray(res.data) ? res.data : [];
+    const broken_urls = items
+      .map((item) =>
+        typeof item === 'string'
+          ? { link: item, status: null }
+          : { link: item.link ?? '', status: item.status ?? null }
+      )
+      .filter((item) => item.link && (item.status === null || item.status >= 400))
+      .slice(0, 20);
+
+    const value: GeekflareBrokenLinkResult = {
+      broken_count: res.summary?.broken ?? broken_urls.length,
+      total_checked: res.summary?.total ?? items.length,
+      redirect_count: res.summary?.redirects ?? 0,
+      server_error_count: res.summary?.serverError ?? 0,
+      broken_urls,
+    };
+    await cacheSet('brokenlink', ck, value, CACHE_TTL.brokenlink);
+    return value;
   } catch { return null; }
 }
 
-// ── 6. Lighthouse (raw API — SDK returns report URL, not inline scores) ───────
+// ── 6. Lighthouse ─────────────────────────────────────────────────────────────
+// The API returns data: string (report HTML URL). We fetch that HTML and
+// extract the embedded Lighthouse JSON (window.__LIGHTHOUSE_JSON__ or lhr blob).
 
 export interface GeekflareLighthouseResult {
   performance: number;
@@ -312,49 +363,101 @@ export interface GeekflareLighthouseResult {
   largest_contentful_paint_ms: number;
   total_blocking_time_ms: number;
   cumulative_layout_shift: number;
+  report_url: string;
+  device: 'mobile' | 'desktop';
 }
 
 interface LighthouseAPIResponse {
-  data?: {
-    categories?: {
-      performance?: { score: number };
-      accessibility?: { score: number };
-      'best-practices'?: { score: number };
-      seo?: { score: number };
-    };
-    audits?: {
-      'first-contentful-paint'?: { numericValue: number };
-      'largest-contentful-paint'?: { numericValue: number };
-      'total-blocking-time'?: { numericValue: number };
-      'cumulative-layout-shift'?: { numericValue: number };
-    };
+  apiStatus: string;
+  data?: string; // URL to the HTML report
+}
+
+interface LighthouseReportJSON {
+  categories?: {
+    performance?: { score: number | null };
+    accessibility?: { score: number | null };
+    'best-practices'?: { score: number | null };
+    seo?: { score: number | null };
+  };
+  audits?: {
+    'first-contentful-paint'?: { numericValue?: number };
+    'largest-contentful-paint'?: { numericValue?: number };
+    'total-blocking-time'?: { numericValue?: number };
+    'cumulative-layout-shift'?: { numericValue?: number };
   };
 }
 
-export async function fetchLighthouseScores(url: string): Promise<GeekflareLighthouseResult | null> {
+function extractLighthouseJson(html: string): LighthouseReportJSON | null {
+  // Lighthouse HTML reports embed the full LHR as a JS variable.
+  // Try patterns in order of specificity.
+  const patterns = [
+    /window\.__LIGHTHOUSE_JSON__\s*=\s*(\{[\s\S]*?\});\s*<\/script>/,
+    /window\.__LIGHTHOUSE_JSON__\s*=\s*(\{[\s\S]*?\});/,
+    /var\s+lhr\s*=\s*(\{[\s\S]*?"lighthouseVersion"[\s\S]*?\});\s*<\/script>/,
+    /const\s+lhr\s*=\s*(\{[\s\S]*?"lighthouseVersion"[\s\S]*?\});\s*<\/script>/,
+    /"lighthouseVersion"[\s\S]{0,50}"categories"\s*:\s*(\{[\s\S]*?\})\s*,\s*"audits"/,
+  ];
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    if (match?.[1]) {
+      try {
+        return JSON.parse(match[1]) as LighthouseReportJSON;
+      } catch { continue; }
+    }
+  }
+  // Last resort: find the largest JSON blob containing "lighthouseVersion"
+  const jsonBlobs = html.matchAll(/\{[^{}]*"lighthouseVersion"[^{}]*\}/g);
+  for (const blob of jsonBlobs) {
+    try { return JSON.parse(blob[0]) as LighthouseReportJSON; } catch { continue; }
+  }
+  return null;
+}
+
+async function fetchLighthouseReport(reportUrl: string): Promise<LighthouseReportJSON | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  try {
+    const res = await fetch(reportUrl, { signal: ctrl.signal });
+    if (!res.ok) return null;
+    const html = await res.text();
+    return extractLighthouseJson(html);
+  } catch { return null; }
+  finally { clearTimeout(timer); }
+}
+
+export async function fetchLighthouseScores(
+  url: string,
+  device: 'mobile' | 'desktop' = 'mobile',
+): Promise<GeekflareLighthouseResult | null> {
   if (!isGeekflareAvailable()) return null;
-  const ck = url.trim().toLowerCase();
+  const ck = `${url.trim().toLowerCase()}::${device}`;
   const cached = await cacheGet<GeekflareLighthouseResult | null>('lighthouse', ck);
   if (cached) return cached;
   try {
-    // SDK returns a report URL, not inline scores — use raw POST to get inline JSON
     const raw = await gfRawPost<LighthouseAPIResponse>('/lighthouse', {
       url,
-      strategy: 'mobile, desktop',
-      categories: ['performance', 'accessibility', 'best-practices', 'seo'],
+      device,
+      followRedirect: true,
     });
-    const cats = raw?.data?.categories;
-    const audits = raw?.data?.audits;
-    if (!cats) return null;
+    if (raw.apiStatus !== 'success' || typeof raw.data !== 'string' || !raw.data.startsWith('http')) {
+      return null;
+    }
+    const report_url = raw.data;
+    const lhr = await fetchLighthouseReport(report_url);
+    if (!lhr?.categories) return null;
+
+    const score = (s: number | null | undefined) => Math.round((s ?? 0) * 100);
     const value: GeekflareLighthouseResult = {
-      performance: Math.round((cats.performance?.score ?? 0) * 100),
-      accessibility: Math.round((cats.accessibility?.score ?? 0) * 100),
-      best_practices: Math.round((cats['best-practices']?.score ?? 0) * 100),
-      seo: Math.round((cats.seo?.score ?? 0) * 100),
-      first_contentful_paint_ms: Math.round(audits?.['first-contentful-paint']?.numericValue ?? 0),
-      largest_contentful_paint_ms: Math.round(audits?.['largest-contentful-paint']?.numericValue ?? 0),
-      total_blocking_time_ms: Math.round(audits?.['total-blocking-time']?.numericValue ?? 0),
-      cumulative_layout_shift: audits?.['cumulative-layout-shift']?.numericValue ?? 0,
+      performance:    score(lhr.categories.performance?.score),
+      accessibility:  score(lhr.categories.accessibility?.score),
+      best_practices: score(lhr.categories['best-practices']?.score),
+      seo:            score(lhr.categories.seo?.score),
+      first_contentful_paint_ms:  Math.round(lhr.audits?.['first-contentful-paint']?.numericValue ?? 0),
+      largest_contentful_paint_ms: Math.round(lhr.audits?.['largest-contentful-paint']?.numericValue ?? 0),
+      total_blocking_time_ms:     Math.round(lhr.audits?.['total-blocking-time']?.numericValue ?? 0),
+      cumulative_layout_shift:    lhr.audits?.['cumulative-layout-shift']?.numericValue ?? 0,
+      report_url,
+      device,
     };
     await cacheSet('lighthouse', ck, value, CACHE_TTL.lighthouse);
     return value;
@@ -441,8 +544,9 @@ export async function fetchGeekflareEnrichment(url: string): Promise<GeekflareEn
 }
 
 // ── 10. Legacy scrapeGeekflare (scraper.ts fallback pipeline) ─────────────────
+// Valid format values per spec: html | markdown | json | markdown-llm | html-llm | text | text-llm
 
-export type GeekflareScrapeFormat = 'markdown-llm' | 'text-llm' | 'html-llm' | 'json-llm';
+export type GeekflareScrapeFormat = 'markdown-llm' | 'text-llm' | 'html-llm' | 'html' | 'markdown' | 'text';
 
 export interface GeekflareScrapePayload {
   url: string;
@@ -454,23 +558,25 @@ export interface GeekflareScrapePayload {
 
 export async function scrapeGeekflare(
   url: string,
-  format: GeekflareScrapeFormat,
+  format: GeekflareScrapeFormat = 'markdown-llm',
 ): Promise<GeekflareScrapePayload | null> {
   if (!isGeekflareAvailable()) return null;
   const ck = `${url.trim().toLowerCase()}::${format}`;
   const cached = await cacheGet<GeekflareScrapePayload | null>('scrape', ck);
   if (cached?.content) return cached;
   try {
-    // Map legacy format string to SDK format array
-    const sdkFormat = format.replace('-llm', '') as 'html' | 'markdown' | 'text' | 'json';
-    const res = await getClient().webScrape({
+    const res = await gfRawPost<WebScrapeAPIResponse>('/webscraping', {
       url,
+      device: 'desktop',
       renderJS: true,
       stealth: true,
-      format: [sdkFormat],
+      blockAds: true,
+      format: [format],
+      fileOutput: false,
+      waitTime: 0,
     });
     if (res.apiStatus !== 'success') return null;
-    const content = extractResponseString(res.data);
+    const content = extractResponseString(res.data as string | Record<string, unknown>);
     if (!content) return null;
     const value: GeekflareScrapePayload = { url, format, content };
     await cacheSet('scrape', ck, value, CACHE_TTL.scrape);

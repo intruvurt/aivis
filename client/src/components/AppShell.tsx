@@ -2,7 +2,6 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import AppSidebar from './AppSidebar';
 import AppTopBar from './AppTopBar';
-import Footer from './Footer';
 import GlobalCommandPalette from './GlobalCommandPalette';
 import TrialBanner from './TrialBanner';
 import ScanFlowBanner from './ScanFlowBanner';
@@ -461,7 +460,6 @@ export default function AppShell() {
           </OutletErrorBoundary>
         </main>
 
-        <Footer />
       </div>
 
       <GlobalCommandPalette />

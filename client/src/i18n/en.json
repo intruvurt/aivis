@@ -308,6 +308,7 @@
     "benchmarks": "Benchmarks",
     "keywords": "Keywords",
     "queryGaps": "Query Gaps",
+    "promptIntelligence": "Prompt Intelligence",
     "answerPresence": "AI Answer Check",
     "llmTracker": "Live LLM Tracker",
     "semanticQueries": "Semantic Query Library",

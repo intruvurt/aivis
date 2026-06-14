@@ -3928,6 +3928,10 @@ if (validationErrors.length > 0) {
   process.exit(1); // ← HARD EXIT: Build fails, deployment blocked
 }
 
+// CF Pages SPA fallback: serve index.html for unmatched paths via 404.html convention
+fs.copyFileSync(indexPath, path.join(distDir, '404.html'));
+console.log('[prerender] ✅ copied index.html → 404.html (CF Pages SPA fallback)');
+
 console.log(
   `\n✅ VALIDATION PASSED: ${htmlByRoute.size} routes processed; ${routesWithJsonLd} routes include JSON-LD (${totalJsonLdBlocks} total blocks), ${routesWithoutJsonLd} routes include no JSON-LD; ${citableRoutesChecked} citable routes passed schema/canonical/cite-ledger checks.\n`
 );

@@ -109,8 +109,6 @@
 # ── Removed /methodology/* sub-pages → /methodology/ (:page = no-slash case) ─
 /methodology/:page   /methodology/   301
 
-# ── SPA fallback (must be last) ──────────────────────────────────────────────
-/app/*     /index.html   200
-/analyze   /index.html   200
-/auth      /index.html   200
-/*         /index.html   200
+# ── SPA fallback handled via 404.html (CF Pages convention) ─────────────────
+# CF Pages automatically serves 404.html for unmatched paths — no explicit
+# catch-all needed (explicit /* /index.html 200 triggers infinite loop detection)

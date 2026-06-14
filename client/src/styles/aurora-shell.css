@@ -65,9 +65,15 @@
 .aivis-immersive-shell .aurora-sidebar.is-open {
   transform: translateX(0);
 }
-/* In immersive mode the overlay is needed at all screen sizes */
+/* In immersive mode the overlay is needed at all screen sizes, but only when
+   the sidebar is open. When closed it must have pointer-events: none so it
+   doesn't swallow scroll/click events through the transparent surface. */
 .aivis-immersive-shell .aurora-overlay {
   display: block !important;
+  pointer-events: none;
+}
+.aivis-immersive-shell .aurora-overlay.is-open {
+  pointer-events: auto;
 }
 
 /* ─── Sidebar ────────────────────────────────────────────────────────────── */

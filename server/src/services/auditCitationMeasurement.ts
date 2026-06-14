@@ -17,6 +17,7 @@ import {
   measureCitationRate,
   contextFromScrapedData,
   extractCrawlSignal,
+  signalConfidenceTier,
   getCitationProbeChainHealth,
   type CitationRateMeasurement,
 } from './deterministicCitationRateMeasurement.js';
@@ -271,19 +272,31 @@ async function _triggerMultiModelMeasurement(args: {
     Promise.resolve(getDiscoveryContext(ctx.domain)),
   ]);
 
-  if (crawlSignal && crawlSignal.confidence >= 0.5) {
-    if (crawlSignal.primaryTopic) ctx.primaryTopic = crawlSignal.primaryTopic;
-    if (crawlSignal.customerPain && !ctx.customerPain) ctx.customerPain = crawlSignal.customerPain;
-    if (crawlSignal.productSummary && !ctx.description) ctx.description = crawlSignal.productSummary;
+  // Three-tier confidence routing:
+  //   high   (>= 0.8) → use primaryTopic + customerPain, full probe count
+  //   medium (>= 0.5) → use primaryTopic only, customerPain omitted to avoid weak enrichment
+  //   low    (<  0.5) → skip signal enrichment, use contextFromScrapedData result as-is
+  if (crawlSignal) {
+    const tier = signalConfidenceTier(crawlSignal.confidence);
+
+    if (tier === 'high' || tier === 'medium') {
+      if (crawlSignal.primaryTopic) ctx.primaryTopic = crawlSignal.primaryTopic;
+      if (crawlSignal.productSummary && !ctx.description) ctx.description = crawlSignal.productSummary;
+      if (crawlSignal.targetUser && !(ctx as Record<string, unknown>).targetUser) {
+        (ctx as Record<string, unknown>).targetUser = crawlSignal.targetUser;
+      }
+    }
+
+    if (tier === 'high') {
+      if (crawlSignal.customerPain && !ctx.customerPain) ctx.customerPain = crawlSignal.customerPain;
+    }
+
     console.log(
-      `[audit-measurement] crawl-signal extracted domain=${ctx.domain} ` +
+      `[audit-measurement] crawl-signal domain=${ctx.domain} tier=${tier} ` +
       `topic="${crawlSignal.primaryTopic}" pain="${crawlSignal.customerPain ?? 'n/a'}" ` +
-      `confidence=${crawlSignal.confidence.toFixed(2)}`,
-    );
-  } else if (crawlSignal) {
-    console.log(
-      `[audit-measurement] crawl-signal low-confidence domain=${ctx.domain} ` +
-      `confidence=${crawlSignal.confidence.toFixed(2)} — using fallback topic="${ctx.primaryTopic ?? 'none'}"`,
+      `confidence=${crawlSignal.confidence.toFixed(2)}` +
+      (crawlSignal.evidence ? ` evidence="${crawlSignal.evidence.slice(0, 80)}"` : '') +
+      (crawlSignal.notes ? ` notes="${crawlSignal.notes}"` : ''),
     );
   }
 

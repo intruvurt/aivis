@@ -56,6 +56,7 @@ const publicRoutes = new Set([
   '/whitepaper',
   '/integrations',
   '/competitive-landscape',
+  '/scan',
 ]);
 
 const tierRestrictedRoutes: Record<string, string[]> = {
@@ -100,6 +101,7 @@ function isPublicRoute(pathname: string): boolean {
   if (pathname.startsWith('/guide/')) return true;
   if (pathname.startsWith('/comparison/')) return true;
   if (pathname.startsWith('/resources/')) return true;
+  if (pathname.startsWith('/scan/')) return true;
 
   return false;
 }
@@ -139,7 +141,7 @@ export async function checkRouteGuards(
     return {
       allowed: false,
       reason: 'authentication_required',
-      redirectTo: `/auth?redirect=${encodeURIComponent(url.href)}`,
+      redirectTo: `/auth?redirect=${encodeURIComponent(url.pathname + url.search)}`,
     };
   }
 

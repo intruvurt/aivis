@@ -46,10 +46,15 @@ export function initPostHog(): void {
 
     posthog.init(POSTHOG_KEY, {
         api_host: POSTHOG_HOST,
-        defaults: '2026-01-30',
         person_profiles: 'identified_only',
-        capture_pageview: true,
+        capture_pageview: false,        // manual pageview capture only
         persistence: 'localStorage',
+        autocapture: false,             // no DOM event capture — reduces init work
+        disable_session_recording: true,
+        feature_flag_request_timeout_ms: 3000,
+        // Bootstrap empty flags so the SDK skips the initial flag-fetch round-trip
+        // that was blocking the main thread for 5+ seconds on first load.
+        bootstrap: { featureFlags: {} },
     });
 
     // Keep compatibility with existing analytics helpers that read window.posthog.
@@ -87,14 +92,12 @@ export function syncPostHogForRouteChange(): void {
     if (typeof window === 'undefined' || !POSTHOG_KEY) return;
 
     if (shouldDisablePostHog()) {
-        if (!initialized) return;
-        try {
-            posthog.opt_out_capturing();
-            posthog.reset();
-        } catch {
-            // Ignore PostHog shutdown failures.
+        // Opt-out of capture on auth/app routes without resetting the SDK instance.
+        // Resetting + reinitializing on every route change caused 4x init spam and
+        // a 5+ second main-thread block from the feature-flag fetch round-trip.
+        if (initialized) {
+            try { posthog.opt_out_capturing(); } catch { /* ignore */ }
         }
-        initialized = false;
         return;
     }
 

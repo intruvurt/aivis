@@ -45,8 +45,10 @@ export async function detectScoreDecay(
 ): Promise<ScoreDecayResult | null> {
   const pool = getPool();
 
+  type AuditQueryRow = { id: string; visibility_score: number | null; result: Record<string, unknown> | null };
+
   // Fetch current audit
-  const { rows: currentRows } = await pool.query(
+  const { rows: currentRows } = await pool.query<AuditQueryRow>(
     `SELECT id, visibility_score, result FROM audits WHERE id = $1`,
     [currentAuditId],
   );
@@ -55,22 +57,22 @@ export async function detectScoreDecay(
 
   const currentAudit = currentRows[0];
   const currentScore = Number(currentAudit.visibility_score || 0);
-  const currentResult = currentAudit.result || {};
+  const currentResult = (currentAudit.result || {}) as Record<string, unknown>;
 
   // Get category scores from audit result JSON (Law 3: score lineage)
-  const currentCategoryScores = (currentResult.category_scores || {}) as Record<string, number>;
+  const currentCategoryScores = (currentResult['category_scores'] || {}) as Record<string, number>;
 
   // Fetch prior audit if not provided
-  let priorAudit = null;
+  let priorAudit: AuditQueryRow | null = null;
   if (priorAuditId) {
-    const { rows: priorRows } = await pool.query(
+    const { rows: priorRows } = await pool.query<AuditQueryRow>(
       `SELECT id, visibility_score, result FROM audits WHERE id = $1`,
       [priorAuditId],
     );
     priorAudit = priorRows[0] || null;
   } else {
     // Get the most recent audit before current one for this entity
-    const { rows: priorRows } = await pool.query(
+    const { rows: priorRows } = await pool.query<AuditQueryRow>(
       `SELECT a.id, a.visibility_score, a.result
        FROM audits a
        WHERE a.entity_id = (SELECT entity_id FROM audits WHERE id = $1)
@@ -85,8 +87,8 @@ export async function detectScoreDecay(
   if (!priorAudit) return null;
 
   const priorScore = Number(priorAudit.visibility_score || 0);
-  const priorResult = priorAudit.result || {};
-  const priorCategoryScores = (priorResult.category_scores || {}) as Record<string, number>;
+  const priorResult = (priorAudit.result || {}) as Record<string, unknown>;
+  const priorCategoryScores = (priorResult['category_scores'] || {}) as Record<string, number>;
 
   // Compute total decay
   const totalDecay = currentScore - priorScore; // Negative if dropped
@@ -188,7 +190,7 @@ export async function getEntityDecayHistory(
 ): Promise<ScoreDecayResult[]> {
   const pool = getPool();
 
-  const { rows: audits } = await pool.query(
+  const { rows: audits } = await pool.query<{ id: string; created_at: string }>(
     `SELECT id, visibility_score, result, created_at
      FROM audits
      WHERE entity_id = $1

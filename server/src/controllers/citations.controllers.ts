@@ -6,7 +6,7 @@ import { mapExistence } from '../services/existenceMapper.js';
 import { generateBixInsights } from '../services/bixInsightService.js';
 import { generateQueries, prioritizeQueries } from '../services/queryGenerator.js';
 import { testMultipleQueries, calculateCitationSummary, buildCitationPrompt, excerptHasSubstantiveSupport, containsNegativeMentionContext } from '../services/citationTester.js';
-import type { CitationTest, AICitationResult } from '../../../shared/types.js';
+import type { CitationTest, AICitationResult } from '@shared/types.js';
 import {
   runNicheRanking,
   getNicheRankingById,
@@ -27,7 +27,7 @@ import type {
   AuthorityPlatform,
   CitationIdentityResponse,
   ContentNature,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import {
   getFingerprint,
@@ -43,7 +43,7 @@ import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
-import { uiTierFromCanonical } from '../../../shared/types.js';
+import { uiTierFromCanonical } from '@shared/types.js';
 
 /** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
@@ -78,7 +78,7 @@ import type {
   CitationDropAlert,
   CitationCoOccurrence,
   ConsistencyMatrixCell,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 import {
   enqueueCitationResult,
   computeCitationJobId,
@@ -444,9 +444,11 @@ function buildPromptCoverageDiagnostics(params: {
 type CitationQueryBundle = {
   identity: CitationIdentityResponse;
   queries: string[];
+  queriesWithIntent?: Array<{ query: string; intent: string }>;
   top20Queries: string[];
   querySuggestions: Array<{
     query: string;
+    intent?: string;
     query_source: 'system_generated';
     system_generated: true;
     generation_mode: 'ai_generated' | 'fallback';
@@ -454,6 +456,7 @@ type CitationQueryBundle = {
   industry: string;
   topics: string[];
   fallback: boolean;
+  generatingModel?: string;
   workerEnrichment: {
     enabled: boolean;
     citable_block_count?: number;
@@ -501,7 +504,7 @@ async function buildCitationQueryBundle(params: {
   const workerEnrichmentPayload = await fetchBrowserWorkerCitableSignals({
     url: identity.normalized_url,
     brandName: content.brandName || extractDomainLabel(identity.normalized_url),
-    maxQueries: Math.min(Math.max(Number(params.count) || 20, 10), 20),
+    maxQueries: 10,
     maxBlocks: 12,
   });
 
@@ -565,8 +568,18 @@ async function buildCitationQueryBundle(params: {
     mergedQueryUniverse,
     content.brandName || extractDomainLabel(identity.normalized_url),
   );
-  const top20Queries = prioritized.slice(0, 20);
+  const top20Queries = prioritized.slice(0, 5);
   const generationMode = generated.fallback === true ? 'fallback' : 'ai_generated';
+
+  // Build intent map from AI-generated queries with intent labels
+  const intentMap = new Map<string, string>(
+    (generated.queriesWithIntent ?? []).map((q) => [q.query, q.intent]),
+  );
+  // Rebuild queriesWithIntent aligned to the prioritized order
+  const prioritizedWithIntent = prioritized.map((q) => ({
+    query: q,
+    intent: intentMap.get(q) ?? 'product',
+  }));
 
   const coverageDiagnostics = buildPromptCoverageDiagnostics({
     faqCount: content.faqCount,
@@ -578,9 +591,11 @@ async function buildCitationQueryBundle(params: {
   return {
     identity,
     queries: prioritized,
+    queriesWithIntent: prioritizedWithIntent,
     top20Queries,
     querySuggestions: top20Queries.map((query) => ({
       query,
+      intent: intentMap.get(query) ?? 'product',
       query_source: 'system_generated',
       system_generated: true,
       generation_mode: generationMode,
@@ -588,6 +603,7 @@ async function buildCitationQueryBundle(params: {
     industry: generated.industry,
     topics: generated.topics,
     fallback: generated.fallback === true,
+    generatingModel: generated.generatingModel,
     workerEnrichment: workerEnrichmentPayload
       ? {
         enabled: true,
@@ -1806,7 +1822,7 @@ export async function generateTestQueries(req: Request, res: Response) {
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
     const workspaceId = getWorkspaceId(req);
 
-    const { url, count = 50 } = req.body;
+    const { url, count = 10 } = req.body;
 
     if (!url) {
       return res.status(400).json({ error: 'URL is required' });
@@ -1837,11 +1853,13 @@ export async function generateTestQueries(req: Request, res: Response) {
       query_source: 'system_generated',
       system_generated_queries: true,
       queries: queryBundle.queries,
+      queries_with_intent: queryBundle.queriesWithIntent,
       top20_queries: queryBundle.top20Queries,
       query_suggestions: queryBundle.querySuggestions,
       industry: queryBundle.industry,
       topics: queryBundle.topics,
       fallback: queryBundle.fallback,
+      generating_model: queryBundle.generatingModel,
       worker_enrichment: queryBundle.workerEnrichment,
       coverage_diagnostics: queryBundle.coverageDiagnostics,
       prompt_mapping: queryBundle.promptMapping,
@@ -2134,10 +2152,10 @@ async function runCitationTestAsync(
   const pool = getPool();
 
   try {
-    // Update status to running
+    // Update status to running — scope to owning user to prevent cross-tenant mutation
     await pool.query(
-      'UPDATE citation_tests SET status = $1 WHERE id = $2',
-      ['running', testId]
+      'UPDATE citation_tests SET status = $1 WHERE id = $2 AND user_id = $3',
+      ['running', testId, userId]
     );
 
     // Get brand name, prefer entity fingerprint if set
@@ -2357,8 +2375,8 @@ async function runCitationTestAsync(
       yahoo_search_by_query: Object.keys(yahooSearchByQuery).length > 0 ? yahooSearchByQuery : undefined,
     };
     await pool.query(
-      `UPDATE citation_tests SET status = $1, results = $2, summary = $3, completed_at = NOW() WHERE id = $4`,
-      ['completed', JSON.stringify(storedPayload), JSON.stringify(summary), testId]
+      `UPDATE citation_tests SET status = $1, results = $2, summary = $3, completed_at = NOW() WHERE id = $4 AND user_id = $5`,
+      ['completed', JSON.stringify(storedPayload), JSON.stringify(summary), testId, userId]
     );
 
     console.log(`[CitationTest ${testId}] Completed successfully`);
@@ -2385,10 +2403,10 @@ async function runCitationTestAsync(
   } catch (err: any) {
     console.error(`[CitationTest ${testId}] Error:`, err);
 
-    // Update test as failed
+    // Update test as failed — scope to owning user
     await pool.query(
-      `UPDATE citation_tests SET status = $1, results = $2 WHERE id = $3`,
-      ['failed', JSON.stringify({ error: err.message }), testId]
+      `UPDATE citation_tests SET status = $1, results = $2 WHERE id = $3 AND user_id = $4`,
+      ['failed', JSON.stringify({ error: err.message }), testId, userId]
     );
   }
 }
@@ -2832,10 +2850,10 @@ export async function executeQueryPack(req: Request, res: Response) {
       [packId, testId]
     );
 
-    // Update pack execution count
+    // Update pack execution count — scope to owning user/workspace
     await pool.query(
-      `UPDATE query_packs SET execution_count = execution_count + 1, last_executed_at = NOW() WHERE id = $1`,
-      [packId]
+      `UPDATE query_packs SET execution_count = execution_count + 1, last_executed_at = NOW() WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
+      [packId, userId, workspaceId]
     );
 
     // Start test asynchronously
@@ -3008,10 +3026,14 @@ export async function getRevCiteSuggestions(req: Request, res: Response) {
     // Generate Rev-Cite suggestions (alternative queries with similar intent but less competitive)
     const suggestions = generateRevCiteSuggestions(originalQuery, excerpt);
 
-    // Store suggestions
+    // Store suggestions — re-assert ownership via JOIN to prevent cross-tenant write
     await pool.query(
-      'UPDATE citation_evidences SET rev_cite_suggestions = $1 WHERE id = $2',
-      [JSON.stringify(suggestions), evidenceId]
+      `UPDATE citation_evidences e
+       SET rev_cite_suggestions = $1
+       FROM citation_results cr
+       JOIN citation_tests ct ON ct.id = cr.citation_test_id
+       WHERE e.id = $2 AND e.citation_result_id = cr.id AND ct.user_id = $3 AND ct.workspace_id IS NOT DISTINCT FROM $4`,
+      [JSON.stringify(suggestions), evidenceId, userId, workspaceId]
     );
 
     return res.json({

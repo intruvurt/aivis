@@ -1,12 +1,14 @@
 import * as AuditModel from "../models/Audit.js";
 import * as WebsiteModel from "../models/Website.js";
 import * as UserModel from "../models/User.js";
+import { updateUserById } from "../models/User.js";
 import type { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { runForensicPipeline } from "../utils/forensicPipeline.js";
-import { TIER_LIMITS, uiTierFromCanonical } from "../../../shared/types.js";
+import { TIER_LIMITS, uiTierFromCanonical } from "@shared/types.js";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
+import { getPool } from "../services/postgresql.js";
 
 const Audit = AuditModel as any;
 const Website = WebsiteModel as any;
@@ -98,9 +100,9 @@ export const createAudit = async (req: Request, res: Response) => {
 
     // Reset usage count if needed
     if (usageCheck.resetNeeded) {
+      await updateUserById(userId, { usage_count: 0, last_reset_date: new Date() } as any);
       user.usageCount = 0;
       user.lastResetDate = new Date();
-      await user.save();
     }
 
     let domain;
@@ -130,7 +132,7 @@ export const createAudit = async (req: Request, res: Response) => {
 
     // Increment user usage count
     user.usageCount += 1;
-    await user.save();
+    await updateUserById(userId, { usage_count: user.usageCount } as any);
 
     const audit = await Audit.create({
       websiteId: website._id,
@@ -319,6 +321,58 @@ export const updateAuditStatus = async (req: Request, res: Response) => {
     res.status(500).json({
       success: false,
       error: 'Something went wrong. Please try again.',
+      statusCode: 500
+    });
+  }
+};
+
+export const cancelAudit = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const userId = (req as any).user?.id;
+    const pool = getPool();
+
+    // Verify user owns this audit
+    const auditResult = await pool.query(
+      `SELECT id, status FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+      [id, userId]
+    );
+
+    if (!auditResult.rows.length) {
+      return res.status(404).json({
+        success: false,
+        error: "Audit not found",
+        statusCode: 404
+      });
+    }
+
+    const audit = auditResult.rows[0];
+
+    // Only allow cancelling pending or processing audits
+    if (!['pending', 'processing'].includes(String(audit.status).toLowerCase())) {
+      return res.status(400).json({
+        success: false,
+        error: `Cannot cancel audit with status '${audit.status}'. Only pending or processing audits can be cancelled.`,
+        statusCode: 400
+      });
+    }
+
+    // Mark as cancelled — re-assert user_id to close the SELECT→UPDATE race
+    await pool.query(
+      `UPDATE audits SET status = 'cancelled', updated_at = NOW() WHERE id = $1 AND user_id = $2`,
+      [id, userId]
+    );
+
+    res.json({
+      success: true,
+      message: "Audit cancellation requested",
+      auditId: id,
+      newStatus: "cancelled"
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: "Failed to cancel audit",
       statusCode: 500
     });
   }

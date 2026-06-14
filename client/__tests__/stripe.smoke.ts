@@ -12,7 +12,7 @@ import { strict as assert } from 'assert'
 import {
   CONFIG, req, getSessionToken, assertStatus, assertField,
   assertRange, pollUntil, log, runSuite, sleep,
-} from '../lib/harness'
+} from './harness'
 
 // ─── Stripe Client ────────────────────────────────────────────────────────────
 

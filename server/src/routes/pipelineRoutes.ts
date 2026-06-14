@@ -20,7 +20,7 @@ import {
 } from '../services/pipelineOrchestrator.js';
 import { verifyRescan } from '../services/rescanVerificationService.js';
 import { scrapeWebsite } from '../services/scraper.js';
-import type { RemediationMode } from '../../../shared/types.js';
+import type { RemediationMode } from '@shared/types.js';
 
 const VALID_MODES = new Set<RemediationMode>(['advisory', 'assisted', 'autonomous']);
 

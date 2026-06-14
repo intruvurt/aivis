@@ -25,6 +25,8 @@ import {
 } from '../infra/queues/auditQueue.js';
 import { markQueueHeartbeat, observeQueueDepth } from '../services/queueObservability.js';
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
+import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
+import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, isGeekflareAvailable } from '../services/geekflareService.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
@@ -45,11 +47,11 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
-import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '../../../shared/types.js';
-import type { ScanEvent } from '../../../shared/types.js';
+import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '@shared/types.js';
+import type { ScanEvent } from '@shared/types.js';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
-import { computeCitationDivergence } from '../services/scoringEngine.js';
+import { computeCitationDivergence, computeBlendedAIVisibilityScore } from '../services/scoringEngine.js';
 import {
   claimWorkerExecution,
   completeWorkerExecution,
@@ -1372,6 +1374,16 @@ async function runSingleJobInner(
       discoverySelection,
       diff: { pageChecks: diff.pageChecks },
     }));
+    // Fire GF cross-reference scrapes in parallel with Playwright — non-blocking.
+    // Both promises run during Playwright execution (longest part of the pipeline).
+    // If either times out or errors, degrade gracefully — never fail the audit over them.
+    const gfCrossRefPromise: Promise<string | null> = isGeekflareAvailable()
+      ? fetchGeekflareHTMLForCrossRef(job.payload.url).catch(() => null)
+      : Promise.resolve(null);
+    const gfMetaPromise = isGeekflareAvailable()
+      ? fetchGeekflareMetaSignals(job.payload.url).catch(() => null)
+      : Promise.resolve(null);
+
     const scraped = await Promise.race([
       scrapeWebsite(job.payload.url, { tier: auditTier }),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
@@ -1479,8 +1491,49 @@ async function runSingleJobInner(
     let finalResult: Record<string, unknown> = {};
 
     try {
-      // 1. Extract evidence from scraped data
+      // 1. Extract evidence from scraped data (Playwright primary)
       evidence = extractEvidenceFromScrapedData(auditRunId, scraped);
+
+      // 1b. Cross-reference with GeekFlare independent render to reduce false positives.
+      // GF fetch was fired in parallel above; settle it here with a short additional
+      // wait (it's already been running while Playwright + extraction happened).
+      try {
+        // Settle both GF promises (they've been running since before Playwright).
+        const [gfHTML, gfMeta] = await Promise.all([
+          Promise.race([gfCrossRefPromise, new Promise<null>((r) => setTimeout(() => r(null), 4_000))]),
+          Promise.race([gfMetaPromise, new Promise<null>((r) => setTimeout(() => r(null), 4_000))]),
+        ]);
+
+        const hasHTML = !!gfHTML && gfHTML.length > 500;
+        const hasMeta = !!gfMeta;
+
+        if (hasHTML || hasMeta) {
+          const gfSignals = hasHTML ? parseGFHTML(gfHTML!) : {
+            h1s: [], h2s: [], h3s: [], jsonLdTypes: [], jsonLdCount: 0,
+            title: null, metaDescription: null, canonical: null,
+            ogTitle: null, ogDescription: null, ogImage: null,
+            twitterCard: null, lang: null, wordCount: 0,
+            hasOrganizationSchema: false, hasFAQSchema: false,
+          };
+          const mergedItems = mergeEvidenceWithGF(evidence.items, gfSignals, gfMeta);
+          const withInjected = injectGFOnlyItems(mergedItems, gfSignals, auditRunId);
+          evidence = { ...evidence, items: withInjected };
+          auditTrace('GF_CROSSREF_MERGED', {
+            hasHTML,
+            hasMeta,
+            gfHTMLBytes: gfHTML?.length ?? 0,
+            gfH1Count: gfSignals.h1s.length,
+            gfSchemaCount: gfSignals.jsonLdCount,
+            gfMetaTitle: !!gfMeta?.title,
+            gfMetaOG: !!gfMeta?.ogTitle,
+            disputeItems: withInjected.filter((i) => i.source?.includes('dispute')).length,
+            confirmedAbsent: withInjected.filter((i) => i.source?.includes('confirmed-absent')).length,
+          });
+        }
+      } catch {
+        // GF cross-ref is best-effort — never fail the audit over it
+      }
+
       auditTrace('EXTRACTION_COMPLETED', {
         evidenceItems: evidence.items.length,
         presentItems: evidence.items.filter((i) => i.status === 'present').length,
@@ -1626,9 +1679,9 @@ async function runSingleJobInner(
           const failedModelResults = settledModelResults.flatMap((result, index) =>
             result.status === 'rejected'
               ? [{
-                  model: AUDIT_MODELS[index] || `model_${index + 1}`,
-                  error: String(result.reason?.message || result.reason || 'model scoring failed').slice(0, 256),
-                }]
+                model: AUDIT_MODELS[index] || `model_${index + 1}`,
+                error: String(result.reason?.message || result.reason || 'model scoring failed').slice(0, 256),
+              }]
               : [],
           );
 
@@ -2016,13 +2069,13 @@ async function runSingleJobInner(
       };
       const _estimatedPlatformScores = {
         // ChatGPT: content extraction + entity identity, with interpretability.
-        chatgpt:    _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
+        chatgpt: _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
         // Perplexity: citation/sourcing-led, then extractable content.
         perplexity: _clamp01to100(_blend({ citation: 0.40, extraction: 0.30, crawlerAccessibility: 0.15, entity: 0.15 })),
         // Google AI Overviews: index/schema + crawlability.
-        google_ai:  _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
+        google_ai: _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
         // Claude: interpretability + entity trust, attribution-cautious.
-        claude:     _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
+        claude: _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
       };
 
       // Prefer REAL measured per-engine citation rates when a recent citation test
@@ -2055,22 +2108,32 @@ async function runSingleJobInner(
       const _fs = scoreSnapshot.familyScores;
       const _avgFs = (...ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
       // Heading Structure has no dedicated rule family; derive it from the real
-      // heading evidence items (h1 + hierarchy). Fall back to renderability.
+      // heading evidence items. Prefer the continuous score the extractor now
+      // persists on heading_hierarchy.value.score (reflects h1/h2/h3 counts +
+      // DOM order + level-jump violations). h1_heading contributes one of
+      // 0/50/100 since it is a binary signal (missing/multiple/single).
       const _statusScore = (st: string) => (st === 'present' ? 100 : st === 'partial' ? 50 : 0);
       const _headingItems = evidence.items.filter(
-        (i) => i.category === 'heading_structure' || /heading|(^|_)h1(_|$)/i.test(i.key),
+        (i) => i.category === 'answer_readiness' || i.category === 'heading_structure' || /heading|(^|_)h1(_|$)/i.test(i.key),
       );
+      const _scoreFromHeadingItem = (item: { key?: string; value?: unknown; status: string }): number => {
+        const v = item.value as { score?: number } | null | undefined;
+        if (item.key === 'heading_hierarchy' && v && typeof v.score === 'number') {
+          return Math.max(0, Math.min(100, v.score));
+        }
+        return _statusScore(item.status);
+      };
       const _headingScore = _headingItems.length
-        ? _avgFs(..._headingItems.map((i) => _statusScore(i.status)))
+        ? _avgFs(..._headingItems.map(_scoreFromHeadingItem))
         : _fs.renderability;
       const _categoryGrades = [
         { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },
-        { label: 'Content Depth',            ..._mkGrade100(_fs.content) },
-        { label: 'Technical Trust',          ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
-        { label: 'Meta Tags & Open Graph',   ..._mkGrade100(_fs.metadata) },
-        { label: 'AI Readability',           ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
-        { label: 'Heading Structure',        ..._mkGrade100(_headingScore) },
-        { label: 'Security & Trust',         ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
+        { label: 'Content Depth', ..._mkGrade100(_fs.content) },
+        { label: 'Technical Trust', ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
+        { label: 'Meta Tags & Open Graph', ..._mkGrade100(_fs.metadata) },
+        { label: 'AI Readability', ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
+        { label: 'Heading Structure', ..._mkGrade100(_headingScore) },
+        { label: 'Security & Trust', ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
       ];
 
       // Derive recommendations from failed rule results (severity-mapped priority).
@@ -2188,14 +2251,14 @@ async function runSingleJobInner(
         ...(competitorDisplacement ? { competitor_displacement: competitorDisplacement } : {}),
         ...(learnedPriors?.hasHistory
           ? {
-              learned_priors: {
-                domain: learnedPriors.domain,
-                prior_scans: learnedPriors.priorScans,
-                authorities: learnedPriors.authorities,
-                fix_patterns: learnedPriors.fixPatterns,
-                digest: learnedPriors.digest,
-              },
-            }
+            learned_priors: {
+              domain: learnedPriors.domain,
+              prior_scans: learnedPriors.priorScans,
+              authorities: learnedPriors.authorities,
+              fix_patterns: learnedPriors.fixPatterns,
+              digest: learnedPriors.digest,
+            },
+          }
           : {}),
       };
     } catch (pipelineErr: any) {
@@ -2286,8 +2349,19 @@ async function runSingleJobInner(
               answerPresence.spa_visibility_report;
           }
           try {
-            (finalResult as Record<string, unknown>).citation_divergence =
-              computeCitationDivergence(finalScore, answerPresence);
+            const divergence = computeCitationDivergence(finalScore, answerPresence);
+            (finalResult as Record<string, unknown>).citation_divergence = divergence;
+
+            // Blend citation reality into the headline visibility score.
+            // A site can have strong on-page hygiene (72) but near-zero AI citations (2).
+            // The headline number must reflect both what you've built AND whether it's working.
+            const blend = computeBlendedAIVisibilityScore(finalScore, divergence);
+            (finalResult as Record<string, unknown>).score_composition = blend;
+            if (blend.blend_applied) {
+              (finalResult as Record<string, unknown>).technical_readiness_score = finalScore;
+              finalScore = blend.blended_score;
+              (finalResult as Record<string, unknown>).visibility_score = finalScore;
+            }
           } catch {
             /* non-fatal */
           }

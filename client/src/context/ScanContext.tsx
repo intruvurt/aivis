@@ -35,17 +35,23 @@ import type {
   PipelineScanStage,
   ScanEvent,
   CausalityGraph,
-} from '../../../shared/types';
+} from '@shared/types';
 import { useDebugStore } from '../stores/debugStore';
 
 const PIPELINE_STAGE_MAP: Record<PipelineScanStage, ScanStage | null> = {
   ingesting: 'ingesting',
   chunking: 'chunking',
+  chunked: 'chunking',
   embedding: 'embedding',
   entity_resolving: 'entity_resolving',
+  entity_resolved: 'entity_resolving',
+  claim_writing: 'entity_resolving',
   edge_building: 'edge_building',
+  edge_generation: 'edge_building',
   scoring: 'scoring',
   complete: null,
+  ingestion_complete: null,
+  ingestion_failed: null,
   error: null,
 };
 
@@ -478,9 +484,15 @@ export function ScanProvider({ children }: { children: ReactNode }) {
             case 'ERROR': {
               terminalEventReceived = true;
               const rawMessage = (raw.message as string) || 'Scan failed.';
-              const friendlyMessage = rawMessage.toLowerCase().includes('provider-incomplete') || rawMessage.toLowerCase().includes('strict production mode rejected provider-incomplete deterministic output')
-                ? 'Provider-backed scoring did not return a complete result. We saved the crawl evidence and deterministic checks. You can retry scoring or view the partial audit.'
-                : rawMessage;
+              const friendlyMessage =
+                rawMessage.toLowerCase().includes('provider-incomplete') ||
+                rawMessage
+                  .toLowerCase()
+                  .includes(
+                    'strict production mode rejected provider-incomplete deterministic output'
+                  )
+                  ? 'Provider-backed scoring did not return a complete result. We saved the crawl evidence and deterministic checks. You can retry scoring or view the partial audit.'
+                  : rawMessage;
               engine.ingest(sid, {
                 type: 'SCAN_ERROR',
                 message: friendlyMessage,

@@ -6,8 +6,8 @@
 import { randomBytes, createHmac } from 'crypto';
 import { getPool } from './postgresql.js';
 import { logApiKeyEvent } from './securityAuditService.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
+import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
 import { assertFeature, getWorkspaceEntitlements } from './entitlements.js';
 
@@ -35,22 +35,22 @@ export type ApiKeyValidationFailureReason = 'invalid' | 'expired' | 'tier_blocke
 
 export type ApiKeyValidationResult =
   | {
-      ok: true;
-      keyId: string;
-      userId: string;
-      workspaceId: string;
-      scopes: string[];
-      tier: string;
-      reason?: undefined;
-    }
+    ok: true;
+    keyId: string;
+    userId: string;
+    workspaceId: string;
+    scopes: string[];
+    tier: string;
+    reason?: undefined;
+  }
   | {
-      ok: false;
-      reason: ApiKeyValidationFailureReason;
-      keyId?: undefined;
-      userId?: undefined;
-      workspaceId?: undefined;
-      scopes?: undefined;
-    };
+    ok: false;
+    reason: ApiKeyValidationFailureReason;
+    keyId?: undefined;
+    userId?: undefined;
+    workspaceId?: undefined;
+    scopes?: undefined;
+  };
 
 const ALLOWED_API_SCOPES = ['read:audits', 'read:analytics'] as const;
 type ApiScope = (typeof ALLOWED_API_SCOPES)[number];
@@ -121,7 +121,7 @@ export async function createApiKey(
     [userId, workspaceId, hash, prefix, safeName, effectiveScopes]
   );
 
-  logApiKeyEvent(userId, 'api_key.created', rows[0]?.id, { name: safeName, scopes: effectiveScopes }).catch(() => {});
+  logApiKeyEvent(userId, 'api_key.created', rows[0]?.id, { name: safeName, scopes: effectiveScopes }).catch(() => { });
   return { ...rows[0], plaintext_key: plaintext };
 }
 
@@ -145,7 +145,7 @@ export async function revokeApiKey(id: string, userId: string, workspaceId: stri
   );
   const deleted = (rowCount ?? 0) > 0;
   if (deleted) {
-    logApiKeyEvent(userId, 'api_key.revoked', id).catch(() => {});
+    logApiKeyEvent(userId, 'api_key.revoked', id).catch(() => { });
   }
   return deleted;
 }
@@ -208,7 +208,7 @@ export async function validateApiKey(
   await pool.query(
     `UPDATE api_keys SET last_used_at = NOW() WHERE key_hash = $1`,
     [hash]
-  ).catch(() => {}); // non-critical
+  ).catch(() => { }); // non-critical
 
   return { ok: true, keyId: row.id, userId: row.user_id, workspaceId: row.workspace_id, scopes: row.scopes, tier: normalizedTier };
 }

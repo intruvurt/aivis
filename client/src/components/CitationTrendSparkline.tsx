@@ -7,7 +7,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import type { CitationMentionTrend } from '../../../shared/types';
+import type { CitationMentionTrend } from '@shared/types';
 
 interface Props {
   url: string;
@@ -23,9 +23,11 @@ export default function CitationTrendSparkline({ url }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch(`${API_URL}/api/citations/trend?url=${encodeURIComponent(url)}&limit=30`);
+      const res = await apiFetch(
+        `${API_URL}/api/citations/trend?url=${encodeURIComponent(url)}&limit=30`
+      );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as { trends: CitationMentionTrend[] };
+      const data = (await res.json()) as { trends: CitationMentionTrend[] };
       setTrends(data.trends || []);
     } catch (e: any) {
       setError(e.message || 'Failed to load trend data');
@@ -34,14 +36,18 @@ export default function CitationTrendSparkline({ url }: Props) {
     }
   }, [url]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   if (loading) return <div className="animate-pulse h-20 bg-white/5 rounded-xl" />;
   if (error) return <p className="text-red-400 text-sm">{error}</p>;
   if (trends.length === 0) {
     return (
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-        <p className="text-sm text-slate-400">No mention trend data yet. Run a citation test to start tracking.</p>
+        <p className="text-sm text-slate-400">
+          No mention trend data yet. Run a citation test to start tracking.
+        </p>
       </div>
     );
   }
@@ -100,10 +106,18 @@ export default function CitationTrendSparkline({ url }: Props) {
 
       {/* Mini stats row */}
       <div className="flex gap-4 text-xs text-slate-400">
-        <span>Current: <strong className="text-white">{latest.mention_rate.toFixed(1)}%</strong></span>
-        <span>Queries: <strong className="text-white">{latest.total_queries}</strong></span>
-        <span>Mentioned: <strong className="text-white">{latest.mentioned_count}</strong></span>
-        <span>Points: <strong className="text-white">{trends.length}</strong></span>
+        <span>
+          Current: <strong className="text-white">{latest.mention_rate.toFixed(1)}%</strong>
+        </span>
+        <span>
+          Queries: <strong className="text-white">{latest.total_queries}</strong>
+        </span>
+        <span>
+          Mentioned: <strong className="text-white">{latest.mentioned_count}</strong>
+        </span>
+        <span>
+          Points: <strong className="text-white">{trends.length}</strong>
+        </span>
       </div>
     </div>
   );

@@ -1,13 +1,18 @@
-/* ── Custom Font Imports ── */
-/* Fonts are self-hosted via @fontsource in main.tsx (DM Sans, Space Grotesk,
-   JetBrains Mono). The previous Google Fonts @import (Syne + JetBrains Mono) was
-   a 3rd-party dependency that caused FOUT and inconsistent header rendering, the
-   header variable below now points at the self-hosted Space Grotesk. */
 @import './styles/design-tokens.css';
 @import './styles/aurora-shell.css';
 @import './styles/forensic-grid.css';
 @import './styles/cognition-replay.css';
 @import './styles/forensic-distinctive.css';
+
+/* Fonts are self-hosted via @fontsource in main.tsx (DM Sans, Space Grotesk,
+   JetBrains Mono). font-display overrides below guarantee swap regardless of
+   @fontsource internals. */
+@layer base {
+  @font-face { font-family: 'DM Sans Variable'; font-display: swap; src: local(''); }
+  @font-face { font-family: 'Space Grotesk Variable'; font-display: swap; src: local(''); }
+  @font-face { font-family: 'Syne Variable'; font-display: swap; src: local(''); }
+  @font-face { font-family: 'JetBrains Mono'; font-display: swap; src: local(''); }
+}
 
 @tailwind base;
 @tailwind components;

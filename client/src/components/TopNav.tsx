@@ -1045,6 +1045,9 @@ export default function TopNav() {
             {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
+          {/* Language switcher — always visible, any auth state, any breakpoint */}
+          <LanguageSwitcher />
+
           {/* Mobile hamburger */}
           <button
             type="button"
@@ -1083,9 +1086,6 @@ export default function TopNav() {
 
           {hasSession ? (
             <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
-              <div className="hidden sm:block">
-                <LanguageSwitcher />
-              </div>
               <div className="hidden sm:block">
                 <WhatsNewPanel />
               </div>
@@ -1354,9 +1354,6 @@ export default function TopNav() {
             </div>
           ) : (
             <>
-              <div className="hidden sm:block">
-                <LanguageSwitcher />
-              </div>
               <div className="hidden sm:block">
                 <WhatsNewPanel />
               </div>
@@ -1654,6 +1651,14 @@ export default function TopNav() {
                 </Link>
               </div>
             )}
+
+            {/* Language footer — always visible in mobile menu */}
+            <div className="pt-4 mt-2 border-t border-white/8 flex items-center justify-between">
+              <p className="text-[10px] uppercase tracking-widest text-white/30">
+                {t('language.change', 'Language')}
+              </p>
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
       )}

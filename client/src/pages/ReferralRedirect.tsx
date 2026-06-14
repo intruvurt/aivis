@@ -15,7 +15,7 @@ export default function ReferralRedirect() {
   useEffect(() => {
     if (!code) { setError(true); return; }
 
-    fetch(`${API_URL}/api/agreements/r/${encodeURIComponent(code)}`, {
+    fetch(`${API_URL}/api/agreements/ref/${encodeURIComponent(code)}`, {
       headers: { Accept: "application/json" },
     })
       .then((res) => {

@@ -223,7 +223,7 @@ async function runDiscoveryProbes(
 
   // Use 3 fastest/most-capable models only to cap cost
   const probeModels = CITATION_PROBE_CHAIN.filter((m) =>
-    ['perplexity/sonar-pro', 'google/gemini-2.5-pro', 'google/gemini-2.5-flash-lite'].includes(m.model),
+    ['perplexity/sonar', 'google/gemini-2.5-pro', 'google/gemini-2.5-flash-lite'].includes(m.model),
   );
 
   const results: Array<{ query: string; model: string; response: string }> = [];

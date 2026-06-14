@@ -2,11 +2,11 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import AppSidebar from './AppSidebar';
 import AppTopBar from './AppTopBar';
-import Footer from './Footer';
 import GlobalCommandPalette from './GlobalCommandPalette';
 import TrialBanner from './TrialBanner';
 import ScanFlowBanner from './ScanFlowBanner';
 import RouteGuideBar from './RouteGuideBar';
+import LanguageSwitcher from './LanguageSwitcher';
 import { getRouteGuide } from '../config/routeIntelligence';
 import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery';
 import { useAuthStore } from '../stores/authStore';
@@ -235,7 +235,7 @@ export default function AppShell() {
 
     return (
       <div
-        className={`aivis-theme-shell shell-${appTheme} flex h-[100dvh] flex-col overflow-hidden bg-[var(--shell-bg)] text-[color:var(--text)]`}
+        className={`aivis-theme-shell aivis-immersive-shell shell-${appTheme} flex h-[100dvh] flex-col overflow-hidden bg-[var(--shell-bg)] text-[color:var(--text)]`}
       >
         {/* Skip-to-content, amber accent, dark text */}
         <a
@@ -252,15 +252,13 @@ export default function AppShell() {
           Skip to content
         </a>
 
-        {/* Mobile sidebar */}
-        <div className="lg:hidden">
-          <div
-            className={`aurora-overlay ${sidebarOpen ? 'is-open' : ''}`}
-            onClick={close}
-            aria-hidden="true"
-          />
-          <AppSidebar isOpen={sidebarOpen} onClose={close} />
-        </div>
+        {/* Sidebar overlay — available on all screen sizes in immersive mode */}
+        <div
+          className={`aurora-overlay ${sidebarOpen ? 'is-open' : ''}`}
+          onClick={close}
+          aria-hidden="true"
+        />
+        <AppSidebar isOpen={sidebarOpen} onClose={close} />
 
         {/* Immersive top bar */}
         <header
@@ -297,11 +295,14 @@ export default function AppShell() {
               <NavPill to="/app/scan">Audit</NavPill>
               <NavPill to="/app/evidence">Evidence</NavPill>
               <NavPill to="/app/score-fix">Fixes</NavPill>
+              <NavPill to="/app/competitors">Competitors</NavPill>
+              <NavPill to="/app/prompt-intelligence">Prompts</NavPill>
               <NavPill to="/app/pipeline">Pipeline</NavPill>
             </nav>
 
-            {/* Right, utility pills */}
+            {/* Right, utility pills — LanguageSwitcher always visible regardless of nav mode */}
             <div className="flex items-center gap-1.5">
+              <LanguageSwitcher />
               <UtilPill to="/app/help">
                 <span className="hidden sm:inline">Help</span>
               </UtilPill>
@@ -459,7 +460,6 @@ export default function AppShell() {
           </OutletErrorBoundary>
         </main>
 
-        <Footer />
       </div>
 
       <GlobalCommandPalette />

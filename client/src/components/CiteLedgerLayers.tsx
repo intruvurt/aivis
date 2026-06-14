@@ -108,12 +108,12 @@ function computePersistence(input: CiteLedgerLayersInput): LayerResult {
       ? Math.round(input.citationModelRank.stabilityScore * 100)
       : null;
 
-  // Fallback: average of technical_seo + security_trust from grounded findings
+  // Fallback: average of retrieval_crawl_authority + interpretation_stability from grounded findings
   // (infrastructure stability is the persistence proxy when no citation history)
   let fromGrounding: number | null = null;
   if (fromRank === null && Array.isArray(input.groundedFindings)) {
     const stabilityDims = input.groundedFindings.filter((f) =>
-      ['technical_seo', 'security_trust', 'heading_structure'].includes(f.dimension)
+      ['retrieval_crawl_authority', 'interpretation_stability', 'external_corroboration'].includes(f.dimension)
     );
     if (stabilityDims.length > 0) {
       const points = stabilityDims.map((f) => (f.status === 'present' ? 100 : f.status === 'partial' ? 50 : 0));

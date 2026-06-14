@@ -35,8 +35,8 @@
  */
 
 import crypto from 'node:crypto';
-import type { SSFREvidenceItem } from '../../../shared/types.js';
-import type { CiteEntry, CitationFilterResult } from '../../../shared/types.js';
+import type { SSFREvidenceItem } from '@shared/types.js';
+import type { CiteEntry, CitationFilterResult } from '@shared/types.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

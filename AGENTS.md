@@ -82,11 +82,20 @@ Stages 5–6 run concurrently (fork/join). Stages 7–8 are strictly sequential 
 ### 4. ENTITY EXTRACTION
 
 - `scraper.ts` (Puppeteer), fetch and parse target URL
+- `buildEntityProfile()` (`entityProfile.ts`): builds deterministic niche + ranked topic phrases from page content
+  - **Tagline filter**: headings are passed through `isMarketingTagline()` before 3x-weighted topic scoring; headings dominated by marketing buzzwords (scale, launch, build, free, etc.) are dropped so they cannot contaminate generated queries
+  - **Brand resolution priority**: og:site_name → JSON-LD Organization name → hostname stem (prevents brand = undefined or hostname-as-brand fallback)
+  - **Person-name filter**: two-word phrases matching common first names are stripped to prevent bio copy from seeding "who is [person]" queries
 - Build structured entity graph from page content (brand, product, topic signals)
 
 ### 5. PARALLEL SIGNAL LAYER _(fork, all run concurrently)_
 
-- **citationTester**, CORE TRUTH ENGINE; queries AI models and records citation presence
+- **citationTester**, CORE TRUTH ENGINE; real-web citation rate measurement pipeline:
+  1. `fetchWebSearchResults(query)` — scrapes Bing HTML (via `scrapeBingRaw`) for the query, returns up to 10 real live pages with URL, title, and snippet
+  2. `buildCitationPrompt(query, searchResults)` — sends real retrieved pages to the LLM with a scoring rubric (0-100 per page: +30 direct answer clarity, +20 structured content, +15 trust signals, +15 intent match, +10 depth, +10 entity clarity; deductions for thin/ad-heavy/directory pages)
+  3. `parseScorePagesFromResponse()` — parses pipe-delimited LLM output (`SCORE | DOMAIN | WHY AI WOULD CITE | FORMAT TYPE | TRUST SIGNALS`)
+  4. `buildDirectCitationResult()` — checks if target brand or domain appears in any scored page; falls back to legacy `analyzeMention()` only if no scored pages parsed
+  5. All model paths (Perplexity/sonar-pro, Gemini, Claude, GPT-4o-mini, Mistral, Llama) receive the same real search results — this is NOT simulation
 - **webSearch**, DDG + Bing HTML scrape for external validation
 - **duckDuckGoSearch**, instant answer graph extraction
 - **aiProviders**, multi-model inference via `callAIProvider()` (tier-allocated models)

@@ -17,8 +17,9 @@ import {
 import { authRequired, credentialBruteForceGuard } from '../middleware/authRequired.js';
 import { getPool } from '../services/postgresql.js';
 import { createOAuthUser, getUserByEmail, updateUserById } from '../models/User.js';
-import { clearSessionCookie, setSessionCookie } from '../lib/authSession.js';
-import { signUserToken } from '../lib/utils/jwt.js';
+import { clearSessionCookie, setSessionCookie, getRefreshCookieToken } from '../lib/authSession.js';
+import { signUserToken, verifyRefreshToken } from '../lib/utils/jwt.js';
+import { getUserById } from '../models/User.js';
 import { attachReferralAtSignup, normalizeReferralCodeInput, validateReferralCode } from '../services/referralCredits.js';
 import { saveVcsToken } from '../services/autoScoreFixService.js';
 
@@ -578,6 +579,38 @@ router.post('/logout', (_req, res) => {
   clearSessionCookie(res);
   return res.json({ success: true });
 });
+
+// TOKEN REFRESH — exchanges a valid refresh cookie for a new access token + rotated refresh token
+router.post('/refresh', async (req, res) => {
+  try {
+    const rawRefresh = getRefreshCookieToken(req);
+    if (!rawRefresh) return res.status(401).json({ error: 'No refresh token' });
+
+    let payload: ReturnType<typeof verifyRefreshToken>;
+    try {
+      payload = verifyRefreshToken(rawRefresh);
+    } catch {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: 'Refresh token invalid or expired' });
+    }
+
+    // Re-fetch user to get current tier (may have changed since token was issued)
+    const user = await getUserById(payload.userId).catch(() => null);
+    if (!user) {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: 'User not found' });
+    }
+
+    // Issue new access token with current tier
+    const newAccessToken = signUserToken({ userId: user.id, tier: user.tier ?? 'observer', email: user.email });
+    setSessionCookie(res, newAccessToken);
+
+    return res.json({ success: true });
+  } catch (err: any) {
+    console.error('[Auth] Refresh error:', err?.message);
+    return res.status(500).json({ error: 'Token refresh failed' });
+  }
+});
 router.put('/profile', authRequired, updateProfile);
 
 // CHANGE PASSWORD (authenticated)
@@ -651,16 +684,44 @@ router.get('/data-export', authRequired, async (req: any, res) => {
     if (!userId) return res.status(401).json({ error: 'Not authenticated' });
     const pool = getPool();
 
+    // Get user's default workspace for workspace-scoped data isolation
+    const { rows: wsRows } = await pool.query(
+      `SELECT w.id FROM workspaces w
+       JOIN workspace_members wm ON wm.workspace_id = w.id
+       WHERE wm.user_id = $1 AND w.is_default = TRUE
+       LIMIT 1`,
+      [userId]
+    );
+    const workspaceId = wsRows[0]?.id || null;
+
     const [userRow, audits, competitors, citations, usage, sessions, apiKeys, webhooks, rescans, branding] = await Promise.all([
       pool.query('SELECT id, email, name, tier, created_at, email_verified FROM users WHERE id = $1', [userId]),
-      pool.query('SELECT id, url, visibility_score, created_at FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500', [userId]),
-      pool.query('SELECT id, competitor_url, latest_score, created_at FROM competitor_tracking WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500', [userId]),
-      pool.query('SELECT id, url, created_at FROM citation_tests WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1000', [userId]),
+      // Workspace-scoped: audits filtered by both user_id AND workspace_id
+      workspaceId
+        ? pool.query('SELECT id, url, visibility_score, created_at FROM audits WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC LIMIT 500', [userId, workspaceId])
+        : pool.query('SELECT id, url, visibility_score, created_at FROM audits WHERE user_id = $1 AND workspace_id IS NULL ORDER BY created_at DESC LIMIT 500', [userId]),
+      // Workspace-scoped: competitor_tracking
+      workspaceId
+        ? pool.query('SELECT id, competitor_url, latest_score, created_at FROM competitor_tracking WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC LIMIT 500', [userId, workspaceId])
+        : pool.query('SELECT id, competitor_url, latest_score, created_at FROM competitor_tracking WHERE user_id = $1 AND workspace_id IS NULL ORDER BY created_at DESC LIMIT 500', [userId]),
+      // Workspace-scoped: citation_tests
+      workspaceId
+        ? pool.query('SELECT id, url, created_at FROM citation_tests WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC LIMIT 1000', [userId, workspaceId])
+        : pool.query('SELECT id, url, created_at FROM citation_tests WHERE user_id = $1 AND workspace_id IS NULL ORDER BY created_at DESC LIMIT 1000', [userId]),
       pool.query('SELECT * FROM usage_daily WHERE user_id = $1 ORDER BY date DESC LIMIT 365', [userId]),
       pool.query('SELECT id, created_at, last_active_at FROM user_sessions WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500', [userId]),
-      pool.query('SELECT id, key_prefix, name, scopes, created_at, last_used_at, enabled FROM api_keys WHERE user_id = $1', [userId]),
-      pool.query('SELECT id, url, events, enabled, created_at FROM webhooks WHERE user_id = $1 ORDER BY created_at DESC LIMIT 200', [userId]),
-      pool.query('SELECT id, url, frequency, enabled, created_at FROM scheduled_rescans WHERE user_id = $1 ORDER BY created_at DESC LIMIT 200', [userId]),
+      // Workspace-scoped: api_keys
+      workspaceId
+        ? pool.query('SELECT id, key_prefix, name, scopes, created_at, last_used_at, enabled FROM api_keys WHERE user_id = $1 AND workspace_id = $2', [userId, workspaceId])
+        : pool.query('SELECT id, key_prefix, name, scopes, created_at, last_used_at, enabled FROM api_keys WHERE user_id = $1 AND workspace_id IS NULL', [userId]),
+      // Workspace-scoped: webhooks
+      workspaceId
+        ? pool.query('SELECT id, url, events, enabled, created_at FROM webhooks WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC LIMIT 200', [userId, workspaceId])
+        : pool.query('SELECT id, url, events, enabled, created_at FROM webhooks WHERE user_id = $1 AND workspace_id IS NULL ORDER BY created_at DESC LIMIT 200', [userId]),
+      // Workspace-scoped: scheduled_rescans
+      workspaceId
+        ? pool.query('SELECT id, url, frequency, enabled, created_at FROM scheduled_rescans WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC LIMIT 200', [userId, workspaceId])
+        : pool.query('SELECT id, url, frequency, enabled, created_at FROM scheduled_rescans WHERE user_id = $1 AND workspace_id IS NULL ORDER BY created_at DESC LIMIT 200', [userId]),
       pool.query('SELECT user_id, company_name, logo_url, primary_color, accent_color, footer_text, created_at, updated_at FROM user_branding WHERE user_id = $1 LIMIT 1', [userId]),
     ]);
 

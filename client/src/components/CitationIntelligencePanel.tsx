@@ -184,7 +184,7 @@ function Sparkline({ values, color = '#34d399' }: { values: number[]; color?: st
 
 export default function CitationIntelligencePanel({ url }: Props) {
   const { user } = useAuthStore();
-  const userTier = (user?.tier as string) || 'observer';
+  const userTier = ((user?.tier as string) || 'observer') as Parameters<typeof meetsMinimumTier>[0];
   const hasAccess = meetsMinimumTier(userTier, 'alignment');
 
   const [windowDays, setWindowDays] = useState(30);

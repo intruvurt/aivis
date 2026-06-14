@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { generateTextSummary } from '../services/textSummaryGenerator.js';
-import type { AnalysisResponse, TextSummaryDepth } from '../../../shared/types.js';
+import type { AnalysisResponse, TextSummaryDepth } from '@shared/types.js';
 
 function makeResult(overrides: Partial<AnalysisResponse> = {}): AnalysisResponse {
   return {

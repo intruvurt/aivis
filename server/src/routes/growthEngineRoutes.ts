@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { meetsMinimumTier } from '@shared/types.js';
+import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import {
   buildOutreachPreview,
   buildTamOutreachDraft,

@@ -27,7 +27,7 @@ export default function LanguageSwitcher() {
   }, []);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative flex-shrink-0">
       <button
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/8 transition-colors text-xs"
@@ -48,7 +48,7 @@ export default function LanguageSwitcher() {
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-1 z-50 w-56 rounded-xl border border-white/10 bg-[#0f1629] shadow-2xl overflow-hidden"
+          className="absolute top-full mt-1 z-50 w-56 rounded-xl border border-white/10 bg-[#0f1629] shadow-2xl overflow-hidden left-0 sm:right-0 sm:left-auto"
           role="listbox"
           aria-label={t('language.select', 'Select interface language')}
         >

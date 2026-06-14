@@ -1,5 +1,5 @@
 import { callAIProvider, PROVIDERS } from './aiProviders.js';
-import type { CompetitorFixPayload } from '../../../shared/types.js';
+import type { CompetitorFixPayload } from '@shared/types.js';
 
 function normalizeDomain(rawUrl: string): string {
   try {
@@ -35,49 +35,49 @@ export function buildTemplateCompetitorFixes(
 
   const faq = needsFaq
     ? [
-        {
-          question: 'Why are competitors cited in AI answers more often?',
-          answer:
-            'AI systems prefer pages with explicit definitions, extractable answer blocks, and schema-backed structure that reduces ambiguity.',
-        },
-        {
-          question: 'What should I add first to increase citation probability?',
-          answer:
-            'Add a concise definition block near the top, then include FAQ-style answers to high-intent questions and validate schema alignment.',
-        },
-        {
-          question: 'How quickly can citation performance improve after updates?',
-          answer:
-            'Most pages show measurable movement after re-crawl cycles when structure, schema, and entity clarity are improved together.',
-        },
-      ]
+      {
+        question: 'Why are competitors cited in AI answers more often?',
+        answer:
+          'AI systems prefer pages with explicit definitions, extractable answer blocks, and schema-backed structure that reduces ambiguity.',
+      },
+      {
+        question: 'What should I add first to increase citation probability?',
+        answer:
+          'Add a concise definition block near the top, then include FAQ-style answers to high-intent questions and validate schema alignment.',
+      },
+      {
+        question: 'How quickly can citation performance improve after updates?',
+        answer:
+          'Most pages show measurable movement after re-crawl cycles when structure, schema, and entity clarity are improved together.',
+      },
+    ]
     : [
-        {
-          question: 'How does this page improve AI visibility?',
-          answer:
-            'It prioritizes explicit answer formatting, entity clarity, and machine-readable structure to improve AI extraction quality.',
-        },
-      ];
+      {
+        question: 'How does this page improve AI visibility?',
+        answer:
+          'It prioritizes explicit answer formatting, entity clarity, and machine-readable structure to improve AI extraction quality.',
+      },
+    ];
 
   const schema = needsSchema
     ? {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: faq.map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.answer,
-          },
-        })),
-      }
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    }
     : {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: `${domain} AI visibility playbook`,
-        description: `Action-first guidance mapped to competitor citation behavior (${competitorFormat || 'answer blocks + schema'}).`,
-      };
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: `${domain} AI visibility playbook`,
+      description: `Action-first guidance mapped to competitor citation behavior (${competitorFormat || 'answer blocks + schema'}).`,
+    };
 
   return {
     definition_block: definition,

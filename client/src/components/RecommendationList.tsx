@@ -38,8 +38,8 @@ function EvidenceBadge({ id }: { id: string }) {
 // ─── Fix Implementation Guides ────────────────────────────────────────────────
 // Copy-pasteable code snippets for each scorefix_category so users can act now.
 const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
-  schema_structured_data: {
-    label: 'Add Organization + WebSite JSON-LD',
+  entity_integrity: {
+    label: 'Add Organization + identity schema (Entity Integrity)',
     snippet: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,8 +54,8 @@ const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
 }
 </script>`,
   },
-  meta_tags: {
-    label: 'Add complete meta & Open Graph tags',
+  interpretation_stability: {
+    label: 'Fix title, meta description & OG consistency (Interpretation Stability)',
     snippet: `<head>
   <title>Primary Keyword - Brand Name</title>
   <meta name="description" content="150-160 char description with primary keyword near the start." />
@@ -66,8 +66,8 @@ const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
   <link rel="canonical" href="https://yoursite.com/page" />
 </head>`,
   },
-  heading_structure: {
-    label: 'Fix H1 and question-format H2s',
+  answer_readiness: {
+    label: 'Structure content for direct AI extraction (Answer Readiness)',
     snippet: `<!-- One H1 per page containing primary keyword -->
 <h1>How [Your Product] Solves [Problem]</h1>
 
@@ -78,8 +78,8 @@ const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
 <h2>How does [Your Product] compare to alternatives?</h2>
 <p>Comparison paragraph with concrete data points...</p>`,
   },
-  content_depth: {
-    label: 'Improve content depth for AI citation',
+  structured_data_quality: {
+    label: 'Add high-value schema markup (Structured Data Quality)',
     snippet: `<!-- Target 800+ words with factual, citable statements -->
 <!-- Add a TL;DR / Key Takeaways section near the top -->
 <section>
@@ -111,8 +111,8 @@ const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
 <img src="chart.png" alt="Bar chart showing 40% improvement in AI visibility score after adding JSON-LD schema" />
 <img src="team.jpg" alt="AcmeCo engineering team at 2026 product launch event" />`,
   },
-  robots_access: {
-    label: 'Allow AI crawler access in robots.txt',
+  retrieval_crawl_authority: {
+    label: 'Fix crawl access and technical signals (Retrieval & Crawl Authority)',
     snippet: `# robots.txt - allow major AI crawlers
 User-agent: GPTBot
 Allow: /
@@ -129,8 +129,8 @@ Allow: /
 # Also add /llms.txt for AI-specific guidance
 # See https://llmstxt.org/ for format`,
   },
-  technical_seo: {
-    label: 'Fix technical SEO signals',
+  freshness_maintenance: {
+    label: 'Add freshness signals (Freshness & Maintenance)',
     snippet: `<!-- Ensure canonical tag is present -->
 <link rel="canonical" href="https://yoursite.com/current-page" />
 
@@ -143,8 +143,8 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 <!-- Keep response time under 2000ms -->
 <!-- Enable compression, lazy-load images, use CDN -->`,
   },
-  internal_linking: {
-    label: 'Strengthen internal link structure',
+  external_corroboration: {
+    label: 'Add external authority signals (External Corroboration)',
     snippet: `<!-- Add 3+ internal links per page -->
 <!-- Use descriptive anchor text, not "click here" -->
 
@@ -164,7 +164,7 @@ help teams identify citation gaps.
   </ol>
 </nav>`,
   },
-  ai_readability: {
+  ai_readability_legacy: {
     label: 'Improve AI readability & citability',
     snippet: `<!-- Use clear, direct language in the first 200 words -->
 <!-- AI models extract from the opening paragraphs first -->

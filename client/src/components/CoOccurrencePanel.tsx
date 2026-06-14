@@ -7,7 +7,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import type { CitationCoOccurrence } from '../../../shared/types';
+import type { CitationCoOccurrence } from '@shared/types';
 
 interface Props {
   url: string;
@@ -30,7 +30,7 @@ export default function CoOccurrencePanel({ url, brandName }: Props) {
         `${API_URL}/api/citations/co-occurrences?url=${encodeURIComponent(url)}`
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as { occurrences: CitationCoOccurrence[] };
+      const data = (await res.json()) as { occurrences: CitationCoOccurrence[] };
       setOccurrences(data.occurrences || []);
     } catch (e: any) {
       setError(e.message || 'Failed to load co-occurrences');
@@ -39,7 +39,9 @@ export default function CoOccurrencePanel({ url, brandName }: Props) {
     }
   }, [url]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const runScan = async () => {
     if (!brandName || scanning) return;
@@ -53,10 +55,10 @@ export default function CoOccurrencePanel({ url, brandName }: Props) {
         body: JSON.stringify({ url, brand_name: brandName }),
       });
       if (!res.ok) {
-        const body = await res.json().catch(() => ({})) as Record<string, string>;
+        const body = (await res.json().catch(() => ({}))) as Record<string, string>;
         throw new Error(body?.error || `HTTP ${res.status}`);
       }
-      const data = await res.json() as { found: CitationCoOccurrence[]; count: number };
+      const data = (await res.json()) as { found: CitationCoOccurrence[]; count: number };
       setScanMessage(`Found ${data.count} new co-occurrence${data.count !== 1 ? 's' : ''}`);
       await load();
     } catch (e: any) {
@@ -81,9 +83,7 @@ export default function CoOccurrencePanel({ url, brandName }: Props) {
         )}
       </div>
 
-      {scanMessage && (
-        <p className="text-xs text-emerald-400">{scanMessage}</p>
-      )}
+      {scanMessage && <p className="text-xs text-emerald-400">{scanMessage}</p>}
       {error && <p className="text-xs text-red-400">{error}</p>}
 
       {loading ? (
@@ -133,8 +133,8 @@ export default function CoOccurrencePanel({ url, brandName }: Props) {
       )}
 
       <p className="text-[11px] text-slate-500">
-        Unlinked mentions are pages where your brand is discussed but not linked.
-        These are candidate link-building targets.
+        Unlinked mentions are pages where your brand is discussed but not linked. These are
+        candidate link-building targets.
       </p>
     </div>
   );

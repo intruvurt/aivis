@@ -12,7 +12,7 @@
  * its outputs are appended to the audit JSON under citation_model_rank.
  */
 
-import type { ScoringCategory, ScoringResult } from '../../../shared/types.js';
+import type { ScoringCategory, ScoringResult } from '@shared/types.js';
 
 // ─── Public interfaces ────────────────────────────────────────────────────
 
@@ -166,20 +166,20 @@ export function mapScoringResultToLedgerInput(
   const get = (cat: ScoringCategory): number =>
     scoring.categories.find((c) => c.category === cat)?.score_0_100 ?? 0;
 
-  const headingScore = get('heading_structure');
-  const technicalScore = get('technical_seo');
+  const headingScore = get('answer_readiness');
+  const technicalScore = get('retrieval_crawl_authority');
 
-  // freshness composite: heading clarity (0.6) + technical hygiene (0.4)
+  // freshness composite: answer readiness clarity (0.6) + crawl authority (0.4)
   const freshnessComposite = round(headingScore * 0.6 + technicalScore * 0.4);
 
   return {
-    schema: get('schema_structured_data'),
-    semantic: get('content_depth'),
+    schema: get('structured_data_quality'),
+    semantic: get('answer_readiness'),
     technical: technicalScore,
-    authority: get('security_trust'),
-    citation: get('meta_tags_og'),
-    retrieval: get('ai_readability'),
-    freshness: freshnessComposite,
+    authority: get('external_corroboration'),
+    citation: get('interpretation_stability'),
+    retrieval: get('answer_readiness'),
+    freshness: get('freshness_maintenance') || freshnessComposite,
     chunkClarity: headingScore,
     entityDensity: opts?.entityDensity,
     citationLinks: opts?.citationLinks,

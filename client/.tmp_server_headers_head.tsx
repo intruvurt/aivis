@@ -4,7 +4,7 @@ import { ArrowLeft, Shield, Clock3, Database, Search, Globe, Copy, Download, Ale
 import toast from "react-hot-toast";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { checkServerHeaders } from "../api";
-import type { ServerHeadersCheckResult } from "../../../shared/types";
+import type { ServerHeadersCheckResult } from "@shared/types";
 import "../styles/animations.css";
 
 const SAMPLE_URLS = [

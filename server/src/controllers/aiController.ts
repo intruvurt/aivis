@@ -65,13 +65,13 @@ function mapValidatedAuditToLegacyShape(validatedResponse: any) {
 }
 
 export const analyzeWebsite = async (req: Request, res: Response) => {
+  const { auditId } = req.body;
+  const userId = (req as any).user?.id;
+  const workspaceId = (req as any).workspace?.id ?? null;
   try {
-    const { auditId } = req.body;
-    const userId = (req as any).user?.id;
-
     const auditResult = await pool.query(
-      `SELECT * FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
-      [auditId, userId],
+      `SELECT * FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3 LIMIT 1`,
+      [auditId, userId, workspaceId],
     );
     const audit = auditResult.rows[0];
 
@@ -84,8 +84,8 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
     }
 
     await pool.query(
-      `UPDATE audits SET status = 'processing', updated_at = NOW() WHERE id = $1`,
-      [auditId],
+      `UPDATE audits SET status = 'processing', updated_at = NOW() WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
+      [auditId, userId, workspaceId],
     );
 
     const startTime = new Date().getTime();
@@ -104,50 +104,50 @@ Return JSON with this strict schema (all fields required):
     "data_confidence": "high|medium|low",
     "dimensions": [
       {
-        "name": "Schema & Structured Data",
+        "name": "Entity Integrity",
+        "weight": 22,
+        "score": <0-100>,
+        "evidence": ["..."],
+        "issues": ["..."]
+      },
+      {
+        "name": "Answer Readiness",
         "weight": 20,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Content Depth",
-        "weight": 18,
+        "name": "Structured Data Quality",
+        "weight": 17,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Technical Trust",
-        "weight": 15,
+        "name": "Retrieval & Crawl Authority",
+        "weight": 14,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Meta Tags & Open Graph",
-        "weight": 15,
+        "name": "Freshness & Maintenance",
+        "weight": 11,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "AI Readability",
-        "weight": 12,
-        "score": <0-100>,
-        "evidence": ["..."],
-        "issues": ["..."]
-      },
-      {
-        "name": "Heading Structure",
+        "name": "External Corroboration",
         "weight": 10,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Security & Trust",
-        "weight": 10,
+        "name": "Interpretation Stability",
+        "weight": 6,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
@@ -165,7 +165,7 @@ Return JSON with this strict schema (all fields required):
   }
 }
 
-Do NOT output legacy labels like "Technical SEO" or "Metadata Quality".
+Do NOT output pre-2026 labels like "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", or "Security & Trust".
 Do NOT return fewer or more than 7 dimensions.
 Do NOT change canonical weights.`;
 
@@ -222,8 +222,8 @@ Do NOT change canonical weights.`;
        SET status = 'failed',
            error_message = $1,
            updated_at = NOW()
-       WHERE id = $2`,
-      [error instanceof Error ? error.message : String(error), req.body.auditId],
+       WHERE id = $2 AND user_id = $3 AND workspace_id IS NOT DISTINCT FROM $4`,
+      [error instanceof Error ? error.message : String(error), req.body.auditId, userId, workspaceId],
     ).catch(() => undefined);
 
     return sendAiError(

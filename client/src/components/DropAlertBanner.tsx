@@ -7,7 +7,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import type { CitationDropAlert } from '../../../shared/types';
+import type { CitationDropAlert } from '@shared/types';
 
 interface Props {
   url?: string; // if omitted, shows all alerts for the user
@@ -23,14 +23,16 @@ export default function DropAlertBanner({ url }: Props) {
       const query = url ? `?url=${encodeURIComponent(url)}` : '';
       const res = await apiFetch(`${API_URL}/api/citations/drop-alerts${query}`);
       if (!res.ok) return;
-      const data = await res.json() as { alerts: CitationDropAlert[] };
+      const data = (await res.json()) as { alerts: CitationDropAlert[] };
       setAlerts((data.alerts || []).filter((a) => !a.dismissed));
     } finally {
       setLoading(false);
     }
   }, [url]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const dismiss = async (id: string) => {
     await apiFetch(`${API_URL}/api/citations/drop-alerts/${id}/dismiss`, {
@@ -54,7 +56,8 @@ export default function DropAlertBanner({ url }: Props) {
               Citation mention rate dropped {alert.drop_magnitude.toFixed(0)} points
             </p>
             <p className="text-xs text-slate-400 mt-0.5 truncate">
-              {alert.url} - {alert.previous_mention_rate.toFixed(0)}% → {alert.current_mention_rate.toFixed(0)}%
+              {alert.url} - {alert.previous_mention_rate.toFixed(0)}% →{' '}
+              {alert.current_mention_rate.toFixed(0)}%
             </p>
             {alert.created_at && (
               <p className="text-[11px] text-slate-500 mt-0.5">

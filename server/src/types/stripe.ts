@@ -4,7 +4,7 @@
  * Enforces strict typing for Stripe pricing, checkout, and webhook handling.
  */
 
-import type { CanonicalTier } from "../../../shared/types.js";
+import type { CanonicalTier } from "@shared/types.js";
 
 /**
  * Stripe pricing modes
@@ -148,9 +148,9 @@ export interface CheckoutSessionCompletedPayload extends WebhookEventPayload {
  */
 export interface SubscriptionEventPayload extends WebhookEventPayload {
   type:
-    | "customer.subscription.created"
-    | "customer.subscription.updated"
-    | "customer.subscription.deleted";
+  | "customer.subscription.created"
+  | "customer.subscription.updated"
+  | "customer.subscription.deleted";
   data: {
     object: {
       id: string;

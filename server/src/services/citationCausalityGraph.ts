@@ -11,7 +11,7 @@
  * client can render it immediately with no additional API calls.
  */
 
-import type { ScoringResult, CausalityGraph, CausalityNode, CausalityEdge } from '../../../shared/types.js';
+import type { ScoringResult, CausalityGraph, CausalityNode, CausalityEdge } from '@shared/types.js';
 import type { CitationModelResult } from './citationModelScorer.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -31,11 +31,11 @@ function clamp01(v: number): number {
 const AI_MODELS = ['GPT-5', 'Claude', 'Gemini', 'Perplexity', 'Grok'] as const;
 // Small per-model citation variance, gives each engine a distinct probability
 const MODEL_VARIANCE: Record<string, number> = {
-  'GPT-5':      +0.03,
-  'Claude':     +0.02,
-  'Gemini':     -0.04,
+  'GPT-5': +0.03,
+  'Claude': +0.02,
+  'Gemini': -0.04,
   'Perplexity': +0.01,
-  'Grok':       -0.02,
+  'Grok': -0.02,
 };
 
 // ─── Main export ──────────────────────────────────────────────────────────────
@@ -54,13 +54,13 @@ export function buildCausalityGraph(
   const edges: CausalityEdge[] = [];
 
   // ── Dimension scores (0–1) ─────────────────────────────────────────────────
-  const schema      = getCatScore(scoring, 'schema_structured_data');
-  const content     = getCatScore(scoring, 'content_depth');
-  const technical   = getCatScore(scoring, 'technical_seo');
-  const meta        = getCatScore(scoring, 'meta_tags_og');
-  const readability = getCatScore(scoring, 'ai_readability');
-  const heading     = getCatScore(scoring, 'heading_structure');
-  const security    = getCatScore(scoring, 'security_trust');
+  const schema = getCatScore(scoring, 'structured_data_quality');
+  const content = getCatScore(scoring, 'answer_readiness');
+  const technical = getCatScore(scoring, 'retrieval_crawl_authority');
+  const meta = getCatScore(scoring, 'interpretation_stability');
+  const readability = getCatScore(scoring, 'answer_readiness');
+  const heading = getCatScore(scoring, 'answer_readiness');
+  const security = getCatScore(scoring, 'external_corroboration');
 
   // ── STRUCTURE nodes (outer ring, causal inputs) ───────────────────────────
   nodes.push({

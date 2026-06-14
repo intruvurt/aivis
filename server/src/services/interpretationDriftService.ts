@@ -6,7 +6,7 @@ import {
   uiTierFromCanonical,
   type CanonicalTier,
   type LegacyTier,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 
 type DriftLevel = 'stable' | 'warning' | 'critical';
 
@@ -52,11 +52,11 @@ export type CaptureInterpretationSnapshotInput = {
 export type CaptureInterpretationSnapshotResult = {
   inserted: boolean;
   skippedReason?:
-    | 'feature_not_enabled_for_tier'
-    | 'weekly_cap_reached'
-    | 'not_due_yet'
-    | 'missing_user_or_url'
-    | 'storage_error';
+  | 'feature_not_enabled_for_tier'
+  | 'weekly_cap_reached'
+  | 'not_due_yet'
+  | 'missing_user_or_url'
+  | 'storage_error';
   driftLevel?: DriftLevel;
   metrics?: InterpretationDriftMetrics;
   verify?: RemediationVerification;
@@ -124,37 +124,37 @@ function extractInterpretationVector(result: Record<string, unknown>): Interpret
   const explicitEntity = normalizeTextToken(String(businessIdentity?.entity_name || ''));
   const category = normalizeTextToken(String(
     businessIdentity?.primary_category ||
-      (result as any)?.entity_category ||
-      (result as any)?.brand_category ||
-      '',
+    (result as any)?.entity_category ||
+    (result as any)?.brand_category ||
+    '',
   ));
 
   const citationCoverageRaw = Number(
     (result as any)?.brag_validation?.coverage_ratio ??
-      (result as any)?.truth_packet?.brag?.coverage_ratio ??
-      (result as any)?.retrieval_state?.citationProbability ??
-      0,
+    (result as any)?.truth_packet?.brag?.coverage_ratio ??
+    (result as any)?.retrieval_state?.citationProbability ??
+    0,
   );
 
   const citationSources = normalizeSet(
     (result as any)?.citation_sources ||
-      (result as any)?.retrieval_context?.sources ||
-      (result as any)?.citation_domains ||
-      [],
+    (result as any)?.retrieval_context?.sources ||
+    (result as any)?.citation_domains ||
+    [],
   );
 
   const competitorSubstitutions = normalizeSet(
     (result as any)?.competitive_substitutions ||
-      (result as any)?.competitor_analysis?.substitutions ||
-      (result as any)?.competitor_displacement?.substitutions ||
-      [],
+    (result as any)?.competitor_analysis?.substitutions ||
+    (result as any)?.competitor_displacement?.substitutions ||
+    [],
   );
 
   const hallucinatedAssociations = normalizeSet(
     (result as any)?.hallucinated_associations ||
-      (((result as any)?.evidence_fix_plan?.issues || []) as unknown[])
-        .map((issue) => String((issue as Record<string, unknown>)?.title || (issue as Record<string, unknown>)?.issue || ''))
-        .filter((line) => /hallucinat|misclass|wrong\s+category|incorrect\s+association/i.test(line)),
+    (((result as any)?.evidence_fix_plan?.issues || []) as unknown[])
+      .map((issue) => String((issue as Record<string, unknown>)?.title || (issue as Record<string, unknown>)?.issue || ''))
+      .filter((line) => /hallucinat|misclass|wrong\s+category|incorrect\s+association/i.test(line)),
   );
 
   const labels = Array.from(new Set([...(explicitEntity ? [explicitEntity] : []), ...entityNames])).slice(0, 20);
@@ -198,11 +198,11 @@ function computeInterpretationDrift(
 
   const overall = clamp01(
     entityLabelShift * 0.25 +
-      categoryShift * 0.2 +
-      confidenceLanguageDrift * 0.2 +
-      citationSourceShift * 0.15 +
-      competitorSubstitutionDrift * 0.1 +
-      hallucinationAssociationDrift * 0.1,
+    categoryShift * 0.2 +
+    confidenceLanguageDrift * 0.2 +
+    citationSourceShift * 0.15 +
+    competitorSubstitutionDrift * 0.1 +
+    hallucinationAssociationDrift * 0.1,
   );
 
   return {

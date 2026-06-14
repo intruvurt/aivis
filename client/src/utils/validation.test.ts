@@ -17,19 +17,22 @@ describe("URL Validation", () => {
   it("should reject empty URLs", () => {
     const result = validateUrl("");
     expect(result.valid).toBe(false);
-    if (!result.valid) expect(result.error).toBeTruthy();
+    const invalid = result as { valid: false; error: string };
+    expect(invalid.error).toBeTruthy();
   });
 
   it("should reject localhost URLs", () => {
     const result = validateUrl("http://localhost:3000");
     expect(result.valid).toBe(false);
-    if (!result.valid) expect(result.error.toLowerCase()).toContain("local");
+    const invalid = result as { valid: false; error: string };
+    expect(invalid.error.toLowerCase()).toContain("local");
   });
 
   it("should reject private IP ranges", () => {
     const result = validateUrl("http://192.168.1.1");
     expect(result.valid).toBe(false);
-    if (!result.valid) expect(result.error.toLowerCase()).toContain("private");
+    const invalid = result as { valid: false; error: string };
+    expect(invalid.error.toLowerCase()).toContain("private");
   });
 
   it("should reject invalid URL formats", () => {

@@ -82,6 +82,9 @@
     />
     <meta property="og:url" content="https://aivis.biz/" />
     <meta property="og:image" content="https://aivis.biz/full-logo.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -211,7 +214,41 @@
             "description": "Homepage for the AiVIS Cite Ledger evidence-backed AI citation readiness audit.",
             "isPartOf": { "@id": "https://aivis.biz/#website" },
             "about": { "@id": "https://aivis.biz/#organization" },
-            "mainEntity": { "@id": "https://aivis.biz/#software" }
+            "mainEntity": { "@id": "https://aivis.biz/#software" },
+            "speakable": {
+              "@type": "SpeakableSpecification",
+              "cssSelector": ["h1", ".hero-answer-block", ".faq-answer", "[data-speakable]"]
+            }
+          },
+          {
+            "@type": "Dataset",
+            "@id": "https://aivis.biz/#cite-ledger-dataset",
+            "name": "AiVIS CITE LEDGER Citation Readiness Benchmark",
+            "description": "Structured evidence records from AiVIS Cite Ledger audits measuring AI citation readiness across ChatGPT, Perplexity, Claude, and Google AI. Each record captures entity signals, schema coverage, crawl authority, freshness, and external corroboration using the 2026 seven-dimension framework.",
+            "url": "https://aivis.biz/methodology",
+            "creator": { "@id": "https://aivis.biz/#organization" },
+            "publisher": { "@id": "https://aivis.biz/#organization" },
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "isAccessibleForFree": true,
+            "temporalCoverage": "2026-01/..",
+            "variableMeasured": [
+              "Entity Integrity",
+              "Answer Readiness",
+              "Structured Data Quality",
+              "Retrieval & Crawl Authority",
+              "Freshness & Maintenance",
+              "External Corroboration",
+              "Interpretation Stability"
+            ],
+            "keywords": [
+              "AI citation readiness",
+              "generative engine optimization",
+              "answer engine optimization",
+              "AI visibility benchmark",
+              "LLM citability",
+              "CITE LEDGER",
+              "BRAG evidence protocol"
+            ]
           },
           {
             "@type": "DefinedTermSet",
@@ -238,15 +275,15 @@
           {
             "@type": "ItemList",
             "@id": "https://aivis.biz/#dimensions",
-            "name": "CITE LEDGER weighted audit dimensions",
+            "name": "CITE LEDGER 2026 weighted audit dimensions",
             "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "Schema & Structured Data" },
-              { "@type": "ListItem", "position": 2, "name": "Content Depth" },
-              { "@type": "ListItem", "position": 3, "name": "Technical Trust" },
-              { "@type": "ListItem", "position": 4, "name": "Meta Tags & Open Graph" },
-              { "@type": "ListItem", "position": 5, "name": "AI Readability" },
-              { "@type": "ListItem", "position": 6, "name": "Heading Structure" },
-              { "@type": "ListItem", "position": 7, "name": "Security & Trust Signals" }
+              { "@type": "ListItem", "position": 1, "name": "Entity Integrity (22%)" },
+              { "@type": "ListItem", "position": 2, "name": "Answer Readiness (20%)" },
+              { "@type": "ListItem", "position": 3, "name": "Structured Data Quality (17%)" },
+              { "@type": "ListItem", "position": 4, "name": "Retrieval & Crawl Authority (14%)" },
+              { "@type": "ListItem", "position": 5, "name": "Freshness & Maintenance (11%)" },
+              { "@type": "ListItem", "position": 6, "name": "External Corroboration (10%)" },
+              { "@type": "ListItem", "position": 7, "name": "Interpretation Stability (6%)" }
             ]
           },
           {
@@ -437,41 +474,47 @@
         </section>
 
         <section aria-labelledby="static-dimensions-h2">
-          <h2 id="static-dimensions-h2">Seven weighted CITE LEDGER dimensions</h2>
-          <h3>Schema and structured data</h3>
+          <h2 id="static-dimensions-h2">Seven weighted CITE LEDGER dimensions (2026 framework)</h2>
+          <h3>Entity Integrity — 22%</h3>
           <p>
-            This dimension checks JSON-LD coverage, schema type fit, entity graph consistency,
-            sameAs identity links, FAQ availability, and validation quality.
+            Canonical identity establishment — who or what this entity is. AI models must resolve
+            identity before citing. Checks Organization schema, sameAs links, founder/author markup,
+            and entity graph consistency. A score of zero caps the composite at 50.
           </p>
-          <h3>Content depth</h3>
+          <h3>Answer Readiness — 20%</h3>
           <p>
-            This dimension checks whether the page has enough crawlable, specific, answer-ready text
-            to support a citation rather than a vague mention.
+            Whether the page can be directly quoted by an answer engine. Checks FAQ schema,
+            heading hierarchy, answer-first definitions, descriptive H1, evidence-backed
+            explanations, and extractable answer blocks.
           </p>
-          <h3>Technical trust</h3>
+          <h3>Structured Data Quality — 17%</h3>
           <p>
-            This dimension checks HTTPS, canonical presence, internal links, response performance,
-            semantic landmarks, and accessibility cues such as image alt coverage.
+            JSON-LD completeness and accuracy across all schema types present. Checks type fit,
+            required property coverage, validation errors, and alignment between visible content
+            and machine-readable markup.
           </p>
-          <h3>Meta tags and Open Graph</h3>
+          <h3>Retrieval and Crawl Authority — 14%</h3>
           <p>
-            This dimension checks title length, meta description quality, Open Graph alignment,
-            social preview clarity, and attribution consistency.
+            Whether AI crawlers can reliably retrieve and index this page. Checks robots policy,
+            sitemap presence, llms.txt guidance, canonical URLs, HTTPS, and load-time signals.
           </p>
-          <h3>AI readability</h3>
+          <h3>Freshness and Maintenance — 11%</h3>
           <p>
-            This dimension checks whether schema, headings, FAQ entities, and answer-style copy
-            align so models can parse the page without guessing.
+            Recency signals that influence citation preference. Over 65% of 2026 AI citations
+            target content under one year old. Checks article dates, dateModified markup, sitemap
+            lastmod, and content update cadence.
           </p>
-          <h3>Heading structure</h3>
+          <h3>External Corroboration — 10%</h3>
           <p>
-            This dimension checks for one descriptive H1, useful H2 sections, granular H3
-            subsections, and a semantic outline that maps the page intent.
+            Third-party validation of the entity and its claims. Checks inbound citations from
+            authoritative sources, mention presence in AI model responses, web-search corroboration,
+            and external sameAs reference quality.
           </p>
-          <h3>Security and trust signals</h3>
+          <h3>Interpretation Stability — 6%</h3>
           <p>
-            This dimension checks HTTPS, sameAs links, author or publisher signals, policy links,
-            contact signals, and other cues that support source trust.
+            Whether repeated AI queries produce consistent answers about this entity. Checks semantic
+            drift between scan runs, hallucination frequency, and whether entity definitions remain
+            stable across different model versions.
           </p>
         </section>
 

@@ -17,7 +17,7 @@ import { getPool } from '../services/postgresql.js';
 import { validateApiKey } from '../services/apiKeyService.js';
 import { getRequestAuthToken } from '../lib/authSession.js';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';
-import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types.js';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
 import { enforceEffectiveTier } from '../services/entitlementGuard.js';
@@ -818,8 +818,8 @@ const executors: Record<string, ToolExecutor> = {
     // Best-effort: update goal/platform_focus if migration has added those columns
     if (goal || (platform_focus && platform_focus.length)) {
       pool.query(
-        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1`,
-        [auditId, goal || null, JSON.stringify(platform_focus || [])],
+        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1 AND user_id = $4 AND workspace_id IS NOT DISTINCT FROM $5`,
+        [auditId, goal || null, JSON.stringify(platform_focus || []), userId, workspaceId],
       ).catch(() => { /* columns may not exist yet, safe to ignore */ });
     }
 
@@ -1269,11 +1269,11 @@ async function handleMcpCall(req: Request, res: Response) {
         completedPayload.execution_context
           ? completedPayload
           : withMcpExecutionContext(req, completedPayload, {
-              status: 'success',
-              toolName: requestedName,
-              canonicalToolName: tool.name,
-              idempotencyKey,
-            }),
+            status: 'success',
+            toolName: requestedName,
+            canonicalToolName: tool.name,
+            idempotencyKey,
+          }),
       );
     }
     if (claim.status === 'in_progress') {
@@ -1574,8 +1574,8 @@ router.post('/scan-url', async (req: Request, res: Response) => {
     );
     if (goal || (platform_focus && platform_focus.length)) {
       pool.query(
-        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1`,
-        [auditId, goal || null, JSON.stringify(platform_focus || [])],
+        `UPDATE audits SET goal = COALESCE($2, goal), platform_focus = COALESCE($3, platform_focus) WHERE id = $1 AND user_id = $4 AND workspace_id IS NOT DISTINCT FROM $5`,
+        [auditId, goal || null, JSON.stringify(platform_focus || []), userId, workspaceId],
       ).catch(() => { /* columns may not exist yet */ });
     }
 

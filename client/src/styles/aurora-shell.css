@@ -52,6 +52,24 @@
   }
 }
 
+/* In immersive mode (scan/audit-detail), sidebar is always a fixed overlay drawer —
+   never sticky in-flow — so it doesn't eat 100dvh in the flex-col container. */
+.aivis-immersive-shell .aurora-sidebar {
+  position: fixed !important;
+  inset-y: 0;
+  left: 0;
+  transform: translateX(-100%);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+}
+.aivis-immersive-shell .aurora-sidebar.is-open {
+  transform: translateX(0);
+}
+/* In immersive mode the overlay is needed at all screen sizes */
+.aivis-immersive-shell .aurora-overlay {
+  display: block !important;
+}
+
 /* ─── Sidebar ────────────────────────────────────────────────────────────── */
 
 .aurora-sidebar {
@@ -95,10 +113,19 @@
     transform: translateX(-100%);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+    /* Safe-area: avoid notch / Dynamic Island on iOS */
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
   }
 
   .aurora-sidebar.is-open {
     transform: translateX(0);
+  }
+
+  /* Increase sidebar nav link touch target to ≥44px on mobile */
+  .aurora-sidebar-link {
+    padding: 11px 12px;
+    min-height: 44px;
   }
 }
 
@@ -200,6 +227,16 @@
   flex-shrink: 0;
   width: 20px;
   height: 20px;
+}
+
+/* Label span in nav links — flex-1 so margin-left: auto on the lock badge
+   always pushes the badge to the far right edge. */
+.aurora-sidebar-link > .aurora-nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ─── Tier lock badge ────────────────────────────────────────────────────── */
@@ -322,8 +359,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(103, 232, 249, 0.12);

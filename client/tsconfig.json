@@ -54,6 +54,7 @@
     "dist",
     "node_modules",
     "server",
-    "server/node_modules"
+    "server/node_modules",
+    "src/utils/e2e.test.ts"
   ]
 }

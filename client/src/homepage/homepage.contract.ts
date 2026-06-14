@@ -73,9 +73,8 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    // 54 chars — within 52-58 SERP sweet spot. Hook framing captures the gap
-    // between traditional SEO rank and AI citation invisibility.
-    title: 'You Rank on Google. AI Has Never Heard of You. | AiVIS',
+    // 57 chars — within 52-58 SERP sweet spot. Clear product identity.
+    title: 'AiVIS Cite Ledger: AI Citation Audit Tool for Websites',
     // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
     description: 'AiVIS shows whether ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you exactly what to fix, why it matters, and where to start.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.
@@ -93,11 +92,9 @@ export const META = {
 export const OG = {
     type: 'website',
     siteName: BRAND.name,
-    // OG title is intentionally different from META.title:
-    //   META serves SERPs (short hook, 54 chars).
-    //   OG serves social share cards — descriptive, brand+engine coverage.
-    title: 'AiVIS | AI Visibility Audits for ChatGPT, Claude, Perplexity & Google AI',
-    description: 'AI visibility audits backed by evidence. Discover what AI systems can extract from your website and what is preventing citations.',
+    // OG title aligned with META title for consistency across channels
+    title: 'AiVIS Cite Ledger: AI Citation Audit Tool',
+    description: 'Audit whether ChatGPT, Perplexity, Claude, and Google AI can cite your website. Get a score and exact fixes to improve your AI visibility.',
     url: BRAND.domain,
     locale: 'en_US',
     image: {
@@ -126,12 +123,12 @@ export const TWITTER = {
 
 export const HERO = {
     headline: [
-        'You Rank on Google. AI Has Never Heard of You.',
+        'AiVIS Cite Ledger',
+        // Primary H1: clear product identity aligned with title/OG
+        'Audit Whether AI Systems Cite Your Website',
         BRAND.product,
-        // Line below carries the full brand name so the contract validator's
-        // hero brand check passes (and stays aligned with the rendered h1).
-        'AiVIS Cite Ledger, evidence-backed AI visibility auditing',
-        'See exactly what AI can cite, and what it cannot.',
+        // Full brand name for validator alignment
+        'Evidence-backed AI citation readiness scores',
     ] as const,
     subHeadline:
         'Find out whether ChatGPT, Claude, Perplexity, and Google AI can actually understand and cite your website — then fix exactly what is stopping them.',

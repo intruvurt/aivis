@@ -14,6 +14,7 @@ export interface ForgeRelation {
   target: string;
   type: 'co_occurrence';
   weight: number;
+  relation?: string;
 }
 
 export interface ForgeGraphData {

@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '../../../../shared/types/audit.js';
+import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '@shared/types/audit.js';
 
 export interface TechnicalAnalysisInput {
   html: string;
@@ -204,14 +204,14 @@ export async function analyzeTechnical(input: TechnicalAnalysisInput): Promise<T
 
   const technicalIntegrity = clampScore(
     100 -
-      penalty(!viewport, 12) -
-      penalty(!lang, 8) -
-      penalty(canonicalCount > 1, 22) -
-      penalty(!ogImage, 6) -
-      penalty(anchorStats.emptyHrefCount > 0 || anchorStats.javascriptHrefCount > 0, 12) -
-      penalty(imageDimensionStats.total > 0 && imageDimensionStats.missingDimensionCount > 0, Math.min(12, imageDimensionStats.missingDimensionCount * 2)) -
-      penalty(hreflangCount > 0 && !hasHreflangXDefault, 6) -
-      penalty(hreflangCount > 0 && !hasHreflangSelfRef, 4),
+    penalty(!viewport, 12) -
+    penalty(!lang, 8) -
+    penalty(canonicalCount > 1, 22) -
+    penalty(!ogImage, 6) -
+    penalty(anchorStats.emptyHrefCount > 0 || anchorStats.javascriptHrefCount > 0, 12) -
+    penalty(imageDimensionStats.total > 0 && imageDimensionStats.missingDimensionCount > 0, Math.min(12, imageDimensionStats.missingDimensionCount * 2)) -
+    penalty(hreflangCount > 0 && !hasHreflangXDefault, 6) -
+    penalty(hreflangCount > 0 && !hasHreflangSelfRef, 4),
   );
 
   const accessibilitySurface = clampScore(100 - penalty(!lang, 8) - penalty(!viewport, 8) - penalty(anchorStats.hashOnlyCount > 5, 6));

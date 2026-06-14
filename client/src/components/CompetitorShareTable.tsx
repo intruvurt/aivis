@@ -7,7 +7,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import type { CitationCompetitorShareEntry } from '../../../shared/types';
+import type { CitationCompetitorShareEntry } from '@shared/types';
 
 interface Props {
   url: string;
@@ -27,7 +27,7 @@ export default function CompetitorShareTable({ url }: Props) {
         `${API_URL}/api/citations/competitor-share?url=${encodeURIComponent(url)}`
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as { share: CitationCompetitorShareEntry[] };
+      const data = (await res.json()) as { share: CitationCompetitorShareEntry[] };
       setShare(data.share || []);
     } catch (e: any) {
       setError(e.message || 'Failed to load competitor share');
@@ -36,14 +36,18 @@ export default function CompetitorShareTable({ url }: Props) {
     }
   }, [url]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   if (loading) return <div className="animate-pulse h-32 bg-white/5 rounded-xl" />;
   if (error) return <p className="text-red-400 text-sm">{error}</p>;
   if (share.length === 0) {
     return (
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-        <p className="text-sm text-slate-400">No competitor citation data yet. Run a citation test to build the share table.</p>
+        <p className="text-sm text-slate-400">
+          No competitor citation data yet. Run a citation test to build the share table.
+        </p>
       </div>
     );
   }
@@ -61,8 +65,12 @@ export default function CompetitorShareTable({ url }: Props) {
         {share.slice(0, 12).map((entry) => (
           <div key={entry.competitor_name} className="space-y-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-300 font-medium truncate max-w-[180px]">{entry.competitor_name}</span>
-              <span className="text-slate-400 tabular-nums">{entry.share_pct}% ({entry.mention_count})</span>
+              <span className="text-slate-300 font-medium truncate max-w-[180px]">
+                {entry.competitor_name}
+              </span>
+              <span className="text-slate-400 tabular-nums">
+                {entry.share_pct}% ({entry.mention_count})
+              </span>
             </div>
             <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
               <div
@@ -73,7 +81,12 @@ export default function CompetitorShareTable({ url }: Props) {
             {entry.platforms_present.length > 0 && (
               <div className="flex gap-1">
                 {entry.platforms_present.map((p) => (
-                  <span key={p} className="rounded px-1 py-0.5 text-[10px] bg-white/5 text-slate-400">{p}</span>
+                  <span
+                    key={p}
+                    className="rounded px-1 py-0.5 text-[10px] bg-white/5 text-slate-400"
+                  >
+                    {p}
+                  </span>
                 ))}
               </div>
             )}

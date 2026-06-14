@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import apiFetch from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, uiTierFromCanonical } from '../../../shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
 import UpgradeWall from '../components/UpgradeWall';
 import type {
   DatasetVertical,
@@ -28,7 +28,7 @@ import type {
   DatasetEntryOrigin,
   DatasetVerticalSummary,
   DatasetAuditProof,
-} from '../../../shared/types';
+} from '@shared/types';
 import toast from 'react-hot-toast';
 
 /* ── Constants ─────────────────────────────────────────────────────────── */
@@ -63,6 +63,16 @@ const VERTICAL_META: Record<
     label: 'Agentic Interaction',
     colour: 'ui-accent-border-strong ui-accent-bg-subtle',
     description: 'Human-AI interaction patterns',
+  },
+  citation_remediation: {
+    label: 'Citation Remediation',
+    colour: 'ui-accent-border-strong ui-accent-bg-subtle',
+    description: 'Validated structured-data and entity fixes from production audit evidence',
+  },
+  ecommerce_visibility: {
+    label: 'E-commerce Visibility',
+    colour: 'ui-accent-border-strong ui-accent-bg-subtle',
+    description: 'Product-level AI visibility evidence and catalog quality',
   },
 };
 
@@ -194,6 +204,8 @@ export default function DatasetStudioPage() {
     ai_governance: null,
     incident_response: null,
     agentic_interaction: null,
+    citation_remediation: null,
+    ecommerce_visibility: null,
   });
   const [entries, setEntries] = useState<DatasetEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -227,6 +239,8 @@ export default function DatasetStudioPage() {
           ai_governance: map['ai_governance'] ?? null,
           incident_response: map['incident_response'] ?? null,
           agentic_interaction: map['agentic_interaction'] ?? null,
+          citation_remediation: map['citation_remediation'] ?? null,
+          ecommerce_visibility: map['ecommerce_visibility'] ?? null,
         });
       }
     } catch {
@@ -379,9 +393,7 @@ export default function DatasetStudioPage() {
       });
       const d = await r.json();
       if (d.success) {
-        toast.success(
-          `${d.audited ?? d.proofs?.length ?? 0} entries audited`
-        );
+        toast.success(`${d.audited ?? d.proofs?.length ?? 0} entries audited`);
         loadEntries();
         loadSummaries();
       } else {
@@ -439,7 +451,9 @@ export default function DatasetStudioPage() {
           Invisible Visibility
         </h1>
         <p className="text-sm text-white/50 mt-1">
-          Invisible Visibility measures answer compression (extraction yield): semantic fidelity, claim survival, entity preservation, specificity survival, and citation inclusion lag across the deterministic dataset pipeline.
+          Invisible Visibility measures answer compression (extraction yield): semantic fidelity,
+          claim survival, entity preservation, specificity survival, and citation inclusion lag
+          across the deterministic dataset pipeline.
         </p>
       </motion.div>
 
@@ -464,8 +478,8 @@ export default function DatasetStudioPage() {
               {sum && (
                 <div className="flex items-center gap-3 mt-3 text-xs text-white/50">
                   <span>{sum.total_entries} entries</span>
-                  <span>{sum.audited_entries} audited</span>
-                  <span>{sum.synthetic_entries} synthetic</span>
+                  <span>{sum.by_stage?.audited ?? 0} audited</span>
+                  <span>{sum.by_origin?.synthetic ?? 0} synthetic</span>
                 </div>
               )}
             </button>
@@ -483,17 +497,7 @@ export default function DatasetStudioPage() {
           {STAGE_ORDER.map((stage) => {
             const meta = STAGE_META[stage];
             const Icon = meta.icon;
-            const count =
-              stage === 'ingested'
-                ? activeSummary.total_entries -
-                  activeSummary.annotated_entries -
-                  activeSummary.synthesized_entries -
-                  activeSummary.audited_entries
-                : stage === 'annotated'
-                  ? activeSummary.annotated_entries
-                  : stage === 'synthesized'
-                    ? activeSummary.synthesized_entries
-                    : activeSummary.audited_entries;
+            const count = activeSummary.by_stage?.[stage] ?? 0;
             return (
               <div key={stage} className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
                 <div className="flex items-center gap-2 mb-1">

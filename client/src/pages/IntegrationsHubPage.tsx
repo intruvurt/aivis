@@ -23,7 +23,7 @@ import { API_URL } from '../config';
 import { useAuthStore } from '../stores/authStore';
 import useFeatureStatus from '../hooks/useFeatureStatus';
 import AdvancedFeaturesPanel from '../components/AdvancedFeaturesPanel';
-import { uiTierFromCanonical } from '../../../shared/types';
+import { uiTierFromCanonical } from '@shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import { usePageMeta } from '../hooks/usePageMeta';
 import {

@@ -1,244 +1,209 @@
 /**
- * Score Decay Forecaster Service
+ * Decay Forecaster — Exponential decay model for visibility predictions.
  *
- * Fits exponential decay curves to historical audit data and predicts
- * future score trajectories. Triggers preemptive audits when decay is
- * projected to exceed thresholds.
+ * Predicts score decline based on historical audit trends using exponential decay:
+ *   score(t) = base_score * exp(-decay_rate * t)
  *
- * Part of the longitudinal persistence/decay tracking moat.
+ * Enables:
+ * - Proactive audit triggers when forecast shows >10 pt drop in 7 days
+ * - Decay factor identification (citation, schema, heading, SEO, multi)
+ * - Half-life estimation for domain persistence
+ *
+ * Part of Phase 4 (Longitudinal Persistence & Decay Tracking moat).
  */
 
 import { getPool } from './postgresql.js';
 
 export interface DecayForecast {
   entity_id: string;
-  forecast_date: string; // ISO date
-  predicted_score: number;
+  forecast_date: string; // Date ISO string
+  predicted_score: number; // 0-100
   confidence: number; // 0-1
-  decay_factors: Record<string, unknown>;
-  base_score: number;
-  decay_rate: number; // Per day
-  lookback_days: number;
+  decay_factors: {
+    primary_decay_vector: 'citation' | 'schema' | 'heading' | 'seo' | 'multi';
+    estimated_half_life_days: number;
+    decay_rate: number; // exponential decay constant λ
+    days_until_10pt_drop: number; // Days until predicted drop ≥ 10 points
+  };
 }
 
 /**
- * Fit exponential decay model to historical audit scores.
- * Model: score(t) = base_score * exp(-decay_rate * t)
- *
- * @param entityId - The entity UUID
- * @param lookbackDays - Number of days of history to use (default 90)
- * @returns Decay model parameters or null if insufficient data
+ * Fit exponential decay model to historical audit trends.
+ * Returns decay rate (λ) for score(t) = base_score * exp(-λ * t).
  */
-export async function fitExponentialDecayModel(
-  entityId: string,
-  lookbackDays = 90,
-): Promise<{ base_score: number; decay_rate: number; r_squared: number } | null> {
-  const pool = getPool();
-
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - lookbackDays);
-
-  // Fetch audits
-  const { rows: audits } = await pool.query(
-    `SELECT id, visibility_score, created_at
-     FROM audits
-     WHERE entity_id = $1
-       AND created_at >= $2
-     ORDER BY created_at ASC`,
-    [entityId, startDate.toISOString()],
-  );
-
-  if (audits.length < 3) return null; // Need at least 3 points for meaningful fit
-
-  // Prepare data: (time_days, score) pairs
-  const dataPoints: Array<[number, number]> = [];
-  const firstDate = new Date(audits[0].created_at).getTime();
-
-  for (const audit of audits) {
-    const days = (new Date(audit.created_at).getTime() - firstDate) / (1000 * 60 * 60 * 24);
-    const score = Number(audit.visibility_score || 0);
-    dataPoints.push([days, Math.max(score, 1)]); // Avoid log(0)
+function fitExponentialDecay(
+  historicalScores: Array<{ daysAgo: number; score: number }>,
+): { baseScore: number; decayRate: number; halfLifeDays: number } {
+  if (historicalScores.length < 2) {
+    return { baseScore: 100, decayRate: 0, halfLifeDays: Infinity };
   }
 
-  // Fit exponential decay using log transformation
-  // ln(score) = ln(base) - decay_rate * days
-  // This becomes a linear regression: y = a - b*x
-  // where y = ln(score), x = days, a = ln(base), b = decay_rate
+  const sorted = [...historicalScores].sort((a, b) => a.daysAgo - b.daysAgo);
+  const mostRecent = sorted[sorted.length - 1];
+  const baseScore = mostRecent.score;
 
-  const logDataPoints = dataPoints.map(([x, y]) => [x, Math.log(y)]);
+  let sumXY = 0;
+  let sumX = 0;
+  let count = 0;
 
-  const n = logDataPoints.length;
-  const sumX = logDataPoints.reduce((sum, [x]) => sum + x, 0);
-  const sumY = logDataPoints.reduce((sum, [_, y]) => sum + y, 0);
-  const sumXY = logDataPoints.reduce((sum, [x, y]) => sum + x * y, 0);
-  const sumX2 = logDataPoints.reduce((sum, [x]) => sum + x * x, 0);
+  for (const point of sorted.slice(0, -1)) {
+    if (point.score <= 0) continue;
 
-  const denominator = n * sumX2 - sumX * sumX;
-  if (denominator === 0) return null; // Degenerate case
+    const relativeScore = point.score / baseScore;
+    if (relativeScore <= 0) continue;
 
-  const b = (n * sumXY - sumX * sumY) / denominator; // decay_rate (slope magnitude)
-  const a = (sumY - b * sumX) / n; // ln(base)
+    const lnScore = Math.log(relativeScore);
+    const t = point.daysAgo;
 
-  const base_score = Math.exp(a);
-  const decay_rate = Math.abs(b); // Positive value
+    sumXY += t * lnScore;
+    sumX += t;
+    count++;
+  }
 
-  // Compute R² for confidence
-  const meanY = sumY / n;
-  const ssTotal = logDataPoints.reduce((sum, [_, y]) => sum + Math.pow(y - meanY, 2), 0);
-  const ssResidual = logDataPoints.reduce((sum, [x, y]) => {
-    const predicted = a - b * x;
-    return sum + Math.pow(y - predicted, 2);
-  }, 0);
+  if (count < 2) {
+    return { baseScore, decayRate: 0, halfLifeDays: Infinity };
+  }
 
-  const r_squared = 1 - ssResidual / ssTotal;
+  const meanX = sumX / count;
+  const meanY = sumXY / count;
 
-  return {
-    base_score,
-    decay_rate,
-    r_squared,
-  };
+  let numerator = 0;
+  let denominator = 0;
+  for (const point of sorted.slice(0, -1)) {
+    if (point.score <= 0) continue;
+    const relativeScore = point.score / baseScore;
+    if (relativeScore <= 0) continue;
+
+    const lnScore = Math.log(relativeScore);
+    const t = point.daysAgo;
+    numerator += (t - meanX) * (lnScore - meanY);
+    denominator += (t - meanX) ** 2;
+  }
+
+  const slope = denominator !== 0 ? numerator / denominator : 0;
+  const decayRate = Math.max(0, -slope);
+  const halfLifeDays = decayRate > 0 ? Math.log(2) / decayRate : Infinity;
+
+  return { baseScore, decayRate, halfLifeDays };
 }
 
 /**
- * Forecast score at a specific future date.
- *
- * @param entityId - The entity UUID
- * @param forecastDate - Date to forecast for (ISO format)
- * @param lookbackDays - Days of history for model fitting (default 90)
- * @returns Forecast record or null if insufficient data
+ * Identify primary decay vector (which dimension is decaying most).
  */
-export async function forecastScoreDecay(
-  entityId: string,
-  forecastDate: string,
-  lookbackDays = 90,
-): Promise<DecayForecast | null> {
-  const model = await fitExponentialDecayModel(entityId, lookbackDays);
-  if (!model) return null;
+async function identifyDecayVector(
+  entity_id: string,
+  decayRate: number,
+): Promise<'citation' | 'schema' | 'heading' | 'seo' | 'multi'> {
+  if (decayRate === 0) return 'multi';
 
   const pool = getPool();
-
-  // Get the most recent audit as reference
-  const { rows: recentAudits } = await pool.query(
-    `SELECT created_at FROM audits WHERE entity_id = $1 ORDER BY created_at DESC LIMIT 1`,
-    [entityId],
+  const { rows } = await pool.query(
+    `SELECT category_scores FROM score_trends WHERE entity_id = $1 ORDER BY date DESC LIMIT 5`,
+    [entity_id],
   );
 
-  if (!recentAudits[0]) return null;
+  if (rows.length < 2) return 'multi';
 
-  const referenceDate = new Date(recentAudits[0].created_at).getTime();
-  const forecastDateTime = new Date(forecastDate).getTime();
-  const daysAhead = (forecastDateTime - referenceDate) / (1000 * 60 * 60 * 24);
+  const catScores = rows.map((r) => (r.category_scores || {}) as Record<string, number>);
+  const dimensions = ['citation', 'schema', 'heading', 'seo'] as const;
+  let maxDecline = 0;
+  let decayingDim: (typeof dimensions)[number] = 'citation';
 
-  // Apply decay model
-  const predictedScore = model.base_score * Math.exp(-model.decay_rate * daysAhead);
+  for (const dim of dimensions) {
+    const scores = catScores.map((cs) => cs[dim] ?? 0).filter((s) => s > 0);
+    if (scores.length < 2) continue;
 
-  // Confidence decreases with forecast distance
-  const maxForecastDays = 365; // Cap confidence decay at 1 year
-  const confidenceFactor = Math.max(0.3, 1 - daysAhead / maxForecastDays);
-  const confidence = model.r_squared * confidenceFactor;
-
-  return {
-    entity_id: entityId,
-    forecast_date: forecastDate,
-    predicted_score: Math.max(0, Math.min(100, predictedScore)),
-    confidence: Math.max(0, Math.min(1, confidence)),
-    decay_factors: {
-      model_type: 'exponential',
-      r_squared: model.r_squared,
-      base_score: model.base_score,
-      decay_rate: model.decay_rate,
-      forecast_days_ahead: daysAhead,
-      lookback_days: lookbackDays,
-    },
-    base_score: model.base_score,
-    decay_rate: model.decay_rate,
-    lookback_days: lookbackDays,
-  };
-}
-
-/**
- * Forecast score decay for multiple dates (e.g., next 30 days).
- *
- * @param entityId - The entity UUID
- * @param daysAhead - Number of days to forecast (default 30)
- * @param stepDays - Interval between forecast points (default 1)
- * @returns Array of forecasts
- */
-export async function forecastScoreDecayTrajectory(
-  entityId: string,
-  daysAhead = 30,
-  stepDays = 1,
-): Promise<DecayForecast[]> {
-  const forecasts: DecayForecast[] = [];
-  const today = new Date();
-
-  for (let day = stepDays; day <= daysAhead; day += stepDays) {
-    const forecastDate = new Date(today.getTime() + day * 24 * 60 * 60 * 1000);
-    const forecast = await forecastScoreDecay(entityId, forecastDate.toISOString().split('T')[0]);
-
-    if (forecast) {
-      forecasts.push(forecast);
+    const decline = (scores[0] - scores[scores.length - 1]) / Math.max(1, scores[0]);
+    if (decline > maxDecline) {
+      maxDecline = decline;
+      decayingDim = dim;
     }
   }
 
-  return forecasts;
+  return maxDecline > 0.15 ? decayingDim : 'multi';
 }
 
 /**
- * Determine if a preemptive audit should be scheduled based on forecast.
- *
- * @param entityId - The entity UUID
- * @param decayThresholdPoints - Point drop threshold for alert (default 10)
- * @param timeWindowDays - Window for prediction (default 7)
- * @returns true if decay is predicted to exceed threshold
+ * Forecast entity score using exponential decay model.
  */
-export async function shouldSchedulePreemptiveAudit(
-  entityId: string,
-  decayThresholdPoints = 10,
-  timeWindowDays = 7,
-): Promise<boolean> {
+export async function forecastEntityScore(
+  entity_id: string,
+  forecastDaysAhead = 30,
+): Promise<DecayForecast | null> {
   const pool = getPool();
 
-  // Get current score
-  const { rows: currentAudits } = await pool.query(
-    `SELECT visibility_score FROM audits WHERE entity_id = $1 ORDER BY created_at DESC LIMIT 1`,
-    [entityId],
+  const { rows: trendRows } = await pool.query(
+    `SELECT date, score_0_100, category_scores FROM score_trends WHERE entity_id = $1 AND trend_basis = 'audit' ORDER BY date DESC LIMIT 20`,
+    [entity_id],
   );
 
-  if (!currentAudits[0]) return false;
+  if (trendRows.length < 2) return null;
 
-  const currentScore = Number(currentAudits[0].visibility_score || 0);
+  const today = new Date();
+  const historicalScores = trendRows.map((row) => {
+    const daysAgo = Math.floor((today.getTime() - new Date(row.date).getTime()) / (1000 * 60 * 60 * 24));
+    return { daysAgo, score: Number(row.score_0_100 || 0) };
+  });
 
-  // Forecast for the time window
-  const futureDate = new Date();
-  futureDate.setDate(futureDate.getDate() + timeWindowDays);
+  const { baseScore, decayRate, halfLifeDays } = fitExponentialDecay(historicalScores);
 
-  const forecast = await forecastScoreDecay(entityId, futureDate.toISOString().split('T')[0]);
-  if (!forecast) return false;
+  const predictedScore = Math.max(0, Math.min(100, baseScore * Math.exp(-decayRate * forecastDaysAhead)));
 
-  // Check if predicted decay exceeds threshold
-  const predictedDecay = currentScore - forecast.predicted_score;
-  return predictedDecay >= decayThresholdPoints && forecast.confidence > 0.5;
+  let daysTo10Pt = Infinity;
+  if (decayRate > 0 && baseScore > 10) {
+    daysTo10Pt = Math.log(baseScore / (baseScore - 10)) / decayRate;
+  }
+
+  const decayVector = await identifyDecayVector(entity_id, decayRate);
+  const confidence = Math.min(1.0, Math.max(0.4, 0.7 + trendRows.length * 0.05));
+
+  const forecastDate = new Date(today.getTime() + forecastDaysAhead * 24 * 60 * 60 * 1000);
+
+  return {
+    entity_id,
+    forecast_date: forecastDate.toISOString().split('T')[0],
+    predicted_score: Math.round(predictedScore),
+    confidence,
+    decay_factors: {
+      primary_decay_vector: decayVector,
+      estimated_half_life_days: Math.round(halfLifeDays),
+      decay_rate: Number(decayRate.toFixed(6)),
+      days_until_10pt_drop: Math.round(daysTo10Pt),
+    },
+  };
 }
 
 /**
- * Persist decay forecasts to the database.
- *
- * @param forecast - Decay forecast to persist
+ * Store forecast in database.
  */
-export async function persistDecayForecast(forecast: DecayForecast): Promise<void> {
+export async function persistForecast(forecast: DecayForecast): Promise<void> {
   const pool = getPool();
 
   await pool.query(
-    `INSERT INTO decay_forecasts (id, entity_id, forecast_date, predicted_score, confidence, decay_factors, created_at)
-     VALUES (gen_random_uuid(), $1, $2::date, $3, $4, $5::jsonb, NOW())
-     ON CONFLICT DO NOTHING`,
-    [
-      forecast.entity_id,
-      forecast.forecast_date,
-      forecast.predicted_score,
-      forecast.confidence,
-      JSON.stringify(forecast.decay_factors),
-    ],
+    `INSERT INTO decay_forecasts (entity_id, forecast_date, predicted_score, confidence, decay_factors) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (entity_id, forecast_date) DO UPDATE SET predicted_score = EXCLUDED.predicted_score, confidence = EXCLUDED.confidence, decay_factors = EXCLUDED.decay_factors`,
+    [forecast.entity_id, forecast.forecast_date, forecast.predicted_score, forecast.confidence, JSON.stringify(forecast.decay_factors)],
   );
 }
+
+/**
+ * Check if entity should trigger a preemptive audit (>10pt drop in 7 days).
+ */
+export async function checkAndTriggerPreemptiveAudit(
+  entity_id: string,
+): Promise<{ triggered: boolean; reason?: string } | null> {
+  const forecast = await forecastEntityScore(entity_id, 7);
+
+  if (!forecast) return null;
+
+  const drop = forecast.decay_factors.days_until_10pt_drop;
+  if (drop <= 7) {
+    return {
+      triggered: true,
+      reason: `Forecasted ${Math.round(forecast.decay_factors.estimated_half_life_days)}-day half-life; 10pt drop in ${Math.round(drop)} days`,
+    };
+  }
+
+  return { triggered: false };
+}
+
+export default forecastEntityScore;

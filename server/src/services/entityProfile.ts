@@ -145,6 +145,27 @@ export interface EntityProfileInput {
  * + ranked topic phrases + best description, reasoned from the supplied copy
  * and (optionally) the /about page.
  */
+// Words that indicate a marketing tagline, not a technical topic.
+// A heading dominated by these words is not usable as a product category.
+const MARKETING_TAGLINE_WORDS = new Set([
+  'weekend', 'million', 'millions', 'billion', 'faster', 'smarter', 'easier',
+  'imagine', 'dream', 'future', 'transform', 'revolution', 'revolutionize',
+  'scale', 'build', 'launch', 'ship', 'ship', 'grow', 'succeed', 'love',
+  'welcome', 'hello', 'introducing', 'meet', 'discover', 'join', 'sign',
+  'start', 'today', 'now', 'free', 'save', 'unlimited', 'powerful',
+  'simple', 'easy', 'fast', 'instant', 'never', 'always', 'every',
+  'everything', 'anything', 'world', 'change', 'changed', 'changing',
+]);
+
+function isMarketingTagline(text: string): boolean {
+  if (!text) return false;
+  const words = text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  if (words.length < 3) return false; // short headings are probably product names
+  const marketingCount = words.filter(w => MARKETING_TAGLINE_WORDS.has(w)).length;
+  // If >30% of words are marketing buzzwords, treat as tagline
+  return (marketingCount / words.length) > 0.3;
+}
+
 export async function buildEntityProfile(input: EntityProfileInput): Promise<EntityProfile> {
   const metaDesc = (input.metaDescription ?? '').trim();
   const seedTopics = (input.seedTopics ?? []).map((s) => String(s || '').trim()).filter(Boolean);
@@ -159,7 +180,10 @@ export async function buildEntityProfile(input: EntityProfileInput): Promise<Ent
     aboutText,
   ].join(' \n ');
 
-  const headings = [...(input.headings ?? []), ...seedTopics];
+  // Filter out marketing taglines from headings — they produce garbage topics like
+  // "build weekend", "scale millions" that pollute every generated query.
+  const filteredHeadings = (input.headings ?? []).filter(h => !isMarketingTagline(h));
+  const headings = [...filteredHeadings, ...seedTopics];
   const ranked = extractTopicPhrases(corpus, headings);
 
   // Preserve multi-word seed topics even if they fall below the frequency floor.

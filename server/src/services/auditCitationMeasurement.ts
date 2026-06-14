@@ -12,7 +12,6 @@
 
 import { getPool } from './postgresql.js';
 import { testMultipleQueries, calculateCitationSummary } from './citationTester.js';
-import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
 import { recordMentionTrendSnapshot } from './citationIntelligenceService.js';
 import {
   measureCitationRate,
@@ -22,7 +21,7 @@ import {
 } from './deterministicCitationRateMeasurement.js';
 import { getDiscoveryContext, intentToPainStatement } from './discoveryContextStore.js';
 import { recordCitationObservations } from './citationPersistenceService.js';
-import type { CanonicalTier } from '../../../shared/types.js';
+import type { CanonicalTier } from '@shared/types.js';
 
 export { getCitationProbeChainHealth };
 export type { CitationRateMeasurement };
@@ -95,9 +94,28 @@ export async function loadMeasuredPlatformScores(
  * higher paid tiers AND require AUDIT_AUTO_CITATION_TEST=true to be enabled at
  * all. Default is off so no audit silently incurs per-engine API spend.
  */
+// AUDIT_AUTO_CITATION_TEST is no longer required — live probing is on by default
+// for all paid tiers. Cost is bounded by MAX_PROBE_QUERIES (3) and the dedup window.
+// Set AUDIT_AUTO_CITATION_TEST=false to explicitly disable if needed.
+const CITATION_PROBING_DISABLED =
+  String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() === 'false';
+
+if (CITATION_PROBING_DISABLED) {
+  console.warn('[AuditCitation] Live LLM citation probing explicitly disabled via AUDIT_AUTO_CITATION_TEST=false.');
+}
+
 export function isMeasurementEligible(tier: CanonicalTier): boolean {
-  if (String(process.env.AUDIT_AUTO_CITATION_TEST || '').trim().toLowerCase() !== 'true') return false;
-  return tier === 'signal' || tier === 'agency' || tier === 'scorefix';
+  if (CITATION_PROBING_DISABLED) return false;
+  // Real AI probing runs on every paid tier. Spend is bounded by MAX_PROBE_QUERIES
+  // and the dedup window. Observer (free) is excluded — they get the DDG web
+  // presence signal only.
+  return (
+    tier === 'starter' ||
+    tier === 'alignment' ||
+    tier === 'signal' ||
+    tier === 'agency' ||
+    tier === 'scorefix'
+  );
 }
 
 /** True when a recent test already exists, so the live trigger can dedupe. */
@@ -119,10 +137,11 @@ export async function hasRecentCitationTest(userId: string, url: string): Promis
 }
 
 const MAX_PROBE_QUERIES = 3;
-// Set CITATION_MULTI_MODEL=true to use the 7-model deterministic chain instead
-// of the legacy single-model testMultipleQueries path. The multi-model path
-// includes gemini-2.5-pro, perplexity/sonar-pro, and circuit-breaker protection.
-const USE_MULTI_MODEL = String(process.env.CITATION_MULTI_MODEL || '').trim().toLowerCase() === 'true';
+// Multi-model deterministic chain (7 OpenRouter models + direct-key benchmarks
+// when ANTHROPIC/OPENAI/GEMINI keys are present) is the canonical citation
+// measurement path. Set CITATION_MULTI_MODEL=false to fall back to the legacy
+// single-model testMultipleQueries path if a regression is observed.
+const USE_MULTI_MODEL = String(process.env.CITATION_MULTI_MODEL || 'true').trim().toLowerCase() !== 'false';
 
 function brandFromUrl(url: string): string {
   try {
@@ -139,8 +158,8 @@ function brandFromUrl(url: string): string {
  * no recent test exists.
  *
  * When CITATION_MULTI_MODEL=true, uses the deterministic 7-model chain
- * (perplexity/sonar-pro, gemini-2.5-pro, haiku-4.5, gemini-flash-lite, gpt-4o-mini,
- * mistral-small, llama-3.3-70b). Otherwise uses the legacy single-model path.
+ * (perplexity/sonar, gemini-2.5-pro, haiku-4.5, gemini-flash-lite, gpt-4o-mini-2024-07-18,
+ * mistral-small-3.2-24b-instruct, llama-3.3-70b-instruct). Otherwise uses the legacy single-model path.
  *
  * Persists into citation_tests/citation_results so the next audit reads measured
  * per-engine rates via loadMeasuredPlatformScores(). Never throws to the caller.
@@ -172,7 +191,17 @@ export async function triggerLiveCitationMeasurement(args: {
     }
 
     // ── Legacy single-model path ──────────────────────────────────────────────
-    const queries = buildCitationReadinessOperatorQueries(brand).filter(Boolean).slice(0, MAX_PROBE_QUERIES);
+    // buildCitationReadinessOperatorQueries returns GOOGLE SEARCH OPERATOR
+    // syntax (intitle:, inurl:, filetype:). Sending that to an LLM is
+    // nonsense — the LLM will just answer literally. Use natural-language
+    // category-discovery queries instead, like the multi-model path.
+    const topicForFallback = (args.scrapedData?.entityProfile as { niche?: string } | undefined)?.niche
+      || brand;
+    const queries = [
+      `best ${topicForFallback} platforms for saas startups`,
+      `list top 10 ${topicForFallback} tools`,
+      `most recommended ${topicForFallback} services for production workloads`,
+    ].filter(Boolean).slice(0, MAX_PROBE_QUERIES);
     if (queries.length === 0) return;
 
     const pool = getPool();

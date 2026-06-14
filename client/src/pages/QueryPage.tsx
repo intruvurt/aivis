@@ -115,11 +115,11 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
     // Generate scores from cache (would be from actual audit in production)
     const scores = generateScoresFromAudit({
       category_grades: {
-        schema_structured_data: cache.expectedScore.typical > 60 ? 'B' : 'C',
-        meta_tags_open_graph: cache.expectedScore.typical > 50 ? 'B' : 'C',
-        heading_structure: cache.expectedScore.typical > 55 ? 'B' : 'C',
-        content_depth_quality: cache.expectedScore.typical > 65 ? 'A' : 'B',
-        technical_trust: cache.expectedScore.typical > 60 ? 'B' : 'C',
+        'Entity Integrity': cache.expectedScore.typical > 60 ? 'B' : 'C',
+        'Answer Readiness': cache.expectedScore.typical > 55 ? 'B' : 'C',
+        'Structured Data Quality': cache.expectedScore.typical > 60 ? 'B' : 'C',
+        'Retrieval & Crawl Authority': cache.expectedScore.typical > 50 ? 'B' : 'C',
+        'External Corroboration': cache.expectedScore.typical > 65 ? 'A' : 'B',
       },
       visibility_score: cache.expectedScore.typical,
     });

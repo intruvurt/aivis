@@ -36,7 +36,7 @@ import type {
   MentionKPIData,
   CanonicalFact,
   FactCategory,
-} from '../../../shared/types';
+} from '@shared/types';
 import PageQASection from '../components/PageQASection';
 import { secureRandomToken } from '../lib/secureRandom';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
@@ -684,7 +684,9 @@ export default function BrandIntegrityPage() {
         </p>
 
         <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-white/45">Lock your canonical brand identity</p>
+          <p className="text-[10px] uppercase tracking-[0.22em] text-white/45">
+            Lock your canonical brand identity
+          </p>
           <div className="mt-2 space-y-1.5 text-xs text-white/75">
             <p>1. Define the canonical brand identity and source URLs for this workspace.</p>
             <p>

@@ -21,6 +21,7 @@ import { useAuthStore } from '../stores/authStore';
 import apiFetch from '../utils/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useTranslation } from 'react-i18next';
+import { useLocaleFormat } from '../hooks/useLocaleFormat';
 import { TIER_BRAND_PALETTE } from '../constants/uiPalette';
 import {
   SOFTWARE_APPLICATION_ID,
@@ -29,7 +30,7 @@ import {
   buildOrganizationSchema,
   buildWebPageSchema,
 } from '../lib/seoSchema';
-import { PRICING, TIER_LIMITS, type CanonicalTier } from '../../../shared/types';
+import { PRICING, TIER_LIMITS, type CanonicalTier } from '@shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import {
   CITE_LEDGER_SCORING_MANIFEST,
@@ -193,7 +194,6 @@ const CARD_ITEM = {
   },
 };
 
-
 const DISPLAY_TIER_ORDER = [
   'observer',
   'starter',
@@ -214,12 +214,15 @@ const CLIENT_PLAN_DISPLAY = DISPLAY_TIER_ORDER.reduce(
     };
     return acc;
   },
-  {} as Record<CanonicalTier, {
-    hasShareableLink: boolean;
-    hasApiAccess: boolean;
-    maxTeamMembers: number;
-    hasWhiteLabel: boolean;
-  }>
+  {} as Record<
+    CanonicalTier,
+    {
+      hasShareableLink: boolean;
+      hasApiAccess: boolean;
+      maxTeamMembers: number;
+      hasWhiteLabel: boolean;
+    }
+  >
 );
 
 const TIER_COPY: Record<
@@ -530,7 +533,6 @@ const PRICING_FAQ_ITEMS = [
   },
 ] as const;
 
-
 const COMPARISON_ROWS: Array<[string, ...(string | boolean)[]]> = [
   [
     'Ledger reconstructions / month',
@@ -541,24 +543,50 @@ const COMPARISON_ROWS: Array<[string, ...(string | boolean)[]]> = [
     `${PRICING.agency.limits.scans}/mo`,
     `${PRICING.scorefix.limits.scans}/mo`,
   ],
-  ['Score Fix repair credits (one-time)', '-', '-', '-', '-', '-', String(PRICING.scorefix.credits)],
+  [
+    'Score Fix repair credits (one-time)',
+    '-',
+    '-',
+    '-',
+    '-',
+    '-',
+    String(PRICING.scorefix.credits),
+  ],
   ['Visibility score + recs', true, true, true, true, true, true],
   ['BRAG evidence IDs', true, true, true, true, true, true],
   ['Implementation-ready guidance', false, true, true, true, true, true],
-  ['Shareable report links', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasShareableLink)],
+  [
+    'Shareable report links',
+    ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasShareableLink),
+  ],
   ['Export (PDF / JSON)', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasExports)],
   ['Competitor tracking', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].competitors > 0)],
-  ['Brand mention tracking', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasMentionDigests)],
+  [
+    'Brand mention tracking',
+    ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasMentionDigests),
+  ],
   ['Reverse-engineer workflows', false, false, true, true, true, true],
-  ['Evidence trend history', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasReportHistory)],
+  [
+    'Evidence trend history',
+    ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasReportHistory),
+  ],
   ['API + OAuth access', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasApiAccess)],
-  ['Triple-check AI validation', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasTripleCheck)],
+  [
+    'Triple-check AI validation',
+    ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasTripleCheck),
+  ],
   ['Citation testing', false, false, false, true, true, true],
   ['MCP Server (AI agents)', false, true, true, true, true, true],
   ['Team seats', ...DISPLAY_TIER_ORDER.map((tier) => String(TIER_LIMITS[tier].maxTeamMembers))],
   ['White-label reports', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasWhiteLabel)],
-  ['Continuous ledger repair', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasContinuousLedgerRepair)],
-  ['Evidence delta tracking', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasEvidenceDeltaTracking)],
+  [
+    'Continuous ledger repair',
+    ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasContinuousLedgerRepair),
+  ],
+  [
+    'Evidence delta tracking',
+    ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasEvidenceDeltaTracking),
+  ],
   ['Auto GitHub PRs via MCP', false, false, false, false, false, TIER_LIMITS.scorefix.hasAutoFixPR],
 ];
 
@@ -802,6 +830,7 @@ function PricingCard({
   canStartTrial?: boolean;
   isStartingTrial?: boolean;
 }) {
+  const fmt = useLocaleFormat();
   const pricing = tier.pricing;
   const isOneTime = tier.billingModel === 'one_time';
   const price = isOneTime
@@ -909,9 +938,17 @@ function PricingCard({
               </p>
             </div>
           ) : (
-            <div className="flex items-baseline gap-1">
-              <span className="text-4xl font-bold text-white">${price?.amount ?? 0}</span>
-              <span className="text-white/60">/month</span>
+            <div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-4xl font-bold text-white">${price?.amount ?? 0}</span>
+                <span className="text-white/60">/month</span>
+              </div>
+              {(() => {
+                const both = fmt.currencyBoth(price?.amount ?? 0);
+                return both.showLocal && both.local ? (
+                  <p className="text-xs text-white/35 mt-0.5">≈ {both.local}/mo</p>
+                ) : null;
+              })()}
             </div>
           )}
 
@@ -1055,6 +1092,7 @@ function PricingPageSkeleton() {
 
 export default function PricingPage() {
   const { t } = useTranslation();
+  const fmt = useLocaleFormat();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, token, isAuthenticated, logout } = useAuthStore();

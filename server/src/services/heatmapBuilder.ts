@@ -26,7 +26,7 @@ import type {
   HeatmapDelta,
   HeatmapGapAction,
   CITATION_ENGINES as _EnginesTuple,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 
 const ENGINES: CitationEngine[] = ['chatgpt', 'perplexity', 'claude', 'google_ai'];
 

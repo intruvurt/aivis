@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Shield, ExternalLink, Mail, Globe, Phone, Zap } from 'lucide-react';
 import { CloudflareBadge } from './CloudflareBadge';
+import LanguageSwitcher from './LanguageSwitcher';
 import footerLinksData from '../data/publicFooterLinks.json';
 
 type FooterLink = {
@@ -204,9 +205,13 @@ export default function Footer() {
             <CloudflareBadge variant="footer" />
           </div>
 
-          <p className="text-[11px] text-[color:var(--text-muted)]">
-            © {currentYear} AiVIS Cite Ledger. All rights reserved.
-          </p>
+          <div className="flex items-center gap-4">
+            {/* Language switcher — always visible in footer */}
+            <LanguageSwitcher />
+            <p className="text-[11px] text-[color:var(--text-muted)]">
+              © {currentYear} AiVIS Cite Ledger. All rights reserved.
+            </p>
+          </div>
         </div>
 
         <div className="border-t border-[color:var(--border)] py-4">

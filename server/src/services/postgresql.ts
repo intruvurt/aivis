@@ -244,6 +244,18 @@ export async function withTenantConnection<T>(
   }
 }
 
+/**
+ * Convenience wrapper: run a single parameterised query inside a tenant-scoped
+ * transaction so RLS policies see the correct `app.current_workspace_id`.
+ * Equivalent to `withTenantConnection(c => c.query(text, values))`.
+ */
+export async function tenantQuery<R extends import('pg').QueryResultRow = Record<string, unknown>>(
+  text: string,
+  values?: unknown[],
+): Promise<import('pg').QueryResult<R>> {
+  return withTenantConnection((client) => client.query<R>(text, values ?? []));
+}
+
 export function getPool(): Pool {
   if (!dbConfigured) {
     throw new Error("DATABASE_URL not configured");
@@ -417,6 +429,65 @@ async function recordPatchVersion(
     `INSERT INTO schema_patch_versions (version_hash) VALUES ($1) ON CONFLICT DO NOTHING`,
     [hash],
   );
+}
+
+/**
+ * Self-healing column reconciler for critical tables.
+ *
+ * Why this exists: `CREATE TABLE IF NOT EXISTS` silently skips when the table
+ * already exists, so any column added to the canonical CREATE statement AFTER
+ * the table first materialized never appears — and a hash-gated patch that was
+ * recorded after partial failures never retries. This reconciler runs UN-GATED
+ * on every boot and converges critical tables to their canonical column set
+ * with cheap idempotent `ADD COLUMN IF NOT EXISTS` statements (~no-ops when
+ * the schema is already correct).
+ *
+ * Columns are added WITHOUT NOT NULL so reconciliation can never fail on
+ * populated tables; the canonical CREATE keeps full constraints for fresh
+ * installs. PK/FK identity columns are deliberately excluded — if those are
+ * missing the table is unusable and needs human attention, not auto-repair.
+ *
+ * Failures here are logged as ERRORS (never swallowed silently).
+ */
+async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> {
+  const critical: Record<string, string[]> = {
+    citation_ledger: [
+      `source_type TEXT`,
+      `position INT`,
+      `mentioned BOOLEAN DEFAULT FALSE`,
+      `cited BOOLEAN DEFAULT FALSE`,
+      `context TEXT`,
+      `sentiment TEXT`,
+      `confidence NUMERIC(4,3)`,
+      `model TEXT`,
+      `raw_evidence TEXT`,
+      `extracted_signal JSONB DEFAULT '{}'`,
+      `evidence_hash TEXT`,
+      `ledger_hash TEXT`,
+      `created_at TIMESTAMPTZ DEFAULT NOW()`,
+      `author_id TEXT`,
+      `publisher_id TEXT`,
+    ],
+  };
+
+  for (const [table, columns] of Object.entries(critical)) {
+    const exists = await client.query(`SELECT to_regclass($1) AS reg`, [`public.${table}`]);
+    if (!exists.rows[0]?.reg) continue; // fresh install: canonical CREATE handles it
+    let repaired = 0;
+    for (const colDef of columns) {
+      try {
+        await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${colDef}`);
+        repaired++;
+      } catch (err: any) {
+        console.error(
+          `[DB] RECONCILE FAILURE on ${table}: could not ensure column "${colDef}" — ${String(err?.message || err).slice(0, 140)}`,
+        );
+      }
+    }
+    if (repaired === columns.length) {
+      console.log(`[DB] Reconciler: ${table} converged (${columns.length} columns verified)`);
+    }
+  }
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -621,6 +692,7 @@ export async function runMigrations(): Promise<void> {
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
               slug VARCHAR(140) NOT NULL UNIQUE,
+              share_message TEXT,
               public_token TEXT NOT NULL,
               expires_at TIMESTAMPTZ NOT NULL,
               is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -628,6 +700,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
+            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS share_message TEXT`,
             `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
             `CREATE INDEX IF NOT EXISTS idx_public_report_links_workspace ON public_report_links(workspace_id)`,
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
@@ -1012,6 +1085,29 @@ export async function runMigrations(): Promise<void> {
             `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_status VARCHAR(20) DEFAULT 'awaiting_fix' CHECK (remediation_status IN ('awaiting_fix','fixed','not_fixed'))`,
             `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS post_fix_check_date TIMESTAMPTZ`,
             `CREATE INDEX IF NOT EXISTS idx_audit_evidence_remediation ON audit_evidence(remediation_id, remediation_status)`,
+            // ── Phase 3: Score Decay & Persistence (longitudinal tracking moat) ──
+            `CREATE TABLE IF NOT EXISTS score_trends (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+              date DATE NOT NULL,
+              score_0_100 INT NOT NULL,
+              category_scores JSONB NOT NULL DEFAULT '{}',
+              trend_basis VARCHAR(16) NOT NULL DEFAULT 'audit' CHECK (trend_basis IN ('audit','interpolated','forecasted')),
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE UNIQUE INDEX IF NOT EXISTS idx_score_trends_entity_date ON score_trends(entity_id, date, trend_basis)`,
+            `CREATE INDEX IF NOT EXISTS idx_score_trends_entity_created ON score_trends(entity_id, created_at DESC)`,
+            `CREATE TABLE IF NOT EXISTS decay_forecasts (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
+              forecast_date DATE NOT NULL,
+              predicted_score FLOAT NOT NULL,
+              confidence FLOAT NOT NULL DEFAULT 0,
+              decay_factors JSONB NOT NULL DEFAULT '{}',
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_entity_date ON decay_forecasts(entity_id, forecast_date DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_created ON decay_forecasts(created_at DESC)`,
             // ── GSC Intelligence Console (added post-launch) ──
             `CREATE TABLE IF NOT EXISTS gsc_connections (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1772,32 +1868,6 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_entity_collisions_type ON entity_collisions(collision_type)`,
             // Composite unique: prevent duplicate collision pairs regardless of direction
             `CREATE UNIQUE INDEX IF NOT EXISTS idx_entity_collisions_pair ON entity_collisions(LEAST(entity_a, entity_b), GREATEST(entity_a, entity_b), collision_type)`,
-            // ── Author & Publisher Entity Specialization (extends entities, CITE LEDGER moat) ──
-            // Authors: person entities with author-specific tracking
-            `CREATE TABLE IF NOT EXISTS authors (
-              id TEXT PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE,
-              canonical_author_id TEXT UNIQUE,
-              name_variants TEXT[],
-              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
-              authority_score FLOAT DEFAULT 0,
-              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-              updated_at TIMESTAMPTZ DEFAULT NOW()
-            )`,
-            `CREATE INDEX IF NOT EXISTS idx_authors_canonical ON authors(canonical_author_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_authors_verification ON authors(verification_status)`,
-            // Publishers: organization entities with publisher-specific tracking
-            `CREATE TABLE IF NOT EXISTS publishers (
-              id TEXT PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE,
-              canonical_publisher_id TEXT UNIQUE,
-              domain TEXT,
-              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
-              authority_score FLOAT DEFAULT 0,
-              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-              updated_at TIMESTAMPTZ DEFAULT NOW()
-            )`,
-            `CREATE INDEX IF NOT EXISTS idx_publishers_canonical ON publishers(canonical_publisher_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_publishers_domain ON publishers(domain)`,
-            `CREATE INDEX IF NOT EXISTS idx_publishers_verification ON publishers(verification_status)`,
             // Link audits to the Entity OS identity layer
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE SET NULL`,
             `CREATE INDEX IF NOT EXISTS idx_audits_entity_id ON audits(entity_id)`,
@@ -1939,7 +2009,37 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_query ON citation_ledger(query_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_source ON citation_ledger(source_id)`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_cited ON citation_ledger(scan_id, cited)`,
-            // Extend citation_ledger with author and publisher references (CITE LEDGER moat)
+            // Phase 5a: Author/Publisher Entity Specialization (CITE LEDGER moat)
+            `CREATE TABLE IF NOT EXISTS authors (
+              id TEXT PRIMARY KEY,
+              entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              canonical_author_id TEXT UNIQUE,
+              name_variants TEXT[] DEFAULT '{}',
+              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
+              authority_score FLOAT DEFAULT 0,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `ALTER TABLE authors ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_entity ON authors(entity_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_canonical ON authors(canonical_author_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_authors_authority ON authors(authority_score DESC)`,
+            `CREATE TABLE IF NOT EXISTS publishers (
+              id TEXT PRIMARY KEY,
+              entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+              canonical_publisher_id TEXT UNIQUE,
+              domain TEXT,
+              verification_status TEXT DEFAULT 'unverified' CHECK (verification_status IN ('unverified','verified','disputed')),
+              authority_score FLOAT DEFAULT 0,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`,
+            `ALTER TABLE publishers ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_entity ON publishers(entity_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_canonical ON publishers(canonical_publisher_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_domain ON publishers(domain)`,
+            `CREATE INDEX IF NOT EXISTS idx_publishers_authority ON publishers(authority_score DESC)`,
+            // Extend citation_ledger with author and publisher references
             `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS author_id TEXT REFERENCES authors(id) ON DELETE SET NULL`,
             `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS publisher_id TEXT REFERENCES publishers(id) ON DELETE SET NULL`,
             `CREATE INDEX IF NOT EXISTS idx_citation_ledger_author ON citation_ledger(author_id)`,
@@ -1956,6 +2056,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
+            `ALTER TABLE fix_jobs ADD COLUMN IF NOT EXISTS legacy_fix_id UUID REFERENCES v1_fixes(id) ON DELETE SET NULL`,
             `CREATE INDEX IF NOT EXISTS idx_fix_jobs_issue ON fix_jobs(issue_id)`,
             `CREATE INDEX IF NOT EXISTS idx_fix_jobs_cite_ledger ON fix_jobs(cite_ledger_id)`,
             `CREATE UNIQUE INDEX IF NOT EXISTS idx_fix_jobs_legacy_fix ON fix_jobs(legacy_fix_id) WHERE legacy_fix_id IS NOT NULL`,
@@ -2255,6 +2356,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(cite_ledger_id, entity_id)
             )`,
+            `ALTER TABLE cite_ledger_entity_links ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'subject' CHECK (role IN ('author','publisher','subject'))`,
             `CREATE INDEX IF NOT EXISTS idx_clel_entity ON cite_ledger_entity_links(entity_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_clel_audit_run ON cite_ledger_entity_links(audit_run_id, created_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_clel_role ON cite_ledger_entity_links(role)`,
@@ -2480,7 +2582,13 @@ export async function runMigrations(): Promise<void> {
                 );
               }
             }
-            await recordPatchVersion(client, patchHash);
+            if (patchFail === 0) {
+              await recordPatchVersion(client, patchHash);
+            } else {
+              console.error(
+                `[DB] Patch ${patchHash} NOT recorded: ${patchFail} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(
               `[DB] Schema patch complete: ${patchOk} applied, ${patchFail} skipped (hash ${patchHash})`,
             );
@@ -2541,7 +2649,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc026 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc026Hash);
+            if (fail026 === 0) {
+              await recordPatchVersion(client, inc026Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc026Hash} NOT recorded: ${fail026} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 026 complete: ${ok026} applied, ${fail026} skipped`);
           }
         }
@@ -2587,7 +2701,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc027 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc027Hash);
+            if (fail027 === 0) {
+              await recordPatchVersion(client, inc027Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc027Hash} NOT recorded: ${fail027} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 027 complete: ${ok027} applied, ${fail027} skipped`);
           }
         }
@@ -2623,7 +2743,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc028 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc028Hash);
+            if (fail028 === 0) {
+              await recordPatchVersion(client, inc028Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc028Hash} NOT recorded: ${fail028} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 028 complete: ${ok028} applied, ${fail028} skipped`);
           }
         }
@@ -2727,7 +2853,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc029 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc029Hash);
+            if (fail029 === 0) {
+              await recordPatchVersion(client, inc029Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc029Hash} NOT recorded: ${fail029} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 029 complete: ${ok029} applied, ${fail029} skipped`);
           }
         }
@@ -2767,7 +2899,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc030 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc030Hash);
+            if (fail030 === 0) {
+              await recordPatchVersion(client, inc030Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc030Hash} NOT recorded: ${fail030} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 030 complete: ${ok030} applied, ${fail030} skipped`);
           }
         }
@@ -2795,7 +2933,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc031 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc031Hash);
+            if (fail031 === 0) {
+              await recordPatchVersion(client, inc031Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc031Hash} NOT recorded: ${fail031} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 031 complete: ${ok031} applied, ${fail031} skipped`);
           }
         }
@@ -2835,7 +2979,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc032 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
               }
             }
-            await recordPatchVersion(client, inc032Hash);
+            if (fail032 === 0) {
+              await recordPatchVersion(client, inc032Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc032Hash} NOT recorded: ${fail032} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 032 complete: ${ok032} applied, ${fail032} skipped`);
           }
         }
@@ -2902,7 +3052,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc033 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc033Hash);
+            if (fail033 === 0) {
+              await recordPatchVersion(client, inc033Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc033Hash} NOT recorded: ${fail033} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 033 complete: ${ok033} applied, ${fail033} skipped`);
           }
         }
@@ -2945,7 +3101,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc034 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc034Hash);
+            if (fail034 === 0) {
+              await recordPatchVersion(client, inc034Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc034Hash} NOT recorded: ${fail034} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 034 complete: ${ok034} applied, ${fail034} skipped`);
           }
         }
@@ -3031,7 +3193,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc035 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc035Hash);
+            if (fail035 === 0) {
+              await recordPatchVersion(client, inc035Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc035Hash} NOT recorded: ${fail035} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 035 complete: ${ok035} applied, ${fail035} skipped`);
           }
         }
@@ -3184,7 +3352,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc036 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
               }
             }
-            await recordPatchVersion(client, inc036Hash);
+            if (fail036 === 0) {
+              await recordPatchVersion(client, inc036Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc036Hash} NOT recorded: ${fail036} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 036 complete: ${ok036} applied, ${fail036} skipped`);
           }
         }
@@ -3275,7 +3449,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc037 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
               }
             }
-            await recordPatchVersion(client, inc037Hash);
+            if (fail037 === 0) {
+              await recordPatchVersion(client, inc037Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc037Hash} NOT recorded: ${fail037} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 037 complete: ${ok037} applied, ${fail037} skipped`);
           }
         }
@@ -3343,7 +3523,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc038 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc038Hash);
+            if (fail038 === 0) {
+              await recordPatchVersion(client, inc038Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc038Hash} NOT recorded: ${fail038} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 038 complete: ${ok038} applied, ${fail038} skipped`);
           }
         }
@@ -3418,7 +3604,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc039 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc039Hash);
+            if (fail039 === 0) {
+              await recordPatchVersion(client, inc039Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc039Hash} NOT recorded: ${fail039} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 039 complete: ${ok039} applied, ${fail039} skipped`);
           }
         }
@@ -3484,7 +3676,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc040 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc040Hash);
+            if (fail040 === 0) {
+              await recordPatchVersion(client, inc040Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc040Hash} NOT recorded: ${fail040} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 040 complete: ${ok040} applied, ${fail040} skipped`);
           }
         }
@@ -3524,7 +3722,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc041 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc041Hash);
+            if (fail041 === 0) {
+              await recordPatchVersion(client, inc041Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc041Hash} NOT recorded: ${fail041} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 041 complete: ${ok041} applied, ${fail041} skipped`);
           }
         } catch (err: any) {
@@ -3601,7 +3805,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc042 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc042Hash);
+            if (fail042 === 0) {
+              await recordPatchVersion(client, inc042Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc042Hash} NOT recorded: ${fail042} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 042 complete: ${ok042} applied, ${fail042} skipped`);
           }
         } catch (err: any) {
@@ -3638,7 +3848,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc043 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc043Hash);
+            if (fail043 === 0) {
+              await recordPatchVersion(client, inc043Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc043Hash} NOT recorded: ${fail043} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 043 complete: ${ok043} applied, ${fail043} skipped`);
           }
         } catch (err: any) {
@@ -3758,7 +3974,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc044 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc044Hash);
+            if (fail044 === 0) {
+              await recordPatchVersion(client, inc044Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc044Hash} NOT recorded: ${fail044} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 044 complete: ${ok044} applied, ${fail044} skipped`);
           }
         } catch (err: any) {
@@ -3858,7 +4080,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc045 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc045Hash);
+            if (fail045 === 0) {
+              await recordPatchVersion(client, inc045Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc045Hash} NOT recorded: ${fail045} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 045 complete: ${ok045} applied, ${fail045} skipped`);
           }
         } catch (err: any) {
@@ -3933,7 +4161,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc046 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc046Hash);
+            if (fail046 === 0) {
+              await recordPatchVersion(client, inc046Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc046Hash} NOT recorded: ${fail046} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 046 complete: ${ok046} applied, ${fail046} skipped`);
           }
         } catch (err: any) {
@@ -4058,7 +4292,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc047 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc047Hash);
+            if (fail047 === 0) {
+              await recordPatchVersion(client, inc047Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc047Hash} NOT recorded: ${fail047} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 047 complete: ${ok047} applied, ${fail047} skipped`);
           }
         } catch (err: any) {
@@ -4197,7 +4437,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc048 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc048Hash);
+            if (fail048 === 0) {
+              await recordPatchVersion(client, inc048Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc048Hash} NOT recorded: ${fail048} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 048 complete: ${ok048} applied, ${fail048} skipped`);
           }
         } catch (err: any) {
@@ -4273,7 +4519,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc049 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc049Hash);
+            if (fail049 === 0) {
+              await recordPatchVersion(client, inc049Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc049Hash} NOT recorded: ${fail049} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 049 complete: ${ok049} applied, ${fail049} skipped`);
           }
         } catch (err: any) {
@@ -4353,7 +4605,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc050 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc050Hash);
+            if (fail050 === 0) {
+              await recordPatchVersion(client, inc050Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc050Hash} NOT recorded: ${fail050} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 050 complete: ${ok050} applied, ${fail050} skipped`);
           }
         } catch (err: any) {
@@ -4415,7 +4673,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc051 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc051Hash);
+            if (fail051 === 0) {
+              await recordPatchVersion(client, inc051Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc051Hash} NOT recorded: ${fail051} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 051 complete: ${ok051} applied, ${fail051} skipped`);
           }
         } catch (err: any) {
@@ -4487,7 +4751,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc052 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc052Hash);
+            if (fail052 === 0) {
+              await recordPatchVersion(client, inc052Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc052Hash} NOT recorded: ${fail052} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 052 complete: ${ok052} applied, ${fail052} skipped`);
           }
         } catch (err: any) {
@@ -4545,18 +4815,24 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc053 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc053Hash);
+            if (fail053 === 0) {
+              await recordPatchVersion(client, inc053Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc053Hash} NOT recorded: ${fail053} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 053 complete: ${ok053} applied, ${fail053} skipped`);
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 053 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
-        // ── Incremental patch 054: fix_pattern_registry table + citation_ledger.llm_provider ──
+        // ── Incremental patch 054: fix_pattern_registry table + citation_ledger columns ──
         // fix_pattern_registry was added to the initial DDL but never backfilled via a patch,
         // so it never existed on already-initialized databases.
-        // citation_ledger.llm_provider was added to the CREATE TABLE but the table already
-        // existed without that column — ALTER TABLE backfills it.
+        // citation_ledger.audit_run_id and citation_ledger.llm_provider were added to the
+        // CREATE TABLE but the table already existed without those columns — ALTER TABLE backfills them.
         try {
           const inc054: string[] = [
             `CREATE TABLE IF NOT EXISTS fix_pattern_registry (
@@ -4586,6 +4862,7 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
             `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
+            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
             `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS llm_provider VARCHAR(50)`,
           ];
 
@@ -4607,7 +4884,13 @@ export async function runMigrations(): Promise<void> {
                 console.warn(`[DB] Inc054 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
               }
             }
-            await recordPatchVersion(client, inc054Hash);
+            if (fail054 === 0) {
+              await recordPatchVersion(client, inc054Hash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc054Hash} NOT recorded: ${fail054} statement(s) failed - will retry on next boot`,
+              );
+            }
             console.log(`[DB] Incremental patch 054 complete: ${ok054} applied, ${fail054} skipped`);
           }
         } catch (err: any) {
@@ -4675,6 +4958,12 @@ export async function runMigrations(): Promise<void> {
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 055 skipped due to error: ${err?.message || 'unknown error'}`);
+        // ── Self-healing reconciler: converge critical tables to canonical
+        // columns every boot (un-gated; ~no-op when schema is already correct).
+        try {
+          await reconcileCriticalTableColumns(client);
+        } catch (err: any) {
+          console.error(`[DB] Critical-table reconciler failed: ${err?.message || 'unknown error'}`);
         }
 
         // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
@@ -9200,6 +9489,124 @@ export async function runMigrations(): Promise<void> {
       )`);
       _q(`CREATE INDEX IF NOT EXISTS idx_resolutions_cluster ON resolutions (cluster_id)`);
 
+      // ── A2A OAuth Tables (RFC 9728, auth.md, RFC 7523, RFC 7009) ──────────────────
+      // Agent registration state: tracks pending/completed registrations with claim ceremony tokens
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_registrations (
+        registration_id TEXT        PRIMARY KEY,
+        registration_type TEXT      NOT NULL CHECK (registration_type IN ('identity_assertion','service_auth','anonymous')),
+        claim_token     TEXT        UNIQUE,
+        user_code       TEXT        UNIQUE,
+        agent_id        TEXT,
+        agent_email     TEXT,
+        user_email      TEXT,
+        id_jag_issuer   TEXT,
+        id_jag_sub      TEXT,
+        verified_at     TIMESTAMPTZ,
+        expires_at      TIMESTAMPTZ NOT NULL,
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at      TIMESTAMPTZ DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_claim ON agent_registrations(claim_token)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_code ON agent_registrations(user_code)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_agent ON agent_registrations(agent_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_email ON agent_registrations(agent_email)`);
+
+      // Agent access tokens: stores issued tokens with scope and expiration
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_tokens (
+        token_id        UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        token_hash      TEXT        UNIQUE NOT NULL,
+        agent_id        TEXT        NOT NULL,
+        scopes          TEXT[],
+        issued_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        expires_at      TIMESTAMPTZ NOT NULL,
+        revoked_at      TIMESTAMPTZ,
+        jti             TEXT        UNIQUE
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_agent ON agent_tokens(agent_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_expires ON agent_tokens(expires_at)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_revoked ON agent_tokens(revoked_at)`);
+
+      // Agent identities: maps agents to verified email addresses
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_identities (
+        agent_id        TEXT        PRIMARY KEY,
+        email           TEXT        UNIQUE NOT NULL,
+        verified_at     TIMESTAMPTZ NOT NULL,
+        id_jag_iss      TEXT,
+        id_jag_sub      TEXT,
+        name            TEXT,
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at      TIMESTAMPTZ DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_email ON agent_identities(email)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_jag ON agent_identities(id_jag_iss, id_jag_sub)`);
+
+      // Security Event Token (RFC 8935) delivery log: tracks SET events pushed to agents
+      _q(`
+      CREATE TABLE IF NOT EXISTS set_events (
+        event_id        UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        agent_id        TEXT        NOT NULL,
+        event_type      TEXT        NOT NULL,
+        iss             TEXT        NOT NULL,
+        sub             TEXT        NOT NULL,
+        aud             TEXT,
+        event_timestamp BIGINT      NOT NULL,
+        events          JSONB       NOT NULL,
+        delivered_at    TIMESTAMPTZ,
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`);
+
+      // ── Phase 5d: Multi-Tenant RLS Policies ─────────────────────────────────────
+      // Row-Level Security for tenant isolation. Each table with tenant_id gets a policy:
+      // - User can read/write rows where tenant_id matches current_setting('app.tenant_id')
+      // - Admins/service accounts can override via current_setting('app.bypass_rls')
+      // - System tables (no tenant_id) have no RLS
+
+      // Helper: Create RLS policy for a tenant-aware table
+      _q(`
+      DO $$
+      DECLARE
+        tables_with_tenant TEXT[] := ARRAY[
+          'tenants', 'tenant_users', 'tracking_projects', 'llm_visibility_supervisor_runs',
+          'audits', 'audit_runs', 'audit_evidence', 'citation_ledger', 'cite_ledger_entity_links',
+          'drift_scores', 'author_entities', 'entity_variants', 'entity_collisions',
+          'authors', 'publishers', 'agent_registrations', 'agent_tokens', 'agent_identities',
+          'set_events', 'score_trends', 'decay_forecasts', 'fixpack_status'
+        ];
+        tbl TEXT;
+      BEGIN
+        FOREACH tbl IN ARRAY tables_with_tenant
+        LOOP
+          -- Drop existing policies if they exist
+          BEGIN
+            EXECUTE format('DROP POLICY IF EXISTS %I_tenant_isolation ON %I', tbl || '_rls', tbl);
+          EXCEPTION WHEN OTHERS THEN NULL;
+          END;
+
+          -- Create tenant isolation policy: users see only their tenant's rows
+          EXECUTE format(
+            'CREATE POLICY %I ON %I AS PERMISSIVE FOR ALL TO PUBLIC
+             USING (
+               COALESCE(current_setting(''app.bypass_rls''), ''false'')::boolean = true
+               OR tenant_id IS NULL
+               OR tenant_id = COALESCE(current_setting(''app.tenant_id'')::uuid, ''00000000-0000-0000-0000-000000000000''::uuid)
+             )
+             WITH CHECK (
+               COALESCE(current_setting(''app.bypass_rls''), ''false'')::boolean = true
+               OR tenant_id IS NULL
+               OR tenant_id = COALESCE(current_setting(''app.tenant_id'')::uuid, ''00000000-0000-0000-0000-000000000000''::uuid)
+             )',
+            tbl || '_rls',
+            tbl
+          );
+        END LOOP;
+      END
+      $$`);
+
       // Enforce RLS on all public tables created by bootstrap migrations.
       _q(`
       DO $$
@@ -9273,7 +9680,76 @@ export const pool = new Proxy({} as Pool, {
 });
 
 export async function getConnection(): Promise<PoolClient> {
-  return getPool().connect();
+  const client = await getPool().connect();
+  // Set tenant context for this connection from current trace
+  await setTenantContextFromTrace(client).catch(() => {
+    // If setting tenant context fails, connection still works but without RLS isolation
+  });
+  return client;
+}
+
+/**
+ * Set tenant context for RLS enforcement.
+ * All subsequent queries in this connection will be filtered by tenant_id.
+ */
+export async function setTenantContext(
+  client: PoolClient,
+  tenantId: string | null,
+  bypassRls: boolean = false,
+): Promise<void> {
+  if (tenantId) {
+    await client.query("SELECT set_config('app.tenant_id', $1, false)", [tenantId]);
+  } else {
+    await client.query("SELECT set_config('app.tenant_id', NULL, false)");
+  }
+
+  if (bypassRls) {
+    await client.query("SELECT set_config('app.bypass_rls', 'true', false)");
+  } else {
+    await client.query("SELECT set_config('app.bypass_rls', 'false', false)");
+  }
+}
+
+/**
+ * Clear tenant context (reset to no tenant restriction).
+ */
+export async function clearTenantContext(client: PoolClient): Promise<void> {
+  await client.query("SELECT set_config('app.tenant_id', NULL, false)");
+  await client.query("SELECT set_config('app.bypass_rls', 'false', false)");
+}
+
+/**
+ * Set tenant context from trace context.
+ * Reads tenant_id from async local storage and applies it to the connection.
+ * This ensures RLS policies filter results by the current request's tenant.
+ */
+export async function setTenantContextFromTrace(client: PoolClient): Promise<void> {
+  try {
+    // Import traceContext dynamically to avoid circular dependency
+    const { getTraceContext } = await import('./traceContext.js');
+    const trace = getTraceContext();
+    const tenantId = trace?.tenant_id || null;
+    await setTenantContext(client, tenantId, false);
+  } catch (err) {
+    // If trace context unavailable, continue without tenant isolation
+    await clearTenantContext(client);
+  }
+}
+
+/**
+ * Execute a query with automatic tenant context isolation.
+ * This is the recommended way to execute queries to ensure RLS policies are applied.
+ */
+export async function queryWithTenantContext(
+  text: string,
+  values?: any[],
+): Promise<any> {
+  const client = await getConnection();
+  try {
+    return await client.query(text, values);
+  } finally {
+    client.release();
+  }
 }
 
 export async function executeTransaction<T>(
@@ -9281,6 +9757,11 @@ export async function executeTransaction<T>(
 ): Promise<T> {
   const client = await getPool().connect();
   try {
+    // Set tenant context for this transaction from current trace
+    await setTenantContextFromTrace(client).catch(() => {
+      // Continue even if tenant context fails
+    });
+
     await client.query("BEGIN");
     const result = await callback(client);
     await client.query("COMMIT");

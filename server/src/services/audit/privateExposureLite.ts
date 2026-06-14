@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '../../../../shared/types/audit.js';
+import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '@shared/types/audit.js';
 
 export interface PrivateExposureLiteInput {
   html: string;
@@ -137,10 +137,10 @@ export async function analyzePrivateExposureLite(input: PrivateExposureLiteInput
 
   const securityExposure = clampScore(
     100 -
-      penalty(suspiciousRoutes.length > 0, Math.min(25, suspiciousRoutes.length * 4)) -
-      penalty(sourceMapRefs.length > 0, 16) -
-      penalty(secretHits.length > 0, 65) -
-      penalty(envHints.length > 0, 6),
+    penalty(suspiciousRoutes.length > 0, Math.min(25, suspiciousRoutes.length * 4)) -
+    penalty(sourceMapRefs.length > 0, 16) -
+    penalty(secretHits.length > 0, 65) -
+    penalty(envHints.length > 0, 6),
   );
 
   return {

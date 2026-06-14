@@ -8,8 +8,8 @@ import crypto from 'node:crypto';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { validateApiKey } from '../services/apiKeyService.js';
 import { getPool } from '../services/postgresql.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
+import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import * as cheerio from 'cheerio';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';
 import { getAllBenchmarks, getBenchmarkForCategory, compareToBenchmarks, recomputeBenchmarks } from '../services/industryBenchmarkService.js';
@@ -852,11 +852,11 @@ router.post('/remediate/fixpack', requireScope('write:audits'), async (req: Requ
       ? issueList
       : Array.isArray(report?.findings)
         ? report.findings.map((finding: any) => ({
-            brag_id: finding?.brag_id,
-            diagnostic: finding?.diagnostic,
-            evidence_excerpt: finding?.evidence_excerpt,
-            action: finding?.fix_path?.action,
-          }))
+          brag_id: finding?.brag_id,
+          diagnostic: finding?.diagnostic,
+          evidence_excerpt: finding?.evidence_excerpt,
+          action: finding?.fix_path?.action,
+        }))
         : [];
 
     const fixpack = await compileFixpack({

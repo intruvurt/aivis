@@ -10,7 +10,7 @@ vi.mock('../middleware/workspaceRequired.js', () => ({
   workspaceRequired: (_req: any, _res: any, next: any) => next(),
 }));
 
-vi.mock('../../../shared/types.js', () => ({
+vi.mock('@shared/types.js', () => ({
   meetsMinimumTier: vi.fn(() => true),
 }));
 
@@ -26,7 +26,7 @@ vi.mock('../services/agentCrewService.js', () => ({
   getDraft: vi.fn(),
   runCitationCheck: vi.fn(),
   getWorkflowEvents: vi.fn(),
-  CrewOwnershipError: class CrewOwnershipError extends Error {},
+  CrewOwnershipError: class CrewOwnershipError extends Error { },
   CrewComplianceError: class CrewComplianceError extends Error {
     reason = 'compliance';
   },

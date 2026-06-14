@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "npm run build:server",
-    "build:server": "tsc -p tsconfig.build.json",
+    "build:server": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node --import ./dist/server/src/instrument.js dist/server/src/server.js",
     "start:prod": "node --import ./dist/server/src/instrument.js dist/server/src/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -43,6 +43,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.102.0",
     "@aws-sdk/client-s3": "^3.1050.0",
+    "@geekflare/api-node": "^0.1.6",
     "@google/genai": "^2.7.0",
     "@google/generative-ai": "^0.24.1",
     "@langchain/anthropic": "^1.4.0",
@@ -134,6 +135,7 @@
     "eslint-config-prettier": "^10.1.8",
     "prompts": "^2.4.2",
     "supertest": "^7.2.2",
+    "tsc-alias": "^1.8.10",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.8"

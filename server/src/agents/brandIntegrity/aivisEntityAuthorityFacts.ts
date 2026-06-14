@@ -21,7 +21,7 @@
  * items confirmed live with reciprocal links).
  */
 
-import type { CanonicalFact } from '../../../../shared/types.js';
+import type { CanonicalFact } from '@shared/types.js';
 
 // Single verification timestamp for this grounding pass, the session date.
 const VERIFIED_AT = '2026-06-05T00:00:00Z';
@@ -60,11 +60,11 @@ export const AIVIS_ENTITY_AUTHORITY_FACTS: CanonicalFact[] = [
   },
   {
     claim:
-      'AiVIS Cite Ledger scores AI citation readiness deterministically across seven weighted dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%).',
+      'AiVIS Cite Ledger scores AI citation readiness deterministically across seven weighted dimensions (2026+ framework): Entity Integrity (22%), Answer Readiness (20%), Structured Data Quality (17%), Retrieval & Crawl Authority (14%), Freshness & Maintenance (11%), External Corroboration (10%), and Interpretation Stability (6%).',
     category: 'methodology',
     verifiedAt: VERIFIED_AT,
     sourceUrl: 'https://aivis.biz/methodology',
-    bragId: 'BRAG-METH-SEVEN-DIMENSION-001',
+    bragId: 'BRAG-METH-SEVEN-DIMENSION-2026-001',
   },
   {
     claim:

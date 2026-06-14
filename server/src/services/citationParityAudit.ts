@@ -4,7 +4,7 @@ import type {
   CitationDimensionScore,
   CitationEvidenceArtifact,
   ModelParityCheck,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 
 type CategoryGradeLike = { label?: string; score?: number };
 type RecommendationLike = { title?: string; description?: string; implementation?: string; evidence_ids?: string[] };

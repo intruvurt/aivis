@@ -21,6 +21,7 @@ import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import { pool } from '../services/postgresql.js';
 import { sanitizeStrictInput as sanitizeInput } from '../utils/sanitize.js';
+import { isGitHubAppConfigured, getInstallationForUser } from '../services/githubAppService.js';
 
 const router = Router();
 
@@ -42,6 +43,18 @@ router.post('/run', async (req: Request, res: Response) => {
     }
 
     try {
+        // Check GitHub App connectivity before queuing
+        if (isGitHubAppConfigured()) {
+            const installation = await getInstallationForUser(userId);
+            if (!installation) {
+                return res.status(400).json({
+                    error: 'GitHub App is not installed on your account. Install the AiVIS GitHub App to enable automated PR generation.',
+                    code: 'GITHUB_APP_NOT_INSTALLED',
+                    install_url: 'https://github.com/apps/aivis-score-fix/installations/new',
+                });
+            }
+        }
+
         // Count open jobs for this user to respect maxPRsPerWeek
         const openJobsResult = await pool.query<{ count: string }>(
             `SELECT COUNT(*) AS count

@@ -21,7 +21,15 @@ export async function createAudit(audit: Omit<Audit, 'id' | 'created_at' | 'upda
   return result.rows[0];
 }
 
-export async function getAuditById(id: string): Promise<Audit | null> {
+export async function getAuditById(id: string, userId?: string): Promise<Audit | null> {
+  if (userId) {
+    const result = await pool.query(
+      `SELECT * FROM audits WHERE id = $1 AND user_id = $2`,
+      [id, userId]
+    );
+    return result.rows[0] || null;
+  }
+  // Internal calls without userId (workers, admin) may omit the filter
   const result = await pool.query(
     `SELECT * FROM audits WHERE id = $1`,
     [id]

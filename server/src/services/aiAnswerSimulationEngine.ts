@@ -31,7 +31,7 @@ import type {
     ModelSimulationOutput,
     QuerySimulationResult,
     SimulationRunResult,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 
 type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 
@@ -55,12 +55,12 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
         label: ALIGNMENT_PRIMARY.displayName ?? 'GPT-5 Nano',
     })],
     alignment: [
-        normalizeAiProvider({ ...ALIGNMENT_PRIMARY, label: ALIGNMENT_PRIMARY.displayName ?? 'GPT-5 Nano' }),
+        normalizeAiProvider({ ...ALIGNMENT_PRIMARY, label: ALIGNMENT_PRIMARY.displayName ?? 'Claude Haiku 4.5' }),
         normalizeAiProvider({
             provider: 'openrouter',
-            model: 'anthropic/claude-haiku-4.5',
+            model: 'mistralai/mistral-small-3.2-24b-instruct',
             endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-            label: 'Claude Haiku 4.5',
+            label: 'Mistral Small 3.2 (Fallback)',
         }),
     ],
     signal: [

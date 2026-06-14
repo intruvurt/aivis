@@ -3508,6 +3508,7 @@ The goal is the same as any infrastructure dependency: fail fast on unexpected c
   // ── Brand positioning & market trajectory ────────────────────────────
   {
     slug: 'why-aivis-is-built-on-evidence-not-opinions',
+    path: '/blogs/why-aivis-is-built-on-evidence-not-opinions',
     title: 'Why AiVIS Cite Ledger Is Built on Evidence, Not Opinions: Data Transparency in AI Visibility',
     description:
       '$299 one-time, 250 repair credits. Score Fix is a one-time add-on - the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle. How AiVIS Cite Ledger differentiates from traditional SEO tools by anchoring every audit finding to verifiable evidence through the Cite Ledger, BRAG trails, and deterministic scoring.',
@@ -4166,6 +4167,7 @@ Generic fix lists tell you what is missing. The Fixpack Correlation Model tells 
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'sonar-benchmark-2026-citation-velocity-across-industries',
     ],
+    sourceMediumUrl: 'https://aivis.biz/blogs/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
     tier: 'free',
     featured: true,
   },
@@ -4332,6 +4334,7 @@ The data is now public. What you do with it is the competitive advantage.`,
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'the-visibility-ledger-every-ai-answer-is-a-data-point',
     ],
+    sourceMediumUrl: 'https://aivis.biz/blogs/sonar-benchmark-2026-citation-velocity-across-industries',
     tier: 'free',
     featured: true,
   },
@@ -4531,6 +4534,7 @@ That is the only kind of evidence that supports a remediation decision worth mak
       'fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
     ],
+    sourceMediumUrl: 'https://aivis.biz/blogs/the-visibility-ledger-every-ai-answer-is-a-data-point',
     tier: 'free',
     featured: false,
   },

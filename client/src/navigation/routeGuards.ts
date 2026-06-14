@@ -11,11 +11,13 @@
  */
 
 import type { AuthState } from '../stores/authStore';
-import type { WorkspaceStore } from '../stores/workspaceStore';
+import { useWorkspaceStore } from '../stores/workspaceStore';
+
+type WorkspaceStore = ReturnType<typeof useWorkspaceStore.getState>;
 
 export interface GuardContext {
   auth: AuthState;
-  workspace: any; // WorkspaceStore type
+  workspace: WorkspaceStore;
 }
 
 export interface GuardResult {

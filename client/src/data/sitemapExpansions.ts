@@ -10,7 +10,7 @@
  *   - Anchor text for pillar: "AiVIS Cite Ledger AI visibility audit methodology"
  */
 
-import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '../../../shared/types';
+import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
 
 export const BASE_URL = 'https://aivis.biz';
 export const LAST_MOD = '2026-04-28';
@@ -588,7 +588,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     title: `Starter Tier, Full Citation Audit at $${PRICING.starter.billing.monthly}/mo`,
     headline: 'Starter, Full Citation Audit',
     directAnswer: `The Starter tier gives you ${TIER_LIMITS.starter.scansPerMonth} scans per month with specific fixes ranked by impact. See what's keeping you out of AI answers and get a prioritized action plan. At $${PRICING.starter.billing.monthly}/month, it's for teams ready to improve.`,
-    price: `$${PRICING.starter.billing.monthly} / month (or $${Math.round(PRICING.starter.billing.yearly/12)}/mo billed annually)`,
+    price: `$${PRICING.starter.billing.monthly} / month (or $${Math.round(PRICING.starter.billing.yearly / 12)}/mo billed annually)`,
     scans: `${TIER_LIMITS.starter.scansPerMonth} scans / month`,
     positioning: 'full citation audit, complete evidence scan with prioritized fix actions tied to ledger gaps',
     audience: 'solo founders • side-project owners • early-stage builders who need fixes not just scores',
@@ -902,11 +902,11 @@ export const WHY_AI_PAGES: WhyAIConfig[] = [
 
 // ─── Audit-for-* pages (dimension × use case) ────────────────────────────────
 export const AUDIT_USE_CASES = [
-  { slug: 'agencies',        label: 'Agencies' },
-  { slug: 'saas-companies',  label: 'SaaS Companies' },
-  { slug: 'ecommerce',       label: 'E-commerce' },
-  { slug: 'content-creators',label: 'Content Creators' },
-  { slug: 'brands',          label: 'Brands' },
+  { slug: 'agencies', label: 'Agencies' },
+  { slug: 'saas-companies', label: 'SaaS Companies' },
+  { slug: 'ecommerce', label: 'E-commerce' },
+  { slug: 'content-creators', label: 'Content Creators' },
+  { slug: 'brands', label: 'Brands' },
 ];
 
 // ─── How-* guide pages ────────────────────────────────────────────────────────
@@ -1003,24 +1003,25 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
     path: '/how-ai-reads-your-website',
     title: 'How AI Systems Read Your Website, Technical Breakdown',
     topic: 'How AI Systems Read and Process Web Content',
-    directAnswer: 'AI systems read your website in three stages: crawl (fetching the HTML), parse (extracting structure and entities from the content), and embed (compressing the content into a vector representation for retrieval). Each stage has specific failure modes that reduce citation probability.',
+    directAnswer: 'AI systems read your website in six stages: crawl (fetching HTML), extract (parsing structure and signals), evidence (assigning credibility IDs to findings), score (computing readiness), graph (building entity relationships), and persist (recording everything). AiVIS Cite Ledger runs this entire LangGraph state machine on every audit so each stage is observable and every failure is recorded as evidence.',
     steps: [
-      { name: 'Crawl stage', detail: 'AI crawlers fetch your pages via HTTP. robots.txt rules are checked first. Pages blocked by robots.txt, served as 404s, or rendered entirely via JavaScript are skipped.' },
-      { name: 'HTML parse stage', detail: 'The crawler extracts text content, metadata, and JSON-LD structured data. JavaScript-rendered content is not processed unless the crawler executes JavaScript,most AI training crawlers do not.' },
-      { name: 'Entity extraction stage', detail: 'Named entities (brand names, product names, people) are extracted and mapped to knowledge graph nodes. Ambiguous entity references are treated as low-confidence and may be discarded.' },
-      { name: 'Semantic embedding stage', detail: 'Page content is compressed into a dense vector representation. Inconsistent terminology and mixed-concept paragraphs produce lower-quality embeddings with broader, less specific meaning.' },
-      { name: 'Retrieval stage (at query time)', detail: 'When a user submits a query, the system retrieves candidate passages by vector similarity. Passages with poor embedding quality (from low-parsability content) match fewer queries with high confidence.' },
-      { name: 'Citation selection stage', detail: 'Retrieved passages are ranked by authority, recency, and entity alignment. Top passages are included in the response with or without attribution depending on system configuration.' },
+      { name: 'Crawl stage', detail: 'Raw HTML fetch, redirect resolution, status code capture. AI crawlers check robots.txt first. Pages blocked, returned as 404s, or rendered entirely via JavaScript are recorded as crawl failures — the pipeline does not infer content from absence.' },
+      { name: 'Extract stage', detail: 'Signal extraction across 30+ categories: JSON-LD markup, heading hierarchy, FAQ blocks, entity mentions, author fields, canonical chain. Missing or malformed markup is not hallucinated — absence is recorded as a gap finding with explicit evidence ID (EV-{hash}).' },
+      { name: 'Evidence stage', detail: 'Each extracted signal gets a deterministic EV-{hash} ID and is classified as Benchmark (measurable, quantified), Rationale (explains a relationship), Authority (verifies legitimacy), or Gap (explicit absence requiring fix). This is BRAG classification — it ties findings to action paths.' },
+      { name: 'Score stage', detail: 'Category scores are computed only from signals with Benchmark evidence. Zero Benchmark evidence yields a structural floor score, not a fabricated number. This prevents false confidence on incomplete data.' },
+      { name: 'Graph stage', detail: 'Entities and relationships from extracted signals are written to Postgres-native GraphRAG. Nodes are canonical entities (brand, author, publisher); edges are typed relationships (mentions, cites, authored-by, same-as). The graph accumulates across audits — repeated mentions raise entity authority, solving authority bottlenecks automatically.' },
+      { name: 'Persist stage', detail: 'Audit result, evidence trail, score lineage, and graph counts are written to CITE LEDGER. Append-only. Triggers prevent mutation. If persist fails, the entire job rolls back — no partial writes.' },
     ],
     faq: [
-      { q: 'Does Google AI Overviews read pages differently than ChatGPT?', a: 'Yes. Google AI Overviews uses Google\'s indexation pipeline (Googlebot-based), while ChatGPT uses GPTBot. The same content may be indexed differently by each system, which is why AiVIS Cite Ledger tests multiple engines independently.' },
-      { q: 'Can I see the embedding quality of my pages?', a: 'Indirectly. AiVIS Cite Ledger measures semantic consistency and parsability scores as proxies for embedding quality. A high parsability score correlates with cleaner, more query-specific embeddings.' },
-      { q: 'How do JavaScript-heavy sites affect AI indexation?', a: 'Severely. AI training crawlers typically do not execute JavaScript. A site that renders all content via React or Vue with no server-side rendering may be completely empty to AI crawlers. AiVIS Cite Ledger detects JavaScript-gated content.' },
+      { q: 'What is the Evidence Graph link I see after an audit?', a: 'The evidence graph link opens the full LangGraph pipeline trace for that specific audit: stage timings, node/edge counts, GraphRAG knowledge graph view, and direct link to the LangSmith run for full observability. It is not a generic analytics page — it is the bound run record.' },
+      { q: 'Why does AiVIS record gaps as evidence instead of ignoring them?', a: 'Because absence is information. If a page has no FAQ schema, that is not "no finding" — it is explicit evidence of a missing signal. AiVIS records it, assigns it a BRAG Gap class, and routes it to a fix path. This is why retest audits show exact point movement: gaps become benchmark evidence after fixes.' },
+      { q: 'Can the graph help me improve citation rates?', a: 'Yes. The entity graph shows which nodes cluster together, which have low authority due to collision (same name, different entities), and which need sameAs linking. Entity linking in schema JSON-LD resolves collisions on next audit.' },
+      { q: 'Does observability slow down audits?', a: 'No. LangGraph checkpoint writes are async. LangSmith tracing is optional (gated by LANGCHAIN_API_KEY env). The pipeline runs at standard speed with optional instrumentation.' },
     ],
     relatedPaths: [
-      { label: 'Indexation Audit', path: '/indexation-audit' },
-      { label: 'AI Parsability Audit', path: '/ai-parsability-audit' },
-      { label: 'AiVIS Cite Ledger AI Visibility Audit Methodology', path: '/audit-methodology' },
+      { label: 'Evidence Graph (Your Audits)', path: '/app/graph' },
+      { label: 'BRAG Evidence Trails', path: '/methodology/brag-evidence-trails' },
+      { label: 'CITE LEDGER', path: '/methodology/cite-ledger' },
     ],
   },
 ];

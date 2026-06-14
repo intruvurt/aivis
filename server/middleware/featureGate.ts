@@ -7,7 +7,7 @@ import {
   type CanonicalTier,
   type LegacyTier,
   type TierLimits,
-} from '../../../shared/types.js';
+} from '../../shared/types.js';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace

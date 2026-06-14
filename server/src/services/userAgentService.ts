@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types.js';
 import {
   agentBlueprints,
   isAgentBlueprintKey,
@@ -809,16 +809,16 @@ async function runAgentTeam(team: UserAgentTeamRecord, orchestrationId: string):
 
       const output = reasoning
         ? JSON.stringify({
-            runtime_actor: 'agent_runtime',
-            stage: teamAgent.role,
-            blueprint_key: team.blueprint_key,
-            analysis: reasoning.content,
-            evidence_state: evidence.length ? 'citation_bound' : 'pending_ledger_commit',
-            evidence_hashes: evidence.map((row) => row.evidence_hash),
-            cite_ledger_ids: evidence.map((row) => row.cite_ledger_id),
-            cited_evidence_count: evidence.filter((row) => row.cited).length,
-            queued_task_ids: createdTaskIds,
-          })
+          runtime_actor: 'agent_runtime',
+          stage: teamAgent.role,
+          blueprint_key: team.blueprint_key,
+          analysis: reasoning.content,
+          evidence_state: evidence.length ? 'citation_bound' : 'pending_ledger_commit',
+          evidence_hashes: evidence.map((row) => row.evidence_hash),
+          cite_ledger_ids: evidence.map((row) => row.cite_ledger_id),
+          cited_evidence_count: evidence.filter((row) => row.cited).length,
+          queued_task_ids: createdTaskIds,
+        })
         : buildStepOutput({ team, teamAgent, createdTaskIds, evidence });
 
       await completeExecutionStep({

@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>AiVIS Cite Ledger Blog</title>
+    <link>https://aivis.biz/blog</link>
+    <description>AI citation readiness, answer engine optimization, and evidence-backed visibility audits.</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 14 Jun 2026 01:13:31 GMT</lastBuildDate>
+    <atom:link href="https://aivis.biz/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Citation Content Scoring Rubric: Weighted Criteria Aligned to the 15 BRAG Factors</title>
+      <link>https://aivis.biz/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria</guid>
+      <pubDate>Thu, 11 Jun 2026 00:00:00 GMT</pubDate>
+      <description>A scored rubric version of the Citation-Optimized Content Checklist, with weights calibrated to the 15 BRAG measurement criteria. Use it to grade any page against the exact signals frontier models use to decide citation eligibility.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>Citation Quick Audit: 5-Minute Page Review for AI Retrieval Eligibility</title>
+      <link>https://aivis.biz/blog/implementation/citation-quick-audit-5-minute-page-review</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/citation-quick-audit-5-minute-page-review</guid>
+      <pubDate>Thu, 11 Jun 2026 00:00:00 GMT</pubDate>
+      <description>A compressed checklist for fast citation eligibility triage. Covers the six highest-signal factors in under 25 checks — enough to decide whether a page needs deep structural work or minor tuning.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>Documentation Page Templates for AI Citation: Structures That Get Extracted</title>
+      <link>https://aivis.biz/blog/implementation/documentation-page-templates-for-ai-citation</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/documentation-page-templates-for-ai-citation</guid>
+      <pubDate>Thu, 11 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Three production-ready page templates designed to maximize AI citation eligibility: the Reference Page, the How-To Guide, and the Concept Explanation. Each template applies the Citation-Optimized Content Checklist by default.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>Entity Graph and Semantic Telemetry: Citation Checklist Additions for Advanced Tracking</title>
+      <link>https://aivis.biz/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions</guid>
+      <pubDate>Thu, 11 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Extended citation-optimization checklist items covering entity graph construction, semantic telemetry signal collection, and citation persistence measurement — the layer beyond schema markup that determines long-term citation stability.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>Citation-Optimized Content Checklist: Maximize AI Retrieval, Extractability, and Citation Likelihood</title>
+      <link>https://aivis.biz/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability</guid>
+      <pubDate>Wed, 10 Jun 2026 00:00:00 GMT</pubDate>
+      <description>A 10-category operational checklist for creating and auditing pages intended to become citation targets for frontier AI models — covering entity structure, AI-readable blocks, schema signals, verifiability, and retrieval chunk quality.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>Your Content Is Being Cited. Your Competitors Are Getting the Credit.</title>
+      <link>https://aivis.biz/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit</guid>
+      <pubDate>Wed, 10 Jun 2026 00:00:00 GMT</pubDate>
+      <description>The invisible visibility problem: AI systems synthesize your content, compress it into an answer, and hand the citation to someone else. How building in public exposed this gap — and why proprietary methods became the only way to close it.</description>
+      <category>founder-notes</category>
+    </item>
+    <item>
+      <title>What &quot;Answer-Shaped Content&quot; Actually Means, And How to Audit Yours</title>
+      <link>https://aivis.biz/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours</guid>
+      <pubDate>Sat, 06 Jun 2026 00:00:00 GMT</pubDate>
+      <description>AI answer engines extract self-contained answers, not marketing copy. Here is what answer-shaped content is, the exact structure that gets extracted, and how to fix a page that fails it.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>Why Big Brands Fail AI Visibility Audits More Than Small Ones</title>
+      <link>https://aivis.biz/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones</guid>
+      <pubDate>Sat, 06 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Counterintuitive but consistent: large, high-authority sites often score worse on AI citation readiness than small ones. Here is the structural reason, and why your size will not save you.</description>
+      <category>case-study</category>
+    </item>
+    <item>
+      <title>How ChatGPT, Perplexity, Claude, and Google AI Answer Differently (And Why It Changes Your Strategy)</title>
+      <link>https://aivis.biz/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently</guid>
+      <pubDate>Fri, 05 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Each AI answer engine sources, ranks, and cites differently. Here is how ChatGPT, Perplexity, Claude, and Google AI Overviews actually build answers, and why optimizing for one is not optimizing for all.</description>
+      <category>ai-search</category>
+    </item>
+    <item>
+      <title>AI Citation Score Decay: Why a Page That Got Cited Last Month Might Be Ignored Today</title>
+      <link>https://aivis.biz/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later</guid>
+      <pubDate>Fri, 05 Jun 2026 00:00:00 GMT</pubDate>
+      <description>AI citation is not set-and-forget. Competitors add schema, models update, and your once-cited page quietly drops out of answers. Here is why citation decays and how to catch it before it costs you.</description>
+      <category>visibility-systems</category>
+    </item>
+    <item>
+      <title>Organization Schema: The Minimum Viable JSON-LD Block That Unlocks AI Citation</title>
+      <link>https://aivis.biz/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation</guid>
+      <pubDate>Thu, 04 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Pages without Organization schema have 60–80% lower AI citation probability. Here is the minimum viable block, which sameAs links actually move the needle, and why 3+ of them matter.</description>
+      <category>seo</category>
+    </item>
+    <item>
+      <title>Why SaaS Products Get Skipped in AI Tool Recommendations (And the One Schema Fix That Changes It)</title>
+      <link>https://aivis.biz/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations</guid>
+      <pubDate>Thu, 04 Jun 2026 00:00:00 GMT</pubDate>
+      <description>73% of failed citation tests for SaaS products are missing SoftwareApplication schema. When AI answers &quot;what tools can I use for X?&quot;, that is what it scans for. Here is the fix.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>Ranked #1 on Google, Invisible to AI: Why SEO Scores Do Not Predict Citation</title>
+      <link>https://aivis.biz/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation</guid>
+      <pubDate>Wed, 03 Jun 2026 00:00:00 GMT</pubDate>
+      <description>A page can rank first on Google and never appear in a single AI answer. Here is why traditional ranking signals like domain authority and keyword density do not predict AI citation, and what does.</description>
+      <category>seo</category>
+    </item>
+    <item>
+      <title>FAQPage Schema Is a 3x Citation Amplifier, Here Is Exactly How to Add It</title>
+      <link>https://aivis.biz/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it</guid>
+      <pubDate>Wed, 03 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Pages with FAQPage schema are cited 3.1x more often in AI direct-answer responses. Here is the exact JSON-LD, the one rule that makes it count, and the mistake that gets it ignored.</description>
+      <category>seo</category>
+    </item>
+    <item>
+      <title>Your robots.txt Is Blocking ChatGPT, Claude, and Perplexity, And You Probably Do Not Know It</title>
+      <link>https://aivis.biz/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity</guid>
+      <pubDate>Tue, 02 Jun 2026 00:00:00 GMT</pubDate>
+      <description>One line in robots.txt can make your site invisible to GPTBot, ClaudeBot, and PerplexityBot. Here is how to check it in 30 seconds, what each AI crawler is, and how to fix it without breaking your SEO.</description>
+      <category>seo</category>
+    </item>
+    <item>
+      <title>What Is llms.txt, and Does Your Site Actually Need One?</title>
+      <link>https://aivis.biz/blog/aeo/what-is-llms-txt-does-your-site-need-one</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/what-is-llms-txt-does-your-site-need-one</guid>
+      <pubDate>Tue, 02 Jun 2026 00:00:00 GMT</pubDate>
+      <description>llms.txt is the AI-era file everyone is suddenly talking about. Here is what it really is, who actually reads it (it is not Google), and an honest take on whether it moves your AI citation odds.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>The 7 Citation Dimensions AI Uses to Decide If Your Content Is Trustworthy</title>
+      <link>https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy</guid>
+      <pubDate>Tue, 02 Jun 2026 00:00:00 GMT</pubDate>
+      <description>AiVIS Cite Ledger scores AI citation readiness across seven weighted dimensions, including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>The 2026 AEO/GEO Checklist: 29 Actions for Citation-Ready Websites</title>
+      <link>https://aivis.biz/blog/aeo/aeo-geo-checklist-2026-citation-ready-websites</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/aeo-geo-checklist-2026-citation-ready-websites</guid>
+      <pubDate>Mon, 01 Jun 2026 00:00:00 GMT</pubDate>
+      <description>A practical answer-engine and generative-engine optimization checklist for making website evidence easier for ChatGPT, Claude, Perplexity, Gemini, and other answer systems to crawl, extract, verify, and cite.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>What Is a Deterministic Semantic Telemetry AI Visibility and Citation Readiness Platform?</title>
+      <link>https://aivis.biz/blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform</guid>
+      <pubDate>Wed, 20 May 2026 00:00:00 GMT</pubDate>
+      <description>Answer-first guide to deterministic semantic telemetry: what it is, why it matters, and how to turn AI visibility gaps into evidence-backed remediation that raises citation readiness.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>Share of Voice vs True AI Visibility: Do You Need It to Measure Citation Reality?</title>
+      <link>https://aivis.biz/blog/strategy/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality</guid>
+      <pubDate>Wed, 20 May 2026 00:00:00 GMT</pubDate>
+      <description>Schema-structured, answer-first guide to share of voice: what it captures, what it misses, and how to combine it with citation and verification metrics for true visibility measurement.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>BRAG Evidence Gates: How AiVIS Cite Ledger Uses Proof-First Citation Filtering</title>
+      <link>https://aivis.biz/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering</guid>
+      <pubDate>Wed, 20 May 2026 00:00:00 GMT</pubDate>
+      <description>A forensic explanation of the BRAG standard (Based, Retrieval, Auditable, Grading) and how github.com/dobleduche/brag was adapted for AiVIS Cite Ledger to eliminate hallucination and enforce deterministic evidence chains.</description>
+      <category>infrastructure</category>
+    </item>
+    <item>
+      <title>Zero-Click Decoupling and AI Citation Readiness in 2026</title>
+      <link>https://aivis.biz/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026</guid>
+      <pubDate>Sat, 16 May 2026 00:00:00 GMT</pubDate>
+      <description>A forensic brief on the zero-click shift and the structural changes required to maintain citation inclusion in AI answer engines.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>The Agent Economy Monetization Playbook: MCP, Credits, and Control Layers</title>
+      <link>https://aivis.biz/blog/implementation/agent-economy-mcp-monetization-playbook-2026</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/agent-economy-mcp-monetization-playbook-2026</guid>
+      <pubDate>Sat, 16 May 2026 00:00:00 GMT</pubDate>
+      <description>A production playbook for monetizing MCP and WebMCP tools with deterministic metering, entitlement controls, and dual pricing models.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>Answer Compression: Why Pages Lose Citations Even When Retrieved</title>
+      <link>https://aivis.biz/blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved</guid>
+      <pubDate>Thu, 14 May 2026 00:00:00 GMT</pubDate>
+      <description>Answer compression explains why content gets used but not cited. This guide defines measurable signals and how AiVIS Cite Ledger tracks extraction yield as evidence.</description>
+      <category>methodology</category>
+    </item>
+    <item>
+      <title>Gap-Evidence-Fix Playbook for Answer Compression</title>
+      <link>https://aivis.biz/blog/implementation/gap-evidence-fix-answer-compression-playbook</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/gap-evidence-fix-answer-compression-playbook</guid>
+      <pubDate>Thu, 14 May 2026 00:00:00 GMT</pubDate>
+      <description>A citable operational playbook to reduce answer compression and recover citation precision using BRAG evidence-linked changes.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>AI SEO Is Not AI Transparency: What Buyers Actually Mean By Visibility</title>
+      <link>https://aivis.biz/blog/strategy/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>A forensic breakdown of the language collision between AI transparency, AI SEO, answer engine optimization, and citation readiness. This piece shows how to capture broader search demand without abandoning AiVIS Cite Ledger&#39;s evidence-led positioning.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>Inbound Marketing For AI Citation Readiness: Why Automation Still Needs An AiVIS Cite Ledger Layer</title>
+      <link>https://aivis.biz/blog/strategy/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>A long-form guide for agencies and operators using HubSpot-style inbound marketing, content marketing, and automation workflows who now need to measure citation readiness, competitor inclusion, and AI answer visibility on top of distribution.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>HubSpot vs AiVIS Cite Ledger: CRM Workflow vs Citation Infrastructure</title>
+      <link>https://aivis.biz/blog/comparison/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/comparison/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>A practical comparison for operators: HubSpot handles campaign and CRM operations, AiVIS Cite Ledger handles citation visibility diagnostics, evidence provenance, and remediation loops for AI answer systems.</description>
+      <category>comparison</category>
+    </item>
+    <item>
+      <title>Authority-First Social Set: 5 Extractable Templates for Citation Teams</title>
+      <link>https://aivis.biz/blog/playbook/authority-first-social-operating-set-for-ai-citation-teams</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/playbook/authority-first-social-operating-set-for-ai-citation-teams</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>Five authority-first templates for LinkedIn, X, Reddit, GitHub, and Substack that map content distribution to evidence-backed citation outcomes.</description>
+      <category>playbook</category>
+    </item>
+    <item>
+      <title>HubSpot Ops -&gt; AiVIS Cite Ledger Verification Loop: Migration Map for Teams</title>
+      <link>https://aivis.biz/blog/comparison/hubspot-ops-to-aivis-verification-loop-migration-map</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/comparison/hubspot-ops-to-aivis-verification-loop-migration-map</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>A workflow migration map for teams that already run HubSpot operations and now need deterministic citation verification, provenance checks, and score-delta validation in AiVIS Cite Ledger.</description>
+      <category>comparison</category>
+    </item>
+    <item>
+      <title>Best Generative Engine Optimization Tools in 2026: Evidence Matrix, Not Hype</title>
+      <link>https://aivis.biz/blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>A citation-first comparison matrix for GEO tooling in 2026: methodology, evidence depth, verification loops, and remediation capability.</description>
+      <category>geo</category>
+    </item>
+    <item>
+      <title>How to Run a GEO Audit: Citation-First Checklist That Actually Ships</title>
+      <link>https://aivis.biz/blog/implementation/how-to-run-a-geo-audit-checklist-citation-first</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/how-to-run-a-geo-audit-checklist-citation-first</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>A deterministic GEO audit workflow: Gap -&gt; Evidence -&gt; Fix with scoring checkpoints and revalidation loops.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>GEO vs AEO vs SEO: Which Layer Actually Controls AI Citations?</title>
+      <link>https://aivis.biz/blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations</guid>
+      <pubDate>Mon, 11 May 2026 00:00:00 GMT</pubDate>
+      <description>A clean systems split for 2026: SEO handles discoverability baseline, AEO handles answerability, GEO handles inclusion consistency across engines.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>The Fixpack Correlation Model: Which Structural Fixes Actually Move AI Citation Scores</title>
+      <link>https://aivis.biz/blog/strategy/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores</guid>
+      <pubDate>Sun, 10 May 2026 00:00:00 GMT</pubDate>
+      <description>The Fixpack Correlation Model shows which repairs actually change citation outcomes. It is not a generic fix list. It is an evidence-ranked view of where AiVIS Cite Ledger sees the biggest before-versus-after lift.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>Sonar Benchmark 2026: Citation Velocity Across Industries, Who AI Systems Trust and Why</title>
+      <link>https://aivis.biz/blog/aeo/sonar-benchmark-2026-citation-velocity-across-industries</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/sonar-benchmark-2026-citation-velocity-across-industries</guid>
+      <pubDate>Sun, 10 May 2026 00:00:00 GMT</pubDate>
+      <description>The Sonar Benchmark tracks which industries AI systems trust, how fast that trust compounds, and where the largest citation gaps still exist. It turns abstract authority talk into observed competitive evidence.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>The Visibility Ledger: Why Every AI Answer Is a Data Point Your Competitors Are Studying</title>
+      <link>https://aivis.biz/blog/technology/the-visibility-ledger-every-ai-answer-is-a-data-point</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/technology/the-visibility-ledger-every-ai-answer-is-a-data-point</guid>
+      <pubDate>Sun, 10 May 2026 00:00:00 GMT</pubDate>
+      <description>The Visibility Ledger is the record of what AI systems actually did, not what a dashboard infers they probably did. That makes it the proof layer underneath AiVIS Cite Ledger scoring, benchmarks, and remediation claims.</description>
+      <category>technology</category>
+    </item>
+    <item>
+      <title>Startups &amp; SEO/AEO in 2026 and beyond: A Strategic Future-proofing Guide for the AI-Consumer-First Era</title>
+      <link>https://aivis.biz/blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era</guid>
+      <pubDate>Sun, 10 May 2026 00:00:00 GMT</pubDate>
+      <description>Startups are shipping content that ranks but does not get cited. This guide reframes growth for AI-era discoverability with a deterministic Gap -&gt; Evidence -&gt; Fix model.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>EEAT Blueprint: 17 Trust Signals That Make Google and AI Engines Cite You</title>
+      <link>https://aivis.biz/blog/eeat/eeat-blueprint-17-trust-signals-google-ai-citation</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/eeat/eeat-blueprint-17-trust-signals-google-ai-citation</guid>
+      <pubDate>Sat, 09 May 2026 00:00:00 GMT</pubDate>
+      <description>Your site can fail EEAT filters before ranking starts. Here are 17 trust signals that increase citation odds in ChatGPT, Perplexity, and Google AI Overviews, with a practical audit path at the end.</description>
+      <category>eeat</category>
+    </item>
+    <item>
+      <title>Google Search Operators Are Citation Discovery Instruments, Here Is How AiVIS Cite Ledger Uses Them</title>
+      <link>https://aivis.biz/blog/implementation/google-search-operators-citation-discovery-instruments</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/google-search-operators-citation-discovery-instruments</guid>
+      <pubDate>Thu, 07 May 2026 00:00:00 GMT</pubDate>
+      <description>Search operators are not SEO trivia. They are retrieval controls that let AiVIS Cite Ledger isolate evidence, suppress noise, and keep the BRAG gate fed with real sources instead of guesswork.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>How To Get a Google Knowledge Graph API Key in 3 Minutes (And Why It Changes Collision Accuracy)</title>
+      <link>https://aivis.biz/blog/implementation/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation</guid>
+      <pubDate>Thu, 07 May 2026 00:00:00 GMT</pubDate>
+      <description>If your entity is ambiguous, AI systems guess. This guide shows how a Google Knowledge Graph key strengthens disambiguation so AiVIS Cite Ledger can reduce false matches and mark uncertainty correctly instead of smoothing it over.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>The Hidden Entity Graph Problem: Why AI Cites Competitors Instead of You</title>
+      <link>https://aivis.biz/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you</guid>
+      <pubDate>Thu, 07 May 2026 00:00:00 GMT</pubDate>
+      <description>Competitors often win citations because their entity graph is easier to verify, not because their copy is prettier. This guide shows how AiVIS Cite Ledger exposes that replacement pattern with evidence instead of opinion.</description>
+      <category>visibility-systems</category>
+    </item>
+    <item>
+      <title>Google Business Profile + Topical Authority: The Link Most AI Visibility Teams Miss</title>
+      <link>https://aivis.biz/blog/strategy/google-business-profile-topical-authority-and-ai-answer-inclusion</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/google-business-profile-topical-authority-and-ai-answer-inclusion</guid>
+      <pubDate>Thu, 07 May 2026 00:00:00 GMT</pubDate>
+      <description>GBP hygiene and topical authority are not separate checklists. AiVIS Cite Ledger treats them as one trust surface, then verifies whether outside signals actually reinforce your answer eligibility.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>The Hallucination Gap: Why Your Brand Isn&#39;t Being Cited</title>
+      <link>https://aivis.biz/blog/case-study/the-hallucination-gap-why-your-brand-isnt-being-cited</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/case-study/the-hallucination-gap-why-your-brand-isnt-being-cited</guid>
+      <pubDate>Sun, 03 May 2026 00:00:00 GMT</pubDate>
+      <description>The Hallucination Gap is what appears when the machine cannot prove your identity strongly enough to cite you. This guide shows how AiVIS Cite Ledger closes that gap with entity repair, ledger evidence, and a hard unknown gate.</description>
+      <category>case-study</category>
+    </item>
+    <item>
+      <title>Citation Velocity: The New KPI Beyond Organic Traffic</title>
+      <link>https://aivis.biz/blog/strategy/citation-velocity-the-new-kpi-beyond-organic-traffic</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/citation-velocity-the-new-kpi-beyond-organic-traffic</guid>
+      <pubDate>Sun, 03 May 2026 00:00:00 GMT</pubDate>
+      <description>Traffic is lagging; citation velocity is a leading indicator for long-term AI visibility authority.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>From Schema to Answer: Mapping the Entity Journey</title>
+      <link>https://aivis.biz/blog/technology/from-schema-to-answer-mapping-the-entity-journey</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/technology/from-schema-to-answer-mapping-the-entity-journey</guid>
+      <pubDate>Sun, 03 May 2026 00:00:00 GMT</pubDate>
+      <description>Schema is the input language for LLM reasoning; this guide maps how Organization fields influence citation confidence.</description>
+      <category>technology</category>
+    </item>
+    <item>
+      <title>Stop &#39;Optimizing&#39; for Keywords, Start &#39;Engineering&#39; for Entities</title>
+      <link>https://aivis.biz/blog/implementation/stop-optimizing-for-keywords-start-engineering-for-entities</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/implementation/stop-optimizing-for-keywords-start-engineering-for-entities</guid>
+      <pubDate>Sun, 03 May 2026 00:00:00 GMT</pubDate>
+      <description>Keyword density is weak in AI answer systems; entity coherence is the durable signal.</description>
+      <category>implementation</category>
+    </item>
+    <item>
+      <title>Google Doesn&#39;t Trust You Yet - Here&#39;s the EEAT Blueprint That Changes That</title>
+      <link>https://aivis.biz/blog/eeat/google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/eeat/google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that</guid>
+      <pubDate>Mon, 27 Apr 2026 00:00:00 GMT</pubDate>
+      <description>EEAT is now a gating layer for search and AI citations. Learn the 17 concrete signals that raise trust, authority, and citation probability.</description>
+      <category>eeat</category>
+    </item>
+    <item>
+      <title>Ten Ways to Get Cited by AI Systems (Most Sites Miss All of Them)</title>
+      <link>https://aivis.biz/blog/aeo/ten-ways-to-get-cited-by-ai-systems</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/aeo/ten-ways-to-get-cited-by-ai-systems</guid>
+      <pubDate>Mon, 27 Apr 2026 00:00:00 GMT</pubDate>
+      <description>AI citations are earned through structure, legitimacy, and proof assets that can be lifted fast. This blueprint combines entity engineering, newsroom-ready evidence, and external corroboration that machines can reuse.</description>
+      <category>aeo</category>
+    </item>
+    <item>
+      <title>The old SaaS model was simple.</title>
+      <link>https://aivis.biz/blog/strategy/the-old-saas-model-was-simple</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/the-old-saas-model-was-simple</guid>
+      <pubDate>Thu, 23 Apr 2026 00:00:00 GMT</pubDate>
+      <description>Build software. Sell subscriptions. Add features every quarter.</description>
+      <category>strategy</category>
+    </item>
+    <item>
+      <title>Meet AiVIS Cite Ledger: The First AI Visibility Platform That Audits Your Code for Secret Leakage</title>
+      <link>https://aivis.biz/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage</guid>
+      <pubDate>Thu, 23 Apr 2026 00:00:00 GMT</pubDate>
+      <description>Most visibility tools score pages. AiVIS Cite Ledger traces evidence, catches structural risk, and maps fixes that actually increase citation probability.</description>
+      <category>strategy</category>
+    </item>
+  </channel>
+</rss>

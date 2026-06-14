@@ -119,7 +119,7 @@ interface SettingsState extends UserPreferences {
 
 const defaultPreferences: UserPreferences = {
   // Display
-  theme: 'light',
+  theme: 'dark',
   compactMode: false,
   touchMode: 'auto' as const,
   showAnimations: true,
@@ -182,10 +182,10 @@ const defaultProfile: UserProfile = {
     : 'en-US',
 };
 
-// Helper to detect system theme preference
+// Helper to detect system theme preference (defaults to dark)
 const getSystemTheme = (): 'light' | 'dark' => {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (typeof window === 'undefined') return 'dark';
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -334,7 +334,7 @@ export const useSettingsStore = create<SettingsState>()(
             'light', 'dark', 'no-animations', 'touch-mode',
             'text-sm', 'text-base', 'text-lg'
           );
-          const effectiveTheme: 'light' | 'dark' = 'light';
+          const effectiveTheme: 'light' | 'dark' = 'dark';
           document.documentElement.classList.add(effectiveTheme, 'text-base');
           document.documentElement.setAttribute('data-theme', effectiveTheme);
           document.documentElement.style.colorScheme = effectiveTheme;

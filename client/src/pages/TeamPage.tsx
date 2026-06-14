@@ -26,7 +26,7 @@ import { apiFetch } from '../utils/api';
 import TeamWatchPanel from '../components/TeamWatchPanel';
 import { API_URL } from '../config';
 import toast from 'react-hot-toast';
-import { uiTierFromCanonical } from '../../../shared/types';
+import { uiTierFromCanonical } from '@shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 
 /** Build headers with workspace context + JSON content type */
@@ -162,7 +162,7 @@ export default function TeamPage() {
   const hasTeamAccess = tierLimits.hasTeamWorkspaces;
   const hasInviteManagement = tierLimits.hasTeamWorkspaces && maxSeats !== 0;
   const hasCitationTesting = hasTeamAccess;
-  const hasCompetitorTracking = tierLimits.competitors > 0;
+  const hasCompetitorTracking = tierLimits.competitors === 'custom' || tierLimits.competitors > 0;
 
   const [revokingInviteId, setRevokingInviteId] = useState<string | null>(null);
 

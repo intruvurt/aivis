@@ -20,7 +20,11 @@ import {
     getTierSnapshot,
 } from './homepage.contract';
 import { generateHomepageMeta } from './homepage.meta';
-import { META_TAG_CHAR_REQUIREMENTS } from '../../../shared/types';
+// Inlined from shared/types to avoid cross-package import during vite config bundling.
+const META_TAG_CHAR_REQUIREMENTS = {
+    title: { min: 52, max: 58 },
+    description: { min: 155, max: 160 },
+} as const;
 
 export interface ValidationError {
     code: string;

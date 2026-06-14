@@ -16,7 +16,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
-import { Card, CardContent } from '@/components/ui/Card';
+import { Card, CardContent } from '../components/ui/Card';
 import { ScoreFixIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons';
 import {
   buildBreadcrumbSchema,
@@ -478,9 +478,16 @@ export default function ScoreFixPage() {
                   audit_id: liveAuditId,
                   target_url: liveTargetUrl,
                   visibility_score: liveVisibilityScore,
-                  recommendations: liveRecommendations.filter(
-                    (r): r is typeof r & { title: string } => typeof r.title === 'string'
-                  ),
+                  recommendations: liveRecommendations
+                    .filter((r): r is typeof r & { title: string } => typeof r.title === 'string')
+                    .map((r) => ({
+                      title: r.title,
+                      description: r.description ?? '',
+                      priority: r.priority ?? 'medium',
+                      category: r.category,
+                      implementation: r.implementation,
+                      evidence_ids: r.evidence_ids,
+                    })),
                   evidence_ledger: liveEvidenceById,
                 }}
                 packCreditsBalance={packCreditsBalance}

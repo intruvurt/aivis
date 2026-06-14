@@ -1,11 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-/**
- * Reciprocal navigation across the ALOE (Auto-Optimization Engine) surface.
- * Renders on every ALOE page so each stage links back to the Overview and to its
- * sibling stages, the engine reads as one connected, internally-linked product.
- */
 const STAGES = [
   { to: '/app/home', label: 'ALOE Overview' },
   { to: '/app/aloe/gaps', label: 'Citation Gaps' },
@@ -18,9 +13,13 @@ export default function ALOEStageNav() {
   return (
     <nav
       aria-label="ALOE stages"
-      className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-[#0f0f0f]/50 p-2"
+      className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl p-1.5"
+      style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}
     >
-      <span className="px-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ffe5c1]/40">
+      <span
+        className="px-2 text-[10px] font-semibold uppercase tracking-[0.22em]"
+        style={{ color: 'var(--text-muted)' }}
+      >
         ALOE
       </span>
       {STAGES.map((s) => {
@@ -30,10 +29,14 @@ export default function ALOEStageNav() {
             key={s.to}
             to={s.to}
             aria-current={active ? 'page' : undefined}
-            className={
+            className="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
+            style={
               active
-                ? 'rounded-lg bg-[#f4b860]/15 px-3 py-1.5 text-xs font-semibold text-[#f4b860]'
-                : 'rounded-lg px-3 py-1.5 text-xs text-[#ffe5c1]/65 transition-colors hover:bg-white/5 hover:text-[#fff3df]'
+                ? {
+                    background: 'var(--signal-glow)',
+                    color: 'var(--signal)',
+                  }
+                : { color: 'var(--text-dim)' }
             }
           >
             {s.label}

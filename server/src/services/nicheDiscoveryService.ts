@@ -10,10 +10,11 @@
  */
 import { getPool } from './postgresql.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
-import { scrapeDDGRaw, scrapeBingRaw } from './webSearch.js';
+import { scrapeDDGRaw, scrapeBingRaw, searchYouComApi } from './webSearch.js';
+import { searchGeekflare, isGeekflareAvailable } from './geekflareService.js';
 import { createScheduledRescan } from './scheduledRescanService.js';
 import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -127,6 +128,17 @@ async function discoverUrlsViaWebSearch(
   const searchWarnings: string[] = [];
 
   const runSearchPair = async (query: string) => {
+    // Priority chain: You.com → Geekflare /search → DDG+Bing HTML scrape
+    const youResults = await searchYouComApi(query, 20);
+    if (youResults.length > 0) return youResults;
+
+    if (isGeekflareAvailable()) {
+      const gfResults = await searchGeekflare(query, 20, { source: 'web', category: 'general' });
+      if (gfResults.length > 0) {
+        return gfResults.map((r) => ({ title: r.title, href: r.url, snippet: r.description }));
+      }
+    }
+
     const [ddgResult, bingResult] = await Promise.allSettled([
       scrapeDDGRaw(query, 20),
       scrapeBingRaw(query, 15),

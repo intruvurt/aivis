@@ -152,3 +152,6 @@ function scoreBand(score) {
 
   return 'critical';
 }
+
+/** Named alias used by ForensicAuditView */
+export { SemanticObservabilityPanel as Heatmap };

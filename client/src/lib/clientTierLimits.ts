@@ -1,10 +1,20 @@
-import type { CanonicalTier } from '../../../shared/types';
-import { PRICING } from '../../../shared/types';
+import type { CanonicalTier, TierLimits } from '@shared/types';
+import { PRICING, getTierLimitsForUser } from '@shared/types';
 
 export type AiVisTier = CanonicalTier;
 export type AiVISTier = AiVisTier;
 
-export type TierLimitView = {
+/**
+ * Enforcement fields surfaced from the canonical TIER_LIMITS contract in
+ * shared/types.ts — never hardcoded here. getClientTierLimits() merges them
+ * in from getTierLimitsForUser() so UI gating always matches enforcement.
+ */
+type TierEnforcementView = Pick<
+  TierLimits,
+  'hasApiAccess' | 'hasAutoFixPR' | 'hasTeamWorkspaces' | 'maxTeamMembers'
+>;
+
+type TierDisplayView = {
   label: string;
   auditsPerMonth: number | 'custom';
   pagesPerScan: number | 'custom';
@@ -16,7 +26,9 @@ export type TierLimitView = {
   remediation: 'none' | 'guided' | 'advanced' | 'done-with-you';
 };
 
-export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
+export type TierLimitView = TierDisplayView & TierEnforcementView;
+
+const CLIENT_TIER_DISPLAY: Record<AiVisTier, TierDisplayView> = {
   observer: {
     label: 'Observer',
     auditsPerMonth: PRICING.observer.limits.scans,
@@ -85,12 +97,22 @@ export const CLIENT_TIER_LIMITS: Record<AiVisTier, TierLimitView> = {
   },
 };
 
-export function getClientTierLimits(tier: AiVisTier | string | null | undefined): TierLimitView {
-  if (!tier || !(tier in CLIENT_TIER_LIMITS)) {
-    return CLIENT_TIER_LIMITS.observer;
-  }
+function mergeWithEnforcement(tier: AiVisTier): TierLimitView {
+  const canonical = getTierLimitsForUser(tier);
+  return {
+    ...CLIENT_TIER_DISPLAY[tier],
+    hasApiAccess: canonical.hasApiAccess,
+    hasAutoFixPR: canonical.hasAutoFixPR,
+    hasTeamWorkspaces: canonical.hasTeamWorkspaces,
+    maxTeamMembers: canonical.maxTeamMembers,
+  };
+}
 
-  return CLIENT_TIER_LIMITS[tier as AiVisTier];
+export function getClientTierLimits(tier: AiVisTier | string | null | undefined): TierLimitView {
+  if (!tier || !(tier in CLIENT_TIER_DISPLAY)) {
+    return mergeWithEnforcement('observer');
+  }
+  return mergeWithEnforcement(tier as AiVisTier);
 }
 
 export function getTierLabel(tier: AiVisTier | string | null | undefined): string {

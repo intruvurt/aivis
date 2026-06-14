@@ -35,7 +35,7 @@ export interface AuditSnapshot {
   evidence_count: number;
   /** BRAG chain root_hash (evidence immutability proof) */
   root_hash: string;
-  /** Per-dimension scores (schema, content, technical, meta, ai_readability, heading, security) */
+  /** Per-dimension scores (2026+ 7-dimension framework) */
   category_scores: Record<string, number>;
   /** Sorted set of evidence_key values observed (stable across runs if extraction is deterministic) */
   evidence_keys: string[];
@@ -58,13 +58,13 @@ export const GOLDEN_AIVIS_BIZ: AuditSnapshot = {
   evidence_count: 31,
   root_hash: 'abc1234567890abcdef1234567890abcdef123456789abcdef1234567890abcd',
   category_scores: {
-    schema_structured_data: 92,
-    content_depth: 85,
-    technical_seo: 88,
-    meta_tags_og: 90,
-    ai_readability: 82,
-    heading_structure: 86,
-    security_trust: 85,
+    entity_integrity: 92,
+    answer_readiness: 85,
+    structured_data_quality: 88,
+    retrieval_crawl_authority: 90,
+    freshness_maintenance: 82,
+    external_corroboration: 86,
+    interpretation_stability: 85,
   },
   evidence_keys: [
     'organization_schema',
@@ -103,13 +103,13 @@ export const GOLDEN_COMPETITOR_A: AuditSnapshot = {
   evidence_count: 24,
   root_hash: 'def4567890abcdef1234567890abcdef1234567890abcdef1234567890abcdeff',
   category_scores: {
-    schema_structured_data: 78,
-    content_depth: 74,
-    technical_seo: 80,
-    meta_tags_og: 75,
-    ai_readability: 72,
-    heading_structure: 76,
-    security_trust: 74,
+    entity_integrity: 78,
+    answer_readiness: 74,
+    structured_data_quality: 80,
+    retrieval_crawl_authority: 75,
+    freshness_maintenance: 72,
+    external_corroboration: 76,
+    interpretation_stability: 74,
   },
   evidence_keys: [
     'organization_schema',
@@ -142,13 +142,13 @@ export const GOLDEN_ECOMMERCE: AuditSnapshot = {
   evidence_count: 18,
   root_hash: 'ghi7890abcdef1234567890abcdef1234567890abcdef1234567890abcdefgh00',
   category_scores: {
-    schema_structured_data: 85,
-    content_depth: 45,
-    technical_seo: 68,
-    meta_tags_og: 60,
-    ai_readability: 52,
-    heading_structure: 58,
-    security_trust: 65,
+    entity_integrity: 85,
+    answer_readiness: 45,
+    structured_data_quality: 68,
+    retrieval_crawl_authority: 60,
+    freshness_maintenance: 52,
+    external_corroboration: 58,
+    interpretation_stability: 65,
   },
   evidence_keys: [
     'organization_schema',

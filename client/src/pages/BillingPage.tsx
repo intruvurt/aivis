@@ -276,7 +276,7 @@ export default function BillingPage() {
 
       try {
         const res = await fetchWithFallback(
-          ['/api/billing/subscription', '/api/payment/subscription'],
+          ['/api/payment/subscription'],
           {
             method: 'GET',
             headers: {
@@ -463,7 +463,7 @@ export default function BillingPage() {
 
     try {
       const res = await fetchWithFallback(
-        ['/api/billing/scan-pack/checkout', '/api/payment/scan-pack/checkout'],
+        ['/api/payment/scan-pack/checkout'],
         {
           method: 'POST',
           headers: {
@@ -553,7 +553,7 @@ export default function BillingPage() {
     setError(null);
 
     try {
-      const res = await fetchWithFallback(['/api/billing/portal', '/api/payment/portal'], {
+      const res = await fetchWithFallback(['/api/payment/portal'], {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

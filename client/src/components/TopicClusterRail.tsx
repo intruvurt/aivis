@@ -14,14 +14,14 @@ export interface TopicClusterLink {
 export interface TopicCluster {
   title: string;
   summary: string;
-  links: TopicClusterLink[];
+  links: readonly TopicClusterLink[];
 }
 
 interface TopicClusterRailProps {
   eyebrow?: string;
   heading: string;
   description: string;
-  clusters: TopicCluster[];
+  clusters: readonly TopicCluster[];
   className?: string;
   telemetrySource?: string;
   pageContext?: string;

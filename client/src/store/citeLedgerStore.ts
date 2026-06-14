@@ -102,10 +102,29 @@ export interface UIState {
   reset: () => void;
 }
 
-const initialState = {
+const initialState: Omit<
+  UIState,
+  | 'addCite' | 'removeCite' | 'setScoreRefs' | 'setScores' | 'addIssue' | 'removeIssue'
+  | 'addFix' | 'removeFix' | 'setAuditMetadata' | 'setStreaming' | 'recordTimelineEvent'
+  | 'seekTimeline' | 'reset'
+> = {
   cites: {},
-  scoreRefs: { crawl: [], semantic: [], authority: [] },
+  scoreRefs: {
+    retrieval: [],
+    entity: [],
+    citation: [],
+    interpretation: [],
+    competitor: [],
+    crawl: [],
+    semantic: [],
+    authority: [],
+  },
   scoresComputed: {
+    retrieval: 0,
+    entity: 0,
+    citation: 0,
+    interpretation: 0,
+    competitor: 0,
     crawl: 0,
     semantic: 0,
     authority: 0,
@@ -151,8 +170,9 @@ export const useCiteLedgerStore = create<UIState>((set) => ({
       const newCites = { ...state.cites };
       delete newCites[hash];
 
-      // Rebuild refs to exclude this cite
+      // Rebuild refs to exclude this cite (preserve all other layers)
       const scoreRefs = {
+        ...state.scoreRefs,
         crawl: state.scoreRefs.crawl.filter((h) => h !== hash),
         semantic: state.scoreRefs.semantic.filter((h) => h !== hash),
         authority: state.scoreRefs.authority.filter((h) => h !== hash),
@@ -208,10 +228,10 @@ export const useCiteLedgerStore = create<UIState>((set) => ({
    * Set computed scores across layers
    */
   setScores: (scores) =>
-    set({
-      scoresComputed: scores,
+    set((state) => ({
+      scoresComputed: { ...state.scoresComputed, ...scores },
       lastStreamEvent: new Date().getTime(),
-    }),
+    })),
 
   /**
    * Add issue. Must have cites.

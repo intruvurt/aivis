@@ -30,19 +30,17 @@ AiVIS measures all three, ties each gap to evidence, and links each gap to a fix
 
 ## The seven dimensions
 
-Every audit scores the same seven dimensions. None are skipped. Schema carries the most weight; the supporting signals carry the least.
+Every audit scores the same seven dimensions. None are skipped.
 
-| Dimension                    | What it checks                                                                   |
-| ---------------------------- | -------------------------------------------------------------------------------- |
-| **Schema & Structured Data** | JSON-LD coverage, entity identity (Organization, sameAs), FAQ and product markup |
-| **Content Depth**            | Enough real, answer-shaped text to be worth quoting                              |
-| **Technical Trust**          | Crawl access, HTTPS, canonical correctness, render stability                     |
-| **Meta Tags & Open Graph**   | Title, description, and OG signals that tell AI who published the page           |
-| **AI Readability**           | Machine-legible structure, llms.txt, clean extraction surface                    |
-| **Heading Structure**        | One H1, a logical outline AI can map to questions                                |
-| **Security & Trust**         | Headers, TLS, and the credibility signals citation engines weigh                 |
-
-Three of the seven — Technical Trust, Meta & Open Graph, and Heading Structure — are classic technical and on-page SEO. **AiVIS analyzes traditional SEO by default.** Citation readiness contains SEO, then adds the AI-specific layer on top.
+| Rank | Dimension | Weight | What it checks |
+| ---- | --------- | ------ | -------------- |
+| 1 | **Entity Integrity** | 22% | Canonical identity: Organization/Person schema, sameAs links, author markup. Models must resolve who/what this entity is before citing. Hard-blocker at zero: composite capped at 50. |
+| 2 | **Answer Readiness** | 20% | Direct extractable answers: answer-first paragraphs, TL;DR blocks, question-format headings, self-contained chunks. #1 predictor of inclusion in generated answers. |
+| 3 | **Structured Data Quality** | 17% | Valid JSON-LD, high-value types (FAQPage, HowTo, Article, SoftwareApp), llms.txt depth. Machine-readable ground truth models cross-reference against text. |
+| 4 | **Retrieval & Crawl Authority** | 14% | robots.txt AI bot allowances, sitemap freshness, canonical correctness, load time, internal link quality. Poor signals = page never retrieved. |
+| 5 | **Freshness & Maintenance** | 11% | dateModified presence, content update cadence, broken link rate. 65%+ of 2026 citations target content under 1 year old. |
+| 6 | **External Corroboration** | 10% | Link diversity, publisher authority signals, Review/AggregateRating schema, E-E-A-T markers. Models increasingly cross-check claims externally. |
+| 7 | **Interpretation Stability** | 6% | Consistent title/description identity, og:type and canonical alignment. Prevents models from substituting competitors or hallucinating entity variations. |
 
 **Grade bands:** A = 85–100 · B = 70–84 · C = 50–69 · D = 30–49 · F = 0–29.
 
@@ -63,6 +61,19 @@ Each call falls back to an OpenRouter proxy if the key is missing. Results are h
 
 ---
 
+## Prompt Intelligence (Alignment+)
+
+Generate intent-based query variants from your actual page content and test citation presence per query type:
+
+- **10 queries** generated automatically (1 per intent category: recommendation, comparison, buyer intent, category leader, industry authority, definition, competitor, research, product, local)
+- **Top 5 shown** after prioritization by brand signal strength
+- **Per-model testing** — fire each query against ChatGPT, Claude, Google AI, Perplexity to measure citation presence
+- **Intent labels** — see which query types drive citations vs. gaps
+
+The goal: close coverage gaps before they cost you citation share.
+
+---
+
 ## The Cite Ledger
 
 The **Cite Ledger** is the permanent record. Every citation observation is written to an append-only table and hash-locked after commit, rooted to a `scan_id`. Scores and recommendations are derived **only** from committed ledger rows — no score exists without evidence, no fix exists without a traceable gap. This is the integrity guarantee: you can replay any audit and get the same answer.
@@ -74,10 +85,10 @@ The **Cite Ledger** is the permanent record. Every citation observation is writt
 ## What you can do with it
 
 - **Audit** any URL → CITE LEDGER score, seven dimension grades, BRAG evidence IDs, prioritized fixes.
-- **Test citations** → see whether ChatGPT / Claude / Perplexity / Google AI actually quote you, tracked per engine over time.
-- **Fix automatically** → **Score Fix** generates evidence-linked GitHub pull requests that close the gaps.
-- **Monitor** → catch citation decay (your readiness holds, but the field improves and your citation rate slips) before it costs you.
-- **Connect agents** → MCP and WebMCP servers expose the audit + citation tools to AI assistants.
+- **Test citations** → fire 3 real queries at each engine (ChatGPT, Claude, Google AI, Perplexity) to measure citation presence, tracked per engine over time.
+- **Prompt Intelligence** (Alignment+) → generate 10 intent-based query variants from your page content, see top 5, test whether AI models cite you per query type.
+- **Fix automatically** → **Score Fix** generates evidence-linked GitHub pull requests to close gaps.
+- **Monitor** → catch citation decay before it costs you.
 
 ---
 
@@ -110,21 +121,11 @@ Plan limits are defined once, canonically, in `shared/types.ts`. No page, route,
 
 ## How a scan runs
 
-A fixed, non-skippable order. The ledger is written **before** the response is assembled, never after.
+1. **Readiness audit** — deterministic 7-dimension score from page crawl + schema analysis, locked in the Cite Ledger
+2. **Citation test** (paid tiers only) — fire 3 queries at ChatGPT, Claude, Google AI, Perplexity via real APIs to measure whether they actually cite you
+3. **Prompt Intelligence** (Alignment+) — generate 10 intent-based query variants, show top 5, test per-model citation presence
 
-```
-URL in
- → validate + sanitize input (SSRF-guarded, no private hosts)
- → authenticate + enforce usage quota
- → scrape the live page (entity + evidence extraction)
- → evaluate rules → deterministic 7-dimension score
- → BRAG validation gate (every claim backed or marked uncited)
- → optional per-engine citation test (real APIs, tier-gated)
- → commit to the Cite Ledger (hash-locked, scan_id rooted)
- → derive registry metrics + assemble the response
-```
-
-No stage can be reordered, skipped, or overridden by client input. Failures degrade gracefully — a partial signal never silently becomes a fabricated one.
+All ledger writes happen server-side before the response. No stage can be reordered, skipped, or overridden by client input.
 
 ---
 
@@ -186,7 +187,7 @@ npm.cmd --prefix server run dev
 
 Required env: `DATABASE_URL` (or `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`), `JWT_SECRET`, `FRONTEND_URL`, and `STRIPE_SECRET_KEY` + `STRIPE_PRICE_*` for billing.
 
-Per-engine citation testing uses first-party keys when set — `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` — and `OPENROUTER_API_KEY` as the fallback. Live auto-probing during audits is off by default; enable with `AUDIT_AUTO_CITATION_TEST=true` (cost-gated to paid tiers, bounded query count, deduped).
+Per-engine citation testing runs automatically on every paid-tier audit (Starter, Alignment, Signal, Agency, ScoreFix). Tests use first-party keys when set — `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` — and fall back to `OPENROUTER_API_KEY`. Cost is bounded: max 3 queries per audit, deduped over a rolling window. Set `AUDIT_AUTO_CITATION_TEST=false` to disable if needed.
 
 ---
 
@@ -205,7 +206,7 @@ No. It's deterministic: the same page and evidence always produce the same score
 No. A blocked critical crawler (GPTBot, ClaudeBot, etc.) is a hard finding — if the AI can't reach the page, it can't cite it, no matter how good the content is. Check yours free at `/tools/robots-checker`.
 
 **Does AiVIS actually query the real engines?**
-Yes, when keys are configured. Citation tests hit OpenAI, Anthropic, and Gemini directly (Perplexity via proxy), and results are labeled `measured`. Without a live test, per-engine numbers are labeled `estimated` — an evidence-derived readiness projection, never presented as a measurement.
+Yes, by default on every paid-tier audit. Citation tests hit OpenAI, Anthropic, and Gemini directly (Perplexity via OpenRouter proxy). Results are labeled `measured`. On Observer (free), per-engine numbers are `estimated` — an evidence-derived readiness projection, never conflated with a real test.
 
 **What is "score decay"?**
 Your readiness score holds steady on an unchanged page — it's deterministic. What decays is your _citation rate_: how often AI answers actually quote you. That's competitive, and it slips as rivals improve. A steady score with a falling citation rate is the classic decay signature, which is why monitoring beats a one-time audit.

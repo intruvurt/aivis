@@ -76,6 +76,7 @@ import entityRoutes from "./routes/entity.js";
 import citeLedgerRoutes from "./routes/citeLedgerRoutes.js";
 import brandIntegrityRoutes from "./routes/brandIntegrityRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
+import a2aOAuthRoutes from "./routes/a2aOAuthRoutes.js";
 import { getRssFeedXml } from "./services/rssFeedService.js";
 import AutoScoreFixRoutes from "./routes/autoScoreFixRoutes.js";
 import CCPRRoutes from "./routes/ccprRoutes.js";
@@ -1025,11 +1026,13 @@ function buildOAuthProtectedResourceMetadata() {
   const issuer = getOAuthIssuer();
   const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
   return {
-    // RFC 9728 protected resource identifier
-    resource: `${issuer}/api`,
-    // RFC 9728: list OAuth/OIDC authorization server issuers trusted for this resource
-    authorization_servers: [issuer],
+    // RFC 9728: resource identifier must match the origin serving this document
+    resource: issuer,
+    // RFC 9728: authorization server issuers trusted for this resource
+    authorization_servers: [frontend],
     scopes_supported: ["read:audits", "read:analytics", "write:audits"],
+    bearer_methods_supported: ["header"],
+    resource_documentation: `${frontend}/api-docs`,
     // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
     dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
   };
@@ -1953,7 +1956,16 @@ function applyDimensionAliases(
   input: Record<string, unknown>,
 ): Record<string, unknown> {
   const out: Record<string, unknown> = { ...input };
+  // New canonical keys (first) → legacy fallback keys (second)
   const aliasPairs: ReadonlyArray<readonly [string, string]> = [
+    ["entity_integrity", "schema_structured_data"],
+    ["answer_readiness", "content_depth"],
+    ["structured_data_quality", "schema_structured_data"],
+    ["retrieval_crawl_authority", "technical_seo"],
+    ["freshness_maintenance", "technical_seo"],
+    ["external_corroboration", "security_trust"],
+    ["interpretation_stability", "meta_tags_og"],
+    // retain legacy aliases for stored audit rows
     ["schema_structured_data", "schema_readiness"],
     ["content_depth", "content_depth_quality"],
     ["technical_seo", "technical_trust"],
@@ -3306,6 +3318,10 @@ app.get("/api/agent/pricing", (_req, res) => {
   });
 });
 app.use("/api/graph", graphRoutes);
+
+// Phase 5b: A2A OAuth Agent Authentication (RFC 9728 + auth.md)
+// Publicly accessible agent discovery and registration endpoints
+app.use("/", a2aOAuthRoutes);
 
 // RSS 2.0 feed , publicly accessible (no auth required)
 // Consumed by LLM ingestion surfaces and search engine crawlers
@@ -14290,12 +14306,44 @@ async function seedFixpackLifecycleRows(
   for (const fixpack of requiredFixpacks) {
     const fixpackId = String(fixpack?.id || "").trim();
     if (!fixpackId) continue;
-    await pool.query(
+
+    const { rows } = await pool.query(
       `INSERT INTO fixpack_status (user_id, audit_id, fixpack_id, status, verification_status)
        VALUES ($1, $2, $3, 'open', 'not_requested')
-       ON CONFLICT (user_id, audit_id, fixpack_id) DO NOTHING`,
+       ON CONFLICT (user_id, audit_id, fixpack_id) DO UPDATE SET updated_at = NOW()
+       RETURNING id`,
       [userId, auditId, fixpackId],
     );
+
+    // Phase 3: Link evidence to this fixpack (BRAG evidence chain moat)
+    if (rows[0]) {
+      const fixpackStatusId = rows[0].id as string;
+      const evidenceIds = Array.isArray(fixpack?.evidenceIds)
+        ? (fixpack.evidenceIds as string[])
+        : [];
+
+      if (evidenceIds.length > 0) {
+        try {
+          const { linkEvidenceToFixpack } = await import(
+            './services/evidenceRemediationService.js'
+          );
+          // Build evidence metadata map from evidenceIds
+          const evidenceMap: Record<string, { selector?: string | null; rule?: string; confidence?: number }> = {};
+          for (const evId of evidenceIds) {
+            evidenceMap[evId] = {
+              rule: String(fixpack?.type || 'unknown'),
+              confidence: 0.95,
+            };
+          }
+          await linkEvidenceToFixpack(fixpackStatusId, evidenceMap);
+        } catch (err) {
+          console.warn(
+            `[Phase 3] Failed to link evidence to fixpack: fixpack_status_id=${fixpackStatusId} ` +
+            `evidence_count=${evidenceIds.length} error=${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
+      }
+    }
   }
 }
 

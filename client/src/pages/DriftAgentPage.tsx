@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { Radar } from 'lucide-react';
 import PublicPageFrame from '../components/PublicPageFrame';
 import { FOUNDER_SAME_AS, ORGANIZATION_SAME_AS } from '../lib/seoSchema';
-import { PRICING } from '../../../shared/types';
+import { PRICING } from '@shared/types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 
 type CheckStatus = 'pass' | 'fail';
@@ -95,10 +96,12 @@ export default function DriftAgentPage() {
           : `Missing organization links: ${orgCheck.missing.join(', ')}`,
       });
 
-      const hasObserverRateLimit = getClientTierLimits('observer').auditsPerMonth !== 'custom' && getClientTierLimits('observer').auditsPerMonth > 0;
+      const observerAudits = getClientTierLimits('observer').auditsPerMonth;
+      const hasObserverRateLimit = observerAudits !== 'custom' && observerAudits > 0;
       const hasSignalApi = getClientTierLimits('signal').tamAgent !== 'none';
       const hasAgencyHigherApi =
-        getClientTierLimits('agency').tamAgent === 'advanced' && getClientTierLimits('signal').tamAgent !== 'none';
+        getClientTierLimits('agency').tamAgent === 'advanced' &&
+        getClientTierLimits('signal').tamAgent !== 'none';
       const tierGatingOk = hasObserverRateLimit && hasSignalApi && hasAgencyHigherApi;
       checks.push({
         id: 'tier-gating',
@@ -144,6 +147,7 @@ export default function DriftAgentPage() {
 
   return (
     <PublicPageFrame
+      icon={Radar}
       title="Drift Agent"
       subtitle="Continuous authority, schema, and crawler-surface drift checker"
     >

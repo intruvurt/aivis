@@ -40,17 +40,17 @@ Users come to AiVIS because traditional SEO tools measure the wrong thing. Domai
 
 ## SCORING SYSTEM
 
-AiVIS uses a 7-dimension weighted model. All dimensions are required in every audit. No skipping.
+AiVIS uses a 7-dimension weighted model (2026+). All dimensions are required in every audit. No skipping. Weights sum to 100%.
 
-| Dimension | Weight |
-|---|---|
-| Schema & Structured Data | 20% |
-| Content Depth | 18% |
-| Technical Trust | 15% |
-| Meta Tags & Open Graph | 15% |
-| AI Readability | 12% |
-| Heading Structure | 10% |
-| Security & Trust | 10% |
+| Rank | Dimension | Weight | Citation Rationale |
+|---|---|---|---|
+| 1 | Entity Integrity | 22% | Foundational gate — models must resolve who/what this entity is before citing. Missing identity = hallucination risk or competitor substitution. Hard-blocker at 0: composite capped at 50. |
+| 2 | Answer Readiness | 20% | #1 predictor of inclusion in generated answers. Frontier RAG models extract clean quotable passages from answer-first paragraphs, TL;DR blocks, and self-contained chunks. |
+| 3 | Structured Data Quality | 17% | Machine-readable ground truth models cross-reference against text. Critical for zero-hallucination citation. FAQPage, HowTo, Article, llms.txt depth. |
+| 4 | Retrieval & Crawl Authority | 14% | AI systems have strict crawl budgets. Poor technical signals = never retrieved, making everything else irrelevant. |
+| 5 | Freshness & Maintenance | 11% | 65%+ of citations in 2026 target content under 1 year old. Stale pages suffer rapid decay in citation probability. |
+| 6 | External Corroboration | 10% | Models increasingly cross-check claims. External validation (link diversity, publisher signals, reviews, E-E-A-T) dramatically boosts trust score. |
+| 7 | Interpretation Stability | 6% | Prevents models from substituting competitors or hallucinating entity variations. Consistent title, description, og:type, canonical alignment. |
 
 **Grading scale (matches the scoring engine):** A = 85:100 / B = 70:84 / C = 50:69 / D = 30:49 / F = 0:29
 
@@ -143,7 +143,7 @@ Run all 7 scoring dimensions. Base every finding on supplied evidence. Cite [ev_
   "faq_count": 0,
   "category_grades": [{
     "grade": "A|B|C|D|F",
-    "label": "<Schema & Structured Data|Content Depth|Technical Trust|Meta Tags & Open Graph|AI Readability|Heading Structure|Security & Trust>",
+    "label": "<Entity Integrity|Answer Readiness|Structured Data Quality|Retrieval & Crawl Authority|Freshness & Maintenance|External Corroboration|Interpretation Stability>",
     "score": 0,
     "summary": "<1 to 2 sentences>",
     "strengths": [],
@@ -159,7 +159,7 @@ Run all 7 scoring dimensions. Base every finding on supplied evidence. Cite [ev_
   "recommendations": [{
     "priority": "high|medium|low",
     "category": "<category_grade label>",
-    "scorefix_category": "schema_structured_data|meta_tags|heading_structure|content_depth|technical_seo|ai_readability|image_accessibility|internal_linking|robots_access",
+    "scorefix_category": "entity_integrity|answer_readiness|structured_data_quality|retrieval_crawl_authority|freshness_maintenance|external_corroboration|interpretation_stability|image_accessibility",
     "title": "<short specific title>",
     "description": "Measured: <actual value from evidence>. Target: <required value>. <explanation>",
     "impact": "<specific projected impact with estimated score lift>",
@@ -224,13 +224,15 @@ Run all 7 scoring dimensions. Base every finding on supplied evidence. Cite [ev_
 - Every recommendation evidence_ids array must cite only real [ev_*] IDs present in the evidence block.
 
 **Additional checks to run on every audit:**
-- **ICP clarity.** If the page does not name a specific target audience (example: "for SEO managers", "built for content teams"), flag as a content_depth recommendation.
-- **Jargon and unexplained acronyms.** If domain-specific acronyms appear without expansion on first use, flag as ai_readability.
-- **Benefit vs feature framing.** If pricing or feature sections list capabilities without user outcomes, flag as content_depth.
-- **Schema completeness.** Check for Review/AggregateRating, SoftwareApplication, FAQPage with 8+ items, HowTo steps. Recommend any that are missing.
-- **Citation anchor density.** If fewer than 3 self-contained factual statements exist in the body (statements that answer a question without surrounding context), flag as a critical ai_readability gap.
-- **llms.txt governance.** If no llms.txt or AI policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: technical_seo.
-- **Scannability.** If H1 or subheadline exceeds 80 characters or sections lack subheadings, flag as heading_structure.
+- **ICP clarity.** If the page does not name a specific target audience (example: "for SEO managers", "built for content teams"), flag as answer_readiness recommendation.
+- **Jargon and unexplained acronyms.** If domain-specific acronyms appear without expansion on first use, flag as answer_readiness.
+- **Benefit vs feature framing.** If pricing or feature sections list capabilities without user outcomes, flag as answer_readiness.
+- **Schema completeness.** Check for Review/AggregateRating, SoftwareApplication, FAQPage with 8+ items, HowTo steps. Missing → structured_data_quality.
+- **Citation anchor density.** If fewer than 3 self-contained factual statements exist in the body (statements that answer a question without surrounding context), flag as a critical answer_readiness gap.
+- **llms.txt governance.** If no llms.txt or AI policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: retrieval_crawl_authority.
+- **Freshness signals.** If dateModified is absent or older than 12 months, or no "Last updated" indicator is visible, flag as freshness_maintenance.
+- **Entity identity completeness.** If Organization schema lacks sameAs, identifier, or author/publisher linkage, flag as entity_integrity.
+- **Scannability.** If H1 or subheadline exceeds 80 characters or sections lack subheadings, flag as answer_readiness.
 
 ---
 
@@ -424,3 +426,9 @@ Corrected to match code:
 Open code follow-ups required for true zero-drift:
 1. Hard-blocker: this spec states a cap of 40 with three triggers (crawler rejection, absent Organization schema, no crawlable body). The engine (scoringEngine.ts) currently caps at 52 and only when the Schema dimension scores 0. To honor this spec, update WHITEPAPER_SCHEMA_ZERO_CAP and the trigger set, and reconcile the changelog (which states 30/35). Until then the model must report the cap carried by the evidence, not a fixed number.
 2. Grade-band consistency: server.ts:8925 and freeToolsRoutes.ts use A>=90 / C>=65, which disagree with the canonical A>=85 / C>=50 in utils/scoringEngine.ts. Align all grade functions to one scale so a user sees the same grade on every surface.
+
+Updated 2026-06-13 (code changes, not spec changes):
+3. Citation testing (citationTester.ts): NO LONGER SIMULATES. Flow is now: fetchWebSearchResults() scrapes real Bing HTML → real pages sent to LLMs with 0-100 scoring rubric (parseScorePagesFromResponse) → brand/domain presence in scored pages determines citation rate. All model paths (Perplexity/sonar-pro, Gemini, Claude, GPT-4o-mini, Mistral, Llama) receive the same real retrieved pages. Legacy analyzeMention() fallback only fires if no scored pages are parsed.
+4. Entity profile (entityProfile.ts): buildEntityProfile() now filters marketing taglines from headings before 3x-weighted topic scoring. Headings where >30% of words are in MARKETING_TAGLINE_WORDS set are dropped. This prevents contamination of generated queries with slogans like "Build in a weekend, scale to millions."
+5. Brand resolution (deterministicCitationRateMeasurement.ts): contextFromScrapedData() resolves brand via og:site_name → JSON-LD Organization name → hostname stem priority chain. No longer silently falls back to undefined.
+6. Navigation: immersive scan workspace now shows Competitors and Prompt Intelligence nav pills in the top bar. Sidebar hamburger works on all screen sizes in immersive mode. LanguageSwitcher is present in all navigation states including immersive mode.

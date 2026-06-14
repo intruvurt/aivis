@@ -7,7 +7,7 @@
  * - Checkout session helpers
  */
 
-import { PRICING, TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '../../../shared/types.js';
+import { PRICING, TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types.js';
 import { CANONICAL_BILLING_PLANS, getPlanPriceId, findPlanByStripePriceId } from '../../../shared/billing/plans.js';
 
 // ============================================================================
@@ -390,6 +390,9 @@ export const WEBHOOK_EVENTS = {
   PAYMENT_INTENT_SUCCEEDED: 'payment_intent.succeeded',
   PAYMENT_INTENT_FAILED: 'payment_intent.payment_failed',
 
+  // Refund events
+  CHARGE_REFUNDED: 'charge.refunded',
+
   // Connect Accounts v2 events
   CONNECT_V2_ACCOUNT_CLOSED: 'v2.core.account.closed',
   CONNECT_V2_ACCOUNT_UPDATED: 'v2.core.account.updated',
@@ -448,7 +451,7 @@ export function validateStripeConfig(): {
 
   for (const [tierKey, config] of Object.entries(STRIPE_PRICING)) {
     const tier = config as any;
-    
+
     // Skip free/observer tiers
     if (!tier.mode || tier.mode === 'freemium') {
       continue;

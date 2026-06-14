@@ -15,6 +15,7 @@ export type NavigationEventType =
   | 'init_success'
   | 'init_error'
   | 'init_fallback'
+  | 'init_already_active'
   | 'navigate_start'
   | 'navigate_success'
   | 'navigate_error'

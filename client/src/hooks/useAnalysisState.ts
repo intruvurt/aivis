@@ -4,7 +4,7 @@
  * Designed to be replayable: same events always produce same state
  */
 
-import { PipelineEvent, PipelineState } from './realtimeAnalysisService';
+import { PipelineEvent, PipelineState } from '../services/realtimeAnalysisService';
 
 export interface UIState {
   // Pipeline stages with visual state

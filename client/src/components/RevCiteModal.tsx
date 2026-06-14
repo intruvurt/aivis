@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Copy, Loader2, AlertCircle, TrendingDown } from "lucide-react";
 import ModalPanel from "./ModalPanel";
 import toast from "react-hot-toast";
-import type { CitationEvidence, RevCiteSuggestion } from "../../../shared/types";
+import type { CitationEvidence, RevCiteSuggestion } from "@shared/types";
 import { getRevCiteSuggestions } from "../api";
 import Spinner from './Spinner';
 

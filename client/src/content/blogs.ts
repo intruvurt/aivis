@@ -7216,6 +7216,9 @@ const DEFAULT_EXPERTISE_BY_CATEGORY: Record<BlogCategory, string[]> = {
   eeat: ['EEAT implementation', 'Trust signal design', 'Authority modeling'],
   technology: ['AI systems engineering', 'Protocol architecture', 'Data pipelines'],
   strategy: ['Visibility strategy', 'Content positioning', 'Authority compounding'],
+  comparison: ['Competitive analysis', 'Tool evaluation', 'Side-by-side benchmarking'],
+  playbook: ['Step-by-step execution', 'Implementation guides', 'Tactical frameworks'],
+  methodology: ['Research methodology', 'Systematic approaches', 'Evidence-based processes'],
 };
 
 const DEFAULT_TAGS_BY_CATEGORY: Record<BlogCategory, BlogTag[]> = {
@@ -7233,6 +7236,9 @@ const DEFAULT_TAGS_BY_CATEGORY: Record<BlogCategory, BlogTag[]> = {
   eeat: ['EEAT', 'Authority', 'Visibility'],
   technology: ['AI-Tech', 'Technical', 'Implementation'],
   strategy: ['Strategy', 'Visibility', 'Foundational'],
+  comparison: ['Comparison', 'Strategy', 'Visibility'],
+  playbook: ['Playbook', 'Implementation', 'Strategy'],
+  methodology: ['Research', 'Evidence', 'Strategy'],
 };
 
 function stripLeadingBoilerplate(text: string): string {

@@ -23,7 +23,8 @@ export function snippetForDimension(dimension: string, rootUrl: string): FixSnip
   const origin = originOf(rootUrl);
 
   switch (dimension) {
-    case 'schema_structured_data':
+    case 'entity_integrity':
+    case 'structured_data_quality':
       return {
         language: 'html',
         filename: 'add-to-<head>.html',
@@ -55,7 +56,7 @@ export function snippetForDimension(dimension: string, rootUrl: string): FixSnip
 </script>`,
       };
 
-    case 'meta_tags_og':
+    case 'interpretation_stability':
       return {
         language: 'html',
         filename: 'add-to-<head>.html',
@@ -68,7 +69,7 @@ export function snippetForDimension(dimension: string, rootUrl: string): FixSnip
 <meta name="twitter:card" content="summary_large_image" />`,
       };
 
-    case 'ai_readability':
+    case 'answer_readiness':
       return {
         language: 'text',
         filename: 'llms.txt  (place at site root)',
@@ -85,7 +86,7 @@ export function snippetForDimension(dimension: string, rootUrl: string): FixSnip
 - Q: What is YOUR BRAND? A: One precise sentence an AI can quote verbatim.`,
       };
 
-    case 'technical_seo':
+    case 'retrieval_crawl_authority':
       return {
         language: 'text',
         filename: 'robots.txt  (place at site root)',
@@ -105,7 +106,7 @@ Allow: /
 Sitemap: ${origin}/sitemap.xml`,
       };
 
-    case 'heading_structure':
+    case 'freshness_maintenance':
       return {
         language: 'html',
         filename: 'page-structure.html',
@@ -117,25 +118,15 @@ Sitemap: ${origin}/sitemap.xml`,
 <p>Direct answer in the first sentence.</p>
 
 <h2>How does X work?</h2>
-<p>Direct answer in the first sentence.</p>`,
+<p>Direct answer in the first sentence.</p>
+
+<!-- dateModified for freshness signal -->
+<script type="application/ld+json">
+{"@type":"Article","dateModified":"${new Date().toISOString().split('T')[0]}"}
+</script>`,
       };
 
-    case 'content_depth':
-      return {
-        language: 'html',
-        filename: 'answer-block.html',
-        code: `<!-- Lead with an extractable answer block (TL;DR) -->
-<section>
-  <h2>Short answer</h2>
-  <p><strong>In one sentence:</strong> the direct, factual answer to the page's main question.</p>
-  <ul>
-    <li>Specific claim 1 with a number or source.</li>
-    <li>Specific claim 2 with a number or source.</li>
-  </ul>
-</section>`,
-      };
-
-    case 'security_trust':
+    case 'external_corroboration':
       return {
         language: 'text',
         filename: 'trust-checklist.txt',

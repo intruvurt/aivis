@@ -283,7 +283,7 @@ Every output must be:
 - Identity: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.platform_name}
 - Tagline: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.tagline}
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
-- Weighted modules: Schema & Structured Data (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.schema_structured_data}%), Content Depth (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.content_depth}%), Technical Trust (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.technical_trust}%), Meta Tags & Open Graph (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.meta_tags_open_graph}%), AI Readability (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.ai_readability}%), Heading Structure (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.heading_structure}%), Security & Trust (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.security_trust}%)
+- Weighted modules: Entity Integrity (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.entity_integrity}%), Answer Readiness (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.answer_readiness}%), Structured Data Quality (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.structured_data_quality}%), Retrieval & Crawl Authority (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.retrieval_crawl_authority}%), Freshness & Maintenance (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.freshness_maintenance}%), External Corroboration (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.external_corroboration}%), Interpretation Stability (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.interpretation_stability}%)
 - Source coverage rule: fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} active API sources → set data_confidence to "low" and flag missing sources.
 
 - Citation reasons reference (must anchor remediation decisions to this registry):
@@ -333,27 +333,29 @@ Each evidence object MUST include:
 Evaluate all 7. Each dimension returns: name, score (0-100), weight, status (pass|partial|fail),
 evidence array, issues array, impact string, fix string.
 
-Canonical formula: Composite = (Schema & Structured Data × 0.20) + (Content Depth × 0.18) +
-(Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) + (AI Readability × 0.12) +
-(Heading Structure × 0.10) + (Security & Trust × 0.10)
+Canonical formula — 2026+ framework (weights sum to 100):
+Composite = (Entity Integrity × 0.22) + (Answer Readiness × 0.20) +
+(Structured Data Quality × 0.17) + (Retrieval & Crawl Authority × 0.14) +
+(Freshness & Maintenance × 0.11) + (External Corroboration × 0.10) +
+(Interpretation Stability × 0.06)
 
 Dimension weights (must sum to 100):
-1. Schema & Structured Data     → weight: 20
-2. Content Depth                → weight: 18
-3. Technical Trust              → weight: 15
-4. Meta Tags & Open Graph       → weight: 15
-5. AI Readability               → weight: 12
-6. Heading Structure            → weight: 10
-7. Security & Trust             → weight: 10
+1. Entity Integrity             → weight: 22
+2. Answer Readiness             → weight: 20
+3. Structured Data Quality      → weight: 17
+4. Retrieval & Crawl Authority  → weight: 14
+5. Freshness & Maintenance      → weight: 11
+6. External Corroboration       → weight: 10
+7. Interpretation Stability     → weight:  6
 
 Dimension scoring rules:
-- Schema & Structured Data: JSON-LD presence alone is insufficient. Must evaluate type appropriateness, relationship completeness (name, description, sameAs), FAQPage/HowTo validity, and absence of errors. Hard-blocker: schemaStructuredData = 0 caps composite at 52.
-- Content Depth: word count ≠ depth. Depth requires definitions, explanations, coverage of subtopics, standalone usefulness. Factual claim density and evidence presence are required.
-- Technical Trust: FAIL if robots, sitemap, llms.txt, canonical access, or machine-readable delivery paths create crawl or governance uncertainty.
-- AI Readability: FAIL if long unstructured paragraphs, no section breaks, no answer blocks. PASS if clear sections, extractable chunks, direct answers exist.
-- Meta Tags & Open Graph: title specificity (≤60 chars), meta description 120-155 chars, Open Graph completeness, canonical correctness, image alt text coverage. If title vs H1 vs meta description mismatch → trust failure.
-- Heading Structure: single H1, H1-to-title alignment, H2/H3 hierarchy logic, heading density relative to content length.
-- Security & Trust: HTTPS integrity, privacy/terms/about coverage, and author or organization attribution signals.
+- Entity Integrity: Canonical identity establishment. Organization/Person/SoftwareApp schema with sameAs, identifiers, and author markup. Models must resolve who/what this entity is before citing. Missing identity = hallucination risk or competitor substitution. Hard-blocker: no entity schema caps composite at 50.
+- Answer Readiness: Degree to which content is structured for direct, extractable answers. Score by presence of answer-first paragraphs, TL;DR blocks, question-format headings, FAQ sections, and self-contained chunks that can stand alone as AI output. FAIL if only narrative flow with no extractable answer units.
+- Structured Data Quality: Completeness, validity, and semantic fit of machine-readable markup (JSON-LD, microdata). Evaluate type appropriateness, relationship completeness (name, description, sameAs), FAQPage/HowTo validity, and absence of errors. JSON-LD presence alone is insufficient — must validate against the page's actual content.
+- Retrieval & Crawl Authority: Technical and accessibility signals that make the page reliably discoverable by AI crawlers. Evaluate robots.txt, sitemap, llms.txt, canonical access, HTTPS, and machine-readable delivery paths. FAIL if AI bots blocked in robots.txt or Cloudflare, or if no indexable content. Hard-blocker: blocked crawlers caps composite at 35.
+- Freshness & Maintenance: Signals of ongoing relevance and active stewardship. Evaluate explicit date signals (dateModified, datePublished), content recency markers, and evidence of active maintenance. 65%+ of 2026 citations target content under 1 year old. Stale pages with no freshness signals score low.
+- External Corroboration: Evidence that entity or claims are validated outside the page itself. Evaluate presence of external citations, backlink signals, schema sameAs cross-references to authoritative sources (Wikipedia, Wikidata, LinkedIn), press mentions, and third-party validation. Models cross-check claims; external validation dramatically boosts trust.
+- Interpretation Stability: Resistance to misinterpretation, competitive displacement, or entity drift. Evaluate name disambiguation, consistent entity terminology, absence of ambiguous pronouns or company name collisions, and schema specificity that prevents models from substituting competitors or hallucinating entity variations.
 
 ---
 
@@ -1119,7 +1121,7 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
     const response = await axios.post(
       'https://openrouter.ai/api/v1/chat/completions',
       {
-        model: 'meta-llama/llama-3.3-70b-instruct:free',
+        model: 'meta-llama/llama-3.3-70b-instruct',
         messages: [
           {
             role: 'system',
@@ -1144,7 +1146,7 @@ export const analyzeWithOpenRouter = async (prompt: string): Promise<any> => {
       success: true,
       data: response.data.choices[0].message.content,
       provider: 'OpenRouter',
-      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      model: 'meta-llama/llama-3.3-70b-instruct',
     };
   } catch (error: any) {
     const msg =

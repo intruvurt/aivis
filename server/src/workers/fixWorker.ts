@@ -24,7 +24,7 @@ import type { PRJobData } from "../infra/queues/prQueue.js";
 import type {
   SSFREvidenceItem,
   SSFRFixpackAsset,
-} from "../../../shared/types.js";
+} from "@shared/types.js";
 import {
   isAloeAutofixJobData,
   type AloeAutofixJobData,
@@ -301,7 +301,7 @@ async function ensureFixJobRecord(
 
   const inserted = legacyFixId
     ? await pool.query(
-        `INSERT INTO fix_jobs (id, legacy_fix_id, issue_id, cite_ledger_id, issue_fingerprint, target_url, status)
+      `INSERT INTO fix_jobs (id, legacy_fix_id, issue_id, cite_ledger_id, issue_fingerprint, target_url, status)
          VALUES ($1, $1, $2, $3, $4, $5, $6)
          ON CONFLICT (id) DO UPDATE SET
            cite_ledger_id = EXCLUDED.cite_ledger_id,
@@ -309,21 +309,21 @@ async function ensureFixJobRecord(
            target_url = EXCLUDED.target_url,
            updated_at = NOW()
          RETURNING id`,
-        [
-          legacyFixId,
-          data.issueId,
-          citeRow.id,
-          issueFingerprint,
-          targetUrl,
-          status,
-        ],
-      )
+      [
+        legacyFixId,
+        data.issueId,
+        citeRow.id,
+        issueFingerprint,
+        targetUrl,
+        status,
+      ],
+    )
     : await pool.query(
-        `INSERT INTO fix_jobs (issue_id, cite_ledger_id, issue_fingerprint, target_url, status)
+      `INSERT INTO fix_jobs (issue_id, cite_ledger_id, issue_fingerprint, target_url, status)
          VALUES ($1, $2, $3, $4, $5)
          RETURNING id`,
-        [data.issueId, citeRow.id, issueFingerprint, targetUrl, status],
-      );
+      [data.issueId, citeRow.id, issueFingerprint, targetUrl, status],
+    );
 
   return String(inserted.rows[0].id);
 }
@@ -746,13 +746,13 @@ async function buildEvidenceContext(
     typeof bragValidation?.coverage_ratio === "number"
       ? bragValidation.coverage_ratio
       : typeof bragFindingsCount === "number" &&
-          typeof bragRejectedCount === "number"
+        typeof bragRejectedCount === "number"
         ? Number(
-            (
-              bragFindingsCount /
-              Math.max(1, bragFindingsCount + bragRejectedCount)
-            ).toFixed(4),
-          )
+          (
+            bragFindingsCount /
+            Math.max(1, bragFindingsCount + bragRejectedCount)
+          ).toFixed(4),
+        )
         : undefined;
 
   return {
@@ -864,14 +864,14 @@ export function startFixWorker(): void {
       );
       const dedupeKey = aloeData
         ? computeDeterministicHash({
-            fixJobId: aloeData.fixJobId,
-            jobName: job.name,
-          })
+          fixJobId: aloeData.fixJobId,
+          jobName: job.name,
+        })
         : computeDeterministicHash({
-            issueId: legacyData?.issueId,
-            projectId: legacyData?.projectId,
-            orgId: legacyData?.orgId,
-          });
+          issueId: legacyData?.issueId,
+          projectId: legacyData?.projectId,
+          orgId: legacyData?.orgId,
+        });
 
       const claim = await claimWorkerExecution({
         workerName: "fix_worker",
@@ -893,8 +893,7 @@ export function startFixWorker(): void {
       }
 
       console.log(
-        `[FixWorker] trace=${traceId} processing ${
-          isAloeJob ? "ALOE " : ""
+        `[FixWorker] trace=${traceId} processing ${isAloeJob ? "ALOE " : ""
         }fix job ${jobId}`,
       );
 
@@ -940,10 +939,10 @@ export function startFixWorker(): void {
             aloeData
               ? { ok: true, fixJobId: aloeData.fixJobId }
               : {
-                  ok: true,
-                  issueId: legacyData?.issueId,
-                  projectId: legacyData?.projectId,
-                },
+                ok: true,
+                issueId: legacyData?.issueId,
+                projectId: legacyData?.projectId,
+              },
           ),
         });
         console.log(`[FixWorker] trace=${traceId} completed fix job ${jobId}`);

@@ -75,8 +75,10 @@ export const EntityHighlight: React.FC<EntityHighlightProps> = ({
 
   const containerStyle: React.CSSProperties = {
     display: 'inline-block',
-    paddingX: '0.5rem',
-    paddingY: '0.25rem',
+    paddingLeft: '0.5rem',
+    paddingRight: '0.5rem',
+    paddingTop: '0.25rem',
+    paddingBottom: '0.25rem',
     borderRadius: '0.375rem',
     backgroundColor: `rgba(59, 130, 246, ${currentOpacity * 0.15})`,
     border: `1px solid rgba(59, 130, 246, ${currentOpacity * 0.5})`,

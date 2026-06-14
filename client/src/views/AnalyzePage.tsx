@@ -554,6 +554,8 @@ const AnalyzePage: React.FC = () => {
   const [scanLimitReached, setScanLimitReached] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
+  const [shareSlug, setShareSlug] = useState<string | undefined>();
+  const [shareMessage, setShareMessage] = useState<string | undefined>();
   const [resultTabView, setResultTabView] = useState<'results' | 'replay'>(() => {
     try {
       const stored = window.localStorage.getItem('aivis.resultView.preference');
@@ -1128,7 +1130,7 @@ const AnalyzePage: React.FC = () => {
         undefined;
 
       return {
-        ...(rawAnalysis as AnalysisResponse),
+        ...(rawAnalysis as unknown as AnalysisResponse),
         url:
           typeof rawAnalysis.url === 'string' && rawAnalysis.url.trim().length > 0
             ? rawAnalysis.url
@@ -1392,6 +1394,8 @@ const AnalyzePage: React.FC = () => {
       setError(null);
       setScanLimitReached(false);
       setResult(null);
+      setShareSlug(undefined);
+      setShareMessage(undefined);
       setTimelineEvents([]);
       setActiveTimelineScanId(null);
       setActiveTimelineScanId(null);
@@ -1525,6 +1529,8 @@ const AnalyzePage: React.FC = () => {
       setError(null);
       setScanLimitReached(false);
       setResult(null);
+      setShareSlug(undefined);
+      setShareMessage(undefined);
       setTimelineEvents([]);
       latestTimelineSeqRef.current = -1;
       setResultView('summary');
@@ -1687,6 +1693,11 @@ const AnalyzePage: React.FC = () => {
         }
         data = await waitForAsyncAnalyzeCompletion(parsedPayload, normalizedUrl, abortSignal);
       } else {
+        // Extract share info before casting to AnalysisResponse
+        const slug = (parsedPayload as any)?.slug;
+        const message = (parsedPayload as any)?.share_message;
+        if (slug) setShareSlug(slug);
+        if (message) setShareMessage(message);
         data = parsedPayload as AnalysisResponse;
       }
       if (typeof data.timeline_scan_id === 'string' && data.timeline_scan_id.trim().length > 0) {
@@ -1832,7 +1843,7 @@ const AnalyzePage: React.FC = () => {
     if (normalized === 'timeout') return 99;
     if (normalized === 'complete') return 100;
 
-    const idx = PIPELINE_KEYS.indexOf(normalized);
+    const idx = (PIPELINE_KEYS as readonly string[]).indexOf(normalized);
     return idx >= 0 ? idx + 1 : 0;
   }
 
@@ -2042,7 +2053,7 @@ const AnalyzePage: React.FC = () => {
             onReset={handleResetToIdle}
             activeUrl={scannedUrl}
             progressArtifacts={progress.artifacts}
-            timelineScanId={result?.timeline_scan_id || activeTimelineScanId}
+            timelineScanId={(result as AnalysisResponse | null)?.timeline_scan_id || activeTimelineScanId}
             timelineEvents={timelineEvents}
           />
         </SafePanel>
@@ -2275,6 +2286,8 @@ const AnalyzePage: React.FC = () => {
                 }
                 auditId={result.audit_id}
                 analyzedAt={result.analyzed_at}
+                shareSlug={shareSlug}
+                shareMessage={shareMessage}
                 onboardingHintVisible={onboardingStep === 'results'}
                 onOnboardingNext={handleAdvanceToScoreFix}
                 onOnboardingDismiss={handleDismissOnboarding}

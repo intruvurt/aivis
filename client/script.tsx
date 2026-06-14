@@ -71,7 +71,7 @@ export const HeroSection: React.FC = () => {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/60 backdrop-blur px-3 py-1 text-xs font-semibold text-slate-700">
             <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            built for ai answer engines, not just seo
+            Built for AI answer engines, not just search engines
           </div>
 
           <h1 className="mt-5 text-4xl md:text-6xl font-bold tracking-tight text-slate-900 leading-[1.05]">
@@ -80,9 +80,9 @@ export const HeroSection: React.FC = () => {
           </h1>
 
           <p className="mt-5 max-w-2xl text-base md:text-lg text-slate-600 leading-relaxed">
-            you don’t need louder pages.
-            you need pages that machines can explain.
-            audit your site, surface the gaps, export proof in a form ai systems can cite.
+            You don’t need louder or more cluttered pages.
+            You need pages that machines can easily quote and explain.
+            Audit your site, surface the gaps, export proof in a format AI systems can clearly read, cite and attribute repeatedly.
           </p>
 
           <div className="mt-7 flex flex-col sm:flex-row gap-3 sm:items-center">
@@ -159,9 +159,9 @@ export const HeroSection: React.FC = () => {
           <div className="rounded-2xl border border-slate-200/60 bg-white/60 backdrop-blur p-6">
             <div className="text-sm font-semibold text-slate-900">how it works</div>
             <ol className="mt-3 space-y-2 text-sm text-slate-600 leading-relaxed list-decimal list-inside">
-              <li>you submit a url or paste content</li>
-              <li>we extract machine signals and score visibility</li>
-              <li>you get fixes, quick wins, and evidence you can ship</li>
+              <li>Submit a URL(yourwebsite.com) or upload pre-deployed code files or long-form content pages in any coding language or document file extension - '[.html, .js, .ts, .txt, .md, .doc, .JSON]'</li>
+              <li>The multi-layered platform extracts machine-readable signals analyzes them and scores visibility.</li>
+              <li>If code-level or on-page fixes are recommended. You get real fixes, quick wins, and evidence you can ship yourself or share with your team or a Github Pull Request with the updated code.</li>
             </ol>
           </div>
         </div>
@@ -171,11 +171,11 @@ export const HeroSection: React.FC = () => {
       <section id="pricing" className="scroll-mt-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
           <div className="rounded-2xl border border-slate-200/60 bg-white/60 backdrop-blur p-6">
-            <div className="text-sm font-semibold text-slate-900">pricing</div>
+            <div className="text-sm font-semibold text-slate-900">Pricing</div>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              wire this to your tiers. if you want, i’ll plug in the paid fast-lane auth,
+              Wire this to your tiers. if you want, i’ll plug in the paid fast-lane auth,
               verified badge, referral boosts, and agency portals so pricing isn’t just a page,
-              it’s a lever.
+              it becomes a lever.
             </p>
           </div>
         </div>

@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireBillingFeature, requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
+import { usageGate } from '../middleware/usageGate.js';
+import { incrementUsage } from '../middleware/incrementUsage.js';
 import {
   authorityGranularCheck,
   getCitationIdentity,
@@ -60,14 +62,14 @@ const requireStarterOrHigher = requireBillingFeature('bragEvidenceIds');
 const requireSignal = requireAnyBillingFeature(['tripleCheckPipeline', 'multiModelConsensus', 'apiAccess']);
 
 // Paid tiers only (Alignment+): granular authority/citation/backlink checker
-router.post('/authority-check', requireAlignmentOrHigher, authorityGranularCheck);
+router.post('/authority-check', requireAlignmentOrHigher, usageGate, incrementUsage, authorityGranularCheck);
 router.get('/identity', requireAlignmentOrHigher, getCitationIdentity);
 
 // Prompt Intelligence query generation (Alignment+)
-router.post('/generate-queries', requireAlignmentOrHigher, generateTestQueries);
+router.post('/generate-queries', requireAlignmentOrHigher, usageGate, incrementUsage, generateTestQueries);
 
 // Start a new citation test (Starter: 5/mo · Alignment: 50/mo · Signal+: 250/mo)
-router.post('/test', requireStarterOrHigher, startCitationTest);
+router.post('/test', requireStarterOrHigher, usageGate, incrementUsage, startCitationTest);
 
 // Get specific citation test results
 router.get('/test/:id', requireStarterOrHigher, getCitationTest);
@@ -100,8 +102,8 @@ router.put('/query-packs/:id', requireSignal, updateQueryPack);
 // Delete query pack
 router.delete('/query-packs/:id', requireSignal, deleteQueryPack);
 
-// Execute query pack (starts a new test with saved queries)
-router.post('/query-packs/:id/execute', requireSignal, executeQueryPack);
+// Execute query pack (starts a new test with saved queries) — counts as a usage event
+router.post('/query-packs/:id/execute', requireSignal, usageGate, incrementUsage, executeQueryPack);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CITATION EVIDENCE & REV-CITE (Signal-only)
@@ -120,8 +122,8 @@ router.get('/evidence/:id/rev-cite', requireSignal, getRevCiteSuggestions);
 // NICHE COMPETITIVE RANKING (Signal-only)
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Run a new niche ranking scan
-router.post('/niche-ranking', requireSignal, runNicheRankingHandler);
+// Run a new niche ranking scan — AI call, counts against quota
+router.post('/niche-ranking', requireSignal, usageGate, incrementUsage, runNicheRankingHandler);
 
 // List all niche rankings for the user
 router.get('/niche-rankings', requireSignal, listNicheRankingsHandler);
@@ -178,14 +180,14 @@ router.post('/drop-alerts/:id/dismiss', requireSignal, dismissDropAlertHandler);
 
 // Unlinked co-occurrence scanning (signal)
 router.get('/co-occurrences', requireSignal, getCoOccurrencesHandler);
-router.post('/co-occurrences', requireSignal, runCoOccurrenceCheckHandler);
+router.post('/co-occurrences', requireSignal, usageGate, incrementUsage, runCoOccurrenceCheckHandler);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CITATION RANK SCORE (Signal), probabilistic AI model citation coverage
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Compute citation rank score across AI models for a set of queries
-router.post('/rank-score', requireSignal, runCitationRankScoreHandler);
+// Compute citation rank score across AI models for a set of queries — AI call, metered
+router.post('/rank-score', requireSignal, usageGate, incrementUsage, runCitationRankScoreHandler);
 
 // Latest snapshot for a URL
 router.get('/rank-score/snapshot', requireSignal, getCitationRankSnapshotHandler);
@@ -198,7 +200,7 @@ router.get('/rank-score/history', requireSignal, getCitationRankHistoryHandler);
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Full existence test: identity extract → typed queries → AI probes → ledger → score → actions
-router.post('/existence', requireAlignmentOrHigher, runExistenceMap);
+router.post('/existence', requireAlignmentOrHigher, usageGate, incrementUsage, runExistenceMap);
 
 export { router as citationRoutes };
 export default router;

@@ -1,25 +1,41 @@
-import React, { useState, useEffect } from "react";
-import { Shield, CheckCircle2, XCircle, AlertTriangle, ChevronDown, Wrench, Copy, Check } from "lucide-react";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
-import type { SSFRAuditResult, SSFRFamily, SSFREvidenceItem, SSFRRuleResult, SSFRFixpack, SSFRFixpackAsset } from "../../../shared/types";
+import React, { useState, useEffect } from 'react';
+import {
+  Shield,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  ChevronDown,
+  Wrench,
+  Copy,
+  Check,
+} from 'lucide-react';
+import { API_URL } from '../config';
+import { useAuthStore } from '../stores/authStore';
+import type {
+  SSFRAuditResult,
+  SSFRFamily,
+  SSFREvidenceItem,
+  SSFRRuleResult,
+  SSFRFixpack,
+  SSFRFixpackAsset,
+} from '@shared/types';
 
 interface SSFRPanelProps {
   auditId: string;
 }
 
 const FAMILY_LABELS: Record<SSFRFamily, { label: string; color: string }> = {
-  source: { label: "Source", color: "#f97316" },
-  signal: { label: "Signal", color: "#3b82f6" },
-  fact: { label: "Fact", color: "#10b981" },
-  relationship: { label: "Relationship", color: "#a855f7" },
+  source: { label: 'Source', color: '#f97316' },
+  signal: { label: 'Signal', color: '#3b82f6' },
+  fact: { label: 'Fact', color: '#10b981' },
+  relationship: { label: 'Relationship', color: '#a855f7' },
 };
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: "#ef4444",
-  high: "#f97316",
-  medium: "#eab308",
-  low: "#6b7280",
+  critical: '#ef4444',
+  high: '#f97316',
+  medium: '#eab308',
+  low: '#6b7280',
 };
 
 const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
@@ -47,7 +63,7 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
             setLoading(false);
             return;
           }
-          throw new Error("Failed to load SSFR data");
+          throw new Error('Failed to load SSFR data');
         }
         const json = await res.json();
         if (!cancelled) {
@@ -59,17 +75,19 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
           });
         }
       } catch (err: any) {
-        if (!cancelled) setError(err?.message || "Failed to load SSFR data");
+        if (!cancelled) setError(err?.message || 'Failed to load SSFR data');
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
     fetchSSFR();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [auditId]);
 
   const toggleFamily = (family: SSFRFamily) => {
-    setExpandedFamilies(prev => {
+    setExpandedFamilies((prev) => {
       const next = new Set(prev);
       if (next.has(family)) next.delete(family);
       else next.add(family);
@@ -78,7 +96,7 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
   };
 
   const toggleFixpack = (idx: number) => {
-    setExpandedFixpacks(prev => {
+    setExpandedFixpacks((prev) => {
       const next = new Set(prev);
       if (next.has(idx)) next.delete(idx);
       else next.add(idx);
@@ -88,7 +106,10 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border p-6" style={{ background: "rgba(10,14,28,0.75)", borderColor: "rgba(255,255,255,0.08)" }}>
+      <div
+        className="rounded-2xl border p-6"
+        style={{ background: 'rgba(10,14,28,0.75)', borderColor: 'rgba(255,255,255,0.08)' }}
+      >
         <div className="flex items-center gap-2 text-white/50 text-sm">
           <Shield className="w-4 h-4 animate-pulse" />
           Loading SSFR analysis...
@@ -101,14 +122,22 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
 
   const { summary, rule_results, fixpacks } = data;
 
-  const families: SSFRFamily[] = ["source", "signal", "fact", "relationship"];
-  const rulesGrouped: Record<SSFRFamily, SSFRRuleResult[]> = { source: [], signal: [], fact: [], relationship: [] };
+  const families: SSFRFamily[] = ['source', 'signal', 'fact', 'relationship'];
+  const rulesGrouped: Record<SSFRFamily, SSFRRuleResult[]> = {
+    source: [],
+    signal: [],
+    fact: [],
+    relationship: [],
+  };
   for (const r of rule_results) {
     rulesGrouped[r.family]?.push(r);
   }
 
   return (
-    <div className="rounded-2xl border transition-all" style={{ background: "rgba(10,14,28,0.75)", borderColor: "rgba(139,92,246,0.25)" }}>
+    <div
+      className="rounded-2xl border transition-all"
+      style={{ background: 'rgba(10,14,28,0.75)', borderColor: 'rgba(139,92,246,0.25)' }}
+    >
       {/* Header */}
       <div className="px-6 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -119,16 +148,25 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: "rgba(16,185,129,0.15)", color: "#10b981" }}>
+          <span
+            className="text-xs font-medium px-2 py-1 rounded-full"
+            style={{ background: 'rgba(16,185,129,0.15)', color: '#10b981' }}
+          >
             {summary.passed_rules}/{summary.total_rules} passed
           </span>
           {summary.hard_blockers > 0 && (
-            <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: "rgba(239,68,68,0.15)", color: "#ef4444" }}>
-              {summary.hard_blockers} blocker{summary.hard_blockers !== 1 ? "s" : ""}
+            <span
+              className="text-xs font-medium px-2 py-1 rounded-full"
+              style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}
+            >
+              {summary.hard_blockers} blocker{summary.hard_blockers !== 1 ? 's' : ''}
             </span>
           )}
           {summary.effective_score_cap != null && (
-            <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: "rgba(249,115,22,0.15)", color: "#f97316" }}>
+            <span
+              className="text-xs font-medium px-2 py-1 rounded-full"
+              style={{ background: 'rgba(249,115,22,0.15)', color: '#f97316' }}
+            >
               Cap: {summary.effective_score_cap}
             </span>
           )}
@@ -137,7 +175,7 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
 
       {/* Family breakdown bars */}
       <div className="px-6 pb-4 grid grid-cols-4 gap-2">
-        {families.map(fam => {
+        {families.map((fam) => {
           const s = summary.families[fam];
           if (!s) return null;
           const total = s.passed + s.failed;
@@ -150,28 +188,40 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
               className="rounded-xl p-3 text-left transition-all hover:brightness-110"
               style={{ background: `${color}10`, border: `1px solid ${color}30` }}
             >
-              <div className="text-xs font-medium" style={{ color }}>{label}</div>
+              <div className="text-xs font-medium" style={{ color }}>
+                {label}
+              </div>
               <div className="text-lg font-bold text-white mt-1">{pct}%</div>
               <div className="h-1.5 rounded-full mt-2" style={{ background: `${color}20` }}>
-                <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{ width: `${pct}%`, background: color }}
+                />
               </div>
-              <div className="text-[10px] text-white/40 mt-1">{s.passed}/{total} rules</div>
+              <div className="text-[10px] text-white/40 mt-1">
+                {s.passed}/{total} rules
+              </div>
             </button>
           );
         })}
       </div>
 
       {/* Expanded family rule details */}
-      {families.map(fam => {
+      {families.map((fam) => {
         if (!expandedFamilies.has(fam)) return null;
         const rules = rulesGrouped[fam];
         const { label, color } = FAMILY_LABELS[fam];
         return (
           <div key={`${fam}-rules`} className="px-6 pb-4">
-            <div className="rounded-xl p-4" style={{ background: "rgba(0,0,0,0.3)", border: `1px solid ${color}20` }}>
-              <h4 className="text-xs font-semibold mb-3" style={{ color }}>{label} Rules</h4>
+            <div
+              className="rounded-xl p-4"
+              style={{ background: 'rgba(0,0,0,0.3)', border: `1px solid ${color}20` }}
+            >
+              <h4 className="text-xs font-semibold mb-3" style={{ color }}>
+                {label} Rules
+              </h4>
               <div className="space-y-2">
-                {rules.map(rule => (
+                {rules.map((rule) => (
                   <div key={rule.rule_id} className="flex items-start gap-2 text-xs">
                     {rule.passed ? (
                       <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-emerald-400" />
@@ -183,11 +233,20 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
                     <div className="flex-1 min-w-0">
                       <span className="text-white/80">{rule.title}</span>
                       {rule.is_hard_blocker && !rule.passed && rule.score_cap != null && (
-                        <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded" style={{ background: "rgba(239,68,68,0.15)", color: "#ef4444" }}>
+                        <span
+                          className="ml-2 text-[10px] px-1.5 py-0.5 rounded"
+                          style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}
+                        >
                           Cap: {rule.score_cap}
                         </span>
                       )}
-                      <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded" style={{ background: `${SEVERITY_COLORS[rule.severity]}15`, color: SEVERITY_COLORS[rule.severity] }}>
+                      <span
+                        className="ml-2 text-[10px] px-1.5 py-0.5 rounded"
+                        style={{
+                          background: `${SEVERITY_COLORS[rule.severity]}15`,
+                          color: SEVERITY_COLORS[rule.severity],
+                        }}
+                      >
                         {rule.severity}
                       </span>
                     </div>
@@ -208,7 +267,12 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
           </div>
           <div className="space-y-2">
             {fixpacks.map((fp, i) => (
-              <FixpackCard key={i} fixpack={fp} expanded={expandedFixpacks.has(i)} onToggle={() => toggleFixpack(i)} />
+              <FixpackCard
+                key={i}
+                fixpack={fp}
+                expanded={expandedFixpacks.has(i)}
+                onToggle={() => toggleFixpack(i)}
+              />
             ))}
           </div>
         </div>
@@ -217,23 +281,34 @@ const SSFRPanel: React.FC<SSFRPanelProps> = ({ auditId }) => {
   );
 };
 
-const FixpackCard: React.FC<{ fixpack: SSFRFixpack; expanded: boolean; onToggle: () => void }> = ({ fixpack, expanded, onToggle }) => {
-  const color = SEVERITY_COLORS[fixpack.priority] || "#6b7280";
+const FixpackCard: React.FC<{ fixpack: SSFRFixpack; expanded: boolean; onToggle: () => void }> = ({
+  fixpack,
+  expanded,
+  onToggle,
+}) => {
+  const color = SEVERITY_COLORS[fixpack.priority] || '#6b7280';
 
   return (
-    <div className="rounded-xl transition-all" style={{ background: "rgba(0,0,0,0.3)", border: `1px solid ${color}20` }}>
+    <div
+      className="rounded-xl transition-all"
+      style={{ background: 'rgba(0,0,0,0.3)', border: `1px solid ${color}20` }}
+    >
       <button onClick={onToggle} className="w-full px-4 py-3 flex items-center gap-3 text-left">
         <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />
         <div className="flex-1 min-w-0">
           <div className="text-xs font-medium text-white/80 truncate">{fixpack.title}</div>
           <div className="text-[10px] text-white/40 mt-0.5">
-            {fixpack.type} · {fixpack.auto_generatable ? "auto-generatable" : "manual"} · {fixpack.verification_status}
+            {fixpack.type} · {fixpack.auto_generatable ? 'auto-generatable' : 'manual'} ·{' '}
+            {fixpack.verification_status}
           </div>
         </div>
-        <ChevronDown className="w-4 h-4 text-white/30 transition-transform" style={{ transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }} />
+        <ChevronDown
+          className="w-4 h-4 text-white/30 transition-transform"
+          style={{ transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
+        />
       </button>
       {expanded && (
-        <div className="px-4 pb-4 border-t" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
+        <div className="px-4 pb-4 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }}>
           <p className="text-xs text-white/60 mt-3 mb-3">{fixpack.summary}</p>
           {fixpack.assets.map((asset, j) => (
             <AssetBlock key={j} asset={asset} />
@@ -248,18 +323,34 @@ const AssetBlock: React.FC<{ asset: SSFRFixpackAsset }> = ({ asset }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(asset.content).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }).catch(() => {});
+    navigator.clipboard
+      .writeText(asset.content)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => {});
   };
 
   return (
-    <div className="mt-2 rounded-lg overflow-hidden" style={{ background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.06)" }}>
-      <div className="flex items-center justify-between px-3 py-2 border-b" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+    <div
+      className="mt-2 rounded-lg overflow-hidden"
+      style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.06)' }}
+    >
+      <div
+        className="flex items-center justify-between px-3 py-2 border-b"
+        style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+      >
         <span className="text-[10px] text-white/50 uppercase tracking-wider">{asset.label}</span>
-        <button onClick={handleCopy} className="text-white/30 hover:text-white/70 transition-colors">
-          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+        <button
+          onClick={handleCopy}
+          className="text-white/30 hover:text-white/70 transition-colors"
+        >
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-emerald-400" />
+          ) : (
+            <Copy className="w-3.5 h-3.5" />
+          )}
         </button>
       </div>
       <pre className="text-[11px] text-white/70 p-3 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed font-mono">

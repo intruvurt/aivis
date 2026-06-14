@@ -283,7 +283,7 @@ export function validateProductionJsonLd(htmlContent: string): string[] {
   const errors: string[] = [];
 
   // Extract JSON-LD blocks from HTML
-  const jsonLdBlocks = htmlContent.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
+  const jsonLdBlocks: string[] = htmlContent.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) ?? [];
 
   jsonLdBlocks.forEach((block, index) => {
     try {

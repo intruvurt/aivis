@@ -44,7 +44,7 @@ function scheduleTelemetryBootstrap() {
     (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback?.(run, { timeout: 2500 });
     return;
   }
-  window.setTimeout(run, 1200);
+  globalThis.setTimeout(run, 1200);
 }
 
 scheduleTelemetryBootstrap();

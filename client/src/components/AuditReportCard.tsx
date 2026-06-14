@@ -640,9 +640,25 @@ const AuditReportCard: React.FC<AuditReportCardProps> = ({
                   </span>
                 </h3>
                 <p className="text-sm text-white/60 dark:text-white/55 mt-1">
-                  Visibility Score: {score}/100 • {grades.length} categories evaluated •{' '}
+                  AI Visibility Score: {score}/100 • {grades.length} categories evaluated •{' '}
                   {highlights.length} areas inspected
                 </p>
+                {/* Score composition pill: show breakdown when citation blend was applied */}
+                {(result as any).score_composition?.blend_applied && (
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-xs text-white/65">
+                      Technical readiness: <span className="font-mono font-semibold text-white/85 ml-1">{(result as any).score_composition.on_page_score}/100</span>
+                    </span>
+                    <span className="text-white/30 text-xs">+</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-xs text-white/65">
+                      Citation reality: <span className="font-mono font-semibold text-white/85 ml-1">{(result as any).score_composition.off_page_score}/100</span>
+                    </span>
+                    <span className="text-white/30 text-xs">=</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 font-medium">
+                      {score}/100 blended
+                    </span>
+                  </div>
+                )}
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 mt-2 rounded-full border text-xs font-medium ${executionPresentation.className}`}
                 >

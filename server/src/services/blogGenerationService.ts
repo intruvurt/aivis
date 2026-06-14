@@ -1,4 +1,4 @@
-import type { BlogGenerationResponse } from '../../../shared/types.js';
+import type { BlogGenerationResponse } from '@shared/types.js';
 import { ALIGNMENT_PRIMARY, callAIProvider } from './aiProviders.js';
 
 interface GenerateBlogInput {
@@ -125,7 +125,7 @@ Write as if you are an expert in this specific subject matter. Your readers want
     const html = markdownToHtml(parsed.markdown);
 
     // Calculate metadata with strict validation
-    const wordCount = parsed.markdown.split(/\s+/).filter(w => w.length > 0).length;
+    const wordCount = parsed.markdown.split(/\s+/).filter((w: string) => w.length > 0).length;
 
     // Validate word count is within acceptable range (1240-2120 words)
     if (wordCount < 1000) {

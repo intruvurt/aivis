@@ -10,11 +10,18 @@ import { enrichPromptIntelligenceWithWebSearch } from './webSearchEnrichment.js'
 import { enrichWithGscQueries, type GscQueryEnrichment } from './gscQueryEnrichment.js';
 import { buildCitationFallbackQueries } from './systemGeneratedQueries.js';
 
+export interface QueryWithIntent {
+  query: string;
+  intent: string;
+}
+
 export interface GeneratedQueries {
   queries: string[];
+  queriesWithIntent?: QueryWithIntent[];
   industry: string;
   topics: string[];
   fallback?: boolean;
+  generatingModel?: string;
   /** GSC-verified queries that seeded this result, if GSC was connected */
   gscVerified?: string[];
   /** Gap queries: high-impression / low-CTR terms from GSC, entity visible but not cited */
@@ -157,7 +164,7 @@ export async function generateQueries(
         prompt: promptConfig.prompt,
         apiKey,
         endpoint,
-        opts: { max_tokens: 1200 },
+        opts: { max_tokens: 800 },
       });
 
       if (!response) continue;
@@ -167,6 +174,14 @@ export async function generateQueries(
       const parsed = JSON.parse(cleaned);
 
       if (!Array.isArray(parsed.queries) || parsed.queries.length === 0) continue;
+
+      // Support new {query, intent} format and legacy string[] format
+      const parsedWithIntent: QueryWithIntent[] = parsed.queries.map((q: unknown) => {
+        if (q && typeof q === 'object' && 'query' in q) {
+          return { query: String((q as any).query || '').trim(), intent: String((q as any).intent || 'product') };
+        }
+        return { query: String(q || '').trim(), intent: 'product' };
+      }).filter((q: QueryWithIntent) => q.query.length > 0);
 
       // Optional web-search enrichment layer, never used as deterministic scoring truth.
       const enrichment = await enrichPromptIntelligenceWithWebSearch({
@@ -179,24 +194,38 @@ export async function generateQueries(
       // Merge priority order:
       // 1. GSC verified queries (real traffic, highest signal)
       // 2. GSC NL expansions (question-form variants of real queries)
-      // 3. AI-generated queries (inferred from page content)
+      // 3. AI-generated queries with intent labels
       // 4. GSC gap queries (high-impression / low-CTR, citation opportunities)
       // 5. Web search enrichment (external signal)
-      const mergedQueries = Array.from(
+      const aiQueryStrings = parsedWithIntent.map((q) => q.query);
+      const mergedQueryStrings = Array.from(
         new Set([
           ...(gscEnrichment?.verifiedQueries ?? []),
           ...(gscEnrichment?.naturalLanguageExpansions ?? []),
-          ...parsed.queries.map((q: unknown) => String(q || '').trim()),
+          ...aiQueryStrings,
           ...(gscEnrichment?.gapQueries ?? []),
           ...(enrichment?.discoveredQueries ?? []),
         ].filter(Boolean))
       );
 
+      // Build merged queriesWithIntent — GSC queries don't have intent, use 'recommendation' as default
+      const gscIntentMap = new Map<string, string>();
+      (gscEnrichment?.verifiedQueries ?? []).forEach((q) => gscIntentMap.set(q, 'recommendation'));
+      (gscEnrichment?.naturalLanguageExpansions ?? []).forEach((q) => gscIntentMap.set(q, 'recommendation'));
+      (gscEnrichment?.gapQueries ?? []).forEach((q) => gscIntentMap.set(q, 'research'));
+      const aiIntentMap = new Map(parsedWithIntent.map((q) => [q.query, q.intent]));
+      const mergedWithIntent: QueryWithIntent[] = mergedQueryStrings.slice(0, count).map((q) => ({
+        query: q,
+        intent: aiIntentMap.get(q) ?? gscIntentMap.get(q) ?? 'product',
+      }));
+
       return {
-        queries: mergedQueries.slice(0, count),
+        queries: mergedQueryStrings.slice(0, count),
+        queriesWithIntent: mergedWithIntent,
         industry: parsed.industry || 'Unknown',
         topics: parsed.topics || topics,
         fallback: false,
+        generatingModel: model,
         gscVerified: gscEnrichment?.verifiedQueries ?? [],
         gscGaps: gscEnrichment?.gapQueries ?? [],
         competitorPages: enrichment?.competitorPages ?? [],
@@ -237,15 +266,24 @@ export async function generateQueries(
  */
 function generateFallbackQueries(
   brandName: string,
-  url: string,
+  _url: string,
   topics: string[],
   count: number
 ): GeneratedQueries {
   const primaryTopic = topics[0] || 'solution';
-  const queries = buildCitationFallbackQueries(brandName, topics, count).map((item) => item.query);
+  const fallbackItems = buildCitationFallbackQueries(brandName, topics, count);
+  const queries = fallbackItems.map((item) => item.query);
+  const queriesWithIntent: QueryWithIntent[] = fallbackItems.map((item) => ({
+    query: item.query,
+    intent: item.queryType === 'comparative' ? 'comparison'
+      : item.queryType === 'intent' ? 'buyer_intent'
+      : item.queryType === 'long_tail' ? 'research'
+      : 'recommendation',
+  }));
 
   return {
     queries,
+    queriesWithIntent,
     industry: primaryTopic || 'General',
     topics: topics.slice(0, 5),
   };

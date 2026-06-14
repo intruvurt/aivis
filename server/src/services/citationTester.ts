@@ -1,9 +1,9 @@
 import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import { callAIProvider } from './aiProviders.js';
-import type { AICitationResult, WebSearchPresenceResult } from '../../../shared/types.js';
+import type { AICitationResult, WebSearchPresenceResult } from '@shared/types.js';
 import { modelShortName } from './citationRankingEngine.js';
-import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence } from './webSearch.js';
+import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
 import { checkDDGPresence } from './duckDuckGoSearch.js';
 import { checkWikipediaPresence } from './wikipediaSearch.js';
 
@@ -70,38 +70,27 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
   chatgpt: [
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
   ],
   perplexity: [
-    // perplexity/sonar-pro is the best search-grounded Perplexity model on
-    // OpenRouter (real retrieval + richer citations), making it the most authentic
-    // primary for testing whether Perplexity would actually cite the page.
-    // perplexity/sonar is the cheaper search-grounded fallback; non-search models
-    // below remain as last-resort cheaper fallbacks. Swap to Perplexity's direct
-    // API later by adding a 'perplexity' provider candidate above these.
-    { provider: 'openrouter', model: 'perplexity/sonar-pro', endpoint: OPENROUTER_ENDPOINT },
+    // perplexity/sonar-pro blocked by OpenRouter data policy; use perplexity/sonar (search-grounded)
     { provider: 'openrouter', model: 'perplexity/sonar', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'deepseek/deepseek-v3.2', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
   ],
   claude: [
     { provider: 'openrouter', model: 'anthropic/claude-haiku-4.5', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'anthropic/claude-sonnet-4', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
   google_ai: [
     { provider: 'openrouter', model: 'google/gemini-2.5-flash', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it:free', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
   ],
 };
@@ -200,43 +189,57 @@ export function buildCitationPrompt(
   query: string,
   platform?: CitationPlatform,
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
+  searchResults?: Array<{ url: string; title: string; snippet: string }>,
 ): string {
   const normalizedQuery = normalizePromptInput(query);
-  const platformContext = platform ? PLATFORM_PROMPT_CONTEXT[platform] ?? '' : '';
 
-  // Build entity grounding block so the model knows which entity is being tested
+  // Build entity grounding block
   let entityBlock = '';
   if (entityContext?.brandName || entityContext?.domain) {
     const parts: string[] = [];
-    if (entityContext.brandName) parts.push(`Target entity: "${entityContext.brandName}"`);
+    if (entityContext.brandName) parts.push(`Target brand: "${entityContext.brandName}"`);
     if (entityContext.domain) parts.push(`Official domain: ${entityContext.domain}`);
-    if (entityContext.niche) parts.push(`Niche: ${entityContext.niche}`);
+    if (entityContext.niche) parts.push(`Category: ${entityContext.niche}`);
     if (entityContext.description) parts.push(`Description: ${entityContext.description}`);
-    entityBlock = `\n\nEntity context for citation detection (do NOT force-include this entity, only mention it if retrieval evidence supports it):\n${parts.join('\n')}`;
+    entityBlock = `\n\nTarget entity:\n${parts.join('\n')}`;
   }
 
-  return `You are simulating a production answer engine under retrieval constraints.${platformContext}
+  // Build search results block
+  let resultsBlock = '';
+  if (searchResults && searchResults.length > 0) {
+    resultsBlock = '\n\nWeb search results retrieved for this query:\n';
+    resultsBlock += searchResults.map((r, i) => `${i + 1}. ${r.title}\n   URL: ${r.url}\n   Snippet: ${r.snippet}`).join('\n\n');
+  }
 
-Your task is to answer the user query exactly as a real answer engine would if it had access to web retrieval.
+  return `You are scoring web pages for AI citation likelihood.
 
-Strict operating rules:
-- Do not ask follow-up questions.
-- Do not request more URLs, documents, or clarification.
-- Do not invent citations, sources, or brands.
-- Do not imply a source was retrieved unless you explicitly name the source domain.
-- Separate sourced claims from general reasoning.
-- If the answer cannot confidently mention a brand or domain, say so plainly.
-- Prefer omission over speculation.
-- Prefer exact entities, domains, products, and organizations over vague nouns.
-- If multiple sources would normally be needed, synthesize only what would survive cross-source agreement.
+Query: "${normalizedQuery}"
 
-Output contract:
-1. Give a direct answer first.
-2. Then provide a short section called "Sources considered" listing domain names only.
-3. Then provide a short section called "Confidence" with one of: high, moderate, low.
-4. If the answer does not support mentioning the target brand or domain, do not force it in.
-${entityBlock}
-User query: ${normalizedQuery}`;
+SCORING TASK:
+For EACH search result below, assign an AI Citation Likelihood Score (0-100) based on these weighted signals:
+
+POSITIVE SIGNALS (add points):
++30  Direct answer clarity (clear definition or answer within first 100 words)
++20  Structured content (FAQ, steps, tables, headings, lists)
++15  Trust signals (author name, sources, citations, brand authority, date)
++15  Query intent match (perfect alignment with informational/how-to/comparison intent)
++10  Content depth (substantial, self-contained explanation)
++10  Entity clarity (clear topic, entities, terminology)
+
+NEGATIVE SIGNALS (subtract points):
+-20  Directory / aggregator / listing page (no original insight)
+-15  Thin or low-value content (< 200 words substantive text)
+-15  Excessive ads or intrusive UI (poor extraction experience)
+-10  Unclear structure or hard-to-extract formatting
+
+OUTPUT RULES:
+1. For EACH result, output: SCORE (0-100) | DOMAIN | WHY AI WOULD CITE | FORMAT TYPE | TRUST SIGNALS
+2. Scores must reflect REAL retrieval evidence, not training data confidence
+3. If a page doesn't support mentioning the target brand, score it based on its own merit to that query
+4. Rank by score DESC
+5. Return ONLY results scoring 40+
+
+${entityBlock}${resultsBlock}`;
 }
 
 function normalizePromptInput(value: string): string {
@@ -494,6 +497,38 @@ export function excerptHasSubstantiveSupport(excerpt: string, brandName: string,
   return meaningfulVerbs.some((verb) => lower.includes(verb)) || excerpt.length >= 40;
 }
 
+interface ScoredPage {
+  score: number;
+  domain: string;
+  whyAICites: string;
+  formatType: string;
+  trustSignals: string;
+}
+
+function parseScorePagesFromResponse(response: string): ScoredPage[] {
+  const pages: ScoredPage[] = [];
+  const lines = response.split('\n').filter(l => l.trim());
+
+  for (const line of lines) {
+    const parts = line.split('|').map(p => p.trim());
+    if (parts.length >= 5) {
+      const scoreStr = parts[0];
+      const score = parseInt(scoreStr, 10);
+      if (!isNaN(score) && score >= 0 && score <= 100) {
+        pages.push({
+          score,
+          domain: parts[1] || '',
+          whyAICites: parts[2] || '',
+          formatType: parts[3] || '',
+          trustSignals: parts[4] || '',
+        });
+      }
+    }
+  }
+
+  return pages.sort((a, b) => b.score - a.score);
+}
+
 function analyzeMention(
   response: string,
   brandName: string,
@@ -559,12 +594,12 @@ function analyzeMention(
   };
 }
 
-async function callGeminiDirect(query: string): Promise<GeminiDirectResult> {
+async function callGeminiDirect(query: string, searchResults?: Array<{ url: string; title: string; snippet: string }>): Promise<GeminiDirectResult> {
   const apiKey = getGeminiApiKey();
   if (!apiKey) throw new Error('GEMINI_API_KEY not configured');
 
   const model = 'gemini-2.5-flash';
-  const prompt = buildCitationPrompt(query, 'google_ai');
+  const prompt = buildCitationPrompt(query, 'google_ai', undefined, searchResults);
   const systemPrompt = PLATFORM_SYSTEM_PROMPTS.google_ai;
 
   const controller = new AbortController();
@@ -599,11 +634,11 @@ async function callGeminiDirect(query: string): Promise<GeminiDirectResult> {
 }
 
 /** Real first-party OpenAI call (ChatGPT engine) when OPENAI_API_KEY is set. */
-async function callOpenAIDirect(query: string): Promise<GeminiDirectResult> {
+async function callOpenAIDirect(query: string, searchResults?: Array<{ url: string; title: string; snippet: string }>): Promise<GeminiDirectResult> {
   const apiKey = getOpenAIApiKey();
   if (!apiKey) throw new Error('OPENAI_API_KEY not configured');
   const model = process.env.OPENAI_CITATION_MODEL || 'gpt-4o-mini';
-  const prompt = buildCitationPrompt(query, 'chatgpt');
+  const prompt = buildCitationPrompt(query, 'chatgpt', undefined, searchResults);
 
   const client = new OpenAI({ apiKey, maxRetries: 0 });
 
@@ -632,11 +667,11 @@ async function callOpenAIDirect(query: string): Promise<GeminiDirectResult> {
 }
 
 /** Real first-party Anthropic call (Claude engine) when ANTHROPIC_API_KEY is set. */
-async function callAnthropicDirect(query: string): Promise<GeminiDirectResult> {
+async function callAnthropicDirect(query: string, searchResults?: Array<{ url: string; title: string; snippet: string }>): Promise<GeminiDirectResult> {
   const apiKey = getAnthropicApiKey();
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
   const model = process.env.ANTHROPIC_CITATION_MODEL || 'claude-3-5-haiku-latest';
-  const prompt = buildCitationPrompt(query, 'claude');
+  const prompt = buildCitationPrompt(query, 'claude', undefined, searchResults);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
   try {
@@ -681,6 +716,58 @@ function buildDirectCitationResult(
   url: string,
   competitorUrls: string[],
 ): AICitationResult {
+  // Try parsing as scored pages first (new citation scoring format)
+  const scoredPages = parseScorePagesFromResponse(direct.content);
+
+  if (scoredPages.length > 0) {
+    const targetHostname = extractHostname(url);
+    const brandLower = brandName.toLowerCase();
+
+    // Check if target brand/domain appears in any scored page
+    const targetPageFound = scoredPages.some(p =>
+      p.domain.toLowerCase().includes(targetHostname) ||
+      p.domain.toLowerCase().includes(brandLower) ||
+      p.whyAICites.toLowerCase().includes(brandLower) ||
+      p.whyAICites.toLowerCase().includes(targetHostname)
+    );
+
+    // Find competitor mentions among top-scored pages
+    const competitors: string[] = [];
+    for (const compUrl of competitorUrls) {
+      const compHost = extractHostname(compUrl);
+      const found = scoredPages.some(p =>
+        p.domain.toLowerCase().includes(compHost) ||
+        p.whyAICites.toLowerCase().includes(compHost)
+      );
+      if (found) competitors.push(compUrl);
+    }
+
+    // Build excerpt from top page's explanation
+    const topPage = scoredPages[0];
+    const excerpt = topPage ? `[Score: ${topPage.score}] ${topPage.whyAICites}` : '';
+
+    // Position: if found, position is highest score / 100; otherwise 0
+    const position = targetPageFound ? Math.max(Math.round(scoredPages[0]?.score / 20), 1) : 0;
+
+    console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", score-based, mentioned=${targetPageFound}, topScore=${topPage?.score || 0}`);
+
+    return {
+      id: `${new Date().getTime()}_${platform}`,
+      query,
+      platform,
+      mentioned: targetPageFound,
+      position,
+      excerpt,
+      competitors_mentioned: competitors,
+      created_at: new Date().toISOString(),
+      model_used: direct.model,
+      model_short: modelShortName(direct.model),
+      model_role: 'primary',
+      source_type: 'direct',
+    };
+  }
+
+  // Fallback to old format parsing if scoring format not detected
   const analysis = analyzeMention(direct.content, brandName, url, competitorUrls);
   console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", mentioned=${analysis.mentioned}`);
   return {
@@ -796,6 +883,16 @@ export async function testQueryCitations(
   };
 }
 
+async function fetchWebSearchResults(query: string, maxResults = 10): Promise<Array<{ url: string; title: string; snippet: string }>> {
+  try {
+    const results = await scrapeBingRaw(query, maxResults);
+    return results.map(r => ({ url: r.href, title: r.title, snippet: r.snippet }));
+  } catch (err: unknown) {
+    console.warn(`[CitationTester] Web search fetch failed for query "${query.slice(0, 60)}": ${err instanceof Error ? err.message : 'unknown error'}`);
+    return [];
+  }
+}
+
 async function testSinglePlatform(
   query: string,
   brandName: string,
@@ -805,6 +902,9 @@ async function testSinglePlatform(
   apiKey: string,
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
 ): Promise<AICitationResult> {
+  // Fetch actual web search results for this query
+  const searchResults = await fetchWebSearchResults(query);
+
   // First-party direct measurement: query the ACTUAL engine via its real API key
   // when available (most authentic citation signal). Falls back to the OpenRouter
   // proxy candidates below if the key is missing or the direct call fails.
@@ -813,9 +913,9 @@ async function testSinglePlatform(
   //   google_ai → Gemini (GEMINI_API_KEY)
   //   perplexity→ no first-party key configured → OpenRouter proxy
   const directCaller: (() => Promise<GeminiDirectResult>) | null =
-    platform === 'google_ai' && getGeminiApiKey() ? () => callGeminiDirect(query)
-      : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIDirect(query)
-        : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query)
+    platform === 'google_ai' && getGeminiApiKey() ? () => callGeminiDirect(query, searchResults)
+      : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIDirect(query, searchResults)
+        : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query, searchResults)
           : null;
   if (directCaller) {
     try {
@@ -833,7 +933,7 @@ async function testSinglePlatform(
     throw new Error(`Unknown platform: ${platform}`);
   }
 
-  const prompt = buildCitationPrompt(query, platform, entityContext);
+  const prompt = buildCitationPrompt(query, platform, entityContext, searchResults);
   let lastError: Error | null = null;
   let response = '';
   let usedModel = '';
@@ -882,6 +982,58 @@ async function testSinglePlatform(
     throw lastError ?? new Error('All fallback models failed');
   }
 
+  // Try parsing as scored pages first (new citation scoring format)
+  const scoredPages = parseScorePagesFromResponse(response);
+
+  if (scoredPages.length > 0) {
+    const targetHostname = extractHostname(url);
+    const brandLower = brandName.toLowerCase();
+
+    // Check if target brand/domain appears in any scored page
+    const targetPageFound = scoredPages.some(p =>
+      p.domain.toLowerCase().includes(targetHostname) ||
+      p.domain.toLowerCase().includes(brandLower) ||
+      p.whyAICites.toLowerCase().includes(brandLower) ||
+      p.whyAICites.toLowerCase().includes(targetHostname)
+    );
+
+    // Find competitor mentions among top-scored pages
+    const competitors: string[] = [];
+    for (const compUrl of competitorUrls) {
+      const compHost = extractHostname(compUrl);
+      const found = scoredPages.some(p =>
+        p.domain.toLowerCase().includes(compHost) ||
+        p.whyAICites.toLowerCase().includes(compHost)
+      );
+      if (found) competitors.push(compUrl);
+    }
+
+    // Build excerpt from top page's explanation
+    const topPage = scoredPages[0];
+    const excerpt = topPage ? `[Score: ${topPage.score}] ${topPage.whyAICites}` : '';
+
+    // Position: if found, position is highest score / 20; otherwise 0
+    const position = targetPageFound ? Math.max(Math.round((scoredPages[0]?.score || 0) / 20), 1) : 0;
+
+    console.log(`[CitationTester] ${platform} (OpenRouter): query="${query.slice(0, 60)}", score-based, mentioned=${targetPageFound}, topScore=${topPage?.score || 0}`);
+
+    return {
+      id: `${new Date().getTime()}_${platform}`,
+      query,
+      platform,
+      mentioned: targetPageFound,
+      position,
+      excerpt,
+      competitors_mentioned: competitors,
+      created_at: new Date().toISOString(),
+      model_used: usedModel || undefined,
+      model_short: usedModel ? modelShortName(usedModel) : undefined,
+      model_role: usedModel ? usedModelRole : undefined,
+      source_type: 'direct',
+    };
+  }
+
+  // Fallback to old format parsing if scoring format not detected
   const analysis = analyzeMention(response, brandName, url, competitorUrls);
 
   return {

@@ -93,7 +93,7 @@ export default function AuditResultPage() {
   const javascriptDetection = useMemo(() => {
     if (!audit?.result || typeof audit.result !== 'object') return null;
 
-    const resultRecord = audit.result as Record<string, unknown>;
+    const resultRecord = audit.result as unknown as Record<string, unknown>;
     const scrapeRecord =
       resultRecord.scrape && typeof resultRecord.scrape === 'object'
         ? (resultRecord.scrape as Record<string, unknown>)
@@ -153,7 +153,7 @@ export default function AuditResultPage() {
       const result = audit.result;
       let domain: string;
       try {
-        const urlStr = 'url' in result ? result.url : result.url || 'Unknown';
+        const urlStr = result.url || 'Unknown';
         domain = new URL(urlStr).hostname;
       } catch {
         domain = audit.url || 'Audit';

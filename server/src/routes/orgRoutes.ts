@@ -8,8 +8,8 @@
 import { Router, type Request, type Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
-import type { CanonicalTier, LegacyTier } from '../../../shared/types.js';
+import { meetsMinimumTier } from '@shared/types.js';
+import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import { getPool } from '../services/postgresql.js';
 import { getBranding, upsertBranding } from '../services/brandingService.js';
 import {
@@ -226,7 +226,7 @@ router.delete('/:orgId/widgets/:tokenId', workspaceRequired, async (req: Request
 router.get('/benchmarks', async (req: Request, res: Response) => {
   if (!requireSignal(req, res)) return;
   try {
-    void recomputeBenchmarks().catch(() => {});
+    void recomputeBenchmarks().catch(() => { });
     const benchmarks = await getAllBenchmarks();
     return res.json({ success: true, data: benchmarks });
   } catch {

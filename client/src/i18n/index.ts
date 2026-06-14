@@ -3,6 +3,8 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
 import en from './en.json';
+import ru from './ru.json';
+import zh from './zh.json';
 import es from './es.json';
 import fr from './fr.json';
 import de from './de.json';
@@ -28,6 +30,8 @@ i18n
   .init({
     resources: {
       en: { translation: en },
+      ru: { translation: ru },
+      zh: { translation: zh },
       es: { translation: es },
       fr: { translation: fr },
       de: { translation: de },

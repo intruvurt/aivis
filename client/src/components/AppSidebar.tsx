@@ -38,8 +38,6 @@ import { useWorkspaceStore } from '../stores/workspaceStore';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
 import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@shared/types';
 import { APP_NAV_GROUPS, formatTierGateLabel, type NavItem } from '../config/routeIntelligence';
-import { CloudflareBadge } from './CloudflareBadge';
-
 const LOGO_URL = '/aivis-logo.png';
 
 interface AppSidebarProps {
@@ -77,8 +75,6 @@ const ICON_BY_NAME = {
   Database,
   Activity,
 } as const;
-
-const CODETRENDY_BADGE_URL = 'https://codetrendy.com/api/badge?style=dark';
 
 function NavSection({
   sectionKey,
@@ -131,7 +127,7 @@ function NavSection({
             <span className="aurora-nav-icon">
               <Icon className={`w-[15px] h-[15px] ${iconClass}`} />
             </span>
-            <span className="truncate">{t(item.labelKey)}</span>
+            <span className="aurora-nav-label">{t(item.labelKey)}</span>
             {locked && (
               <span className="aurora-sidebar-lock">
                 {item.minTier ? formatTierGateLabel(item.minTier) : null}
@@ -235,27 +231,6 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
       <p className="aurora-sidebar-heading aurora-sidebar-heading--utilities px-4 pt-2">
         {t('sidebar.systemUtilities')}
       </p>
-
-      {/* CodeTrendy badge */}
-      <div className="px-4 py-2 shrink-0">
-        <a href="https://codetrendy.com" target="_blank" rel="noopener noreferrer">
-          <img
-            src={CODETRENDY_BADGE_URL}
-            alt="Listed on codetrendy.com"
-            height={40}
-            loading="lazy"
-            className="opacity-60 hover:opacity-100 transition-opacity"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.display = 'none';
-            }}
-          />
-        </a>
-      </div>
-
-      {/* Cloudflare badge */}
-      <div className="px-3 pb-1 shrink-0">
-        <CloudflareBadge variant="sidebar" />
-      </div>
 
       {/* User pill */}
       {user && (

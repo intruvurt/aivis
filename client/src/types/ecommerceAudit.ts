@@ -3,7 +3,7 @@
  * Extends core audit types for product schema and catalog validation
  */
 
-import type { AuditFinding } from '../../../shared/types';
+import type { AuditFinding } from '@shared/types/audit';
 
 export interface EcommerceDimensionScore {
   dimension: 'Product Schema & Ecommerce';

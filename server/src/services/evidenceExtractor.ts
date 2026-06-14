@@ -7,7 +7,7 @@
  */
 
 import type { ScrapeResult } from './scraper.js';
-import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus } from '../../../shared/types.js';
+import type { AnalysisResponse, SSFREvidenceItem, SSFRFamily, SSFREvidenceStatus } from '@shared/types.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -149,6 +149,21 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   // llms.txt
   const llmsPresent = d.llmsTxt?.present ?? false;
   items.push(ev('source', 'llms_txt', llmsPresent, llmsPresent ? 'present' : 'missing'));
+
+  // llms.txt depth — content quality beyond mere presence (items 4/12/13)
+  const llmsParsed = d.llmsTxt?.parsed;
+  items.push(ev('source', 'llms_txt_depth',
+    llmsParsed
+      ? { sections: llmsParsed.sectionCount, links: llmsParsed.linkCount, has_entity: llmsParsed.hasEntityInfo, has_qa: llmsParsed.hasQA }
+      : null,
+    llmsParsed && llmsParsed.sectionCount >= 2 && llmsParsed.hasEntityInfo ? 'present'
+      : llmsParsed && (llmsParsed.sectionCount >= 1 || llmsParsed.linkCount >= 1) ? 'partial'
+        : 'missing',
+    'scraper',
+    llmsParsed
+      ? Math.min((llmsParsed.sectionCount + (llmsParsed.hasEntityInfo ? 2 : 0) + (llmsParsed.hasQA ? 1 : 0)) / 6, 1.0)
+      : 0,
+  ));
 
   // ai.txt, per-agent AI usage policy (training/inference/citation)
   const aiTxt = d.aiTxt;
@@ -306,39 +321,68 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
     h1s.length > 1 ? { warning: 'Multiple H1 tags detected' } : undefined
   ));
 
-  // Heading hierarchy - CRITICAL FIX for Nike.com false positive
-  // Validates that H1 exists AND is properly positioned (ideally first or early)
+  // Heading hierarchy — deterministic status + continuous score reflecting
+  // actual page state. Previously this defaulted to 'partial' whenever h1=0,
+  // making a page with NO headings score the same as a slightly-broken page.
   const h2s = d.headings?.h2 || [];
   const h3s = d.headings?.h3 || [];
   const sequence = d.headings?.sequence || [];
 
-  // Determine hierarchy validity based on heading order in DOM
-  let hierarchyStatus: SSFREvidenceStatus = 'partial'; // Conservative default
+  const violations = sequence.length > 0 ? checkHeadingHierarchy(sequence) : 0;
+  const firstHeadingLevel = sequence[0]?.level ?? null;
+  const h1StartsDom = firstHeadingLevel === 1;
+
+  let hierarchyStatus: SSFREvidenceStatus;
   let hierarchyWarning: string | undefined;
+  // Continuous 0–100 score, persisted in `value` so the audit worker can roll
+  // it up without re-bucketing via the 3-stop status mapping.
+  let hierarchyScore = 0;
 
-  if (h1s.length >= 1 && h2s.length >= 2) {
-    if (sequence.length > 0) {
-      // We have DOM order data - validate proper hierarchy
-      const firstHeadingLevel = sequence[0]?.level;
-      const maxLevelJumpViolations = checkHeadingHierarchy(sequence);
+  if (h1s.length === 0) {
+    hierarchyStatus = 'missing';
+    hierarchyWarning = 'No H1 on the page. AI engines have no anchor for the page topic.';
+    hierarchyScore = 0;
+  } else if (h1s.length > 1) {
+    hierarchyStatus = 'partial';
+    hierarchyWarning = `Multiple H1 tags (${h1s.length}). Use exactly one H1 stating the page topic.`;
+    hierarchyScore = Math.max(20, 50 - (h1s.length - 1) * 10);
+  } else {
+    // Exactly one H1. Quality now depends on subsection coverage + DOM order +
+    // level-jump violations.
+    let score = 60; // baseline for "one clean H1"
+    if (h2s.length >= 2) score += 15;
+    else if (h2s.length === 1) score += 7;
+    if (h3s.length >= 2) score += 10;
+    else if (h3s.length === 1) score += 5;
+    if (sequence.length > 0 && h1StartsDom) score += 10;
+    score -= Math.min(40, violations * 10);
+    score = Math.max(0, Math.min(100, score));
+    hierarchyScore = score;
 
-      // Proper hierarchy: H1 is first, no jumps greater than 1 level
-      if (firstHeadingLevel === 1 && maxLevelJumpViolations === 0) {
-        hierarchyStatus = 'present';
-      } else {
-        hierarchyStatus = 'partial';
-        if (firstHeadingLevel !== 1) {
-          hierarchyWarning = `First heading is H${firstHeadingLevel}, not H1. Breaks proper hierarchy.`;
-        } else if (maxLevelJumpViolations > 0) {
-          hierarchyWarning = `Heading hierarchy skips levels (e.g., H1→H3). Found ${maxLevelJumpViolations} violations.`;
-        }
+    if (score >= 85) {
+      hierarchyStatus = 'present';
+    } else {
+      hierarchyStatus = 'partial';
+      if (sequence.length > 0 && !h1StartsDom) {
+        hierarchyWarning = `First heading is H${firstHeadingLevel}, not H1.`;
+      } else if (violations > 0) {
+        hierarchyWarning = `Heading hierarchy skips levels (e.g. H1→H3). Found ${violations} violation(s).`;
+      } else if (h2s.length < 2) {
+        hierarchyWarning = `H1 present but only ${h2s.length} H2 subsection(s). Add 2+ descriptive H2s for AI chunking.`;
       }
     }
-    // Without sequence data, default to 'partial' (conservative)
   }
 
   items.push(ev('signal', 'heading_hierarchy',
-    { h1: h1s.length, h2: h2s.length, h3: h3s.length, sequenceLength: sequence.length },
+    {
+      h1: h1s.length,
+      h2: h2s.length,
+      h3: h3s.length,
+      sequenceLength: sequence.length,
+      firstHeadingLevel,
+      levelJumpViolations: violations,
+      score: hierarchyScore,
+    },
     hierarchyStatus,
     'scraper',
     hierarchyStatus === 'present' ? 1.0 : 0.5,
@@ -348,6 +392,22 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   // Sitemap
   const sitemapPresent = d.sitemap?.present ?? false;
   items.push(ev('signal', 'sitemap', d.sitemap, sitemapPresent ? 'present' : 'missing'));
+
+  // Sitemap freshness + quality — agent-aware coverage (item 9)
+  const sitemapUrlCount = d.sitemap?.urlCount ?? 0;
+  const sitemapHasLastmod = d.sitemap?.hasLastmod ?? false;
+  const sitemapFreshestMod = d.sitemap?.freshestMod;
+  const sitemapAgeDays = sitemapFreshestMod
+    ? Math.floor((Date.now() - new Date(sitemapFreshestMod).getTime()) / 86400000)
+    : null;
+  items.push(ev('signal', 'sitemap_freshness',
+    { url_count: sitemapUrlCount, has_lastmod: sitemapHasLastmod, freshest_mod: sitemapFreshestMod, age_days: sitemapAgeDays },
+    sitemapPresent && sitemapHasLastmod && sitemapAgeDays !== null && sitemapAgeDays <= 30 ? 'present'
+      : sitemapPresent && sitemapUrlCount > 0 ? 'partial'
+        : 'missing',
+    'scraper',
+    sitemapAgeDays !== null && sitemapAgeDays <= 30 ? 1.0 : sitemapPresent ? 0.5 : 0,
+  ));
 
   // Language tag
   items.push(ev('signal', 'lang_attribute', d.lang, present(d.lang)));
@@ -388,6 +448,60 @@ export function extractEvidenceFromScrape(scrape: ScrapeResult): SSFREvidenceIte
   const intLinks = d.links?.internal ?? 0;
   items.push(ev('fact', 'internal_links', intLinks,
     intLinks >= 3 ? 'present' : intLinks >= 1 ? 'partial' : 'missing'
+  ));
+
+  // Internal link quality — descriptive anchor ratio + content-link distribution (item 3)
+  const anchorRatio = d.links?.descriptiveAnchorRatio ?? 0;
+  const contentAnchors = (d.links?.internalAnchors ?? []).filter((a) => a.context === 'content');
+  items.push(ev('fact', 'internal_link_quality',
+    { descriptive_ratio: anchorRatio, content_anchors: contentAnchors.length, total: intLinks },
+    anchorRatio >= 0.5 && intLinks >= 5 ? 'present'
+      : anchorRatio >= 0.3 || intLinks >= 3 ? 'partial'
+        : 'missing',
+    'scraper', anchorRatio > 0 ? anchorRatio : 0,
+  ));
+
+  // Documentation depth — /docs, /help, /faq, /api pages linked from site (item 6)
+  const docAnchors = (d.links?.internalAnchors ?? []).filter((a) =>
+    /\/(docs?|help|faq|support|api|guide|tutorial|reference|knowledge(-base)?)\b/i.test(a.href),
+  );
+  items.push(ev('fact', 'docs_depth',
+    { doc_links_found: docAnchors.length, examples: docAnchors.slice(0, 3).map((a) => a.href) },
+    docAnchors.length >= 3 ? 'present' : docAnchors.length >= 1 ? 'partial' : 'missing',
+  ));
+
+  // Content export paths — RSS/feed/JSON API export for agent consumption (item 12)
+  const exportAnchors = (d.links?.internalAnchors ?? []).filter((a) =>
+    /\/(feed|rss|atom)\b/i.test(a.href) || /\.(xml|json)$/.test(a.href),
+  );
+  items.push(ev('source', 'content_export',
+    { export_paths: exportAnchors.slice(0, 5).map((a) => a.href) },
+    exportAnchors.length >= 1 ? 'present' : 'missing',
+  ));
+
+  // Agent routing — MCP endpoint, agent skill manifest, .well-known agent paths (item 15)
+  const agentAnchors = (d.links?.internalAnchors ?? []).filter((a) =>
+    /\/(mcp|\.well-known\/(mcp|agent[-_]skills?|agent)|copilot)\b/i.test(a.href),
+  );
+  const hasWellKnownAgent = agentAnchors.some((a) => /\.well-known/i.test(a.href));
+  items.push(ev('source', 'agent_routing',
+    { agent_paths: agentAnchors.slice(0, 3).map((a) => a.href), has_well_known: hasWellKnownAgent },
+    hasWellKnownAgent ? 'present' : agentAnchors.length >= 1 ? 'partial' : 'missing',
+  ));
+
+  // Retrieval chunk quality — avg words-per-section estimate (item 13)
+  // Heading tags define natural chunk boundaries; 150–600 words/section is
+  // optimal for vector retrieval (context window headroom without dilution).
+  const sectionCount = h2s.length + h3s.length + (h1s.length > 0 ? 1 : 0);
+  const avgWordsPerSection = sectionCount > 0 ? Math.round(wc / sectionCount) : wc;
+  items.push(ev('fact', 'chunk_quality',
+    { avg_words_per_section: avgWordsPerSection, section_count: sectionCount, total_words: wc },
+    avgWordsPerSection >= 150 && avgWordsPerSection <= 600 ? 'present'
+      : avgWordsPerSection > 0 && avgWordsPerSection <= 1200 ? 'partial'
+        : 'missing',
+    'scraper',
+    avgWordsPerSection >= 150 && avgWordsPerSection <= 600 ? 1.0
+      : avgWordsPerSection > 0 ? 0.5 : 0,
   ));
 
   // External links

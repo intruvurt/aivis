@@ -231,7 +231,7 @@ function ExtractPanel({ result }: { result: AnalysisResponse | null }) {
   if (!result) return <Row k="status" v="extracting signals…" />;
   const entities = result.brand_entities ?? [];
   const keywords = (result.topical_keywords ?? []).slice(0, 5);
-  const ca = result.content_analysis as Record<string, unknown> | undefined;
+  const ca = result.content_analysis as unknown as Record<string, unknown> | undefined;
   const wordCount = (ca?.word_count ?? ca?.wordCount) as number | undefined;
   const snippets = collectEvidenceSnippets(result);
   const competitors = collectCompetitorSignals(result);
@@ -469,7 +469,7 @@ function ConflictPanel({
   graphConflicts: Array<{ id: string }>;
 }) {
   const cr = result?.contradiction_report;
-  const contradictions = (cr as Record<string, unknown> | undefined)?.contradictions as
+  const contradictions = (cr as unknown as Record<string, unknown> | undefined)?.contradictions as
     | Array<{ label?: string; description?: string }>
     | undefined;
   const total = (contradictions?.length ?? 0) + graphConflicts.length;
@@ -768,11 +768,11 @@ export default function StageDeepView({
       {stage === 'fetch' && <FetchPanel result={result} />}
       {stage === 'extract' && <ExtractPanel result={result} />}
       {stage === 'schema' && <SchemaPanel result={result} />}
-      {stage === 'trust' && <TrustPanel result={result} />}
-      {stage === 'competitor' && <CompetitorPanel result={result} />}
-      {stage === 'conflict' && <ConflictPanel result={result} graphConflicts={graphConflicts} />}
+      {(stage as string) === 'trust' && <TrustPanel result={result} />}
+      {(stage as string) === 'competitor' && <CompetitorPanel result={result} />}
+      {(stage as string) === 'conflict' && <ConflictPanel result={result} graphConflicts={graphConflicts} />}
       {stage === 'score' && <ScorePanel result={result} />}
-      {stage !== 'competitor' && result && (
+      {(stage as string) !== 'competitor' && result && (
         <>
           <SectionLabel>competitor snapshot</SectionLabel>
           <Row

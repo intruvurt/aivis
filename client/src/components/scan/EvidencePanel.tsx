@@ -6,7 +6,7 @@
  */
 
 import { useState } from 'react';
-import type { CiteEntry } from '../../../../shared/types';
+import type { CiteEntry } from '@shared/types';
 
 interface Props {
   cites: CiteEntry[];

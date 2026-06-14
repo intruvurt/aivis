@@ -23,13 +23,16 @@
  */
 
 import { Router, type Request, type Response } from 'express';
-import { getPool } from '../services/postgresql.js';
+import { tenantQuery } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { resolveTenantContext } from '../middleware/tenantContext.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
-import { meetsMinimumTier } from '../../../shared/types.js';
+import { meetsMinimumTier } from '@shared/types.js';
 
 const router = Router();
-router.use(authRequired);
+// authRequired → workspaceRequired → resolveTenantContext binds workspace GUC for RLS
+router.use(authRequired, workspaceRequired, resolveTenantContext);
 
 /* ─── helpers ────────────────────────────────────────────────────── */
 
@@ -68,12 +71,9 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   const uid = userId(req);
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
 
-  const pool = getPool();
-
   try {
     // Pull the latest audit for this user to seed real metrics
-    const auditRow = await pool
-      .query(
+    const auditRow = await tenantQuery(
         `SELECT id, url, visibility_score, created_at, result
          FROM audits
          WHERE user_id = $1
@@ -88,8 +88,8 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     const result: any = auditRow?.result ?? {};
 
     // Compute citation rate from cite_ledger if available
-    const ledgerRow = await pool
-      .query(
+    let ledgerDbError = false;
+    const ledgerRow = await tenantQuery(
         `SELECT
            COUNT(*) FILTER (WHERE cr.mentioned = true)  AS cited_count,
            COUNT(*)                                      AS total_count
@@ -100,7 +100,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
         [uid],
       )
       .then((r: any) => r.rows[0] || { cited_count: '0', total_count: '0' })
-      .catch(() => ({ cited_count: '0', total_count: '0' }));
+      .catch(() => { ledgerDbError = true; return { cited_count: '0', total_count: '0' }; });
 
     const citedCount = Number(ledgerRow.cited_count || 0);
     const totalCount = Number(ledgerRow.total_count || 0);
@@ -112,8 +112,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     // Auto-fixes applied (from auto_score_fix_jobs table if it exists)
     let fixesApplied = 0;
     try {
-      const fixRow = await pool
-        .query(
+      const fixRow = await tenantQuery(
           `SELECT COUNT(*) AS n FROM auto_score_fix_jobs WHERE user_id = $1 AND status = 'merged'`,
           [uid],
         )
@@ -126,8 +125,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     // 30-day visibility trend sparkline (daily snapshots)
     let trend: Array<{ date: string; score: number }> = [];
     try {
-      const trendRows = await pool
-        .query(
+      const trendRows = await tenantQuery(
           `SELECT
              DATE_TRUNC('day', created_at)::date::text AS date,
              ROUND(AVG(visibility_score))::int           AS score
@@ -150,8 +148,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     }
 
     // Opportunity feed: uncited citation_results (mentioned = false) in last 30 days
-    const opportunityRows = await pool
-      .query(
+    const opportunityRows = await tenantQuery(
         `SELECT
            ct.id,
            cr.query,
@@ -204,6 +201,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       trend,
       opportunities,
       loop_status: 'idle' as const,
+      ...(ledgerDbError ? { data_warning: 'citation_data_unavailable' } : {}),
     });
   } catch (err: any) {
     console.error('[ALOE /dashboard]', err?.message);
@@ -225,7 +223,7 @@ router.get('/prompts', async (req: Request, res: Response) => {
   const uid = userId(req);
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
 
-  const pool = getPool();
+
   const intent = String(req.query.intent || '').toLowerCase();
   const status = String(req.query.status || '').toLowerCase();
   const page = Math.max(1, Number(req.query.page ?? 1));
@@ -247,11 +245,9 @@ router.get('/prompts', async (req: Request, res: Response) => {
     const whereClause = conditions.join(' AND ');
 
     const [countRow, rows] = await Promise.all([
-      pool
-        .query(`SELECT COUNT(*) AS n FROM citation_tests ct WHERE ${whereClause}`, params)
+      tenantQuery(`SELECT COUNT(*) AS n FROM citation_tests ct WHERE ${whereClause}`, params)
         .then((r: any) => r.rows[0]),
-      pool
-        .query(
+      tenantQuery(
           `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors, ct.intent, ct.engine, ct.created_at
            FROM citation_tests ct
            WHERE ${whereClause}
@@ -308,14 +304,13 @@ router.get('/prompts/:id', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
   const promptId = String(req.params.id || '');
 
   if (!promptId) return res.status(400).json({ success: false, error: 'Prompt ID required' });
 
   try {
-    const row = await pool
-      .query(
+    const row = await tenantQuery(
         `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors,
                 ct.sources, ct.engine, ct.ai_response, ct.intent, ct.created_at
          FROM citation_tests ct
@@ -377,7 +372,7 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
   const mode = (['safe', 'assisted', 'autonomous'] as const).includes(req.body?.mode)
     ? (req.body.mode as 'safe' | 'assisted' | 'autonomous')
     : 'safe';
@@ -386,8 +381,7 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
   let url = String(req.body?.url || '').trim();
   if (!url) {
     try {
-      const row = await pool
-        .query(`SELECT url FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`, [uid])
+      const row = await tenantQuery(`SELECT url FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`, [uid])
         .then((r: any) => r.rows[0] || null);
       url = row?.url ? String(row.url) : '';
     } catch {
@@ -440,12 +434,11 @@ router.get('/gaps', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
 
   try {
     // Pull recommendations from the latest complete audit
-    const auditRow = await pool
-      .query(
+    const auditRow = await tenantQuery(
         `SELECT result FROM audits WHERE user_id = $1 AND status = 'complete' ORDER BY created_at DESC LIMIT 1`,
         [uid],
       )
@@ -548,11 +541,10 @@ router.get('/pages', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
 
   try {
-    const rows = await pool
-      .query(
+    const rows = await tenantQuery(
         `SELECT id, url, visibility_score, result, created_at
          FROM audits
          WHERE user_id = $1
@@ -578,7 +570,7 @@ router.get('/pages', async (req: Request, res: Response) => {
         sections_total: sectionsExtracted.length + missingStructures.length,
         sections_extracted: sectionsExtracted.length,
         sections_ignored: missingStructures.length,
-        has_schema: Boolean(result?.scores?.schema_structured_data > 50),
+        has_schema: Boolean((result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 50),
         top_gap: missingStructures[0] ?? null,
         last_analyzed: new Date(row.created_at).toISOString(),
         fix_available: extractabilityScore < 70,
@@ -600,12 +592,11 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
+
   const pageId = String(req.params.pageId || '');
 
   try {
-    const row = await pool
-      .query(
+    const row = await tenantQuery(
         `SELECT id, url, visibility_score, result, created_at FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
         [pageId, uid],
       )
@@ -629,7 +620,7 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
       sections_total: extractedSecs.length + ignoredSecs.length,
       sections_extracted: extractedSecs.length,
       sections_ignored: ignoredSecs.length,
-      has_schema: Boolean(result?.scores?.schema_structured_data > 50),
+      has_schema: Boolean((result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 50),
       top_gap: missingStructs[0] ?? null,
       sections: [
         ...extractedSecs.map((h, i) => ({ id: `ext_${i}`, heading: h, extracted: true })),
@@ -661,15 +652,13 @@ router.get('/settings', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
 
   try {
     // Try user_settings table; fall back to defaults
     let settings: AloeSettings = defaultAloeSettings();
 
     try {
-      const row = await pool
-        .query(`SELECT aloe_settings FROM user_settings WHERE user_id = $1 LIMIT 1`, [uid])
+      const row = await tenantQuery(`SELECT aloe_settings FROM user_settings WHERE user_id = $1 LIMIT 1`, [uid])
         .then((r: any) => r.rows[0] || null);
 
       if (row?.aloe_settings && typeof row.aloe_settings === 'object') {
@@ -691,7 +680,6 @@ router.put('/settings', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
 
   const incoming = req.body ?? {};
   const allowed: (keyof AloeSettings)[] = [
@@ -715,7 +703,7 @@ router.put('/settings', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'No valid settings provided' });
   }
 
-  await pool.query(
+  await tenantQuery(
     `INSERT INTO user_settings (user_id, aloe_settings, updated_at)
      VALUES ($1, $2::jsonb, NOW())
      ON CONFLICT (user_id) DO UPDATE
@@ -735,13 +723,11 @@ router.get('/edge-injection', async (req: Request, res: Response) => {
   if (!requireAlignment(req, res)) return;
 
   const uid = userId(req);
-  const pool = getPool();
 
   // Pull latest injection records from auto_score_fix_jobs (merged = deployed)
   let injections: any[] = [];
   try {
-    injections = await pool
-      .query(
+    injections = await tenantQuery(
         `SELECT id, target_url, fix_type, status, created_at, metadata
          FROM auto_score_fix_jobs
          WHERE user_id = $1
@@ -879,9 +865,9 @@ function mapIntent(raw: string): 'buyer' | 'research' | 'comparison' {
 
 function computeExtractabilityScore(result: any, visScore: number): number {
   const scores = result?.scores ?? {};
-  const schema = Number(scores.schema_structured_data ?? scores.schema_readiness ?? 0);
-  const readability = Number(scores.ai_readability ?? 0);
-  const content = Number(scores.content_depth ?? scores.content_depth_quality ?? 0);
+  const schema = Number(scores.structured_data_quality ?? scores.schema_structured_data ?? scores.schema_readiness ?? 0);
+  const readability = Number(scores.answer_readiness ?? scores.ai_readability ?? 0);
+  const content = Number(scores.answer_readiness ?? scores.content_depth ?? scores.content_depth_quality ?? 0);
   if (schema || readability || content) {
     return Math.round((schema * 0.4 + readability * 0.35 + content * 0.25) / 100 * 100);
   }
@@ -892,10 +878,10 @@ function extractSectionsUsed(result: any): string[] {
   const recs: any[] = Array.isArray(result?.recommendations) ? result.recommendations : [];
   const sections = new Set<string>();
 
-  if (result?.scores?.schema_structured_data > 50) sections.add('Schema markup');
-  if (result?.scores?.heading_structure > 50) sections.add('Heading structure');
-  if (result?.scores?.meta_tags_open_graph > 50) sections.add('Meta description');
-  if (result?.scores?.content_depth_quality > 60) sections.add('Main body content');
+  if ((result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 50) sections.add('Schema markup');
+  if ((result?.scores?.answer_readiness ?? result?.scores?.heading_structure ?? 0) > 50) sections.add('Heading structure');
+  if ((result?.scores?.interpretation_stability ?? result?.scores?.meta_tags_open_graph ?? 0) > 50) sections.add('Meta description');
+  if ((result?.scores?.answer_readiness ?? result?.scores?.content_depth_quality ?? 0) > 60) sections.add('Main body content');
   if (recs.some((r) => /faq/i.test(r.title))) sections.add('FAQ section');
 
   return Array.from(sections);
@@ -905,12 +891,12 @@ function extractMissingStructures(result: any): string[] {
   const missing: string[] = [];
   const scores = result?.scores ?? {};
 
-  if (!scores.schema_structured_data || scores.schema_structured_data < 50)
+  if (!(scores.structured_data_quality ?? scores.schema_structured_data) || (scores.structured_data_quality ?? scores.schema_structured_data ?? 0) < 50)
     missing.push('FAQ Schema (FAQPage)');
-  if (!scores.ai_readability || scores.ai_readability < 50) missing.push('Answer block (TL;DR)');
-  if (!scores.content_depth_quality || scores.content_depth_quality < 50)
+  if (!(scores.answer_readiness ?? scores.ai_readability) || (scores.answer_readiness ?? scores.ai_readability ?? 0) < 50) missing.push('Answer block (TL;DR)');
+  if (!(scores.answer_readiness ?? scores.content_depth_quality) || (scores.answer_readiness ?? scores.content_depth_quality ?? 0) < 50)
     missing.push('Structured content depth');
-  if (!scores.heading_structure || scores.heading_structure < 50)
+  if ((scores.answer_readiness ?? scores.heading_structure ?? 0) < 50)
     missing.push('Question-format H2s');
 
   return missing;
@@ -920,7 +906,7 @@ function extractIgnoredSections(result: any): string[] {
   const ignored: string[] = [];
   const scores = result?.scores ?? {};
 
-  if (scores.schema_structured_data < 30) ignored.push('Schema markup region (malformed)');
+  if ((scores.structured_data_quality ?? scores.schema_structured_data ?? 0) < 30) ignored.push('Schema markup region (malformed)');
   if (!result?.evidence_manifest) ignored.push('Footer content');
   ignored.push('Navigation elements', 'Cookie consent banners');
 
@@ -932,8 +918,8 @@ function extractSchemaBlocks(result: any): string[] {
   const recs: any[] = Array.isArray(result?.recommendations) ? result.recommendations : [];
 
   const hasFaq = recs.some((r) => /faq/i.test(r.title + r.description));
-  const hasOrg = result?.scores?.schema_structured_data > 60;
-  const hasArticle = result?.scores?.content_depth_quality > 60;
+  const hasOrg = (result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 60;
+  const hasArticle = (result?.scores?.answer_readiness ?? result?.scores?.content_depth_quality ?? 0) > 60;
 
   if (!hasFaq) blocks.push('FAQPage (missing)');
   if (!hasOrg) blocks.push('Organization (missing)');
@@ -1015,7 +1001,7 @@ function getGapImpact(gapType: string): string {
 function detectAnswerBlock(result: any): boolean {
   const recs: any[] = Array.isArray(result?.recommendations) ? result.recommendations : [];
   const noAnswerBlock = recs.some((r) => /answer.?block|tldr|summary/i.test(r.title + r.description));
-  return !noAnswerBlock && (result?.scores?.ai_readability ?? 0) > 60;
+  return !noAnswerBlock && (result?.scores?.answer_readiness ?? result?.scores?.ai_readability ?? 0) > 60;
 }
 
 function computeAvgUplift(injections: any[]): number | null {

@@ -1,20 +1,21 @@
 import { ArrowRight, CheckCircle2, Clock3 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import type { GuideFlowStage } from './guideTypes';
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 16 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.07, duration: 0.35, ease: 'easeOut' },
+    transition: { delay: i * 0.07, duration: 0.35, ease: 'easeOut' as const },
   }),
 };
 
-const ctaHover = {
+const ctaHover: Variants = {
   rest: { scale: 1 },
-  hover: { scale: 1.04, transition: { duration: 0.18, ease: 'easeOut' } },
+  hover: { scale: 1.04, transition: { duration: 0.18, ease: 'easeOut' as const } },
 };
 
 interface GuideScanFlowProps {

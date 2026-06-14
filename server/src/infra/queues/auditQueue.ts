@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { getRedis } from '../redis.js';
+import { getPool } from '../../services/postgresql.js';
 import {
   observeQueueJobStart,
   observeQueueJobCompleted,
@@ -13,6 +14,27 @@ function redis() {
   const r = getRedis();
   if (!r) throw new Error('Redis is not configured - audit queue requires REDIS_URL or REDIS_HOST');
   return r;
+}
+
+function generateShareSlug(): string {
+  // Generate a 8-char random slug (lowercase alphanumeric)
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let slug = '';
+  for (let i = 0; i < 8; i++) {
+    slug += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return slug;
+}
+
+function generateShareMessage(url: string): string {
+  try {
+    const domain = new URL(url).hostname.replace('www.', '');
+    const adjectives = ['stunning', 'incredible', 'excellent', 'outstanding', 'impressive'];
+    const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+    return `Check out ${domain}'s ${adj} AI visibility audit results`;
+  } catch {
+    return 'Check out this impressive AI visibility audit result';
+  }
 }
 
 /**
@@ -411,13 +433,48 @@ export async function completeAuditJob(id: string, result: unknown) {
   job.workerId = undefined;
   job.updatedAt = new Date().toISOString();
   await persistJob(job);
+
+  // Persist analysis result to the database so the public API can retrieve it
+  const r = (result || {}) as Record<string, unknown>;
+  const analysisResult = r.analysis_result;
+  const score = r.score;
+  if (analysisResult && id) {
+    try {
+      const pool = getPool();
+      await pool.query(
+        `UPDATE audits SET result = $1, visibility_score = $2 WHERE id = $3`,
+        [JSON.stringify(analysisResult), score, id],
+      );
+
+      // Generate a custom slug for public sharing if not already created
+      const slug = generateShareSlug();
+      const message = generateShareMessage(job.payload?.url || '');
+
+      // Create public_report_link with the custom slug
+      const publicToken = randomUUID();
+      const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(); // 1 year
+
+      await pool.query(
+        `INSERT INTO public_report_links (audit_id, user_id, workspace_id, slug, share_message, public_token, expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (audit_id) DO UPDATE SET slug = $4, share_message = $5, updated_at = NOW()`,
+        [id, job.payload?.userId, job.payload?.workspaceId || null, slug, message, publicToken, expiresAt],
+      );
+
+      // Attach slug and message to result for frontend
+      r.slug = slug;
+      r.share_message = message;
+    } catch (err) {
+      console.error('[AuditComplete] Failed to persist result or create share link:', err);
+    }
+  }
+
   // Release dedup slot so the same URL can be re-audited after completion
   void releaseDedupSlot(
     job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`,
     id,
   );
   observeQueueJobCompleted(AUDIT_QUEUE_OBS_NAME, obsWorkerId({ workerId: undefined }), obsJob(job));
-  const r = (result || {}) as Record<string, unknown>;
   throughput.completed += 1;
   const rtMs = Number(r.runtimeMs);
   if (Number.isFinite(rtMs) && rtMs > 0) {

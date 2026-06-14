@@ -19,7 +19,7 @@ import {
   getWorkspaceOwnerTier,
 } from '../services/tenantService.js';
 import { getUserByEmail } from '../models/User.js';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier } from '../../../shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier } from '@shared/types.js';
 import { sendWorkspaceInviteEmail } from '../services/emailService.js';
 import { getPool } from '../services/postgresql.js';
 import { listWorkspaceActivity, logWorkspaceActivity } from '../services/workspaceActivityService.js';

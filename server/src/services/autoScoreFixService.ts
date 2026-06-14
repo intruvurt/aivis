@@ -30,8 +30,8 @@ import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorksp
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
 import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
-import { uiTierFromCanonical } from '../../../shared/types.js';
-import type { SSFRRuleResult, SSFREvidenceItem } from '../../../shared/types.js';
+import { uiTierFromCanonical } from '@shared/types.js';
+import type { SSFRRuleResult, SSFREvidenceItem } from '@shared/types.js';
 import { publishCCPREvent } from './citationControlPlane.js';
 import { fetchScreenshot } from './geekflareService.js';
 import { persistRemoteScreenshot } from './screenshotArtifactStore.js';
@@ -799,7 +799,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
 
   if (mode === 'production_pr') {
     // Require alignment+ tier
-    const { meetsMinimumTier, uiTierFromCanonical } = await import('../../../shared/types.js');
+    const { meetsMinimumTier, uiTierFromCanonical } = await import('@shared/types.js');
     const { rows: userRows } = await pool.query(
       `SELECT tier, production_override_token FROM users WHERE id = $1`,
       [input.userId],
@@ -1180,6 +1180,37 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
       }
 
       plan = generatedPlan;
+
+      // Phase 3: Embed evidence receipts from fixpack_status if audit_id present
+      if (planInput.auditId) {
+        try {
+          const { getEvidenceReceipt, formatEvidenceReceiptForPR } = await import(
+            './evidenceRemediationService.js'
+          );
+          const { rows: fixpackStatusRows } = await pool.query(
+            `SELECT id FROM fixpack_status WHERE user_id = $1 AND audit_id = $2 LIMIT 20`,
+            [row.user_id, planInput.auditId],
+          );
+
+          if (fixpackStatusRows.length > 0) {
+            const allReceipts: any[] = [];
+            for (const fixpackRow of fixpackStatusRows) {
+              const receipts = await getEvidenceReceipt(String(fixpackRow.id));
+              allReceipts.push(...receipts);
+            }
+
+            if (allReceipts.length > 0) {
+              const evidenceSection = formatEvidenceReceiptForPR(allReceipts);
+              plan.pr_body = `${plan.pr_body}\n\n${evidenceSection}`;
+            }
+          }
+        } catch (err: unknown) {
+          console.warn(
+            `[AutoScoreFix] Failed to embed evidence receipts for ${jobId}:`,
+            (err as Error).message,
+          );
+        }
+      }
 
       // Record the generation event to the ledger
       await recordFixLearningEvent({
@@ -1795,6 +1826,43 @@ export function startAutoScoreFixPostMergeLoop(
         const scoreAfter = Number(scoreRow.rows[0]?.visibility_score || 0);
         const scoreBefore = inferScoreBefore(row);
         const scoreDelta = Math.round((scoreAfter - scoreBefore) * 100) / 100;
+
+        // Phase 3: Verify evidence remediation outcome after post-merge rescan
+        try {
+          const { recordEvidenceRemediationOutcome, markRemediationVerified } = await import(
+            './evidenceRemediationService.js'
+          );
+          const { rows: fixpackRows } = await pool.query(
+            `SELECT id, evidence_ids FROM fixpack_status
+             WHERE user_id = $1 AND status != 'closed'
+             ORDER BY created_at DESC LIMIT 10`,
+            [userId],
+          );
+
+          for (const fixpackRow of fixpackRows) {
+            const evidenceIds = Array.isArray(fixpackRow.evidence_ids) ? fixpackRow.evidence_ids : [];
+            if (evidenceIds.length === 0) continue;
+
+            // Mark evidence as 'fixed' if score improved, 'not_fixed' if score regressed or stayed same
+            const outcome = scoreAfter > scoreBefore ? 'applied' : 'failed';
+            await recordEvidenceRemediationOutcome(auditId, fixpackRow.id, evidenceIds, outcome);
+
+            // If score improved, mark remediation as verified
+            if (scoreAfter > scoreBefore) {
+              await markRemediationVerified(fixpackRow.id, new Date());
+            }
+
+            console.log(
+              `[Phase 3] Evidence remediation verified for fixpack ${fixpackRow.id}: ` +
+              `${evidenceIds.length} items marked as ${outcome}`,
+            );
+          }
+        } catch (evidenceErr: unknown) {
+          console.warn(
+            `[Phase 3] Evidence remediation verification failed for job ${jobId}:`,
+            (evidenceErr as Error).message,
+          );
+        }
         const screenshotEnabled = shouldCaptureScoreFixScreenshots(
           (row.screenshot_mode || 'auto') as ScreenshotMode,
           String(row.user_tier || 'observer'),

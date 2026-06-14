@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { aggregateDomainAudit, type AggregatorPageInput } from '../services/domainAudit/domainAggregator.js';
-import type { GroundedFinding } from '../../../shared/types.js';
+import type { GroundedFinding } from '@shared/types.js';
 
 function finding(dimension: string, status: GroundedFinding['status']): GroundedFinding {
   return {
@@ -29,9 +29,9 @@ function page(p: Partial<AggregatorPageInput> & { url: string }): AggregatorPage
 
 describe('domain aggregator', () => {
   const pages: AggregatorPageInput[] = [
-    page({ url: 'https://acme.com/', isHomepage: true, weight: 3, score: 90, entityClarity: 95, hasOrganization: true, hasSameAs: true, brandName: 'Acme', organizationId: 'https://acme.com/#org', findings: [finding('schema_structured_data', 'present')] }),
-    page({ url: 'https://acme.com/pricing', score: 40, hasOrganization: false, brandName: 'Acme', findings: [finding('schema_structured_data', 'missing')] }),
-    page({ url: 'https://acme.com/about', score: 30, hasOrganization: true, brandName: 'Acme Inc', organizationId: 'https://acme.com/about#org', findings: [finding('schema_structured_data', 'missing')] }),
+    page({ url: 'https://acme.com/', isHomepage: true, weight: 3, score: 90, entityClarity: 95, hasOrganization: true, hasSameAs: true, brandName: 'Acme', organizationId: 'https://acme.com/#org', findings: [finding('entity_integrity', 'present')] }),
+    page({ url: 'https://acme.com/pricing', score: 40, hasOrganization: false, brandName: 'Acme', findings: [finding('entity_integrity', 'missing')] }),
+    page({ url: 'https://acme.com/about', score: 30, hasOrganization: true, brandName: 'Acme Inc', organizationId: 'https://acme.com/about#org', findings: [finding('entity_integrity', 'missing')] }),
   ];
 
   it('weights the homepage heavier in the site score', () => {

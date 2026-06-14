@@ -26,9 +26,9 @@ describe('Adversarial Evaluation Protocol', () => {
 
     // Simulate a grounded finding with weak citation entailment
     const finding = {
-      dimension: 'schema_structured_data' as const,
-      dimensionLabel: 'Schema & Structured Data',
-      weight: 15,
+      dimension: 'structured_data_quality' as const,
+      dimensionLabel: 'Structured Data Quality',
+      weight: 17,
       status: 'present' as const,
       statement: testCase.claim,
       evidenceKeys: ['llms_txt'], // Wrong evidence key

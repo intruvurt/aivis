@@ -5,7 +5,7 @@ import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 import { getPool } from '../services/postgresql.js';
 import { enqueueAuditJob } from '../infra/queues/auditQueue.js';
-import { TIER_LIMITS } from '../../../shared/types.js';
+import { TIER_LIMITS } from '@shared/types.js';
 
 const router = Router();
 let setupPromise: Promise<void> | null = null;
@@ -75,9 +75,9 @@ router.post('/page-snapshot', authRequired, async (req, res) => {
     `INSERT INTO extension_page_snapshots (user_id, workspace_id, url, title, meta_description, canonical_url, h1_count, schema_count, link_count, payload)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb)`,
     [user.id, (req as any).workspace?.id || null, safeUrl, sanitizeInput(parsed.data.title || '', 300) || null,
-      sanitizeInput(parsed.data.metaDescription || '', 500) || null, sanitizeInput(parsed.data.canonicalUrl || '', 500) || null,
-      parsed.data.h1Count ?? null, parsed.data.schemaCount ?? null, parsed.data.linkCount ?? null,
-      JSON.stringify(parsed.data.payload || {})],
+    sanitizeInput(parsed.data.metaDescription || '', 500) || null, sanitizeInput(parsed.data.canonicalUrl || '', 500) || null,
+    parsed.data.h1Count ?? null, parsed.data.schemaCount ?? null, parsed.data.linkCount ?? null,
+    JSON.stringify(parsed.data.payload || {})],
   );
   return res.status(201).json({ success: true });
 });

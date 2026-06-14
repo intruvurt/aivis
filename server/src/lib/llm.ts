@@ -28,7 +28,7 @@ function baseUrlFor(provider: Provider): string {
 
 function modelFor(provider: Provider): string {
   if (provider === "openrouter")
-    return process.env.OPEN_ROUTER_MODEL || "openai/gpt-4o-mini";
+    return process.env.OPEN_ROUTER_MODEL || "google/gemini-2.5-flash-lite";
   return process.env.OLLAMA_MODEL || "llama3.1:8b";
 }
 

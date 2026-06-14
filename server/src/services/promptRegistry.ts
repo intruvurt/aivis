@@ -128,15 +128,14 @@ export type GraphRagExtractionArgs = {
  * "Technical Trust" per the 7-dimension model.
  */
 const SCOREFIX_CATEGORIES = [
-    'schema_structured_data',
-    'meta_tags',
-    'heading_structure',
-    'content_depth',
-    'technical_seo',
-    'ai_readability',
+    'entity_integrity',
+    'answer_readiness',
+    'structured_data_quality',
+    'retrieval_crawl_authority',
+    'freshness_maintenance',
+    'external_corroboration',
+    'interpretation_stability',
     'image_accessibility',
-    'internal_linking',
-    'robots_access',
 ] as const;
 
 export type ScorefixCategory = (typeof SCOREFIX_CATEGORIES)[number];
@@ -197,13 +196,13 @@ const EVIDENCE_KEYS = [
 
 /** Required category_grades labels. Must match exactly across all prompt outputs. */
 const REQUIRED_CATEGORY_LABELS = [
-    'Schema & Structured Data',
-    'Content Depth',
-    'Technical Trust',
-    'Meta Tags & Open Graph',
-    'AI Readability',
-    'Heading Structure',
-    'Security & Trust',
+    'Entity Integrity',
+    'Answer Readiness',
+    'Structured Data Quality',
+    'Retrieval & Crawl Authority',
+    'Freshness & Maintenance',
+    'External Corroboration',
+    'Interpretation Stability',
 ] as const;
 
 // ── Shared Writing Style Contract ─────────────────────────────────────────────
@@ -515,9 +514,9 @@ NEVER replace missing evidence with generalized assumptions.`;
 // ── JSON Output Schema (shared reference) ────────────────────────────────────
 
 const CITE_LEDGER_DIMENSION_SCHEMA = `{
-  "name": "<Schema & Structured Data|Content Depth|Technical Trust|Meta Tags & Open Graph|AI Readability|Heading Structure|Security & Trust>",
+  "name": "<Entity Integrity|Answer Readiness|Structured Data Quality|Retrieval & Crawl Authority|Freshness & Maintenance|External Corroboration|Interpretation Stability>",
   "score": <0-100>,
-  "weight": <20|18|15|15|12|10|10>,
+  "weight": <22|20|17|14|11|10|6>,
   "status": "pass|partial|fail",
   "evidence": ["<real page element or API signal>"],
   "issues": ["<specific missing or broken element>"],
@@ -566,7 +565,7 @@ Base ALL findings on the evidence below. Be DETERMINISTICALLY honest - most site
 MASTER SYSTEM CONTRACT (mandatory):
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
 - This is not rank tracking. Evaluate citation probability and corrective action readiness.
-- Weighted modules (7 dimensions, ALL REQUIRED): Schema & Structured Data (${weights.schema_structured_data}%) / Content Depth (${weights.content_depth}%) / Technical Trust (${weights.technical_trust}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / AI Readability (${weights.ai_readability}%) / Heading Structure (${weights.heading_structure}%) / Security & Trust (${weights.security_trust}%)
+- Weighted modules (7 dimensions, ALL REQUIRED): Entity Integrity (${weights.entity_integrity}%) / Answer Readiness (${weights.answer_readiness}%) / Structured Data Quality (${weights.structured_data_quality}%) / Retrieval & Crawl Authority (${weights.retrieval_crawl_authority}%) / Freshness & Maintenance (${weights.freshness_maintenance}%) / External Corroboration (${weights.external_corroboration}%) / Interpretation Stability (${weights.interpretation_stability}%)
 - Confidence discipline: if fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} independent signal classes are present, cap confidence and explain coverage gaps clearly.
 - Hard-blocker rule: a single hard blocker (robots block, no schema, no crawlable body text) caps the composite score at 40 regardless of other signal strength.
 
@@ -616,16 +615,16 @@ RECOMMENDATION CONTRACT - every recommendation MUST follow this contract:
 8. estimatedTimeMinutes must be realistic implementation time in minutes: 5, 15, 30, 60, or 120.
 
 ADDITIONAL CHECKS (flag as recommendations when detected):
-- ICP clarity: if the page does not name a specific target audience (e.g. "for SEO managers" or "built for content teams"), recommend adding an explicit audience statement in the hero or subheadline. Category: content_depth.
-- Jargon and unexplained acronyms: if the page uses domain-specific acronyms without expansion on first use, recommend plain-language alternatives or inline definitions. Category: ai_readability.
-- Benefit vs feature framing: if pricing or feature sections list technical capabilities without stating the user outcome (e.g. "CSV export" instead of "Export reports to share with your team"), recommend rewriting as benefit-first statements. Category: content_depth.
-- Schema completeness: check for Review/AggregateRating (social proof), Product schema with Offer and pricing, FAQPage with 8+ items, and HowTo steps. Recommend adding any that are missing. Category: schema_structured_data.
-- Scannability: if the H1 or subheadline exceeds 80 characters or if sections lack subheadings, recommend splitting for mobile readability. Category: heading_structure.
-  - llms.txt governance: if no llms.txt or ai-policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: Technical Trust.
-- Citation anchor density: if fewer than 3 self-contained factual statements exist in the body (statements that answer a question without surrounding context), flag this as a critical AI readability gap. Category: ai_readability.
+- ICP clarity: if the page does not name a specific target audience (e.g. "for SEO managers" or "built for content teams"), recommend adding an explicit audience statement in the hero or subheadline. Category: answer_readiness.
+- Jargon and unexplained acronyms: if the page uses domain-specific acronyms without expansion on first use, recommend plain-language alternatives or inline definitions. Category: answer_readiness.
+- Benefit vs feature framing: if pricing or feature sections list technical capabilities without stating the user outcome (e.g. "CSV export" instead of "Export reports to share with your team"), recommend rewriting as benefit-first statements. Category: answer_readiness.
+- Schema completeness: check for Review/AggregateRating (social proof), Product schema with Offer and pricing, FAQPage with 8+ items, and HowTo steps. Recommend adding any that are missing. Category: structured_data_quality.
+- Scannability: if the H1 or subheadline exceeds 80 characters or if sections lack subheadings, recommend splitting for mobile readability. Category: answer_readiness.
+  - llms.txt governance: if no llms.txt or ai-policy page is detected, recommend adding one with explicit crawl permissions and brand entity declarations. Category: retrieval_crawl_authority.
+- Citation anchor density: if fewer than 3 self-contained factual statements exist in the body (statements that answer a question without surrounding context), flag this as a critical AI readability gap. Category: answer_readiness.
 
 GRADING SCALE: A=90-100 / B=75-89 / C=50-74 / D=25-49 / F=0-24. Grade letter MUST match numeric score.
-REQUIRED category_grades labels: ${REQUIRED_CATEGORY_LABELS.map((l) => `"${l}"`).join(' | ')}
+REQUIRED category_grades labels (EXACT MATCH, no legacy labels): ${REQUIRED_CATEGORY_LABELS.map((l) => `"${l}"`).join(' | ')}
 
 Return ONLY valid JSON (no fences, no prose):
 {
@@ -730,8 +729,8 @@ Return ONLY valid JSON (no fences, no prose):
 
 CITE LEDGER rules (STRICT ENFORCEMENT, no deviations):
 - All 7 dimensions MUST be present exactly once. Any missing dimension is a FAILURE condition.
-- Dimension names MUST match exactly: "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", "Security & Trust".
-- Weights MUST match exactly: 20, 18, 15, 15, 12, 10, 10. Any incorrect weight is a FAILURE condition.
+- Dimension names MUST match exactly: "Entity Integrity", "Answer Readiness", "Structured Data Quality", "Retrieval & Crawl Authority", "Freshness & Maintenance", "External Corroboration", "Interpretation Stability".
+- Weights MUST match exactly: 22, 20, 17, 14, 11, 10, 6. Any incorrect weight is a FAILURE condition.
 - Do NOT output legacy labels from the previous scoring model. Legacy labels = automatic rejection.
 - cite_ledger_score must equal visibility_score exactly.
 - brag_entries must cover every failing dimension with a real [ev_*] citation.
@@ -884,92 +883,139 @@ Return ONLY valid JSON:
 }
 
 function buildQueryPackPrompt(args: QueryPackArgs): string {
-    const topicList = args.topics.join(', ') || 'N/A';
-    const entityList = args.entities.join(', ') || 'N/A';
-    const keywordList = args.keywordIntelligence.join(', ') || 'N/A';
-    const highlightList = args.quotableHighlights.join(' | ') || 'N/A';
-    const themeList = args.recommendationThemes.join(', ') || 'N/A';
+    const topicList = args.topics.slice(0, 8).join(', ') || 'N/A';
+    const entityList = args.entities.slice(0, 6).join(', ') || 'N/A';
+    const keywordList = args.keywordIntelligence.slice(0, 8).join(', ') || 'N/A';
+    const highlightList = args.quotableHighlights.slice(0, 5).join(' | ') || 'N/A';
+    const themeList = args.recommendationThemes.slice(0, 5).join(', ') || 'N/A';
 
     const gscBlock = Array.isArray(args.gscSeedQueries) && args.gscSeedQueries.length > 0
-        ? `\nGSC VERIFIED SEED QUERIES (real queries that already drive traffic to this URL, anchor your output to these, expand with variants, do not duplicate them verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
+        ? `\nGSC VERIFIED SEED QUERIES (anchor your output to these — expand with intent variants, never duplicate verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
         : '';
 
-    return `You are an enterprise search-query strategist building a real citation test pack.
-Generate ${args.count} realistic search queries that people would ask AI assistants (ChatGPT, Perplexity, Claude, Google AI) where "${args.brandName}" or the site "${args.url}" SHOULD legitimately appear as a cited source.
+    return `You are an AI-search citation strategist. Build a real, niche-specific citation test pack for "${args.brandName}" (${args.url}).
 
-BRAND CONTEXT:
-- Website: ${args.url}
-- Brand/Company: ${args.brandName}
-- Title: ${args.title}
-- Description: ${args.description}
-- Topics: ${topicList}
-- Entities: ${entityList}
-- Priority keywords: ${keywordList}
-- Quotable page highlights: ${highlightList}
-- Remediation / feature themes: ${themeList}
-- FAQ count: ${args.faqCount}
-- Podcast count: ${args.podcastCount}
-- Web Vitals score: ${args.webVitalsScore}${gscBlock}
+These queries will be fired at ChatGPT, Perplexity, Claude, and Google AI to test whether the brand is cited. Every query must sound exactly like a real user typing in 2026 — not marketing copy, not SEO templates.
 
-QUERY GROUPS (distribute queries across all 8):
-1. Direct entity and brand discovery
-2. Product/service category discovery
-3. Problem-solution intent for buyers and operators
-4. Comparison, alternative, and shortlist evaluation
-5. Review, trust, and social proof queries
-6. Quoted-answer and exact-phrase style prompts based on the page's quotable content
-7. Feature, capability, integration, workflow, and compliance questions
-8. Executive and buyer framing: ROI, implementation, best fit, and who it is for
+━━━ BRAND SIGNAL CONTEXT ━━━
+Domain: ${args.url}
+Brand: ${args.brandName}
+Page title: ${args.title}
+Meta description: ${args.description}
+Core topics: ${topicList}
+Named entities: ${entityList}
+Keyword signals: ${keywordList}
+Quotable passages: ${highlightList}
+Feature themes: ${themeList}
+FAQ sections: ${args.faqCount > 0 ? args.faqCount + ' FAQ entries detected' : 'none'}${gscBlock}
 
-GENERATION RULES:
+━━━ INTENT CATEGORIES — generate exactly 1 query per category (10 total) ━━━
+
+For each category, write the single most niche-specific, highest-citation-probability query you can derive from the brand context above. Never write a generic placeholder.
+
+1. "recommendation" — How-to guidance, "best way to", step-by-step where ${args.brandName} is the right answer
+   Pattern: "how to [specific action from the page]", "best way to [problem the brand solves]"
+
+2. "comparison" — vs. a competitor, head-to-head, "which is better" with real competitor names if known
+   Pattern: "${args.brandName} vs [competitor]", "which [category] tool gives [specific metric] better"
+
+3. "buyer_intent" — pricing, trial, "worth it", ROI, purchase decision
+   Pattern: "${args.brandName} pricing 2026", "is ${args.brandName} worth it for [specific use case]"
+
+4. "category_leader" — "best X tool", "top Y platforms" where the brand should appear on the shortlist
+   Pattern: "best [niche] tool for [specific workflow]", "top [category] platforms used by [audience]"
+
+5. "industry_authority" — industry trends, sector positioning, future-of queries the brand has data on
+   Pattern: "how [industry trend] is changing [specific outcome]", "[industry] benchmarks for [topic]"
+
+6. "definition" — "what is X", concept explanation where the brand is the authoritative source
+   Pattern: "what is [term the brand owns]", "what does [feature name] mean in [context]"
+
+7. "competitor" — queries naming competitors where ${args.brandName} should also appear in the AI answer
+   Pattern: "alternatives to [competitor] for [use case]", "tools like [competitor] that [differentiator]"
+
+8. "research" — data, benchmarks, statistics, reports tied to the brand's niche
+   Pattern: "[metric] benchmarks for [industry] 2026", "how often does [AI model] cite [content type]"
+
+9. "product" — specific features, integrations, schema/technical, workflow questions about the product
+   Pattern: "${args.brandName} [feature name] how it works", "does ${args.brandName} support [integration]"
+
+10. "local" — geographic or market-specific queries (SKIP if no geographic signal in context)
+    Pattern: "${args.brandName} for [region/country] companies", "[category] tools popular in [market]"
+
+━━━ RULES ━━━
 ${QUERY_REALISM_RULES}
-- Make queries natural and conversational - phrased as a real user would type to ChatGPT
-- Include both branded and non-branded prompts
-- Focus on search cases where the brand has a legitimate reason to be cited
-- Use unique product or service wording and quotable phrases when available
-- Favor niche precision over broad generic prompts
-- Queries must be 3-18 words long
-- No duplicates or near-duplicates
+- Use ACTUAL terminology from the brand context — specific feature names, topics, entities
+- 4–20 words per query, natural 2026 conversational phrasing
+- Mix branded and non-branded queries across the 10
+- If no geographic signal exists, replace "local" with a second "product" query
+- No marketing language, no promotional tone
 
-Return ONLY valid JSON (no markdown, no fences):
+━━━ OUTPUT FORMAT ━━━
+Return ONLY valid JSON, no markdown, no code fences. Exactly 10 query objects:
 {
-  "industry": "<detected industry/niche>",
-  "queries": ["query 1", "query 2"],
-  "topics": ["topic 1", "topic 2"]
+  "industry": "<specific niche e.g. 'AI citation monitoring for B2B SaaS'>",
+  "topics": ["topic1", "topic2"],
+  "queries": [
+    { "query": "<query text>", "intent": "<one of the 10 category IDs above>" },
+    ...
+  ]
 }`;
 }
 
 function buildTypedQueryPackPrompt(args: TypedQueryPackArgs): string {
     const aliasBlock = args.aliases.length ? `\nAliases: ${args.aliases.join(', ')}` : '';
 
-    return `You are an existence-testing strategist. Your job is NOT to search for the brand.
-Your job is to identify queries where "${args.brandName}" (${args.url}) SHOULD concretely appear in AI answer systems and verify whether it does.
+    return `You are a citation-discovery strategist. The goal is to test whether AI engines SURFACE this brand UNPROMPTED when a real user asks a category-level question, not whether the model can describe the brand once told the name.
 
 ENTITY CONTEXT:
+- Brand under test: "${args.brandName}" (${args.url})
 - Primary entity: ${args.primaryEntity}${aliasBlock}
 - Niche/industry: ${args.niche || 'unknown'}
 - Topics: ${args.topics.join(', ') || 'N/A'}
 - Description: ${args.description || 'N/A'}
 
-Generate a structured query set across exactly 4 types. For each query include a rationale: one sentence explaining why the brand should legitimately appear there.
+CRITICAL: Most queries MUST NOT contain the brand name "${args.brandName}" or its aliases. The whole point is to see whether AI engines recommend this brand on their own when a user asks a category question. "What is ${args.brandName}?" tells us nothing — every model knows that. We need queries that force the model to choose from a category.
 
-TYPE A - Direct queries (brand recognition tests):
-  Examples: "what is [brand]" / "[brand] review" / "is [brand] legit" / "[brand] pricing"
+Generate a structured query set across exactly 4 types. For each query include a rationale: one sentence explaining why this brand should legitimately surface in answers to that query.
 
-TYPE B - Intent queries (niche and problem space):
-  Examples: "best tools for [niche problem]" / "how to solve [specific workflow]" / "[category] software for [use case]"
+TYPE A - "direct" — Calibration (BRAND MAY APPEAR, max 2 queries total):
+  Purpose: confirm the model knows the brand exists at all. Single-shot anchor only.
+  Examples: "what is ${args.brandName}" (anchor), "${args.brandName} review"
+  Hard limit: AT MOST 2 queries of this type. Prefer 1.
 
-TYPE C - Comparative queries (market positioning tests):
-  Examples: "[brand] vs [competitor type]" / "alternatives to [approach]" / "[primary topic] comparison"
+TYPE B - "intent" — Category discovery (BRAND MUST NOT APPEAR IN QUERY):
+  The user has a problem in this brand's category and asks for solutions, without knowing which brand to pick. The brand must be one of many possible answers.
+  Examples (for context, not literal):
+    "best ${args.niche || '[category]'} platforms for SaaS startups"
+    "list top 10 ${args.niche || '[category]'} tools"
+    "recommended ${args.niche || '[category]'} services for production workloads"
+    "what's the best way to ${args.topics[0] || '[do the thing this brand does]'} without managing infra"
+  Generate 7+ of these. Vary the user persona (engineer, PM, founder, agency, enterprise).
 
-TYPE D - Long-tail AI-style queries (multi-word, information-dense):
-  Examples: "what tools help with [specific workflow in this niche]" / "how does [technical process] work for [audience]"
+TYPE C - "comparative" — Competitor-anchored discovery (BRAND MUST NOT APPEAR IN QUERY):
+  Anchor on a well-known competitor or category leader and ask for alternatives. If the brand is a real competitor it must surface.
+  Examples (for context, not literal):
+    "alternatives to [well-known competitor in ${args.niche || 'category'}]"
+    "open source alternatives to [established player]"
+    "competitors to [category leader] for [use case]"
+  Generate 5+ of these. NEVER use "alternatives to ${args.brandName}" — that requires brand recall.
+
+TYPE D - "long_tail" — Specific workflow / authority (BRAND MUST NOT APPEAR IN QUERY):
+  Multi-clause queries describing a specific real-world workflow this brand is actually good for. The brand should surface because of topic authority, not name recognition.
+  Examples (for context, not literal):
+    "I'm a solo founder building a SaaS. What stack handles ${args.topics[0] || '[primary topic]'} without me writing backend?"
+    "what's the most reliable way to ${args.topics[0] || '[primary topic]'} when scaling to 100k users"
+    "what tool do YC-backed startups typically use for ${args.topics[0] || '[primary topic]'}"
+  Generate 5+ of these.
 
 RULES:
 ${QUERY_REALISM_RULES}
-- Minimum 5 queries per type (20 total minimum)
-- Queries must be natural - phrased as a real user would type them to ChatGPT or Perplexity
-- Do not fabricate capabilities. Only generate queries the entity can legitimately answer.
+- The brand name "${args.brandName}" and its aliases appear in AT MOST 2 queries total (the Type A calibration anchors).
+- All other queries must read as if a real user who has never heard of "${args.brandName}" typed them.
+- Minimum 20 queries total: ~2 direct, 7+ intent, 5+ comparative, 5+ long_tail.
+- Phrase each query in lowercase, conversational, exactly how a user would type it to ChatGPT.
+- Do not fabricate capabilities. Only generate queries the brand can legitimately answer.
 - queryType must be exactly one of: "direct" / "intent" / "comparative" / "long_tail"
 
 Return ONLY valid JSON:

@@ -8,7 +8,7 @@
 import { getPool } from './postgresql.js';
 import { BrandIntegrityMonitorAgent } from '../agents/brandIntegrity/monitorAgent.js';
 import { canAutoRemediate } from '../agents/brandIntegrity/threatClassifier.js';
-import type { BrandConfig, BrandThreat, CanonicalFact } from '../../../shared/types.js';
+import type { BrandConfig, BrandThreat, CanonicalFact } from '@shared/types.js';
 import { workerRetryBackoff } from './workerRetryBackoff.js';
 
 let loopRunning = false;
@@ -136,6 +136,56 @@ export function startBrandIntegrityLoop(): void {
           // Run monitoring cycle
           const agent = new BrandIntegrityMonitorAgent();
           const report = await agent.runCycle(userId, config);
+
+          // Phase 4: Check decay forecast for preemptive audit trigger
+          try {
+            const { checkAndTriggerPreemptiveAudit } = await import('./decayForecaster.js');
+            const { resolveEntity } = await import('./entityService.js');
+
+            // Extract domain from canonical URL and resolve entity
+            let urlObj: URL;
+            try {
+              urlObj = new URL(config.canonicalUrl);
+            } catch {
+              console.warn(`[BrandIntegrity] Invalid canonical URL: ${config.canonicalUrl}`);
+              throw new Error('Invalid canonical URL');
+            }
+
+            const domain = urlObj.hostname || '';
+            if (!domain) {
+              console.warn(`[BrandIntegrity] Cannot extract domain from: ${config.canonicalUrl}`);
+              throw new Error('Cannot extract domain from URL');
+            }
+
+            // Resolve entity using domain (ensures consistent ent-{domain} ID)
+            const entityId = await resolveEntity(userId, domain);
+
+            const shouldTrigger = await checkAndTriggerPreemptiveAudit(entityId);
+            if (shouldTrigger && shouldTrigger.triggered) {
+              console.log(
+                `[BrandIntegrity] Phase 4 Decay Alert: Preemptive audit triggered for ${entityId} (${config.canonicalUrl}): ${shouldTrigger.reason}`,
+              );
+              // Insert decay alert into notifications for user visibility
+              await pool.query(
+                `INSERT INTO notifications (user_id, type, payload, priority, created_at)
+                 VALUES ($1, $2, $3, $4, NOW())`,
+                [
+                  userId,
+                  'BRAND_DECAY_FORECAST',
+                  JSON.stringify({
+                    url: config.canonicalUrl,
+                    entityId,
+                    message: shouldTrigger.reason,
+                    actionRequired: 'Review preemptive audit results',
+                    timestamp: new Date().toISOString(),
+                  }),
+                  'high',
+                ],
+              );
+            }
+          } catch (decayErr) {
+            console.warn(`[BrandIntegrity] Phase 4 decay check failed for user ${userId}:`, decayErr);
+          }
 
           // Extract critical threats
           const critical = report.threats.filter((t) => t.severity === 'CRITICAL');

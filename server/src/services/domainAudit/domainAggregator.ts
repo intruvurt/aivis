@@ -11,7 +11,7 @@ import type {
   GroundedFinding,
   DomainAuditSummary,
   DomainEntityConsistency,
-} from '../../../../shared/types.js';
+} from '@shared/types.js';
 import { snippetForDimension } from './remediationSnippets.js';
 
 export interface AggregatorPageInput {
@@ -112,7 +112,10 @@ export function aggregateDomainAudit(
   for (const p of scanned) {
     for (const f of p.findings) {
       if (f.status === 'present') continue;
-      const entry = gapCounts.get(f.dimension) || { count: 0, pages: [], label: f.dimensionLabel, dimension: f.dimension };
+      let entry = gapCounts.get(f.dimension);
+      if (!entry) {
+        entry = { count: 0, pages: [], label: f.dimensionLabel, dimension: f.dimension };
+      }
       entry.count += 1;
       if (entry.pages.length < 8) entry.pages.push(p.url);
       gapCounts.set(f.dimension, entry);

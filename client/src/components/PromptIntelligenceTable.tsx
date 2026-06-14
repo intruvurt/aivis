@@ -514,8 +514,8 @@ export default function PromptIntelligenceTable({ rows, domain }: Props) {
 
       {/* Table */}
       <div className="rounded-lg border border-white/10 overflow-hidden">
-        {/* Column headers */}
-        <div className="grid items-center gap-2 px-3 py-2 bg-white/[0.02] border-b border-white/8 text-[9px] uppercase tracking-widest text-white/30 font-bold"
+        {/* Column headers — desktop only */}
+        <div className="hidden sm:grid items-center gap-2 px-3 py-2 bg-white/[0.02] border-b border-white/8 text-[9px] uppercase tracking-widest text-white/30 font-bold"
           style={{ gridTemplateColumns: '1fr 100px 90px 130px 80px 16px' }}>
           <span>Query</span>
           <span>Intent</span>
@@ -544,11 +544,36 @@ export default function PromptIntelligenceTable({ rows, domain }: Props) {
 
           return (
             <div key={idx} className={`border-b border-white/6 last:border-b-0 border-l-2 ${borderColor}`}>
-              {/* Main row */}
+              {/* Mobile: Stack layout */}
               <button
                 type="button"
                 onClick={() => toggleRow(idx)}
-                className="w-full grid items-start gap-2 px-3 py-2.5 hover:bg-white/[0.025] transition-colors text-left"
+                className="w-full sm:hidden flex flex-col gap-2 px-3 py-3 hover:bg-white/[0.025] transition-colors text-left"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-xs text-white/80 font-medium leading-snug flex-1">
+                    {row.query}
+                  </span>
+                  <div>
+                    {isOpen ? (
+                      <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-white/20 shrink-0" />
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <IntentChip intent={row.intent} />
+                  <CitationBadge presence={row.citation_presence} />
+                </div>
+                <div className="text-[10px] text-white/50 font-mono">{row.evidence_id}</div>
+              </button>
+
+              {/* Desktop: Grid layout */}
+              <button
+                type="button"
+                onClick={() => toggleRow(idx)}
+                className="hidden sm:grid w-full items-start gap-2 px-3 py-2.5 hover:bg-white/[0.025] transition-colors text-left"
                 style={{ gridTemplateColumns: '1fr 100px 90px 130px 80px 16px' }}
               >
                 {/* Query text */}

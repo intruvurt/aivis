@@ -5,7 +5,7 @@
  * Pre-computed cache to populate pages immediately without forcing scan
  */
 
-import type { Query } from './queries.js';
+import type { Query } from '../generated/queries';
 import queriesData from '../generated/queries.json';
 
 export interface PrecomputedCache {

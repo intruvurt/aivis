@@ -21,7 +21,7 @@ import type { EvidenceItem } from './evidenceLedger.js';
 export type FixpackType =
   | 'foundation'
   | 'schema'
-  | 'ai_readability'
+  | 'answer_readiness'
   | 'public_proof'
   | 'content_depth';
 
@@ -167,7 +167,7 @@ export function generateFixpacks(
       title: 'AI Readability',
       summary: `${readabilityRules.length} metadata and entity fix(es) to improve AI understanding.`,
       priority: 3,
-      type: 'ai_readability',
+      type: 'answer_readiness',
       frameworkTargets: [framework],
       autoGeneratable: true,
       estimatedLiftMin: readabilityRules.reduce((s, r) => s + Math.abs(r.scoreImpact) * 0.6, 0),

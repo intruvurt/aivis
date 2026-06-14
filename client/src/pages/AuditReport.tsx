@@ -24,7 +24,7 @@ const AuditReport = ({ analysis, onBack }) => {
         <section id="src_pages_AuditReport_t4qz" className="mb-8 bg-white rounded-lg shadow p-6">
           <h2 id="src_pages_AuditReport_n1oh" className="text-xl font-semibold mb-4">Score Breakdown</h2>
           <div id="src_pages_AuditReport_b2tw" className="space-y-3">
-            {Object.entries(analysis.scoreBreakdown).map(([category, data]) => (
+            {Object.entries(analysis.scoreBreakdown as Record<string, { score?: number; confidence?: number | string }>).map(([category, data]) => (
               <div key={category} id={`score_${category}`} className="flex items-center justify-between border-b pb-2">
                 <span id="src_pages_AuditReport_ki8c" className="font-medium capitalize">{category.replace(/([A-Z])/g, " $1").trim()}</span>
                 <div id="src_pages_AuditReport_1pvf" className="flex items-center gap-4">

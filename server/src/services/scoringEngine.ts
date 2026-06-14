@@ -1,11 +1,10 @@
 /**
  * Scoring Engine - Deterministic evidence-based scoring.
  *
- * Core composite follows the canonical seven-dimension framework
- * aligned with published UI/FAQ and masterSystemProfile weights:
- * Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%),
- * Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%),
- * Security & Trust (10%).
+ * Core composite follows the canonical seven-dimension framework (2026+):
+ * Entity Integrity (22%), Answer Readiness (20%), Structured Data Quality (17%),
+ * Retrieval & Crawl Authority (14%), Freshness & Maintenance (11%),
+ * External Corroboration (10%), Interpretation Stability (6%).
  *
  * No AI calls - purely deterministic based on evidence status.
  */
@@ -20,7 +19,7 @@ import type {
   FixClass,
   CitationDivergenceSignal,
   AnswerPresenceResult,
-} from '../../../shared/types.js';
+} from '@shared/types.js';
 import {
   getCitationGuideReferences,
   mapEvidenceKeyToCitationReason,
@@ -28,17 +27,18 @@ import {
 } from '../constants/citationGuideRegistry.js';
 
 // ─── Core category weights (canonical 7-dimension, sum = 1.0) ─────────────
-// Aligned with UI/FAQ, HelpCenter, and masterSystemProfile.ts.
-// security_trust is now a scored composite dimension, not diagnostic-only.
+// Aligned with UI/FAQ, HelpCenter, and masterSystemProfile.ts (2026+ framework).
+// Weights reflect 2026 frontier model citation mechanics: identity gating first,
+// extractability second, machine markup third, then freshness and corroboration.
 
 export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
-  ['schema_structured_data', 0.20],
-  ['content_depth', 0.18],
-  ['technical_seo', 0.15],
-  ['meta_tags_og', 0.15],
-  ['ai_readability', 0.12],
-  ['heading_structure', 0.10],
-  ['security_trust', 0.10],
+  ['entity_integrity',          0.22],
+  ['answer_readiness',          0.20],
+  ['structured_data_quality',   0.17],
+  ['retrieval_crawl_authority', 0.14],
+  ['freshness_maintenance',     0.11],
+  ['external_corroboration',    0.10],
+  ['interpretation_stability',  0.06],
 ];
 
 // No diagnostic-only categories remain, all seven dimensions contribute
@@ -47,59 +47,68 @@ export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, num
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
 
 export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
-  schema_structured_data: 'Schema & Structured Data',
-  content_depth: 'Content Depth',
-  technical_seo: 'Technical Trust',
-  meta_tags_og: 'Meta Tags & Open Graph',
-  ai_readability: 'AI Readability',
-  heading_structure: 'Heading Structure',
-  security_trust: 'Security & Trust',
+  entity_integrity:          'Entity Integrity',
+  answer_readiness:          'Answer Readiness',
+  structured_data_quality:   'Structured Data Quality',
+  retrieval_crawl_authority: 'Retrieval & Crawl Authority',
+  freshness_maintenance:     'Freshness & Maintenance',
+  external_corroboration:    'External Corroboration',
+  interpretation_stability:  'Interpretation Stability',
 };
 
-// ─── Evidence key → category mapping ────────────────────────────────────────
+// ─── Evidence key → category mapping (2026+ framework) ────────────────────
 
 export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
-  content_depth: [
+  // Entity Integrity (22%): canonical identity — who/what this entity IS.
+  // Models must resolve entity identity before trusting or citing.
+  // Weak identity → hallucination risk or competitor substitution.
+  entity_integrity: [
+    'organization_schema', 'author_entity', 'same_as_links', 'schema_depth',
+  ],
+
+  // Answer Readiness (20%): direct extractable answers — structure for quotability.
+  // Frontier RAG models (Perplexity et al.) extract clean quotable passages.
+  // This is the #1 predictor of actual inclusion in generated answers.
+  answer_readiness: [
     'word_count', 'question_headings', 'tldr_block',
-    'external_links', 'image_alt_coverage',
+    'h1_heading', 'heading_hierarchy', 'chunk_quality', 'image_alt_coverage',
   ],
-  heading_structure: [
-    'h1_heading', 'heading_hierarchy',
+
+  // Structured Data Quality (17%): markup completeness and semantic validity.
+  // Provides explicit ground truth that models cross-reference against text.
+  // Critical for zero-hallucination citation. llms_txt governs AI consumption.
+  structured_data_quality: [
+    'json_ld_schemas', 'faq_schema', 'llms_txt_depth', 'agent_routing', 'content_export',
   ],
-  schema_structured_data: [
-    'organization_schema', 'json_ld_schemas', 'faq_schema',
-    'author_entity', 'same_as_links', 'schema_depth',
+
+  // Retrieval & Crawl Authority (14%): technical discoverability by AI crawlers.
+  // AI systems have strict crawl budgets and timeouts — poor signals = never retrieved.
+  // sitemap_freshness upgraded from binary to lastmod+coverage for agent-aware crawling.
+  retrieval_crawl_authority: [
+    'robots_txt', 'sitemap_freshness', 'canonical_url', 'performance',
+    'internal_links', 'internal_link_quality', 'llms_txt', 'ai_crawler_access',
+    'cf_markdown_agents', 'docs_depth',
   ],
-  // og_type, og_url_consistency, og_image_quality added per OGP spec wiring:
-  // type declaration (unset = misclassified as generic website), og:url vs
-  // canonical identity agreement, and structured image props (alt/dimensions).
-  // article_dates is deliberately NOT mapped: it is a type-specific ledger
-  // diagnostic — mapping it would zero-penalize every non-article page
-  // (absent keys score 0 at weight 1).
-  meta_tags_og: [
-    'title_tag', 'meta_description', 'og_tags',
-    'twitter_card', 'lang_attribute',
-    'og_type', 'og_url_consistency', 'og_image_quality',
+
+  // Freshness & Maintenance (11%): signals of ongoing relevance and stewardship.
+  // 65%+ of citations in 2026 target content <1 year old. Stale pages decay rapidly.
+  // article_dates previously excluded; now the primary freshness signal.
+  freshness_maintenance: [
+    'article_dates',
   ],
-  // hreflang removed, irrelevant for English-only sites and creates systematic
-  // score depression for monolingual publishers. internal_links replaces it:
-  // site-wide internal linking structure is a universal technical quality signal.
-  technical_seo: [
-    'robots_txt', 'sitemap', 'canonical_url', 'performance', 'internal_links',
+
+  // External Corroboration (10%): evidence the entity/claims are validated outside the page.
+  // Models increasingly cross-check claims; external validation boosts trust score.
+  // og_tags + twitter_card = publisher authority signals, not just metadata.
+  external_corroboration: [
+    'link_diversity', 'external_links', 'og_tags', 'twitter_card', 'og_image_quality',
   ],
-  // faq_schema added as third key: FAQPage markup creates machine-readable Q&A
-  // pairs that AI models extract directly for citation. Its presence is the
-  // single strongest individual AI-readability signal beyond crawler access.
-  ai_readability: [
-    'llms_txt', 'ai_crawler_access', 'faq_schema', 'cf_markdown_agents',
-  ],
-  // Decoupled from schema_structured_data: same_as_links and author_entity
-  // already contribute to the schema category. Reusing them here was creating
-  // a double-penalty for the same missing element across two dimensions.
-  // Link profile signals are the correct trust proxy, they measure external
-  // credibility through the diversity and balance of the site's link graph.
-  security_trust: [
-    'link_diversity', 'external_links', 'internal_links',
+
+  // Interpretation Stability (6%): resistance to misinterpretation or competitive drift.
+  // title_tag + meta_description = unambiguous identity declaration for the model.
+  // og_type, og_url_consistency prevent entity substitution during inference.
+  interpretation_stability: [
+    'title_tag', 'meta_description', 'lang_attribute', 'og_type', 'og_url_consistency',
   ],
 };
 
@@ -131,16 +140,26 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   canonical_url: 'TECHNICAL_CONFIG_PATCH',
   robots_txt: 'CRAWLABILITY_REPAIR',
   sitemap: 'TECHNICAL_CONFIG_PATCH',
+  sitemap_freshness: 'TECHNICAL_CONFIG_PATCH',
   performance: 'TECHNICAL_CONFIG_PATCH',
   hreflang: 'TECHNICAL_CONFIG_PATCH',
   llms_txt: 'LLMS_TXT_CREATE',
+  llms_txt_depth: 'LLMS_TXT_CREATE',
   ai_crawler_access: 'CRAWLABILITY_REPAIR',
   cf_markdown_agents: 'TECHNICAL_CONFIG_PATCH',
   internal_links: 'INTERNAL_LINK_PATCH',
+  internal_link_quality: 'INTERNAL_LINK_PATCH',
   link_diversity: 'INTERNAL_LINK_PATCH',
+  docs_depth: 'CONTENT_REWRITE',
+  content_export: 'TECHNICAL_CONFIG_PATCH',
+  agent_routing: 'TECHNICAL_CONFIG_PATCH',
+  chunk_quality: 'CONTENT_REWRITE',
 };
 
-const WHITEPAPER_SCHEMA_ZERO_CAP = 52;
+// Hard-blocker cap: when Entity Integrity scores 0 (no identity schema at all),
+// the composite is capped regardless of other signals. Entity identity is the
+// foundational gate — models cannot cite what they cannot resolve.
+const WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP = 50;
 
 // ─── Score helpers ──────────────────────────────────────────────────────────
 
@@ -332,14 +351,14 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     Math.max(0, Math.round(weightedCore)),
   );
 
-  const schemaScore = categories.find((c) => c.category === 'schema_structured_data')?.score_0_100 ?? 0;
-  const schemaCapTriggered = schemaScore === 0;
-  const overallScore = schemaCapTriggered
-    ? Math.min(WHITEPAPER_SCHEMA_ZERO_CAP, uncappedScore)
+  const entityIntegrityScore = categories.find((c) => c.category === 'entity_integrity')?.score_0_100 ?? 0;
+  const entityCapTriggered = entityIntegrityScore === 0;
+  const overallScore = entityCapTriggered
+    ? Math.min(WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP, uncappedScore)
     : uncappedScore;
 
-  const hardBlockers = schemaCapTriggered
-    ? ['Schema & Structured Data is 0 - composite score capped at 52 per white-paper specification.']
+  const hardBlockers = entityCapTriggered
+    ? ['Entity Integrity is 0 — no identity schema, author markup, or sameAs links detected. Composite score capped at 50 per white-paper specification. Models cannot resolve entity identity and will not cite.']
     : [];
 
   const guideReferences = getCitationGuideReferences().map((guide) => ({
@@ -354,9 +373,9 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     overall_score: overallScore,
     categories,
     hard_blockers: hardBlockers,
-    score_cap: schemaCapTriggered ? WHITEPAPER_SCHEMA_ZERO_CAP : null,
-    score_cap_reason: schemaCapTriggered
-      ? 'Schema & Structured Data hard-blocker: composite capped at 52'
+    score_cap: entityCapTriggered ? WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP : null,
+    score_cap_reason: entityCapTriggered
+      ? 'Entity Integrity hard-blocker: composite capped at 50'
       : null,
     citation_reason_codes: Array.from(citationReasonCodes),
     guidance_references: guideReferences,
@@ -536,5 +555,59 @@ export function computeCitationDivergence(
     explanation,
     dominant_signal: dominantSignal,
     ...(scoringContext ? { scoring_context: scoringContext } : {}),
+  };
+}
+
+/**
+ * Blend on-page technical readiness with off-page citation reality into a
+ * single AI Visibility Score.
+ *
+ * The platform's value prop is AI citation, not pure on-page hygiene, so the
+ * headline number must reflect both what you've built AND whether it's working.
+ *
+ * Formula (when citation data is available with sufficient confidence):
+ *   blended = 0.60 * on_page + 0.40 * off_page
+ *   effective_blend = blend_weight * confidence  (ramps from 0→0.40 as confidence rises)
+ *   ai_visibility = on_page * (1 - effective_blend) + off_page * effective_blend
+ *
+ * When confidence < MIN_CONFIDENCE (not enough citation data), the score is
+ * on-page only — new/low-traffic sites are not penalised for sparse AP data.
+ *
+ * @returns { blended_score, on_page_score, off_page_score, blend_applied, blend_weight }
+ */
+const CITATION_BLEND_WEIGHT = 0.40; // max 40% off-page when fully confident
+const MIN_CONFIDENCE_FOR_BLEND = 0.25; // require at least ~3 queries tested
+
+export function computeBlendedAIVisibilityScore(
+  onPageScore: number,
+  divergence: CitationDivergenceSignal | null | undefined,
+): {
+  blended_score: number;
+  on_page_score: number;
+  off_page_score: number | null;
+  blend_applied: boolean;
+  blend_weight_effective: number;
+} {
+  if (!divergence || divergence.confidence < MIN_CONFIDENCE_FOR_BLEND) {
+    return {
+      blended_score: onPageScore,
+      on_page_score: onPageScore,
+      off_page_score: divergence?.off_page_score ?? null,
+      blend_applied: false,
+      blend_weight_effective: 0,
+    };
+  }
+
+  const effectiveBlend = CITATION_BLEND_WEIGHT * divergence.confidence;
+  const blended = Math.round(
+    onPageScore * (1 - effectiveBlend) + divergence.off_page_score * effectiveBlend,
+  );
+
+  return {
+    blended_score: Math.max(0, Math.min(100, blended)),
+    on_page_score: onPageScore,
+    off_page_score: divergence.off_page_score,
+    blend_applied: true,
+    blend_weight_effective: Math.round(effectiveBlend * 100) / 100,
   };
 }

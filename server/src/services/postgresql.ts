@@ -4958,6 +4958,7 @@ export async function runMigrations(): Promise<void> {
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 055 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {

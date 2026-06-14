@@ -1,27 +1,107 @@
+# ================================================
+# AiVIS Cite Ledger - Cloudflare _headers
+# ================================================
+
+# ── Security Headers (All Pages) ─────────────────────────────
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://cdn-cgi.octolane.com https://us-assets.i.posthog.com https://*.posthog.com; script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://cdn-cgi.octolane.com https://us-assets.i.posthog.com https://*.posthog.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://c.clarity.ms https://c.bing.com https://codetrendy.com; connect-src 'self' https://aivis.biz https://www.aivis.biz https://api.aivis.biz https://aivis.biz/cdn-cgi/rum https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://tagmanager.google.com https://*.sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://www.google.com https://*.clarity.ms https://api.stripe.com https://checkout.stripe.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.posthog.com; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; frame-src 'self' https: https://www.google.com https://recaptcha.google.com https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://cdn-cgi.octolane.com https://us-assets.i.posthog.com https://*.posthog.com; script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://cdn-cgi.octolane.com https://us-assets.i.posthog.com https://*.posthog.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://c.clarity.ms https://c.bing.com https://codetrendy.com; connect-src 'self' https://aivis.biz https://www.aivis.biz https://api.aivis.biz https://aivis.biz/cdn-cgi/rum https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://tagmanager.google.com https://*.sentry.io https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://www.google.com https://*.clarity.ms https://api.stripe.com https://checkout.stripe.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.posthog.com; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; frame-src 'self' https: https://www.google.com https://recaptcha.google.com https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
-  Link: <https://api.aivis.biz/.well-known/api-catalog>; rel="api-catalog", <https://aivis.biz/api-docs>; rel="service-doc", <https://api.aivis.biz/api/v1/openapi.json>; rel="service-desc"; type="application/json", <https://aivis.biz/llms.txt>; rel="describedby"; type="text/plain"
-  Vary: Accept
 
+# ── Content Security Policy (Main + Report-Only) ─────────────
+  Content-Security-Policy: default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 
+      https://www.googletagmanager.com https://tagmanager.google.com 
+      https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms 
+      https://static.cloudflareinsights.com https://challenges.cloudflare.com 
+      https://js.stripe.com https://cdn-cgi.octolane.com 
+      https://us-assets.i.posthog.com https://*.posthog.com https://us.i.posthog.com;
+    script-src-elem 'self' 'unsafe-inline' 
+      https://www.googletagmanager.com https://tagmanager.google.com 
+      https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms 
+      https://static.cloudflareinsights.com https://challenges.cloudflare.com 
+      https://js.stripe.com https://cdn-cgi.octolane.com 
+      https://us-assets.i.posthog.com https://*.posthog.com https://us.i.posthog.com;
+    script-src-attr 'unsafe-inline';
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com 
+      https://c.clarity.ms https://c.bing.com https://codetrendy.com;
+    connect-src 'self' https://aivis.biz https://www.aivis.biz https://api.aivis.biz 
+      https://aivis.biz/cdn-cgi/rum 
+      https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com 
+      https://tagmanager.google.com 
+      https://*.sentry.io https://*.ingest.sentry.io 
+      https://cloudflareinsights.com https://static.cloudflareinsights.com 
+      https://challenges.cloudflare.com https://www.google.com 
+      https://*.clarity.ms 
+      https://api.stripe.com https://checkout.stripe.com https://hooks.stripe.com 
+      https://us.i.posthog.com https://us-assets.i.posthog.com https://*.posthog.com;
+    font-src 'self' data: https://fonts.gstatic.com;
+    worker-src 'self' blob:;
+    frame-src 'self' https: https://www.google.com https://recaptcha.google.com 
+      https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com 
+      https://challenges.cloudflare.com;
+    frame-ancestors 'none';
+    base-uri 'self';
+    form-action 'self';
+    upgrade-insecure-requests
+
+  Content-Security-Policy-Report-Only: default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 
+      https://www.googletagmanager.com https://tagmanager.google.com 
+      https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms 
+      https://static.cloudflareinsights.com https://challenges.cloudflare.com 
+      https://js.stripe.com https://cdn-cgi.octolane.com 
+      https://us-assets.i.posthog.com https://*.posthog.com https://us.i.posthog.com;
+    script-src-elem 'self' 'unsafe-inline' 
+      https://www.googletagmanager.com https://tagmanager.google.com 
+      https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms 
+      https://static.cloudflareinsights.com https://challenges.cloudflare.com 
+      https://js.stripe.com https://cdn-cgi.octolane.com 
+      https://us-assets.i.posthog.com https://*.posthog.com https://us.i.posthog.com;
+    script-src-attr 'unsafe-inline';
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com 
+      https://c.clarity.ms https://c.bing.com https://codetrendy.com;
+    connect-src 'self' https://aivis.biz https://www.aivis.biz https://api.aivis.biz 
+      https://aivis.biz/cdn-cgi/rum 
+      https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com 
+      https://tagmanager.google.com 
+      https://*.sentry.io https://*.ingest.sentry.io 
+      https://cloudflareinsights.com https://static.cloudflareinsights.com 
+      https://challenges.cloudflare.com https://www.google.com 
+      https://*.clarity.ms 
+      https://api.stripe.com https://checkout.stripe.com https://hooks.stripe.com 
+      https://us.i.posthog.com https://us-assets.i.posthog.com https://*.posthog.com;
+    font-src 'self' data: https://fonts.gstatic.com;
+    worker-src 'self' blob:;
+    frame-src 'self' https: https://www.google.com https://recaptcha.google.com 
+      https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com 
+      https://challenges.cloudflare.com;
+    frame-ancestors 'none';
+    base-uri 'self';
+    form-action 'self'
+
+# ── Link Headers ─────────────────────────────────────────────
+  Link: <https://api.aivis.biz/.well-known/api-catalog>; rel="api-catalog", 
+        <https://aivis.biz/api-docs>; rel="service-doc", 
+        <https://api.aivis.biz/api/v1/openapi.json>; rel="service-desc"; type="application/json", 
+        <https://aivis.biz/llms.txt>; rel="describedby"; type="text/plain"
+
+# ── Cache Rules ──────────────────────────────────────────────
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
 /pwa-icons/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Static media + fonts, long cache for repeat-visit speed (free Cache Rules
-# equivalent). Content-addressed /assets/* is already immutable above; these
-# cover root-level images/fonts that otherwise get a short default TTL.
 /images/*
   Cache-Control: public, max-age=2592000
+
 /*.png
   Cache-Control: public, max-age=2592000
 /*.jpg
@@ -50,57 +130,34 @@
   Content-Type: application/javascript; charset=utf-8
   Cache-Control: no-cache
 
+# ── Special static files ─────────────────────────────────────
 /content-signals.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
 
+/.well-known/*
+  Access-Control-Allow-Origin: *
+
 /.well-known/http-message-signatures-directory
   Content-Type: application/http-message-signatures-directory+json
   Cache-Control: public, max-age=86400
-  Access-Control-Allow-Origin: *
 
 /.well-known/api-catalog
   Content-Type: application/linkset+json
   Cache-Control: public, max-age=300
-  Access-Control-Allow-Origin: *
 
 /.well-known/openid-configuration
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *
-
-/.well-known/oauth-authorization-server
-  Content-Type: application/json; charset=utf-8
-  Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *
-
-/.well-known/oauth-protected-resource
-  Content-Type: application/json; charset=utf-8
-  Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *
-
-/auth.md
-  Content-Type: text/markdown; charset=utf-8
-  Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *
-
-/.well-known/ucp
-  Content-Type: application/json; charset=utf-8
-  Cache-Control: public, max-age=300
-  Access-Control-Allow-Origin: *
 
 /.well-known/ai-training
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=86400
-  Access-Control-Allow-Origin: *
 
 /ai-training-policy
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=86400
-  Access-Control-Allow-Origin: *
 
 /headers-health.html
   Cache-Control: no-store
-
-/headers-health.html
   Content-Type: text/html; charset=utf-8

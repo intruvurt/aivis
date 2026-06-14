@@ -1,114 +1,107 @@
 # Agent-discovery docs served by the API origin (must precede the SPA catch-all).
-/openapi.json   https://api.aivis.biz/openapi.json   302
+/openapi.json https://api.aivis.biz/openapi.json 302
 
 # ── /blogs/* → /blog/ (old flat path, migrated to /blog/category/slug/) ─────
-/blogs   /blog/   301
-/blogs/   /blog/   301
-/blogs/*   /blog/   301
+/blogs /blog/ 301
+/blogs/ /blog/ 301
+/blogs/* /blog/ 301
 
 # ── Compare short aliases → canonical aivis-vs-X pages ──────────────────────
-/compare/otterly   /compare/aivis-vs-otterly/   301
-/compare/profound   /compare/aivis-vs-profound/   301
-/compare/rankscale   /compare/aivis-vs-rankscale/   301
-/compare/reaudit   /compare/aivis-vs-reaudit/   301
-/compare/semrush   /compare/aivis-vs-semrush/   301
-/compare/ahrefs   /compare/aivis-vs-ahrefs/   301
-/compare/vs-hubspot-seo   /compare/   301
+/compare/otterly /compare/aivis-vs-otterly/ 301
+/compare/profound /compare/aivis-vs-profound/ 301
+/compare/rankscale /compare/aivis-vs-rankscale/ 301
+/compare/reaudit /compare/aivis-vs-reaudit/ 301
+/compare/semrush /compare/aivis-vs-semrush/ 301
+/compare/ahrefs /compare/aivis-vs-ahrefs/ 301
+/compare/vs-hubspot-seo /compare/ 301
 
 # ── Old / removed paths → nearest live page ──────────────────────────────────
-/about-aivis   /about/   301
-/about-aivis/   /about/   301
-/why-aivis-exists   /about/   301
-/why-aivis-exists/   /about/   301
-/for-agencies   /industries/agencies/   301
-/for-agencies/   /industries/agencies/   301
-/for-publishers   /about/   301
-/for-publishers/   /about/   301
+/about-aivis /about/ 301
+/about-aivis/ /about/ 301
+/why-aivis-exists /about/ 301
+/why-aivis-exists/ /about/ 301
+/for-agencies /industries/agencies/ 301
+/for-agencies/ /industries/agencies/ 301
+/for-publishers /about/ 301
+/for-publishers/ /about/ 301
+/brag-methodology /methodology/ 301
+/brag-methodology/ /methodology/ 301
+/triple-check-methodology /methodology/ 301
+/triple-check-methodology/ /methodology/ 301
+/determinism /methodology/ 301
+/determinism/ /methodology/ 301
+/ai-citation-readiness-explained /methodology/ 301
+/ai-citation-readiness-explained/ /methodology/ 301
+/aeo-playbook-2026 /methodology/ 301
+/aeo-playbook-2026/ /methodology/ 301
+/ai-search-visibility-2026 /methodology/ 301
+/ai-search-visibility-2026/ /methodology/ 301
+/geo-ai-ranking-2026 /guide/ 301
+/geo-ai-ranking-2026/ /guide/ 301
+/conversational-query-playbook-2026 /guide/ 301
+/conversational-query-playbook-2026/ /guide/ 301
+/voice-search-ai-answer-optimization-2026 /guide/ 301
+/voice-search-ai-answer-optimization-2026/ /guide/ 301
+/cite-ledger /what-is-cite-ledger/ 301
+/cite-ledger/ /what-is-cite-ledger/ 301
+/visibility-ledger /what-is-cite-ledger/ 301
+/visibility-ledger/ /what-is-cite-ledger/ 301
+/competitive-landscape /compare/ 301
+/competitive-landscape/ /compare/ 301
+/compliance /terms/ 301
+/compliance/ /terms/ 301
+/content-extractability /tools/content-extractability/ 301
+/content-extractability/ /tools/content-extractability/ 301
+/robots-checker /tools/robots-checker/ 301
+/robots-checker/ /tools/robots-checker/ 301
+/schema-validator /tools/schema-validator/ 301
+/schema-validator/ /tools/schema-validator/ 301
+/language-checker /tools/language-checker/ 301
+/language-checker/ /tools/language-checker/ 301
+/server-headers /tools/server-headers/ 301
+/server-headers/ /tools/server-headers/ 301
+/how-llms-choose-sources /problems/how-ai-tools-choose-sources/ 301
+/how-llms-choose-sources/ /problems/how-ai-tools-choose-sources/ 301
+/how-ai-reads-your-website /problems/how-ai-models-read-websites/ 301
+/how-ai-reads-your-website/ /problems/how-ai-models-read-websites/ 301
+/how-improve-ai-visibility /problems/how-to-fix-ai-search-visibility/ 301
+/how-improve-ai-visibility/ /problems/how-to-fix-ai-search-visibility/ 301
+/why-ai-doesnt-cite-your-site /problems/why-ai-doesnt-cite-my-website/ 301
+/why-ai-doesnt-cite-your-site/ /problems/why-ai-doesnt-cite-my-website/ 301
+/citation-readiness /methodology/ 301
+/citation-readiness/ /methodology/ 301
+/domain-rating /methodology/ 301
+/domain-rating/ /methodology/ 301
+/sonar-benchmark /methodology/ 301
+/sonar-benchmark/ /methodology/ 301
 
-/brag-methodology   /methodology/   301
-/brag-methodology/   /methodology/   301
-/triple-check-methodology   /methodology/   301
-/triple-check-methodology/   /methodology/   301
-/determinism   /methodology/   301
-/determinism/   /methodology/   301
-/ai-citation-readiness-explained   /methodology/   301
-/ai-citation-readiness-explained/   /methodology/   301
-/aeo-playbook-2026   /methodology/   301
-/aeo-playbook-2026/   /methodology/   301
-/ai-search-visibility-2026   /methodology/   301
-/ai-search-visibility-2026/   /methodology/   301
-/geo-ai-ranking-2026   /guide/   301
-/geo-ai-ranking-2026/   /guide/   301
-/conversational-query-playbook-2026   /guide/   301
-/conversational-query-playbook-2026/   /guide/   301
-/voice-search-ai-answer-optimization-2026   /guide/   301
-/voice-search-ai-answer-optimization-2026/   /guide/   301
+# ── Audience-specific audit pages → base audit page ────────────────────────
+/ai-parsability-audit-for-* /ai-parsability-audit/ 301
+/citation-likelihood-audit-for-* /citation-likelihood-audit/ 301
+/distributed-signals-audit-for-* /distributed-signals-audit/ 301
+/entity-resolution-audit-for-* /entity-resolution-audit/ 301
+/indexation-audit-for-* /indexation-audit/ 301
+/semantic-consistency-audit-for-* /semantic-consistency-audit/ 301
+/structured-data-audit-for-* /structured-data-audit/ 301
+/trust-vectors-audit-for-* /trust-vectors-audit/ 301
 
-/cite-ledger   /what-is-cite-ledger/   301
-/cite-ledger/   /what-is-cite-ledger/   301
-/visibility-ledger   /what-is-cite-ledger/   301
-/visibility-ledger/   /what-is-cite-ledger/   301
+/sample-report /analyze/ 301
+/sample-report/ /analyze/ 301
+/site-crawl /analyze/ 301
+/site-crawl/ /analyze/ 301
+/glossary /guide/ 301
+/glossary/ /guide/ 301
 
-/competitive-landscape   /compare/   301
-/competitive-landscape/   /compare/   301
-/compliance   /terms/   301
-/compliance/   /terms/   301
+/why-ai-structured-data /signals/schema-org/ 301
+/why-ai-structured-data/ /signals/schema-org/ 301
+/why-ai-visibility /what-is-ai-visibility/ 301
+/why-ai-visibility/ /what-is-ai-visibility/ 301
 
-/content-extractability   /tools/content-extractability/   301
-/content-extractability/   /tools/content-extractability/   301
-/robots-checker   /tools/robots-checker/   301
-/robots-checker/   /tools/robots-checker/   301
-/schema-validator   /tools/schema-validator/   301
-/schema-validator/   /tools/schema-validator/   301
-/language-checker   /tools/language-checker/   301
-/language-checker/   /tools/language-checker/   301
-/server-headers   /tools/server-headers/   301
-/server-headers/   /tools/server-headers/   301
+# ── Deprecated /evidence/* paths → app ─────────────────────────────────────
+/evidence/* /app/ 301
 
-/how-llms-choose-sources   /problems/how-ai-tools-choose-sources/   301
-/how-llms-choose-sources/   /problems/how-ai-tools-choose-sources/   301
-/how-ai-reads-your-website   /problems/how-ai-models-read-websites/   301
-/how-ai-reads-your-website/   /problems/how-ai-models-read-websites/   301
-/how-improve-ai-visibility   /problems/how-to-fix-ai-search-visibility/   301
-/how-improve-ai-visibility/   /problems/how-to-fix-ai-search-visibility/   301
-/why-ai-doesnt-cite-your-site   /problems/why-ai-doesnt-cite-my-website/   301
-/why-ai-doesnt-cite-your-site/   /problems/why-ai-doesnt-cite-my-website/   301
+# ── Removed /methodology/* sub-pages → /methodology/ ───────────────────────
+/methodology/:page /methodology/ 301
 
-/citation-readiness   /methodology/   301
-/citation-readiness/   /methodology/   301
-/domain-rating   /methodology/   301
-/domain-rating/   /methodology/   301
-/sonar-benchmark   /methodology/   301
-/sonar-benchmark/   /methodology/   301
-
-# ── Audience-specific audit pages → base audit page (splat, was 44 rules) ────
-/ai-parsability-audit-for-*          /ai-parsability-audit/          301
-/citation-likelihood-audit-for-*     /citation-likelihood-audit/     301
-/distributed-signals-audit-for-*     /distributed-signals-audit/     301
-/entity-resolution-audit-for-*       /entity-resolution-audit/       301
-/indexation-audit-for-*              /indexation-audit/              301
-/semantic-consistency-audit-for-*    /semantic-consistency-audit/    301
-/structured-data-audit-for-*         /structured-data-audit/         301
-/trust-vectors-audit-for-*           /trust-vectors-audit/           301
-
-/sample-report   /analyze/   301
-/sample-report/   /analyze/   301
-/site-crawl   /analyze/   301
-/site-crawl/   /analyze/   301
-
-/glossary   /guide/   301
-/glossary/   /guide/   301
-/why-ai-structured-data   /signals/schema-org/   301
-/why-ai-structured-data/   /signals/schema-org/   301
-/why-ai-visibility   /what-is-ai-visibility/   301
-/why-ai-visibility/   /what-is-ai-visibility/   301
-
-# ── Deprecated /evidence/* paths → app (splat, was 8 rules) ─────────────────
-/evidence/*   /app/   301
-
-# ── Removed /methodology/* sub-pages → /methodology/ (:page = no-slash case) ─
-/methodology/:page   /methodology/   301
-
-# ── SPA fallback handled via 404.html (CF Pages convention) ─────────────────
-# CF Pages automatically serves 404.html for unmatched paths — no explicit
-# catch-all needed (explicit /* /index.html 200 triggers infinite loop detection)
+# ── SPA Fallback (MUST BE THE VERY LAST RULE) ──────────────────────────────
+/* /index.html 200

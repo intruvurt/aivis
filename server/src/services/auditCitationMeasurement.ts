@@ -136,7 +136,7 @@ export async function hasRecentCitationTest(userId: string, url: string): Promis
   }
 }
 
-const MAX_PROBE_QUERIES = 3;
+const MAX_PROBE_QUERIES = 2;
 // Multi-model deterministic chain (7 OpenRouter models + direct-key benchmarks
 // when ANTHROPIC/OPENAI/GEMINI keys are present) is the canonical citation
 // measurement path. Set CITATION_MULTI_MODEL=false to fall back to the legacy

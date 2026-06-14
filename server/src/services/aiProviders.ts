@@ -800,7 +800,7 @@ export async function callSignalTripleCheck(
   userPrompt: string,
 ): Promise<TripleCheckConsensus> {
   const wallStart = Date.now();
-  const providers = [SIGNAL_AI1, SIGNAL_AI2];
+  const providers = [SIGNAL_AI1];
 
   const results = await Promise.all(
     providers.map(async (provider, idx): Promise<TripleCheckModelResult> => {
@@ -812,7 +812,7 @@ export async function callSignalTripleCheck(
           prompt: userPrompt,
           opts: {
             systemPrompt,
-            max_tokens: 900,
+            max_tokens: 500,
             timeoutMs: 12_000,
             retryOnTimeout: false,
           },

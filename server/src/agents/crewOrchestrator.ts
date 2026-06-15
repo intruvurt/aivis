@@ -133,7 +133,16 @@ async function dispatchTask(task: AgentTask): Promise<void> {
         task.attempts++;
         const redis = getRedis();
         if (redis) {
-          await redis.rpush(REDIS_QUEUE_KEY, JSON.stringify(task)).catch(() => {});
+          await redis.rpush(REDIS_QUEUE_KEY, JSON.stringify(task)).catch((pushErr: unknown) => {
+            console.error(
+              `[AgentCrew] Failed to requeue task ${task.id} (role=${task.role}) after retry — task dropped:`,
+              pushErr instanceof Error ? pushErr.message : String(pushErr),
+            );
+          });
+        } else {
+          console.error(
+            `[AgentCrew] Redis unavailable — cannot requeue task ${task.id} (role=${task.role}), task dropped`,
+          );
         }
       } else {
         await sendToDlq(task, err.message);

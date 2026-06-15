@@ -1,7 +1,7 @@
 import '../config/bootstrapEnv.js'; // loads dotenv + normalizes env aliases (must be first)
 import { pathToFileURL } from 'url';
 import { startScheduler } from '../services/scheduler.js';
-import { startAuditWorkerLoop } from './auditWorker.js';
+import { startAuditWorkerLoop, stopAuditWorkerLoop } from './auditWorker.js';
 
 // ── Worker entry point ────────────────────────────────────────────────────────
 // Starts the background scheduler (cron jobs, periodic sweeps) and the
@@ -22,6 +22,10 @@ if (isMainModule) {
     startScheduler();
     startAuditWorkerLoop();
 
-    process.on('SIGINT', () => { console.log('[worker] SIGINT — exiting'); process.exit(0); });
-    process.on('SIGTERM', () => { console.log('[worker] SIGTERM — exiting'); process.exit(0); });
+    const gracefulShutdown = (signal: string) => {
+        console.log(`[worker] ${signal} — draining in-flight audit jobs before exit...`);
+        stopAuditWorkerLoop(30_000).then(() => process.exit(0)).catch(() => process.exit(1));
+    };
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 }

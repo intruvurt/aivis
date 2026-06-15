@@ -93,21 +93,42 @@ export async function getEntity(entityId: string): Promise<EntityOsRecord | null
 }
 
 /**
- * Get all entities for a user (newest first).
+ * Get entities for a user (newest first), bounded to avoid full-table serialization.
+ * Callers that only need an ownership check should use userOwnsEntity() instead.
  */
-export async function getUserEntities(userId: string): Promise<EntityOsRecord[]> {
+export async function getUserEntities(
+    userId: string,
+    limit = 200,
+    offset = 0,
+): Promise<EntityOsRecord[]> {
     const pool = getPool();
+    const safeLimit = Math.max(1, Math.min(limit, 500));
+    const safeOffset = Math.max(0, offset);
     const { rows } = await pool.query(
         `SELECT id, name, canonical_name, normalized_name, domain, description,
                 entity_type, collision_score, clarity_score, authority_score,
                 status, created_at, updated_at
-         FROM entities WHERE user_id = $1 ORDER BY created_at DESC`,
-        [userId],
+         FROM entities WHERE user_id = $1 ORDER BY created_at DESC
+         LIMIT $2 OFFSET $3`,
+        [userId, safeLimit, safeOffset],
     );
     // Law 7 separation boundary: never surface platform-owned entities
     // (aivis.biz et al) in a user-facing entity list, even if one became
     // associated with this user_id. See platformEntityGuard.
     return filterPlatformEntities(rows);
+}
+
+/**
+ * Lightweight ownership check — single-row query, no full entity scan.
+ * Use this instead of getUserEntities().some() when only authorization is needed.
+ */
+export async function userOwnsEntity(userId: string, entityId: string): Promise<boolean> {
+    const pool = getPool();
+    const { rows } = await pool.query(
+        `SELECT 1 FROM entities WHERE user_id = $1 AND id = $2 LIMIT 1`,
+        [userId, entityId],
+    );
+    return rows.length > 0;
 }
 
 // ─── Drift score tracking ─────────────────────────────────────────────────────

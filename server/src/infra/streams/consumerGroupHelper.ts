@@ -196,9 +196,10 @@ export class StreamConsumerGroup {
             const errorMessage = error instanceof Error ? error.message : String(error);
             const timestamp = new Date().getTime();
 
-            // Add to DLQ with error metadata
+            // Add to DLQ with error metadata, capped so the DLQ never grows unbounded.
             await this.redis.xadd(
                 this.dlqKey,
+                'MAXLEN', '~', '1000',
                 '*',
                 'original_id',
                 messageId,

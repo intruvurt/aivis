@@ -7,7 +7,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { meetsMinimumTier } from '@shared/types.js';
 import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import type { Request, Response, NextFunction } from 'express';
-import { getUserEntities } from '../services/entityService.js';
+import { getUserEntities, userOwnsEntity } from '../services/entityService.js';
 import { getDriftHistory, getLatestDriftScore } from '../services/entityService.js';
 import {
     getCiteLedgerForRun,
@@ -73,9 +73,7 @@ router.get('/drift/:entityId', requireAlignmentOrHigher, async (req: Request, re
         const userId = String((req as any).user?.id || '');
         const eid = String(req.params.entityId);
 
-        // Verify entity belongs to user
-        const entities = await getUserEntities(userId);
-        if (!entities.some((e: any) => e.id === eid)) {
+        if (!(await userOwnsEntity(userId, eid))) {
             return res.status(404).json({ error: 'Entity not found' });
         }
 
@@ -121,8 +119,7 @@ router.get('/entity/:entityId/summary', requireAlignmentOrHigher, async (req: Re
         const userId = String((req as any).user?.id || '');
         const eid = String(req.params.entityId);
 
-        const entities = await getUserEntities(userId);
-        if (!entities.some((e: any) => e.id === eid)) {
+        if (!(await userOwnsEntity(userId, eid))) {
             return res.status(404).json({ error: 'Entity not found' });
         }
 

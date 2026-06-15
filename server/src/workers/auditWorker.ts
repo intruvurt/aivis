@@ -2774,3 +2774,19 @@ export function startAuditWorkerLoop() {
     heartbeatInterval.unref?.();
   }
 }
+
+export async function stopAuditWorkerLoop(drainTimeoutMs = 30_000): Promise<void> {
+  if (workerInterval) { clearInterval(workerInterval); workerInterval = null; }
+  if (recoveryInterval) { clearInterval(recoveryInterval); recoveryInterval = null; }
+  if (heartbeatInterval) { clearInterval(heartbeatInterval); heartbeatInterval = null; }
+  // Wait for in-flight jobs to finish, up to drainTimeoutMs.
+  const deadline = Date.now() + drainTimeoutMs;
+  while (active > 0 && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  if (active > 0) {
+    console.warn(`[AuditWorker] Shutdown timeout — ${active} job(s) still in flight, exiting anyway`);
+  } else {
+    console.log('[AuditWorker] All in-flight jobs drained. Shutting down.');
+  }
+}

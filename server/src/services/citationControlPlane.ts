@@ -240,13 +240,16 @@ export function publishCCPREvent(
   const redis = getRedis();
   if (redis) {
     const serialized = JSON.stringify(event);
+    const tenantKey = `${TENANT_STREAM_PREFIX}:${tenantId}`;
+    const TENANT_STREAM_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
     publishTasks.push(
-      // Publish to tenant-scoped stream (ai:events:{tenantId})
-      redis.xadd(`${TENANT_STREAM_PREFIX}:${tenantId}`, '*', 'event', serialized),
+      // Publish to tenant-scoped stream — capped + TTL so inactive tenant keys expire.
+      redis.xadd(tenantKey, 'MAXLEN', '~', '5000', '*', 'event', serialized)
+        .then(() => redis.expire(tenantKey, TENANT_STREAM_TTL_SECONDS)),
       // Publish to aggregate global stream (ai:events:global) for platform analytics
-      redis.xadd(GLOBAL_STREAM_KEY, '*', 'event', serialized),
+      redis.xadd(GLOBAL_STREAM_KEY, 'MAXLEN', '~', '10000', '*', 'event', serialized),
       // Legacy stream, backward compat with any existing consumers
-      redis.xadd(STREAM_KEY, '*', 'event', serialized),
+      redis.xadd(STREAM_KEY, 'MAXLEN', '~', '5000', '*', 'event', serialized),
     );
   }
 

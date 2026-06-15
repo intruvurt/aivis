@@ -31,7 +31,18 @@ import { searchYouComApi } from './webSearch.js';
 // Canonical product-category map — tested against full page body text at extraction time.
 // Entries ordered by specificity (narrower first). First match wins per axis.
 const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
-  // SEO / search tools (specificity: very narrow)
+  // ── AI citation / visibility (highest specificity — evaluated before SEO entries) ──
+  // These must win when the page is about AI answer-engine presence, not classic SEO.
+  [/\b(ai citation|citation audit|citation ledger|cite ledger|citation readiness|citation coverage)/i, 'AI citation audit tool'],
+  [/\b(ai visibility|ai search visibility|visibility score|ai answer engine|answer engine optimiz|aeo)\b/i, 'AI visibility platform'],
+  [/\b(ai mention|brand mention.*ai|llm mention|mentioned (in|by) (ai|chatgpt|perplexity|claude|gemini)|cited (by|in) ai)/i, 'AI citation monitor'],
+  [/\b(prompt visibility|llm citation|generative.*citation|citation.*generative|ai.*audit.*cit|cit.*audit.*ai)/i, 'AI citation audit tool'],
+  [/\b(ai search.*monitor|brand.*ai.*track|track.*ai.*mention|ai.*discoverability|llm.*visibility|gpt.*visibility)/i, 'AI citation monitor'],
+  // ── LLM / prompt engineering tools ──
+  [/\b(prompt test|prompt regress|prompt drift|prompt eval|llm test|llm eval|llm observ|model observ)/i, 'LLM testing platform'],
+  [/\b(rag|retrieval.augment|vector (search|store|db|database)|embedding.*search|semantic search tool)/i, 'AI search infrastructure'],
+  [/\b(fine.tun|model train|llm fine|foundation model|model deploy|llm deploy|model serving)/i, 'LLM development platform'],
+  // ── SEO / search tools (specificity: narrow — placed AFTER AI categories) ──
   [/\b(backlink|link.build|referring domain|domain rating|ahrefs rank|link profile|anchor text)/i, 'backlink analysis tool'],
   [/\b(keyword research|search volume|keyword difficult|keyword rank|keyword explorer|keyword gap)/i, 'keyword research tool'],
   [/\b(rank track|serp track|position track|ranking tool|rank monitor)/i, 'rank tracking tool'],
@@ -141,7 +152,7 @@ const TAGLINE_PATTERNS: RegExp[] = [
   /\b(empower|supercharge|transform|revolutionize|reimagine|streamline your|level up|unlock your)\b/i,
   /\b(boost|drive|grow|scale|accelerate|maximize|leverage) (your |the )?(team|business|growth|revenue|results|performance)\b/i,
   /\b(all[- ]in[- ]one|end.?to.?end|out.?of.?the.?box|zero config|no code|plug.?and.?play)\b/i,
-  /\byour (workflow|team|business|brand|seo|visibility|rank|content)\b/i,
+  /\byour (workflow|team|business|brand|seo|rank|content)\b/i,
   /\b(so you can|helping you|built for|made for|designed for) (teams?|businesses?|companies?|professionals?|experts?)\b/i,
 ];
 
@@ -283,17 +294,52 @@ function validateAndRankQueries(
 
 // Scan full body text for product topics. Returns matched labels ordered by
 // the number of pattern matches (most evidence first), capped at 3 topics.
+// High-specificity AI categories that suppress adjacent generic SEO categories
+// when they co-occur. Without this, a page about "AI citation audits" that
+// also mentions "keywords" (incidentally) would rank "keyword research tool"
+// above "AI citation audit tool" based on raw hit count alone.
+const AI_DOMINANT_CATEGORIES = new Set([
+  'AI citation audit tool',
+  'AI visibility platform',
+  'AI citation monitor',
+  'LLM testing platform',
+  'AI search infrastructure',
+  'LLM development platform',
+]);
+
+const SEO_SUBORDINATE_CATEGORIES = new Set([
+  'keyword research tool',
+  'SEO toolset',
+  'rank tracking tool',
+  'SEO site audit tool',
+  'content marketing platform',
+]);
+
 function extractProductTopics(bodyText: string): string[] {
   const hits = new Map<string, number>();
   for (const [re, label] of PRODUCT_CATEGORY_MAP) {
-    // Count all non-overlapping matches in the body
     const matchCount = (bodyText.match(re) ?? []).length;
     if (matchCount > 0) {
       hits.set(label, (hits.get(label) ?? 0) + matchCount);
     }
   }
-  return [...hits.entries()]
-    .sort((a, b) => b[1] - a[1])
+
+  const sorted = [...hits.entries()].sort((a, b) => b[1] - a[1]);
+
+  // Dominance suppression: if any AI-dominant category fired, remove
+  // subordinate SEO categories that have fewer or equal hits than the
+  // winning AI category. This prevents incidental keyword co-occurrence
+  // from promoting "keyword research tool" on an AI-citation-audit page.
+  const topAiHits = sorted.find(([label]) => AI_DOMINANT_CATEGORIES.has(label))?.[1] ?? 0;
+  const suppressed = topAiHits > 0
+    ? sorted.filter(([label, count]) =>
+        AI_DOMINANT_CATEGORIES.has(label) ||
+        !SEO_SUBORDINATE_CATEGORIES.has(label) ||
+        count > topAiHits,
+      )
+    : sorted;
+
+  return suppressed
     .slice(0, 3)
     .map(([label]) => label);
 }

@@ -1785,11 +1785,17 @@ const AnalyzePage: React.FC = () => {
               const slPayload = await slRes.json() as { slug?: string; share_message?: string };
               if (slPayload.slug) setShareSlug(slPayload.slug);
               if (slPayload.share_message) setShareMessage(slPayload.share_message);
+            } else {
+              let errBody = '';
+              try { errBody = await slRes.text(); } catch { /**/ }
+              console.error('[share-link] POST failed', slRes.status, errBody);
             }
-          } catch {
-            // Non-critical: share button falls back gracefully
+          } catch (slErr) {
+            console.error('[share-link] POST threw', slErr);
           }
         })();
+      } else {
+        console.warn('[share-link] skipped — isAuthenticated:', isAuthenticated, 'audit_id:', data.audit_id, 'url:', data.url);
       }
       try {
         window.localStorage.setItem('aivis.lastAnalyzedUrl', data.url || normalizedUrl);

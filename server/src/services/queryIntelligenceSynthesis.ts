@@ -134,10 +134,14 @@ function buildSynthesisPrompt(identity: SynthesisIdentity, corpus: SynthesisCorp
     `Category: ${identity.businessCategory}`,
     identity.addressLocality ? `Location: ${identity.addressLocality}` : '',
     identity.schemaTypes.length ? `Schema types on page: ${identity.schemaTypes.slice(0, 6).join(', ')}` : '',
-    identity.h1Texts.length ? `Page headings: ${identity.h1Texts.slice(0, 5).join(' | ')}` : '',
+    // Body excerpt first — it contains what the product actually does, not marketing positioning
+    corpus.bodyExcerpt ? `Body excerpt (most reliable for product category): ${corpus.bodyExcerpt.slice(0, 900)}` : '',
     corpus.metaDescription ? `Meta description: ${corpus.metaDescription.slice(0, 240)}` : '',
     corpus.faqQuestions?.length ? `FAQ questions on page: ${corpus.faqQuestions.slice(0, 5).join(' | ')}` : '',
-    corpus.bodyExcerpt ? `Body excerpt: ${corpus.bodyExcerpt.slice(0, 900)}` : '',
+    // H1s last — they are often marketing taglines, not product descriptors
+    identity.h1Texts.length ? `Page headings (may be marketing copy — use body to verify): ${identity.h1Texts.slice(0, 5).join(' | ')}` : '',
+    ``,
+    `CRITICAL: Determine what this product ACTUALLY DOES from the body excerpt, not from the H1 or meta tagline. If the H1 says "AI Marketing Platform" but the body describes "SEO tools", "backlink analysis", "keyword research", generate queries about SEO tools — not about AI marketing platforms.`,
     ``,
     `Produce exactly ${MAX_QUERIES} queries as a JSON array. Each element:`,
     `{"text": "<the query, 5-14 words, natural phrasing, niche-specific>", "intent": "direct|intent|comparative|longtail", "rationale": "<one short sentence: why a real user asks this>"}`,
@@ -147,6 +151,7 @@ function buildSynthesisPrompt(identity: SynthesisIdentity, corpus: SynthesisCorp
     `- NEVER put the brand name inside "best/top/leading" queries.`,
     `- 2-3 queries MAY use the brand name (reputation/trust checks) — intent "direct".`,
     `- Long-tail and specific beats generic: "chiropractor that takes walk-ins and bills United in Gainesville" beats "best chiropractor".`,
+    `- Queries must reflect the FUNCTIONAL category from body copy, not the H1 marketing tagline.`,
     `- Output ONLY the JSON array. No prose, no markdown fences.`,
   ];
   return lines.filter(Boolean).join('\n');

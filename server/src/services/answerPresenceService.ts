@@ -336,6 +336,14 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     )
   ) {
     businessCategory = 'local_service';
+  } else if (
+    // Heuristic: body text mentions software/tool indicators that aren't in schema (common for
+    // SaaS tools that only declare Organization schema, e.g. Ahrefs, Semrush, Notion).
+    /\b(dashboard|analytics|api|integration|export|csv|webhook|pricing plan|free trial|sign up|log in|get started|features?|keyword|backlink|seo|crm|saas|b2b)\b/i.test(
+      bodyText.slice(0, 2000),
+    )
+  ) {
+    businessCategory = 'software';
   }
 
   return {
@@ -431,12 +439,47 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
     });
 
   } else if (businessCategory === 'software') {
-    // Software / SaaS: tools, features, alternatives
-    const category = sanitizeQueryPhrase(h1Texts[0] ?? schemaTypes[0] ?? 'platform');
+    // Derive functional category from repeated body phrases, NOT from H1
+    // (H1 is often a marketing tagline that doesn't describe the product).
+    // repeatedPhrases are high-frequency bigrams from the full page body — reliable signal.
+    const CATEGORY_MAP: Array<[RegExp, string]> = [
+      [/\b(backlink|link.build|referring domain|domain rating|ahrefs rank)/i, 'backlink analysis tool'],
+      [/\b(keyword research|search volume|keyword difficult|keyword rank)/i, 'keyword research tool'],
+      [/\b(seo tool|seo platform|seo software|search engine optim)/i, 'SEO toolset'],
+      [/\b(crm|customer relation|sales pipeline|contact manag)/i, 'CRM software'],
+      [/\b(project manag|task manag|kanban|sprint|jira)/i, 'project management tool'],
+      [/\b(email market|email campaign|newsletter|open rate|click rate)/i, 'email marketing platform'],
+      [/\b(analytics|web traffic|pageview|session|conversion rate)/i, 'web analytics tool'],
+      [/\b(cloud storage|object storage|file storage|s3.compat)/i, 'cloud storage service'],
+      [/\b(ci\/cd|deployment|devops|container|kubernetes|docker)/i, 'devops platform'],
+      [/\b(database|sql|postgres|mysql|query builder|orm)/i, 'database tool'],
+      [/\b(monitor|alert|incident|uptime|observabil|tracing|logging)/i, 'monitoring platform'],
+      [/\b(payment|stripe|checkout|subscription|billing|invoice)/i, 'payment platform'],
+      [/\b(design|figma|ui kit|prototype|wireframe|mockup)/i, 'design tool'],
+      [/\b(chatbot|live chat|customer support|help desk|ticket)/i, 'customer support software'],
+      [/\b(social media|instagram|twitter|post schedul|content schedul)/i, 'social media tool'],
+      [/\b(video|screen record|webinar|loom|livestream)/i, 'video tool'],
+      [/\b(document|wiki|knowledge base|confluence|notion)/i, 'documentation tool'],
+      [/\b(hr|hiring|recruit|onboard|payroll|employee)/i, 'HR software'],
+      [/\b(accounting|invoic|expense|tax|quickbooks)/i, 'accounting software'],
+    ];
+    const phraseCorpus = [
+      ...repeatedPhrases,
+      ...h1Texts,   // h1 is a weaker signal, checked after phrases
+    ].join(' ');
+    let softwareCategory = 'software tool';
+    for (const [re, label] of CATEGORY_MAP) {
+      if (re.test(phraseCorpus)) { softwareCategory = label; break; }
+    }
     queries.push({
-      text: `best ${category} tools`,
+      text: `best ${softwareCategory}s`,
       intent: 'intent',
-      rationale: `Software category query: "${category}"`,
+      rationale: `Software category query: "${softwareCategory}"`,
+    });
+    queries.push({
+      text: `top ${softwareCategory} alternatives`,
+      intent: 'comparative',
+      rationale: 'Alternative-seeking query, tests category authority',
     });
     queries.push({
       text: `${name} vs competitors`,
@@ -444,22 +487,10 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
       rationale: 'Competitive comparison query',
     });
     queries.push({
-      text: `${name} alternative`,
-      intent: 'comparative',
-      rationale: 'Alternative-seeking query, tests category authority',
-    });
-    queries.push({
       text: `${name} pricing`,
       intent: 'longtail',
       rationale: 'Commercial intent query',
     });
-    if (schemaTypes.includes('SoftwareApplication') || schemaTypes.includes('WebApplication')) {
-      queries.push({
-        text: `${name} features`,
-        intent: 'longtail',
-        rationale: 'Product feature query',
-      });
-    }
 
   } else if (businessCategory === 'ecommerce') {
     const product = sanitizeQueryPhrase(h1Texts[0] ?? 'products');
@@ -480,16 +511,22 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
     });
 
   } else {
-    // Generic / media / organization — use H1-derived intent queries
-    const category = sanitizeQueryPhrase(h1Texts[0] ?? schemaTypes[0] ?? '');
+    // Generic / media / organization.
+    // Prefer repeated body phrases (real content signals) over schema types (often just
+    // "Organization") or H1 text (often a marketing tagline with no search intent).
+    const schemaFallback = schemaTypes.find((t) => t !== 'Organization' && t !== 'WebPage' && t !== 'WebSite');
+    const phraseCategory = repeatedPhrases
+      .map((p) => sanitizeQueryPhrase(p))
+      .find((p) => p.length > 5 && !/^(sign up|log in|get start|click here|learn more|read more|view all|see all)/i.test(p));
+    const category = phraseCategory || sanitizeQueryPhrase(schemaFallback ?? '');
     if (category && category.length > 3) {
       queries.push({
         text: `${category}`,
         intent: 'intent',
-        rationale: `Category/topic query from H1: "${category.slice(0, 40)}"`,
+        rationale: `Category/topic query from body phrases: "${category.slice(0, 40)}"`,
       });
     }
-    if (h1Texts[1]) {
+    if (h1Texts[1] && !phraseCategory) {
       const secondary = sanitizeQueryPhrase(h1Texts[1]);
       if (secondary && !/^(you|your)\b/i.test(secondary) && secondary.length > 3) {
         queries.push({

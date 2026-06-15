@@ -50,6 +50,7 @@ import type { AnalysisResponse } from '@shared/types';
 import { getScoreBand } from '../utils/scoreUtils';
 import ContentForensicsPanel from './ContentForensicsPanel';
 import CitationEngineTrendChart from './CitationEngineTrendChart';
+import ScoreDecayChart from './ScoreDecayChart';
 import PromptIntelligenceTable, {
   classifyQueryIntent,
   type QueryIntelligenceRow,
@@ -1637,6 +1638,26 @@ export default function ScanResultScreen({
           modelScores={result.ai_model_scores}
           tier={tier}
         />
+
+        {/* Visibility Score Decay / Trend */}
+        {result.url && (
+          <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+            <div className="px-8 pt-7 pb-5 border-b border-white/6">
+              <div className="flex items-center gap-3 mb-1">
+                <Activity className="h-4 w-4 text-white/40" />
+                <h2 className="text-base font-semibold text-white">Score Decay &amp; Forecast</h2>
+                <ProvenanceBadge source="observed" />
+              </div>
+              <p className="text-xs text-white/35">
+                Longitudinal visibility score from past audits with 30-day linear forecast.
+                Renders when ≥2 audit snapshots exist for this URL.
+              </p>
+            </div>
+            <div className="p-6">
+              <ScoreDecayChart url={result.url} />
+            </div>
+          </div>
+        )}
 
         {/* Historical Citation Trend */}
         {result.url && <HistoricalTrend url={result.url} />}

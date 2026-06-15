@@ -987,4 +987,111 @@ router.get('/citation-trends', authRequired, async (req: Request, res: Response)
     }
 });
 
+/**
+ * GET /api/analytics/score-trends
+ *
+ * Historical visibility score trend for a URL, drawn from the score_trends
+ * table (populated by persistScoreTrends after each audit). Returns per-category
+ * breakdowns and a decay forecast if enough data points exist.
+ */
+router.get('/score-trends', authRequired, async (req: Request, res: Response) => {
+    try {
+        const userId = String((req as any)?.user?.id || '').trim();
+        if (!userId) return res.status(401).json({ success: false, error: 'Unauthorized' });
+
+        const url = String(req.query.url || '').trim();
+        const limit = Math.min(180, Math.max(2, Number.parseInt(String(req.query.limit || 90), 10) || 90));
+
+        if (!url) {
+            // Return list of URLs the user has trend data for
+            const { rows } = await getPool().query<{ url: string; snapshots: string }>(
+                `SELECT a.url, COUNT(st.id)::text AS snapshots
+                 FROM score_trends st
+                 JOIN audits a ON a.id = st.entity_id
+                 WHERE a.user_id = $1
+                 GROUP BY a.url
+                 HAVING COUNT(st.id) >= 2
+                 ORDER BY MAX(st.date) DESC
+                 LIMIT 50`,
+                [userId],
+            );
+            return res.status(200).json({ success: true, urls: rows });
+        }
+
+        // Normalise URL to match what's stored in audits
+        const normalised = url.replace(/\/+$/, '').toLowerCase();
+
+        const { rows: series } = await getPool().query<{
+            date: string;
+            score_0_100: string;
+            category_scores: Record<string, number> | null;
+            trend_basis: string;
+        }>(
+            `SELECT st.date, st.score_0_100, st.category_scores, st.trend_basis
+             FROM score_trends st
+             JOIN audits a ON a.id = st.entity_id
+             WHERE a.user_id = $1
+               AND (LOWER(a.url) = $2 OR LOWER(a.normalized_url) = $2)
+             ORDER BY st.date ASC
+             LIMIT $3`,
+            [userId, normalised, limit],
+        );
+
+        if (series.length === 0) {
+            return res.status(200).json({ success: true, url, series: [], forecast: null, summary: null });
+        }
+
+        const mapped = series.map((r) => ({
+            date: r.date,
+            score: Number(r.score_0_100),
+            category_scores: r.category_scores ?? {},
+            trend_basis: r.trend_basis,
+        }));
+
+        const first = mapped[0];
+        const latest = mapped[mapped.length - 1];
+        const delta = latest.score - first.score;
+        const daysSpan = Math.max(1,
+            (new Date(latest.date).getTime() - new Date(first.date).getTime()) / 86_400_000);
+        const decayRatePerDay = -delta / daysSpan; // positive = declining
+
+        // Simple 30-day linear forecast
+        const forecast30d = Math.max(0, Math.min(100, Math.round(latest.score - decayRatePerDay * 30)));
+
+        // Category-level trends
+        const categoryKeys = [
+            ...new Set(mapped.flatMap((r) => Object.keys(r.category_scores))),
+        ];
+        const categoryTrends: Record<string, { first: number; latest: number; delta: number }> = {};
+        for (const k of categoryKeys) {
+            const firstVal = first.category_scores[k] ?? 0;
+            const latestVal = latest.category_scores[k] ?? 0;
+            categoryTrends[k] = { first: firstVal, latest: latestVal, delta: latestVal - firstVal };
+        }
+
+        return res.status(200).json({
+            success: true,
+            url,
+            series: mapped,
+            summary: {
+                first_score: first.score,
+                latest_score: latest.score,
+                delta: Number(delta.toFixed(1)),
+                direction: delta >= 0 ? 'up' : 'down',
+                days_span: Math.round(daysSpan),
+                decay_rate_per_day: Number(decayRatePerDay.toFixed(3)),
+                snapshots: mapped.length,
+            },
+            forecast: {
+                score_in_30d: forecast30d,
+                confidence: Math.min(0.95, 0.4 + mapped.length * 0.05),
+            },
+            category_trends: categoryTrends,
+        });
+    } catch (err: any) {
+        console.error('[Analytics] score-trends error:', err);
+        return res.status(500).json({ success: false, error: err?.message || 'Failed to fetch score trends' });
+    }
+});
+
 export default router;

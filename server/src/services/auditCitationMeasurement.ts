@@ -252,9 +252,9 @@ export async function triggerLiveCitationMeasurement(args: {
     for (const tr of results) {
       for (const r of tr.results) {
         await pool.query(
-          `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt)
-           VALUES ($1, $2, $3, $4, $5, $6)`,
-          [testId, tr.query, r.platform, Boolean(r.mentioned), Number(r.position) || 0, String(r.excerpt || '').slice(0, 2000)],
+          `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [testId, tr.query, r.platform, Boolean(r.mentioned), Number(r.position) || 0, String(r.excerpt || '').slice(0, 2000), r.citation_urls?.length ? JSON.stringify(r.citation_urls) : null],
         ).catch(() => undefined);
       }
     }
@@ -370,9 +370,9 @@ async function _triggerMultiModelMeasurement(args: {
     for (const mr of qr.modelResults) {
       if (mr.status !== 'cited' && mr.status !== 'not_cited') continue;
       await pool.query(
-        `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [testId, qr.query, modelToPlatform(mr.model), mr.mentioned, 0, (mr.excerpt || '').slice(0, 2000)],
+        `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [testId, qr.query, modelToPlatform(mr.model), mr.mentioned, 0, (mr.excerpt || '').slice(0, 2000), null],
       ).catch(() => undefined);
     }
   }

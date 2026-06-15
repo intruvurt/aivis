@@ -2575,6 +2575,28 @@ async function runSingleJobInner(
       },
     });
 
+    // Persist score trend snapshot (feeds trend charts and decay forecasting)
+    import('../services/scoreTrendingService.js').then(({ persistScoreTrends }) => {
+      const categoryScores: Record<string, number> = {};
+      if (Array.isArray((finalResult as any).categories)) {
+        for (const cat of (finalResult as any).categories as Array<{ id?: string; name?: string; score?: number }>) {
+          const key = cat.id ?? cat.name;
+          if (key && typeof cat.score === 'number') categoryScores[key] = cat.score;
+        }
+      }
+      persistScoreTrends([{
+        id: '',
+        entity_id: auditRunId,
+        date: new Date().toISOString().slice(0, 10),
+        score_0_100: finalScore,
+        category_scores: categoryScores,
+        trend_basis: 'audit',
+        created_at: new Date().toISOString(),
+      }]).catch((err: unknown) => {
+        console.warn(`[audit-worker] persistScoreTrends failed (non-fatal): ${(err as Error)?.message || err}`);
+      });
+    }).catch(() => { /* non-fatal */ });
+
     // Track successful audit completion
     trackEvent(
       'audit_completed',

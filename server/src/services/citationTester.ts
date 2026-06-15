@@ -665,6 +665,171 @@ async function callOpenAIDirect(query: string, searchResults?: Array<{ url: stri
   }
 }
 
+/**
+ * Perplexity sonar via OpenRouter — real web-search grounded answer.
+ * Returns the answer text AND the citations[] array from the raw API response.
+ * This is the cleanest path to "which pages does Perplexity actually cite."
+ */
+async function callPerplexityDirect(
+  query: string,
+  brandName: string,
+  url: string,
+  openRouterKey: string,
+): Promise<GeminiDirectResult & { citedUrls: string[] }> {
+  const model = 'perplexity/sonar';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${openRouterKey}`,
+        'HTTP-Referer': process.env.FRONTEND_URL || 'https://aivis.biz',
+        'X-Title': 'AiVIS Citation Probe',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 600,
+        temperature: 0.2,
+        messages: [{ role: 'user', content: query }],
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`Perplexity/sonar ${res.status}: ${body.slice(0, 200)}`);
+    }
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+      citations?: string[];
+    };
+    const content = (data.choices?.[0]?.message?.content ?? '').trim();
+    if (!content) throw new Error('Empty response from Perplexity/sonar');
+    const citedUrls = (data.citations ?? []).filter((u) => typeof u === 'string' && u.startsWith('http'));
+    // Enrich answer text with cited URL list so analyzeMention can check domain presence
+    const augmented = citedUrls.length
+      ? `${content}\n\nSources considered:\n${citedUrls.map((u) => extractHostname(u)).join(', ')}`
+      : content;
+    console.log(`[CitationTester] perplexity/sonar: query="${query.slice(0, 60)}", brand="${brandName}", citedUrls=${citedUrls.length}`);
+    return { content: augmented, model: `perplexity/${model}`, citedUrls };
+  } catch (error: unknown) {
+    if (isAbortError(error)) throw new Error(`Perplexity sonar timed out after ${DIRECT_API_TIMEOUT_MS}ms`);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * OpenAI web search via the Responses API (gpt-4o-search-preview).
+ * Returns the answer text AND url_citation annotations as citedUrls.
+ */
+async function callOpenAIWebSearch(
+  query: string,
+): Promise<GeminiDirectResult & { citedUrls: string[] }> {
+  const apiKey = getOpenAIApiKey();
+  if (!apiKey) throw new Error('OPENAI_API_KEY not configured');
+  const model = process.env.OPENAI_WEBSEARCH_MODEL || 'gpt-4o-search-preview';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
+  try {
+    const res = await fetch('https://api.openai.com/v1/responses', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        tools: [{ type: 'web_search_preview' }],
+        input: query,
+        max_output_tokens: 600,
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`OpenAI Responses API ${res.status}: ${body.slice(0, 200)}`);
+    }
+    const data = (await res.json()) as {
+      output?: Array<{
+        type: string;
+        content?: Array<{ type: string; text?: string; annotations?: Array<{ type: string; url?: string }> }>;
+      }>;
+    };
+    let content = '';
+    const citedUrls: string[] = [];
+    for (const block of data.output ?? []) {
+      if (block.type === 'message') {
+        for (const part of block.content ?? []) {
+          if (part.type === 'output_text') {
+            content += part.text ?? '';
+            for (const ann of part.annotations ?? []) {
+              if (ann.type === 'url_citation' && ann.url) citedUrls.push(ann.url);
+            }
+          }
+        }
+      }
+    }
+    content = content.trim();
+    if (!content) throw new Error('Empty response from OpenAI web search');
+    const augmented = citedUrls.length
+      ? `${content}\n\nSources considered:\n${citedUrls.map((u) => extractHostname(u)).join(', ')}`
+      : content;
+    console.log(`[CitationTester] openai/web-search: query="${query.slice(0, 60)}", citedUrls=${citedUrls.length}`);
+    return { content: augmented, model: `openai/${model}`, citedUrls };
+  } catch (error: unknown) {
+    if (isAbortError(error)) throw new Error(`OpenAI web search timed out after ${DIRECT_API_TIMEOUT_MS}ms`);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Gemini with Google Search grounding — captures grounding source URIs.
+ */
+async function callGeminiGrounded(query: string): Promise<GeminiDirectResult & { citedUrls: string[] }> {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) throw new Error('GEMINI_API_KEY not configured');
+  const model = 'gemini-2.5-flash';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  const ai = new GoogleGenAI({ apiKey });
+  try {
+    const response = await ai.models.generateContent({
+      model,
+      contents: query,
+      config: {
+        maxOutputTokens: 600,
+        temperature: 0.2,
+        tools: [{ googleSearch: {} }],
+        abortSignal: controller.signal,
+      },
+    });
+    const content = (response.text ?? '').trim();
+    if (!content) throw new Error('Empty response from Gemini grounded');
+    // Extract source URIs from grounding metadata
+    const citedUrls: string[] = [];
+    const meta = (response as any).candidates?.[0]?.groundingMetadata;
+    for (const chunk of meta?.groundingChunks ?? []) {
+      const uri = chunk?.web?.uri;
+      if (typeof uri === 'string' && uri.startsWith('http')) citedUrls.push(uri);
+    }
+    const augmented = citedUrls.length
+      ? `${content}\n\nSources considered:\n${citedUrls.map((u) => extractHostname(u)).join(', ')}`
+      : content;
+    console.log(`[CitationTester] gemini/grounded: query="${query.slice(0, 60)}", citedUrls=${citedUrls.length}`);
+    return { content: augmented, model: `google/${model}-grounded`, citedUrls };
+  } catch (error: unknown) {
+    if (isAbortError(error)) throw new Error(`Gemini grounded timed out after ${GEMINI_TIMEOUT_MS}ms`);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Real first-party Anthropic call (Claude engine) when ANTHROPIC_API_KEY is set. */
 async function callAnthropicDirect(query: string, searchResults?: Array<{ url: string; title: string; snippet: string }>): Promise<GeminiDirectResult> {
   const apiKey = getAnthropicApiKey();
@@ -897,22 +1062,26 @@ async function testSinglePlatform(
   // Fetch actual web search results for this query
   const searchResults = await fetchWebSearchResults(query);
 
-  // First-party direct measurement: query the ACTUAL engine via its real API key
-  // when available (most authentic citation signal). Falls back to the OpenRouter
-  // proxy candidates below if the key is missing or the direct call fails.
-  //   chatgpt   → OpenAI (OPENAI_API_KEY)
-  //   claude    → Anthropic (ANTHROPIC_API_KEY)
-  //   google_ai → Gemini (GEMINI_API_KEY)
-  //   perplexity→ no first-party key configured → OpenRouter proxy
-  const directCaller: (() => Promise<GeminiDirectResult>) | null =
-    platform === 'google_ai' && getGeminiApiKey() ? () => callGeminiDirect(query, searchResults)
-      : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIDirect(query, searchResults)
-        : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query, searchResults)
-          : null;
+  // First-party direct measurement priority order:
+  //   perplexity → sonar via OpenRouter (real web search, returns citations[])
+  //   chatgpt    → gpt-4o-search-preview Responses API (returns url_citation annotations)
+  //               fallback: OpenAI direct scoring prompt
+  //   google_ai  → Gemini grounded (google_search_retrieval, returns groundingChunks)
+  //               fallback: Gemini direct scoring prompt
+  //   claude     → Anthropic direct scoring prompt
+  type DirectResult = GeminiDirectResult & { citedUrls?: string[] };
+  const directCaller: (() => Promise<DirectResult>) | null =
+    platform === 'perplexity' ? () => callPerplexityDirect(query, brandName, url, apiKey)
+      : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIWebSearch(query).catch(() => callOpenAIDirect(query, searchResults))
+        : platform === 'google_ai' && getGeminiApiKey() ? () => callGeminiGrounded(query).catch(() => callGeminiDirect(query, searchResults))
+          : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query, searchResults)
+            : null;
   if (directCaller) {
     try {
       const direct = await directCaller();
-      return buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls);
+      const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls);
+      if (direct.citedUrls?.length) result.citation_urls = direct.citedUrls;
+      return result;
     } catch (error: unknown) {
       console.warn(
         `[CitationTester] ${platform} direct failed: ${toErrorMessage(error)}. Falling back to OpenRouter proxy.`,

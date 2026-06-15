@@ -1769,6 +1769,28 @@ const AnalyzePage: React.FC = () => {
       }
       setProgress((p) => ({ ...p, step: 'complete', percent: 100 }));
       setLastAnalyzedUrl(data.url || normalizedUrl);
+
+      // Auto-generate the slug-based share URL so the share button copies a
+      // human-readable link (citation-readiness-audit-for-example-com) instead
+      // of the raw UUID fallback. Fire-and-forget; failure is non-critical.
+      if (isAuthenticated && data.audit_id && data.url) {
+        void (async () => {
+          try {
+            const slRes = await apiFetch(`${API_URL}/api/audits/share-link`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ auditId: data.audit_id, url: data.url }),
+            });
+            if (slRes.ok) {
+              const slPayload = await slRes.json() as { slug?: string; share_message?: string };
+              if (slPayload.slug) setShareSlug(slPayload.slug);
+              if (slPayload.share_message) setShareMessage(slPayload.share_message);
+            }
+          } catch {
+            // Non-critical: share button falls back gracefully
+          }
+        })();
+      }
       try {
         window.localStorage.setItem('aivis.lastAnalyzedUrl', data.url || normalizedUrl);
       } catch {

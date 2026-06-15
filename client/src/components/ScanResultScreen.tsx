@@ -829,12 +829,10 @@ export default function ScanResultScreen({
   }, [shareCopied]);
 
   const handleShare = () => {
-    // Use the slug-based audit URL (not the UUID URL)
+    const qSlug = `${new Date().getFullYear()}-q${Math.floor(new Date().getMonth() / 3) + 1}`;
     const shareUrl = shareSlug
-      ? `${window.location.origin}/audits/${shareSlug}/visibility-audit/${new Date().getFullYear()}-q${Math.floor(new Date().getMonth() / 3) + 1}`
-      : auditId
-        ? `${window.location.origin}/audits/${auditId}`
-        : window.location.href;
+      ? `${window.location.origin}/audits/${shareSlug}/visibility-audit/${qSlug}`
+      : window.location.href;
     navigator.clipboard.writeText(shareUrl).then(() => {
       setShareCopied(true);
       toast.success(`${shareMessage || 'Audit'} URL copied`);

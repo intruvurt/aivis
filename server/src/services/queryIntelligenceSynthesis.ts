@@ -128,7 +128,7 @@ export function rejectReason(
   const brandTokens = identity.primaryEntity
     .toLowerCase()
     .split(/\s+/)
-    .filter((t) => t.length >= 4);
+    .filter((t) => t.length >= 3);
   const categorySlot = /\b(best|top|leading|cheapest|fastest|good)\b/.test(q);
   if (categorySlot && brandTokens.some((t) => q.includes(t))) {
     return 'brand_in_category_slot';
@@ -261,6 +261,16 @@ export async function synthesizeQueriesFromCorpus(args: {
 
   if (accepted.length < MIN_VALID) {
     return labelTemplates(`insufficient_valid:${accepted.length}`);
+  }
+
+  // Ensure at least one direct-intent query survives (identity probe).
+  // BANNED_STEMS rejects "what is X" from corpus output, so a corpus-only set
+  // may have no direct query. Patch with the first template direct if missing.
+  if (!accepted.some((q) => q.intent === 'direct')) {
+    const templateDirect = templateFallback().find((q) => q.intent === 'direct');
+    if (templateDirect) {
+      accepted.unshift({ ...templateDirect, synthesis: 'template' as const });
+    }
   }
 
   return {

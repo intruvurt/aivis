@@ -232,13 +232,17 @@ const STOPWORDS = new Set([
  *
  * Falls back to `fallbackQueries` only if every candidate is rejected.
  */
-function validateAndRankQueries(
+export function validateAndRankQueries(
   candidates: Array<{ text: string; intent: string; rationale: string }>,
   productTopics: string[],
   bodyText: string,
   fallbackQueries: Array<{ text: string; intent: string; rationale: string }>,
 ): Array<{ text: string; intent: string; rationale: string }> {
   const topicVocab = buildTopicVocabulary(productTopics, bodyText);
+  // Thin-vocab guard: fewer than 20 tokens means the page body is too sparse to
+  // use semantic_fit as a gate. Fall back to marketing-only rejection so we
+  // don't silently discard all queries for thin landing pages.
+  const thinVocab = topicVocab.size < 20;
   const seenWordSets: Array<Set<string>> = [];
 
   // Score in candidate order; redundancy_penalty references already-accepted queries
@@ -251,7 +255,11 @@ function validateAndRankQueries(
     scored.push({ ...q, _score: score });
   }
 
-  let passing = scored.filter((q) => !q._score.rejected);
+  // For thin pages: only marketing slogans are hard-rejected; composite < 0 is
+  // unreliable without vocabulary so we skip that gate.
+  let passing = thinVocab
+    ? scored.filter((q) => q._score.marketing_penalty < 1.0)
+    : scored.filter((q) => !q._score.rejected);
 
   // Sort: composite score DESC, then intent-family priority as tie-break
   const familyPriority: Record<IntentFamily, number> = {
@@ -506,73 +514,145 @@ function evaluateAccuracy(snippet: string | undefined, valueSignals: string[]): 
 
 // ─── STEP 1: Identity Extraction ─────────────────────────────────────────────
 
+// Marketing-copy contamination markers. A candidate entity name containing
+// any of these phrases is almost certainly page title/hero copy, not a brand name.
+// Used to strip the descriptor from "Brand—Marketing Tagline" patterns.
+const MARKETING_COPY_MARKERS = [
+  /\b(powered by|built for|designed for|made for|trusted by)\b/i,
+  /\b(ai marketing|ai platform|ai solution|data platform|data solution|analytics platform)\b/i,
+  /\b(all.?in.?one|end.?to.?end|next.?gen|enterprise-grade|world.?class|industry.?leading)\b/i,
+  /\b(platform|solution|suite|software|tool|service)s?\s+(for|powered|backed|driven)\b/i,
+  /\b(big data|machine learning|deep learning|neural network|language model)\b/i,
+];
+
+function hasMarketingCopy(s: string): boolean {
+  return MARKETING_COPY_MARKERS.some((p) => p.test(s));
+}
+
+// Strip brand name from a candidate that looks like "Brand — Marketing tagline".
+// Returns just the brand prefix if stripping succeeds, else the original.
+function stripMarketingDescriptor(raw: string): string {
+  // Split on any title separator: em-dash, en-dash, pipe, colon, bullet, comma
+  const parts = raw.split(/[—–|:·,]/);
+  if (parts.length >= 2) {
+    const prefix = parts[0].trim();
+    const suffix = parts.slice(1).join(' ').trim();
+    // Only strip if: suffix looks like marketing copy OR prefix is ≤ 3 words
+    if (
+      hasMarketingCopy(suffix) ||
+      suffix.split(/\s+/).length >= 3 ||
+      prefix.split(/\s+/).length <= 3
+    ) {
+      return prefix;
+    }
+  }
+  return raw;
+}
+
+// Validate a candidate entity name for use as primaryEntity.
+// Returns false for names that are too long, contain marketing copy, or are
+// pure schema-type words. Returns true for genuine brand/product names.
+function isValidEntityName(s: string): boolean {
+  const words = s.trim().split(/\s+/);
+  if (words.length > 5) return false; // e.g. "Ahrefs AI Marketing Platform Powered by Big Data"
+  if (hasMarketingCopy(s)) return false;
+  // Schema type names that leak into candidates
+  const SCHEMA_TYPE_WORDS = /^(organization|website|webpage|software|application|corporation|product|service|localbusiness)$/i;
+  if (SCHEMA_TYPE_WORDS.test(s.trim())) return false;
+  return true;
+}
+
 export function extractIdentity(html: string, domain: string): IdentityExtraction {
   const $ = cheerio.load(html);
   const candidates: string[] = [];
 
-  // og:site_name, most reliable single source
+  // og:site_name — most reliable single source, usually just the brand name
   const ogSiteName = $('meta[property="og:site_name"]').attr('content')?.trim();
   if (ogSiteName) candidates.push(ogSiteName);
 
-  // title tag, strip separators and domain suffix
+  // applicationName meta — e.g. <meta name="application-name" content="Ahrefs">
+  const appName = $('meta[name="application-name"]').attr('content')?.trim();
+  if (appName && appName.length < 40) candidates.push(appName);
+
+  // title tag: split on any separator, take the shortest segment ≤ 3 words
+  // "Ahrefs—AI Marketing Platform Powered by Big Data" → "Ahrefs"
+  // "HubSpot | CRM, Marketing, Sales & Service" → "HubSpot"
   const title = $('title').text().trim();
   if (title) {
-    const cleaned = title.split(/[|–,\-·]/)[0].trim();
-    if (cleaned && cleaned.length < 60) candidates.push(cleaned);
+    const stripped = stripMarketingDescriptor(title);
+    if (stripped && stripped.length < 60 && isValidEntityName(stripped)) {
+      candidates.push(stripped);
+    }
   }
 
-  // h1, first non-empty h1
+  // h1 — only accept if it looks like a brand name (≤ 4 words, no marketing copy)
+  // H1s on SaaS homepages are almost always taglines, not brand names.
+  // Exception: short H1s (≤ 3 words) that aren't marketing slogans.
   const h1 = $('h1').first().text().trim();
-  if (h1 && h1.length < 80) candidates.push(h1);
+  if (h1 && h1.length < 80) {
+    const h1Stripped = stripMarketingDescriptor(h1);
+    if (h1Stripped.split(/\s+/).length <= 3 && isValidEntityName(h1Stripped)) {
+      candidates.push(h1Stripped);
+    }
+    // Always push original h1 as a lower-priority alias (for query generation context)
+    // but NOT as a primary entity candidate
+  }
 
-  // schema.org name property
+  // schema.org name property — filter out pure schema-type names
   $('[itemtype*="schema.org"] [itemprop="name"]').each((_i, el) => {
     const t = $(el).text().trim();
-    if (t && t.length < 60) candidates.push(t);
+    if (t && t.length < 60 && isValidEntityName(t)) candidates.push(t);
   });
 
-  // JSON-LD @name, including nodes nested inside @graph.
+  // JSON-LD @name — Organization/Product/WebSite name fields are reliable brand signals
   $('script[type="application/ld+json"]').each((_i, el) => {
     try {
       const data = JSON.parse($(el).html() ?? '{}');
       const entries = schemaEntriesFromJsonLd(data);
       for (const entry of entries) {
-        if (entry && typeof entry.name === 'string' && entry.name.length < 60) {
-          candidates.push(entry.name.trim());
+        if (entry && typeof entry.name === 'string') {
+          const n = stripMarketingDescriptor(entry.name.trim());
+          if (n.length < 60 && isValidEntityName(n)) candidates.push(n);
         }
       }
     } catch { /* ignore malformed JSON-LD */ }
   });
 
-  // Copyright footer fallback
+  // Copyright footer fallback — "© 2024 Ahrefs Pte. Ltd." → "Ahrefs"
   const bodyText = $.text();
   const copyMatch = /©\s*\d{4}\s+([A-Z][A-Za-z0-9 &,.-]{2,40})/.exec(bodyText);
-  if (copyMatch?.[1]) candidates.push(copyMatch[1].trim());
+  if (copyMatch?.[1]) {
+    const brand = copyMatch[1].trim().split(/\s+(Inc|Ltd|LLC|Corp|Pte|GmbH|BV|SAS|AG|Co)\b/)[0].trim();
+    if (brand && isValidEntityName(brand)) candidates.push(brand);
+  }
 
-  // Deduplicate preserving insertion order (og:site_name inserted first → highest priority)
+  // Domain-name fallback: "ahrefs.com" → "Ahrefs"
+  const domainBrand = domain
+    .replace(/^www\./, '')
+    .replace(/\.[^.]+$/, '')
+    .replace(/[^a-zA-Z0-9]/g, ' ')
+    .trim();
+  if (domainBrand) candidates.push(domainBrand.charAt(0).toUpperCase() + domainBrand.slice(1));
+
+  // Deduplicate preserving insertion order (highest-priority sources inserted first)
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const c of candidates) {
-    const key = c.toLowerCase();
-    if (!seen.has(key)) { seen.add(key); unique.push(c); }
+    const key = c.toLowerCase().trim();
+    if (key && !seen.has(key)) { seen.add(key); unique.push(c); }
   }
 
-  // Generic/bad candidates to reject as primary: pure location words, single-word
-  // cities/state codes, UI labels, stop-phrases. These are fine as aliases but should
-  // never be the headline entity name (e.g. "Gainesville" must not win over "Optimum Wellness").
-  const REJECT_AS_PRIMARY = /^(home|welcome|about|contact|services?|blog|news|search|login|sign\s*in|get\s*started)$/i;
+  // Reject pure location words, generic labels, and schema-type strings as primary.
+  const REJECT_AS_PRIMARY = /^(home|welcome|about|contact|services?|blog|news|search|login|sign\s*in|get\s*started|organization|website|product)$/i;
   const isLikelyPureLocation = (s: string) => {
     const words = s.trim().split(/\s+/);
-    // Single title-case word or state abbreviation with no service/brand signal
     return words.length <= 2 && words.every((w) => /^[A-Z][a-z]{2,}$/.test(w) || /^[A-Z]{2}$/.test(w));
   };
 
-  // Priority: use first candidate that isn't a pure location or generic label.
-  // Insertion order already encodes source priority: og:site_name > title > h1 > JSON-LD > copyright.
   const goodCandidates = unique.filter(
     (c) => !REJECT_AS_PRIMARY.test(c.trim()) && !(isLikelyPureLocation(c) && unique.length > 1),
   );
-  const primary = goodCandidates[0] ?? unique[0] ?? domain.replace(/\.[^.]+$/, '');
+  const primary = goodCandidates[0] ?? unique[0] ?? domainBrand ?? domain.replace(/\.[^.]+$/, '');
   const aliases = unique.filter((c) => c !== primary).slice(0, 4);
 
   // Collect schema types

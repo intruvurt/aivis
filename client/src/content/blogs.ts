@@ -7177,9 +7177,9 @@ The telemetry layer is also the only way to detect model-version-driven citation
   {
     slug: 'how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
     path: '/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
-    title: 'The Quiet Harvest: How Large Language Models Pull Knowledge From the Web',
-    description: 'LLMs do not read websites like humans do. They extract entities, trace citation networks, and measure confidence. Understanding this layer is the first step to becoming part of the knowledge AI systems use.',
-    excerpt: 'Most website owners imagine the internet as a library. Large Language Models see something different — a living ecosystem of signals, relationships, and evidence where confidence emerges from repetition and validation.',
+    title: 'How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations',
+    description: 'Search engines rank pages. Answer engines decide what gets cited. This is how LLMs discover, interpret, trust, and attribute web content — and what it means for your visibility.',
+    excerpt: 'Search engines rank pages. Answer engines decide what gets cited. LLMs do not read your website like a human — they extract entities, trace citation networks, and measure confidence. Here is how that process works and what it means for your brand.',
     publishedAt: '2026-06-15',
     updatedAt: '2026-06-15',
     readMinutes: 9,
@@ -7281,18 +7281,22 @@ The telemetry layer is also the only way to detect model-version-driven citation
         question: 'How do I know if my website is being harvested and cited by AI systems?',
         answer: 'You can test citation presence directly using the AiVIS audit tool. It probes AI-adjacent search surfaces — DuckDuckGo, Bing, and instant-answer engines — to verify whether your brand and content are surfacing in AI-relevant contexts. The audit also scores your structural readiness: schema completeness, entity clarity, answer block density, and external citation signals.',
       },
+      {
+        question: 'How is this different from traditional SEO tools like Ahrefs or Semrush?',
+        answer: 'Traditional SEO tools measure ranking position, backlink profiles, and keyword density — all signals calibrated for how Google\'s link-graph algorithm works. AI citation systems operate differently: they extract entities, verify claims against corroborating sources, evaluate structural clarity, and assess whether a page can survive retrieval ranking and compression into a generated answer. A site can rank on page one and still receive zero citations from AI answer engines. AiVIS audits the citation-readiness layer that traditional tools do not measure.',
+      },
     ],
-    content: `# The Quiet Harvest: How Large Language Models Pull Knowledge From the Web
+    content: `# How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations
 
-Most website owners imagine the internet as a library.
+Search engines rank pages.
 
-A visitor arrives, reads a page, and leaves.
+Answer engines decide what gets **cited**.
 
-Large Language Models (LLMs) see something different.
+That single shift — from ranking to citation — is why the traditional SEO playbook is failing quietly across thousands of websites right now. A page can sit at position one for a target keyword and still receive zero citations from ChatGPT, Perplexity, or Google AI Overview. Not because the content is wrong. Because the content was built for a ranking signal that answer engines do not use.
 
-To them, the web is not a library. It is a living ecosystem of signals, relationships, patterns, citations, and evidence. Every page becomes part of a massive map that helps machines decide what information deserves to be remembered, trusted, summarized, or ignored.
+AiVIS Cite Ledger audits exactly how frontier models discover, interpret, trust, and attribute web content — and delivers an evidence-backed score with prioritized fixes. This post explains the mechanics behind that audit: how LLMs actually harvest knowledge from the web.
 
-Understanding how AI systems pull data from websites requires abandoning the traditional SEO mindset. LLMs are not searching for rankings. They are searching for confidence.
+Understanding this layer requires abandoning the traditional SEO mindset. LLMs are not searching for rankings. They are searching for **confidence**.
 
 ## The First Encounter: Discovery
 
@@ -7342,6 +7346,23 @@ The visual experience is largely irrelevant.
 A beautiful page with weak structure can be less understandable to an AI model than a plain document with clear organization.
 
 Machines are extracting meaning, not admiring presentation.
+
+### The Signals AI Systems Actually Weight
+
+AiVIS audits eight structural dimensions across every page scan. These are the signals that determine whether your content survives extraction and makes it into a generated answer:
+
+| Dimension | What it measures |
+|---|---|
+| **Entity Integrity** | Is the entity (company, product, person) declared clearly and consistently across schema, headings, and body? |
+| **Schema Coverage** | Is structured data present, valid, and semantically appropriate for the content type? |
+| **Answer Block Density** | Does the page contain direct, extractable answers — or only narrative prose that resists compression? |
+| **Citation Signals** | Are claims corroborated by external, independent sources? |
+| **Crawlability** | Is the page reachable without JavaScript execution, authentication walls, or form barriers? |
+| **Author Authority** | Is the author identified with credentials, publication history, and external validation? |
+| **Content Freshness** | Is the content actively maintained, with clear publication and update dates? |
+| **Topical Depth** | Does the page demonstrate focused expertise on a coherent subject, or thin coverage across many topics? |
+
+Entity Integrity functions as the **foundational gate**. When entity signals are absent or ambiguous, AI systems cannot reliably assign the content to a specific node in their knowledge graph — which suppresses citation across all other dimensions regardless of how well the rest of the page scores.
 
 For a technical breakdown of exactly how LLMs parse your content elements, see [How LLMs Parse Your Content: Technical Breakdown](/blog/technology/how-llms-parse-your-content-technical-breakdown).
 
@@ -7433,7 +7454,9 @@ A product price may become outdated in weeks.
 
 The challenge for AI is determining which information should persist and which should expire.
 
-This is one reason why actively maintained websites often perform better in AI ecosystems than abandoned websites.
+Across AiVIS audit data, pages with clear publication dates and documented update history consistently outscore pages without that metadata — even when the underlying content quality is similar. AI systems treat maintenance as a proxy for reliability.
+
+This is one reason why actively maintained websites often perform better in AI ecosystems than abandoned websites. The content does not have to be new. It has to signal that someone is still accountable for it.
 
 ## Why Some Websites Are Never Mentioned
 

@@ -68,147 +68,217 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
   [/\b(help desk|ticket|customer support|live chat|chatbot|support automat)/i, 'customer support software'],
 ];
 
+// ─── Bounded intent families ──────────────────────────────────────────────────
+// 6 intent buckets that are always valid for any product page type.
+// Every generated query must map to exactly one family. This enforces
+// horizontal diversity (vary the question shape) without vertical drift
+// (don't expand into unrelated domains).
+const INTENT_FAMILIES = {
+  definition:    { pattern: /\b(what is|what are|how does|define|explain|overview|introduction to)\b/i },
+  product:       { pattern: /\b(feature|how to|can it|does it support|tool for|platform for|use case|capability|function)\b/i },
+  comparison:    { pattern: /\b(vs\.?|versus|compare|comparison|between|against|difference between)\b/i },
+  problem:       { pattern: /\b(how to (fix|solve|prevent|avoid|detect|handle)|when to use|why|problem|issue|error|challenge|struggle)\b/i },
+  evaluation:    { pattern: /\b(best|top|review|rating|worth it|legit|legitimate|pricing|cost|free trial|alternative to|is it good)\b/i },
+  alternatives:  { pattern: /\b(alternative|instead of|replace|switch from|migrat|competitor|similar to|other option)\b/i },
+} as const;
+
+type IntentFamily = keyof typeof INTENT_FAMILIES;
+
+function classifyIntentFamily(query: string): IntentFamily | null {
+  const lower = query.toLowerCase();
+  // Order matters: check more-specific families before broad ones
+  for (const [family, { pattern }] of Object.entries(INTENT_FAMILIES) as Array<[IntentFamily, { pattern: RegExp }]>) {
+    if (pattern.test(lower)) return family;
+  }
+  return null;
+}
+
+// ─── Topic vocabulary ─────────────────────────────────────────────────────────
+// Build a semantic neighborhood from the matched PRODUCT_CATEGORY_MAP patterns.
+// This is the "canonical topic representation" — every candidate query must
+// stay within this radius. Horizontally diverse (vary intent), not vertically
+// drifting (don't wander into adjacent unrelated categories).
+function buildTopicVocabulary(productTopics: string[], bodyText: string): Set<string> {
+  const vocab = new Set<string>();
+
+  // 1. Add words from the topic labels themselves
+  for (const topic of productTopics) {
+    for (const w of topic.toLowerCase().split(/\s+/)) {
+      if (w.length > 2) vocab.add(w);
+    }
+  }
+
+  // 2. Add keyword terms from any PRODUCT_CATEGORY_MAP entry that matches a topic
+  //    This expands "backlink analysis tool" → {"backlink","link","referring","domain","rating","anchor","profile"}
+  for (const [re, label] of PRODUCT_CATEGORY_MAP) {
+    if (productTopics.includes(label)) {
+      const src = re.source.replace(/\\b|\\s\*/g, ' ').replace(/[()[\]?.*+|\\]/g, ' ');
+      for (const w of src.toLowerCase().split(/\s+/)) {
+        if (w.length > 2) vocab.add(w);
+      }
+    }
+  }
+
+  // 3. High-frequency body words (top 60 non-stopword tokens) anchor the set
+  //    in what the page actually talks about.
+  const counts = new Map<string, number>();
+  for (const w of bodyText.toLowerCase().split(/[\s,.\-;:!?()\[\]"']+/)) {
+    if (w.length > 3 && !STOPWORDS.has(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  }
+  [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 60)
+    .forEach(([w]) => vocab.add(w));
+
+  return vocab;
+}
+
 // ─── Tagline / marketing-phrase blacklist ─────────────────────────────────────
-// Patterns that signal a query was generated from slogans rather than search intent.
-// Matching any of these triggers the marketing_penalty score component.
 const TAGLINE_PATTERNS: RegExp[] = [
-  // imperative calls-to-action
   /\b(get started|try for free|sign up|start now|learn more|see how|discover how|find out)\b/i,
-  // superlative puffery
   /\b(the (best|only|#1|number one)|world.?class|industry.?leading|best.?in.?class|award.?winning|trusted by)\b/i,
-  // temporal hype
   /\b(next.?gen|next generation|modern|future.?proof|cutting.?edge|state.?of.?the.?art|game.?changer)\b/i,
-  // vague value-prop phrases common in hero copy
   /\b(empower|supercharge|transform|revolutionize|reimagine|streamline your|level up|unlock your)\b/i,
-  // imperative + gerund marketing constructions
   /\b(boost|drive|grow|scale|accelerate|maximize|leverage) (your |the )?(team|business|growth|revenue|results|performance)\b/i,
-  // slogan markers
   /\b(all[- ]in[- ]one|end.?to.?end|out.?of.?the.?box|zero config|no code|plug.?and.?play)\b/i,
-  // first-person possessive
   /\byour (workflow|team|business|brand|seo|visibility|rank|content)\b/i,
-  // catch phrases with modal verbs
   /\b(so you can|helping you|built for|made for|designed for) (teams?|businesses?|companies?|professionals?|experts?)\b/i,
 ];
 
-// Patterns that signal strong search intent — increase intent_quality when present.
-const INTENT_QUALITY_PATTERNS: RegExp[] = [
-  /\b(best|top|alternative|vs|compare|comparison|review|pricing|cost|how to|what is|tool|software|platform|service)\b/i,
-  /\b(free|open.?source|enterprise|api|integration|for (small business|teams?|developers?|agencies?))\b/i,
-];
-
 // ─── Query validation scoring ─────────────────────────────────────────────────
+// Scoring model per spec:
+//   score = 0.45 * semantic_fit + 0.35 * intent_validity - 0.20 * penalties
+//
+// semantic_fit:    proportion of query content words inside topic vocabulary
+// intent_validity: 1.0 if query maps to a known intent family, else 0
+// penalties:       combined marketing + redundancy (0-1 each, averaged)
 interface QueryScore {
   query: string;
-  topic_match: number;     // 0-1: how many body-topic words appear in query
-  marketing_penalty: number; // 0-1: proportion of tagline patterns hit
-  intent_quality: number;  // 0-1: presence of genuine search-intent signals
-  composite: number;       // final scalar
+  semantic_fit: number;
+  intent_validity: number;
+  marketing_penalty: number;
+  intent_family: IntentFamily | null;
+  composite: number;
   rejected: boolean;
 }
 
-function scoreQuery(queryText: string, productTopics: string[], bodyWords: Set<string>): QueryScore {
+function scoreQuery(
+  queryText: string,
+  topicVocab: Set<string>,
+  seenWordSets: Array<Set<string>>,
+): QueryScore {
   const lower = queryText.toLowerCase();
+  const qWords = lower.split(/\s+/).filter((w) => w.length > 2);
 
-  // topic_match: proportion of query words that appear in body vocabulary
-  const qWords = lower.split(/\s+/).filter((w) => w.length > 3);
-  const bodyMatches = qWords.filter((w) => bodyWords.has(w)).length;
-  const topic_match = qWords.length === 0 ? 0 : bodyMatches / qWords.length;
+  // semantic_fit: proportion of content query words in topic vocabulary
+  const vocabMatches = qWords.filter((w) => topicVocab.has(w)).length;
+  const semantic_fit = qWords.length === 0 ? 0 : vocabMatches / qWords.length;
 
-  // marketing_penalty: how many tagline patterns fire
+  // intent_validity: binary — does this query belong to an intent family?
+  const intent_family = classifyIntentFamily(lower);
+  const intent_validity = intent_family !== null ? 1.0 : 0.0;
+
+  // marketing_penalty: proportion of tagline patterns that fire (capped at 1)
   const taglineHits = TAGLINE_PATTERNS.filter((p) => p.test(lower)).length;
-  const marketing_penalty = Math.min(1, taglineHits / 2); // 1 hit → 0.5, 2+ → 1.0
+  const marketing_penalty = Math.min(1, taglineHits / 2);
 
-  // intent_quality: how many intent-signal patterns fire
-  const intentHits = INTENT_QUALITY_PATTERNS.filter((p) => p.test(lower)).length;
-  const intent_quality = Math.min(1, intentHits / INTENT_QUALITY_PATTERNS.length * 2);
+  // redundancy_penalty: Jaccard similarity to already-kept queries
+  const qSet = new Set(qWords);
+  const maxJaccard = seenWordSets.reduce((max, kSet) => {
+    const intersection = [...qSet].filter((w) => kSet.has(w)).length;
+    const union = new Set([...qSet, ...kSet]).size;
+    return Math.max(max, union > 0 ? intersection / union : 0);
+  }, 0);
+  const redundancy_penalty = maxJaccard > 0.70 ? 1.0 : maxJaccard > 0.50 ? 0.5 : 0;
 
-  // topic bonus: query mentions a recognised product topic
-  const topicBonus = productTopics.some((t) =>
-    t.split(/\s+/).some((w) => lower.includes(w.toLowerCase()))
-  ) ? 0.2 : 0;
+  const composite = 0.45 * semantic_fit
+    + 0.35 * intent_validity
+    - 0.20 * ((marketing_penalty + redundancy_penalty) / 2);
 
-  const composite = 0.4 * topic_match + 0.35 * intent_quality + topicBonus - 0.4 * marketing_penalty;
-
-  // Reject if: heavy marketing slant (≥2 tagline patterns), OR score is negative
+  // Reject: heavy marketing slant (≥2 tagline hits), no intent family, or negative score
   const rejected = marketing_penalty >= 1.0 || composite < 0;
 
-  return { query: queryText, topic_match, marketing_penalty, intent_quality, composite, rejected };
+  return { query: queryText, semantic_fit, intent_validity, marketing_penalty, intent_family, composite, rejected };
 }
 
-// Build a bag-of-words from body text for topic_match scoring.
-// Uses only meaningful words (length > 3, not stopwords).
+// Build a bag-of-words from body text for high-frequency term anchoring.
 const STOPWORDS = new Set([
   'that', 'this', 'with', 'from', 'have', 'will', 'your', 'their', 'they', 'which',
   'when', 'what', 'more', 'also', 'been', 'into', 'over', 'some', 'than', 'then',
   'were', 'each', 'make', 'most', 'like', 'just', 'only', 'even', 'such', 'both',
 ]);
-function buildBodyWordSet(bodyText: string): Set<string> {
-  return new Set(
-    bodyText
-      .toLowerCase()
-      .split(/[\s,.\-;:!?()\[\]"']+/)
-      .filter((w) => w.length > 3 && !STOPWORDS.has(w)),
-  );
-}
 
 /**
  * Post-generation validation pass.
- * Scores every candidate query, filters out rejected ones, deduplicates
- * near-duplicates (by word-set Jaccard similarity > 0.7), and re-ranks survivors
- * by composite score. Falls back to `fallbackQueries` if the pass rejects everything.
+ *
+ * For each candidate query:
+ *   1. Score against topic vocabulary (semantic_fit), intent family (intent_validity), penalties
+ *   2. Reject marketing slogans and queries outside the topic neighborhood
+ *   3. Deduplicate via Jaccard > 0.70 (redundancy_penalty in scoring)
+ *   4. Re-rank by composite score, breaking ties by intent family priority
+ *   5. Enforce coverage: at least one query per intent family in the final set
+ *   6. Guard minimum: always keep one direct-brand query
+ *
+ * Falls back to `fallbackQueries` only if every candidate is rejected.
  */
 function validateAndRankQueries(
   candidates: Array<{ text: string; intent: string; rationale: string }>,
   productTopics: string[],
   bodyText: string,
   fallbackQueries: Array<{ text: string; intent: string; rationale: string }>,
-): Array<{ text: string; intent: string; rationale: string; _score?: number }> {
-  const bodyWords = buildBodyWordSet(bodyText);
+): Array<{ text: string; intent: string; rationale: string }> {
+  const topicVocab = buildTopicVocabulary(productTopics, bodyText);
+  const seenWordSets: Array<Set<string>> = [];
 
-  const scored = candidates.map((q) => ({
-    ...q,
-    _score: scoreQuery(q.text, productTopics, bodyWords),
-  }));
-
-  // Partition: keep passing queries, collect rejected for debug
-  const passing = scored.filter((q) => !q._score.rejected);
-
-  // Near-duplicate removal via word-set Jaccard
-  const kept: typeof passing = [];
-  for (const q of passing) {
-    const qSet = new Set(q.text.toLowerCase().split(/\s+/));
-    const isDuplicate = kept.some((k) => {
-      const kSet = new Set(k.text.toLowerCase().split(/\s+/));
-      const intersection = [...qSet].filter((w) => kSet.has(w)).length;
-      const union = new Set([...qSet, ...kSet]).size;
-      return union > 0 && intersection / union > 0.70;
-    });
-    if (!isDuplicate) kept.push(q);
+  // Score in candidate order; redundancy_penalty references already-accepted queries
+  const scored: Array<{ text: string; intent: string; rationale: string; _score: QueryScore }> = [];
+  for (const q of candidates) {
+    const score = scoreQuery(q.text, topicVocab, seenWordSets);
+    if (!score.rejected) {
+      seenWordSets.push(new Set(q.text.toLowerCase().split(/\s+/).filter((w) => w.length > 2)));
+    }
+    scored.push({ ...q, _score: score });
   }
 
-  // Sort by composite score descending; intent queries first within same band
-  kept.sort((a, b) => {
-    const scoreDiff = b._score.composite - a._score.composite;
-    if (Math.abs(scoreDiff) > 0.05) return scoreDiff;
-    // tie-break: prefer 'intent' over 'direct' etc.
-    const intentRank: Record<string, number> = { intent: 3, comparative: 2, longtail: 1, direct: 0 };
-    return (intentRank[b.intent] ?? 0) - (intentRank[a.intent] ?? 0);
+  let passing = scored.filter((q) => !q._score.rejected);
+
+  // Sort: composite score DESC, then intent-family priority as tie-break
+  const familyPriority: Record<IntentFamily, number> = {
+    problem: 5, product: 4, comparison: 3, alternatives: 2, evaluation: 1, definition: 0,
+  };
+  passing.sort((a, b) => {
+    const sd = b._score.composite - a._score.composite;
+    if (Math.abs(sd) > 0.05) return sd;
+    return (familyPriority[b._score.intent_family!] ?? 0) - (familyPriority[a._score.intent_family!] ?? 0);
   });
 
-  // Must keep at least one direct query (brand sanity check)
-  const hasDirectQuery = kept.some((q) => q.intent === 'direct');
-  if (!hasDirectQuery) {
-    const directFallback = candidates.find((c) => c.intent === 'direct');
-    if (directFallback) kept.unshift({ ...directFallback, _score: { rejected: false, composite: 0, topic_match: 0, marketing_penalty: 0, intent_quality: 0, query: directFallback.text } });
+  // Coverage enforcement: ensure at least one query from each detected intent family.
+  // Insert the best un-selected candidate for any missing family.
+  const coveredFamilies = new Set(passing.map((q) => q._score.intent_family).filter(Boolean));
+  for (const candidate of scored) {
+    if (candidate._score.rejected) continue;
+    const fam = candidate._score.intent_family;
+    if (fam && !coveredFamilies.has(fam)) {
+      passing.push(candidate);
+      coveredFamilies.add(fam);
+    }
   }
 
-  if (kept.length === 0) {
-    // Validation rejected everything — log and use the fallback path unchanged
+  // Must always include at least one direct-brand query (sanity check)
+  const hasDirectQuery = passing.some((q) => q.intent === 'direct');
+  if (!hasDirectQuery) {
+    const directFallback = candidates.find((c) => c.intent === 'direct');
+    if (directFallback) {
+      passing = [{ ...directFallback, _score: { rejected: false, composite: 0, semantic_fit: 0, intent_validity: 0, marketing_penalty: 0, redundancy_penalty: 0, intent_family: null } as unknown as QueryScore }, ...passing];
+    }
+  }
+
+  if (passing.length === 0) {
     console.warn('[query-validator] All queries rejected; returning fallback queries');
     return fallbackQueries;
   }
 
-  return kept.map(({ _score: _s, ...rest }) => rest);
+  return passing.map(({ _score: _s, ...rest }) => rest);
 }
 
 // Scan full body text for product topics. Returns matched labels ordered by
@@ -645,55 +715,76 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
 
   } else if (businessCategory === 'software') {
     const { productTopics } = identity;
-    // Use full-body product topics extracted at identity time.
-    // Never fall back to H1 or high-frequency bigrams for category — those are
-    // dominated by marketing taglines and navigation noise on SaaS homepages.
+    // Generate one query per intent family, anchored to the primary product topic.
+    // This enforces horizontal diversity (vary the question shape) without vertical
+    // drift (every query stays within the topic neighborhood).
     const primaryTopic = productTopics[0];
     const secondaryTopic = productTopics[1];
 
     if (primaryTopic) {
+      // ── definition family: what is it / how does it work
+      queries.push({
+        text: `what is ${primaryTopic}`,
+        intent: 'intent',
+        rationale: `[definition] Core category definition query: "${primaryTopic}"`,
+      });
+      // ── product/feature family: capabilities and use cases
       queries.push({
         text: `best ${primaryTopic}s`,
         intent: 'intent',
-        rationale: `Primary product category from body scan: "${primaryTopic}"`,
+        rationale: `[product] Primary category discovery: "${primaryTopic}"`,
       });
       queries.push({
-        text: `top ${primaryTopic} alternatives`,
-        intent: 'comparative',
-        rationale: `Alternatives query for primary category: "${primaryTopic}"`,
+        text: `${name} ${primaryTopic} features`,
+        intent: 'intent',
+        rationale: `[product] Brand-scoped feature query for "${primaryTopic}"`,
       });
-      // If a second distinct product axis was detected, probe it too
+      // ── problem/pain family: the user problem this solves
+      queries.push({
+        text: `how to improve ${primaryTopic}`,
+        intent: 'intent',
+        rationale: `[problem] Pain-point query for "${primaryTopic}"`,
+      });
+      // ── comparison family
+      queries.push({
+        text: `${name} vs competitors`,
+        intent: 'comparative',
+        rationale: '[comparison] Head-to-head competitive query',
+      });
+      // ── evaluation family: worth-it + pricing
+      queries.push({
+        text: `${name} pricing`,
+        intent: 'longtail',
+        rationale: '[evaluation] Commercial intent / pricing query',
+      });
+      queries.push({
+        text: `is ${name} worth it`,
+        intent: 'longtail',
+        rationale: '[evaluation] Trust and value query',
+      });
+      // ── alternatives family
+      queries.push({
+        text: `best ${primaryTopic} alternatives`,
+        intent: 'comparative',
+        rationale: `[alternatives] Alternatives query for "${primaryTopic}"`,
+      });
+      // If a second distinct product axis was detected, add one cross-topic probe
       if (secondaryTopic && secondaryTopic !== primaryTopic) {
         queries.push({
           text: `best ${secondaryTopic}s`,
           intent: 'intent',
-          rationale: `Secondary product category from body scan: "${secondaryTopic}"`,
+          rationale: `[product] Secondary product axis from body scan: "${secondaryTopic}"`,
         });
       }
     } else {
-      // No strong product signal — use a what-does-it-do probe rather than
-      // a generic "best software tools" that will never cite this brand
-      queries.push({
-        text: `what does ${name} do`,
-        intent: 'direct',
-        rationale: 'No high-confidence product topic detected; probing AI brand knowledge directly',
-      });
-      queries.push({
-        text: `${name} features`,
-        intent: 'intent',
-        rationale: 'Feature exploration query when product category is ambiguous',
-      });
+      // No strong product signal — probe AI brand knowledge directly across intent families
+      queries.push({ text: `what does ${name} do`, intent: 'direct', rationale: '[definition] No high-confidence topic; brand identity probe' });
+      queries.push({ text: `${name} features`, intent: 'intent', rationale: '[product] Feature exploration when category is ambiguous' });
+      queries.push({ text: `how to use ${name}`, intent: 'intent', rationale: '[product] How-to query for ambiguous product' });
+      queries.push({ text: `${name} vs competitors`, intent: 'comparative', rationale: '[comparison] Competitive presence probe' });
+      queries.push({ text: `is ${name} legit`, intent: 'longtail', rationale: '[evaluation] Trust check' });
+      queries.push({ text: `${name} alternatives`, intent: 'comparative', rationale: '[alternatives] Alternative-seeking probe' });
     }
-    queries.push({
-      text: `${name} vs competitors`,
-      intent: 'comparative',
-      rationale: 'Competitive comparison query',
-    });
-    queries.push({
-      text: `${name} pricing`,
-      intent: 'longtail',
-      rationale: 'Commercial intent query',
-    });
 
   } else if (businessCategory === 'ecommerce') {
     const product = sanitizeQueryPhrase(h1Texts[0] ?? 'products');

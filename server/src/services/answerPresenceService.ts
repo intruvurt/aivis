@@ -28,6 +28,63 @@ import { searchYouComApi } from './webSearch.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+// Canonical product-category map — tested against full page body text at extraction time.
+// Entries ordered by specificity (narrower first). First match wins per axis.
+const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
+  // SEO / search tools (specificity: very narrow)
+  [/\b(backlink|link.build|referring domain|domain rating|ahrefs rank|link profile|anchor text)/i, 'backlink analysis tool'],
+  [/\b(keyword research|search volume|keyword difficult|keyword rank|keyword explorer|keyword gap)/i, 'keyword research tool'],
+  [/\b(rank track|serp track|position track|ranking tool|rank monitor)/i, 'rank tracking tool'],
+  [/\b(site audit|technical seo|crawl error|core web vital|page speed insight)/i, 'SEO site audit tool'],
+  [/\b(seo tool|seo platform|seo software|seo suite|search engine optim)/i, 'SEO toolset'],
+  // Marketing / content
+  [/\b(content market|content strateg|content audit|content gap|topic cluster)/i, 'content marketing platform'],
+  [/\b(email market|email campaign|newsletter|open rate|click rate|drip sequence)/i, 'email marketing platform'],
+  [/\b(social media|post schedul|content schedul|instagram|linkedin post)/i, 'social media management tool'],
+  [/\b(ad platform|google ads|ppc|pay.per.click|paid search|display ad)/i, 'advertising platform'],
+  // Analytics / data
+  [/\b(web analytics|pageview|session record|heatmap|funnel analytic|conversion rate optim)/i, 'web analytics tool'],
+  [/\b(business intelligence|bi tool|data warehouse|data studio|looker|tableau)/i, 'business intelligence platform'],
+  [/\b(a\/b test|split test|experiment platform|feature flag)/i, 'experimentation platform'],
+  // CRM / sales
+  [/\b(crm|customer relation|sales pipeline|contact manag|lead manag|deal stage)/i, 'CRM software'],
+  [/\b(sales engag|outreach|cold email|sales automat|prospecting)/i, 'sales engagement platform'],
+  // Project / productivity
+  [/\b(project manag|task manag|kanban|sprint|agile|work management)/i, 'project management tool'],
+  [/\b(document|wiki|knowledge base|team wiki|internal docs)/i, 'knowledge management tool'],
+  [/\b(design|figma|ui kit|prototype|wireframe|design system)/i, 'design tool'],
+  [/\b(video|screen record|webinar|loom|async video|video message)/i, 'video communication tool'],
+  // Dev / infrastructure
+  [/\b(ci\/cd|deployment pipeline|devops|container|kubernetes|docker|gitops)/i, 'devops platform'],
+  [/\b(database|sql|postgres|mysql|query builder|orm|nosql)/i, 'database tool'],
+  [/\b(monitor|alert|incident|uptime|observabil|distributed trac|apm)/i, 'monitoring platform'],
+  [/\b(cloud storage|object storage|file storage|s3.compat|cdn|edge network)/i, 'cloud storage service'],
+  [/\b(api gateway|api management|api platform|developer portal|openapi)/i, 'API platform'],
+  // Finance / operations
+  [/\b(payment|checkout|subscription billing|invoice|stripe.compat|merchant)/i, 'payment platform'],
+  [/\b(accounting|invoic|expense report|tax filing|quickbooks.compat|erp)/i, 'accounting software'],
+  [/\b(hr software|hiring platform|applicant track|payroll|onboard|employee management)/i, 'HR software'],
+  // Support
+  [/\b(help desk|ticket|customer support|live chat|chatbot|support automat)/i, 'customer support software'],
+];
+
+// Scan full body text for product topics. Returns matched labels ordered by
+// the number of pattern matches (most evidence first), capped at 3 topics.
+function extractProductTopics(bodyText: string): string[] {
+  const hits = new Map<string, number>();
+  for (const [re, label] of PRODUCT_CATEGORY_MAP) {
+    // Count all non-overlapping matches in the body
+    const matchCount = (bodyText.match(re) ?? []).length;
+    if (matchCount > 0) {
+      hits.set(label, (hits.get(label) ?? 0) + matchCount);
+    }
+  }
+  return [...hits.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([label]) => label);
+}
+
 interface IdentityExtraction {
   primaryEntity: string;
   aliases: string[];
@@ -37,6 +94,8 @@ interface IdentityExtraction {
   repeatedPhrases: string[];
   addressLocality?: string;   // city/town extracted from JSON-LD address
   businessCategory: 'local_service' | 'software' | 'media' | 'ecommerce' | 'generic';
+  /** Detected product/topic categories from full body scan. Empty = no strong signal. */
+  productTopics: string[];
 }
 
 type QueryIntent = 'direct' | 'intent' | 'comparative' | 'longtail';
@@ -346,6 +405,8 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     businessCategory = 'software';
   }
 
+  const productTopics = extractProductTopics(bodyText);
+
   return {
     primaryEntity: sanitizeName(primary),
     aliases: aliases.map(sanitizeName),
@@ -355,6 +416,7 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     repeatedPhrases,
     addressLocality,
     businessCategory,
+    productTopics,
   };
 }
 
@@ -439,48 +501,46 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
     });
 
   } else if (businessCategory === 'software') {
-    // Derive functional category from repeated body phrases, NOT from H1
-    // (H1 is often a marketing tagline that doesn't describe the product).
-    // repeatedPhrases are high-frequency bigrams from the full page body — reliable signal.
-    const CATEGORY_MAP: Array<[RegExp, string]> = [
-      [/\b(backlink|link.build|referring domain|domain rating|ahrefs rank)/i, 'backlink analysis tool'],
-      [/\b(keyword research|search volume|keyword difficult|keyword rank)/i, 'keyword research tool'],
-      [/\b(seo tool|seo platform|seo software|search engine optim)/i, 'SEO toolset'],
-      [/\b(crm|customer relation|sales pipeline|contact manag)/i, 'CRM software'],
-      [/\b(project manag|task manag|kanban|sprint|jira)/i, 'project management tool'],
-      [/\b(email market|email campaign|newsletter|open rate|click rate)/i, 'email marketing platform'],
-      [/\b(analytics|web traffic|pageview|session|conversion rate)/i, 'web analytics tool'],
-      [/\b(cloud storage|object storage|file storage|s3.compat)/i, 'cloud storage service'],
-      [/\b(ci\/cd|deployment|devops|container|kubernetes|docker)/i, 'devops platform'],
-      [/\b(database|sql|postgres|mysql|query builder|orm)/i, 'database tool'],
-      [/\b(monitor|alert|incident|uptime|observabil|tracing|logging)/i, 'monitoring platform'],
-      [/\b(payment|stripe|checkout|subscription|billing|invoice)/i, 'payment platform'],
-      [/\b(design|figma|ui kit|prototype|wireframe|mockup)/i, 'design tool'],
-      [/\b(chatbot|live chat|customer support|help desk|ticket)/i, 'customer support software'],
-      [/\b(social media|instagram|twitter|post schedul|content schedul)/i, 'social media tool'],
-      [/\b(video|screen record|webinar|loom|livestream)/i, 'video tool'],
-      [/\b(document|wiki|knowledge base|confluence|notion)/i, 'documentation tool'],
-      [/\b(hr|hiring|recruit|onboard|payroll|employee)/i, 'HR software'],
-      [/\b(accounting|invoic|expense|tax|quickbooks)/i, 'accounting software'],
-    ];
-    const phraseCorpus = [
-      ...repeatedPhrases,
-      ...h1Texts,   // h1 is a weaker signal, checked after phrases
-    ].join(' ');
-    let softwareCategory = 'software tool';
-    for (const [re, label] of CATEGORY_MAP) {
-      if (re.test(phraseCorpus)) { softwareCategory = label; break; }
+    const { productTopics } = identity;
+    // Use full-body product topics extracted at identity time.
+    // Never fall back to H1 or high-frequency bigrams for category — those are
+    // dominated by marketing taglines and navigation noise on SaaS homepages.
+    const primaryTopic = productTopics[0];
+    const secondaryTopic = productTopics[1];
+
+    if (primaryTopic) {
+      queries.push({
+        text: `best ${primaryTopic}s`,
+        intent: 'intent',
+        rationale: `Primary product category from body scan: "${primaryTopic}"`,
+      });
+      queries.push({
+        text: `top ${primaryTopic} alternatives`,
+        intent: 'comparative',
+        rationale: `Alternatives query for primary category: "${primaryTopic}"`,
+      });
+      // If a second distinct product axis was detected, probe it too
+      if (secondaryTopic && secondaryTopic !== primaryTopic) {
+        queries.push({
+          text: `best ${secondaryTopic}s`,
+          intent: 'intent',
+          rationale: `Secondary product category from body scan: "${secondaryTopic}"`,
+        });
+      }
+    } else {
+      // No strong product signal — use a what-does-it-do probe rather than
+      // a generic "best software tools" that will never cite this brand
+      queries.push({
+        text: `what does ${name} do`,
+        intent: 'direct',
+        rationale: 'No high-confidence product topic detected; probing AI brand knowledge directly',
+      });
+      queries.push({
+        text: `${name} features`,
+        intent: 'intent',
+        rationale: 'Feature exploration query when product category is ambiguous',
+      });
     }
-    queries.push({
-      text: `best ${softwareCategory}s`,
-      intent: 'intent',
-      rationale: `Software category query: "${softwareCategory}"`,
-    });
-    queries.push({
-      text: `top ${softwareCategory} alternatives`,
-      intent: 'comparative',
-      rationale: 'Alternative-seeking query, tests category authority',
-    });
     queries.push({
       text: `${name} vs competitors`,
       intent: 'comparative',
@@ -980,6 +1040,11 @@ export async function runAnswerPresenceAnalysis(
     synthesis_inclusion: synthesis,
     query_generation: synthesisOutcome.generation,
     query_generation_model: synthesisOutcome.model,
+    // Debug: what product topics drove probe generation
+    identity_debug: {
+      business_category: identity.businessCategory,
+      product_topics: identity.productTopics,
+    },
   };
 
   if (spaReport) {

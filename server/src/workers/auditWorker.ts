@@ -1280,11 +1280,17 @@ async function runSingleJobInner(
         const lineage = await resolveAuditLineage(job.payload.userId, job.payload.url, job.payload.workspaceId);
         await getPool().query(
           `INSERT INTO audits (
-             user_id, workspace_id, url, normalized_url, run_group_id, prior_run_id,
+             id, user_id, workspace_id, url, normalized_url, run_group_id, prior_run_id,
              snapshot_kind, visibility_score, result, status, created_at, updated_at
            )
-           VALUES ($1, $2, $3, $4, COALESCE($5, gen_random_uuid()), $6, $7, $8, $9::jsonb, 'completed', NOW(), NOW())`,
+           VALUES ($1, $2, $3, $4, $5, COALESCE($6, gen_random_uuid()), $7, $8, $9, $10::jsonb, 'completed', NOW(), NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             visibility_score = EXCLUDED.visibility_score,
+             result = EXCLUDED.result,
+             status = 'completed',
+             updated_at = NOW()`,
           [
+            job.id,
             job.payload.userId,
             job.payload.workspaceId || null,
             job.payload.url,

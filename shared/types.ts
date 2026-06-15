@@ -2493,6 +2493,11 @@ export interface AnswerPresenceResult {
   query_generation?: 'corpus' | 'template';
   /** Model that performed corpus synthesis, when query_generation='corpus' */
   query_generation_model?: string;
+  /** Debug info for query generation: what category/topic was detected */
+  identity_debug?: {
+    business_category: string;
+    product_topics: string[];
+  };
 }
 
 /* ── NIST AI RMF Trustworthiness Profile ────────────────────────────────── */

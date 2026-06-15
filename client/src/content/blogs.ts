@@ -7173,7 +7173,351 @@ The telemetry layer is also the only way to detect model-version-driven citation
         answer: 'Now, if you have not already. A minimal Wikidata entry — organization name, founding date, domain, industry — takes 20 minutes to create and establishes one of the strongest available sameAs corroboration signals. Models frequently use Wikidata as a ground-truth verification source when resolving entity ambiguity. A missing Wikidata entry does not prevent citation, but a correct Wikidata entry measurably improves entity resolution confidence across all major models.',
       },
     ],
-  },];
+  },
+  {
+    slug: 'how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
+    path: '/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
+    title: 'The Quiet Harvest: How Large Language Models Pull Knowledge From the Web',
+    description: 'LLMs do not read websites like humans do. They extract entities, trace citation networks, and measure confidence. Understanding this layer is the first step to becoming part of the knowledge AI systems use.',
+    excerpt: 'Most website owners imagine the internet as a library. Large Language Models see something different — a living ecosystem of signals, relationships, and evidence where confidence emerges from repetition and validation.',
+    publishedAt: '2026-06-15',
+    updatedAt: '2026-06-15',
+    readMinutes: 9,
+    category: 'technology',
+    featured: false,
+    tags: ['AI-Tech', 'Foundational', 'Extraction', 'Citations', 'Visibility', 'Evidence'],
+    keywords: [
+      'how LLMs read websites',
+      'large language model knowledge extraction',
+      'AI citation discovery',
+      'entity signals for AI',
+      'how AI indexes content',
+      'LLM retrieval augmented generation',
+      'AI knowledge graph',
+      'website visibility AI search',
+      'structured data for LLMs',
+      'citation networks AI',
+      'machine readability',
+      'AI answer engine discovery',
+    ],
+    featuredImage: {
+      url: '/full-logo-stripe.png',
+      alt: 'AiVIS Cite Ledger — How LLMs harvest knowledge from the web',
+      credit: 'AiVIS Cite Ledger public brand banner',
+    },
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI citation mechanics', 'Machine readability', 'Entity-based search', 'Answer Engine Optimization'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research', 'Observed citation behavior across production deployments'],
+      experience: 'Started building on Windows 95, returned to software when AI search changed the discovery layer entirely. Focuses on machine readability, extractable trust signals, and the invisible structural layer most sites never build.',
+    },
+    keyPoints: [
+      'LLMs discover websites through indexes, crawls, citations, and research publications — not direct page visits during conversations',
+      'AI reads structurally: headings, entities, schema, semantic relationships — not visual design or layout',
+      'Entity signals (clear company, product, person declarations) matter more than keyword density',
+      'Citation networks create the trust graph — independent sources referencing your content multiply confidence signals',
+      'Retrieval-augmented systems require pages to be understandable, trustworthy, and useful enough to survive ranking',
+      'Freshness and maintenance signal reliability — abandoned sites decay in AI confidence even if technically crawlable',
+      'The web is evolving from a network of pages into a network of evidence',
+    ],
+    relatedPostSlugs: [
+      'how-llms-parse-your-content-technical-breakdown',
+      'stop-optimizing-for-keywords-start-engineering-for-entities',
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+      'from-schema-to-answer-mapping-the-entity-journey',
+      'answer-engine-optimization-2026-why-citation-readiness-matters',
+      'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+    ],
+    externalSources: [
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        url: 'https://arxiv.org/abs/2005.11401',
+        publisher: 'arXiv / Facebook AI Research',
+        author: 'Lewis et al.',
+        publishedAt: '2020-05-22',
+        note: 'Foundational RAG paper establishing how retrieval systems select and rank documents for LLM context',
+      },
+      {
+        title: 'Dense Passage Retrieval for Open-Domain Question Answering',
+        url: 'https://arxiv.org/abs/2004.04906',
+        publisher: 'arXiv / Facebook AI Research',
+        author: 'Karpukhin et al.',
+        publishedAt: '2020-04-10',
+        note: 'How passage-level retrieval systems evaluate document relevance and trustworthiness',
+      },
+      {
+        title: 'WebGPT: Browser-assisted question-answering with human feedback',
+        url: 'https://arxiv.org/abs/2112.09332',
+        publisher: 'arXiv / OpenAI',
+        author: 'Nakano et al.',
+        publishedAt: '2021-12-17',
+        note: 'Documents how AI systems browse, retrieve, and cite web content during answer generation',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
+    faqItems: [
+      {
+        question: 'Do large language models visit my website in real time?',
+        answer: 'Most LLMs do not visit websites during a conversation. They rely on knowledge captured during training crawls and, in retrieval-augmented systems, on indexed documents retrieved by a search layer. Your page must be crawlable, structured, and indexed well before any user asks a question that might surface it.',
+      },
+      {
+        question: 'What does "entity signal" mean for AI visibility?',
+        answer: 'An entity signal is any structured or semantic indicator that clearly identifies who or what a page is about — a company name consistently used across heading, schema, and body text; a product with a declared category and use case; a person with credentials and authorship metadata. Strong entity signals allow AI systems to resolve your content to a specific node in their knowledge graph rather than treating it as ambiguous noise.',
+      },
+      {
+        question: 'Why does citation from independent sources matter so much?',
+        answer: 'AI systems use corroboration — the same claim appearing across independent sources — as a primary confidence signal. A claim made only on your own website carries low weight. The same claim confirmed in industry publications, community discussions, and review sites creates a trust graph that AI systems can verify. This is why brand mentions and external references are structural, not merely promotional.',
+      },
+      {
+        question: 'What makes a page "invisible" to AI systems even if it ranks in Google?',
+        answer: 'Visibility in traditional search and visibility in AI answer systems measure different things. A page can rank for a keyword while being invisible to AI because: the entity identity is ambiguous, structured data is missing, claims are not externally corroborated, the content format resists extraction, or the page sits behind JavaScript barriers that training crawlers cannot execute. AI needs extractable confidence — not a ranking position.',
+      },
+      {
+        question: 'How does retrieval-augmented generation change what I need to optimize for?',
+        answer: 'In RAG environments, your page competes for inclusion in a retrieved document set that gets passed to the model as context. Ranking well is no longer sufficient — you must also pass the retrieval system\'s relevance and trust filters. This means cleaner entity declarations, denser factual claims, better schema coverage, and external corroboration that survives the ranking pass. The AiVIS platform audits all of these layers in a single scan.',
+      },
+      {
+        question: 'How do I know if my website is being harvested and cited by AI systems?',
+        answer: 'You can test citation presence directly using the AiVIS audit tool. It probes AI-adjacent search surfaces — DuckDuckGo, Bing, and instant-answer engines — to verify whether your brand and content are surfacing in AI-relevant contexts. The audit also scores your structural readiness: schema completeness, entity clarity, answer block density, and external citation signals.',
+      },
+    ],
+    content: `# The Quiet Harvest: How Large Language Models Pull Knowledge From the Web
+
+Most website owners imagine the internet as a library.
+
+A visitor arrives, reads a page, and leaves.
+
+Large Language Models (LLMs) see something different.
+
+To them, the web is not a library. It is a living ecosystem of signals, relationships, patterns, citations, and evidence. Every page becomes part of a massive map that helps machines decide what information deserves to be remembered, trusted, summarized, or ignored.
+
+Understanding how AI systems pull data from websites requires abandoning the traditional SEO mindset. LLMs are not searching for rankings. They are searching for confidence.
+
+## The First Encounter: Discovery
+
+Before an AI system can reference a website, it must first know that the website exists.
+
+Discovery happens through multiple pathways:
+
+* Search engine indexes
+* Public datasets
+* Open web crawls
+* Documentation repositories
+* News articles
+* Research publications
+* Community discussions
+* Citations from other websites
+
+Contrary to popular belief, many AI systems never directly visit a website during a conversation. Instead, they rely on information gathered long before a user asks a question.
+
+The web is continuously being mapped into knowledge structures that can later be consulted when generating answers.
+
+A page hidden behind forms, JavaScript barriers, authentication walls, or poor linking structures may effectively become invisible to many AI discovery systems.
+
+If you want to understand what signals AI systems use to decide your page is worth indexing, the [AiVIS platform explains how each audit layer maps to citation readiness](/guide#system-definition).
+
+## AI Does Not Read Like Humans
+
+Humans read vertically.
+
+AI reads structurally.
+
+A visitor might admire design, animations, colors, and visual hierarchy.
+
+An AI system examines:
+
+* Page titles
+* Headings
+* Structured data
+* Semantic relationships
+* Lists
+* Tables
+* Entity mentions
+* Internal links
+* External citations
+
+The visual experience is largely irrelevant.
+
+A beautiful page with weak structure can be less understandable to an AI model than a plain document with clear organization.
+
+Machines are extracting meaning, not admiring presentation.
+
+For a technical breakdown of exactly how LLMs parse your content elements, see [How LLMs Parse Your Content: Technical Breakdown](/blog/technology/how-llms-parse-your-content-technical-breakdown).
+
+## Entities Matter More Than Keywords
+
+Traditional SEO focused heavily on keywords.
+
+Modern AI systems focus on entities.
+
+An entity is a thing that exists independently:
+
+* A company
+* A product
+* A person
+* A location
+* An organization
+* A technology
+
+When an AI system encounters a page, it attempts to identify:
+
+* Who is this about?
+* What is this thing?
+* How does it relate to other things?
+* Can multiple sources confirm its existence?
+
+The stronger the entity signals, the easier it becomes for AI systems to build confidence.
+
+A page discussing "the best analytics platform" provides a weak signal.
+
+A page consistently referencing a clearly identifiable company, product, and use case provides a strong signal.
+
+If entities are the missing layer in your current strategy, read [Stop Optimizing for Keywords, Start Engineering for Entities](/blog/aeo/stop-optimizing-for-keywords-start-engineering-for-entities) and [The Hidden Entity Graph Problem](/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you).
+
+## The Hidden Layer: Citation Networks
+
+Many website owners focus entirely on their own content.
+
+AI systems often focus on what everyone else says about that content.
+
+Imagine two websites making the same claim.
+
+Website A says:
+
+"We are the best AI visibility platform."
+
+Website B says:
+
+"We are the best AI visibility platform."
+
+Neither statement matters very much.
+
+Now imagine that:
+
+* Industry blogs reference Website B
+* News articles mention Website B
+* Reddit discussions discuss Website B
+* Review sites compare Website B
+* Documentation links to Website B
+
+Suddenly, Website B exists within a network of corroborating evidence.
+
+AI systems heavily favor information that appears repeatedly across independent sources.
+
+The web becomes a giant trust graph.
+
+Confidence emerges from repetition and validation.
+
+This is why [citation velocity — the rate at which you accumulate corroborating references — has become a more predictive metric than organic traffic](/blog/ai-search/citation-velocity-the-new-kpi-beyond-organic-traffic).
+
+## Freshness Versus Permanence
+
+Not all information ages equally.
+
+Some facts remain stable for years.
+
+Others change hourly.
+
+AI systems constantly evaluate:
+
+* Publication dates
+* Update frequency
+* Source authority
+* Content consistency
+* Cross-source agreement
+
+A company address might remain trustworthy for years.
+
+A product price may become outdated in weeks.
+
+The challenge for AI is determining which information should persist and which should expire.
+
+This is one reason why actively maintained websites often perform better in AI ecosystems than abandoned websites.
+
+## Why Some Websites Are Never Mentioned
+
+Many businesses assume that publishing content guarantees visibility.
+
+It does not.
+
+A website can be technically accessible while remaining practically invisible.
+
+Common causes include:
+
+* Weak entity definition
+* No structured data
+* Lack of external references
+* Thin content
+* Duplicate content
+* Conflicting brand signals
+* Poor topical authority
+
+AI systems are not trying to mention every website.
+
+They are trying to minimize uncertainty.
+
+When uncertainty exists, they often choose sources with stronger evidence.
+
+The [AiVIS audit runs across all of these dimensions — entity clarity, schema coverage, citation presence, and structural extractability](/guide#platform-capabilities) — and surfaces exactly where your confidence gaps are.
+
+## Retrieval Changes Everything
+
+Modern AI systems increasingly use retrieval techniques.
+
+Instead of relying only on training data, they can search for information in real time.
+
+When retrieval occurs, the process often looks like this:
+
+1. User asks a question.
+2. Search systems gather relevant documents.
+3. Documents are ranked by relevance and trust.
+4. The model analyzes retrieved content.
+5. An answer is generated using supporting evidence.
+
+In these environments, websites are competing not only for human attention but also for machine selection.
+
+Being indexed is no longer enough.
+
+A page must be understandable, trustworthy, and useful enough to survive retrieval ranking.
+
+For a complete walkthrough of the audit process that tests these layers, [start with the AiVIS guide](/guide#start-here).
+
+## The Future: Websites Written for Machines and Humans
+
+The next era of the web will not be dominated by websites optimized solely for search engines.
+
+It will belong to websites that communicate effectively with both humans and machines.
+
+The winners will not necessarily publish more content.
+
+They will publish clearer content.
+
+They will establish stronger entities.
+
+They will create verifiable facts.
+
+They will earn citations from independent sources.
+
+They will make information easy to extract, validate, and trust.
+
+The internet is evolving from a network of pages into a network of evidence.
+
+Large Language Models are not merely reading websites.
+
+They are measuring confidence, tracing relationships, validating claims, and constructing knowledge from countless fragments spread across the web.
+
+The sites that understand this shift will not simply rank higher.
+
+They will become part of the knowledge itself.
+
+---
+
+**Ready to see how AI systems currently perceive your website?**
+
+The AiVIS Cite Ledger audit maps every structural layer AI systems evaluate — entity clarity, schema completeness, citation presence, and answer-block extractability — in a single scan. [Run your first audit and read the results](/guide#run-first-audit).`,
+  },
+];
 
 const ALL_STATIC_BLOG_ENTRIES: BlogEntry[] = [...STATIC_BLOG_ENTRIES, ...STATIC_BLOG_ENTRIES_PART2];
 const DEFAULT_GENERATED_AUTHOR: AuthorEEAT = {

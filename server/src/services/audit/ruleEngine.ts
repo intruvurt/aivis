@@ -1008,12 +1008,12 @@ const RULES: RuleDef[] = [
     },
   },
 
-  // ── Ecommerce (0 base weight, only active when platform detected) ──
+  // ── Ecommerce / SaaS (0 base weight, only active when platform detected) ──
   {
     id: 'EC01',
     family: 'ecommerce',
     title: 'Product JSON-LD schema present',
-    description: 'Ecommerce sites must include Product schema for AI citation eligibility.',
+    description: 'Sites with pricing must include Product or SoftwareApplication schema for AI citation eligibility.',
     severity: 'critical',
     hardBlocker: false,
     weight: 5,
@@ -1024,7 +1024,12 @@ const RULES: RuleDef[] = [
       if (!val?.isEcommerce) return { passed: true, keys: ['ecommerce_platform'] }; // not ecommerce = pass
       const product = ev.get('product_schema');
       const pVal = product?.value as Record<string, unknown> | undefined;
-      return { passed: pVal?.present === true, keys: ['ecommerce_platform', 'product_schema'] };
+      // Accept Product schema OR SoftwareApplication schema (SaaS products)
+      const structured = ev.get('structured_data');
+      const sVal = structured?.value as Record<string, unknown> | undefined;
+      const types = (sVal?.uniqueTypes as string[] | undefined) ?? [];
+      const hasSoftwareSchema = types.some((t) => /SoftwareApplication|SaaS/i.test(t));
+      return { passed: pVal?.present === true || hasSoftwareSchema, keys: ['ecommerce_platform', 'product_schema', 'structured_data'] };
     },
   },
   {
@@ -1049,7 +1054,7 @@ const RULES: RuleDef[] = [
     id: 'EC03',
     family: 'ecommerce',
     title: 'AggregateRating schema present',
-    description: 'Review signals help AI platforms recommend and cite products with high trust.',
+    description: 'Review signals help AI platforms recommend and cite products and software with high trust.',
     severity: 'medium',
     hardBlocker: false,
     weight: 3,
@@ -1057,10 +1062,15 @@ const RULES: RuleDef[] = [
     evaluate: (ev) => {
       const platform = ev.get('ecommerce_platform');
       const val = platform?.value as Record<string, unknown> | undefined;
-      if (!val?.isEcommerce) return { passed: true, keys: ['ecommerce_platform'] };
+      // Also applies to SaaS/software products with structured data
+      const structured = ev.get('structured_data');
+      const sVal = structured?.value as Record<string, unknown> | undefined;
+      const types = (sVal?.uniqueTypes as string[] | undefined) ?? [];
+      const isSoftware = types.some((t) => /SoftwareApplication|SaaS/i.test(t));
+      if (!val?.isEcommerce && !isSoftware) return { passed: true, keys: ['ecommerce_platform'] };
       const rating = ev.get('aggregate_rating_schema');
       const rVal = rating?.value as Record<string, unknown> | undefined;
-      return { passed: rVal?.present === true, keys: ['ecommerce_platform', 'aggregate_rating_schema'] };
+      return { passed: rVal?.present === true, keys: ['ecommerce_platform', 'aggregate_rating_schema', 'structured_data'] };
     },
   },
   {
@@ -1075,12 +1085,17 @@ const RULES: RuleDef[] = [
     evaluate: (ev) => {
       const platform = ev.get('ecommerce_platform');
       const val = platform?.value as Record<string, unknown> | undefined;
-      if (!val?.isEcommerce) return { passed: true, keys: ['ecommerce_platform'] };
+      // Also applies to SaaS/software products with structured data
+      const structured = ev.get('structured_data');
+      const sVal = structured?.value as Record<string, unknown> | undefined;
+      const types = (sVal?.uniqueTypes as string[] | undefined) ?? [];
+      const isSoftware = types.some((t) => /SoftwareApplication|SaaS/i.test(t));
+      if (!val?.isEcommerce && !isSoftware) return { passed: true, keys: ['ecommerce_platform'] };
       const breadcrumb = ev.get('breadcrumb_schema');
       const bVal = breadcrumb?.value as Record<string, unknown> | undefined;
       return {
         passed: bVal?.schemaBreadcrumb === true,
-        keys: ['ecommerce_platform', 'breadcrumb_schema'],
+        keys: ['ecommerce_platform', 'breadcrumb_schema', 'structured_data'],
       };
     },
   },

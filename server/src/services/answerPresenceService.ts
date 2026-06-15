@@ -48,6 +48,8 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
   [/\b(rank track|serp track|position track|ranking tool|rank monitor)/i, 'rank tracking tool'],
   [/\b(site audit|technical seo|crawl error|core web vital|page speed insight)/i, 'SEO site audit tool'],
   [/\b(seo tool|seo platform|seo software|seo suite|search engine optim)/i, 'SEO toolset'],
+  // Broad marketing platforms (placed before advertising so SEO-adjacent marketing tools match here first)
+  [/\b(marketing platform|digital marketing|marketing suite|marketing software|marketing tool|all-in-one marketing)/i, 'digital marketing platform'],
   // Marketing / content
   [/\b(content market|content strateg|content audit|content gap|topic cluster)/i, 'content marketing platform'],
   [/\b(email market|email campaign|newsletter|open rate|click rate|drip sequence)/i, 'email marketing platform'],
@@ -323,6 +325,23 @@ const SEO_SUBORDINATE_CATEGORIES = new Set([
   'content marketing platform',
 ]);
 
+// SEO categories dominate advertising/social when the primary identity of the
+// page is clearly an SEO tool. An SEO platform that also analyses competitor
+// ads will otherwise get misclassified as "advertising platform".
+const SEO_DOMINANT_CATEGORIES = new Set([
+  'backlink analysis tool',
+  'keyword research tool',
+  'rank tracking tool',
+  'SEO site audit tool',
+  'SEO toolset',
+]);
+
+const ADVERTISING_SUBORDINATE_CATEGORIES = new Set([
+  'advertising platform',
+  'social media management tool',
+  'digital marketing platform',
+]);
+
 function extractProductTopics(bodyText: string): string[] {
   const hits = new Map<string, number>();
   for (const [re, label] of PRODUCT_CATEGORY_MAP) {
@@ -334,18 +353,27 @@ function extractProductTopics(bodyText: string): string[] {
 
   const sorted = [...hits.entries()].sort((a, b) => b[1] - a[1]);
 
-  // Dominance suppression: if any AI-dominant category fired, remove
-  // subordinate SEO categories that have fewer or equal hits than the
-  // winning AI category. This prevents incidental keyword co-occurrence
-  // from promoting "keyword research tool" on an AI-citation-audit page.
+  // Dominance pass 1: AI categories suppress subordinate SEO categories when
+  // AI-citation/visibility signals outweigh incidental SEO keyword co-occurrence.
   const topAiHits = sorted.find(([label]) => AI_DOMINANT_CATEGORIES.has(label))?.[1] ?? 0;
-  const suppressed = topAiHits > 0
+  const afterAiSuppress = topAiHits > 0
     ? sorted.filter(([label, count]) =>
         AI_DOMINANT_CATEGORIES.has(label) ||
         !SEO_SUBORDINATE_CATEGORIES.has(label) ||
         count > topAiHits,
       )
     : sorted;
+
+  // Dominance pass 2: SEO categories suppress advertising/social categories when
+  // the page is primarily an SEO tool that incidentally analyses ads/social.
+  // E.g. Ahrefs mentions competitor ads analysis but is fundamentally an SEO suite.
+  const topSeoHits = afterAiSuppress.find(([label]) => SEO_DOMINANT_CATEGORIES.has(label))?.[1] ?? 0;
+  const suppressed = topSeoHits > 0
+    ? afterAiSuppress.filter(([label, count]) =>
+        !ADVERTISING_SUBORDINATE_CATEGORIES.has(label) ||
+        count > topSeoHits,
+      )
+    : afterAiSuppress;
 
   return suppressed
     .slice(0, 3)

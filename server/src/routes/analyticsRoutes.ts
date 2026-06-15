@@ -1007,7 +1007,7 @@ router.get('/score-trends', authRequired, async (req: Request, res: Response) =>
             const { rows } = await getPool().query<{ url: string; snapshots: string }>(
                 `SELECT a.url, COUNT(st.id)::text AS snapshots
                  FROM score_trends st
-                 JOIN audits a ON a.id = st.entity_id
+                 JOIN audits a ON a.entity_id = st.entity_id
                  WHERE a.user_id = $1
                  GROUP BY a.url
                  HAVING COUNT(st.id) >= 2
@@ -1029,7 +1029,7 @@ router.get('/score-trends', authRequired, async (req: Request, res: Response) =>
         }>(
             `SELECT st.date, st.score_0_100, st.category_scores, st.trend_basis
              FROM score_trends st
-             JOIN audits a ON a.id = st.entity_id
+             JOIN audits a ON a.entity_id = st.entity_id
              WHERE a.user_id = $1
                AND (LOWER(a.url) = $2 OR LOWER(a.normalized_url) = $2)
              ORDER BY st.date ASC

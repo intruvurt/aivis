@@ -68,6 +68,149 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
   [/\b(help desk|ticket|customer support|live chat|chatbot|support automat)/i, 'customer support software'],
 ];
 
+// ─── Tagline / marketing-phrase blacklist ─────────────────────────────────────
+// Patterns that signal a query was generated from slogans rather than search intent.
+// Matching any of these triggers the marketing_penalty score component.
+const TAGLINE_PATTERNS: RegExp[] = [
+  // imperative calls-to-action
+  /\b(get started|try for free|sign up|start now|learn more|see how|discover how|find out)\b/i,
+  // superlative puffery
+  /\b(the (best|only|#1|number one)|world.?class|industry.?leading|best.?in.?class|award.?winning|trusted by)\b/i,
+  // temporal hype
+  /\b(next.?gen|next generation|modern|future.?proof|cutting.?edge|state.?of.?the.?art|game.?changer)\b/i,
+  // vague value-prop phrases common in hero copy
+  /\b(empower|supercharge|transform|revolutionize|reimagine|streamline your|level up|unlock your)\b/i,
+  // imperative + gerund marketing constructions
+  /\b(boost|drive|grow|scale|accelerate|maximize|leverage) (your |the )?(team|business|growth|revenue|results|performance)\b/i,
+  // slogan markers
+  /\b(all[- ]in[- ]one|end.?to.?end|out.?of.?the.?box|zero config|no code|plug.?and.?play)\b/i,
+  // first-person possessive
+  /\byour (workflow|team|business|brand|seo|visibility|rank|content)\b/i,
+  // catch phrases with modal verbs
+  /\b(so you can|helping you|built for|made for|designed for) (teams?|businesses?|companies?|professionals?|experts?)\b/i,
+];
+
+// Patterns that signal strong search intent — increase intent_quality when present.
+const INTENT_QUALITY_PATTERNS: RegExp[] = [
+  /\b(best|top|alternative|vs|compare|comparison|review|pricing|cost|how to|what is|tool|software|platform|service)\b/i,
+  /\b(free|open.?source|enterprise|api|integration|for (small business|teams?|developers?|agencies?))\b/i,
+];
+
+// ─── Query validation scoring ─────────────────────────────────────────────────
+interface QueryScore {
+  query: string;
+  topic_match: number;     // 0-1: how many body-topic words appear in query
+  marketing_penalty: number; // 0-1: proportion of tagline patterns hit
+  intent_quality: number;  // 0-1: presence of genuine search-intent signals
+  composite: number;       // final scalar
+  rejected: boolean;
+}
+
+function scoreQuery(queryText: string, productTopics: string[], bodyWords: Set<string>): QueryScore {
+  const lower = queryText.toLowerCase();
+
+  // topic_match: proportion of query words that appear in body vocabulary
+  const qWords = lower.split(/\s+/).filter((w) => w.length > 3);
+  const bodyMatches = qWords.filter((w) => bodyWords.has(w)).length;
+  const topic_match = qWords.length === 0 ? 0 : bodyMatches / qWords.length;
+
+  // marketing_penalty: how many tagline patterns fire
+  const taglineHits = TAGLINE_PATTERNS.filter((p) => p.test(lower)).length;
+  const marketing_penalty = Math.min(1, taglineHits / 2); // 1 hit → 0.5, 2+ → 1.0
+
+  // intent_quality: how many intent-signal patterns fire
+  const intentHits = INTENT_QUALITY_PATTERNS.filter((p) => p.test(lower)).length;
+  const intent_quality = Math.min(1, intentHits / INTENT_QUALITY_PATTERNS.length * 2);
+
+  // topic bonus: query mentions a recognised product topic
+  const topicBonus = productTopics.some((t) =>
+    t.split(/\s+/).some((w) => lower.includes(w.toLowerCase()))
+  ) ? 0.2 : 0;
+
+  const composite = 0.4 * topic_match + 0.35 * intent_quality + topicBonus - 0.4 * marketing_penalty;
+
+  // Reject if: heavy marketing slant (≥2 tagline patterns), OR score is negative
+  const rejected = marketing_penalty >= 1.0 || composite < 0;
+
+  return { query: queryText, topic_match, marketing_penalty, intent_quality, composite, rejected };
+}
+
+// Build a bag-of-words from body text for topic_match scoring.
+// Uses only meaningful words (length > 3, not stopwords).
+const STOPWORDS = new Set([
+  'that', 'this', 'with', 'from', 'have', 'will', 'your', 'their', 'they', 'which',
+  'when', 'what', 'more', 'also', 'been', 'into', 'over', 'some', 'than', 'then',
+  'were', 'each', 'make', 'most', 'like', 'just', 'only', 'even', 'such', 'both',
+]);
+function buildBodyWordSet(bodyText: string): Set<string> {
+  return new Set(
+    bodyText
+      .toLowerCase()
+      .split(/[\s,.\-;:!?()\[\]"']+/)
+      .filter((w) => w.length > 3 && !STOPWORDS.has(w)),
+  );
+}
+
+/**
+ * Post-generation validation pass.
+ * Scores every candidate query, filters out rejected ones, deduplicates
+ * near-duplicates (by word-set Jaccard similarity > 0.7), and re-ranks survivors
+ * by composite score. Falls back to `fallbackQueries` if the pass rejects everything.
+ */
+function validateAndRankQueries(
+  candidates: Array<{ text: string; intent: string; rationale: string }>,
+  productTopics: string[],
+  bodyText: string,
+  fallbackQueries: Array<{ text: string; intent: string; rationale: string }>,
+): Array<{ text: string; intent: string; rationale: string; _score?: number }> {
+  const bodyWords = buildBodyWordSet(bodyText);
+
+  const scored = candidates.map((q) => ({
+    ...q,
+    _score: scoreQuery(q.text, productTopics, bodyWords),
+  }));
+
+  // Partition: keep passing queries, collect rejected for debug
+  const passing = scored.filter((q) => !q._score.rejected);
+
+  // Near-duplicate removal via word-set Jaccard
+  const kept: typeof passing = [];
+  for (const q of passing) {
+    const qSet = new Set(q.text.toLowerCase().split(/\s+/));
+    const isDuplicate = kept.some((k) => {
+      const kSet = new Set(k.text.toLowerCase().split(/\s+/));
+      const intersection = [...qSet].filter((w) => kSet.has(w)).length;
+      const union = new Set([...qSet, ...kSet]).size;
+      return union > 0 && intersection / union > 0.70;
+    });
+    if (!isDuplicate) kept.push(q);
+  }
+
+  // Sort by composite score descending; intent queries first within same band
+  kept.sort((a, b) => {
+    const scoreDiff = b._score.composite - a._score.composite;
+    if (Math.abs(scoreDiff) > 0.05) return scoreDiff;
+    // tie-break: prefer 'intent' over 'direct' etc.
+    const intentRank: Record<string, number> = { intent: 3, comparative: 2, longtail: 1, direct: 0 };
+    return (intentRank[b.intent] ?? 0) - (intentRank[a.intent] ?? 0);
+  });
+
+  // Must keep at least one direct query (brand sanity check)
+  const hasDirectQuery = kept.some((q) => q.intent === 'direct');
+  if (!hasDirectQuery) {
+    const directFallback = candidates.find((c) => c.intent === 'direct');
+    if (directFallback) kept.unshift({ ...directFallback, _score: { rejected: false, composite: 0, topic_match: 0, marketing_penalty: 0, intent_quality: 0, query: directFallback.text } });
+  }
+
+  if (kept.length === 0) {
+    // Validation rejected everything — log and use the fallback path unchanged
+    console.warn('[query-validator] All queries rejected; returning fallback queries');
+    return fallbackQueries;
+  }
+
+  return kept.map(({ _score: _s, ...rest }) => rest);
+}
+
 // Scan full body text for product topics. Returns matched labels ordered by
 // the number of pattern matches (most evidence first), capped at 3 topics.
 function extractProductTopics(bodyText: string): string[] {
@@ -428,7 +571,7 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
  * media, and e-commerce each get domain-appropriate query templates.
  * Maximum 16 queries to stay within rate limits.
  */
-export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] {
+export function generateQueries(identity: IdentityExtraction, bodyText = ''): GeneratedQuery[] {
   const { primaryEntity: name, domain, h1Texts, schemaTypes, repeatedPhrases, addressLocality, businessCategory } = identity;
   const queries: GeneratedQuery[] = [];
 
@@ -617,18 +760,18 @@ export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] 
     });
   }
 
-  // Deduplicate by normalized query text
-  const seen = new Set<string>();
-  return queries
+  // Sanitize query text before scoring
+  const sanitized = queries
     .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text) }))
-    .filter((q) => q.text.length > 3)
-    .filter((q) => {
-      const key = q.text.toLowerCase().trim();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .slice(0, 16);
+    .filter((q) => q.text.length > 3);
+
+  // Minimal fallback: the two universal direct queries are never rejected
+  const fallback = sanitized.filter((q) => q.intent === 'direct').slice(0, 2);
+
+  // Validation pass: score, reject tagline-heavy queries, deduplicate near-duplicates
+  const validated = validateAndRankQueries(sanitized, identity.productTopics, bodyText, fallback);
+
+  return validated.slice(0, 16) as GeneratedQuery[];
 }
 
 // ─── STEP 3: Query Presence Testing ──────────────────────────────────────────
@@ -966,7 +1109,7 @@ export async function runAnswerPresenceAnalysis(
   const synthesisOutcome = await synthesizeQueriesFromCorpus({
     identity: synthIdentity,
     corpus,
-    templateFallback: () => generateQueries(synthIdentity),
+    templateFallback: () => generateQueries(synthIdentity, $corpus('body').text()),
   });
   const queries = synthesisOutcome.queries;
   if (synthesisOutcome.generation === 'template') {

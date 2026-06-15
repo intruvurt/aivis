@@ -74,6 +74,19 @@ const BANNED_STEMS = [
   /^who is /i,
 ];
 
+// Marketing-phrase patterns that indicate a query was generated from slogans,
+// not from genuine search intent. Matching ≥2 triggers rejection.
+const MARKETING_STEMS: RegExp[] = [
+  /\b(get started|try for free|sign up|start now|learn more|see how|discover how)\b/i,
+  /\b(world.?class|industry.?leading|best.?in.?class|award.?winning|trusted by)\b/i,
+  /\b(next.?gen|future.?proof|cutting.?edge|state.?of.?the.?art|game.?changer)\b/i,
+  /\b(empower|supercharge|transform|revolutionize|reimagine|streamline your|level up|unlock your)\b/i,
+  /\b(boost|drive|grow|scale|accelerate|maximize) (your |the )?(business|growth|revenue|results)\b/i,
+  /\b(all.?in.?one|end.?to.?end|plug.?and.?play|zero config|no code required)\b/i,
+  /\byour (workflow|team|business|brand)\b/i,
+  /\b(helping you|built for|designed for) (teams?|businesses?|companies?)\b/i,
+];
+
 function normalizeQuery(q: string): string {
   return q
     .toLowerCase()
@@ -105,6 +118,10 @@ export function rejectReason(
   if (words.length > 16) return 'too_long';
   if (/https?:\/\//.test(q) || q.includes(identity.domain)) return 'contains_url';
   if (BANNED_STEMS.some((re) => re.test(q))) return 'template_stem';
+
+  // Anti-overfit: reject queries that look like marketing slogans (≥2 patterns)
+  const marketingHits = MARKETING_STEMS.filter((re) => re.test(q)).length;
+  if (marketingHits >= 2) return 'marketing_slogan';
 
   // Brand fragments must not leak into category slots ("best {brand} tools"
   // tests nothing — the user already knows the brand).

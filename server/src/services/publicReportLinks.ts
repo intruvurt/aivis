@@ -140,9 +140,17 @@ export function generateHeadline(data: ReportAuditData): string {
     : `${entity} is largely invisible across AI search experiences.`;
 }
 
+function getQuarterSlug(date: Date): string {
+  const q = Math.floor(date.getMonth() / 3) + 1;
+  return `${date.getFullYear()}-q${q}`;
+}
+
 export function generateShareMessage(data: ReportAuditData, slug: string): string {
   const band = scoreBand(data.score);
-  const url = `${FRONTEND_URL}/reports/${slug}`;
+  // Use the canonical audit URL format that matches what users see in the browser.
+  // /reports/{slug} was a dead path; /audits/{slug}/visibility-audit/{quarter} is the live route.
+  const qSlug = getQuarterSlug(new Date());
+  const url = `${FRONTEND_URL}/audits/${encodeURIComponent(slug)}/visibility-audit/${qSlug}`;
 
   const citationLine = data.topModel && data.citationRate !== undefined
     ? `${Math.round(data.citationRate)}% citation rate on ${data.topModel}.`
@@ -158,17 +166,17 @@ export function generateShareMessage(data: ReportAuditData, slug: string): strin
     ? `${citationLine}${gapLine}`
     : gapLine.trim() || '';
 
+  // Embed the URL inline with the message — "See the full report:" as a separate
+  // line followed by a bare URL made the notification panel look disconnected.
   if (band === 'exceptional') {
     return [
       `We analyzed ${data.entityName}'s visibility across AI search engines.`,
       '',
       `Score: ${data.score}/100`,
       '',
-      `${data.entityName} demonstrates exceptional AI visibility — consistently cited across major AI systems with strong authority signals.`,
-      ...(context ? [context] : []),
+      `${data.entityName} demonstrates exceptional AI visibility — consistently cited across major AI systems with strong authority signals.${context ? ' ' + context : ''}`,
       '',
-      `See the full report:`,
-      url,
+      `See the full report: ${url}`,
     ].join('\n');
   }
 
@@ -180,8 +188,7 @@ export function generateShareMessage(data: ReportAuditData, slug: string): strin
       '',
       `Strong citation performance${data.topModel ? ` across ${data.topModel}` : ''}, with ${data.topGap ? `${data.topGap.toLowerCase()}` : 'documentation'} authority identified as the biggest growth opportunity.`,
       '',
-      `See the full report:`,
-      url,
+      `See the full report: ${url}`,
     ].join('\n');
   }
 
@@ -193,8 +200,7 @@ export function generateShareMessage(data: ReportAuditData, slug: string): strin
       '',
       `${data.entityName} appears in AI-generated answers but significant citation opportunities remain untapped.${data.topGap ? ` Key gap: ${data.topGap}.` : ''}`,
       '',
-      `See the full report:`,
-      url,
+      `See the full report: ${url}`,
     ].join('\n');
   }
 
@@ -204,11 +210,9 @@ export function generateShareMessage(data: ReportAuditData, slug: string): strin
     '',
     `Score: ${data.score}/100`,
     '',
-    `${data.entityName} is largely invisible across AI search experiences. This report highlights the biggest authority and citation gaps impacting discoverability.`,
-    ...(data.topGap ? [`Biggest gap: ${data.topGap}.`] : []),
+    `${data.entityName} is largely invisible across AI search experiences. This report highlights the biggest authority and citation gaps impacting discoverability.${data.topGap ? ` Biggest gap: ${data.topGap}.` : ''}`,
     '',
-    `See the full report:`,
-    url,
+    `See the full report: ${url}`,
   ].join('\n');
 }
 

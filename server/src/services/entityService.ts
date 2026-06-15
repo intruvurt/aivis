@@ -93,7 +93,12 @@ export async function getEntity(entityId: string): Promise<EntityOsRecord | null
 }
 
 /**
- * Get entities for a user (newest first), bounded to avoid full-table serialization.
+ * Get entities a user has audited (newest audit first), bounded to avoid
+ * full-table serialization.
+ *
+ * Entity IDs are global (ent-${domain}) — the same entity row is shared across
+ * all users who scan the same domain. Ownership is therefore determined by
+ * audits.user_id, not entities.user_id (which reflects only the first scanner).
  * Callers that only need an ownership check should use userOwnsEntity() instead.
  */
 export async function getUserEntities(
@@ -105,10 +110,14 @@ export async function getUserEntities(
     const safeLimit = Math.max(1, Math.min(limit, 500));
     const safeOffset = Math.max(0, offset);
     const { rows } = await pool.query(
-        `SELECT id, name, canonical_name, normalized_name, domain, description,
-                entity_type, collision_score, clarity_score, authority_score,
-                status, created_at, updated_at
-         FROM entities WHERE user_id = $1 ORDER BY created_at DESC
+        `SELECT DISTINCT ON (e.id)
+                e.id, e.name, e.canonical_name, e.normalized_name, e.domain,
+                e.description, e.entity_type, e.collision_score, e.clarity_score,
+                e.authority_score, e.status, e.created_at, e.updated_at
+         FROM entities e
+         JOIN audits a ON a.entity_id = e.id
+         WHERE a.user_id = $1
+         ORDER BY e.id, e.created_at DESC
          LIMIT $2 OFFSET $3`,
         [userId, safeLimit, safeOffset],
     );
@@ -119,13 +128,14 @@ export async function getUserEntities(
 }
 
 /**
- * Lightweight ownership check — single-row query, no full entity scan.
- * Use this instead of getUserEntities().some() when only authorization is needed.
+ * Lightweight ownership check — verifies the user has at least one audit for
+ * this entity. Uses audits.user_id rather than entities.user_id because entity
+ * rows are global (shared across all users who audit the same domain).
  */
 export async function userOwnsEntity(userId: string, entityId: string): Promise<boolean> {
     const pool = getPool();
     const { rows } = await pool.query(
-        `SELECT 1 FROM entities WHERE user_id = $1 AND id = $2 LIMIT 1`,
+        `SELECT 1 FROM audits WHERE user_id = $1 AND entity_id = $2 LIMIT 1`,
         [userId, entityId],
     );
     return rows.length > 0;

@@ -13,7 +13,7 @@ export type PublicReportTokenPayload = {
 };
 
 /** @deprecated Expiration days are no longer used, all share links are permanent. */
-function normalizeShareLinkExpirationDays(value: unknown): number {
+function normalizeShareLinkExpirationDays(_value: unknown): number {
   return 0;
 }
 
@@ -34,71 +34,185 @@ function slugify(input: string): string {
     .slice(0, 96);
 }
 
-function buildQuarterSlug(date = new Date()): string {
-  const quarter = Math.floor(date.getMonth() / 3) + 1;
-  return `q${quarter}-${date.getFullYear()}`;
-}
-
-/** Full host (incl. TLD) slugified, e.g. aivis.biz → "aivis-biz". */
-function extractSiteSlug(targetUrl: string): string {
+// ─── Entity-based slug ────────────────────────────────────────────────────────
+// Slug format: {entity}-readiness-results
+// e.g. microsoft-readiness-results, stripe-ai-visibility-results
+// Falls back to site domain if no entity name is available.
+function buildEntitySlug(entityName?: string, targetUrl?: string): string {
+  if (entityName?.trim()) {
+    return `${slugify(entityName.trim())}-readiness-results`;
+  }
+  // Fallback: extract hostname
   try {
-    const parsed = new URL(/^https?:\/\//i.test(targetUrl) ? targetUrl : `https://${targetUrl}`);
+    const parsed = new URL(/^https?:\/\//i.test(targetUrl ?? '') ? targetUrl! : `https://${targetUrl}`);
     const hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
-    return slugify(hostname);
+    return `${slugify(hostname)}-readiness-results`;
   } catch {
-    return '';
+    return `ai-readiness-results`;
   }
 }
 
-// Public reports use a descriptive, SEO-friendly, human-readable slug:
-//   citation-readiness-audit-for-{website}
-// e.g. /r/citation-readiness-audit-for-aivis-biz
-function buildBaseSlug(targetUrl: string, scanOrdinal?: number, entityName?: string): string {
-  const siteSlug = extractSiteSlug(targetUrl);
-  const entitySlug = slugify(String(entityName || '')).slice(0, 42);
-  const subject = siteSlug || entitySlug || 'website';
-  const base = `citation-readiness-audit-for-${subject}`;
-  if (!scanOrdinal || scanOrdinal <= 1) return base;
-  return `${base}-scan-${scanOrdinal}`;
-}
-
-async function generateUniqueSlug(
-  targetUrl: string,
-  scanOrdinal?: number,
-  entityName?: string,
-): Promise<string> {
+async function generateUniqueSlug(entityName?: string, targetUrl?: string): Promise<string> {
   const pool = getPool();
-  const baseSlug = buildBaseSlug(targetUrl, scanOrdinal, entityName);
+  const base = buildEntitySlug(entityName, targetUrl);
   const attempts = [
-    baseSlug,
-    `${baseSlug}-${randomBytes(2).toString('hex')}`,
-    `${baseSlug}-${randomBytes(3).toString('hex')}`,
+    base,
+    `${base}-${randomBytes(2).toString('hex')}`,
+    `${base}-${randomBytes(3).toString('hex')}`,
   ];
 
   for (const candidate of attempts) {
     const { rows } = await pool.query(
       `SELECT 1 FROM public_report_links WHERE slug = $1 LIMIT 1`,
-      [candidate]
+      [candidate],
     );
-    if (!rows[0]) {
-      return candidate;
-    }
+    if (!rows[0]) return candidate;
   }
 
-  return `${baseSlug}-${randomBytes(4).toString('hex')}`;
+  return `${base}-${randomBytes(4).toString('hex')}`;
 }
 
-export async function getShareLinkExpirationDaysPreference(userId: string): Promise<number> {
-  const pool = getPool();
-  const { rows } = await pool.query(
-    `SELECT share_link_expiration_days
-     FROM user_notification_preferences
-     WHERE user_id = $1
-     LIMIT 1`,
-    [userId]
-  );
-  return normalizeShareLinkExpirationDays(rows[0]?.share_link_expiration_days);
+// ─── Report content generators ────────────────────────────────────────────────
+
+export interface ReportAuditData {
+  entityName: string;
+  score: number;
+  citationRate?: number;
+  authoritySources?: number;
+  topGap?: string;
+  topModel?: string;
 }
+
+function scoreBand(score: number): 'exceptional' | 'strong' | 'partial' | 'invisible' {
+  if (score >= 90) return 'exceptional';
+  if (score >= 70) return 'strong';
+  if (score >= 50) return 'partial';
+  return 'invisible';
+}
+
+export function generateReportTitle(data: ReportAuditData): string {
+  return `${data.entityName} AI Readiness Results`;
+}
+
+export function generateReportSummary(data: ReportAuditData): string {
+  const band = scoreBand(data.score);
+  const gap = data.topGap ? ` The largest opportunity for improvement was ${data.topGap.toLowerCase()} authority.` : '';
+
+  if (band === 'exceptional') {
+    return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100, demonstrating exceptional presence across AI search engines and strong citation coverage.${gap}`;
+  }
+  if (band === 'strong') {
+    return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100 with strong citation coverage across major AI search engines.${gap}`;
+  }
+  if (band === 'partial') {
+    return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100, appearing in AI-generated answers with significant citation opportunities remaining.${gap}`;
+  }
+  return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100, with limited visibility across AI search experiences.${gap}`;
+}
+
+export function generateHeadline(data: ReportAuditData): string {
+  const band = scoreBand(data.score);
+  const entity = data.entityName;
+  const gap = data.topGap;
+  const model = data.topModel;
+
+  if (band === 'exceptional') {
+    return gap
+      ? `${entity} dominates AI citations but leaves ${gap.toLowerCase()} opportunities on the table.`
+      : `${entity} demonstrates exceptional AI visibility across major search engines.`;
+  }
+  if (band === 'strong') {
+    if (gap && model) {
+      return `${entity} earns strong AI citations on ${model}, but ${gap.toLowerCase()} remains underutilized.`;
+    }
+    if (gap) {
+      return `${entity} is highly visible in AI search, but ${gap.toLowerCase()} remains underutilized.`;
+    }
+    return `${entity} has strong AI discoverability with several opportunities to increase citation frequency.`;
+  }
+  if (band === 'partial') {
+    return gap
+      ? `${entity} appears in AI answers, but ${gap.toLowerCase()} gaps limit consistent citation.`
+      : `${entity} appears in AI-generated answers but significant citation opportunities remain untapped.`;
+  }
+  return gap
+    ? `${entity} is largely invisible across AI search — ${gap.toLowerCase()} is the biggest gap.`
+    : `${entity} is largely invisible across AI search experiences.`;
+}
+
+export function generateShareMessage(data: ReportAuditData, slug: string): string {
+  const band = scoreBand(data.score);
+  const url = `${FRONTEND_URL}/reports/${slug}`;
+
+  const citationLine = data.topModel && data.citationRate !== undefined
+    ? `${Math.round(data.citationRate)}% citation rate on ${data.topModel}.`
+    : data.topModel
+      ? `Strong citation performance on ${data.topModel}.`
+      : '';
+
+  const gapLine = data.topGap
+    ? ` ${data.topGap} identified as the biggest growth opportunity.`
+    : '';
+
+  const context = citationLine
+    ? `${citationLine}${gapLine}`
+    : gapLine.trim() || '';
+
+  if (band === 'exceptional') {
+    return [
+      `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+      '',
+      `Score: ${data.score}/100`,
+      '',
+      `${data.entityName} demonstrates exceptional AI visibility — consistently cited across major AI systems with strong authority signals.`,
+      ...(context ? [context] : []),
+      '',
+      `See the full report:`,
+      url,
+    ].join('\n');
+  }
+
+  if (band === 'strong') {
+    return [
+      `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+      '',
+      `Score: ${data.score}/100`,
+      '',
+      `Strong citation performance${data.topModel ? ` across ${data.topModel}` : ''}, with ${data.topGap ? `${data.topGap.toLowerCase()}` : 'documentation'} authority identified as the biggest growth opportunity.`,
+      '',
+      `See the full report:`,
+      url,
+    ].join('\n');
+  }
+
+  if (band === 'partial') {
+    return [
+      `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+      '',
+      `Score: ${data.score}/100`,
+      '',
+      `${data.entityName} appears in AI-generated answers but significant citation opportunities remain untapped.${data.topGap ? ` Key gap: ${data.topGap}.` : ''}`,
+      '',
+      `See the full report:`,
+      url,
+    ].join('\n');
+  }
+
+  // invisible
+  return [
+    `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+    '',
+    `Score: ${data.score}/100`,
+    '',
+    `${data.entityName} is largely invisible across AI search experiences. This report highlights the biggest authority and citation gaps impacting discoverability.`,
+    ...(data.topGap ? [`Biggest gap: ${data.topGap}.`] : []),
+    '',
+    `See the full report:`,
+    url,
+  ].join('\n');
+}
+
+// ─── Token signing / verification ─────────────────────────────────────────────
 
 export function signPublicReportToken(payload: PublicReportTokenPayload): string {
   const iv = randomBytes(12);
@@ -121,7 +235,6 @@ function verifyLegacyPublicReportToken(token: string): PublicReportTokenPayload 
 
   const payload = JSON.parse(base64UrlDecode(payloadPart)) as PublicReportTokenPayload;
   if (!payload?.auditId || typeof payload.auditId !== 'string') return null;
-  // Share links are now permanent, exp claim is ignored
   return payload;
 }
 
@@ -143,20 +256,36 @@ export function verifyPublicReportToken(token: string): PublicReportTokenPayload
     const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
     const payload = JSON.parse(plaintext) as PublicReportTokenPayload;
     if (!payload?.auditId || typeof payload.auditId !== 'string') return null;
-    // Share links are now permanent, exp claim is ignored
     return payload;
   } catch {
     return null;
   }
 }
 
+export async function getShareLinkExpirationDaysPreference(userId: string): Promise<number> {
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT share_link_expiration_days
+     FROM user_notification_preferences
+     WHERE user_id = $1
+     LIMIT 1`,
+    [userId],
+  );
+  return normalizeShareLinkExpirationDays(rows[0]?.share_link_expiration_days);
+}
+
+// ─── Main entry point ─────────────────────────────────────────────────────────
+
 export async function createOrRefreshPublicReportLink(args: {
   auditId: string;
   userId?: string | null;
   workspaceId?: string | null;
   targetUrl: string;
+  /** @deprecated scanOrdinal no longer used in slug */
   scanOrdinal?: number;
   entityName?: string;
+  /** Audit findings used to generate rich report content */
+  auditData?: Partial<ReportAuditData>;
 }): Promise<{
   token: string;
   slug: string;
@@ -165,53 +294,92 @@ export async function createOrRefreshPublicReportLink(args: {
   legacySharePath: string;
   publicUrl: string;
   shareLinkExpirationDays: number;
+  reportTitle: string;
+  reportSummary: string;
+  headline: string;
+  shareMessage: string;
 }> {
   if (!PUBLIC_REPORT_SIGNING_SECRET) {
     throw new Error('Public report signing secret is not configured');
   }
 
-  // All share links are permanent, no expiration
-  const exp = Math.floor(new Date().getTime() / 1000) + 60 * 60 * 24 * 36500; // ~100 years
+  const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 36500; // permanent (~100 yr)
   const token = signPublicReportToken({ auditId: args.auditId, exp });
-  const expiresAt: string | null = null;
   const pool = getPool();
 
+  // Reuse existing slug if this audit already has a share link
   const { rows: existingRows } = await pool.query(
     `SELECT slug FROM public_report_links WHERE audit_id = $1 LIMIT 1`,
-    [args.auditId]
+    [args.auditId],
+  );
+  const slug = String(
+    existingRows[0]?.slug || (await generateUniqueSlug(args.entityName, args.targetUrl)),
   );
 
-  const slug = String(
-    existingRows[0]?.slug ||
-      (await generateUniqueSlug(args.targetUrl, args.scanOrdinal, args.entityName)),
-  );
+  // Build the canonical report data for content generation
+  const entity = args.entityName?.trim() || args.auditData?.entityName?.trim() || 'This brand';
+  const score = args.auditData?.score ?? 0;
+  const reportData: ReportAuditData = {
+    entityName: entity,
+    score,
+    citationRate: args.auditData?.citationRate,
+    authoritySources: args.auditData?.authoritySources,
+    topGap: args.auditData?.topGap,
+    topModel: args.auditData?.topModel,
+  };
+
+  const reportTitle = generateReportTitle(reportData);
+  const reportSummary = generateReportSummary(reportData);
+  const headline = generateHeadline(reportData);
+  const shareMessage = generateShareMessage(reportData, slug);
 
   await pool.query(
     `INSERT INTO public_report_links (
-       audit_id, user_id, workspace_id, slug, public_token, expires_at, is_active
-     ) VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+       audit_id, user_id, workspace_id, slug, public_token, expires_at, is_active,
+       entity_name, report_title, report_summary, headline, share_message, visibility_score
+     ) VALUES ($1, $2, $3, $4, $5, NULL, TRUE, $6, $7, $8, $9, $10, $11)
      ON CONFLICT (audit_id)
      DO UPDATE SET
-       user_id = EXCLUDED.user_id,
-       workspace_id = EXCLUDED.workspace_id,
-       public_token = EXCLUDED.public_token,
-       expires_at = EXCLUDED.expires_at,
-       is_active = TRUE,
-       updated_at = NOW()`,
-    [args.auditId, args.userId || null, args.workspaceId || null, slug, token, expiresAt]
+       user_id          = EXCLUDED.user_id,
+       workspace_id     = EXCLUDED.workspace_id,
+       public_token     = EXCLUDED.public_token,
+       is_active        = TRUE,
+       entity_name      = COALESCE(EXCLUDED.entity_name, public_report_links.entity_name),
+       report_title     = EXCLUDED.report_title,
+       report_summary   = EXCLUDED.report_summary,
+       headline         = EXCLUDED.headline,
+       share_message    = EXCLUDED.share_message,
+       visibility_score = EXCLUDED.visibility_score,
+       updated_at       = NOW()`,
+    [
+      args.auditId,
+      args.userId ?? null,
+      args.workspaceId ?? null,
+      slug,
+      token,
+      entity !== 'This brand' ? entity : null,
+      reportTitle,
+      reportSummary,
+      headline,
+      shareMessage,
+      score || null,
+    ],
   );
 
-  const shareLinkExpirationDays = 0; // permanent
+  const sharePath = `/reports/${slug}`;
 
-    const sharePath = `/audits/${slug}/visibility-audit/${buildQuarterSlug()}`;
   return {
     token,
     slug,
-    expiresAt,
+    expiresAt: null,
     sharePath,
     legacySharePath: `/report/public/${token}`,
     publicUrl: `${FRONTEND_URL}${sharePath}`,
-    shareLinkExpirationDays,
+    shareLinkExpirationDays: 0,
+    reportTitle,
+    reportSummary,
+    headline,
+    shareMessage,
   };
 }
 
@@ -237,26 +405,21 @@ export async function resolvePublicReportReference(reference: string): Promise<{
      FROM public_report_links
      WHERE slug = $1 AND is_active = TRUE
      LIMIT 1`,
-    [reference]
+    [reference],
   );
 
   const match = rows[0];
   if (!match?.audit_id) return null;
 
-  const expiresAt = match.expires_at ? new Date(match.expires_at).toISOString() : null;
-  // Share links are now permanent, expiry checks removed
-
   await pool.query(
-    `UPDATE public_report_links
-     SET last_accessed_at = NOW(), updated_at = NOW()
-     WHERE slug = $1`,
-    [reference]
+    `UPDATE public_report_links SET last_accessed_at = NOW(), updated_at = NOW() WHERE slug = $1`,
+    [reference],
   ).catch(() => undefined);
 
   return {
     auditId: String(match.audit_id),
     slug: String(match.slug || reference),
-    expiresAt,
+    expiresAt: match.expires_at ? new Date(match.expires_at).toISOString() : null,
     resolvedBy: 'slug',
   };
 }

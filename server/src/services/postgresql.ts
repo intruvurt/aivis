@@ -701,6 +701,11 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
             `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS share_message TEXT`,
+            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS entity_name TEXT`,
+            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS report_title TEXT`,
+            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS report_summary TEXT`,
+            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS headline TEXT`,
+            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS visibility_score INTEGER`,
             `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
             `CREATE INDEX IF NOT EXISTS idx_public_report_links_workspace ON public_report_links(workspace_id)`,
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,

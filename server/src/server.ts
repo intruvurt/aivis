@@ -14752,7 +14752,7 @@ app.post(
       // Primary lookup: workspace-scoped (includes NULL workspace for legacy audits)
       let { rows } = auditId
         ? await pool.query(
-          `SELECT id, created_at
+          `SELECT id, created_at, visibility_score, result
            FROM audits
            WHERE id = $1 AND user_id = $2
              AND (workspace_id IS NOT DISTINCT FROM $3 OR workspace_id IS NULL)
@@ -14760,7 +14760,7 @@ app.post(
           [auditId, userId, workspaceId || null],
         )
         : await pool.query(
-          `SELECT id, created_at
+          `SELECT id, created_at, visibility_score, result
            FROM audits
            WHERE user_id = $1
              AND (workspace_id IS NOT DISTINCT FROM $2 OR workspace_id IS NULL)
@@ -14775,7 +14775,7 @@ app.post(
       // switched workspaces, or audit was created before workspace auto-assign).
       if (!rows[0]?.id && auditId && allowCrossWorkspaceFallback) {
         const fallback = await pool.query(
-          `SELECT id, created_at FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+          `SELECT id, created_at, visibility_score, result FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
           [auditId, userId],
         );
         rows = fallback.rows;
@@ -14787,7 +14787,7 @@ app.post(
       } else if (!rows[0]?.id && !auditId && allowCrossWorkspaceFallback) {
         // Fallback 1: exact URL match (no workspace filter)
         const fallback = await pool.query(
-          `SELECT id, created_at FROM audits
+          `SELECT id, created_at, visibility_score, result FROM audits
          WHERE user_id = $1 AND url = $2
          ORDER BY ABS(EXTRACT(EPOCH FROM (created_at - $3::timestamptz))) ASC
          LIMIT 1`,
@@ -14806,7 +14806,7 @@ app.post(
       if (!rows[0]?.id && allowCrossWorkspaceFallback) {
         const normalizedTarget = normalizeAuditTargetKey(rawUrl.trim());
         const broadFallback = await pool.query(
-          `SELECT id, url, created_at FROM audits
+          `SELECT id, url, created_at, visibility_score, result FROM audits
          WHERE user_id = $1
          ORDER BY created_at DESC
          LIMIT 50`,
@@ -14867,22 +14867,34 @@ app.post(
       const scanOrdinal = scanOrdinalIndex >= 0 ? scanOrdinalIndex + 1 : 1;
       const scanLabel =
         scanOrdinal <= 1 ? "First scan" : `Scan #${scanOrdinal}`;
-      const requestedShareMessage = String(customMessage || "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 420);
-      const fallbackEntity = String(entityName || "").trim() || rawUrl.trim();
-      const responseShareMessage =
-        requestedShareMessage ||
-        `${scanLabel}: ${fallbackEntity}. Public audit snapshot includes evidence context and benchmark framing.`;
+
+      // Extract rich audit findings for share-message generation
+      const auditResult = (() => {
+        try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
+      })();
+      const resolvedEntityName = String(entityName || auditResult?.entity_name || auditResult?.primaryEntity || '').trim();
+      const auditData = {
+        entityName: resolvedEntityName || rawUrl.trim(),
+        score: Number(audit.visibility_score ?? auditResult?.visibility_score ?? auditResult?.score ?? 0),
+        citationRate: auditResult?.citation_rate ?? auditResult?.citationRate ?? auditResult?.brand_mention_rate,
+        authoritySources: auditResult?.authority_sources ?? auditResult?.authoritySources,
+        topGap: auditResult?.top_gap ?? auditResult?.topGap ?? auditResult?.biggest_gap,
+        topModel: auditResult?.top_model ?? auditResult?.topModel ?? auditResult?.best_platform,
+      };
+
       const shareLink = await createOrRefreshPublicReportLink({
         auditId: String(audit.id),
         userId: String(userId),
         workspaceId: workspaceId || null,
         targetUrl: rawUrl.trim(),
-        scanOrdinal,
-        entityName: String(entityName || '').trim() || undefined,
+        entityName: resolvedEntityName || undefined,
+        auditData,
       });
+
+      // Custom message from client overrides the generated one; fall back to generated
+      const requestedShareMessage = String(customMessage || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+      const responseShareMessage = requestedShareMessage || shareLink.shareMessage;
+      const _scanLabel = scanLabel; // kept for event metadata
 
       fireMeasurementEvent("share_link_created", req, {
         workspace_id: workspaceId,
@@ -14897,11 +14909,11 @@ app.post(
         context: "audit",
         eventType: "link_created",
         platform: "system",
-        canonicalUrl: `https://aivis.biz/reports/public/${shareLink.slug}`,
+        canonicalUrl: `${String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "")}/reports/${shareLink.slug}`,
         shareUrl: `${String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "")}${shareLink.sharePath}`,
         slug: shareLink.slug,
         hookText: responseShareMessage,
-        badgeLabel: scanLabel,
+        badgeLabel: _scanLabel,
         metadata: {
           scanOrdinal,
           scanCountForTarget: matchingTargetAudits.length,
@@ -14929,11 +14941,15 @@ app.post(
         },
         scan_ordinal: scanOrdinal,
         scan_count_for_target: matchingTargetAudits.length,
-        scan_label: scanLabel,
+        scan_label: _scanLabel,
         target_key: targetKey,
         share_message: responseShareMessage,
+        report_title: shareLink.reportTitle,
+        report_summary: shareLink.reportSummary,
+        headline: shareLink.headline,
         share_link_expiration_days: 0,
         permanent: true,
+        public_url: shareLink.publicUrl,
         public_view: {
           tier: shareLinkUiTier,
           redacted: shareLinkUiTier === "observer",
@@ -14984,7 +15000,7 @@ app.post(
 
       const pool = getPool();
       const { rows } = await pool.query(
-        `SELECT id, created_at, url, user_id
+        `SELECT id, created_at, url, user_id, visibility_score, result
          FROM audits
          WHERE id = $1
          LIMIT 1`,
@@ -15036,23 +15052,29 @@ app.post(
       const scanOrdinal = scanOrdinalIndex >= 0 ? scanOrdinalIndex + 1 : 1;
       const scanLabel =
         scanOrdinal <= 1 ? "First scan" : `Scan #${scanOrdinal}`;
-      const requestedShareMessage = String(customMessage || "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 420);
-      const fallbackEntity = String(entityName || "").trim() || rawUrl.trim();
-      const responseShareMessage =
-        requestedShareMessage ||
-        `${scanLabel}: ${fallbackEntity}. Public audit snapshot includes evidence context and benchmark framing.`;
+      const publicAuditResult = (() => {
+        try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
+      })();
+      const publicEntityName = String(entityName || publicAuditResult?.entity_name || publicAuditResult?.primaryEntity || '').trim();
+      const publicAuditData = {
+        entityName: publicEntityName || rawUrl.trim(),
+        score: Number(audit.visibility_score ?? publicAuditResult?.visibility_score ?? 0),
+        citationRate: publicAuditResult?.citation_rate ?? publicAuditResult?.citationRate,
+        topGap: publicAuditResult?.top_gap ?? publicAuditResult?.topGap,
+        topModel: publicAuditResult?.top_model ?? publicAuditResult?.topModel,
+      };
 
       const shareLink = await createOrRefreshPublicReportLink({
         auditId: String(audit.id),
         userId: null,
         workspaceId: null,
         targetUrl: rawUrl.trim(),
-        scanOrdinal,
-        entityName: String(entityName || "").trim() || undefined,
+        entityName: publicEntityName || undefined,
+        auditData: publicAuditData,
       });
+
+      const requestedShareMessage = String(customMessage || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+      const responseShareMessage = requestedShareMessage || shareLink.shareMessage;
 
       return res.json({
         token: shareLink.token,
@@ -15072,8 +15094,12 @@ app.post(
         scan_label: scanLabel,
         target_key: requestedKey,
         share_message: responseShareMessage,
+        report_title: shareLink.reportTitle,
+        report_summary: shareLink.reportSummary,
+        headline: shareLink.headline,
         share_link_expiration_days: 0,
         permanent: true,
+        public_url: shareLink.publicUrl,
         public_view: {
           tier: "observer",
           redacted: true,

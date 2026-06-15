@@ -1498,6 +1498,36 @@ export interface AnalysisResponse {
     merge_target?: string;
     kill_reason?: string;
   };
+  /**
+   * Provenance quality and relevance decay metrics, computed at the
+   * citation_evaluation checkpoint from the latest completed citation test.
+   * Absent when no citation test has run for this URL yet.
+   */
+  evidence_metrics?: {
+    /** P = 0.35·coverage + 0.25·spanPrecision + 0.20·chainCompleteness + 0.20·sourceDiversity */
+    provenanceScore: number;
+    /** Fraction of claims with a traceable source URL */
+    sourceCoverage: number;
+    /** Average confidence of present/partial evidence items (0–1) */
+    spanPrecision: number;
+    /** Fraction of present items with both source URL and DOM selector */
+    chainCompleteness: number;
+    /** Diversity of independent source domains (0.2 = one source … 1.0 = 4+) */
+    sourceDiversity: number;
+    /** R(t) = R₀ · e^(-λt): current relevance after age-based exponential decay */
+    relevanceScore: number;
+    /** λ (per day): fitted from historical citation half-life or defaulted to ln(2)/45 */
+    relevanceDecayRate: number;
+    /** Days until relevance drops to 50% of its initial value */
+    halfLifeDays: number;
+    /** ISO timestamp of the last evidence validation */
+    lastValidatedAt: string;
+    // Threshold flags
+    weaklyGrounded: boolean;    // provenanceScore < 0.7
+    refreshFrequently: boolean; // halfLifeDays < 30
+    citationGapRisk: boolean;   // sourceCoverage < 0.8
+    hallucRisk: boolean;        // spanPrecision < 0.6
+  };
 }
 
 // ─── Content Forensics ───────────────────────────────────────────────────────

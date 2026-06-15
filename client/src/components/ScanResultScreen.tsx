@@ -43,6 +43,7 @@ import {
   XCircle,
   Layers,
   LineChart,
+  ShieldCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@shared/types';
@@ -1147,6 +1148,84 @@ export default function ScanResultScreen({
             </div>
           </div>
         </motion.div>
+
+        {/* Evidence provenance + relevance decay panel */}
+        {result.evidence_metrics && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
+            className="rounded-3xl border border-white/10 overflow-hidden"
+          >
+            <div className="px-8 py-4 border-b border-white/6 bg-white/[0.01] flex items-center gap-3">
+              <ShieldCheck className="h-4 w-4 text-white/35 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-white/85">Evidence Provenance &amp; Relevance Decay</p>
+                <p className="text-xs text-white/35 mt-0.5">
+                  Traceability quality of citation evidence — how defensible the data is, and how quickly it becomes stale.
+                </p>
+              </div>
+              {result.evidence_metrics.weaklyGrounded && (
+                <span className="ml-auto text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">
+                  WEAKLY GROUNDED
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/6">
+              {([
+                {
+                  label: 'Provenance Score',
+                  value: `${Math.round(result.evidence_metrics.provenanceScore * 100)}`,
+                  unit: '/100',
+                  sub: 'Coverage · span · chain · diversity',
+                  warn: result.evidence_metrics.weaklyGrounded,
+                },
+                {
+                  label: 'Source Coverage',
+                  value: `${Math.round(result.evidence_metrics.sourceCoverage * 100)}%`,
+                  unit: '',
+                  sub: result.evidence_metrics.citationGapRisk ? 'Below 80% — citation gaps likely' : 'Claims with traceable source',
+                  warn: result.evidence_metrics.citationGapRisk,
+                },
+                {
+                  label: 'Relevance Score',
+                  value: `${Math.round(result.evidence_metrics.relevanceScore * 100)}`,
+                  unit: '/100',
+                  sub: `Decays at λ=${result.evidence_metrics.relevanceDecayRate.toFixed(4)}/day`,
+                  warn: result.evidence_metrics.relevanceScore < 0.5,
+                },
+                {
+                  label: 'Half-Life',
+                  value: `${result.evidence_metrics.halfLifeDays}`,
+                  unit: 'd',
+                  sub: result.evidence_metrics.refreshFrequently ? 'Under 30 days — refresh often' : 'Days to 50% relevance',
+                  warn: result.evidence_metrics.refreshFrequently,
+                },
+              ] as const).map((cell) => (
+                <div key={cell.label} className="px-6 py-5">
+                  <p className="text-[10px] uppercase tracking-widest text-white/30 font-mono mb-1">{cell.label}</p>
+                  <p className={`text-2xl font-bold font-mono ${cell.warn ? 'text-amber-400' : 'text-white/90'}`}>
+                    {cell.value}<span className="text-sm text-white/40">{cell.unit}</span>
+                  </p>
+                  <p className="text-[11px] text-white/35 mt-1 leading-snug">{cell.sub}</p>
+                </div>
+              ))}
+            </div>
+            {(result.evidence_metrics.hallucRisk || result.evidence_metrics.chainCompleteness < 0.5) && (
+              <div className="px-8 py-3 border-t border-white/6 bg-amber-950/10 flex items-center gap-2">
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-500/70 shrink-0" />
+                <p className="text-[11px] text-amber-400/70">
+                  {result.evidence_metrics.hallucRisk
+                    ? `Span precision ${Math.round(result.evidence_metrics.spanPrecision * 100)}% — extractions may be over-broad or hallucinated. `
+                    : ''}
+                  {result.evidence_metrics.chainCompleteness < 0.5
+                    ? `Chain completeness ${Math.round(result.evidence_metrics.chainCompleteness * 100)}% — missing DOM selectors on ${Math.round((1 - result.evidence_metrics.chainCompleteness) * 100)}% of evidence items.`
+                    : ''}
+                </p>
+              </div>
+            )}
+          </motion.div>
+        )}
 
         {/* Readiness vs Observed gap — magazine 3-column layout */}
         {observedCitation !== null && (

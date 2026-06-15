@@ -93,6 +93,35 @@ export async function loadMeasuredPlatformScores(
 }
 
 /**
+ * Load the most recent evidence_metrics from citation_tests.summary for a URL.
+ * Returns null when no completed test exists or the summary lacks the field.
+ * Called by auditWorker to attach provenance/decay data to AnalysisResponse.
+ */
+export async function loadEvidenceMetrics(
+  userId: string | null | undefined,
+  url: string | null | undefined,
+): Promise<import('../services/audit/evidenceMetrics.js').EvidenceMetrics | null> {
+  if (!userId || !url) return null;
+  try {
+    const { rows } = await getPool().query<{ summary: unknown }>(
+      `SELECT summary FROM citation_tests
+        WHERE user_id = $1 AND url = $2 AND status = 'completed'
+          AND summary IS NOT NULL
+        ORDER BY completed_at DESC
+        LIMIT 1`,
+      [userId, url],
+    );
+    if (!rows.length) return null;
+    const summary = rows[0].summary as Record<string, unknown> | null;
+    const em = summary?.evidence_metrics;
+    if (!em || typeof em !== 'object') return null;
+    return em as import('../services/audit/evidenceMetrics.js').EvidenceMetrics;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Whether to run a LIVE per-engine citation test during an audit. This is the
  * cost gate: live tests call AI providers per engine, so they are restricted to
  * higher paid tiers AND require AUDIT_AUTO_CITATION_TEST=true to be enabled at
@@ -371,26 +400,41 @@ async function _triggerMultiModelMeasurement(args: {
       auditRunId: measurement.measurementId,
       url: args.url,
       extractedAt: new Date().toISOString(),
-      items: measurement.queries.map((qr, idx) => {
+      items: measurement.queries.flatMap((qr, idx) => {
         const citedResults = qr.modelResults.filter((r) => r.mentioned);
-        const excerpt = citedResults[0]?.excerpt ?? '';
-        return {
+        const judgedResults = qr.modelResults.filter((r) => r.status === 'cited' || r.status === 'not_cited');
+        const confidence = judgedResults.length > 0 ? citedResults.length / judgedResults.length : 0;
+        // Expand into per-model items so sourceDiversity reflects independent engine attestation.
+        // Each engine that judged this query is a distinct source; cited engines are 'present',
+        // non-cited are 'absent'. This gives diversity > 0.2 when multiple engines responded.
+        if (judgedResults.length > 0) {
+          return judgedResults.map((mr) => ({
+            evidence_id: `EV-probe-${idx}-${mr.model}`,
+            category: 'citation_probe' as const,
+            key: `probe_${idx}_${mr.model}`,
+            label: `${qr.query} [${mr.model}]`,
+            value: { query: qr.query, model: mr.model, cited: mr.mentioned },
+            // source = engine identifier — each engine is an independent attestation source
+            source: `https://ai-engine/${mr.model}`,
+            selector: qr.query.slice(0, 200),
+            status: (mr.mentioned ? 'present' : 'absent') as 'present' | 'absent',
+            confidence: mr.mentioned ? 1 : 0,
+            notes: mr.excerpt ? [`excerpt: ${mr.excerpt.slice(0, 100)}`] : [],
+          }));
+        }
+        // No judged results: single synthetic item with page URL as source
+        return [{
           evidence_id: `EV-probe-${idx}`,
-          category: 'citation_probe',
+          category: 'citation_probe' as const,
           key: `probe_${idx}`,
           label: qr.query,
           value: { query: qr.query, citedBy: citedResults.map((r) => r.model) },
-          // source = URL of the audited page (the crawl's canonical source)
           source: args.url,
-          // selector = query itself as the "span" referencing original content
           selector: qr.query.slice(0, 200),
-          status: citedResults.length > 0 ? 'present' : 'absent',
-          // confidence drawn from model agreement: 1 = all cited, fraction = partial
-          confidence: qr.modelResults.filter((r) => r.status === 'cited' || r.status === 'not_cited').length > 0
-            ? citedResults.length / qr.modelResults.filter((r) => r.status === 'cited' || r.status === 'not_cited').length
-            : 0,
-          notes: excerpt ? [`excerpt: ${excerpt.slice(0, 100)}`] : [],
-        };
+          status: (citedResults.length > 0 ? 'present' : 'absent') as 'present' | 'absent',
+          confidence,
+          notes: [],
+        }];
       }),
       contradictions: [],
     };

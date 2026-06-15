@@ -72,7 +72,7 @@ import { detectAndPersistCommunities } from '../services/graphCommunityService.j
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
-import { loadMeasuredPlatformScores, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
+import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
 
 
 async function ensureCitationLedgerRowsForAudit(
@@ -2105,7 +2105,10 @@ async function runSingleJobInner(
       // Prefer REAL measured per-engine citation rates when a recent citation test
       // exists for this URL; otherwise fall back to the evidence-derived estimate.
       // 'measured'/'partial' = live citation data; 'estimated' = readiness model.
-      const _measuredPlatformScores = await loadMeasuredPlatformScores(job.payload.userId, scraped.url);
+      const [_measuredPlatformScores, _loadedEvidenceMetrics] = await Promise.all([
+        loadMeasuredPlatformScores(job.payload.userId, scraped.url),
+        loadEvidenceMetrics(job.payload.userId, scraped.url),
+      ]);
       const _platformScores = _measuredPlatformScores?.scores ?? _estimatedPlatformScores;
       const _platformScoresBasis: 'measured' | 'partial' | 'estimated' =
         _measuredPlatformScores?.basis ?? 'estimated';
@@ -2400,6 +2403,11 @@ async function runSingleJobInner(
     } catch (apErr: any) {
       (finalResult as Record<string, unknown>).answer_presence_status = 'failed';
       console.warn(`[audit-worker] Answer presence skipped (non-fatal): ${apErr?.message || apErr}`);
+    }
+
+    // Attach provenance/decay metrics from the most recent completed citation test.
+    if (_loadedEvidenceMetrics) {
+      (finalResult as Record<string, unknown>).evidence_metrics = _loadedEvidenceMetrics;
     }
 
     if (ingestionJobId && ingestionUrlHash) {

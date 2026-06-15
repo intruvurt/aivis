@@ -367,7 +367,7 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
  * Maximum 16 queries to stay within rate limits.
  */
 export function generateQueries(identity: IdentityExtraction): GeneratedQuery[] {
-  const { primaryEntity: name, domain, h1Texts, schemaTypes, addressLocality, businessCategory } = identity;
+  const { primaryEntity: name, domain, h1Texts, schemaTypes, repeatedPhrases, addressLocality, businessCategory } = identity;
   const queries: GeneratedQuery[] = [];
 
   // ── A. Universal direct queries (work for all business types)

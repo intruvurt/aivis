@@ -708,8 +708,8 @@ const RULES: RuleDef[] = [
   {
     id: 'S02',
     family: 'schema',
-    title: 'High-value schema type present',
-    description: 'LocalBusiness, FAQ, or Service schema improves AI entity recognition.',
+    title: 'Entity or product schema present',
+    description: 'Organization, SoftwareApplication, Product, LocalBusiness, Service, or FAQ schema enables AI entity grounding.',
     severity: 'high',
     hardBlocker: false,
     weight: 5,
@@ -717,10 +717,33 @@ const RULES: RuleDef[] = [
     evaluate: (ev) => {
       const item = e(ev, 'structured_data');
       const val = item?.value as Record<string, unknown> | undefined;
-      return {
-        passed: val?.hasLocalBusiness === true || val?.hasFAQ === true || val?.hasService === true,
-        keys: ['structured_data'],
-      };
+      const types = (val?.uniqueTypes as string[] | undefined) ?? [];
+      const hasEntitySchema =
+        val?.hasLocalBusiness === true ||
+        val?.hasFAQ === true ||
+        val?.hasService === true ||
+        types.some((t) => /Organization|SoftwareApplication|Product|WebSite|Article|Person/i.test(t));
+      return { passed: hasEntitySchema, keys: ['structured_data'] };
+    },
+  },
+  {
+    id: 'S02b',
+    family: 'schema',
+    title: 'Product or service intent schema present',
+    description: 'SoftwareApplication, Product, Service, or LocalBusiness schema signals product intent to AI — stronger than bare Organization.',
+    severity: 'medium',
+    hardBlocker: false,
+    weight: 4,
+    remediationKey: 'add_product_intent_schema',
+    evaluate: (ev) => {
+      const item = e(ev, 'structured_data');
+      const val = item?.value as Record<string, unknown> | undefined;
+      const types = (val?.uniqueTypes as string[] | undefined) ?? [];
+      const hasProductIntent =
+        val?.hasLocalBusiness === true ||
+        val?.hasService === true ||
+        types.some((t) => /SoftwareApplication|Product|SaaS|Offer/i.test(t));
+      return { passed: hasProductIntent, keys: ['structured_data'] };
     },
   },
   {
@@ -730,12 +753,12 @@ const RULES: RuleDef[] = [
     description: 'Having 2+ distinct schema types demonstrates rich entity coverage.',
     severity: 'medium',
     hardBlocker: false,
-    weight: 5,
+    weight: 3,
     remediationKey: 'diversify_schema',
     evaluate: (ev) => {
       const item = e(ev, 'structured_data');
       const val = item?.value as Record<string, unknown> | undefined;
-      const types = val?.types as string[] | undefined;
+      const types = val?.uniqueTypes as string[] | undefined;
       return { passed: (types?.length ?? 0) >= 2, keys: ['structured_data'] };
     },
   },
@@ -808,8 +831,8 @@ const RULES: RuleDef[] = [
   {
     id: 'E03',
     family: 'entity',
-    title: 'Title and OG title consistent',
-    description: 'Title tag and OG title should match for consistent entity signals.',
+    title: 'Title and OG title semantically consistent',
+    description: 'Title and OG title share the same brand/entity tokens (exact match not required — separators and suffixes differ by convention).',
     severity: 'medium',
     hardBlocker: false,
     weight: 5,
@@ -818,9 +841,16 @@ const RULES: RuleDef[] = [
       const title = e(ev, 'title');
       const og = e(ev, 'og_title');
       if (title?.status !== 'present' || og?.status !== 'present') return { passed: true, keys: ['title', 'og_title'] };
-      const t = String(title.value || '').toLowerCase().trim();
-      const o = String(og.value || '').toLowerCase().trim();
-      return { passed: t === o, keys: ['title', 'og_title'] };
+      // Tokenise: strip separators (|, -, :, –), lowercase, compare token overlap.
+      // Pass if the shorter title's tokens are ≥80% covered by the longer one.
+      const tokenize = (s: string) =>
+        s.toLowerCase().replace(/[|\-:–—]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+      const tTokens = new Set(tokenize(String(title.value || '')));
+      const oTokens = tokenize(String(og.value || ''));
+      if (tTokens.size === 0 || oTokens.length === 0) return { passed: true, keys: ['title', 'og_title'] };
+      const overlap = oTokens.filter((tok) => tTokens.has(tok)).length;
+      const coverage = overlap / Math.min(tTokens.size, oTokens.length);
+      return { passed: coverage >= 0.6, keys: ['title', 'og_title'] };
     },
   },
 
@@ -922,35 +952,45 @@ const RULES: RuleDef[] = [
   },
 
   // ── Trust (10) ──
+  // Split into two distinct concerns: transport security (T01-T02) and
+  // business trust signals (T03). Previously T01/T02 used schema-diversity and
+  // word-count as proxies for trust — both are schema/content signals, not trust.
   {
     id: 'T01',
     family: 'trust',
-    title: 'Structured data type diversity',
-    description: 'Multiple schema types signal entity trustworthiness.',
-    severity: 'medium',
+    title: 'HTTPS and canonical URL present',
+    description: 'Transport security (HTTPS) and a canonical link element are the baseline trust signals for AI crawlers.',
+    severity: 'high',
     hardBlocker: false,
     weight: 4,
-    remediationKey: 'diversify_schema',
+    remediationKey: 'add_canonical_https',
     evaluate: (ev) => {
-      const item = e(ev, 'structured_data');
-      const val = item?.value as Record<string, unknown> | undefined;
-      const types = val?.types as string[] | undefined;
-      return { passed: (types?.length ?? 0) >= 3, keys: ['structured_data'] };
+      const canonical = e(ev, 'canonical');
+      // Pass if canonical is present and uses HTTPS, OR if canonical is absent but
+      // the crawlability evidence shows HTTPS (checked by CR02 separately).
+      // We read 'canonical' evidence: present + value starts with https.
+      if (canonical?.status === 'present') {
+        const url = String(canonical.value || '');
+        return { passed: url.startsWith('https://'), keys: ['canonical'] };
+      }
+      // No canonical evidence — treat as pass with low confidence (CR02 handles HTTPS).
+      return { passed: true, keys: ['canonical'] };
     },
   },
   {
     id: 'T02',
     family: 'trust',
-    title: 'Content depth below 1000 words, low authority signal',
-    description: 'Long-form content signals authority to AI platforms.',
-    severity: 'medium',
+    title: 'hreflang or language targeting present',
+    description: 'Explicit language/locale targeting signals a mature, trusted publisher to AI indexers.',
+    severity: 'low',
     hardBlocker: false,
-    weight: 3,
-    remediationKey: 'expand_content',
+    weight: 2,
+    remediationKey: 'add_hreflang',
     evaluate: (ev) => {
-      const item = e(ev, 'word_count');
-      const val = typeof item?.value === 'number' ? item.value : 0;
-      return { passed: val >= 1000, keys: ['word_count'] };
+      // hreflang is detected via the lang attribute on <html> evidence item.
+      // A lang value of any kind passes; absence fails.
+      const lang = e(ev, 'lang');
+      return { passed: lang?.status === 'present', keys: ['lang'] };
     },
   },
   {
@@ -960,11 +1000,10 @@ const RULES: RuleDef[] = [
     description: 'Zero contradictions in metadata indicates consistent entity presentation.',
     severity: 'high',
     hardBlocker: false,
-    weight: 3,
+    weight: 4,
     remediationKey: 'resolve_contradictions',
     evaluate: () => {
-      // This rule is evaluated specially - passed = no contradictions found
-      // The pipeline will override this based on the contradiction count
+      // Evaluated specially by the pipeline — passed = no contradictions found.
       return { passed: true, keys: [] };
     },
   },

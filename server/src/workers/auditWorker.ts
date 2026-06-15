@@ -2109,6 +2109,9 @@ async function runSingleJobInner(
         loadMeasuredPlatformScores(job.payload.userId, scraped.url),
         loadEvidenceMetrics(job.payload.userId, scraped.url),
       ]);
+      if (_loadedEvidenceMetrics) {
+        (finalResult as Record<string, unknown>).evidence_metrics = _loadedEvidenceMetrics;
+      }
       const _platformScores = _measuredPlatformScores?.scores ?? _estimatedPlatformScores;
       const _platformScoresBasis: 'measured' | 'partial' | 'estimated' =
         _measuredPlatformScores?.basis ?? 'estimated';
@@ -2403,11 +2406,6 @@ async function runSingleJobInner(
     } catch (apErr: any) {
       (finalResult as Record<string, unknown>).answer_presence_status = 'failed';
       console.warn(`[audit-worker] Answer presence skipped (non-fatal): ${apErr?.message || apErr}`);
-    }
-
-    // Attach provenance/decay metrics from the most recent completed citation test.
-    if (_loadedEvidenceMetrics) {
-      (finalResult as Record<string, unknown>).evidence_metrics = _loadedEvidenceMetrics;
     }
 
     if (ingestionJobId && ingestionUrlHash) {

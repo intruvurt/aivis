@@ -726,19 +726,31 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     .slice(0, 5)
     .map(([phrase]) => phrase);
 
-  // Extract address locality (city) from JSON-LD for local business queries
+  // Extract address locality + publisher/media signals from JSON-LD
   let addressLocality: string | undefined;
+  let hasPublisherEntity = false; // true when JSON-LD declares a publisher/broadcaster
   $('script[type="application/ld+json"]').each((_i, el) => {
-    if (addressLocality) return;
     try {
       const d = JSON.parse($(el).html() ?? '{}');
       const entries = schemaEntriesFromJsonLd(d);
       for (const entry of entries) {
-        const addr = entry?.['address'] as Record<string, unknown> | undefined;
-        const locality = addr?.['addressLocality'] ?? addr?.['addressRegion'];
-        if (typeof locality === 'string' && locality.length > 1) {
-          addressLocality = locality.trim();
-          break;
+        // Address locality
+        if (!addressLocality) {
+          const addr = entry?.['address'] as Record<string, unknown> | undefined;
+          const locality = addr?.['addressLocality'] ?? addr?.['addressRegion'];
+          if (typeof locality === 'string' && locality.length > 1) {
+            addressLocality = locality.trim();
+          }
+        }
+        // Publisher entity: a JSON-LD "publisher" property signals a media/editorial page
+        if (!hasPublisherEntity) {
+          const pub = entry?.['publisher'];
+          if (pub && typeof pub === 'object') hasPublisherEntity = true;
+          // Also detect when the root type is a media-related schema
+          const types = schemaTypeNames(entry?.['@type']);
+          if (types.some((t) => /BroadcastService|BroadcastChannel|NewsMediaOrganization|TVSeries|RadioStation/i.test(t))) {
+            hasPublisherEntity = true;
+          }
         }
       }
     } catch { /* ignore */ }
@@ -754,21 +766,40 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     'RealEstateAgent', 'InsuranceAgency', 'AccountingService', 'VeterinaryCare',
   ]);
   const SOFTWARE_TYPES = new Set(['SoftwareApplication', 'WebApplication']);
+  // WebPage and WebSite are intentionally excluded — they are too generic (every
+  // SaaS tool also declares them). Media classification for sites that only have
+  // WebSite/WebPage schema must rely on the isMediaContent body/meta heuristic below.
   const MEDIA_TYPES = new Set([
-    'Article', 'Blog', 'NewsArticle', 'WebPage', 'BlogPosting',
+    'Article', 'Blog', 'NewsArticle', 'BlogPosting',
     'TVSeries', 'Movie', 'MusicAlbum', 'MusicGroup', 'RadioStation',
     'BroadcastService', 'BroadcastChannel', 'VideoObject',
   ]);
   const ECOMMERCE_TYPES = new Set(['Product', 'ItemList', 'Store', 'ShoppingCenter']);
 
-  // Content-based media heuristic: fires on page patterns that only appear on
-  // media/publisher/entertainment sites. Must be checked BEFORE the software
-  // heuristic because media sites also say "sign up" (streaming accounts, newsletters).
+  // Read OG/meta surfaces for media signals — these are populated before JS
+  // executes and reliably describe the page purpose for publisher sites.
+  const ogDescription = ($('meta[property="og:description"]').attr('content') ?? '').toLowerCase();
+  const ogType = ($('meta[property="og:type"]').attr('content') ?? '').toLowerCase();
+  const metaDescription = ($('meta[name="description"]').attr('content') ?? '').toLowerCase();
+  const metaSurface = `${ogDescription} ${metaDescription} ${ogType}`;
+
+  // Content-based media heuristic: fires on patterns that only appear on
+  // media/publisher/entertainment sites. Runs BEFORE the software heuristic
+  // because media sites also say "sign up" (streaming accounts, newsletters).
+  // Checks both OG/meta (reliable, no JS needed) and body text.
   const isMediaContent = (
-    /\b(watch now|what to watch|streaming|tv show|episodes?|seasons?|music video|entertainment news|schedule|on air|broadcast|network|channel)\b/i.test(
+    // OG/meta surface: strong publisher signals
+    /\b(entertainment|television|broadcast|music video|celebrity|network|streaming|tv show|cable channel|hip.hop|r&b|reality show)\b/i.test(metaSurface) ||
+    // og:type is explicitly set to a media category
+    /^(video\.|music\.|article)/i.test(ogType) ||
+    // Body text: operational media vocabulary (schedule, on-air, episodes)
+    /\b(watch now|what to watch|streaming|tv show|episodes?|seasons?|music video|entertainment news|schedule|on air|broadcast|network|channel|hip.hop|r&b)\b/i.test(
       bodyText.slice(0, 3000),
     ) ||
-    /\b(watch now|what to watch|new episodes?)\b/i.test((h1Texts[0] ?? '') + ' ' + (h1Texts[1] ?? ''))
+    // H1 explicitly editorial
+    /\b(watch now|what to watch|new episodes?)\b/i.test((h1Texts[0] ?? '') + ' ' + (h1Texts[1] ?? '')) ||
+    // JSON-LD publisher entity: any page that declares a publisher is editorial content
+    hasPublisherEntity
   );
 
   let businessCategory: IdentityExtraction['businessCategory'] = 'generic';

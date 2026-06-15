@@ -38,6 +38,8 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
   [/\b(ai mention|brand mention.*ai|llm mention|mentioned (in|by) (ai|chatgpt|perplexity|claude|gemini)|cited (by|in) ai)/i, 'AI citation monitor'],
   [/\b(prompt visibility|llm citation|generative.*citation|citation.*generative|ai.*audit.*cit|cit.*audit.*ai)/i, 'AI citation audit tool'],
   [/\b(ai search.*monitor|brand.*ai.*track|track.*ai.*mention|ai.*discoverability|llm.*visibility|gpt.*visibility)/i, 'AI citation monitor'],
+  // ── Media / entertainment / publisher (placed high so media pages don't match marketing patterns) ──
+  [/\b(tv show|streaming|episodes?|seasons?|watch now|on air|broadcast network|cable channel|music video|entertainment news|celebrity|reality show)\b/i, 'media entertainment'],
   // ── LLM / prompt engineering tools ──
   [/\b(prompt test|prompt regress|prompt drift|prompt eval|llm test|llm eval|llm observ|model observ)/i, 'LLM testing platform'],
   [/\b(rag|retrieval.augment|vector (search|store|db|database)|embedding.*search|semantic search tool)/i, 'AI search infrastructure'],
@@ -646,8 +648,13 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     } catch { /* ignore malformed JSON-LD */ }
   });
 
+  // Strip script/style/noscript/svg before extracting body text — otherwise JS
+  // runtime tokens (void 0, null, function(){}, etc.) pollute topic detection,
+  // bigram extraction, and query generation.
+  $('script, style, noscript, svg, iframe').remove();
+  const bodyText = $('body').text() || $.text();
+
   // Copyright footer fallback — "© 2024 Ahrefs Pte. Ltd." → "Ahrefs"
-  const bodyText = $.text();
   const copyMatch = /©\s*\d{4}\s+([A-Z][A-Za-z0-9 &,.-]{2,40})/.exec(bodyText);
   if (copyMatch?.[1]) {
     const brand = copyMatch[1].trim().split(/\s+(Inc|Ltd|LLC|Corp|Pte|GmbH|BV|SAS|AG|Co)\b/)[0].trim();
@@ -747,13 +754,27 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     'RealEstateAgent', 'InsuranceAgency', 'AccountingService', 'VeterinaryCare',
   ]);
   const SOFTWARE_TYPES = new Set(['SoftwareApplication', 'WebApplication']);
-  const MEDIA_TYPES = new Set(['Article', 'Blog', 'NewsArticle', 'WebPage', 'BlogPosting']);
+  const MEDIA_TYPES = new Set([
+    'Article', 'Blog', 'NewsArticle', 'WebPage', 'BlogPosting',
+    'TVSeries', 'Movie', 'MusicAlbum', 'MusicGroup', 'RadioStation',
+    'BroadcastService', 'BroadcastChannel', 'VideoObject',
+  ]);
   const ECOMMERCE_TYPES = new Set(['Product', 'ItemList', 'Store', 'ShoppingCenter']);
+
+  // Content-based media heuristic: fires on page patterns that only appear on
+  // media/publisher/entertainment sites. Must be checked BEFORE the software
+  // heuristic because media sites also say "sign up" (streaming accounts, newsletters).
+  const isMediaContent = (
+    /\b(watch now|what to watch|streaming|tv show|episodes?|seasons?|music video|entertainment news|schedule|on air|broadcast|network|channel)\b/i.test(
+      bodyText.slice(0, 3000),
+    ) ||
+    /\b(watch now|what to watch|new episodes?)\b/i.test((h1Texts[0] ?? '') + ' ' + (h1Texts[1] ?? ''))
+  );
 
   let businessCategory: IdentityExtraction['businessCategory'] = 'generic';
   if (deduped.some((t) => SOFTWARE_TYPES.has(t))) businessCategory = 'software';
   else if (deduped.some((t) => ECOMMERCE_TYPES.has(t))) businessCategory = 'ecommerce';
-  else if (deduped.some((t) => MEDIA_TYPES.has(t))) businessCategory = 'media';
+  else if (deduped.some((t) => MEDIA_TYPES.has(t)) || isMediaContent) businessCategory = 'media';
   else if (deduped.some((t) => LOCAL_SERVICE_TYPES.has(t))) businessCategory = 'local_service';
   else if (
     // Heuristic: domain or H1 contains health/service keywords and no software schema
@@ -765,6 +786,8 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
   } else if (
     // Heuristic: body text mentions software/tool indicators that aren't in schema (common for
     // SaaS tools that only declare Organization schema, e.g. Ahrefs, Semrush, Notion).
+    // Excluded if media content was detected above.
+    !isMediaContent &&
     /\b(dashboard|analytics|api|integration|export|csv|webhook|pricing plan|free trial|sign up|log in|get started|features?|keyword|backlink|seo|crm|saas|b2b)\b/i.test(
       bodyText.slice(0, 2000),
     )
@@ -958,8 +981,43 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
       rationale: 'Trust/scam-check query common for e-commerce',
     });
 
+  } else if (businessCategory === 'media') {
+    // Media / entertainment / publisher brands need audience-intent queries, not
+    // product-legitimacy probes. "is BET legitimate" is meaningless for a broadcast
+    // network; "BET shows" and "BET schedule" reflect actual user search behavior.
+    queries.push({
+      text: `${name} shows`,
+      intent: 'intent',
+      rationale: '[media] Content discovery: what shows/content does the network have',
+    });
+    queries.push({
+      text: `${name} schedule`,
+      intent: 'intent',
+      rationale: '[media] Schedule query: common for TV/broadcast networks',
+    });
+    queries.push({
+      text: `${name} news`,
+      intent: 'intent',
+      rationale: '[media] News/editorial presence query',
+    });
+    queries.push({
+      text: `${name} entertainment`,
+      intent: 'intent',
+      rationale: '[media] Genre/category query for entertainment brands',
+    });
+    queries.push({
+      text: `${name} network`,
+      intent: 'direct',
+      rationale: '[media] Brand disambiguation for broadcast/streaming networks',
+    });
+    queries.push({
+      text: `best shows on ${name}`,
+      intent: 'comparative',
+      rationale: '[media] Editorial ranking query that frequently cites network brands',
+    });
+
   } else {
-    // Generic / media / organization.
+    // Generic / organization.
     // Prefer repeated body phrases (real content signals) over schema types (often just
     // "Organization") or H1 text (often a marketing tagline with no search intent).
     const schemaFallback = schemaTypes.find((t) => t !== 'Organization' && t !== 'WebPage' && t !== 'WebSite');
@@ -1005,10 +1063,21 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
     });
   }
 
-  // Sanitize query text before scoring
+  // JS_GARBAGE: tokens that appear in script text but have no search intent.
+  // Rejects queries that contain these as standalone words (word-boundary match).
+  const JS_GARBAGE_RE = /\b(void\s+\d+|undefined|null|function\s*\(|return\s+\w|const\s+\w|let\s+\w|var\s+\w|typeof|instanceof|prototype|__proto__|window\.|document\.|console\.|NaN\b|Infinity\b|\breturn\b|\bexport\b|\bimport\b)\b/i;
+
+  // Sanitize query text before scoring, then remove garbage queries
   const sanitized = queries
     .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text) }))
-    .filter((q) => q.text.length > 3);
+    .filter((q) => {
+      const t = q.text.trim();
+      if (t.length < 6) return false;            // too short to be meaningful
+      if (/^\d+$/.test(t)) return false;         // pure numbers
+      if (JS_GARBAGE_RE.test(t)) return false;   // JS runtime artifact
+      if (/^[^a-z]{3,}$/i.test(t)) return false; // pure symbols/punctuation
+      return true;
+    });
 
   // Minimal fallback: the two universal direct queries are never rejected
   const fallback = sanitized.filter((q) => q.intent === 'direct').slice(0, 2);

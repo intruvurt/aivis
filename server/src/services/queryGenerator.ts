@@ -232,11 +232,33 @@ export async function generateQueries(
 
       // Support new {query, intent} format and legacy string[] format
       const parsedWithIntent: QueryWithIntent[] = parsed.queries.map((q: unknown) => {
+        let queryText = '';
+        let queryIntent = 'product';
+
         if (q && typeof q === 'object' && 'query' in q) {
-          return { query: String((q as any).query || '').trim(), intent: String((q as any).intent || 'product') };
+          queryText = String((q as any).query || '').trim();
+          queryIntent = String((q as any).intent || 'product');
+        } else {
+          queryText = String(q || '').trim();
         }
-        return { query: String(q || '').trim(), intent: 'product' };
+
+        // Fix AI tokenization splitting camelCase brands (e.g. "Ai VIS" → "AiVIS")
+        if (brandName && brandName.length > 1) {
+          const brandLower = brandName.toLowerCase();
+          const brandWords = brandName.split(/(?=[A-Z])/).filter(Boolean); // Split on uppercase: "AiVIS" → ["Ai", "VIS"]
+          if (brandWords.length > 1) {
+            // Reconstruct the broken camelCase: "Ai VIS" → "AiVIS"
+            const brokenPattern = brandWords.join(' ');
+            queryText = queryText.replace(new RegExp(`\\b${escapeForRegex(brokenPattern)}\\b`, 'gi'), brandName);
+          }
+        }
+
+        return { query: queryText, intent: queryIntent };
       }).filter((q: QueryWithIntent) => q.query.length > 0);
+
+      function escapeForRegex(str: string): string {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
 
       // Optional web-search enrichment layer, never used as deterministic scoring truth.
       const enrichment = await enrichPromptIntelligenceWithWebSearch({

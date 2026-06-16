@@ -42,7 +42,7 @@ function parseJsonResponse<T>(raw: string): T {
 router.use(authRequired);
 router.use(workspaceRequired);
 router.use(usageGate);
-router.use(requireBillingFeature('schemaPatchFiles'));
+router.use(requireBillingFeature('priorityFixPacks'));
 
 /**
  * POST /api/schema-generator/generate

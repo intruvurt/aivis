@@ -285,7 +285,7 @@ router.get('/status', async (req: Request, res: Response) => {
 
     // Brand/org profile completeness, drives onboarding guidance + white-label personalization
     const brandingPromise = dbConfigured
-      ? getBranding(req.user!.id, req.workspace!.id).catch(() => null)
+      ? Promise.resolve(getBranding(req.user!.id, req.workspace!.id)).catch(() => null)
       : Promise.resolve(null);
 
     const packCreditsPromise = dbConfigured
@@ -315,18 +315,18 @@ router.get('/status', async (req: Request, res: Response) => {
       : Promise.resolve({ rows: [{ trial_ends_at: null, trial_used: false }] } as { rows: Array<{ trial_ends_at: string | null; trial_used: boolean }> });
 
     const [scheduledRescanCount, deployVerifications, apiKeys, webhooks, reportDeliveries, usageResult, packCreditsResult, referralEarnedResult, trialResult, unlockedMilestones, nextMilestones, toolUsage, pagesAuditedResult, brandingResult] = await Promise.all([
-      hasScheduledRescans ? countScheduledRescans(req.user!.id, req.workspace!.id) : Promise.resolve(0),
-      hasScheduledRescans ? listDeployVerificationJobs(req.user!.id, req.workspace!.id, 20) : Promise.resolve([]),
-      hasApiAccess ? listApiKeys(req.user!.id, req.workspace!.id) : Promise.resolve([]),
-      hasWebhookAccess ? listWebhooks(req.user!.id, req.workspace!.id) : Promise.resolve([]),
-      hasWebhookAccess ? listReportDeliveries(req.user!.id, req.workspace!.id) : Promise.resolve([]),
+      hasScheduledRescans ? Promise.resolve(countScheduledRescans(req.user!.id, req.workspace!.id)).catch(() => 0) : Promise.resolve(0),
+      hasScheduledRescans ? Promise.resolve(listDeployVerificationJobs(req.user!.id, req.workspace!.id, 20)).catch(() => []) : Promise.resolve([]),
+      hasApiAccess ? Promise.resolve(listApiKeys(req.user!.id, req.workspace!.id)).catch(() => []) : Promise.resolve([]),
+      hasWebhookAccess ? Promise.resolve(listWebhooks(req.user!.id, req.workspace!.id)).catch(() => []) : Promise.resolve([]),
+      hasWebhookAccess ? Promise.resolve(listReportDeliveries(req.user!.id, req.workspace!.id)).catch(() => []) : Promise.resolve([]),
       usagePromise,
       packCreditsPromise,
       referralEarnedPromise,
       trialPromise,
-      dbConfigured ? getUserMilestones(req.user!.id).catch(() => []) : Promise.resolve([]),
-      dbConfigured ? getNextMilestones(req.user!.id).catch(() => []) : Promise.resolve([]),
-      dbConfigured ? getToolUsageSummary(req.user!.id, (req.user?.tier as string) || 'observer').catch(() => null) : Promise.resolve(null),
+      dbConfigured ? Promise.resolve(getUserMilestones(req.user!.id)).catch(() => []) : Promise.resolve([]),
+      dbConfigured ? Promise.resolve(getNextMilestones(req.user!.id)).catch(() => []) : Promise.resolve([]),
+      dbConfigured ? Promise.resolve(getToolUsageSummary(req.user!.id, (req.user?.tier as string) || 'observer')).catch(() => null) : Promise.resolve(null),
       pagesAuditedPromise,
       brandingPromise,
     ]);
@@ -350,7 +350,7 @@ router.get('/status', async (req: Request, res: Response) => {
     const brandingConfigured = Boolean(brandingResult?.company_name && (brandingResult?.logo_url || brandingResult?.logo_base64));
     // Guarded: this was the only bare await without .catch() — a DB hiccup here
     // was causing the entire /status handler to throw a 500.
-    const unreadNotifications = await getUnreadNotificationCount(req.user!.id).catch((err) => {
+    const unreadNotifications = await Promise.resolve(getUnreadNotificationCount(req.user!.id)).catch((err) => {
       console.warn('[features/status] getUnreadNotificationCount failed (returning 0):', err?.message ?? err);
       return 0;
     });

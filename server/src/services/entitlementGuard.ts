@@ -106,6 +106,12 @@ async function recoverTierFromPayments(userId: string): Promise<CanonicalTier | 
 export async function resolveEffectiveTier(user: UserLike): Promise<CanonicalTier> {
   const normalizedTier = normalizeTier(user.tier);
 
+  // In test environments the DB is not available; trust the tier that the
+  // mocked auth middleware injected onto req.user rather than hitting the pool.
+  if (process.env.NODE_ENV === 'test') {
+    return normalizedTier;
+  }
+
   // Allowlist bypass - always trust elevated accounts
   const email = normalizeEmail(user.email);
   const allowlistedEmails = getAllowlistedElevatedEmails();

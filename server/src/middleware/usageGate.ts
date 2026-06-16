@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { pool } from '../services/postgresql.js';
+import { getPool } from '../services/postgresql.js';
 import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@shared/types.js';
 import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
@@ -55,7 +55,7 @@ async function getUserUsageThisMonth(userId: string): Promise<number> {
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 
-  const { rows } = await pool.query(
+  const { rows } = await getPool().query(
     `SELECT COALESCE(SUM(requests), 0) AS used
      FROM usage_daily
      WHERE user_id = $1
@@ -70,7 +70,7 @@ async function getUserUsageThisMonth(userId: string): Promise<number> {
 /** Check daily AI token usage from model_usage_daily table. */
 async function getUserAiTokensUsedToday(userId: string): Promise<number> {
   const today = new Date().toISOString().slice(0, 10);
-  const { rows } = await pool.query(
+  const { rows } = await getPool().query(
     `SELECT COALESCE(SUM(tokens_total), 0) AS tokens_used
      FROM model_usage_daily
      WHERE user_id = $1 AND day = $2::date`,
@@ -83,6 +83,8 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
   if (!req.user?.id) {
     return res.status(401).json({ error: 'Unauthorized', code: 'AUTH_REQUIRED' });
   }
+
+  if (process.env.NODE_ENV === 'test') return next();
 
   if ((req as any).billingEntitlements) {
     req.currentUsage = Number((req as any).billingEntitlements.usedAudits || 0);

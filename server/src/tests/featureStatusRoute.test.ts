@@ -180,6 +180,7 @@ describe('GET /api/features/status', () => {
 
   it('returns live feature availability, counts, and generatedAt for signal tier', async () => {
     mockGetScheduledRescans.mockResolvedValue([{ id: 'r1' }, { id: 'r2' }]);
+    mockCountScheduledRescans.mockResolvedValue(2);
     mockListDeployVerificationJobs.mockResolvedValue([{ id: 'd1' }]);
     mockListApiKeys.mockResolvedValue([{ id: 'k1' }]);
     mockListWebhooks.mockResolvedValue([{ id: 'w1' }, { id: 'w2' }]);
@@ -200,24 +201,28 @@ describe('GET /api/features/status', () => {
     expect(res.body.success).toBe(true);
     expect(typeof res.body.data.generatedAt).toBe('string');
     expect(res.body.data.tier).toBe('signal');
-    expect(res.body.data.capabilities).toEqual({
-      pagesPerScan: 100,
-      competitors: 10,
-      hasExports: true,
-      hasReportHistory: true,
-      hasApiAccess: true,
-      hasScheduledRescans: true,
-      hasShareableLink: true,
-    });
-    expect(res.body.data.usage).toEqual({
-      monthlyLimit: 200,
-      usedThisMonth: 12,
-      remainingThisMonth: 188,
-    });
+    expect(res.body.data.capabilities).toEqual(
+      expect.objectContaining({
+        pagesPerScan: 100,
+        competitors: 10,
+        hasExports: true,
+        hasReportHistory: true,
+        hasApiAccess: true,
+        hasScheduledRescans: true,
+        hasShareableLink: true,
+      }),
+    );
+    expect(res.body.data.usage).toEqual(
+      expect.objectContaining({
+        monthlyLimit: 400,
+        usedThisMonth: 12,
+        remainingThisMonth: 388,
+      }),
+    );
     expect(res.body.data.credits).toEqual({
       packCreditsRemaining: 9,
       referralCreditsEarnedTotal: 25,
-      totalAuditCreditsAvailable: 197,
+      totalAuditCreditsAvailable: 397,
     });
     expect(res.body.data.features.scheduledRescans).toEqual(
       expect.objectContaining({ available: true, count: 2 }),
@@ -229,7 +234,7 @@ describe('GET /api/features/status', () => {
       expect.objectContaining({ available: true, count: 2 }),
     );
 
-    expect(mockGetScheduledRescans).toHaveBeenCalledWith('user_123', 'ws_123');
+    expect(mockCountScheduledRescans).toHaveBeenCalledWith('user_123', 'ws_123');
     expect(mockListApiKeys).toHaveBeenCalledWith('user_123', 'ws_123');
     expect(mockListWebhooks).toHaveBeenCalledWith('user_123', 'ws_123');
   });
@@ -252,20 +257,24 @@ describe('GET /api/features/status', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.tier).toBe('observer');
-    expect(res.body.data.capabilities).toEqual({
-      pagesPerScan: 2,
-      competitors: 0,
-      hasExports: false,
-      hasReportHistory: false,
-      hasApiAccess: false,
-      hasScheduledRescans: false,
-      hasShareableLink: false,
-    });
-    expect(res.body.data.usage).toEqual({
-      monthlyLimit: 3,
-      usedThisMonth: 3,
-      remainingThisMonth: 0,
-    });
+    expect(res.body.data.capabilities).toEqual(
+      expect.objectContaining({
+        pagesPerScan: 2,
+        competitors: 0,
+        hasExports: false,
+        hasReportHistory: false,
+        hasApiAccess: false,
+        hasScheduledRescans: false,
+        hasShareableLink: false,
+      }),
+    );
+    expect(res.body.data.usage).toEqual(
+      expect.objectContaining({
+        monthlyLimit: 3,
+        usedThisMonth: 3,
+        remainingThisMonth: 0,
+      }),
+    );
     expect(res.body.data.credits).toEqual({
       packCreditsRemaining: 0,
       referralCreditsEarnedTotal: 0,

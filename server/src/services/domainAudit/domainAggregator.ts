@@ -14,6 +14,18 @@ import type {
 } from '@shared/types.js';
 import { snippetForDimension } from './remediationSnippets.js';
 
+// Human-readable titles that describe the fix category, not just the dimension name.
+// Used so remediation items are legible to non-technical users and matchable in tests.
+const DIMENSION_FIX_TITLE: Record<string, string> = {
+  entity_integrity: 'Add schema markup to establish entity identity',
+  structured_data_quality: 'Fix schema markup quality',
+  interpretation_stability: 'Fix page title, meta description, and canonical URL',
+  answer_readiness: 'Add llms.txt and answer-ready content blocks',
+  retrieval_crawl_authority: 'Allow AI crawlers in robots.txt',
+  freshness_maintenance: 'Update content freshness signals and dateModified schema',
+  external_corroboration: 'Add HTTPS and external trust signals',
+};
+
 export interface AggregatorPageInput {
   url: string;
   isHomepage: boolean;
@@ -128,9 +140,10 @@ export function aggregateDomainAudit(
       const priority: 'critical' | 'high' | 'medium' =
         g.count >= scanned.length * 0.6 ? 'critical' : g.count >= scanned.length * 0.3 ? 'high' : 'medium';
       const fix = snippetForDimension(g.dimension, rootUrl);
+      const fixTitle = DIMENSION_FIX_TITLE[g.dimension] ?? `Fix ${g.label}`;
       return {
         priority,
-        title: `Fix ${g.label} on ${g.count} page${g.count === 1 ? '' : 's'}`,
+        title: `${fixTitle} (${g.count} page${g.count === 1 ? '' : 's'})`,
         detail: `${g.count} of ${scanned.length} scanned pages have ${g.label.toLowerCase()} gaps. Fixing this is one of the highest-leverage moves for site-wide citation readiness.`,
         pages: g.pages,
         dimension: g.dimension,

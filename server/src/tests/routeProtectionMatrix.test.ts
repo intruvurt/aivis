@@ -18,6 +18,8 @@ const EXPLICIT_PUBLIC_ALLOWLIST_REASON: Record<string, string> = {
     'badgeRoutes.ts': 'public embeddable badge surface',
     'workerProgressRoutes.ts': 'mounted behind authRequired+requireAdminKey at server route registration',
     'internalCompilerRoutes.ts': 'internal service key checks outside user auth boundary',
+    'a2aOAuthRoutes.ts': 'A2A OAuth uses RFC 9728 JWT-bearer verification with trusted-issuer allowlist, not user session auth',
+    'publicScanRoutes.ts': 'anonymous first-audit flow protected by per-IP quota enforcement and scan-scoped short-lived tokens',
 };
 
 const EXPLICIT_PUBLIC_ALLOWLIST = new Set(Object.keys(EXPLICIT_PUBLIC_ALLOWLIST_REASON));

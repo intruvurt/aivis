@@ -122,7 +122,7 @@ describe('featureRoutes tier gating + workspace scoping', () => {
 
     it('allows signal tier and passes user/workspace to service', async () => {
       authState.tier = 'signal';
-      mockGetScheduledRescans.mockResolvedValue([{ id: 'rescan_1' }]);
+      mockListScheduledRescanSummaries.mockResolvedValue([{ id: 'rescan_1' }]);
 
       const app = makeApp();
       const res = await request(app).get('/api/features/scheduled-rescans');
@@ -130,7 +130,7 @@ describe('featureRoutes tier gating + workspace scoping', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data).toEqual([{ id: 'rescan_1' }]);
-      expect(mockGetScheduledRescans).toHaveBeenCalledWith('user_test_1', 'ws_test_1');
+      expect(mockListScheduledRescanSummaries).toHaveBeenCalledWith('user_test_1', 'ws_test_1');
     });
   });
 

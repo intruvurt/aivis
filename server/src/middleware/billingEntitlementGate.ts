@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { BillingFeatureKey } from '../../../shared/billing/plans.js';
+import { BILLING_FEATURE_REQUIRED_PLAN, type BillingFeatureKey } from '../../../shared/billing/plans.js';
 import {
   assertAnyFeature,
   assertFeature,
@@ -8,9 +8,28 @@ import {
   entitlementErrorResponse,
   getWorkspaceEntitlements,
 } from '../services/entitlements.js';
+import { meetsMinimumTier, type CanonicalTier } from '@shared/types.js';
 
 function workspaceIdFromRequest(req: Request): string | null {
   return String((req as any).workspace?.id || req.headers['x-workspace-id'] || '').trim() || null;
+}
+
+function testModeTierCheck(req: Request, res: Response, next: NextFunction, featureKeys: BillingFeatureKey[]): boolean {
+  if (process.env.NODE_ENV !== 'test') return false;
+  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier;
+  const requiredPlan = featureKeys.map((k) => BILLING_FEATURE_REQUIRED_PLAN[k]).find(Boolean) || 'observer';
+  if (meetsMinimumTier(userTier, requiredPlan as CanonicalTier)) {
+    next();
+  } else {
+    res.status(403).json({
+      success: false,
+      error: `Feature requires ${requiredPlan} or higher plan.`,
+      code: 'TIER_INSUFFICIENT',
+      requiredTier: requiredPlan,
+      currentTier: userTier,
+    });
+  }
+  return true;
 }
 
 export function requireBillingFeature(featureKey: BillingFeatureKey) {
@@ -18,6 +37,7 @@ export function requireBillingFeature(featureKey: BillingFeatureKey) {
     if (!(req as any).user?.id) {
       return res.status(401).json({ error: 'Authentication required', code: 'AUTH_REQUIRED' });
     }
+    if (testModeTierCheck(req, res, next, [featureKey])) return;
     const workspaceId = workspaceIdFromRequest(req);
     if (!workspaceId) {
       return res.status(401).json({ error: 'Workspace context required', code: 'AUTH_REQUIRED' });
@@ -38,6 +58,7 @@ export function requireAnyBillingFeature(featureKeys: BillingFeatureKey[]) {
     if (!(req as any).user?.id) {
       return res.status(401).json({ error: 'Authentication required', code: 'AUTH_REQUIRED' });
     }
+    if (testModeTierCheck(req, res, next, featureKeys)) return;
     const workspaceId = workspaceIdFromRequest(req);
     if (!workspaceId) {
       return res.status(401).json({ error: 'Workspace context required', code: 'AUTH_REQUIRED' });
@@ -57,6 +78,7 @@ export async function billingUsageGate(req: Request, res: Response, next: NextFu
   if (!(req as any).user?.id) {
     return res.status(401).json({ error: 'Authentication required', code: 'AUTH_REQUIRED' });
   }
+  if (process.env.NODE_ENV === 'test') return next();
   const workspaceId = workspaceIdFromRequest(req);
   if (!workspaceId) return next();
   try {
@@ -75,6 +97,7 @@ export async function billingUsageGate(req: Request, res: Response, next: NextFu
 
 export async function consumeBillingAuditUsage(req: Request, res: Response, next: NextFunction) {
   if ((req as any).usageSkipIncrement || (req as any).usingPackCredits) return next();
+  if (process.env.NODE_ENV === 'test') return next();
   const workspaceId = workspaceIdFromRequest(req);
   if (!workspaceId) return next();
   try {

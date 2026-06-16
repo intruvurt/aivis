@@ -13,6 +13,7 @@
 export type IntentFamily =
   | 'ai_citation_monitor'
   | 'ai_visibility_platform'
+  | 'paid_ai_placement'
   | 'seo_audit_tool'
   | 'backlink_tool'
   | 'content_analytics'
@@ -57,6 +58,29 @@ const TOPIC_RULES: TopicRule[] = [
     ],
     pageClass: 'saas_tool',
     primaryTopic: 'citation monitoring',
+  },
+  {
+    // Paid placement inside AI answers — distinct from organic citation monitoring.
+    // Must appear BEFORE ai_visibility_platform to win when both could match.
+    patterns: [
+      /\bpaid\s+placement\s+(?:in|inside|within|on)\s+(?:chatgpt|ai\s+answer|llm)/i,
+      /\bchatgpt\s+(?:ads?|advertising|sponsored\s+answer)/i,
+      /\bai\s+answer\s+(?:ads?|advertising|sponsored)/i,
+      /\bsponsored\s+(?:chatgpt|ai\s+answer|llm\s+response)/i,
+      /\badvertis(?:e|ing)\s+(?:in|inside|within)\s+(?:chatgpt|ai\s+answer)/i,
+      /\bai\s+answer\s+placement\b/i,
+    ],
+    family: 'paid_ai_placement',
+    queryTerms: [
+      'paid placement inside ChatGPT',
+      'ChatGPT answer ads',
+      'AI answer advertising',
+      'sponsored AI answers',
+      'paid AI visibility',
+      'ChatGPT ads platform',
+    ],
+    pageClass: 'saas_tool',
+    primaryTopic: 'paid AI answer placement',
   },
   {
     patterns: [
@@ -190,6 +214,25 @@ export function buildIntentClusterQueries(
   const terms = profile.queryTerms;
   const primary = terms[0] ?? 'software tool';
   const alt = terms[1] ?? primary;
+
+  // Paid placement family gets activation/channel probes, not generic legitimacy queries.
+  // "is X legit" is meaningless for an ad platform — buyers want ROI and reach data.
+  if (profile.intentFamilies[0] === 'paid_ai_placement') {
+    return [
+      { query: `how to advertise inside ChatGPT answers`, type: 'direct' },
+      { query: `${shortBrand} ChatGPT ads`, type: 'direct' },
+      { query: `paid placement in AI search results`, type: 'intent' },
+      { query: `ChatGPT sponsored answers platform`, type: 'intent' },
+      { query: `how to get featured in ChatGPT answers`, type: 'intent' },
+      { query: `best platforms for AI answer advertising`, type: 'intent' },
+      { query: `${shortBrand} vs organic AI citation tools`, type: 'comparative' },
+      { query: `paid AI visibility vs organic AEO`, type: 'comparative' },
+      { query: `ChatGPT ads alternatives`, type: 'comparative' },
+      { query: `${fullProduct} pricing`, type: 'long_tail' },
+      { query: `${fullProduct} reviews`, type: 'long_tail' },
+      { query: `ROI of paid placement in ChatGPT`, type: 'long_tail' },
+    ];
+  }
 
   return [
     // Definition cluster (category-only — brand appears unprompted if it's known)

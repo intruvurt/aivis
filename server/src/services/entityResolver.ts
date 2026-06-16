@@ -91,6 +91,27 @@ function extractShortBrand(displayName: string): string {
  *   3. Page title first segment (split on | - – ,)
  *   4. Domain as last resort
  */
+/**
+ * Returns true when `domain` is a proper subdomain (has ≥2 levels below the TLD).
+ * E.g. "app.ranqer.app" → true, "ranqer.app" → false, "www.ranqer.app" → false (www is ignored).
+ * Used to prevent root-domain brand identity from contaminating subdomain product pages.
+ */
+function isNonWwwSubdomain(domain: string): boolean {
+  const parts = domain.replace(/^https?:\/\//, '').split('.');
+  if (parts.length < 3) return false;
+  const sub = parts[0].toLowerCase();
+  return sub !== 'www';
+}
+
+/**
+ * Extract the subdomain label (e.g. "app" from "app.ranqer.app").
+ * Returns null when the domain is not a non-www subdomain.
+ */
+function subdomainLabel(domain: string): string | null {
+  if (!isNonWwwSubdomain(domain)) return null;
+  return domain.replace(/^https?:\/\//, '').split('.')[0];
+}
+
 export function resolveEntity(opts: {
   inputBrand?: string;
   domain: string;
@@ -113,9 +134,30 @@ export function resolveEntity(opts: {
     }
   }
 
-  // 3. Title first segment
+  // 3. Title first segment — but if we're on a subdomain, guard against inheriting the
+  //    root-domain brand identity (e.g. "app.ranqer.app" must not become "Ranqer" the gaming brand).
+  //    When the title's first token matches only the root domain name (not the subdomain label),
+  //    fall through to the domain fallback which correctly uses the full subdomain string.
   if (!rawDisplay && pageTitle) {
-    rawDisplay = pageTitle.split(/[|\-–,]/)[0].trim();
+    const titleFirst = pageTitle.split(/[|\-–,]/)[0].trim();
+    const sub = subdomainLabel(domain);
+    if (sub) {
+      // Accept the title only when its first word resembles the subdomain label,
+      // OR when the title clearly describes the product (has more than one word token after the brand).
+      const titleTokens = titleFirst.split(/\s+/);
+      const titleLower = titleFirst.toLowerCase();
+      const subLower = sub.toLowerCase();
+      const rootName = domain.replace(/^https?:\/\//, '').split('.').slice(1, -1).join('.');
+      const rootLower = rootName.toLowerCase();
+      const titleMatchesSubdomain = titleLower.startsWith(subLower);
+      const titleIsRootBrandOnly = titleTokens.length <= 2 && titleLower.startsWith(rootLower);
+      if (!titleIsRootBrandOnly || titleMatchesSubdomain) {
+        rawDisplay = titleFirst;
+      }
+      // Otherwise rawDisplay stays empty and falls through to domain fallback below.
+    } else {
+      rawDisplay = titleFirst;
+    }
   }
 
   // 4. Domain fallback

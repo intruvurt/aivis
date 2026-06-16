@@ -122,8 +122,8 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
 }
 
 /* ── capture-size caps (bytes of text kept per field) ────────────────── */
-const MAX_HTML_CAPTURE_CHARS = 250_000;
-const MAX_BODY_CAPTURE_CHARS = 50_000;
+const MAX_HTML_CAPTURE_CHARS = 1_000_000;  // 1MB: capture full HTML for SaaS homepages
+const MAX_BODY_CAPTURE_CHARS = 500_000;    // 500KB: comprehensive content for depth analysis (increased from 50KB which truncated mature SaaS sites)
 const MAX_JSONLD_BLOCK_CHARS = 80_000;
 const MAX_SITEMAP_CHARS = 50_000;
 const EXTRACTION_CACHE_TTL_HOURS = Math.max(1, Number(process.env.EXTRACTION_CACHE_TTL_HOURS || 24));
@@ -1082,7 +1082,18 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
   const canonical = (html.match(canonicalRe1) || html.match(canonicalRe2) || [])[1] || '';
 
   const noScript = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
-  const body = noScript.replace(/<[^>]+>/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, MAX_BODY_CAPTURE_CHARS);
+  const fullBody = noScript.replace(/<[^>]+>/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  const body = fullBody.substring(0, MAX_BODY_CAPTURE_CHARS);
+
+  // Warn if content is truncated — indicates the site's depth wasn't fully captured
+  if (fullBody.length > MAX_BODY_CAPTURE_CHARS) {
+    const truncatedPercentage = Math.round((1 - body.length / fullBody.length) * 100);
+    console.warn(
+      `[scrapeHtml] Content truncated for ${baseUrl}: ` +
+      `${body.length}/${fullBody.length} chars kept (${truncatedPercentage}% lost). ` +
+      `Increase MAX_BODY_CAPTURE_CHARS if content depth analysis is inaccurate.`
+    );
+  }
 
   const extractHeadings = (tag: string) => {
     const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi');
@@ -1189,10 +1200,20 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
   const hasTldr = !!tldrText;
   const tldrPosition: 'top' | 'mid' | 'bottom' | 'none' = hasTldr ? 'top' : 'none';
 
+  // Warn if HTML is truncated
+  const htmlCaptured = html.substring(0, MAX_HTML_CAPTURE_CHARS);
+  if (html.length > MAX_HTML_CAPTURE_CHARS) {
+    const truncatedPercentage = Math.round((1 - htmlCaptured.length / html.length) * 100);
+    console.warn(
+      `[scrapeHtml] HTML truncated for ${baseUrl}: ` +
+      `${htmlCaptured.length}/${html.length} chars kept (${truncatedPercentage}% lost).`
+    );
+  }
+
   return {
     title,
     body,
-    html: html.substring(0, MAX_HTML_CAPTURE_CHARS),
+    html: htmlCaptured,
     structuredData: structured,
     questionH2Count: questionH2s.length,
     questionH2s,

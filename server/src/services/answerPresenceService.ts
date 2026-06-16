@@ -1108,9 +1108,9 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
   // Rejects queries that contain these as standalone words (word-boundary match).
   const JS_GARBAGE_RE = /\b(void\s+\d+|undefined|null|function\s*\(|return\s+\w|const\s+\w|let\s+\w|var\s+\w|typeof|instanceof|prototype|__proto__|window\.|document\.|console\.|NaN\b|Infinity\b|\breturn\b|\bexport\b|\bimport\b)\b/i;
 
-  // Sanitize query text before scoring, then remove garbage queries
+  // Sanitize query text before scoring — protect brand token from camelCase split
   const sanitized = queries
-    .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text) }))
+    .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text, name) }))
     .filter((q) => {
       const t = q.text.trim();
       if (t.length < 6) return false;            // too short to be meaningful

@@ -86,15 +86,21 @@ function attributeCauses(
   // ── Entity ambiguity ──────────────────────────────────────────────────────
   // Signs: no Organization schema, no sameAs, brand variance in metadata
   const structured = evidenceVal<Record<string, unknown>>(evidenceMap, 'structured_data');
-  const sameAs = evidenceVal<Record<string, unknown>>(evidenceMap, 'same_as_links');
   const entityRule = ruleResults.find(r => r.family === 'entity' && !r.passed && r.severity === 'critical');
-  const hasOrgSchema = (structured?.uniqueTypes as string[] | undefined)?.some(t => /Organization|Person/i.test(t));
-  const hasSameAs = (sameAs?.count as number ?? 0) > 0;
+  // evidenceLedger stores types (not uniqueTypes); fall back to checking raw JSON-LD
+  const types = (structured?.types as string[] | undefined) ?? (structured?.uniqueTypes as string[] | undefined) ?? [];
+  const hasOrgSchema = types.some(t => /Organization|Person/i.test(t));
+  // Derive sameAs presence from raw JSON-LD since same_as_links is not emitted by evidenceLedger
+  const rawJsonLd = (structured?.raw as Record<string, unknown>[] | undefined) ?? [];
+  const hasSameAs = rawJsonLd.some(entity => {
+    const sa = entity['sameAs'];
+    return Array.isArray(sa) ? sa.length > 0 : typeof sa === 'string' && sa.trim().length > 0;
+  });
 
   if (!hasOrgSchema || !hasSameAs || entityRule) {
     const entityIds = [
       evidenceId(evidenceMap, 'structured_data'),
-      evidenceId(evidenceMap, 'same_as_links'),
+      evidenceId(evidenceMap, 'json_ld_completeness'),
     ].filter((id): id is string => !!id);
     causes.push({
       code: 'entity_ambiguity',

@@ -3,6 +3,7 @@ import { createHash, randomInt } from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import { sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
 import { mapExistence } from '../services/existenceMapper.js';
+import type { SiteProfile } from '@shared/types.js';
 import { generateBixInsights } from '../services/bixInsightService.js';
 import { generateQueries, prioritizeQueries } from '../services/queryGenerator.js';
 import { testMultipleQueries, calculateCitationSummary, buildCitationPrompt, excerptHasSubstantiveSupport, containsNegativeMentionContext } from '../services/citationTester.js';
@@ -3819,7 +3820,7 @@ export async function runExistenceMap(req: Request, res: Response) {
   const user = (req as any).user;
   if (!user?.id) return res.status(401).json({ error: 'Unauthorized' });
 
-  const { url, brandName, niche, queryCount, auditId } = req.body ?? {};
+  const { url, brandName, niche, queryCount, auditId, workspaceId: bodyWorkspaceId } = req.body ?? {};
 
   if (!url || typeof url !== 'string') {
     return res.status(400).json({ error: 'url is required', code: 'MISSING_URL' });
@@ -3841,12 +3842,31 @@ export async function runExistenceMap(req: Request, res: Response) {
     cap,
   );
 
+  // Load the workspace's site_profile if a workspaceId was supplied.
+  // This lets users pre-configure brand name, query families, and exclude terms
+  // that override auto-detection inside the existence-mapping pipeline.
+  const workspaceId = getWorkspaceId(req) ?? (typeof bodyWorkspaceId === 'string' ? bodyWorkspaceId : null);
+  let siteProfile: SiteProfile | null = null;
+  if (workspaceId) {
+    try {
+      const pool = getPool();
+      const { rows } = await pool.query<{ site_profile: SiteProfile | null }>(
+        'SELECT site_profile FROM workspaces WHERE id = $1 LIMIT 1',
+        [workspaceId],
+      );
+      siteProfile = rows[0]?.site_profile ?? null;
+    } catch {
+      /* non-fatal — proceed without profile */
+    }
+  }
+
   try {
     const report = await mapExistence(normalized.url, apiKey, {
       brandName: typeof brandName === 'string' ? sanitizeHtmlServer(brandName.trim()).slice(0, 100) : undefined,
       niche: typeof niche === 'string' ? sanitizeHtmlServer(niche.trim()).slice(0, 80) : undefined,
       queryCount: resolvedCount,
       auditId: typeof auditId === 'string' ? auditId : undefined,
+      siteProfile,
     });
     return res.json({ success: true, report });
   } catch (err: any) {

@@ -2344,6 +2344,7 @@ async function runSingleJobInner(
           google_ai: Math.round(Math.max(0, Math.min(100, finalScore * 0.90))),
           claude: Math.round(Math.max(0, Math.min(100, finalScore * 0.85))),
         },
+        ai_platform_basis: 'estimated',
         scrape: scraped.data,
       };
     }
@@ -2416,27 +2417,6 @@ async function runSingleJobInner(
             /* non-fatal */
           }
 
-          // ── Gap diagnostic ────────────────────────────────────────────────
-          try {
-            const structuralForGap = scoreSnapshot?.structural_score ?? finalScore;
-            const citationBasis = (finalResult as any).ai_platform_basis ?? 'unavailable';
-            const citationCoverage = computeCitationCoverage(
-              (finalResult as any).ai_platform_scores,
-              citationBasis,
-            );
-            const citationGap = computeGapDiagnostic({
-              structural_score: structuralForGap,
-              citation_coverage: citationCoverage,
-              citation_basis: citationBasis as 'measured' | 'partial' | 'estimated' | 'unavailable',
-              evidence: evidence?.items ?? [],
-              ruleResults: ruleResults ?? [],
-            });
-            (finalResult as Record<string, unknown>).structural_score = structuralForGap;
-            (finalResult as Record<string, unknown>).authority_score = scoreSnapshot?.authority_score ?? null;
-            (finalResult as Record<string, unknown>).citation_gap = citationGap;
-          } catch {
-            /* non-fatal */
-          }
           console.log(
             `[audit-worker] trace=${traceId} answer_presence: ${answerPresence.mentions_found}/${answerPresence.queries_tested} queries mentioned`,
           );
@@ -2448,6 +2428,30 @@ async function runSingleJobInner(
     } catch (apErr: any) {
       (finalResult as Record<string, unknown>).answer_presence_status = 'failed';
       console.warn(`[audit-worker] Answer presence skipped (non-fatal): ${apErr?.message || apErr}`);
+    }
+
+    // ── Gap diagnostic ─────────────────────────────────────────────────────────
+    // Runs unconditionally so structural_score and citation_gap are always present
+    // on finalResult regardless of whether answer presence succeeded or timed out.
+    try {
+      const structuralForGap = scoreSnapshot?.structural_score ?? finalScore;
+      const citationBasis = (finalResult as any).ai_platform_basis ?? 'unavailable';
+      const citationCoverage = computeCitationCoverage(
+        (finalResult as any).ai_platform_scores,
+        citationBasis,
+      );
+      const citationGap = computeGapDiagnostic({
+        structural_score: structuralForGap,
+        citation_coverage: citationCoverage,
+        citation_basis: citationBasis as 'measured' | 'partial' | 'estimated' | 'unavailable',
+        evidence: evidence?.items ?? [],
+        ruleResults: ruleResults ?? [],
+      });
+      (finalResult as Record<string, unknown>).structural_score = structuralForGap;
+      (finalResult as Record<string, unknown>).authority_score = scoreSnapshot?.authority_score ?? null;
+      (finalResult as Record<string, unknown>).citation_gap = citationGap;
+    } catch {
+      /* non-fatal */
     }
 
     if (ingestionJobId && ingestionUrlHash) {

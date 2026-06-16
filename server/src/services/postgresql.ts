@@ -4995,6 +4995,35 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 056 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 057: structural_score + authority_score columns ──
+        // Decouples page-structural health from ecosystem/authority signals so the
+        // gap diagnostic has separate denominators for each score type.
+        try {
+          const inc057 = [
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS structural_score NUMERIC(5,2)`,
+            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS authority_score NUMERIC(5,2)`,
+          ];
+          const inc057Hash = 'inc057:structural_authority_score_columns';
+          const inc057Already = await isPatchVersionApplied(client, inc057Hash);
+          if (inc057Already) {
+            console.log(`[DB] Incremental patch 057 skipped, already applied`);
+          } else {
+            let ok057 = 0, fail057 = 0;
+            for (const stmt of inc057) {
+              try {
+                await client.query(stmt);
+                ok057++;
+              } catch {
+                fail057++;
+              }
+            }
+            await recordPatchVersion(client, inc057Hash);
+            console.log(`[DB] Incremental patch 057 complete: ${ok057} applied, ${fail057} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 057 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {

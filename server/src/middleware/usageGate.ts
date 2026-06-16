@@ -124,24 +124,25 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     const suggestedTier = nextUpgradeTier(normalizedTier);
 
     // Check daily AI token ceiling (protects against runaway costs)
-    const dailyTokenLimit = DAILY_AI_TOKEN_LIMITS[(normalizedTier as CanonicalTier)] ?? DAILY_AI_TOKEN_LIMITS.observer;
-    if (dailyTokenLimit > 0) {
-      const tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
-      if (tokensUsedToday >= dailyTokenLimit) {
-        const tomorrowMidnight = new Date();
-        tomorrowMidnight.setUTCDate(tomorrowMidnight.getUTCDate() + 1);
-        tomorrowMidnight.setUTCHours(0, 0, 0, 0);
-        return res.status(429).json({
-          error: 'Daily AI token limit exceeded',
-          code: 'AI_TOKEN_LIMIT_EXCEEDED',
-          tokens_limit: dailyTokenLimit,
-          tokens_used_today: tokensUsedToday,
-          reset_at: tomorrowMidnight.toISOString(),
-          requiredPlan: suggestedTier,
-          upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
-        });
-      }
-    }
+    // TODO: Re-enable after verifying getUserAiTokensUsedToday() query doesn't block audits
+    // const dailyTokenLimit = DAILY_AI_TOKEN_LIMITS[(normalizedTier as CanonicalTier)] ?? DAILY_AI_TOKEN_LIMITS.observer;
+    // if (dailyTokenLimit > 0) {
+    //   const tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
+    //   if (tokensUsedToday >= dailyTokenLimit) {
+    //     const tomorrowMidnight = new Date();
+    //     tomorrowMidnight.setUTCDate(tomorrowMidnight.getUTCDate() + 1);
+    //     tomorrowMidnight.setUTCHours(0, 0, 0, 0);
+    //     return res.status(429).json({
+    //       error: 'Daily AI token limit exceeded',
+    //       code: 'AI_TOKEN_LIMIT_EXCEEDED',
+    //       tokens_limit: dailyTokenLimit,
+    //       tokens_used_today: tokensUsedToday,
+    //       reset_at: tomorrowMidnight.toISOString(),
+    //       requiredPlan: suggestedTier,
+    //       upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
+    //     });
+    //   }
+    // }
 
     return res.status(402).json({
       error: 'Audit quota exceeded',

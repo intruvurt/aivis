@@ -1078,6 +1078,7 @@ export async function loadEvidenceForRun(auditRunId: string): Promise<EvidenceIt
 import type {
   GeekflareEnrichment,
 } from '../geekflareService.js';
+import { backlinkAuthorityTier } from '../backlinkSignal.js';
 
 export type GeekflareEvidenceInput = GeekflareEnrichment;
 
@@ -1225,7 +1226,49 @@ export function buildGeekflareEvidenceItems(opts: {
     });
   }
 
-  // ── 5. Mixed content (HTTPS security / SEO signal) ────────────────────────
+  // ── 5. Backlink authority signal ──────────────────────────────────────────
+  const bk = gf.backlinks;
+  if (bk) {
+    const { tier, label } = backlinkAuthorityTier(bk.referring_domains);
+    const isEstimate = bk.is_estimate;
+    rawItems.push({
+      category: 'authority',
+      key: 'backlink_authority',
+      label: 'Referring domain authority',
+      value: {
+        referring_domains: bk.referring_domains,
+        total_backlinks: bk.total_backlinks,
+        follow_links: bk.follow_links,
+        nofollow_links: bk.nofollow_links,
+        domain_rank: bk.domain_rank,
+        sample_domains: bk.sample_domains,
+        source: bk.source,
+        is_estimate: isEstimate,
+      },
+      status: tier === 'established' ? 'present'
+            : tier === 'growing'     ? 'present'
+            : tier === 'emerging'    ? 'partial'
+            : 'absent',
+      confidence: isEstimate ? 0.6 : 0.92,
+      notes: [
+        label,
+        isEstimate
+          ? `Estimate based on web search index — DataForSEO not configured for precise counts.`
+          : `Source: DataForSEO backlink summary (domain rank: ${bk.domain_rank ?? 'n/a'}).`,
+        bk.total_backlinks !== undefined
+          ? `${bk.total_backlinks.toLocaleString()} total backlinks — ${bk.follow_links ?? 0} follow / ${bk.nofollow_links ?? 0} nofollow.`
+          : null,
+        bk.sample_domains.length > 0
+          ? `Sample referring domains: ${bk.sample_domains.slice(0, 5).join(', ')}.`
+          : null,
+        tier === 'unknown' || tier === 'emerging'
+          ? 'Low backlink authority reduces the probability of AI models treating this site as a reliable citation source.'
+          : null,
+      ].filter(Boolean) as string[],
+    });
+  }
+
+  // ── 6. Mixed content (HTTPS security / SEO signal) ────────────────────────
   const mc = gf.mixed_content;
   if (mc) {
     rawItems.push({

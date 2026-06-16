@@ -16,6 +16,7 @@
 
 import { GeekflareClient } from '@geekflare/api-node';
 import { getRedis } from '../infra/redis.js';
+import { fetchBacklinkSignal, type BacklinkSignal } from './backlinkSignal.js';
 
 const BASE_URL = 'https://api.geekflare.com';
 const TIMEOUT_MS = 15_000;
@@ -666,28 +667,33 @@ export async function fetchScreenshot(url: string): Promise<GeekflareScreenshotP
 
 // ── 9. Composite enrichment (Lighthouse + LoadTime + TLS + BrokenLinks) ───────
 
+export type { BacklinkSignal } from './backlinkSignal.js';
+
 export interface GeekflareEnrichment {
   lighthouse?: GeekflareLighthouseResult;
   loadtime?: GeekflareLoadtimeResult;
   tls?: GeekflareTLSResult;
   broken_links?: GeekflareBrokenLinkResult;
   mixed_content?: GeekflareMixedContentResult;
+  backlinks?: BacklinkSignal;
 }
 
 export async function fetchGeekflareEnrichment(url: string): Promise<GeekflareEnrichment> {
-  const [lh, lt, tls, bl, mc] = await Promise.allSettled([
+  const [lh, lt, tls, bl, mc, bk] = await Promise.allSettled([
     fetchLighthouseScores(url),
     fetchLoadtime(url),
     fetchTLSScan(url),
     fetchBrokenLinks(url),
     fetchMixedContent(url),
+    fetchBacklinkSignal(url),
   ]);
   return {
-    lighthouse:    lh.status === 'fulfilled' ? (lh.value ?? undefined) : undefined,
-    loadtime:      lt.status === 'fulfilled' ? (lt.value ?? undefined) : undefined,
+    lighthouse:    lh.status  === 'fulfilled' ? (lh.value  ?? undefined) : undefined,
+    loadtime:      lt.status  === 'fulfilled' ? (lt.value  ?? undefined) : undefined,
     tls:           tls.status === 'fulfilled' ? (tls.value ?? undefined) : undefined,
-    broken_links:  bl.status === 'fulfilled' ? (bl.value ?? undefined) : undefined,
-    mixed_content: mc.status === 'fulfilled' ? (mc.value ?? undefined) : undefined,
+    broken_links:  bl.status  === 'fulfilled' ? (bl.value  ?? undefined) : undefined,
+    mixed_content: mc.status  === 'fulfilled' ? (mc.value  ?? undefined) : undefined,
+    backlinks:     bk.status  === 'fulfilled' ? (bk.value  ?? undefined) : undefined,
   };
 }
 

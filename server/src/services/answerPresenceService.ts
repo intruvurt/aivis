@@ -395,13 +395,17 @@ interface IdentityExtraction {
   productTopics: string[];
 }
 
-type QueryIntent = 'direct' | 'intent' | 'comparative' | 'longtail';
+type QueryIntent = 'direct' | 'intent' | 'comparative' | 'longtail' | 'category';
 
 interface GeneratedQuery {
   text: string;
   intent: QueryIntent;
   /** Why this query was generated, shown in debugger commit inspector */
   rationale: string;
+  /** Query text after sanitization and brand-token protection */
+  normalizedText?: string;
+  /** True when the query includes the canonical (qualified) brand form rather than the raw brand name */
+  brandScoped?: boolean;
 }
 
 const GENERIC_HOSTS = new Set([
@@ -853,6 +857,34 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
 
 // ─── STEP 2: Query Generation ─────────────────────────────────────────────────
 
+const TLD_QUALIFIERS: Record<string, string> = { ai: 'AI', io: 'IO', app: 'App' };
+
+const STOP_PREFIXES_RE = /^(sign up|log in|get start|click here|learn more|read more|view all|see all)/i;
+
+/**
+ * For short software brand names (≤6 non-space chars), append a TLD-derived or
+ * topic-derived qualifier so probes target the right entity.
+ * e.g. "Peec" on peec.ai → "Peec AI"; "Nova" on nova.io → "Nova IO"
+ */
+function buildCanonicalName(identity: IdentityExtraction): string {
+  const { primaryEntity: name, domain, businessCategory, productTopics } = identity;
+  if (businessCategory !== 'software') return name;
+  if (name.replace(/\s/g, '').length > 6) return name;
+
+  const tld = domain.split('.').pop()?.toLowerCase() ?? '';
+  const tldSuffix = TLD_QUALIFIERS[tld] ?? '';
+  if (tldSuffix && !name.toLowerCase().endsWith(tldSuffix.toLowerCase())) {
+    return `${name} ${tldSuffix}`;
+  }
+  if (!tldSuffix && productTopics[0]) {
+    const firstWord = productTopics[0].split(/\s+/)[0] ?? '';
+    if (firstWord.length >= 2 && !name.toLowerCase().includes(firstWord.toLowerCase())) {
+      return `${name} ${firstWord}`;
+    }
+  }
+  return name;
+}
+
 /**
  * Generate a deterministic, diverse set of queries that simulate how users and
  * AI systems ask about this entity. Business-type-aware: local services, software,
@@ -860,267 +892,129 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
  * Maximum 16 queries to stay within rate limits.
  */
 export function generateQueries(identity: IdentityExtraction, bodyText = ''): GeneratedQuery[] {
-  const { primaryEntity: name, domain, h1Texts, schemaTypes, repeatedPhrases, addressLocality, businessCategory } = identity;
-  const queries: GeneratedQuery[] = [];
+  const { primaryEntity: name, h1Texts, schemaTypes, repeatedPhrases, addressLocality, businessCategory } = identity;
+  const canonicalName = buildCanonicalName(identity);
+  const isDisambiguated = canonicalName !== name;
 
-  // ── A. Universal direct queries (work for all business types)
-  queries.push({
-    text: `what is ${name}`,
-    intent: 'direct',
-    rationale: 'Core identity query, tests whether AI knows this entity exists',
-  });
-  queries.push({
-    text: `${name} reviews`,
-    intent: 'direct',
-    rationale: 'Reputation query, tests review site citation presence',
-  });
+  const raw: GeneratedQuery[] = [];
+  const seen = new Set<string>();
+
+  const push = (text: string, intent: QueryIntent, rationale: string, brandScoped = false) => {
+    const key = text.trim().toLowerCase();
+    if (seen.has(key) || key.length < 6 || STOP_PREFIXES_RE.test(key)) return;
+    seen.add(key);
+    raw.push({ text, intent, rationale, brandScoped });
+  };
+
+  // ── A. Universal direct queries
+  // Emit both bare name and canonical form when they differ — ensures we probe
+  // "what is Peec" AND "what is Peec AI" so neither is missed.
+  push(`what is ${name}`, 'direct', 'Core identity query, tests whether AI knows this entity exists');
+  if (isDisambiguated) push(`what is ${canonicalName}`, 'direct', 'Canonical identity query (disambiguated brand)', true);
+  push(`${canonicalName} reviews`, 'direct', 'Reputation query, tests review site citation presence', isDisambiguated);
 
   // ── B. Business-type-specific intent queries
   if (businessCategory === 'local_service') {
-    // Local businesses: city + service queries are how people actually search
     const city = addressLocality?.trim() || '';
-
-    // Detect the service type from H1 or schema or domain
     const serviceH1 = sanitizeQueryPhrase(h1Texts[0] ?? '');
-    const serviceDomain = domain.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z]/g, ' ').trim();
+    const serviceDomain = identity.domain.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z]/g, ' ').trim();
     const serviceRaw = serviceH1 || serviceDomain;
-    // Strip the brand name and location from service phrase so we get "chiropractor" not "Optimum Wellness Gainesville chiropractor"
     const serviceClean = serviceRaw
       .replace(new RegExp(name.split(/\s+/)[0], 'gi'), '')
-      .replace(new RegExp(city, 'gi'), '')
+      .replace(city ? new RegExp(city, 'gi') : /(?:)/, '')
       .replace(/\s{2,}/g, ' ')
       .trim()
       .slice(0, 40) || 'services';
 
     if (city) {
-      queries.push({
-        text: `${serviceClean} in ${city}`,
-        intent: 'intent',
-        rationale: `Local service discovery: service + city (${city})`,
-      });
-      queries.push({
-        text: `best ${serviceClean} ${city}`,
-        intent: 'intent',
-        rationale: `Local service ranking query: best service in city`,
-      });
-      queries.push({
-        text: `${name} ${city}`,
-        intent: 'direct',
-        rationale: 'Brand + city association query',
-      });
+      push(`${serviceClean} in ${city}`, 'intent', `Local service discovery: service + city (${city})`);
+      push(`best ${serviceClean} ${city}`, 'intent', 'Local service ranking query: best service in city');
+      push(`${name} ${city}`, 'direct', 'Brand + city association query');
     } else {
-      queries.push({
-        text: `best ${serviceClean} near me`,
-        intent: 'intent',
-        rationale: 'Local service discovery without known city',
-      });
-      queries.push({
-        text: `${serviceClean} appointment`,
-        intent: 'intent',
-        rationale: 'Booking-intent query for local service',
-      });
+      push(`best ${serviceClean} near me`, 'intent', 'Local service discovery without known city');
+      push(`${serviceClean} appointment`, 'intent', 'Booking-intent query for local service');
     }
-    queries.push({
-      text: `${name} ${serviceClean}`,
-      intent: 'longtail',
-      rationale: 'Brand + service type query',
-    });
-    queries.push({
-      text: `is ${name} a good ${serviceClean}`,
-      intent: 'longtail',
-      rationale: 'Trust query for local service',
-    });
+    push(`${name} ${serviceClean}`, 'longtail', 'Brand + service type query');
+    push(`is ${name} a good ${serviceClean}`, 'longtail', 'Trust query for local service');
 
   } else if (businessCategory === 'software') {
-    const { productTopics } = identity;
-    // Generate one query per intent family, anchored to the primary product topic.
-    // This enforces horizontal diversity (vary the question shape) without vertical
-    // drift (every query stays within the topic neighborhood).
-    const primaryTopic = productTopics[0];
-    const secondaryTopic = productTopics[1];
+    const primaryTopic = identity.productTopics[0];
+    const secondaryTopic = identity.productTopics[1];
 
     if (primaryTopic) {
-      // ── definition family: what is it / how does it work
-      queries.push({
-        text: `what is ${primaryTopic}`,
-        intent: 'intent',
-        rationale: `[definition] Core category definition query: "${primaryTopic}"`,
-      });
-      // ── product/feature family: capabilities and use cases
-      queries.push({
-        text: `best ${primaryTopic}s`,
-        intent: 'intent',
-        rationale: `[product] Primary category discovery: "${primaryTopic}"`,
-      });
-      queries.push({
-        text: `${name} ${primaryTopic} features`,
-        intent: 'intent',
-        rationale: `[product] Brand-scoped feature query for "${primaryTopic}"`,
-      });
-      // ── problem/pain family: the user problem this solves
-      queries.push({
-        text: `how to improve ${primaryTopic}`,
-        intent: 'intent',
-        rationale: `[problem] Pain-point query for "${primaryTopic}"`,
-      });
-      // ── comparison family
-      queries.push({
-        text: `${name} vs competitors`,
-        intent: 'comparative',
-        rationale: '[comparison] Head-to-head competitive query',
-      });
-      // ── evaluation family: worth-it + pricing
-      queries.push({
-        text: `${name} pricing`,
-        intent: 'longtail',
-        rationale: '[evaluation] Commercial intent / pricing query',
-      });
-      queries.push({
-        text: `is ${name} worth it`,
-        intent: 'longtail',
-        rationale: '[evaluation] Trust and value query',
-      });
-      // ── alternatives family
-      queries.push({
-        text: `best ${primaryTopic} alternatives`,
-        intent: 'comparative',
-        rationale: `[alternatives] Alternatives query for "${primaryTopic}"`,
-      });
-      // If a second distinct product axis was detected, add one cross-topic probe
+      push(`what is ${primaryTopic}`, 'intent', `[definition] Core category definition query: "${primaryTopic}"`);
+      push(`best ${primaryTopic}s`, 'intent', `[product] Primary category discovery: "${primaryTopic}"`);
+      push(`${canonicalName} ${primaryTopic} features`, 'intent', `[product] Brand-scoped feature query for "${primaryTopic}"`, isDisambiguated);
+      push(`how to improve ${primaryTopic}`, 'intent', `[problem] Pain-point query for "${primaryTopic}"`);
+      push(`${canonicalName} vs competitors`, 'comparative', '[comparison] Head-to-head competitive query', isDisambiguated);
+      push(`${canonicalName} pricing`, 'longtail', '[evaluation] Commercial intent / pricing query', isDisambiguated);
+      push(`is ${canonicalName} worth it`, 'longtail', '[evaluation] Trust and value query', isDisambiguated);
+      push(`best ${primaryTopic} alternatives`, 'comparative', `[alternatives] Alternatives query for "${primaryTopic}"`);
       if (secondaryTopic && secondaryTopic !== primaryTopic) {
-        queries.push({
-          text: `best ${secondaryTopic}s`,
-          intent: 'intent',
-          rationale: `[product] Secondary product axis from body scan: "${secondaryTopic}"`,
-        });
+        push(`best ${secondaryTopic}s`, 'intent', `[product] Secondary product axis from body scan: "${secondaryTopic}"`);
       }
     } else {
-      // No strong product signal — probe AI brand knowledge directly across intent families
-      queries.push({ text: `what does ${name} do`, intent: 'direct', rationale: '[definition] No high-confidence topic; brand identity probe' });
-      queries.push({ text: `${name} features`, intent: 'intent', rationale: '[product] Feature exploration when category is ambiguous' });
-      queries.push({ text: `how to use ${name}`, intent: 'intent', rationale: '[product] How-to query for ambiguous product' });
-      queries.push({ text: `${name} vs competitors`, intent: 'comparative', rationale: '[comparison] Competitive presence probe' });
-      queries.push({ text: `is ${name} legit`, intent: 'longtail', rationale: '[evaluation] Trust check' });
-      queries.push({ text: `${name} alternatives`, intent: 'comparative', rationale: '[alternatives] Alternative-seeking probe' });
+      push(`what does ${canonicalName} do`, 'direct', '[definition] No high-confidence topic; brand identity probe', isDisambiguated);
+      push(`${canonicalName} features`, 'intent', '[product] Feature exploration when category is ambiguous', isDisambiguated);
+      push(`how to use ${canonicalName}`, 'intent', '[product] How-to query for ambiguous product', isDisambiguated);
+      push(`${canonicalName} vs competitors`, 'comparative', '[comparison] Competitive presence probe', isDisambiguated);
+      push(`is ${canonicalName} legit`, 'longtail', '[evaluation] Trust check', isDisambiguated);
+      push(`${canonicalName} alternatives`, 'comparative', '[alternatives] Alternative-seeking probe', isDisambiguated);
     }
 
   } else if (businessCategory === 'ecommerce') {
     const product = sanitizeQueryPhrase(h1Texts[0] ?? 'products');
-    queries.push({
-      text: `buy ${product}`,
-      intent: 'intent',
-      rationale: 'Purchase-intent query',
-    });
-    queries.push({
-      text: `${name} shipping`,
-      intent: 'longtail',
-      rationale: 'E-commerce trust query',
-    });
-    queries.push({
-      text: `is ${name} legit`,
-      intent: 'longtail',
-      rationale: 'Trust/scam-check query common for e-commerce',
-    });
+    push(`buy ${product}`, 'intent', 'Purchase-intent query');
+    push(`${name} shipping`, 'longtail', 'E-commerce trust query');
+    push(`is ${name} legit`, 'longtail', 'Trust/scam-check query common for e-commerce');
 
   } else if (businessCategory === 'media') {
-    // Media / entertainment / publisher brands need audience-intent queries, not
-    // product-legitimacy probes. "is BET legitimate" is meaningless for a broadcast
-    // network; "BET shows" and "BET schedule" reflect actual user search behavior.
-    queries.push({
-      text: `${name} shows`,
-      intent: 'intent',
-      rationale: '[media] Content discovery: what shows/content does the network have',
-    });
-    queries.push({
-      text: `${name} schedule`,
-      intent: 'intent',
-      rationale: '[media] Schedule query: common for TV/broadcast networks',
-    });
-    queries.push({
-      text: `${name} news`,
-      intent: 'intent',
-      rationale: '[media] News/editorial presence query',
-    });
-    queries.push({
-      text: `${name} entertainment`,
-      intent: 'intent',
-      rationale: '[media] Genre/category query for entertainment brands',
-    });
-    queries.push({
-      text: `${name} network`,
-      intent: 'direct',
-      rationale: '[media] Brand disambiguation for broadcast/streaming networks',
-    });
-    queries.push({
-      text: `best shows on ${name}`,
-      intent: 'comparative',
-      rationale: '[media] Editorial ranking query that frequently cites network brands',
-    });
+    push(`${name} shows`, 'intent', '[media] Content discovery: what shows/content does the network have');
+    push(`${name} schedule`, 'intent', '[media] Schedule query: common for TV/broadcast networks');
+    push(`${name} news`, 'intent', '[media] News/editorial presence query');
+    push(`${name} entertainment`, 'intent', '[media] Genre/category query for entertainment brands');
+    push(`${name} network`, 'direct', '[media] Brand disambiguation for broadcast/streaming networks');
+    push(`best shows on ${name}`, 'comparative', '[media] Editorial ranking query that frequently cites network brands');
 
   } else {
-    // Generic / organization.
-    // Prefer repeated body phrases (real content signals) over schema types (often just
-    // "Organization") or H1 text (often a marketing tagline with no search intent).
+    // Generic / organization
     const schemaFallback = schemaTypes.find((t) => t !== 'Organization' && t !== 'WebPage' && t !== 'WebSite');
     const phraseCategory = repeatedPhrases
       .map((p) => sanitizeQueryPhrase(p))
-      .find((p) => p.length > 5 && !/^(sign up|log in|get start|click here|learn more|read more|view all|see all)/i.test(p));
+      .find((p) => p.length > 5 && !STOP_PREFIXES_RE.test(p));
     const category = phraseCategory || sanitizeQueryPhrase(schemaFallback ?? '');
-    if (category && category.length > 3) {
-      queries.push({
-        text: `${category}`,
-        intent: 'intent',
-        rationale: `Category/topic query from body phrases: "${category.slice(0, 40)}"`,
-      });
-    }
+    if (category && category.length > 3) push(category, 'category', `Category/topic query from body phrases: "${category.slice(0, 40)}"`);
     if (h1Texts[1] && !phraseCategory) {
       const secondary = sanitizeQueryPhrase(h1Texts[1]);
       if (secondary && !/^(you|your)\b/i.test(secondary) && secondary.length > 3) {
-        queries.push({
-          text: `${secondary}`,
-          intent: 'intent',
-          rationale: `Secondary heading topic: "${secondary.slice(0, 30)}"`,
-        });
+        push(secondary, 'category', `Secondary heading topic: "${secondary.slice(0, 30)}"`);
       }
     }
-    queries.push({
-      text: `${name} vs competitors`,
-      intent: 'comparative',
-      rationale: 'Comparative query, tests competitive citation presence',
-    });
-    queries.push({
-      text: `is ${name} legitimate`,
-      intent: 'longtail',
-      rationale: 'Trust query',
-    });
+    push(`${name} vs competitors`, 'comparative', 'Comparative query, tests competitive citation presence');
+    push(`is ${name} legitimate`, 'longtail', 'Trust query');
   }
 
   // ── C. Schema-gated extras (all business types)
   if (schemaTypes.includes('Organization') || schemaTypes.includes('Corporation')) {
-    queries.push({
-      text: `${name} company`,
-      intent: 'longtail',
-      rationale: 'Organization schema detected, entity disambiguation query',
-    });
+    push(`${canonicalName} company`, 'longtail', 'Organization schema detected, entity disambiguation query', isDisambiguated);
   }
 
   // JS_GARBAGE: tokens that appear in script text but have no search intent.
-  // Rejects queries that contain these as standalone words (word-boundary match).
   const JS_GARBAGE_RE = /\b(void\s+\d+|undefined|null|function\s*\(|return\s+\w|const\s+\w|let\s+\w|var\s+\w|typeof|instanceof|prototype|__proto__|window\.|document\.|console\.|NaN\b|Infinity\b|\breturn\b|\bexport\b|\bimport\b)\b/i;
 
-  // Sanitize query text before scoring — protect brand token from camelCase split
-  const sanitized = queries
-    .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text, name) }))
+  // Sanitize and filter — protect canonical brand token from camelCase split
+  const sanitized = raw
+    .map((q) => ({ ...q, text: sanitizeQueryPhrase(q.text, canonicalName), normalizedText: sanitizeQueryPhrase(q.text, canonicalName) }))
     .filter((q) => {
       const t = q.text.trim();
-      if (t.length < 6) return false;            // too short to be meaningful
-      if (/^\d+$/.test(t)) return false;         // pure numbers
-      if (JS_GARBAGE_RE.test(t)) return false;   // JS runtime artifact
-      if (/^[^a-z]{3,}$/i.test(t)) return false; // pure symbols/punctuation
+      if (t.length < 6) return false;
+      if (/^\d+$/.test(t)) return false;
+      if (JS_GARBAGE_RE.test(t)) return false;
+      if (/^[^a-z]{3,}$/i.test(t)) return false;
       return true;
     });
 
-  // Minimal fallback: the two universal direct queries are never rejected
+  // Minimal fallback: the direct queries are never rejected
   const fallback = sanitized.filter((q) => q.intent === 'direct').slice(0, 2);
 
   // Validation pass: score, reject tagline-heavy queries, deduplicate near-duplicates
@@ -1476,9 +1370,24 @@ export async function runAnswerPresenceAnalysis(
 
   // STEP 1: Identity extraction
   const identity = extractIdentity(html, domain);
-  const resolvedBrand = brandName
-    ? sanitizeName(brandName)
-    : identity.primaryEntity;
+  const rawBrand = brandName ? sanitizeName(brandName) : identity.primaryEntity;
+
+  // Apply the same short-brand disambiguation used in generateQueries so citation
+  // matching targets "Peec AI" not bare "Peec" — prevents peec.org false positives.
+  let resolvedBrand = rawBrand;
+  if (identity.businessCategory === 'software' && rawBrand.replace(/\s/g, '').length <= 6) {
+    const tld = domain.split('.').pop()?.toLowerCase() ?? '';
+    const tldMap: Record<string, string> = { ai: 'AI', io: 'IO', app: 'App' };
+    const tldSuffix = tldMap[tld] ?? '';
+    if (tldSuffix && !rawBrand.toLowerCase().endsWith(tldSuffix.toLowerCase())) {
+      resolvedBrand = `${rawBrand} ${tldSuffix}`;
+    } else if (!tldSuffix && identity.productTopics[0]) {
+      const firstWord = identity.productTopics[0].split(/\s+/)[0] ?? '';
+      if (firstWord.length >= 2 && !rawBrand.toLowerCase().includes(firstWord.toLowerCase())) {
+        resolvedBrand = `${rawBrand} ${firstWord}`;
+      }
+    }
+  }
 
   // STEP 2: Query generation. Preferred path: corpus-driven synthesis (one
   // LLM proposal pass + deterministic validation) so probes test queries real
@@ -1563,7 +1472,7 @@ export async function runAnswerPresenceAnalysis(
   }
 
   const result: AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> } = {
-    primary_entity: identity.primaryEntity,
+    primary_entity: resolvedBrand,
     aliases: identity.aliases,
     queries_tested: queries.length,
     mentions_found: evidence.filter((e) => e.mentioned).length,

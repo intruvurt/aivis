@@ -897,6 +897,36 @@ function buildQueryPackPrompt(args: QueryPackArgs): string {
         ? `\nGSC VERIFIED SEED QUERIES (anchor your output to these — expand with intent variants, never duplicate verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
         : '';
 
+    // Routing guidance based on page type detection
+    let intentRoutingGuidance = '';
+    if (args.pageType === 'saas_homepage' && args.productCategory) {
+        intentRoutingGuidance = `
+
+━━━ ROUTING STRATEGY FOR SaaS HOMEPAGE ━━━
+This page is a mature product homepage in the "${args.productCategory}" category. The brand is a legitimate category player.
+
+CRITICAL: Prioritize category-discovery queries where the brand should appear unprompted when a user asks for "${args.productCategory}" solutions.
+- category_leader intent should dominate (3+ queries): "best ${args.productCategory} tools for [use case]", "top [category] platforms for [audience]"
+- Comparison should be category-tied, not just brand-vs-brand: "tools like [category-leader] for [workflow]"
+- Legitimacy/reviews probes are LOWER priority (use only 1): the page signals strong product maturity
+- Recommendation should tie to specific workflows the brand supports, not generic "how to use X"
+
+Example for a premium SaaS:
+- category_leader: "best SEO tools for marketing agencies", "top keyword research platforms used by SEO professionals"
+- comparison: "alternatives to [category-leader] for keyword research", "tools like [competitor] for competitive analysis"
+- product: "[Brand] [specific feature] how to set up", "does [Brand] integrate with [common tool]"
+- Skip: generic legitimacy checks like "[Brand] review", "[Brand] worth it" — those are only useful if trust signals are weak (they're not here)`;
+    } else if (args.pageType === 'low_trust') {
+        intentRoutingGuidance = `
+
+━━━ ROUTING STRATEGY FOR LOW-TRUST / NEW BRAND ━━━
+This page has weak trust signals (limited content, low vitals, or new domain). Use legitimacy and proof-of-concept queries.
+- recommendation and comparison should be about proving the brand works, not discovering category leaders
+- Include reviews/legitimacy probes (opinion, "worth it", experience)
+- Keep category_leader queries but make them discovery-focused, not authority-focused
+- Avoid technical deep-dives until the brand establishes basic credibility`;
+    }
+
     return `You are an AI-search citation strategist. Build a real, niche-specific citation test pack for "${args.brandName}" (${args.url}).
 
 These queries will be fired at ChatGPT, Perplexity, Claude, and Google AI to test whether the brand is cited. Every query must sound exactly like a real user typing in 2026 — not marketing copy, not SEO templates.
@@ -911,7 +941,7 @@ Named entities: ${entityList}
 Keyword signals: ${keywordList}
 Quotable passages: ${highlightList}
 Feature themes: ${themeList}
-FAQ sections: ${args.faqCount > 0 ? args.faqCount + ' FAQ entries detected' : 'none'}${gscBlock}
+FAQ sections: ${args.faqCount > 0 ? args.faqCount + ' FAQ entries detected' : 'none'}${gscBlock}${intentRoutingGuidance}
 
 ━━━ INTENT CATEGORIES — generate exactly 1 query per category (10 total) ━━━
 
@@ -922,12 +952,14 @@ For each category, write the single most niche-specific, highest-citation-probab
 
 2. "comparison" — vs. a competitor, head-to-head, "which is better" with real competitor names if known
    Pattern: "${args.brandName} vs [competitor]", "which [category] tool gives [specific metric] better"
+   ${args.productCategory ? `   [SaaS routing: prefer category-tied comparison like "tools like [competitor] for ${args.productCategory}"]` : ''}
 
 3. "buyer_intent" — pricing, trial, "worth it", ROI, purchase decision
    Pattern: "${args.brandName} pricing 2026", "is ${args.brandName} worth it for [specific use case]"
 
 4. "category_leader" — "best X tool", "top Y platforms" where the brand should appear on the shortlist
    Pattern: "best [niche] tool for [specific workflow]", "top [category] platforms used by [audience]"
+   ${args.productCategory ? `   [PRIORITY: For SaaS, use "best ${args.productCategory} tools for [workflow]", "top ${args.productCategory} platforms for [audience]"]` : ''}
 
 5. "industry_authority" — industry trends, sector positioning, future-of queries the brand has data on
    Pattern: "how [industry trend] is changing [specific outcome]", "[industry] benchmarks for [topic]"

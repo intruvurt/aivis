@@ -100,7 +100,11 @@ export async function generateQueries(
   /** If provided, GSC query data for this user is pulled as a deterministic prefill layer */
   userId?: string,
 ): Promise<GeneratedQueries> {
-  const brandName = content.brandName || extractBrandFromUrl(url);
+  const rawBrandName = content.brandName || extractBrandFromUrl(url);
+  // Resolve canonical entity so all downstream query text uses the same brand form
+  const { resolveEntity: resolveEnt, normalizeBrandInText: normBrand } = await import('./entityResolver.js');
+  const canonicalEntity = resolveEnt({ inputBrand: rawBrandName, domain: extractBrandFromUrl(url) });
+  const brandName = canonicalEntity.displayName;
   const topics = content.topics || content.keywords || [];
   const entities = Array.isArray(content.entities) ? content.entities.filter(Boolean).slice(0, 6) : [];
   const quotableHighlights = Array.isArray(content.contentHighlights)

@@ -441,15 +441,25 @@ function sanitizeName(raw: string): string {
     .slice(0, 60);
 }
 
-function sanitizeQueryPhrase(raw: string): string {
-  return raw
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
+function sanitizeQueryPhrase(raw: string, protectedBrand?: string): string {
+  let s = raw
+    .replace(/([a-z])([A-Z])/g, '$1 $2')  // camelCase split (brand tokens repaired below)
     .replace(/\s+/g, ' ')
     .replace(/\s*([,.;:!?])\s*/g, '$1 ')
     .replace(/[^\w\s'&.-]/g, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim()
     .slice(0, 80);
+
+  // Repair brand token — camelCase split must never touch the canonical brand
+  if (protectedBrand && protectedBrand.length > 1) {
+    const broken = protectedBrand.replace(/([a-z])([A-Z])/g, '$1 $2');
+    if (broken !== protectedBrand) {
+      s = s.replace(new RegExp(broken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), protectedBrand);
+    }
+  }
+
+  return s;
 }
 
 function schemaEntriesFromJsonLd(value: unknown): Array<Record<string, unknown>> {

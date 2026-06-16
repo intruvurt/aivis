@@ -5,8 +5,16 @@
     <link>https://aivis.biz/blog</link>
     <description>AI citation readiness, answer engine optimization, and evidence-backed visibility audits.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 14 Jun 2026 13:28:30 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 16 Jun 2026 01:49:37 GMT</lastBuildDate>
     <atom:link href="https://aivis.biz/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations</title>
+      <link>https://aivis.biz/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations</link>
+      <guid isPermaLink="true">https://aivis.biz/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations</guid>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
+      <description>Search engines rank pages. Answer engines decide what gets cited. This is how LLMs discover, interpret, trust, and attribute web content — and what it means for your visibility.</description>
+      <category>technology</category>
+    </item>
     <item>
       <title>Citation Content Scoring Rubric: Weighted Criteria Aligned to the 15 BRAG Factors</title>
       <link>https://aivis.biz/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria</link>
@@ -397,14 +405,6 @@
       <guid isPermaLink="true">https://aivis.biz/blog/strategy/the-old-saas-model-was-simple</guid>
       <pubDate>Thu, 23 Apr 2026 00:00:00 GMT</pubDate>
       <description>Build software. Sell subscriptions. Add features every quarter.</description>
-      <category>strategy</category>
-    </item>
-    <item>
-      <title>Meet AiVIS Cite Ledger: The First AI Visibility Platform That Audits Your Code for Secret Leakage</title>
-      <link>https://aivis.biz/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage</link>
-      <guid isPermaLink="true">https://aivis.biz/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage</guid>
-      <pubDate>Thu, 23 Apr 2026 00:00:00 GMT</pubDate>
-      <description>Most visibility tools score pages. AiVIS Cite Ledger traces evidence, catches structural risk, and maps fixes that actually increase citation probability.</description>
       <category>strategy</category>
     </item>
   </channel>

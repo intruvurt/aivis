@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-14, 409 public routes
+# Auto-generated 2026-06-16, 410 public routes
 
 User-agent: *
 # Content usage preferences (https://contentsignals.org/):
@@ -262,6 +262,7 @@ Allow: /blog/technology/cannot-access-before-initialization-react-vite-productio
 Allow: /blog/technology/from-schema-to-answer-mapping-the-entity-journey
 Allow: /blog/technology/google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it
 Allow: /blog/technology/how-aivis-works-under-the-hood-full-technical-breakdown
+Allow: /blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations
 Allow: /blog/technology/how-llms-parse-your-content-technical-breakdown
 Allow: /blog/technology/how-mcp-audit-workflows-change-everything-for-dev-teams
 Allow: /blog/technology/score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility

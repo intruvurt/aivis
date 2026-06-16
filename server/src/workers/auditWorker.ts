@@ -28,6 +28,7 @@ import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/a
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
 import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, isGeekflareAvailable } from '../services/geekflareService.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
+import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
 import { buildAuditProvenance } from '../services/audit/forensicProvenance.js';

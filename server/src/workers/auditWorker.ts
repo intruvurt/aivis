@@ -2424,8 +2424,8 @@ async function runSingleJobInner(
               structural_score: structuralForGap,
               citation_coverage: citationCoverage,
               citation_basis: citationBasis as 'measured' | 'partial' | 'estimated' | 'unavailable',
-              evidence: evidence ?? [],
-              ruleResults: ruleResultsForSnapshot ?? [],
+              evidence: evidence?.items ?? [],
+              ruleResults: ruleResults ?? [],
             });
             (finalResult as Record<string, unknown>).structural_score = structuralForGap;
             (finalResult as Record<string, unknown>).authority_score = scoreSnapshot?.authority_score ?? null;

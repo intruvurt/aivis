@@ -14,9 +14,10 @@ const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_
 const OPENAI_BASE_URL = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
 const OPENROUTER_BASE_URL = (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
 
-// text-embedding-3-small requires explicit project access — ada-002 is available on all projects
-const OPENAI_EMBEDDING_MODEL = process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-ada-002';
-const OPENROUTER_EMBEDDING_MODEL = process.env.OPENROUTER_EMBEDDING_MODEL || 'openai/text-embedding-ada-002';
+// text-embedding-3-small is the current default on all OpenAI projects; ada-002 is legacy and
+// may be blocked on project-scoped keys. Mistral on OpenRouter satisfies no-training data policies.
+const OPENAI_EMBEDDING_MODEL = process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small';
+const OPENROUTER_EMBEDDING_MODEL = process.env.OPENROUTER_EMBEDDING_MODEL || 'openai/text-embedding-3-small';
 
 function isFiniteVector(value: unknown): value is number[] {
     return Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'number' && Number.isFinite(item));
@@ -86,6 +87,8 @@ async function embedViaOpenRouter(text: string): Promise<EmbeddingResult> {
         body: JSON.stringify({
             model: OPENROUTER_EMBEDDING_MODEL,
             input: text,
+            // Prefer Azure (ZDR-compliant); fall back to first-party OpenAI if Azure is unavailable.
+            provider: { order: ['Azure', 'OpenAI'], allow_fallbacks: true },
         }),
         signal: AbortSignal.timeout(20_000),
     });

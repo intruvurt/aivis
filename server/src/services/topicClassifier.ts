@@ -14,6 +14,7 @@ export type IntentFamily =
   | 'ai_citation_monitor'
   | 'ai_visibility_platform'
   | 'paid_ai_placement'
+  | 'seo_platform'
   | 'seo_audit_tool'
   | 'backlink_tool'
   | 'content_analytics'
@@ -29,6 +30,8 @@ export interface TopicProfile {
   /** Controlled short labels used in query generation (never raw page text) */
   queryTerms: string[];
   pageClass: 'saas_tool' | 'content_site' | 'ecommerce' | 'agency' | 'other';
+  /** Named rival tools used in comparison queries (e.g. ["Semrush", "Moz"] for SEO platforms) */
+  namedRivals?: string[];
 }
 
 interface TopicRule {
@@ -37,6 +40,8 @@ interface TopicRule {
   queryTerms: string[];
   pageClass: TopicProfile['pageClass'];
   primaryTopic: string;
+  /** Named rivals injected into comparison query templates */
+  namedRivals?: string[];
 }
 
 const TOPIC_RULES: TopicRule[] = [
@@ -93,6 +98,25 @@ const TOPIC_RULES: TopicRule[] = [
     queryTerms: ['AI visibility platform', 'generative engine optimization tool', 'AI search presence'],
     pageClass: 'saas_tool',
     primaryTopic: 'AI visibility',
+  },
+  {
+    // Multi-capability SEO suite (Ahrefs, Semrush, Moz). Must appear BEFORE the
+    // narrower seo_audit_tool / backlink_tool / rank_tracker rules so a mature
+    // SEO platform is not misrouted to a single-feature family.
+    patterns: [
+      /\bsite\s+explorer\b/i,
+      /\bkeyword\s+explorer\b/i,
+      /\ball.?in.?one\s+seo\b/i,
+      /\bseo\s+(?:suite|platform|toolset|toolkit)\b/i,
+      /\bbacklink[^.]{0,120}keyword\s+research\b/is,
+      /\bkeyword\s+research[^.]{0,120}\bbacklink\b/is,
+      /\bbacklink[^.]{0,120}\brank\s+track/is,
+    ],
+    family: 'seo_platform',
+    queryTerms: ['SEO platform', 'enterprise teams', 'backlink analysis', 'keyword research tool', 'rank tracker'],
+    pageClass: 'saas_tool',
+    primaryTopic: 'SEO platform',
+    namedRivals: ['Semrush', 'Moz'],
   },
   {
     patterns: [
@@ -197,6 +221,7 @@ export function classifyTopics(opts: {
     intentFamilies: [primary.family, ...additionalFamilies] as IntentFamily[],
     queryTerms: [...new Set([...primary.queryTerms, ...additionalTerms])].slice(0, 8),
     pageClass: primary.pageClass,
+    namedRivals: primary.namedRivals,
   };
 }
 
@@ -221,6 +246,7 @@ export type ContentFamily =
 
 const FAMILY_CONTENT_FAMILIES: Record<IntentFamily, ContentFamily[]> = {
   ai_citation_monitor: ['definition', 'how_it_works', 'features', 'pricing', 'comparison', 'alternatives', 'reviews', 'use_case', 'problem_pain'],
+  seo_platform: ['definition', 'features', 'pricing', 'comparison', 'alternatives', 'reviews', 'use_case', 'category_leader'],
   ai_visibility_platform: ['definition', 'how_it_works', 'features', 'pricing', 'comparison', 'alternatives', 'use_case'],
   paid_ai_placement: ['definition', 'how_it_works', 'pricing', 'comparison', 'alternatives', 'use_case', 'activation'],
   seo_audit_tool: ['definition', 'features', 'how_it_works', 'pricing', 'comparison', 'alternatives', 'reviews', 'category_leader'],
@@ -241,6 +267,7 @@ function buildFamilyQueries(
   fullProduct: string,
   primary: string,
   alt: string,
+  namedRivals?: string[],
 ): QueryEntry[] {
   switch (family) {
     case 'definition':
@@ -263,11 +290,16 @@ function buildFamilyQueries(
         { query: `${fullProduct} pricing`, type: 'long_tail' },
         { query: `${primary} pricing`, type: 'long_tail' },
       ];
-    case 'comparison':
-      return [
-        { query: `${shortBrand} vs competitors`, type: 'comparative' },
-        { query: `${primary} tools compared`, type: 'comparative' },
+    case 'comparison': {
+      const rival1 = namedRivals?.[0] ?? 'competitors';
+      const rival2 = namedRivals?.[1];
+      const entries: QueryEntry[] = [
+        { query: `${shortBrand} vs ${rival1}`, type: 'comparative' },
       ];
+      if (rival2) entries.push({ query: `${shortBrand} vs ${rival2}`, type: 'comparative' });
+      else entries.push({ query: `compare ${primary}s`, type: 'comparative' });
+      return entries;
+    }
     case 'alternatives':
       return [
         { query: `best alternatives to ${shortBrand}`, type: 'comparative' },
@@ -290,8 +322,8 @@ function buildFamilyQueries(
       ];
     case 'category_leader':
       return [
-        { query: `best ${primary} tools`, type: 'intent' },
-        { query: `top ${primary} platforms`, type: 'intent' },
+        { query: `best ${primary}s`, type: 'intent' },
+        { query: `top-rated ${primary}`, type: 'intent' },
       ];
     case 'activation':
       return [
@@ -347,7 +379,7 @@ export function buildIntentClusterQueries(
   const results: QueryEntry[] = [];
 
   for (const contentFamily of activeFamilies) {
-    const entries = buildFamilyQueries(contentFamily, shortBrand, fullProduct, primary, alt);
+    const entries = buildFamilyQueries(contentFamily, shortBrand, fullProduct, primary, alt, profile.namedRivals);
     for (const entry of entries) {
       const key = entry.query.toLowerCase().trim();
       if (!seen.has(key)) {

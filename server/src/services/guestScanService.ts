@@ -68,7 +68,9 @@ export interface GuestQuotaResult {
 export async function consumeGuestQuota(ip: string): Promise<GuestQuotaResult> {
   const limit = guestScansPerDay();
   const redis = getRedis();
-  if (!redis || !ip) return { allowed: true, used: 1, limit, resetSeconds: 86400 };
+  // Fail CLOSED when Redis is unavailable — an infra blip must not open unlimited free AI spend.
+  if (!redis) return { allowed: false, used: limit, limit, resetSeconds: 3600 };
+  if (!ip) return { allowed: false, used: limit, limit, resetSeconds: 86400 };
 
   const key = `guest:scan:${ip}`;
   try {
@@ -82,7 +84,8 @@ export async function consumeGuestQuota(ip: string): Promise<GuestQuotaResult> {
     }
     return { allowed: true, used, limit, resetSeconds: ttl > 0 ? ttl : 86400 };
   } catch {
-    return { allowed: true, used: 1, limit, resetSeconds: 86400 };
+    // Fail closed on Redis errors — better to block one visitor than open unlimited AI spend.
+    return { allowed: false, used: limit, limit, resetSeconds: 3600 };
   }
 }
 

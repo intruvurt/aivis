@@ -183,6 +183,10 @@ export function tieredRateLimit(route: RouteKey = 'api_default') {
         error: 'Rate limit reached. Please retry shortly.',
         code: 'RATE_LIMIT_EXCEEDED',
         retry_after_ms: result.retryAfterMs,
+        upgrade_cta: tier !== 'agency'
+          ? `You're on the ${tier} plan (${config.maxRequests} req/min). Upgrade for a higher limit.`
+          : undefined,
+        upgradeUrl: tier !== 'agency' ? '/pricing' : undefined,
       });
       return;
     }

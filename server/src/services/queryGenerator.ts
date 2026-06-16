@@ -246,13 +246,8 @@ export async function generateQueries(
           queryText = String(q || '').trim();
         }
 
-        // Fix AI tokenization splitting camelCase brands (e.g. "AiVIS" → "Ai VIS")
-        if (brandName) {
-          const brokenBrand = brandName.replace(/([a-z])([A-Z])/g, '$1 $2');
-          if (brokenBrand !== brandName) {
-            queryText = queryText.replace(new RegExp(escapeForRegex(brokenBrand), 'gi'), brandName);
-          }
-        }
+        // Normalize all broken brand aliases using canonical entity resolver
+        queryText = normBrand(queryText, canonicalEntity);
 
         return { query: queryText, intent: queryIntent };
       }).filter((q: QueryWithIntent) => q.query.length > 0);

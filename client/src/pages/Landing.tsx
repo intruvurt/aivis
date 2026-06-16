@@ -129,7 +129,7 @@ const BRAG = [
   {
     char: 'R',
     word: 'Retrieval',
-    desc: 'The audit focuses entirely on citation retrieval—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." Specifically: will ChatGPT, Claude, Perplexity, or Google AI cite this page?',
+    desc: 'The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On paid tiers, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Free audits measure structural readiness: the on-page signals that predict citation.',
   },
   {
     char: 'A',
@@ -182,7 +182,7 @@ const EVIDENCE = [
 const FAQS = [
   {
     q: 'What exactly is AiVIS Cite Ledger?',
-    a: 'AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system that measures how AI models (ChatGPT, Perplexity, Claude, Google AI) interpret, trust, and cite your web content. The result: a 0–100 CITE LEDGER Score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes. Every finding traces back to a real element on your page.',
+    a: 'AiVIS Cite Ledger audits your page for AI citation readiness — the specific on-page signals that determine whether AI answer engines (ChatGPT, Perplexity, Claude, Google AI) can read, trust, and cite your content. The result: a 0–100 structural score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes. On paid tiers, live probes send real queries to each model and check whether your brand appears in the response. Every finding traces back to a real element on your page.',
   },
   {
     q: 'How is this different from Semrush, Ahrefs, or Clearscope?',
@@ -271,7 +271,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.signal.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: "For agencies and teams that can't afford single-model opinions. Triple-Check consensus across ChatGPT, Claude, and Perplexity. Know which model will cite you.",
+    desc: "For agencies and teams that need multi-model consensus. Triple-Check runs your findings through three independent AI models. Includes live citation probes — real queries to each model, real measured output.",
     feats: [
       `${CANONICAL_PRICING.signal.limits.scans} audits per month`,
       'Full Triple-Check (3 models)',

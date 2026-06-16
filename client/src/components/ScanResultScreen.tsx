@@ -420,7 +420,7 @@ function EvidenceCards({
           <div className="flex items-center justify-between px-8 py-5 border-b border-emerald-500/10">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              <h3 className="text-sm font-semibold text-white">{cited.length} Real Citations Found</h3>
+              <h3 className="text-sm font-semibold text-white">{cited.length} Web Search Mentions</h3>
               <ProvenanceBadge source="observed" compact />
             </div>
             <span className="text-[10px] text-emerald-400/60 font-mono uppercase tracking-widest">evidence-backed</span>
@@ -452,7 +452,7 @@ function EvidenceCards({
                     </span>
                     <div className="flex items-center gap-1.5 justify-end">
                       <span className="text-[10px] text-emerald-400/70">
-                        {Math.round(ev.citation_strength * 100)}% confidence
+                        rank #{ev.position ?? '—'} · {Math.round(ev.citation_strength * 100)}% signal
                       </span>
                     </div>
                   </div>
@@ -952,13 +952,15 @@ function ModelBreakdown({
       <div className="px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-1">
           <BarChart2 className="h-4 w-4 text-white/40" />
-          <h2 className="text-base font-semibold text-white">Model-by-Model Analysis</h2>
+          <h2 className="text-base font-semibold text-white">
+            {isMeasured ? 'Model-by-Model Citation Rates' : 'Model-by-Model Readiness Estimates'}
+          </h2>
           <ProvenanceBadge source={isMeasured ? 'measured' : 'structural'} />
         </div>
         <p className="text-xs text-white/35">
           {isMeasured
-            ? 'Live citation rates from real API calls per model.'
-            : 'Structural readiness estimates — not live probes. Upgrade to Alignment for measured rates.'}
+            ? 'Live probe results — real queries sent to each model, brand presence checked in the response.'
+            : 'Readiness estimates derived from your page signals. These predict citation likelihood — they are not live measurements. Run a probe to get real rates.'}
         </p>
       </div>
 
@@ -1000,8 +1002,8 @@ function ModelBreakdown({
           <TierGate
             requiredTier="alignment"
             userTier={tier}
-            feature="Live AI model citation testing"
-            description="Measure exactly which queries ChatGPT, Perplexity, Claude, and Gemini respond to — citing your brand. Real API calls per model, not estimates."
+            feature="Live model probe — real citation measurement"
+            description="Send real queries to Perplexity, ChatGPT, Gemini, and Claude. Check whether your brand appears in their actual responses — not inferred from your page, measured from the model output."
             price="$49/mo"
           />
         </div>
@@ -1052,6 +1054,7 @@ export default function ScanResultScreen({
   const [proofCopiedKey, setProofCopiedKey] = useState<string | null>(null);
   const [ahaVisibleCount, setAhaVisibleCount] = useState(1);
   const [expandedRecs, setExpandedRecs] = useState<Set<number>>(new Set());
+  const [activeTab, setActiveTab] = useState<'summary' | 'citations' | 'evidence' | 'remediation'>('summary');
 
   const isLive = !result.cached;
   const ts = fmtTimestamp(result.analyzed_at);
@@ -1208,25 +1211,33 @@ export default function ScanResultScreen({
   const summaryFindings = result.text_summary?.findings ?? [];
   const summaryClosing = result.text_summary?.closing || '';
 
+  const TABS = [
+    { id: 'summary' as const, label: 'EXECUTIVE SUMMARY' },
+    { id: 'citations' as const, label: 'CITATION REALITY' },
+    { id: 'evidence' as const, label: 'EVIDENCE WALL' },
+    { id: 'remediation' as const, label: 'REMEDIATION ROADMAP' },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#0a0c0f] pb-28">
-      {/* Top Bar */}
-      <div className="sticky top-0 z-50 border-b border-white/10 bg-[#0a0c0f]/95 backdrop-blur-2xl">
+    <div className="min-h-screen bg-[#0f1118] pb-28">
+      {/* Top Bar — ACI Terminal header */}
+      <div className="sticky top-0 z-50 border-b border-[#c8a96e]/20 bg-[#0f1118]/97 backdrop-blur-2xl">
         <div className="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
+            <span className="text-[10px] uppercase tracking-[3px] text-[#c8a96e]/60 font-mono hidden sm:block">ACI TERMINAL</span>
+            <span className="text-[#c8a96e]/25 hidden sm:block">·</span>
             <a
               href={result.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-2 text-sm font-medium text-white/80 hover:text-white transition-colors"
+              className="group flex items-center gap-2 text-sm font-medium text-white/70 hover:text-white transition-colors"
             >
-              <ExternalLink className="h-4 w-4 opacity-60 group-hover:opacity-100" />
+              <ExternalLink className="h-4 w-4 opacity-50 group-hover:opacity-100" />
               <span className="truncate max-w-md">{result.url}</span>
             </a>
           </div>
 
           <div className="flex items-center gap-3 text-xs">
-            {/* Inline language switcher — always visible in audit view */}
             <div className="flex items-center gap-0.5 rounded-lg border border-white/8 bg-white/[0.025] overflow-hidden">
               {(['EN', 'RU'] as const).map((lang) => (
                 <a
@@ -1247,21 +1258,42 @@ export default function ScanResultScreen({
                 </a>
               ))}
             </div>
-
-            <div
-              className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400' : 'text-white/40'}`}
-            >
-              <div
-                className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/30'}`}
-              />
-              {isLive ? t('scanResults.liveScore', 'LIVE SCAN') : t('scanResults.cached', 'CACHED')}
+            <div className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400' : 'text-white/40'}`}>
+              <div className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/30'}`} />
+              {isLive ? 'LIVE SCAN' : 'CACHED'}
             </div>
             <span className="font-mono text-white/40">{ts}</span>
           </div>
         </div>
+
+        {/* Tab bar */}
+        <div className="max-w-screen-2xl mx-auto px-6 flex border-t border-white/[0.05] overflow-x-auto scrollbar-none">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
+                activeTab === tab.id
+                  ? 'text-[#c8a96e]'
+                  : 'text-white/30 hover:text-white/60'
+              }`}
+            >
+              {tab.label}
+              {activeTab === tab.id && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#c8a96e]" />
+              )}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="max-w-screen-2xl mx-auto px-6 pt-10 space-y-10">
+      <div className="max-w-screen-2xl mx-auto px-6 pt-8">
+        <AnimatePresence mode="wait">
+
+        {/* ─── EXECUTIVE SUMMARY ─────────────────────────────────────────────── */}
+        {activeTab === 'summary' && (
+        <motion.div key="summary" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
         {/* Hero Score — Bloomberg-terminal editorial layout */}
         <motion.div
           className="relative rounded-3xl border border-white/10 overflow-hidden"
@@ -1353,8 +1385,8 @@ export default function ScanResultScreen({
                     <Terminal className="h-3 w-3 text-white/25" />
                     <p className="text-[10px] uppercase tracking-widest text-white/30 font-mono">
                       {engineBasis.source === 'measured'
-                        ? 'LIVE CITATION RATE · PER MODEL'
-                        : 'READINESS ESTIMATE · PER PLATFORM'}
+                        ? 'LIVE PROBE RESULT · PER MODEL'
+                        : 'READINESS ESTIMATE · NOT MEASURED'}
                     </p>
                     <ProvenanceBadge source={engineBasis.source} compact />
                   </div>
@@ -1365,7 +1397,7 @@ export default function ScanResultScreen({
                   </div>
                   {engineBasis.source === 'unmeasured' && (
                     <p className="text-[11px] text-white/30 mt-3 leading-relaxed">
-                      Structural estimates based on your content. Live AI model probing is available on Alignment and above.
+                      Readiness estimates derived from your page signals — not live model probes. Upgrade to Starter or above to trigger real citation measurement.
                     </p>
                   )}
                 </div>
@@ -1384,8 +1416,8 @@ export default function ScanResultScreen({
               <TierGate
                 requiredTier="alignment"
                 userTier={tier}
-                feature={t('tierGate.liveAiTesting', 'Live AI model citation testing')}
-                description={t('tierGate.liveAiTestingDesc', 'Measure exactly which queries ChatGPT, Perplexity, Claude, and Gemini respond to — citing your brand. Real API calls per model, not estimates.')}
+                feature={t('tierGate.liveAiTesting', 'Live model probe — real citation measurement')}
+                description={t('tierGate.liveAiTestingDesc', 'Send real queries to Perplexity, ChatGPT, Gemini, and Claude. Check whether your brand appears in their actual responses — not inferred from your page, measured from the model output.')}
                 price="$49/mo"
               />
             </div>
@@ -1744,6 +1776,13 @@ export default function ScanResultScreen({
           </div>
         )}
 
+        </motion.div>
+        )}
+
+        {/* ─── CITATION REALITY ──────────────────────────────────────────────── */}
+        {activeTab === 'citations' && (
+        <motion.div key="citations" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
+
         {/* Web search presence (OBSERVED) */}
         {ap && (
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
@@ -1893,113 +1932,137 @@ export default function ScanResultScreen({
           </div>
         )}
 
-        {/* Phased Remediation Roadmap */}
-        <PhasedRoadmap
-          recommendations={result.recommendations ?? []}
-          tier={tier}
-          userTier={tier}
-        />
-
-        {/* Technical SEO Signals (Geekflare: Lighthouse, backlinks, mixed content, TLS) */}
-        {result.geekflare && (
-          <TechnicalSEOPanel gf={result.geekflare} />
+        </motion.div>
         )}
 
-        {/* Model-by-Model Citation Breakdown */}
-        <ModelBreakdown
-          platformScores={result.ai_platform_scores}
-          platformBasis={result.ai_platform_basis}
-          modelScores={result.ai_model_scores}
-          tier={tier}
-        />
+        {/* ─── EVIDENCE WALL ─────────────────────────────────────────────────── */}
+        {activeTab === 'evidence' && (
+        <motion.div key="evidence" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
 
-        {/* Visibility Score Decay / Trend */}
-        {result.url && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
-            <div className="px-8 pt-7 pb-5 border-b border-white/6">
-              <div className="flex items-center gap-3 mb-1">
-                <Activity className="h-4 w-4 text-white/40" />
-                <h2 className="text-base font-semibold text-white">Score Decay &amp; Forecast</h2>
-                <ProvenanceBadge source="observed" />
+          {/* Content Forensics */}
+          {result.content_forensics && (
+            <ContentForensicsPanel report={result.content_forensics} />
+          )}
+
+          {/* Score Decay & Forecast */}
+          {result.url && (
+            <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+              <div className="px-8 pt-7 pb-5 border-b border-white/6">
+                <div className="flex items-center gap-3 mb-1">
+                  <Activity className="h-4 w-4 text-white/40" />
+                  <h2 className="text-base font-semibold text-white">Score Decay &amp; Forecast</h2>
+                  <ProvenanceBadge source="observed" />
+                </div>
+                <p className="text-xs text-white/35">
+                  Longitudinal visibility score from past audits with 30-day linear forecast.
+                  Renders when ≥2 audit snapshots exist for this URL.
+                </p>
               </div>
-              <p className="text-xs text-white/35">
-                Longitudinal visibility score from past audits with 30-day linear forecast.
-                Renders when ≥2 audit snapshots exist for this URL.
+              <div className="p-6">
+                <ScoreDecayChart url={result.url} />
+              </div>
+            </div>
+          )}
+
+          {/* Historical Citation Trend */}
+          {result.url && <HistoricalTrend url={result.url} />}
+
+          {/* Model-by-Model Breakdown */}
+          <ModelBreakdown
+            platformScores={result.ai_platform_scores}
+            platformBasis={result.ai_platform_basis}
+            modelScores={result.ai_model_scores}
+            tier={tier}
+          />
+
+        </motion.div>
+        )}
+
+        {/* ─── REMEDIATION ROADMAP ───────────────────────────────────────────── */}
+        {activeTab === 'remediation' && (
+        <motion.div key="remediation" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
+
+          <PhasedRoadmap
+            recommendations={result.recommendations ?? []}
+            tier={tier}
+            userTier={tier}
+          />
+
+          {result.geekflare && (
+            <TechnicalSEOPanel gf={result.geekflare} />
+          )}
+
+          {/* Referral CTA */}
+          <div className="rounded-3xl border border-white/8 bg-white/[0.01] px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] shrink-0">
+              <Globe className="h-4 w-4 text-white/35" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-white/75">
+                {t('referral.shareTitle', 'Share your audit · earn free months')}
+              </p>
+              <p className="text-xs text-white/35 mt-0.5">
+                {t('referral.shareDesc', 'When someone subscribes using your link, you get a month free. No minimum.')}
               </p>
             </div>
-            <div className="p-6">
-              <ScoreDecayChart url={result.url} />
-            </div>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex items-center gap-2 shrink-0 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white/90 px-4 py-2 text-xs font-semibold transition-colors"
+            >
+              {shareCopied ? (
+                <><Check className="h-3.5 w-3.5 text-emerald-400" /> {t('referral.linkCopied', 'Link copied')}</>
+              ) : (
+                <><Share2 className="h-3.5 w-3.5" /> {t('referral.copyLink', 'Copy audit link')}</>
+              )}
+            </button>
           </div>
+
+        </motion.div>
         )}
 
-        {/* Historical Citation Trend */}
-        {result.url && <HistoricalTrend url={result.url} />}
+        </AnimatePresence>
+      </div>
 
-        {/* Content Forensics (deterministic deep-read, when present) */}
-        {result.content_forensics && (
-          <ContentForensicsPanel report={result.content_forensics} />
-        )}
-
-        {/* Referral / Affiliate CTA */}
-        <div className="rounded-3xl border border-white/8 bg-white/[0.01] px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] shrink-0">
-            <Globe className="h-4 w-4 text-white/35" />
+      {/* Bottom Action Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#c8a96e]/15 bg-[#0f1118]/97 backdrop-blur-2xl px-6 py-4">
+        <div className="max-w-screen-2xl mx-auto flex flex-wrap gap-3 justify-between items-center">
+          <div className="flex gap-1">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-[9px] font-bold tracking-widest transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-[#c8a96e]/15 text-[#c8a96e]'
+                    : 'text-white/25 hover:text-white/50'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-white/75">
-              {t('referral.shareTitle', 'Share your audit · earn free months')}
-            </p>
-            <p className="text-xs text-white/35 mt-0.5">
-              {t('referral.shareDesc', 'When someone subscribes using your link, you get a month free. No minimum.')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleShare}
-            className="flex items-center gap-2 shrink-0 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white/90 px-4 py-2 text-xs font-semibold transition-colors"
-          >
-            {shareCopied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" /> {t('referral.linkCopied', 'Link copied')}
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3.5 w-3.5" /> {t('referral.copyLink', 'Copy audit link')}
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Bottom Action Bar */}
-        <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[#0a0c0f]/95 backdrop-blur-2xl px-6 py-5">
-          <div className="max-w-screen-2xl mx-auto flex flex-wrap gap-3 justify-center sm:justify-end">
+          <div className="flex gap-3">
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.985 }}
               onClick={onRerunAudit}
-              className="flex items-center gap-3 rounded-2xl bg-white text-black px-8 py-3.5 font-semibold hover:bg-white/90 transition-all"
+              className="flex items-center gap-2 rounded-xl bg-[#c8a96e] text-black px-6 py-2.5 text-sm font-bold hover:bg-[#e0c080] transition-all"
             >
-              <RefreshCcw className="h-5 w-5" />
-              Re-scan Page
+              <RefreshCcw className="h-4 w-4" />
+              Re-scan
             </motion.button>
-
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.985 }}
               onClick={handleShare}
-              className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/5 text-white px-6 py-3.5 font-semibold hover:bg-white/10 transition-all"
+              className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-white/70 px-5 py-2.5 text-sm font-semibold hover:bg-white/[0.08] transition-all"
             >
               {shareCopied ? (
-                <>
-                  <Check className="h-5 w-5 text-emerald-400" />
-                  {t('common.copied', 'Copied!')}
-                </>
+                <><Check className="h-4 w-4 text-emerald-400" /> {t('common.copied', 'Copied!')}</>
               ) : (
-                <>
-                  <Share2 className="h-5 w-5" />
-                  {t('referral.copyLink', 'Copy audit link')}
-                </>
+                <><Share2 className="h-4 w-4" /> {t('referral.copyLink', 'Share')}</>
               )}
             </motion.button>
           </div>

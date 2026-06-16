@@ -187,7 +187,7 @@ function brandFromUrl(url: string): string {
 
 /**
  * Fire-and-forget LIVE per-engine citation probe for an audited URL. Self-gating:
- * does nothing unless AUDIT_AUTO_CITATION_TEST=true AND the tier is eligible AND
+ * does nothing unless the tier is eligible AND
  * no recent test exists.
  *
  * When CITATION_MULTI_MODEL=true, uses the deterministic 7-model chain

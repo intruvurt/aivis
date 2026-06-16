@@ -360,27 +360,30 @@ function extractBrandFromUrl(url: string): string {
 }
 
 /**
- * Filter queries to those most likely to mention the brand
- * (Used to reduce API costs - test top queries first)
+ * Prioritize queries by likelihood of citation, not brand mention.
+ * Discovery/category queries cite the brand unprompted (high signal).
+ * Brand-direct queries (what is X, X reviews) only cite if trust is questioned (low signal).
  */
 export function prioritizeQueries(queries: string[], brandName: string): string[] {
-  // Sort by likelihood of brand mention
   const scored = queries.map(q => {
     let score = 0;
     const lower = q.toLowerCase();
     const brand = brandName.toLowerCase();
 
-    // Direct brand mention = highest priority
-    if (lower.includes(brand)) score += 100;
+    // DISCOVERY/CATEGORY QUERIES (highest priority — test these first)
+    // "best X tools", "top X platforms", "X tool comparison" get cited naturally
+    if (/\b(best|top|leading|most\s+recommended|popular)\b/i.test(lower)) score += 50;
+    if (/\b(platform|tool|service|software|solution)\b/i.test(lower)) score += 25;
+    if (/\b(for|alternative|vs|versus|comparison)\b/i.test(lower)) score += 20;
 
-    // Question words suggest informational queries (good for citations)
-    if (/^(what|how|why|when|where|who|which|can|does|is)\s/i.test(q)) score += 20;
+    // WORKFLOW/PROBLEM-DRIVEN queries (medium priority)
+    // "how to X", "way to solve X" — citable if brand solves it
+    if (/^(how|what.*way|best.*way|can)\s/i.test(lower)) score += 30;
 
-    // Comparison/alternative queries often mention multiple brands
-    if (/\b(vs|versus|alternative|compare|better|best)\b/i.test(lower)) score += 15;
-
-    // Review/opinion queries
-    if (/\b(review|opinion|thoughts|experience|worth)\b/i.test(lower)) score += 10;
+    // LEGITIMACY/PROOF QUERIES (lowest priority — often don't cite)
+    // "what is X", "X review", "is X legitimate" — only cite if proving a point
+    if (lower.includes(brand) && /\b(review|legitimate|worth|credible|trust|reliable)\b/i.test(lower)) score -= 20;
+    if (lower.includes(brand) && /^(what|who|is)\s/i.test(lower)) score -= 15;
 
     return { query: q, score };
   });

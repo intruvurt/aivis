@@ -28,6 +28,7 @@ import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/a
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
 import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, isGeekflareAvailable } from '../services/geekflareService.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
+import type { RuleResult, ScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
@@ -1214,6 +1215,9 @@ async function runSingleJobInner(
     }
   };
 
+  let ruleResults: RuleResult[] = [];
+  let scoreSnapshot: ScoreSnapshot | undefined;
+
   try {
     console.log(`[audit-worker] trace=${traceId} starting job ${job.id} for ${job.payload.url}`);
     trackEvent(
@@ -1607,10 +1611,10 @@ async function runSingleJobInner(
       }));
 
       // 2. Evaluate rules against evidence
-      const ruleResults = evaluateRules(evidence.items, evidence.contradictions.length);
+      ruleResults = evaluateRules(evidence.items, evidence.contradictions.length);
 
       // 3. Compute visibility score from rule results
-      const scoreSnapshot = computeScore(ruleResults, evidence.items, evidence.contradictions.length);
+      scoreSnapshot = computeScore(ruleResults, evidence.items, evidence.contradictions.length);
       finalScore = Math.round(scoreSnapshot.finalScore);
       auditTrace('SCORE_COMPUTED', {
         finalScore,

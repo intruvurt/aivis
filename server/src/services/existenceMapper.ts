@@ -37,6 +37,18 @@ const QUERY_GEN_MODEL = 'google/gemma-3-27b-it:free';
 const MAX_PARALLEL_PROBES = 3;
 const PROBE_DELAY_MS = 300;
 
+function escapeForRegex(str: string): string {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function restoreCamelCaseBrand(queryText: string, brandName: string): string {
+    if (!brandName || brandName.length <= 1) return queryText;
+    const brandWords = brandName.split(/(?=[A-Z])/).filter(Boolean);
+    if (brandWords.length <= 1) return queryText;
+    const brokenPattern = brandWords.join(' ');
+    return queryText.replace(new RegExp(`\\b${escapeForRegex(brokenPattern)}\\b`, 'gi'), brandName);
+}
+
 // ── Output types ──────────────────────────────────────────────────────────────
 
 export interface PrimaryEntity {
@@ -456,7 +468,7 @@ async function generateTypedQueries(
         const queries: TypedQuery[] = parsed.queries
             .filter((q: any) => q && typeof q.query === 'string' && q.query.trim())
             .map((q: any) => ({
-                query: q.query.trim(),
+                query: restoreCamelCaseBrand(q.query.trim(), brandName),
                 type: validateQueryType(q.type),
                 rationale: typeof q.rationale === 'string' ? q.rationale.trim() : 'Brand should appear in this answer space',
             }))
@@ -479,7 +491,7 @@ function validateQueryType(raw: unknown): TypedQuery['type'] {
 function fallbackTypedQueries(brandName: string, entity: PrimaryEntity): TypedQuery[] {
     const topic = entity.headings[0] ?? 'this category';
     return buildExistenceFallbackQueries(brandName, topic).map((item) => ({
-        query: item.query,
+        query: restoreCamelCaseBrand(item.query, brandName),
         type: item.queryType || 'intent',
         rationale: item.rationale || 'Brand should appear in this answer space',
     }));

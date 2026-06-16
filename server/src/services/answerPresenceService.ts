@@ -1137,6 +1137,40 @@ interface RawSearchResult {
   snippet: string;
 }
 
+/**
+ * Build the full set of normalized forms to check for brand presence.
+ * Includes: canonical brand, all alias forms (camelCase splits), and domain.
+ * A match on ANY form counts as a brand hit — alias-aware entity matching.
+ */
+function buildBrandMatchForms(brandName: string, domain: string): string[] {
+  const forms = new Set<string>();
+
+  // Canonical form(s)
+  forms.add(brandName.toLowerCase().trim());
+
+  // Short brand token (first word if multi-word)
+  const shortBrand = brandName.split(/\s+/)[0].toLowerCase().trim();
+  if (shortBrand && shortBrand.length > 2) forms.add(shortBrand);
+
+  // CamelCase split variant: "AiVIS Cite Ledger" → "ai vis cite ledger"
+  const camelSplit = brandName.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().trim();
+  if (camelSplit !== brandName.toLowerCase()) forms.add(camelSplit);
+
+  // All-caps first segment: "AI VIS Cite Ledger" → "ai vis cite ledger"
+  const upperFirst = camelSplit.replace(/^([a-z]+)(\s)/, (_, seg, sp) => seg.toUpperCase().toLowerCase() + sp);
+  if (upperFirst !== camelSplit) forms.add(upperFirst);
+
+  // Domain root (catches URL and domain text mentions)
+  const domainRoot = toRootDomain(domain);
+  if (domainRoot) forms.add(domainRoot);
+
+  // Domain first segment ("aivis" from "aivis.biz")
+  const domainShort = domainRoot.split('.')[0];
+  if (domainShort && domainShort.length > 2) forms.add(domainShort);
+
+  return [...forms].filter(f => f.length > 2);
+}
+
 /** Web search via You.com API. Results are labeled source:'web_search_presence'. */
 async function testOneQuery(
   query: GeneratedQuery,
@@ -1144,8 +1178,9 @@ async function testOneQuery(
   targetDomain: string,
   valueSignals: string[],
 ): Promise<QueryEvidence> {
-  const nameLower = brandName.toLowerCase();
   const domainLower = toRootDomain(targetDomain);
+  // Alias-aware match forms — any hit on any form = brand present
+  const brandForms = buildBrandMatchForms(brandName, targetDomain);
 
   try {
     const raw = await searchYouComApi(query.text, 10);
@@ -1175,7 +1210,7 @@ async function testOneQuery(
         competitorSources.set(hostRoot, (competitorSources.get(hostRoot) ?? 0) + 1);
       }
 
-      const brandHit = combined.includes(nameLower) || combined.includes(domainLower);
+      const brandHit = brandForms.some(f => combined.includes(f));
       if (brandHit) {
         brandMentionsInResults += 1;
         if (!mentioned) {

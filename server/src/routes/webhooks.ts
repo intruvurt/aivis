@@ -211,7 +211,7 @@ async function handleSubscriptionUpdate(subscription: any): Promise<void> {
   }
 
   // Best practice: look up user by stripeCustomerId.
-  // If you don’t store stripeCustomerId yet, you’ll need to add it to User schema
+  // If you don't store stripeCustomerId yet, you'll need to add it to User schema
   // and set it during checkout.session.completed.
   const user = await getUserByStripeCustomerId(customerId);
   if (!user) {
@@ -261,8 +261,8 @@ async function handlePaymentFailure(invoice: any): Promise<void> {
   if (!customerId) return;
   const user = await getUserByStripeCustomerId(customerId);
   if (!user) return;
-  const invoiceId = invoice?.id || ‘unknown’;
-  console.warn(‘[Stripe legacy] invoice.payment_failed - user=’ + user.id + ‘ invoice=’ + invoiceId);
+  const invoiceId = invoice?.id || 'unknown';
+  console.warn('[Stripe legacy] invoice.payment_failed - user=' + user.id + ' invoice=' + invoiceId);
 }
 
 export default router;

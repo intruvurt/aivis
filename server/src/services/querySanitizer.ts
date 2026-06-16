@@ -78,7 +78,7 @@ export function sanitizeQuery(
   // 6. Lowercase the first character if it starts with a capital that isn't a brand name
   // (search queries are typically lowercase)
   const startsWithBrand =
-    q.startsWith(entity.displayName) || q.startsWith(entity.canonicalBrand);
+    q.startsWith(entity.canonicalProduct) || q.startsWith(entity.canonicalBrand);
   if (!startsWithBrand && q.length > 0) {
     q = q.charAt(0).toLowerCase() + q.slice(1);
   }

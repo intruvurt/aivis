@@ -16,6 +16,8 @@ import { callAIProvider } from './aiProviders.js';
 import { checkWebSearchPresence, checkBingSearchPresence } from './webSearch.js';
 import { renderPrompt } from './promptRegistry.js';
 import type { WebSearchPresenceResult } from '@shared/types.js';
+import { textContainsBrand } from './entityResolver.js';
+import type { CanonicalPageIdentity } from './entityResolver.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const PROBE_ANALYSIS_MODEL = 'openai/gpt-5-nano';
@@ -253,6 +255,7 @@ async function runSingleEngineProbe(
     targetUrl: string,
     primaryEntity: string,
     apiKey: string,
+    canonicalEntity?: CanonicalPageIdentity,
 ): Promise<ProbeAIResult> {
     const systemPrompt = `You are a helpful AI assistant. Answer the following question directly and concisely, mentioning specific brands, tools, or services where relevant.`;
 
@@ -357,9 +360,13 @@ function heuristicFromRaw(
     model: string,
     engine: ProbeEngine,
     via: 'direct' | 'openrouter',
+    canonicalEntity?: CanonicalPageIdentity,
 ): ProbeAIResult {
-    const mentionedHeuristic = rawResponse.toLowerCase().includes(brandName.toLowerCase())
-        || rawResponse.toLowerCase().includes(extractDomain(targetUrl).toLowerCase());
+    const domainMatch = rawResponse.toLowerCase().includes(extractDomain(targetUrl).toLowerCase());
+    const brandMatch = canonicalEntity
+        ? textContainsBrand(rawResponse, canonicalEntity)
+        : rawResponse.toLowerCase().includes(brandName.toLowerCase());
+    const mentionedHeuristic = brandMatch || domainMatch;
     return {
         model,
         engine,

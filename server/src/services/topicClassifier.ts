@@ -182,45 +182,40 @@ export function classifyTopics(opts: {
  * Each cluster covers: definition, feature, comparison, pricing, alternatives, legitimacy.
  */
 export function buildIntentClusterQueries(
-  entity: { canonicalBrand: string; displayName: string },
+  entity: { canonicalBrand: string; canonicalProduct: string },
   profile: TopicProfile,
 ): Array<{ query: string; type: 'direct' | 'intent' | 'comparative' | 'long_tail' }> {
-  const brand = entity.displayName;
-  const shortBrand = entity.canonicalBrand;
+  const shortBrand = entity.canonicalBrand;      // "AiVIS"  — trust/comparison/short probes
+  const fullProduct = entity.canonicalProduct;   // "AiVIS Cite Ledger" — pricing/review probes
   const terms = profile.queryTerms;
   const primary = terms[0] ?? 'software tool';
   const alt = terms[1] ?? primary;
 
-  const queries: Array<{ query: string; type: 'direct' | 'intent' | 'comparative' | 'long_tail' }> = [
-    // Definition cluster
+  return [
+    // Definition cluster (category-only — brand appears unprompted if it's known)
     { query: `what is a ${primary}`, type: 'direct' },
-    { query: `what is ${brand}`, type: 'direct' },
+    { query: `what is ${shortBrand}`, type: 'direct' },
 
-    // Feature / buyer-intent cluster
+    // Feature / buyer-intent cluster (category-first)
     { query: `best ${primary}`, type: 'intent' },
     { query: `best ${primary} for ${alt}`, type: 'intent' },
     { query: `how to track ${primary}`, type: 'intent' },
     { query: `${primary} features to look for`, type: 'intent' },
-    { query: `${brand} ${alt} features`, type: 'intent' },
 
-    // Comparison cluster
+    // Comparison cluster (category + brand short form)
     { query: `${primary} tools compared`, type: 'comparative' },
     { query: `${primary} alternatives`, type: 'comparative' },
-    { query: `${brand} vs competitors`, type: 'comparative' },
+    { query: `${shortBrand} vs competitors`, type: 'comparative' },
 
-    // Pricing / legitimacy cluster
-    { query: `${brand} pricing`, type: 'long_tail' },
-    { query: `is ${brand} worth it`, type: 'long_tail' },
-    { query: `${brand} reviews`, type: 'long_tail' },
+    // Pricing / reviews use full product name (specific buyer-intent)
+    { query: `${fullProduct} pricing`, type: 'long_tail' },
+    { query: `is ${shortBrand} legit`, type: 'long_tail' },
+    { query: `${fullProduct} reviews`, type: 'long_tail' },
+
+    // Secondary category terms if a second family matched
+    ...(alt !== primary ? [
+      { query: `best ${alt} platforms` as string, type: 'intent' as const },
+      { query: `how to improve ${alt}` as string, type: 'intent' as const },
+    ] : []),
   ];
-
-  // Add secondary term queries if a second family matched
-  if (alt !== primary) {
-    queries.push(
-      { query: `best ${alt} platforms`, type: 'intent' },
-      { query: `how to improve ${alt}`, type: 'intent' },
-    );
-  }
-
-  return queries;
 }

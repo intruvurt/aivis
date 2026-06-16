@@ -3,72 +3,93 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Single canonical source of truth for brand/entity identity.
  *
- * Every pipeline surface (query gen, gap detection, citation test, gap labels)
- * pulls from ONE resolved record. No re-inference from title/H1/schema on each
- * call — that's what was producing "Ai VIS" vs "AiVIS" divergence.
+ * CanonicalPageIdentity flows through:
+ *   crawl extraction → topic classification → query generation →
+ *   evidence matching → scoring → UI display
+ *
+ * Rules:
+ *   - canonicalBrand  : short token used in UI and brand-specific queries ("AiVIS")
+ *   - canonicalProduct: full product name for pricing/review queries ("AiVIS Cite Ledger")
+ *   - aliases         : matching-ONLY variants, never displayed or put into queries
+ *   - normalizeBrandInText replaces ALL alias forms → canonicalBrand (not product)
  */
 
-export interface CanonicalEntity {
-  /** Short brand token — no product suffix. E.g. "AiVIS" */
+export interface CanonicalPageIdentity {
+  /** Short brand token. E.g. "AiVIS". Used in display and brand-specific queries. */
   canonicalBrand: string;
-  /** Full display name — brand + product line. E.g. "AiVIS Cite Ledger" */
-  displayName: string;
-  /** All forms the brand might appear as in text — for matching/disambiguation */
+  /** Full product name. E.g. "AiVIS Cite Ledger". Used in pricing/review/trust queries. */
+  canonicalProduct: string;
+  /** Matching-only variants — never displayed, never put into queries as-is. */
   aliases: string[];
   /** Domain root */
   domain: string;
 }
 
-/**
- * All known camelCase splits for a string.
- * "AiVIS Cite Ledger" → "Ai VIS Cite Ledger"
- * Covers both the lowercase→uppercase split the tokenizer produces,
- * and an all-caps variant ("AI VIS").
- */
-function camelCaseSplitVariants(name: string): string[] {
-  const variants: string[] = [];
+// ── Internal helpers ──────────────────────────────────────────────────────────
 
-  // Standard camelCase split: "AiVIS" → "Ai VIS"
-  const standardSplit = name.replace(/([a-z])([A-Z])/g, '$1 $2');
-  if (standardSplit !== name) variants.push(standardSplit);
-
-  // All-uppercase first segment: "AI VIS" when AI model uppercases the acronym
-  const upperFirst = standardSplit.replace(/^([A-Z][a-z]+)(\s)/, (_, seg, sp) => seg.toUpperCase() + sp);
-  if (upperFirst !== standardSplit && upperFirst !== name) variants.push(upperFirst);
-
-  // Fully lowercase
-  const lower = name.toLowerCase();
-  if (lower !== name) variants.push(lower);
-
-  return [...new Set(variants)];
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
- * Extract just the short brand token from a display name.
+ * Generate all broken forms a tokenizer/AI might produce for a name.
+ * "AiVIS" → ["Ai VIS", "AI VIS", "aivis"]
+ * "AiVIS Cite Ledger" → ["Ai VIS Cite Ledger", "AI VIS Cite Ledger", "aivis cite ledger"]
+ */
+function brokenForms(name: string): string[] {
+  const forms: string[] = [];
+
+  // 1. camelCase split at lowercase→uppercase boundary: "AiVIS" → "Ai VIS"
+  const camelSplit = name.replace(/([a-z])([A-Z])/g, '$1 $2');
+  if (camelSplit !== name) forms.push(camelSplit);
+
+  // 2. Uppercase the first word segment (AI model often uppercases acronyms):
+  //    "Ai VIS" → "AI VIS"
+  const upperFirst = camelSplit.replace(/^([A-Z][a-z]+)(\s)/, (_, seg, sp) => seg.toUpperCase() + sp);
+  if (upperFirst !== camelSplit && upperFirst !== name) forms.push(upperFirst);
+
+  // 3. Fully lowercase (for case-insensitive matching completeness)
+  const lower = name.toLowerCase();
+  if (lower !== name) forms.push(lower);
+
+  // 4. No-space concatenation: "AIVIS"
+  const noSpace = name.replace(/\s+/g, '');
+  if (noSpace !== name && noSpace !== name.replace(/\s+/g, '')) forms.push(noSpace);
+
+  return [...new Set(forms)];
+}
+
+/**
+ * Extract the short brand token from a full display name.
  * "AiVIS Cite Ledger" → "AiVIS"
- * Uses: first token before a space, unless the first two tokens together
- * form a known acronym (e.g. "Cite Ledger" is the product suffix).
+ * Looks for the first token that is either camelCase or all-caps.
  */
 function extractShortBrand(displayName: string): string {
   const tokens = displayName.split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return displayName;
 
-  // If first token contains mixed-case (camelCase) treat it as the whole brand token
   const first = tokens[0];
-  if (/[a-z][A-Z]/.test(first) || /[A-Z]{2,}/.test(first)) return first;
+  // camelCase or all-caps → this is the brand token
+  if (/[a-z][A-Z]/.test(first) || /^[A-Z]{2,}$/.test(first)) return first;
 
-  // Otherwise return first token only
+  // Two-token brand (e.g. "Open AI") — return both if second is also cap-only
+  if (tokens.length >= 2 && /^[A-Z][A-Za-z]+$/.test(tokens[1])) {
+    return tokens.slice(0, 2).join(' ');
+  }
+
   return first;
 }
 
+// ── Public API ────────────────────────────────────────────────────────────────
+
 /**
- * Resolve a canonical entity from raw inputs.
+ * Resolve a canonical page identity from raw inputs.
  *
- * Priority order for brand name:
- *   1. Explicit inputBrand passed by the caller (user provided or prior cached value)
- *   2. JSON-LD `name` field from page structured data
+ * Priority for brand resolution:
+ *   1. Explicit inputBrand (user-supplied or cached from prior run)
+ *   2. JSON-LD `name` field
  *   3. Page title first segment (split on | - – ,)
- *   4. Domain name as last resort
+ *   4. Domain as last resort
  */
 export function resolveEntity(opts: {
   inputBrand?: string;
@@ -76,10 +97,10 @@ export function resolveEntity(opts: {
   pageTitle?: string;
   ldJsonItems?: Array<Record<string, unknown>>;
   ldJsonAliases?: string[];
-}): CanonicalEntity {
+}): CanonicalPageIdentity {
   const { inputBrand, domain, pageTitle, ldJsonItems = [], ldJsonAliases = [] } = opts;
 
-  // 1. Explicit input
+  // 1. Explicit input wins
   let rawDisplay = (inputBrand || '').trim();
 
   // 2. JSON-LD name
@@ -92,54 +113,60 @@ export function resolveEntity(opts: {
     }
   }
 
-  // 3. Page title first segment
+  // 3. Title first segment
   if (!rawDisplay && pageTitle) {
     rawDisplay = pageTitle.split(/[|\-–,]/)[0].trim();
   }
 
-  // 4. Domain
+  // 4. Domain fallback
   if (!rawDisplay) rawDisplay = domain;
 
-  const displayName = rawDisplay;
-  const canonicalBrand = extractShortBrand(displayName);
+  const canonicalProduct = rawDisplay;
+  const canonicalBrand = extractShortBrand(canonicalProduct);
 
-  // Collect all alias variants
+  // Aliases: broken forms of both brand and product, plus any schema alternateName values
   const aliasSet = new Set<string>([
-    ...camelCaseSplitVariants(displayName),
-    ...camelCaseSplitVariants(canonicalBrand),
+    ...brokenForms(canonicalBrand),
+    ...brokenForms(canonicalProduct),
     ...ldJsonAliases.map(a => a.trim()).filter(Boolean),
   ]);
-  // Remove the canonical forms themselves from aliases list (they're exact, not variants)
-  aliasSet.delete(displayName);
+
+  // Remove canonical forms from alias set — aliases are matching-only
   aliasSet.delete(canonicalBrand);
+  aliasSet.delete(canonicalProduct);
 
   return {
     canonicalBrand,
-    displayName,
+    canonicalProduct,
     aliases: [...aliasSet],
     domain,
   };
 }
 
 /**
- * Replace any known broken-form alias in a query string with the canonical display name.
- * Used as a post-processing sanitizer on every generated query.
+ * Replace any broken/alias form of the brand in a text string with canonicalBrand.
+ * Used to normalize AI-generated query text before it reaches the tester.
+ *
+ * Replaces toward canonicalBrand (short form), not canonicalProduct, because:
+ *   - "what is Ai VIS Cite Ledger" → "what is AiVIS" is cleaner for discovery queries
+ *   - Brand-specific queries (pricing, reviews) are template-built, not AI-generated
  */
-export function normalizeBrandInText(text: string, entity: CanonicalEntity): string {
+export function normalizeBrandInText(text: string, entity: CanonicalPageIdentity): string {
   let result = text;
 
-  // Build all broken forms to search for: camelCase splits of displayName and canonicalBrand
-  const broken = new Set<string>([
-    ...camelCaseSplitVariants(entity.displayName),
-    ...camelCaseSplitVariants(entity.canonicalBrand),
+  const toReplace = [
+    ...brokenForms(entity.canonicalProduct),
+    ...brokenForms(entity.canonicalBrand),
     ...entity.aliases,
-  ]);
+  ];
 
-  for (const variant of broken) {
-    if (!variant || variant === entity.displayName || variant === entity.canonicalBrand) continue;
+  // Sort longest first so "Ai VIS Cite Ledger" is replaced before "Ai VIS"
+  const sorted = [...new Set(toReplace)].sort((a, b) => b.length - a.length);
+
+  for (const variant of sorted) {
+    if (!variant) continue;
     try {
-      // Use case-insensitive replace; anchor to word boundaries where safe
-      result = result.replace(new RegExp(escapeRegex(variant), 'gi'), entity.displayName);
+      result = result.replace(new RegExp(escapeRegex(variant), 'gi'), entity.canonicalBrand);
     } catch {
       // Skip malformed patterns
     }
@@ -148,6 +175,23 @@ export function normalizeBrandInText(text: string, entity: CanonicalEntity): str
   return result;
 }
 
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Check whether a text string contains any form of the canonical brand.
+ * Covers exact, camelCase-split, and alias forms.
+ * Used by the citation tester for entity-normalized matching.
+ */
+export function textContainsBrand(text: string, entity: CanonicalPageIdentity): boolean {
+  const lower = text.toLowerCase();
+  const allForms = [
+    entity.canonicalBrand,
+    entity.canonicalProduct,
+    ...entity.aliases,
+  ];
+  return allForms.some(form => lower.includes(form.toLowerCase()));
 }
+
+/**
+ * Compatibility shim — previous code used CanonicalEntity.
+ * @deprecated Use CanonicalPageIdentity instead.
+ */
+export type CanonicalEntity = CanonicalPageIdentity;

@@ -104,7 +104,7 @@ export async function generateQueries(
   // Resolve canonical entity so all downstream query text uses the same brand form
   const { resolveEntity: resolveEnt, normalizeBrandInText: normBrand } = await import('./entityResolver.js');
   const canonicalEntity = resolveEnt({ inputBrand: rawBrandName, domain: extractBrandFromUrl(url) });
-  const brandName = canonicalEntity.displayName;
+  const brandName = canonicalEntity.canonicalProduct;
   const topics = content.topics || content.keywords || [];
   const entities = Array.isArray(content.entities) ? content.entities.filter(Boolean).slice(0, 6) : [];
   const quotableHighlights = Array.isArray(content.contentHighlights)

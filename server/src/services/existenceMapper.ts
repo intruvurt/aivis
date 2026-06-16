@@ -201,7 +201,7 @@ export async function mapExistence(
     });
 
     // Use canonical display name as the authoritative brand string everywhere
-    const brandName = canonicalEntity.displayName;
+    const brandName = canonicalEntity.canonicalProduct;
 
     // Start forensic scan run
     const scanId = await startScanRun(auditId ?? null, url, domain, brandName);

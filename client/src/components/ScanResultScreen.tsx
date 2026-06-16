@@ -44,6 +44,8 @@ import {
   Layers,
   LineChart,
   ShieldCheck,
+  Link2,
+  Server,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@shared/types';
@@ -677,6 +679,244 @@ function PhasedRoadmap({
         {(!recommendations || recommendations.length === 0) && (
           <p className="text-sm text-white/40 text-center py-8">No recommendations generated yet. Run a full audit to populate this section.</p>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ─── TechnicalSEOPanel ────────────────────────────────────────────────────────
+// Surfaces Geekflare-derived technical SEO signals: backlinks, mixed content,
+// Lighthouse scores, TLS, load time, broken links.
+
+type GF = NonNullable<AnalysisResponse['geekflare']>;
+
+function seoScoreColor(score: number): string {
+  if (score >= 80) return '#22d3ee';
+  if (score >= 50) return '#f59e0b';
+  return '#ef4444';
+}
+
+function statusDot(ok: boolean) {
+  return ok
+    ? <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+    : <span className="inline-block w-2 h-2 rounded-full bg-red-400 shrink-0" />;
+}
+
+function TechnicalSEOPanel({ gf }: { gf: GF }) {
+  const lh = gf.lighthouse;
+  const lt = gf.loadtime;
+  const tls = gf.tls;
+  const bl = gf.broken_links;
+  const mc = gf.mixed_content;
+  const bk = gf.backlinks;
+
+  // Only render if we have at least one meaningful signal
+  const hasAny = lh || lt || tls || bl !== undefined || mc !== undefined || bk;
+  if (!hasAny) return null;
+
+  return (
+    <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+        <div className="flex items-center gap-3 mb-1">
+          <Server className="h-4 w-4 text-white/40" />
+          <h2 className="text-base font-semibold text-white">Technical SEO Signals</h2>
+          <ProvenanceBadge source="observed" />
+        </div>
+        <p className="text-xs text-white/35">
+          Live technical health from Geekflare — Lighthouse, load time, TLS, security, and backlink authority.
+        </p>
+      </div>
+
+      <div className="divide-y divide-white/6">
+
+        {/* Lighthouse scores */}
+        {lh && (
+          <div className="px-8 py-5">
+            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Lighthouse</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {([
+                ['Performance', lh.performance],
+                ['SEO', lh.seo],
+                ['Accessibility', lh.accessibility],
+                ['Best Practices', lh.best_practices],
+              ] as [string, number | undefined][]).map(([label, val]) => {
+                if (val === undefined) return null;
+                const color = seoScoreColor(val);
+                return (
+                  <div key={label} className="flex flex-col items-center p-3 rounded-2xl border border-white/6 bg-white/[0.02]">
+                    <span className="text-2xl font-black font-mono leading-none" style={{ color }}>{val}</span>
+                    <span className="text-[10px] text-white/35 mt-1 text-center">{label}</span>
+                  </div>
+                );
+              })}
+            </div>
+            {/* Core Web Vitals if present */}
+            {(lh.largest_contentful_paint_ms || lh.total_blocking_time_ms) && (
+              <div className="mt-3 flex flex-wrap gap-3">
+                {lh.largest_contentful_paint_ms ? (
+                  <span className="text-[11px] text-white/40 bg-white/[0.04] px-2.5 py-1 rounded-lg">
+                    LCP {(lh.largest_contentful_paint_ms / 1000).toFixed(1)}s
+                  </span>
+                ) : null}
+                {lh.total_blocking_time_ms ? (
+                  <span className="text-[11px] text-white/40 bg-white/[0.04] px-2.5 py-1 rounded-lg">
+                    TBT {lh.total_blocking_time_ms}ms
+                  </span>
+                ) : null}
+                {lh.cumulative_layout_shift !== undefined ? (
+                  <span className="text-[11px] text-white/40 bg-white/[0.04] px-2.5 py-1 rounded-lg">
+                    CLS {Number(lh.cumulative_layout_shift).toFixed(3)}
+                  </span>
+                ) : null}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Load time + TLS row */}
+        {(lt || tls) && (
+          <div className="px-8 py-5">
+            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Network &amp; Security</p>
+            <div className="grid grid-cols-2 gap-4">
+              {lt && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-3.5 w-3.5 text-white/30" />
+                    <span className="text-xs text-white/60 font-medium">Load time</span>
+                  </div>
+                  <span className={`text-lg font-black font-mono ${(lt.ttfb_ms ?? 9999) > 2000 ? 'text-red-400' : (lt.ttfb_ms ?? 9999) > 800 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                    {lt.ttfb_ms}ms TTFB
+                  </span>
+                  {lt.http_status && (
+                    <span className="text-[10px] text-white/30">HTTP {lt.http_status}</span>
+                  )}
+                </div>
+              )}
+              {tls && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-3.5 w-3.5 text-white/30" />
+                    <span className="text-xs text-white/60 font-medium">TLS certificate</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {statusDot(!!tls.valid)}
+                    <span className={`text-sm font-semibold ${tls.valid ? 'text-emerald-400' : 'text-red-400'}`}>
+                      {tls.valid ? 'Valid' : 'Invalid'}
+                    </span>
+                  </div>
+                  {tls.days_remaining !== undefined && (
+                    <span className="text-[10px] text-white/30">{tls.protocol} · {tls.days_remaining}d remaining</span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Mixed content */}
+        {mc !== undefined && (
+          <div className="px-8 py-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <Shield className="h-3.5 w-3.5 text-white/30" />
+                  <span className="text-xs text-white/60 font-medium">Mixed content (HTTP on HTTPS)</span>
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  {statusDot(!mc.has_mixed_content)}
+                  <span className={`text-sm font-semibold ${mc.has_mixed_content ? 'text-red-400' : 'text-emerald-400'}`}>
+                    {mc.has_mixed_content ? `${mc.insecure_count} insecure resource${mc.insecure_count !== 1 ? 's' : ''}` : 'Clean — all resources HTTPS'}
+                  </span>
+                </div>
+                {mc.has_mixed_content && mc.insecure_urls && mc.insecure_urls.length > 0 && (
+                  <div className="mt-2 flex flex-col gap-1">
+                    {mc.insecure_urls.slice(0, 3).map((u, i) => (
+                      <span key={i} className="text-[10px] text-red-400/60 font-mono truncate max-w-xs">{u}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Broken links */}
+        {bl !== undefined && (bl.total_checked ?? 0) > 0 && (
+          <div className="px-8 py-5">
+            <div className="flex items-center gap-2 mb-1">
+              <XCircle className="h-3.5 w-3.5 text-white/30" />
+              <span className="text-xs text-white/60 font-medium">Broken links</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {statusDot((bl.broken_count ?? 0) === 0)}
+              <span className={`text-sm font-semibold ${(bl.broken_count ?? 0) > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+                {bl.broken_count === 0
+                  ? `No broken links (${bl.total_checked} checked)`
+                  : `${bl.broken_count} broken out of ${bl.total_checked} checked`}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Backlink authority */}
+        {bk && (
+          <div className="px-8 py-5">
+            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Backlink Authority</p>
+            <div className="flex flex-wrap gap-4 items-start">
+              <div className="flex flex-col">
+                <span className="text-2xl font-black font-mono text-white/90">
+                  {(bk.referring_domains ?? 0).toLocaleString()}
+                </span>
+                <span className="text-[10px] text-white/35 mt-0.5">referring domains{bk.is_estimate ? ' (estimate)' : ''}</span>
+              </div>
+              {bk.total_backlinks !== undefined && (
+                <div className="flex flex-col">
+                  <span className="text-2xl font-black font-mono text-white/90">
+                    {bk.total_backlinks.toLocaleString()}
+                  </span>
+                  <span className="text-[10px] text-white/35 mt-0.5">total backlinks</span>
+                </div>
+              )}
+              {bk.domain_rank !== undefined && (
+                <div className="flex flex-col">
+                  <span className="text-2xl font-black font-mono" style={{ color: seoScoreColor(bk.domain_rank) }}>
+                    {bk.domain_rank}
+                  </span>
+                  <span className="text-[10px] text-white/35 mt-0.5">domain rank</span>
+                </div>
+              )}
+            </div>
+            {bk.follow_links !== undefined && (
+              <div className="mt-3 flex gap-3">
+                <span className="text-[11px] text-white/40 bg-white/[0.04] px-2.5 py-1 rounded-lg">
+                  {bk.follow_links.toLocaleString()} follow
+                </span>
+                <span className="text-[11px] text-white/40 bg-white/[0.04] px-2.5 py-1 rounded-lg">
+                  {(bk.nofollow_links ?? 0).toLocaleString()} nofollow
+                </span>
+              </div>
+            )}
+            {bk.sample_domains && bk.sample_domains.length > 0 && (
+              <div className="mt-3">
+                <p className="text-[10px] text-white/30 mb-1.5">Sample referring domains</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {bk.sample_domains.slice(0, 8).map((d, i) => (
+                    <span key={i} className="text-[10px] text-white/50 bg-white/[0.04] border border-white/6 px-2 py-0.5 rounded-md flex items-center gap-1">
+                      <Link2 className="h-2.5 w-2.5 text-white/25" />
+                      {d}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {bk.is_estimate && (
+              <p className="text-[10px] text-white/25 mt-3 italic">
+                Estimate via web search index — add DataForSEO credentials for precise counts.
+              </p>
+            )}
+          </div>
+        )}
+
       </div>
     </div>
   );
@@ -1630,6 +1870,11 @@ export default function ScanResultScreen({
           tier={tier}
           userTier={tier}
         />
+
+        {/* Technical SEO Signals (Geekflare: Lighthouse, backlinks, mixed content, TLS) */}
+        {result.geekflare && (
+          <TechnicalSEOPanel gf={result.geekflare} />
+        )}
 
         {/* Model-by-Model Citation Breakdown */}
         <ModelBreakdown

@@ -1453,6 +1453,47 @@ export interface AnalysisResponse {
       seo?: number;
       accessibility?: number;
       best_practices?: number;
+      first_contentful_paint_ms?: number;
+      largest_contentful_paint_ms?: number;
+      total_blocking_time_ms?: number;
+      cumulative_layout_shift?: number;
+      [key: string]: unknown;
+    };
+    loadtime?: {
+      total_ms?: number;
+      ttfb_ms?: number;
+      dns_ms?: number;
+      http_status?: number;
+      [key: string]: unknown;
+    };
+    tls?: {
+      valid?: boolean;
+      days_remaining?: number;
+      protocol?: string;
+      issuer?: string;
+      [key: string]: unknown;
+    };
+    broken_links?: {
+      broken_count?: number;
+      total_checked?: number;
+      [key: string]: unknown;
+    };
+    mixed_content?: {
+      has_mixed_content?: boolean;
+      insecure_count?: number;
+      secure_count?: number;
+      insecure_urls?: string[];
+      [key: string]: unknown;
+    };
+    backlinks?: {
+      source?: string;
+      referring_domains?: number;
+      total_backlinks?: number;
+      domain_rank?: number;
+      follow_links?: number;
+      nofollow_links?: number;
+      sample_domains?: string[];
+      is_estimate?: boolean;
       [key: string]: unknown;
     };
     [key: string]: unknown;

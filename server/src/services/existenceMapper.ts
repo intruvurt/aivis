@@ -42,11 +42,12 @@ function escapeForRegex(str: string): string {
 }
 
 function restoreCamelCaseBrand(queryText: string, brandName: string): string {
-    if (!brandName || brandName.length <= 1) return queryText;
-    const brandWords = brandName.split(/(?=[A-Z])/).filter(Boolean);
-    if (brandWords.length <= 1) return queryText;
-    const brokenPattern = brandWords.join(' ');
-    return queryText.replace(new RegExp(`\\b${escapeForRegex(brokenPattern)}\\b`, 'gi'), brandName);
+    if (!brandName) return queryText;
+    // AI tokenizers split camelCase: "AiVIS Cite Ledger" → "Ai VIS Cite Ledger"
+    // Detect this by inserting spaces at lowercase→uppercase boundaries
+    const brokenBrand = brandName.replace(/([a-z])([A-Z])/g, '$1 $2');
+    if (brokenBrand === brandName) return queryText;
+    return queryText.replace(new RegExp(escapeForRegex(brokenBrand), 'gi'), brandName);
 }
 
 // ── Output types ──────────────────────────────────────────────────────────────

@@ -242,14 +242,11 @@ export async function generateQueries(
           queryText = String(q || '').trim();
         }
 
-        // Fix AI tokenization splitting camelCase brands (e.g. "Ai VIS" → "AiVIS")
-        if (brandName && brandName.length > 1) {
-          const brandLower = brandName.toLowerCase();
-          const brandWords = brandName.split(/(?=[A-Z])/).filter(Boolean); // Split on uppercase: "AiVIS" → ["Ai", "VIS"]
-          if (brandWords.length > 1) {
-            // Reconstruct the broken camelCase: "Ai VIS" → "AiVIS"
-            const brokenPattern = brandWords.join(' ');
-            queryText = queryText.replace(new RegExp(`\\b${escapeForRegex(brokenPattern)}\\b`, 'gi'), brandName);
+        // Fix AI tokenization splitting camelCase brands (e.g. "AiVIS" → "Ai VIS")
+        if (brandName) {
+          const brokenBrand = brandName.replace(/([a-z])([A-Z])/g, '$1 $2');
+          if (brokenBrand !== brandName) {
+            queryText = queryText.replace(new RegExp(escapeForRegex(brokenBrand), 'gi'), brandName);
           }
         }
 

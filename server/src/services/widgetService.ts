@@ -128,7 +128,10 @@ export async function resolveWidgetToken(token: string): Promise<WidgetData | nu
         SET views = views + 1, last_viewed_at = NOW()
       WHERE id = $1`,
     [record.id]
-  ).catch(() => {});
+  ).catch((e: unknown) => {
+    const msg = (e as Error)?.message || String(e);
+    console.warn(`[WidgetService] non-fatal: failed to increment view count: ${msg}`);
+  });
 
   // Fetch latest audit score for the tracked URL
   const { rows: audits } = await pool.query<{ visibility_score: string; created_at: string }>(

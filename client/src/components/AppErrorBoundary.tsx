@@ -1,4 +1,5 @@
 import React from 'react';
+import * as Sentry from '@sentry/react';
 import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery';
 
 type ErrorBoundaryState = {
@@ -18,6 +19,7 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, ErrorBou
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[RootErrorBoundary]', error, info.componentStack);
+    Sentry.captureException(error, { contexts: { react: { componentStack: info.componentStack } } });
 
     if (isRecoverableChunkError(error)) {
       recoverFromChunkError();

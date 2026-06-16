@@ -5775,6 +5775,7 @@ export async function runMigrations(): Promise<void> {
     `);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_id ON audits(user_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_created_desc ON audits(user_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_entity_id ON audits(user_id, entity_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_workspace_created_desc ON audits(workspace_id, created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`);
       _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);

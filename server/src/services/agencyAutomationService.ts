@@ -338,7 +338,10 @@ export async function runBulkFix(args: {
       await pool.query(
         `UPDATE bulk_fix_jobs SET status = 'failed', updated_at = NOW() WHERE id = $1`,
         [job.id]
-      ).catch(() => {});
+      ).catch((e: unknown) => {
+        const msg = (e as Error)?.message || String(e);
+        console.error(`[BulkFixWorker] failed to mark job failed: ${msg}`);
+      });
     }
   })();
 

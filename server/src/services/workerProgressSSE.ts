@@ -126,7 +126,10 @@ export class WorkerProgressTracker {
         transport,
         'registered_at',
         String(new Date().getTime()),
-      ]).catch(() => {});
+      ]).catch((e: unknown) => {
+        const msg = (e as Error)?.message || String(e);
+        console.warn(`[WorkerProgressSSE] non-fatal: failed to persist status to Redis: ${msg}`);
+      });
     }
 
     console.log(`[WorkerProgressTracker] Registered worker: ${workerId}`);
@@ -162,7 +165,10 @@ export class WorkerProgressTracker {
         String(updated.dlqSize),
         'lastUpdateAt',
         String(updated.lastUpdateAt),
-      ]).catch(() => {});
+      ]).catch((e: unknown) => {
+        const msg = (e as Error)?.message || String(e);
+        console.warn(`[WorkerProgressSSE] non-fatal: failed to update metrics in Redis: ${msg}`);
+      });
     }
   }
 

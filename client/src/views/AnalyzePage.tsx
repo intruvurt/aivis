@@ -1538,6 +1538,7 @@ const AnalyzePage: React.FC = () => {
   }
 
   async function handleAnalyze(overrideUrl?: string) {
+    if (loading) return;
     const trimmedUrl = (overrideUrl ?? url).trim();
     if (!trimmedUrl) {
       setError('Please enter a valid URL to analyze');

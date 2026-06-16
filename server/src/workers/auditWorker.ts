@@ -1096,7 +1096,10 @@ async function runSingleJobInner(
   // event stream (keyed by the session id the client is subscribed to). Never
   // throws into the audit pipeline.
   const emitTimeline = (event: ScanEvent): void => {
-    void emitScanTimelineEvent(traceId, event).catch(() => undefined);
+    void emitScanTimelineEvent(traceId, event).catch((e: unknown) => {
+      const msg = (e as Error)?.message || String(e);
+      console.warn(`[AuditWorker] non-fatal: failed to emit timeline event: ${msg}`);
+    });
   };
 
   if (!job.payload.quotaVerifiedAt || !job.payload.quotaSource) {
@@ -1183,7 +1186,10 @@ async function runSingleJobInner(
          VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
         [traceId, String(job.id), job.payload.url, stage, elapsedMs, JSON.stringify(fields)],
       )
-      .catch(() => undefined);
+      .catch((e: unknown) => {
+        const msg = (e as Error)?.message || String(e);
+        console.warn(`[AuditWorker] non-fatal: failed to write audit trace: ${msg}`);
+      });
   };
 
   // Global deadline: fail the job if the entire pipeline exceeds this limit.
@@ -2638,7 +2644,10 @@ async function runSingleJobInner(
         title: `Audit complete , ${notifHost} scored ${finalScore}/100`,
         message: `Your AI citation readiness audit finished with ${finalResult.brag_findings_count || 0} evidence-backed findings. Open the report to review.`,
         metadata: { audit_id: auditRunId, url: scraped.url, score: finalScore },
-      }).catch(() => undefined);
+      }).catch((e: unknown) => {
+        const msg = (e as Error)?.message || String(e);
+        console.warn(`[AuditWorker] non-fatal: failed to send completion notification: ${msg}`);
+      });
     }
     auditTrace('AUDIT_PERSISTED', {
       finalScore,
@@ -2708,7 +2717,10 @@ export function startAuditWorkerLoop() {
   const obsWorkerId = process.env.WORKER_ID || `pid:${process.pid}`;
   // Eagerly warm chromium so the first audit after a deploy renders SPAs instead
   // of timing out into a thin/blank scrape. Also proves binary health in logs.
-  void prewarmBrowser().catch(() => undefined);
+  void prewarmBrowser().catch((e: unknown) => {
+    const msg = (e as Error)?.message || String(e);
+    console.warn(`[AuditWorker] non-fatal: browser prewarming failed: ${msg}`);
+  });
   workerInterval = setInterval(async () => {
     // Continuous liveness proof for the audit-queue gate + user-facing activity
     // surface , emitted every tick whether or not jobs are available.
@@ -2765,7 +2777,10 @@ export function startAuditWorkerLoop() {
               `DELETE FROM audit_execution_trace WHERE created_at < NOW() - ($1 || ' days')::interval`,
               [String(traceRetentionDays)],
             )
-            .catch(() => undefined);
+            .catch((e: unknown) => {
+              const msg = (e as Error)?.message || String(e);
+              console.warn(`[AuditWorker] non-fatal: failed to cleanup audit traces: ${msg}`);
+            });
         } catch (err: any) {
           console.warn('[AuditHeartbeat] failed (non-fatal):', err?.message || err);
         }

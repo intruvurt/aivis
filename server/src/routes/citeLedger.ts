@@ -4,6 +4,7 @@
 
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { tieredRateLimit } from '../middleware/tieredRateLimiter.js';
 import { meetsMinimumTier } from '@shared/types.js';
 import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import type { Request, Response, NextFunction } from 'express';
@@ -55,7 +56,7 @@ const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunctio
 
 // ── Entities (user's registered entities) ────────────────────────────────────
 
-router.get('/entities', requireAlignmentOrHigher, async (req: Request, res: Response) => {
+router.get('/entities', requireAlignmentOrHigher, tieredRateLimit('read'), async (req: Request, res: Response) => {
     try {
         const userId = String((req as any).user?.id || '');
         const entities = await getUserEntities(userId);
@@ -68,7 +69,7 @@ router.get('/entities', requireAlignmentOrHigher, async (req: Request, res: Resp
 
 // ── Drift score history for an entity ────────────────────────────────────────
 
-router.get('/drift/:entityId', requireAlignmentOrHigher, async (req: Request, res: Response) => {
+router.get('/drift/:entityId', requireAlignmentOrHigher, tieredRateLimit('read'), async (req: Request, res: Response) => {
     try {
         const userId = String((req as any).user?.id || '');
         const eid = String(req.params.entityId);
@@ -91,7 +92,7 @@ router.get('/drift/:entityId', requireAlignmentOrHigher, async (req: Request, re
 
 // ── Cite ledger entries for a specific audit run ─────────────────────────────
 
-router.get('/run/:auditRunId', requireAlignmentOrHigher, async (req: Request, res: Response) => {
+router.get('/run/:auditRunId', requireAlignmentOrHigher, tieredRateLimit('read'), async (req: Request, res: Response) => {
     try {
         const userId = String((req as any).user?.id || '').trim();
         if (!userId) {
@@ -114,7 +115,7 @@ router.get('/run/:auditRunId', requireAlignmentOrHigher, async (req: Request, re
 
 // ── Cite ledger summary for an entity (all runs) ────────────────────────────
 
-router.get('/entity/:entityId/summary', requireAlignmentOrHigher, async (req: Request, res: Response) => {
+router.get('/entity/:entityId/summary', requireAlignmentOrHigher, tieredRateLimit('read'), async (req: Request, res: Response) => {
     try {
         const userId = String((req as any).user?.id || '');
         const eid = String(req.params.entityId);

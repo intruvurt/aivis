@@ -7,6 +7,16 @@ import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 // Tier upgrade ladder — observer → starter → alignment → signal → scorefix → agency
 const UPGRADE_LADDER: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'scorefix', 'agency'];
 
+// Daily AI token limits per tier (protects against runaway costs)
+const DAILY_AI_TOKEN_LIMITS: Record<CanonicalTier, number> = {
+  observer: 50_000,        // minimal free tier
+  starter: 500_000,        // 500K tokens/day
+  alignment: 2_000_000,    // 2M tokens/day
+  signal: 5_000_000,       // 5M tokens/day
+  scorefix: 15_000_000,    // 15M tokens/day
+  agency: -1,              // unlimited
+};
+
 /** Returns the next tier up the ladder. Never falls off the end. */
 function nextUpgradeTier(currentTier: string): CanonicalTier {
   const idx = UPGRADE_LADDER.indexOf(currentTier.toLowerCase() as CanonicalTier);
@@ -57,6 +67,18 @@ async function getUserUsageThisMonth(userId: string): Promise<number> {
   return Number(rows[0]?.used || 0);
 }
 
+/** Check daily AI token usage from model_usage_daily table. */
+async function getUserAiTokensUsedToday(userId: string): Promise<number> {
+  const today = new Date().toISOString().slice(0, 10);
+  const { rows } = await pool.query(
+    `SELECT COALESCE(SUM(tokens_total), 0) AS tokens_used
+     FROM model_usage_daily
+     WHERE user_id = $1 AND day = $2::date`,
+    [userId, today]
+  );
+  return Number(rows[0]?.tokens_used || 0);
+}
+
 export async function usageGate(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.id) {
     return res.status(401).json({ error: 'Unauthorized', code: 'AUTH_REQUIRED' });
@@ -100,6 +122,24 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
 
     const resetAt = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString();
     const suggestedTier = nextUpgradeTier(normalizedTier);
+
+    // Check daily AI token ceiling (protects against runaway costs)
+    const dailyTokenLimit = DAILY_AI_TOKEN_LIMITS[(normalizedTier as CanonicalTier)] ?? DAILY_AI_TOKEN_LIMITS.observer;
+    if (dailyTokenLimit > 0) {
+      const tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
+      if (tokensUsedToday >= dailyTokenLimit) {
+        return res.status(429).json({
+          error: 'Daily AI token limit exceeded',
+          code: 'AI_TOKEN_LIMIT_EXCEEDED',
+          tokens_limit: dailyTokenLimit,
+          tokens_used_today: tokensUsedToday,
+          reset_at: new Date().toISOString().slice(0, 10) + 'T00:00:00Z' + (new Date(Date.now() + 86400000).toISOString().slice(11, 19)),
+          requiredPlan: suggestedTier,
+          upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
+        });
+      }
+    }
+
     return res.status(402).json({
       error: 'Audit quota exceeded',
       code: 'QUOTA_EXCEEDED',

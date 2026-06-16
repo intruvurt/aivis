@@ -128,12 +128,15 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     if (dailyTokenLimit > 0) {
       const tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
       if (tokensUsedToday >= dailyTokenLimit) {
+        const tomorrowMidnight = new Date();
+        tomorrowMidnight.setUTCDate(tomorrowMidnight.getUTCDate() + 1);
+        tomorrowMidnight.setUTCHours(0, 0, 0, 0);
         return res.status(429).json({
           error: 'Daily AI token limit exceeded',
           code: 'AI_TOKEN_LIMIT_EXCEEDED',
           tokens_limit: dailyTokenLimit,
           tokens_used_today: tokensUsedToday,
-          reset_at: new Date().toISOString().slice(0, 10) + 'T00:00:00Z' + (new Date(Date.now() + 86400000).toISOString().slice(11, 19)),
+          reset_at: tomorrowMidnight.toISOString(),
           requiredPlan: suggestedTier,
           upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
         });

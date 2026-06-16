@@ -140,17 +140,9 @@ export function generateHeadline(data: ReportAuditData): string {
     : `${entity} is largely invisible across AI search experiences.`;
 }
 
-function getQuarterSlug(date: Date): string {
-  const q = Math.floor(date.getMonth() / 3) + 1;
-  return `${date.getFullYear()}-q${q}`;
-}
-
 export function generateShareMessage(data: ReportAuditData, slug: string): string {
   const band = scoreBand(data.score);
-  // Use the canonical audit URL format that matches what users see in the browser.
-  // /reports/{slug} was a dead path; /audits/{slug}/visibility-audit/{quarter} is the live route.
-  const qSlug = getQuarterSlug(new Date());
-  const url = `${FRONTEND_URL}/audits/${encodeURIComponent(slug)}/visibility-audit/${qSlug}`;
+  const url = `${FRONTEND_URL}/audits/${encodeURIComponent(slug)}`;
 
   const citationLine = data.topModel && data.citationRate !== undefined
     ? `${Math.round(data.citationRate)}% citation rate on ${data.topModel}.`

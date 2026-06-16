@@ -46,6 +46,8 @@ import {
   ShieldCheck,
   Link2,
   Server,
+  X,
+  Copy,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@shared/types';
@@ -1051,6 +1053,9 @@ export default function ScanResultScreen({
   const score = result.visibility_score ?? 0;
   const band = getScoreBand(score);
   const [shareCopied, setShareCopied] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareDialogMsg, setShareDialogMsg] = useState('');
+  const [shareDialogUrl, setShareDialogUrl] = useState('');
   const [proofCopiedKey, setProofCopiedKey] = useState<string | null>(null);
   const [ahaVisibleCount, setAhaVisibleCount] = useState(1);
   const [expandedRecs, setExpandedRecs] = useState<Set<number>>(new Set());
@@ -1073,14 +1078,36 @@ export default function ScanResultScreen({
     }
   }, [shareCopied]);
 
-  const handleShare = () => {
-    const qSlug = `${new Date().getFullYear()}-q${Math.floor(new Date().getMonth() / 3) + 1}`;
-    const shareUrl = shareSlug
-      ? `${window.location.origin}/audits/${shareSlug}/visibility-audit/${qSlug}`
+  const buildShareUrl = () =>
+    shareSlug
+      ? `${window.location.origin}/audits/${shareSlug}`
       : window.location.href;
-    navigator.clipboard.writeText(shareUrl).then(() => {
+
+  const handleShare = () => {
+    const url = buildShareUrl();
+    // shareMessage from server already contains the URL embedded at the end;
+    // fall back to a plain URL-only message if none was generated.
+    const msg = shareMessage || `See the full report:\n${url}`;
+    setShareDialogUrl(url);
+    setShareDialogMsg(msg);
+    setShareDialogOpen(true);
+  };
+
+  const handleShareCopy = () => {
+    navigator.clipboard.writeText(shareDialogMsg).then(() => {
       setShareCopied(true);
-      toast.success(`${shareMessage || 'Audit'} URL copied`);
+      setShareDialogOpen(false);
+      toast.success('Copied to clipboard');
+    }).catch(() => {
+      toast.error('Failed to copy');
+    });
+  };
+
+  const handleShareUrlOnly = () => {
+    navigator.clipboard.writeText(shareDialogUrl).then(() => {
+      setShareCopied(true);
+      setShareDialogOpen(false);
+      toast.success('Link copied');
     }).catch(() => {
       toast.error('Failed to copy');
     });
@@ -1220,6 +1247,79 @@ export default function ScanResultScreen({
 
   return (
     <div className="min-h-screen bg-[#0f1118] pb-28">
+
+      {/* Share Dialog */}
+      <AnimatePresence>
+        {shareDialogOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+            style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)' }}
+            onClick={() => setShareDialogOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#141720] shadow-2xl"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-white/8">
+                <div className="flex items-center gap-2">
+                  <Share2 className="h-4 w-4 text-[#c8a96e]" />
+                  <span className="text-sm font-semibold text-white/90">Share audit report</span>
+                </div>
+                <button type="button" onClick={() => setShareDialogOpen(false)} className="text-white/30 hover:text-white/70 transition-colors">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="px-6 py-4 space-y-4">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-widest text-white/30 mb-2 font-mono">Message</label>
+                  <textarea
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] text-white/80 text-sm px-4 py-3 font-mono resize-none focus:outline-none focus:border-[#c8a96e]/40 transition-colors"
+                    rows={5}
+                    value={shareDialogMsg}
+                    onChange={e => setShareDialogMsg(e.target.value)}
+                    placeholder="Customize your message..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-widest text-white/30 mb-2 font-mono">Link</label>
+                  <input
+                    type="text"
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] text-[#c8a96e]/80 text-xs px-4 py-2.5 font-mono focus:outline-none focus:border-[#c8a96e]/40 transition-colors"
+                    value={shareDialogUrl}
+                    onChange={e => setShareDialogUrl(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="px-6 pb-5 flex gap-3 justify-end">
+                <button
+                  type="button"
+                  onClick={handleShareUrlOnly}
+                  className="flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-white/50 hover:text-white/80 px-4 py-2 text-xs font-semibold transition-colors"
+                >
+                  <Link2 className="h-3.5 w-3.5" /> Link only
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShareCopy}
+                  className="flex items-center gap-2 rounded-xl bg-[#c8a96e] hover:bg-[#e0c080] text-black px-5 py-2 text-xs font-bold transition-colors"
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy message + link
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Top Bar — ACI Terminal header */}
       <div className="sticky top-0 z-50 border-b border-[#c8a96e]/20 bg-[#0f1118]/97 backdrop-blur-2xl">
         <div className="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">

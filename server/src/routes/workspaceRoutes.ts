@@ -455,4 +455,55 @@ router.post('/invites/:token/accept', async (req: Request, res: Response) => {
   }
 });
 
+// ─── Site Profile ────────────────────────────────────────────────────────────
+
+router.get('/:workspaceId/site-profile', async (req: Request, res: Response) => {
+  try {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT site_profile FROM workspaces WHERE id = $1`,
+      [req.params.workspaceId],
+    );
+    const profile = rows[0]?.site_profile ?? null;
+    res.json({ success: true, data: profile });
+  } catch {
+    internalServerError(res, 'Failed to fetch site profile');
+  }
+});
+
+router.put(
+  '/:workspaceId/site-profile',
+  [
+    body('site_name').optional().isString().isLength({ max: 120 }),
+    body('brand_name').optional().isString().isLength({ max: 120 }),
+    body('product_name').optional().isString().isLength({ max: 200 }),
+    body('site_type').optional().isString(),
+    body('aliases').optional().isArray(),
+    body('include_branded_queries').optional().isBoolean(),
+    body('use_brandless_queries').optional().isBoolean(),
+    body('query_families').optional().isArray(),
+    body('exclude_terms').optional().isArray(),
+    body('only_use_page_evidence').optional().isBoolean(),
+    body('max_queries').optional().isInt({ min: 4, max: 20 }),
+    body('min_queries').optional().isInt({ min: 2, max: 10 }),
+    body('confidence_threshold').optional().isFloat({ min: 0.1, max: 1.0 }),
+  ],
+  async (req: Request, res: Response) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, errors: errors.array() });
+    }
+    try {
+      const pool = getPool();
+      await pool.query(
+        `UPDATE workspaces SET site_profile = $1::jsonb WHERE id = $2`,
+        [JSON.stringify(req.body), req.params.workspaceId],
+      );
+      res.json({ success: true });
+    } catch {
+      internalServerError(res, 'Failed to save site profile');
+    }
+  },
+);
+
 export default router;

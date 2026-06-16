@@ -4995,6 +4995,25 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 056 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 056b: site_profile column on workspaces ──
+        // Stores per-workspace query generation config (brand, site_type, query families).
+        try {
+          const inc056b = [
+            `ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS site_profile JSONB`,
+          ];
+          const inc056bHash = 'inc056b:workspaces_site_profile';
+          const inc056bAlready = await isPatchVersionApplied(client, inc056bHash);
+          if (inc056bAlready) {
+            console.log(`[DB] Incremental patch 056b skipped, already applied`);
+          } else {
+            await client.query(inc056b[0]);
+            await recordPatchVersion(client, inc056bHash);
+            console.log(`[DB] Incremental patch 056b complete`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 056b skipped: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Incremental patch 057: structural_score + authority_score columns ──
         // Decouples page-structural health from ecosystem/authority signals so the
         // gap diagnostic has separate denominators for each score type.

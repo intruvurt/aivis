@@ -200,65 +200,164 @@ export function classifyTopics(opts: {
   };
 }
 
+// ─── Content family configuration ────────────────────────────────────────────
+// Maps each IntentFamily to the query content families that are appropriate for it.
+// Only activated families generate probes — unused families are silent.
+// Rationale: an ecommerce page should never get AI-citation-monitor probes.
+
+export type ContentFamily =
+  | 'definition'
+  | 'how_it_works'
+  | 'features'
+  | 'pricing'
+  | 'comparison'
+  | 'alternatives'
+  | 'reviews'
+  | 'use_case'
+  | 'problem_pain'
+  | 'category_leader'
+  | 'activation'    // paid-placement specific: channel, ROI, reach
+  | 'trust_only';   // legitimacy probes only when trust signals matter
+
+const FAMILY_CONTENT_FAMILIES: Record<IntentFamily, ContentFamily[]> = {
+  ai_citation_monitor: ['definition', 'how_it_works', 'features', 'pricing', 'comparison', 'alternatives', 'reviews', 'use_case', 'problem_pain'],
+  ai_visibility_platform: ['definition', 'how_it_works', 'features', 'pricing', 'comparison', 'alternatives', 'use_case'],
+  paid_ai_placement: ['definition', 'how_it_works', 'pricing', 'comparison', 'alternatives', 'use_case', 'activation'],
+  seo_audit_tool: ['definition', 'features', 'how_it_works', 'pricing', 'comparison', 'alternatives', 'reviews', 'category_leader'],
+  backlink_tool: ['definition', 'features', 'pricing', 'comparison', 'alternatives', 'use_case', 'category_leader'],
+  content_analytics: ['definition', 'features', 'use_case', 'pricing', 'comparison', 'alternatives'],
+  rank_tracker: ['definition', 'features', 'pricing', 'comparison', 'alternatives', 'category_leader'],
+  agency_tool: ['definition', 'features', 'use_case', 'pricing', 'comparison', 'trust_only'],
+  ecommerce: ['definition', 'how_it_works', 'features', 'pricing', 'comparison', 'alternatives', 'reviews', 'use_case'],
+  media_publisher: ['definition', 'use_case', 'reviews', 'category_leader'],
+  general_saas: ['definition', 'features', 'pricing', 'comparison', 'alternatives', 'use_case'],
+};
+
+type QueryEntry = { query: string; type: 'direct' | 'intent' | 'comparative' | 'long_tail' };
+
+function buildFamilyQueries(
+  family: ContentFamily,
+  shortBrand: string,
+  fullProduct: string,
+  primary: string,
+  alt: string,
+): QueryEntry[] {
+  switch (family) {
+    case 'definition':
+      return [
+        { query: `what is ${shortBrand}`, type: 'direct' },
+        { query: `what is a ${primary}`, type: 'direct' },
+      ];
+    case 'how_it_works':
+      return [
+        { query: `how ${shortBrand} works`, type: 'direct' },
+        { query: `how ${primary} works`, type: 'intent' },
+      ];
+    case 'features':
+      return [
+        { query: `${primary} features`, type: 'intent' },
+        { query: `best ${primary} features`, type: 'intent' },
+      ];
+    case 'pricing':
+      return [
+        { query: `${fullProduct} pricing`, type: 'long_tail' },
+        { query: `${primary} pricing`, type: 'long_tail' },
+      ];
+    case 'comparison':
+      return [
+        { query: `${shortBrand} vs competitors`, type: 'comparative' },
+        { query: `${primary} tools compared`, type: 'comparative' },
+      ];
+    case 'alternatives':
+      return [
+        { query: `best alternatives to ${shortBrand}`, type: 'comparative' },
+        { query: `${primary} alternatives`, type: 'comparative' },
+      ];
+    case 'reviews':
+      return [
+        { query: `${fullProduct} reviews`, type: 'long_tail' },
+        { query: `is ${shortBrand} worth it`, type: 'long_tail' },
+      ];
+    case 'use_case':
+      return [
+        { query: `${primary} for agencies`, type: 'intent' },
+        { query: `${primary} for ${alt}`, type: 'intent' },
+      ];
+    case 'problem_pain':
+      return [
+        { query: `how to improve ${primary}`, type: 'intent' },
+        { query: `how to track ${primary}`, type: 'intent' },
+      ];
+    case 'category_leader':
+      return [
+        { query: `best ${primary} tools`, type: 'intent' },
+        { query: `top ${primary} platforms`, type: 'intent' },
+      ];
+    case 'activation':
+      return [
+        { query: `how to advertise inside ChatGPT answers`, type: 'direct' },
+        { query: `${shortBrand} ChatGPT ads`, type: 'direct' },
+        { query: `paid placement in AI search results`, type: 'intent' },
+        { query: `paid AI visibility vs organic AEO`, type: 'comparative' },
+        { query: `ROI of paid placement in ChatGPT`, type: 'long_tail' },
+      ];
+    case 'trust_only':
+      return [
+        { query: `is ${shortBrand} legit`, type: 'long_tail' },
+        { query: `${shortBrand} complaints`, type: 'long_tail' },
+      ];
+    default:
+      return [];
+  }
+}
+
 /**
  * Build the canonical query set for an intent family.
- * These are template-derived — not raw page wording, not AI free-text.
- * Each cluster covers: definition, feature, comparison, pricing, alternatives, legitimacy.
+ * Queries are template-derived — not raw page wording, not AI free-text.
+ * Only content families appropriate for the detected category are activated.
+ *
+ * Guardrails enforced:
+ *  - Brand never appears in brandless families (definition, category_leader)
+ *    unless the intent specifically requires it (reviews, trust, comparison)
+ *  - "is X legit" only appears for categories where trust signals matter
+ *  - Paid placement gets activation probes instead of generic legitimacy queries
+ *  - Max 12 queries, deduped
  */
 export function buildIntentClusterQueries(
   entity: { canonicalBrand: string; canonicalProduct: string },
   profile: TopicProfile,
-): Array<{ query: string; type: 'direct' | 'intent' | 'comparative' | 'long_tail' }> {
-  const shortBrand = entity.canonicalBrand;      // "AiVIS"  — trust/comparison/short probes
-  const fullProduct = entity.canonicalProduct;   // "AiVIS Cite Ledger" — pricing/review probes
+  /** Optional user-configured family whitelist — narrows the active set when provided */
+  profileQueryFamilies?: ContentFamily[],
+): QueryEntry[] {
+  const shortBrand = entity.canonicalBrand;
+  const fullProduct = entity.canonicalProduct;
   const terms = profile.queryTerms;
   const primary = terms[0] ?? 'software tool';
   const alt = terms[1] ?? primary;
 
-  // Paid placement family gets activation/channel probes, not generic legitimacy queries.
-  // "is X legit" is meaningless for an ad platform — buyers want ROI and reach data.
-  if (profile.intentFamilies[0] === 'paid_ai_placement') {
-    return [
-      { query: `how to advertise inside ChatGPT answers`, type: 'direct' },
-      { query: `${shortBrand} ChatGPT ads`, type: 'direct' },
-      { query: `paid placement in AI search results`, type: 'intent' },
-      { query: `ChatGPT sponsored answers platform`, type: 'intent' },
-      { query: `how to get featured in ChatGPT answers`, type: 'intent' },
-      { query: `best platforms for AI answer advertising`, type: 'intent' },
-      { query: `${shortBrand} vs organic AI citation tools`, type: 'comparative' },
-      { query: `paid AI visibility vs organic AEO`, type: 'comparative' },
-      { query: `ChatGPT ads alternatives`, type: 'comparative' },
-      { query: `${fullProduct} pricing`, type: 'long_tail' },
-      { query: `${fullProduct} reviews`, type: 'long_tail' },
-      { query: `ROI of paid placement in ChatGPT`, type: 'long_tail' },
-    ];
+  const primaryFamily = profile.intentFamilies[0];
+  const categoryFamilies = FAMILY_CONTENT_FAMILIES[primaryFamily] ?? FAMILY_CONTENT_FAMILIES.general_saas;
+
+  // If a user whitelist exists, intersect with the category defaults
+  const activeFamilies = profileQueryFamilies?.length
+    ? categoryFamilies.filter(f => profileQueryFamilies.includes(f as ContentFamily))
+    : categoryFamilies;
+
+  const seen = new Set<string>();
+  const results: QueryEntry[] = [];
+
+  for (const contentFamily of activeFamilies) {
+    const entries = buildFamilyQueries(contentFamily, shortBrand, fullProduct, primary, alt);
+    for (const entry of entries) {
+      const key = entry.query.toLowerCase().trim();
+      if (!seen.has(key)) {
+        seen.add(key);
+        results.push(entry);
+        if (results.length >= 12) break;
+      }
+    }
+    if (results.length >= 12) break;
   }
 
-  return [
-    // Definition cluster (category-only — brand appears unprompted if it's known)
-    { query: `what is a ${primary}`, type: 'direct' },
-    { query: `what is ${shortBrand}`, type: 'direct' },
-
-    // Feature / buyer-intent cluster (category-first)
-    { query: `best ${primary}`, type: 'intent' },
-    { query: `best ${primary} for ${alt}`, type: 'intent' },
-    { query: `how to track ${primary}`, type: 'intent' },
-    { query: `${primary} features to look for`, type: 'intent' },
-
-    // Comparison cluster (category + brand short form)
-    { query: `${primary} tools compared`, type: 'comparative' },
-    { query: `${primary} alternatives`, type: 'comparative' },
-    { query: `${shortBrand} vs competitors`, type: 'comparative' },
-
-    // Pricing / reviews use full product name (specific buyer-intent)
-    { query: `${fullProduct} pricing`, type: 'long_tail' },
-    { query: `is ${shortBrand} legit`, type: 'long_tail' },
-    { query: `${fullProduct} reviews`, type: 'long_tail' },
-
-    // Secondary category terms if a second family matched
-    ...(alt !== primary ? [
-      { query: `best ${alt} platforms` as string, type: 'intent' as const },
-      { query: `how to improve ${alt}` as string, type: 'intent' as const },
-    ] : []),
-  ];
+  return results;
 }

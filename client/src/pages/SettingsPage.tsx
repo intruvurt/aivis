@@ -38,8 +38,11 @@ import {
   Target,
   Gift,
   CreditCard,
+  Globe,
   type LucideIcon,
 } from 'lucide-react';
+import SiteProfileForm from '../components/SiteProfileForm';
+import { useWorkspaceStore } from '../stores/workspaceStore';
 
 /* ================================================================== */
 /*  Onboarding helper (inlined - OnboardingModal removed)              */
@@ -166,6 +169,7 @@ const SteelSelect: React.FC<React.SelectHTMLAttributes<HTMLSelectElement> & { la
 /* ================================================================== */
 const sections = [
   { id: 'profile', label: 'Profile', icon: User },
+  { id: 'site_profile', label: 'Site Profile', icon: Globe },
   { id: 'usage', label: 'Usage & Plan', icon: Activity },
   { id: 'appearance', label: 'Appearance', icon: Monitor },
   { id: 'privacy', label: 'Privacy & Data', icon: Shield },
@@ -176,6 +180,7 @@ type SectionId = (typeof sections)[number]['id'];
 
 const SECTION_TOOLTIPS: Record<SectionId, string> = {
   profile: 'Identity, avatar, timezone, and account details',
+  site_profile: 'Brand name, site type, and query generation settings',
   usage: 'Plan limits, milestones, and operational usage data',
   appearance: 'Theme, fonts, and visual interface preferences',
   privacy: 'Data retention, exports, and consent controls',
@@ -224,6 +229,7 @@ const GDPR_DATA_TABLE = [
 const SettingsPage: React.FC = () => {
   const { user, token, logout, setUser } = useAuthStore();
   const s = useSettingsStore();
+  const activeWorkspaceId = useWorkspaceStore(state => state.activeWorkspaceId);
   const { status: featureStatus, loading: featureStatusLoading } = useFeatureStatus();
   const [searchParams] = useSearchParams();
   const [activeSection, setActiveSection] = useState<SectionId>('profile');
@@ -1936,6 +1942,22 @@ const SettingsPage: React.FC = () => {
                 server-side and included in GDPR data exports. Email update preference and public
                 share-link expiration policy are persisted server-side.
               </p>
+            </SettingsPanel>
+          )}
+
+          {/* ============================== SITE PROFILE ============================== */}
+          {activeSection === 'site_profile' && (
+            <SettingsPanel>
+              <SettingsSectionHeader
+                icon={Globe}
+                title="Site Profile"
+                description="Tell the pipeline who you are so it generates the right queries, recognises your brand in AI answers, and stops misclassifying your site type."
+              />
+              {activeWorkspaceId ? (
+                <SiteProfileForm workspaceId={activeWorkspaceId} />
+              ) : (
+                <p className="text-sm text-white/40">No active workspace. Switch to a workspace to configure its site profile.</p>
+              )}
             </SettingsPanel>
           )}
 

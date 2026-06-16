@@ -2516,6 +2516,78 @@ export interface CitationDivergenceSignal {
   scoring_context?: string;
 }
 
+// ─── Site Profile ─────────────────────────────────────────────────────────────
+
+export type SiteType =
+  | 'ai_citation_monitor'
+  | 'ai_visibility_platform'
+  | 'paid_ai_placement'
+  | 'seo_audit_tool'
+  | 'backlink_tool'
+  | 'content_analytics'
+  | 'rank_tracker'
+  | 'agency_tool'
+  | 'ecommerce'
+  | 'media_publisher'
+  | 'general_saas';
+
+export type QueryFamily =
+  | 'definition'
+  | 'how_it_works'
+  | 'features'
+  | 'pricing'
+  | 'comparison'
+  | 'alternatives'
+  | 'reviews'
+  | 'use_case'
+  | 'problem_pain'
+  | 'category_leader';
+
+export interface SiteProfile {
+  /** Public name of the site or workspace */
+  site_name: string;
+  /** Primary brand token used in queries and display */
+  brand_name: string;
+  /** Full product/service name (used in pricing and review queries) */
+  product_name?: string;
+  /** Broad site category — controls which query families are active */
+  site_type: SiteType;
+  /** Additional brand names the pipeline should recognize */
+  aliases: string[];
+  /** Include brand name in direct/comparison/review queries */
+  include_branded_queries: boolean;
+  /** Include category-level queries that don't mention the brand */
+  use_brandless_queries: boolean;
+  /** Which query content families to generate probes for */
+  query_families: QueryFamily[];
+  /** Terms that must never appear in generated queries */
+  exclude_terms: string[];
+  /** If true, classifier only uses crawled page evidence (no AI inference for topic) */
+  only_use_page_evidence: boolean;
+  /** Maximum number of queries to generate */
+  max_queries: number;
+  /** Minimum number of queries (below this, audit aborts query generation) */
+  min_queries: number;
+  /** Minimum classifier confidence before a query is accepted */
+  confidence_threshold: number;
+}
+
+export const DEFAULT_SITE_PROFILE: SiteProfile = {
+  site_name: '',
+  brand_name: '',
+  product_name: '',
+  site_type: 'general_saas',
+  aliases: [],
+  include_branded_queries: true,
+  use_brandless_queries: true,
+  query_families: ['definition', 'features', 'pricing', 'comparison', 'alternatives', 'reviews', 'how_it_works', 'use_case'],
+  exclude_terms: [],
+  only_use_page_evidence: true,
+  max_queries: 10,
+  min_queries: 6,
+  confidence_threshold: 0.7,
+};
+
 // ─── Citation Gap ─────────────────────────────────────────────────────────────
 
 export type GapCauseCode =

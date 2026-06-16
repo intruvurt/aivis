@@ -34,6 +34,8 @@ import { buildExistenceFallbackQueries } from './systemGeneratedQueries.js';
 import { resolveEntity, normalizeBrandInText } from './entityResolver.js';
 import type { CanonicalEntity } from './entityResolver.js';
 import { classifyTopics, buildIntentClusterQueries } from './topicClassifier.js';
+import type { SiteProfile } from '@shared/types.js';
+import type { IntentFamily, ContentFamily } from './topicClassifier.js';
 import { sanitizeQueryBatch } from './querySanitizer.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
@@ -166,9 +168,15 @@ export async function mapExistence(
         queryCount?: number;
         auditId?: string;
         onProgress?: (step: number, label: string) => void;
+        /** User-configured site profile — overrides auto-detection for brand, site type, and query families */
+        siteProfile?: SiteProfile | null;
     } = {},
 ): Promise<ExistenceReport> {
-    const { brandName: inputBrand, niche, queryCount = 20, auditId, onProgress } = options;
+    const { brandName: inputBrandArg, niche, queryCount = 20, auditId, onProgress, siteProfile } = options;
+
+    // Site profile overrides: brand name and max query count
+    const inputBrand = siteProfile?.brand_name?.trim() || inputBrandArg;
+    const effectiveMaxQueries = siteProfile?.max_queries ?? queryCount;
     const emit = onProgress ?? (() => { });
     const scanned_at = new Date().toISOString();
 
@@ -192,6 +200,11 @@ export async function mapExistence(
         if (typeof item.alternateName === 'string') ldJsonAliases.push(item.alternateName);
         if (Array.isArray(item.alternateName)) ldJsonAliases.push(...(item.alternateName as string[]));
     }
+    // Merge profile aliases into ldJsonAliases before resolveEntity
+    if (siteProfile?.aliases?.length) {
+        ldJsonAliases.push(...siteProfile.aliases.filter(Boolean));
+    }
+
     const canonicalEntity: CanonicalEntity = resolveEntity({
         inputBrand,
         domain,
@@ -219,13 +232,28 @@ export async function mapExistence(
     // ── Step 2: Topic classification + Query Generation ───────────────────────
     emit(2, 'Profiling entity context and generating queries');
 
-    // Classify topic families from page content (deterministic, no AI drift)
-    const topicProfile = classifyTopics({
+    // Classify topic families from page content (deterministic, no AI drift).
+    // If the user has configured a site_type in their site profile, it overrides
+    // the auto-detected primary family — preventing misclassification (e.g. Ranqer
+    // being bucketed as ai_visibility_platform instead of paid_ai_placement).
+    const autoTopicProfile = classifyTopics({
         title: scrapeResult.data.title,
         description: scrapeResult.data.meta?.description,
         headings: primaryEntity.headings,
         body: scrapeResult.data.body?.slice(0, 3000),
     });
+
+    const topicProfile = siteProfile?.site_type
+        ? {
+            ...autoTopicProfile,
+            intentFamilies: [siteProfile.site_type as IntentFamily, ...autoTopicProfile.intentFamilies.slice(1)],
+            // If the profile specifies query_families, inject them as queryTerms context
+            queryTerms: autoTopicProfile.queryTerms,
+        }
+        : autoTopicProfile;
+
+    // Active query families from profile (filters which content families generate probes)
+    const profileQueryFamilies = siteProfile?.query_families as ContentFamily[] | undefined;
 
     // Reason from the scraped copy + /about page for deeper topic phrases
     const entityProfile = await buildEntityProfile({
@@ -250,14 +278,30 @@ export async function mapExistence(
         canonicalEntity,
     );
 
-    // Controlled intent-cluster queries (deterministic, not AI-derived)
-    const clusterQueries = buildIntentClusterQueries(canonicalEntity, topicProfile);
+    // Controlled intent-cluster queries (deterministic, not AI-derived).
+    // profileQueryFamilies filters which content families are active (if configured).
+    const clusterQueries = buildIntentClusterQueries(canonicalEntity, topicProfile, profileQueryFamilies);
 
     // Merge AI queries + cluster queries, run through sanitizer, deduplicate
-    const allRaw = [
+    let allRaw = [
         ...aiTypedQueries.map(q => ({ query: q.query, type: q.type })),
         ...clusterQueries,
     ];
+
+    // Apply exclude_terms from site profile
+    if (siteProfile?.exclude_terms?.length) {
+        const excluded = siteProfile.exclude_terms.map(t => t.toLowerCase().trim()).filter(Boolean);
+        allRaw = allRaw.filter(q =>
+            !excluded.some(term => q.query.toLowerCase().includes(term)),
+        );
+    }
+
+    // Filter out brandless queries when profile disables them
+    if (siteProfile?.use_brandless_queries === false) {
+        const brandLower = canonicalEntity.canonicalBrand.toLowerCase();
+        allRaw = allRaw.filter(q => q.query.toLowerCase().includes(brandLower));
+    }
+
     const sanitizedQueries = sanitizeQueryBatch(allRaw, canonicalEntity);
 
     const typedQueries: TypedQuery[] = sanitizedQueries.map(sq => ({

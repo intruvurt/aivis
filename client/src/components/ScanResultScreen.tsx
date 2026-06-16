@@ -1113,7 +1113,9 @@ export default function ScanResultScreen({
   }, [ap]);
 
   // ── Readiness vs observed-citation gap (the 77-vs-2 explainer).
-  const structuralScore = result.technical_readiness_score ?? result.visibility_score ?? 0;
+  // Prefer structural_score (page-only, authority excluded) over technical_readiness_score
+  // which may include authority/ecosystem families.
+  const structuralScore = result.structural_score ?? result.technical_readiness_score ?? result.visibility_score ?? 0;
   const observedCitation = ap ? Math.round(ap.citation_coverage_score) : null;
   const scoreGap = observedCitation !== null ? structuralScore - observedCitation : null;
 
@@ -1545,7 +1547,7 @@ export default function ScanResultScreen({
                       </span>
                     </div>
                     <p className="text-sm text-white/65 leading-relaxed">
-                      {t('scanResults.scoreGapNarrative', 'Your page is structurally ready but not being cited. The gap is almost always authority — the number of credible external sources that cite you — not your code.')}
+                      {result.citation_gap?.summary ?? t('scanResults.scoreGapNarrative', 'Your page is structurally ready but not being cited. The gap is almost always authority — the number of credible external sources that cite you — not your code.')}
                     </p>
                   </div>
                 ) : (
@@ -1556,6 +1558,33 @@ export default function ScanResultScreen({
                 )}
               </div>
             </div>
+
+            {/* Gap cause attribution — only when there are diagnosed causes and a real gap */}
+            {scoreGap !== null && scoreGap >= 15 && result.citation_gap?.causes && result.citation_gap.causes.length > 0 && (
+              <div className="border-t border-white/6 px-8 py-5">
+                <p className="text-[10px] uppercase tracking-widest text-white/30 mb-3">Gap causes</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {result.citation_gap.causes.filter(c => c.code !== 'insufficient_data').map(cause => (
+                    <div key={cause.code} className="bg-white/[0.03] rounded-xl p-4 border border-white/[0.06]">
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <p className="text-xs font-semibold text-white/80">{cause.label}</p>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono shrink-0 ${
+                          cause.confidence >= 0.8 ? 'bg-red-900/40 text-red-300' :
+                          cause.confidence >= 0.6 ? 'bg-amber-900/40 text-amber-300' :
+                          'bg-white/10 text-white/40'
+                        }`}>
+                          {Math.round(cause.confidence * 100)}%
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-white/40 leading-relaxed mb-2">{cause.description}</p>
+                      <p className="text-[11px] text-emerald-400/70 leading-relaxed">
+                        <span className="font-semibold text-emerald-400/90">Fix: </span>{cause.remediation}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </motion.div>
         )}
 

@@ -89,7 +89,10 @@ type QueryPackArgs = {
 };
 
 export type TypedQueryPackArgs = {
+    /** Full product name — used only for internal reference, NOT surfaced in the AI prompt */
     brandName: string;
+    /** Short canonical brand token — the ONLY form ever shown to the AI model ("AiVIS", not "AiVIS Cite Ledger") */
+    canonicalBrand: string;
     url: string;
     primaryEntity: string;
     aliases: string[];

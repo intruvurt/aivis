@@ -66,6 +66,15 @@ export interface ScoreSnapshot {
   finalScore: number;
   scoreVersion: string;
   avs: AVSScoreSummary;
+  /**
+   * Page-only structural health (0-100).
+   * Excludes the authority family (SERP/KG/ecosystem signals) so it reflects
+   * only what is on the page or in crawlable metadata. This is the correct
+   * denominator for the structural-vs-citation gap calculation.
+   */
+  structural_score: number;
+  /** Authority family normalized to 0-100 (ecosystem signals: SERP, KG, backlinks). */
+  authority_score: number;
 }
 
 export interface ScoreCitationLineage {
@@ -1282,6 +1291,25 @@ export function computeScore(
 
   const finalScore = scoreCap !== null ? Math.min(rawScore, scoreCap) : rawScore;
 
+  // Structural score: page-only families (authority is ecosystem — SERP/KG/backlinks).
+  // Weight of structural families = 100 - FAMILY_WEIGHT.authority = 88.
+  // Normalise to 0-100 so the number is directly comparable to citation_coverage.
+  const STRUCTURAL_MAX = families.reduce(
+    (sum, f) => (f !== 'authority' ? sum + FAMILY_WEIGHT[f] : sum),
+    0,
+  );
+  const structuralRaw = families.reduce(
+    (sum, f) => (f !== 'authority' ? sum + familyScores[f] : sum),
+    0,
+  );
+  const structural_score = STRUCTURAL_MAX > 0
+    ? roundTo((structuralRaw / STRUCTURAL_MAX) * 100, 1)
+    : 0;
+
+  const authority_score = FAMILY_WEIGHT.authority > 0
+    ? roundTo((familyScores.authority / FAMILY_WEIGHT.authority) * 100, 1)
+    : 0;
+
   return {
     familyScores,
     hardBlockerCount,
@@ -1289,6 +1317,8 @@ export function computeScore(
     finalScore: Math.round(finalScore * 100) / 100,
     scoreVersion: SCORE_VERSION,
     avs: buildAVSSummary(familyScores, ruleResults, evidence, contradictionCount),
+    structural_score,
+    authority_score,
   };
 }
 
@@ -1365,8 +1395,9 @@ export async function persistScoreSnapshot(
           metadata_score, schema_score, entity_score,
           content_score, citation_score, trust_score,
           blocker_count, score_cap, final_score,
-          score_version, framework_detected)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+          score_version, framework_detected,
+          structural_score, authority_score)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
        ON CONFLICT (audit_id)
        DO UPDATE SET
          normalized_url = EXCLUDED.normalized_url,
@@ -1384,7 +1415,9 @@ export async function persistScoreSnapshot(
          score_cap = EXCLUDED.score_cap,
          final_score = EXCLUDED.final_score,
          score_version = EXCLUDED.score_version,
-         framework_detected = EXCLUDED.framework_detected`,
+         framework_detected = EXCLUDED.framework_detected,
+         structural_score = EXCLUDED.structural_score,
+         authority_score = EXCLUDED.authority_score`,
       [
         auditRunId, userId, url, normalizedUrl,
         snapshot.finalScore,
@@ -1393,6 +1426,7 @@ export async function persistScoreSnapshot(
         fs.content, fs.citation, fs.trust,
         snapshot.hardBlockerCount, snapshot.scoreCap, snapshot.finalScore,
         snapshot.scoreVersion, frameworkDetected ?? null,
+        snapshot.structural_score, snapshot.authority_score,
       ],
     );
 

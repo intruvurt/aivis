@@ -1444,8 +1444,23 @@ export interface AnalysisResponse {
     blend_applied: boolean;
     blend_weight_effective: number;
   };
-  /** On-page technical readiness score (7-category framework). Equal to visibility_score when no citation data. */
+  /**
+   * On-page technical readiness score (7-category framework). Equal to visibility_score when no citation data.
+   * As of avs-v3: computed from structural_score (page-only families, authority excluded).
+   */
   technical_readiness_score?: number;
+  /**
+   * Page-only structural health (0-100).
+   * Derived from rule families that measure page properties only:
+   * crawlability, indexability, renderability, metadata, schema, entity, content, citation, trust.
+   * The authority family (SERP/KG/ecosystem) is NOT included — that is authority_score.
+   * Use this as the structural denominator for the citation gap.
+   */
+  structural_score?: number;
+  /** Authority/ecosystem score (0-100): SERP presence, KG entity, backlinks, external citations. */
+  authority_score?: number;
+  /** Gap diagnostic: explains WHY citation coverage differs from structural health. */
+  citation_gap?: CitationGap;
   /** Geekflare Lighthouse and performance data (populated when geekflare scan is included). */
   geekflare?: {
     lighthouse?: {
@@ -2499,6 +2514,41 @@ export interface CitationDivergenceSignal {
    * composite score may not reflect real citation behavior.
    */
   scoring_context?: string;
+}
+
+// ─── Citation Gap ─────────────────────────────────────────────────────────────
+
+export type GapCauseCode =
+  | 'entity_ambiguity'
+  | 'weak_authority'
+  | 'poor_query_fit'
+  | 'missing_comparative_coverage'
+  | 'insufficient_citation_phrasing'
+  | 'distribution_gap'
+  | 'insufficient_data';
+
+export type GapSeverity = 'none' | 'minor' | 'moderate' | 'significant' | 'severe';
+
+export interface CitationGapCause {
+  code: GapCauseCode;
+  label: string;
+  description: string;
+  confidence: number;
+  remediation: string;
+  evidenceIds: string[];
+}
+
+export interface CitationGap {
+  /** Page-only structural health (0-100). Authority/ecosystem families excluded. */
+  structural_score: number;
+  /** Live citation rate (0-100, null when not yet measured) */
+  citation_coverage: number | null;
+  /** structural_score − citation_coverage (null when coverage unknown) */
+  gap_points: number | null;
+  severity: GapSeverity;
+  causes: CitationGapCause[];
+  summary: string;
+  citation_basis: 'measured' | 'partial' | 'estimated' | 'unavailable';
 }
 
 export interface AnswerPresenceResult {

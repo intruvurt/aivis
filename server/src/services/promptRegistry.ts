@@ -82,6 +82,10 @@ type QueryPackArgs = {
     webVitalsScore: number;
     /** GSC-verified queries that real users type for this URL, use as seed anchors */
     gscSeedQueries?: string[];
+    /** Page type detection: 'saas_homepage' | 'content_page' | 'low_trust' */
+    pageType?: 'saas_homepage' | 'content_page' | 'low_trust';
+    /** Product category detected from page semantics (e.g. 'seo', 'analytics', 'crm') */
+    productCategory?: string;
 };
 
 export type TypedQueryPackArgs = {

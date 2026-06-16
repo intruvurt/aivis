@@ -33,6 +33,49 @@ export interface GeneratedQueries {
 }
 
 /**
+ * Detect if a page is a product/SaaS homepage vs. content/blog vs. new/low-trust brand.
+ * Used to route to category-leader queries preferentially and deprioritize legitimacy checks.
+ */
+function detectPageType(input: {
+  title?: string;
+  description?: string;
+  faqCount?: number;
+  contentHighlights?: Array<{ found?: string; note?: string; area?: string }>;
+  webVitalsScore?: number;
+}): { pageType: 'saas_homepage' | 'content_page' | 'low_trust'; productCategory?: string } {
+  const title = (input.title || '').toLowerCase();
+  const description = (input.description || '').toLowerCase();
+  const faqSignal = (input.faqCount || 0) > 0;
+  const contentHighlightCount = (input.contentHighlights || []).length;
+  const webVitalsScore = input.webVitalsScore || 0;
+
+  // SaaS homepage signals: "X helps [you/teams/engineers] [achieve outcome]", FAQ, multiple highlights, good vitals
+  const saasPatterns = [
+    /helps\s+(you|teams?|companies?|developers?|engineers?|businesses?|users?)\s+/,
+    /platform\s+for\s+(building|creating|managing|analyzing|monitoring)/,
+    /the\s+(best|top|leading)\s+\w+\s+(for|platform|tool)/,
+  ];
+  const matchesSaasPattern = saasPatterns.some(p => p.test(title) || p.test(description));
+  const hasSaasSignals = matchesSaasPattern && faqSignal && contentHighlightCount >= 3;
+
+  if (hasSaasSignals && webVitalsScore >= 50) {
+    // Extract product category from title/description keywords
+    const categoryMatch = description.match(/\b(seo|analytics|marketing|crm|billing|database|auth|devops|monitoring|testing|security|api|cms|ecommerce|saas|accounting|hr|project\s+management|collaboration|communication|design|video|streaming|ai|machine\s+learning|data|cloud|serverless|containerization)\b/);
+    return {
+      pageType: 'saas_homepage',
+      productCategory: categoryMatch ? categoryMatch[1] : undefined,
+    };
+  }
+
+  // Low trust signals: no FAQ, few highlights, poor vitals
+  if (!faqSignal && contentHighlightCount < 2 && webVitalsScore < 50) {
+    return { pageType: 'low_trust' };
+  }
+
+  return { pageType: 'content_page' };
+}
+
+/**
  * Generate relevant search queries based on website content
  * These queries will be used to test AI platform citations
  */
@@ -101,6 +144,15 @@ export async function generateQueries(
       ]
     : [];
 
+  // Detect page type to route query strategy
+  const { pageType, productCategory } = detectPageType({
+    title: content.title,
+    description: content.description,
+    faqCount: content.faqCount,
+    contentHighlights: content.contentHighlights,
+    webVitalsScore: content.webVitalsScore,
+  });
+
   // Entity profile bridge: reason from the entity's own copy (title, meta
   // description, known topics/keywords/entities) + the /about page to derive the
   // real niche and ranked topic phrases. Deterministic, bounded, non-fatal, so
@@ -121,6 +173,7 @@ export async function generateQueries(
   const groundedTopics = Array.from(
     new Set(
       [
+        ...(productCategory ? [productCategory] : []),
         ...(entityProfile.niche ? [entityProfile.niche] : []),
         ...entityProfile.topics,
         ...topics,
@@ -145,6 +198,8 @@ export async function generateQueries(
     podcastCount: content.podcastCount || 0,
     webVitalsScore: content.webVitalsScore || 0,
     gscSeedQueries,
+    pageType,
+    productCategory,
   });
 
   // Primary: use ALIGNMENT_PRIMARY (GPT-5 Nano), reliable JSON output

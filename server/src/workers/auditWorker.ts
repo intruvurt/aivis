@@ -2401,10 +2401,35 @@ async function runSingleJobInner(
             const blend = computeBlendedAIVisibilityScore(finalScore, divergence);
             (finalResult as Record<string, unknown>).score_composition = blend;
             if (blend.blend_applied) {
-              (finalResult as Record<string, unknown>).technical_readiness_score = finalScore;
+              // technical_readiness_score uses structural_score (page-only) not finalScore
+              // (which includes authority/ecosystem). This is the correct structural baseline.
+              (finalResult as Record<string, unknown>).technical_readiness_score =
+                scoreSnapshot?.structural_score ?? finalScore;
               finalScore = blend.blended_score;
               (finalResult as Record<string, unknown>).visibility_score = finalScore;
             }
+          } catch {
+            /* non-fatal */
+          }
+
+          // ── Gap diagnostic ────────────────────────────────────────────────
+          try {
+            const structuralForGap = scoreSnapshot?.structural_score ?? finalScore;
+            const citationBasis = (finalResult as any).ai_platform_basis ?? 'unavailable';
+            const citationCoverage = computeCitationCoverage(
+              (finalResult as any).ai_platform_scores,
+              citationBasis,
+            );
+            const citationGap = computeGapDiagnostic({
+              structural_score: structuralForGap,
+              citation_coverage: citationCoverage,
+              citation_basis: citationBasis as 'measured' | 'partial' | 'estimated' | 'unavailable',
+              evidence: evidence ?? [],
+              ruleResults: ruleResultsForSnapshot ?? [],
+            });
+            (finalResult as Record<string, unknown>).structural_score = structuralForGap;
+            (finalResult as Record<string, unknown>).authority_score = scoreSnapshot?.authority_score ?? null;
+            (finalResult as Record<string, unknown>).citation_gap = citationGap;
           } catch {
             /* non-fatal */
           }

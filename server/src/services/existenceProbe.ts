@@ -115,6 +115,7 @@ export async function probeQuery(
     targetUrl: string,
     primaryEntity: string,
     apiKey: string,
+    canonicalEntity?: CanonicalPageIdentity,
 ): Promise<ProbeResult> {
     const { query, type, rationale } = typedQuery;
     const probed_at = new Date().toISOString();
@@ -122,7 +123,7 @@ export async function probeQuery(
     // Run web search and the full multi-LLM probe chain in parallel.
     // Each of ChatGPT, Claude, Gemini, and Perplexity gets its own real probe.
     const aiProbePromises = PROBE_PROVIDERS.map((slot) =>
-        runSingleEngineProbe(slot, query, type, rationale, brandName, targetUrl, primaryEntity, apiKey)
+        runSingleEngineProbe(slot, query, type, rationale, brandName, targetUrl, primaryEntity, apiKey, canonicalEntity)
             .catch((err) => probeAIFallback(brandName, slot.modelId, slot.engineLabel, '', String(err?.message || err))),
     );
 
@@ -323,7 +324,7 @@ async function runSingleEngineProbe(
             opts: { max_tokens: PROBE_MAX_TOKENS, temperature: 0.1 },
         }) ?? '';
     } catch {
-        return heuristicFromRaw(rawResponse, brandName, targetUrl, slot.modelId, slot.engineLabel, via);
+        return heuristicFromRaw(rawResponse, brandName, targetUrl, slot.modelId, slot.engineLabel, via, canonicalEntity);
     }
 
     try {
@@ -349,7 +350,7 @@ async function runSingleEngineProbe(
             rawResponse,
         };
     } catch {
-        return heuristicFromRaw(rawResponse, brandName, targetUrl, slot.modelId, slot.engineLabel, via);
+        return heuristicFromRaw(rawResponse, brandName, targetUrl, slot.modelId, slot.engineLabel, via, canonicalEntity);
     }
 }
 

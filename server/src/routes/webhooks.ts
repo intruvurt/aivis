@@ -257,15 +257,12 @@ async function handleSubscriptionCancellation(subscription: any): Promise<void> 
 }
 
 async function handlePaymentFailure(invoice: any): Promise<void> {
-  // NOTE: This is a legacy disabled router. The canonical invoice.payment_failed
-  // handler is paymentController.ts:handleInvoicePaymentFailed - it marks the
-  // payment record past_due on the payments table and downgrades after 3 failed
-  // attempts. Do not add billing logic here.
   const customerId = invoice?.customer;
   if (!customerId) return;
   const user = await getUserByStripeCustomerId(customerId);
   if (!user) return;
-  console.warn(`[Stripe legacy] invoice.payment_failed - user=${user.id} invoice=${invoice?.id ?? ‘unknown’}`);
+  const invoiceId = invoice?.id || ‘unknown’;
+  console.warn(‘[Stripe legacy] invoice.payment_failed - user=’ + user.id + ‘ invoice=’ + invoiceId);
 }
 
 export default router;

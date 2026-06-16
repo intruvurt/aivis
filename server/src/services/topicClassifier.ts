@@ -48,9 +48,15 @@ const TOPIC_RULES: TopicRule[] = [
       /\bllm\s+(citation|visibility|mention)\b/i,
     ],
     family: 'ai_citation_monitor',
-    queryTerms: ['AI citation monitor', 'AI citation audit tool', 'citation coverage tracker', 'answer engine visibility'],
+    queryTerms: [
+      'citation monitoring platform',
+      'evidence-backed citation tracking',
+      'AI citation audit tool',
+      'citation coverage checker',
+      'answer engine visibility platform',
+    ],
     pageClass: 'saas_tool',
-    primaryTopic: 'AI citation monitoring',
+    primaryTopic: 'citation monitoring',
   },
   {
     patterns: [
@@ -187,16 +193,18 @@ export function buildIntentClusterQueries(
 
   const queries: Array<{ query: string; type: 'direct' | 'intent' | 'comparative' | 'long_tail' }> = [
     // Definition cluster
-    { query: `what is ${primary}`, type: 'direct' },
+    { query: `what is a ${primary}`, type: 'direct' },
     { query: `what is ${brand}`, type: 'direct' },
 
-    // Feature cluster
-    { query: `${primary} features`, type: 'intent' },
-    { query: `how does ${primary} work`, type: 'intent' },
-    { query: `${brand} ${primary} features`, type: 'intent' },
+    // Feature / buyer-intent cluster
+    { query: `best ${primary}`, type: 'intent' },
+    { query: `best ${primary} for ${alt}`, type: 'intent' },
+    { query: `how to track ${primary}`, type: 'intent' },
+    { query: `${primary} features to look for`, type: 'intent' },
+    { query: `${brand} ${alt} features`, type: 'intent' },
 
     // Comparison cluster
-    { query: `best ${primary} tools`, type: 'intent' },
+    { query: `${primary} tools compared`, type: 'comparative' },
     { query: `${primary} alternatives`, type: 'comparative' },
     { query: `${brand} vs competitors`, type: 'comparative' },
 
@@ -209,7 +217,7 @@ export function buildIntentClusterQueries(
   // Add secondary term queries if a second family matched
   if (alt !== primary) {
     queries.push(
-      { query: `best ${alt} tools`, type: 'intent' },
+      { query: `best ${alt} platforms`, type: 'intent' },
       { query: `how to improve ${alt}`, type: 'intent' },
     );
   }

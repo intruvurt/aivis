@@ -1,0 +1,191 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output for: all_missing 1`] = `
+{
+  "categories": [
+    {
+      "category": "answer_readiness",
+      "score_0_100": 0,
+    },
+    {
+      "category": "entity_integrity",
+      "score_0_100": 0,
+    },
+    {
+      "category": "external_corroboration",
+      "score_0_100": 0,
+    },
+    {
+      "category": "freshness_maintenance",
+      "score_0_100": 0,
+    },
+    {
+      "category": "interpretation_stability",
+      "score_0_100": 0,
+    },
+    {
+      "category": "retrieval_crawl_authority",
+      "score_0_100": 0,
+    },
+    {
+      "category": "structured_data_quality",
+      "score_0_100": 0,
+    },
+  ],
+  "hard_blocker_count": 1,
+  "overall_score": 0,
+  "score_cap": 50,
+}
+`;
+
+exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output for: all_partial 1`] = `
+{
+  "categories": [
+    {
+      "category": "answer_readiness",
+      "score_0_100": 50,
+    },
+    {
+      "category": "entity_integrity",
+      "score_0_100": 50,
+    },
+    {
+      "category": "external_corroboration",
+      "score_0_100": 50,
+    },
+    {
+      "category": "freshness_maintenance",
+      "score_0_100": 50,
+    },
+    {
+      "category": "interpretation_stability",
+      "score_0_100": 50,
+    },
+    {
+      "category": "retrieval_crawl_authority",
+      "score_0_100": 50,
+    },
+    {
+      "category": "structured_data_quality",
+      "score_0_100": 50,
+    },
+  ],
+  "hard_blocker_count": 0,
+  "overall_score": 50,
+  "score_cap": null,
+}
+`;
+
+exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output for: all_present 1`] = `
+{
+  "categories": [
+    {
+      "category": "answer_readiness",
+      "score_0_100": 100,
+    },
+    {
+      "category": "entity_integrity",
+      "score_0_100": 100,
+    },
+    {
+      "category": "external_corroboration",
+      "score_0_100": 100,
+    },
+    {
+      "category": "freshness_maintenance",
+      "score_0_100": 100,
+    },
+    {
+      "category": "interpretation_stability",
+      "score_0_100": 100,
+    },
+    {
+      "category": "retrieval_crawl_authority",
+      "score_0_100": 100,
+    },
+    {
+      "category": "structured_data_quality",
+      "score_0_100": 100,
+    },
+  ],
+  "hard_blocker_count": 0,
+  "overall_score": 100,
+  "score_cap": null,
+}
+`;
+
+exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output for: mixed_typical 1`] = `
+{
+  "categories": [
+    {
+      "category": "answer_readiness",
+      "score_0_100": 35,
+    },
+    {
+      "category": "entity_integrity",
+      "score_0_100": 23,
+    },
+    {
+      "category": "external_corroboration",
+      "score_0_100": 19,
+    },
+    {
+      "category": "freshness_maintenance",
+      "score_0_100": 0,
+    },
+    {
+      "category": "interpretation_stability",
+      "score_0_100": 57,
+    },
+    {
+      "category": "retrieval_crawl_authority",
+      "score_0_100": 9,
+    },
+    {
+      "category": "structured_data_quality",
+      "score_0_100": 9,
+    },
+  ],
+  "hard_blocker_count": 0,
+  "overall_score": 20,
+  "score_cap": null,
+}
+`;
+
+exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output for: schema_zero 1`] = `
+{
+  "categories": [
+    {
+      "category": "answer_readiness",
+      "score_0_100": 40,
+    },
+    {
+      "category": "entity_integrity",
+      "score_0_100": 0,
+    },
+    {
+      "category": "external_corroboration",
+      "score_0_100": 18,
+    },
+    {
+      "category": "freshness_maintenance",
+      "score_0_100": 0,
+    },
+    {
+      "category": "interpretation_stability",
+      "score_0_100": 38,
+    },
+    {
+      "category": "retrieval_crawl_authority",
+      "score_0_100": 0,
+    },
+    {
+      "category": "structured_data_quality",
+      "score_0_100": 0,
+    },
+  ],
+  "hard_blocker_count": 1,
+  "overall_score": 12,
+  "score_cap": 50,
+}
+`;

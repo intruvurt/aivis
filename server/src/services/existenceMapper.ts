@@ -288,7 +288,7 @@ export async function mapExistence(
     for (let i = 0; i < typedQueries.length; i += MAX_PARALLEL_PROBES) {
         const batch = typedQueries.slice(i, i + MAX_PARALLEL_PROBES);
         const batchResults = await Promise.allSettled(
-            batch.map(tq => probeQuery(tq, brandName, url, primaryEntity.name, apiKey)),
+            batch.map(tq => probeQuery(tq, brandName, url, primaryEntity.name, apiKey, canonicalEntity)),
         );
 
         for (let b = 0; b < batchResults.length; b++) {

@@ -404,7 +404,56 @@ export async function fetchBrokenLinks(url: string): Promise<GeekflareBrokenLink
   } catch { return null; }
 }
 
-// ── 6. Lighthouse ─────────────────────────────────────────────────────────────
+// ── 6. Mixed Content ──────────────────────────────────────────────────────────
+// POST /mixedcontent — detects HTTP resources served on HTTPS pages (SEO/security signal).
+
+export interface GeekflareMixedContentResult {
+  has_mixed_content: boolean;
+  insecure_count: number;
+  secure_count: number;
+  insecure_urls: string[];
+}
+
+interface MixedContentAPIResponse {
+  apiStatus: string;
+  message?: string;
+  data?: string[] | { insecure?: string[]; secure?: string[] };
+}
+
+export async function fetchMixedContent(url: string): Promise<GeekflareMixedContentResult | null> {
+  if (!isGeekflareAvailable()) return null;
+  const ck = url.trim().toLowerCase();
+  const cached = await cacheGet<GeekflareMixedContentResult | null>('mixedcontent', ck);
+  if (cached !== null) return cached;
+  try {
+    const res = await gfRawPost<MixedContentAPIResponse>('/mixedcontent', {
+      url,
+      followRedirect: true,
+    });
+    if (res.apiStatus !== 'success') return null;
+
+    let insecure_urls: string[] = [];
+    let secure_count = 0;
+    if (Array.isArray(res.data)) {
+      // No mixed content — all resources returned as flat array
+      secure_count = res.data.length;
+    } else if (res.data && typeof res.data === 'object') {
+      insecure_urls = res.data.insecure ?? [];
+      secure_count = res.data.secure?.length ?? 0;
+    }
+
+    const value: GeekflareMixedContentResult = {
+      has_mixed_content: insecure_urls.length > 0,
+      insecure_count: insecure_urls.length,
+      secure_count,
+      insecure_urls: insecure_urls.slice(0, 20),
+    };
+    await cacheSet('mixedcontent', ck, value, 60 * 60 * 2); // 2h TTL
+    return value;
+  } catch { return null; }
+}
+
+// ── 7. Lighthouse ─────────────────────────────────────────────────────────────
 // The API returns data: string (report HTML URL). We fetch that HTML and
 // extract the embedded Lighthouse JSON (window.__LIGHTHOUSE_JSON__ or lhr blob).
 
@@ -622,20 +671,23 @@ export interface GeekflareEnrichment {
   loadtime?: GeekflareLoadtimeResult;
   tls?: GeekflareTLSResult;
   broken_links?: GeekflareBrokenLinkResult;
+  mixed_content?: GeekflareMixedContentResult;
 }
 
 export async function fetchGeekflareEnrichment(url: string): Promise<GeekflareEnrichment> {
-  const [lh, lt, tls, bl] = await Promise.allSettled([
+  const [lh, lt, tls, bl, mc] = await Promise.allSettled([
     fetchLighthouseScores(url),
     fetchLoadtime(url),
     fetchTLSScan(url),
     fetchBrokenLinks(url),
+    fetchMixedContent(url),
   ]);
   return {
-    lighthouse: lh.status === 'fulfilled' ? (lh.value ?? undefined) : undefined,
-    loadtime:   lt.status === 'fulfilled' ? (lt.value ?? undefined) : undefined,
-    tls:        tls.status === 'fulfilled' ? (tls.value ?? undefined) : undefined,
-    broken_links: bl.status === 'fulfilled' ? (bl.value ?? undefined) : undefined,
+    lighthouse:    lh.status === 'fulfilled' ? (lh.value ?? undefined) : undefined,
+    loadtime:      lt.status === 'fulfilled' ? (lt.value ?? undefined) : undefined,
+    tls:           tls.status === 'fulfilled' ? (tls.value ?? undefined) : undefined,
+    broken_links:  bl.status === 'fulfilled' ? (bl.value ?? undefined) : undefined,
+    mixed_content: mc.status === 'fulfilled' ? (mc.value ?? undefined) : undefined,
   };
 }
 

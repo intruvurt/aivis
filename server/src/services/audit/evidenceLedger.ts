@@ -1225,6 +1225,32 @@ export function buildGeekflareEvidenceItems(opts: {
     });
   }
 
+  // ── 5. Mixed content (HTTPS security / SEO signal) ────────────────────────
+  const mc = gf.mixed_content;
+  if (mc) {
+    rawItems.push({
+      category: 'technical',
+      key: 'mixed_content',
+      label: 'Mixed content (HTTP resources on HTTPS page)',
+      value: {
+        has_mixed_content: mc.has_mixed_content,
+        insecure_count: mc.insecure_count,
+        secure_count: mc.secure_count,
+        sample_insecure: mc.insecure_urls.slice(0, 5),
+      },
+      status: mc.has_mixed_content ? (mc.insecure_count > 5 ? 'error' : 'partial') : 'present',
+      confidence: 0.95,
+      notes: [
+        mc.has_mixed_content
+          ? `${mc.insecure_count} insecure (HTTP) resource${mc.insecure_count !== 1 ? 's' : ''} found on HTTPS page — browsers block mixed content, breaking assets and suppressing SEO signals.`
+          : 'No mixed content detected. All resources are served over HTTPS.',
+        mc.has_mixed_content && mc.insecure_urls.length > 0
+          ? `Insecure resources include: ${mc.insecure_urls.slice(0, 3).join(', ')}`
+          : null,
+      ].filter(Boolean) as string[],
+    });
+  }
+
   // Finalize with IDs
   return rawItems.map(item => ({
     ...item,

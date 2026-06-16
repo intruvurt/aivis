@@ -18,7 +18,7 @@ describe('Query Discovery - Real LLM Test', () => {
   const targetUrl = 'https://supabase.com';
   const apiKey = process.env.OPENAI_API_KEY || '';
 
-  it('should cite Supabase when LLMs answer discovery query', async () => {
+  it.skipIf(!apiKey)('should cite Supabase when LLMs answer discovery query', async () => {
     const result = await probeQuery(testQuery, targetBrand, targetUrl, 'database platform', apiKey);
 
     console.log('\n=== Discovery Query Probe Results ===');

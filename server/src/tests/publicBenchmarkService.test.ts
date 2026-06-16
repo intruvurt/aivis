@@ -13,6 +13,10 @@ describe('publicBenchmarkService', () => {
 
   it('includes imported legacy rows in public benchmark aggregates', async () => {
     mockQuery.mockImplementation(async (sql: string) => {
+      if (/^\s*CREATE\b/i.test(sql)) {
+        return { rows: [] };
+      }
+
       if (sql.includes('COUNT(*)::int AS total_audits')) {
         return {
           rows: [
@@ -28,6 +32,12 @@ describe('publicBenchmarkService', () => {
               bucket_70_plus: 171,
             },
           ],
+        };
+      }
+
+      if (sql.includes('SELECT result') && sql.includes('FROM all_audits')) {
+        return {
+          rows: [{ result: { category_grades: [{ label: 'Schema', score: 51 }] } }],
         };
       }
 

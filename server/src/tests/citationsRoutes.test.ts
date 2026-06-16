@@ -356,7 +356,7 @@ describe('Citation Routes', () => {
         completed_at: '2025-01-01',
       };
       mockQuery.mockImplementation((sql: string) => {
-        if (typeof sql === 'string' && sql.includes('SELECT * FROM citation_tests')) {
+        if (typeof sql === 'string' && sql.includes('FROM citation_tests')) {
           return Promise.resolve({ rows: [testRow] });
         }
         return Promise.resolve({ rows: [] });

@@ -40,13 +40,13 @@ describe('envValidation', () => {
         process.env.INTERNAL_API_SECRET = 'internal';
         delete process.env.SENTRY_DSN;
 
-        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
         const result = validateRuntimeEnvironment({ failFast: false });
 
         expect(result.missingCritical).toHaveLength(0);
         expect(result.missingOptional.length).toBeGreaterThan(0);
         expect(result.missingStrictOptional).toHaveLength(0);
-        expect(warnSpy).toHaveBeenCalled();
-        warnSpy.mockRestore();
+        expect(logSpy).toHaveBeenCalled();
+        logSpy.mockRestore();
     });
 });

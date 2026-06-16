@@ -106,13 +106,17 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
       const citationId = String(citationRes.rows[0]?.id || '');
       expect(citationId).toBeTruthy();
 
+      await client.query('SAVEPOINT sp_update_test');
       await expect(
         client.query(`UPDATE citation_ledger SET confidence = confidence WHERE id = $1`, [citationId]),
-      ).rejects.toThrow(/immutable citation ledger/i);
+      ).rejects.toThrow(/immutable.*(ledger|citation)/i);
+      await client.query('ROLLBACK TO SAVEPOINT sp_update_test');
 
+      await client.query('SAVEPOINT sp_delete_test');
       await expect(
         client.query(`DELETE FROM citation_ledger WHERE id = $1`, [citationId]),
-      ).rejects.toThrow(/immutable citation ledger/i);
+      ).rejects.toThrow(/immutable.*(ledger|citation)/i);
+      await client.query('ROLLBACK TO SAVEPOINT sp_delete_test');
     });
   });
 
@@ -129,13 +133,17 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
       const citeLedgerId = String(rowRes.rows[0]?.id || '');
       expect(citeLedgerId).toBeTruthy();
 
+      await client.query('SAVEPOINT sp_update_test');
       await expect(
         client.query(`UPDATE cite_ledger SET sequence = sequence WHERE id = $1`, [citeLedgerId]),
-      ).rejects.toThrow(/immutable citation ledger/i);
+      ).rejects.toThrow(/immutable.*(ledger|citation)/i);
+      await client.query('ROLLBACK TO SAVEPOINT sp_update_test');
 
+      await client.query('SAVEPOINT sp_delete_test');
       await expect(
         client.query(`DELETE FROM cite_ledger WHERE id = $1`, [citeLedgerId]),
-      ).rejects.toThrow(/immutable citation ledger/i);
+      ).rejects.toThrow(/immutable.*(ledger|citation)/i);
+      await client.query('ROLLBACK TO SAVEPOINT sp_delete_test');
     });
   });
 
@@ -198,8 +206,8 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
       );
 
       await client.query(
-        `INSERT INTO scan_runs (id, audit_id, url, domain, status)
-         VALUES ($1, $1, 'https://example.com', 'example.com', 'pending')`,
+        `INSERT INTO scan_runs (id, url, domain, status)
+         VALUES ($1, 'https://example.com', 'example.com', 'pending')`,
         [auditId],
       );
       const queryRes = await client.query<{ id: string }>(
@@ -261,8 +269,8 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
       for (const layer of layers) {
         await client.query(
           `INSERT INTO audit_score_citation_refs (audit_id, layer, cite_hash, cite_ledger_id, evidence_hash)
-           VALUES ($1, $2, $3, $4, $3)`,
-          [auditId, layer, rowWithoutLedgerHash.evidence_hash, citationId],
+           VALUES ($1, $2, $3, $4, $5)`,
+          [auditId, layer, rowWithoutLedgerHash.evidence_hash, citationId, rowWithoutLedgerHash.evidence_hash],
         );
       }
 

@@ -115,6 +115,7 @@ export function buildAuditEvent(
   },
 ): AuditEvent {
   const previousHash = opts.previousEvent?.chain_hash ?? GENESIS_HASH;
+  const createdAt = new Date().toISOString();
 
   const contentHash = computeEventContentHash({
     id: '',
@@ -128,7 +129,7 @@ export function buildAuditEvent(
     actor_id: actorId,
     actor_role: opts.actorRole,
     previous_hash: previousHash,
-    created_at: new Date().toISOString(),
+    created_at: createdAt,
   });
 
   const chainHash = createHash('sha256')
@@ -149,7 +150,7 @@ export function buildAuditEvent(
     previous_hash: previousHash,
     content_hash: contentHash,
     chain_hash: chainHash,
-    created_at: new Date().toISOString(),
+    created_at: createdAt,
     metadata: opts.metadata,
   };
 }

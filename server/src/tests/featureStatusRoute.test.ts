@@ -187,6 +187,7 @@ describe('GET /api/features/status', () => {
     mockListReportDeliveries.mockResolvedValue([]);
     mockUsageQuery
       .mockResolvedValueOnce({ rows: [{ total_requests: 12 }] })
+      .mockResolvedValueOnce({ rows: [{ total_audits: 5, total_pages: 50 }] })
       .mockResolvedValueOnce({ rows: [{ credits_remaining: 9 }] })
       .mockResolvedValueOnce({ rows: [{ total_earned: 25 }] })
       .mockResolvedValueOnce({ rows: [{ trial_ends_at: null, trial_used: false }] });
@@ -244,6 +245,7 @@ describe('GET /api/features/status', () => {
     mockUserId.value = 'user_obs_456';
     mockUsageQuery
       .mockResolvedValueOnce({ rows: [{ total_requests: 3 }] })
+      .mockResolvedValueOnce({ rows: [{ total_audits: 3, total_pages: 6 }] })
       .mockResolvedValueOnce({ rows: [{ credits_remaining: 0 }] })
       .mockResolvedValueOnce({ rows: [{ total_earned: 0 }] })
       .mockResolvedValueOnce({ rows: [{ trial_ends_at: null, trial_used: false }] });
@@ -265,7 +267,6 @@ describe('GET /api/features/status', () => {
         hasReportHistory: false,
         hasApiAccess: false,
         hasScheduledRescans: false,
-        hasShareableLink: false,
       }),
     );
     expect(res.body.data.usage).toEqual(

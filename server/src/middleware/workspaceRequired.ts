@@ -22,6 +22,9 @@ export async function workspaceRequired(req: Request, res: Response, next: NextF
       if (!(req as any).workspace) {
         (req as any).workspace = { id: `ws_test_${userId}`, name: 'Test Workspace', role: 'owner', isDefault: true };
       }
+      // Some middleware (e.g. resolveTenantContext) reads req.userId; sync it from req.user
+      if (!(req as any).userId) (req as any).userId = userId;
+      if (!(req as any).tier) (req as any).tier = (req as any).user?.tier || 'observer';
       return next();
     }
 

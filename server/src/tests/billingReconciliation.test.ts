@@ -23,6 +23,7 @@ describe('billingReconciliation', () => {
     mockPoolQuery
       .mockResolvedValueOnce({ rows: [] })
       .mockResolvedValueOnce({ rows: [{ c: 0 }] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] })
       .mockResolvedValueOnce({ rows: [{ c: 0 }] });
 
     const report = await reconcileEntitlementBilling();
@@ -41,16 +42,17 @@ describe('billingReconciliation', () => {
     expect(entitledNoPaymentSql).toContain('trial_ends_at IS NOT NULL');
     expect(entitledNoPaymentSql).toContain('COALESCE(u.is_test, FALSE) = FALSE');
 
-    const payingNoEntitlementSql = String(mockPoolQuery.mock.calls[1][0]);
+    const payingNoEntitlementSql = String(mockPoolQuery.mock.calls[2][0]);
     expect(payingNoEntitlementSql).toContain('COALESCE(u.is_test, FALSE) = FALSE');
     expect(payingNoEntitlementSql).toContain("LOWER(COALESCE(u.email, '')) = ANY($1::text[])");
 
-    const totalSql = String(mockPoolQuery.mock.calls[2][0]);
+    const totalSql = String(mockPoolQuery.mock.calls[3][0]);
     expect(totalSql).toContain("LOWER(COALESCE(email, '')) = ANY($2::text[])");
     expect(totalSql).toContain('trial_ends_at IS NOT NULL');
     expect(totalSql).toContain('COALESCE(is_test, FALSE) = FALSE');
     expect(console.info).toHaveBeenCalledWith('[BillingReconciliation] clean', {
       gapPercent: 0,
+      manualGrants: 0,
       totalRecurringPaidUsers: 0,
     });
   });
@@ -58,6 +60,7 @@ describe('billingReconciliation', () => {
   it('still reports paid-tier entitlements without billing evidence as critical gaps', async () => {
     mockPoolQuery
       .mockResolvedValueOnce({ rows: [{ user_id: 'user-1', tier: 'signal' }] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] })
       .mockResolvedValueOnce({ rows: [{ c: 0 }] })
       .mockResolvedValueOnce({ rows: [{ c: 1 }] });
 
@@ -72,6 +75,7 @@ describe('billingReconciliation', () => {
       gapPercent: 100,
       entitledNoPayment: 1,
       payingNoEntitlement: 0,
+      manualGrants: 0,
       totalRecurringPaidUsers: 1,
     });
   });
@@ -82,6 +86,7 @@ describe('billingReconciliation', () => {
     mockPoolQuery
       .mockResolvedValueOnce({ rows: [] })
       .mockResolvedValueOnce({ rows: [{ c: 0 }] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] })
       .mockResolvedValueOnce({ rows: [{ c: 0 }] });
 
     const report = await reconcileEntitlementBilling();
@@ -92,9 +97,13 @@ describe('billingReconciliation', () => {
       ['owner@aivis.biz', 'analyst@aivis.biz', 'operator@aivis.biz'],
     ]);
     expect(mockPoolQuery.mock.calls[1][1]).toEqual([
+      ['starter', 'alignment', 'signal', 'agency'],
       ['owner@aivis.biz', 'analyst@aivis.biz', 'operator@aivis.biz'],
     ]);
     expect(mockPoolQuery.mock.calls[2][1]).toEqual([
+      ['owner@aivis.biz', 'analyst@aivis.biz', 'operator@aivis.biz'],
+    ]);
+    expect(mockPoolQuery.mock.calls[3][1]).toEqual([
       ['starter', 'alignment', 'signal', 'agency'],
       ['owner@aivis.biz', 'analyst@aivis.biz', 'operator@aivis.biz'],
     ]);
@@ -104,6 +113,7 @@ describe('billingReconciliation', () => {
     process.env.ELEVATED_TIER_ALLOWLIST_EMAILS = 'Owner@Aivis.biz, analyst@aivis.biz';
     mockPoolQuery
       .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ c: 0 }] })
       .mockResolvedValueOnce({ rows: [{ c: 0 }] })
       .mockResolvedValueOnce({ rows: [{ c: 0 }] });
 
@@ -115,9 +125,13 @@ describe('billingReconciliation', () => {
       ['owner@aivis.biz', 'analyst@aivis.biz'],
     ]);
     expect(mockPoolQuery.mock.calls[1][1]).toEqual([
+      ['starter', 'alignment', 'signal', 'agency'],
       ['owner@aivis.biz', 'analyst@aivis.biz'],
     ]);
     expect(mockPoolQuery.mock.calls[2][1]).toEqual([
+      ['owner@aivis.biz', 'analyst@aivis.biz'],
+    ]);
+    expect(mockPoolQuery.mock.calls[3][1]).toEqual([
       ['starter', 'alignment', 'signal', 'agency'],
       ['owner@aivis.biz', 'analyst@aivis.biz'],
     ]);

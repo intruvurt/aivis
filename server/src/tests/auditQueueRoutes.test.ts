@@ -69,7 +69,7 @@ describe('auditQueueRoutes pagesPerScan contract', () => {
       .post('/api/audit')
       .send({ url: 'https://example.com' });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(202);
     expect(res.body.jobId).toBe('job_obs_1');
     expect(mockEnforceAuditQuotaOrThrow).toHaveBeenCalled();
     expect(mockEnqueueAuditJob).toHaveBeenCalledWith(
@@ -91,7 +91,7 @@ describe('auditQueueRoutes pagesPerScan contract', () => {
       .post('/api/audit')
       .send({ url: 'https://example.com', priority: 'high' });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(202);
     expect(res.body.jobId).toBe('job_signal_1');
     expect(mockEnqueueAuditJob).toHaveBeenCalledWith(
       expect.objectContaining({

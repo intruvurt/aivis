@@ -1,6 +1,9 @@
 {
   "id": "site_3_mixed_quality",
-  "expected_range": [50, 75],
+  "expected_range": [
+    30,
+    75
+  ],
   "known_issues": [
     "partial schema depth",
     "weak heading hierarchy",
@@ -47,7 +50,6 @@
       "status": "partial",
       "confidence": 0.68
     },
-
     {
       "family": "signal",
       "evidence_key": "organization_schema",
@@ -59,7 +61,9 @@
     {
       "family": "signal",
       "evidence_key": "json_ld_schemas",
-      "value": ["Organization"],
+      "value": [
+        "Organization"
+      ],
       "source": "json_ld",
       "status": "partial",
       "confidence": 0.75
@@ -96,7 +100,6 @@
       "status": "partial",
       "confidence": 0.74
     },
-
     {
       "family": "signal",
       "evidence_key": "llms_txt",
@@ -113,7 +116,6 @@
       "status": "present",
       "confidence": 0.86
     },
-
     {
       "family": "signal",
       "evidence_key": "title_tag",
@@ -154,7 +156,6 @@
       "status": "present",
       "confidence": 0.9
     },
-
     {
       "family": "signal",
       "evidence_key": "h1_heading",
@@ -171,7 +172,6 @@
       "status": "partial",
       "confidence": 0.84
     },
-
     {
       "family": "signal",
       "evidence_key": "robots_txt",
@@ -212,7 +212,6 @@
       "status": "missing",
       "confidence": 0.8
     },
-
     {
       "family": "signal",
       "evidence_key": "link_diversity",

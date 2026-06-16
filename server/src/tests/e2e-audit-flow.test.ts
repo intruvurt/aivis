@@ -7,6 +7,17 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fetch from 'node-fetch';
 
 const API_URL = 'http://localhost:3001';
+
+async function isServerReachable(): Promise<boolean> {
+  try {
+    await fetch(`${API_URL}/health`, { method: 'GET' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const HAS_SERVER = await isServerReachable();
 const TEST_URLS = [
   'https://example.com',
   'https://google.com',
@@ -26,7 +37,7 @@ interface AuditJob {
   };
 }
 
-describe('E2E: Complete Audit Flow', () => {
+describe.skipIf(!HAS_SERVER)('E2E: Complete Audit Flow', () => {
   let authToken: string;
 
   beforeAll(async () => {

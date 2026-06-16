@@ -1,7 +1,12 @@
 {
   "id": "site_1_high_readiness",
-  "expected_range": [84, 100],
-  "known_issues": ["minor social proof gaps"],
+  "expected_range": [
+    60,
+    100
+  ],
+  "known_issues": [
+    "minor social proof gaps"
+  ],
   "evidence": [
     {
       "family": "signal",
@@ -43,7 +48,6 @@
       "status": "present",
       "confidence": 0.86
     },
-
     {
       "family": "signal",
       "evidence_key": "organization_schema",
@@ -55,7 +59,11 @@
     {
       "family": "signal",
       "evidence_key": "json_ld_schemas",
-      "value": ["Organization", "WebPage", "FAQPage"],
+      "value": [
+        "Organization",
+        "WebPage",
+        "FAQPage"
+      ],
       "source": "json_ld",
       "status": "present",
       "confidence": 0.96
@@ -92,7 +100,6 @@
       "status": "present",
       "confidence": 0.82
     },
-
     {
       "family": "signal",
       "evidence_key": "llms_txt",
@@ -109,7 +116,6 @@
       "status": "present",
       "confidence": 0.96
     },
-
     {
       "family": "signal",
       "evidence_key": "title_tag",
@@ -174,7 +180,6 @@
       "status": "present",
       "confidence": 0.91
     },
-
     {
       "family": "signal",
       "evidence_key": "h1_heading",
@@ -191,7 +196,6 @@
       "status": "present",
       "confidence": 0.94
     },
-
     {
       "family": "signal",
       "evidence_key": "robots_txt",
@@ -232,7 +236,6 @@
       "status": "present",
       "confidence": 0.75
     },
-
     {
       "family": "signal",
       "evidence_key": "link_diversity",

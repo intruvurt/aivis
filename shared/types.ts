@@ -2384,7 +2384,7 @@ export interface QueryEvidence {
   /** The query that was tested */
   query: string;
   /** Why this query was generated */
-  intent: 'direct' | 'intent' | 'comparative' | 'longtail';
+  intent: 'direct' | 'intent' | 'comparative' | 'longtail' | 'category';
   /** Search engine or AI model that returned this result */
   source: string;
   /** Whether the brand/entity appeared in results */

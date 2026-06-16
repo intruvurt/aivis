@@ -42,7 +42,7 @@ export interface SynthesisCorpus {
   faqQuestions?: string[];
 }
 
-export type SynthesizedIntent = 'direct' | 'intent' | 'comparative' | 'longtail';
+export type SynthesizedIntent = 'direct' | 'intent' | 'comparative' | 'longtail' | 'category';
 
 export interface SynthesizedQuery {
   text: string;
@@ -190,7 +190,7 @@ function parseModelJson(raw: string): Array<{ text?: string; intent?: string; ra
   }
 }
 
-const VALID_INTENTS = new Set<SynthesizedIntent>(['direct', 'intent', 'comparative', 'longtail']);
+const VALID_INTENTS = new Set<SynthesizedIntent>(['direct', 'intent', 'comparative', 'longtail', 'category']);
 
 // ── Main entry ───────────────────────────────────────────────────────────────
 

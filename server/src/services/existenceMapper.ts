@@ -482,13 +482,18 @@ async function generateTypedQueries(
     profile?: { topics?: string[]; description?: string },
     canonicalEntity?: CanonicalEntity,
 ): Promise<TypedQuery[]> {
+    // Pass canonicalBrand (short token) to the AI prompt — never the full product name.
+    // The AI tokenizer splits camelCase product names ("AiVIS Cite Ledger" → "Ai VIS Cite Ledger").
+    // The short brand token ("AiVIS") is stable and will not be split.
+    const promptBrand = canonicalEntity?.canonicalBrand ?? brandName;
+    const promptAliases = canonicalEntity?.aliases ?? entity.aliases;
+
     const promptConfig = renderPrompt('existence.typed_query_pack', {
         brandName,
+        canonicalBrand: promptBrand,
         url,
         primaryEntity: entity.name,
-        aliases: entity.aliases,
-        // Prefer ranked topic phrases reasoned from the real copy + /about page;
-        // fall back to raw headings only when profiling produced nothing.
+        aliases: promptAliases,
         topics: profile?.topics && profile.topics.length > 0 ? profile.topics : entity.headings,
         niche,
         description: profile?.description || entity.description,
@@ -517,17 +522,26 @@ async function generateTypedQueries(
             .filter((q: any) => q && typeof q.query === 'string' && q.query.trim())
             .map((q: any) => {
                 let queryText = q.query.trim();
-                // Normalize brand aliases using canonical entity if available, else simple camelCase fix
+
+                // Step 1: normalize all alias forms → canonicalBrand
                 if (canonicalEntity) {
                     queryText = normalizeBrandInText(queryText, canonicalEntity);
                 } else {
                     queryText = restoreCamelCaseBrand(queryText, brandName);
                 }
+
                 return {
                     query: queryText,
                     type: validateQueryType(q.type),
                     rationale: typeof q.rationale === 'string' ? q.rationale.trim() : 'Brand should appear in this answer space',
                 };
+            })
+            // Step 2: validation gate — reject queries that still contain non-canonical brand forms
+            .filter((q: TypedQuery) => {
+                if (!canonicalEntity) return true;
+                return !canonicalEntity.aliases.some(alias =>
+                    q.query.toLowerCase().includes(alias.toLowerCase())
+                );
             })
             .slice(0, Math.max(count, 20));
 

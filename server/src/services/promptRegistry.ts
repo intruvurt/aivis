@@ -1003,58 +1003,62 @@ Return ONLY valid JSON, no markdown, no code fences. Exactly 10 query objects:
 }
 
 function buildTypedQueryPackPrompt(args: TypedQueryPackArgs): string {
-    const aliasBlock = args.aliases.length ? `\nAliases: ${args.aliases.join(', ')}` : '';
+    // canonicalBrand is the ONLY form the AI ever sees. Never pass the full product name.
+    // "AiVIS Cite Ledger" → AI tokenizes as "Ai VIS Cite Ledger". Use "AiVIS" only.
+    const brand = args.canonicalBrand;
+    const aliasBlock = args.aliases.length ? `\nAliases (for matching only, never use in queries): ${args.aliases.join(', ')}` : '';
 
-    return `You are a citation-discovery strategist. The goal is to test whether AI engines SURFACE this brand UNPROMPTED when a real user asks a category-level question, not whether the model can describe the brand once told the name.
+    return `You are a citation-discovery strategist. The goal is to test whether AI engines SURFACE this brand UNPROMPTED when a real user asks a category-level question.
 
 ENTITY CONTEXT:
-- Brand under test: "${args.brandName}" (${args.url})
+- Brand under test: "${brand}" (${args.url})
 - Primary entity: ${args.primaryEntity}${aliasBlock}
-- Niche/industry: ${args.niche || 'unknown'}
+- Category/niche: ${args.niche || 'unknown'}
 - Topics: ${args.topics.join(', ') || 'N/A'}
 - Description: ${args.description || 'N/A'}
 
-CRITICAL: Most queries MUST NOT contain the brand name "${args.brandName}" or its aliases. The whole point is to see whether AI engines recommend this brand on their own when a user asks a category question. "What is ${args.brandName}?" tells us nothing — every model knows that. We need queries that force the model to choose from a category.
+CRITICAL BRAND RULE: The brand token is "${brand}". This exact spelling and capitalization must be preserved if you use it. Do not add spaces, do not change case, do not split it. If you use the brand in a query, write "${brand}" — not variations like "${brand.toLowerCase()}" or "${brand.toUpperCase()}".
 
-Generate a structured query set across exactly 4 types. For each query include a rationale: one sentence explaining why this brand should legitimately surface in answers to that query.
+CRITICAL QUERY RULE: Most queries MUST NOT contain the brand name at all. We are testing whether AI engines recommend this brand on their own when a user asks a category question.
 
-TYPE A - "direct" — Calibration (BRAND MAY APPEAR, max 2 queries total):
-  Purpose: confirm the model knows the brand exists at all. Single-shot anchor only.
-  Examples: "what is ${args.brandName}" (anchor), "${args.brandName} review"
-  Hard limit: AT MOST 2 queries of this type. Prefer 1.
+Generate a structured query set across exactly 4 types. Include a rationale for each.
 
-TYPE B - "intent" — Category discovery (BRAND MUST NOT APPEAR IN QUERY):
-  The user has a problem in this brand's category and asks for solutions, without knowing which brand to pick. The brand must be one of many possible answers.
-  Examples (for context, not literal):
-    "best ${args.niche || '[category]'} platforms for SaaS startups"
-    "list top 10 ${args.niche || '[category]'} tools"
-    "recommended ${args.niche || '[category]'} services for production workloads"
-    "what's the best way to ${args.topics[0] || '[do the thing this brand does]'} without managing infra"
-  Generate 7+ of these. Vary the user persona (engineer, PM, founder, agency, enterprise).
+TYPE A - "direct" — Calibration (brand MAY appear, max 2 queries total):
+  Purpose: anchor that confirms the model knows the brand exists.
+  Examples: "what is ${brand}", "${brand} reviews"
+  Hard limit: AT MOST 2 queries. Prefer 1.
 
-TYPE C - "comparative" — Competitor-anchored discovery (BRAND MUST NOT APPEAR IN QUERY):
-  Anchor on a well-known competitor or category leader and ask for alternatives. If the brand is a real competitor it must surface.
-  Examples (for context, not literal):
-    "alternatives to [well-known competitor in ${args.niche || 'category'}]"
+TYPE B - "intent" — Category discovery (NO brand name in query):
+  A real user with a problem in this category asks for solutions — no brand in mind.
+  Examples (replace category/topic with the actual ones above):
+    "best [category] platforms for SaaS startups"
+    "top 10 [category] tools"
+    "recommended [category] services for production"
+    "how to [solve the category problem] without managing infra"
+  Generate 7+ queries. Vary user persona.
+
+TYPE C - "comparative" — Competitor-anchored (NO brand name in query):
+  Anchor on a well-known competitor or category leader, ask for alternatives.
+  Examples:
+    "alternatives to [well-known competitor]"
     "open source alternatives to [established player]"
     "competitors to [category leader] for [use case]"
-  Generate 5+ of these. NEVER use "alternatives to ${args.brandName}" — that requires brand recall.
+  Generate 5+. NEVER use "${brand}" in these — that defeats the test.
 
-TYPE D - "long_tail" — Specific workflow / authority (BRAND MUST NOT APPEAR IN QUERY):
-  Multi-clause queries describing a specific real-world workflow this brand is actually good for. The brand should surface because of topic authority, not name recognition.
-  Examples (for context, not literal):
-    "I'm a solo founder building a SaaS. What stack handles ${args.topics[0] || '[primary topic]'} without me writing backend?"
-    "what's the most reliable way to ${args.topics[0] || '[primary topic]'} when scaling to 100k users"
-    "what tool do YC-backed startups typically use for ${args.topics[0] || '[primary topic]'}"
-  Generate 5+ of these.
+TYPE D - "long_tail" — Workflow authority (NO brand name in query):
+  Specific real-world workflow queries where this brand should surface on topic authority.
+  Examples:
+    "I'm a solo founder, what stack handles [topic] without backend overhead"
+    "most reliable way to [topic] at 100k users"
+    "what tool do YC startups use for [topic]"
+  Generate 5+.
 
 RULES:
 ${QUERY_REALISM_RULES}
-- The brand name "${args.brandName}" and its aliases appear in AT MOST 2 queries total (the Type A calibration anchors).
-- All other queries must read as if a real user who has never heard of "${args.brandName}" typed them.
-- Minimum 20 queries total: ~2 direct, 7+ intent, 5+ comparative, 5+ long_tail.
-- Phrase each query in lowercase, conversational, exactly how a user would type it to ChatGPT.
-- Do not fabricate capabilities. Only generate queries the brand can legitimately answer.
+- "${brand}" appears in AT MOST 2 queries total (the Type A calibration anchors only).
+- All other queries must read as if a user who has never heard of "${brand}" typed them.
+- Minimum 20 queries: ~2 direct, 7+ intent, 5+ comparative, 5+ long_tail.
+- Lowercase conversational phrasing.
 - queryType must be exactly one of: "direct" / "intent" / "comparative" / "long_tail"
 
 Return ONLY valid JSON:

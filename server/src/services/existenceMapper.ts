@@ -31,6 +31,10 @@ import { probeQuery } from './existenceProbe.js';
 import { getPool } from './postgresql.js';
 import type { ProbeResult, TypedQuery } from './existenceProbe.js';
 import { buildExistenceFallbackQueries } from './systemGeneratedQueries.js';
+import { resolveEntity, normalizeBrandInText } from './entityResolver.js';
+import type { CanonicalEntity } from './entityResolver.js';
+import { classifyTopics, buildIntentClusterQueries } from './topicClassifier.js';
+import { sanitizeQueryBatch } from './querySanitizer.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const QUERY_GEN_MODEL = 'google/gemma-3-27b-it:free';
@@ -180,13 +184,30 @@ export async function mapExistence(
 
     const primaryEntity = extractIdentity(scrapeResult, url, inputBrand);
     const domain = primaryEntity.domain;
-    const brandName = primaryEntity.name;
+
+    // ── Canonical entity resolution (single source of truth) ─────────────────
+    const ldJsonItems: Array<Record<string, unknown>> = scrapeResult.data.structuredData?.raw ?? [];
+    const ldJsonAliases: string[] = [];
+    for (const item of ldJsonItems) {
+        if (typeof item.alternateName === 'string') ldJsonAliases.push(item.alternateName);
+        if (Array.isArray(item.alternateName)) ldJsonAliases.push(...(item.alternateName as string[]));
+    }
+    const canonicalEntity: CanonicalEntity = resolveEntity({
+        inputBrand,
+        domain,
+        pageTitle: scrapeResult.data.title,
+        ldJsonItems,
+        ldJsonAliases,
+    });
+
+    // Use canonical display name as the authoritative brand string everywhere
+    const brandName = canonicalEntity.displayName;
 
     // Start forensic scan run
     const scanId = await startScanRun(auditId ?? null, url, domain, brandName);
 
-    // Emit entity extracted event for each alias
-    for (const alias of [brandName, ...primaryEntity.aliases].slice(0, 5)) {
+    // Emit entity extracted event for canonical + all aliases
+    for (const alias of [brandName, canonicalEntity.canonicalBrand, ...canonicalEntity.aliases].slice(0, 5)) {
         await forensicPipeline.emit('ENTITY_EXTRACTED', scanId, {
             name: alias,
             entityType: 'brand',
@@ -195,11 +216,18 @@ export async function mapExistence(
         });
     }
 
-    // ── Step 2: Entity profile + Query Generation ─────────────────────────────
+    // ── Step 2: Topic classification + Query Generation ───────────────────────
     emit(2, 'Profiling entity context and generating queries');
 
-    // Reason from the scraped copy + /about page to derive the real niche and
-    // topic phrases, so generated queries reflect this entity's actual profile.
+    // Classify topic families from page content (deterministic, no AI drift)
+    const topicProfile = classifyTopics({
+        title: scrapeResult.data.title,
+        description: scrapeResult.data.meta?.description,
+        headings: primaryEntity.headings,
+        body: scrapeResult.data.body?.slice(0, 3000),
+    });
+
+    // Reason from the scraped copy + /about page for deeper topic phrases
     const entityProfile = await buildEntityProfile({
       url,
       title: scrapeResult.data.title,
@@ -208,17 +236,35 @@ export async function mapExistence(
       headings: primaryEntity.headings,
       schemaTypes: primaryEntity.schemaTypes,
     });
-    const effectiveNiche = niche || entityProfile.niche;
+    const effectiveNiche = niche || entityProfile.niche || topicProfile.primaryTopic;
 
-    const typedQueries = await generateTypedQueries(
+    // Generate queries: AI-generated set + controlled intent-cluster set, merged and sanitized
+    const aiTypedQueries = await generateTypedQueries(
         brandName,
         url,
         primaryEntity,
         effectiveNiche,
         queryCount,
         apiKey,
-        { topics: entityProfile.topics, description: entityProfile.description },
+        { topics: entityProfile.topics?.length ? entityProfile.topics : topicProfile.queryTerms, description: entityProfile.description },
+        canonicalEntity,
     );
+
+    // Controlled intent-cluster queries (deterministic, not AI-derived)
+    const clusterQueries = buildIntentClusterQueries(canonicalEntity, topicProfile);
+
+    // Merge AI queries + cluster queries, run through sanitizer, deduplicate
+    const allRaw = [
+        ...aiTypedQueries.map(q => ({ query: q.query, type: q.type })),
+        ...clusterQueries,
+    ];
+    const sanitizedQueries = sanitizeQueryBatch(allRaw, canonicalEntity);
+
+    const typedQueries: TypedQuery[] = sanitizedQueries.map(sq => ({
+        query: sq.query,
+        type: sq.type,
+        rationale: 'Sanitized and deduplicated query',
+    })).slice(0, Math.max(queryCount, 11));
 
     // Emit each query into the forensic pipeline
     for (const tq of typedQueries) {
@@ -434,6 +480,7 @@ async function generateTypedQueries(
     count: number,
     apiKey: string,
     profile?: { topics?: string[]; description?: string },
+    canonicalEntity?: CanonicalEntity,
 ): Promise<TypedQuery[]> {
     const promptConfig = renderPrompt('existence.typed_query_pack', {
         brandName,
@@ -468,18 +515,27 @@ async function generateTypedQueries(
 
         const queries: TypedQuery[] = parsed.queries
             .filter((q: any) => q && typeof q.query === 'string' && q.query.trim())
-            .map((q: any) => ({
-                query: restoreCamelCaseBrand(q.query.trim(), brandName),
-                type: validateQueryType(q.type),
-                rationale: typeof q.rationale === 'string' ? q.rationale.trim() : 'Brand should appear in this answer space',
-            }))
+            .map((q: any) => {
+                let queryText = q.query.trim();
+                // Normalize brand aliases using canonical entity if available, else simple camelCase fix
+                if (canonicalEntity) {
+                    queryText = normalizeBrandInText(queryText, canonicalEntity);
+                } else {
+                    queryText = restoreCamelCaseBrand(queryText, brandName);
+                }
+                return {
+                    query: queryText,
+                    type: validateQueryType(q.type),
+                    rationale: typeof q.rationale === 'string' ? q.rationale.trim() : 'Brand should appear in this answer space',
+                };
+            })
             .slice(0, Math.max(count, 20));
 
         if (queries.length < 4) throw new Error('Too few queries generated');
         return queries;
     } catch (err: any) {
         console.warn(`[existenceMapper] Query generation fell back: ${err?.message}`);
-        return fallbackTypedQueries(brandName, entity);
+        return fallbackTypedQueries(brandName, entity, canonicalEntity);
     }
 }
 
@@ -489,10 +545,12 @@ function validateQueryType(raw: unknown): TypedQuery['type'] {
     return 'intent';
 }
 
-function fallbackTypedQueries(brandName: string, entity: PrimaryEntity): TypedQuery[] {
+function fallbackTypedQueries(brandName: string, entity: PrimaryEntity, canonicalEntity?: CanonicalEntity): TypedQuery[] {
     const topic = entity.headings[0] ?? 'this category';
     return buildExistenceFallbackQueries(brandName, topic).map((item) => ({
-        query: restoreCamelCaseBrand(item.query, brandName),
+        query: canonicalEntity
+            ? normalizeBrandInText(item.query, canonicalEntity)
+            : restoreCamelCaseBrand(item.query, brandName),
         type: item.queryType || 'intent',
         rationale: item.rationale || 'Brand should appear in this answer space',
     }));

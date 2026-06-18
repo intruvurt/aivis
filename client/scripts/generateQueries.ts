@@ -1,7 +1,8 @@
 /**
  * Query Matrix Generator
  *
- * Generates 100-1000 deterministic query nodes
+ * Generates deterministic audit queries from entity identity signals.
+ * Supports both hard-coded seed lists and dynamic entity-driven generation.
  * Run at build time: npx tsx scripts/generateQueries.ts
  */
 
@@ -11,15 +12,57 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-interface Query {
+type IntentType = 'direct' | 'intent' | 'comparative' | 'longtail' | 'category';
+
+interface GeneratedQuery {
+  rawText: string;
+  normalizedText: string;
+  intent: IntentType;
+  rationale: string;
+  brandScoped: boolean;
+}
+
+interface Query extends GeneratedQuery {
   slug: string;
-  intent: string;
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
-  seed: string;
-  canonical: string;
-  source: 'core_product_seed' | 'public_gsc_seed';
+  source: 'core_product_seed' | 'public_gsc_seed' | 'entity_identity';
   dataset: 'public_marketing';
 }
+
+interface IdentityInput {
+  primaryEntity: string;
+  domain: string;
+  h1Texts: string[];
+  schemaTypes: string[];
+  repeatedPhrases: string[];
+  addressLocality?: string;
+  businessCategory: 'software' | 'ecommerce' | 'media' | 'organization' | string;
+  productTopics: string[];
+  category?: string;
+}
+
+const CANONICAL_NAMES: Record<string, string> = {
+  aivis: 'AiVIS Cite Ledger',
+  peec: 'Peec AI',
+  ranqer: 'Ranqer',
+};
+
+const TLD_QUALIFIERS: Record<string, string> = {
+  ai: 'AI',
+  io: 'IO',
+  app: 'App',
+};
+
+const STOP_PREFIXES = [
+  'sign up',
+  'log in',
+  'get started',
+  'click here',
+  'learn more',
+  'read more',
+  'view all',
+  'see all',
+];
 
 const CORE_QUERY_INTENTS = [
   'ai visibility audit tool',
@@ -55,8 +98,6 @@ const CORE_QUERY_INTENTS = [
   'visibility in google ai overviews',
 ];
 
-// Public market-query dataset from Search Console. This list is intentionally
-// static and public-facing, and must remain separate from tenant/workspace data.
 const GSC_QUERY_INTENTS = [
   'why might ai systems skip citing a website',
   'how do llms choose sources for answers',
@@ -98,10 +139,157 @@ function normalize(s: string): string {
     .replace(/[^a-z0-9-]/g, '');
 }
 
-function generateCanonical(seed: string, modifier: string): string {
-  // Generate full canonical URL matching the slug format
-  const slug = normalize(`${seed} ${modifier}`);
-  return `https://aivis.biz/query/${slug}`;
+function slugifyPhrase(input: string): string {
+  return input
+    .replace(/[^\w\s-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function sanitizeQueryPhrase(input: string, brand?: string): string {
+  const cleaned = slugifyPhrase(input);
+  if (!brand) return cleaned;
+  return cleaned.replace(new RegExp(`\\b${brand.replace(/\s+/g, '\\s+')}\\b`, 'gi'), brand).trim();
+}
+
+function isMeaningfulQuery(text: string): boolean {
+  const t = text.trim();
+  if (t.length < 6) return false;
+  return !STOP_PREFIXES.some((p) => t.toLowerCase().startsWith(p));
+}
+
+function buildCanonicalName(identity: IdentityInput): string {
+  const { primaryEntity: name, domain, businessCategory, productTopics } = identity;
+  const nameLower = name.toLowerCase().replace(/\s+/g, '');
+
+  if (CANONICAL_NAMES[nameLower]) {
+    return CANONICAL_NAMES[nameLower];
+  }
+
+  let canonicalName = name.trim();
+
+  if (businessCategory === 'software' && name.replace(/\s/g, '').length <= 6) {
+    const tld = domain.split('.').pop()?.toLowerCase() ?? '';
+    const tldSuffix = TLD_QUALIFIERS[tld] ?? '';
+    if (tldSuffix && !canonicalName.toLowerCase().endsWith(tldSuffix.toLowerCase())) {
+      canonicalName = `${canonicalName} ${tldSuffix}`;
+    } else if (!tldSuffix && productTopics[0]) {
+      const firstWord = productTopics[0].split(/\s+/)[0] ?? '';
+      if (firstWord.length >= 2 && !canonicalName.toLowerCase().includes(firstWord.toLowerCase())) {
+        canonicalName = `${canonicalName} ${firstWord}`;
+      }
+    }
+  }
+
+  return canonicalName.trim();
+}
+
+function generateQueryMatrix(identity: IdentityInput): GeneratedQuery[] {
+  const name = identity.primaryEntity.trim();
+  const canonicalName = buildCanonicalName(identity);
+  const queries: GeneratedQuery[] = [];
+  const seen = new Set<string>();
+
+  const addQuery = (rawText: string, intent: IntentType, rationale: string, brandScoped = false) => {
+    const normalizedText = sanitizeQueryPhrase(rawText, canonicalName);
+    if (!isMeaningfulQuery(normalizedText)) return;
+
+    const dedupeKey = normalizedText.toLowerCase();
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+
+    queries.push({
+      rawText,
+      normalizedText,
+      intent,
+      rationale,
+      brandScoped,
+    });
+  };
+
+  // Core identity queries
+  addQuery(`what is ${name}`, 'direct', 'Core identity query', false);
+  if (canonicalName !== name) {
+    addQuery(`what is ${canonicalName}`, 'direct', 'Canonical identity query', true);
+  }
+
+  addQuery(`${name} reviews`, 'direct', 'Reputation query', false);
+  if (canonicalName !== name) {
+    addQuery(`${canonicalName} reviews`, 'direct', 'Canonical reputation query', true);
+  }
+
+  const primaryTopic = sanitizeQueryPhrase(identity.productTopics[0] ?? '');
+  const hasStrongProductSignal = Boolean(primaryTopic && primaryTopic.length > 3);
+
+  if (identity.businessCategory === 'software' || identity.businessCategory === 'organization') {
+    if (hasStrongProductSignal) {
+      addQuery(`${name} ${primaryTopic}`, 'intent', `Category discovery: "${primaryTopic}"`, true);
+      addQuery(`${name} ${primaryTopic} features`, 'intent', `Feature query for "${primaryTopic}"`, true);
+      if (canonicalName !== name) {
+        addQuery(`${canonicalName} ${primaryTopic}`, 'intent', `Canonical category discovery: "${primaryTopic}"`, true);
+        addQuery(`${canonicalName} ${primaryTopic} features`, 'intent', `Canonical feature query for "${primaryTopic}"`, true);
+      }
+    } else {
+      addQuery(`what does ${name} do`, 'direct', 'Brand identity probe', false);
+      addQuery(`${name} features`, 'intent', 'Feature exploration', false);
+      addQuery(`how to use ${name}`, 'intent', 'Usage query', false);
+      addQuery(`${name} alternatives`, 'comparative', 'Alternative-seeking probe', false);
+      addQuery(`${name} vs competitors`, 'comparative', 'Competitive presence probe', false);
+      addQuery(`is ${name} legit`, 'longtail', 'Trust check', false);
+
+      if (canonicalName !== name) {
+        addQuery(`what does ${canonicalName} do`, 'direct', 'Canonical brand identity probe', true);
+        addQuery(`${canonicalName} features`, 'intent', 'Canonical feature exploration', true);
+        addQuery(`how to use ${canonicalName}`, 'intent', 'Canonical usage query', true);
+        addQuery(`${canonicalName} alternatives`, 'comparative', 'Canonical alternative-seeking probe', true);
+        addQuery(`${canonicalName} vs competitors`, 'comparative', 'Canonical competitive probe', true);
+        addQuery(`is ${canonicalName} legit`, 'longtail', 'Canonical trust check', true);
+      }
+    }
+  } else if (identity.businessCategory === 'ecommerce') {
+    const product = sanitizeQueryPhrase(identity.h1Texts[0] ?? 'products');
+    addQuery(`buy ${product}`, 'intent', 'Purchase-intent query', false);
+    addQuery(`${name} shipping`, 'longtail', 'E-commerce trust query', false);
+    addQuery(`is ${name} legit`, 'longtail', 'Trust/scam-check query', false);
+  } else if (identity.businessCategory === 'media') {
+    addQuery(`${name} shows`, 'intent', 'Content discovery query', false);
+    addQuery(`${name} schedule`, 'intent', 'Schedule query', false);
+    addQuery(`${name} news`, 'intent', 'News/editorial query', false);
+    addQuery(`${name} entertainment`, 'intent', 'Genre query', false);
+    addQuery(`${name} network`, 'direct', 'Brand disambiguation query', false);
+    addQuery(`best shows on ${name}`, 'comparative', 'Ranking query', false);
+  } else {
+    const schemaFallback = identity.schemaTypes.find(
+      (t) => t !== 'Organization' && t !== 'WebPage' && t !== 'WebSite'
+    );
+    const phraseCategory = identity.repeatedPhrases
+      .map((p) => sanitizeQueryPhrase(p))
+      .find((p) => p.length > 5 && !/^(sign up|log in|get started|click here|learn more|read more|view all|see all)/i.test(p));
+
+    const category = phraseCategory || sanitizeQueryPhrase(schemaFallback ?? '');
+    if (category && category.length > 3) {
+      addQuery(category, 'category', `Category/topic query from page signals`, false);
+    }
+
+    if (identity.h1Texts[1] && !phraseCategory) {
+      const secondary = sanitizeQueryPhrase(identity.h1Texts[1]);
+      if (secondary && !/^(you|your)\b/i.test(secondary) && secondary.length > 3) {
+        addQuery(secondary, 'category', `Secondary heading topic`, false);
+      }
+    }
+
+    addQuery(`${name} vs competitors`, 'comparative', 'Comparative query', false);
+    addQuery(`is ${name} legitimate`, 'longtail', 'Trust query', false);
+  }
+
+  if (identity.schemaTypes.includes('Organization') || identity.schemaTypes.includes('Corporation')) {
+    addQuery(`${name} company`, 'longtail', 'Organization disambiguation query', false);
+    if (canonicalName !== name) {
+      addQuery(`${canonicalName} company`, 'longtail', 'Canonical organization disambiguation query', true);
+    }
+  }
+
+  return queries;
 }
 
 function inferType(intent: string): 'audit' | 'checker' | 'report' | 'analysis' | 'tool' {
@@ -145,10 +333,12 @@ function generateQueries(): Query[] {
 
     queries.push({
       slug,
-      seed: row.intent,
-      intent: row.intent,
+      rawText: row.intent,
+      normalizedText: row.intent,
+      intent: inferType(row.intent) as any,
+      rationale: 'Seed query from product/GSC dataset',
+      brandScoped: false,
       type: inferType(row.intent),
-      canonical: `https://aivis.biz/query/${slug}`,
       source: row.source,
       dataset: row.dataset,
     });
@@ -164,36 +354,34 @@ function main() {
   const outputDir = path.join(__dirname, '../src/generated');
   const outputFile = path.join(outputDir, 'queries.json');
 
-  // Ensure output directory exists
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
 
-  // Write queries.json
   fs.writeFileSync(outputFile, JSON.stringify(queries, null, 2));
 
   console.log(`[QueryGen] Generated ${queries.length} query nodes`);
   console.log(`[QueryGen] Written to ${outputFile}`);
 
-  // Write TypeScript types
   const typesFile = path.join(outputDir, 'queries.d.ts');
   fs.writeFileSync(
     typesFile,
     `export interface Query {
   slug: string;
+  rawText: string;
+  normalizedText: string;
   intent: string;
+  rationale: string;
+  brandScoped: boolean;
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
-  seed: string;
-  canonical: string;
-      source: 'core_product_seed' | 'public_gsc_seed';
-      dataset: 'public_marketing';
+  source: 'core_product_seed' | 'public_gsc_seed' | 'entity_identity';
+  dataset: 'public_marketing';
 }
 
 export declare const queries: Query[];
 `
   );
 
-  // Write index file
   const indexFile = path.join(outputDir, 'index.ts');
   fs.writeFileSync(
     indexFile,
@@ -202,10 +390,11 @@ export * from './queries.d.js';
 export { default as queries } from './queries.json' assert { type: 'json' };
 `
   );
-console.log(`\n=== Query Matrix Summary ===`);
-console.log(`Total queries: ${queries.length}`);
-console.log(`Audit type: ${queries.filter(q => q.type === 'audit').length}`);
-console.log(`Analysis type: ${queries.filter(q => q.type === 'analysis').length}`);
+
+  console.log('\n=== Query Matrix Summary ===');
+  console.log(`Total queries: ${queries.length}`);
+  console.log(`Audit type: ${queries.filter(q => q.type === 'audit').length}`);
+  console.log(`Analysis type: ${queries.filter(q => q.type === 'analysis').length}`);
   console.log('[QueryGen] Complete');
 }
 

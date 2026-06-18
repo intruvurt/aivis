@@ -1,11 +1,13 @@
 export interface Query {
   slug: string;
+  rawText: string;
+  normalizedText: string;
   intent: string;
+  rationale: string;
+  brandScoped: boolean;
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
-  seed: string;
-  canonical: string;
-      source: 'core_product_seed' | 'public_gsc_seed';
-      dataset: 'public_marketing';
+  source: 'core_product_seed' | 'public_gsc_seed' | 'entity_identity';
+  dataset: 'public_marketing';
 }
 
 export declare const queries: Query[];

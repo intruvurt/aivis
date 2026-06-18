@@ -2,6 +2,7 @@ export interface Query {
   slug: string;
   rawText: string;
   normalizedText: string;
+  canonical: string;
   intent: string;
   rationale: string;
   brandScoped: boolean;

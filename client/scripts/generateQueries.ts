@@ -24,6 +24,7 @@ interface GeneratedQuery {
 
 interface Query extends GeneratedQuery {
   slug: string;
+  canonical: string;
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
   source: 'core_product_seed' | 'public_gsc_seed' | 'entity_identity';
   dataset: 'public_marketing';
@@ -335,6 +336,7 @@ function generateQueries(): Query[] {
       slug,
       rawText: row.intent,
       normalizedText: row.intent,
+      canonical: `https://aivis.biz/query/${slug}`,
       intent: inferType(row.intent) as any,
       rationale: 'Seed query from product/GSC dataset',
       brandScoped: false,
@@ -370,6 +372,7 @@ function main() {
   slug: string;
   rawText: string;
   normalizedText: string;
+  canonical: string;
   intent: string;
   rationale: string;
   brandScoped: boolean;

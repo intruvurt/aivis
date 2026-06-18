@@ -39,7 +39,7 @@ async function verifyAuditOwnership(auditId: string, userId: string): Promise<bo
 
 router.get('/audits/:auditId/trace', protect, async (req: Request, res: Response) => {
   try {
-    const { auditId } = req.params;
+    const auditId = String(req.params.auditId);
     const userId = (req as any).user?.id;
 
     if (!auditId || !userId) {
@@ -113,7 +113,7 @@ router.get('/audits/:auditId/trace', protect, async (req: Request, res: Response
  */
 router.get('/audits/:auditId/degradation', protect, async (req: Request, res: Response) => {
   try {
-    const { auditId } = req.params;
+    const auditId = String(req.params.auditId);
     const userId = (req as any).user?.id;
 
     if (!auditId || !userId) {

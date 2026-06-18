@@ -17,6 +17,7 @@
  */
 import Redis from "ioredis";
 import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
+import { WorkerInstrumentation } from "../shared/workerInstrumentation.js";
 import * as https from "https";
 import * as http from "http";
 import * as dns from "dns/promises";
@@ -232,11 +233,22 @@ async function processAnalyzeCreated(event: Record<string, unknown>): Promise<vo
   const url = String(p.url ?? "");
   const userId = String(p.userId ?? "");
   const scanId = String(p.scanId ?? "");
+  const auditId = String(p.auditId ?? scanId);
   const tier = String(p.tier ?? "observer");
+
+  // Initialize instrumentation for this audit
+  const instr = new WorkerInstrumentation(redis, auditId, 'scan-worker', 'scan');
 
   if (!url || !userId || !scanId) {
     console.warn("[scan-worker] event missing required fields, dropping");
+    await instr.recordError("Missing required fields: url, userId, or scanId");
     return;
+  }
+
+  try {
+    await instr.stageStart({ url, userId, tier });
+  } catch (err) {
+    console.error("[scan-worker] failed to record stage start:", err);
   }
 
   const clean = url.trim().slice(0, 2048);
@@ -262,15 +274,26 @@ async function processAnalyzeCreated(event: Record<string, unknown>): Promise<vo
 
   if (CF_ACCOUNT_ID && CF_API_TOKEN) {
     try {
+      const start = Date.now();
       html = await fetchViaCFBrowserRun(clean);
       scrapeMethod = "cf_browser_run";
+      const duration = Date.now() - start;
+      await instr.recordServiceCall('cloudflare_browser_run', 'fetchViaCFBrowserRun', 'success', duration);
     } catch (e: unknown) {
+      const duration = Date.now() - (performance.now() as unknown as number);
+      await instr.recordServiceCall('cloudflare_browser_run', 'fetchViaCFBrowserRun', 'error', duration, String(e));
+      await instr.recordServiceDegraded('cloudflare_browser_run', 'https_fallback', (e as Error).message);
       console.warn(`[scan-worker] CF Browser Run failed, using fallback: ${(e as Error).message}`);
     }
+  } else {
+    await instr.recordServiceUnavailable('cloudflare_browser_run', 'CF credentials not configured');
   }
 
   if (!html) {
+    const start = Date.now();
     html = await fetchViaHttps(clean);
+    const duration = Date.now() - start;
+    await instr.recordServiceCall('playwright_scraper', 'fetchViaHttps', 'success', duration);
   }
 
   const title = extractTitle(html);
@@ -285,7 +308,22 @@ async function processAnalyzeCreated(event: Record<string, unknown>): Promise<vo
 
   const domain = hostname.replace(/^www\./, "");
   const brand = title.split(/[\s|–,-]/)[0] || domain;
-  const serpSignals = await fetchSerpSignals(brand, domain);
+
+  let serpSignals: SERPSignals | null = null;
+  if (SERP_API_KEY) {
+    try {
+      const start = Date.now();
+      serpSignals = await fetchSerpSignals(brand, domain);
+      const duration = Date.now() - start;
+      await instr.recordServiceCall('serp_api', 'fetchSerpSignals', 'success', duration);
+    } catch (e: unknown) {
+      const duration = Date.now() - (performance.now() as unknown as number);
+      await instr.recordServiceCall('serp_api', 'fetchSerpSignals', 'error', duration, String(e));
+      console.warn(`[scan-worker] SERP API call failed: ${(e as Error).message}`);
+    }
+  } else {
+    await instr.recordServiceUnavailable('serp_api', 'SERP_API_KEY not configured');
+  }
 
   const payload = {
     url: clean,
@@ -319,6 +357,15 @@ async function processAnalyzeCreated(event: Record<string, unknown>): Promise<vo
     })
   );
 
+  // Record successful stage completion
+  const serviceStatus = await instr.getServiceStatuses();
+  await instr.stageEnd('ok', {
+    wordCount,
+    method: scrapeMethod,
+    serpSignals: serpSignals !== null,
+    servicesAvailable: Object.keys(serviceStatus).length,
+  });
+
   console.log(
     `[scan-worker] SCAN_DONE scanId=${scanId} method=${scrapeMethod} words=${wordCount} serpOk=${serpSignals !== null}`
   );
@@ -336,16 +383,29 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
     return;
   }
 
+  const p = (event.payload as any) ?? {};
+  const auditId = String(p.auditId || '');
+  const instr = auditId ? new WorkerInstrumentation(redis, auditId, 'scan-worker', 'scan') : null;
+
   try {
     await processAnalyzeCreated(event);
     await redis.xack(STREAM_KEY, CONSUMER_GROUP, msgId);
   } catch (e: unknown) {
+    const errorMsg = (e as Error).message ?? String(e);
+    if (instr) {
+      try {
+        await instr.recordError(errorMsg, { phase: 'processing' });
+        await instr.stageEnd('failed', { error: errorMsg });
+      } catch (instrErr) {
+        console.error("[scan-worker] failed to record error:", instrErr);
+      }
+    }
     await handleDeliveryFailure(redis, {
       stream: STREAM_KEY, group: CONSUMER_GROUP, msgId,
       workerName: 'scan-worker',
       eventType: String(event.type ?? 'unknown'),
       rawPayload: fields[idx + 1] ?? '',
-      error: (e as Error).message ?? String(e),
+      error: errorMsg,
     });
   }
 }

@@ -2653,15 +2653,25 @@ async function runSingleJobInner(
                 if (result.platform === 'perplexity') realScores.perplexity = result.score;
               });
               // Update audit record with real test results
-              import('../infra/database.js').then(({ query: dbQuery }) => {
-                dbQuery(
-                  'UPDATE audits SET data = jsonb_set(data, \'{ai_platform_scores_real}\', $1::jsonb), ' +
-                  'data = jsonb_set(data, \'{ai_platform_basis}\', \'"real"\'::jsonb) ' +
-                  'WHERE id = $2',
-                  [JSON.stringify(realScores), auditRunId]
-                ).catch((err: unknown) => {
+              // Note: getPool() is used in auditQueue.ts for DB access
+              import('../services/postgresql.js').then(async ({ getPool }) => {
+                try {
+                  const pool = getPool();
+                  await pool.query(
+                    `UPDATE audits
+                     SET result = jsonb_set(
+                       jsonb_set(result, '{ai_platform_scores_real}'::text[], $1::jsonb),
+                       '{ai_platform_basis}'::text[],
+                       '"real"'::jsonb
+                     )
+                     WHERE id = $2`,
+                    [JSON.stringify(realScores), auditRunId]
+                  );
+                } catch (err: unknown) {
                   console.warn(`[audit-worker] Failed to save real test results: ${(err as Error)?.message || err}`);
-                });
+                }
+              }).catch(() => {
+                // Import failed, non-fatal
               });
             }
           }).catch((err: unknown) => {

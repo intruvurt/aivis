@@ -6,15 +6,22 @@
  * Final audit response includes complete degradation state for transparency.
  */
 
-import Redis from 'ioredis';
 import { ServiceName, ServiceDegradation } from './auditDegradation.js';
 
+// Generic Redis-like interface to avoid ioredis dependency in shared
+export interface RedisClient {
+  hset(key: string, ...args: any[]): Promise<any>;
+  hgetall(key: string): Promise<Record<string, string>>;
+  del(key: string): Promise<any>;
+  expire(key: string, seconds: number): Promise<any>;
+}
+
 export class ServiceAvailabilityTracker {
-  private redis: Redis;
+  private redis: RedisClient;
   private auditId: string;
   private hashKey: string;
 
-  constructor(redis: Redis, auditId: string) {
+  constructor(redis: RedisClient, auditId: string) {
     this.redis = redis;
     this.auditId = auditId;
     this.hashKey = `audit:${auditId}:services`;

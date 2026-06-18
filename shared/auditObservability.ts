@@ -10,7 +10,13 @@
  * All events are indexed by auditId + stageName for replay/verification.
  */
 
-import Redis from 'ioredis';
+// Generic Redis-like interface to avoid ioredis dependency in shared
+export interface RedisClient {
+  xadd(key: string, id: string, ...args: any[]): Promise<string>;
+  xrange(key: string, start: string, end: string): Promise<Array<[string, string[]]>>;
+  expire(key: string, seconds: number): Promise<any>;
+  keys(pattern: string): Promise<string[]>;
+}
 
 export interface AuditEvent {
   auditId: string;
@@ -46,11 +52,11 @@ export interface ServiceCallEvent extends AuditEvent {
 }
 
 export class AuditObserver {
-  private redis: Redis;
+  private redis: RedisClient;
   private auditId: string;
   private streamKey: string;
 
-  constructor(redis: Redis, auditId: string) {
+  constructor(redis: RedisClient, auditId: string) {
     this.redis = redis;
     this.auditId = auditId;
     this.streamKey = `audit:${auditId}:trace`;
@@ -267,7 +273,7 @@ export interface SystemMetrics {
  * Collect system-wide metrics from Redis
  */
 export async function collectSystemMetrics(
-  redis: Redis,
+  redis: RedisClient,
   period: 'last_hour' | 'last_24h' = 'last_hour',
 ): Promise<SystemMetrics> {
   const ttlSeconds = period === 'last_hour' ? 3600 : 86400;

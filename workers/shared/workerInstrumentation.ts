@@ -14,11 +14,11 @@
  * ```
  */
 
-import Redis from 'ioredis';
 import { ServiceName } from '../../shared/auditDegradation.js';
+import type { RedisClient } from '../../shared/auditObservability.js';
 
 export class WorkerInstrumentation {
-  private redis: Redis;
+  private redis: RedisClient;
   private auditId: string;
   private workerName: string;
   private stageName: string;
@@ -26,7 +26,7 @@ export class WorkerInstrumentation {
   private serviceTrackerHashKey: string;
   private stageStartTime: number = 0;
 
-  constructor(redis: Redis, auditId: string, workerName: string, stageName?: string) {
+  constructor(redis: RedisClient, auditId: string, workerName: string, stageName?: string) {
     this.redis = redis;
     this.auditId = auditId;
     this.workerName = workerName;
@@ -255,7 +255,6 @@ export class WorkerInstrumentation {
  * Startup configuration verification for workers
  */
 export async function verifyWorkerConfiguration(
-  redis: Redis,
   requiredServices: ServiceName[] = [],
 ): Promise<{
   ok: boolean;

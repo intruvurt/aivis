@@ -9,19 +9,18 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { getRedis } from '../config/redis.js';
-import { requireAuth } from '../middleware/auth.js';
-import type { AuditEvent } from '@shared/auditObservability.js';
+import redis from '../config/redis.js';
+import { protect } from '../middleware/auth.js';
+import type { AuditEvent } from '../../shared/auditObservability.js';
 
 const router = Router();
-const redis = getRedis();
 
 /**
  * GET /api/audits/:auditId/trace
  * Retrieve complete execution trace for an audit
  * Auth: Owner only
  */
-router.get('/api/audits/:auditId/trace', requireAuth, async (req: Request, res: Response) => {
+router.get('/api/audits/:auditId/trace', protect, async (req: Request, res: Response) => {
   try {
     const { auditId } = req.params;
     const userId = (req as any).user?.id;
@@ -93,7 +92,7 @@ router.get('/api/audits/:auditId/trace', requireAuth, async (req: Request, res: 
  * Retrieve service degradation state for an audit
  * Auth: Owner only
  */
-router.get('/api/audits/:auditId/degradation', requireAuth, async (req: Request, res: Response) => {
+router.get('/api/audits/:auditId/degradation', protect, async (req: Request, res: Response) => {
   try {
     const { auditId } = req.params;
     const userId = (req as any).user?.id;

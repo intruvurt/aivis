@@ -2640,11 +2640,10 @@ async function runSingleJobInner(
     // Queue real platform tests for Signal+ tier (async, non-blocking)
     // These will run after audit completes and merge results back into DB
     setImmediate(() => {
-      const userTier = (workspace as any)?.tier || 'observer';
       const signalPlusTiers = ['signal', 'agency', 'scorefix'];
-      if (signalPlusTiers.includes(userTier) && process.env.ANTHROPIC_API_KEY) {
+      if (signalPlusTiers.includes(auditTier) && process.env.ANTHROPIC_API_KEY) {
         import('../services/realPlatformTests.js').then(({ runAllRealTests }) => {
-          runAllRealTests(auditRunId, scraped.url, scraped.html).then(testResults => {
+          runAllRealTests(auditRunId, scraped.url, scraped.data.html).then(testResults => {
             // Merge real test results into audit record
             if (testResults && testResults.length > 0) {
               const realScores: Record<string, number> = {};

@@ -11,7 +11,7 @@
 import { Router, Request, Response } from 'express';
 import redis from '../config/redis.js';
 import { protect } from '../middleware/auth.js';
-import { query as dbQuery } from '../infra/database.js';
+import { getPool } from '../services/postgresql.js';
 import type { AuditEvent } from '@shared/auditObservability.js';
 
 const router = Router();
@@ -26,7 +26,8 @@ const router = Router();
  */
 async function verifyAuditOwnership(auditId: string, userId: string): Promise<boolean> {
   try {
-    const result = await dbQuery(
+    const pool = getPool();
+    const result = await pool.query(
       'SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1',
       [auditId, userId]
     );

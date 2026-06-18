@@ -203,9 +203,13 @@ const CACHE: Record<string, Omit<PrecomputedCache, 'slug'>> = {
 
 const GENERATED_QUERIES = queriesData as Array<{
   slug: string;
+  rawText: string;
+  normalizedText: string;
+  canonical: string;
   intent: string;
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
-  seed: string;
+  source: string;
+  rationale: string;
 }>;
 
 export function getPrecomputedCache(slug: string): PrecomputedCache | null {
@@ -263,7 +267,7 @@ export function getRelatedQueries(slug: string): string[] {
   const current = GENERATED_QUERIES.find((q) => q.slug === slug);
   if (!current) return [];
 
-  return GENERATED_QUERIES.filter((q) => q.seed === current.seed && q.slug !== slug)
+  return GENERATED_QUERIES.filter((q) => q.rawText === current.rawText && q.slug !== slug)
     .map((q) => q.slug)
     .slice(0, 3);
 }

@@ -31,11 +31,14 @@ interface QueryPageProps {
 
 type QueryNode = {
   slug: string;
+  rawText: string;
+  normalizedText: string;
+  canonical: string;
   intent: string;
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
-  seed: string;
-  canonical: string;
-  source: 'core_product_seed' | 'public_gsc_seed';
+  rationale: string;
+  brandScoped: boolean;
+  source: 'core_product_seed' | 'public_gsc_seed' | 'entity_identity';
   dataset: 'public_marketing';
 };
 
@@ -167,7 +170,7 @@ export default function QueryPage({ onScanTrigger }: QueryPageProps) {
 
   if (!pageModel) return null;
 
-  const scanIntent = mapQueryToScanIntent(slug, queryNode?.seed);
+  const scanIntent = mapQueryToScanIntent(slug, queryNode?.rawText);
 
   const handleTriggerScan = async () => {
     const url = (userUrl || '').trim();

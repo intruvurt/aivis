@@ -14,11 +14,14 @@ import queriesData from '../generated/queries.json';
 
 interface QueryNode {
   slug: string;
+  rawText: string;
+  normalizedText: string;
+  canonical: string;
   intent: string;
   type: 'audit' | 'checker' | 'report' | 'analysis' | 'tool';
-  seed: string;
-  canonical: string;
-  source: 'core_product_seed' | 'public_gsc_seed';
+  rationale: string;
+  brandScoped: boolean;
+  source: 'core_product_seed' | 'public_gsc_seed' | 'entity_identity';
   dataset: 'public_marketing';
 }
 
@@ -36,7 +39,7 @@ export default function QueryHub() {
         (query) =>
           query.slug.includes(q) ||
           query.intent.toLowerCase().includes(q) ||
-          query.seed.toLowerCase().includes(q)
+          query.rawText.toLowerCase().includes(q)
       );
     }
 

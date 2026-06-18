@@ -1235,9 +1235,22 @@ export interface AnalysisResponse {
    *  - 'measured': real per-engine citation test results (live LLM probes)
    *  - 'partial': measured for some engines, estimated for the rest
    *  - 'estimated': readiness model derived from on-page evidence; NO live probes ran
+   *  - 'real': Signal+ tier real platform tests (Claude web_fetch, Perplexity Sonar, etc)
    * Emitted by auditWorker (loadMeasuredPlatformScores). Absent on legacy payloads.
    */
-  ai_platform_basis?: 'measured' | 'partial' | 'estimated';
+  ai_platform_basis?: 'measured' | 'partial' | 'estimated' | 'real';
+  /**
+   * Real platform test results (Signal+ tier only).
+   * Contains actual citation verification via Claude web_fetch, Perplexity Sonar, etc.
+   * Populated asynchronously after initial audit completes.
+   */
+  ai_platform_scores_real?: AIPlatformScores;
+  /**
+   * Heuristic prediction scores (always populated).
+   * Based on page structure analysis, not live platform testing.
+   * Compared against real scores to validate prediction accuracy.
+   */
+  ai_platform_scores_predicted?: AIPlatformScores;
   recommendations: Recommendation[];
 
   schema_markup: SchemaMarkup;

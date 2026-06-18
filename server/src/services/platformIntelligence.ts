@@ -1,10 +1,20 @@
 // server/src/services/platformIntelligence.ts
-// Platform-specific citation intelligence derived from documented AI platform behaviors.
-// Sources: Claude web_fetch pipeline, Google AIO patent signals, Perplexity Sonar retrieval,
-//          ChatGPT evidence-first audit methodology.
+// Platform citation prediction engine.
+//
+// IMPORTANT: These are PREDICTED scores based on page structure heuristics (H1 count, schema
+// markup, word count, etc.). They are NOT real platform tests. Predictions correlate with
+// actual citability but are not verified against real Claude/ChatGPT/Perplexity behavior.
+//
+// Real platform verification (Signal+ tier only) is implemented separately in:
+// server/src/services/realPlatformTests.ts
+//
+// Sources: Claude web_fetch pipeline analysis, Google AIO patent signals, Perplexity
+// Sonar retrieval behavior, ChatGPT evidence-first methodology (all inferred from docs,
+// not tested against live APIs).
 
 // ── Platform scoring dimensions ─────────────────────────────────────────────
 // Each platform weights page signals differently when selecting citation sources.
+// These weights are educated guesses based on published platform documentation.
 
 export interface PlatformSignals {
   wordCount: number;

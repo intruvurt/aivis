@@ -11,6 +11,7 @@
 import { Router, Request, Response } from 'express';
 import redis from '../config/redis.js';
 import { protect } from '../middleware/auth.js';
+import { query as dbQuery } from '../infra/database.js';
 import type { AuditEvent } from '@shared/auditObservability.js';
 
 const router = Router();
@@ -25,12 +26,13 @@ const router = Router();
  */
 async function verifyAuditOwnership(auditId: string, userId: string): Promise<boolean> {
   try {
-    // Query database to check ownership
-    // This is a placeholder - implement with actual DB query
-    // TODO: Replace with actual ownership check from audit table
-    // For now, allow all authenticated users (dev mode)
-    return true;
-  } catch {
+    const result = await dbQuery(
+      'SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1',
+      [auditId, userId]
+    );
+    return result.rows.length > 0;
+  } catch (err) {
+    console.error(`[auditTraceRoutes] ownership check error for ${auditId}:`, err);
     return false;
   }
 }

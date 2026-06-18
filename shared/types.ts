@@ -1584,6 +1584,24 @@ export interface AnalysisResponse {
     citationGapRisk: boolean;   // sourceCoverage < 0.8
     hallucRisk: boolean;        // spanPrecision < 0.6
   };
+  /**
+   * Service degradation tracking: which external APIs/services were unavailable
+   * during this audit and how the pipeline degraded. Omitted if all services available.
+   * Used for transparency: audit quality is always reported to users.
+   */
+  degradation_state?: {
+    overallLevel: 'full' | 'partial' | 'graceful' | 'none';
+    hasHighImpactDegradation: boolean;
+    isFallbackHeavy: boolean;
+    qualityWarnings: string[];
+    services: Array<{
+      service: string;
+      available: boolean;
+      level: 'full' | 'partial' | 'graceful' | 'none';
+      fallbackUsed?: string;
+      impact: 'high' | 'medium' | 'low';
+    }>;
+  };
 }
 
 // ─── Content Forensics ───────────────────────────────────────────────────────

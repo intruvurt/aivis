@@ -2637,6 +2637,40 @@ async function runSingleJobInner(
       });
     }).catch(() => { /* non-fatal */ });
 
+    // Queue real platform tests for Signal+ tier (async, non-blocking)
+    // These will run after audit completes and merge results back into DB
+    setImmediate(() => {
+      const userTier = (workspace as any)?.tier || 'observer';
+      const signalPlusTiers = ['signal', 'agency', 'scorefix'];
+      if (signalPlusTiers.includes(userTier) && process.env.ANTHROPIC_API_KEY) {
+        import('../services/realPlatformTests.js').then(({ runAllRealTests }) => {
+          runAllRealTests(auditRunId, scraped.url, scraped.html).then(testResults => {
+            // Merge real test results into audit record
+            if (testResults && testResults.length > 0) {
+              const realScores: Record<string, number> = {};
+              testResults.forEach(result => {
+                if (result.platform === 'claude') realScores.claude = result.score;
+                if (result.platform === 'perplexity') realScores.perplexity = result.score;
+              });
+              // Update audit record with real test results
+              import('../infra/database.js').then(({ query: dbQuery }) => {
+                dbQuery(
+                  'UPDATE audits SET data = jsonb_set(data, \'{ai_platform_scores_real}\', $1::jsonb), ' +
+                  'data = jsonb_set(data, \'{ai_platform_basis}\', \'"real"\'::jsonb) ' +
+                  'WHERE id = $2',
+                  [JSON.stringify(realScores), auditRunId]
+                ).catch((err: unknown) => {
+                  console.warn(`[audit-worker] Failed to save real test results: ${(err as Error)?.message || err}`);
+                });
+              });
+            }
+          }).catch((err: unknown) => {
+            console.warn(`[audit-worker] realPlatformTests failed (non-fatal): ${(err as Error)?.message || err}`);
+          });
+        }).catch(() => { /* module not found or other error */ });
+      }
+    });
+
     // Track successful audit completion
     trackEvent(
       'audit_completed',

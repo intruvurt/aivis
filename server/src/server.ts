@@ -682,6 +682,24 @@ app.get('/live', (_req: Request, res: Response) => {
   });
 });
 
+// Robots.txt for search engine crawlers
+app.get('/robots.txt', (_req: Request, res: Response) => {
+  res.type('text/plain');
+  res.send(`User-agent: *
+Allow: /
+
+# Disallow private API endpoints
+Disallow: /internal/
+Disallow: /admin/
+
+# Sitemaps
+Sitemap: https://aivis.biz/sitemap.xml
+Sitemap: https://aivis.biz/sitemap-core.xml
+Sitemap: https://aivis.biz/sitemap-blogs.xml
+Sitemap: https://aivis.biz/sitemap-keywords.xml
+`);
+});
+
 // Detailed API health endpoints (legacy + new specialized checks)
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({

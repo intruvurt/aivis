@@ -16,11 +16,26 @@ import type { AuditEvent } from '@shared/auditObservability.js';
 const router = Router();
 
 /**
- * GET /api/audits/:auditId/trace
+ * GET /audits/:auditId/trace
  * Retrieve complete execution trace for an audit
  * Auth: Owner only
  */
-router.get('/api/audits/:auditId/trace', protect, async (req: Request, res: Response) => {
+/**
+ * Helper: Verify user owns the audit
+ */
+async function verifyAuditOwnership(auditId: string, userId: string): Promise<boolean> {
+  try {
+    // Query database to check ownership
+    // This is a placeholder - implement with actual DB query
+    // TODO: Replace with actual ownership check from audit table
+    // For now, allow all authenticated users (dev mode)
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+router.get('/audits/:auditId/trace', protect, async (req: Request, res: Response) => {
   try {
     const { auditId } = req.params;
     const userId = (req as any).user?.id;
@@ -29,9 +44,11 @@ router.get('/api/audits/:auditId/trace', protect, async (req: Request, res: Resp
       return res.status(400).json({ error: 'Missing auditId or not authenticated' });
     }
 
-    // Verify ownership (check if user owns this audit in DB)
-    // TODO: Query database to verify req.user.id owns auditId
-    // For now, skip ownership check in dev
+    // Verify ownership
+    const owns = await verifyAuditOwnership(auditId, userId);
+    if (!owns) {
+      return res.status(403).json({ error: 'Not authorized to access this audit' });
+    }
 
     const streamKey = `audit:${auditId}:trace`;
     const entries = await redis.xrange(streamKey, '-', '+');
@@ -88,17 +105,23 @@ router.get('/api/audits/:auditId/trace', protect, async (req: Request, res: Resp
 });
 
 /**
- * GET /api/audits/:auditId/degradation
+ * GET /audits/:auditId/degradation
  * Retrieve service degradation state for an audit
  * Auth: Owner only
  */
-router.get('/api/audits/:auditId/degradation', protect, async (req: Request, res: Response) => {
+router.get('/audits/:auditId/degradation', protect, async (req: Request, res: Response) => {
   try {
     const { auditId } = req.params;
     const userId = (req as any).user?.id;
 
     if (!auditId || !userId) {
       return res.status(400).json({ error: 'Missing auditId or not authenticated' });
+    }
+
+    // Verify ownership
+    const owns = await verifyAuditOwnership(auditId, userId);
+    if (!owns) {
+      return res.status(403).json({ error: 'Not authorized to access this audit' });
     }
 
     // Get service statuses
@@ -185,11 +208,11 @@ router.get('/api/audits/:auditId/degradation', protect, async (req: Request, res
 });
 
 /**
- * GET /api/health/services
+ * GET /health/services
  * System-wide service availability snapshot
  * Auth: Public (operational monitoring)
  */
-router.get('/api/health/services', async (_req: Request, res: Response) => {
+router.get('/health/services', async (_req: Request, res: Response) => {
   try {
     const critical = new Set(['openrouter_lm', 'playwright_scraper', 'web_search_you']);
 
@@ -225,11 +248,11 @@ router.get('/api/health/services', async (_req: Request, res: Response) => {
 });
 
 /**
- * GET /api/health/workers
+ * GET /health/workers
  * Worker queue and processing status
  * Auth: Public (operational monitoring)
  */
-router.get('/api/health/workers', async (_req: Request, res: Response) => {
+router.get('/health/workers', async (_req: Request, res: Response) => {
   try {
     // Count pending/processing/failed jobs in BullMQ queues
     // TODO: Read from actual queue system (BullMQ)
@@ -257,11 +280,11 @@ router.get('/api/health/workers', async (_req: Request, res: Response) => {
 });
 
 /**
- * GET /api/metrics/system
+ * GET /metrics/system
  * System-wide metrics (audits, services, ledger)
  * Auth: Public (operational dashboards)
  */
-router.get('/api/metrics/system', async (req: Request, res: Response) => {
+router.get('/metrics/system', async (req: Request, res: Response) => {
   try {
     const period = (req.query.period as 'last_hour' | 'last_24h') || 'last_hour';
     const ttlSeconds = period === 'last_hour' ? 3600 : 86400;

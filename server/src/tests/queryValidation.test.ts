@@ -141,7 +141,7 @@ describe('validateAndRankQueries', () => {
   it('preserves a direct-intent query even when scoring would drop it', () => {
     // Candidates where only "direct" intent exists alongside bad ones
     const candidates = [
-      { text: 'acme reviews', intent: 'direct', rationale: 'reputation' },
+      { text: 'acme official site', intent: 'direct', rationale: 'official_verification' },
       { text: 'supercharge your team growth revenue boost results scale', intent: 'intent', rationale: 'slogan' },
     ];
     const result = validateAndRankQueries(candidates, [], '', candidates.slice(0, 1));

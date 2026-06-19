@@ -911,7 +911,7 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
   // "what is Peec" AND "what is Peec AI" so neither is missed.
   push(`what is ${name}`, 'direct', 'Core identity query, tests whether AI knows this entity exists');
   if (isDisambiguated) push(`what is ${canonicalName}`, 'direct', 'Canonical identity query (disambiguated brand)', true);
-  push(`${canonicalName} reviews`, 'direct', 'Reputation query, tests review site citation presence', isDisambiguated);
+  push(`${canonicalName} official site`, 'direct', 'Official brand site verification query (disambiguated)', isDisambiguated);
 
   // ── B. Business-type-specific intent queries
   if (businessCategory === 'local_service') {
@@ -940,16 +940,19 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
   } else if (businessCategory === 'software') {
     const primaryTopic = identity.productTopics[0];
     const secondaryTopic = identity.productTopics[1];
+    const domain = toRootDomain(identity.domain);
 
     if (primaryTopic) {
       push(`what is ${primaryTopic}`, 'intent', `[definition] Core category definition query: "${primaryTopic}"`);
       push(`best ${primaryTopic}s`, 'intent', `[product] Primary category discovery: "${primaryTopic}"`);
       push(`${canonicalName} ${primaryTopic} features`, 'intent', `[product] Brand-scoped feature query for "${primaryTopic}"`, isDisambiguated);
       push(`how to improve ${primaryTopic}`, 'intent', `[problem] Pain-point query for "${primaryTopic}"`);
-      push(`${canonicalName} vs competitors`, 'comparative', '[comparison] Head-to-head competitive query', isDisambiguated);
-      push(`${canonicalName} pricing`, 'longtail', '[evaluation] Commercial intent / pricing query', isDisambiguated);
-      push(`is ${canonicalName} worth it`, 'longtail', '[evaluation] Trust and value query', isDisambiguated);
+      push(`${canonicalName} vs competitors ${primaryTopic}`, 'comparative', '[comparison] Competitive query with category disambiguation', isDisambiguated);
+      push(`${canonicalName} pricing ${domain}`, 'longtail', '[evaluation] Commercial intent / pricing query with domain disambiguation', isDisambiguated);
+      push(`${canonicalName} ${primaryTopic} pricing`, 'longtail', '[evaluation] Pricing query with category disambiguation', isDisambiguated);
+      push(`is ${canonicalName} worth it ${domain}`, 'longtail', '[evaluation] Trust and value query with domain disambiguation', isDisambiguated);
       push(`best ${primaryTopic} alternatives`, 'comparative', `[alternatives] Alternatives query for "${primaryTopic}"`);
+      push(`${canonicalName} reviews ${domain}`, 'direct', '[reputation] Brand reviews with domain disambiguation', isDisambiguated);
       if (secondaryTopic && secondaryTopic !== primaryTopic) {
         push(`best ${secondaryTopic}s`, 'intent', `[product] Secondary product axis from body scan: "${secondaryTopic}"`);
       }
@@ -957,9 +960,9 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
       push(`what does ${canonicalName} do`, 'direct', '[definition] No high-confidence topic; brand identity probe', isDisambiguated);
       push(`${canonicalName} features`, 'intent', '[product] Feature exploration when category is ambiguous', isDisambiguated);
       push(`how to use ${canonicalName}`, 'intent', '[product] How-to query for ambiguous product', isDisambiguated);
-      push(`${canonicalName} vs competitors`, 'comparative', '[comparison] Competitive presence probe', isDisambiguated);
-      push(`is ${canonicalName} legit`, 'longtail', '[evaluation] Trust check', isDisambiguated);
-      push(`${canonicalName} alternatives`, 'comparative', '[alternatives] Alternative-seeking probe', isDisambiguated);
+      push(`${canonicalName} vs ${domain}`, 'comparative', '[comparison] Competitive presence probe with domain', isDisambiguated);
+      push(`is ${canonicalName} legit ${domain}`, 'longtail', '[evaluation] Trust check with domain disambiguation', isDisambiguated);
+      push(`${canonicalName} official site`, 'direct', '[official] Official site verification query', isDisambiguated);
     }
 
   } else if (businessCategory === 'ecommerce') {
@@ -990,8 +993,8 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
         push(secondary, 'category', `Secondary heading topic: "${secondary.slice(0, 30)}"`);
       }
     }
-    push(`${name} vs competitors`, 'comparative', 'Comparative query, tests competitive citation presence');
-    push(`is ${name} legitimate`, 'longtail', 'Trust query');
+    push(`${name} vs competitors ${toRootDomain(identity.domain)}`, 'comparative', 'Comparative query with domain disambiguation');
+    push(`is ${name} legitimate ${toRootDomain(identity.domain)}`, 'longtail', 'Trust query with domain disambiguation');
   }
 
   // ── C. Schema-gated extras (all business types)

@@ -653,12 +653,12 @@ export async function fetchScreenshot(url: string): Promise<GeekflareScreenshotP
   try {
     const res = await gfRawPost<ScreenshotAPIResponse>('/screenshot', {
       url,
-      fullPage: true,
+      fullPage: false,   // viewport-only: ~60% smaller than full-page
       device: 'desktop',
       blockAds: true,
       hideCookie: true,
       skipCaptcha: true,
-      type: 'png',
+      type: 'jpeg',      // JPEG at default quality vs PNG: ~70% smaller
     });
     if (res.apiStatus !== 'success' || typeof res.data !== 'string' || !res.data.startsWith('http')) return null;
     return { url, screenshot_url: res.data };

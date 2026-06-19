@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { PutBucketLifecycleConfigurationCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 interface ArtifactStoreConfig {
     endpoint: string;
@@ -67,6 +67,31 @@ function buildS3Client(config: ArtifactStoreConfig): S3Client {
     });
 }
 
+// Lifecycle rule is set once per process lifetime, not per upload.
+let lifecycleApplied = false;
+
+async function ensureLifecycleRule(client: S3Client, bucket: string): Promise<void> {
+    if (lifecycleApplied) return;
+    try {
+        await client.send(new PutBucketLifecycleConfigurationCommand({
+            Bucket: bucket,
+            LifecycleConfiguration: {
+                Rules: [{
+                    ID: 'scorefix-screenshots-30d-expiry',
+                    Status: 'Enabled',
+                    Filter: { Prefix: 'scorefix-screenshots/' },
+                    Expiration: { Days: 30 },
+                }],
+            },
+        }));
+        lifecycleApplied = true;
+    } catch {
+        // Non-fatal: some S3-compatible providers don't support lifecycle via API.
+        // Set the rule manually in the bucket dashboard instead.
+        lifecycleApplied = true;
+    }
+}
+
 function extFromContentType(contentType: string): string {
     if (/jpeg|jpg/i.test(contentType)) return 'jpg';
     if (/webp/i.test(contentType)) return 'webp';
@@ -92,6 +117,8 @@ export async function persistRemoteScreenshot(params: {
     if (!bytes.length) return null;
 
     const client = buildS3Client(config);
+    await ensureLifecycleRule(client, config.bucket);
+
     const safeStage = params.stage === 'after' ? 'after' : 'before';
     const objectKey = `scorefix-screenshots/${params.jobId}/${safeStage}-${Date.now()}.${extension}`;
 

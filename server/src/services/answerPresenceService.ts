@@ -1520,8 +1520,9 @@ function classifyGapCause(
   ev: QueryEvidence | undefined,
   brandScoped: boolean,
 ): GapItem['cause'] {
+  if (!ev) return 'true_absence';
   const resultsInspected = ev.results_inspected ?? 0;
-  if (!ev || resultsInspected === 0) return 'true_absence';
+  if (resultsInspected === 0) return 'true_absence';
 
   // Both brand and competitor mentions are zero → results are unrelated to the
   // query domain entirely → resolution failure, not true absence.

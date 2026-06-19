@@ -944,7 +944,7 @@ export function applyDisambiguationGuard(identity: IdentityExtraction, canonical
   // Determine what forms the generator can use
   const allowBrandOnly = mode === 'high_confidence';
   const requireDomain = mode === 'ambiguous';
-  const requireCategory = mode !== 'high_confidence' && primaryCategory;
+  const requireCategory = !!(mode !== 'high_confidence' && primaryCategory);
 
   // Pre-resolve brand forms the generator will use
   // These are the ONLY forms the generator sees — never raw brand in isolation
@@ -1134,7 +1134,7 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
 
   // ── C. Schema-gated extras (all business types)
   if (schemaTypes.includes('Organization') || schemaTypes.includes('Corporation')) {
-    push(`${canonicalName} company`, 'longtail', 'Organization schema detected, entity disambiguation query', isDisambiguated);
+    push(`${canonicalBrand} company`, 'longtail', 'Organization schema detected, entity disambiguation query');
   }
 
   // JS_GARBAGE: tokens that appear in script text but have no search intent.

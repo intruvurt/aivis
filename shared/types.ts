@@ -2477,6 +2477,15 @@ export interface SynthesisInclusionMetrics {
 export interface GapItem {
   /** Category of the gap */
   type: 'content' | 'citation' | 'authority' | 'entity_clarity';
+  /**
+   * Root cause classification.
+   * - 'true_absence': qualified query ran cleanly, entity genuinely not cited
+   * - 'resolution_failure': query used a bare/ambiguous brand token; result may
+   *   be noise rather than genuine absence (do not penalise score equally)
+   * - 'schema_missing': entity clarity gap driven by absent schema markup
+   *   (structural fix, not a citation problem)
+   */
+  cause?: 'true_absence' | 'resolution_failure' | 'schema_missing';
   /** Human-readable description of the gap */
   description: string;
   /** Query that revealed the gap */

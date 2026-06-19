@@ -1500,6 +1500,44 @@ function computeSynthesisInclusionMetrics(
 
 // ─── STEP 5+6: Authority Mapping + Gap Detection ──────────────────────────────
 
+/**
+ * Determine whether a missing citation reflects a true absence or an entity-
+ * resolution failure.
+ *
+ * A "resolution failure" is when the query used a bare/ambiguous brand token
+ * that search systems couldn't map to the right entity — the result is noisy
+ * rather than authoritative evidence of absence.
+ *
+ * Signals of resolution failure (any one is sufficient):
+ *   1. The query text contains only the raw brand name with no domain/category
+ *      qualifier AND the generation mode was not high_confidence.
+ *   2. results_inspected > 0 but brand_mentions_in_results is 0 and
+ *      competitor_mentions_in_results is also 0 (search returned unrelated results
+ *      — brand collision rather than genuine absence).
+ */
+function classifyGapCause(
+  queryText: string,
+  ev: QueryEvidence | undefined,
+  brandScoped: boolean,
+): GapItem['cause'] {
+  if (!ev || ev.results_inspected === 0) return 'true_absence';
+
+  // Both brand and competitor mentions are zero → results are unrelated to the
+  // query domain entirely → resolution failure, not true absence.
+  const totalRelevantMentions = (ev.brand_mentions_in_results ?? 0) + (ev.competitor_mentions_in_results ?? 0);
+  if (ev.results_inspected > 0 && totalRelevantMentions === 0) {
+    return 'resolution_failure';
+  }
+
+  // brandScoped=false means query uses the raw (possibly ambiguous) brand token.
+  // If results came back but none matched, it may be disambiguation noise.
+  if (!brandScoped && ev.results_inspected > 0 && (ev.brand_mentions_in_results ?? 0) === 0) {
+    return 'resolution_failure';
+  }
+
+  return 'true_absence';
+}
+
 function detectGaps(
   identity: IdentityExtraction,
   queries: GeneratedQuery[],
@@ -1507,23 +1545,34 @@ function detectGaps(
 ): GapItem[] {
   const gaps: GapItem[] = [];
   const evidenceByQuery = new Map(evidence.map((e) => [e.query, e]));
+  const hasSchema = identity.schemaTypes.length > 0;
 
   for (const q of queries) {
     const ev = evidenceByQuery.get(q.text);
     const dominantSources = (ev?.competitor_sources ?? []).slice(0, 4);
+
     if (!ev || !ev.mentioned) {
+      const cause = classifyGapCause(q.text, ev, q.brandScoped ?? false);
+      const causeNote = cause === 'resolution_failure'
+        ? ' (may reflect entity-resolution failure rather than true absence — verify with a qualified query)'
+        : '';
+
       if (q.intent === 'direct') {
         gaps.push({
           type: 'entity_clarity',
-          description: `Entity not found for direct query: "${q.text}"`,
+          cause,
+          description: `Entity not found for direct query: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
-          action: 'Add structured schema.org entity markup and ensure brand name appears in title + h1',
+          action: cause === 'resolution_failure'
+            ? 'Strengthen entity signals: add canonical brand to title, h1, and og:site_name so search systems can resolve the brand correctly'
+            : 'Add structured schema.org entity markup and ensure brand name appears in title + h1',
         });
       } else if (q.intent === 'intent') {
         gaps.push({
           type: 'content',
-          description: `Missing from category query: "${q.text}"`,
+          cause,
+          description: `Missing from category query: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: `Create content targeting "${q.text}" intent with clear entity attribution`,
@@ -1531,7 +1580,8 @@ function detectGaps(
       } else if (q.intent === 'comparative') {
         gaps.push({
           type: 'citation',
-          description: `Absent from comparative results: "${q.text}"`,
+          cause,
+          description: `Absent from comparative results: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: 'Build coverage on comparison/review sites for this query category',
@@ -1539,7 +1589,8 @@ function detectGaps(
       } else {
         gaps.push({
           type: 'authority',
-          description: `Not found for long-tail query: "${q.text}"`,
+          cause,
+          description: `Not found for long-tail query: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: `Target "${q.text}" with supporting documentation or FAQ pages`,
@@ -1548,12 +1599,22 @@ function detectGaps(
     }
   }
 
-  // Entity clarity gap if primary entity extraction was low confidence
-  if (identity.aliases.length === 0 && identity.schemaTypes.length === 0) {
+  // Entity clarity gap: only emit if schema is verifiably absent.
+  // If schema exists, skip this gap — the issue is citation, not entity structure.
+  if (!hasSchema && identity.aliases.length === 0) {
     gaps.push({
       type: 'entity_clarity',
-      description: 'No schema markup or clear entity signals found on page',
-      action: 'Add Organization/WebSite schema with name, url, description properties',
+      cause: 'schema_missing',
+      description: 'No schema markup or clear entity signals found on page — search systems cannot reliably identify this entity',
+      action: 'Add Organization/WebSite schema with name, url, description, and sameAs properties',
+    });
+  } else if (hasSchema && identity.aliases.length === 0) {
+    // Schema present but no secondary signals — softer warning, not a hard gap
+    gaps.push({
+      type: 'entity_clarity',
+      cause: 'schema_missing',
+      description: 'Schema markup found but no secondary entity signals (aliases, sameAs, alternate names) — entity may be ambiguous under brand-only queries',
+      action: 'Add sameAs links and alternate brand names to existing schema to strengthen entity graph coverage',
     });
   }
 
@@ -1582,17 +1643,37 @@ function computeScores(
     return { entity_clarity_score: 0, citation_coverage_score: 0, authority_alignment_score: 0, answer_presence_score: 0 };
   }
 
-  // Citation coverage: % of queries where entity was mentioned
-  const mentionRate = evidence.filter((e) => e.mentioned).length / evidence.length;
+  // Citation coverage: only count true_absence misses at full weight.
+  // resolution_failure gaps count at 0.5 — they're ambiguous signals, not confirmed misses.
+  const trueAbsenceMisses = gaps.filter(
+    (g) => g.query && g.cause === 'true_absence',
+  ).length;
+  const resolutionFailureMisses = gaps.filter(
+    (g) => g.query && g.cause === 'resolution_failure',
+  ).length;
+  const mentionedCount = evidence.filter((e) => e.mentioned).length;
+  const adjustedMisses = trueAbsenceMisses + resolutionFailureMisses * 0.5;
+  const adjustedTotal = evidence.length;
+  const adjustedMentions = Math.max(0, adjustedTotal - adjustedMisses);
+  const mentionRate = adjustedTotal > 0 ? adjustedMentions / adjustedTotal : mentionedCount / evidence.length;
   const citation_coverage_score = Math.round(mentionRate * 100);
 
-  // Entity clarity: penalise entity_clarity gaps, reward schema presence
-  const entityGaps = gaps.filter((g) => g.type === 'entity_clarity').length;
-  const schemaBonus = identity.schemaTypes.length > 0 ? 15 : 0;
+  // Entity clarity: schema must be validated before penalising.
+  // - schema_missing gaps get a hard penalty (structural problem, fixable)
+  // - resolution_failure entity gaps get a half-penalty (may be noise)
+  // - true_absence direct-query gaps get a full penalty (confirmed missing)
+  const hasSchema = identity.schemaTypes.length > 0;
   const aliasBonus = identity.aliases.length > 0 ? 10 : 0;
-  const entity_clarity_score = Math.max(0, Math.min(100, 70 - entityGaps * 20 + schemaBonus + aliasBonus));
+  const schemaMissingGaps = gaps.filter((g) => g.type === 'entity_clarity' && g.cause === 'schema_missing').length;
+  const resolutionEntityGaps = gaps.filter((g) => g.type === 'entity_clarity' && g.cause === 'resolution_failure').length;
+  const trueEntityGaps = gaps.filter((g) => g.type === 'entity_clarity' && g.cause === 'true_absence').length;
 
-  // Authority alignment: average citation_strength of top-3 results
+  // Base: 75 if schema present, 55 if not (schema is required for reliable entity resolution)
+  const schemaBase = hasSchema ? 75 : 55;
+  const entityPenalty = trueEntityGaps * 20 + resolutionEntityGaps * 10 + schemaMissingGaps * 8;
+  const entity_clarity_score = Math.max(0, Math.min(100, schemaBase - entityPenalty + aliasBonus));
+
+  // Authority alignment: average citation_strength of top positions
   const topEvidence = evidence
     .filter((e) => e.mentioned)
     .sort((a, b) => (a.position ?? 99) - (b.position ?? 99))

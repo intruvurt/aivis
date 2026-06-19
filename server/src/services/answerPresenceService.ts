@@ -869,106 +869,208 @@ const AMBIGUOUS_COLLISION_WORDS = new Set([
 ]);
 
 /**
- * Score entity ambiguity (0 = unambiguous, 1 = highly ambiguous).
- * Factors: brand length, generic words, missing schema, lack of aliases.
+ * Build entity profile: multi-dimensional assessment of entity uncertainty.
+ * Generates EntityProfile for use in policy derivation.
  */
-function scoreAmbiguity(identity: IdentityExtraction, canonicalName: string): number {
-  const { primaryEntity: name, schemaTypes, aliases } = identity;
-  let score = 0;
+function profileEntity(identity: IdentityExtraction, canonicalName: string): EntityProfile {
+  const { primaryEntity: name, schemaTypes, aliases, productTopics } = identity;
 
-  // Short brands are inherently ambiguous
+  // ─── Ambiguity Score (0 = unambiguous, 1 = highly ambiguous)
+  let ambiguityScore = 0;
   const nameLen = name.replace(/\s/g, '').length;
-  if (nameLen <= 3) score += 0.4;
-  else if (nameLen <= 6) score += 0.25;
+  if (nameLen <= 3) ambiguityScore += 0.4;
+  else if (nameLen <= 6) ambiguityScore += 0.25;
+  if (AMBIGUOUS_COLLISION_WORDS.has(name.toLowerCase())) ambiguityScore += 0.3;
+  if (schemaTypes.length === 0) ambiguityScore += 0.2;
+  if (aliases.length === 0) ambiguityScore += 0.15;
+  if (canonicalName !== name) ambiguityScore += 0.1;
+  ambiguityScore = Math.min(1, ambiguityScore);
 
-  // Brand is a known collision word (Nova, Peak, Apex, etc.)
-  if (AMBIGUOUS_COLLISION_WORDS.has(name.toLowerCase())) score += 0.3;
+  // ─── Category Confidence (0 = unknown, 1 = clear category from page)
+  const categoryConfidence = productTopics.length > 0 ? Math.min(1, 0.5 + productTopics.length * 0.25) : 0.2;
 
-  // Missing schema markup = lower confidence
-  if (schemaTypes.length === 0) score += 0.2;
+  // ─── Domain Confidence (how distinctive the domain is)
+  const domain = identity.domain.toLowerCase();
+  const isDomainBrand = domain.split('.')[0] === name.toLowerCase().replace(/\s/g, '');
+  const domainConfidence = isDomainBrand ? 0.9 : 0.6;
 
-  // No aliases = weak secondary signals
-  if (aliases.length === 0) score += 0.15;
+  // ─── Schema Confidence (structured data coverage)
+  const schemaConfidence = schemaTypes.length > 0 ? Math.min(1, schemaTypes.length * 0.3) : 0;
 
-  // Canonical name had to be qualified (brand was too short)
-  if (canonicalName !== name) score += 0.1;
+  // ─── Alias Confidence (secondary identity signals)
+  const aliasConfidence = aliases.length > 0 ? Math.min(1, 0.3 + aliases.length * 0.2) : 0;
 
-  return Math.min(1, score);
+  return {
+    name,
+    ambiguityScore,
+    categoryConfidence,
+    domainConfidence,
+    schemaConfidence,
+    aliasConfidence,
+  };
+}
+
+/**
+ * Derive query policy from entity profile.
+ * This determines which query families are allowed BEFORE any templates are selected.
+ *
+ * Policy-driven architecture: families are constrained by entity uncertainty,
+ * not selected after the fact.
+ */
+function derivePolicy(profile: EntityProfile): QueryPolicy {
+  // High ambiguity + weak category = restrictive policy
+  const isHighlyAmbiguous = profile.ambiguityScore > 0.8;
+  const hasWeakCategory = profile.categoryConfidence < 0.6;
+  const isRestricted = isHighlyAmbiguous && hasWeakCategory;
+
+  if (isRestricted) {
+    // Highly ambiguous + no clear category: only domain-qualified queries
+    return {
+      mode: 'restricted',
+      allowBrandOnly: false,
+      requireDomain: true,
+      requireCategory: false,
+      allowedFamilies: ['domainQualified'],
+      blockedFamilies: ['definition', 'reviews', 'pricing', 'comparison', 'alternatives', 'trust'],
+      maxQueries: 8,
+    };
+  }
+
+  if (isHighlyAmbiguous) {
+    // Highly ambiguous but has category: use both safe families
+    return {
+      mode: 'ambiguous',
+      allowBrandOnly: false,
+      requireDomain: true,
+      requireCategory: true,
+      allowedFamilies: ['domainQualified', 'categoryQualified', 'problemSolution', 'useCase'],
+      blockedFamilies: ['definition', 'reviews', 'pricing', 'comparison', 'alternatives', 'trust'],
+      maxQueries: 12,
+    };
+  }
+
+  if (profile.ambiguityScore > 0.5) {
+    // Medium ambiguity: allow safe + limited risky
+    return {
+      mode: 'ambiguous',
+      allowBrandOnly: false,
+      requireDomain: profile.domainConfidence < 0.7,
+      requireCategory: profile.categoryConfidence < 0.7,
+      allowedFamilies: ['domainQualified', 'categoryQualified', 'problemSolution', 'useCase', 'featureExploration', 'comparison'],
+      blockedFamilies: ['definition', 'reviews', 'pricing', 'alternatives'],
+      maxQueries: 14,
+    };
+  }
+
+  // Low ambiguity: all families allowed
+  return {
+    mode: 'normal',
+    allowBrandOnly: true,
+    requireDomain: false,
+    requireCategory: false,
+    allowedFamilies: ['definition', 'reviews', 'pricing', 'comparison', 'alternatives', 'trust', 'domainQualified', 'categoryQualified', 'problemSolution', 'useCase', 'featureExploration'],
+    blockedFamilies: [],
+    maxQueries: 16,
+  };
+}
+
+// ─── Entity Profiling ─────────────────────────────────────────────────────────
+
+/**
+ * EntityProfile: measures of uncertainty about the entity.
+ * Used to derive QueryPolicy before any templates are chosen.
+ */
+interface EntityProfile {
+  name: string;
+  ambiguityScore: number;           // 0 = unambiguous, 1 = highly ambiguous
+  categoryConfidence: number;       // 0 = no category, 1 = clear category
+  domainConfidence: number;         // 0 = weak, 1 = strong domain signal
+  schemaConfidence: number;         // 0 = no schema, 1 = rich schema
+  aliasConfidence: number;          // 0 = no aliases, 1 = strong aliases
+}
+
+// ─── Query Families (Risk-Tiered) ─────────────────────────────────────────────
+
+type SafeQueryFamily = 'domainQualified' | 'categoryQualified' | 'problemSolution' | 'useCase' | 'featureExploration';
+type RiskyQueryFamily = 'definition' | 'reviews' | 'pricing' | 'comparison' | 'alternatives' | 'trust';
+
+type QueryFamily = SafeQueryFamily | RiskyQueryFamily;
+
+interface QueryPolicy {
+  mode: 'normal' | 'ambiguous' | 'restricted';
+  allowBrandOnly: boolean;
+  requireDomain: boolean;
+  requireCategory: boolean;
+  allowedFamilies: QueryFamily[];
+  blockedFamilies: QueryFamily[];
+  maxQueries: number;               // reduce for highly ambiguous entities
 }
 
 type GenerationMode = 'high_confidence' | 'medium_confidence' | 'ambiguous';
 
 /**
- * Query context: the guard output, passed to generator BEFORE template selection.
- * The generator sees only the disambiguated forms, never the raw brand in isolation.
+ * Query context: the policy output, passed to generator BEFORE family selection.
+ * The generator iterates over allowedFamilies, never attempts blocked families.
  */
 interface QueryContext {
   mode: GenerationMode;
-  allowBrandOnly: boolean;
-  requireDomain: boolean;
-  requireCategory: boolean;
+  policy: QueryPolicy;
+  entityProfile: EntityProfile;
   // Pre-resolved brand forms — generator uses these, not raw brand
-  brandForDirect: string;           // "what is X" — might be "Nova AI" or "Nova AI aivis.biz"
-  brandForComparison: string;       // "X vs competitors" context
-  brandForTrust: string;            // "is X legit" context
+  brandForDirect: string;
+  brandForComparison: string;
+  brandForTrust: string;
   canonicalBrand: string;
   canonicalDomain: string;
-  canonicalCategory: string;        // first product topic or schema fallback
+  canonicalCategory: string;
   identity: IdentityExtraction;
 }
 
 /**
- * Apply disambiguation guard BEFORE query generation.
- * Resolves all constraints and pre-qualifies brand forms.
- * Returns context that the generator must obey.
+ * Apply disambiguation guard BEFORE family selection.
+ * Creates QueryPolicy based on entity profile, then pre-qualifies brand forms.
  *
- * This is the hard enforcement point: the generator never sees raw brand in isolation.
+ * This is the hard enforcement point: families are chosen by policy, not template selection.
+ * The generator will only iterate over allowedFamilies.
  */
 export function applyDisambiguationGuard(identity: IdentityExtraction, canonicalName: string): QueryContext {
   const domain = toRootDomain(identity.domain);
   const primaryCategory = identity.productTopics[0]?.split(/\s+/)[0] || '';
 
-  // Score ambiguity upfront
-  const ambiguityScore = scoreAmbiguity(identity, canonicalName);
+  // ─── CRITICAL: Profile entity and derive policy BEFORE family selection
+  const entityProfile = profileEntity(identity, canonicalName);
+  const policy = derivePolicy(entityProfile);
 
-  // Assign mode based on ambiguity
-  let mode: GenerationMode;
-  if (ambiguityScore < 0.4) {
-    mode = 'high_confidence';
-  } else if (ambiguityScore < 0.65) {
-    mode = 'medium_confidence';
-  } else {
-    mode = 'ambiguous';
-  }
+  // Assign generation mode from policy
+  const mode: GenerationMode = policy.mode === 'restricted'
+    ? 'ambiguous'
+    : policy.mode === 'ambiguous'
+      ? 'medium_confidence'
+      : 'high_confidence';
 
-  // Determine what forms the generator can use
-  const allowBrandOnly = mode === 'high_confidence';
-  const requireDomain = mode === 'ambiguous';
-  const requireCategory = !!(mode !== 'high_confidence' && primaryCategory);
+  // Pre-resolve brand forms — generator uses these based on policy constraints
+  const brandForDirect = policy.requireDomain
+    ? `${canonicalName} ${domain}`
+    : policy.requireCategory && primaryCategory
+      ? `${canonicalName} ${primaryCategory}`
+      : canonicalName;
 
-  // Pre-resolve brand forms the generator will use
-  // These are the ONLY forms the generator sees — never raw brand in isolation
-  const brandForDirect = mode === 'high_confidence'
-    ? canonicalName
-    : mode === 'medium_confidence'
+  const brandForComparison = policy.requireDomain && policy.requireCategory
+    ? `${canonicalName} ${primaryCategory || domain}`
+    : policy.requireDomain
       ? `${canonicalName} ${domain}`
-      : `${canonicalName} ${domain}`;
+      : policy.requireCategory && primaryCategory
+        ? `${canonicalName} ${primaryCategory}`
+        : canonicalName;
 
-  const brandForComparison = mode === 'high_confidence'
-    ? canonicalName
-    : mode === 'medium_confidence'
-      ? primaryCategory ? `${canonicalName} ${primaryCategory}` : `${canonicalName} ${domain}`
-      : `${canonicalName} ${primaryCategory || domain}`;
-
-  const brandForTrust = mode === 'high_confidence'
-    ? canonicalName
-    : `${canonicalName} ${domain}`;
+  const brandForTrust = policy.requireDomain
+    ? `${canonicalName} ${domain}`
+    : canonicalName;
 
   return {
     mode,
-    allowBrandOnly,
-    requireDomain,
-    requireCategory,
+    policy,
+    entityProfile,
     brandForDirect,
     brandForComparison,
     brandForTrust,
@@ -977,6 +1079,31 @@ export function applyDisambiguationGuard(identity: IdentityExtraction, canonical
     canonicalCategory: primaryCategory,
     identity,
   };
+}
+
+/**
+ * Validate query against policy.
+ * Final safety gate: even with policy enforcement, check that the query complies.
+ */
+function validateQueryAgainstPolicy(queryText: string, policy: QueryPolicy, domain: string, category: string): boolean {
+  const lower = queryText.toLowerCase();
+
+  // Brand-only check
+  if (!policy.allowBrandOnly && !lower.includes(domain) && !lower.includes(category) && !lower.includes('official')) {
+    return false;
+  }
+
+  // Domain requirement check
+  if (policy.requireDomain && !lower.includes(domain)) {
+    return false;
+  }
+
+  // Category requirement check
+  if (policy.requireCategory && category && !lower.includes(category)) {
+    return false;
+  }
+
+  return true;
 }
 
 /**
@@ -1004,19 +1131,21 @@ export function buildCanonicalName(identity: IdentityExtraction): string {
 }
 
 /**
- * Generate queries from pre-guarded context.
+ * Generate queries from policy-derived context.
  *
- * CRITICAL: This function receives QueryContext (output of applyDisambiguationGuard),
- * NOT raw identity. The generator never sees raw brand in isolation — only pre-qualified forms.
+ * CRITICAL: This function is policy-driven, not template-driven.
+ * - Receives QueryContext with allowedFamilies
+ * - Only generates from allowed families
+ * - Validates each query against policy before adding
  *
- * All brand references use `context.brandForDirect`, `context.brandForTrust`, etc.,
- * which are already disambiguated according to the mode.
+ * Generator never sees raw brand in isolation — only pre-qualified forms.
+ * Generator never attempts blocked families — they don't exist in the code path.
  *
- * Maximum 16 queries to stay within rate limits.
+ * Query count is bounded by policy.maxQueries.
  */
 export function generateQueries(context: QueryContext, bodyText = ''): GeneratedQuery[] {
   const {
-    mode, allowBrandOnly, requireDomain, requireCategory,
+    mode, policy, entityProfile,
     brandForDirect, brandForComparison, brandForTrust,
     canonicalBrand, canonicalDomain, canonicalCategory,
     identity
@@ -1026,19 +1155,29 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
   const raw: GeneratedQuery[] = [];
   const seen = new Set<string>();
 
-  const push = (text: string, intent: QueryIntent, rationale: string, brandScoped = false) => {
+  /**
+   * Policy-aware push: only adds query if policy allows it.
+   * This is the final safety gate: even with family gating, validate policy compliance.
+   */
+  const push = (text: string, intent: QueryIntent, rationale: string, family: QueryFamily) => {
+    // ─── Gate 1: Family is allowed by policy
+    if (!policy.allowedFamilies.includes(family)) return;
+
     const key = text.trim().toLowerCase();
     if (seen.has(key) || key.length < 6 || STOP_PREFIXES_RE.test(key)) return;
+
+    // ─── Gate 2: Query complies with policy constraints
+    if (!validateQueryAgainstPolicy(text, policy, canonicalDomain, canonicalCategory)) return;
+
     seen.add(key);
-    raw.push({ text, intent, rationale, brandScoped });
+    raw.push({ text, intent, rationale });
   };
 
-  // ── A. Universal direct queries (using pre-qualified brand forms)
-  // Generator never forms raw brand queries — uses context forms instead
-  push(`what is ${brandForDirect}`, 'direct', `[${mode}] Core identity query`);
-  push(`${brandForDirect} official site`, 'direct', `[${mode}] Official site verification`);
-  if (allowBrandOnly && canonicalBrand !== name) {
-    push(`what is ${name}`, 'direct', 'Bare name identity probe (fallback)');
+  // ── A. Universal direct queries (policy-gated)
+  push(`what is ${brandForDirect}`, 'direct', `[${mode}] Core identity query`, 'domainQualified');
+  push(`${brandForDirect} official site`, 'direct', `[${mode}] Official site verification`, 'domainQualified');
+  if (policy.allowBrandOnly && canonicalBrand !== name) {
+    push(`what is ${name}`, 'direct', 'Bare name identity probe (fallback)', 'definition');
   }
 
   // ── B. Business-type-specific intent queries (using pre-qualified brand forms from context)
@@ -1055,64 +1194,56 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
       .slice(0, 40) || 'services';
 
     if (city) {
-      push(`${serviceClean} in ${city}`, 'intent', `Local service discovery: service + city (${city})`);
-      push(`best ${serviceClean} ${city}`, 'intent', 'Local service ranking query: best service in city');
-      push(`${name} ${city}`, 'direct', 'Brand + city association query');
+      push(`${serviceClean} in ${city}`, 'intent', `Local service discovery: service + city (${city})`, 'useCase');
+      push(`best ${serviceClean} ${city}`, 'intent', 'Local service ranking query: best service in city', 'useCase');
+      push(`${name} ${city}`, 'direct', 'Brand + city association query', 'domainQualified');
     } else {
-      push(`best ${serviceClean} near me`, 'intent', 'Local service discovery without known city');
-      push(`${serviceClean} appointment`, 'intent', 'Booking-intent query for local service');
+      push(`best ${serviceClean} near me`, 'intent', 'Local service discovery without known city', 'useCase');
+      push(`${serviceClean} appointment`, 'intent', 'Booking-intent query for local service', 'useCase');
     }
-    push(`${name} ${serviceClean}`, 'longtail', 'Brand + service type query');
-    push(`is ${name} a good ${serviceClean}`, 'longtail', 'Trust query for local service');
+    push(`${name} ${serviceClean}`, 'longtail', 'Brand + service type query', 'useCase');
+    push(`is ${name} a good ${serviceClean}`, 'longtail', 'Trust query for local service', 'trust');
 
   } else if (businessCategory === 'software') {
     const primaryTopic = identity.productTopics[0];
     const secondaryTopic = identity.productTopics[1];
 
     if (primaryTopic) {
-      push(`what is ${primaryTopic}`, 'intent', `[definition] Core category definition query: "${primaryTopic}"`);
-      push(`best ${primaryTopic}s`, 'intent', `[product] Primary category discovery: "${primaryTopic}"`);
-      push(`${brandForComparison} ${primaryTopic} features`, 'intent', `[product] Brand-scoped feature query for "${primaryTopic}"`);
-      push(`how to improve ${primaryTopic}`, 'intent', `[problem] Pain-point query for "${primaryTopic}"`);
-      push(`${brandForComparison} vs competitors`, 'comparative', `[${mode}] Competitive query`);
-      push(`${brandForTrust} pricing`, 'longtail', `[${mode}] Commercial intent query`);
-      push(`is ${brandForTrust} worth it`, 'longtail', `[${mode}] Trust and value query`);
-      push(`best ${primaryTopic} alternatives`, 'comparative', `[alternatives] Alternatives query for "${primaryTopic}"`);
-      if (allowBrandOnly) {
-        push(`${canonicalBrand} reviews`, 'direct', `[${mode}] Reviews query`);
-      } else {
-        push(`${brandForTrust} reviews`, 'direct', `[${mode}] Reviews with context`);
-      }
+      push(`what is ${primaryTopic}`, 'intent', `Core category definition query: "${primaryTopic}"`, 'definition');
+      push(`best ${primaryTopic}s`, 'intent', `Primary category discovery: "${primaryTopic}"`, 'useCase');
+      push(`${brandForComparison} ${primaryTopic} features`, 'intent', `Brand-scoped feature query for "${primaryTopic}"`, 'featureExploration');
+      push(`how to improve ${primaryTopic}`, 'intent', `Pain-point query for "${primaryTopic}"`, 'problemSolution');
+      push(`${brandForComparison} vs competitors`, 'comparative', 'Competitive query', 'comparison');
+      push(`${brandForTrust} pricing`, 'longtail', 'Commercial intent query', 'pricing');
+      push(`is ${brandForTrust} worth it`, 'longtail', 'Trust and value query', 'trust');
+      push(`best ${primaryTopic} alternatives`, 'comparative', `Alternatives query for "${primaryTopic}"`, 'alternatives');
+      push(`${brandForTrust} reviews`, 'direct', 'Reviews query', 'reviews');
 
       if (secondaryTopic && secondaryTopic !== primaryTopic) {
-        push(`best ${secondaryTopic}s`, 'intent', `[product] Secondary product axis from body scan: "${secondaryTopic}"`);
+        push(`best ${secondaryTopic}s`, 'intent', `Secondary product axis: "${secondaryTopic}"`, 'useCase');
       }
     } else {
       // No primaryTopic — use pre-qualified forms throughout
-      push(`what does ${brandForDirect} do`, 'direct', `[${mode}] Brand identity probe`);
-      push(`${brandForDirect} features`, 'intent', `[${mode}] Feature exploration`);
-      push(`how to use ${brandForDirect}`, 'intent', `[${mode}] How-to query`);
-      push(`${brandForComparison} vs competitors`, 'comparative', `[${mode}] Competitive presence probe`);
-      if (allowBrandOnly) {
-        push(`is ${canonicalBrand} legit`, 'longtail', `[${mode}] Trust check`);
-      } else {
-        push(`is ${brandForTrust} legitimate`, 'longtail', `[${mode}] Trust check with context`);
-      }
+      push(`what does ${brandForDirect} do`, 'direct', 'Brand identity probe', 'definition');
+      push(`${brandForDirect} features`, 'intent', 'Feature exploration', 'featureExploration');
+      push(`how to use ${brandForDirect}`, 'intent', 'How-to query', 'problemSolution');
+      push(`${brandForComparison} vs competitors`, 'comparative', 'Competitive presence probe', 'comparison');
+      push(`is ${brandForTrust} legitimate`, 'longtail', 'Trust check', 'trust');
     }
 
   } else if (businessCategory === 'ecommerce') {
     const product = sanitizeQueryPhrase(h1Texts[0] ?? 'products');
-    push(`buy ${product}`, 'intent', 'Purchase-intent query');
-    push(`${name} shipping`, 'longtail', 'E-commerce trust query');
-    push(`is ${brandForTrust} legitimate`, 'longtail', `[${mode}] Trust check`);
+    push(`buy ${product}`, 'intent', 'Purchase-intent query', 'useCase');
+    push(`${name} shipping`, 'longtail', 'E-commerce trust query', 'trust');
+    push(`is ${brandForTrust} legitimate`, 'longtail', 'Trust check', 'trust');
 
   } else if (businessCategory === 'media') {
-    push(`${name} shows`, 'intent', '[media] Content discovery');
-    push(`${name} schedule`, 'intent', '[media] Schedule query');
-    push(`${name} news`, 'intent', '[media] News/editorial presence');
-    push(`${name} entertainment`, 'intent', '[media] Genre/category query');
-    push(`${name} network`, 'direct', '[media] Brand disambiguation');
-    push(`best shows on ${name}`, 'comparative', '[media] Editorial ranking query');
+    push(`${name} shows`, 'intent', 'Content discovery', 'useCase');
+    push(`${name} schedule`, 'intent', 'Schedule query', 'useCase');
+    push(`${name} news`, 'intent', 'News/editorial presence', 'useCase');
+    push(`${name} entertainment`, 'intent', 'Genre/category query', 'categoryQualified');
+    push(`${name} network`, 'direct', 'Brand disambiguation', 'domainQualified');
+    push(`best shows on ${name}`, 'comparative', 'Editorial ranking query', 'comparison');
 
   } else {
     // Generic / organization
@@ -1121,20 +1252,20 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
       .map((p) => sanitizeQueryPhrase(p))
       .find((p) => p.length > 5 && !STOP_PREFIXES_RE.test(p));
     const category = phraseCategory || sanitizeQueryPhrase(schemaFallback ?? '');
-    if (category && category.length > 3) push(category, 'category', `Category/topic query from body phrases: "${category.slice(0, 40)}"`);
+    if (category && category.length > 3) push(category, 'category', `Category/topic query from body phrases: "${category.slice(0, 40)}"`, 'categoryQualified');
     if (h1Texts[1] && !phraseCategory) {
       const secondary = sanitizeQueryPhrase(h1Texts[1]);
       if (secondary && !/^(you|your)\b/i.test(secondary) && secondary.length > 3) {
-        push(secondary, 'category', `Secondary heading topic: "${secondary.slice(0, 30)}"`);
+        push(secondary, 'category', `Secondary heading topic: "${secondary.slice(0, 30)}"`, 'categoryQualified');
       }
     }
-    push(`${brandForComparison} vs competitors`, 'comparative', `[${mode}] Competitive query`);
-    push(`is ${brandForTrust} legitimate`, 'longtail', `[${mode}] Legitimacy check`);
+    push(`${brandForComparison} vs competitors`, 'comparative', 'Competitive query', 'comparison');
+    push(`is ${brandForTrust} legitimate`, 'longtail', 'Legitimacy check', 'trust');
   }
 
   // ── C. Schema-gated extras (all business types)
   if (schemaTypes.includes('Organization') || schemaTypes.includes('Corporation')) {
-    push(`${canonicalBrand} company`, 'longtail', 'Organization schema detected, entity disambiguation query');
+    push(`${canonicalBrand} company`, 'longtail', 'Organization schema entity disambiguation', 'domainQualified');
   }
 
   // JS_GARBAGE: tokens that appear in script text but have no search intent.
@@ -1158,7 +1289,8 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
   // Validation pass: score, reject tagline-heavy queries, deduplicate near-duplicates
   const validated = validateAndRankQueries(sanitized, identity.productTopics, bodyText, fallback);
 
-  return validated.slice(0, 16) as GeneratedQuery[];
+  // Respect policy.maxQueries for highly ambiguous entities
+  return validated.slice(0, policy.maxQueries) as GeneratedQuery[];
 }
 
 // ─── STEP 3: Query Presence Testing ──────────────────────────────────────────

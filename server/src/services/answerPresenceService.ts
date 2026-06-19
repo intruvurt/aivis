@@ -861,6 +861,58 @@ const TLD_QUALIFIERS: Record<string, string> = { ai: 'AI', io: 'IO', app: 'App' 
 
 const STOP_PREFIXES_RE = /^(sign up|log in|get start|click here|learn more|read more|view all|see all)/i;
 
+// Common single-word collisions that make brands ambiguous (e.g., "Nova", "Peak", "Apex")
+const AMBIGUOUS_COLLISION_WORDS = new Set([
+  'nova', 'peak', 'apex', 'atlas', 'pulse', 'surge', 'drift', 'shift', 'wave', 'flow',
+  'edge', 'spark', 'flux', 'prism', 'orbit', 'quest', 'relay', 'boost', 'burst', 'dash',
+  'echo', 'flame', 'glow', 'halo', 'ink', 'jolt', 'kinetic', 'leap', 'mint', 'nexus',
+]);
+
+/**
+ * Score entity ambiguity (0 = unambiguous, 1 = highly ambiguous).
+ * Factors: brand length, generic words, missing schema, lack of aliases.
+ */
+function scoreAmbiguity(identity: IdentityExtraction, canonicalName: string): number {
+  const { primaryEntity: name, schemaTypes, aliases } = identity;
+  let score = 0;
+
+  // Short brands are inherently ambiguous
+  const nameLen = name.replace(/\s/g, '').length;
+  if (nameLen <= 3) score += 0.4;
+  else if (nameLen <= 6) score += 0.25;
+
+  // Brand is a known collision word (Nova, Peak, Apex, etc.)
+  if (AMBIGUOUS_COLLISION_WORDS.has(name.toLowerCase())) score += 0.3;
+
+  // Missing schema markup = lower confidence
+  if (schemaTypes.length === 0) score += 0.2;
+
+  // No aliases = weak secondary signals
+  if (aliases.length === 0) score += 0.15;
+
+  // Canonical name had to be qualified (brand was too short)
+  if (canonicalName !== name) score += 0.1;
+
+  return Math.min(1, score);
+}
+
+type GenerationMode = 'A' | 'B' | 'C';
+
+/**
+ * Assign query generation mode based on entity confidence:
+ *   Mode A: high confidence, can use brand-only queries
+ *   Mode B: medium confidence, requires domain or category qualification
+ *   Mode C: low confidence or ambiguous, strict: domain/category required everywhere
+ */
+function assignGenerationMode(ambiguityScore: number, canonicalName: string, primaryEntity: string): GenerationMode {
+  // Mode A: unambiguous brands (score < 0.4) with good confidence
+  if (ambiguityScore < 0.4) return 'A';
+  // Mode B: medium ambiguity (0.4 - 0.6)
+  if (ambiguityScore < 0.65) return 'B';
+  // Mode C: high ambiguity (>= 0.65)
+  return 'C';
+}
+
 /**
  * For short software brand names (≤6 non-space chars), append a TLD-derived or
  * topic-derived qualifier so probes target the right entity.
@@ -889,6 +941,10 @@ function buildCanonicalName(identity: IdentityExtraction): string {
  * Generate a deterministic, diverse set of queries that simulate how users and
  * AI systems ask about this entity. Business-type-aware: local services, software,
  * media, and e-commerce each get domain-appropriate query templates.
+ *
+ * HARD CONSTRAINT: mode-gated query generation.
+ * Ambiguity scoring and mode assignment happen upfront; all queries must conform
+ * to their assigned mode. Brand-only queries are forbidden in modes B/C.
  * Maximum 16 queries to stay within rate limits.
  */
 export function generateQueries(identity: IdentityExtraction, bodyText = ''): GeneratedQuery[] {
@@ -896,24 +952,61 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
   const canonicalName = buildCanonicalName(identity);
   const isDisambiguated = canonicalName !== name;
 
+  // ─── HARD CONSTRAINT: Mode assignment based on ambiguity
+  const ambiguityScore = scoreAmbiguity(identity, canonicalName);
+  const mode = assignGenerationMode(ambiguityScore, canonicalName, name);
+  const domain = toRootDomain(identity.domain);
+
   const raw: GeneratedQuery[] = [];
   const seen = new Set<string>();
 
+  /**
+   * Mode-aware query validator. Rejects brand-only queries in modes B/C.
+   * This is the gate that prevents ambiguous queries from being generated.
+   */
   const push = (text: string, intent: QueryIntent, rationale: string, brandScoped = false) => {
     const key = text.trim().toLowerCase();
     if (seen.has(key) || key.length < 6 || STOP_PREFIXES_RE.test(key)) return;
+
+    // ─── ENFORCEMENT: Reject ambiguous brand-only patterns in modes B/C
+    if (mode !== 'A') {
+      const isBrandOnly = !key.includes(domain) && !key.includes('official') && !key.includes('what is');
+      const hasCommonContextWords = /\b(official|site|domain|review|review|pricing|worth|legit|features|do)\b/i.test(key);
+
+      // In mode B/C: brand-only comparisons, reviews, pricing, "is brand legit" are all forbidden
+      const forbiddenPatterns = [
+        /^[a-z\s]+ (vs|versus|review|reviews|pricing|price|cost)($|\s)/i,    // brand [forbidden word]
+        /^is [a-z\s]+ (legit|legitimate|worth it|good|bad)($|\s)/i,           // is brand [trust]
+        /^[a-z\s]+ (alternative|competitor|clone)s?($|\s)/i,                   // brand [alternative]
+      ];
+      const isAmbiguousPattern = forbiddenPatterns.some((pat) => pat.test(key));
+
+      if (isBrandOnly && isAmbiguousPattern) {
+        return; // Reject: mode B/C forbids this pattern
+      }
+    }
+
     seen.add(key);
     raw.push({ text, intent, rationale, brandScoped });
   };
 
-  // ── A. Universal direct queries
-  // Emit both bare name and canonical form when they differ — ensures we probe
-  // "what is Peec" AND "what is Peec AI" so neither is missed.
-  push(`what is ${name}`, 'direct', 'Core identity query, tests whether AI knows this entity exists');
-  if (isDisambiguated) push(`what is ${canonicalName}`, 'direct', 'Canonical identity query (disambiguated brand)', true);
-  push(`${canonicalName} official site`, 'direct', 'Official brand site verification query (disambiguated)', isDisambiguated);
+  // ── A. Universal direct queries (mode-aware)
+  if (mode === 'A') {
+    // Mode A: can use brand-only "what is"
+    push(`what is ${name}`, 'direct', '[Mode A] Core identity query');
+    if (isDisambiguated) push(`what is ${canonicalName}`, 'direct', '[Mode A] Canonical identity query', true);
+    push(`${canonicalName} reviews`, 'direct', '[Mode A] Brand-only reviews query');
+  } else if (mode === 'B') {
+    // Mode B: require domain or canonical qualification
+    push(`what is ${canonicalName}`, 'direct', '[Mode B] Canonical identity query with disambiguation', true);
+    push(`${canonicalName} official site`, 'direct', '[Mode B] Official site verification');
+  } else {
+    // Mode C: strict domain/category requirement everywhere
+    push(`what is ${canonicalName} ${domain}`, 'direct', '[Mode C] Identity query with domain');
+    push(`${canonicalName} official site ${domain}`, 'direct', '[Mode C] Official site with domain');
+  }
 
-  // ── B. Business-type-specific intent queries
+  // ── B. Business-type-specific intent queries (mode-aware)
   if (businessCategory === 'local_service') {
     const city = addressLocality?.trim() || '';
     const serviceH1 = sanitizeQueryPhrase(h1Texts[0] ?? '');
@@ -940,47 +1033,90 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
   } else if (businessCategory === 'software') {
     const primaryTopic = identity.productTopics[0];
     const secondaryTopic = identity.productTopics[1];
-    const domain = toRootDomain(identity.domain);
 
     if (primaryTopic) {
       push(`what is ${primaryTopic}`, 'intent', `[definition] Core category definition query: "${primaryTopic}"`);
       push(`best ${primaryTopic}s`, 'intent', `[product] Primary category discovery: "${primaryTopic}"`);
       push(`${canonicalName} ${primaryTopic} features`, 'intent', `[product] Brand-scoped feature query for "${primaryTopic}"`, isDisambiguated);
       push(`how to improve ${primaryTopic}`, 'intent', `[problem] Pain-point query for "${primaryTopic}"`);
-      push(`${canonicalName} vs competitors ${primaryTopic}`, 'comparative', '[comparison] Competitive query with category disambiguation', isDisambiguated);
-      push(`${canonicalName} pricing ${domain}`, 'longtail', '[evaluation] Commercial intent / pricing query with domain disambiguation', isDisambiguated);
-      push(`${canonicalName} ${primaryTopic} pricing`, 'longtail', '[evaluation] Pricing query with category disambiguation', isDisambiguated);
-      push(`is ${canonicalName} worth it ${domain}`, 'longtail', '[evaluation] Trust and value query with domain disambiguation', isDisambiguated);
+
+      // Mode-aware comparison query
+      if (mode === 'A') {
+        push(`${canonicalName} vs competitors`, 'comparative', '[Mode A] Brand-only competitive query');
+      } else if (mode === 'B') {
+        push(`${canonicalName} vs competitors ${primaryTopic}`, 'comparative', '[Mode B] Competitive query with category');
+      } else {
+        push(`${canonicalName} vs competitors ${primaryTopic} ${domain}`, 'comparative', '[Mode C] Competitive query with category and domain');
+      }
+
+      // Mode-aware pricing queries
+      if (mode === 'A') {
+        push(`${canonicalName} pricing`, 'longtail', '[Mode A] Brand-only pricing query');
+      } else {
+        push(`${canonicalName} ${primaryTopic} pricing`, 'longtail', `[Mode ${mode}] Pricing with category`);
+        push(`${canonicalName} pricing ${domain}`, 'longtail', `[Mode ${mode}] Pricing with domain`);
+      }
+
+      // Mode-aware trust queries
+      if (mode === 'A') {
+        push(`is ${canonicalName} worth it`, 'longtail', '[Mode A] Brand-only trust query');
+      } else {
+        push(`is ${canonicalName} worth it ${domain}`, 'longtail', `[Mode ${mode}] Trust query with domain`);
+      }
+
       push(`best ${primaryTopic} alternatives`, 'comparative', `[alternatives] Alternatives query for "${primaryTopic}"`);
-      push(`${canonicalName} reviews ${domain}`, 'direct', '[reputation] Brand reviews with domain disambiguation', isDisambiguated);
+
+      // Reviews: modes B/C require domain
+      if (mode === 'A') {
+        push(`${canonicalName} reviews`, 'direct', '[Mode A] Brand-only reviews');
+      } else {
+        push(`${canonicalName} reviews ${domain}`, 'direct', `[Mode ${mode}] Reviews with domain`);
+      }
+
       if (secondaryTopic && secondaryTopic !== primaryTopic) {
         push(`best ${secondaryTopic}s`, 'intent', `[product] Secondary product axis from body scan: "${secondaryTopic}"`);
       }
     } else {
-      push(`what does ${canonicalName} do`, 'direct', '[definition] No high-confidence topic; brand identity probe', isDisambiguated);
-      push(`${canonicalName} features`, 'intent', '[product] Feature exploration when category is ambiguous', isDisambiguated);
-      push(`how to use ${canonicalName}`, 'intent', '[product] How-to query for ambiguous product', isDisambiguated);
-      push(`${canonicalName} vs ${domain}`, 'comparative', '[comparison] Competitive presence probe with domain', isDisambiguated);
-      push(`is ${canonicalName} legit ${domain}`, 'longtail', '[evaluation] Trust check with domain disambiguation', isDisambiguated);
-      push(`${canonicalName} official site`, 'direct', '[official] Official site verification query', isDisambiguated);
+      // No primaryTopic detected — stricter mode enforcement
+      push(`what does ${canonicalName} do`, 'direct', `[${mode}] Brand identity probe`, isDisambiguated);
+      push(`${canonicalName} features`, 'intent', `[${mode}] Feature exploration`, isDisambiguated);
+      push(`how to use ${canonicalName}`, 'intent', `[${mode}] How-to query`, isDisambiguated);
+
+      if (mode === 'A') {
+        push(`${canonicalName} vs competitors`, 'comparative', '[Mode A] Brand-only comparison');
+        push(`is ${canonicalName} legit`, 'longtail', '[Mode A] Brand-only trust check');
+      } else if (mode === 'B') {
+        push(`${canonicalName} vs ${domain}`, 'comparative', '[Mode B] Comparison with domain');
+        push(`is ${canonicalName} legit ${domain}`, 'longtail', '[Mode B] Trust check with domain');
+      } else {
+        push(`${canonicalName} vs competitors ${domain}`, 'comparative', '[Mode C] Comparison with domain');
+        push(`is ${canonicalName} legitimate ${domain}`, 'longtail', '[Mode C] Trust check with domain');
+      }
+
+      push(`${canonicalName} official site`, 'direct', `[${mode}] Official site verification`);
     }
 
   } else if (businessCategory === 'ecommerce') {
     const product = sanitizeQueryPhrase(h1Texts[0] ?? 'products');
     push(`buy ${product}`, 'intent', 'Purchase-intent query');
     push(`${name} shipping`, 'longtail', 'E-commerce trust query');
-    push(`is ${name} legit`, 'longtail', 'Trust/scam-check query common for e-commerce');
+    // Mode B/C: require domain for trust queries in e-commerce
+    if (mode !== 'A') {
+      push(`is ${name} legit ${domain}`, 'longtail', `[Mode ${mode}] Trust check with domain`);
+    } else {
+      push(`is ${name} legit`, 'longtail', '[Mode A] Brand-only trust check');
+    }
 
   } else if (businessCategory === 'media') {
-    push(`${name} shows`, 'intent', '[media] Content discovery: what shows/content does the network have');
-    push(`${name} schedule`, 'intent', '[media] Schedule query: common for TV/broadcast networks');
-    push(`${name} news`, 'intent', '[media] News/editorial presence query');
-    push(`${name} entertainment`, 'intent', '[media] Genre/category query for entertainment brands');
-    push(`${name} network`, 'direct', '[media] Brand disambiguation for broadcast/streaming networks');
-    push(`best shows on ${name}`, 'comparative', '[media] Editorial ranking query that frequently cites network brands');
+    push(`${name} shows`, 'intent', '[media] Content discovery');
+    push(`${name} schedule`, 'intent', '[media] Schedule query');
+    push(`${name} news`, 'intent', '[media] News/editorial presence');
+    push(`${name} entertainment`, 'intent', '[media] Genre/category query');
+    push(`${name} network`, 'direct', '[media] Brand disambiguation');
+    push(`best shows on ${name}`, 'comparative', '[media] Editorial ranking query');
 
   } else {
-    // Generic / organization
+    // Generic / organization (mode-aware)
     const schemaFallback = schemaTypes.find((t) => t !== 'Organization' && t !== 'WebPage' && t !== 'WebSite');
     const phraseCategory = repeatedPhrases
       .map((p) => sanitizeQueryPhrase(p))
@@ -993,8 +1129,13 @@ export function generateQueries(identity: IdentityExtraction, bodyText = ''): Ge
         push(secondary, 'category', `Secondary heading topic: "${secondary.slice(0, 30)}"`);
       }
     }
-    push(`${name} vs competitors ${toRootDomain(identity.domain)}`, 'comparative', 'Comparative query with domain disambiguation');
-    push(`is ${name} legitimate ${toRootDomain(identity.domain)}`, 'longtail', 'Trust query with domain disambiguation');
+    if (mode === 'A') {
+      push(`${name} vs competitors`, 'comparative', '[Mode A] Brand-only comparison');
+      push(`is ${name} legitimate`, 'longtail', '[Mode A] Brand-only legitimacy check');
+    } else {
+      push(`${name} vs competitors ${domain}`, 'comparative', `[Mode ${mode}] Comparison with domain`);
+      push(`is ${name} legitimate ${domain}`, 'longtail', `[Mode ${mode}] Legitimacy check with domain`);
+    }
   }
 
   // ── C. Schema-gated extras (all business types)

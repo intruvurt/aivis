@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { rejectReason } from '../services/queryIntelligenceSynthesis.js';
-import { validateAndRankQueries, generateQueries, extractIdentity } from '../services/answerPresenceService.js';
+import { validateAndRankQueries, generateQueries, extractIdentity, buildCanonicalName, applyDisambiguationGuard } from '../services/answerPresenceService.js';
 import type { SynthesisIdentity } from '../services/queryIntelligenceSynthesis.js';
 
 // ─── Shared fixtures ──────────────────────────────────────────────────────────
@@ -185,13 +185,17 @@ describe('generateQueries on a thin page', () => {
 
   it('produces at least one direct query even with minimal body text', () => {
     const identity = extractIdentity(thinHtml, 'acme.com');
-    const queries = generateQueries(identity, '');
+    const canonicalName = buildCanonicalName(identity);
+    const context = applyDisambiguationGuard(identity, canonicalName);
+    const queries = generateQueries(context, '');
     expect(queries.some((q) => q.intent === 'direct')).toBe(true);
   });
 
   it('produces at least 2 queries on a thin page', () => {
     const identity = extractIdentity(thinHtml, 'acme.com');
-    const queries = generateQueries(identity, '');
+    const canonicalName = buildCanonicalName(identity);
+    const context = applyDisambiguationGuard(identity, canonicalName);
+    const queries = generateQueries(context, '');
     expect(queries.length).toBeGreaterThanOrEqual(2);
   });
 });

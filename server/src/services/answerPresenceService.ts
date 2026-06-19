@@ -1520,18 +1520,19 @@ function classifyGapCause(
   ev: QueryEvidence | undefined,
   brandScoped: boolean,
 ): GapItem['cause'] {
-  if (!ev || ev.results_inspected === 0) return 'true_absence';
+  const resultsInspected = ev.results_inspected ?? 0;
+  if (!ev || resultsInspected === 0) return 'true_absence';
 
   // Both brand and competitor mentions are zero → results are unrelated to the
   // query domain entirely → resolution failure, not true absence.
   const totalRelevantMentions = (ev.brand_mentions_in_results ?? 0) + (ev.competitor_mentions_in_results ?? 0);
-  if (ev.results_inspected > 0 && totalRelevantMentions === 0) {
+  if (resultsInspected > 0 && totalRelevantMentions === 0) {
     return 'resolution_failure';
   }
 
   // brandScoped=false means query uses the raw (possibly ambiguous) brand token.
   // If results came back but none matched, it may be disambiguation noise.
-  if (!brandScoped && ev.results_inspected > 0 && (ev.brand_mentions_in_results ?? 0) === 0) {
+  if (!brandScoped && resultsInspected > 0 && (ev.brand_mentions_in_results ?? 0) === 0) {
     return 'resolution_failure';
   }
 

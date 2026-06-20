@@ -83,9 +83,9 @@ export default function ProvenanceBadge({ source, qualifier, compact = false }: 
 
 /** Maps the audit's ai_platform_basis field to a badge source + qualifier. */
 export function platformBasisToProvenance(
-  basis: 'measured' | 'partial' | 'estimated' | undefined,
+  basis: 'measured' | 'partial' | 'estimated' | 'real' | undefined,
 ): { source: SignalProvenance; qualifier?: string } {
-  if (basis === 'measured') return { source: 'measured' };
+  if (basis === 'measured' || basis === 'real') return { source: 'measured' };
   if (basis === 'partial') return { source: 'measured', qualifier: 'partial' };
   return { source: 'unmeasured' };
 }

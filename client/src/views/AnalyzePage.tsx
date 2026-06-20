@@ -611,7 +611,7 @@ const AnalyzePage: React.FC = () => {
   const [didAutostart, setDidAutostart] = useState(false);
   const autostartFiredRef = useRef(false);
   const sseAliveRef = useRef(false);
-  const pendingProgressRef = useRef<ProgressPayload | null>(null);
+  const pendingProgressRef = useRef<ProgressState | null>(null);
   const progressRafRef = useRef<number | null>(null);
 
   const navigate = useNavigate();

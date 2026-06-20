@@ -95,6 +95,7 @@ export interface UIState {
   removeIssue: (issueId: string) => void;
   addFix: (fix: UIState['fixes'][number]) => void;
   removeFix: (fixId: string) => void;
+  setFixPrUrl: (fixId: string, prUrl: string) => void;
   setAuditMetadata: (auditId: string, url: string) => void;
   setStreaming: (isStreaming: boolean) => void;
   recordTimelineEvent: (event: UIState['timeline'][number]) => void;
@@ -105,7 +106,7 @@ export interface UIState {
 const initialState: Omit<
   UIState,
   | 'addCite' | 'removeCite' | 'setScoreRefs' | 'setScores' | 'addIssue' | 'removeIssue'
-  | 'addFix' | 'removeFix' | 'setAuditMetadata' | 'setStreaming' | 'recordTimelineEvent'
+  | 'addFix' | 'removeFix' | 'setFixPrUrl' | 'setAuditMetadata' | 'setStreaming' | 'recordTimelineEvent'
   | 'seekTimeline' | 'reset'
 > = {
   cites: {},
@@ -281,6 +282,17 @@ export const useCiteLedgerStore = create<UIState>((set) => ({
   removeFix: (fixId: string) =>
     set((state) => ({
       fixes: state.fixes.filter((f) => f.id !== fixId),
+    })),
+
+  /**
+   * Persist a created GitHub PR URL onto a fix entry.
+   * Keeps the ledger the single source of truth for fix → PR linkage.
+   */
+  setFixPrUrl: (fixId: string, prUrl: string) =>
+    set((state) => ({
+      fixes: state.fixes.map((f) =>
+        f.id === fixId ? { ...f, prUrl, appliedAt: f.appliedAt ?? new Date().getTime() } : f,
+      ),
     })),
 
   /**

@@ -12,6 +12,7 @@ import {
   selectFixesWithCites,
 } from '../store/citeLedgerStore';
 import { CiteChain } from './CiteChain';
+import { GitHubIntegration } from './AdvancedFeatures';
 import '../styles/IssueFixPanels.css';
 
 /**
@@ -188,6 +189,7 @@ export const FixPanel: React.FC<{
                   <CiteChain refs={fix.citeRefs} compact={true} label="Why This Fix" />
                 </div>
 
+                {/* Optional custom apply handler (legacy path) */}
                 {onApplyFix && !fix.prUrl && (
                   <div className="fix-item__actions">
                     <button
@@ -197,6 +199,13 @@ export const FixPanel: React.FC<{
                     >
                       {applyingId === fix.id ? 'Applying...' : 'Apply Fix (GitHub PR)'}
                     </button>
+                  </div>
+                )}
+
+                {/* GitHub PR: status → repo/branch picker → create PR with evidence */}
+                {!onApplyFix && (
+                  <div className="fix-item__github">
+                    <GitHubIntegration fixId={fix.id} />
                   </div>
                 )}
               </div>

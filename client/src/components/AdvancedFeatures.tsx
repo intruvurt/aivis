@@ -4,8 +4,17 @@
  * Production-grade forensic tools for audit visualization and remediation.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useCiteLedgerStore } from '../store/citeLedgerStore';
+import {
+  getGitHubAppStatus,
+  listGitHubAppRepos,
+  listGitHubAppBranches,
+  createGitHubAppPR,
+  type GitHubAppStatus,
+  type GitHubAppRepo,
+  type GitHubAppBranch,
+} from '../api';
 import '../styles/AdvancedFeatures.css';
 
 /**
@@ -233,19 +242,96 @@ export const EntityGravityMap: React.FC = () => {
  *
  * Bidirectional sync: fix justification in commit message.
  */
+const DEFAULT_INSTALL_URL = 'https://github.com/apps/aivis-auto-score-fix-pr/installations/new';
+
 export const GitHubIntegration: React.FC<{
   fixId: string;
   onApply?: (prUrl: string) => void;
 }> = ({ fixId, onApply }) => {
-  const fixes = useCiteLedgerStore((s) => s.fixes);
-  const fix = fixes.find((f) => f.id === fixId);
+  const fix = useCiteLedgerStore((s) => s.fixes.find((f) => f.id === fixId));
   const cites = useCiteLedgerStore((s) => s.cites);
+  const setFixPrUrl = useCiteLedgerStore((s) => s.setFixPrUrl);
+
+  // Installation status
+  const [appStatus, setAppStatus] = useState<GitHubAppStatus | null>(null);
+  const [loadingStatus, setLoadingStatus] = useState(true);
+  const [statusError, setStatusError] = useState('');
+
+  // Repo + branch selection
+  const [repos, setRepos] = useState<GitHubAppRepo[]>([]);
+  const [loadingRepos, setLoadingRepos] = useState(false);
+  const [selectedRepo, setSelectedRepo] = useState<GitHubAppRepo | null>(null);
+  const [branches, setBranches] = useState<GitHubAppBranch[]>([]);
+  const [loadingBranches, setLoadingBranches] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState('');
+
+  // PR creation
   const [creating, setCreating] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'creating' | 'success' | 'error'>('idle');
+  const [createError, setCreateError] = useState('');
+
+  const loadRepos = useCallback(async () => {
+    setLoadingRepos(true);
+    setStatusError('');
+    try {
+      const { repos: list } = await listGitHubAppRepos();
+      setRepos(list || []);
+    } catch (err) {
+      console.error('[GitHubIntegration] Failed to load repos:', err);
+      setStatusError('Could not load repositories. Check your GitHub App installation.');
+    } finally {
+      setLoadingRepos(false);
+    }
+  }, []);
+
+  const loadStatus = useCallback(async () => {
+    setLoadingStatus(true);
+    setStatusError('');
+    try {
+      const status = await getGitHubAppStatus();
+      setAppStatus(status);
+      if (status.configured && status.installed) {
+        await loadRepos();
+      }
+    } catch (err) {
+      console.error('[GitHubIntegration] Status check failed:', err);
+      setStatusError('Could not reach the GitHub integration service.');
+      setAppStatus(null);
+    } finally {
+      setLoadingStatus(false);
+    }
+  }, [loadRepos]);
+
+  useEffect(() => {
+    void loadStatus();
+  }, [loadStatus]);
+
+  const selectRepo = useCallback(async (repo: GitHubAppRepo) => {
+    setSelectedRepo(repo);
+    setSelectedBranch(repo.default_branch);
+    setBranches([]);
+    setCreateError('');
+    setLoadingBranches(true);
+    try {
+      const { branches: list } = await listGitHubAppBranches(repo.owner, repo.name);
+      setBranches(list || []);
+    } catch (err) {
+      console.error('[GitHubIntegration] Failed to load branches:', err);
+      // Non-fatal: fall back to the repo default branch.
+      setBranches([{ name: repo.default_branch, protected: false }]);
+    } finally {
+      setLoadingBranches(false);
+    }
+  }, []);
 
   if (!fix) return null;
 
-  const buildCommitMessage = () => {
+  // The Contents API commits the FULL file content, not a unified diff, so we
+  // prefer the resolved patchContent and fall back to patch.
+  const fileContent = fix.patchContent ?? fix.patch;
+  const canSubmit =
+    !!selectedRepo && !!selectedBranch && !!fix.targetPath && !!fileContent && !creating;
+
+  const buildCommitBody = () => {
     const citeRefs = fix.citeRefs
       .map((h) => cites[h])
       .filter(Boolean)
@@ -266,35 +352,42 @@ Cite Count: ${fix.citeRefs.length}`;
   };
 
   const handleCreatePR = async () => {
+    if (!selectedRepo || !selectedBranch) return;
+    if (!fix.targetPath || !fileContent) {
+      setCreateError('This fix has no target path or patch content to commit.');
+      return;
+    }
     setCreating(true);
-    setStatus('creating');
-
+    setCreateError('');
     try {
-      // Call backend to create PR
-      const response = await fetch('/api/github/create-pr', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fixId,
-          patch: fix.patch,
-          targetPath: fix.targetPath,
-          commitMessage: buildCommitMessage(),
-          citeRefs: fix.citeRefs,
-        }),
+      const { pr_url } = await createGitHubAppPR({
+        owner: selectedRepo.owner,
+        repo: selectedRepo.name,
+        baseBranch: selectedBranch,
+        title: `Fix AI Visibility: ${fix.targetPath}`,
+        body: buildCommitBody(),
+        files: [
+          {
+            path: fix.targetPath,
+            content: fileContent,
+            operation: 'update',
+            justification: `AiVIS visibility fix backed by ${fix.citeRefs.length} cite(s)`,
+          },
+        ],
       });
-
-      if (!response.ok) throw new Error('Failed to create PR');
-
-      const { prUrl } = await response.json();
-      setStatus('success');
-      onApply?.(prUrl);
+      setFixPrUrl(fix.id, pr_url);
+      onApply?.(pr_url);
     } catch (err) {
-      console.error('[GitHubIntegration] Error:', err);
-      setStatus('error');
+      console.error('[GitHubIntegration] Create PR error:', err);
+      setCreateError(
+        (err instanceof Error && err.message) || 'Failed to create pull request. Try again.',
+      );
     } finally {
       setCreating(false);
     }
   };
+
+  const installUrl = appStatus?.app?.installUrl || DEFAULT_INSTALL_URL;
 
   return (
     <div className="github-integration">
@@ -303,28 +396,129 @@ Cite Count: ${fix.citeRefs.length}`;
         <span className="github-integration__cites">{fix.citeRefs.length} cites</span>
       </div>
 
-      {fix.prUrl && (
+      {/* Already created — show PR link */}
+      {fix.prUrl ? (
         <div className="github-integration__applied">
           <span>✓ PR Created</span>
           <a href={fix.prUrl} target="_blank" rel="noopener noreferrer">
             View PR
           </a>
         </div>
-      )}
-
-      {!fix.prUrl && (
-        <div className="github-integration__actions">
-          <button
-            className={`github-integration__btn ${status === 'error' ? 'github-integration__btn--error' : ''}`}
-            onClick={handleCreatePR}
-            disabled={creating}
-          >
-            {creating ? 'Creating...' : 'Create PR with Evidence'}
+      ) : loadingStatus ? (
+        <div className="github-integration__loading">Checking GitHub connection…</div>
+      ) : statusError ? (
+        <div className="github-integration__notice github-integration__notice--error">
+          <p>{statusError}</p>
+          <button className="github-integration__btn" onClick={() => void loadStatus()}>
+            Retry
           </button>
-
-          {status === 'error' && (
-            <span className="github-integration__error">Failed to create PR. Try again.</span>
+        </div>
+      ) : appStatus && !appStatus.configured ? (
+        <div className="github-integration__notice">
+          <p>The GitHub App is not configured on this server. Contact your administrator.</p>
+        </div>
+      ) : appStatus && !appStatus.installed ? (
+        /* No installation — clear install CTA */
+        <div className="github-integration__notice">
+          <p>
+            Install the AiVIS Auto Score Fix GitHub App to open pull requests against your repos.
+            Fine-grained, per-repo permissions only.
+          </p>
+          <div className="github-integration__actions">
+            <a
+              className="github-integration__btn github-integration__btn--primary"
+              href={installUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Install GitHub App ↗
+            </a>
+            <button className="github-integration__btn" onClick={() => void loadStatus()}>
+              I installed it — refresh
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* Installed — repo + branch picker + create */
+        <div className="github-integration__picker">
+          {appStatus?.installation?.account_login && (
+            <div className="github-integration__account">
+              Connected as <strong>{appStatus.installation.account_login}</strong>
+            </div>
           )}
+
+          {loadingRepos ? (
+            <div className="github-integration__loading">Loading repositories…</div>
+          ) : repos.length === 0 ? (
+            <p className="github-integration__hint">
+              No repositories accessible. Adjust the app installation on GitHub, then refresh.
+              <button className="github-integration__link" onClick={() => void loadRepos()}>
+                Refresh
+              </button>
+            </p>
+          ) : (
+            <>
+              <label className="github-integration__field">
+                <span>Repository</span>
+                <select
+                  value={selectedRepo?.full_name || ''}
+                  onChange={(e) => {
+                    const repo = repos.find((r) => r.full_name === e.target.value);
+                    if (repo) void selectRepo(repo);
+                  }}
+                >
+                  <option value="" disabled>
+                    Select a repository…
+                  </option>
+                  {repos.map((r) => (
+                    <option key={r.full_name} value={r.full_name}>
+                      {r.full_name}
+                      {r.private ? ' (private)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {selectedRepo && (
+                <label className="github-integration__field">
+                  <span>Base branch</span>
+                  {loadingBranches ? (
+                    <div className="github-integration__loading">Loading branches…</div>
+                  ) : (
+                    <select
+                      value={selectedBranch}
+                      onChange={(e) => setSelectedBranch(e.target.value)}
+                    >
+                      {branches.map((b) => (
+                        <option key={b.name} value={b.name}>
+                          {b.name}
+                          {b.protected ? ' 🔒' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </label>
+              )}
+            </>
+          )}
+
+          {!fileContent && (
+            <p className="github-integration__hint">
+              This fix has no committable patch content yet.
+            </p>
+          )}
+
+          <div className="github-integration__actions">
+            <button
+              className="github-integration__btn github-integration__btn--primary"
+              onClick={handleCreatePR}
+              disabled={!canSubmit}
+            >
+              {creating ? 'Creating PR…' : 'Create PR with Evidence'}
+            </button>
+          </div>
+
+          {createError && <span className="github-integration__error">{createError}</span>}
         </div>
       )}
     </div>

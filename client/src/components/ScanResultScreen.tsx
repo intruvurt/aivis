@@ -474,14 +474,14 @@ function EvidenceCards({
         </div>
       )}
 
-      {/* Missing citations / gaps */}
-      {(notCited.length > 0 || (gaps && gaps.length > 0)) && (
+      {/* Missing citations / gaps — uses quality-gated gaps array (retrieval failures excluded) */}
+      {gaps && gaps.length > 0 && (
         <div className="rounded-3xl border border-red-500/15 bg-red-950/10 overflow-hidden">
           <div className="flex items-center justify-between px-8 py-5 border-b border-red-500/10">
             <div className="flex items-center gap-3">
               <XCircle className="h-4 w-4 text-red-400" />
               <h3 className="text-sm font-semibold text-white">
-                {notCited.length > 0 ? `${notCited.length} Missing Citations` : `${gaps?.length ?? 0} Citation Gaps`}
+                {gaps.length} Citation {gaps.length === 1 ? 'Gap' : 'Gaps'}
               </h3>
             </div>
             <span className="text-[10px] text-red-400/60 font-mono uppercase tracking-widest">requires action</span>
@@ -493,7 +493,11 @@ function EvidenceCards({
               <div key={i} className="px-8 py-5">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
-                    {gap.type.replace(/_/g, ' ')}
+                    {gap.type === 'entity_clarity' ? 'Entity Visibility'
+                      : gap.type === 'citation' ? 'Citation Gap'
+                      : gap.type === 'authority' ? 'Authority Gap'
+                      : gap.type === 'content' ? 'Content Gap'
+                      : gap.type.replace(/_/g, ' ')}
                   </span>
                 </div>
                 {gap.query && (
@@ -1901,7 +1905,7 @@ export default function ScanResultScreen({
                 tone={ap.mentions_found === 0 ? 'bad' : ap.mentions_found >= ap.queries_tested / 2 ? 'good' : 'default'}
               />
               <StatTile
-                label={t('scanResults.citationCoverageScore', 'Citation coverage')}
+                label={t('scanResults.citationCoverageScore', 'Citation readiness')}
                 value={Math.round(ap.citation_coverage_score)}
                 suffix="/100"
                 tone={ap.citation_coverage_score <= 25 ? 'bad' : ap.citation_coverage_score >= 60 ? 'good' : 'default'}
@@ -1924,7 +1928,11 @@ export default function ScanResultScreen({
                       <div className="flex items-center gap-2 mb-1.5">
                         <AlertTriangle className="h-3.5 w-3.5 text-red-400/70 shrink-0" />
                         <span className="text-[9px] font-bold uppercase tracking-widest text-red-300/70">
-                          {gap.type.replace(/_/g, ' ')}
+                          {gap.type === 'entity_clarity' ? 'Entity Visibility'
+                            : gap.type === 'citation' ? 'Citation Gap'
+                            : gap.type === 'authority' ? 'Authority Gap'
+                            : gap.type === 'content' ? 'Content Gap'
+                            : gap.type.replace(/_/g, ' ')}
                         </span>
                       </div>
                       <p className="text-sm text-white/80 leading-relaxed">{gap.description}</p>

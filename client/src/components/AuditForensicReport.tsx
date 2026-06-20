@@ -845,9 +845,9 @@ export default function AuditForensicReport({
             {/* Presence scores */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {[
-                { label: 'Entity Clarity', value: answerPresence.entity_clarity_score },
-                { label: 'Citation Coverage', value: answerPresence.citation_coverage_score },
-                { label: 'Authority Alignment', value: answerPresence.authority_alignment_score },
+                { label: 'Knowledge Presence', value: answerPresence.entity_clarity_score },
+                { label: 'Citation Readiness', value: answerPresence.citation_coverage_score },
+                { label: 'Authority Attribution', value: answerPresence.authority_alignment_score },
               ].map((m) => {
                 const mg = GRADE_META[scoreToGrade(m.value)];
                 return (

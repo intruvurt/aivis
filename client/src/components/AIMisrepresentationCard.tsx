@@ -77,7 +77,7 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
       worstPlatform
         ? `Lowest platform score: ${worstPlatform.platform} (${worstPlatform.score})`
         : null,
-      ap ? `Entity clarity: ${ap.entity_clarity_score}%` : null,
+      ap ? `Knowledge presence: ${ap.entity_clarity_score}%` : null,
     ].filter(Boolean) as string[];
 
     return {
@@ -97,7 +97,7 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
   //, 3. Fragmentation: entity split across interpretations ,,,,,,,,,,,,,,,,
   if (ap && ap.entity_clarity_score < 35) {
     const evidence: string[] = [
-      `Entity clarity: ${ap.entity_clarity_score}%`,
+      `Knowledge presence: ${ap.entity_clarity_score}%`,
       `Aliases detected: ${ap.aliases?.length ?? 0}`,
       ap.gaps?.length ? `${ap.gaps.length} citation gap${ap.gaps.length !== 1 ? 's' : ''}` : null,
     ].filter(Boolean) as string[];
@@ -143,9 +143,9 @@ export function deriveProblemStatement(result: AnalysisResponse): ProblemStateme
   //, 5. Partial: below threshold but not zero,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
   if (ap && ap.answer_presence_score < 50) {
     const evidence: string[] = [
-      `Answer presence score: ${ap.answer_presence_score}%`,
-      `Citation coverage: ${ap.citation_coverage_score}%`,
-      `Authority alignment: ${ap.authority_alignment_score}%`,
+      `Answer inclusion: ${ap.answer_presence_score}%`,
+      `Citation readiness: ${ap.citation_coverage_score}%`,
+      `Authority attribution: ${ap.authority_alignment_score}%`,
     ];
 
     return {

@@ -85,18 +85,18 @@ function sanitize(s: string): string {
     return s.replace(SANITIZE_RE, '').trim().slice(0, 200);
 }
 
-function buildSimulationPrompt(query: string, primaryEntity: string): string {
+function buildSimulationPrompt(query: string, _primaryEntity: string): string {
     const safeQuery = sanitize(query);
-    const safeEntity = sanitize(primaryEntity);
+    // NO context hint — we must not prime the model toward the entity under test.
+    // A primed model self-reports inclusion even when it would not naturally cite it.
     return [
         `You are an AI answer engine responding to a user's question.`,
         `Answer the following question as concisely as possible (2–4 sentences).`,
         `After your answer, output a JSON block on a NEW LINE with this exact structure:`,
-        `{"entities_used":["..."],"cited_sources":["url1","url2"]}`,
-        `Only include real entities and real URLs, do NOT fabricate them.`,
+        `{"entities_used":["exact entity names you mentioned"],"cited_sources":["url1","url2"]}`,
+        `Only include entities and URLs that genuinely appear in your answer. Do NOT fabricate.`,
         ``,
         `Question: ${safeQuery}`,
-        `Context hint: the user may be looking for information about "${safeEntity}".`,
     ].join('\n');
 }
 
@@ -243,7 +243,14 @@ async function simulateOneModel(
 
     const distortion_score = computeDistortion(primaryEntity, parsed.entities_used, parsed.answer);
     const missing_entities = computeMissingEntities(primaryEntity, aliases, parsed.entities_used);
-    const entity_cited = !missing_entities.includes(primaryEntity);
+
+    // entity_cited = entity genuinely appears in the answer text (ground truth).
+    // Self-reported entities_used is unreliable after removing the context hint — models
+    // sometimes under-report. Text matching on the actual answer is the reliable signal.
+    const answerLc = parsed.answer.toLowerCase();
+    const entityInAnswerText = answerLc.includes(primaryEntity.toLowerCase()) ||
+        aliases.some((a) => a.length > 2 && answerLc.includes(a.toLowerCase()));
+    const entity_cited = entityInAnswerText;
 
     return {
         label: providerRef.label ?? providerRef.displayName ?? providerRef.model,

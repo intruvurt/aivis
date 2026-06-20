@@ -24,7 +24,7 @@ import type { AnswerPresenceResult, QueryEvidence, GapItem } from '@shared/types
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
-import { searchYouComApi } from './webSearch.js';
+import { scrapeSearchRaw } from './webSearch.js';
 import { probeQueryViaAI } from './aiAnswerSimulationEngine.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1772,8 +1772,10 @@ async function testOneQuery(
   }
 
   // ── Web search path (all tiers, or when AI probe unavailable/failed) ────────
+  // scrapeSearchRaw cascades: You.com API → Geekflare API → Bing HTML scrape (no key needed)
+  // so this always returns real results regardless of which API keys are configured.
   try {
-    const raw = await searchYouComApi(query.text, 10);
+    const raw = await scrapeSearchRaw(query.text, 10);
     const results: RawSearchResult[] = raw.map((r) => ({ title: r.title, url: r.href, snippet: r.snippet }));
 
     let mentioned = false;

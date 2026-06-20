@@ -23,7 +23,7 @@ import * as cheerio from 'cheerio';
 import type { AnswerPresenceResult, QueryEvidence, GapItem } from '@shared/types.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
-import { synthesizeQueriesFromCorpus } from './queryIntelligenceSynthesis.js';
+import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
 import { searchYouComApi } from './webSearch.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1763,10 +1763,20 @@ export async function runAnswerPresenceAnalysis(
       .filter((t) => t.length > 12 && t.length < 160 && /\?$/.test(t))
       .slice(0, 8),
   };
+  const disambiguationPolicy: SynthesisDisambiguationPolicy = {
+    allowBrandOnly: queryContext.policy.allowBrandOnly,
+    requireDomain: queryContext.policy.requireDomain,
+    requireCategory: queryContext.policy.requireCategory,
+    brandForDirect: queryContext.brandForDirect,
+    brandForComparison: queryContext.brandForComparison,
+    canonicalDomain: queryContext.canonicalDomain,
+    canonicalCategory: queryContext.canonicalCategory,
+  };
   const synthesisOutcome = await synthesizeQueriesFromCorpus({
     identity: synthIdentity,
     corpus,
     templateFallback: () => generateQueries(queryContext, $corpus('body').text()),
+    queryContext: disambiguationPolicy,
   });
   const queries = synthesisOutcome.queries;
   if (synthesisOutcome.generation === 'template') {

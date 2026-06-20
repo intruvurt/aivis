@@ -62,6 +62,21 @@ export interface SynthesisOutcome {
   fallback_reason?: string;
 }
 
+/**
+ * Disambiguation policy extracted from QueryContext — passed into synthesis so
+ * the LLM prompt and post-generation validator both enforce the same brand-only rule.
+ * Kept as a separate interface to avoid import cycles with answerPresenceService.ts.
+ */
+export interface SynthesisDisambiguationPolicy {
+  allowBrandOnly: boolean;
+  requireDomain: boolean;
+  requireCategory: boolean;
+  brandForDirect: string;
+  brandForComparison: string;
+  canonicalDomain: string;
+  canonicalCategory: string;
+}
+
 const MIN_VALID = 6;
 const MAX_QUERIES = 14;
 const SYNTH_TIMEOUT_MS = 20_000;
@@ -143,7 +158,23 @@ export function rejectReason(
 
 // ── Prompt construction ──────────────────────────────────────────────────────
 
-function buildSynthesisPrompt(identity: SynthesisIdentity, corpus: SynthesisCorpus): string {
+function buildSynthesisPrompt(
+  identity: SynthesisIdentity,
+  corpus: SynthesisCorpus,
+  policy?: SynthesisDisambiguationPolicy,
+): string {
+  const disambiguationBlock: string[] = [];
+  if (policy && !policy.allowBrandOnly) {
+    disambiguationBlock.push(
+      `BRAND DISAMBIGUATION (HARD RULE): The brand name "${identity.primaryEntity}" is ambiguous — it collides with other unrelated entities. You MUST NOT generate bare brand queries such as "${identity.primaryEntity} reviews", "is ${identity.primaryEntity} legit", or "what is ${identity.primaryEntity}". Every query that references the brand MUST include either:`,
+      `  • the domain qualifier "${policy.canonicalDomain}" (e.g. "${policy.brandForDirect} pricing")`,
+      `  • or the category qualifier "${policy.canonicalCategory}" when present`,
+      `For direct/reputation queries use the pre-qualified form: "${policy.brandForDirect}".`,
+      `Violating this rule produces queries that resolve to the wrong entity. Any query with the bare brand name alone is forbidden.`,
+      ``,
+    );
+  }
+
   const lines: string[] = [
     `You generate the queries a REAL person would type into ChatGPT, Perplexity, or Gemini in 2026 when they have the problem this business solves — WITHOUT knowing the business exists yet (except for 2-3 reputation queries that may use the brand name).`,
     ``,
@@ -158,6 +189,7 @@ function buildSynthesisPrompt(identity: SynthesisIdentity, corpus: SynthesisCorp
     // H1s last — they are often marketing taglines, not product descriptors
     identity.h1Texts.length ? `Page headings (may be marketing copy — use body to verify): ${identity.h1Texts.slice(0, 5).join(' | ')}` : '',
     ``,
+    ...disambiguationBlock,
     `CRITICAL: Determine what this product ACTUALLY DOES from the body excerpt, not from the H1 or meta tagline. If the H1 says "AI Marketing Platform" but the body describes "SEO tools", "backlink analysis", "keyword research", generate queries about SEO tools — not about AI marketing platforms.`,
     ``,
     `Produce exactly ${MAX_QUERIES} queries as a JSON array. Each element:`,
@@ -203,8 +235,9 @@ export async function synthesizeQueriesFromCorpus(args: {
   identity: SynthesisIdentity;
   corpus: SynthesisCorpus;
   templateFallback: () => Array<{ text: string; intent: SynthesizedIntent; rationale: string }>;
+  queryContext?: SynthesisDisambiguationPolicy;
 }): Promise<SynthesisOutcome> {
-  const { identity, corpus, templateFallback } = args;
+  const { identity, corpus, templateFallback, queryContext } = args;
 
   const labelTemplates = (reason: string): SynthesisOutcome => ({
     queries: templateFallback().map((q) => ({ ...q, synthesis: 'template' as const })),
@@ -218,7 +251,7 @@ export async function synthesizeQueriesFromCorpus(args: {
     return labelTemplates('disabled_by_env');
   }
 
-  const prompt = buildSynthesisPrompt(identity, corpus);
+  const prompt = buildSynthesisPrompt(identity, corpus, queryContext);
   const promptHash = createHash('sha256').update(prompt).digest('hex').slice(0, 16);
 
   let raw = '';
@@ -245,6 +278,18 @@ export async function synthesizeQueriesFromCorpus(args: {
     const text = typeof c.text === 'string' ? normalizeQuery(c.text) : '';
     if (!text) continue;
     if (rejectReason(text, identity, seenStems) !== null) continue;
+
+    // Hard brand-only guard: if the policy forbids bare brand queries, reject any
+    // LLM-generated query that uses a brand token without the domain/category qualifier.
+    if (queryContext && !queryContext.allowBrandOnly) {
+      const brandTokens = identity.primaryEntity.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
+      const hasBrandToken = brandTokens.some((t) => text.includes(t));
+      const hasQualifier =
+        text.includes(queryContext.canonicalDomain) ||
+        (queryContext.canonicalCategory && text.includes(queryContext.canonicalCategory.toLowerCase()));
+      if (hasBrandToken && !hasQualifier) continue;
+    }
+
     const intent = VALID_INTENTS.has(c.intent as SynthesizedIntent)
       ? (c.intent as SynthesizedIntent)
       : 'longtail';

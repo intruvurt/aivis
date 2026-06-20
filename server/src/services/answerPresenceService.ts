@@ -861,11 +861,31 @@ const TLD_QUALIFIERS: Record<string, string> = { ai: 'AI', io: 'IO', app: 'App' 
 
 const STOP_PREFIXES_RE = /^(sign up|log in|get start|click here|learn more|read more|view all|see all)/i;
 
-// Common single-word collisions that make brands ambiguous (e.g., "Nova", "Peak", "Apex")
+// Single-word brand names that collide with common English vocabulary or well-known products
 const AMBIGUOUS_COLLISION_WORDS = new Set([
   'nova', 'peak', 'apex', 'atlas', 'pulse', 'surge', 'drift', 'shift', 'wave', 'flow',
   'edge', 'spark', 'flux', 'prism', 'orbit', 'quest', 'relay', 'boost', 'burst', 'dash',
   'echo', 'flame', 'glow', 'halo', 'ink', 'jolt', 'kinetic', 'leap', 'mint', 'nexus',
+  // Common English words used as brand names — high collision risk
+  'open', 'signal', 'arc', 'linear', 'plain', 'notion', 'craft', 'frame', 'bridge',
+  'canvas', 'pivot', 'grid', 'stack', 'base', 'core', 'hub', 'lab', 'link', 'node',
+  'path', 'root', 'seed', 'source', 'stream', 'tap', 'track', 'note', 'task', 'list',
+  'board', 'card', 'form', 'view', 'build', 'plan', 'goal', 'team', 'tool', 'data',
+  'chat', 'meet', 'call', 'live', 'play', 'run', 'fly', 'loop', 'dial', 'cast',
+]);
+
+// Common English word tokens — used to detect multi-word generic phrases as brand names
+// (e.g. "Job Search", "Just a Moment", "Quick Start")
+const GENERIC_ENGLISH_TOKENS = new Set([
+  'a', 'an', 'the', 'in', 'on', 'at', 'by', 'for', 'to', 'of', 'is', 'it', 'me',
+  'just', 'quick', 'fast', 'good', 'best', 'top', 'new', 'old', 'big', 'free', 'real',
+  'open', 'close', 'start', 'stop', 'get', 'set', 'run', 'go', 'use', 'find', 'now',
+  'search', 'job', 'work', 'home', 'page', 'site', 'web', 'app', 'net', 'hub', 'soon',
+  'base', 'core', 'lab', 'link', 'node', 'path', 'root', 'seed', 'source', 'tap', 'one',
+  'track', 'note', 'task', 'list', 'board', 'card', 'form', 'view', 'edit', 'add', 'two',
+  'send', 'save', 'share', 'build', 'make', 'help', 'more', 'less', 'all', 'any', 'some',
+  'moment', 'time', 'day', 'week', 'month', 'year', 'today', 'plan', 'goal', 'team', 'no',
+  'user', 'tool', 'data', 'file', 'code', 'chat', 'meet', 'call', 'live', 'play', 'not',
 ]);
 
 /**
@@ -884,6 +904,18 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   if (schemaTypes.length === 0) ambiguityScore += 0.2;
   if (aliases.length === 0) ambiguityScore += 0.15;
   if (canonicalName !== name) ambiguityScore += 0.1;
+
+  // Common-language phrase detection: multi-word names where every token is a
+  // generic English word signal a high collision risk ("Job Search", "Just a Moment").
+  const nameLower = name.toLowerCase();
+  const tokens = nameLower.split(/\s+/).filter(Boolean);
+  if (tokens.length >= 2) {
+    const genericTokenCount = tokens.filter((t) => GENERIC_ENGLISH_TOKENS.has(t)).length;
+    const genericRatio = genericTokenCount / tokens.length;
+    if (genericRatio >= 1.0) ambiguityScore += 0.3;       // fully generic phrase
+    else if (genericRatio >= 0.67) ambiguityScore += 0.15; // mostly generic
+  }
+
   ambiguityScore = Math.min(1, ambiguityScore);
 
   // ─── Category Confidence (0 = unknown, 1 = clear category from page)
@@ -900,9 +932,18 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   // ─── Alias Confidence (secondary identity signals)
   const aliasConfidence = aliases.length > 0 ? Math.min(1, 0.3 + aliases.length * 0.2) : 0;
 
+  // ─── Entity Confidence (composite: weighted certainty across all four signals)
+  // High value = we are sure what entity this is; low value = unclear entity.
+  const entityConfidence =
+    categoryConfidence * 0.35 +
+    domainConfidence   * 0.25 +
+    schemaConfidence   * 0.25 +
+    aliasConfidence    * 0.15;
+
   return {
     name,
     ambiguityScore,
+    entityConfidence,
     categoryConfidence,
     domainConfidence,
     schemaConfidence,
@@ -949,20 +990,22 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
     };
   }
 
-  if (profile.ambiguityScore > 0.5) {
-    // Medium ambiguity: allow safe + limited risky
+  // Spec guard rule: ambiguity >= 0.6 OR low entity confidence triggers qualified-only mode.
+  // Entity confidence < 0.75 catches cases where the name is not obviously ambiguous
+  // but the page provides too little corroborating signal (no schema, no aliases, no category).
+  if (profile.ambiguityScore >= 0.6 || profile.entityConfidence < 0.75) {
     return {
       mode: 'ambiguous',
       allowBrandOnly: false,
-      requireDomain: profile.domainConfidence < 0.7,
-      requireCategory: profile.categoryConfidence < 0.7,
+      requireDomain: true,
+      requireCategory: profile.categoryConfidence >= 0.5,
       allowedFamilies: ['domainQualified', 'categoryQualified', 'problemSolution', 'useCase', 'featureExploration', 'comparison'],
       blockedFamilies: ['definition', 'reviews', 'pricing', 'alternatives'],
       maxQueries: 14,
     };
   }
 
-  // Low ambiguity: all families allowed
+  // High confidence: all families allowed, brand-only probes permitted
   return {
     mode: 'normal',
     allowBrandOnly: true,
@@ -983,6 +1026,7 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
 interface EntityProfile {
   name: string;
   ambiguityScore: number;           // 0 = unambiguous, 1 = highly ambiguous
+  entityConfidence: number;         // composite: weighted certainty across all signals
   categoryConfidence: number;       // 0 = no category, 1 = clear category
   domainConfidence: number;         // 0 = weak, 1 = strong domain signal
   schemaConfidence: number;         // 0 = no schema, 1 = rich schema

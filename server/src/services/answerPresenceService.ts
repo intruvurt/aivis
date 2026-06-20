@@ -382,6 +382,48 @@ function extractProductTopics(bodyText: string): string[] {
     .map(([label]) => label);
 }
 
+/**
+ * Full set of entity-identity signals extracted from a single page.
+ * More signals = more confident entity resolution. Gaps here → weak disambiguation.
+ */
+interface EntitySignalSet {
+  // Meta / OG
+  title?: string;
+  metaDescription?: string;
+  canonical?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogSiteName?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  // JSON-LD structured data
+  organizationName?: string;
+  alternateNames: string[];    // JSON-LD alternateName array
+  sameAs: string[];            // JSON-LD sameAs (Wikipedia, Wikidata, social URLs)
+  schemaTypes: string[];
+  // DOM landmarks
+  favicon?: string;
+  breadcrumb: string[];        // BreadcrumbList item names or nav text
+  h1: string[];
+  h2: string[];
+}
+
+/**
+ * Canonical entity graph — all known forms of the same entity collapsed to one node.
+ * Built from EntitySignalSet. Feeds mention detection and gap classification.
+ */
+interface EntityGraph {
+  canonical: string;           // primary display name
+  aliases: string[];           // all known name variants (CamelCase split, no-space, etc.)
+  domains: string[];           // all known domains (canonical + sameAs hostnames)
+  sameAs: string[];            // raw sameAs URLs from JSON-LD (all entries)
+  socialProfiles: string[];    // sameAs URLs that are social network URLs
+  schemaNames: string[];       // names from JSON-LD (Organization, Product, WebSite)
+  alternateNames: string[];    // JSON-LD alternateName values
+  wikipediaUrl?: string;       // sameAs entry on wikipedia.org (high-confidence signal)
+  wikidataUrl?: string;        // sameAs entry on wikidata.org
+}
+
 interface IdentityExtraction {
   primaryEntity: string;
   aliases: string[];
@@ -393,6 +435,10 @@ interface IdentityExtraction {
   businessCategory: 'local_service' | 'software' | 'media' | 'ecommerce' | 'generic';
   /** Detected product/topic categories from full body scan. Empty = no strong signal. */
   productTopics: string[];
+  /** Full signal set extracted from the page — used for entity confidence + alias graph */
+  entitySignals: EntitySignalSet;
+  /** Resolved entity graph — all name/domain variants collapsed to canonical */
+  entityGraph: EntityGraph;
 }
 
 type QueryIntent = 'direct' | 'intent' | 'comparative' | 'longtail' | 'category';
@@ -662,6 +708,88 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     } catch { /* ignore malformed JSON-LD */ }
   });
 
+  // ── Extended entity signals (P0.1 EntitySignalSet) ──────────────────────────
+  const rawTitle = $('title').first().text().trim();
+  const rawMetaDescription = $('meta[name="description"]').attr('content')?.trim();
+  const rawCanonical = $('link[rel="canonical"]').attr('href')?.trim();
+  const rawOgTitle = $('meta[property="og:title"]').attr('content')?.trim();
+  const rawOgDescription = $('meta[property="og:description"]').attr('content')?.trim();
+  const rawOgSiteName = ogSiteName; // already extracted above
+  const rawTwitterTitle = ($('meta[name="twitter:title"]').attr('content') ?? $('meta[property="twitter:title"]').attr('content'))?.trim();
+  const rawTwitterDescription = ($('meta[name="twitter:description"]').attr('content') ?? $('meta[property="twitter:description"]').attr('content'))?.trim();
+  const rawFavicon = ($('link[rel="icon"]').attr('href') ?? $('link[rel="shortcut icon"]').attr('href'))?.trim();
+
+  // JSON-LD: alternateNames, sameAs, organizationName (richer alias/graph signals)
+  const jsonLdAlternateNames: string[] = [];
+  const jsonLdSameAs: string[] = [];
+  let jsonLdOrganizationName: string | undefined;
+
+  $('script[type="application/ld+json"]').each((_i, el) => {
+    try {
+      const d = JSON.parse($(el).html() ?? '{}');
+      const entries = schemaEntriesFromJsonLd(d);
+      for (const entry of entries) {
+        if (!entry) continue;
+        // organizationName: prefer Organization/LocalBusiness/WebSite entries
+        const types = schemaTypeNames(entry?.['@type']);
+        const isOrg = types.some((t) => /Organization|WebSite|LocalBusiness|Corporation|NGO/i.test(t));
+        if (isOrg && typeof entry.name === 'string' && !jsonLdOrganizationName) {
+          jsonLdOrganizationName = entry.name.trim();
+        }
+        // alternateNames
+        const altName = entry['alternateName'];
+        if (typeof altName === 'string' && altName.trim()) {
+          jsonLdAlternateNames.push(altName.trim());
+        } else if (Array.isArray(altName)) {
+          for (const a of altName) {
+            if (typeof a === 'string' && a.trim()) jsonLdAlternateNames.push(a.trim());
+          }
+        }
+        // sameAs
+        const sa = entry['sameAs'];
+        if (typeof sa === 'string' && sa.trim()) {
+          jsonLdSameAs.push(sa.trim());
+        } else if (Array.isArray(sa)) {
+          for (const s of sa) {
+            if (typeof s === 'string' && s.trim()) jsonLdSameAs.push(s.trim());
+          }
+        }
+      }
+    } catch { /* ignore */ }
+  });
+
+  // Breadcrumb: BreadcrumbList JSON-LD item names + DOM breadcrumb nav text
+  const breadcrumbItems: string[] = [];
+  $('script[type="application/ld+json"]').each((_i, el) => {
+    try {
+      const d = JSON.parse($(el).html() ?? '{}');
+      const entries = schemaEntriesFromJsonLd(d);
+      for (const entry of entries) {
+        const types = schemaTypeNames(entry?.['@type']);
+        if (!types.some((t) => /BreadcrumbList/i.test(t))) continue;
+        const items = entry['itemListElement'];
+        if (Array.isArray(items)) {
+          for (const item of items) {
+            const name = typeof item === 'object' && item !== null ? (item as Record<string, unknown>)['name'] : undefined;
+            if (typeof name === 'string' && name.trim()) breadcrumbItems.push(name.trim());
+          }
+        }
+      }
+    } catch { /* ignore */ }
+  });
+  // DOM breadcrumb fallback: <nav aria-label="breadcrumb"> or <ol class="breadcrumb">
+  if (breadcrumbItems.length === 0) {
+    $('nav[aria-label*="breadcrumb"], ol.breadcrumb, [class*="breadcrumb"]').find('a, li, span').each((_i, el) => {
+      const t = $(el).text().trim();
+      if (t && t.length < 60 && !breadcrumbItems.includes(t)) breadcrumbItems.push(t);
+    });
+  }
+
+  // alternateNames also feed the candidates pool as lower-priority name signals
+  for (const altName of jsonLdAlternateNames) {
+    if (altName.length < 60 && isValidEntityName(altName)) candidates.push(altName);
+  }
+
   // Strip script/style/noscript/svg before extracting body text — otherwise JS
   // runtime tokens (void 0, null, function(){}, etc.) pollute topic detection,
   // bigram extraction, and query generation.
@@ -722,9 +850,15 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
   });
 
   const h1Texts: string[] = [];
-  $('h1,h2').each((_i, el) => {
+  const rawH1Texts: string[] = [];
+  const rawH2Texts: string[] = [];
+  $('h1').each((_i, el) => {
     const t = $(el).text().trim();
-    if (t && t.length < 80) h1Texts.push(t);
+    if (t && t.length < 80) { h1Texts.push(t); rawH1Texts.push(t); }
+  });
+  $('h2').each((_i, el) => {
+    const t = $(el).text().trim();
+    if (t && t.length < 120) { h1Texts.push(t); rawH2Texts.push(t); }
   });
 
   // Repeated phrases: crude 2–4-word n-gram frequency
@@ -842,8 +976,91 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
 
   const productTopics = extractProductTopics(bodyText);
 
+  // ── Build EntitySignalSet ──────────────────────────────────────────────────
+  const entitySignals: EntitySignalSet = {
+    title: rawTitle || undefined,
+    metaDescription: rawMetaDescription || undefined,
+    canonical: rawCanonical || undefined,
+    ogTitle: rawOgTitle || undefined,
+    ogDescription: rawOgDescription || undefined,
+    ogSiteName: rawOgSiteName || undefined,
+    twitterTitle: rawTwitterTitle || undefined,
+    twitterDescription: rawTwitterDescription || undefined,
+    organizationName: jsonLdOrganizationName,
+    alternateNames: [...new Set(jsonLdAlternateNames)],
+    sameAs: [...new Set(jsonLdSameAs)],
+    schemaTypes: deduped.slice(0, 8),
+    favicon: rawFavicon || undefined,
+    breadcrumb: breadcrumbItems.slice(0, 8),
+    h1: rawH1Texts.slice(0, 4),
+    h2: rawH2Texts.slice(0, 6),
+  };
+
+  // ── Build EntityGraph ──────────────────────────────────────────────────────
+  const sanitizedPrimary = sanitizeName(primary);
+  const graphAliases = new Set<string>();
+
+  // All name variants of the primary entity
+  const allKnownNames = [sanitizedPrimary, ...aliases.map(sanitizeName), ...jsonLdAlternateNames];
+  for (const n of allKnownNames) {
+    if (!n || n === sanitizedPrimary) continue;
+    graphAliases.add(n);
+    // No-space variant: "Peec AI" → "PeecAI"
+    const noSpace = n.replace(/\s+/g, '');
+    if (noSpace.toLowerCase() !== n.toLowerCase().replace(/\s+/g, '') || noSpace !== n) {
+      graphAliases.add(noSpace);
+    }
+    // CamelCase split: "AiVIS" → "Ai VIS" or "AI VIS"
+    const camelSplit = n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').trim();
+    if (camelSplit !== n) graphAliases.add(camelSplit);
+    // First word of multi-word names (≥ 4 chars)
+    const firstWord = n.split(/\s+/)[0];
+    if (firstWord && firstWord.length >= 4 && firstWord !== n) graphAliases.add(firstWord);
+  }
+
+  // Domain root as alias: "aivis.biz" → "aivis"
+  const domainRoot = domain.replace(/^www\./, '').replace(/\.[^.]+$/, '');
+  if (domainRoot && domainRoot.toLowerCase() !== sanitizedPrimary.toLowerCase()) {
+    graphAliases.add(domainRoot);
+  }
+
+  // sameAs → domains and social profiles
+  const graphDomains = new Set<string>([domain]);
+  const socialProfiles: string[] = [];
+  const SOCIAL_DOMAINS = /\b(twitter\.com|x\.com|linkedin\.com|facebook\.com|instagram\.com|github\.com|youtube\.com|tiktok\.com|crunchbase\.com)\b/i;
+  let wikipediaUrl: string | undefined;
+  let wikidataUrl: string | undefined;
+  for (const sa of jsonLdSameAs) {
+    try {
+      const host = new URL(sa).hostname.replace(/^www\./, '');
+      graphDomains.add(host);
+      if (/wikipedia\.org/i.test(host)) wikipediaUrl = sa;
+      else if (/wikidata\.org/i.test(host)) wikidataUrl = sa;
+      else if (SOCIAL_DOMAINS.test(sa)) socialProfiles.push(sa);
+    } catch { /* ignore malformed URLs */ }
+  }
+
+  const schemaNames: string[] = [];
+  if (jsonLdOrganizationName) schemaNames.push(jsonLdOrganizationName);
+  // Add other JSON-LD names from candidates that weren't chosen as primary
+  for (const c of candidates.slice(0, 6)) {
+    if (c !== primary && c.length < 60 && !schemaNames.includes(c)) schemaNames.push(c);
+  }
+
+  const entityGraph: EntityGraph = {
+    canonical: sanitizedPrimary,
+    aliases: [...graphAliases].filter(Boolean).slice(0, 12),
+    domains: [...graphDomains].slice(0, 8),
+    sameAs: jsonLdSameAs.slice(0, 16),
+    socialProfiles: socialProfiles.slice(0, 8),
+    schemaNames: schemaNames.slice(0, 6),
+    alternateNames: entitySignals.alternateNames,
+    wikipediaUrl,
+    wikidataUrl,
+  };
+
   return {
-    primaryEntity: sanitizeName(primary),
+    primaryEntity: sanitizedPrimary,
     aliases: aliases.map(sanitizeName),
     domain,
     schemaTypes: deduped.slice(0, 6),
@@ -852,6 +1069,8 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     addressLocality,
     businessCategory,
     productTopics,
+    entitySignals,
+    entityGraph,
   };
 }
 
@@ -893,7 +1112,7 @@ const GENERIC_ENGLISH_TOKENS = new Set([
  * Generates EntityProfile for use in policy derivation.
  */
 function profileEntity(identity: IdentityExtraction, canonicalName: string): EntityProfile {
-  const { primaryEntity: name, schemaTypes, aliases, productTopics } = identity;
+  const { primaryEntity: name, schemaTypes, aliases, productTopics, entitySignals, entityGraph } = identity;
 
   // ─── Ambiguity Score (0 = unambiguous, 1 = highly ambiguous)
   let ambiguityScore = 0;
@@ -902,7 +1121,7 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   else if (nameLen <= 6) ambiguityScore += 0.25;
   if (AMBIGUOUS_COLLISION_WORDS.has(name.toLowerCase())) ambiguityScore += 0.3;
   if (schemaTypes.length === 0) ambiguityScore += 0.2;
-  if (aliases.length === 0) ambiguityScore += 0.15;
+  if (aliases.length === 0 && entityGraph.aliases.length === 0) ambiguityScore += 0.15;
   if (canonicalName !== name) ambiguityScore += 0.1;
 
   // Common-language phrase detection: multi-word names where every token is a
@@ -920,10 +1139,6 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   ambiguityScore = Math.min(1, ambiguityScore);
 
   // ─── Genericness Score (0 = clear brand, 1 = pure common-language concept)
-  // Measures how much the entity name reads as a generic category phrase rather
-  // than a proper brand name. High genericness + weak entity signals = use category
-  // queries instead of brand queries to avoid nonsense like "Job Search indeed.com".
-  // Single-word entities score 0 here regardless — their ambiguity is captured above.
   const genericnessScore = tokens.length >= 2 ? genericRatio : 0;
 
   // ─── Category Confidence (0 = unknown, 1 = clear category from page)
@@ -932,27 +1147,46 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   // ─── Domain Confidence (how distinctive the domain is)
   const domain = identity.domain.toLowerCase();
   const isDomainBrand = domain.split('.')[0] === name.toLowerCase().replace(/\s/g, '');
-  const domainConfidence = isDomainBrand ? 0.9 : 0.6;
+  // Canonical URL matching domain is an additional domain-brand confirmation
+  const canonicalMatchesDomain = entitySignals.canonical
+    ? entitySignals.canonical.includes(domain)
+    : false;
+  const domainConfidence = isDomainBrand ? (canonicalMatchesDomain ? 0.95 : 0.9) : 0.6;
 
-  // ─── Schema Confidence (structured data coverage)
-  const schemaConfidence = schemaTypes.length > 0 ? Math.min(1, schemaTypes.length * 0.3) : 0;
+  // ─── Schema Confidence (structured data coverage + Wikipedia/Wikidata bonus)
+  let schemaConfidence = schemaTypes.length > 0 ? Math.min(0.8, schemaTypes.length * 0.3) : 0;
+  // Wikipedia/Wikidata sameAs = very high-confidence entity signal (third-party corroboration)
+  if (entityGraph.wikipediaUrl) schemaConfidence = Math.min(1, schemaConfidence + 0.25);
+  if (entityGraph.wikidataUrl) schemaConfidence = Math.min(1, schemaConfidence + 0.15);
+  // ogSiteName == primaryEntity is another strong brand signal
+  if (entitySignals.ogSiteName && entitySignals.ogSiteName.toLowerCase() === name.toLowerCase()) {
+    schemaConfidence = Math.min(1, schemaConfidence + 0.10);
+  }
 
   // ─── Alias Confidence (secondary identity signals)
-  const aliasConfidence = aliases.length > 0 ? Math.min(1, 0.3 + aliases.length * 0.2) : 0;
+  // Now uses entityGraph.aliases (enriched) rather than just the raw candidates list
+  const totalAliasCount = new Set([...aliases, ...entityGraph.alternateNames, ...entityGraph.aliases]).size;
+  const aliasConfidence = totalAliasCount > 0 ? Math.min(1, 0.25 + totalAliasCount * 0.15) : 0;
 
-  // ─── Entity Confidence (composite: weighted certainty across all four signals)
-  // High value = we are sure what entity this is; low value = unclear entity.
+  // ─── Entity Confidence (composite: weighted certainty across all signals)
   const entityConfidence =
     categoryConfidence * 0.35 +
     domainConfidence   * 0.25 +
     schemaConfidence   * 0.25 +
     aliasConfidence    * 0.15;
 
+  // ─── Brand Recognition (proxy for market maturity / AI model awareness)
+  // Wikipedia presence elevates brand recognition significantly — if Wikipedia has an article,
+  // AI training data almost certainly contains this entity.
+  const wikiBonus = entityGraph.wikipediaUrl ? 0.3 : (entityGraph.wikidataUrl ? 0.15 : 0);
+  const brandRecognition = Math.min(1, schemaConfidence * 0.5 + aliasConfidence * 0.5 + wikiBonus);
+
   return {
     name,
     ambiguityScore,
     genericnessScore,
     entityConfidence,
+    brandRecognition,
     categoryConfidence,
     domainConfidence,
     schemaConfidence,
@@ -1019,8 +1253,27 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
     };
   }
 
-  // ── Tier 3: Qualified — ambiguity >= 0.6 OR low entity confidence
+  // ── Tier 3: Emerging brand — real but new/niche brand with low market recognition
+  // entityConfidence is decent (page clearly describes one entity) but schema and
+  // aliases are sparse, meaning AI models haven't indexed much about this brand.
+  // Comparison, reviews, alternatives, pricing produce false negatives here: the
+  // absence of results reflects market immaturity, not a citation gap.
+  if (profile.entityConfidence >= 0.65 && profile.brandRecognition < 0.30) {
+    return {
+      mode: 'emergingBrand',
+      isCategoryMode: false,
+      allowBrandOnly: false,
+      requireDomain: true,
+      requireCategory: false,
+      allowedFamilies: ['domainQualified', 'problemSolution', 'useCase', 'featureExploration'],
+      blockedFamilies: ['reviews', 'alternatives', 'comparison', 'pricing', 'definition', 'trust'],
+      maxQueries: 12,
+    };
+  }
+
+  // ── Tier 4: Qualified — ambiguity >= 0.6 OR low entity confidence
   // Catches names that aren't obviously ambiguous but lack corroborating page signals.
+  // comparison removed: assumes market awareness that ambiguous entities don't have.
   if (profile.ambiguityScore >= 0.6 || profile.entityConfidence < 0.75) {
     return {
       mode: 'ambiguous',
@@ -1028,13 +1281,13 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
       allowBrandOnly: false,
       requireDomain: true,
       requireCategory: profile.categoryConfidence >= 0.5,
-      allowedFamilies: ['domainQualified', 'categoryQualified', 'problemSolution', 'useCase', 'featureExploration', 'comparison'],
-      blockedFamilies: ['definition', 'reviews', 'pricing', 'alternatives'],
+      allowedFamilies: ['domainQualified', 'categoryQualified', 'problemSolution', 'useCase', 'featureExploration'],
+      blockedFamilies: ['definition', 'reviews', 'pricing', 'alternatives', 'comparison'],
       maxQueries: 14,
     };
   }
 
-  // ── Tier 4: High confidence — full family access, brand-only probes permitted
+  // ── Tier 5: High confidence — full family access, brand-only probes permitted
   return {
     mode: 'normal',
     isCategoryMode: false,
@@ -1058,6 +1311,7 @@ interface EntityProfile {
   ambiguityScore: number;           // 0 = unambiguous, 1 = highly ambiguous
   genericnessScore: number;         // 0 = proper noun/brand, 1 = pure common-language phrase
   entityConfidence: number;         // composite: weighted certainty across all signals
+  brandRecognition: number;         // 0 = unknown/emerging, 1 = well-established in market
   categoryConfidence: number;       // 0 = no category, 1 = clear category
   domainConfidence: number;         // 0 = weak, 1 = strong domain signal
   schemaConfidence: number;         // 0 = no schema, 1 = rich schema
@@ -1072,7 +1326,7 @@ type RiskyQueryFamily = 'definition' | 'reviews' | 'pricing' | 'comparison' | 'a
 type QueryFamily = SafeQueryFamily | RiskyQueryFamily;
 
 interface QueryPolicy {
-  mode: 'normal' | 'ambiguous' | 'restricted' | 'categoryOnly';
+  mode: 'normal' | 'ambiguous' | 'restricted' | 'categoryOnly' | 'emergingBrand';
   allowBrandOnly: boolean;
   requireDomain: boolean;
   requireCategory: boolean;
@@ -1165,8 +1419,10 @@ export function applyDisambiguationGuard(identity: IdentityExtraction, canonical
 function validateQueryAgainstPolicy(queryText: string, policy: QueryPolicy, domain: string, category: string): boolean {
   const lower = queryText.toLowerCase();
 
-  // Brand-only check
-  if (!policy.allowBrandOnly && !lower.includes(domain) && !lower.includes(category) && !lower.includes('official')) {
+  // Brand-only check: query must contain domain or category qualifier when brand-only is disallowed.
+  // The word "official" is not a qualifier — removing the escape hatch prevents queries like
+  // "Peec official" from bypassing the domain/category requirement.
+  if (!policy.allowBrandOnly && !lower.includes(domain) && !lower.includes(category)) {
     return false;
   }
 
@@ -1405,7 +1661,7 @@ interface RawSearchResult {
  * Includes: canonical brand, all alias forms (camelCase splits), and domain.
  * A match on ANY form counts as a brand hit — alias-aware entity matching.
  */
-function buildBrandMatchForms(brandName: string, domain: string): string[] {
+function buildBrandMatchForms(brandName: string, domain: string, extraAliases?: string[]): string[] {
   const forms = new Set<string>();
 
   // Canonical form(s)
@@ -1431,6 +1687,14 @@ function buildBrandMatchForms(brandName: string, domain: string): string[] {
   const domainShort = domainRoot.split('.')[0];
   if (domainShort && domainShort.length > 2) forms.add(domainShort);
 
+  // EntityGraph aliases — all pre-computed variants (no-space, CamelCase split, alternateNames, etc.)
+  if (extraAliases) {
+    for (const a of extraAliases) {
+      const al = a.toLowerCase().trim();
+      if (al.length > 2) forms.add(al);
+    }
+  }
+
   return [...forms].filter(f => f.length > 2);
 }
 
@@ -1440,10 +1704,11 @@ async function testOneQuery(
   brandName: string,
   targetDomain: string,
   valueSignals: string[],
+  entityAliases?: string[],
 ): Promise<QueryEvidence> {
   const domainLower = toRootDomain(targetDomain);
-  // Alias-aware match forms — any hit on any form = brand present
-  const brandForms = buildBrandMatchForms(brandName, targetDomain);
+  // Alias-aware match forms — includes EntityGraph aliases so AiVIS/AIVIS/aivis.biz all match
+  const brandForms = buildBrandMatchForms(brandName, targetDomain, entityAliases);
 
   try {
     const raw = await searchYouComApi(query.text, 10);
@@ -1639,6 +1904,23 @@ function classifyGapCause(
   return 'true_absence';
 }
 
+/**
+ * Map gap cause to a finding reliability score (0–1).
+ * Scores are used to weight gap evidence in computeScores():
+ *   - true_absence with qualified query → high reliability (0.92): evidence is clean
+ *   - schema_missing → moderate reliability (0.75): structural gap, real but different fix
+ *   - resolution_failure → low reliability (0.34): query returned unrelated results;
+ *     absence could be disambiguation noise, not a genuine citation gap
+ */
+function gapReliability(cause: GapItem['cause']): number {
+  switch (cause) {
+    case 'true_absence':    return 0.92;
+    case 'schema_missing':  return 0.75;
+    case 'resolution_failure': return 0.34;
+    default: return 0.70;
+  }
+}
+
 function detectGaps(
   identity: IdentityExtraction,
   queries: GeneratedQuery[],
@@ -1654,6 +1936,7 @@ function detectGaps(
 
     if (!ev || !ev.mentioned) {
       const cause = classifyGapCause(q.text, ev, q.brandScoped ?? false);
+      const findingReliability = gapReliability(cause);
       const causeNote = cause === 'resolution_failure'
         ? ' (may reflect entity-resolution failure rather than true absence — verify with a qualified query)'
         : '';
@@ -1662,6 +1945,7 @@ function detectGaps(
         gaps.push({
           type: 'entity_clarity',
           cause,
+          findingReliability,
           description: `Entity not found for direct query: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
@@ -1673,6 +1957,7 @@ function detectGaps(
         gaps.push({
           type: 'content',
           cause,
+          findingReliability,
           description: `Missing from category query: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
@@ -1682,6 +1967,7 @@ function detectGaps(
         gaps.push({
           type: 'citation',
           cause,
+          findingReliability,
           description: `Absent from comparative results: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
@@ -1691,6 +1977,7 @@ function detectGaps(
         gaps.push({
           type: 'authority',
           cause,
+          findingReliability,
           description: `Not found for long-tail query: "${q.text}"${causeNote}`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
@@ -1700,21 +1987,31 @@ function detectGaps(
     }
   }
 
-  // Entity clarity gap: only emit if schema is verifiably absent.
-  // If schema exists, skip this gap — the issue is citation, not entity structure.
-  if (!hasSchema && identity.aliases.length === 0) {
+  // Entity clarity gap: check both schema AND entityGraph signals for a fuller picture.
+  // sameAs links, alternateNames, or ogSiteName count as secondary signals even when
+  // the local aliases[] list is empty (different extraction paths).
+  const hasEntityGraphSignals =
+    identity.entityGraph.alternateNames.length > 0 ||
+    identity.entityGraph.sameAs.length > 0 ||
+    identity.entityGraph.socialProfiles.length > 0 ||
+    !!identity.entityGraph.wikipediaUrl ||
+    !!identity.entitySignals.ogSiteName;
+
+  if (!hasSchema && identity.aliases.length === 0 && !hasEntityGraphSignals) {
     gaps.push({
       type: 'entity_clarity',
       cause: 'schema_missing',
+      findingReliability: gapReliability('schema_missing'),
       description: 'No schema markup or clear entity signals found on page — search systems cannot reliably identify this entity',
       action: 'Add Organization/WebSite schema with name, url, description, and sameAs properties',
     });
-  } else if (hasSchema && identity.aliases.length === 0) {
-    // Schema present but no secondary signals — softer warning, not a hard gap
+  } else if (!hasEntityGraphSignals || (!hasSchema && identity.aliases.length === 0)) {
+    // Schema or aliases present but no secondary graph signals — softer warning
     gaps.push({
       type: 'entity_clarity',
       cause: 'schema_missing',
-      description: 'Schema markup found but no secondary entity signals (aliases, sameAs, alternate names) — entity may be ambiguous under brand-only queries',
+      findingReliability: gapReliability('schema_missing'),
+      description: 'Entity signals detected but no secondary identity signals (sameAs, alternateNames) — entity may be ambiguous under brand-only queries',
       action: 'Add sameAs links and alternate brand names to existing schema to strengthen entity graph coverage',
     });
   }
@@ -1725,6 +2022,7 @@ function detectGaps(
   if (anyMentions.length > 0 && highPositionMentions.length === 0) {
     gaps.push({
       type: 'authority',
+      findingReliability: 0.80,
       description: 'Entity appears in search results but not in top-3 positions',
       action: 'Build authority backlinks and improve entity association with primary keywords',
     });
@@ -1744,34 +2042,40 @@ function computeScores(
     return { entity_clarity_score: 0, citation_coverage_score: 0, authority_alignment_score: 0, answer_presence_score: 0 };
   }
 
-  // Citation coverage: only count true_absence misses at full weight.
-  // resolution_failure gaps count at 0.5 — they're ambiguous signals, not confirmed misses.
-  const trueAbsenceMisses = gaps.filter(
-    (g) => g.query && g.cause === 'true_absence',
-  ).length;
-  const resolutionFailureMisses = gaps.filter(
-    (g) => g.query && g.cause === 'resolution_failure',
-  ).length;
+  // Citation coverage: weight each miss by findingReliability.
+  // A resolution_failure gap (reliability 0.34) contributes only 34% of the weight
+  // of a true_absence gap (reliability 0.92), preventing disambiguation noise from
+  // masking genuine citation presence.
   const mentionedCount = evidence.filter((e) => e.mentioned).length;
-  const adjustedMisses = trueAbsenceMisses + resolutionFailureMisses * 0.5;
+  const reliabilityWeightedMisses = gaps
+    .filter((g) => !!g.query)
+    .reduce((sum, g) => sum + (g.findingReliability ?? gapReliability(g.cause)), 0);
   const adjustedTotal = evidence.length;
+  const adjustedMisses = Math.min(adjustedTotal, reliabilityWeightedMisses);
   const adjustedMentions = Math.max(0, adjustedTotal - adjustedMisses);
   const mentionRate = adjustedTotal > 0 ? adjustedMentions / adjustedTotal : mentionedCount / evidence.length;
   const citation_coverage_score = Math.round(mentionRate * 100);
 
-  // Entity clarity: schema must be validated before penalising.
-  // - schema_missing gaps get a hard penalty (structural problem, fixable)
-  // - resolution_failure entity gaps get a half-penalty (may be noise)
-  // - true_absence direct-query gaps get a full penalty (confirmed missing)
+  // Entity clarity: weight penalties by findingReliability so that low-confidence
+  // gaps (resolution_failure) don't drag down the score as much as verified gaps.
   const hasSchema = identity.schemaTypes.length > 0;
-  const aliasBonus = identity.aliases.length > 0 ? 10 : 0;
-  const schemaMissingGaps = gaps.filter((g) => g.type === 'entity_clarity' && g.cause === 'schema_missing').length;
-  const resolutionEntityGaps = gaps.filter((g) => g.type === 'entity_clarity' && g.cause === 'resolution_failure').length;
-  const trueEntityGaps = gaps.filter((g) => g.type === 'entity_clarity' && g.cause === 'true_absence').length;
+  // sameAs or ogSiteName present = entity has some secondary signals even without aliases
+  const hasEntityGraph =
+    identity.entityGraph.sameAs.length > 0 ||
+    identity.entityGraph.alternateNames.length > 0 ||
+    !!identity.entityGraph.wikipediaUrl ||
+    !!identity.entitySignals.ogSiteName;
+  const aliasBonus = (identity.aliases.length > 0 || hasEntityGraph) ? 10 : 0;
+
+  const entityGaps = gaps.filter((g) => g.type === 'entity_clarity');
+  const entityPenalty = entityGaps.reduce((sum, g) => {
+    const rel = g.findingReliability ?? gapReliability(g.cause);
+    const basePenalty = g.cause === 'true_absence' ? 20 : g.cause === 'schema_missing' ? 8 : 10;
+    return sum + basePenalty * rel;
+  }, 0);
 
   // Base: 75 if schema present, 55 if not (schema is required for reliable entity resolution)
   const schemaBase = hasSchema ? 75 : 55;
-  const entityPenalty = trueEntityGaps * 20 + resolutionEntityGaps * 10 + schemaMissingGaps * 8;
   const entity_clarity_score = Math.max(0, Math.min(100, schemaBase - entityPenalty + aliasBonus));
 
   // Authority alignment: average citation_strength of top positions
@@ -1901,8 +2205,9 @@ export async function runAnswerPresenceAnalysis(
 
   for (let i = 0; i < queries.length; i += CONCURRENCY) {
     const batch = queries.slice(i, i + CONCURRENCY);
+    const entityAliases = identity.entityGraph.aliases;
     const results = await Promise.all(
-      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals)),
+      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases)),
     );
     evidence.push(...results);
   }
@@ -1953,6 +2258,23 @@ export async function runAnswerPresenceAnalysis(
     identity_debug: {
       business_category: identity.businessCategory,
       product_topics: identity.productTopics,
+      entity_graph: {
+        canonical: identity.entityGraph.canonical,
+        aliases: identity.entityGraph.aliases,
+        domains: identity.entityGraph.domains,
+        alternateNames: identity.entityGraph.alternateNames,
+        sameAs: identity.entityGraph.sameAs.slice(0, 6),
+        wikipedia_url: identity.entityGraph.wikipediaUrl,
+        wikidata_url: identity.entityGraph.wikidataUrl,
+        social_profiles: identity.entityGraph.socialProfiles,
+      },
+      entity_signals: {
+        og_site_name: identity.entitySignals.ogSiteName,
+        organization_name: identity.entitySignals.organizationName,
+        canonical: identity.entitySignals.canonical,
+        schema_types: identity.entitySignals.schemaTypes.slice(0, 4),
+        breadcrumb: identity.entitySignals.breadcrumb.slice(0, 4),
+      },
     },
   };
 

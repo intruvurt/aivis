@@ -2486,6 +2486,14 @@ export interface GapItem {
    *   (structural fix, not a citation problem)
    */
   cause?: 'true_absence' | 'resolution_failure' | 'schema_missing';
+  /**
+   * Reliability of this finding as evidence of a real gap (0–1).
+   * - true_absence with qualified query  → ~0.92
+   * - schema_missing (structural)        → ~0.75
+   * - resolution_failure (ambiguous)     → ~0.34
+   * Score math should only penalise findings above a reliability threshold.
+   */
+  findingReliability?: number;
   /** Human-readable description of the gap */
   description: string;
   /** Query that revealed the gap */
@@ -2700,6 +2708,23 @@ export interface AnswerPresenceResult {
   identity_debug?: {
     business_category: string;
     product_topics: string[];
+    entity_graph?: {
+      canonical: string;
+      aliases: string[];
+      domains: string[];
+      alternateNames: string[];
+      sameAs: string[];
+      wikipedia_url?: string;
+      wikidata_url?: string;
+      social_profiles: string[];
+    };
+    entity_signals?: {
+      og_site_name?: string;
+      organization_name?: string;
+      canonical?: string;
+      schema_types: string[];
+      breadcrumb: string[];
+    };
   };
 }
 

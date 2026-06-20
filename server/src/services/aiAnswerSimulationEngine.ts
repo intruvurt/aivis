@@ -48,6 +48,13 @@ const FREE_MODEL: ProviderRef = normalizeAiProvider({
     label: 'Llama 3.1 8B',
 });
 
+const OPENAI_GPT5_NANO: ProviderRef = normalizeAiProvider({
+    provider: 'openrouter',
+    model: 'openai/gpt-5-nano',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    label: 'GPT-5 Nano',
+});
+
 const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     observer: [FREE_MODEL],
     starter: [normalizeAiProvider({
@@ -55,18 +62,18 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
         label: ALIGNMENT_PRIMARY.displayName ?? 'GPT-5 Nano',
     })],
     alignment: [
-        normalizeAiProvider({ ...ALIGNMENT_PRIMARY, label: ALIGNMENT_PRIMARY.displayName ?? 'Claude Haiku 4.5' }),
+        OPENAI_GPT5_NANO,
         normalizeAiProvider({
             provider: 'openrouter',
             model: 'mistralai/mistral-small-3.2-24b-instruct',
             endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-            label: 'Mistral Small 3.2 (Fallback)',
+            label: 'Mistral Small 3.2',
         }),
     ],
     signal: [
-        normalizeAiProvider({ ...SIGNAL_AI1, label: SIGNAL_AI1.displayName ?? 'Claude Sonnet 4.5' }),
-        normalizeAiProvider({ ...SIGNAL_AI2, label: SIGNAL_AI2.displayName ?? 'Gemini 2.5 Flash Lite' }),
-        normalizeAiProvider({ ...SIGNAL_AI3, label: SIGNAL_AI3.displayName ?? 'Claude Haiku 4.5' }),
+        OPENAI_GPT5_NANO,
+        normalizeAiProvider({ ...SIGNAL_AI2, label: 'Mistral Small 3.2' }),
+        normalizeAiProvider({ ...SIGNAL_AI3, label: 'Gemini 2.5 Flash Lite' }),
     ],
 };
 

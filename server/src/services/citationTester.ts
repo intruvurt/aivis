@@ -34,6 +34,15 @@ export interface CitationTestConfig {
   platforms?: CitationPlatform[];
   competitorUrls?: string[];
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string };
+  /** Disambiguation policy from the query generator. When the query is invalid
+   *  (categoryOnly / restricted mode), LLM probing is suppressed — a missing
+   *  mention is meaningless if the query itself can't resolve the entity. */
+  queryPolicy?: {
+    mode: 'normal' | 'ambiguous' | 'restricted' | 'categoryOnly' | 'emergingBrand';
+    isCategoryMode?: boolean;
+  };
+  /** Additional alias forms for entity matching beyond the canonical brand name */
+  entityAliases?: string[];
 }
 
 export interface CitationTestResult {
@@ -79,7 +88,7 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
   claude: [
-    { provider: 'openrouter', model: 'anthropic/claude-haiku-4.5', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'anthropic/claude-sonnet-4', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
@@ -94,94 +103,47 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
   ],
 };
 
-const PLATFORM_PROMPT_CONTEXT: Record<CitationPlatform, string> = {
-  chatgpt: `
-You are simulating ChatGPT with browsing.
-Retrieval profile:
-- Candidate source discovery is biased toward indexed pages and directly fetchable pages.
-- Pages with strong title/H1/entity alignment are more retrievable.
-- JSON-LD, canonical clarity, and clean HTML structure increase trust.
-- Prefer explicit factual blocks over narrative fluff.
-- If evidence is weak or fragmented, reduce confidence and avoid mention inflation.
-Citation behavior:
-- Mention only brands or domains that would plausibly survive retrieval and synthesis.
-- If citing, name concrete domains.
-- Do not fabricate article titles, quotes, or browsing actions.`,
-
-  perplexity: `
-You are simulating Perplexity-style answer synthesis over live retrieval.
-Retrieval profile:
-- Candidate sources are selected using semantic relevance, not exact keyword overlap.
-- High-density factual sections, entity-rich headings, and concise answer blocks score better.
-- Sources that answer the query near the opening of a section are preferred.
-- Shallow intros and delayed answers are penalized.
-Citation behavior:
-- Inline source-domain grounding is expected.
-- If a domain is not retrieval-worthy for this query, do not mention it.
-- Diversity helps, but weak sources should not be included just to create variety.`,
-
-  claude: `
-You are simulating Claude with web_fetch-like page reading.
-Retrieval profile:
-- Server-rendered, markdown-friendly, parseable HTML is favored.
-- JavaScript-dependent content is often under-resolved.
-- Pages with single-topic focus, coherent heading hierarchy, and explicit trust signals are preferred.
-- Entity ambiguity, weak schema relationships, or fragmented rendering reduce retrievability.
-Citation behavior:
-- Cite only if source authority and parseability are clear.
-- If evidence quality is low, answer cautiously and avoid forced brand inclusion.`,
-
-  google_ai: `
-You are simulating Google AI Overview synthesis.
-Retrieval profile:
-- Prefer specialized pages with strong topical authority and structured data.
-- Favor cross-source consensus, E-E-A-T cues, factual consistency, and freshness where relevant.
-- Prefer pages with FAQ, schema, and entity disambiguation when query intent is informational.
-- Penalize generic pages with weak topic specialization.
-Citation behavior:
-- Use 3-5 diverse domains when possible.
-- Only mention brands or domains that plausibly appear in a top synthesis set.
-- Avoid over-crediting a source when the answer likely comes from consensus summarization.`,
-};
-
-const PLATFORM_SYSTEM_PROMPTS: Record<CitationPlatform, string> = {
-  chatgpt: `You are a retrieval-grounded answer engine simulation.
-Your output must reflect realistic browsing constraints.
-Never fabricate source access.
-Never mention a domain unless it plausibly contributed to the answer.
-If source support is weak, say so.
+// Single evaluator prompt — identical evaluation logic regardless of platform.
+// Only retrieval assumptions differ (injected as structured JSON per platform).
+// Per-platform personality prompts were removed: they introduced evaluator drift
+// where the same query produced different mention outcomes based on prompt wording,
+// not actual retrieval differences.
+const CITATION_EVALUATOR_SYSTEM_PROMPT = `You are a citation detection evaluator.
+Your evaluation logic is identical regardless of platform. Your job: determine whether a specific brand or domain would plausibly appear in a real AI answer engine's response to the query, given the retrieval profile provided.
+Rules (apply to ALL platforms):
+- Only mark a brand as cited if the answer would genuinely include it given the retrieval assumptions.
+- If evidence is weak or ambiguous, do not force a mention.
+- If the brand is not retrievable for this query, explicitly say so.
+- Do not fabricate sources, citations, or retrieval activity.
+- Prefer omission over speculation.
 Respond in plain text using:
 Answer:
 Sources considered:
-Confidence:`,
+Confidence:`;
 
-  perplexity: `You are a semantic retrieval and citation engine simulation.
-Your job is not to be helpful at all costs; your job is to be retrieval-faithful.
-No fabricated sources.
-No forced mentions.
-No unsupported inline citations.
-Respond in plain text using:
-Answer:
-Sources considered:
-Confidence:`,
-
-  claude: `You are a parseability-sensitive answer engine simulation.
-Assume only server-rendered content is available.
-Avoid claims that depend on unseen JavaScript-rendered data.
-Prefer omission over speculation.
-Respond in plain text using:
-Answer:
-Sources considered:
-Confidence:`,
-
-  google_ai: `You are a multi-source synthesis engine simulation.
-Only include brands or domains that would plausibly survive a consensus answer-generation pipeline.
-Avoid single-source overfitting.
-Do not present guesswork as sourced fact.
-Respond in plain text using:
-Answer:
-Sources considered:
-Confidence:`,
+// Platform-specific retrieval assumptions only — not evaluator personality.
+// These describe HOW each platform retrieves, not how it should evaluate citations.
+const RETRIEVAL_PROFILES: Record<CitationPlatform, Record<string, string>> = {
+  chatgpt: {
+    retrieval: 'indexed pages; strong title/H1/entity alignment; JSON-LD and clean HTML increase trust',
+    bias: 'explicit factual blocks; entity clarity',
+    penalty: 'fragmented or JS-rendered content; weak source authority',
+  },
+  perplexity: {
+    retrieval: 'semantic relevance; high-density factual sections; entity-rich headings',
+    bias: 'inline source grounding; answers near section opening',
+    penalty: 'shallow intros; delayed answers; weak or redundant sources',
+  },
+  claude: {
+    retrieval: 'server-rendered HTML; single-topic focus; coherent heading hierarchy',
+    bias: 'parseability; explicit trust signals; structured content',
+    penalty: 'JS-dependent content; entity ambiguity; fragmented rendering',
+  },
+  google_ai: {
+    retrieval: 'topical authority; structured data; E-E-A-T signals; FAQ schema; freshness',
+    bias: 'cross-source consensus; 3-5 diverse domains; entity disambiguation',
+    penalty: 'generic pages; single-source over-reliance; thin content',
+  },
 };
 
 export function buildCitationPrompt(
@@ -210,8 +172,12 @@ export function buildCitationPrompt(
     resultsBlock += searchResults.map((r, i) => `${i + 1}. ${r.title}\n   URL: ${r.url}\n   Snippet: ${r.snippet}`).join('\n\n');
   }
 
-  return `You are scoring web pages for AI citation likelihood.
+  const retrievalBlock = platform
+    ? `\nRetrieval profile for ${platform}:\n${JSON.stringify(RETRIEVAL_PROFILES[platform], null, 2)}\n`
+    : '';
 
+  return `You are scoring web pages for AI citation likelihood.
+${retrievalBlock}
 Query: "${normalizedQuery}"
 
 SCORING TASK:
@@ -349,21 +315,55 @@ function splitResponseSections(response: string): {
   return { answerText, sourcesText, confidenceText };
 }
 
-function buildMentionPatterns(brandName: string, hostname: string): RegExp[] {
+function buildMentionPatterns(brandName: string, hostname: string, aliases?: string[]): RegExp[] {
   const patterns = new Set<string>();
   const trimmedBrand = brandName.trim().toLowerCase();
   const compactBrand = trimmedBrand.replace(/\s+/g, ' ');
 
   if (compactBrand) {
+    // Exact canonical form
     patterns.add(`\\b${escapeRegExp(compactBrand)}\\b`);
+
+    // No-space variant: "Peec AI" → "peecai", "AiVIS" → "aivis"
     const brandNoSpace = compactBrand.replace(/\s+/g, '');
     if (brandNoSpace && brandNoSpace !== compactBrand && brandNoSpace.length >= 4) {
       patterns.add(`\\b${escapeRegExp(brandNoSpace)}\\b`);
     }
+
+    // CamelCase split: "AiVIS" → "ai vis", "AiVis" → "ai vis"
+    const camelSplit = brandName
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .toLowerCase()
+      .trim();
+    if (camelSplit && camelSplit !== compactBrand && camelSplit.length >= 3) {
+      patterns.add(`\\b${escapeRegExp(camelSplit)}\\b`);
+    }
+
+    // First word of multi-word brand: "Peec AI" → "peec", "AiVIS Cite Ledger" → "aivis"
+    const tokens = compactBrand.split(' ');
+    if (tokens.length > 1) {
+      const firstWord = tokens[0];
+      if (firstWord && firstWord.length >= 4) {
+        patterns.add(`\\b${escapeRegExp(firstWord)}\\b`);
+      }
+    }
   }
 
   if (hostname) {
+    // Full hostname: "aivis.biz", "peec.ai"
     patterns.add(`\\b${escapeRegExp(hostname)}\\b`);
+    // Domain root without TLD: "aivis" from "aivis.biz"
+    const domainRoot = hostname.split('.')[0];
+    if (domainRoot && domainRoot.length >= 3 && domainRoot !== compactBrand.replace(/\s+/g, '')) {
+      patterns.add(`\\b${escapeRegExp(domainRoot)}\\b`);
+    }
+  }
+
+  // Caller-supplied alias forms (e.g. known abbreviations, trade names)
+  for (const alias of (aliases ?? [])) {
+    const a = alias.trim().toLowerCase();
+    if (a && a.length >= 3) patterns.add(`\\b${escapeRegExp(a)}\\b`);
   }
 
   return Array.from(patterns, (pattern) => new RegExp(pattern, 'i'));
@@ -533,11 +533,12 @@ function analyzeMention(
   brandName: string,
   url: string,
   competitorUrls: string[],
+  aliases?: string[],
 ): MentionAnalysis {
   const normalizedResponse = response.trim();
   const lowerResponse = normalizedResponse.toLowerCase();
   const hostname = extractHostname(url);
-  const mentionPatterns = buildMentionPatterns(brandName, hostname);
+  const mentionPatterns = buildMentionPatterns(brandName, hostname, aliases);
   const { answerText, sourcesText } = splitResponseSections(normalizedResponse);
 
   const hasAnswerMentionSignal = mentionPatterns.some((pattern) => pattern.test(answerText));
@@ -599,7 +600,7 @@ async function callGeminiDirect(query: string, searchResults?: Array<{ url: stri
 
   const model = 'gemini-2.5-flash';
   const prompt = buildCitationPrompt(query, 'google_ai', undefined, searchResults);
-  const systemPrompt = PLATFORM_SYSTEM_PROMPTS.google_ai;
+  const systemPrompt = CITATION_EVALUATOR_SYSTEM_PROMPT;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
@@ -648,7 +649,7 @@ async function callOpenAIDirect(query: string, searchResults?: Array<{ url: stri
         max_tokens: MODEL_MAX_TOKENS,
         temperature: 0.3,
         messages: [
-          { role: 'system', content: PLATFORM_SYSTEM_PROMPTS.chatgpt ?? 'You are an answer engine. Respond in plain text and answer the user query directly.' },
+          { role: 'system', content: CITATION_EVALUATOR_SYSTEM_PROMPT },
           { role: 'user', content: prompt },
         ],
       },
@@ -834,7 +835,7 @@ async function callGeminiGrounded(query: string): Promise<GeminiDirectResult & {
 async function callAnthropicDirect(query: string, searchResults?: Array<{ url: string; title: string; snippet: string }>): Promise<GeminiDirectResult> {
   const apiKey = getAnthropicApiKey();
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
-  const model = process.env.ANTHROPIC_CITATION_MODEL || 'claude-3-5-haiku-latest';
+  const model = process.env.ANTHROPIC_CITATION_MODEL || 'claude-sonnet-4-5';
   const prompt = buildCitationPrompt(query, 'claude', undefined, searchResults);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
@@ -850,7 +851,7 @@ async function callAnthropicDirect(query: string, searchResults?: Array<{ url: s
         model,
         max_tokens: MODEL_MAX_TOKENS,
         temperature: 0.3,
-        system: PLATFORM_SYSTEM_PROMPTS.claude ?? 'You are an answer engine. Respond in plain text and answer the user query directly.',
+        system: CITATION_EVALUATOR_SYSTEM_PROMPT,
         messages: [{ role: 'user', content: prompt }],
       }),
       signal: controller.signal,
@@ -879,6 +880,7 @@ function buildDirectCitationResult(
   brandName: string,
   url: string,
   competitorUrls: string[],
+  entityAliases?: string[],
 ): AICitationResult {
   // Try parsing as scored pages first (new citation scoring format)
   const scoredPages = parseScorePagesFromResponse(direct.content);
@@ -932,7 +934,7 @@ function buildDirectCitationResult(
   }
 
   // Fallback to old format parsing if scoring format not detected
-  const analysis = analyzeMention(direct.content, brandName, url, competitorUrls);
+  const analysis = analyzeMention(direct.content, brandName, url, competitorUrls, entityAliases);
   console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", mentioned=${analysis.mentioned}`);
   return {
     id: `${new Date().getTime()}_${platform}`,
@@ -957,6 +959,32 @@ export async function testQueryCitations(
   const platforms = config.platforms ?? DEFAULT_PLATFORMS;
   const competitorUrls = config.competitorUrls ?? [];
   const results: AICitationResult[] = [];
+
+  // Query validity gate: if the query comes from a categoryOnly or restricted policy,
+  // the entity name is a generic concept (e.g. "Job Search") — LLM probing will produce
+  // noise, not signal. Skip all platform probes and return suppressed results.
+  const querySuppressed =
+    config.queryPolicy?.isCategoryMode === true ||
+    config.queryPolicy?.mode === 'categoryOnly' ||
+    config.queryPolicy?.mode === 'restricted';
+
+  if (querySuppressed) {
+    const suppressedResult: CitationTestResult = {
+      query: config.query,
+      results: platforms.map((platform) => ({
+        id: `${Date.now()}_${platform}`,
+        query: config.query,
+        platform,
+        mentioned: false,
+        position: 0,
+        excerpt: 'Query suppressed: entity is a generic concept or highly ambiguous — finding is not meaningful evidence.',
+        competitors_mentioned: [],
+        created_at: new Date().toISOString(),
+      })),
+      tested_at: new Date().toISOString(),
+    };
+    return suppressedResult;
+  }
 
   const webSearchPromise = checkWebSearchPresence(config.query, config.brandName, config.url, competitorUrls)
     .catch((error: unknown) => {
@@ -998,6 +1026,7 @@ export async function testQueryCitations(
         competitorUrls,
         apiKey,
         config.entityContext,
+        config.entityAliases,
       );
       results.push(result);
     } catch (error: unknown) {
@@ -1058,6 +1087,7 @@ async function testSinglePlatform(
   competitorUrls: string[],
   apiKey: string,
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
+  entityAliases?: string[],
 ): Promise<AICitationResult> {
   // Fetch actual web search results for this query
   const searchResults = await fetchWebSearchResults(query);
@@ -1079,7 +1109,7 @@ async function testSinglePlatform(
   if (directCaller) {
     try {
       const direct = await directCaller();
-      const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls);
+      const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls, entityAliases);
       if (direct.citedUrls?.length) result.citation_urls = direct.citedUrls;
       return result;
     } catch (error: unknown) {
@@ -1113,8 +1143,7 @@ async function testSinglePlatform(
           max_tokens: MODEL_MAX_TOKENS,
           temperature: MODEL_TEMPERATURE,
           responseFormat: 'text',
-          systemPrompt: PLATFORM_SYSTEM_PROMPTS[platform] ??
-            'You are an answer engine. Respond in plain text and answer the user query directly. Never ask for more input or URLs.',
+          systemPrompt: CITATION_EVALUATOR_SYSTEM_PROMPT,
         },
       });
 
@@ -1230,6 +1259,7 @@ export async function testMultipleQueries(
   apiKey: string,
   progressCallback?: (current: number, total: number) => void,
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
+  entityAliases?: string[],
 ): Promise<CitationTestResult[]> {
   const jobs = queries.map((query, index) => ({ query, index }));
   const orderedResults: Array<CitationTestResult | undefined> = new Array(queries.length);
@@ -1252,6 +1282,7 @@ export async function testMultipleQueries(
             platforms,
             competitorUrls,
             entityContext,
+            entityAliases,
           },
           apiKey,
         );

@@ -2411,6 +2411,27 @@ export type ScrapeMethod =
 // ── Answer Presence Pipeline ─────────────────────────────────────────────────
 
 /** One citation / mention entry in the live evidence ledger */
+/**
+ * Evidence qualification layer — per-finding validity metadata.
+ * Populated by answerPresenceService for every QueryEvidence row.
+ * Consumers MUST check queryValid before treating mentioned=false as a real gap.
+ */
+export interface EvidenceQualification {
+  /** Query was generated from valid entity signals (not a bare/generic brand query) */
+  queryValid: boolean;
+  /** Entity could be resolved from page signals (EntityGraph has canonical + aliases) */
+  entityResolvable: boolean;
+  /** Evidence source successfully retrieved results (results_inspected > 0) */
+  retrievalSucceeded: boolean;
+  /**
+   * Reliability of this evidence as a finding (0–1).
+   * 0.92 = clean qualified query with retrieval success.
+   * 0.34 = resolution failure (results returned but entity not found — likely disambiguation noise).
+   * 0.10 = retrieval failure (no results — infrastructure gap, not citation gap).
+   */
+  evidenceReliability: number;
+}
+
 export interface QueryEvidence {
   /** The query that was tested */
   query: string;
@@ -2446,6 +2467,8 @@ export interface QueryEvidence {
   sentiment?: 'positive' | 'neutral' | 'negative';
   /** Binary pass/fail for value-proposition accuracy in detected snippet */
   accuracy_pass?: boolean;
+  /** Per-finding validity metadata — must check before treating gaps as real */
+  qualification?: EvidenceQualification;
 }
 
 export interface SynthesisInclusionMetrics {
@@ -2708,6 +2731,19 @@ export interface AnswerPresenceResult {
   identity_debug?: {
     business_category: string;
     product_topics: string[];
+    probe_summary?: {
+      ai_probes: number;
+      web_search_probes: number;
+      retrieval_failures: number;
+      probe_tier: string;
+    };
+    entity_confidence?: {
+      score: number;
+      ambiguity: number;
+      genericness: number;
+      brand_recognition: number;
+      query_mode: string;
+    };
     entity_graph?: {
       canonical: string;
       aliases: string[];

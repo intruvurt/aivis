@@ -205,6 +205,8 @@ export async function triggerLiveCitationMeasurement(args: {
   brandName?: string;
   /** Optional scraped page data for context-driven query generation. */
   scrapedData?: Record<string, unknown>;
+  /** EntityGraph aliases from answerPresenceService for richer mention detection */
+  entityAliases?: string[];
 }): Promise<void> {
   try {
     if (!isMeasurementEligible(args.tier)) return;
@@ -219,7 +221,7 @@ export async function triggerLiveCitationMeasurement(args: {
     if (!brand) return;
 
     if (USE_MULTI_MODEL) {
-      await _triggerMultiModelMeasurement({ ...args, brand, openRouterKey });
+      await _triggerMultiModelMeasurement({ ...args, brand, openRouterKey, entityAliases: args.entityAliases });
       return;
     }
 
@@ -247,7 +249,7 @@ export async function triggerLiveCitationMeasurement(args: {
     const testId = rows[0]?.id;
     if (!testId) return;
 
-    const results = await testMultipleQueries(queries, brand, args.url, [...CITATION_ENGINES], [], openRouterKey);
+    const results = await testMultipleQueries(queries, brand, args.url, [...CITATION_ENGINES], [], openRouterKey, undefined, undefined, args.entityAliases);
 
     for (const tr of results) {
       for (const r of tr.results) {
@@ -286,6 +288,7 @@ async function _triggerMultiModelMeasurement(args: {
   brandName?: string;
   scrapedData?: Record<string, unknown>;
   openRouterKey: string;
+  entityAliases?: string[];
 }): Promise<void> {
   const pool = getPool();
 
@@ -293,6 +296,14 @@ async function _triggerMultiModelMeasurement(args: {
   const ctx = args.scrapedData
     ? contextFromScrapedData(args.url, args.scrapedData)
     : { domain: args.url.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0], brand: args.brand };
+
+  // Merge entity graph aliases from answerPresenceService into entityLabels so
+  // all downstream mention detectors (heuristic + LLM-analysis) recognize them.
+  if (args.entityAliases && args.entityAliases.length > 0) {
+    ctx.entityLabels = [...(ctx.entityLabels ?? []), ...args.entityAliases].filter(
+      (v, i, a) => v.length > 2 && a.indexOf(v) === i,
+    );
+  }
 
   // LLM-based signal extraction: replace weak sd.topics[0] with a product-specific
   // primaryTopic and customerPain derived from the page's actual H1, description,

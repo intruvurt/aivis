@@ -2133,18 +2133,9 @@ async function runSingleJobInner(
       const _platformScoresBasis: 'measured' | 'partial' | 'estimated' =
         _measuredPlatformScores?.basis ?? 'estimated';
 
-      // No measured data yet → fire a gated, fire-and-forget live citation probe so
-      // future audits of this URL show real per-engine rates. Self-gates on tier +
-      // AUDIT_AUTO_CITATION_TEST + dedup, and never blocks or fails this audit.
-      if (!_measuredPlatformScores) {
-        void triggerLiveCitationMeasurement({
-          userId: job.payload.userId,
-          workspaceId: job.payload.workspaceId ?? null,
-          url: scraped.url,
-          tier: auditTier,
-          scrapedData: scraped as unknown as Record<string, unknown>,
-        });
-      }
+      // Citation measurement fires after answer presence (see below) so entity
+      // aliases are available. The condition is serialised into finalResult as
+      // ai_platform_basis = 'estimated' and checked there to avoid scope issues.
 
       // Canonical 7-dimension breakdown, mapped from the REAL deterministic rule
       // family scores (scoreSnapshot.familyScores, 0–100). This is the single
@@ -2386,6 +2377,8 @@ async function runSingleJobInner(
             domain: apDomain,
             html: apHtml,
             scrapeResult: scraped,
+            tier: auditTier as 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix',
+            apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
           }),
           new Promise<null>((resolve) => setTimeout(() => resolve(null), 18_000)),
         ]);
@@ -2428,6 +2421,26 @@ async function runSingleJobInner(
     } catch (apErr: any) {
       (finalResult as Record<string, unknown>).answer_presence_status = 'failed';
       console.warn(`[audit-worker] Answer presence skipped (non-fatal): ${apErr?.message || apErr}`);
+    }
+
+    // Fire citation measurement now that we have entity aliases from answer presence.
+    // Self-gates on tier + AUDIT_AUTO_CITATION_TEST + dedup; never blocks this audit.
+    // 'estimated' means no real measured data existed → probe is warranted.
+    if ((finalResult as any).ai_platform_basis === 'estimated') {
+      const _apResult = (finalResult as any).answer_presence;
+      const _entityAliases: string[] | undefined =
+        Array.isArray(_apResult?.identity_debug?.entity_graph?.aliases) &&
+        (_apResult.identity_debug.entity_graph.aliases as string[]).length > 0
+          ? (_apResult.identity_debug.entity_graph.aliases as string[])
+          : undefined;
+      void triggerLiveCitationMeasurement({
+        userId: job.payload.userId,
+        workspaceId: job.payload.workspaceId ?? null,
+        url: scraped.url,
+        tier: auditTier,
+        scrapedData: scraped as unknown as Record<string, unknown>,
+        entityAliases: _entityAliases,
+      });
     }
 
     // ── Gap diagnostic ─────────────────────────────────────────────────────────

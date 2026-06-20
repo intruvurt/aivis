@@ -25,6 +25,7 @@ import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
 import { searchYouComApi } from './webSearch.js';
+import { probeQueryViaAI } from './aiAnswerSimulationEngine.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1705,11 +1706,72 @@ async function testOneQuery(
   targetDomain: string,
   valueSignals: string[],
   entityAliases?: string[],
+  tier?: string,
+  apiKey?: string,
+  entityResolvable?: boolean,
 ): Promise<QueryEvidence> {
   const domainLower = toRootDomain(targetDomain);
   // Alias-aware match forms — includes EntityGraph aliases so AiVIS/AIVIS/aivis.biz all match
   const brandForms = buildBrandMatchForms(brandName, targetDomain, entityAliases);
+  // queryValid = this is a brand-scoped or qualified query (not bare-brand in ambiguous mode)
+  const queryValid = query.brandScoped !== false;
 
+  // ── Real AI probe path (alignment+ tiers with API key) ─────────────────────
+  const AI_TIERS = new Set(['alignment', 'signal', 'agency', 'scorefix']);
+  const useAiProbe = !!apiKey && !!tier && AI_TIERS.has(tier) &&
+    String(process.env.AUDIT_AUTO_CITATION_TEST ?? 'false').trim().toLowerCase() === 'true';
+
+  if (useAiProbe) {
+    try {
+      const probe = await probeQueryViaAI(
+        query.text,
+        brandName,
+        entityAliases ?? [],
+        tier!,
+        apiKey!,
+      );
+
+      const modelEntries = Object.entries(probe.models);
+      const brandMentionsInResults = modelEntries.filter(([, m]) => m.entity_cited).length;
+      const citationStrength = probe.citation_probability;
+
+      const aiRetrievalSucceeded = probe.successful_models > 0;
+      const aiEvidenceReliability = !queryValid ? 0.34
+        : !aiRetrievalSucceeded ? 0.10
+        : probe.mentioned ? 0.92
+        : 0.88; // clean qualified miss = high-reliability gap
+
+      return {
+        query: query.text,
+        intent: query.intent,
+        source: 'ai_simulation',
+        search_identifier: `ai_simulation:${probe.tier}`,
+        mentioned: probe.mentioned,
+        ...(probe.snippet !== undefined ? { snippet: probe.snippet } : {}),
+        citation_strength: citationStrength,
+        results_inspected: probe.successful_models,
+        brand_mentions_in_results: brandMentionsInResults,
+        competitor_mentions_in_results: 0,
+        citations_owned: probe.cited_sources.filter((u) => u.includes(targetDomain)).length,
+        citations_total: probe.cited_sources.length,
+        competitor_sources: [],
+        contextual_hit: probe.mentioned && isContextualQuery(query),
+        sentiment: probe.mentioned ? classifySentiment(probe.snippet ?? '') : 'neutral',
+        accuracy_pass: probe.mentioned ? evaluateAccuracy(probe.snippet, valueSignals) : false,
+        qualification: {
+          queryValid,
+          entityResolvable: entityResolvable ?? true,
+          retrievalSucceeded: aiRetrievalSucceeded,
+          evidenceReliability: aiEvidenceReliability,
+        },
+      };
+    } catch (aiErr) {
+      console.warn(`[AnswerPresence] AI probe failed for "${query.text.slice(0, 60)}", falling back to web search: ${aiErr instanceof Error ? aiErr.message : aiErr}`);
+      // Fall through to web search
+    }
+  }
+
+  // ── Web search path (all tiers, or when AI probe unavailable/failed) ────────
   try {
     const raw = await searchYouComApi(query.text, 10);
     const results: RawSearchResult[] = raw.map((r) => ({ title: r.title, url: r.href, snippet: r.snippet }));
@@ -1762,6 +1824,14 @@ async function testOneQuery(
     const sentiment = mentioned ? classifySentiment(snippet || '') : 'neutral';
     const accuracyPass = mentioned ? evaluateAccuracy(snippet, valueSignals) : false;
 
+    const webRetrievalSucceeded = results.length > 0;
+    const totalRelevant = brandMentionsInResults + competitorMentionsInResults;
+    const webEvidenceReliability = !queryValid ? 0.34
+      : !webRetrievalSucceeded ? 0.10
+      : totalRelevant === 0 ? 0.34   // no relevant results = resolution failure noise
+      : mentioned ? 0.88
+      : 0.85; // clean qualified miss
+
     return {
       query: query.text,
       intent: query.intent,
@@ -1780,6 +1850,12 @@ async function testOneQuery(
       contextual_hit: contextualHit,
       sentiment,
       accuracy_pass: accuracyPass,
+      qualification: {
+        queryValid,
+        entityResolvable: entityResolvable ?? true,
+        retrievalSucceeded: webRetrievalSucceeded,
+        evidenceReliability: webEvidenceReliability,
+      },
     };
   } catch {
     return {
@@ -1798,6 +1874,12 @@ async function testOneQuery(
       contextual_hit: false,
       sentiment: 'neutral',
       accuracy_pass: false,
+      qualification: {
+        queryValid,
+        entityResolvable: entityResolvable ?? true,
+        retrievalSucceeded: false,
+        evidenceReliability: 0.10, // network/API failure — not a gap signal
+      },
     };
   }
 }
@@ -2042,14 +2124,30 @@ function computeScores(
     return { entity_clarity_score: 0, citation_coverage_score: 0, authority_alignment_score: 0, answer_presence_score: 0 };
   }
 
+  // Findings below this threshold are treated as "noise" and excluded from score
+  // penalties regardless of weighting (retrieval_failure cause lands at 0.34, safely below).
+  const RELIABILITY_THRESHOLD = 0.50;
+
   // Citation coverage: weight each miss by findingReliability.
-  // A resolution_failure gap (reliability 0.34) contributes only 34% of the weight
-  // of a true_absence gap (reliability 0.92), preventing disambiguation noise from
-  // masking genuine citation presence.
+  // Gaps from low-reliability evidence (retrieval failure, resolution failure) contribute
+  // proportionally less weight so they don't mask genuine citation presence.
+  // Additionally exclude evidence rows where retrievalSucceeded=false from the gap total —
+  // a search engine returning zero results is infrastructure noise, not a citation gap.
   const mentionedCount = evidence.filter((e) => e.mentioned).length;
+
+  // Only count gaps backed by evidence above the reliability threshold that actually retrieved results
   const reliabilityWeightedMisses = gaps
     .filter((g) => !!g.query)
-    .reduce((sum, g) => sum + (g.findingReliability ?? gapReliability(g.cause)), 0);
+    .reduce((sum, g) => {
+      const rel = g.findingReliability ?? gapReliability(g.cause);
+      // Skip below-threshold findings — too noisy to penalise the score
+      if (rel < RELIABILITY_THRESHOLD) return sum;
+      const ev = evidence.find((e) => e.query === g.query);
+      // If the evidence row shows retrieval failure, don't count this as a score-penalising gap
+      if (ev?.qualification && !ev.qualification.retrievalSucceeded) return sum;
+      return sum + rel;
+    }, 0);
+
   const adjustedTotal = evidence.length;
   const adjustedMisses = Math.min(adjustedTotal, reliabilityWeightedMisses);
   const adjustedMentions = Math.max(0, adjustedTotal - adjustedMisses);
@@ -2070,6 +2168,8 @@ function computeScores(
   const entityGaps = gaps.filter((g) => g.type === 'entity_clarity');
   const entityPenalty = entityGaps.reduce((sum, g) => {
     const rel = g.findingReliability ?? gapReliability(g.cause);
+    // Skip below-threshold findings — resolution failures are noise, not confirmed gaps
+    if (rel < RELIABILITY_THRESHOLD) return sum;
     const basePenalty = g.cause === 'true_absence' ? 20 : g.cause === 'schema_missing' ? 8 : 10;
     return sum + basePenalty * rel;
   }, 0);
@@ -2108,6 +2208,14 @@ export interface AnswerPresenceOpts {
   brandName?: string;
   /** Optional scrape result for SPA visibility instrumentation */
   scrapeResult?: ScrapeResult;
+  /**
+   * User subscription tier — determines whether real AI models are called.
+   * observer/starter → web search fallback (no cost).
+   * alignment/signal/agency/scorefix → real AI probing via OpenRouter.
+   */
+  tier?: 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
+  /** OpenRouter API key for real AI probing. Required for tier >= alignment. */
+  apiKey?: string;
 }
 
 /**
@@ -2122,7 +2230,7 @@ export interface AnswerPresenceOpts {
 export async function runAnswerPresenceAnalysis(
   opts: AnswerPresenceOpts,
 ): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
-  const { url: _url, domain, html, brandName, scrapeResult } = opts;
+  const { url: _url, domain, html, brandName, scrapeResult, tier, apiKey } = opts;
 
   // STEP 1: Identity extraction
   const identity = extractIdentity(html, domain);
@@ -2206,8 +2314,15 @@ export async function runAnswerPresenceAnalysis(
   for (let i = 0; i < queries.length; i += CONCURRENCY) {
     const batch = queries.slice(i, i + CONCURRENCY);
     const entityAliases = identity.entityGraph.aliases;
+    // Entity is resolvable when we have enough signals to confidently identify it
+    const entityResolvable =
+      identity.entityGraph.aliases.length > 0 ||
+      !!identity.entityGraph.wikipediaUrl ||
+      !!identity.entitySignals.ogSiteName ||
+      identity.entitySignals.alternateNames.length > 0 ||
+      identity.schemaTypes.length > 0;
     const results = await Promise.all(
-      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases)),
+      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases, tier, apiKey, entityResolvable)),
     );
     evidence.push(...results);
   }
@@ -2243,6 +2358,14 @@ export async function runAnswerPresenceAnalysis(
     }
   }
 
+  // Probe source summary — key for UI to label data correctly
+  const aiProbeCount = evidence.filter((e) => e.source === 'ai_simulation').length;
+  const webProbeCount = evidence.filter((e) => e.source === 'web_search_presence').length;
+  const retrievalFailures = evidence.filter((e) => e.qualification && !e.qualification.retrievalSucceeded).length;
+
+  // Profile entity for entity_confidence summary in result
+  const entityProfile = profileEntity(identity, resolvedBrand);
+
   const result: AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> } = {
     primary_entity: resolvedBrand,
     aliases: identity.aliases,
@@ -2258,6 +2381,19 @@ export async function runAnswerPresenceAnalysis(
     identity_debug: {
       business_category: identity.businessCategory,
       product_topics: identity.productTopics,
+      probe_summary: {
+        ai_probes: aiProbeCount,
+        web_search_probes: webProbeCount,
+        retrieval_failures: retrievalFailures,
+        probe_tier: tier ?? 'observer',
+      },
+      entity_confidence: {
+        score: Math.round(entityProfile.entityConfidence * 100),
+        ambiguity: Math.round(entityProfile.ambiguityScore * 100),
+        genericness: Math.round(entityProfile.genericnessScore * 100),
+        brand_recognition: Math.round(entityProfile.brandRecognition * 100),
+        query_mode: derivePolicy(entityProfile).mode,
+      },
       entity_graph: {
         canonical: identity.entityGraph.canonical,
         aliases: identity.entityGraph.aliases,

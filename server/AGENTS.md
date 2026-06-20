@@ -24,7 +24,6 @@
      → parseScorePagesFromResponse → check brand/domain in top-scored pages
      NOT a simulation; all model paths receive real retrieved web pages
    - webSearch (DDG + Bing HTML)
-   - duckDuckGoSearch (instant graph)
    - aiProviders (multi-model inference)
    - mentionTracker (external validation)
    - serpService (Alignment+ only)

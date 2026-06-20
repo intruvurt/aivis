@@ -20172,6 +20172,8 @@ For each recommendation:
                       ? ((fullPayload as Record<string, unknown>).brand_entities as string[])[0]
                       : undefined,
                     scrapeResult: scraped,
+                    tier: userTier as 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix',
+                    apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
                   }));
                 })().then((result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;

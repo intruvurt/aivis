@@ -472,7 +472,7 @@ async function probeModelDirect(
 
 interface HeuristicResult { mentioned: boolean; confidence: number; excerpt: string | null }
 
-function heuristicDetect(response: string, brand: string, domain: string): HeuristicResult {
+function heuristicDetect(response: string, brand: string, domain: string, aliases?: string[]): HeuristicResult {
   const lc = response.toLowerCase();
   const brandLc = brand.toLowerCase();
   const domainLc = domain.toLowerCase().replace(/^www\./, '');
@@ -481,7 +481,8 @@ function heuristicDetect(response: string, brand: string, domain: string): Heuri
   const brandIdx = lc.indexOf(brandLc);
   const domainMatch = lc.includes(domainLc);
   const strippedMatch = stripped.length > 3 && lc.includes(stripped);
-  const mentioned = brandIdx !== -1 || domainMatch || strippedMatch;
+  const aliasMatch = aliases ? aliases.some((a) => a.length > 3 && lc.includes(a.toLowerCase())) : false;
+  const mentioned = brandIdx !== -1 || domainMatch || strippedMatch || aliasMatch;
 
   if (!mentioned) return { mentioned: false, confidence: 0.88, excerpt: null };
 
@@ -502,6 +503,7 @@ async function llmAnalysisPass(
   brand: string,
   domain: string,
   apiKey: string,
+  aliases?: string[],
 ): Promise<{ mentioned: boolean; cited: boolean; confidence: number; excerpt: string | null }> {
   const prompt = renderPrompt('existence.probe_analysis', {
     query, queryType: 'direct', queryRationale: 'citation rate measurement',
@@ -523,7 +525,7 @@ async function llmAnalysisPass(
       excerpt: typeof p.excerpt === 'string' ? p.excerpt.slice(0, 400) : null,
     };
   } catch {
-    const h = heuristicDetect(response, brand, domain);
+    const h = heuristicDetect(response, brand, domain, aliases);
     return { mentioned: h.mentioned, cited: false, confidence: h.confidence * 0.7, excerpt: h.excerpt };
   }
 }
@@ -536,6 +538,7 @@ async function probeOneModel(
   brand: string,
   domain: string,
   apiKey: string,
+  aliases?: string[],
 ): Promise<PerModelCitationResult> {
   const t0 = Date.now();
   const cbKey = `${slot.via}:${slot.model}`;
@@ -563,7 +566,8 @@ async function probeOneModel(
       const contentLc = result.content.toLowerCase();
       const brandLc = brand.toLowerCase();
       const mentionedInContent = contentLc.includes(brandLc) || contentLc.includes(domainLc) ||
-        (strippedDomain.length > 3 && contentLc.includes(strippedDomain));
+        (strippedDomain.length > 3 && contentLc.includes(strippedDomain)) ||
+        (aliases ? aliases.some((a) => a.length > 3 && contentLc.includes(a.toLowerCase())) : false);
 
       const mentioned = citedInSources || mentionedInContent;
       const cited = citedInSources;
@@ -620,13 +624,13 @@ async function probeOneModel(
     return { ...base, status: 'error', mentioned: false, cited: false, confidence: 0, excerpt: null, rawResponseLength: 0, detectionPass: 'none', latencyMs: Date.now() - t0 };
   }
 
-  const h = heuristicDetect(raw, brand, domain);
+  const h = heuristicDetect(raw, brand, domain, aliases);
   let mentioned = h.mentioned, cited = false, confidence = h.confidence, excerpt = h.excerpt;
   let detectionPass: PerModelCitationResult['detectionPass'] = 'heuristic';
 
   // Second pass only in the very uncertain band — tightened to save analysis tokens
   if (confidence >= 0.40 && confidence <= 0.65) {
-    const analysis = await llmAnalysisPass(raw, query, brand, domain, apiKey);
+    const analysis = await llmAnalysisPass(raw, query, brand, domain, apiKey, aliases);
     mentioned = analysis.mentioned; cited = analysis.cited;
     confidence = analysis.confidence; excerpt = analysis.excerpt ?? excerpt;
     detectionPass = 'llm_analysis';
@@ -648,6 +652,7 @@ async function probeQueryAcrossChain(
   apiKey: string,
   directSlots: ProbeSlot[],
   concurrency = 4,
+  aliases?: string[],
 ): Promise<{ t1: QueryProbeResult; t2: QueryProbeResult }> {
   const allSlots = [...CITATION_PROBE_CHAIN, ...directSlots];
 
@@ -656,7 +661,7 @@ async function probeQueryAcrossChain(
     const results: PerModelCitationResult[] = [];
     for (let i = 0; i < allSlots.length; i += concurrency) {
       const batch = allSlots.slice(i, i + concurrency);
-      const settled = await Promise.allSettled(batch.map((s) => probeOneModel(s, q, brand, domain, apiKey)));
+      const settled = await Promise.allSettled(batch.map((s) => probeOneModel(s, q, brand, domain, apiKey, aliases)));
       for (const r of settled) { if (r.status === 'fulfilled') results.push(r.value); }
     }
     return results;
@@ -740,7 +745,7 @@ export async function measureCitationRate(
 
   // Sequential across query-pairs (parallel within each pair across models)
   for (const { query, tier2Query, intent } of querySet) {
-    const { t1, t2 } = await probeQueryAcrossChain(query, tier2Query, intent, ctx.brand, ctx.domain, key, directSlots);
+    const { t1, t2 } = await probeQueryAcrossChain(query, tier2Query, intent, ctx.brand, ctx.domain, key, directSlots, 4, ctx.entityLabels);
     allQueryResults.push(t1, t2);
   }
 

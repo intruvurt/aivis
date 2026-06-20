@@ -1983,29 +1983,37 @@ function computeSynthesisInclusionMetrics(
  *      — brand collision rather than genuine absence).
  */
 function classifyGapCause(
-  queryText: string,
+  _queryText: string,
   ev: QueryEvidence | undefined,
   brandScoped: boolean,
 ): GapItem['cause'] {
   if (!ev) return 'true_absence';
+
+  // Use qualification object when present (authoritative — computed during evidence collection
+  // and incorporates all resolution signals including entity confidence).
+  if (ev.qualification) {
+    if (!ev.qualification.retrievalSucceeded) return 'true_absence'; // empty SERP = market absence
+    if (!ev.qualification.categoryMatched) return 'resolution_failure'; // SERP had no category context
+    if (!ev.qualification.queryValid) return 'resolution_failure'; // bare/ambiguous query
+    return 'true_absence'; // category-matched SERP, brand absent = genuine gap
+  }
+
+  // Fallback: re-derive from raw counts when qualification is unavailable
   const resultsInspected = ev.results_inspected ?? 0;
   if (resultsInspected === 0) return 'true_absence';
-
-  // Both brand and competitor mentions are zero → results are unrelated to the
-  // query domain entirely → resolution failure, not true absence.
   const totalRelevantMentions = (ev.brand_mentions_in_results ?? 0) + (ev.competitor_mentions_in_results ?? 0);
-  if (resultsInspected > 0 && totalRelevantMentions === 0) {
-    return 'resolution_failure';
-  }
-
-  // brandScoped=false means query uses the raw (possibly ambiguous) brand token.
-  // If results came back but none matched, it may be disambiguation noise.
-  if (!brandScoped && resultsInspected > 0 && (ev.brand_mentions_in_results ?? 0) === 0) {
-    return 'resolution_failure';
-  }
-
+  if (totalRelevantMentions === 0) return 'resolution_failure';
+  if (!brandScoped && (ev.brand_mentions_in_results ?? 0) === 0) return 'resolution_failure';
   return 'true_absence';
 }
+
+/**
+ * Findings with reliability below this threshold are excluded from both score penalties
+ * AND the gap array (they are noise, not actionable findings).
+ * resolution_failure lands at 0.34 — safely below.
+ * retrieval_failure lands at 0.10 — well below.
+ */
+const FINDING_RELIABILITY_THRESHOLD = 0.50;
 
 /**
  * Map gap cause to a finding reliability score (0–1).
@@ -2039,29 +2047,36 @@ function detectGaps(
 
     if (!ev || !ev.mentioned) {
       const cause = classifyGapCause(q.text, ev, q.brandScoped ?? false);
-      const findingReliability = gapReliability(cause);
-      const causeNote = cause === 'resolution_failure'
-        ? ' (may reflect entity-resolution failure rather than true absence — verify with a qualified query)'
-        : '';
+
+      // findingReliability is the MINIMUM of the cause-based reliability and the
+      // evidence row's evidenceReliability. This closes the loop between entity-
+      // resolution damping (applied during evidence collection) and gap suppression:
+      // a poorly-resolved entity (evidenceReliability 0.425) will cap a true_absence
+      // gap at 0.425, pulling it below the threshold and suppressing it.
+      const evidenceReliability = ev?.qualification?.evidenceReliability ?? gapReliability(cause);
+      const findingReliability = Math.min(gapReliability(cause), evidenceReliability);
+
+      // Below-threshold findings are noise — they don't affect scoring and should not
+      // appear in the gap array as actionable findings. resolution_failure (0.34) and
+      // poorly-resolved entity misses (< 0.50) are both caught here.
+      if (findingReliability < FINDING_RELIABILITY_THRESHOLD) continue;
 
       if (q.intent === 'direct') {
         gaps.push({
           type: 'entity_clarity',
           cause,
           findingReliability,
-          description: `Entity not found for direct query: "${q.text}"${causeNote}`,
+          description: `Entity not found for direct query: "${q.text}"`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
-          action: cause === 'resolution_failure'
-            ? 'Strengthen entity signals: add canonical brand to title, h1, and og:site_name so search systems can resolve the brand correctly'
-            : 'Add structured schema.org entity markup and ensure brand name appears in title + h1',
+          action: 'Add structured schema.org entity markup and ensure brand name appears in title + h1',
         });
       } else if (q.intent === 'intent') {
         gaps.push({
           type: 'content',
           cause,
           findingReliability,
-          description: `Missing from category query: "${q.text}"${causeNote}`,
+          description: `Missing from category query: "${q.text}"`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: `Create content targeting "${q.text}" intent with clear entity attribution`,
@@ -2071,7 +2086,7 @@ function detectGaps(
           type: 'citation',
           cause,
           findingReliability,
-          description: `Absent from comparative results: "${q.text}"${causeNote}`,
+          description: `Absent from comparative results: "${q.text}"`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: 'Build coverage on comparison/review sites for this query category',
@@ -2081,7 +2096,7 @@ function detectGaps(
           type: 'authority',
           cause,
           findingReliability,
-          description: `Not found for long-tail query: "${q.text}"${causeNote}`,
+          description: `Not found for long-tail query: "${q.text}"`,
           query: q.text,
           ...(dominantSources.length > 0 ? { dominant_sources: dominantSources } : {}),
           action: `Target "${q.text}" with supporting documentation or FAQ pages`,
@@ -2145,27 +2160,21 @@ function computeScores(
     return { entity_clarity_score: 0, citation_coverage_score: 0, authority_alignment_score: 0, answer_presence_score: 0 };
   }
 
-  // Findings below this threshold are treated as "noise" and excluded from score
-  // penalties regardless of weighting (retrieval_failure cause lands at 0.34, safely below).
-  const RELIABILITY_THRESHOLD = 0.50;
-
   // Citation coverage: weight each miss by findingReliability.
-  // Gaps from low-reliability evidence (retrieval failure, resolution failure) contribute
-  // proportionally less weight so they don't mask genuine citation presence.
-  // Additionally exclude evidence rows where retrievalSucceeded=false from the gap total —
-  // a search engine returning zero results is infrastructure noise, not a citation gap.
+  // Gaps below FINDING_RELIABILITY_THRESHOLD are already excluded from the gap array
+  // (filtered in detectGaps), but double-check here for defensive correctness.
   const mentionedCount = evidence.filter((e) => e.mentioned).length;
 
-  // Only count gaps backed by evidence above the reliability threshold that actually retrieved results
+  // Only count gaps backed by evidence above the reliability threshold that actually
+  // retrieved category-relevant results. retrievalSucceeded=false and categoryMatched=false
+  // are already expressed via low findingReliability but checked explicitly for clarity.
   const reliabilityWeightedMisses = gaps
     .filter((g) => !!g.query)
     .reduce((sum, g) => {
       const rel = g.findingReliability ?? gapReliability(g.cause);
-      // Skip below-threshold findings — too noisy to penalise the score
-      if (rel < RELIABILITY_THRESHOLD) return sum;
+      if (rel < FINDING_RELIABILITY_THRESHOLD) return sum;
       const ev = evidence.find((e) => e.query === g.query);
-      // If the evidence row shows retrieval failure, don't count this as a score-penalising gap
-      if (ev?.qualification && !ev.qualification.retrievalSucceeded) return sum;
+      if (ev?.qualification && (!ev.qualification.retrievalSucceeded || ev.qualification.categoryMatched === false)) return sum;
       return sum + rel;
     }, 0);
 
@@ -2189,8 +2198,7 @@ function computeScores(
   const entityGaps = gaps.filter((g) => g.type === 'entity_clarity');
   const entityPenalty = entityGaps.reduce((sum, g) => {
     const rel = g.findingReliability ?? gapReliability(g.cause);
-    // Skip below-threshold findings — resolution failures are noise, not confirmed gaps
-    if (rel < RELIABILITY_THRESHOLD) return sum;
+    if (rel < FINDING_RELIABILITY_THRESHOLD) return sum;
     const basePenalty = g.cause === 'true_absence' ? 20 : g.cause === 'schema_missing' ? 8 : 10;
     return sum + basePenalty * rel;
   }, 0);

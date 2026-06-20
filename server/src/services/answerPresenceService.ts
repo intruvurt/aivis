@@ -909,14 +909,22 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   // generic English word signal a high collision risk ("Job Search", "Just a Moment").
   const nameLower = name.toLowerCase();
   const tokens = nameLower.split(/\s+/).filter(Boolean);
+  let genericRatio = 0;
   if (tokens.length >= 2) {
     const genericTokenCount = tokens.filter((t) => GENERIC_ENGLISH_TOKENS.has(t)).length;
-    const genericRatio = genericTokenCount / tokens.length;
+    genericRatio = genericTokenCount / tokens.length;
     if (genericRatio >= 1.0) ambiguityScore += 0.3;       // fully generic phrase
     else if (genericRatio >= 0.67) ambiguityScore += 0.15; // mostly generic
   }
 
   ambiguityScore = Math.min(1, ambiguityScore);
+
+  // ─── Genericness Score (0 = clear brand, 1 = pure common-language concept)
+  // Measures how much the entity name reads as a generic category phrase rather
+  // than a proper brand name. High genericness + weak entity signals = use category
+  // queries instead of brand queries to avoid nonsense like "Job Search indeed.com".
+  // Single-word entities score 0 here regardless — their ambiguity is captured above.
+  const genericnessScore = tokens.length >= 2 ? genericRatio : 0;
 
   // ─── Category Confidence (0 = unknown, 1 = clear category from page)
   const categoryConfidence = productTopics.length > 0 ? Math.min(1, 0.5 + productTopics.length * 0.25) : 0.2;
@@ -943,6 +951,7 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   return {
     name,
     ambiguityScore,
+    genericnessScore,
     entityConfidence,
     categoryConfidence,
     domainConfidence,
@@ -959,15 +968,34 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
  * not selected after the fact.
  */
 function derivePolicy(profile: EntityProfile): QueryPolicy {
-  // High ambiguity + weak category = restrictive policy
+  // ── Tier 0: Generic concept (not a brand at all)
+  // Multi-word names composed entirely of common English words with low entity signal
+  // (e.g. "Job Search", "Just a Moment", "Quick Start") are category concepts, not brands.
+  // Generating brand queries for them produces nonsense like "Job Search indeed.com reviews".
+  // Instead, pivot to category-only queries that use the page's topic/category, not the name.
+  const isGenericConcept = profile.genericnessScore >= 0.8 && profile.entityConfidence < 0.65;
+  if (isGenericConcept) {
+    return {
+      mode: 'categoryOnly',
+      isCategoryMode: true,
+      allowBrandOnly: false,
+      requireDomain: false,
+      requireCategory: true,
+      allowedFamilies: ['categoryQualified', 'problemSolution', 'useCase'],
+      blockedFamilies: ['definition', 'reviews', 'pricing', 'comparison', 'alternatives', 'trust', 'domainQualified'],
+      maxQueries: 10,
+    };
+  }
+
+  // ── Tier 1: Restricted — highly ambiguous + no clear category
   const isHighlyAmbiguous = profile.ambiguityScore > 0.8;
   const hasWeakCategory = profile.categoryConfidence < 0.6;
   const isRestricted = isHighlyAmbiguous && hasWeakCategory;
 
   if (isRestricted) {
-    // Highly ambiguous + no clear category: only domain-qualified queries
     return {
       mode: 'restricted',
+      isCategoryMode: false,
       allowBrandOnly: false,
       requireDomain: true,
       requireCategory: false,
@@ -977,10 +1005,11 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
     };
   }
 
+  // ── Tier 2: Highly ambiguous but has category — safe families only
   if (isHighlyAmbiguous) {
-    // Highly ambiguous but has category: use both safe families
     return {
       mode: 'ambiguous',
+      isCategoryMode: false,
       allowBrandOnly: false,
       requireDomain: true,
       requireCategory: true,
@@ -990,12 +1019,12 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
     };
   }
 
-  // Spec guard rule: ambiguity >= 0.6 OR low entity confidence triggers qualified-only mode.
-  // Entity confidence < 0.75 catches cases where the name is not obviously ambiguous
-  // but the page provides too little corroborating signal (no schema, no aliases, no category).
+  // ── Tier 3: Qualified — ambiguity >= 0.6 OR low entity confidence
+  // Catches names that aren't obviously ambiguous but lack corroborating page signals.
   if (profile.ambiguityScore >= 0.6 || profile.entityConfidence < 0.75) {
     return {
       mode: 'ambiguous',
+      isCategoryMode: false,
       allowBrandOnly: false,
       requireDomain: true,
       requireCategory: profile.categoryConfidence >= 0.5,
@@ -1005,9 +1034,10 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
     };
   }
 
-  // High confidence: all families allowed, brand-only probes permitted
+  // ── Tier 4: High confidence — full family access, brand-only probes permitted
   return {
     mode: 'normal',
+    isCategoryMode: false,
     allowBrandOnly: true,
     requireDomain: false,
     requireCategory: false,
@@ -1026,6 +1056,7 @@ function derivePolicy(profile: EntityProfile): QueryPolicy {
 interface EntityProfile {
   name: string;
   ambiguityScore: number;           // 0 = unambiguous, 1 = highly ambiguous
+  genericnessScore: number;         // 0 = proper noun/brand, 1 = pure common-language phrase
   entityConfidence: number;         // composite: weighted certainty across all signals
   categoryConfidence: number;       // 0 = no category, 1 = clear category
   domainConfidence: number;         // 0 = weak, 1 = strong domain signal
@@ -1041,13 +1072,15 @@ type RiskyQueryFamily = 'definition' | 'reviews' | 'pricing' | 'comparison' | 'a
 type QueryFamily = SafeQueryFamily | RiskyQueryFamily;
 
 interface QueryPolicy {
-  mode: 'normal' | 'ambiguous' | 'restricted';
+  mode: 'normal' | 'ambiguous' | 'restricted' | 'categoryOnly';
   allowBrandOnly: boolean;
   requireDomain: boolean;
   requireCategory: boolean;
   allowedFamilies: QueryFamily[];
   blockedFamilies: QueryFamily[];
   maxQueries: number;               // reduce for highly ambiguous entities
+  /** When true the generator replaces brand queries with generic category queries */
+  isCategoryMode: boolean;
 }
 
 type GenerationMode = 'high_confidence' | 'medium_confidence' | 'ambiguous';
@@ -1217,15 +1250,37 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
     raw.push({ text, intent, rationale });
   };
 
-  // ── A. Universal direct queries (policy-gated)
-  push(`what is ${brandForDirect}`, 'direct', `[${mode}] Core identity query`, 'domainQualified');
-  push(`${brandForDirect} official site`, 'direct', `[${mode}] Official site verification`, 'domainQualified');
-  if (policy.allowBrandOnly && canonicalBrand !== name) {
-    push(`what is ${name}`, 'direct', 'Bare name identity probe (fallback)', 'definition');
+  // ── A. Universal direct queries (brand-based — skipped in categoryOnly mode)
+  // In categoryOnly mode the entity name IS the category (e.g. "Job Search"), so brand
+  // probes like "what is Job Search indeed.com" are nonsense. Skip and let section B
+  // generate category queries instead.
+  if (!policy.isCategoryMode) {
+    push(`what is ${brandForDirect}`, 'direct', `[${mode}] Core identity query`, 'domainQualified');
+    push(`${brandForDirect} official site`, 'direct', `[${mode}] Official site verification`, 'domainQualified');
+    if (policy.allowBrandOnly && canonicalBrand !== name) {
+      push(`what is ${name}`, 'direct', 'Bare name identity probe (fallback)', 'definition');
+    }
   }
 
   // ── B. Business-type-specific intent queries (using pre-qualified brand forms from context)
-  if (businessCategory === 'local_service') {
+  if (policy.isCategoryMode) {
+    // Category-only mode: entity is a generic concept, not a unique brand.
+    // Generate queries using the page's topic/category rather than the brand name.
+    const topic = identity.productTopics[0] ?? canonicalCategory ?? name.toLowerCase();
+    const topic2 = identity.productTopics[1];
+    push(`best ${topic} tools`, 'intent', `Category discovery: top tools for "${topic}"`, 'categoryQualified');
+    push(`best ${topic} platforms`, 'intent', `Category discovery: top platforms for "${topic}"`, 'categoryQualified');
+    push(`how to ${topic}`, 'intent', `How-to category query for "${topic}"`, 'problemSolution');
+    push(`${topic} comparison`, 'comparative', `Category-level comparison: "${topic}"`, 'categoryQualified');
+    push(`free ${topic} tools`, 'intent', `Free-tier discovery for "${topic}"`, 'useCase');
+    push(`${topic} for small business`, 'intent', `Use-case query: "${topic}" for SMB`, 'useCase');
+    if (topic2 && topic2 !== topic) {
+      push(`best ${topic2} services`, 'intent', `Secondary category axis: "${topic2}"`, 'categoryQualified');
+    }
+    const city = addressLocality?.trim() || '';
+    if (city) push(`${topic} services in ${city}`, 'intent', `Local category discovery: "${topic}" + "${city}"`, 'useCase');
+
+  } else if (businessCategory === 'local_service') {
     const city = addressLocality?.trim() || '';
     const serviceH1 = sanitizeQueryPhrase(h1Texts[0] ?? '');
     const serviceDomain = identity.domain.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z]/g, ' ').trim();

@@ -2423,11 +2423,17 @@ export interface EvidenceQualification {
   entityResolvable: boolean;
   /** Evidence source successfully retrieved results (results_inspected > 0) */
   retrievalSucceeded: boolean;
+  /** SERP contained category-relevant results (competitor domains appeared) */
+  categoryMatched: boolean;
+  /** Audited brand's domain appeared anywhere in the result set */
+  domainMatched: boolean;
   /**
    * Reliability of this evidence as a finding (0–1).
    * 0.92 = clean qualified query with retrieval success.
+   * 0.85 = clean qualified miss (category matched, entity well-resolved).
    * 0.34 = resolution failure (results returned but entity not found — likely disambiguation noise).
    * 0.10 = retrieval failure (no results — infrastructure gap, not citation gap).
+   * Damped further when entity is poorly resolved (entityResolvable=false → ×0.50).
    */
   evidenceReliability: number;
 }

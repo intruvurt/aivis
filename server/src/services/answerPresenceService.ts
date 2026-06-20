@@ -1709,6 +1709,7 @@ async function testOneQuery(
   tier?: string,
   apiKey?: string,
   entityResolvable?: boolean,
+  entityConfidence?: number,
 ): Promise<QueryEvidence> {
   const domainLower = toRootDomain(targetDomain);
   // Alias-aware match forms — includes EntityGraph aliases so AiVIS/AIVIS/aivis.biz all match
@@ -1736,6 +1737,9 @@ async function testOneQuery(
       const citationStrength = probe.citation_probability;
 
       const aiRetrievalSucceeded = probe.successful_models > 0;
+      // AI probes are inherently category-matched when models respond (they answer in-domain queries)
+      const aiCategoryMatched = aiRetrievalSucceeded;
+      const aiDomainMatched = probe.mentioned;
       const aiEvidenceReliability = !queryValid ? 0.34
         : !aiRetrievalSucceeded ? 0.10
         : probe.mentioned ? 0.92
@@ -1762,6 +1766,8 @@ async function testOneQuery(
           queryValid,
           entityResolvable: entityResolvable ?? true,
           retrievalSucceeded: aiRetrievalSucceeded,
+          categoryMatched: aiCategoryMatched,
+          domainMatched: aiDomainMatched,
           evidenceReliability: aiEvidenceReliability,
         },
       };
@@ -1828,11 +1834,20 @@ async function testOneQuery(
 
     const webRetrievalSucceeded = results.length > 0;
     const totalRelevant = brandMentionsInResults + competitorMentionsInResults;
+    // categoryMatched: the SERP returned results in the brand's competitive space
+    const categoryMatched = competitorMentionsInResults > 0;
+    // domainMatched: the brand's own domain appeared in any result
+    const domainMatched = mentioned || citationsOwned > 0;
+    // Dampen clean-miss reliability when entity is poorly resolved — if we can't
+    // confidently identify the entity, its absence isn't authoritative evidence.
+    const entityResolutionFactor = !(entityResolvable ?? true) ? 0.50
+      : (entityConfidence ?? 1) < 0.65 ? 0.80
+      : 1.0;
     const webEvidenceReliability = !queryValid ? 0.34
       : !webRetrievalSucceeded ? 0.10
       : totalRelevant === 0 ? 0.34   // no relevant results = resolution failure noise
       : mentioned ? 0.88
-      : 0.85; // clean qualified miss
+      : 0.85 * entityResolutionFactor; // clean miss — damped by entity resolution quality
 
     return {
       query: query.text,
@@ -1856,6 +1871,8 @@ async function testOneQuery(
         queryValid,
         entityResolvable: entityResolvable ?? true,
         retrievalSucceeded: webRetrievalSucceeded,
+        categoryMatched,
+        domainMatched,
         evidenceReliability: webEvidenceReliability,
       },
     };
@@ -1880,6 +1897,8 @@ async function testOneQuery(
         queryValid,
         entityResolvable: entityResolvable ?? true,
         retrievalSucceeded: false,
+        categoryMatched: false,
+        domainMatched: false,
         evidenceReliability: 0.10, // network/API failure — not a gap signal
       },
     };
@@ -2313,18 +2332,21 @@ export async function runAnswerPresenceAnalysis(
   const CONCURRENCY = 6;
   const evidence: QueryEvidence[] = [];
 
+  // Compute entity resolution signals once — loop-invariant
+  const entityAliases = identity.entityGraph.aliases;
+  const entityResolvable =
+    identity.entityGraph.aliases.length > 0 ||
+    !!identity.entityGraph.wikipediaUrl ||
+    !!identity.entitySignals.ogSiteName ||
+    identity.entitySignals.alternateNames.length > 0 ||
+    identity.schemaTypes.length > 0;
+  // Entity profile computed here so entityConfidence flows into per-query evidence reliability
+  const entityProfile = profileEntity(identity, resolvedBrand);
+
   for (let i = 0; i < queries.length; i += CONCURRENCY) {
     const batch = queries.slice(i, i + CONCURRENCY);
-    const entityAliases = identity.entityGraph.aliases;
-    // Entity is resolvable when we have enough signals to confidently identify it
-    const entityResolvable =
-      identity.entityGraph.aliases.length > 0 ||
-      !!identity.entityGraph.wikipediaUrl ||
-      !!identity.entitySignals.ogSiteName ||
-      identity.entitySignals.alternateNames.length > 0 ||
-      identity.schemaTypes.length > 0;
     const results = await Promise.all(
-      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases, tier, apiKey, entityResolvable)),
+      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases, tier, apiKey, entityResolvable, entityProfile.entityConfidence)),
     );
     evidence.push(...results);
   }
@@ -2364,9 +2386,6 @@ export async function runAnswerPresenceAnalysis(
   const aiProbeCount = evidence.filter((e) => e.source === 'ai_simulation').length;
   const webProbeCount = evidence.filter((e) => e.source === 'web_search_presence').length;
   const retrievalFailures = evidence.filter((e) => e.qualification && !e.qualification.retrievalSucceeded).length;
-
-  // Profile entity for entity_confidence summary in result
-  const entityProfile = profileEntity(identity, resolvedBrand);
 
   const result: AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> } = {
     primary_entity: resolvedBrand,

@@ -1931,8 +1931,7 @@ export default function ScanResultScreen({
                           {gap.type === 'entity_clarity' ? 'Entity Visibility'
                             : gap.type === 'citation' ? 'Citation Gap'
                             : gap.type === 'authority' ? 'Authority Gap'
-                            : gap.type === 'content' ? 'Content Gap'
-                            : gap.type.replace(/_/g, ' ')}
+                            : 'Content Gap'}
                         </span>
                       </div>
                       <p className="text-sm text-white/80 leading-relaxed">{gap.description}</p>

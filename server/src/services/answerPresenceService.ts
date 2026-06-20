@@ -1986,25 +1986,34 @@ function classifyGapCause(
   _queryText: string,
   ev: QueryEvidence | undefined,
   brandScoped: boolean,
+  brandRecognition: number,
 ): GapItem['cause'] {
-  if (!ev) return 'true_absence';
+  // An absent brand on a category-relevant SERP is only a genuine, fixable citation gap
+  // when the brand has enough market recognition to be expected there. For an emerging
+  // brand, that same absence is market position, not an on-page problem → market_absence.
+  const genuineAbsence: GapItem['cause'] =
+    brandRecognition < EMERGING_BRAND_RECOGNITION ? 'market_absence' : 'true_absence';
+
+  if (!ev) return genuineAbsence;
 
   // Use qualification object when present (authoritative — computed during evidence collection
   // and incorporates all resolution signals including entity confidence).
   if (ev.qualification) {
-    if (!ev.qualification.retrievalSucceeded) return 'true_absence'; // empty SERP = market absence
+    // Empty SERP — nothing to be cited alongside. For low-recognition brands this is market
+    // immaturity; either way evidenceReliability (0.10) already suppresses it downstream.
+    if (!ev.qualification.retrievalSucceeded) return genuineAbsence;
     if (!ev.qualification.categoryMatched) return 'resolution_failure'; // SERP had no category context
     if (!ev.qualification.queryValid) return 'resolution_failure'; // bare/ambiguous query
-    return 'true_absence'; // category-matched SERP, brand absent = genuine gap
+    return genuineAbsence; // category-matched SERP, brand absent
   }
 
   // Fallback: re-derive from raw counts when qualification is unavailable
   const resultsInspected = ev.results_inspected ?? 0;
-  if (resultsInspected === 0) return 'true_absence';
+  if (resultsInspected === 0) return genuineAbsence;
   const totalRelevantMentions = (ev.brand_mentions_in_results ?? 0) + (ev.competitor_mentions_in_results ?? 0);
   if (totalRelevantMentions === 0) return 'resolution_failure';
   if (!brandScoped && (ev.brand_mentions_in_results ?? 0) === 0) return 'resolution_failure';
-  return 'true_absence';
+  return genuineAbsence;
 }
 
 /**
@@ -2014,6 +2023,14 @@ function classifyGapCause(
  * retrieval_failure lands at 0.10 — well below.
  */
 const FINDING_RELIABILITY_THRESHOLD = 0.50;
+
+/**
+ * brandRecognition below this value marks an emerging/new brand whose absence from an
+ * established competitive SERP is expected market position, not a fixable citation gap.
+ * Mirrors the emergingBrand query-policy threshold in derivePolicy() so classification
+ * and query generation agree on what "emerging" means.
+ */
+const EMERGING_BRAND_RECOGNITION = 0.30;
 
 /**
  * Map gap cause to a finding reliability score (0–1).
@@ -2027,6 +2044,7 @@ function gapReliability(cause: GapItem['cause']): number {
   switch (cause) {
     case 'true_absence':    return 0.92;
     case 'schema_missing':  return 0.75;
+    case 'market_absence':  return 0.45; // below FINDING_RELIABILITY_THRESHOLD → not penalised
     case 'resolution_failure': return 0.34;
     default: return 0.70;
   }
@@ -2036,6 +2054,7 @@ function detectGaps(
   identity: IdentityExtraction,
   queries: GeneratedQuery[],
   evidence: QueryEvidence[],
+  brandRecognition: number,
 ): GapItem[] {
   const gaps: GapItem[] = [];
   const evidenceByQuery = new Map(evidence.map((e) => [e.query, e]));
@@ -2046,7 +2065,7 @@ function detectGaps(
     const dominantSources = (ev?.competitor_sources ?? []).slice(0, 4);
 
     if (!ev || !ev.mentioned) {
-      const cause = classifyGapCause(q.text, ev, q.brandScoped ?? false);
+      const cause = classifyGapCause(q.text, ev, q.brandScoped ?? false, brandRecognition);
 
       // findingReliability is the MINIMUM of the cause-based reliability and the
       // evidence row's evidenceReliability. This closes the loop between entity-
@@ -2361,8 +2380,10 @@ export async function runAnswerPresenceAnalysis(
 
   // STEP 4: Citation ledger is the evidence array itself, each entry is traceable
 
-  // STEP 5+6: Authority mapping + gap detection
-  const gaps = detectGaps(identity, queries, evidence);
+  // STEP 5+6: Authority mapping + gap detection. brandRecognition lets gap classification
+  // separate genuine citation gaps (recognized brand absent) from market_absence (emerging
+  // brand not yet in the competitive set) so new entrants aren't penalised for market position.
+  const gaps = detectGaps(identity, queries, evidence, entityProfile.brandRecognition);
 
   // STEP 7: Evidence-grounded scoring
   const scores = computeScores(evidence, gaps, identity);

@@ -2508,17 +2508,23 @@ export interface GapItem {
   type: 'content' | 'citation' | 'authority' | 'entity_clarity';
   /**
    * Root cause classification.
-   * - 'true_absence': qualified query ran cleanly, entity genuinely not cited
+   * - 'true_absence': qualified query ran cleanly against a category-matched SERP and a
+   *   market-recognized entity is genuinely not cited — a real, fixable citation gap.
+   * - 'market_absence': category-matched SERP, but the entity has low market recognition
+   *   (emerging/new brand not yet in the established competitive set). Absence here reflects
+   *   market position, NOT an on-page citation problem — penalising it would punish a new
+   *   entrant for not outranking incumbents. Scored below the reliability threshold.
    * - 'resolution_failure': query used a bare/ambiguous brand token; result may
    *   be noise rather than genuine absence (do not penalise score equally)
    * - 'schema_missing': entity clarity gap driven by absent schema markup
    *   (structural fix, not a citation problem)
    */
-  cause?: 'true_absence' | 'resolution_failure' | 'schema_missing';
+  cause?: 'true_absence' | 'market_absence' | 'resolution_failure' | 'schema_missing';
   /**
    * Reliability of this finding as evidence of a real gap (0–1).
    * - true_absence with qualified query  → ~0.92
    * - schema_missing (structural)        → ~0.75
+   * - market_absence (emerging brand)    → ~0.45 (below threshold → not penalised)
    * - resolution_failure (ambiguous)     → ~0.34
    * Score math should only penalise findings above a reliability threshold.
    */

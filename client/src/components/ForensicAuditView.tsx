@@ -12,7 +12,7 @@ import { CiteChain, CiteLegend } from './CiteChain';
 import { Heatmap } from './Heatmap';
 import { IssuePanel, FixPanel } from './IssueFixPanels';
 import { CiteStream } from './CiteStream';
-import { Replay, DiffMode, EntityGravityMap, GitHubIntegration } from './AdvancedFeatures';
+import { Replay, DiffMode, EntityGravityMap } from './AdvancedFeatures';
 import '../styles/ForensicAuditView.css';
 
 interface ForensicAuditViewProps {

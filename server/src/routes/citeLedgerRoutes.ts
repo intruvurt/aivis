@@ -265,9 +265,16 @@ citeLedgerRoutes.post(
   requireAlignmentOrHigher,
   async (req, res) => {
     try {
-      const { userId, domain, url, auditRunId, score, evidenceCount, scoreSource, brandName } =
+      // SECURITY: userId is the authenticated identity, never a client-supplied value.
+      // Trusting req.body.userId here would let any alignment-tier caller write
+      // cite-ledger pipeline data attributed to another user (broken object-level auth).
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      const { domain, url, auditRunId, score, evidenceCount, scoreSource, brandName } =
         req.body as {
-          userId: string;
           domain: string;
           url: string;
           auditRunId: string;
@@ -277,8 +284,14 @@ citeLedgerRoutes.post(
           brandName?: string;
         };
 
-      if (!userId || !domain || !url || !auditRunId || score === undefined || evidenceCount === undefined) {
-        return res.status(400).json({ error: "Missing required fields: userId, domain, url, auditRunId, score, evidenceCount" });
+      if (!domain || !url || !auditRunId || score === undefined || evidenceCount === undefined) {
+        return res.status(400).json({ error: "Missing required fields: domain, url, auditRunId, score, evidenceCount" });
+      }
+
+      // Caller must own the audit being attached to the ledger — prevents writing
+      // ledger entries against another tenant's audit run.
+      if (!(await userCanAccessAudit(auditRunId, userId))) {
+        return res.status(403).json({ error: "You do not have access to this audit run" });
       }
 
       // Fire-and-forget, pipeline logs internally

@@ -27,6 +27,50 @@ import { getFrontierQueue } from '../infra/queues/frontierQueue.js';
 
 const router = Router();
 
+/**
+ * Control-plane authorization.
+ *
+ * These endpoints expose operational internals — queue depths, per-worker job
+ * traces (trace_id, job_id, cost_units), and a metrics-reset mutation. They are
+ * NOT consumed by the tenant UI and must never be open to the public internet.
+ *
+ * Enforcement mirrors internalCompilerRoutes.authorizeInternal:
+ *   - When WORKER_OPS_KEY (or INTERNAL_PIPELINE_KEY) is configured, the matching
+ *     `x-internal-key` header is required (fail-closed).
+ *   - When neither key is configured, read-only endpoints stay open so existing
+ *     monitoring keeps working, but mutating endpoints (see requireOpsKeyStrict)
+ *     are always denied.
+ */
+const OPS_KEY = (): string =>
+  String(process.env.WORKER_OPS_KEY || process.env.INTERNAL_PIPELINE_KEY || '').trim();
+
+function hasValidOpsKey(req: Request): boolean {
+  const required = OPS_KEY();
+  if (!required) return false;
+  const provided = String(req.headers['x-internal-key'] || '').trim();
+  return provided.length > 0 && provided === required;
+}
+
+/** Router-wide guard: requires the ops key only when one is configured (fail-open if unset). */
+function requireOpsKey(req: Request, res: Response, next: () => void): void {
+  if (!OPS_KEY() || hasValidOpsKey(req)) {
+    next();
+    return;
+  }
+  res.status(401).json({ success: false, error: 'Unauthorized control-plane request', code: 'OPS_AUTH_REQUIRED' });
+}
+
+/** Strict guard for state-mutating endpoints: an ops key MUST be configured and presented. */
+function requireOpsKeyStrict(req: Request, res: Response, next: () => void): void {
+  if (hasValidOpsKey(req)) {
+    next();
+    return;
+  }
+  res.status(401).json({ success: false, error: 'Unauthorized control-plane mutation', code: 'OPS_AUTH_REQUIRED' });
+}
+
+router.use(requireOpsKey);
+
 // Required by control-plane hardening brief:
 // GET /api/workers/live
 router.get('/live', async (_req: Request, res: Response) => {
@@ -187,7 +231,7 @@ router.get('/:workerId/metrics', (req: Request, res: Response) => {
  * POST /api/workers/:workerId/reset
  * Reset metrics for a worker (for testing).
  */
-router.post('/:workerId/reset', (req: Request, res: Response) => {
+router.post('/:workerId/reset', requireOpsKeyStrict, (req: Request, res: Response) => {
   const workerId = req.params.workerId;
   if (!workerId || typeof workerId !== 'string') {
     res.status(400).json({ error: 'Invalid workerId' });

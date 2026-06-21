@@ -270,6 +270,25 @@ export default function FindingSharePage() {
               </div>
             </div>
 
+            {/* Own-domain CTA */}
+            <div className="rounded-xl border border-[#5dcaa5]/20 bg-[#5dcaa5]/5 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-white">
+                  Is your domain cited by AI?
+                </p>
+                <p className="text-xs text-white/50 mt-0.5 leading-relaxed">
+                  This is a live finding from AiVIS Cite Ledger. Run a free audit on your own
+                  domain — no credit card required.
+                </p>
+              </div>
+              <a
+                href="/analyze"
+                className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[#5dcaa5] text-black hover:bg-[#4db894] transition-colors"
+              >
+                Audit my domain →
+              </a>
+            </div>
+
             {/* Description */}
             {finding.description && (
               <section className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
@@ -325,12 +344,22 @@ export default function FindingSharePage() {
               </section>
             )}
 
-            {/* Footer meta */}
-            <p className="text-[11px] text-white/25 text-center">
-              Audited {new Date(finding.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-              {' · '}
-              <Link to="/r" className="hover:text-white/50 transition-colors">All reports</Link>
-            </p>
+            {/* Footer meta + CTA */}
+            <div className="flex flex-col items-center gap-3 pt-2">
+              <p className="text-[11px] text-white/25 text-center">
+                Audited {new Date(finding.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                {' · '}
+                <Link to="/r" className="hover:text-white/50 transition-colors">All reports</Link>
+                {' · '}
+                <a href="/" className="hover:text-white/50 transition-colors">AiVIS Cite Ledger</a>
+              </p>
+              <a
+                href="/analyze"
+                className="text-xs text-[#5dcaa5]/60 hover:text-[#5dcaa5] transition-colors"
+              >
+                Run your own free audit →
+              </a>
+            </div>
           </>
         )}
       </main>

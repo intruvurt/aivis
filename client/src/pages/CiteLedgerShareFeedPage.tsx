@@ -252,6 +252,22 @@ export default function CiteLedgerShareFeedPage() {
               </span>
             </div>
           </div>
+
+          {/* Run-your-own-audit CTA */}
+          <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl border border-[#5dcaa5]/20 bg-[#5dcaa5]/5">
+            <div>
+              <p className="text-sm font-semibold text-white">Want to see your own findings here?</p>
+              <p className="text-xs text-white/45 mt-0.5">
+                Run a free audit on any domain. No credit card required.
+              </p>
+            </div>
+            <a
+              href="/analyze"
+              className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#5dcaa5] text-black hover:bg-[#4db894] transition-colors"
+            >
+              Audit my domain →
+            </a>
+          </div>
         </div>
       </header>
 

@@ -399,11 +399,13 @@ function EvidenceCards({
   gaps,
   tier,
   userTier,
+  platformBasis,
 }: {
   evidence: AnalysisResponse['answer_presence'] extends infer A ? A extends { evidence: infer E } ? E : never : never;
   gaps: AnalysisResponse['answer_presence'] extends infer A ? A extends { gaps: infer G } ? G : never : never;
   tier: Tier;
   userTier: Tier;
+  platformBasis?: string;
 }) {
   const [expandedCited, setExpandedCited] = useState(false);
   const [expandedGaps, setExpandedGaps] = useState(false);
@@ -481,7 +483,7 @@ function EvidenceCards({
             <div className="flex items-center gap-3">
               <XCircle className="h-4 w-4 text-red-400" />
               <h3 className="text-sm font-semibold text-white">
-                {gaps.length} Citation {gaps.length === 1 ? 'Gap' : 'Gaps'}
+                {gaps.length} {platformBasis === 'measured' ? 'Citation' : 'Search Visibility'} {gaps.length === 1 ? 'Gap' : 'Gaps'}
               </h3>
             </div>
             <span className="text-[10px] text-red-400/60 font-mono uppercase tracking-widest">requires action</span>
@@ -2062,6 +2064,7 @@ export default function ScanResultScreen({
             gaps={ap.gaps}
             tier={tier}
             userTier={tier}
+            platformBasis={ap.ai_platform_basis}
           />
         )}
 

@@ -88,10 +88,9 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
   claude: [
-    { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'anthropic/claude-sonnet-4-5', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'anthropic/claude-haiku-4-5', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
   google_ai: [

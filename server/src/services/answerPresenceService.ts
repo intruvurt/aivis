@@ -1493,7 +1493,7 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
    * Policy-aware push: only adds query if policy allows it.
    * This is the final safety gate: even with family gating, validate policy compliance.
    */
-  const push = (text: string, intent: QueryIntent, rationale: string, family: QueryFamily) => {
+  const push = (text: string, intent: QueryIntent, rationale: string, family: QueryFamily, brandScoped?: boolean) => {
     // ─── Gate 1: Family is allowed by policy
     if (!policy.allowedFamilies.includes(family)) return;
 
@@ -1504,7 +1504,9 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
     if (!validateQueryAgainstPolicy(text, policy, canonicalDomain, canonicalCategory)) return;
 
     seen.add(key);
-    raw.push({ text, intent, rationale });
+    const entry: GeneratedQuery = { text, intent, rationale };
+    if (brandScoped !== undefined) entry.brandScoped = brandScoped;
+    raw.push(entry);
   };
 
   // ── A. Universal direct queries (brand-based — skipped in categoryOnly mode)
@@ -1523,19 +1525,21 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
   if (policy.isCategoryMode) {
     // Category-only mode: entity is a generic concept, not a unique brand.
     // Generate queries using the page's topic/category rather than the brand name.
+    // brandScoped=false: these queries don't contain the brand, so absence of the
+    // brand in results is expected and should NOT be counted as a citation gap.
     const topic = identity.productTopics[0] ?? canonicalCategory ?? name.toLowerCase();
     const topic2 = identity.productTopics[1];
-    push(`best ${topic} tools`, 'intent', `Category discovery: top tools for "${topic}"`, 'categoryQualified');
-    push(`best ${topic} platforms`, 'intent', `Category discovery: top platforms for "${topic}"`, 'categoryQualified');
-    push(`how to ${topic}`, 'intent', `How-to category query for "${topic}"`, 'problemSolution');
-    push(`${topic} comparison`, 'comparative', `Category-level comparison: "${topic}"`, 'categoryQualified');
-    push(`free ${topic} tools`, 'intent', `Free-tier discovery for "${topic}"`, 'useCase');
-    push(`${topic} for small business`, 'intent', `Use-case query: "${topic}" for SMB`, 'useCase');
+    push(`best ${topic} tools`, 'intent', `Category discovery: top tools for "${topic}"`, 'categoryQualified', false);
+    push(`best ${topic} platforms`, 'intent', `Category discovery: top platforms for "${topic}"`, 'categoryQualified', false);
+    push(`how to ${topic}`, 'intent', `How-to category query for "${topic}"`, 'problemSolution', false);
+    push(`${topic} comparison`, 'comparative', `Category-level comparison: "${topic}"`, 'categoryQualified', false);
+    push(`free ${topic} tools`, 'intent', `Free-tier discovery for "${topic}"`, 'useCase', false);
+    push(`${topic} for small business`, 'intent', `Use-case query: "${topic}" for SMB`, 'useCase', false);
     if (topic2 && topic2 !== topic) {
-      push(`best ${topic2} services`, 'intent', `Secondary category axis: "${topic2}"`, 'categoryQualified');
+      push(`best ${topic2} services`, 'intent', `Secondary category axis: "${topic2}"`, 'categoryQualified', false);
     }
     const city = addressLocality?.trim() || '';
-    if (city) push(`${topic} services in ${city}`, 'intent', `Local category discovery: "${topic}" + "${city}"`, 'useCase');
+    if (city) push(`${topic} services in ${city}`, 'intent', `Local category discovery: "${topic}" + "${city}"`, 'useCase', false);
 
   } else if (businessCategory === 'local_service') {
     const city = addressLocality?.trim() || '';

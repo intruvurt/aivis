@@ -182,7 +182,7 @@ const EVIDENCE = [
 const FAQS = [
   {
     q: 'What exactly is AiVIS Cite Ledger?',
-    a: 'AiVIS Cite Ledger audits your page for AI citation readiness — the specific on-page signals that determine whether AI answer engines (ChatGPT, Perplexity, Claude, Google AI) can read, trust, and cite your content. The result: a 0–100 structural score across seven weighted dimensions, with BRAG evidence-linked findings and prioritized fixes. On paid tiers, live probes send real queries to each model and check whether your brand appears in the response. Every finding traces back to a real element on your page.',
+    a: 'AiVIS Cite Ledger audits your page for AI citation readiness — the specific on-page signals that determine whether AI answer engines (ChatGPT, Perplexity, Claude, Google AI) can read, trust, and cite your content. The result: a 0–100 structural score across ten scoring families (avs-v3), with BRAG evidence-linked findings and prioritized fixes. On paid tiers, live probes send real queries to each model and check whether your brand appears in the response. Every finding traces back to a real element on your page.',
   },
   {
     q: 'How is this different from Semrush, Ahrefs, or Clearscope?',
@@ -194,7 +194,7 @@ const FAQS = [
   },
   {
     q: 'Is the free tier genuinely useful, or just a teaser?',
-    a: 'The Observer (free) plan gives you a full composite CITE LEDGER Score and all seven dimension letter grades—so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
+    a: 'The Observer (free) plan gives you a full composite CITE LEDGER Score and all ten scoring family grades—so you can see exactly where you stand and which families are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
   },
   {
     q: 'My site ranks #1 for my target keyword. Why would I need citation readiness?',
@@ -219,7 +219,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.observer.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: 'Get the full CITE LEDGER Score and all seven dimension grades with zero friction. No card, no signup wall. Perfect for understanding where you stand.',
+    desc: 'Get the full CITE LEDGER Score and all ten scoring family grades with zero friction. No card, no signup wall. Perfect for understanding where you stand.',
     feats: [
       `${CANONICAL_PRICING.observer.limits.scans} audits per month`,
       'All 7 dimension scores',
@@ -1039,8 +1039,8 @@ export default function Landing() {
               AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation platform
             </strong>{' '}
             that measures how AI answer engines (ChatGPT, Perplexity, Claude, and Google AI) read,
-            trust, and cite a website. It returns a 0–100 CITE LEDGER score across seven weighted
-            dimensions, with BRAG (Based-Retrieval-Auditable-Grading) evidence IDs behind every
+            trust, and cite a website. It returns a 0–100 CITE LEDGER score across ten scoring families (avs-v3),
+            with BRAG (Based-Retrieval-Auditable-Grading) evidence IDs behind every
             finding and prioritized, citation-impact-ranked fixes.
           </p>
 
@@ -1610,7 +1610,7 @@ export default function Landing() {
             <span className="ac">One honest score.</span>
           </h2>
           <p className="pg-sub">
-            Every CITE LEDGER audit scores your page across seven weighted dimensions, each bound to
+            Every CITE LEDGER audit scores your page across ten scoring families (avs-v3), each bound to
             observable evidence on your live page, not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>

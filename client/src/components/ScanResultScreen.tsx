@@ -534,11 +534,19 @@ function EvidenceCards({
           {!hasLiveData && (
             <div className="px-8 pb-6">
               <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] px-4 py-3">
-                <p className="text-xs text-amber-300/75 leading-relaxed">
-                  <span className="font-semibold text-amber-300/90">AI model columns require Alignment.</span>{' '}
-                  Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlock when you upgrade.
-                  Web search presence above is real.
-                </p>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-xs text-amber-300/75 leading-relaxed">
+                    <span className="font-semibold text-amber-300/90">AI model columns require Alignment.</span>{' '}
+                    Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlock when you upgrade.
+                    Web search presence above is real.
+                  </p>
+                  <a
+                    href="/pricing?tier=alignment&confirm=1"
+                    className="shrink-0 mt-0.5 text-[11px] font-bold text-amber-400 hover:text-amber-300 transition-colors whitespace-nowrap"
+                  >
+                    Unlock →
+                  </a>
+                </div>
               </div>
             </div>
           )}
@@ -1501,7 +1509,14 @@ export default function ScanResultScreen({
                   </div>
                   {engineBasis.source === 'unmeasured' && (
                     <p className="text-[11px] text-white/30 mt-3 leading-relaxed">
-                      Readiness estimates derived from your page signals — not live model probes. Upgrade to Starter or above to trigger real citation measurement.
+                      Readiness estimates derived from your page signals — not live model probes.{' '}
+                      <a
+                        href="/pricing?tier=starter&confirm=1"
+                        className="font-semibold text-cyan-300/80 hover:text-cyan-200 transition-colors"
+                      >
+                        Upgrade to Starter
+                      </a>{' '}
+                      to trigger real citation measurement.
                     </p>
                   )}
                 </div>

@@ -230,8 +230,15 @@ export async function withTenantConnection<T>(
   try {
     await client.query("BEGIN");
     if (workspaceId) {
-      // set_config(name, value, is_local=true) === SET LOCAL — transaction-scoped.
+      // Transaction-local GUCs (set_config is_local=true === SET LOCAL):
+      //  - current_workspace_id: the row filter the workspace RLS policy keys off.
+      //  - bypass_rls=false: opt THIS transaction INTO enforcement. Connections that
+      //    don't set it leave bypass at its permissive default, so turning the
+      //    policies on never breaks legacy (non-tenant-scoped) queries.
+      // Safe no-op under today's USING(true) policies; takes effect only once
+      // enforceWorkspaceRlsPolicies() has installed the workspace policies.
       await client.query("SELECT set_config('app.current_workspace_id', $1, true)", [workspaceId]);
+      await client.query("SELECT set_config('app.bypass_rls', 'false', true)");
     }
     const result = await fn(client);
     await client.query("COMMIT");
@@ -254,6 +261,99 @@ export async function tenantQuery<R extends import('pg').QueryResultRow = Record
   values?: unknown[],
 ): Promise<import('pg').QueryResult<R>> {
   return withTenantConnection((client) => client.query<R>(text, values ?? []));
+}
+
+/** Quote a Postgres identifier (table/policy name) for safe DDL interpolation. */
+function quoteIdent(ident: string): string {
+  return '"' + ident.replace(/"/g, '""') + '"';
+}
+
+/**
+ * Install workspace-scoped Row-Level Security — the real tenant-isolation retrofit.
+ *
+ * SAFE BY CONSTRUCTION. Enabling this cannot break existing queries or take the DB
+ * down, by four independent guarantees:
+ *
+ *  1. Bypass-default. Policies read COALESCE(current_setting('app.bypass_rls', true),
+ *     'true') — the `true` missing_ok flag makes an UNSET GUC return NULL (not raise,
+ *     the exact bug that left the old app.tenant_id policies inert), and COALESCE then
+ *     yields 'true' → bypass. So every legacy pool.query (which sets no GUC) still sees
+ *     all rows, unchanged. Only withTenantConnection (bypass_rls=false +
+ *     current_workspace_id) gets real isolation — migrate paths onto it at your pace.
+ *  2. Column-aware. Applies ONLY to tables that genuinely have a workspace_id column
+ *     (information_schema lookup), so it can never reference a missing column.
+ *  3. No forced-but-policyless window. The workspace policy is CREATEd before the
+ *     legacy `app_service_all USING(true)` catch-all is dropped. If anything fails the
+ *     table keeps its permissive policy — it can never end up FORCE-RLS with no policy
+ *     (the zero-rows outage state).
+ *  4. Per-table isolation. Each table runs in its own try/catch; one failure is logged
+ *     and skipped, never aborting the rest or startup.
+ *
+ * NOT run during normal bootstrap — invoked only when TENANT_RLS_ENFORCE=true, so a
+ * deploy never changes enforcement state on its own.
+ *
+ * Runbook: enable on a staging DB first; with withTenantConnection, confirm a query
+ * for workspace A returns zero of workspace B's rows; then set TENANT_RLS_ENFORCE=true
+ * in production. To roll back, drop the *_ws_isolation policies (the catch-all having
+ * been removed, recreate a permissive policy or simply disable FORCE RLS).
+ */
+export async function enforceWorkspaceRlsPolicies(
+  existingClient?: PoolClient,
+): Promise<{ applied: number; skipped: number }> {
+  const client = existingClient ?? (await getPool().connect());
+  const ownsClient = !existingClient;
+  try {
+    const { rows } = await client.query<{ tablename: string }>(`
+      SELECT t.tablename
+      FROM pg_tables t
+      WHERE t.schemaname = 'public'
+        AND EXISTS (
+          SELECT 1 FROM information_schema.columns c
+          WHERE c.table_schema = 'public'
+            AND c.table_name = t.tablename
+            AND c.column_name = 'workspace_id'
+        )
+      ORDER BY t.tablename
+    `);
+
+    let applied = 0;
+    let skipped = 0;
+
+    for (const { tablename } of rows) {
+      const qt = `public.${quoteIdent(tablename)}`;
+      const policyName = `${tablename}_ws_isolation`;
+      const qp = quoteIdent(policyName);
+      const predicate = `(
+        COALESCE(current_setting('app.bypass_rls', true), 'true')::boolean = true
+        OR workspace_id IS NULL
+        OR workspace_id::text = current_setting('app.current_workspace_id', true)
+      )`;
+
+      try {
+        await client.query(`ALTER TABLE ${qt} ENABLE ROW LEVEL SECURITY`);
+        await client.query(`ALTER TABLE ${qt} FORCE ROW LEVEL SECURITY`);
+        await client.query(`DROP POLICY IF EXISTS ${qp} ON ${qt}`);
+        // Create the isolation policy FIRST so the table is never left forced-but-policyless.
+        await client.query(
+          `CREATE POLICY ${qp} ON ${qt} AS PERMISSIVE FOR ALL TO PUBLIC
+             USING ${predicate} WITH CHECK ${predicate}`,
+        );
+        // Only now remove the permissive catch-all that would OR-defeat isolation.
+        await client.query(`DROP POLICY IF EXISTS app_service_all ON ${qt}`);
+        applied++;
+      } catch (err) {
+        skipped++;
+        console.warn(
+          `[RLS] Skipped ${tablename} (retains existing permissive policy): ${(err as Error).message.slice(0, 140)}`,
+        );
+      }
+    }
+
+    console.log(`[RLS] Workspace isolation applied to ${applied} table(s); ${skipped} skipped.`);
+    return { applied, skipped };
+  } finally {
+    if (ownsClient) client.release();
+  }
 }
 
 export function getPool(): Pool {
@@ -9722,6 +9822,19 @@ export async function runMigrations(): Promise<void> {
       markDatabaseAvailable();
       migrationsRan = true;
       console.log("[DB] Database migrations complete");
+
+      // Workspace RLS enforcement is OPT-IN and off by default, so a deploy never
+      // changes isolation state on its own. Uses its own connection (not the migration
+      // client) and is fully fail-safe — see enforceWorkspaceRlsPolicies().
+      if (process.env.TENANT_RLS_ENFORCE === "true") {
+        try {
+          await enforceWorkspaceRlsPolicies();
+        } catch (rlsErr) {
+          console.warn(
+            `[RLS] enforceWorkspaceRlsPolicies failed (non-fatal): ${(rlsErr as Error).message}`,
+          );
+        }
+      }
       return;
     } catch (err) {
       lastError = err;

@@ -137,7 +137,7 @@ export default function SampleReportsGalleryPage() {
 
         <div className="mt-10 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-6 text-center">
           <h2 className="text-lg font-bold">Run your own audit</h2>
-          <p className="mt-1 text-sm text-white/60">Free CITE LEDGER score and all seven dimension grades — publish it here to earn a backlink.</p>
+          <p className="mt-1 text-sm text-white/60">Free CITE LEDGER score and all ten scoring family grades — publish it here to earn a backlink.</p>
           <Link to="/scan" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black hover:opacity-90">
             Run a free audit <ArrowRight className="h-4 w-4" />
           </Link>

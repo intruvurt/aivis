@@ -91,7 +91,7 @@ export default function AnswerLandingPage() {
         <section className="my-10 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-6 text-center">
           <Sparkles className="mx-auto h-6 w-6 text-cyan-400" />
           <h2 className="mt-2 text-lg font-bold">See where your site stands</h2>
-          <p className="mt-1 text-sm text-white/60">Run a free CITE LEDGER audit — full 0-100 score and all seven dimension grades, no account required.</p>
+          <p className="mt-1 text-sm text-white/60">Run a free CITE LEDGER audit — full 0-100 score and all ten scoring family grades, no account required.</p>
           <Link to="/scan" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black hover:opacity-90">
             Run a free audit <ArrowRight className="h-4 w-4" />
           </Link>

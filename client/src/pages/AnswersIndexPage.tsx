@@ -72,7 +72,7 @@ export default function AnswersIndexPage() {
 
         <div className="mt-10 rounded-2xl border border-[#22ff6e]/25 bg-[#22ff6e]/[0.06] p-6 text-center">
           <h2 className="text-lg font-bold">Ready to check your own site?</h2>
-          <p className="mt-1 text-sm text-white/60">Free CITE LEDGER audit — full score and all seven dimension grades.</p>
+          <p className="mt-1 text-sm text-white/60">Free CITE LEDGER audit — full score and all ten scoring family grades.</p>
           <Link to="/scan" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black hover:opacity-90">
             Run a free audit <ArrowRight className="h-4 w-4" />
           </Link>

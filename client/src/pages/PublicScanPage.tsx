@@ -49,7 +49,7 @@ export default function PublicScanPage() {
   usePageMeta({
     title: 'Free AI Visibility Audit, No Account Needed',
     description:
-      'See how AI sees your website in under a minute. Get your full 0-100 CITE LEDGER score and all seven dimension grades free, then fix what AI misses. No account required.',
+      'See how AI sees your website in under a minute. Get your full 0-100 CITE LEDGER score and all ten scoring family grades free, then fix what AI misses. No account required.',
     path: '/scan',
   });
 
@@ -169,7 +169,7 @@ export default function PublicScanPage() {
           Free AI citation audit <span className="text-[#7dffaf]">, no account required</span>
         </h1>
         <p className="mt-1 text-sm text-white/55">
-          Your full CITE LEDGER score and all seven dimension grades. One free audit, then create a
+          Your full CITE LEDGER score and all ten scoring family grades. One free audit, then create a
           free account for evidence IDs, competitor analysis, and fixes.
         </p>
 

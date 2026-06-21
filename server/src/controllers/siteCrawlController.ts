@@ -7,8 +7,12 @@ import {
   getCrawlJob,
   getCrawlProgress,
   getRollupReport,
+  getSiteHealthReport,
+  savePageHealth,
+  savePageLinks,
   updateCrawlJobStatus,
 } from "../services/siteCrawl/siteCrawlDb.js";
+import { extractPageHealth } from "../services/siteCrawl/pageHealthExtractor.js";
 import {
   discoverUrls,
   normalizeUrl,
@@ -30,16 +34,30 @@ import { evaluateRules, computeScore as computeRuleScore } from "../services/aud
 
 const SITE_CRAWL_PUBLIC_ENABLED = String(process.env.ENABLE_SITE_CRAWL_JOBS || "false").trim().toLowerCase() === "true";
 
-const defaultAuditRunner: AuditRunner = async (url, _userId, _workspaceId, tier, _batchId) => {
-  const scrape = await scrapeWebsite(url, { tier: tier as CanonicalTier });
-  const evidence = extractEvidenceFromScrapedData(randomUUID(), scrape);
-  const ruleResults = evaluateRules(evidence.items, evidence.contradictions.length);
-  const ruleSnapshot = computeRuleScore(ruleResults, evidence.items, evidence.contradictions.length);
-  return {
-    auditId: null,
-    score: Number.isFinite(ruleSnapshot.finalScore) ? Math.round(ruleSnapshot.finalScore) : null,
+function createDefaultAuditRunner(rootUrl: string): AuditRunner {
+  return async (url, _userId, _workspaceId, tier, crawlJobId) => {
+    const [scrape, health] = await Promise.all([
+      scrapeWebsite(url, { tier: tier as CanonicalTier }),
+      extractPageHealth(url, rootUrl),
+    ]);
+
+    const evidence = extractEvidenceFromScrapedData(randomUUID(), scrape);
+    const ruleResults = evaluateRules(evidence.items, evidence.contradictions.length);
+    const ruleSnapshot = computeRuleScore(ruleResults, evidence.items, evidence.contradictions.length);
+
+    if (crawlJobId) {
+      await Promise.all([
+        savePageHealth(crawlJobId, url, health),
+        savePageLinks(crawlJobId, url, health.outlinks),
+      ]).catch(() => {/* non-fatal */});
+    }
+
+    return {
+      auditId: null,
+      score: Number.isFinite(ruleSnapshot.finalScore) ? Math.round(ruleSnapshot.finalScore) : null,
+    };
   };
-};
+}
 
 function getPageCap(tier: CanonicalTier, requested?: number): number {
   const max = CRAWL_TIER_LIMITS[tier] ?? 0;
@@ -155,8 +173,9 @@ export async function startSiteCrawl(req: Request, res: Response): Promise<Respo
     message: "Crawl job created. Discovery will continue asynchronously.",
   });
 
+  const runner = createDefaultAuditRunner(effectiveRoot);
   setImmediate(() => {
-    kickoffCrawl(job, seedUrls, options, pageCap, defaultAuditRunner).catch(async (err: any) => {
+    kickoffCrawl(job, seedUrls, options, pageCap, runner).catch(async (err: any) => {
       await updateCrawlJobStatus(job.id, "failed", { error: String(err?.message || "Kickoff failed") });
     });
   });
@@ -251,6 +270,20 @@ export async function getCrawlReport(req: Request, res: Response): Promise<Respo
     return res.status(404).json({ success: false, error: "Not found" });
   }
   const report = await getRollupReport(jobId);
+  return res.json({ success: true, report });
+}
+
+export async function getCrawlHealthReport(req: Request, res: Response): Promise<Response> {
+  const user = req.user as any;
+  const jobId = String(req.params.jobId || "");
+  const job = await getCrawlJob(jobId);
+  if (!job || job.user_id !== String(user?.id || "")) {
+    return res.status(404).json({ success: false, error: "Not found" });
+  }
+  const report = await getSiteHealthReport(jobId);
+  if (!report) {
+    return res.status(404).json({ success: false, error: "Health report not available yet" });
+  }
   return res.json({ success: true, report });
 }
 

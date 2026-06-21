@@ -395,6 +395,48 @@ const routes = [
       'Track your AI visibility score history, trends, and performance analytics over time.',
   },
   {
+    path: '/scan',
+    title: 'Free AI Visibility Audit, No Account Needed | AiVIS Cite Ledger',
+    description:
+      'See how AI systems read your website in under a minute. Get a full 0-100 CITE LEDGER score across seven dimensions — free, no account required. Then fix exactly what AI misses.',
+  },
+  {
+    path: '/compare',
+    title: 'AI Visibility Tool Comparison | AiVIS Cite Ledger vs SEO Alternatives',
+    description:
+      'Compare AI visibility tools head-to-head. See how AiVIS Cite Ledger differs from traditional SEO platforms, and why AI citation readiness requires a different kind of audit.',
+  },
+  {
+    path: '/about',
+    title: 'About AiVIS Cite Ledger | AI Citation Readiness Platform',
+    description:
+      'AiVIS Cite Ledger is an evidence-backed AI visibility audit platform. Every score is tied to crawl-observable signals — no hallucinated findings, no vanity metrics.',
+  },
+  {
+    path: '/trust',
+    title: 'Trust & Transparency | AiVIS Cite Ledger',
+    description:
+      'How AiVIS Cite Ledger ensures deterministic, evidence-only scoring. Signal extraction gates, BRAG validation, and triple-check consensus eliminate hallucinated findings from every audit.',
+  },
+  {
+    path: '/terms',
+    title: 'Terms of Service | AiVIS Cite Ledger',
+    description:
+      'AiVIS Cite Ledger terms of service: platform usage rules, tier-based feature access, audit data ownership, API rate limits, and account obligations for all subscription plans.',
+  },
+  {
+    path: '/privacy',
+    title: 'Privacy Policy | AiVIS Cite Ledger',
+    description:
+      'AiVIS Cite Ledger privacy policy: what data is collected during AI visibility audits, how audit results and user data are stored, retention periods, and your rights as a data subject.',
+  },
+  {
+    path: '/disclosures',
+    title: 'Disclosures | AiVIS Cite Ledger',
+    description:
+      'Material disclosures for AiVIS Cite Ledger: AI model usage in audits, data processing boundaries, affiliate relationships, and platform accuracy limitations.',
+  },
+  {
     path: '/niche-discovery',
     title: 'Niche Discovery | AI Visibility',
     description:

@@ -47,11 +47,15 @@
     }
   ],
   "prerenderLinks": [
+    { "label": "Free AI Audit", "to": "https://aivis.biz/scan/" },
+    { "label": "Guide", "to": "https://aivis.biz/guide/" },
+    { "label": "FAQ", "to": "https://aivis.biz/faq/" },
+    { "label": "Insights", "to": "https://aivis.biz/insights/" },
+    { "label": "Methodology", "to": "https://aivis.biz/methodology/" },
+    { "label": "About AiVIS Cite Ledger", "to": "https://aivis.biz/about/" },
+    { "label": "Trust Anchor", "to": "https://aivis.biz/trust/" },
     { "label": "Privacy Policy", "to": "https://aivis.biz/privacy/" },
     { "label": "Terms of Service", "to": "https://aivis.biz/terms/" },
-    { "label": "About AiVIS Cite Ledger", "to": "https://aivis.biz/about-aivis/" },
-    { "label": "Methodology", "to": "https://aivis.biz/methodology/" },
-    { "label": "Trust Anchor", "to": "https://aivis.biz/trust/" },
     { "label": "Disclosures", "to": "https://aivis.biz/disclosures/" }
   ]
 }

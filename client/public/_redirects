@@ -16,6 +16,9 @@
 /compare/vs-hubspot-seo /compare/ 301
 
 # ── Old / removed paths → nearest live page ──────────────────────────────────
+/observer /observer-tier/ 301
+/observer/ /observer-tier/ 301
+/reports /app/reports 302
 /about-aivis /about/ 301
 /about-aivis/ /about/ 301
 /why-aivis-exists /about/ 301

@@ -526,6 +526,66 @@ export function getSiteCrawlJobReport(jobId: string) {
   );
 }
 
+export type SiteHealthSeverity = 'critical' | 'warning' | 'info';
+
+export type SiteHealthIssueType =
+  | 'broken_link' | 'redirect' | 'duplicate_title' | 'missing_title'
+  | 'duplicate_meta_description' | 'missing_meta_description'
+  | 'generic_meta_description' | 'missing_h1' | 'thin_content'
+  | 'orphaned_page' | 'no_index' | 'slow_page' | 'redirect_chain';
+
+export interface SiteHealthIssue {
+  type: SiteHealthIssueType;
+  severity: SiteHealthSeverity;
+  url: string;
+  detail: string;
+}
+
+export interface SiteHealthPageDetail {
+  url: string;
+  http_status_code: number | null;
+  page_title: string | null;
+  meta_description: string | null;
+  h1: string | null;
+  word_count: number | null;
+  response_time_ms: number | null;
+  is_indexable: boolean | null;
+  visibility_score: number | null;
+  inlink_count: number;
+  issues: SiteHealthIssueType[];
+}
+
+export interface SiteHealthReport {
+  job_id: string;
+  root_url: string;
+  generated_at: string;
+  summary: {
+    pages_crawled: number;
+    pages_200: number;
+    pages_404: number;
+    pages_redirect: number;
+    pages_error: number;
+    pages_indexable: number;
+    pages_thin_content: number;
+    pages_missing_meta: number;
+    pages_duplicate_meta: number;
+    pages_missing_h1: number;
+    pages_orphaned: number;
+    avg_word_count: number;
+    avg_response_time_ms: number;
+    avg_visibility_score: number | null;
+  };
+  issues: SiteHealthIssue[];
+  pages: SiteHealthPageDetail[];
+}
+
+export function getSiteCrawlHealthReport(jobId: string) {
+  return apiFetch<{ success: boolean; report: SiteHealthReport }>(
+    `/api/site-crawl/${encodeURIComponent(jobId)}/health`,
+    { method: 'GET' }
+  );
+}
+
 export function cancelSiteCrawlJob(jobId: string) {
   return apiFetch<{ success: boolean }>(`/api/site-crawl/${encodeURIComponent(jobId)}/cancel`, {
     method: 'POST',

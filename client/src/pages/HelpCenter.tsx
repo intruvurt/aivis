@@ -1196,7 +1196,7 @@ type HelpTab = 'knowledge' | 'guides' | 'tickets' | 'new-ticket' | 'ticket-detai
 
 type TicketFilter = SupportTicketStatus | 'all';
 
-type GuideId = 'seo' | 'aeo' | 'geo' | 'playbook';
+type GuideId = 'seo' | 'aeo' | 'geo' | 'playbook' | 'entity' | 'competitive';
 
 interface LearningGuide {
   id: GuideId;
@@ -1233,6 +1233,20 @@ const LEARNING_GUIDES: LearningGuide[] = [
     title: 'Playbook',
     subtitle: 'Page-by-Page SEO + AEO + GEO',
     icon: BookOpen,
+    available: true,
+  },
+  {
+    id: 'entity',
+    title: 'Entity Authority',
+    subtitle: 'Build Your AI Knowledge Graph Presence',
+    icon: FlaskConical,
+    available: true,
+  },
+  {
+    id: 'competitive',
+    title: 'Competitive Intel',
+    subtitle: 'Turn Competitor Data into Visibility Wins',
+    icon: BarChart3,
     available: true,
   },
 ];
@@ -3935,6 +3949,427 @@ export default function HelpCenter() {
                           </div>
                         ))}
                       </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* ──────────────── Entity Authority Guide Modal ──────────────── */}
+          <AnimatePresence>
+            {openGuide === 'entity' && (
+              <motion.div
+                key="entity-guide-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 backdrop-blur-sm overflow-y-auto py-8 px-4"
+                onClick={() => setOpenGuide(null)}
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 24, scale: 0.97 }}
+                  transition={{ duration: 0.25 }}
+                  className="relative w-full max-w-3xl bg-[#1e2536] border border-white/10 rounded-2xl shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#1e2536] border-b border-white/8 rounded-t-2xl">
+                    <div>
+                      <h2 className="text-lg font-bold text-white">Entity Authority</h2>
+                      <p className="text-xs text-white/40 mt-0.5">How AI systems build their knowledge of your brand &mdash; and how to control it</p>
+                    </div>
+                    <button type="button" onClick={() => setOpenGuide(null)} className="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close guide">
+                      <X className="w-5 h-5 text-white/50" />
+                    </button>
+                  </div>
+
+                  <div className="px-6 py-6 space-y-8 text-white/75 text-sm leading-relaxed max-h-[80vh] overflow-y-auto">
+
+                    {/* Intro */}
+                    <div className="space-y-3">
+                      <p>
+                        Every AI system &mdash; ChatGPT, Perplexity, Claude, Gemini &mdash; maintains an internal knowledge graph. It is not a database you can submit to. It is built from training data, live retrieval, and cross-referenced signals across the public internet.
+                      </p>
+                      <p>
+                        Entity Authority is your brand&rsquo;s standing in that graph. A brand with high entity authority gets named, cited, and recommended without prompting. A brand with low entity authority gets skipped &mdash; even when it is the best answer.
+                      </p>
+                      <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-400/15 p-4 space-y-1.5">
+                        <p className="text-white/80 text-sm font-medium">Domain Authority ranks your site.</p>
+                        <p className="text-cyan-300/80 text-sm font-semibold">Entity Authority ranks your brand in the mind of AI.</p>
+                        <p className="text-white/40 text-xs mt-1">They are related but not the same. A brand can have high DA and almost zero entity authority if AI systems cannot resolve who it is or what it does.</p>
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* How knowledge graphs work */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">How AI knowledge graphs work</h3>
+                      <p>
+                        AI models build entity representations from three sources: training data (what was on the internet at training time), live retrieval (what can be found now when the model searches), and cross-reference signals (whether multiple independent sources agree on who you are).
+                      </p>
+                      <div className="space-y-3">
+                        {[
+                          {
+                            src: 'Training data',
+                            desc: 'Your brand&rsquo;s entry in the model&rsquo;s parametric memory. Formed at training time. Cannot be directly edited. Influenced by how widely and consistently your brand was written about on the web before the training cutoff.',
+                            impact: 'High — determines baseline recognition',
+                          },
+                          {
+                            src: 'Live retrieval',
+                            desc: 'When a model searches the web in real time, it finds your current pages, third-party profiles, and mentions. This layer is updateable: fix your site today and retrieval-based models will notice within weeks.',
+                            impact: 'High — fully within your control',
+                          },
+                          {
+                            src: 'Cross-reference signals',
+                            desc: 'Whether multiple independent sources (G2, LinkedIn, GitHub, news articles, forums) agree on what your brand is and does. Models use corroboration to resolve ambiguous entities and assign confidence scores.',
+                            impact: 'Critical — breaks ties between competing entities',
+                          },
+                        ].map(({ src, desc, impact }) => (
+                          <div key={src} className="rounded-lg bg-white/[0.03] border border-white/8 p-4 space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <p className="text-sm font-medium text-white/85">{src}</p>
+                              <span className="text-[10px] text-cyan-300/50 font-mono">{impact}</span>
+                            </div>
+                            <p className="text-xs text-white/50" dangerouslySetInnerHTML={{ __html: desc.replace(/&rsquo;/g, '’') }} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Entity signals ranked */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">Entity authority signals, ranked by impact</h3>
+                      <div className="space-y-3">
+                        <GuideBlock number={1} heading="Wikipedia or Wikidata presence">
+                          The single strongest entity authority signal. Wikipedia is included in almost every AI training corpus. Wikidata is a structured knowledge base that many AI systems query directly. If your brand is notable enough, a Wikipedia article or Wikidata entry resolves entity ambiguity better than any other signal combined. Pursue this only when the notability bar is genuinely met &mdash; the bar is high, but the payoff is disproportionate.
+                        </GuideBlock>
+                        <GuideBlock number={2} heading="Consistent entity schema with sameAs web">
+                          Schema markup on your homepage with <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">sameAs</code> links pointing to every verified external profile. Each sameAs link is an anchor point that helps models resolve your entity correctly. A brand with 8 sameAs links (LinkedIn, GitHub, G2, Crunchbase, Product Hunt, Twitter/X, Wikidata, industry directory) has 8 cross-references all pointing to the same canonical identity.
+                        </GuideBlock>
+                        <GuideBlock number={3} heading="Named entity in multiple independent sources">
+                          When your brand name appears in the same factual context across independent sources (a G2 review saying &ldquo;Company X is a project management tool&rdquo; + a Capterra listing + a GitHub org page + a Product Hunt launch), models assign higher confidence to that entity characterization. Disagreement between sources (different descriptions, different categories) dilutes entity authority.
+                        </GuideBlock>
+                        <GuideBlock number={4} heading="Category-specific coverage depth">
+                          Models associate entities with topics based on what percentage of retrieved results about the brand also mention the target category. A brand that has 20 pages about project management &mdash; comparison pages, use-case pages, FAQ pages &mdash; is strongly associated with project management. A brand with one homepage that mentions it is stronger in entity recall for those queries.
+                        </GuideBlock>
+                        <GuideBlock number={5} heading="Author and expert entity linkage">
+                          Individual author entities linked to a brand amplify authority. When a recognized expert (even modest following, consistent niche output) publishes under your brand and has their own consistent online presence, the brand inherits some of that entity weight. This is why bylines, author schema, and author profiles matter beyond just E-E-A-T.
+                        </GuideBlock>
+                        <GuideBlock number={6} heading="Temporal consistency">
+                          An entity that has been consistently named and described the same way for 3+ years is treated as more reliable than an entity that changed its name, description, or category. Rebrands and pivots are expensive for entity authority &mdash; they split your history between two entity nodes in the model&rsquo;s graph.
+                        </GuideBlock>
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Building from zero */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">Building entity authority from zero</h3>
+                      <p>
+                        New brands have no training-data presence. Every signal has to be built through the live retrieval and cross-reference layers. Here is the sequence that moves fastest:
+                      </p>
+                      <div className="space-y-2">
+                        {[
+                          { week: 'Week 1', action: 'Deploy entity schema on homepage', detail: 'SoftwareApplication or Organization with name, description, applicationCategory, url, and at least 3 sameAs links.' },
+                          { week: 'Week 1', action: 'Claim G2, Product Hunt, Capterra, LinkedIn', detail: 'Use the exact same brand name, category description, and tagline on every profile. Inconsistency fragments the entity.' },
+                          { week: 'Week 2', action: 'Publish your "known for" page', detail: 'A standalone page (or a strong About page) that states: what the brand is, what category it belongs to, who it is for, and what makes it different. Write it as a factual entry, not a sales pitch.' },
+                          { week: 'Week 2', action: 'Create a Crunchbase and GitHub org profile', detail: 'Even for non-VC-backed companies, Crunchbase is a trusted structured entity source. GitHub org pages are weighted heavily for developer-adjacent brands.' },
+                          { week: 'Weeks 3–6', action: 'Publish category content cluster', detail: 'Five to ten pages targeting the category-level queries your brand should rank for. This builds the topical co-occurrence signal that links your brand to the category.' },
+                          { week: 'Weeks 4–8', action: 'Earn or generate third-party mentions', detail: 'Press coverage, podcast mentions, forum discussions, community posts where your brand is named in context. Each independent mention is a cross-reference signal.' },
+                          { week: 'Month 3+', action: 'Pursue expert/author linkage', detail: 'Build author profiles for key team members. Publish bylined content. Each author entity that links back to your brand amplifies category authority.' },
+                        ].map(({ week, action, detail }) => (
+                          <div key={action} className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3">
+                            <span className="text-[10px] text-cyan-300/50 font-mono font-bold shrink-0 w-16 mt-0.5">{week}</span>
+                            <div>
+                              <p className="text-xs text-white/80 font-medium">{action}</p>
+                              <p className="text-[11px] text-white/40 mt-0.5">{detail}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Measuring entity authority */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">Measuring entity authority with AiVIS</h3>
+                      <p>
+                        Entity authority is not a score you can look up. It is inferred from a cluster of measurable signals. AiVIS surfaces these through the audit:
+                      </p>
+                      <div className="space-y-2 text-sm">
+                        {[
+                          { metric: 'Entity Clarity score', meaning: 'How cleanly AI systems can identify who you are from your on-page signals. Below 70 = entity ambiguity.' },
+                          { metric: 'Answer Presence score', meaning: 'Whether your brand is found when category-level queries are run. Rising score = growing entity-category association.' },
+                          { metric: 'Citation & Authority score', meaning: 'Third-party signal strength. Low score = weak corroboration layer; needs external evidence.' },
+                          { metric: 'Gap list — entity_clarity type', meaning: 'These gaps specifically flag where AI systems failed to identify your entity. Each one is a concrete entity authority problem.' },
+                          { metric: 'Citation test results', meaning: 'Ground truth: whether ChatGPT, Perplexity, Claude, and Gemini actually cite your brand for queries you should appear in.' },
+                        ].map(({ metric, meaning }) => (
+                          <div key={metric} className="flex gap-3 items-start">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                            <div>
+                              <span className="text-white/80 font-medium text-xs">{metric}: </span>
+                              <span className="text-white/45 text-xs">{meaning}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-white/40 text-xs">
+                        Entity authority compound-builds over time. An audit today and an audit in 90 days after consistent entity-building work should show measurable delta in Entity Clarity, Answer Presence, and Citation & Authority simultaneously.
+                      </p>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Mistakes */}
+                    <div className="space-y-3">
+                      <h3 className="text-base font-semibold text-white">Entity authority killers</h3>
+                      <ul className="space-y-1.5 text-white/60">
+                        {[
+                          'Different brand names on different platforms — G2 says one thing, LinkedIn says another',
+                          'No sameAs links in schema — models have nothing to cross-reference',
+                          'Category descriptions that change with every marketing refresh',
+                          'Rebranding without redirecting or updating all external profiles',
+                          'Schema on interior pages but not the homepage',
+                          'Author content with no consistent author schema or profile',
+                          'Third-party profiles that are claimed but left empty or outdated',
+                          'No explicit category statement anywhere on the site',
+                        ].map((item) => (
+                          <li key={item} className="flex items-center gap-2">
+                            <X className="w-3 h-3 text-red-400/60 shrink-0" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* ──────────────── Competitive Intel Guide Modal ──────────────── */}
+          <AnimatePresence>
+            {openGuide === 'competitive' && (
+              <motion.div
+                key="competitive-guide-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 backdrop-blur-sm overflow-y-auto py-8 px-4"
+                onClick={() => setOpenGuide(null)}
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 24, scale: 0.97 }}
+                  transition={{ duration: 0.25 }}
+                  className="relative w-full max-w-3xl bg-[#1e2536] border border-white/10 rounded-2xl shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#1e2536] border-b border-white/8 rounded-t-2xl">
+                    <div>
+                      <h2 className="text-lg font-bold text-white">Competitive Intelligence</h2>
+                      <p className="text-xs text-white/40 mt-0.5">Turn competitor visibility data into your fastest improvement opportunities</p>
+                    </div>
+                    <button type="button" onClick={() => setOpenGuide(null)} className="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close guide">
+                      <X className="w-5 h-5 text-white/50" />
+                    </button>
+                  </div>
+
+                  <div className="px-6 py-6 space-y-8 text-white/75 text-sm leading-relaxed max-h-[80vh] overflow-y-auto">
+
+                    {/* Intro */}
+                    <div className="space-y-3">
+                      <p>
+                        The fastest path to better AI visibility is rarely building from scratch. It is finding exactly where competitors are beating you &mdash; and in which queries &mdash; then systematically closing those gaps.
+                      </p>
+                      <p>
+                        Competitor data does two things that your own audit cannot do alone: it shows you the ceiling (what is achievable in your category right now) and it reveals the specific gaps where you are losing to brands you directly compete with.
+                      </p>
+                      <div className="rounded-xl bg-white/[0.03] border border-white/8 p-4 space-y-1.5">
+                        <p className="text-white/60 text-sm">Your audit without competitor data:</p>
+                        <p className="text-white/85 text-sm font-medium">&ldquo;Your Entity Clarity score is 58.&rdquo;</p>
+                        <p className="text-white/40 text-xs mt-1">Useful, but you don&rsquo;t know if 58 is good or terrible in your category.</p>
+                        <hr className="border-white/8 my-2" />
+                        <p className="text-white/60 text-sm">Your audit with competitor data:</p>
+                        <p className="text-cyan-300/80 text-sm font-semibold">&ldquo;Your Entity Clarity score is 58. Your top 3 competitors average 81. The gap is in schema deployment and sameAs coverage.&rdquo;</p>
+                        <p className="text-white/40 text-xs mt-1">Now you know the gap, the size of it, and where to start.</p>
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* The three types of competitive insight */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">Three types of competitive insight</h3>
+                      <div className="space-y-4">
+                        <GuideBlock number={1} heading="Score gap analysis">
+                          Compare your 7-dimension scores against competitors&rsquo; scores. The dimensions where the gap is largest are your highest-leverage fix opportunities &mdash; not necessarily the ones where your absolute score is lowest, but the ones where competitors have figured something out that you have not.
+                        </GuideBlock>
+                        <GuideBlock number={2} heading="Query presence comparison">
+                          Which queries is your competitor found for that you are not? These are your citation gaps relative to a specific competitor. A gap that only affects you (not the whole category) usually traces to a specific structural or content difference between your site and theirs.
+                        </GuideBlock>
+                        <GuideBlock number={3} heading="Competitor citation sources">
+                          When a competitor appears in search results for a query you are missing from, which domains are citing them? Those domains are your target list for third-party evidence building. Getting on G2 will not help if the winning signal in your category comes from a specific niche forum or review site.
+                        </GuideBlock>
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* The competitor audit workflow */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">The Competitor Audit Workflow</h3>
+                      <p>Run this sequence when you add a new competitor to track in AiVIS:</p>
+                      <div className="space-y-2">
+                        {[
+                          {
+                            step: '1',
+                            title: 'Audit your URL and one competitor URL back to back',
+                            detail: 'Run both audits within the same day so the retrieval conditions are comparable. Score differences that appear over different days can reflect retrieval variance, not real structural differences.',
+                          },
+                          {
+                            step: '2',
+                            title: 'Read the 7-dimension score comparison',
+                            detail: 'Focus on the dimensions where the competitor beats you by 15+ points. Small gaps (under 10 points) may be noise. Large gaps almost always have a specific traceable cause.',
+                          },
+                          {
+                            step: '3',
+                            title: 'Read the competitor\'s gap list',
+                            detail: 'Your competitor\'s gap list shows where they are weak. If a gap shows up on both your audit and theirs, it is a category-level problem (nobody has solved it yet — opportunity). If it only shows on yours, it is a fixable you-specific problem.',
+                          },
+                          {
+                            step: '4',
+                            title: 'Identify the dominant sources in their citation evidence',
+                            detail: 'When competitors appear in results you miss, the "dominant sources" field in their evidence shows which third-party sites are citing them. This is your target list for external evidence building.',
+                          },
+                          {
+                            step: '5',
+                            title: 'Build the comparison content',
+                            detail: 'Every competitor you track is also a comparison page opportunity. "Your Brand vs CompetitorName" pages are among the highest-converting content in any SaaS or software category — and they are heavily retrieved by AI systems answering comparison queries.',
+                          },
+                          {
+                            step: '6',
+                            title: 'Re-audit both URLs after fixes',
+                            detail: 'Measure the delta on both sides. A competitor who is not improving while you are will show a closing gap. A competitor actively improving shows you the benchmark is moving.',
+                          },
+                        ].map(({ step, title, detail }) => (
+                          <div key={step} className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3">
+                            <span className="w-6 h-6 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">{step}</span>
+                            <div>
+                              <p className="text-xs text-white/80 font-medium">{title}</p>
+                              <p className="text-[11px] text-white/40 mt-0.5">{detail}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Comparison content strategy */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">Comparison content: the highest-ROI competitive play</h3>
+                      <p>
+                        Comparison queries (&ldquo;Brand A vs Brand B&rdquo;, &ldquo;best alternative to Brand X&rdquo;) are retrieved by AI systems at a disproportionately high rate. A buyer asking an AI &ldquo;what is the best Notion alternative&rdquo; is about to make a purchase decision. The brand that appears in that answer wins.
+                      </p>
+                      <p>
+                        The formula for a comparison page that gets cited:
+                      </p>
+                      <div className="space-y-2 text-xs">
+                        {[
+                          { element: 'Honest positioning', desc: 'State clearly what each product is better at. AI models down-weight pages that read as pure sales copy. Pages that acknowledge competitor strengths while stating your differentiation get cited more reliably.' },
+                          { element: 'Feature comparison table', desc: 'A structured table comparing specific, factual features. Tables are highly extractable by AI systems — they are formatted exactly as structured data without needing schema.' },
+                          { element: 'Use-case targeting', desc: 'Each comparison page should also name the use case: "Brand A vs Brand B for remote teams" or "Brand A vs Brand B for enterprise." This adds a third entity (the use case) that triggers retrieval when that audience searches.' },
+                          { element: 'FAQ section with schema', desc: 'Include a FAQ at the bottom answering: "Which is better for X?", "Is Brand A worth it vs Brand B?", "What does Brand A do that Brand B does not?" These match how comparison queries are phrased in AI prompts.' },
+                          { element: 'Competitor entity in schema', desc: 'On the comparison page, referencing the competitor entity in a structured way (mentioning their official URL, their category) helps AI systems correctly understand the comparison context.' },
+                        ].map(({ element, desc }) => (
+                          <div key={element} className="flex gap-3 items-start">
+                            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400/50 shrink-0 mt-1.5" />
+                            <div>
+                              <span className="text-white/75 font-medium">{element}: </span>
+                              <span className="text-white/45">{desc}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Selecting which competitors to track */}
+                    <div className="space-y-4">
+                      <h3 className="text-base font-semibold text-white">Which competitors to track</h3>
+                      <p>
+                        Not all competitors are equally useful to track. The most valuable ones for AI visibility intelligence are:
+                      </p>
+                      <div className="space-y-3">
+                        {[
+                          {
+                            type: 'The category leader',
+                            why: 'They have the highest entity authority in your category. Their audit reveals what the ceiling looks like for schema, content depth, and third-party evidence in this space.',
+                          },
+                          {
+                            type: 'The fastest-growing challenger',
+                            why: 'They are doing something new that is working. Their gap list will be shorter than yours or the leader&rsquo;s. What they are doing differently is likely your next move.',
+                          },
+                          {
+                            type: 'The brand you appear alongside most',
+                            why: 'If AI systems frequently mention both you and this competitor in the same answer, you are competing directly in the retrieval layer. Beating them on a few key dimensions will shift the balance.',
+                          },
+                          {
+                            type: 'The brand winning your highest-value queries',
+                            why: 'Run a citation test for your most important category query. Whoever appears in that answer is your most important competitor to audit &mdash; regardless of market share.',
+                          },
+                        ].map(({ type, why }) => (
+                          <div key={type} className="rounded-lg bg-white/[0.03] border border-white/8 p-3 space-y-1">
+                            <p className="text-sm font-medium text-white/85">{type}</p>
+                            <p className="text-xs text-white/45">{why}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Competitive monitoring cadence */}
+                    <div className="rounded-xl bg-white/[0.03] border border-white/8 p-5 space-y-4">
+                      <h3 className="text-base font-semibold text-white">Competitive monitoring cadence</h3>
+                      <div className="space-y-2 text-xs text-white/55">
+                        {[
+                          { cadence: 'Weekly', action: 'Check score trends for tracked competitors in AiVIS Analytics. A sudden score jump from a competitor usually means they made a significant on-site change — worth investigating.' },
+                          { cadence: 'Monthly', action: 'Re-audit your top 2–3 competitors and compare gap lists. New gaps appearing on their audit are category shifts. Gaps disappearing from theirs are moves you should study.' },
+                          { cadence: 'Quarterly', action: 'Run a full citation test for your top 5 category queries. See which competitors appear, in which positions, and on which platforms. This is the ground-truth competitive map.' },
+                          { cadence: 'On trigger', action: 'Audit any competitor immediately after they announce a major product update, rebrand, or funding round. These events often coincide with site changes that affect their AI visibility scores.' },
+                        ].map(({ cadence, action }) => (
+                          <div key={cadence} className="flex gap-3 items-start">
+                            <span className="text-cyan-300/60 font-mono font-bold shrink-0 w-16">{cadence}</span>
+                            <span>{action}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <hr className="border-white/8" />
+
+                    {/* Closing */}
+                    <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-400/15 p-5 space-y-2">
+                      <p className="text-white/80 text-sm font-medium">The competitive intelligence mindset shift:</p>
+                      <p className="text-white/60 text-sm">
+                        Stop asking &ldquo;how do I improve my score?&rdquo; Start asking &ldquo;what specific things is [competitor] doing that I am not?&rdquo;
+                      </p>
+                      <p className="text-cyan-300/70 text-xs mt-2">
+                        Your audit tells you your score. Their audit tells you the path.
+                      </p>
                     </div>
                   </div>
                 </motion.div>

@@ -10,6 +10,19 @@ workspace-scoped RLS. It is **off by default** and **safe by construction** — 
 function doc comment for the four guarantees (bypass-default, column-aware, no
 forced-but-policyless window, per-table isolation).
 
+> **Verified:** the policy DDL below was run against real PostgreSQL 16 — all checks
+> pass (T1 legacy=4 rows, T2/T4 tenant-scoped visibility, T3/T5 zero cross-tenant
+> leakage, T6 the engine rejects the cross-workspace insert). Re-run it on your
+> staging DB before enabling in production.
+
+> **Prerequisite — the app's DB role must NOT be a superuser or have BYPASSRLS.**
+> PostgreSQL silently skips RLS for those roles even with FORCE enabled, so the
+> policies would have no effect. Confirm with:
+> `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user;`
+> Both must be `f`. Managed Postgres (Railway/Supabase/RDS) usually gives the app a
+> normal role, but verify — if it's a superuser, create and connect as a dedicated
+> non-superuser app role before enabling enforcement.
+
 ## Why the previous RLS attempt was inert
 
 - The Phase 5d policies key off an `app.tenant_id` GUC and a `tenant_id` **column**,

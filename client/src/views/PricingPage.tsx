@@ -496,7 +496,7 @@ const PRICING_FIGURES = {
 const PRICING_FAQ_ITEMS = [
   {
     question: 'Is AiVIS Cite Ledger free to use?',
-    answer: `Yes. Observer is permanently free and includes ${PRICING_FIGURES.observerScans} audits per month, 0-100 visibility scoring, analysis across seven weighted dimensions (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
+    answer: `Yes. Observer is permanently free and includes ${PRICING_FIGURES.observerScans} audits per month, 0-100 visibility scoring, analysis across ten weighted scoring families (${CITE_LEDGER_WEIGHT_SUMMARY}), and prioritized findings. No card is required.`,
   },
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
@@ -1324,7 +1324,7 @@ export default function PricingPage() {
             availability: 'https://schema.org/InStock',
             priceValidUntil: rollingPriceValidUntil,
             description:
-              'Free tier with 3 audits per month, seven dimension scores, and a composite CITE LEDGER score. BRAG evidence IDs remain locked.',
+              'Free tier with 3 audits per month, ten family scores, and a composite CITE LEDGER score. BRAG evidence IDs remain locked.',
           },
           {
             '@type': 'Offer',

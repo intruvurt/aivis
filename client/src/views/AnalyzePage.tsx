@@ -132,7 +132,7 @@ const ANALYZE_FAQ = [
   },
   {
     question: 'What do the audit scores mean?',
-    answer: `The overall visibility score is a composite out of 100 that combines seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. Scores below 20 indicate critical extractability blockers (grade F). Scores 20-39 are Poor (grade D) - significant structural barriers. Scores 40-59 are Fair (grade C) - parseable but deprioritized. Scores 60-79 are Good (grade B) - citation-ready with minor gaps. Scores 80 and above are Excellent (grade A) - consistently citable across major AI engines.`,
+    answer: `The overall visibility score is a composite out of 100 that combines ten evidence-backed scoring families: ${CITE_LEDGER_WEIGHT_SUMMARY}. Scores below 20 indicate critical extractability blockers (grade F). Scores 20-39 are Poor (grade D) - significant structural barriers. Scores 40-59 are Fair (grade C) - parseable but deprioritized. Scores 60-79 are Good (grade B) - citation-ready with minor gaps. Scores 80 and above are Excellent (grade A) - consistently citable across major AI engines.`,
   },
   {
     question: 'Which AI platforms does this audit check against?',
@@ -585,7 +585,7 @@ const AnalyzePage: React.FC = () => {
   usePageMeta({
     title: 'Run an AI Visibility Audit',
     description:
-      'See how AI sees any website. Run an evidence-backed audit for a 0-100 CITE LEDGER score, seven dimension grades, and prioritized fixes for what AI misses.',
+      'See how AI sees any website. Run an evidence-backed audit for a 0-100 CITE LEDGER score, ten family scores, and prioritized fixes for what AI misses.',
     path: '/analyze',
     structuredData: [
       buildWebPageSchema({

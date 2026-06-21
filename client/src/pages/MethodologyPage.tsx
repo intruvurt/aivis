@@ -121,7 +121,7 @@ const pipelineSteps = [
   },
   {
     title: 'Dimension scoring',
-    text: 'Each of the seven weighted dimensions is scored independently against the extracted fields. Weights are applied after individual scoring, not before. This prevents a strong performance in one area from masking a critical failure in another.',
+    text: 'Each of the ten weighted scoring families is scored independently against the extracted fields. Weights are applied after individual scoring, not before. This prevents a strong performance in one area from masking a critical failure in another.',
   },
   {
     title: 'Evidence mapping',
@@ -191,7 +191,7 @@ const citeLedgerPrinciples = [
 const methodologyFaq = [
   {
     question: 'What does the AiVIS Cite Ledger score actually measure?',
-    answer: `The AiVIS Cite Ledger score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade, it is specific to AI extraction fidelity.`,
+    answer: `The AiVIS Cite Ledger score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across ten evidence-backed scoring families: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade, it is specific to AI extraction fidelity.`,
   },
   {
     question: `What is the ${BRAG_TRAIL_LABEL}?`,
@@ -594,17 +594,17 @@ export default function MethodologyPage() {
 
   usePageMeta({
     title: copy.pageTitle,
-    description: 'See how AiVIS scores your site, seven categories, real page evidence, no guesswork. Every finding links to something you can verify and fix.',
+    description: 'See how AiVIS scores your site, ten families, real page evidence, no guesswork. Every finding links to something you can verify and fix.',
     path: '/methodology',
     ogTitle: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
-    ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, seven weighted dimensions, triple-check consensus, and methodology FAQ.`,
+    ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, ten weighted scoring families, triple-check consensus, and methodology FAQ.`,
     ogType: 'article',
     structuredData: [
       buildWebPageSchema({
         path: '/methodology',
         name: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
         description:
-          'CITE LEDGER evidence pipeline, BRAG protocol, seven weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.',
+          'CITE LEDGER evidence pipeline, BRAG protocol, ten weighted scoring families, execution pipeline, triple-check consensus, score bands, and methodology FAQ.',
       }),
       buildTechArticleSchema({
         title: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
@@ -918,7 +918,7 @@ export default function MethodologyPage() {
           <h2 className="text-2xl font-semibold tracking-tight text-white">{copy.weights}</h2>
           <p className="mt-3 text-base leading-7 text-white/60">
             Each dimension targets a specific failure point in the AI extraction pipeline. Strong
-            performance across all seven means AI models have everything they need to extract,
+            performance across all ten means AI models have everything they need to extract,
             attribute, and reproduce your content accurately.
           </p>
           <div className="mt-6 grid gap-4">

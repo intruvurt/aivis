@@ -255,9 +255,9 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'What are the seven scored dimensions and how are they weighted?',
+        question: 'What are the ten scoring families and how are they weighted?',
         answer: [
-          'AiVIS Cite Ledger scores every page across seven extraction readiness dimensions, each reflecting a different layer of how AI systems evaluate and use web content.',
+          'AiVIS Cite Ledger scores every page across ten scoring families, each reflecting a different layer of how AI systems evaluate and use web content.',
           `Canonical weighting model: ${CITE_LEDGER_WEIGHT_SUMMARY}. These dimensions map to ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}.`,
           'Schema & Structured Data: Is structured data present and complete? This includes Organization, Article, FAQ, Product, Service, BreadcrumbList, and HowTo types. Partial schema, a block missing required properties, scores lower than complete, valid markup and hard-caps the score at 52 when absent.',
           'Content depth: Does the page provide enough specific, verifiable claims for a model to extract something useful? Thin pages, promotional copy with no factual claims, and pages that restate the same idea multiple times all score poorly here.',
@@ -466,7 +466,7 @@ const categories: FAQCategory[] = [
         question: 'What does the 0–100 score actually measure?',
         answer: [
           'The score is a composite extraction readiness index, a single number representing how confidently AI answer engines can access, parse, extract, and attribute content from your page. It is not a ranking score, a domain authority metric, or a Google Signal.',
-          'Each of the seven scored dimensions contributes to the composite with a fixed weight. A score of 85+ generally indicates strong extraction readiness with minor improvements possible. 60–84 indicates moderate readiness with specific, identifiable gaps. Below 60 indicates systematic extraction failures, typically one or more gating blocks, that are preventing reliable inclusion in AI answers.',
+          'Each of the ten scoring families contributes to the composite with a fixed weight. A score of 85+ generally indicates strong extraction readiness with minor improvements possible. 60–84 indicates moderate readiness with specific, identifiable gaps. Below 60 indicates systematic extraction failures, typically one or more gating blocks, that are preventing reliable inclusion in AI answers.',
           'Scores are page-level, not domain-level. Your homepage may score 78 while a product page scores 42 because of missing schema. Prioritizing fixes based on page criticality and score gaps is the correct remediation strategy.',
         ],
       },
@@ -481,7 +481,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What is the triple-check pipeline on Signal tier?',
         answer: [
-          'Signal tier audits use a three-model weighted score consensus pipeline. Claude Sonnet 4.5 performs the primary evidence-grounded scoring pass across all seven extraction dimensions.',
+          'Signal tier audits use a three-model weighted score consensus pipeline. Claude Sonnet 4.5 performs the primary evidence-grounded scoring pass across all ten scoring families.',
           'A second model, Gemini 2.5 Flash Lite, independently scores the same evidence manifest for cross-model calibration and divergence measurement.',
           'A third model, Claude Haiku 4.5, provides the backstop score. The synthesis layer computes a weighted consensus score and divergence label; it does not perform claim-level majority voting. The response includes triple_check_enabled: true so the client can surface the multi-model confidence indicator.',
         ],
@@ -640,7 +640,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What is the competitor tracking feature?',
         answer: [
-          'Competitor tracking (Alignment and above) lets you add competitor domains and run extraction readiness comparisons side-by-side. For each shared topic page, you can see your score vs. their score across all seven weighted dimensions and identify where the extraction gap exists.',
+          'Competitor tracking (Alignment and above) lets you add competitor domains and run extraction readiness comparisons side-by-side. For each shared topic page, you can see your score vs. their score across all ten weighted scoring families and identify where the extraction gap exists.',
           'The comparison shows you not just that a competitor scores higher but specifically why: they have FAQ schema on five pages you have it on one; their Organization sameAs links to seven profiles, yours links to two; their content pages have Article schema with datePublished, yours do not.',
           'Opportunity detection analysis identifies topic areas where you have content but a competitor has stronger extraction signals, these are the highest-leverage pages to prioritize for schema and content improvements.',
         ],
@@ -729,7 +729,7 @@ const categories: FAQCategory[] = [
         answer: [
           "Content depth is a weighted part of the AiVIS Cite Ledger score and measures whether a page provides enough specific, verifiable information for an AI model to extract something genuinely useful. A page that says 'We help businesses grow with AI-powered solutions' gives an extraction pipeline almost nothing: no specific claims, no verifiable facts, no attributable statements.",
           'AiVIS Cite Ledger measures content depth by analyzing word count, claim specificity, factual density (ratio of verifiable statements to promotional language), and structural segmentation (whether headings break content into extractable sections). A page scores high on depth if it contains multiple specific, independently verifiable claims organized under clear headings.',
-          `The practical improvement is not about writing longer content, it is about writing more specifically. Replace 'Our platform helps you understand your AI visibility' with 'Our audit runs across seven scored dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}.' The second version has extractable specificity; the first does not.`,
+          `The practical improvement is not about writing longer content, it is about writing more specifically. Replace 'Our platform helps you understand your AI visibility' with 'Our audit runs across ten scoring families: ${CITE_LEDGER_WEIGHT_SUMMARY}.' The second version has extractable specificity; the first does not.`,
         ],
       },
       {

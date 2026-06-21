@@ -37,7 +37,7 @@ const DASHBOARD_FAQ = [
   },
   {
     question: 'How is my AI visibility score calculated?',
-    answer: `Your score is a composite of seven evidence-backed dimensions: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension maps to specific evidence items detected during the live page crawl. Hard-blocker caps apply when critical signals are missing - for example, missing robots.txt caps the score at 30, and blocked AI crawlers cap it at 35. The deterministic scoring engine produces the same result for the same page state every time.`,
+    answer: `Your score is a composite of ten evidence-backed scoring families: ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension maps to specific evidence items detected during the live page crawl. Hard-blocker caps apply when critical signals are missing - for example, a single hard blocker caps the score at 79, and three or more hard blockers cap it at 59. The deterministic scoring engine produces the same result for the same page state every time.`,
   },
   {
     question: 'What should I do first after my initial audit?',
@@ -442,7 +442,7 @@ export default function Dashboard() {
         <FeatureInstruction
           headline="How the AI Command Center works"
           steps={[
-            "Click 'New audit' to scan any URL. The scoring engine evaluates seven weighted dimensions: schema, content, trust, readability, security, and more.",
+            "Click 'New audit' to scan any URL. The scoring engine evaluates ten weighted scoring families: schema, content, trust, readability, security, and more.",
             'Each audit maps findings to BRAG Evidence IDs, traceable proof of what AI answer engines see (and miss) on your page.',
             'Hard-blocker caps flag critical gaps: missing robots.txt, blocked AI crawlers, or absent schema that prevent citation.',
             'Apply fixes directly from the report, or use Score Fix to generate automated pull requests with code patches.',
@@ -513,7 +513,7 @@ export default function Dashboard() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft">
                   Latest verdict{' '}
-                  <InfoTip text="Your most recent AI visibility score across seven weighted dimensions. Hard-blocker caps flag critical gaps that prevent citation." />
+                  <InfoTip text="Your most recent AI visibility score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent citation." />
                 </p>
                 <div className="mt-3 flex items-end gap-4">
                   <div className="text-5xl font-semibold tracking-tight text-white animate-score-pop">

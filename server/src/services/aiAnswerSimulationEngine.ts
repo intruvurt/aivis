@@ -39,7 +39,7 @@ type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 
 type SimulationTier = 'observer' | 'starter' | 'alignment' | 'signal';
 
-interface ProviderRef extends AiProviderConfig { }
+type ProviderRef = AiProviderConfig;
 
 const FREE_MODEL: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',

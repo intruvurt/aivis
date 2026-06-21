@@ -15,6 +15,7 @@
 
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { randomBytes, createHash } from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import type { PoolClient } from 'pg';
 import jwt from 'jsonwebtoken';
@@ -683,12 +684,10 @@ router.post('/agent/event/notify', async (req: Request, res: Response) => {
 
 function generateSecureToken(): string {
   // Generate a 256-bit random token (43 chars in base64url)
-  const { randomBytes } = require('crypto');
   return randomBytes(32).toString('base64url');
 }
 
 function hashToken(token: string): string {
-  const { createHash } = require('crypto');
   return createHash('sha256').update(token).digest('hex');
 }
 

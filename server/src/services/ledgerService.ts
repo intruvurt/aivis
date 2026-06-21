@@ -216,7 +216,6 @@ export async function appendLedgerEventBatch(
     const results: LedgerEventRow[] = [];
     for (const e of events) {
         // Sequential, each awaits the previous so parent_hash is current.
-        // eslint-disable-next-line no-await-in-loop
         const row = await appendLedgerEvent({ traceId, ...e });
         results.push(row);
     }

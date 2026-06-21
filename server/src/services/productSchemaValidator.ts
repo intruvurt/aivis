@@ -363,7 +363,7 @@ class ProductSchemaValidator {
       /add\s*to\s*cart/i,
       /buy\s*now/i,
       /price/i,
-      /[\$£€¥]/,
+      /[$£€¥]/,
       /add\s*to\s*wishlist/i,
       /out\s*of\s*stock/i,
       /in\s*stock/i,

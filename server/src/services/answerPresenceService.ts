@@ -138,7 +138,7 @@ function buildTopicVocabulary(productTopics: string[], bodyText: string): Set<st
   // 3. High-frequency body words (top 60 non-stopword tokens) anchor the set
   //    in what the page actually talks about.
   const counts = new Map<string, number>();
-  for (const w of bodyText.toLowerCase().split(/[\s,.\-;:!?()\[\]"']+/)) {
+  for (const w of bodyText.toLowerCase().split(/[\s,.\-;:!?()[\]"']+/)) {
     if (w.length > 3 && !STOPWORDS.has(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
   }
   [...counts.entries()]

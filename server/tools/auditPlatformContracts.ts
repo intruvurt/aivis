@@ -55,7 +55,7 @@ async function main(): Promise<void> {
 
   const secretMatches = await findMatches(
     clientFiles,
-    /(sk_(live|test)_[A-Za-z0-9]{12,}|(RECAPTCHA_SECRET|TURNSTILE_SECRET|VITE_[A-Z0-9_]*SECRET)\s*[:=]\s*['\"][^'\"]+['\"])/,
+    /(sk_(live|test)_[A-Za-z0-9]{12,}|(RECAPTCHA_SECRET|TURNSTILE_SECRET|VITE_[A-Z0-9_]*SECRET)\s*[:=]\s*['"][^'"]+['"])/,
   );
   checks.push({
     name: 'No secrets in client bundle sources',

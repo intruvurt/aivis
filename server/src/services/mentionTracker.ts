@@ -439,7 +439,7 @@ async function scanBingDork(brand: string, domain: string, operatorConfig?: Ment
       let block: RegExpExecArray | null;
       while ((block = blockRegex.exec(html)) !== null && rows.length < 25) {
         const inner = block[1];
-        const linkMatch = inner.match(/<a[^>]*href="(https?:\/\/[^\"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+        const linkMatch = inner.match(/<a[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
         const snippetMatch = inner.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
         if (!linkMatch) continue;
         const href = linkMatch[1];

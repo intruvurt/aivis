@@ -65,7 +65,7 @@ function parseJsonResponse<T>(raw: string): T {
   } catch {
     // Provider responses occasionally prepend prose before JSON.
     // Recover by extracting the widest JSON-looking slice.
-    const firstJsonToken = stripped.search(/[\[{]/);
+    const firstJsonToken = stripped.search(/[[{]/);
     const lastObject = stripped.lastIndexOf('}');
     const lastArray = stripped.lastIndexOf(']');
     const lastJsonToken = Math.max(lastObject, lastArray);

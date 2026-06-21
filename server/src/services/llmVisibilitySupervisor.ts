@@ -38,6 +38,8 @@ function clampPercent(value: number): number {
 }
 
 function sanitizeText(value: string, maxLen: number): string {
+  // Intentionally strips control characters from untrusted text.
+  // eslint-disable-next-line no-control-regex
   return String(value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').slice(0, maxLen);
 }
 

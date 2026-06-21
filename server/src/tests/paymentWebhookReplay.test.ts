@@ -105,7 +105,6 @@ vi.mock('../models/Payment.js', () => ({
   default: {
     findOneAndUpdate: mockFindOneAndUpdate,
     findBySessionId: mockFindBySessionId,
-    findBySessionId: mockFindBySessionId,
     create: vi.fn(),
   },
 }));

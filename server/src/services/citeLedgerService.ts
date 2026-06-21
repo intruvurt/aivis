@@ -13,7 +13,7 @@
  *   4. Deterministic evidence IDs at extraction time
  */
 
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
 import { resolveEntity, recordDriftScore, upsertEntityVariant } from './entityService.js';
 import {
@@ -676,12 +676,10 @@ export async function processCiteLedgerPipeline(
 }
 
 function cryptoRandom(): string {
-  // crypto is imported at top of file via createHash; randomUUID lives on the same module.
-  // Use a tiny local fallback so we never throw if randomUUID is unavailable.
+  // randomUUID is imported at the top of the file. Keep a tiny local fallback so we
+  // never throw in the unlikely event the runtime cannot produce a UUID.
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const nodeCrypto = require('node:crypto') as typeof import('node:crypto');
-    return nodeCrypto.randomUUID();
+    return randomUUID();
   } catch {
     return `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }

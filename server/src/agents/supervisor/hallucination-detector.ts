@@ -91,7 +91,7 @@ function detectFabricatedCitation(
 
   // Extract mentioned sources (simple heuristic)
   const knownSources = new Set(crawledData.citations.map((c) => c.url.toLowerCase()));
-  const mentionedUrls = claim.claimText.match(/https?:\/\/[^\s)>\"']+/gi) ?? [];
+  const mentionedUrls = claim.claimText.match(/https?:\/\/[^\s)>"']+/gi) ?? [];
 
   for (const url of mentionedUrls) {
     const isKnown = [...knownSources].some((src) => src.includes(new URL(url).hostname));

@@ -56,7 +56,7 @@ export const ANSWER_LANDING_PAGES: AnswerLandingEntry[] = [
         heading: 'How to check what ChatGPT actually sees',
         body: [
           'You cannot ask ChatGPT directly why it ignored you — no answer engine exposes its retrieval ranking. What you can do is audit the observable page state that drives those decisions: schema validity, entity clarity, answer-block structure, heading hierarchy, and crawler access.',
-          'A CITE LEDGER audit scores all seven of these dimensions against your live page and shows exactly which one is blocking citation, with the evidence behind each finding.',
+          'A CITE LEDGER audit scores all ten of these families against your live page and shows exactly which one is blocking citation, with the evidence behind each finding.',
         ],
       },
     ],
@@ -127,7 +127,7 @@ export const ANSWER_LANDING_PAGES: AnswerLandingEntry[] = [
     ],
     faq: [
       { question: 'Is an AI SEO audit a replacement for a normal SEO audit?', answer: 'No — it is complementary. Traditional SEO still drives organic ranking; an AI SEO audit covers the additional citation-readiness signals that answer engines depend on. The strongest sites score well on both.' },
-      { question: 'What does a good AI visibility score look like?', answer: 'On the CITE LEDGER 0-100 scale, 70+ indicates citation-ready structure across the seven weighted dimensions. Below 50 usually means structural barriers are preventing extraction.' },
+      { question: 'What does a good AI visibility score look like?', answer: 'On the CITE LEDGER 0-100 scale, 70+ indicates citation-ready structure across the ten weighted scoring families. Below 50 usually means structural barriers are preventing extraction.' },
     ],
     related: ['why-is-my-site-not-cited-by-chatgpt', 'chatgpt-citation-checker', 'llms-txt-guide'],
   },
@@ -215,7 +215,7 @@ export const ANSWER_LANDING_PAGES: AnswerLandingEntry[] = [
       },
     ],
     faq: [
-      { question: 'Is the check free?', answer: 'Yes — you can run a full citation-readiness audit with a 0-100 score and all seven dimension grades for free, no account required for the first audit.' },
+      { question: 'Is the check free?', answer: 'Yes — you can run a full citation-readiness audit with a 0-100 score and all ten family scores for free, no account required for the first audit.' },
       { question: 'Does the checker actually query ChatGPT?', answer: 'It audits the structural signals ChatGPT depends on. Higher tiers additionally run first-party citation probes against the real engines to measure mention rates, but the core readiness score is based on observable page evidence.' },
     ],
     related: ['why-is-my-site-not-cited-by-chatgpt', 'ai-seo-audit-tool', 'how-to-get-cited-by-perplexity'],

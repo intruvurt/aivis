@@ -5631,7 +5631,7 @@ If you want a realistic "best GEO tools" view, you have to score platforms by re
 
 ## Methodology (What Actually Matters)
 
-We score platforms across six comparison dimensions (separate from AiVIS Cite Ledger's canonical platform scoring model across seven weighted dimensions):
+We score platforms across six comparison dimensions (separate from AiVIS Cite Ledger's canonical platform scoring model across ten weighted scoring families):
 
 1. Citation verification depth: can you test and prove inclusion across multiple engines?
 2. Evidence integrity: can findings be traced to reproducible source events?
@@ -6597,9 +6597,9 @@ llms.txt is real and worth adding, just not the silver bullet it is marketed as.
     path: '/blogs/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
     title: 'The 7 Citation Dimensions AI Uses to Decide If Your Content Is Trustworthy',
     description:
-      'AiVIS Cite Ledger scores AI citation readiness across seven weighted dimensions, including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.',
+      'AiVIS Cite Ledger scores AI citation readiness across ten weighted scoring families, including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.',
     excerpt:
-      'Your AI citation score is not a black box. It is seven weighted dimensions, three of which are classic technical SEO. Here is exactly what each measures.',
+      'Your AI citation score is not a black box. It is ten weighted scoring families, three of which are classic technical SEO. Here is exactly what each measures.',
     publishedAt: '2026-06-02',
     readMinutes: 10,
     category: 'aeo',
@@ -6612,7 +6612,7 @@ llms.txt is real and worth adding, just not the silver bullet it is marketed as.
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
-    content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of seven dimensions. Same page, same evidence, same score, every time. Here is each dimension, its real weight, and what passing versus failing looks like.
+    content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of ten scoring families. Same page, same evidence, same score, every time. Here is each dimension, its real weight, and what passing versus failing looks like.
 
 A point up front for anyone worried this replaces SEO: it does not. Three of the seven dimensions, Technical Trust, Meta Tags & Open Graph, and Heading Structure, are traditional technical and on-page SEO, and together they make up a large share of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
 

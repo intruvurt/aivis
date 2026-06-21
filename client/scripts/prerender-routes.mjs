@@ -230,7 +230,7 @@ const PRERENDER_FOOTER = `<footer style="max-width:840px;margin:32px auto 0;padd
 	<p style="margin:0 0 12px;">AiVIS Cite Ledger is an AI visibility and citation readiness platform that audits how AI answer engines, ChatGPT, Perplexity, Google AI Overviews, and Claude, read, interpret, and cite your website. Every finding is tied to verifiable on-page evidence through BRAG (Based-Retrieval-Auditable-Grading) evidence identifiers.</p>
 	<nav style="margin:0 0 12px;" aria-label="Footer links">
 		${prerenderFooterLinksHtml}
-		<!--email_off--><a href="mailto:support@aivis.biz" style="color:#1d4ed8;">Contact</a><!--/email_off-->
+		<a href="https://aivis.biz/help/" style="color:#1d4ed8;">Contact Support</a>
 	</nav>
 	<p style="margin:0;font-size:11px;color:#9ca3af;">&copy; ${new Date().getFullYear()} AiVIS Cite Ledger. All rights reserved.</p>
 </footer>`;

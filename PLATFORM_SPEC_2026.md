@@ -75,38 +75,50 @@ Domain authority signals
 Backlink co-occurrence analysis
 Citation rank derivation
 
-### 2.3 The Seven-Dimension Scoring Engine
+### 2.3 The Ten-Family Scoring Engine (avs-v3)
 
-**Dimension 1: Schema & Structured Data (20% weight)**
+**Family 1: Schema & Structured Data (18% weight)**
 Factors: JSON-LD completeness, Organization/LocalBusiness/Product markup, relationship completeness, missing critical fields
-Hard-blocker: zero structured data caps entire score at 52
+Hard-blocker: absent JSON-LD triggers hard-blocker cap
 
-**Dimension 2: Content Depth (18% weight)**
-Factors: topic coverage, fact density, definition specificity, audience clarity
-Measures whether AI models have sufficient raw material to reconstruct your entity
+**Family 2: Entity & Heading Signals (14% weight)**
+Factors: H1 presence and uniqueness, H2/H3 hierarchy, title-to-OG semantic consistency, entity declaration clarity
+Hard-blocker: absent H1 triggers hard-blocker cap
 
-**Dimension 3: Technical Trust (15% weight)**
-Factors: robots.txt clarity, sitemap presence, llms.txt governance, markdown negotiation, crawl accessibility
-Measures whether answer systems can reliably access and classify your content
+**Family 3: Authority & E-E-A-T (12% weight)**
+Factors: Knowledge Graph entity record, SERP organic presence, featured snippet/knowledge panel, external citations on-page
+Measures external authority validation that AI models weight during citation decisions
 
-**Dimension 4: Meta Tags & Open Graph (15% weight)**
-Factors: title tag specificity, meta description alignment, Open Graph/Twitter Cards, canonical clarity
-Measures whether AI systems receive correct context signals upfront
+**Family 4: Meta Tags & Open Graph (10% weight)**
+Factors: title tag specificity, meta description length/quality, Open Graph/Twitter Cards, canonical clarity, lang attribute
+Hard-blocker: absent title tag triggers hard-blocker cap
 
-**Dimension 5: AI Readability (12% weight)**
-Factors: text extraction clarity, paragraph coherence, direct answer density, heading hierarchy signal
-Measures how easily your content tokens parse for retrieval-augmented generation
+**Family 5: Content Depth (10% weight)**
+Factors: word count ≥ 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence
+Measures whether AI models have sufficient raw material to extract a citable answer
 
-**Dimension 6: Heading Structure (10% weight)**
-Factors: H1 uniqueness, H2-H3 hierarchy, semantic signals, keyword placement
-Measures structural signals that guide AI parsing
+**Family 6: Crawlability & Bot Access (8% weight)**
+Factors: robots.txt accessibility, AI crawler directive coverage (GPTBot, ClaudeBot, PerplexityBot), llms.txt advisory file
+Hard-blocker: AI crawlers blocked in robots.txt triggers hard-blocker cap
 
-**Dimension 7: Security & Trust (10% weight)**
-Factors: certificate validity, trust-page coverage, attribution clarity, transport integrity, mixed-content detection
-Measures trustworthiness signals to AI crawlers
+**Family 7: Renderability & Page Speed (8% weight)**
+Factors: page load under 3 s, LCP under 2500 ms, images present, image alt text coverage ≥ 80%
+Measures whether AI crawlers can retrieve and render page content within budget constraints
 
-**Scoring Formula**
-Composite = (SchemaStructuredData × 0.20) + (ContentDepth × 0.18) + (TechnicalTrust × 0.15) + (MetaTagsOpenGraph × 0.15) + (AIReadability × 0.12) + (HeadingStructure × 0.10) + (SecurityTrust × 0.10)
+**Family 8: Citation Signal Quality (8% weight)**
+Factors: meta description length 25–160 chars, meta/OG description consistency, TL;DR positioned at top
+Measures the signals AI uses to construct citation text and source attribution
+
+**Family 9: Indexability & Link Graph (6% weight)**
+Factors: canonical URL set, internal links present, external links present, XML sitemap accessible
+Measures structural signals that determine discoverability across the web graph
+
+**Family 10: Security & Trust Signals (6% weight)**
+Factors: HTTPS canonical URL, language/hreflang targeting, zero evidence contradictions
+Measures trustworthiness signals that AI crawlers use as a trust gate
+
+**Scoring Formula (avs-v3)**
+Composite = (SchemaStructuredData × 0.18) + (EntityHeadingSignals × 0.14) + (AuthorityEEAT × 0.12) + (MetaTagsOG × 0.10) + (ContentDepth × 0.10) + (CrawlabilityBotAccess × 0.08) + (RenderabilityPageSpeed × 0.08) + (CitationSignalQuality × 0.08) + (IndexabilityLinkGraph × 0.06) + (SecurityTrustSignals × 0.06)
 
 **Range:** 0 to 100
 
@@ -119,11 +131,9 @@ F (Invisible) = 0 to 29
 
 ### 2.4 Hard-Blockers (Score Caps)
 
-Missing robots.txt → caps at 30  
-AI crawlers blocked (User-Agent: \*) → caps at 35  
-Missing Organization schema → caps at 50  
-Missing title tag → caps at 40  
-Missing JSON-LD entirely → caps at 50
+Hard blockers: AI crawlers blocked in robots.txt, missing JSON-LD, missing title tag, missing H1  
+1 hard blocker → composite capped at 79  
+3 or more hard blockers → composite capped at 59
 
 ---
 
@@ -406,7 +416,7 @@ Publisher (Organization)
 
 **Hub pages** (high link authority):
 Pricing (links to: all tiers, features, FAQ, comparisons)  
-Guide (links to: methodology, 7 dimensions, white-paper, glossary)  
+Guide (links to: methodology, ten scoring families, white-paper, glossary)  
 FAQ (links to: platform components, integrations, pricing)  
 Methodology (links to: NIST AI RMF, CITE LEDGER, white-paper, dimensions)
 

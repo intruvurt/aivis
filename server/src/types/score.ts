@@ -1,11 +1,14 @@
 export type AiVisDimensionKey =
-  | 'entity_integrity'
-  | 'answer_readiness'
-  | 'structured_data_quality'
-  | 'retrieval_crawl_authority'
-  | 'freshness_maintenance'
-  | 'external_corroboration'
-  | 'interpretation_stability';
+  | 'schema_structured_data'
+  | 'entity_heading_signals'
+  | 'authority_eeat'
+  | 'meta_tags_open_graph'
+  | 'content_depth'
+  | 'crawlability_bot_access'
+  | 'renderability_page_speed'
+  | 'citation_signal_quality'
+  | 'indexability_link_graph'
+  | 'security_trust_signals';
 
 export type AiVisDimensions = Record<AiVisDimensionKey, number>;
 

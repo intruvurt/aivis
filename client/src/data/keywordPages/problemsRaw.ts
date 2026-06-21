@@ -197,7 +197,7 @@ export const problemRawPages: KeywordPage[] = [
                     "1. Robots.txt audit, verify GPTBot, ClaudeBot, PerplexityBot are all allowed. This takes five minutes and unblocks everything downstream.",
                     "2. View Source check, right-click, View Source (not Inspect Element). If the body is empty, you need server-side rendering.",
                     "3. JSON-LD add, one Organization schema block with name, url, sameAs links is enough to establish entity identity.",
-                    "4. Full AiVIS Cite Ledger audit, once the basics are in place, run a full extraction audit to find secondary and tertiary blockers across all seven weighted dimensions.",
+                    "4. Full AiVIS Cite Ledger audit, once the basics are in place, run a full extraction audit to find secondary and tertiary blockers across all ten scoring families.",
                 ],
             },
         ],
@@ -254,7 +254,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Does word count matter for AI extraction?",
                 answer:
-                    "Content depth is a scoring dimension (20% weight). Thin content (under ~300 words) tends to extract poorly because there is not enough signal. But word count without structure is not the answer, depth and specificity matter more than length alone.",
+                    "Content depth is a scoring family (10% weight). Thin content (under ~300 words) tends to extract poorly because there is not enough signal. But word count without structure is not the answer, depth and specificity matter more than length alone.",
             },
             {
                 question: "Will AI use content from behind a login wall?",
@@ -592,15 +592,18 @@ export const problemRawPages: KeywordPage[] = [
         hook: "AI search visibility is not the same as Google search visibility. The signals are different. This is the complete picture.",
         sections: [
             {
-                heading: "The seven weighted dimensions AI search evaluates",
+                heading: "The ten scoring families AI search evaluates (avs-v3)",
                 content: [
-                    "1. Schema & Structured Data (20%): Is JSON-LD present to declare entity identity and content type?",
-                    "2. Content Depth & Quality (18%): Does your page provide enough specific, verifiable claims for AI to extract something useful?",
-                    "3. Meta Tags & Open Graph (15%): Meta title, meta description, Open Graph tags, complete and consistent.",
-                    "4. Technical Trust (15%): crawler accessibility, canonical reliability, stable rendering, and machine-readable delivery paths.",
-                    "5. AI Readability & Citability (12%): Can the content be parsed structurally, headings, semantic HTML, atomic claims?",
-                    "6. Heading Structure (10%): Clear H1→H2→H3 hierarchy that segments content for extraction.",
-                    "7. Security & Trust (10%): Robots.txt accessibility, AI crawler allowances, author entity verification, and link diversity.",
+                    "1. Schema & Structured Data (18%): JSON-LD presence to declare entity identity and content type. Hard blocker if absent.",
+                    "2. Entity & Heading Signals (14%): Single H1 (hard blocker if absent), heading hierarchy, entity declaration clarity.",
+                    "3. Authority & E-E-A-T (12%): Knowledge Graph record, SERP presence, external citations on-page.",
+                    "4. Meta Tags & Open Graph (10%): Title tag (hard blocker if absent), meta description, OG tags, HTML lang.",
+                    "5. Content Depth (10%): Word count ≥ 300, question-style H2s for snippet eligibility, TL;DR block.",
+                    "6. Crawlability & Bot Access (8%): AI crawlers not blocked in robots.txt (hard blocker if blocked), llms.txt file.",
+                    "7. Renderability & Page Speed (8%): Page load under 3 s, LCP under 2500 ms, image alt coverage.",
+                    "8. Citation Signal Quality (8%): Meta description length 25–160 chars, meta/OG consistency, TL;DR position.",
+                    "9. Indexability & Link Graph (6%): Canonical URL, internal links, external links, XML sitemap.",
+                    "10. Security & Trust Signals (6%): HTTPS canonical, hreflang, zero evidence contradictions.",
                 ],
             },
             {
@@ -621,7 +624,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "How is AI search visibility measured?",
                 answer:
-                    "AiVIS Cite Ledger measures it across seven scored dimensions, producing a composite 0–100 score with BRAG evidence IDs tracing each dimension to crawl observations.",
+                    "AiVIS Cite Ledger measures it across ten scoring families, producing a composite 0–100 score with BRAG evidence IDs tracing each dimension to crawl observations.",
             },
         ],
         internalLinks: [
@@ -814,7 +817,7 @@ export const problemRawPages: KeywordPage[] = [
                 content: [
                     "First: rewrite your top three pages. Replace vague benefit statements with specific factual claims. Add or restructure headings so each H2 answers a discrete question.",
                     "Second: add FAQ schema to every page with Q&A content. Takes 15 minutes per page and is the single highest-leverage schema change for AI result inclusion.",
-                    "Third: run an AiVIS Cite Ledger audit to see the full extraction signal picture, schema coverage, rendering issues, heading structure, and metadata across all seven weighted dimensions.",
+                    "Third: run an AiVIS Cite Ledger audit to see the full extraction signal picture, schema coverage, rendering issues, heading structure, and metadata across all ten scoring families.",
                 ],
             },
         ],
@@ -876,7 +879,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "Should I write shorter content for AI or longer?",
                 answer:
-                    "Content depth matters (20% of AiVIS Cite Ledger score), but length without structure is noise. Target 600+ words with clear headings, specific claims, and schema markup. Quality of structure over raw word count.",
+                    "Content depth matters (10% of AiVIS Cite Ledger score), but length without structure is noise. Target 600+ words with clear headings, specific claims, and schema markup. Quality of structure over raw word count.",
             },
             {
                 question: "Do I need to restructure my entire site for AI?",
@@ -1158,7 +1161,7 @@ export const problemRawPages: KeywordPage[] = [
         title: "How to Know If AI Can Read My Website Correctly",
         metaTitle: "How to Know If AI Can Read Your Website | AiVIS Cite Ledger",
         metaDescription:
-            "Test if AI can read your website with manual checks (robots.txt, View Source) and an AiVIS Cite Ledger audit across all seven extraction dimensions.",
+            "Test if AI can read your website with manual checks (robots.txt, View Source) and an AiVIS Cite Ledger audit across all ten scoring families.",
         primaryKeyword: "how to know if ai can read my website",
         secondaryKeyword: "test ai website readability",
         hook: "You cannot see what AI sees on your site. Here is how to check, quickly, specifically, and without guessing.",
@@ -1175,7 +1178,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 heading: "After manual checks: run a full audit",
                 content: [
-                    "Manual checks cover the four most critical failure points. But there are 50+ extraction signals across seven weighted dimensions. An AiVIS Cite Ledger audit checks all of them in under two minutes, assigns a composite score, and provides prioritized fix recommendations with BRAG evidence IDs.",
+                    "Manual checks cover the four most critical failure points. But there are 50+ extraction signals across ten scoring families. An AiVIS Cite Ledger audit checks all of them in under two minutes, assigns a composite score, and provides prioritized fix recommendations with BRAG evidence IDs.",
                     "Observer tier is free. Enter any URL and get your extraction readiness assessment with your top blockers identified.",
                 ],
             },

@@ -130,9 +130,8 @@ export type GraphRagExtractionArgs = {
  * Canonical list of scorefix categories. Used by the primary audit prompt
  * and enforced server-side. Must stay in sync with the scoring engine.
  *
- * NOTE: 'technical_seo' maps to "Technical Trust" in all user-facing outputs.
- * Do not expose the legacy technical trust alias in prompts or UI. The dimension name is
- * "Technical Trust" per the 7-dimension model.
+ * NOTE: 'technical_seo' is a legacy internal key. Prompts use avs-v3 family names.
+ * Do not use old 7-dimension labels in prompts or UI.
  */
 const SCOREFIX_CATEGORIES = [
     'entity_integrity',
@@ -201,15 +200,18 @@ const EVIDENCE_KEYS = [
     'performance',
 ] as const;
 
-/** Required category_grades labels. Must match exactly across all prompt outputs. */
+/** Required category_grades labels (avs-v3). Must match exactly across all prompt outputs. */
 const REQUIRED_CATEGORY_LABELS = [
-    'Entity Integrity',
-    'Answer Readiness',
-    'Structured Data Quality',
-    'Retrieval & Crawl Authority',
-    'Freshness & Maintenance',
-    'External Corroboration',
-    'Interpretation Stability',
+    'Schema & Structured Data',
+    'Entity & Heading Signals',
+    'Authority & E-E-A-T',
+    'Meta Tags & Open Graph',
+    'Content Depth',
+    'Crawlability & Bot Access',
+    'Renderability & Page Speed',
+    'Citation Signal Quality',
+    'Indexability & Link Graph',
+    'Security & Trust Signals',
 ] as const;
 
 // ── Shared Writing Style Contract ─────────────────────────────────────────────
@@ -521,9 +523,9 @@ NEVER replace missing evidence with generalized assumptions.`;
 // ── JSON Output Schema (shared reference) ────────────────────────────────────
 
 const CITE_LEDGER_DIMENSION_SCHEMA = `{
-  "name": "<Entity Integrity|Answer Readiness|Structured Data Quality|Retrieval & Crawl Authority|Freshness & Maintenance|External Corroboration|Interpretation Stability>",
+  "name": "<Schema & Structured Data|Entity & Heading Signals|Authority & E-E-A-T|Meta Tags & Open Graph|Content Depth|Crawlability & Bot Access|Renderability & Page Speed|Citation Signal Quality|Indexability & Link Graph|Security & Trust Signals>",
   "score": <0-100>,
-  "weight": <22|20|17|14|11|10|6>,
+  "weight": <18|14|12|10|10|8|8|8|6|6>,
   "status": "pass|partial|fail",
   "evidence": ["<real page element or API signal>"],
   "issues": ["<specific missing or broken element>"],
@@ -572,9 +574,9 @@ Base ALL findings on the evidence below. Be DETERMINISTICALLY honest - most site
 MASTER SYSTEM CONTRACT (mandatory):
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
 - This is not rank tracking. Evaluate citation probability and corrective action readiness.
-- Weighted modules (7 dimensions, ALL REQUIRED): Entity Integrity (${weights.entity_integrity}%) / Answer Readiness (${weights.answer_readiness}%) / Structured Data Quality (${weights.structured_data_quality}%) / Retrieval & Crawl Authority (${weights.retrieval_crawl_authority}%) / Freshness & Maintenance (${weights.freshness_maintenance}%) / External Corroboration (${weights.external_corroboration}%) / Interpretation Stability (${weights.interpretation_stability}%)
+- Weighted families (10 families avs-v3, ALL REQUIRED): Schema & Structured Data (${weights.schema_structured_data}%) / Entity & Heading Signals (${weights.entity_heading_signals}%) / Authority & E-E-A-T (${weights.authority_eeat}%) / Meta Tags & Open Graph (${weights.meta_tags_open_graph}%) / Content Depth (${weights.content_depth}%) / Crawlability & Bot Access (${weights.crawlability_bot_access}%) / Renderability & Page Speed (${weights.renderability_page_speed}%) / Citation Signal Quality (${weights.citation_signal_quality}%) / Indexability & Link Graph (${weights.indexability_link_graph}%) / Security & Trust Signals (${weights.security_trust_signals}%)
 - Confidence discipline: if fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} independent signal classes are present, cap confidence and explain coverage gaps clearly.
-- Hard-blocker rule: a single hard blocker (robots block, no schema, no crawlable body text) caps the composite score at 40 regardless of other signal strength.
+- Hard-blocker rule (avs-v3): hard blockers are AI crawlers blocked in robots.txt, missing JSON-LD, missing title tag, missing H1. One hard blocker caps composite at 79; three or more cap it at 59.
 
 CITATION REASONS REFERENCE REGISTRY (must use for remediation reasoning):
 ${buildGuideRefs()}
@@ -705,6 +707,9 @@ Return ONLY valid JSON (no fences, no prose):
   ${CITE_LEDGER_DIMENSION_SCHEMA},
   ${CITE_LEDGER_DIMENSION_SCHEMA},
   ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
+  ${CITE_LEDGER_DIMENSION_SCHEMA},
   ${CITE_LEDGER_DIMENSION_SCHEMA}
 ],
     "brag_entries": [{
@@ -735,16 +740,16 @@ Return ONLY valid JSON (no fences, no prose):
 }
 
 CITE LEDGER rules (STRICT ENFORCEMENT, no deviations):
-- All 7 dimensions MUST be present exactly once. Any missing dimension is a FAILURE condition.
-- Dimension names MUST match exactly: "Entity Integrity", "Answer Readiness", "Structured Data Quality", "Retrieval & Crawl Authority", "Freshness & Maintenance", "External Corroboration", "Interpretation Stability".
-- Weights MUST match exactly: 22, 20, 17, 14, 11, 10, 6. Any incorrect weight is a FAILURE condition.
-- Do NOT output legacy labels from the previous scoring model. Legacy labels = automatic rejection.
+- All 10 scoring families (avs-v3) MUST be present exactly once. Any missing family is a FAILURE condition.
+- Family names MUST match exactly: "Schema & Structured Data", "Entity & Heading Signals", "Authority & E-E-A-T", "Meta Tags & Open Graph", "Content Depth", "Crawlability & Bot Access", "Renderability & Page Speed", "Citation Signal Quality", "Indexability & Link Graph", "Security & Trust Signals".
+- Weights MUST match exactly: 18, 14, 12, 10, 10, 8, 8, 8, 6, 6. Any incorrect weight is a FAILURE condition.
+- Do NOT output legacy labels from the old 7-dimension model. Legacy labels = automatic rejection.
 - cite_ledger_score must equal visibility_score exactly.
-- brag_entries must cover every failing dimension with a real [ev_*] citation.
+- brag_entries must cover every failing family with a real [ev_*] citation.
 - top_fixes must be exactly 5 entries ordered high to low impact.
 - hard_blockers must be an empty array if none apply.
 - If fewer than 3 API sources are provided set data_confidence to "low".
-- VALIDATION GUARD: If the model produces fewer than 7 dimensions, the response is invalid. If any dimension is duplicated, the response is invalid. If any legacy label appears, the response is invalid. Do NOT fallback to older scoring models.`;
+- VALIDATION GUARD: If the model produces fewer than 10 families, the response is invalid. If any family is duplicated, the response is invalid. If any legacy label appears, the response is invalid. Do NOT fallback to older scoring models.`;
 }
 
 function buildAuditPeerReviewPrompt(args: AuditPeerReviewArgs): string {

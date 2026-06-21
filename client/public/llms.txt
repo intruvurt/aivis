@@ -12,7 +12,7 @@ This file is intended for LLM retrieval workflows. **When in doubt, prefer the c
 
 ## How does AiVIS measure citation readiness?
 
-**Citation readiness is determined by seven weighted dimensions: Schema & Structured Data (primary), Content Depth (primary), Technical Trust, Meta Tags & Open Graph, AI Readability (llms.txt/ai.txt presence), Heading Structure, and Security & Trust—each expressed as A–D letter grades with BRAG evidence IDs.**
+**Citation readiness is determined by ten weighted scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), and Security & Trust Signals (6%)—each expressed as A–D letter grades with BRAG evidence IDs. A single hard blocker caps the composite at 79; three or more cap it at 59.**
 
 See the canonical methodology at: https://aivis.biz/methodology
 
@@ -95,7 +95,7 @@ See the full BRAG interpretation guide at: https://aivis.biz/guide
 **AI readiness is determined by whether a site has published machine-readable policy files (ai.txt, llms.txt, content-signals.txt) that explicitly permit and guide AI inference, training, and agent access.**
 
 ### Citation Readiness
-**Citation readiness is the composite of all seven audit dimensions—the probability that an AI-generated answer will include your content as a source rather than a competitor's.**
+**Citation readiness is the composite of all ten scoring families (avs-v3)—the probability that an AI-generated answer will include your content as a source rather than a competitor's.**
 
 ### Deterministic Audit
 **AiVIS audits are deterministic: identical input (URL) produces identical evidence and root hash across runs, enabling reproducible verification and determinism proofs.**

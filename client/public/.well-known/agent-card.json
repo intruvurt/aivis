@@ -42,7 +42,7 @@
     {
       "id": "visibility-audit",
       "name": "AI Visibility Audit",
-      "description": "Audit a URL for AI citation readiness across seven weighted dimensions (schema, content depth, technical trust, meta tags, AI readability, heading structure, security) and return an evidence-linked score with prioritized fixes.",
+      "description": "Audit a URL for AI citation readiness across ten weighted scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability (8%), Renderability (8%), Citation Signal Quality (8%), Indexability (6%), Security & Trust (6%). Returns 0–100 CITE LEDGER score with BRAG evidence-linked findings and prioritized fixes.",
       "tags": ["ai-visibility", "audit", "citation-readiness", "schema"],
       "examples": ["Audit https://example.com for AI citation readiness"]
     },

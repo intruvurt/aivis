@@ -440,7 +440,7 @@ export default function PublicReportPage() {
   const integrityWarnings = reportResult?.analysis_integrity?.warnings ?? [];
   const analysisMode = reportResult?.analysis_integrity?.mode ?? null;
   const benchmarkEligible = useMemo(() => isBenchmarkEligibleAudit(reportResult), [reportResult]);
-  const sevenDimensionDiagnostics = useMemo(() => {
+  const scoringFamilyDiagnostics = useMemo(() => {
     const baseScore = Math.max(0, Math.min(100, Number(audit?.visibility_score ?? 0)));
     const grades = Array.isArray(reportResult?.category_grades) ? reportResult.category_grades : [];
 
@@ -455,7 +455,7 @@ export default function PublicReportPage() {
         value: findGrade(/retrieval|authority|crawl|index|access/i) ?? baseScore,
       },
       {
-        label: 'Entity Integrity',
+        label: 'Entity & Schema Signals',
         // Prefer the deterministic, evidence-derived entity clarity score
         // (Organization/Person schema + sameAs/Wikidata). Only fall back to the
         // category-grade/overall heuristic when the deterministic value is absent.
@@ -479,9 +479,9 @@ export default function PublicReportPage() {
         value: findGrade(/citation|reference|proof|trust/i) ?? baseScore,
       },
       {
-        label: 'Interpretation Stability',
+        label: 'Citation Consistency',
         value:
-          findGrade(/stability|consistency|interpretation|drift/i) ?? Math.max(0, baseScore - 8),
+          findGrade(/stability|consistency|interpretation|drift|citation/i) ?? Math.max(0, baseScore - 8),
       },
       {
         label: 'Competitive Substitution Risk',
@@ -842,7 +842,7 @@ export default function PublicReportPage() {
                   Seven-dimension diagnostic indicators
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {sevenDimensionDiagnostics.map((metric) => (
+                  {scoringFamilyDiagnostics.map((metric) => (
                     <div
                       key={metric.label}
                       className="rounded-lg border border-white/10 bg-black/20 p-3"

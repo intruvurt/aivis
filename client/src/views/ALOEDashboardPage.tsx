@@ -248,13 +248,16 @@ function buildDefaultOpportunities(): OpportunityItem[] {
 }
 
 const CANONICAL_DIMS: DimRow[] = [
-  { name: 'Entity Integrity', score: 0, weight: 22 },
-  { name: 'Answer Readiness', score: 0, weight: 20 },
-  { name: 'Structured Data Quality', score: 0, weight: 17 },
-  { name: 'Retrieval & Crawl Authority', score: 0, weight: 14 },
-  { name: 'Freshness & Maintenance', score: 0, weight: 11 },
-  { name: 'External Corroboration', score: 0, weight: 10 },
-  { name: 'Interpretation Stability', score: 0, weight: 6 },
+  { name: 'Schema & Structured Data', score: 0, weight: 18 },
+  { name: 'Entity & Heading Signals', score: 0, weight: 14 },
+  { name: 'Authority & E-E-A-T', score: 0, weight: 12 },
+  { name: 'Meta Tags & Open Graph', score: 0, weight: 10 },
+  { name: 'Content Depth', score: 0, weight: 10 },
+  { name: 'Crawlability & Bot Access', score: 0, weight: 8 },
+  { name: 'Renderability & Page Speed', score: 0, weight: 8 },
+  { name: 'Citation Signal Quality', score: 0, weight: 8 },
+  { name: 'Indexability & Link Graph', score: 0, weight: 6 },
+  { name: 'Security & Trust Signals', score: 0, weight: 6 },
 ];
 
 // ── Main component ────────────────────────────────────────────────────────────
@@ -751,7 +754,7 @@ export default function ALOEDashboardPage() {
 
           {/* Dimension breakdown */}
           <Card
-            title="7-dimension breakdown"
+            title="Scoring family breakdown (avs-v3)"
             badge={hasDimData ? 'Live' : 'Run audit'}
             action={
               <Link to="/app/scan" className="text-xs text-[color:var(--text-dim)] hover:text-[color:var(--text)] flex items-center gap-1">
@@ -769,7 +772,7 @@ export default function ALOEDashboardPage() {
                   {CANONICAL_DIMS.map((d) => <DimBar key={d.name} name={d.name} score={Math.round(Math.random() * 30 + 40)} weight={d.weight} />)}
                 </div>
                 <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] p-3 text-center">
-                  <p className="text-xs text-[color:var(--text-dim)] mb-2">Run an audit to see your 7-dimension scores</p>
+                  <p className="text-xs text-[color:var(--text-dim)] mb-2">Run an audit to see your ten scoring family scores</p>
                   <Link to="/app/scan" className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--signal)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition">
                     <Search className="h-3 w-3" /> Run audit
                   </Link>

@@ -137,13 +137,16 @@ export function buildStrategicBreakdown(
     const sourceRequirementMet = monitorSignalsCount >= minSources;
 
     const moduleScores: AiVisDimensions = {
-        entity_integrity: pickCategoryScore(input.categoryGrades, /entity|integrity|organization|person|author/i, input.visibilityScore),
-        answer_readiness: pickCategoryScore(input.categoryGrades, /answer|readiness|heading|content|depth|readability|extract/i, input.visibilityScore),
-        structured_data_quality: pickCategoryScore(input.categoryGrades, /schema|structured|json.?ld/i, input.visibilityScore),
-        retrieval_crawl_authority: pickCategoryScore(input.categoryGrades, /technical|crawl|index|retrieval|sitemap|robots/i, input.visibilityScore),
-        freshness_maintenance: pickCategoryScore(input.categoryGrades, /fresh|maintenance|date|recency/i, input.visibilityScore),
-        external_corroboration: pickCategoryScore(input.categoryGrades, /external|corroboration|authority|security|trust|link/i, input.visibilityScore),
-        interpretation_stability: pickCategoryScore(input.categoryGrades, /meta|open graph|stability|interpretation/i, input.visibilityScore),
+        schema_structured_data: pickCategoryScore(input.categoryGrades, /schema|structured|json.?ld/i, input.visibilityScore),
+        entity_heading_signals: pickCategoryScore(input.categoryGrades, /entity|heading|h1|organization|person|author/i, input.visibilityScore),
+        authority_eeat: pickCategoryScore(input.categoryGrades, /authority|eeat|e-e-a-t|knowledge.?graph|serp/i, input.visibilityScore),
+        meta_tags_open_graph: pickCategoryScore(input.categoryGrades, /meta|open.?graph|og.title|og.description/i, input.visibilityScore),
+        content_depth: pickCategoryScore(input.categoryGrades, /content|depth|readability|extract|word.?count|tldr/i, input.visibilityScore),
+        crawlability_bot_access: pickCategoryScore(input.categoryGrades, /crawl|robots|bot.?access|ai.?crawler|llms/i, input.visibilityScore),
+        renderability_page_speed: pickCategoryScore(input.categoryGrades, /render|page.?speed|lcp|performance/i, input.visibilityScore),
+        citation_signal_quality: pickCategoryScore(input.categoryGrades, /citation|signal|quality|description.?length/i, input.visibilityScore),
+        indexability_link_graph: pickCategoryScore(input.categoryGrades, /index|link.?graph|sitemap|canonical|internal.?link/i, input.visibilityScore),
+        security_trust_signals: pickCategoryScore(input.categoryGrades, /security|trust|https|hreflang/i, input.visibilityScore),
     };
 
     const monitorStage: StrategicOperatingStage = {

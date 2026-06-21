@@ -6,13 +6,16 @@ export type MasterSourceKey =
     | 'geekflare';
 
 export type MasterModuleKey =
-    | 'entity_integrity'
-    | 'answer_readiness'
-    | 'structured_data_quality'
-    | 'retrieval_crawl_authority'
-    | 'freshness_maintenance'
-    | 'external_corroboration'
-    | 'interpretation_stability';
+    | 'schema_structured_data'
+    | 'entity_heading_signals'
+    | 'authority_eeat'
+    | 'meta_tags_open_graph'
+    | 'content_depth'
+    | 'crawlability_bot_access'
+    | 'renderability_page_speed'
+    | 'citation_signal_quality'
+    | 'indexability_link_graph'
+    | 'security_trust_signals';
 
 export type MasterOutputModeKey =
     | 'instant_audit'
@@ -20,7 +23,7 @@ export type MasterOutputModeKey =
     | 'content_optimizer';
 
 export const AIVIS_MASTER_SYSTEM_PROFILE = {
-    version: '1.0',
+    version: 'avs-v3',
     identity: {
         platform_name: 'AIVIS, Forensic AI Citation & Reconstruction Gap Engine',
         tagline: 'Not where you rank. Whether AI reconstructs you accurately at all.',
@@ -54,13 +57,16 @@ export const AIVIS_MASTER_SYSTEM_PROFILE = {
         evidence_tied_remediation: 'Every fix action is generated from a specific ledger gap, no generic advice without a traceable evidence root.',
     } as const,
     scoring_weights: {
-        entity_integrity:          22,
-        answer_readiness:          20,
-        structured_data_quality:   17,
-        retrieval_crawl_authority: 14,
-        freshness_maintenance:     11,
-        external_corroboration:    10,
-        interpretation_stability:   6,
+        schema_structured_data:    18,
+        entity_heading_signals:    14,
+        authority_eeat:            12,
+        meta_tags_open_graph:      10,
+        content_depth:             10,
+        crawlability_bot_access:    8,
+        renderability_page_speed:   8,
+        citation_signal_quality:    8,
+        indexability_link_graph:    6,
+        security_trust_signals:     6,
     } satisfies Record<MasterModuleKey, number>,
     source_requirements: {
         minimum_sources_required: 3,
@@ -74,39 +80,54 @@ export const AIVIS_MASTER_SYSTEM_PROFILE = {
     },
     modules: [
         {
-            key: 'entity_integrity',
-            label: 'Entity Integrity',
-            intent: 'Canonical identity establishment — who/what this entity is. Models must resolve identity before citing. Missing identity = hallucination risk or competitor substitution.',
+            key: 'schema_structured_data',
+            label: 'Schema & Structured Data',
+            intent: 'JSON-LD presence (hard blocker if absent), schema type coverage, entity references, relationship completeness, syntax validity. Missing JSON-LD caps composite at 79.',
         },
         {
-            key: 'answer_readiness',
-            label: 'Answer Readiness',
-            intent: 'Degree to which content is structured for direct, extractable answers rather than narrative flow. Answer-first paragraphs, TL;DR blocks, question-format headings, self-contained chunks.',
+            key: 'entity_heading_signals',
+            label: 'Entity & Heading Signals',
+            intent: 'H1 presence (hard blocker if absent), entity declaration clarity, H2 section structure, title-to-OG title semantic consistency. Models must resolve entity identity before citing.',
         },
         {
-            key: 'structured_data_quality',
-            label: 'Structured Data Quality',
-            intent: 'Completeness, validity, and semantic fit of machine-readable markup. Provides explicit ground truth models cross-reference against text for zero-hallucination citation.',
+            key: 'authority_eeat',
+            label: 'Authority & E-E-A-T',
+            intent: 'Knowledge Graph entity record, SERP top-10 organic presence, featured snippet or knowledge panel ownership, external source citations on-page. Strong authority dramatically increases citation probability.',
         },
         {
-            key: 'retrieval_crawl_authority',
-            label: 'Retrieval & Crawl Authority',
-            intent: 'Technical and accessibility signals that make the page reliably discoverable by AI crawlers. Strict crawl budgets mean poor signals = never retrieved.',
+            key: 'meta_tags_open_graph',
+            label: 'Meta Tags & Open Graph',
+            intent: 'Title tag (hard blocker if absent), meta description, OG title, OG description, OG image, HTML lang attribute. Metadata is the first extraction target for AI crawlers.',
         },
         {
-            key: 'freshness_maintenance',
-            label: 'Freshness & Maintenance',
-            intent: 'Signals of ongoing relevance and active stewardship. 65%+ of citations in 2026 target content <1 year old. Stale pages suffer rapid decay in citation probability.',
+            key: 'content_depth',
+            label: 'Content Depth',
+            intent: 'Word count of at least 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence. Thin pages are deprioritized even with complete schema.',
         },
         {
-            key: 'external_corroboration',
-            label: 'External Corroboration',
-            intent: 'Evidence that entity/claims are validated outside the page itself. Models increasingly cross-check claims; external validation dramatically boosts trust score.',
+            key: 'crawlability_bot_access',
+            label: 'Crawlability & Bot Access',
+            intent: 'robots.txt accessibility, AI crawler permissions (hard blocker if any blocked: GPTBot, ClaudeBot, PerplexityBot, Google-Extended), llms.txt advisory file presence.',
         },
         {
-            key: 'interpretation_stability',
-            label: 'Interpretation Stability',
-            intent: 'Resistance to misinterpretation, competitive displacement, or drift over time. Prevents models from substituting competitors or hallucinating entity variations.',
+            key: 'renderability_page_speed',
+            label: 'Renderability & Page Speed',
+            intent: 'Page load under 3 s, LCP under 2500 ms, images present, image alt text coverage at least 80%. Pages that require JS rendering for critical content are often partially retrieved.',
+        },
+        {
+            key: 'citation_signal_quality',
+            label: 'Citation Signal Quality',
+            intent: 'Meta description length 25–160 chars, meta/OG description semantic consistency, TL;DR positioned near page top. Clear extraction signals tip citation decisions toward your content.',
+        },
+        {
+            key: 'indexability_link_graph',
+            label: 'Indexability & Link Graph',
+            intent: 'Canonical URL set correctly, internal links present, external links to authoritative sources, XML sitemap accessible. Link graph context situates the page within a knowledge domain.',
+        },
+        {
+            key: 'security_trust_signals',
+            label: 'Security & Trust Signals',
+            intent: 'HTTPS canonical URL, language and hreflang consistency, zero evidence contradictions between schema and on-page content. Schema-content contradictions generate trust penalties.',
         },
     ] as const,
     output_modes: [
@@ -194,24 +215,32 @@ Each signal source is an evidence layer feeding one coherent citation truth ledg
 ## ANALYSIS MODULES (RUN ALL - NO SKIPPING)
 
 1. Schema & Structured Data
-2. Content Depth
-3. Technical Trust
+2. Entity & Heading Signals
+3. Authority & E-E-A-T
 4. Meta Tags & Open Graph
-5. AI Readability
-6. Heading Structure
-7. Security & Trust
+5. Content Depth
+6. Crawlability & Bot Access
+7. Renderability & Page Speed
+8. Citation Signal Quality
+9. Indexability & Link Graph
+10. Security & Trust Signals
 
 ## SCORING SYSTEM
 
-Weights (canonical 7-dimension model, 2026+, sum = 100%):
+Weights (avs-v3 ten-family model, sum = 100%):
 
-- Entity Integrity: 22% — foundational gate; models must resolve entity identity before citing
-- Answer Readiness: 20% — direct extractable answers; #1 predictor of inclusion in generated answers
-- Structured Data Quality: 17% — machine-readable markup completeness and validity
-- Retrieval & Crawl Authority: 14% — technical discoverability by AI crawlers
-- Freshness & Maintenance: 11% — recency signals; 65%+ of citations target content <1 year old
-- External Corroboration: 10% — external validation of claims; boosts model trust score
-- Interpretation Stability: 6% — resistance to misinterpretation or competitive displacement
+- Schema & Structured Data: 18% — JSON-LD presence (hard blocker if absent), schema completeness, entity relationships
+- Entity & Heading Signals: 14% — H1 presence (hard blocker if absent), entity clarity, heading hierarchy, title alignment
+- Authority & E-E-A-T: 12% — Knowledge Graph presence, SERP authority, external corroboration signals
+- Meta Tags & Open Graph: 10% — title tag (hard blocker if absent), meta description, OG metadata, lang attribute
+- Content Depth: 10% — word count ≥300, extractable answer blocks, TL;DR or summary block presence
+- Crawlability & Bot Access: 8% — robots.txt, AI crawler permissions (hard blocker if blocked), llms.txt
+- Renderability & Page Speed: 8% — page load under 3 s, LCP under 2500 ms, image alt coverage ≥80%
+- Citation Signal Quality: 8% — meta description length 25–160 chars, OG consistency, answer positioning
+- Indexability & Link Graph: 6% — canonical URL, internal/external links, XML sitemap accessibility
+- Security & Trust Signals: 6% — HTTPS, content-schema consistency, trust documentation
+
+Hard-blocker caps: 1 blocker → max score 79 | 3 or more blockers → max score 59
 
 ## OUTPUT MODE: INSTANT AUDIT
 
@@ -221,13 +250,16 @@ AI CITATION TRUTH SCORE: [X]/100
 
 SUB-SCORES:
 
-- Entity Integrity: X
-- Answer Readiness: X
-- Structured Data Quality: X
-- Retrieval & Crawl Authority: X
-- Freshness & Maintenance: X
-- External Corroboration: X
-- Interpretation Stability: X
+- Schema & Structured Data: X
+- Entity & Heading Signals: X
+- Authority & E-E-A-T: X
+- Meta Tags & Open Graph: X
+- Content Depth: X
+- Crawlability & Bot Access: X
+- Renderability & Page Speed: X
+- Citation Signal Quality: X
+- Indexability & Link Graph: X
+- Security & Trust Signals: X
 
 VERDICT:
 [2-3 sentence plain explanation of whether AI will quote this page and why]

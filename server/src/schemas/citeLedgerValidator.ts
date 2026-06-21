@@ -1,17 +1,20 @@
 /**
- * 7-Dimension Cite Ledger Validator — 2026+ Framework
+ * avs-v3 Ten-Family Cite Ledger Validator — June 2026
  *
- * Enforces strict schema contract for citation readiness audit dimensions.
- * Rejects any response that deviates from the 7-dimension canonical model.
+ * Enforces strict schema contract for citation readiness audit families.
+ * Rejects any response that deviates from the avs-v3 ten-family canonical model.
  *
- * CANONICAL DIMENSIONS (IMMUTABLE — 2026+ framework):
- * 1. Entity Integrity          (weight: 22)
- * 2. Answer Readiness          (weight: 20)
- * 3. Structured Data Quality   (weight: 17)
- * 4. Retrieval & Crawl Authority (weight: 14)
- * 5. Freshness & Maintenance   (weight: 11)
- * 6. External Corroboration    (weight: 10)
- * 7. Interpretation Stability  (weight:  6)
+ * CANONICAL FAMILIES (IMMUTABLE — avs-v3 framework):
+ * 1. Schema & Structured Data    (weight: 18)
+ * 2. Entity & Heading Signals    (weight: 14)
+ * 3. Authority & E-E-A-T         (weight: 12)
+ * 4. Meta Tags & Open Graph      (weight: 10)
+ * 5. Content Depth               (weight: 10)
+ * 6. Crawlability & Bot Access   (weight:  8)
+ * 7. Renderability & Page Speed  (weight:  8)
+ * 8. Citation Signal Quality     (weight:  8)
+ * 9. Indexability & Link Graph   (weight:  6)
+ * 10. Security & Trust Signals   (weight:  6)
  */
 
 import { z } from 'zod';
@@ -19,23 +22,29 @@ import { z } from 'zod';
 // ── Canonical Dimension Definitions ──────────────────────────────────────
 
 export const CANONICAL_DIMENSIONS = [
-  'Entity Integrity',
-  'Answer Readiness',
-  'Structured Data Quality',
-  'Retrieval & Crawl Authority',
-  'Freshness & Maintenance',
-  'External Corroboration',
-  'Interpretation Stability',
+  'Schema & Structured Data',
+  'Entity & Heading Signals',
+  'Authority & E-E-A-T',
+  'Meta Tags & Open Graph',
+  'Content Depth',
+  'Crawlability & Bot Access',
+  'Renderability & Page Speed',
+  'Citation Signal Quality',
+  'Indexability & Link Graph',
+  'Security & Trust Signals',
 ] as const;
 
 export const CANONICAL_WEIGHTS = {
-  'Entity Integrity':           22,
-  'Answer Readiness':           20,
-  'Structured Data Quality':    17,
-  'Retrieval & Crawl Authority':14,
-  'Freshness & Maintenance':    11,
-  'External Corroboration':     10,
-  'Interpretation Stability':    6,
+  'Schema & Structured Data':   18,
+  'Entity & Heading Signals':   14,
+  'Authority & E-E-A-T':        12,
+  'Meta Tags & Open Graph':     10,
+  'Content Depth':              10,
+  'Crawlability & Bot Access':   8,
+  'Renderability & Page Speed':  8,
+  'Citation Signal Quality':     8,
+  'Indexability & Link Graph':   6,
+  'Security & Trust Signals':    6,
 } as const;
 
 export const TOTAL_WEIGHT_SUM = 100;
@@ -43,15 +52,19 @@ export const TOTAL_WEIGHT_SUM = 100;
 // ── Legacy/Forbidden Labels (auto-rejection) ─────────────────────────────
 
 const LEGACY_FORBIDDEN_LABELS = new Set([
-  // Pre-2026 dimension names — hard reject
-  'Schema & Structured Data',
-  'Content Depth',
+  // Pre-avs-v3 seven-dimension names — hard reject
+  'Entity Integrity',
+  'Answer Readiness',
+  'Structured Data Quality',
+  'Retrieval & Crawl Authority',
+  'Freshness & Maintenance',
+  'External Corroboration',
+  'Interpretation Stability',
+  // Even older pre-2026 names
   'Technical Trust',
-  'Meta Tags & Open Graph',
   'AI Readability',
   'Heading Structure',
   'Security & Trust',
-  // Older legacy names
   'Technical SEO',
   'Metadata Quality',
   'Schema Coverage',
@@ -101,7 +114,7 @@ export function validateCiteLedgerDimensions(
   const errors: ValidationError[] = [];
   const warnings: string[] = [];
 
-  // ── Check 1: Array must have exactly 7 dimensions ──
+  // ── Check 1: Array must have exactly 10 families (avs-v3) ──
   if (!Array.isArray(dimensions)) {
     errors.push({
       code: 'INVALID_TYPE',
@@ -119,12 +132,12 @@ export function validateCiteLedgerDimensions(
     };
   }
 
-  if (dimensions.length !== 7) {
+  if (dimensions.length !== 10) {
     errors.push({
       code: 'DIMENSION_COUNT_MISMATCH',
-      message: `Expected exactly 7 dimensions, got ${dimensions.length}`,
+      message: `Expected exactly 10 scoring families (avs-v3), got ${dimensions.length}`,
       details: {
-        expected: 7,
+        expected: 10,
         actual: dimensions.length,
       },
     });
@@ -179,7 +192,7 @@ export function validateCiteLedgerDimensions(
 
   // ── Check 5: Validate canonical names ──
   let canonicalNamesMatch = false;
-  if (parsedDimensions.length === 7) {
+  if (parsedDimensions.length === 10) {
     const actualNames = parsedDimensions.map((d) => d.name);
     const expectedNames = Array.from(CANONICAL_DIMENSIONS);
     const actualNameSet = new Set<string>(actualNames);
@@ -211,7 +224,7 @@ export function validateCiteLedgerDimensions(
 
   // ── Check 6: Validate canonical weights ──
   let canonicalWeightsMatch = false;
-  if (parsedDimensions.length === 7) {
+  if (parsedDimensions.length === 10) {
     const allWeightsCorrect = parsedDimensions.every((dim) => {
       const expectedWeight = CANONICAL_WEIGHTS[dim.name as keyof typeof CANONICAL_WEIGHTS];
       if (expectedWeight === undefined) {
@@ -277,7 +290,7 @@ export function validateCiteLedgerDimensions(
   }
 
   return {
-    valid: errors.length === 0 && parsedDimensions.length === 7,
+    valid: errors.length === 0 && parsedDimensions.length === 10,
     errors,
     warnings,
     dimensionCount: parsedDimensions.length,

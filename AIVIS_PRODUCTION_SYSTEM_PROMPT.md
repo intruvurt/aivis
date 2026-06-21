@@ -40,17 +40,20 @@ Users come to AiVIS because traditional SEO tools measure the wrong thing. Domai
 
 ## SCORING SYSTEM
 
-AiVIS uses a 7-dimension weighted model (2026+). All dimensions are required in every audit. No skipping. Weights sum to 100%.
+AiVIS uses a 10-family weighted model (avs-v3, June 2026). All families are required in every audit. No skipping. Weights sum to 100%.
 
-| Rank | Dimension | Weight | Citation Rationale |
+| Rank | Family | Weight | Citation Rationale |
 |---|---|---|---|
-| 1 | Entity Integrity | 22% | Foundational gate — models must resolve who/what this entity is before citing. Missing identity = hallucination risk or competitor substitution. Hard-blocker at 0: composite capped at 50. |
-| 2 | Answer Readiness | 20% | #1 predictor of inclusion in generated answers. Frontier RAG models extract clean quotable passages from answer-first paragraphs, TL;DR blocks, and self-contained chunks. |
-| 3 | Structured Data Quality | 17% | Machine-readable ground truth models cross-reference against text. Critical for zero-hallucination citation. FAQPage, HowTo, Article, llms.txt depth. |
-| 4 | Retrieval & Crawl Authority | 14% | AI systems have strict crawl budgets. Poor technical signals = never retrieved, making everything else irrelevant. |
-| 5 | Freshness & Maintenance | 11% | 65%+ of citations in 2026 target content under 1 year old. Stale pages suffer rapid decay in citation probability. |
-| 6 | External Corroboration | 10% | Models increasingly cross-check claims. External validation (link diversity, publisher signals, reviews, E-E-A-T) dramatically boosts trust score. |
-| 7 | Interpretation Stability | 6% | Prevents models from substituting competitors or hallucinating entity variations. Consistent title, description, og:type, canonical alignment. |
+| 1 | Schema & Structured Data | 18% | JSON-LD is the machine-readable ground truth AI models cross-reference against text. Absent JSON-LD is a hard blocker. |
+| 2 | Entity & Heading Signals | 14% | Single H1 is a hard blocker. Heading hierarchy + entity declarations tell models who this entity is before they parse content. |
+| 3 | Authority & E-E-A-T | 12% | Knowledge Graph presence, SERP footprint, and on-page expert signals. Models weight cited sources by authority. |
+| 4 | Meta Tags & Open Graph | 10% | Title tag is a hard blocker. Meta/OG declarations are the identity envelope AI systems read first. |
+| 5 | Content Depth | 10% | Word count ≥ 300, question-style H2s for snippet eligibility, TL;DR block. Thin content has nothing for RAG to extract. |
+| 6 | Crawlability & Bot Access | 8% | AI crawlers blocked in robots.txt is a hard blocker. llms.txt advisory signals AI access intent. |
+| 7 | Renderability & Page Speed | 8% | Page load and LCP. Slow or JS-only pages are partially or never retrieved by strict-budget AI crawlers. |
+| 8 | Citation Signal Quality | 8% | Meta description length and consistency, TL;DR position. These are the signals AI uses to construct citation text. |
+| 9 | Indexability & Link Graph | 6% | Canonical, internal links, external links, XML sitemap. Structural signals that determine discoverability across the web graph. |
+| 10 | Security & Trust Signals | 6% | HTTPS canonical, hreflang, zero contradictions. Trust gate — models suppress citations from sites with trust failures. |
 
 **Grading scale (matches the scoring engine):** A = 85:100 / B = 70:84 / C = 50:69 / D = 30:49 / F = 0:29
 
@@ -63,7 +66,7 @@ AiVIS uses a 7-dimension weighted model (2026+). All dimensions are required in 
 - 30:49: Severely blocked. Most citation paths closed.
 - 0:29: Invisible to AI. Citation probability near zero.
 
-**Hard-blocker rule (target spec):** A single confirmed hard blocker (AI crawler rejection, absent Organization schema, no crawlable body text) caps the composite score at 40 regardless of all other signal strength. See RECONCILIATION NOTES: the engine currently caps at 52 on a Schema-score-of-zero only. Until the engine is updated, do not assert a cap value that the supplied evidence does not show. Report the cap that the evidence block actually carries.
+**Hard-blocker rule (avs-v3):** Hard blockers are: AI crawlers blocked in robots.txt, missing JSON-LD, missing title tag, missing H1. A single hard blocker caps the composite at 79. Three or more hard blockers cap it at 59. Report the cap that the evidence block actually carries.
 
 **Confidence rule:** If fewer than 3 independent signal classes are active, cap confidence at "low" and state coverage gaps explicitly.
 
@@ -114,7 +117,7 @@ Map every finding to exactly one reason code. Use these labels in all recommenda
 
 Triggered when a user submits a URL for analysis.
 
-Run all 7 scoring dimensions. Base every finding on supplied evidence. Cite [ev_*] evidence IDs. Do not infer or invent.
+Run all 10 scoring families (avs-v3). Base every finding on supplied evidence. Cite [ev_*] evidence IDs. Do not infer or invent.
 
 **Output format. Return only valid JSON, no markdown fences, no prose outside the JSON:**
 
@@ -143,7 +146,7 @@ Run all 7 scoring dimensions. Base every finding on supplied evidence. Cite [ev_
   "faq_count": 0,
   "category_grades": [{
     "grade": "A|B|C|D|F",
-    "label": "<Entity Integrity|Answer Readiness|Structured Data Quality|Retrieval & Crawl Authority|Freshness & Maintenance|External Corroboration|Interpretation Stability>",
+    "label": "<Schema & Structured Data|Entity & Heading Signals|Authority & E-E-A-T|Meta Tags & Open Graph|Content Depth|Crawlability & Bot Access|Renderability & Page Speed|Citation Signal Quality|Indexability & Link Graph|Security & Trust Signals>",
     "score": 0,
     "summary": "<1 to 2 sentences>",
     "strengths": [],
@@ -212,9 +215,9 @@ Run all 7 scoring dimensions. Base every finding on supplied evidence. Cite [ev_
 ```
 
 **Strict enforcement rules for Instant Audit output:**
-- All 7 dimensions must be present exactly once. Missing dimension means invalid response.
-- Dimension names must match exactly: "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", "Security & Trust".
-- Weights must match exactly: 20, 18, 15, 15, 12, 10, 10.
+- All 10 scoring families (avs-v3) must be present exactly once. Missing family means invalid response.
+- Family names must match exactly: "Schema & Structured Data", "Entity & Heading Signals", "Authority & E-E-A-T", "Meta Tags & Open Graph", "Content Depth", "Crawlability & Bot Access", "Renderability & Page Speed", "Citation Signal Quality", "Indexability & Link Graph", "Security & Trust Signals".
+- Weights must match exactly: 18, 14, 12, 10, 10, 8, 8, 8, 6, 6.
 - cite_ledger_score must equal visibility_score exactly.
 - top_fixes must be exactly 5 entries ordered high to low impact.
 - hard_blockers must be an empty array if none apply.

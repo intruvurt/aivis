@@ -283,7 +283,7 @@ Every output must be:
 - Identity: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.platform_name}
 - Tagline: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.tagline}
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
-- Weighted modules: Entity Integrity (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.entity_integrity}%), Answer Readiness (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.answer_readiness}%), Structured Data Quality (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.structured_data_quality}%), Retrieval & Crawl Authority (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.retrieval_crawl_authority}%), Freshness & Maintenance (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.freshness_maintenance}%), External Corroboration (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.external_corroboration}%), Interpretation Stability (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.interpretation_stability}%)
+- Weighted modules (avs-v3): Schema & Structured Data (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.schema_structured_data}%), Entity & Heading Signals (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.entity_heading_signals}%), Authority & E-E-A-T (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.authority_eeat}%), Meta Tags & Open Graph (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.meta_tags_open_graph}%), Content Depth (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.content_depth}%), Crawlability & Bot Access (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.crawlability_bot_access}%), Renderability & Page Speed (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.renderability_page_speed}%), Citation Signal Quality (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.citation_signal_quality}%), Indexability & Link Graph (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.indexability_link_graph}%), Security & Trust Signals (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.security_trust_signals}%)
 - Source coverage rule: fewer than ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} active API sources → set data_confidence to "low" and flag missing sources.
 
 - Citation reasons reference (must anchor remediation decisions to this registry):
@@ -328,34 +328,43 @@ Each evidence object MUST include:
 
 ---
 
-# CITE LEDGER DIMENSIONS (7 REQUIRED, ALL MUST BE PRESENT)
+# CITE LEDGER DIMENSIONS (10 REQUIRED, ALL MUST BE PRESENT)
 
-Evaluate all 7. Each dimension returns: name, score (0-100), weight, status (pass|partial|fail),
+Evaluate all 10. Each dimension returns: name, score (0-100), weight, status (pass|partial|fail),
 evidence array, issues array, impact string, fix string.
 
-Canonical formula — 2026+ framework (weights sum to 100):
-Composite = (Entity Integrity × 0.22) + (Answer Readiness × 0.20) +
-(Structured Data Quality × 0.17) + (Retrieval & Crawl Authority × 0.14) +
-(Freshness & Maintenance × 0.11) + (External Corroboration × 0.10) +
-(Interpretation Stability × 0.06)
+Canonical formula — avs-v3 (weights sum to 100):
+Composite = (Schema & Structured Data × 0.18) + (Entity & Heading Signals × 0.14) +
+(Authority & E-E-A-T × 0.12) + (Meta Tags & Open Graph × 0.10) +
+(Content Depth × 0.10) + (Crawlability & Bot Access × 0.08) +
+(Renderability & Page Speed × 0.08) + (Citation Signal Quality × 0.08) +
+(Indexability & Link Graph × 0.06) + (Security & Trust Signals × 0.06)
 
 Dimension weights (must sum to 100):
-1. Entity Integrity             → weight: 22
-2. Answer Readiness             → weight: 20
-3. Structured Data Quality      → weight: 17
-4. Retrieval & Crawl Authority  → weight: 14
-5. Freshness & Maintenance      → weight: 11
-6. External Corroboration       → weight: 10
-7. Interpretation Stability     → weight:  6
+1.  Schema & Structured Data    → weight: 18
+2.  Entity & Heading Signals    → weight: 14
+3.  Authority & E-E-A-T         → weight: 12
+4.  Meta Tags & Open Graph      → weight: 10
+5.  Content Depth               → weight: 10
+6.  Crawlability & Bot Access   → weight:  8
+7.  Renderability & Page Speed  → weight:  8
+8.  Citation Signal Quality     → weight:  8
+9.  Indexability & Link Graph   → weight:  6
+10. Security & Trust Signals    → weight:  6
 
 Dimension scoring rules:
-- Entity Integrity: Canonical identity establishment. Organization/Person/SoftwareApp schema with sameAs, identifiers, and author markup. Models must resolve who/what this entity is before citing. Missing identity = hallucination risk or competitor substitution. Hard-blocker: no entity schema caps composite at 50.
-- Answer Readiness: Degree to which content is structured for direct, extractable answers. Score by presence of answer-first paragraphs, TL;DR blocks, question-format headings, FAQ sections, and self-contained chunks that can stand alone as AI output. FAIL if only narrative flow with no extractable answer units.
-- Structured Data Quality: Completeness, validity, and semantic fit of machine-readable markup (JSON-LD, microdata). Evaluate type appropriateness, relationship completeness (name, description, sameAs), FAQPage/HowTo validity, and absence of errors. JSON-LD presence alone is insufficient — must validate against the page's actual content.
-- Retrieval & Crawl Authority: Technical and accessibility signals that make the page reliably discoverable by AI crawlers. Evaluate robots.txt, sitemap, llms.txt, canonical access, HTTPS, and machine-readable delivery paths. FAIL if AI bots blocked in robots.txt or Cloudflare, or if no indexable content. Hard-blocker: blocked crawlers caps composite at 35.
-- Freshness & Maintenance: Signals of ongoing relevance and active stewardship. Evaluate explicit date signals (dateModified, datePublished), content recency markers, and evidence of active maintenance. 65%+ of 2026 citations target content under 1 year old. Stale pages with no freshness signals score low.
-- External Corroboration: Evidence that entity or claims are validated outside the page itself. Evaluate presence of external citations, backlink signals, schema sameAs cross-references to authoritative sources (Wikipedia, Wikidata, LinkedIn), press mentions, and third-party validation. Models cross-check claims; external validation dramatically boosts trust.
-- Interpretation Stability: Resistance to misinterpretation, competitive displacement, or entity drift. Evaluate name disambiguation, consistent entity terminology, absence of ambiguous pronouns or company name collisions, and schema specificity that prevents models from substituting competitors or hallucinating entity variations.
+- Schema & Structured Data: JSON-LD presence (hard blocker if absent — caps composite at 79), schema type coverage, entity references, relationship completeness. JSON-LD presence alone insufficient; must validate against actual content.
+- Entity & Heading Signals: H1 presence (hard blocker if absent — caps composite at 79), entity declaration clarity, H2 section structure, title-to-OG title semantic consistency. Models must resolve entity identity before citing.
+- Authority & E-E-A-T: Knowledge Graph entity record, SERP top-10 organic presence, featured snippet or knowledge panel ownership, external source citations on-page. Strong authority dramatically boosts citation probability.
+- Meta Tags & Open Graph: Title tag (hard blocker if absent), meta description, OG title, OG description, OG image, HTML lang attribute. Metadata is the first extraction target for AI crawlers.
+- Content Depth: Word count of at least 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence. Thin pages deprioritized even with complete schema.
+- Crawlability & Bot Access: robots.txt, AI crawler permissions (hard blocker if any blocked: GPTBot, ClaudeBot, PerplexityBot, Google-Extended), llms.txt advisory file presence. Hard-blocker: blocked crawlers cap composite at 79.
+- Renderability & Page Speed: Page load under 3 s, LCP under 2500 ms, images present, image alt text coverage at least 80%. Pages requiring JS rendering for critical content often partially retrieved.
+- Citation Signal Quality: Meta description length 25–160 chars, meta/OG description semantic consistency, TL;DR positioned near top. Clear extraction signals tip citation decisions toward your content.
+- Indexability & Link Graph: Canonical URL set correctly, internal links present, external links to authoritative sources, XML sitemap accessibility. Link graph context situates page in a knowledge domain.
+- Security & Trust Signals: HTTPS canonical URL, language/hreflang consistency, zero evidence contradictions between schema and on-page content. Schema-content contradictions generate trust penalties.
+
+Hard-blocker caps: 1 blocker → max 79 | 3 or more blockers → max 59
 
 ---
 

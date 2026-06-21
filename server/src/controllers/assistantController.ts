@@ -788,14 +788,17 @@ MASTER SYSTEM PROFILE:
 - Platform identity: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.platform_name}
 - Tagline: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.tagline}
 - Primary question: ${AIVIS_MASTER_SYSTEM_PROFILE.identity.primary_question}
-- Canonical weighted modules (2026+ framework):
-  - Entity Integrity (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.entity_integrity}%)
-  - Answer Readiness (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.answer_readiness}%)
-  - Structured Data Quality (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.structured_data_quality}%)
-  - Retrieval & Crawl Authority (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.retrieval_crawl_authority}%)
-  - Freshness & Maintenance (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.freshness_maintenance}%)
-  - External Corroboration (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.external_corroboration}%)
-  - Interpretation Stability (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.interpretation_stability}%)
+- Canonical weighted modules (avs-v3):
+  - Schema & Structured Data (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.schema_structured_data}%)
+  - Entity & Heading Signals (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.entity_heading_signals}%)
+  - Authority & E-E-A-T (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.authority_eeat}%)
+  - Meta Tags & Open Graph (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.meta_tags_open_graph}%)
+  - Content Depth (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.content_depth}%)
+  - Crawlability & Bot Access (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.crawlability_bot_access}%)
+  - Renderability & Page Speed (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.renderability_page_speed}%)
+  - Citation Signal Quality (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.citation_signal_quality}%)
+  - Indexability & Link Graph (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.indexability_link_graph}%)
+  - Security & Trust Signals (${AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights.security_trust_signals}%)
 - Required live sources: minimum ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.minimum_sources_required} of ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.canonical_sources.length} canonical signals per execution.
 - Canonical source set: ${AIVIS_MASTER_SYSTEM_PROFILE.source_requirements.canonical_sources.join(', ')}
 - Output modes:

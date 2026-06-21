@@ -6,7 +6,7 @@
     <title>AiVIS Cite Ledger Methodology | CITE LEDGER &amp; BRAG Evidence Protocol</title>
     <meta
       name="description"
-      content="How AiVIS Cite Ledger audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data."
+      content="How AiVIS Cite Ledger audits AI answer readiness: ten scoring families (avs-v3), the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data."
     />
     <meta
       property="og:title"
@@ -14,7 +14,7 @@
     />
     <meta
       property="og:description"
-      content="CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ."
+      content="CITE LEDGER evidence pipeline, BRAG protocol, avs-v3 ten-family weights, triple-check consensus, score bands, and methodology FAQ."
     />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://aivis.biz/methodology" />
@@ -26,7 +26,7 @@
     />
     <meta
       name="twitter:description"
-      content="CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ."
+      content="CITE LEDGER evidence pipeline, BRAG protocol, avs-v3 ten-family weights, triple-check consensus, score bands, and methodology FAQ."
     />
     <meta name="twitter:image" content="https://aivis.biz/og-image2.png?v=20260321b" />
     <meta name="robots" content="index, follow" />
@@ -40,7 +40,7 @@
             "@type": "TechArticle",
             "@id": "https://aivis.biz/methodology#article",
             "headline": "AiVIS Cite Ledger Methodology: CITE LEDGER & BRAG Evidence Protocol",
-            "description": "CITE LEDGER evidence pipeline, BRAG protocol, seven weighted dimensions, execution pipeline, triple-check consensus, score bands, and methodology FAQ.",
+            "description": "CITE LEDGER evidence pipeline, BRAG protocol, avs-v3 ten scoring families, execution pipeline, triple-check consensus, score bands, and methodology FAQ.",
             "url": "https://aivis.biz/methodology",
             "datePublished": "2026-03-15T00:00:00-05:00",
             "dateModified": "2026-06-13T00:00:00-05:00",
@@ -75,7 +75,7 @@
                 "name": "What does the AiVIS Cite Ledger score measure?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The AiVIS Cite Ledger score measures how confidently an AI answer engine can parse, trust, and cite a page. It is a composite 0-100 score across seven 2026-calibrated dimensions: Entity Integrity (22%), Answer Readiness (20%), Structured Data Quality (17%), Retrieval & Crawl Authority (14%), Freshness & Maintenance (11%), External Corroboration (10%), and Interpretation Stability (6%)."
+                  "text": "The AiVIS Cite Ledger score measures how confidently an AI answer engine can parse, trust, and cite a page. It is a composite 0-100 score across ten scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), and Security & Trust Signals (6%)."
                 }
               },
               {
@@ -83,7 +83,7 @@
                 "name": "How is the AiVIS Cite Ledger 0-100 score calculated?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The score is a weighted sum: (Entity Integrity × 0.22) + (Answer Readiness × 0.20) + (Structured Data Quality × 0.17) + (Retrieval & Crawl Authority × 0.14) + (Freshness & Maintenance × 0.11) + (External Corroboration × 0.10) + (Interpretation Stability × 0.06). Each dimension is scored 0-100 independently before weighting. Zero entity integrity caps the composite at 50."
+                  "text": "The score is a weighted sum (avs-v3): (Schema & Structured Data × 0.18) + (Entity & Heading Signals × 0.14) + (Authority & E-E-A-T × 0.12) + (Meta Tags & Open Graph × 0.10) + (Content Depth × 0.10) + (Crawlability & Bot Access × 0.08) + (Renderability & Page Speed × 0.08) + (Citation Signal Quality × 0.08) + (Indexability & Link Graph × 0.06) + (Security & Trust Signals × 0.06). Each family is scored 0-100 independently before weighting. One hard blocker caps the composite at 79; three or more cap it at 59."
                 }
               },
               {
@@ -627,123 +627,153 @@
         </p>
       </div>
 
-      <h2>The scoring formula</h2>
+      <h2>The scoring formula (avs-v3)</h2>
       <p>
         The AiVIS Cite Ledger composite score is a
-        <strong>weighted average of seven independent dimensions</strong>, each scored on a 0–100
+        <strong>weighted sum of ten independent scoring families</strong>, each scored on a 0–100
         scale. Weights were derived from observed citation patterns across major answer engines and
         reflect how heavily each signal influences whether a page gets extracted and quoted in a
         generated response.
       </p>
 
       <div class="formula-block">
-        <div class="formula-label">Composite score formula</div>
+        <div class="formula-label">Composite score formula (avs-v3)</div>
         <div class="formula-eq">
           Score =
           <span class="term">Schema &amp; Structured Data</span>
-          <span class="weight">× 0.20</span> + <span class="term">Content Depth</span>
-          <span class="weight">× 0.18</span> + <span class="term">Technical Trust</span>
-          <span class="weight">× 0.15</span> + <span class="term">Meta Tags &amp; Open Graph</span>
-          <span class="weight">× 0.15</span> + <span class="term">AI Readability</span>
-          <span class="weight">× 0.12</span> + <span class="term">Heading Structure</span>
-          <span class="weight">× 0.10</span> + <span class="term">Security &amp; Trust</span>
-          <span class="weight">× 0.10</span>
+          <span class="weight">× 0.18</span> + <span class="term">Entity &amp; Heading Signals</span>
+          <span class="weight">× 0.14</span> + <span class="term">Authority &amp; E-E-A-T</span>
+          <span class="weight">× 0.12</span> + <span class="term">Meta Tags &amp; Open Graph</span>
+          <span class="weight">× 0.10</span> + <span class="term">Content Depth</span>
+          <span class="weight">× 0.10</span> + <span class="term">Crawlability &amp; Bot Access</span>
+          <span class="weight">× 0.08</span> + <span class="term">Renderability &amp; Page Speed</span>
+          <span class="weight">× 0.08</span> + <span class="term">Citation Signal Quality</span>
+          <span class="weight">× 0.08</span> + <span class="term">Indexability &amp; Link Graph</span>
+          <span class="weight">× 0.06</span> + <span class="term">Security &amp; Trust Signals</span>
+          <span class="weight">× 0.06</span>
         </div>
       </div>
 
       <p>
-        Each dimension score is computed independently before weighting. A page that scores 90 on
-        content depth but 0 on schema still achieves only a composite of roughly 52 - illustrating
-        why one-dimensional optimization consistently underperforms balanced improvements.
+        Each family score is computed independently before weighting. Hard-blocker caps apply first: one hard blocker caps the composite at 79, three or more cap it at 59. Hard blockers are absent JSON-LD, absent title tag, absent H1, or AI crawlers blocked in robots.txt.
       </p>
 
-      <h2>Dimension weights and signals</h2>
+      <h2>Family weights and signals (avs-v3)</h2>
 
-      <table class="dim-table" aria-label="AiVIS Cite Ledger dimension weights and scoring signals">
+      <table class="dim-table" aria-label="AiVIS Cite Ledger avs-v3 family weights and scoring signals">
         <thead>
           <tr>
-            <th>Dimension</th>
+            <th>Family</th>
             <th>Weight</th>
             <th>Primary signals evaluated</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Schema &amp; structured data</td>
-            <td>
-              <span class="weight-pill">20%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 80%"></div></div>
-            </td>
-            <td>
-              JSON-LD presence, schema type appropriateness for page context, relationship
-              completeness, entity reference accuracy, FAQPage and HowTo block validity, absence of
-              schema errors
-            </td>
-          </tr>
-          <tr>
-            <td>Content depth</td>
+            <td>Schema &amp; Structured Data</td>
             <td>
               <span class="weight-pill">18%</span>
               <div class="bar-mini"><div class="bar-mini-fill" style="width: 72%"></div></div>
             </td>
             <td>
-              Word count, topical coverage breadth, factual claim density, example and evidence
-              presence, section-level explanatory depth, absence of thin filler content
+              JSON-LD presence (hard blocker if absent), schema type coverage, entity references,
+              relationship completeness, syntax validity, multi-type schema diversity
             </td>
           </tr>
           <tr>
-            <td>Technical trust</td>
+            <td>Entity &amp; Heading Signals</td>
             <td>
-              <span class="weight-pill">15%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 60%"></div></div>
+              <span class="weight-pill">14%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 56%"></div></div>
             </td>
             <td>
-              robots.txt accessibility, sitemap presence, canonical correctness, AI crawler access,
-              llms.txt governance, and machine-readable delivery paths
-            </td>
-          </tr>
-          <tr>
-            <td>Meta tags &amp; Open Graph</td>
-            <td>
-              <span class="weight-pill">15%</span>
-              <div class="bar-mini"><div class="bar-mini-fill" style="width: 60%"></div></div>
-            </td>
-            <td>
-              Title tag specificity, meta description length and content match (120–155 chars), Open
-              Graph completeness, canonical tag correctness, hreflang presence, and image metadata
+              Single H1 presence (hard blocker if absent), H2 section structure,
+              title-to-OG title semantic consistency, entity declaration clarity
             </td>
           </tr>
           <tr>
-            <td>AI readability</td>
+            <td>Authority &amp; E-E-A-T</td>
             <td>
               <span class="weight-pill">12%</span>
               <div class="bar-mini"><div class="bar-mini-fill" style="width: 48%"></div></div>
             </td>
             <td>
-              Direct answer block density, Q&amp;A formatted sections, concise factual statements,
-              extractable claim units, passive filler ratio, and answer completeness
+              Knowledge Graph entity record, SERP top-10 organic presence,
+              featured snippet or knowledge panel ownership, external citations on-page
             </td>
           </tr>
           <tr>
-            <td>Heading structure</td>
+            <td>Meta Tags &amp; Open Graph</td>
             <td>
               <span class="weight-pill">10%</span>
               <div class="bar-mini"><div class="bar-mini-fill" style="width: 40%"></div></div>
             </td>
             <td>
-              Single H1 presence, H1-to-title alignment, H2/H3 hierarchy logic, heading density
-              relative to content length, keyword-bearing headings vs. generic labels
+              Title tag (hard blocker if absent), meta description, OG title, OG description,
+              OG image, HTML lang attribute
             </td>
           </tr>
           <tr>
-            <td>Security &amp; trust</td>
+            <td>Content Depth</td>
             <td>
               <span class="weight-pill">10%</span>
               <div class="bar-mini"><div class="bar-mini-fill" style="width: 40%"></div></div>
             </td>
             <td>
-              HTTPS, privacy and terms availability, author or organization trust signals, and
-              verifiable governance documents that reduce citation risk
+              Word count ≥ 300, question-style H2 headings for snippet eligibility,
+              TL;DR or summary block presence
+            </td>
+          </tr>
+          <tr>
+            <td>Crawlability &amp; Bot Access</td>
+            <td>
+              <span class="weight-pill">8%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 32%"></div></div>
+            </td>
+            <td>
+              robots.txt accessible, AI crawlers not blocked (hard blocker if blocked),
+              llms.txt advisory file
+            </td>
+          </tr>
+          <tr>
+            <td>Renderability &amp; Page Speed</td>
+            <td>
+              <span class="weight-pill">8%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 32%"></div></div>
+            </td>
+            <td>
+              Page load under 3 s, LCP under 2500 ms, images present, image alt text coverage ≥ 80%
+            </td>
+          </tr>
+          <tr>
+            <td>Citation Signal Quality</td>
+            <td>
+              <span class="weight-pill">8%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 32%"></div></div>
+            </td>
+            <td>
+              Meta description length 25–160 chars, meta/OG description consistency,
+              TL;DR positioned at top
+            </td>
+          </tr>
+          <tr>
+            <td>Indexability &amp; Link Graph</td>
+            <td>
+              <span class="weight-pill">6%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 24%"></div></div>
+            </td>
+            <td>
+              Canonical URL set, internal links present, external links present, XML sitemap accessible
+            </td>
+          </tr>
+          <tr>
+            <td>Security &amp; Trust Signals</td>
+            <td>
+              <span class="weight-pill">6%</span>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width: 24%"></div></div>
+            </td>
+            <td>
+              HTTPS canonical URL, language/hreflang targeting, zero evidence contradictions
             </td>
           </tr>
         </tbody>
@@ -751,11 +781,11 @@
 
       <div class="callout callout-info">
         <p>
-          <strong>Why structured data outweighs technical trust:</strong> In generative engine
+          <strong>Why structured data and entity signals outweigh hygiene families:</strong> In generative engine
           pipelines, structured data provides machine-readable entity relationships that directly
           inform knowledge graph construction. A technically clean page with no schema is
-          functionally opaque to extraction models. Schema errors score near zero regardless of
-          other dimension performance.
+          functionally opaque to extraction models. Hard blockers are enforced before weighting —
+          a site can score A on hygiene families and still be capped at 79 if JSON-LD is absent.
         </p>
       </div>
 
@@ -890,8 +920,8 @@
           <div class="step-content">
             <strong>Dimension scoring</strong
             ><span
-              >Each of the seven dimensions is scored independently against the extracted fields.
-              Scoring is deterministic: the same page input produces the same dimension scores
+              >Each of the ten scoring families (avs-v3) is scored independently against the extracted fields.
+              Scoring is deterministic: the same page input produces the same family scores
               across re-runs, enabling reliable before/after comparison.</span
             >
           </div>
@@ -1026,7 +1056,7 @@
         AiVIS Cite Ledger scores each of these extraction phases through its dimension framework.
         Content depth and AI readability measure extractability. Structured data and heading
         structure measure entity resolution quality. Meta tags, technical trust, and security &amp;
-        trust measure reliability and accessibility. Improving all seven dimensions together is the
+        trust measure reliability and accessibility. Improving all ten scoring families together is the
         only reliable path to consistent citation across answer engines.
       </p>
 

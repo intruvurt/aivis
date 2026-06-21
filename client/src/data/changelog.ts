@@ -31,12 +31,12 @@ export interface ChangelogEntry {
 const changelog: ChangelogEntry[] = [
   {
     date: "2025-07-18",
-    title: "Seven Weighted Dimensions Scoring Engine + Hard-Blocker Caps",
+    title: "avs-v3: Ten Scoring Families + Hard-Blocker Caps",
     description:
-      "The scoring engine now evaluates seven evidence-backed dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%). Hard-blocker caps flag critical gaps, missing robots.txt caps your score at 30, blocked AI crawlers at 35.",
-    why: "The previous six-category system missed security and trust signals that directly affect whether AI answer engines cite your content. The new seventh dimension and hard-blocker cap system produces scores that match real-world citation outcomes.",
+      "The scoring engine now evaluates ten evidence-backed families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), Security & Trust Signals (6%). Hard-blocker caps: one blocker caps at 79, three or more cap at 59.",
+    why: "The avs-v3 rebalancing shifts weight away from basic hygiene toward entity clarity, structured data, and authority — the signals that actually drive AI citation. A tidy but anonymous site now scores in the mid-50s to 60s instead of falsely reaching the low 70s.",
     audience: "all",
-    action: "Re-run your latest audit to see your updated score breakdown across seven weighted dimensions and any hard-blocker caps.",
+    action: "Re-run your latest audit to see your updated score breakdown across ten scoring families and any hard-blocker caps.",
     category: "feature",
     highlight: true,
   },
@@ -44,10 +44,10 @@ const changelog: ChangelogEntry[] = [
     date: "2025-07-18",
     title: "AI Command Center Dashboard",
     description:
-      "The Dashboard is now the AI Command Center, redesigned to surface scoring across seven weighted dimensions, hard-blocker caps, and an evidence-backed fix pipeline. Latest verdict, priority issues, and next-fix actions are front and center.",
+      "The Dashboard is now the AI Command Center, redesigned to surface scoring across ten avs-v3 scoring families, hard-blocker caps, and an evidence-backed fix pipeline. Latest verdict, priority issues, and next-fix actions are front and center.",
     why: "The old dashboard showed generic audit metrics without connecting them to the AI citation pipeline. The Command Center makes it clear what AI answer engines see and what to fix first.",
     audience: "all",
-    action: "Open the AI Command Center to see your latest verdict across seven weighted dimensions.",
+    action: "Open the AI Command Center to see your latest verdict across ten scoring families.",
     category: "feature",
     highlight: true,
   },

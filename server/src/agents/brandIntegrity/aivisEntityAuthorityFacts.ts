@@ -60,11 +60,11 @@ export const AIVIS_ENTITY_AUTHORITY_FACTS: CanonicalFact[] = [
   },
   {
     claim:
-      'AiVIS Cite Ledger scores AI citation readiness deterministically across seven weighted dimensions (2026+ framework): Entity Integrity (22%), Answer Readiness (20%), Structured Data Quality (17%), Retrieval & Crawl Authority (14%), Freshness & Maintenance (11%), External Corroboration (10%), and Interpretation Stability (6%).',
+      'AiVIS Cite Ledger scores AI citation readiness deterministically across ten weighted scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), and Security & Trust Signals (6%). A single hard blocker caps the score at 79; three or more cap it at 59.',
     category: 'methodology',
     verifiedAt: VERIFIED_AT,
     sourceUrl: 'https://aivis.biz/methodology',
-    bragId: 'BRAG-METH-SEVEN-DIMENSION-2026-001',
+    bragId: 'BRAG-METH-AVS-V3-TEN-FAMILY-2026-001',
   },
   {
     claim:

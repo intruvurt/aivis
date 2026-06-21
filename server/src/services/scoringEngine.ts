@@ -1,10 +1,11 @@
 /**
  * Scoring Engine - Deterministic evidence-based scoring.
  *
- * Core composite follows the canonical seven-dimension framework (2026+):
- * Entity Integrity (22%), Answer Readiness (20%), Structured Data Quality (17%),
- * Retrieval & Crawl Authority (14%), Freshness & Maintenance (11%),
- * External Corroboration (10%), Interpretation Stability (6%).
+ * Evidence keys are grouped into internal categories that feed the composite score.
+ * The public-facing scoring model is avs-v3 (ten scoring families); this engine
+ * uses legacy internal category keys that map to those families via the compat
+ * layer in aloeRoutes.ts. Hard-blocker caps follow avs-v3 spec: 1 blocker → 79,
+ * 3+ blockers → 59.
  *
  * No AI calls - purely deterministic based on evidence status.
  */
@@ -26,10 +27,9 @@ import {
   type CitationReasonCode,
 } from '../constants/citationGuideRegistry.js';
 
-// ─── Core category weights (canonical 7-dimension, sum = 1.0) ─────────────
-// Aligned with UI/FAQ, HelpCenter, and masterSystemProfile.ts (2026+ framework).
-// Weights reflect 2026 frontier model citation mechanics: identity gating first,
-// extractability second, machine markup third, then freshness and corroboration.
+// ─── Core category weights (internal evidence grouping, sum = 1.0) ────────
+// These internal categories group evidence keys for scoring. The public-facing
+// model is avs-v3 (ten families); these internal groupings map to those families.
 
 export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
   ['entity_integrity',          0.22],
@@ -156,10 +156,10 @@ const EVIDENCE_FIX_CLASS: Record<string, FixClass> = {
   chunk_quality: 'CONTENT_REWRITE',
 };
 
-// Hard-blocker cap: when Entity Integrity scores 0 (no identity schema at all),
-// the composite is capped regardless of other signals. Entity identity is the
-// foundational gate — models cannot cite what they cannot resolve.
-const WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP = 50;
+// Hard-blocker caps (avs-v3 spec): 1 blocker → 79, 3+ blockers → 59.
+// Entity Integrity = 0 (no identity schema) is treated as 1 hard blocker.
+const HARD_BLOCKER_ONE_CAP = 79;
+const HARD_BLOCKER_THREE_CAP = 59;
 
 // ─── Score helpers ──────────────────────────────────────────────────────────
 
@@ -351,15 +351,24 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     Math.max(0, Math.round(weightedCore)),
   );
 
+  // Count hard blockers: entity_integrity=0 counts as 1; add evidence-key blockers.
   const entityIntegrityScore = categories.find((c) => c.category === 'entity_integrity')?.score_0_100 ?? 0;
-  const entityCapTriggered = entityIntegrityScore === 0;
-  const overallScore = entityCapTriggered
-    ? Math.min(WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP, uncappedScore)
-    : uncappedScore;
+  const evidenceMap2 = buildEvidenceMap(evidence);
+  let blockerCount = 0;
+  if (entityIntegrityScore === 0) blockerCount += 1;
+  if ((evidenceMap2.get('ai_crawler_access')?.status ?? 'missing') === 'missing') blockerCount += 1;
+  if ((evidenceMap2.get('title_tag')?.status ?? 'missing') === 'missing') blockerCount += 1;
+  if ((evidenceMap2.get('h1_heading')?.status ?? 'missing') === 'missing') blockerCount += 1;
 
-  const hardBlockers = entityCapTriggered
-    ? ['Entity Integrity is 0 — no identity schema, author markup, or sameAs links detected. Composite score capped at 50 per white-paper specification. Models cannot resolve entity identity and will not cite.']
-    : [];
+  const cap = blockerCount >= 3 ? HARD_BLOCKER_THREE_CAP : blockerCount >= 1 ? HARD_BLOCKER_ONE_CAP : null;
+  const overallScore = cap !== null ? Math.min(cap, uncappedScore) : uncappedScore;
+  const entityCapTriggered = blockerCount >= 1;
+
+  const hardBlockers: string[] = [];
+  if (entityIntegrityScore === 0) hardBlockers.push('No identity schema detected (Organization/Person JSON-LD absent). Hard blocker — composite capped per avs-v3 specification. Models cannot resolve entity identity and will not cite.');
+  if ((evidenceMap2.get('ai_crawler_access')?.status ?? 'missing') === 'missing') hardBlockers.push('AI crawlers blocked or unverified in robots.txt. Hard blocker.');
+  if ((evidenceMap2.get('title_tag')?.status ?? 'missing') === 'missing') hardBlockers.push('Title tag absent. Hard blocker.');
+  if ((evidenceMap2.get('h1_heading')?.status ?? 'missing') === 'missing') hardBlockers.push('H1 heading absent. Hard blocker.');
 
   const guideReferences = getCitationGuideReferences().map((guide) => ({
     id: guide.id,
@@ -373,9 +382,9 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
     overall_score: overallScore,
     categories,
     hard_blockers: hardBlockers,
-    score_cap: entityCapTriggered ? WHITEPAPER_ENTITY_INTEGRITY_ZERO_CAP : null,
-    score_cap_reason: entityCapTriggered
-      ? 'Entity Integrity hard-blocker: composite capped at 50'
+    score_cap: cap,
+    score_cap_reason: cap !== null
+      ? `avs-v3 hard-blocker: ${blockerCount} blocker(s) detected — composite capped at ${cap}`
       : null,
     citation_reason_codes: Array.from(citationReasonCodes),
     guidance_references: guideReferences,

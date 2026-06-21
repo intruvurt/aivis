@@ -10,7 +10,7 @@ Live at **[aivis.biz](https://aivis.biz)**.
 
 ## In one paragraph
 
-AiVIS Cite Ledger scrapes a live page, scores it across seven weighted dimensions, and records every finding in an append-only, hash-locked **Cite Ledger**. The output is a 0–100 CITE LEDGER score, a letter grade per dimension, and a prioritized list of fixes — each one tied to a specific piece of on-page evidence (a **BRAG** trail) so nothing is a black box. The score is **deterministic**: the same page evidence always produces the same score, every run. On top of that, it tests whether the real AI engines actually cite you, generates fixes you can ship, and keeps a permanent ledger so you can prove what changed.
+AiVIS Cite Ledger scrapes a live page, scores it across ten weighted scoring families (avs-v3), and records every finding in an append-only, hash-locked **Cite Ledger**. The output is a 0–100 CITE LEDGER score, a letter grade per scoring family, and a prioritized list of fixes — each one tied to a specific piece of on-page evidence (a **BRAG** trail) so nothing is a black box. The score is **deterministic**: the same page evidence always produces the same score, every run. On top of that, it tests whether the real AI engines actually cite you, generates fixes you can ship, and keeps a permanent ledger so you can prove what changed.
 
 ---
 
@@ -28,19 +28,24 @@ AiVIS measures all three, ties each gap to evidence, and links each gap to a fix
 
 ---
 
-## The seven dimensions
+## The ten scoring families (avs-v3)
 
-Every audit scores the same seven dimensions. None are skipped.
+Every audit scores the same ten families. None are skipped.
 
-| Rank | Dimension | Weight | What it checks |
-| ---- | --------- | ------ | -------------- |
-| 1 | **Entity Integrity** | 22% | Canonical identity: Organization/Person schema, sameAs links, author markup. Models must resolve who/what this entity is before citing. Hard-blocker at zero: composite capped at 50. |
-| 2 | **Answer Readiness** | 20% | Direct extractable answers: answer-first paragraphs, TL;DR blocks, question-format headings, self-contained chunks. #1 predictor of inclusion in generated answers. |
-| 3 | **Structured Data Quality** | 17% | Valid JSON-LD, high-value types (FAQPage, HowTo, Article, SoftwareApp), llms.txt depth. Machine-readable ground truth models cross-reference against text. |
-| 4 | **Retrieval & Crawl Authority** | 14% | robots.txt AI bot allowances, sitemap freshness, canonical correctness, load time, internal link quality. Poor signals = page never retrieved. |
-| 5 | **Freshness & Maintenance** | 11% | dateModified presence, content update cadence, broken link rate. 65%+ of 2026 citations target content under 1 year old. |
-| 6 | **External Corroboration** | 10% | Link diversity, publisher authority signals, Review/AggregateRating schema, E-E-A-T markers. Models increasingly cross-check claims externally. |
-| 7 | **Interpretation Stability** | 6% | Consistent title/description identity, og:type and canonical alignment. Prevents models from substituting competitors or hallucinating entity variations. |
+| Rank | Family | Weight | What it checks |
+| ---- | ------ | ------ | -------------- |
+| 1 | **Schema & Structured Data** | 18% | JSON-LD presence (hard blocker if absent), schema type coverage, entity references, relationship completeness, syntax validity. |
+| 2 | **Entity & Heading Signals** | 14% | Single H1 (hard blocker if absent), H2 section structure, title-to-OG semantic consistency, entity declaration clarity. |
+| 3 | **Authority & E-E-A-T** | 12% | Knowledge Graph entity record, SERP organic presence, featured snippet or knowledge panel ownership, external citations on-page. |
+| 4 | **Meta Tags & Open Graph** | 10% | Title tag (hard blocker), meta description, OG title, OG description, OG image, HTML lang attribute. |
+| 5 | **Content Depth** | 10% | Word count ≥ 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence. |
+| 6 | **Crawlability & Bot Access** | 8% | robots.txt accessible, AI crawlers not blocked (hard blocker if blocked), llms.txt advisory file. |
+| 7 | **Renderability & Page Speed** | 8% | Page load under 3 s, LCP under 2500 ms, images present, image alt text coverage ≥ 80%. |
+| 8 | **Citation Signal Quality** | 8% | Meta description length 25–160 chars, meta/OG description consistency, TL;DR positioned at top. |
+| 9 | **Indexability & Link Graph** | 6% | Canonical URL set, internal links present, external links present, XML sitemap accessible. |
+| 10 | **Security & Trust Signals** | 6% | HTTPS canonical URL, language/hreflang targeting, zero evidence contradictions. |
+
+**Hard-blocker caps:** 1 blocker → composite capped at 79 · 3+ blockers → capped at 59. Hard blockers: AI crawlers blocked in robots.txt, missing JSON-LD, missing title tag, missing H1.
 
 **Grade bands:** A = 85–100 · B = 70–84 · C = 50–69 · D = 30–49 · F = 0–29.
 
@@ -84,7 +89,7 @@ The **Cite Ledger** is the permanent record. Every citation observation is writt
 
 ## What you can do with it
 
-- **Audit** any URL → CITE LEDGER score, seven dimension grades, BRAG evidence IDs, prioritized fixes.
+- **Audit** any URL → CITE LEDGER score, ten scoring family grades, BRAG evidence IDs, prioritized fixes.
 - **Test citations** → fire 3 real queries at each engine (ChatGPT, Claude, Google AI, Perplexity) to measure citation presence, tracked per engine over time.
 - **Prompt Intelligence** (Alignment+) → generate 10 intent-based query variants from your page content, see top 5, test whether AI models cite you per query type.
 - **Fix automatically** → **Score Fix** generates evidence-linked GitHub pull requests to close gaps.
@@ -108,7 +113,7 @@ Public, deterministic, no AI cost:
 
 | Plan          | Price         | Audits / month | For                                             |
 | ------------- | ------------- | -------------- | ----------------------------------------------- |
-| **Observer**  | Free          | 3              | See your score and all seven grades, no card    |
+| **Observer**  | Free          | 3              | See your score and all ten scoring family grades, no card    |
 | **Starter**   | $15/mo        | 30             | The evidence behind the score + fixes           |
 | **Alignment** | $49/mo        | 100            | Competitor tracking + drift over time           |
 | **Signal**    | $149/mo       | 400            | Triple-Check (3 models) + API + automation      |
@@ -121,7 +126,7 @@ Plan limits are defined once, canonically, in `shared/types.ts`. No page, route,
 
 ## How a scan runs
 
-1. **Readiness audit** — deterministic 7-dimension score from page crawl + schema analysis, locked in the Cite Ledger
+1. **Readiness audit** — deterministic 10-family score (avs-v3) from page crawl + schema analysis, locked in the Cite Ledger
 2. **Citation test** (paid tiers only) — fire 3 queries at ChatGPT, Claude, Google AI, Perplexity via real APIs to measure whether they actually cite you
 3. **Prompt Intelligence** (Alignment+) — generate 10 intent-based query variants, show top 5, test per-model citation presence
 
@@ -215,7 +220,7 @@ Your readiness score holds steady on an unchanged page — it's deterministic. W
 
 ## Vocabulary (the words this platform uses)
 
-- **CITE LEDGER score** — your page's deterministic citation readiness, 0–100, across seven weighted dimensions.
+- **CITE LEDGER score** — your page's deterministic citation readiness, 0–100, across ten scoring families (avs-v3).
 - **BRAG** — Based, Retrieval, Auditable, Grading: the evidence gate that ties every finding to a real page element.
 - **Reconstruction gap** — the distance between what you published and what an AI reconstructs and is willing to cite.
 - **Citation rate** — how often an AI answer actually quotes you (measured per engine). Distinct from the readiness score.
@@ -227,5 +232,5 @@ Your readiness score holds steady on an unchanged page — it's deterministic. W
 
 ## Run your scan
 
-**[aivis.biz](https://aivis.biz)** — paste a URL, get your CITE LEDGER score and all seven grades in about a minute. Free, no card.
+**[aivis.biz](https://aivis.biz)** — paste a URL, get your CITE LEDGER score and all ten scoring family grades in about a minute. Free, no card.
 // Force rebuild: Tue, Jun  9, 2026 13:44:44 PM

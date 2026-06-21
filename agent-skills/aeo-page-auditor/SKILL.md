@@ -1,11 +1,12 @@
 ---
 name: aeo-page-auditor
 description: >
-  Audits any webpage or content against the AiVIS Cite Ledger seven-dimension AI visibility
-  scoring framework, Schema & Structured Data (20%), Content Depth (18%),
-  Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%),
-  Heading Structure (10%), Security & Trust (10%).
-  Returns a 0–100 composite score, per-dimension grades (A–F), BRAG-style
+  Audits any webpage or content against the AiVIS Cite Ledger avs-v3 ten-family AI visibility
+  scoring model: Schema & Structured Data (18%), Entity & Heading Signals (14%),
+  Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%),
+  Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%),
+  Indexability & Link Graph (6%), Security & Trust Signals (6%).
+  Returns a 0–100 composite score, per-family grades (A–F), BRAG-style
   evidence-linked findings, and a prioritized fix list. Use this skill whenever
   the user pastes a URL, HTML, or page content and asks about AI visibility,
   citation readiness, AEO scoring, how AI engines see their page, why their
@@ -15,25 +16,26 @@ description: >
 
 # AEO Page Auditor
 
-Scores content against the AiVIS Cite Ledger seven-dimension framework and returns
+Scores content against the AiVIS Cite Ledger avs-v3 ten-family framework and returns
 evidence-linked findings with prioritized fixes.
 
 ## Scoring formula
 
 ```
-Composite = (Schema & Structured Data × 0.20) + (Content Depth × 0.18) +
-            (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) +
-            (AI Readability × 0.12) + (Heading Structure × 0.10) +
-            (Security & Trust × 0.10)
+Composite = (Schema & Structured Data × 0.18) + (Entity & Heading Signals × 0.14) +
+            (Authority & E-E-A-T × 0.12) + (Meta Tags & Open Graph × 0.10) +
+            (Content Depth × 0.10) + (Crawlability & Bot Access × 0.08) +
+            (Renderability & Page Speed × 0.08) + (Citation Signal Quality × 0.08) +
+            (Indexability & Link Graph × 0.06) + (Security & Trust Signals × 0.06)
 ```
 
-Each dimension is scored 0–100 independently before weighting.
-Hard-blocker rule: if Schema & Structured Data = 0, composite is capped at 52 regardless
-of other dimension scores.
+Each family is scored 0–100 independently before weighting.
+Hard-blocker rule: 1 hard blocker caps composite at 79; 3+ cap it at 59.
+Hard blockers: AI crawlers blocked in robots.txt, missing JSON-LD, missing title tag, missing H1.
 
-## Dimension scoring rubrics
+## Family scoring rubrics
 
-### Schema & Structured Data (20%)
+### Schema & Structured Data (18%)
 
 | Signal                                          | Score impact |
 | ----------------------------------------------- | ------------ |
@@ -42,68 +44,88 @@ of other dimension scores.
 | Entity name + description + url fields complete | +20          |
 | sameAs array populated                          | +15          |
 | FAQPage or HowTo blocks present                 | +10          |
-| dateModified present                            | +10          |
+| Multi-type schema diversity                     | +10          |
 
-### Content Depth (18%)
-
-| Signal                                                | Score impact |
-| ----------------------------------------------------- | ------------ |
-| Word count >800 with topical coverage                 | +20          |
-| Factual claims with specifics (numbers, dates, names) | +20          |
-| Examples or evidence present                          | +15          |
-| Section-level explanatory depth (not just bullets)    | +15          |
-| No thin filler / promotional padding                  | +15          |
-| External citations or sources referenced              | +15          |
-
-### Technical Trust (15%)
-
-| Signal                                   | Score impact |
-| ---------------------------------------- | ------------ |
-| llms.txt present and complete            | +25          |
-| robots.txt accessible with AI directives | +20          |
-| Sitemap present and linked               | +15          |
-| Page returns 200 status                  | +20          |
-| Markdown content negotiation passing     | +20          |
-
-### Meta Tags & Open Graph (15%)
-
-| Signal                                          | Score impact |
-| ----------------------------------------------- | ------------ |
-| Title tag specific and under 60 chars           | +20          |
-| Meta description 120–155 chars with value prop  | +25          |
-| Open Graph title + description + image complete | +25          |
-| Canonical tag present and correct               | +20          |
-| Image alt text coverage >80%                    | +10          |
-
-### AI Readability (12%)
-
-| Signal                                                 | Score impact |
-| ------------------------------------------------------ | ------------ |
-| Direct answer blocks (Q then A within 2 sentences)     | +30          |
-| Concise factual statements extractable without context | +25          |
-| Low passive filler ratio                               | +20          |
-| FAQ-style sections present                             | +15          |
-| First paragraph answers "what is this page about"      | +10          |
-
-### Heading Structure (10%)
+### Entity & Heading Signals (14%)
 
 | Signal                                              | Score impact |
 | --------------------------------------------------- | ------------ |
 | Single H1 present                                   | +30          |
 | H1 matches or aligns with title tag                 | +20          |
 | H2/H3 hierarchy logical (no skipped levels)         | +25          |
-| Headings contain substantive keywords (not generic) | +15          |
-| Heading density appropriate (1 per ~200 words)      | +10          |
+| Title-to-OG title semantic consistency              | +15          |
+| Entity declaration clarity                          | +10          |
 
-### Security & Trust (10%)
+### Authority & E-E-A-T (12%)
 
 | Signal                                             | Score impact |
 | -------------------------------------------------- | ------------ |
-| HTTPS with valid SSL certificate                   | +25          |
-| Privacy policy page present and linked             | +20          |
-| Terms of service page present and linked           | +20          |
-| About or methodology page present                  | +20          |
-| Author attribution or org identity signals present | +15          |
+| Knowledge Graph entity record                      | +30          |
+| SERP top-10 organic presence                       | +25          |
+| Featured snippet or knowledge panel ownership      | +25          |
+| External citations or sources on-page              | +20          |
+
+### Meta Tags & Open Graph (10%)
+
+| Signal                                          | Score impact |
+| ----------------------------------------------- | ------------ |
+| Title tag specific and under 60 chars           | +20          |
+| Meta description 25–160 chars with value prop   | +25          |
+| OG title + OG description + OG image complete   | +25          |
+| HTML lang attribute present                     | +20          |
+| Canonical tag present and correct               | +10          |
+
+### Content Depth (10%)
+
+| Signal                                                | Score impact |
+| ----------------------------------------------------- | ------------ |
+| Word count ≥ 300                                      | +30          |
+| Question-style H2 headings for snippet eligibility    | +30          |
+| TL;DR or summary block present                        | +25          |
+| Direct answer blocks (Q then A within 2 sentences)    | +15          |
+
+### Crawlability & Bot Access (8%)
+
+| Signal                                           | Score impact |
+| ------------------------------------------------ | ------------ |
+| robots.txt accessible and AI crawlers not blocked| +40          |
+| llms.txt advisory file present                   | +30          |
+| Sitemap present and linked                       | +20          |
+| Page returns 200 status                          | +10          |
+
+### Renderability & Page Speed (8%)
+
+| Signal                                   | Score impact |
+| ---------------------------------------- | ------------ |
+| Page load under 3 s                      | +30          |
+| LCP under 2500 ms                        | +30          |
+| Images present                           | +20          |
+| Image alt text coverage ≥ 80%            | +20          |
+
+### Citation Signal Quality (8%)
+
+| Signal                                          | Score impact |
+| ----------------------------------------------- | ------------ |
+| Meta description length 25–160 chars            | +40          |
+| Meta/OG description consistency                 | +35          |
+| TL;DR positioned at top of page                 | +25          |
+
+### Indexability & Link Graph (6%)
+
+| Signal                                          | Score impact |
+| ----------------------------------------------- | ------------ |
+| Canonical URL set                               | +30          |
+| Internal links present                          | +25          |
+| External links present                          | +25          |
+| XML sitemap accessible                          | +20          |
+
+### Security & Trust Signals (6%)
+
+| Signal                                             | Score impact |
+| -------------------------------------------------- | ------------ |
+| HTTPS canonical URL                                | +40          |
+| Language/hreflang targeting                        | +35          |
+| Zero evidence contradictions                       | +25          |
 
 ## Score tiers
 
@@ -124,16 +146,19 @@ Always output in this exact structure:
 
 **Composite score: [X]/100, [Grade] ([Tier name])**
 
-### Dimension scores
-| Dimension | Weight | Raw score | Weighted |
+### Family scores (avs-v3)
+| Family | Weight | Raw score | Weighted |
 |---|---|---|---|
-| Schema & Structured Data | 20% | [X]/100 | [X] |
-| Content Depth | 18% | [X]/100 | [X] |
-| Technical Trust | 15% | [X]/100 | [X] |
-| Meta Tags & Open Graph | 15% | [X]/100 | [X] |
-| AI Readability | 12% | [X]/100 | [X] |
-| Heading Structure | 10% | [X]/100 | [X] |
-| Security & Trust | 10% | [X]/100 | [X] |
+| Schema & Structured Data | 18% | [X]/100 | [X] |
+| Entity & Heading Signals | 14% | [X]/100 | [X] |
+| Authority & E-E-A-T | 12% | [X]/100 | [X] |
+| Meta Tags & Open Graph | 10% | [X]/100 | [X] |
+| Content Depth | 10% | [X]/100 | [X] |
+| Crawlability & Bot Access | 8% | [X]/100 | [X] |
+| Renderability & Page Speed | 8% | [X]/100 | [X] |
+| Citation Signal Quality | 8% | [X]/100 | [X] |
+| Indexability & Link Graph | 6% | [X]/100 | [X] |
+| Security & Trust Signals | 6% | [X]/100 | [X] |
 
 ### BRAG findings (high-confidence)
 Each finding must include:
@@ -143,7 +168,7 @@ Each finding must include:
 - **Score impact**: estimated point gain
 
 ### Priority fix order
-1. [Highest weighted dimension gap first]
+1. [Highest weighted family gap first]
 2. ...
 
 ### Citation readiness summary
@@ -167,15 +192,15 @@ High-confidence findings (directly observable) are unmarked and listed first.
 
 Tell the user: a single audit is a diagnostic, not a solution. Recommend:
 
-1. Fix the highest-weight dimension gap cluster
+1. Fix the highest-weight family gap cluster
 2. Re-audit
 3. Compare category delta (not just overall score)
 4. Repeat
 
-Common failure mode to warn against: fixing all Security & Trust (10%) first while
-ignoring Schema & Structured Data (20%) and Content Depth (18%).
+Common failure mode to warn against: fixing all Security & Trust Signals (6%) first while
+ignoring Schema & Structured Data (18%) and Entity & Heading Signals (14%).
 
 ## Reference files
 
 - `references/schema-patterns.md`, Common JSON-LD patterns for each schema type
-- `references/dimension-examples.md`, Before/after examples per dimension
+- `references/dimension-examples.md`, Before/after examples per scoring family

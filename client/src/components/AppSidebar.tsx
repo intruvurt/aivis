@@ -172,7 +172,12 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
             className="h-7 w-7 shrink-0 rounded-lg object-contain"
           />
           <div className="min-w-0">
-            <p className="aurora-sidebar-title truncate">{workspaceTitle}</p>
+            <div className="flex items-center gap-1.5">
+              <p className="aurora-sidebar-title truncate">{workspaceTitle}</p>
+              <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest bg-[#22ff6e]/10 text-[#22ff6e] border border-[#22ff6e]/20 leading-none">
+                Beta
+              </span>
+            </div>
             <span className="aurora-sidebar-subtitle truncate">{workspaceSubtitle}</span>
           </div>
         </NavLink>

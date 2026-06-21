@@ -745,21 +745,26 @@ export default function TopNav() {
     >
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 max-[390px]:gap-1.5 max-[390px]:px-3 max-[390px]:py-2 sm:flex-nowrap sm:px-6 sm:py-3.5 lg:px-8 lg:py-4">
         <div className="flex min-w-0 items-center gap-2 shrink-0">
-          {/* Logo */}
-          <Link
-            to="/"
-            className="group relative flex items-center py-0 min-w-0 max-w-[142px] sm:max-w-[182px] lg:max-w-[230px]"
-            aria-label="AiVIS Cite Ledger home"
-          >
-            <span className="pointer-events-none absolute -inset-1.5 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[radial-gradient(ellipse_60%_80%_at_30%_50%,rgba(34,255,110,0.09)_0%,transparent_70%)]" />
-            <img
-              src={LOGO_URL}
-              alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
-              width={360}
-              height={164}
-              className="relative h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px] transition-[filter,transform] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(34,255,110,0.28)] group-hover:scale-[1.018]"
-            />
-          </Link>
+          {/* Logo + Beta badge */}
+          <div className="flex items-center gap-2 min-w-0">
+            <Link
+              to="/"
+              className="group relative flex items-center py-0 min-w-0 max-w-[142px] sm:max-w-[182px] lg:max-w-[230px]"
+              aria-label="AiVIS Cite Ledger home"
+            >
+              <span className="pointer-events-none absolute -inset-1.5 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[radial-gradient(ellipse_60%_80%_at_30%_50%,rgba(34,255,110,0.09)_0%,transparent_70%)]" />
+              <img
+                src={LOGO_URL}
+                alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
+                width={360}
+                height={164}
+                className="relative h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px] transition-[filter,transform] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(34,255,110,0.28)] group-hover:scale-[1.018]"
+              />
+            </Link>
+            <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest bg-[#22ff6e]/10 text-[#22ff6e] border border-[#22ff6e]/20 leading-none">
+              Beta
+            </span>
+          </div>
 
           <Link
             to="/system-status-pipeline"

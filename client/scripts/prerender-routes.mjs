@@ -330,20 +330,20 @@ const routes = [
     path: '/methodology',
     title: 'AiVIS Cite Ledger Methodology | CITE LEDGER & BRAG Evidence Protocol',
     description:
-      'How AiVIS Cite Ledger audits AI answer readiness: seven weighted dimensions, the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data.',
+      'How AiVIS Cite Ledger audits AI answer readiness: ten weighted scoring families (avs-v3), the CITE LEDGER evidence pipeline, and the BRAG Trail protocol that ground every finding in crawl-observable data.',
     ogTitle: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
     ogDescription:
-      'CITE LEDGER evidence pipeline, BRAG protocol, seven dimension weights, triple-check consensus, score bands, and methodology FAQ.',
+      'CITE LEDGER evidence pipeline, BRAG protocol, ten scoring family weights (avs-v3), triple-check consensus, score bands, and methodology FAQ.',
     ogType: 'article',
   },
   {
     path: '/white-paper',
     title: 'AI Citation Readiness & CITE LEDGER Framework, White Paper | AiVIS Cite Ledger',
     description:
-      'The CITE LEDGER white paper: seven-dimension scoring model, BRAG evidence protocol, and infrastructure for verifiable citation-ready web content. Version 1.0, May 2026.',
+      'The CITE LEDGER white paper: ten-family scoring model (avs-v3), BRAG evidence protocol, and infrastructure for verifiable citation-ready web content. Version 1.1, June 2026.',
     ogTitle: 'AI Citation Readiness White Paper, CITE LEDGER Framework',
     ogDescription:
-      'Defines the seven-dimension scoring model, BRAG evidence protocol, and CITE LEDGER infrastructure. Bridges traditional SEO and retrieval-augmented generation requirements.',
+      'Defines the ten-family scoring model (avs-v3), BRAG evidence protocol, and CITE LEDGER infrastructure. Bridges traditional SEO and retrieval-augmented generation requirements.',
     ogType: 'article',
   },
   {
@@ -398,7 +398,7 @@ const routes = [
     path: '/scan',
     title: 'Free AI Visibility Audit, No Account Needed | AiVIS Cite Ledger',
     description:
-      'See how AI systems read your website in under a minute. Get a full 0-100 CITE LEDGER score across seven dimensions — free, no account required. Then fix exactly what AI misses.',
+      'See how AI systems read your website in under a minute. Get a full 0-100 CITE LEDGER score across ten scoring families (avs-v3) — free, no account required. Then fix exactly what AI misses.',
   },
   {
     path: '/compare',
@@ -1818,7 +1818,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     {
       question: 'What is CITE LEDGER and how does it score my website?',
       answer:
-        'CITE LEDGER is the verification layer inside AiVIS Cite Ledger that checks whether AI systems can extract, attribute, and cite your content. It produces a score from 0 to 100 across seven weighted dimensions: Schema and Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags and Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security and Trust (10%). Every finding is tied to verifiable on-page evidence. If a signal cannot be proven from the live page, it is not included in the score. Hard-blocker caps prevent inflated scores when critical signals are missing.',
+        'CITE LEDGER is the verification layer inside AiVIS Cite Ledger that checks whether AI systems can extract, attribute, and cite your content. It produces a score from 0 to 100 across ten weighted scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), Security & Trust Signals (6%). Every finding is tied to verifiable on-page evidence. If a signal cannot be proven from the live page, it is not included in the score. Hard-blocker caps prevent inflated scores when critical signals are missing.',
     },
     {
       question: 'What does BRAG stand for and what makes it different from standard SEO audits?',
@@ -1927,7 +1927,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     description:
-      'AiVIS Cite Ledger audits how AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude read, interpret, and cite your website. Every finding is tied to verifiable on-page evidence through BRAG evidence identifiers and scored via CITE LEDGER across seven weighted dimensions.',
+      'AiVIS Cite Ledger audits how AI answer engines including ChatGPT, Perplexity AI, Google AI Overviews, and Claude read, interpret, and cite your website. Every finding is tied to verifiable on-page evidence through BRAG evidence identifiers and scored via CITE LEDGER across ten weighted scoring families (avs-v3).',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -1940,7 +1940,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     isAccessibleForFree: true,
     featureList: [
       'AI citation readiness scoring (0-100)',
-      'CITE LEDGER seven-dimension weighted audit',
+      'CITE LEDGER ten-family weighted audit (avs-v3)',
       'BRAG evidence-linked findings',
       'Schema and structured data analysis',
       'Content depth and AI readability scoring',
@@ -2232,7 +2232,7 @@ const routeSpecificEnrichment = {
         heading: 'What is CITE LEDGER',
         paragraphs: [
           'CITE LEDGER is the verification layer that checks whether AI systems can extract, attribute, and cite your content. A page can rank first in traditional search and still be invisible to answer engines if structural signals are missing.',
-          'AiVIS Cite Ledger measures extractability, trust signal alignment, and citation readiness across seven weighted dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), and Security & Trust (10%). Hard-blocker caps prevent inflated scores when critical signals are missing.',
+          'AiVIS Cite Ledger measures extractability, trust signal alignment, and citation readiness across ten weighted scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), Security & Trust Signals (6%). A single hard blocker caps the score at 79; three or more hard blockers cap it at 59.',
         ],
       },
       {

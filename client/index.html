@@ -4,8 +4,9 @@
     <!-- Dark mode is the default; light mode respects user preference -->
     <script>
       // Ensure dark mode loads before paint
-      const darkMode = localStorage.getItem('theme') !== 'light' &&
-                       !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      const darkMode =
+        localStorage.getItem('theme') !== 'light' &&
+        !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
       if (darkMode || localStorage.getItem('theme') === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
@@ -57,7 +58,17 @@
     />
     <meta
       name="keywords"
-      content="AiVIS, AiVIS Cite Ledger, AI citation readiness, answer inclusion platform, AI visibility audit, AI citation readiness, AI citation tracking, attribution, generative engine optimization, GEO, answer engine optimization, AEO, AI search, search discovery, generative search optimization, generative search rankings, AI answer presence, answer inclusion, share of voice AI, brand visibility in AI, AI brand monitoring, get cited by AI, rank in AI answers, appear in AI search, ChatGPT SEO, ChatGPT citations, optimize for ChatGPT, Perplexity SEO, Perplexity citations, Claude citations, Google AI Overviews, Google AI Mode, AI Overviews optimization, SGE optimization, Gemini citations, Bing Copilot, Copilot citations, DeepSeek, Grok, Meta AI, Mistral, You.com, Arc Search, AI search engine optimization, GPTBot, PerplexityBot, ClaudeBot, Google-Extended, OAI-SearchBot, AI crawler access, bot access optimization, retrieval augmented generation, RAG, RAG visibility, LLM retrieval, semantic search optimization, entity SEO, entity optimization, entity disambiguation, knowledge graph optimization, brand entity, schema markup, structured data, JSON-LD, FAQ schema, Organization schema, llms.txt, robots.txt optimization, canonical tags, meta tags optimization, Open Graph, content depth, heading structure, AI readability, machine readable content, citation-ready content, answer blocks, structured answers, citation frequency, citation divergence, query coverage, prompt visibility, hallucination detection, source authority, trust signals, E-E-A-T, evidence-based SEO, BRAG, traditional SEO, on-page SEO, off-page SEO, content optimization for AI, content marketing AI, digital marketing AI, SaaS SEO, agency SEO, agency AI visibility, increase AI citations, improve AI visibility, AI traffic, LLM traffic, zero-click search, AI search rankings, website AI audit, AI readiness score, competitor AI analysis, AI competitor tracking"
+      content="AiVIS.biz, AiVIS Cite Ledger, AI citation readiness, answer inclusion platform, AI visibility audit, AI citation readiness, AI citation tracking, attribution, generative engine optimization, GEO, answer engine optimization, AEO, AI agentic search, search and discovery, knowledge graphs helps authority grounding, generative AI answer optimization, generative user queries, AI answer presence, answer inclusion with attribution, share of voice across platforms, brand visibility in multi-model answer reconstruction, AI brand authority gournding with monitoring, how to get cited by ChatGPT - not compressed and forgotten, rank high in your niche for best query match that puts you in those AI answers, appear in AI search, ChatGPT SEO, ChatGPT citations, optimize for ChatGPT, google new search UI, Perplexity citations, Claude.ai answer inclusion, Google gemini or AI Overviews, Google AI Mode in Search, attribution tweaks in ai files, core web vitals like a built in lighthouse, Gemini answer reconstruction and extraction, Bing indexing and search stats can be very different from Google Search console stats, Copilot citations, DeepSeek, Grok, Meta AI, Mistral, You.com, Exa, FireCrawl, mutlti-Search and web scraping for visibility audits including SPA, LLM search engine optimizing for unique content generation, more quality and less quantity, GPTBot, PerplexityBot, ClaudeBot, Google-Extended, OAI-SearchBot, Bot crawler access, bot access optimization, retrieval augmented generation, RAG, GraphRAG visibility model measurements, LLM structured data retrieval, deterministic semantic  telemetry search refining and hardening to be repeatedly cited and attributed, entity clarity, entity disambiguation and pollution, authority graph optimization, brand interpretation verificication, schema.org org, entity, person, markup, structured data, JSON-LD, FAQ schema, Organization schema, llms.txt, robots.txt unique authority semantic anchoring, canonical tags, meta tags optimization, Open Graph, content depth, heading structure, AI readability, machine readable content, citation-ready content, answer blocks, structured answers, citation frequency, citation divergence, query coverage, prompt visibility, hallucination detection, source authority, trust signals, E-E-A-T, evidence-based answer inclusion readiness, BRAG evidence guards, traditional SEO is here to stay, always on page SEO as foundation for AI SEO and GEO, off-page SEO are worth it if real and unique and not spam submission, article content constraints with AI hallucination, content marketing AI, how can i learn digital marketing with AI integration, Reddit subreddit launch in Tech AI SaaS B2B, B2C, Agency AI answer inclusion and interpretation,
+ agency AI search visibility, how to inprove my chances of being in AI answers under a month, will regualar SEO alone improve my site AI visibility,
+ AI traffic is agentic and transactional,
+ LLM traffic without blue links,
+ zero-click search era,
+content search attribution,
+eliminate content compression,
+website AI search visibility audit,
+ Citation-readiness score,
+ competitor model analysis,
+ Niche competitor tracking"
     />
     <link rel="canonical" href="https://aivis.biz/" />
     <!-- Agent discovery (RFC 8288 / RFC 9727), also exposed as HTTP Link headers via _headers -->
@@ -117,7 +128,7 @@
             "@type": "Organization",
             "@id": "https://aivis.biz/#organization",
             "name": "AiVIS Cite Ledger",
-            "alternateName": "AiVIS",
+            "alternateName": "AiVIS.biz",
             "legalName": "AiVIS Cite Ledger",
             "url": "https://aivis.biz/",
             "logo": {
@@ -132,13 +143,17 @@
             "foundingDate": "2026-01-01",
             "areaServed": "Worldwide",
             "knowsAbout": [
-              "AI visibility",
-              "AI citation readiness",
+              "AI Search visibility",
+              "AI citation-readiness",
+              "Traditional and Technical AI SEO",
+              "Authority grounding",
+              "Content creation to stand out not blend in
+              "AI search optimization",
               "Generative Engine Optimization (GEO)",
               "Answer Engine Optimization (AEO)",
               "Schema.org structured data",
-              "Entity SEO",
-              "Retrieval-augmented generation"
+              "Entity Clarity and pollution",
+              "Retrieval-augmented generation constraints"
             ],
             "contactPoint": {
               "@type": "ContactPoint",
@@ -223,8 +238,8 @@
           {
             "@type": "Dataset",
             "@id": "https://aivis.biz/#cite-ledger-dataset",
-            "name": "AiVIS CITE LEDGER Citation Readiness Benchmark",
-            "description": "Structured evidence records from AiVIS Cite Ledger audits measuring AI citation readiness across ChatGPT, Perplexity, Claude, and Google AI. Each record captures entity signals, schema coverage, crawl authority, freshness, and external corroboration using the 2026 seven-dimension framework.",
+            "name": "AiVIS Cite Ledger | LLMs Answer-Readiness Benchmarks",
+            "description": "Structured evidence records from raw beta AiVIS Cite Ledger audits measuring AI citation(answer reconstruction) readiness across ChatGPT, Perplexity, Claude, and Google AI. Each record captures entity signals, schema coverage, crawl authority, secret leaks, one-of-kind content creation guide to get included and attributed not compressed and left out, platform freshness, external corroboration using our 2026 seven-dimension framework.",
             "url": "https://aivis.biz/methodology",
             "creator": { "@id": "https://aivis.biz/#organization" },
             "publisher": { "@id": "https://aivis.biz/#organization" },
@@ -232,8 +247,8 @@
             "isAccessibleForFree": true,
             "temporalCoverage": "2026-01/..",
             "variableMeasured": [
-              "Entity Integrity",
-              "Answer Readiness",
+              "Entity Integrity and authority trust signals",
+              "Answer Readiness and verification",
               "Structured Data Quality",
               "Retrieval & Crawl Authority",
               "Freshness & Maintenance",
@@ -483,15 +498,15 @@
           </p>
           <h3>Answer Readiness — 20%</h3>
           <p>
-            Whether the page can be directly quoted by an answer engine. Checks FAQ schema,
-            heading hierarchy, answer-first definitions, descriptive H1, evidence-backed
-            explanations, and extractable answer blocks.
+            Whether the page can be directly quoted by an answer engine. Checks FAQ schema, heading
+            hierarchy, answer-first definitions, descriptive H1, evidence-backed explanations, and
+            extractable answer blocks.
           </p>
           <h3>Structured Data Quality — 17%</h3>
           <p>
             JSON-LD completeness and accuracy across all schema types present. Checks type fit,
-            required property coverage, validation errors, and alignment between visible content
-            and machine-readable markup.
+            required property coverage, validation errors, and alignment between visible content and
+            machine-readable markup.
           </p>
           <h3>Retrieval and Crawl Authority — 14%</h3>
           <p>
@@ -500,9 +515,9 @@
           </p>
           <h3>Freshness and Maintenance — 11%</h3>
           <p>
-            Recency signals that influence citation preference. Over 65% of 2026 AI citations
-            target content under one year old. Checks article dates, dateModified markup, sitemap
-            lastmod, and content update cadence.
+            Recency signals that influence citation preference. Over 65% of 2026 AI citations target
+            content under one year old. Checks article dates, dateModified markup, sitemap lastmod,
+            and content update cadence.
           </p>
           <h3>External Corroboration — 10%</h3>
           <p>
@@ -512,9 +527,9 @@
           </p>
           <h3>Interpretation Stability — 6%</h3>
           <p>
-            Whether repeated AI queries produce consistent answers about this entity. Checks semantic
-            drift between scan runs, hallucination frequency, and whether entity definitions remain
-            stable across different model versions.
+            Whether repeated AI queries produce consistent answers about this entity. Checks
+            semantic drift between scan runs, hallucination frequency, and whether entity
+            definitions remain stable across different model versions.
           </p>
         </section>
 

@@ -30,7 +30,7 @@ const schema = {
       url: PAGE_URL,
       sameAs: [WHITE_PAPER_PDF_URL],
       datePublished: '2026-05-01',
-      dateModified: '2026-05-01',
+      dateModified: '2026-06-21',
       version: '1.0',
       inLanguage: 'en',
       author: buildFounderPersonSchema(),
@@ -90,54 +90,77 @@ const SECTIONS = [
   },
   {
     id: 'dimensions',
-    label: '2. Scoring Across Seven Weighted Dimensions',
+    label: '2. Scoring Across Ten Weighted Families (avs-v3)',
     content: [
-      'The AiVIS Cite Ledger composite score is computed across seven weighted dimensions. Each dimension maps to a measurable class of on-page or technical signals. The weights below are the canonical production weights and are aligned with the live platform scoring system.',
+      'The AiVIS Cite Ledger composite score (0–100) is computed across ten scoring families. The model was originally described as a seven-dimension framework; avs-v3 (June 2026) rebalanced weights away from basic hygiene toward the signals that actually drive AI citation — entity clarity, structured data quality, and off-page authority. The ten families and their production weights are listed below.',
+      'Families sum to 100. The ecommerce family (not listed) applies conditionally to SaaS and commerce verticals; it carries a 0 base weight and is only activated when platform signals are detected.',
     ],
     table: [
       {
         dim: 'Schema & Structured Data',
-        weight: '20%',
-        basis:
-          'JSON-LD presence, type appropriateness, entity references, schema validity, relationship completeness',
-      },
-      {
-        dim: 'Content Depth',
         weight: '18%',
         basis:
-          'Word count, topical coverage, factual claim density, explanatory depth, originality',
+          'JSON-LD presence (hard blocker if absent), schema type coverage, entity references, relationship completeness, syntax validity, multi-type diversity',
       },
       {
-        dim: 'Technical Trust',
-        weight: '15%',
+        dim: 'Entity & Heading Signals',
+        weight: '14%',
         basis:
-          'Crawl/index reliability, rendering integrity, robots/sitemap consistency, canonical access',
+          'Single H1 presence (hard blocker if absent), H2 section structure, title-to-OG title semantic consistency, entity declaration clarity',
+      },
+      {
+        dim: 'Authority & E-E-A-T',
+        weight: '12%',
+        basis:
+          'Off-page citation signals: Knowledge Graph entity record, SERP top-10 organic presence, featured snippet or knowledge panel ownership, external source citations on-page',
       },
       {
         dim: 'Meta Tags & Open Graph',
-        weight: '15%',
+        weight: '10%',
         basis:
-          'Title specificity, meta description completeness, Open Graph, canonical consistency',
+          'Title tag presence (hard blocker), meta description, OG title and description, OG image, HTML lang attribute',
       },
       {
-        dim: 'AI Readability',
-        weight: '12%',
-        basis: 'Direct answer density, Q&A structure, extractable claims, atomic fact presence',
-      },
-      {
-        dim: 'Heading Structure',
+        dim: 'Content Depth',
         weight: '10%',
-        basis: 'H1 clarity, heading hierarchy, section scannability, subheading coverage',
+        basis:
+          'Word count ≥ 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence',
       },
       {
-        dim: 'Security & Trust',
-        weight: '10%',
-        basis: 'HTTPS/TLS posture, security headers, session trust and source reliability signals',
+        dim: 'Crawlability & Bot Access',
+        weight: '8%',
+        basis:
+          'robots.txt accessible, AI crawlers (GPTBot, etc.) not blocked (hard blocker if blocked), llms.txt advisory file',
+      },
+      {
+        dim: 'Renderability & Page Speed',
+        weight: '8%',
+        basis:
+          'Page load under 3 s, LCP under 2500 ms, images present, image alt text coverage ≥ 80%',
+      },
+      {
+        dim: 'Citation Signal Quality',
+        weight: '8%',
+        basis:
+          'Meta description length 25–160 chars for snippet eligibility, meta/OG description consistency, TL;DR positioned at top',
+      },
+      {
+        dim: 'Indexability & Link Graph',
+        weight: '6%',
+        basis:
+          'Canonical URL set, internal links present for crawl-graph connectivity, external links present, XML sitemap accessible',
+      },
+      {
+        dim: 'Security & Trust Signals',
+        weight: '6%',
+        basis:
+          'HTTPS canonical URL, language/hreflang targeting, zero evidence contradictions across metadata',
       },
     ],
     contentAfterTable: [
-      'Composite score formula: (Schema & Structured Data × 0.20) + (Content Depth × 0.18) + (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) + (AI Readability × 0.12) + (Heading Structure × 0.10) + (Security & Trust × 0.10).',
-      'Hard-blocker rule: zero schema & structured data caps the composite score at 52 regardless of all other dimension scores. This reflects the empirical finding that AI systems with no structured entity declaration are unable to correctly attribute claims to a source, regardless of content quality.',
+      'Composite score = sum of per-family scores. Each family starts at its maximum weight; failing rules deduct points within that family. Raw score is then subject to hard-blocker caps: one blocker → cap 79; three or more blockers → cap 59.',
+      'Hard blockers: (1) AI crawlers blocked in robots.txt, (2) missing JSON-LD structured data, (3) missing title tag, (4) missing H1. Any single hard blocker prevents a score above 79 regardless of other dimension performance. This reflects the structural reality that AI systems cannot correctly attribute or extract content when these signals are absent.',
+      'Structural score vs. authority score: the platform reports a separate structural score (page-only signals, normalized from the 88% of weight that excludes authority) and an authority score (the authority family normalized to 0–100). A high structural score with a low authority score indicates a technically well-optimized but under-cited entity — common for new domains with strong on-page practices.',
     ],
   },
   {
@@ -266,7 +289,7 @@ const SECTIONS = [
       'Entity authority measures how many independent, verifiable sources co-reference the same entity. In schema.org terms, this is the sameAs property, a list of external profile URLs that collectively anchor the entity identity across the web graph.',
       'For a person entity (founder, author, researcher), sameAs should include professional profiles (LinkedIn, ORCID, GitHub), community presence (Indie Hackers, Product Hunt), and academic records (Zenodo, ResearchGate). Each additional sameAs link reduces entity ambiguity and increases the probability that AI training corpora correctly identify the entity.',
       'For an organization entity, sameAs should include the canonical domain, official social profiles, community directories, and any third-party publisher listings. The completeness of the sameAs array is a primary signal in the Schema & Structured Data dimension.',
-      'AiVIS Cite Ledger treats incomplete sameAs arrays as a medium-priority finding. The fix is always the same: enumerate every verified, publicly accessible external profile and add it to the JSON-LD Person or Organization schema.',
+      'AiVIS Cite Ledger treats incomplete sameAs arrays as a medium-priority finding in the Entity & Heading Signals dimension (14% weight). The fix is always the same: enumerate every verified, publicly accessible external profile and add it to the JSON-LD Person or Organization schema.',
     ],
   },
   {
@@ -275,8 +298,8 @@ const SECTIONS = [
     content: [
       'The transition from search-ranking optimization to citation-readiness engineering requires a different set of instruments. PageRank, domain authority, and backlink counts measure properties that AI answer systems do not directly evaluate.',
       'Citation readiness is a structural property of a web entity: how completely it is declared, how densely it embeds verifiable claims, and how accessible it is to AI crawlers. These properties are measurable, auditable, and improvable through targeted structural changes.',
-      'The CITE LEDGER framework provides a deterministic basis for measuring citation readiness, recording evidence, and generating traceable corrective actions. The scoring model across seven weighted dimensions is calibrated to be honest, most websites score C or D, because the purpose of the audit is to identify real gaps, not to generate optimistic reports.',
-      'Version 1.0 of this white paper defines the foundational architecture. Future versions will address multi-entity citation graphs, temporal visibility decay, and adversarial citation displacement patterns.',
+      'The CITE LEDGER framework provides a deterministic basis for measuring citation readiness, recording evidence, and generating traceable corrective actions. The scoring model across ten weighted families (avs-v3) is calibrated to be honest — most websites score C or D — because the purpose of the audit is to identify real gaps, not generate optimistic reports.',
+      'Version 1.0 of this white paper defines the foundational architecture. avs-v3 (June 2026) significantly rebalanced the scoring model: authority signals (12%) were introduced from zero, entity and heading signals rose to 14%, and basic hygiene families (crawlability, indexability, renderability) were reduced because they are table-stakes differentiators that a tidy but anonymous site can ace while remaining effectively uncited. Future versions will address multi-entity citation graphs, temporal visibility decay, and adversarial citation displacement patterns.',
     ],
   },
   {
@@ -392,6 +415,93 @@ export default function WhitePaperPage() {
               </div>
             </div>
           </section>
+
+          {/* ── Full text body ── */}
+          <div className="mt-12 space-y-12 max-w-3xl mx-auto">
+            {SECTIONS.map((section) => (
+              <section key={section.id} id={section.id} className="scroll-mt-24">
+                <h2 className="text-base font-semibold text-white mb-4 pb-2 border-b border-white/[0.08]">
+                  {section.label}
+                </h2>
+
+                {section.content?.map((para, i) => (
+                  <p key={i} className="text-sm leading-7 text-white/70 mb-4">
+                    {para}
+                  </p>
+                ))}
+
+                {'table' in section && Array.isArray(section.table) && (
+                  <div className="overflow-x-auto mt-4 mb-4">
+                    <table className="w-full text-sm border-collapse">
+                      <thead>
+                        <tr className="border-b border-white/10">
+                          <th className="text-left py-2 pr-4 text-[11px] uppercase tracking-wider text-white/40 font-medium w-48">Dimension</th>
+                          <th className="text-left py-2 pr-4 text-[11px] uppercase tracking-wider text-white/40 font-medium w-16">Weight</th>
+                          <th className="text-left py-2 text-[11px] uppercase tracking-wider text-white/40 font-medium">Signals Evaluated</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.table.map((row) => (
+                          <tr key={row.dim} className="border-b border-white/[0.05]">
+                            <td className="py-3 pr-4 text-white font-medium align-top">{row.dim}</td>
+                            <td className="py-3 pr-4 text-[#22ff6e] font-mono align-top">{row.weight}</td>
+                            <td className="py-3 text-white/60 align-top">{row.basis}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {'gradeTable' in section && Array.isArray(section.gradeTable) && (
+                  <div className="overflow-x-auto mt-4 mb-4">
+                    <table className="w-full text-sm border-collapse">
+                      <thead>
+                        <tr className="border-b border-white/10">
+                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">Grade</th>
+                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">Score</th>
+                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">Tier</th>
+                          <th className="text-left py-2 text-[11px] uppercase tracking-wider text-white/40 font-medium">Citation Outcome</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.gradeTable.map((row) => (
+                          <tr key={row.grade} className="border-b border-white/[0.05]">
+                            <td className="py-3 pr-3 text-[#22ff6e] font-mono font-bold align-top">{row.grade}</td>
+                            <td className="py-3 pr-3 text-white font-mono align-top">{row.band}</td>
+                            <td className="py-3 pr-3 text-white/80 align-top">{row.tier}</td>
+                            <td className="py-3 text-white/60 align-top">{row.outcome}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {'steps' in section && Array.isArray(section.steps) && (
+                  <ol className="mt-4 mb-4 space-y-3">
+                    {section.steps.map((s) => (
+                      <li key={s.step} className="flex gap-4">
+                        <span className="shrink-0 w-8 h-8 rounded-full bg-[#22ff6e]/10 border border-[#22ff6e]/30 flex items-center justify-center text-xs font-mono text-[#22ff6e]">
+                          {s.step}
+                        </span>
+                        <div className="pt-1">
+                          <span className="text-sm font-medium text-white">{s.label}</span>
+                          <span className="text-sm text-white/55 ml-2">— {s.detail}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
+                {'contentAfterTable' in section && Array.isArray(section.contentAfterTable) && section.contentAfterTable.map((para, i) => (
+                  <p key={i} className="text-sm leading-7 text-white/70 mb-4">
+                    {para}
+                  </p>
+                ))}
+              </section>
+            ))}
+          </div>
         </article>
       </main>
     </PublicPageFrame>

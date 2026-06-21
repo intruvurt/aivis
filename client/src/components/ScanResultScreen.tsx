@@ -2064,7 +2064,7 @@ export default function ScanResultScreen({
             gaps={ap.gaps}
             tier={tier}
             userTier={tier}
-            platformBasis={ap.ai_platform_basis}
+            platformBasis={result.ai_platform_basis}
           />
         )}
 

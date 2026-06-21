@@ -14,6 +14,7 @@ import {
   Sun,
   Moon,
   X,
+  HelpCircle,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
@@ -373,6 +374,16 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
           aria-label={t('topbar.documentation', 'Documentation')}
         >
           <BookOpen className="w-4 h-4" aria-hidden="true" />
+        </Link>
+
+        {/* Help & Support */}
+        <Link
+          to="/app/help?tab=new-ticket"
+          className={`${iconButtonClass} max-[390px]:hidden`}
+          title="Help & Support"
+          aria-label="Help & Support"
+        >
+          <HelpCircle className="w-4 h-4" aria-hidden="true" />
         </Link>
 
         {/* Notifications */}

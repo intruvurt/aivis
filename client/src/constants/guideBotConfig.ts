@@ -101,12 +101,14 @@ const SUGGESTION_POOLS: Record<string, string[]> = {
     'How do recommendations work?',
   ],
   '/help': [
+    'Open a support ticket',
+    'Check my ticket status',
     'Walk me through the audit steps',
     'What are the scoring categories?',
     'What plan should I choose?',
-    'Open a support ticket',
     'How do I contact support?',
-    'Check my ticket status',
+    'Report a bug',
+    'My audit is stuck — what do I do?',
   ],
   '/app/settings': [
     'How do I change my preferences?',
@@ -244,7 +246,7 @@ const GREETINGS: Record<string, string> = {
   '/app/reports': " Need help with reports or exports? I'm here.",
   '/guide': " Reading the guide? I can clarify any step in detail.",
   '/faq': " Can't find your answer in the FAQ? Ask me directly!",
-  '/help': " Welcome to the Help Center! I can answer questions or open a support ticket for you.",
+  '/help': " Welcome to Help & Support. I'm BIX — I can answer platform questions, open a support ticket for you right now, or look up an existing one. What do you need?",
   '/app/settings': " Need help with settings? I can walk you through any option.",
   '/app/billing': " Have billing questions? I can explain plans, credits, and upgrades.",
   '/app/score-fix': " ScoreFix generates automated GitHub PRs to fix your AI visibility issues. Need details?",
@@ -252,7 +254,7 @@ const GREETINGS: Record<string, string> = {
 };
 
 const DEFAULT_GREETING =
-  " Hi! I'm BIX, your AiVIS Cite Ledger platform agent. Send me a URL to audit, ask any platform question, open a support ticket, or tell me what to do!";
+  " Hi! I'm BIX — Boundaries in Excess. I'm your AiVIS Cite Ledger platform agent: I can audit URLs, answer platform questions, open support tickets, look up ticket status, and run agent tasks. What can I do for you?";
 
 export function getGreeting(path: string): string {
   return GREETINGS[path] || GREETINGS[path.replace(/^\/app/, '')] || DEFAULT_GREETING;
@@ -265,6 +267,11 @@ export function getGreeting(path: string): string {
  * ────────────────────────────────────────────────────────────────────────── */
 
 const PROACTIVE_HINTS: Record<string, string[]> = {
+  '/help': [
+    "Need to reach us? Just say 'open ticket about [your issue]' and I'll file it instantly.",
+    "You can check any existing ticket by saying 'check ticket TK-XXXX'.",
+    'Fastest path to support: describe your issue to me and I can open a ticket in seconds.',
+  ],
   '/app': [
     'Tip: Run your first audit to establish a baseline score.',
     'Did you know? You can track competitors from the sidebar.',

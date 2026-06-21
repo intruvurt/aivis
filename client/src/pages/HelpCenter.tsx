@@ -1,7 +1,7 @@
 // client/src/pages/HelpCenter.tsx
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import {
   buildBreadcrumbSchema,
@@ -1336,14 +1336,18 @@ export default function HelpCenter() {
   });
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { token, user } = useAuthStore();
   const isLoggedIn = !!token;
   const requesterName =
     user?.display_name || user?.full_name || user?.name || user?.email || 'Signed-in user';
   const requesterEmail = user?.email || null;
 
-  // Tab state
-  const [activeTab, setActiveTab] = useState<HelpTab>('knowledge');
+  // Tab state — supports ?tab= deep-link (e.g. /app/help?tab=new-ticket)
+  const VALID_TABS: HelpTab[] = ['knowledge', 'guides', 'tickets', 'new-ticket'];
+  const paramTab = searchParams.get('tab') as HelpTab | null;
+  const initialTab: HelpTab = paramTab && VALID_TABS.includes(paramTab) ? paramTab : 'knowledge';
+  const [activeTab, setActiveTab] = useState<HelpTab>(initialTab);
   const tabContentRef = useRef<HTMLElement>(null);
   const swipeTabs: HelpTab[] = ['knowledge', 'guides', 'tickets'];
   const swipeTabNext = useCallback(
@@ -1367,8 +1371,8 @@ export default function HelpCenter() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set(['getting-started']));
 
-  // Ticket form state
-  const [ticketSubject, setTicketSubject] = useState('');
+  // Ticket form state — ?subject= pre-fills the subject when deep-linked
+  const [ticketSubject, setTicketSubject] = useState(searchParams.get('subject') ?? '');
   const [ticketCategory, setTicketCategory] = useState<SupportTicketCategory>('general');
   const [ticketPriority, setTicketPriority] = useState<SupportTicketPriority>('normal');
   const [ticketDescription, setTicketDescription] = useState('');

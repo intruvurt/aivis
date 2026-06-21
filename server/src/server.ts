@@ -3019,6 +3019,14 @@ const apiLimiter = rateLimit({
         matchesRateLimitPath(req, "/auth/profile"))
     )
       return true;
+    // Public namespace is read-only (GET/HEAD) — crawlers and share-page visitors
+    // must not consume the global API budget or be blocked during attack mitigation.
+    // POST /api/public/scan has its own per-IP limiter in publicScanRoutes.ts.
+    if (
+      (req.method === "GET" || req.method === "HEAD") &&
+      startsWithRateLimitPath(req, "/api/public/")
+    )
+      return true;
     return false;
   },
   handler: (_req, res) => {

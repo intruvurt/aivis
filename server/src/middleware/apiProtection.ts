@@ -43,7 +43,7 @@ const PUBLIC_ALLOWLIST: RegExp[] = [
     /^\/api\/health(?:\/|$)/i,
     /^\/api\/pricing(?:\/|$)/i,
     /^\/api\/agent\/pricing(?:\/|$)/i,
-    /^\/api\/public\/(?:benchmarks|insights|scan|fix-outcomes)(?:\/|$)/i,
+    /^\/api\/public(?:\/|$)/i,
     /^\/api\/badge\/(?:svg|embed|img|click)(?:\/|$)/i,
     /^\/api\/feed\.xml$/i,
     /^\/api\/openapi(?:\/|$)/i,

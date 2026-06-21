@@ -6,9 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### ✨ Added
 
-#### Seven-Dimension Scoring Engine
-- **Security & trust dimension**, new seventh scoring category at 10% weight, evaluating HTTPS enforcement, certificate validity, HSTS presence, CSP configuration, and mixed-content signals
-- **Hard-blocker caps**, missing robots.txt caps score at 30, blocked AI crawlers at 35, missing organization schema at 50, missing title tag at 40, missing JSON-LD at 50
+#### avs-v3: Ten-Family Scoring Engine
+- **Security & Trust Signals family**, at 6% weight, evaluating HTTPS enforcement, hreflang targeting, and zero evidence contradictions
+- **Hard-blocker caps (avs-v3)**, 1 hard blocker → composite capped at 79; 3+ hard blockers → capped at 59. Hard blockers: AI crawlers blocked in robots.txt, missing JSON-LD, missing title tag, missing H1
 - **Fix class taxonomy**, evidence keys map to nine fix classes: CONTENT_REWRITE, HEADING_RESTRUCTURE, SCHEMA_INSERT, SCHEMA_REPAIR, META_REWRITE, CRAWLABILITY_REPAIR, TECHNICAL_CONFIG_PATCH, INTERNAL_LINK_PATCH, LLMS_TXT_CREATE
 
 #### Platform Capabilities Documented in llms.txt

@@ -64,24 +64,24 @@ function executionBadge(cls: string) {
 }
 
 const GATE_LABELS: Record<string, string> = {
-  gate_metadata_integrity: "Metadata Integrity",
-  gate_structural_extractability: "Structural Extractability",
-  gate_cross_platform_parity: "Cross-platform Parity",
-  gate_entity_integrity: "Entity Integrity",
-  gate_answer_readiness: "Answer Readiness",
-  gate_structured_data_quality: "Structured Data Quality",
-  gate_retrieval_crawl_authority: "Retrieval & Crawl Authority",
-  gate_freshness_maintenance: "Freshness & Maintenance",
-  gate_external_corroboration: "External Corroboration",
-  gate_interpretation_stability: "Interpretation Stability",
-  gate_citation_readiness: "Citation Readiness",
-  // Legacy keys — kept for backward compatibility with pre-2026 audit records
-  gate_content_depth: "Answer Readiness",
-  gate_schema_coverage: "Structured Data Quality",
-  gate_technical_trust: "Retrieval & Crawl Authority",
-  gate_heading_structure: "Answer Readiness",
-  gate_ai_readability: "Answer Readiness",
-  gate_security_trust: "External Corroboration",
+  gate_metadata_integrity: "Meta Tags & Open Graph",
+  gate_structural_extractability: "Content Depth",
+  gate_cross_platform_parity: "Citation Signal Quality",
+  gate_entity_integrity: "Entity & Heading Signals",
+  gate_answer_readiness: "Content Depth",
+  gate_structured_data_quality: "Schema & Structured Data",
+  gate_retrieval_crawl_authority: "Crawlability & Bot Access",
+  gate_freshness_maintenance: "Indexability & Link Graph",
+  gate_external_corroboration: "Authority & E-E-A-T",
+  gate_interpretation_stability: "Citation Signal Quality",
+  gate_citation_readiness: "Citation Signal Quality",
+  // Legacy keys — kept for backward compatibility with pre-avs-v3 audit records
+  gate_content_depth: "Content Depth",
+  gate_schema_coverage: "Schema & Structured Data",
+  gate_technical_trust: "Crawlability & Bot Access",
+  gate_heading_structure: "Entity & Heading Signals",
+  gate_ai_readability: "Content Depth",
+  gate_security_trust: "Security & Trust Signals",
 };
 
 function humanizeGateId(id: string): string {

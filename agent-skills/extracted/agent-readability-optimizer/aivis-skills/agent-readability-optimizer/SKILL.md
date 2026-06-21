@@ -63,7 +63,7 @@ how to navigate it.
 > AiVIS Cite Ledger is a CITE LEDGER-based AI visibility platform that scores how web
 > content is interpreted, trusted, and cited by AI answer engines.
 
-AiVIS Cite Ledger audits pages across seven weighted dimensions and returns a 0–100 composite
+AiVIS Cite Ledger audits pages across ten scoring families (avs-v3) and returns a 0–100 composite
 score with BRAG evidence-linked findings. Used by founders, marketers, and
 agencies to improve citation readiness across ChatGPT, Perplexity, Gemini,
 and Google AI Overviews.

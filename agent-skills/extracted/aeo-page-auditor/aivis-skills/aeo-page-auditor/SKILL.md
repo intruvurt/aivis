@@ -1,11 +1,12 @@
 ---
 name: aeo-page-auditor
 description: >
-  Audits any webpage or content against the AiVIS Cite Ledger seven-dimension AI visibility
-  scoring framework, Schema & Structured Data (20%), Content Depth (18%),
-  Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%),
-  Heading Structure (10%), Security & Trust (10%).
-  Returns a 0–100 composite score, per-dimension grades (A–F), BRAG-style
+  Audits any webpage or content against the AiVIS Cite Ledger ten-family (avs-v3) AI visibility
+  scoring framework: Schema & Structured Data (18%), Entity & Heading Signals (14%),
+  Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%),
+  Crawlability & Bot Access (8%), Renderability & Page Speed (8%),
+  Citation Signal Quality (8%), Indexability & Link Graph (6%), Security & Trust Signals (6%).
+  Returns a 0–100 composite score, per-family grades (A–F), BRAG-style
   evidence-linked findings, and a prioritized fix list. Use this skill whenever
   the user pastes a URL, HTML, or page content and asks about AI visibility,
   citation readiness, AEO scoring, how AI engines see their page, why their
@@ -15,16 +16,17 @@ description: >
 
 # AEO Page Auditor
 
-Scores content against the AiVIS Cite Ledger seven-dimension framework and returns
+Scores content against the AiVIS Cite Ledger ten-family (avs-v3) framework and returns
 evidence-linked findings with prioritized fixes.
 
 ## Scoring formula
 
 ```
-Composite = (Schema & Structured Data × 0.20) + (Content Depth × 0.18) +
-            (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) +
-            (AI Readability × 0.12) + (Heading Structure × 0.10) +
-            (Security & Trust × 0.10)
+Composite = (Schema & Structured Data × 0.18) + (Entity & Heading Signals × 0.14) +
+            (Authority & E-E-A-T × 0.12) + (Meta Tags & Open Graph × 0.10) +
+            (Content Depth × 0.10) + (Crawlability & Bot Access × 0.08) +
+            (Renderability & Page Speed × 0.08) + (Citation Signal Quality × 0.08) +
+            (Indexability & Link Graph × 0.06) + (Security & Trust Signals × 0.06)
 ```
 
 Each dimension is scored 0–100 independently before weighting.

@@ -60,52 +60,73 @@ function bragId(index: number): string {
 const SEVEN_DIMENSIONS = [
   {
     label: 'Schema & Structured Data',
-    weight: 20,
+    weight: 18,
     color: 'text-orange-300',
     bar: 'bg-orange-400',
     width: 'w-[100%]',
   },
   {
-    label: 'Content Depth',
-    weight: 18,
+    label: 'Entity & Heading Signals',
+    weight: 14,
     color: 'ui-accent-text',
     bar: 'ui-accent-bg-bar',
-    width: 'w-[90%]',
+    width: 'w-[78%]',
   },
   {
-    label: 'Technical Brand Integrity',
-    weight: 15,
+    label: 'Authority & E-E-A-T',
+    weight: 12,
     color: 'text-sky-300',
     bar: 'bg-sky-400',
-    width: 'w-[75%]',
+    width: 'w-[67%]',
   },
   {
-    label: 'Meta & Open Graph',
-    weight: 15,
+    label: 'Meta Tags & Open Graph',
+    weight: 10,
     color: 'text-indigo-300',
     bar: 'bg-indigo-400',
-    width: 'w-[75%]',
+    width: 'w-[56%]',
   },
   {
-    label: 'AI Readability',
-    weight: 12,
+    label: 'Content Depth',
+    weight: 10,
     color: 'text-violet-300',
     bar: 'bg-violet-400',
-    width: 'w-[60%]',
+    width: 'w-[56%]',
   },
   {
-    label: 'Heading Structure',
-    weight: 10,
+    label: 'Crawlability & Bot Access',
+    weight: 8,
     color: 'text-teal-300',
     bar: 'bg-teal-400',
-    width: 'w-[50%]',
+    width: 'w-[44%]',
   },
   {
-    label: 'Security & Brand Integrity',
-    weight: 10,
+    label: 'Renderability & Page Speed',
+    weight: 8,
+    color: 'text-emerald-300',
+    bar: 'bg-emerald-400',
+    width: 'w-[44%]',
+  },
+  {
+    label: 'Citation Signal Quality',
+    weight: 8,
+    color: 'text-amber-300',
+    bar: 'bg-amber-400',
+    width: 'w-[44%]',
+  },
+  {
+    label: 'Indexability & Link Graph',
+    weight: 6,
     color: 'text-rose-300',
     bar: 'bg-rose-400',
-    width: 'w-[50%]',
+    width: 'w-[33%]',
+  },
+  {
+    label: 'Security & Trust Signals',
+    weight: 6,
+    color: 'text-pink-300',
+    bar: 'bg-pink-400',
+    width: 'w-[33%]',
   },
 ];
 
@@ -602,7 +623,7 @@ export default function EvidenceRegistryPage() {
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               Scoring Model
             </p>
-            <h2 className="mb-1 text-xl font-bold text-white">The Seven Weighted Dimensions</h2>
+            <h2 className="mb-1 text-xl font-bold text-white">The Ten Scoring Families (avs-v3)</h2>
             <p className="mb-6 text-sm text-slate-400">Weighted, engineered, and non-negotiable.</p>
             <div className="space-y-3">
               {SEVEN_DIMENSIONS.map((dim) => (

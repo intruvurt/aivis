@@ -23,7 +23,7 @@ Google uses keywords, links, and click-through signals. ChatGPT, Perplexity, Cla
 
 Search ranking and AI citation are different systems. Different signals. Different vulnerabilities.
 
-**Learn more:** Read our [methodology page](https://aivis.biz/methodology) for the seven-dimension scoring framework.
+**Learn more:** Read our [methodology page](https://aivis.biz/methodology) for the avs-v3 ten-family scoring framework.
 
 ### What Happens When You Have Citation Gaps?
 
@@ -41,22 +41,22 @@ AiVIS Cite Ledger detects all three. Scan your site to see which category applie
 
 ---
 
-## The Seven Dimensions of Citation Readiness
+## The Ten Scoring Families (avs-v3)
 
-### Dimension 1: Schema & Structured Data (20% Weight)
+### Family 1: Schema & Structured Data (18% Weight)
 
-This is the single biggest impact lever. Structured data tells AI models who you are before they read a word. Missing structured data caps your score at 52 regardless of content quality.
+This is the single biggest impact lever. Structured data tells AI models who you are before they read a word. Missing JSON-LD is a hard blocker that caps your composite at 79 (or lower with additional blockers).
 
 **What counts:**
 Organization schema (name, logo, contact, founding date)  
 Product or LocalBusiness schema (if applicable)  
 Author and Person schema (for bylined content)  
-JSON-LD format only (Google ignores Microdata and RDFa for AI)
+JSON-LD format only — Microdata and RDFa are not evaluated
 
 **Quick audit:**
 Use our [free schema validator](https://aivis.biz/tools/schema-validator) to check your homepage
 
-**Hard-blocker:** Missing Organization schema caps your visibility at 52. No exceptions.
+**Hard-blocker:** Missing JSON-LD caps composite at 79. With 3+ hard blockers, composite is capped at 59.
 
 **How to add schema:**
 
@@ -68,50 +68,45 @@ Use our [free schema validator](https://aivis.biz/tools/schema-validator) to che
 
 **Need code?** Alignment and Signal tier members get auto-generated JSON-LD code from their audit results.
 
-### Dimension 2: Content Depth (18% Weight)
+### Family 2: Entity & Heading Signals (14% Weight)
 
-Your content must have raw material for AI models to extract from. Shallow pages fail. Brief product descriptions fail. A well-researched article on "Why Citation Readiness Matters for SaaS" with case studies and expert quotes succeeds.
+A single H1 is a hard blocker if absent. Entity declaration clarity — whether AI models can unambiguously identify your brand, person, or product — determines whether you're attributed correctly in AI answers.
 
-**What AI models look for:**
-Fact density per paragraph  
-Topic coverage breadth  
-Definition specificity  
-Authority markers (who wrote it?)  
-Supporting evidence and examples
+**What counts:**
+Single H1 present and entity-specific (hard blocker if absent)  
+H2 section structure for topic parsing  
+Title-to-OG title semantic consistency  
+Entity name consistency across all on-page declarations
 
-**Quick test:** Read your homepage aloud. Could a model understand what you do from that content alone? If you need to explain context externally, your content depth is low.
+**Best practice heading structure:**
+One H1 (your page topic or brand name)  
+2 to 5 H2s (major subtopics)  
+H3s under H2s (optional, for depth)  
+Never skip levels (H1 → H3 breaks parsing)  
+No multiple H1s per page
 
-**How to improve:**
-Expand thin pages with research, data, and expert insights  
-Add definitions upfront  
-Include use case examples  
-Document your founding story or author credentials
+### Family 3: Authority & E-E-A-T (12% Weight)
 
-**See the full methodology:** [How AiVIS Cite Ledger measures content depth](https://aivis.biz/methodology#content-depth)
+Knowledge Graph presence, SERP organic visibility, and featured snippet ownership are the off-page authority signals AI models use to decide whether your entity is citation-worthy.
 
-### Dimension 3: Technical Trust (15% Weight)
+**What counts:**
+Knowledge Graph entity record present  
+SERP top-10 organic presence  
+Featured snippet or knowledge panel ownership  
+External source citations on-page
 
-Access and governance signals come before extraction. If answer engines cannot reliably fetch and classify your page, the rest of the score cannot do its job.
+**Check your authority:**
+Run a full scan and inspect the authority findings in your report.
 
-**What Technical Trust includes:**
-Robots.txt crawler access  
-Sitemap presence and consistency  
-llms.txt governance  
-HTTP 200 delivery on canonical URLs  
-Markdown negotiation or other machine-readable delivery paths
+### Family 4: Meta Tags & Open Graph (10% Weight)
 
-**Check your technical trust:**
-Run a full scan and inspect the crawl-access findings in your report.
-
-### Dimension 4: Meta Tags & Open Graph (15% Weight)
-
-Your title tag and meta description are the first signals AI models receive. Get them wrong and you lose points before the content is even read.
+Your title tag is a hard blocker if absent. Meta description and OG tags are the first signals AI models receive — get them wrong and you lose points before the content is even read.
 
 **Critical metadata fields:**
-Title tag (60 characters, unique, keyword first)  
-Meta description (155 characters, compelling, CTA)  
+Title tag (hard blocker if missing)  
+Meta description (155 characters, compelling)  
 Open Graph tags (og:title, og:image, og:description)  
-Twitter Card tags  
+HTML lang attribute  
 Canonical tag (if syndicating content)
 
 **Common mistakes:**
@@ -123,110 +118,83 @@ No alt text on og:image
 **How to audit:**
 [Check your metadata here](https://aivis.biz/analyze) using our free scan
 
-**For Alignment tier members:** Your audit result includes metadata recommendations with specific fixes.
+### Family 5: Content Depth (10% Weight)
 
-### Dimension 5: AI Readability (12% Weight)
+Your content must have raw material for AI models to extract from. Shallow pages fail. Brief product descriptions fail. Word count ≥ 300, question-style H2 headings for snippet eligibility, and a TL;DR or summary block all improve this score.
 
-Can your content be tokenized cleanly? Are your paragraphs extractable? Do heading hierarchies guide parsing?
+**What AI models look for:**
+Word count ≥ 300  
+Question-style H2 headings for snippet eligibility  
+TL;DR or summary block positioned at top  
+Fact density per paragraph  
+Definition specificity
 
-**What hurts AI readability:**
-Images without alt text  
-One massive paragraph (no breaks)  
-Ambiguous pronouns  
-Jargon without definition  
-Mobile-only responsive design with poor text flow
+**Quick test:** Read your homepage aloud. Could a model understand what you do from that content alone? If you need to explain context externally, your content depth is low.
 
-**What helps:**
-Clear topic sentences  
-Numbered and bulleted lists  
-Whitespace and logical paragraph breaks  
-Semantic HTML (proper heading levels)  
-Alt text on images
+### Family 6: Crawlability & Bot Access (8% Weight)
 
-**Test your page:**
-Paste your URL into our [content extractability grader](https://aivis.biz/tools/content-grader) (free, no auth required)
+AI crawlers blocked in robots.txt is a hard blocker. If answer engines cannot reach your page, the rest of the score cannot do its job.
 
-**To improve:**
-Break walls of text into scannable chunks  
-Use lists instead of prose  
-Add descriptive alt text  
-Ensure mobile text flow matches desktop readability
+**What counts:**
+robots.txt accessible and AI crawlers not blocked (hard blocker if blocked)  
+llms.txt advisory file present  
+HTTP 200 delivery on canonical URLs
 
-### Dimension 6: Heading Structure (10% Weight)
-
-H1, H2, H3 hierarchy is a parsing signal. Heading chaos confuses AI models about what's important.
-
-**Best practice heading structure:**
-One H1 (your page topic or brand name)  
-2 to 5 H2s (major subtopics)  
-H3s under H2s (optional, for depth)  
-Never skip levels (H1 → H3 breaks parsing)  
-No multiple H1s per page
-
-**Example (good):**
-H1: "What Is Citation Readiness?"  
-H2: "The Gap Between SEO and AI Visibility"  
-H3: "Why Google Rankings Don't Guarantee ChatGPT Citations"  
-H2: "How to Measure Your Citation Score"  
-H3: "The Seven-Dimension Framework"
-
-**Example (bad):**
-H1: "Home"  
-H2: "Products"  
-H3: "Product A"  
-H1: "Why Choose Us"
-
-Fix the bad example by making the second H1 an H2.
-
-### Dimension 7: Security & Trust (10% Weight)
-
-Transport integrity and site-trust signals affect whether answer engines treat your page as stable enough to quote.
-
-**What Security & Trust includes:**
-HTTPS with a valid certificate  
-Privacy policy and terms pages  
-About or methodology pages  
-Clear author or organization attribution  
-No mixed-content or broken trust signals
-
-**Check your trust surface:**
-Audit your linked trust pages and source attribution after each scan.
-
-**Technical signals:**
-robots.txt clarity (allow AI crawlers)  
-sitemap.xml presence and freshness  
-HTTPS enforcement (no mixed content)  
-Mobile responsiveness  
-Page speed (secondary signal)  
-Canonical tags (prevent duplicate indexing)
-
-**Check your technical SEO:**
+**Check your crawlability:**
 [Use our robots checker](https://aivis.biz/tools/robots-checker) (free)
 
 **Common fixes:**
-Add `User-Agent: *` with `Allow: /` to robots.txt (default allows all)  
-Generate and submit a sitemap (most platforms auto-generate)  
-Enable HTTPS (required for trust)  
-Test mobile responsiveness with Google Mobile-Friendly Test
+Add `User-Agent: GPTBot` with `Allow: /` to robots.txt  
+Generate an llms.txt advisory file  
+Verify your canonical URLs return 200
 
-### Dimension 7: Security & Trust (8% Weight)
+### Family 7: Renderability & Page Speed (8% Weight)
 
-New in v2.1.0. AI models trust secure sites more.
+Page load under 3 seconds, LCP under 2500 ms, images present with alt text coverage ≥ 80%.
 
-**Trust signals that matter:**
-SSL certificate valid and non-expired  
-HSTS headers present  
-CSP (Content Security Policy) configured  
-No mixed content (no HTTP on HTTPS page)  
-Domain age and reputation
+**What counts:**
+Page load time under 3 s  
+LCP under 2500 ms  
+Images present  
+Image alt text coverage ≥ 80%
+
+**To improve:**
+Compress images  
+Enable browser caching  
+Add descriptive alt text to all images
+
+### Family 8: Citation Signal Quality (8% Weight)
+
+Meta description length 25–160 chars, consistency between meta and OG descriptions, and a TL;DR positioned at the top of the page.
+
+**What counts:**
+Meta description length 25–160 characters  
+Meta/OG description consistency  
+TL;DR or summary block positioned at the top
+
+### Family 9: Indexability & Link Graph (6% Weight)
+
+Canonical URL set, internal links present, external links present, and XML sitemap accessible.
+
+**What counts:**
+Canonical URL set  
+Internal links present  
+External links present  
+XML sitemap accessible
+
+### Family 10: Security & Trust Signals (6% Weight)
+
+HTTPS on the canonical URL, language/hreflang targeting, and zero evidence contradictions.
+
+**What counts:**
+HTTPS canonical URL  
+Language/hreflang targeting  
+Zero evidence contradictions (entity name consistent across page)
 
 **Quick wins:**
 Ensure SSL is active (check your hosting provider)  
-Add HSTS header (usually one-line config)  
-Run a security header check  
-Monitor certificate expiration date
-
-**No cost to improve most of these.** Better security = better citation readiness.
+Add hreflang if targeting multiple languages  
+Verify your entity name matches your schema, title, and H1
 
 ---
 
@@ -283,7 +251,7 @@ Thin content in key areas
 Heading structure chaos  
 No sitemaps or robots.txt
 
-**To improve quickly:** Add missing schema (Dimension 2 is the biggest lever) and expand thin sections.
+**To improve quickly:** Add missing JSON-LD schema (Family 1 is the biggest lever) and expand thin sections.
 
 ### Tier D (Blocked): 30-49
 
@@ -333,7 +301,7 @@ Top 3 recommendations to improve
 
 ### Step 2: Check Which Dimension Is Pulling You Down
 
-Your scan result shows your score broken down by all seven dimensions. Most sites have one or two weak areas that drag the overall score down.
+Your scan result shows your score broken down by all ten scoring families. Most sites have one or two weak areas that drag the overall score down.
 
 **Common pattern:** Tier C sites often have 60/100 schema coverage (one missing Organization property) dragging down an otherwise Tier A score.
 
@@ -423,9 +391,9 @@ A: No. Your citation readiness score measures AI model extraction and trust sign
 
 ### Schema & Technical Implementation
 
-**Q: Do I need all seven dimensions at 100% to get cited by AI?**
+**Q: Do I need all ten scoring families at 100% to get cited by AI?**
 
-A: No. You need strong fundamentals. Most Tier A (85+) sites have some dimension at 70-80%. The critical dependencies are Schema Coverage (missing schema hard-caps at 50) and Content Depth (thin content limits citation confidence). The other dimensions support those two pillars but aren't binary gates.
+A: No. You need strong fundamentals. Most Tier A (85+) sites have some family at 70–80%. The hard blockers are the critical gates: missing JSON-LD, missing title tag, missing H1, and blocked AI crawlers each cap your composite at 79 (59 with 3+ blockers). Fix those first, then improve Content Depth and Authority & E-E-A-T for the biggest lift.
 
 **Q: What if I already have schema markup but it's old Microdata format?**
 
@@ -510,7 +478,7 @@ A: Yes, indirectly. The fundamentals that improve citation readiness (better con
 
 **Q: I have a Google Knowledge Panel for my brand. Does that affect my citation readiness score?**
 
-A: Having a Knowledge Panel is a trust signal but not directly factored into the seven dimensions. However, if your site deviates from what's shown in your Knowledge Panel (different company name, location, founding date), that semantic drift will lower your citation readiness score because AI models detect the contradiction. [Learn how to claim and update your Knowledge Panel.](https://aivis.biz/guide/knowledge-panel-alignment)
+A: Having a Knowledge Panel is factored into the Authority & E-E-A-T family (12% weight). If your site deviates from what's shown in your Knowledge Panel (different company name, location, founding date), that semantic drift will lower your citation readiness score because AI models detect the contradiction. [Learn how to claim and update your Knowledge Panel.](https://aivis.biz/guide/knowledge-panel-alignment)
 
 **Q: Can I use my Google_KG_Key to edit my Knowledge Panel?**
 

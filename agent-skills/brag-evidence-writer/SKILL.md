@@ -36,7 +36,7 @@ deprioritized or skipped by AI answer engines during extraction.
 
 | Before (promotional)                               | After (BRAG-compliant)                                                                                                              |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| "Our powerful platform transforms your visibility" | "AiVIS Cite Ledger returns a 0–100 visibility score across seven weighted dimensions"                                               |
+| "Our powerful platform transforms your visibility" | "AiVIS Cite Ledger returns a 0–100 visibility score across ten scoring families (avs-v3)"                                               |
 | "Industry-leading AI readability analysis"         | "AI readability is scored on direct answer block density, factual claim specificity, and passive filler ratio"                      |
 | "We help you get found by AI"                      | "Pages scoring below 50 on the AiVIS Cite Ledger composite have structural extraction barriers that prevent consistent AI citation" |
 
@@ -46,7 +46,7 @@ Bad: "Schema markup is important for AI visibility."
 Good: "Pages with complete JSON-LD schema (Organization + WebPage + Speakable) score an average of 22 points higher on the AiVIS Cite Ledger schema dimension than pages with no structured data."
 
 Bad: "We've helped hundreds of companies improve AI visibility."
-Good: "AiVIS Cite Ledger audits measure citation readiness across ChatGPT, Perplexity, Gemini, and Google AI Overviews using seven independently scored dimensions."
+Good: "AiVIS Cite Ledger audits measure citation readiness across ChatGPT, Perplexity, Gemini, and Google AI Overviews using ten independently scored families (avs-v3)."
 
 ### Rule 3: Direct answer blocks, Q then A within two sentences
 

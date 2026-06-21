@@ -92,7 +92,7 @@ export const SemanticObservabilityPanel = () => {
           />
 
           <Layer
-            label="Entity Integrity"
+            label="Entity & Heading Signals"
             score={scores.entity || 0}
             refs={refs.authority || []}
             icon="🧩"
@@ -116,7 +116,7 @@ export const SemanticObservabilityPanel = () => {
           />
 
           <Layer
-            label="Interpretation Stability"
+            label="Citation Signal Quality"
             score={scores.interpretation || 0}
             refs={refs.interpretation || []}
             icon="🧠"

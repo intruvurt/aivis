@@ -12,7 +12,7 @@ description: >
 # Audit Response Validator
 
 Use this skill to verify that an AI-generated audit payload is structurally
-valid, deterministic, and traceable to the AiVIS Cite Ledger seven-dimension CITE LEDGER
+valid, deterministic, and traceable to the AiVIS Cite Ledger ten-family (avs-v3) CITE LEDGER
 model.
 
 ## Validation order

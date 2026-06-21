@@ -556,6 +556,82 @@ function EvidenceCards({
   );
 }
 
+// ─── RecommendedNextStep ───────────────────────────────────────────────────────
+// Own-product conversion surface for the audit-completion (summary) view. Picks the
+// single most relevant next tier/product for the user's current tier + audit state.
+// Every feature claim is grounded in shared/billing/plans.ts (alignment = live
+// per-model probes; agency/scorefix = githubAutofixPr; signal = multiModelValidation
+// + apiAccess). Returns null when there is nothing honest to upsell (top tiers, or
+// no actionable signal) — never a fake nudge.
+function RecommendedNextStep({
+  tier,
+  ap,
+}: {
+  tier: Tier;
+  ap: AnalysisResponse['answer_presence'];
+}) {
+  const rank = TIER_RANK[tier];
+  const gapCount = ap?.gaps?.length ?? 0;
+
+  type Rec = { headline: string; body: string; cta: string; href: string; Icon: typeof Zap };
+  let rec: Rec | null = null;
+
+  if (rank < TIER_RANK.alignment) {
+    // observer/starter: scores are readiness estimates — the defining value is live measurement.
+    rec = {
+      headline: 'See where AI actually cites you',
+      body: 'Your scores are readiness estimates from page signals. Alignment runs live probes across ChatGPT, Perplexity, Claude and Gemini to measure your real citation rate — per model, with evidence.',
+      cta: 'Unlock live measurement',
+      href: '/pricing?tier=alignment&confirm=1',
+      Icon: Cpu,
+    };
+  } else if (gapCount > 0 && !tierHasAccess(tier, 'agency')) {
+    // alignment/signal with open gaps: move from diagnosis to automated fixing.
+    rec = {
+      headline: `Turn ${gapCount} ${gapCount === 1 ? 'gap' : 'gaps'} into a fix`,
+      body: 'Score Fix generates the structured-data and content changes for the gaps above and opens a GitHub pull request you can review and merge. One-time pack — no subscription.',
+      cta: 'Explore Score Fix',
+      href: '/pricing',
+      Icon: Zap,
+    };
+  } else if (rank === TIER_RANK.alignment) {
+    // alignment with no open gaps: deepen confidence with cross-model consensus + API.
+    rec = {
+      headline: 'Confirm it across every model',
+      body: 'Signal adds multi-model consensus validation and API access, so you can verify citations across engines and wire AiVIS into your own pipeline.',
+      cta: 'Explore Signal',
+      href: '/pricing?tier=signal&confirm=1',
+      Icon: TrendingUp,
+    };
+  }
+
+  if (!rec) return null;
+  const { Icon } = rec;
+
+  return (
+    <section className="rounded-3xl border border-cyan-500/20 bg-gradient-to-br from-cyan-500/[0.06] via-transparent to-transparent p-6">
+      <div className="flex items-start gap-4">
+        <div className="rounded-2xl bg-cyan-500/12 p-3 shrink-0">
+          <Icon className="h-5 w-5 text-cyan-300" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-cyan-300/60 font-semibold mb-1.5">
+            Recommended next step
+          </p>
+          <h3 className="text-lg font-semibold tracking-tight text-white">{rec.headline}</h3>
+          <p className="mt-1.5 text-sm text-white/55 leading-relaxed">{rec.body}</p>
+          <a
+            href={rec.href}
+            className="inline-flex items-center gap-1.5 mt-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/25 px-4 py-2 text-sm font-semibold text-cyan-200 transition-colors"
+          >
+            {rec.cta} <ArrowRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ─── PhasedRoadmap ─────────────────────────────────────────────────────────────
 // Groups recommendations into Phase 1/2/3 with real impact data.
 function PhasedRoadmap({
@@ -1894,6 +1970,9 @@ export default function ScanResultScreen({
             </div>
           </div>
         )}
+
+        {/* Recommended next step — own-product conversion surface (verified claims only) */}
+        <RecommendedNextStep tier={tier} ap={ap} />
 
         </motion.div>
         )}

@@ -39,7 +39,7 @@ function EvidenceBadge({ id }: { id: string }) {
 // Copy-pasteable code snippets for each scorefix_category so users can act now.
 const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
   entity_integrity: {
-    label: 'Add Organization + identity schema (Entity Integrity)',
+    label: 'Add Organization + identity schema (Schema & Structured Data)',
     snippet: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -55,7 +55,7 @@ const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
 </script>`,
   },
   interpretation_stability: {
-    label: 'Fix title, meta description & OG consistency (Interpretation Stability)',
+    label: 'Fix title, meta description & OG consistency (Meta Tags & Open Graph)',
     snippet: `<head>
   <title>Primary Keyword - Brand Name</title>
   <meta name="description" content="150-160 char description with primary keyword near the start." />
@@ -67,7 +67,7 @@ const FIX_GUIDES: Record<string, { label: string; snippet: string }> = {
 </head>`,
   },
   answer_readiness: {
-    label: 'Structure content for direct AI extraction (Answer Readiness)',
+    label: 'Structure content for direct AI extraction (Content Depth)',
     snippet: `<!-- One H1 per page containing primary keyword -->
 <h1>How [Your Product] Solves [Problem]</h1>
 
@@ -130,7 +130,7 @@ Allow: /
 # See https://llmstxt.org/ for format`,
   },
   freshness_maintenance: {
-    label: 'Add freshness signals (Freshness & Maintenance)',
+    label: 'Add freshness signals (Indexability & Link Graph)',
     snippet: `<!-- Ensure canonical tag is present -->
 <link rel="canonical" href="https://yoursite.com/current-page" />
 
@@ -144,7 +144,7 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 <!-- Enable compression, lazy-load images, use CDN -->`,
   },
   external_corroboration: {
-    label: 'Add external authority signals (External Corroboration)',
+    label: 'Add external authority signals (Authority & E-E-A-T)',
     snippet: `<!-- Add 3+ internal links per page -->
 <!-- Use descriptive anchor text, not "click here" -->
 

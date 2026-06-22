@@ -4485,6 +4485,18 @@ export interface CausalityNode {
   citationLift?: number;
 }
 
+/**
+ * Semantic edge type for citation causality graphs.
+ * Distinguishes causal from structural from dependency relationships.
+ */
+export type CausalityEdgeType =
+  | 'causal_positive'       // A directly improves B's citation probability
+  | 'causal_negative'       // A suppresses B's citation probability
+  | 'correlational'         // A and B co-occur but causality is unverified
+  | 'structural'            // A is a structural prerequisite for B (e.g. crawl→schema)
+  | 'retrieval_dependency'  // B cannot be extracted without A being present
+  | 'entity_dependency';    // B's entity resolution depends on A's signal
+
 /** A directed causal edge connecting two nodes in the citation causality graph. */
 export interface CausalityEdge {
   source: string;
@@ -4497,6 +4509,10 @@ export interface CausalityEdge {
   confidence: number;
   /** Set for model-specific edges targeting OUTCOME nodes */
   model?: string;
+  /** Semantic relationship type — distinguishes causal from structural/dependency edges */
+  edgeType?: CausalityEdgeType;
+  /** Evidence IDs (BRAG-XXXX or grounded finding evidenceKeys) anchoring this edge */
+  evidenceRefs?: string[];
 }
 
 /** Complete citation causality graph , nodes + directed causal edges. */
@@ -4536,6 +4552,58 @@ export interface GroundingValidation {
   anchoredFindingCount: number;
   warnings: string[];
   errors: string[];
+}
+
+// ─── Interpretation Model (single canonical transformation layer) ───────────
+//
+// Computed server-side once from ScanResult + ScoreSnapshot + AnalysisResponse.
+// UI components consume ONLY this model — no client-side re-derivation.
+
+/** A field-level evidence anchor binding a RadarAxisScore value to its source data. */
+export interface InterpretationEvidenceRef {
+  /** Dotted path to the source field in AnalysisResponse (e.g. "avs.pillars.authority.normalizedScore") */
+  field: string;
+  /** Actual observed value at that field */
+  value: string | number | boolean | null;
+  /** Links to a grounded_findings evidenceKey or BRAG evidence ID when applicable */
+  evidenceKey?: string;
+}
+
+/** A single axis of the 8-family interpretation failure radar. */
+export interface RadarAxisScore {
+  key: string;
+  label: string;
+  shortLabel: string;
+  /** Derived 0–100 score for this axis */
+  value: number;
+  grade: 'A' | 'B' | 'C' | 'D' | 'F';
+  /** Null when score ≥ 65 (no failure class) */
+  failureClass: string | null;
+  /** All field-level observations used to compute value — REQUIRED, non-empty */
+  evidence: InterpretationEvidenceRef[];
+  /** Deterministic formula reference string (for reproducibility audit trail) */
+  computation: string;
+  /** Human-readable evidence summary for display */
+  evidenceSummary: string;
+}
+
+/**
+ * Canonical server-generated interpretation of a single audit.
+ * This is the ONLY place 8-family scoring is derived.
+ * Frontend renders this model verbatim — no recomputation.
+ */
+export interface InterpretationModel {
+  audit_id: string;
+  url: string;
+  computed_at: string;    // ISO 8601
+  schema_version: '1.0';
+  /** 8 interpretation failure families in deterministic order */
+  radar: RadarAxisScore[];
+  /** Mean of all radar values (0–100) */
+  overall_score: number;
+  overall_grade: 'A' | 'B' | 'C' | 'D' | 'F';
+  /** Count of families with grade D or F */
+  critical_count: number;
 }
 
 // ─── Model-Specific Citation Analysis ──────────────────────────────────────

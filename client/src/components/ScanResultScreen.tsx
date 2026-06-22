@@ -1562,6 +1562,15 @@ export default function ScanResultScreen({
                       <Activity className="h-2.5 w-2.5" />
                       evidence graph
                     </a>
+                    <span className="text-white/15">·</span>
+                    <a
+                      href={`/app/interpretation-ledger/${auditId}`}
+                      className="inline-flex items-center gap-1 text-[#22ff6e]/60 hover:text-[#22ff6e] font-mono"
+                      title="Interpretation Ledger — 8-family failure profile"
+                    >
+                      <Layers className="h-2.5 w-2.5" />
+                      interpretation ledger
+                    </a>
                   </>
                 )}
               </div>

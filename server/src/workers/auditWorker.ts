@@ -34,6 +34,7 @@ import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
 import { buildAuditProvenance } from '../services/audit/forensicProvenance.js';
+import { buildInterpretationModel } from '../services/interpretationEngine.js';
 import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
 import {
   startIngestionJob,
@@ -2490,6 +2491,20 @@ async function runSingleJobInner(
       (finalResult as Record<string, unknown>).citation_gap = citationGap;
     } catch {
       /* non-fatal */
+    }
+
+    // Build InterpretationModel — single canonical derivation, stored in JSONB.
+    // Frontend renders this verbatim; no re-derivation happens client-side.
+    try {
+      const interpretationModel = buildInterpretationModel(
+        auditRunId,
+        scraped.url,
+        finalResult as Record<string, unknown>,
+        scoreSnapshot,
+      );
+      (finalResult as Record<string, unknown>).interpretation_model = interpretationModel;
+    } catch (err: unknown) {
+      console.warn(`[audit-worker] interpretation model build failed (non-fatal): ${(err as Error)?.message}`);
     }
 
     if (ingestionJobId && ingestionUrlHash) {

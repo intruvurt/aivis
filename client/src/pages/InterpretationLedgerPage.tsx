@@ -2,77 +2,66 @@
  * InterpretationLedgerPage.tsx
  * /app/interpretation-ledger/:auditId
  *
- * Full-screen diagnostic view: MPEGS entity graph + 8-family interpretation
- * failure profile. Loads an existing audit by ID, does NOT re-run a scan.
+ * Pure renderer. Reads the server-generated InterpretationModel from the
+ * stored audit JSONB and passes it to display components. Contains ZERO
+ * derivation logic — all scoring is computed once by interpretationEngine.ts.
+ *
+ * Data flow:
+ *   GET /api/audits/:id → AnalysisResponse (with interpretation_model)
+ *   → InterpretationModel (server-generated, immutable)
+ *   → DiagnosticRadar / DiagnosticGraph (pure renderers)
  */
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Activity, Shield, AlertTriangle, FileText } from 'lucide-react';
+import { ArrowLeft, Activity, Shield, AlertTriangle, FileText, Info } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame';
 import { DiagnosticGraph } from '../components/scan/DiagnosticGraph';
-import { DiagnosticRadar, buildDiagnosticFamilies } from '../components/scan/DiagnosticRadar';
+import { DiagnosticRadar } from '../components/scan/DiagnosticRadar';
 import { auditService } from '../services/auditService';
 import Spinner from '../components/Spinner';
-import type { ScanResult } from '../machines/scanMachine';
-import type { EntityRef, CausalityGraph } from '@shared/types';
+import type { InterpretationModel, RadarAxisScore, EntityRef, CausalityGraph, GroundedFinding } from '@shared/types';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-type Tab = 'graph' | 'profile' | 'evidence';
+type Tab = 'profile' | 'graph' | 'evidence';
 
-function normalizeToScanResult(raw: Record<string, any>): ScanResult {
+/** Extract InterpretationModel from the raw API response (DB row + AnalysisResponse). */
+function extractFromAuditRow(raw: Record<string, any>): {
+  model: InterpretationModel | null;
+  url: string;
+  auditId: string;
+  entities: EntityRef[];
+  causality: CausalityGraph | undefined;
+  groundedFindings: GroundedFinding[];
+  visibilityScore: number;
+} {
   const inner = raw.result && typeof raw.result === 'object' ? raw.result : {};
-  // raw (DB row) overrides inner (AnalysisResponse) only for top-level scalars;
-  // nested objects from AnalysisResponse (avs, ai_platform_scores, etc.) must win.
   const merged = { ...raw, ...inner };
 
-  // ScanResult.scores are 0-1; AnalysisResponse stores authority_score/structural_score as 0-100
-  const crawl = merged.scores?.crawl != null
-    ? merged.scores.crawl
-    : merged.structural_score != null ? Number(merged.structural_score) / 100 : 0;
-  const authority = merged.scores?.authority != null
-    ? merged.scores.authority
-    : merged.authority_score != null ? Number(merged.authority_score) / 100 : 0;
-  const semantic = merged.scores?.semantic != null
-    ? merged.scores.semantic
-    : merged.avs?.pillars?.comprehension?.normalizedScore != null
-      ? Number(merged.avs.pillars.comprehension.normalizedScore) / 100
-      : Number(merged.visibility_score ?? 0) / 100;
-
   return {
-    // Spread ALL merged fields first so buildDiagnosticFamilies can access
-    // avs, ai_platform_scores, schema_markup, content_analysis, category_grades, etc.
-    ...merged,
-    url:            merged.url ?? '',
-    score:          merged.visibility_score ?? merged.score ?? 0,
-    status_line:    merged.status_line ?? merged.summary ?? '',
-    findings:       merged.findings ?? [],
-    recommendation: merged.recommendation ?? merged.recommendations?.[0]?.description ?? '',
-    hard_blockers:  merged.hard_blockers ?? [],
-    scanned_at:     merged.scanned_at ?? merged.analyzed_at ?? merged.created_at ?? '',
-    cite_count:     merged.cite_count ?? 0,
-    entity_count:   merged.entity_count ?? (merged.brand_entities?.length ?? 0),
-    processing_ms:  merged.processing_ms ?? merged.processing_time_ms ?? 0,
-    cites:          merged.cites ?? [],
-    entities:       merged.entities ?? [],
-    scores:         { crawl, semantic, authority },
-    audit_id:       merged.audit_id ?? merged.id ?? undefined,
-    causality_graph:   merged.causality_graph ?? undefined,
-    grounded_findings: merged.grounded_findings ?? undefined,
-    sonar_score:       merged.sonar_score ?? undefined,
-  } as ScanResult;
+    model:            merged.interpretation_model ?? null,
+    url:              merged.url ?? '',
+    auditId:          merged.audit_id ?? merged.id ?? '',
+    entities:         (merged.entities ?? []) as EntityRef[],
+    causality:        merged.causality_graph as CausalityGraph | undefined,
+    groundedFindings: (merged.grounded_findings ?? []) as GroundedFinding[],
+    visibilityScore:  Number(merged.visibility_score ?? merged.score ?? 0),
+  };
 }
 
 export default function InterpretationLedgerPage() {
   const { auditId } = useParams<{ auditId: string }>();
-  const location   = useLocation();
-  const navigate   = useNavigate();
+  const location    = useLocation();
+  const navigate    = useNavigate();
 
-  const [result, setResult]   = useState<ScanResult | null>(
-    (location.state as any)?.result ?? null
+  // If navigated from ResultView with result in state, use it directly
+  const stateResult = (location.state as any)?.result ?? null;
+
+  const [data, setData] = useState(() =>
+    stateResult ? extractFromAuditRow(stateResult) : null,
   );
-  const [loading, setLoading] = useState(!result);
-  const [error, setError]     = useState<string | null>(null);
+  const [loading, setLoading]  = useState(!data);
+  const [error, setError]      = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('profile');
 
   usePageMeta({
@@ -82,20 +71,14 @@ export default function InterpretationLedgerPage() {
   });
 
   useEffect(() => {
-    if (result || !auditId) return;
+    if (data || !auditId) return;
     setLoading(true);
-    auditService.getAuditById(auditId)
-      .then((raw: any) => setResult(normalizeToScanResult(raw)))
+    auditService
+      .getAuditById(auditId)
+      .then((raw: any) => setData(extractFromAuditRow(raw)))
       .catch((e: Error) => setError(e.message ?? 'Failed to load audit'))
       .finally(() => setLoading(false));
-  }, [auditId, result]);
-
-  const families     = result ? buildDiagnosticFamilies(result) : [];
-  const entities     = (result?.entities ?? []) as EntityRef[];
-  const causality    = result?.causality_graph as CausalityGraph | undefined;
-  const groundedRows = (result as any)?.grounded_findings ?? [];
-
-  const criticalCount = families.filter(f => f.grade === 'D' || f.grade === 'F').length;
+  }, [auditId, data]);
 
   if (loading) {
     return (
@@ -107,7 +90,7 @@ export default function InterpretationLedgerPage() {
     );
   }
 
-  if (error || !result) {
+  if (error || !data) {
     return (
       <AppPageFrame title="Interpretation Ledger">
         <div className="flex flex-col items-center justify-center h-64 gap-4 text-center">
@@ -120,6 +103,13 @@ export default function InterpretationLedgerPage() {
       </AppPageFrame>
     );
   }
+
+  const { model, url, auditId: resolvedAuditId, entities, causality, groundedFindings, visibilityScore } = data;
+
+  // When InterpretationModel is absent (old audit pre-engine), show a clear notice
+  // rather than silently showing wrong data.
+  const modelMissing = !model;
+  const criticalCount = model?.critical_count ?? 0;
 
   return (
     <AppPageFrame title="Interpretation Ledger">
@@ -139,15 +129,13 @@ export default function InterpretationLedgerPage() {
                 </span>
               )}
             </div>
-            <p className="text-white/40 text-xs font-mono truncate max-w-[480px]">
-              {result.url}
-            </p>
+            <p className="text-white/40 text-xs font-mono truncate max-w-[480px]">{url}</p>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            {result.audit_id && (
+            {resolvedAuditId && (
               <Link
-                to={`/app/audits/${result.audit_id}`}
+                to={`/app/audits/${resolvedAuditId}`}
                 className="flex items-center gap-1.5 text-[11px] text-white/50 hover:text-white transition-colors"
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -155,7 +143,7 @@ export default function InterpretationLedgerPage() {
               </Link>
             )}
             <Link
-              to={`/app/graph/${result.audit_id ?? ''}`}
+              to={`/app/graph/${resolvedAuditId ?? ''}`}
               className="flex items-center gap-1.5 text-[11px] text-white/50 hover:text-white transition-colors"
             >
               <Activity className="w-3.5 h-3.5" />
@@ -193,6 +181,7 @@ export default function InterpretationLedgerPage() {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
         <AnimatePresence mode="wait">
+
           {/* ── Diagnostic Profile ── */}
           {activeTab === 'profile' && (
             <motion.div
@@ -203,45 +192,77 @@ export default function InterpretationLedgerPage() {
               transition={{ duration: 0.25 }}
               className="grid grid-cols-1 lg:grid-cols-2 gap-8"
             >
-              {/* Left: radar + grades */}
-              <div className="bg-[rgba(13,18,16,0.7)] border border-[color:var(--border)] rounded-xl p-6">
-                <DiagnosticRadar families={families} />
-              </div>
-
-              {/* Right: failure class summary */}
-              <div className="space-y-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-white/35 mb-4">
-                  Failure Classes
-                </h3>
-                {families.map(f => (
-                  <div
-                    key={f.key}
-                    className={`p-4 rounded-lg border ${
-                      f.failureClass
-                        ? 'border-red-500/20 bg-red-500/5'
-                        : 'border-[color:var(--border)] bg-[rgba(13,18,16,0.5)]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <span className="text-[11px] font-semibold text-white">{f.label}</span>
-                      <span
-                        className="text-[9px] font-black px-1.5 py-0.5 rounded flex-shrink-0"
-                        style={{
-                          background: f.failureClass ? '#ef444420' : '#22ff6e15',
-                          color:      f.failureClass ? '#f87171'   : '#22ff6e',
-                          border:     `1px solid ${f.failureClass ? '#ef444440' : '#22ff6e30'}`,
-                        }}
-                      >
-                        {f.failureClass ? f.grade : 'PASS'}
-                      </span>
-                    </div>
-                    {f.failureClass && (
-                      <p className="text-[10px] font-mono text-red-300/60 mb-1.5">{f.failureClass}</p>
-                    )}
-                    <p className="text-[11px] text-white/40 leading-relaxed">{f.evidence}</p>
+              {modelMissing ? (
+                <div className="lg:col-span-2 flex flex-col items-center justify-center h-48 border border-dashed border-white/10 rounded-xl gap-3">
+                  <Info className="w-8 h-8 text-white/20" />
+                  <p className="text-[11px] text-white/40 uppercase tracking-widest font-mono text-center">
+                    Interpretation model not available
+                  </p>
+                  <p className="text-[10px] text-white/25 text-center max-w-xs">
+                    This audit was run before the interpretation engine was deployed.
+                    Re-run the scan to generate a full 8-family diagnostic.
+                  </p>
+                  <div className="text-[10px] text-white/30 font-mono">
+                    Overall visibility score: {visibilityScore}/100
                   </div>
-                ))}
-              </div>
+                </div>
+              ) : (
+                <>
+                  {/* Left: radar */}
+                  <div className="bg-[rgba(13,18,16,0.7)] border border-[color:var(--border)] rounded-xl p-6">
+                    <DiagnosticRadar axes={model!.radar} />
+                  </div>
+
+                  {/* Right: failure class cards */}
+                  <div className="space-y-4">
+                    <h3 className="text-[11px] font-bold uppercase tracking-widest text-white/35 mb-4">
+                      Failure Classes
+                    </h3>
+                    {model!.radar.map((a: RadarAxisScore) => (
+                      <div
+                        key={a.key}
+                        className={`p-4 rounded-lg border ${
+                          a.failureClass
+                            ? 'border-red-500/20 bg-red-500/5'
+                            : 'border-[color:var(--border)] bg-[rgba(13,18,16,0.5)]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <span className="text-[11px] font-semibold text-white">{a.label}</span>
+                          <span
+                            className="text-[9px] font-black px-1.5 py-0.5 rounded flex-shrink-0"
+                            style={{
+                              background: a.failureClass ? '#ef444420' : '#22ff6e15',
+                              color:      a.failureClass ? '#f87171'   : '#22ff6e',
+                              border:     `1px solid ${a.failureClass ? '#ef444440' : '#22ff6e30'}`,
+                            }}
+                          >
+                            {a.failureClass ? a.grade : 'PASS'}
+                          </span>
+                        </div>
+                        {a.failureClass && (
+                          <p className="text-[10px] font-mono text-red-300/60 mb-1.5">{a.failureClass}</p>
+                        )}
+                        <p className="text-[11px] text-white/40 leading-relaxed">{a.evidenceSummary}</p>
+                        {/* Evidence anchors */}
+                        {a.evidence.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {a.evidence.slice(0, 4).map((ref, ri) => (
+                              <span
+                                key={ri}
+                                className="text-[9px] font-mono text-white/20 bg-white/4 px-1.5 py-0.5 rounded border border-white/8"
+                                title={`${ref.field} = ${ref.value}`}
+                              >
+                                {ref.field.split('.').pop()}: {String(ref.value).slice(0, 12)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </motion.div>
           )}
 
@@ -270,7 +291,6 @@ export default function InterpretationLedgerPage() {
                 </div>
               )}
 
-              {/* Entity type legend */}
               {entities.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {(['source', 'signal', 'fact', 'relationship'] as const).map(t => {
@@ -278,7 +298,7 @@ export default function InterpretationLedgerPage() {
                     return (
                       <div key={t} className="flex items-center gap-2 text-[10px] text-white/40 bg-white/3 border border-white/8 rounded-lg px-3 py-2">
                         <span className="w-2 h-2 rounded-full flex-shrink-0" style={{
-                          background: { source: '#22ff6e', signal: '#ffb830', fact: '#60a5fa', relationship: '#a78bfa' }[t]
+                          background: { source: '#22ff6e', signal: '#ffb830', fact: '#60a5fa', relationship: '#a78bfa' }[t],
                         }} />
                         <span className="capitalize">{t}</span>
                         <span className="ml-auto font-mono">{count}</span>
@@ -300,8 +320,8 @@ export default function InterpretationLedgerPage() {
               transition={{ duration: 0.25 }}
               className="space-y-3"
             >
-              {groundedRows.length > 0 ? (
-                groundedRows.map((gf: any, i: number) => (
+              {groundedFindings.length > 0 ? (
+                groundedFindings.map((gf: GroundedFinding, i: number) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, x: -6 }}
@@ -364,6 +384,7 @@ export default function InterpretationLedgerPage() {
               )}
             </motion.div>
           )}
+
         </AnimatePresence>
       </div>
     </AppPageFrame>

@@ -21,6 +21,7 @@ let _lastHealthCheck = 0;
 const HEALTH_CHECK_INTERVAL_MS = PYTHON_CONFIG.healthCheckIntervalMs;
 let _activeBaseUrl = PYTHON_CONFIG.baseUrl;
 let _lastResolvedCandidate: string | null = null;
+let _healthCheckInflight: Promise<boolean> | null = null;
 
 function endpoint(pathname: string, baseUrl: string = _activeBaseUrl): string {
   return buildPythonEndpoint(pathname, { ...PYTHON_CONFIG, baseUrl });
@@ -89,10 +90,24 @@ export async function isPythonServiceAvailable(): Promise<boolean> {
     return _serviceAvailable;
   }
 
-  const resolved = await resolvePythonBaseUrl();
-  _serviceAvailable = !!resolved;
-  _lastHealthCheck = now;
-  return _serviceAvailable;
+  // Coalesce concurrent callers onto a single in-flight probe.
+  if (_healthCheckInflight) return _healthCheckInflight;
+
+  _healthCheckInflight = (async () => {
+    try {
+      const resolved = await resolvePythonBaseUrl();
+      _serviceAvailable = !!resolved;
+      _lastHealthCheck = Date.now();
+      if (!resolved) {
+        console.warn('[deep-analysis] Python service unreachable — deep analysis features will be skipped');
+      }
+      return _serviceAvailable;
+    } finally {
+      _healthCheckInflight = null;
+    }
+  })();
+
+  return _healthCheckInflight;
 }
 
 // ---------------------------------------------------------------------------

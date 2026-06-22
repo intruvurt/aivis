@@ -65,8 +65,9 @@ export async function testClaudeWebFetch(
     const text = htmlContent.substring(0, 8000); // Limit to 8KB to avoid token bloat
 
     // Call Claude via web_fetch with the page content
+    const claudeModel = process.env.ANTHROPIC_MODEL || 'claude-opus-4-8';
     const message = await anthropic.messages.create({
-      model: 'claude-opus-4-8',
+      model: claudeModel,
       max_tokens: 500,
       messages: [
         {
@@ -149,18 +150,103 @@ export async function testPerplexitySonar(
     // Cache miss
   }
 
-  // TODO: Implement Perplexity API integration when PERPLEXITY_API_KEY available
-  // For now, return unavailable
-  const duration = Date.now() - start;
-  return {
-    platform: 'perplexity',
-    cited: false,
-    score: 0,
-    duration,
-    timestamp: new Date().toISOString(),
-    cached: false,
-    error: 'Perplexity API integration not yet configured',
-  };
+  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+  if (!apiKey) {
+    const duration = Date.now() - start;
+    return {
+      platform: 'perplexity',
+      cited: false,
+      score: 0,
+      duration,
+      timestamp: new Date().toISOString(),
+      cached: false,
+      error: 'OpenRouter API key not configured',
+    };
+  }
+
+  try {
+    const domain = new URL(url).hostname;
+    const domainWithoutWww = domain.replace(/^www\./, '');
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20_000);
+
+    let responseText = '';
+    let citations: string[] = [];
+    try {
+      const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://aivis.biz',
+          'X-OpenRouter-Title': 'AiVIS Cite Ledger',
+        },
+        body: JSON.stringify({
+          model: 'perplexity/sonar',
+          messages: [
+            {
+              role: 'user',
+              content: `Search the web and tell me what you know about ${domain}. Include the source URL in your response if you reference it.`,
+            },
+          ],
+          max_tokens: 400,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (resp.ok) {
+        const data = await resp.json() as any;
+        responseText = data?.choices?.[0]?.message?.content || '';
+        // Perplexity/sonar returns citations in a separate field
+        citations = (data?.citations as string[] | undefined) || [];
+      }
+    } catch (fetchErr) {
+      clearTimeout(timeout);
+      throw fetchErr;
+    }
+
+    const duration = Date.now() - start;
+
+    const inText =
+      responseText.includes(url) ||
+      responseText.includes(domain) ||
+      responseText.includes(domainWithoutWww);
+    const inCitations = citations.some(
+      (c) => c.includes(domain) || c.includes(domainWithoutWww),
+    );
+    const cited = inText || inCitations;
+
+    const result: RealPlatformTestResult = {
+      platform: 'perplexity',
+      cited,
+      score: cited ? 100 : 0,
+      excerpt: responseText.substring(0, 200),
+      duration,
+      timestamp: new Date().toISOString(),
+      cached: false,
+    };
+
+    try {
+      await redis.setex(cacheKey, 7 * 86400, JSON.stringify(result));
+    } catch (e) {
+      console.error('[realPlatformTests] Failed to cache Perplexity result:', e);
+    }
+
+    return result;
+  } catch (error) {
+    const duration = Date.now() - start;
+    return {
+      platform: 'perplexity',
+      cited: false,
+      score: 0,
+      duration,
+      timestamp: new Date().toISOString(),
+      cached: false,
+      error: String(error),
+    };
+  }
 }
 
 /**
@@ -185,9 +271,16 @@ export async function runAllRealTests(
     console.error(`[realPlatformTests] Claude test failed for ${url}:`, e);
   }
 
-  // Perplexity will be enabled when API key is available
-  // const perplexityResult = await testPerplexitySonar(auditId, url, htmlContent);
-  // results.push(perplexityResult);
+  // Perplexity via OpenRouter sonar — runs whenever OpenRouter key is available
+  const openRouterKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+  if (openRouterKey) {
+    try {
+      const perplexityResult = await testPerplexitySonar(auditId, url, htmlContent);
+      results.push(perplexityResult);
+    } catch (e) {
+      console.error(`[realPlatformTests] Perplexity test failed for ${url}:`, e);
+    }
+  }
 
   return results;
 }
@@ -201,14 +294,15 @@ export async function getCachedTestResults(
   const domain = new URL(url).hostname;
   const results: RealPlatformTestResult[] = [];
 
-  // Check Claude cache
-  try {
-    const cached = await redis.get(`real_test:claude:${domain}`);
-    if (cached) {
-      results.push(JSON.parse(cached) as RealPlatformTestResult);
+  for (const platform of ['claude', 'perplexity'] as const) {
+    try {
+      const cached = await redis.get(`real_test:${platform}:${domain}`);
+      if (cached) {
+        results.push(JSON.parse(cached) as RealPlatformTestResult);
+      }
+    } catch (e) {
+      // Cache miss — skip
     }
-  } catch (e) {
-    // Cache miss
   }
 
   return results;

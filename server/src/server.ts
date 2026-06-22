@@ -3237,8 +3237,8 @@ validateRuntimeEnvironment({
   requireInternalSecret: REQUIRE_INTERNAL_API_SECRET,
 });
 
-// Apply API rate limiter in production
-if (IS_PRODUCTION) app.use("/api", apiLimiter);
+// Apply API rate limiter in all environments (limits are already relaxed in non-production via IS_PRODUCTION checks in apiLimiter definition)
+app.use("/api", apiLimiter);
 
 // Request logging
 if (!IS_PRODUCTION) {

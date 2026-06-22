@@ -53,25 +53,58 @@ router.get('/audits/:auditId/trace', protect, async (req: Request, res: Response
       return res.status(403).json({ error: 'Not authorized to access this audit' });
     }
 
-    const streamKey = `audit:${auditId}:trace`;
-    const entries = await redis.xrange(streamKey, '-', '+');
+    // Primary source: scan_events table (written by auditWorker appendForensicScanEvent)
+    const pool = getPool();
+    const dbResult = await pool.query<{ event_type: string; payload: unknown; created_at: string }>(
+      `SELECT se.event_type, se.payload, se.created_at
+         FROM scan_events se
+         JOIN scan_runs sr ON sr.id = se.scan_id
+        WHERE sr.audit_id = $1
+        ORDER BY se.created_at ASC
+        LIMIT 2000`,
+      [auditId],
+    );
 
-    if (!entries || entries.length === 0) {
-      return res.json({ auditId, events: [], summary: null });
-    }
+    // Fallback: legacy Redis stream (kept for backwards compatibility)
+    let redisEntries: Array<[string, string[]]> = [];
+    try {
+      const streamKey = `audit:${auditId}:trace`;
+      redisEntries = await redis.xrange(streamKey, '-', '+');
+    } catch { /* non-fatal */ }
 
     const events: AuditEvent[] = [];
-    for (const [_id, fields] of entries) {
-      const eventIdx = fields.indexOf('event');
-      if (eventIdx >= 0) {
-        try {
-          const eventStr = fields[eventIdx + 1];
-          const event = JSON.parse(eventStr) as AuditEvent;
-          events.push(event);
-        } catch (e) {
-          console.error(`Failed to parse event from audit trace ${auditId}:`, e);
+
+    // Prefer DB rows
+    for (const row of dbResult.rows) {
+      try {
+        const payload = (typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload) as Record<string, unknown>;
+        events.push({
+          eventType: row.event_type as AuditEvent['eventType'],
+          timestamp: row.created_at,
+          auditId,
+          ...payload,
+        } as AuditEvent);
+      } catch (e) {
+        console.error(`[auditTraceRoutes] failed to parse scan_event for ${auditId}:`, e);
+      }
+    }
+
+    // Merge Redis entries when DB has nothing
+    if (events.length === 0) {
+      for (const [_id, fields] of redisEntries) {
+        const eventIdx = fields.indexOf('event');
+        if (eventIdx >= 0) {
+          try {
+            events.push(JSON.parse(fields[eventIdx + 1]) as AuditEvent);
+          } catch (e) {
+            console.error(`[auditTraceRoutes] failed to parse Redis trace event for ${auditId}:`, e);
+          }
         }
       }
+    }
+
+    if (events.length === 0) {
+      return res.json({ auditId, events: [], summary: null });
     }
 
     // Compute summary
@@ -252,28 +285,50 @@ router.get('/health/services', async (_req: Request, res: Response) => {
 
 /**
  * GET /health/workers
- * Worker queue and processing status
- * Auth: Public (operational monitoring)
+ * Worker queue and processing status — reads live Redis queue depths.
  */
 router.get('/health/workers', async (_req: Request, res: Response) => {
   try {
-    // Count pending/processing/failed jobs in BullMQ queues
-    // TODO: Read from actual queue system (BullMQ)
-    // For now, return placeholder
+    const HIGH_Q = 'queue:audit:pending:high';
+    const NORMAL_Q = 'queue:audit:pending:normal';
+    const JOB_PATTERN = 'queue:audit:job:*';
+
+    const [highPending, normalPending] = await Promise.all([
+      redis.llen(HIGH_Q).catch(() => 0),
+      redis.llen(NORMAL_Q).catch(() => 0),
+    ]);
+    const totalPending = Number(highPending) + Number(normalPending);
+
+    // Count jobs by state by scanning the job key space (capped at 500 for speed)
+    let processing = 0;
+    let failed = 0;
+    let cursor = '0';
+    let scanned = 0;
+    do {
+      const [nextCursor, keys] = await redis.scan(cursor, 'MATCH', JOB_PATTERN, 'COUNT', 100);
+      cursor = nextCursor;
+      scanned += keys.length;
+      if (keys.length > 0) {
+        const values = await redis.mget(...keys);
+        for (const v of values) {
+          if (!v) continue;
+          try {
+            const job = JSON.parse(v) as { state?: string };
+            if (job.state === 'processing') processing++;
+            else if (job.state === 'failed') failed++;
+          } catch { /* skip corrupt entry */ }
+        }
+      }
+    } while (cursor !== '0' && scanned < 500);
 
     res.json({
       timestamp: new Date().toISOString(),
-      workers: {
-        scan: { pending: 0, processing: 0, failed: 0, avgDuration: 2500 },
-        gap: { pending: 0, processing: 0, failed: 0, avgDuration: 3200 },
-        page: { pending: 0, processing: 0, failed: 0, avgDuration: 1800 },
-        visibility: { pending: 0, processing: 0, failed: 0, avgDuration: 2100 },
-        publish: { pending: 0, processing: 0, failed: 0, avgDuration: 800 },
-      },
       queue: {
-        totalPending: 0,
-        totalProcessing: 0,
-        totalFailed: 0,
+        totalPending,
+        totalProcessing: processing,
+        totalFailed: failed,
+        highPriority: Number(highPending),
+        normalPriority: Number(normalPending),
       },
     });
   } catch (e) {
@@ -327,6 +382,43 @@ router.get('/metrics/system', async (req: Request, res: Response) => {
     const avgDuration = totalAudits > 0 ? totalDuration / totalAudits : 0;
     const successRate = totalAudits > 0 ? Math.round((successfulAudits / totalAudits) * 100) : 0;
 
+    // Aggregate service call metrics from same trace scan above
+    let totalServiceCalls = 0;
+    let totalServiceErrors = 0;
+    for (const key of auditKeys.slice(0, 100)) {
+      try {
+        const entries = await redis.xrange(key, cutoffTime, '+');
+        for (const [_id, fields] of entries || []) {
+          const eventIdx = fields.indexOf('event');
+          if (eventIdx >= 0) {
+            const event = JSON.parse(fields[eventIdx + 1]) as any;
+            if (event.eventType === 'service_call') {
+              totalServiceCalls++;
+              if (event.status === 'failed' || event.error) totalServiceErrors++;
+            }
+          }
+        }
+      } catch { /* skip */ }
+    }
+    const serviceErrorRate = totalServiceCalls > 0
+      ? Math.round((totalServiceErrors / totalServiceCalls) * 100)
+      : 0;
+
+    // Ledger write count from database
+    let ledgerTotalWrites = 0;
+    let ledgerTotalRows = 0;
+    try {
+      const pool = getPool();
+      const ledgerResult = await pool.query<{ total: string; recent: string }>(
+        `SELECT COUNT(*) AS total,
+                COUNT(*) FILTER (WHERE created_at >= NOW() - ($1 || ' seconds')::interval) AS recent
+           FROM citation_ledger`,
+        [String(ttlSeconds)],
+      );
+      ledgerTotalRows = Number(ledgerResult.rows[0]?.total ?? 0);
+      ledgerTotalWrites = Number(ledgerResult.rows[0]?.recent ?? 0);
+    } catch { /* non-fatal */ }
+
     res.json({
       timestamp: new Date().toISOString(),
       period,
@@ -338,15 +430,13 @@ router.get('/metrics/system', async (req: Request, res: Response) => {
         successRate,
       },
       services: {
-        // TODO: Aggregate service call metrics from traces
-        totalCalls: 0,
-        totalErrors: 0,
-        errorRate: 0,
+        totalCalls: totalServiceCalls,
+        totalErrors: totalServiceErrors,
+        errorRate: serviceErrorRate,
       },
       ledger: {
-        // TODO: Query database for ledger write counts
-        totalWrites: 0,
-        totalRows: 0,
+        totalWrites: ledgerTotalWrites,
+        totalRows: ledgerTotalRows,
       },
     });
   } catch (e) {

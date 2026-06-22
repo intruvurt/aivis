@@ -13,6 +13,42 @@ import { hashNormalizedUrl } from '../utils/urlHash.js';
 import { getCachedOrFreshExtraction as getIngestPipelineCache } from './ingestPipeline.js';
 import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep, JavaScriptDetectionReport, JavaScriptSiteClassification } from '@shared/types.js';
 
+// ── Ethical scraping: user-agent rotation ────────────────────────────────────
+// Current Chrome/Firefox/Safari stable versions — rotate so no single UA is
+// over-represented. Must look real enough to pass bot-detection middleware.
+const UA_POOL: readonly string[] = [
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:126.0) Gecko/20100101 Firefox/126.0',
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15',
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+];
+
+function pickUA(): string {
+  return UA_POOL[Math.floor(Math.random() * UA_POOL.length)]!;
+}
+
+// ── Optional egress proxy ─────────────────────────────────────────────────────
+// SCRAPER_PROXY_URL = 'http://user:pass@proxy.host:port'
+// Applied at Playwright context level and (when undici exposes dispatcher) to
+// native fetch calls. Works with Bright Data, Oxylabs, Smartproxy, etc.
+const SCRAPER_PROXY_URL = (process.env.SCRAPER_PROXY_URL ?? '').trim();
+
+// ── Domain-level crawl delay (ethical compliance) ────────────────────────────
+// Prevents hammering the same domain. Default 1 s between fetches to the same
+// origin. Override via SCRAPER_CRAWL_DELAY_MS=0 to disable (not recommended).
+const DEFAULT_CRAWL_DELAY_MS = Math.max(0, Number(process.env.SCRAPER_CRAWL_DELAY_MS ?? 1000));
+const domainLastFetch = new Map<string, number>();
+
+async function enforceCrawlDelay(hostname: string, overrideMs?: number): Promise<void> {
+  const delay = overrideMs ?? DEFAULT_CRAWL_DELAY_MS;
+  if (delay <= 0) return;
+  const last = domainLastFetch.get(hostname) ?? 0;
+  const wait = delay - (Date.now() - last);
+  if (wait > 0) await new Promise<void>(r => setTimeout(r, wait));
+  domainLastFetch.set(hostname, Date.now());
+}
+
 export interface ScrapeWebsiteOptions {
   tier?: CanonicalTier | string;
   ignoreCache?: boolean;
@@ -255,6 +291,30 @@ async function upsertExtractionCache(targetUrl: string, payload: ScrapeResult): 
   }
 }
 
+/** One Schema.org item extracted via HTML Microdata (itemscope/itemtype/itemprop). */
+export type MicrodataItem = {
+  type: string;      // Short type name — last path segment of itemtype URL
+  id?: string;       // itemid attribute when present
+  properties: Record<string, string[]>;
+};
+
+/** One RDFa Lite triple extracted from property/content attributes. */
+export type RdfaTriple = {
+  subject?: string;      // typeof or resource attribute on same element
+  property: string;      // property= value (may be CURIE like schema:name)
+  value: string;         // content= or inner text
+  objectType?: string;   // typeof= when co-located with property=
+};
+
+/** Flattened entity from any structured-data source (JSON-LD, Microdata, RDFa). */
+export type NormalizedEntity = {
+  id?: string;
+  type: string;
+  name?: string;
+  source: 'json-ld' | 'microdata' | 'rdfa';
+  properties: Record<string, unknown>;
+};
+
 export type StructuredData = {
   jsonLdCount: number;
   malformedJsonLdCount: number;
@@ -264,14 +324,19 @@ export type StructuredData = {
   hasFAQ: boolean;
   hasService: boolean;
   raw: any[];
+  microdata?: MicrodataItem[];
+  rdfa?: RdfaTriple[];
+  entities?: NormalizedEntity[];
 };
 
 export type RobotsInfo = {
   fetched: boolean;
   raw?: string;
   allows?: Record<string, boolean>;
-  rules?: Record<string, { allow: string[]; disallow: string[] }>;
+  rules?: Record<string, { allow: string[]; disallow: string[]; crawlDelay?: number }>;
   sitemapDirectives?: string[];
+  /** Smallest crawl-delay (seconds) declared for any matching rule — for ethical rate limiting. */
+  crawlDelayS?: number;
 };
 
 export interface ScrapeResult {
@@ -558,7 +623,15 @@ async function fetchRobotsForOrigin(origin: string): Promise<RobotsInfo> {
       if (sm) sitemapDirectives.push(sm[1].trim());
     }
 
-    return { fetched: true, raw: txt, allows, rules: parsed, sitemapDirectives };
+    // Smallest crawl-delay across wildcard and known-bot rules
+    const crawlDelayS = (() => {
+      const candidates = ['*', 'ai-visible-engine-bot', 'googlebot']
+        .map(a => parsed[a]?.crawlDelay)
+        .filter((v): v is number => v !== undefined);
+      return candidates.length ? Math.min(...candidates) : undefined;
+    })();
+
+    return { fetched: true, raw: txt, allows, rules: parsed, sitemapDirectives, ...(crawlDelayS !== undefined ? { crawlDelayS } : {}) };
   } catch {
     return { fetched: false };
   } finally {
@@ -896,18 +969,20 @@ async function fetchSitemap(origin: string): Promise<{
 }
 
 
-function parseRobotsTxt(txt: string): Record<string, { allow: string[]; disallow: string[] }> {
-  const lines = txt.split(/\r?\n/).map((l) => l.trim());
-  const groups: Array<{ agents: string[]; allow: string[]; disallow: string[] }> = [];
-  let current: { agents: string[]; allow: string[]; disallow: string[] } | null = null;
+function parseRobotsTxt(
+  txt: string,
+): Record<string, { allow: string[]; disallow: string[]; crawlDelay?: number }> {
+  const lines = txt.split(/\r?\n/).map(l => l.trim());
+  const groups: Array<{ agents: string[]; allow: string[]; disallow: string[]; crawlDelay?: number }> = [];
+  let current: { agents: string[]; allow: string[]; disallow: string[]; crawlDelay?: number } | null = null;
 
   for (const rawLine of lines) {
     if (!rawLine || rawLine.startsWith('#')) continue;
     const m = rawLine.match(/^([^:]+):\s*(.*)$/);
     if (!m) continue;
 
-    const key = m[1].toLowerCase();
-    const val = m[2] || '';
+    const key = m[1].toLowerCase().trim();
+    const val = (m[2] ?? '').trim();
 
     if (key === 'user-agent') {
       if (current) groups.push(current);
@@ -918,14 +993,21 @@ function parseRobotsTxt(txt: string): Record<string, { allow: string[]; disallow
       current.allow.push(val);
     } else if (key === 'disallow') {
       current.disallow.push(val);
+    } else if (key === 'crawl-delay') {
+      const n = Number(val);
+      if (Number.isFinite(n) && n >= 0) current.crawlDelay = n;
     }
   }
   if (current) groups.push(current);
 
-  const map: Record<string, { allow: string[]; disallow: string[] }> = {};
+  const map: Record<string, { allow: string[]; disallow: string[]; crawlDelay?: number }> = {};
   for (const g of groups) {
     for (const a of g.agents) {
-      map[a.toLowerCase()] = { allow: g.allow.slice(), disallow: g.disallow.slice() };
+      map[a.toLowerCase()] = {
+        allow: g.allow.slice(),
+        disallow: g.disallow.slice(),
+        ...(g.crawlDelay !== undefined ? { crawlDelay: g.crawlDelay } : {}),
+      };
     }
   }
   return map;
@@ -1174,7 +1256,26 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     if (txt) rawJsonLdStrings.push(txt);
   }
 
-  const structured = parseJsonLdStrings(rawJsonLdStrings);
+  const structured   = parseJsonLdStrings(rawJsonLdStrings);
+  const microdata    = parseMicrodata(html);
+  const rdfa         = parseRdfa(html);
+  const jldEntities  = flattenJsonLdEntities(structured.raw);
+  const mdEntities: NormalizedEntity[] = microdata.map(m => ({
+    ...(m.id ? { id: m.id } : {}),
+    type: m.type,
+    ...(m.properties['name']?.[0] ? { name: m.properties['name'][0] } : {}),
+    source: 'microdata' as const,
+    properties: m.properties,
+  }));
+  const rdfaEntities: NormalizedEntity[] = rdfa
+    .filter(t => /^(schema:)?name$/.test(t.property))
+    .map(t => ({
+      type: t.subject ?? 'RdfaNode',
+      name: t.value,
+      source: 'rdfa' as const,
+      properties: { [t.property]: t.value },
+    }));
+  const allEntities: NormalizedEntity[] = [...jldEntities, ...mdEntities, ...rdfaEntities];
 
   const questionRe = /\?|^(who|what|when|where|why|how|is|are|does|do|can|should|which)\b/i;
   const questionH2s = h2.filter((t) => questionRe.test(t));
@@ -1214,7 +1315,12 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     title,
     body,
     html: htmlCaptured,
-    structuredData: structured,
+    structuredData: {
+      ...structured,
+      ...(microdata.length  ? { microdata }          : {}),
+      ...(rdfa.length       ? { rdfa }               : {}),
+      ...(allEntities.length ? { entities: allEntities } : {}),
+    },
     questionH2Count: questionH2s.length,
     questionH2s,
     hasTldr,
@@ -1308,6 +1414,127 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
     hasService: !!uniqueTypes.find((t) => /Service/i.test(t)),
     raw: rawParsed.map((r) => (r && typeof r === 'object' ? r : null)).filter(Boolean),
   };
+}
+
+// ── Microdata extraction ──────────────────────────────────────────────────────
+// Parses itemscope/itemtype/itemprop attributes from raw HTML.
+// Uses a sliding-window heuristic (2 KB look-ahead) to associate itemprop
+// values with the nearest enclosing itemscope element.
+function parseMicrodata(html: string): MicrodataItem[] {
+  const items: MicrodataItem[] = [];
+  const itemRe = /<[a-z][^>]*\bitemscope\b[^>]*/gi;
+  let m: RegExpExecArray | null;
+  while ((m = itemRe.exec(html)) !== null) {
+    const tag = m[0];
+    const typeMatch = tag.match(/\bitemtype=["']([^"']+)["']/i);
+    const idMatch   = tag.match(/\bitemid=["']([^"']+)["']/i);
+    const typeUrl   = typeMatch?.[1]?.trim() ?? '';
+    const typeName  = typeUrl.split('/').filter(Boolean).pop() ?? typeUrl;
+    if (!typeName) continue;
+
+    // Look-ahead: find itemprop attrs in the next 3 KB
+    const lookahead = html.slice(m.index, m.index + 3000);
+    const propRe  = /\bitemprop=["']([^"']+)["'][^>]*(?:content=["']([^"']+)["']|>([^<]*))/gi;
+    const props: Record<string, string[]> = {};
+    let pm: RegExpExecArray | null;
+    while ((pm = propRe.exec(lookahead)) !== null) {
+      const name  = pm[1].trim();
+      const value = (pm[2] ?? pm[3] ?? '').replace(/<[^>]+>/g, '').trim();
+      if (name && value) (props[name] ??= []).push(value.slice(0, 500));
+    }
+    items.push({
+      type: typeName,
+      ...(idMatch ? { id: idMatch[1] } : {}),
+      properties: props,
+    });
+    if (items.length >= 50) break; // Safety cap
+  }
+  return items;
+}
+
+// ── RDFa Lite extraction ──────────────────────────────────────────────────────
+// Extracts property/content pairs from RDFa Lite attributes.
+// Handles schema: and vocab: CURIE prefixes as-is (no prefix resolution needed
+// for downstream scoring — the raw property name is sufficient).
+function parseRdfa(html: string): RdfaTriple[] {
+  const triples: RdfaTriple[] = [];
+  // Match tags that carry a property= attribute
+  const tagRe = /<[a-z][^>]*\bproperty=["']([^"']+)["'][^>]*/gi;
+  let tm: RegExpExecArray | null;
+  while ((tm = tagRe.exec(html)) !== null) {
+    const property = tm[1].trim();
+    if (!property) continue;
+    const tag = tm[0];
+    // content= attribute takes priority (invisible to readers, machine-readable)
+    const contentMatch = tag.match(/\bcontent=["']([^"']+)["']/i);
+    // typeof= on same element gives us the subject type
+    const typeofMatch  = tag.match(/\btypeof=["']([^"']+)["']/i);
+    // resource= or about= gives us the subject URI
+    const subjectMatch = tag.match(/\b(?:resource|about)=["']([^"']+)["']/i);
+    if (contentMatch) {
+      triples.push({
+        ...(subjectMatch ? { subject: subjectMatch[1] } : typeofMatch ? { subject: typeofMatch[1] } : {}),
+        property,
+        value: contentMatch[1].trim().slice(0, 500),
+        ...(typeofMatch ? { objectType: typeofMatch[1] } : {}),
+      });
+    } else {
+      // Fall back to inner text of element (grab next closing tag's text)
+      const afterTag = html.slice((tm.index ?? 0) + tag.length, (tm.index ?? 0) + tag.length + 300);
+      const text = afterTag.replace(/<[^>]+>/g, '').trim().split(/\n/)[0]?.trim() ?? '';
+      if (text) {
+        triples.push({
+          ...(subjectMatch ? { subject: subjectMatch[1] } : {}),
+          property,
+          value: text.slice(0, 500),
+        });
+      }
+    }
+    if (triples.length >= 120) break; // Safety cap
+  }
+  return triples;
+}
+
+// ── JSON-LD entity flattening ─────────────────────────────────────────────────
+// Normalises raw JSON-LD (including @graph containers) into a flat entity list
+// that downstream consumers can query without traversing nested structures.
+function flattenJsonLdEntities(raw: any[]): NormalizedEntity[] {
+  const seen = new Set<string>();
+  const entities: NormalizedEntity[] = [];
+
+  function extract(node: any) {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+    if (Array.isArray(node['@graph'])) { node['@graph'].forEach(extract); return; }
+
+    const rawType = node['@type'];
+    if (!rawType) return;
+    const typeStr = Array.isArray(rawType)
+      ? String(rawType[0])
+      : typeof rawType === 'string' ? rawType : String(rawType);
+    const id      = typeof node['@id'] === 'string' ? node['@id'] : undefined;
+    const key     = `${typeStr}:${id ?? node.name ?? JSON.stringify(node).slice(0, 40)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    // Strip JSON-LD control keys; keep everything else as properties
+    const { '@type': _t, '@id': _i, '@context': _c, '@graph': _g, ...props } = node as Record<string, unknown>;
+    entities.push({
+      ...(id ? { id } : {}),
+      type: typeStr.split('/').filter(Boolean).pop() ?? typeStr,
+      ...(typeof node.name === 'string' ? { name: node.name } : {}),
+      source: 'json-ld',
+      properties: props,
+    });
+
+    // Recurse into nested typed objects
+    for (const v of Object.values(props)) {
+      if (v && typeof v === 'object') extract(v);
+      if (Array.isArray(v)) v.forEach(extract);
+    }
+  }
+
+  raw.forEach(extract);
+  return entities;
 }
 
 function clamp01(value: number): number {
@@ -1487,7 +1714,7 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        'User-Agent': pickUA(),
         Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.5',
         'Accept-Encoding': 'gzip, deflate, br',
@@ -1722,6 +1949,23 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     );
   }
 
+  // Ethical compliance: respect robots.txt Crawl-delay before the main scrape.
+  // We do a lightweight pre-fetch of robots.txt (shared with enrichParsedData later).
+  // If Crawl-delay is declared and exceeds our default, we honour the larger value.
+  let robotsCrawlDelayMs: number | undefined;
+  try {
+    const preRobots = await fetchRobotsForOrigin(parsedUrl.origin);
+    if (preRobots.crawlDelayS !== undefined) {
+      robotsCrawlDelayMs = Math.round(preRobots.crawlDelayS * 1000);
+    }
+  } catch { /* non-fatal */ }
+  await enforceCrawlDelay(
+    parsedUrl.hostname,
+    robotsCrawlDelayMs !== undefined
+      ? Math.max(robotsCrawlDelayMs, DEFAULT_CRAWL_DELAY_MS)
+      : DEFAULT_CRAWL_DELAY_MS,
+  );
+
   console.log(`[Scraper] Starting scrape: ${parsedUrl.href} (brag=${bragId.slice(0, 8)})`);
 
   // Budget tuned to keep /api/analyze under proxy limits (raised for 3-method pipeline).
@@ -1851,11 +2095,12 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     try {
       const browser = await getBrowser();
 
-      // Fresh isolated context per scrape, sets user agent + viewport at context level
+      // Fresh isolated context per scrape: rotated UA + optional egress proxy
       context = await withTimeout(
         browser.newContext({
-          userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+          userAgent: pickUA(),
           viewport: { width: 1920, height: 1080 },
+          ...(SCRAPER_PROXY_URL ? { proxy: { server: SCRAPER_PROXY_URL } } : {}),
         }),
         1500,
         'Playwright newContext'

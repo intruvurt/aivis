@@ -129,6 +129,7 @@ export default function AuthPage() {
   const [resendLoading, setResendLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [showResend, setShowResend] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(true);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(true);
   const [marketingOptIn, setMarketingOptIn] = useState(true);
@@ -541,8 +542,7 @@ export default function AuthPage() {
         );
         if (!res.ok) throw new Error(raw?.error || 'Password reset failed');
 
-        setSuccess('Password reset instructions sent to your email');
-        window.setTimeout(() => setMode('login'), 1200);
+        setResetSent(true);
       } catch (err: any) {
         setError(err?.message || 'Password reset failed. Please try again.');
       } finally {
@@ -994,7 +994,7 @@ export default function AuthPage() {
               </form>
             )}
 
-            {mode === 'reset' && (
+            {mode === 'reset' && !resetSent && (
               <form onSubmit={handleResetPassword} className="space-y-4">
                 <div>
                   <label htmlFor="reset-email" className={fieldLabelClass}>
@@ -1017,11 +1017,7 @@ export default function AuthPage() {
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full py-3 px-4 bg-gradient-to-r from-[rgba(255,255,255,0.28)] to-[rgba(255,255,255,0.22)] text-white font-semibold rounded-full hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
-                >
+                <button type="submit" disabled={isLoading} className={primaryButtonClass}>
                   {isLoading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
@@ -1029,6 +1025,26 @@ export default function AuthPage() {
                   )}
                 </button>
               </form>
+            )}
+
+            {mode === 'reset' && resetSent && (
+              <div className="text-center space-y-4 py-2">
+                <div className="flex justify-center">
+                  <div className={`w-14 h-14 rounded-full flex items-center justify-center ${isLightTheme ? 'bg-amber-50' : 'bg-white/[0.07]'}`}>
+                    <Mail className={`w-7 h-7 ${isLightTheme ? 'text-[#ff7a45]' : 'text-[#ff9a64]'}`} />
+                  </div>
+                </div>
+                <div>
+                  <p className={`font-semibold text-base mb-1 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}>
+                    {t('auth.checkYourEmail', 'Check your email')}
+                  </p>
+                  <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/65'}`}>
+                    {t('auth.resetSentTo', 'We sent reset instructions to')}{' '}
+                    <span className={`font-medium ${isLightTheme ? 'text-slate-800' : 'text-white/85'}`}>{email}</span>.{' '}
+                    {t('auth.checkSpam', 'Check your spam folder if you don\'t see it.')}
+                  </p>
+                </div>
+              </div>
             )}
 
             <div
@@ -1052,6 +1068,7 @@ export default function AuthPage() {
                   <button
                     onClick={() => {
                       setMode('reset');
+                      setResetSent(false);
                       setError(null);
                       setSuccess(null);
                     }}
@@ -1103,14 +1120,14 @@ export default function AuthPage() {
                 <button
                   onClick={() => {
                     setMode('login');
+                    setResetSent(false);
                     setError(null);
                     setSuccess(null);
                   }}
                   className={`w-full text-center text-sm transition-colors ${isLightTheme ? 'text-slate-600 hover:text-slate-900' : 'text-white/70 hover:text-white'}`}
                   type="button"
                 >
-                  {t('auth.backTo', 'Back to')}{' '}
-                  <span className="font-semibold">{t('auth.signIn', 'Sign In')}</span>
+                  ← {t('auth.backToSignIn', 'Back to sign in')}
                 </button>
               )}
             </div>

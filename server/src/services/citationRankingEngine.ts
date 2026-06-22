@@ -98,6 +98,10 @@ const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
   'minimax/minimax-m2.5': 'MiniMax M2.5',
   'moonshotai/kimi-k2-thinking': 'Kimi K2',
   'z-ai/glm-5': 'GLM-5',
+  'z-ai/glm-5.2': 'GLM-5.2',
+  'cohere/north-mini-code': 'North Mini Code',
+  'cohere/north-mini-code:free': 'North Mini Code',
+  'perplexity/sonar-reasoning': 'Sonar Reasoning',
   // Legacy IDs (still valid on OpenRouter, kept for cache hits)
   'openai/gpt-4o': 'GPT-4o',
   'openai/gpt-4o-mini': 'GPT-4o Mini',

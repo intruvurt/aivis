@@ -85,6 +85,9 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
     { provider: 'openrouter', model: 'perplexity/sonar', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'deepseek/deepseek-v3.2', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
+    // 4th model: sonar-reasoning — search-grounded + chain-of-thought; complements sonar's
+    // raw retrieval with explicit reasoning steps for stronger citation signal.
+    { provider: 'openrouter', model: 'perplexity/sonar-reasoning', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
   claude: [

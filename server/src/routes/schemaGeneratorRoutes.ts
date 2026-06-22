@@ -4,7 +4,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireBillingFeature } from '../middleware/billingEntitlementGate.js';
-import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
+import { callAIProvider, PROVIDERS, SCOREFIX_CODE_GEN_CHAIN } from '../services/aiProviders.js';
 import { sanitizePromptInput as sanitizeInput } from '../utils/sanitize.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
 
@@ -142,21 +142,19 @@ Rules:
 - Answers must be 1-2 sentences, factual, and based on the recommendation text
 - Return ONLY valid JSON, no markdown, no extra commentary`;
 
-      try {
-        const rawFaq = await withDeadline(
-          callAIProvider({
-            provider: PROVIDERS[0].provider,
-            model: PROVIDERS[0].model,
-            prompt,
-            apiKey,
-            opts: { max_tokens: 1200 },
-          }),
-          'FAQ Schema generation',
-        );
-        faqPageSchema = parseJsonResponse<object>(rawFaq);
-      } catch (err: any) {
-        // FAQ generation is best-effort - don't fail the whole request
-        console.warn('[SchemaGenerator] FAQ generation failed (non-fatal):', err?.message);
+      // Try scorefix code-gen chain: GLM-5.2 → Cohere North Mini Code → Perplexity Sonar → audit primary
+      const codeGenChain = [...SCOREFIX_CODE_GEN_CHAIN, PROVIDERS[0]];
+      for (const p of codeGenChain) {
+        try {
+          const rawFaq = await withDeadline(
+            callAIProvider({ provider: p.provider, model: p.model, prompt, apiKey, opts: { max_tokens: 1200 } }),
+            `FAQ Schema generation (${p.label ?? p.model})`,
+          );
+          faqPageSchema = parseJsonResponse<object>(rawFaq);
+          break; // success — stop trying further models
+        } catch (err: any) {
+          console.warn(`[SchemaGenerator] FAQ generation failed on ${p.model} (non-fatal): ${err?.message}`);
+        }
       }
     }
 

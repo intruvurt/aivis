@@ -39,6 +39,7 @@ const OPENROUTER_MODEL_PREFIXES = new Set([
   'perplexity',
   'qwen',
   'x-ai',
+  'z-ai',       // ZHIPU GLM models (glm-5.2 etc.)
 ]);
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
@@ -211,6 +212,34 @@ export const SIGNAL_AI3 = normalizeAiProvider(auditModelChain[2]);
 export const SCOREFIX_AI1 = normalizeAiProvider(auditModelChain[0]);
 export const SCOREFIX_AI2 = normalizeAiProvider(auditModelChain[1]);
 export const SCOREFIX_AI3 = normalizeAiProvider(auditModelChain[2]);
+
+// ── ScoreFix code-generation chain ───────────────────────────────────────────
+// Dedicated to schema patch / FAQ / structured-code generation tasks.
+// Priority: GLM-5.2 (code-focused MoE) → Cohere North Mini Code (free, fast)
+// → Perplexity Sonar (search-grounded fallback) → primary audit model.
+export const SCOREFIX_CODE_GEN_CHAIN: AiProviderConfig[] = [
+  {
+    provider: 'openrouter',
+    model: 'z-ai/glm-5.2',
+    endpoint: OPENROUTER_ENDPOINT,
+    label: 'GLM-5.2',
+    displayName: 'GLM-5.2 (Code Gen Primary)',
+  },
+  {
+    provider: 'openrouter',
+    model: 'cohere/north-mini-code:free',
+    endpoint: OPENROUTER_ENDPOINT,
+    label: 'North Mini Code',
+    displayName: 'Cohere North Mini Code (Free)',
+  },
+  {
+    provider: 'openrouter',
+    model: 'perplexity/sonar',
+    endpoint: OPENROUTER_ENDPOINT,
+    label: 'Sonar',
+    displayName: 'Perplexity Sonar (Code Gen Fallback)',
+  },
+];
 
 export const ALIGNMENT_PRIMARY = normalizeAiProvider(auditModelChain[0]);
 

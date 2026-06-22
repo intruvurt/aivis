@@ -22,26 +22,41 @@ type Tab = 'graph' | 'profile' | 'evidence';
 
 function normalizeToScanResult(raw: Record<string, any>): ScanResult {
   const inner = raw.result && typeof raw.result === 'object' ? raw.result : {};
-  const merged = { ...inner, ...raw };
+  // raw (DB row) overrides inner (AnalysisResponse) only for top-level scalars;
+  // nested objects from AnalysisResponse (avs, ai_platform_scores, etc.) must win.
+  const merged = { ...raw, ...inner };
+
+  // ScanResult.scores are 0-1; AnalysisResponse stores authority_score/structural_score as 0-100
+  const crawl = merged.scores?.crawl != null
+    ? merged.scores.crawl
+    : merged.structural_score != null ? Number(merged.structural_score) / 100 : 0;
+  const authority = merged.scores?.authority != null
+    ? merged.scores.authority
+    : merged.authority_score != null ? Number(merged.authority_score) / 100 : 0;
+  const semantic = merged.scores?.semantic != null
+    ? merged.scores.semantic
+    : merged.avs?.pillars?.comprehension?.normalizedScore != null
+      ? Number(merged.avs.pillars.comprehension.normalizedScore) / 100
+      : Number(merged.visibility_score ?? 0) / 100;
+
   return {
-    url:           merged.url ?? '',
-    score:         merged.score ?? merged.visibility_score ?? 0,
-    status_line:   merged.status_line ?? merged.summary ?? '',
-    findings:      merged.findings ?? [],
-    recommendation: merged.recommendation ?? '',
-    hard_blockers: merged.hard_blockers ?? [],
-    scanned_at:    merged.scanned_at ?? merged.created_at ?? merged.analyzed_at ?? '',
-    cite_count:    merged.cite_count ?? 0,
-    entity_count:  merged.entity_count ?? 0,
-    processing_ms: merged.processing_ms ?? 0,
-    cites:         merged.cites ?? [],
-    entities:      merged.entities ?? [],
-    scores: {
-      crawl:     merged.scores?.crawl     ?? merged.crawl_score     ?? 0,
-      semantic:  merged.scores?.semantic  ?? merged.semantic_score  ?? 0,
-      authority: merged.scores?.authority ?? merged.authority_score ?? 0,
-    },
-    audit_id:          merged.audit_id ?? merged.id ?? undefined,
+    // Spread ALL merged fields first so buildDiagnosticFamilies can access
+    // avs, ai_platform_scores, schema_markup, content_analysis, category_grades, etc.
+    ...merged,
+    url:            merged.url ?? '',
+    score:          merged.visibility_score ?? merged.score ?? 0,
+    status_line:    merged.status_line ?? merged.summary ?? '',
+    findings:       merged.findings ?? [],
+    recommendation: merged.recommendation ?? merged.recommendations?.[0]?.description ?? '',
+    hard_blockers:  merged.hard_blockers ?? [],
+    scanned_at:     merged.scanned_at ?? merged.analyzed_at ?? merged.created_at ?? '',
+    cite_count:     merged.cite_count ?? 0,
+    entity_count:   merged.entity_count ?? (merged.brand_entities?.length ?? 0),
+    processing_ms:  merged.processing_ms ?? merged.processing_time_ms ?? 0,
+    cites:          merged.cites ?? [],
+    entities:       merged.entities ?? [],
+    scores:         { crawl, semantic, authority },
+    audit_id:       merged.audit_id ?? merged.id ?? undefined,
     causality_graph:   merged.causality_graph ?? undefined,
     grounded_findings: merged.grounded_findings ?? undefined,
     sonar_score:       merged.sonar_score ?? undefined,

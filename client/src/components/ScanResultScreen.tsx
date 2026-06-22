@@ -293,29 +293,29 @@ function ImpactSummary({
       <div className="px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-2">
           <Target className="h-4 w-4 text-cyan-400/70" />
-          <h2 className="text-base font-semibold text-white">Why This Score Matters</h2>
+          <h2 className="text-base font-semibold text-white">Interpretation Failure Profile</h2>
         </div>
         <p className="text-sm text-white/50 leading-relaxed max-w-3xl">
           {citationRate !== null && gap !== null && gap >= 20 ? (
             <>
-              Your site scores <span className="text-white font-semibold">{score}/100</span> on structural readiness
-              but appears in only <span className="text-red-400 font-semibold">{citationRate}%</span> of AI searches tested.
-              That <span className="text-amber-300 font-semibold">+{gap}-point gap</span> is authority, not code —
-              AI models read your structure but choose to cite competitors with stronger external signals.
+              Extraction Risk Index: <span className="text-white font-semibold">{score}/100</span>.
+              Observed citation rate across tested queries: <span className="text-red-400 font-semibold">{citationRate}%</span>.
+              That <span className="text-amber-300 font-semibold">{gap}-point gap</span> indicates a Retrieval Authority failure —
+              AI models parse your structure but resolve to competitors with stronger entity signals.
               {topCompetitorDomain && (
-                <> {topCompetitorDomain} is capturing citations you should own.</>
+                <> {topCompetitorDomain} is being substituted in your place.</>
               )}
             </>
           ) : citationRate !== null ? (
             <>
-              Your structural readiness (<span className="text-white font-semibold">{score}/100</span>) aligns with
-              your observed citation rate (<span className="text-emerald-400 font-semibold">{citationRate}%</span>).
-              The focus now is expanding citation breadth across more query types and AI models.
+              Extraction Risk Index (<span className="text-white font-semibold">{score}/100</span>) aligns with
+              observed citation rate (<span className="text-emerald-400 font-semibold">{citationRate}%</span>).
+              Priority: expand Answer Stability and Citation Reliability across query types and model families.
             </>
           ) : (
             <>
-              Your citation readiness score is <span className="text-white font-semibold">{score}/100</span>.
-              Run a live citation test to measure actual AI model citation rates and reveal the authority gap.
+              Extraction Risk Index: <span className="text-white font-semibold">{score}/100</span>.
+              Run a live citation probe to measure actual model citation rates and surface Substitution Risk evidence.
             </>
           )}
         </p>
@@ -324,7 +324,7 @@ function ImpactSummary({
       <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/6">
         {/* Left: Actions */}
         <div className="p-6 space-y-3">
-          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">Actions that close the gap</p>
+          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">Semantic remediation targets</p>
           {hardBlockers && hardBlockers.length > 0 && (
             <div className="rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3">
               <div className="flex items-center gap-2 mb-1">
@@ -342,7 +342,7 @@ function ImpactSummary({
               <div>
                 <p className="text-sm font-medium text-white/80">{rec.title}</p>
                 {rec.estimated_score_improvement && (
-                  <span className="text-[10px] text-emerald-400/70">+{rec.estimated_score_improvement} pts impact</span>
+                  <span className="text-[10px] text-emerald-400/70">+{rec.estimated_score_improvement} pts risk reduction</span>
                 )}
               </div>
             </div>
@@ -372,7 +372,7 @@ function ImpactSummary({
             )}
             {totalImpact > 0 && (
               <div className="flex justify-between items-center border-t border-white/6 pt-4">
-                <span className="text-xs text-white/45">Projected score (with top fixes)</span>
+                <span className="text-xs text-white/45">Projected index (post-remediation)</span>
                 <div className="text-right">
                   <span className="text-sm font-mono font-bold text-emerald-400">{projectedScore}/100</span>
                   <span className="text-[10px] text-emerald-400/50 ml-1.5">+{totalImpact} pts</span>
@@ -581,26 +581,26 @@ function RecommendedNextStep({
   if (rank < TIER_RANK.alignment) {
     // observer/starter: scores are readiness estimates — the defining value is live measurement.
     rec = {
-      headline: 'See where AI actually cites you',
-      body: 'Your scores are readiness estimates from page signals. Alignment runs live probes across ChatGPT, Perplexity, Claude and Gemini to measure your real citation rate — per model, with evidence.',
-      cta: 'Unlock live measurement',
+      headline: 'Measure live extraction across model families',
+      body: 'Your diagnostic is from structural signals. Alignment runs live probes across ChatGPT, Perplexity, Claude and Gemini to measure actual citation rates — per model, with hash-locked evidence records.',
+      cta: 'Unlock live probes',
       href: '/pricing?tier=alignment&confirm=1',
       Icon: Cpu,
     };
   } else if (gapCount > 0 && !tierHasAccess(tier, 'agency')) {
     // alignment/signal with open gaps: move from diagnosis to automated fixing.
     rec = {
-      headline: `Turn ${gapCount} ${gapCount === 1 ? 'gap' : 'gaps'} into a fix`,
-      body: 'Score Fix generates the structured-data and content changes for the gaps above and opens a GitHub pull request you can review and merge. One-time pack — no subscription.',
-      cta: 'Explore Score Fix',
+      headline: `Deploy semantic remediation for ${gapCount} active failure ${gapCount === 1 ? 'class' : 'classes'}`,
+      body: 'Score Fix generates precision semantic repairs targeting the specific failure classes above and opens a GitHub pull request you can review and merge. One-time — no subscription.',
+      cta: 'Deploy semantic repair',
       href: '/pricing',
       Icon: Zap,
     };
   } else if (rank === TIER_RANK.alignment) {
     // alignment with no open gaps: deepen confidence with cross-model consensus + API.
     rec = {
-      headline: 'Confirm it across every model',
-      body: 'Signal adds multi-model consensus validation and API access, so you can verify citations across engines and wire AiVIS into your own pipeline.',
+      headline: 'Multi-model consensus validation',
+      body: 'Signal adds Triple-Check consensus across model families and API access — verify interpretation consistency across engines and wire AiVIS into your evidence pipeline.',
       cta: 'Explore Signal',
       href: '/pricing?tier=signal&confirm=1',
       Icon: TrendingUp,
@@ -1509,7 +1509,7 @@ export default function ScanResultScreen({
             <div className="flex flex-col gap-4 p-8 lg:p-10 lg:border-r border-white/8">
               <div className="flex items-center gap-2">
                 <span className="text-[9px] uppercase tracking-widest text-white/25 font-mono">
-                  {t('scanResults.citationReadiness', 'Citation Readiness')}
+                  {t('scanResults.citationReadiness', 'Extraction Risk Index')}
                 </span>
                 <ProvenanceBadge
                   source={result.score_composition?.blend_applied ? 'measured' : 'structural'}
@@ -1952,8 +1952,8 @@ export default function ScanResultScreen({
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
             <SectionHead
               icon={Shield}
-              title={t('scanResults.dimensionsTitle', 'Where your score comes from')}
-              sub={t('scanResults.dimensionsSub', 'Each dimension is calculated from your page\'s actual code — same page, same score every time.')}
+              title={t('scanResults.dimensionsTitle', 'Diagnostic family breakdown')}
+              sub={t('scanResults.dimensionsSub', 'Each diagnostic family is graded from observed page signals — deterministic, hash-locked, same entity same result.')}
               badge={<ProvenanceBadge source="structural" />}
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2158,7 +2158,7 @@ export default function ScanResultScreen({
                   <ProvenanceBadge source="observed" />
                 </div>
                 <p className="text-xs text-white/35">
-                  Longitudinal visibility score from past audits with 30-day linear forecast.
+                  Extraction Risk Index trend from past diagnostics with 30-day linear forecast.
                   Renders when ≥2 audit snapshots exist for this URL.
                 </p>
               </div>

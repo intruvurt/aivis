@@ -10,19 +10,13 @@ import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@shared/types'
    DATA
 ───────────────────────────────────────────── */
 const DIM_DATA = [
-  {
-    name: 'Schema & Structured Data',
-    score: 'D',
-    pct: 18,
-    color: '#06b6d4',
-    bg: 'rgba(6,182,212,0.14)',
-  },
-  { name: 'Content Depth', score: 'B', pct: 72, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
-  { name: 'Technical Trust', score: 'C', pct: 55, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
-  { name: 'Meta & Open Graph', score: 'A', pct: 88, color: '#10b981', bg: 'rgba(16,185,129,0.14)' },
-  { name: 'AI Readability', score: 'D', pct: 22, color: '#ef4444', bg: 'rgba(239,68,68,0.14)' },
-  { name: 'Heading Structure', score: 'C', pct: 48, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
-  { name: 'Security & Trust', score: 'B', pct: 68, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
+  { name: 'Retrieval Authority', score: 'B', pct: 68, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
+  { name: 'Semantic Compression', score: 'D', pct: 22, color: '#ef4444', bg: 'rgba(239,68,68,0.14)' },
+  { name: 'Citation Reliability', score: 'C', pct: 51, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
+  { name: 'Entity & Heading Signals', score: 'A', pct: 88, color: '#10b981', bg: 'rgba(16,185,129,0.14)' },
+  { name: 'Answer Stability', score: 'C', pct: 48, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
+  { name: 'Interpretation Drift', score: 'D', pct: 18, color: '#ef4444', bg: 'rgba(239,68,68,0.14)' },
+  { name: 'Substitution Risk', score: 'B', pct: 72, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
 ];
 
 const CIRC = 2 * Math.PI * 33; // ≈207
@@ -37,11 +31,11 @@ function scoreReadiness(n: number): {
   critical: number;
   high: number;
 } {
-  if (n >= 80) return { label: 'Strong', color: '#10b981', critical: 0, high: 2 };
-  if (n >= 65) return { label: 'Good', color: '#10b981', critical: 1, high: 3 };
-  if (n >= 50) return { label: 'Moderate', color: '#f59e0b', critical: 2, high: 5 };
-  if (n >= 35) return { label: 'Weak', color: '#f97316', critical: 3, high: 6 };
-  return { label: 'Critical', color: '#ef4444', critical: 5, high: 7 };
+  if (n >= 80) return { label: 'Low Risk', color: '#10b981', critical: 0, high: 2 };
+  if (n >= 65) return { label: 'Moderate Risk', color: '#10b981', critical: 1, high: 3 };
+  if (n >= 50) return { label: 'Elevated Risk', color: '#f59e0b', critical: 2, high: 5 };
+  if (n >= 35) return { label: 'High Risk', color: '#f97316', critical: 3, high: 6 };
+  return { label: 'Extraction Failure', color: '#ef4444', critical: 5, high: 7 };
 }
 
 type DimGrade = 'A' | 'B' | 'C' | 'D';
@@ -55,68 +49,67 @@ const gradeColor: Record<DimGrade, string> = {
 const DIMS = [
   {
     color: '#06b6d4',
-    icon: '🗂️',
-    wt: 'Primary weight',
-    name: 'Schema & Structured Data',
-    desc: 'Schema tells AI models what your page is about. It is the #1 signal for AI citation. Missing or broken schema is the primary reason AI skips your page.',
+    icon: '📡',
+    wt: 'Critical diagnostic',
+    name: 'Retrieval Authority',
+    desc: 'Measures whether LLM systems treat your entity as a credible, citable source at all. Low retrieval authority means AI answers bypass your content regardless of its quality—the entity is not in the candidate set.',
     bar: 100,
   },
   {
+    color: '#8b5cf6',
+    icon: '🧬',
+    wt: 'Critical diagnostic',
+    name: 'Semantic Compression',
+    desc: 'Can your entity\'s core claim survive extraction into a 1–2 sentence AI answer? This is the most common failure class: pages that are correct but not compressible get paraphrased incorrectly or silently dropped.',
+    bar: 95,
+  },
+  {
     color: '#10b981',
-    icon: '📝',
-    wt: 'Primary weight',
-    name: 'Content Depth',
-    desc: 'AI models cite pages that answer questions fully, not pages that hint at answers. Content Depth measures whether your page is deep enough to quote.',
-    bar: 90,
+    icon: '📊',
+    wt: 'Primary diagnostic',
+    name: 'Citation Reliability',
+    desc: 'Consistency of citation across model families (ChatGPT, Perplexity, Claude, Gemini) and query intent types. Inconsistent citation means your entity is on the margin—one model cites you, another substitutes a competitor.',
+    bar: 85,
   },
   {
     color: '#f59e0b',
-    icon: '🔒',
-    wt: 'High weight',
-    name: 'Technical Trust',
-    desc: "AI crawlers need reliable access to your page. HTTPS, speed, crawlability, and sitemap quality are the foundation. Without them, citation readiness is zero.",
-    bar: 75,
+    icon: '🏷️',
+    wt: 'Primary diagnostic',
+    name: 'Entity & Heading Signals',
+    desc: 'Stability and unambiguity of your entity in AI-structured representations. If models cannot reliably resolve your entity name to a unique, consistent identity, extraction is unpredictable—and so is attribution.',
+    bar: 80,
   },
   {
     color: '#3b82f6',
-    icon: '🏷️',
-    wt: 'High weight',
-    name: 'Meta Tags & Open Graph',
-    desc: 'Meta Tags & Open Graph metadata (title accuracy, description quality, canonical correctness, OG image) shape how AI models identify and attribute a source—before they ever read the body text.',
-    bar: 75,
-  },
-  {
-    color: '#8b5cf6',
-    icon: '🤖',
-    wt: 'Core weight',
-    name: 'AI Readability',
-    desc: 'Llms.txt and ai.txt tell AI systems how to access your content. AI Readability measures formatting clarity so extractors can quote you accurately.',
-    bar: 60,
+    icon: '🔁',
+    wt: 'Core diagnostic',
+    name: 'Answer Stability',
+    desc: 'Consistency of AI characterization across repeated queries and time. Unstable answers indicate the model has weak evidence about your entity—leaving it vulnerable to substitution or mischaracterization.',
+    bar: 65,
   },
   {
     color: '#f43f5e',
-    icon: '📐',
-    wt: 'Supporting weight',
-    name: 'Heading Structure',
-    desc: 'Heading Structure scores H1 uniqueness, H2/H3 hierarchy quality, and semantic outline integrity—because AI models parse headings to map your content. Broken hierarchy means broken retrieval, full stop.',
+    icon: '📉',
+    wt: 'Core diagnostic',
+    name: 'Interpretation Drift',
+    desc: 'The delta between how AI models describe your entity today vs. an established baseline. Positive drift tracks improvements from remediation. Negative drift is an early signal of content decay or competitive displacement.',
+    bar: 55,
+  },
+  {
+    color: '#ef4444',
+    icon: '⚔️',
+    wt: 'Core diagnostic',
+    name: 'Substitution Risk',
+    desc: 'Likelihood of a competitor being cited in your place for queries where you should be the source. High substitution risk is the most commercially urgent failure class—direct revenue leakage from extraction failure.',
     bar: 50,
   },
   {
     color: '#14b8a6',
-    icon: '🛡️',
-    wt: 'Supporting weight',
-    name: 'Security & Trust Signals',
-    desc: 'Security & Trust signals include security headers (HSTS, CSP), DNSSEC, entity verification, and brand identity signals—because citation engines weight source credibility before deciding whether to cite you at all.',
-    bar: 50,
-  },
-  {
-    color: '#ec4899',
-    icon: '🛍️',
-    wt: 'Core weight',
-    name: 'Product Schema & Ecommerce',
-    desc: 'AI shopping assistants need structured product data. Price, availability, reviews, and catalog schema help AI systems find and recommend your products.',
-    bar: 65,
-    beta: true,
+    icon: '🗺️',
+    wt: 'Supporting diagnostic',
+    name: 'Topical Grounding',
+    desc: 'Semantic coherence of your entity across the query contexts where it appears. Poor grounding means AI answers about adjacent topics omit your entity even when it is directly relevant—context blindness.',
+    bar: 45,
   },
 ];
 
@@ -181,24 +174,24 @@ const EVIDENCE = [
 
 const FAQS = [
   {
-    q: 'What exactly is AiVIS Cite Ledger?',
-    a: 'AiVIS Cite Ledger audits your page for AI citation readiness — the specific on-page signals that determine whether AI answer engines (ChatGPT, Perplexity, Claude, Google AI) can read, trust, and cite your content. The result: a 0–100 structural score across ten scoring families (avs-v3), with BRAG evidence-linked findings and prioritized fixes. On paid tiers, live probes send real queries to each model and check whether your brand appears in the response. Every finding traces back to a real element on your page.',
+    q: 'What exactly does AiVIS diagnose?',
+    a: 'AiVIS runs an 8-family interpretation diagnostic against your entity: Retrieval Authority, Semantic Compression, Citation Reliability, Entity & Heading Signals, Answer Stability, Interpretation Drift, Substitution Risk, and Topical Grounding. Each family gets its own grade and evidence trail — hash-locked citations, query patterns, timestamps, and model versions. The output is an interpretation failure map, not a single composite score.',
   },
   {
-    q: 'How is this different from Semrush, Ahrefs, or Clearscope?',
-    a: 'Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS audits citation readiness—the specific signals that determine whether AI answer engines retrieve and cite your content. The gap is real. A page can rank #1 on Google and be completely invisible to AI answer synthesis.',
+    q: 'How is this different from Semrush, Ahrefs, or traditional SEO tools?',
+    a: 'SEO tools optimize for keyword ranking in blue-link search. AiVIS diagnoses LLM extraction failure — the specific failure classes that cause AI answer engines to misinterpret, misattribute, or substitute your entity. A page can rank #1 on Google and be completely invisible or mischaracterized by AI answer synthesis. These are separate infrastructure problems.',
   },
   {
-    q: 'What is BRAG and how does it make findings trustworthy?',
-    a: 'BRAG (Based-Retrieval-Auditable-Grading) ties every audit finding to a real, verifiable element on your page—a specific heading, schema block, meta tag, or content section—each carrying a unique evidence ID that you can open and audit immediately. You can open the element, verify the finding, and recheck it after a fix. No black boxes, no waiting.',
+    q: 'What is BRAG and why does the evidence layer matter?',
+    a: 'BRAG (Based-Retrieval-Auditable-Grading) ties every diagnostic finding to a real, verifiable element — each carrying a unique evidence ID you can open and verify immediately. The evidence record is immutable: hash-locked to the specific crawl state when the failure was detected. This is the core moat: a provable paper trail of interpretation failure (and post-remediation improvement) that no generated report can replicate.',
   },
   {
-    q: 'Is the free tier genuinely useful, or just a teaser?',
-    a: 'The Observer (free) plan gives you a full composite CITE LEDGER Score and all ten scoring family grades—so you can see exactly where you stand and which families are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.',
+    q: 'What happens when a failure class is detected?',
+    a: 'Remediation is deployed as a precision operation targeting the specific failure class — not a generic fix pack. Persistent Semantic Compression or Entity Signal failures trigger structured semantic repair. The remediation is tracked in the evidence ledger so you can prove the intervention and measure its effect on subsequent diagnostic runs.',
   },
   {
-    q: 'My site ranks #1 for my target keyword. Why would I need citation readiness?',
-    a: "Traditional search ranking and AI citation readiness are different surfaces. Ranking #1 doesn't guarantee citation in AI answers because AI models use different signals: schema depth, content specificity, entity verification, temporal consistency, and trustworthiness markers. Citation readiness requires optimizing for how AI discovers and cites sources.",
+    q: 'My site ranks #1 for my target keyword. Why would AI still get my entity wrong?',
+    a: 'Ranking signals and LLM extraction signals are orthogonal. AI models use different criteria: entity disambiguation, semantic compressibility, cross-query consistency, and model-family consensus. A page that ranks #1 can still fail Semantic Compression (the model paraphrases your claim incorrectly) or Substitution Risk (a competitor gets cited for queries that should resolve to you). AiVIS makes these failures observable and addressable.',
   },
 ];
 
@@ -219,11 +212,11 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.observer.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: 'Get the full CITE LEDGER Score and all ten scoring family grades with zero friction. No card, no signup wall. Perfect for understanding where you stand.',
+    desc: 'Get the full 8-family interpretation diagnostic with zero friction. No card, no signup wall. See exactly which failure classes affect your entity.',
     feats: [
-      `${CANONICAL_PRICING.observer.limits.scans} audits per month`,
-      'All 7 dimension scores',
-      'Composite CITE LEDGER score',
+      `${CANONICAL_PRICING.observer.limits.scans} diagnostics per month`,
+      'All 8 diagnostic family grades',
+      'Extraction Risk Index',
       'Public share links',
     ],
     misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
@@ -236,7 +229,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.starter.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: 'For founders and solo operators who need the evidence behind the score. See the BRAG evidence IDs, understand exactly what changed, track improvements over time.',
+    desc: 'For founders and solo operators who need the evidence trail behind the diagnostic. Full BRAG evidence IDs, failure-class detail, remediation tracking over time.',
     feats: [
       `${CANONICAL_PRICING.starter.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
@@ -253,7 +246,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.alignment.billing.monthly),
     period: '/mo',
     featured: true,
-    desc: "For teams that need to see what competitors are doing right—and what you're doing wrong. Multi-site audit, historical tracking, direct competitor comparison.",
+    desc: "For teams tracking interpretation failure over time. Multi-entity diagnostics, competitor substitution analysis, and historical drift tracking across model families.",
     feats: [
       `${CANONICAL_PRICING.alignment.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
@@ -271,7 +264,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.signal.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: "For agencies and teams that need multi-model consensus. Triple-Check runs your findings through three independent AI models. Includes live citation probes — real queries to each model, real measured output.",
+    desc: "For agencies that need multi-model consensus and measured extraction evidence. Triple-Check runs live LLM probes across model families — real queries, real output, model-version-stamped evidence records.",
     feats: [
       `${CANONICAL_PRICING.signal.limits.scans} audits per month`,
       'Full Triple-Check (3 models)',
@@ -289,7 +282,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.scorefix.billing.monthly),
     period: ' one-time',
     featured: false,
-    desc: "For when you're serious about fixing this. We audit your top URL deeply, identify root causes, and generate evidence-backed fixes as GitHub PRs. Implementation included.",
+    desc: "Precision semantic remediation for specific failure classes. Deep diagnostic on your entity, root-cause failure mapping, and targeted semantic repairs deployed as GitHub PRs.",
     feats: [
       'Single-URL deep audit',
       'Full Triple-Check pipeline',
@@ -838,7 +831,7 @@ export default function Landing() {
           <div>
             <div className="hero-badge">
               <span className="hero-badge-dot" aria-hidden="true" />
-              BRAG Evidence Framework · CITE LEDGER
+              Semantic Evidence Layer · LLM Extraction Diagnostics
             </div>
 
             {/* TL;DR summary block, short, answer-first summary for AI/snippet extraction */}
@@ -849,18 +842,18 @@ export default function Landing() {
               style={{ marginBottom: 12 }}
             >
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
-                TL;DR: AiVIS Cite Ledger audits whether major AI models can extract and cite your
-                website, producing traceable BRAG evidence and prioritized fixes to turn
-                invisibility into attribution.
+                TL;DR: AiVIS provides machine readability diagnostics and immutable evidence records
+                of how LLMs interpret your entity — then deploys targeted semantic repairs when
+                extraction fails.
               </p>
             </div>
 
             <h1 className="pg-h1">
-              AiVIS Cite Ledger shows
+              Diagnose exactly how LLMs
               <br />
-              what AI can understand, cite,
+              interpret, misread, and cite
               <br />
-              <span className="ac-cyan ubar">and confuse about your brand.</span>
+              <span className="ac-cyan ubar">your entity — with evidence.</span>
             </h1>
 
             <form
@@ -883,8 +876,8 @@ export default function Landing() {
               <button
                 type="submit"
                 className="btn-p"
-                data-tip="Paste a URL · full CITE LEDGER score in ~60s"
-                title="Audit my site and get your CITE LEDGER score in ~60s"
+                data-tip="Paste a URL · full interpretation diagnostic in ~60s"
+                title="Run interpretation diagnostic — 8-family failure map in ~60s"
               >
                 Audit my site
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
@@ -898,7 +891,7 @@ export default function Landing() {
                 </svg>
               </button>
               <Link to="/methodology" className="btn-g">
-                See how AiVIS scores evidence
+                Explore diagnostic methodology
               </Link>
             </form>
 
@@ -962,7 +955,7 @@ export default function Landing() {
                   <div className="ac-dot" style={{ background: '#f59e0b', opacity: 0.6 }} />
                   <div className="ac-dot" style={{ background: '#10b981', opacity: 0.6 }} />
                 </div>
-                <div className="ac-url-bar">yoursite.com – CITE LEDGER Audit</div>
+                <div className="ac-url-bar">yoursite.com – Interpretation Diagnostic</div>
               </div>
               <div className="ac-body">
                 <div className="ac-score-row">
@@ -992,12 +985,12 @@ export default function Landing() {
                     <div className="ac-num">{scoreNum}</div>
                   </div>
                   <div>
-                    <div className="ac-lbl">CITE LEDGER Score</div>
+                    <div className="ac-lbl">Extraction Risk Index</div>
                     <div className="ac-grade-line">
-                      Readiness: <span style={{ color: readiness.color }}>{readiness.label}</span>
+                      Risk: <span style={{ color: readiness.color }}>{readiness.label}</span>
                     </div>
                     <div className="ac-note-line">
-                      {readiness.critical} critical · {readiness.high} high priority
+                      {readiness.critical} failure classes · {readiness.high} active risks
                     </div>
                   </div>
                 </div>
@@ -1032,16 +1025,16 @@ export default function Landing() {
         <div className="pg-con">
           <div className="pg-tag">TL;DR</div>
           <h2 className="pg-h2" id="homepage-summary-h2">
-            What is AiVIS Cite Ledger?
+            What is AiVIS?
           </h2>
           <p className="pg-sub">
             <strong>
-              AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation platform
+              AiVIS is semantic infrastructure for LLM extraction observability and interpretation failure remediation.
             </strong>{' '}
-            that measures how AI answer engines (ChatGPT, Perplexity, Claude, and Google AI) read,
-            trust, and cite a website. It returns a 0–100 CITE LEDGER score across ten scoring families (avs-v3),
-            with BRAG (Based-Retrieval-Auditable-Grading) evidence IDs behind every
-            finding and prioritized, citation-impact-ranked fixes.
+            It produces an 8-family layered diagnostic profile showing exactly how AI models (ChatGPT, Perplexity,
+            Claude, Gemini) interpret your entity — with immutable, hash-locked evidence records behind every
+            finding. When extraction fails, AiVIS deploys targeted semantic repairs for specific failure classes,
+            not generic "SEO fixes."
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
@@ -1567,9 +1560,9 @@ export default function Landing() {
               </div>
               <div className="stat-card">
                 <div className="stat-num" style={{ color: '#06b6d4' }}>
-                  7
+                  8
                 </div>
-                <div className="stat-lbl">weighted dimensions scored per CITE LEDGER audit</div>
+                <div className="stat-lbl">diagnostic families in every interpretation profile</div>
                 <Link
                   to="/methodology"
                   className="src"
@@ -1605,13 +1598,13 @@ export default function Landing() {
         <div className="pg-con">
           <div className="pg-tag">What Gets Measured</div>
           <h2 className="pg-h2" id="dims-h2">
-            Seven dimensions.
+            Eight diagnostic families.
             <br />
-            <span className="ac">One honest score.</span>
+            <span className="ac">Each with an evidence trail.</span>
           </h2>
           <p className="pg-sub">
-            Every CITE LEDGER audit scores your page across ten scoring families (avs-v3), each bound to
-            observable evidence on your live page, not a black-box estimate.{' '}
+            Every interpretation diagnostic grades your entity across 8 failure families, each bound to
+            observable, hash-locked evidence — not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
 
@@ -1669,7 +1662,7 @@ export default function Landing() {
 
           <div className="tc mt-32">
             <Link to="/analyze" className="btn-p" style={{ display: 'inline-flex' }}>
-              Get Your Free Dimension Scores
+              Run Your Free Interpretation Diagnostic
               <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                 <path
                   d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9"
@@ -1716,13 +1709,13 @@ export default function Landing() {
                 n: 'STEP 03',
                 ico: '📊',
                 t: 'Score & Grade',
-                d: "Your CITE LEDGER composite score (0–100) and all ten scoring family grades are calculated. Letter grades and a priority ranking tell you what matters most, so you don't fix the wrong thing first.",
+                d: "Your 8-family interpretation diagnostic profile is produced. Each family gets a grade and failure classification. Priority ranking surfaces the highest-impact failure class first.",
               },
               {
                 n: 'STEP 04',
                 ico: '🔧',
                 t: 'Fix Pack Delivered',
-                d: 'Prioritized corrective actions are generated for your specific findings, schema patches, content recommendations, heading fixes. Signal and Score Fix tiers add multi-model consensus and GitHub PR generation.',
+                d: 'Semantic remediation is deployed precision-targeted to specific failure classes — not generic recommendations. Signal tiers add multi-model consensus measurement; Score Fix deploys repairs as GitHub PRs.',
               },
             ].map((s) => (
               <div key={s.n} className="hiw-step">
@@ -2008,13 +2001,13 @@ export default function Landing() {
           <div className="cta-inner">
             <div className="pg-tag cta-tag">Free · No Card · 60 Seconds</div>
             <h2 className="cta-h2" id="cta-h2">
-              Run your free audit
+              Diagnose your entity
               <br />
               <span className="ac">right now.</span>
             </h2>
             <p className="cta-sub">
-              Paste your URL. Get your full CITE LEDGER score and all ten scoring family grades. No
-              account required for your first audit, just a URL and 60 seconds.
+              Paste your URL. Get your full 8-family interpretation diagnostic — Extraction Risk Index,
+              failure classes, and evidence trail. No account required, just a URL and 60 seconds.
             </p>
 
             <form className="cta-form" onSubmit={handleCtaSubmit} noValidate>

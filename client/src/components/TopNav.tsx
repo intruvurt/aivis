@@ -280,112 +280,36 @@ type DocsLink = {
   color: string;
 };
 
-const DOCS_LINKS: DocsLink[] = [
+type DocsGroup = {
+  heading: string;
+  links: DocsLink[];
+};
+
+const DOCS_GROUPS: DocsGroup[] = [
   {
-    to: '/tools',
-    label: 'Tools',
-    labelKey: 'navItems.tools',
-    icon: Wrench,
-    color: 'text-amber-300',
-  },
-  { to: '/guide', label: 'Guide', labelKey: 'nav.guide', icon: BookOpen, color: 'text-[#c8ffd8]' },
-  {
-    to: '/api-docs',
-    label: 'API Docs',
-    labelKey: 'navItems.apiDocs',
-    icon: Cpu,
-    color: 'text-[#ffb830]',
-  },
-  {
-    to: '/blog',
-    label: 'Blog',
-    labelKey: 'sidebar.blog',
-    icon: FileText,
-    color: 'text-[#22ff6e]',
+    heading: 'Learn',
+    links: [
+      { to: '/methodology', label: 'Methodology', labelKey: 'nav.methodology', icon: FlaskConical, color: 'text-[#ffd27a]' },
+      { to: '/determinism', label: 'Determinism', icon: ShieldCheck, color: 'text-amber-300' },
+      { to: '/api-docs', label: 'API Docs', labelKey: 'navItems.apiDocs', icon: Cpu, color: 'text-[#ffb830]' },
+      { to: '/guide', label: 'Guide', labelKey: 'nav.guide', icon: BookOpen, color: 'text-[#c8ffd8]' },
+      { to: '/blog', label: 'Blog', labelKey: 'sidebar.blog', icon: FileText, color: 'text-[#22ff6e]' },
+    ],
   },
   {
-    to: '/methodology',
-    label: 'Methodology',
-    labelKey: 'nav.methodology',
-    icon: FlaskConical,
-    color: 'text-[#ffd27a]',
-  },
-  {
-    to: '/determinism',
-    label: 'Determinism',
-    icon: ShieldCheck,
-    color: 'text-amber-300',
-  },
-  {
-    to: '/trust',
-    label: 'Brand Integrity Signals',
-    icon: BadgeCheck,
-    color: 'text-cyan-300',
-  },
-  {
-    to: '/help',
-    label: 'Help Center',
-    labelKey: 'navItems.helpCenter',
-    icon: HelpCircle,
-    color: 'text-emerald-300',
-  },
-  {
-    to: '/compliance',
-    label: 'Compliance & Security',
-    labelKey: 'navItems.complianceSecurity',
-    icon: Shield,
-    color: 'text-rose-300',
-  },
-  {
-    to: '/insights',
-    label: 'Insights',
-    labelKey: 'navItems.insights',
-    icon: Eye,
-    color: 'text-[#22ff6e]',
-  },
-  {
-    to: '/app/benchmarks',
-    label: 'Benchmarks',
-    labelKey: 'sidebar.benchmarks',
-    icon: Target,
-    color: 'text-[#ffb830]',
-  },
-  {
-    to: '/changelog',
-    label: 'Changelog',
-    labelKey: 'navItems.changelog',
-    icon: FileText,
-    color: 'text-white/70',
-  },
-  {
-    to: '/compare',
-    label: 'Compare',
-    labelKey: 'navItems.compare',
-    icon: BarChart3,
-    color: 'text-indigo-300',
-  },
-  {
-    to: '/competitive-landscape',
-    label: 'Competitive Landscape',
-    labelKey: 'navItems.competitiveLandscape',
-    icon: Globe,
-    color: 'text-teal-300',
-  },
-  {
-    to: '/integrations',
-    label: 'Integrations',
-    labelKey: 'sidebar.integrations',
-    icon: Wrench,
-    color: 'text-fuchsia-300',
-  },
-  {
-    to: '/app/workflow',
-    label: 'Workflow',
-    labelKey: 'navItems.workflow',
-    icon: Zap,
-    color: 'text-amber-300',
+    heading: 'Resources',
+    links: [
+      { to: '/help', label: 'Help Center', labelKey: 'navItems.helpCenter', icon: HelpCircle, color: 'text-emerald-300' },
+      { to: '/changelog', label: 'Changelog', labelKey: 'navItems.changelog', icon: FileText, color: 'text-white/70' },
+      { to: '/compliance', label: 'Compliance', labelKey: 'navItems.complianceSecurity', icon: Shield, color: 'text-rose-300' },
+      { to: '/trust', label: 'Brand Integrity', icon: BadgeCheck, color: 'text-cyan-300' },
+      { to: '/compare', label: 'Compare', labelKey: 'navItems.compare', icon: BarChart3, color: 'text-indigo-300' },
+    ],
   },
 ];
+
+// Keep flat list for active-route detection
+const DOCS_LINKS: DocsLink[] = DOCS_GROUPS.flatMap((g) => g.links);
 
 type UserMenuLink = {
   to: string;
@@ -696,11 +620,6 @@ export default function TopNav() {
     [localize]
   );
 
-  const localizedDocsLinks = useMemo(
-    () => DOCS_LINKS.map((link) => ({ ...link, label: localize(link.labelKey, link.label) })),
-    [localize]
-  );
-
   const localizedUserExtraLinks = useMemo(
     () =>
       USER_EXTRA_LINKS.map((link) => ({
@@ -957,24 +876,30 @@ export default function TopNav() {
               <div
                 className={`absolute right-0 top-full pt-1.5 z-[200] transition-all duration-200 origin-top ${docsOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'}`}
               >
-                <div className={`w-56 ${menuPanelClass}`}>
-                  <div className={`p-1.5 ${dropdownScrollClass}`}>
-                    {localizedDocsLinks.map((link) => {
-                      const Icon = link.icon;
-                      const isActive = location.pathname === link.to;
-                      return (
-                        <Link
-                          key={link.to}
-                          to={link.to}
-                          className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-colors ${isActive ? navActiveClass : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
-                        >
-                          <Icon
-                            className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`}
-                          />
-                          {link.label}
-                        </Link>
-                      );
-                    })}
+                <div className={`w-64 ${menuPanelClass}`}>
+                  <div className="p-1.5">
+                    {DOCS_GROUPS.map((group, gi) => (
+                      <div key={group.heading}>
+                        {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                        <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/35">
+                          {group.heading}
+                        </p>
+                        {group.links.map((link) => {
+                          const Icon = link.icon;
+                          const isActive = location.pathname === link.to;
+                          return (
+                            <Link
+                              key={link.to}
+                              to={link.to}
+                              className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${isActive ? navActiveClass : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
+                            >
+                              <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`} />
+                              {link.label}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -1606,24 +1531,32 @@ export default function TopNav() {
 
               {mobileDocsOpen && (
                 <div className="mt-2 ml-3 pl-3 border-l-2 border-white/25 space-y-1">
-                  {localizedDocsLinks.map((link) => {
-                    const Icon = link.icon;
-                    return (
-                      <Link
-                        key={link.to}
-                        to={link.to}
-                        onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors ${
-                          location.pathname === link.to
-                            ? navActiveClass
-                            : 'text-white/75 hover:text-white hover:bg-charcoal-light'
-                        }`}
-                      >
-                        <Icon className={`w-4 h-4 ${link.color}`} />
-                        {link.label}
-                      </Link>
-                    );
-                  })}
+                  {DOCS_GROUPS.map((group, gi) => (
+                    <div key={group.heading}>
+                      {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                      <p className="px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/35">
+                        {group.heading}
+                      </p>
+                      {group.links.map((link) => {
+                        const Icon = link.icon;
+                        return (
+                          <Link
+                            key={link.to}
+                            to={link.to}
+                            onClick={() => setMobileOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors ${
+                              location.pathname === link.to
+                                ? navActiveClass
+                                : 'text-white/75 hover:text-white hover:bg-charcoal-light'
+                            }`}
+                          >
+                            <Icon className={`w-4 h-4 ${link.color}`} />
+                            {link.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

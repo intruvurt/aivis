@@ -1,6 +1,13 @@
 # Agent-discovery docs served by the API origin (must precede the SPA catch-all).
 /openapi.json https://api.aivis.biz/openapi.json 302
 
+# ── Sitemap files — serve static assets directly, skip SPA catch-all ────────
+/sitemap.xml /sitemap.xml 200
+/sitemap-index.xml /sitemap-index.xml 200
+/sitemap-core.xml /sitemap-core.xml 200
+/sitemap-blogs.xml /sitemap-blogs.xml 200
+/sitemap-keywords.xml /sitemap-keywords.xml 200
+
 # ── /blogs/* → /blog/ (old flat path, migrated to /blog/category/slug/) ─────
 /blogs /blog/ 301
 /blogs/ /blog/ 301

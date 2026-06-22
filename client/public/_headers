@@ -26,12 +26,16 @@
 
 /*.png
   Cache-Control: public, max-age=2592000
+  Content-Type: image/png
 /*.jpg
   Cache-Control: public, max-age=2592000
+  Content-Type: image/jpeg
 /*.jpeg
   Cache-Control: public, max-age=2592000
+  Content-Type: image/jpeg
 /*.webp
   Cache-Control: public, max-age=2592000
+  Content-Type: image/webp
 /*.avif
   Cache-Control: public, max-age=2592000
 /*.svg

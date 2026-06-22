@@ -26,7 +26,7 @@ const schema = {
       headline: PAGE_TITLE,
       name: PAGE_TITLE,
       description:
-        'Defines the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for transforming web content into structured, verifiable citation-ready records. Bridges the gap between traditional SEO and structural requirements of retrieval-augmented generation systems.',
+        'Defines the scoring model across ten scoring families (avs-v3), BRAG evidence protocol, and CITE LEDGER infrastructure for transforming web content into structured, verifiable citation-ready records. Bridges the gap between traditional SEO and structural requirements of retrieval-augmented generation systems.',
       url: PAGE_URL,
       sameAs: [WHITE_PAPER_PDF_URL],
       datePublished: '2026-05-01',
@@ -44,7 +44,7 @@ const schema = {
         { '@type': 'Thing', name: 'answer engine optimization' },
       ],
       keywords:
-        'AI citation readiness, CITE LEDGER, BRAG evidence, structured data, RAG, AEO, entity authority, scoring across seven weighted dimensions',
+        'AI citation readiness, CITE LEDGER, BRAG evidence, structured data, RAG, AEO, entity authority, ten scoring families avs-v3',
       isAccessibleForFree: true,
       encoding: {
         '@type': 'MediaObject',
@@ -59,7 +59,7 @@ const schema = {
       path: '/white-paper',
       name: 'White Paper | AiVIS Cite Ledger, AI Citation Readiness & CITE LEDGER Framework',
       description:
-        'Full white paper PDF defining the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
+        'Full white paper PDF defining the scoring model across ten scoring families (avs-v3), BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
     }),
     buildBreadcrumbSchema([
       { name: 'Home', path: '/' },
@@ -74,7 +74,7 @@ const SECTIONS = [
     label: 'Abstract',
     content: [
       'Retrieval-augmented generation (RAG) systems and AI answer engines do not rank websites. They extract structured representations of entities, claims, and authorities from web content and encode them into citation decisions that are invisible to traditional analytics.',
-      'This paper defines the CITE LEDGER framework, a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a composite score across seven weighted dimensions grounded in crawl-observable, hash-locked evidence records.',
+      'This paper defines the CITE LEDGER framework, a deterministic pipeline for measuring, recording, and improving the probability that a web entity is correctly identified, attributed, and cited within AI-generated answers. The framework operationalizes citation readiness as a composite score across ten scoring families (avs-v3) grounded in crawl-observable, hash-locked evidence records.',
       'We introduce the BRAG zero-hallucination evidence gate as the audit trail that connects each dimension score to a real on-page or off-page signal. Claims that cannot be retrieved or verified are marked unknown rather than being smoothed into the score. We describe the pipeline architecture, scoring model, grade thresholds, and corrective action path that collectively form the AiVIS Cite Ledger visibility engine.',
     ],
   },
@@ -315,7 +315,7 @@ export default function WhitePaperPage() {
   usePageMeta({
     title: 'White Paper | AiVIS Cite Ledger, AI Citation Readiness & CITE LEDGER Framework',
     description:
-      'Full white paper defining the scoring model across seven weighted dimensions, BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
+      'Full white paper defining the scoring model across ten scoring families (avs-v3), BRAG evidence protocol, and CITE LEDGER infrastructure for AI-readable, citation-ready web content.',
     path: '/white-paper',
     structuredData: schema,
   });

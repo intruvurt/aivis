@@ -620,14 +620,18 @@ Company: AiVIS Cite Ledger, B2B service provider in Georgia (Atlanta).
 6. The AI scores the site across 7 categories (0-100 each) and generates an overall visibility score.
 7. Results are cached for performance and stored in the audits table for history.
 
-## 7 Scoring Dimensions (2026+ framework, weights sum to 100%)
-1. **Entity Integrity** (22%) — Canonical identity: Organization/Person/SoftwareApp schema with sameAs, identifiers, author markup. Foundational gate — models must resolve who/what this is before citing. Hard-blocker: zero score caps composite at 50.
-2. **Answer Readiness** (20%) — Direct extractable answers: answer-first paragraphs under 60 words, TL;DR blocks, question-format headings, self-contained chunks. #1 predictor of inclusion in generated answers.
-3. **Structured Data Quality** (17%) — Machine-readable markup completeness and validity: JSON-LD validity, FAQPage, HowTo, Article, SoftwareApplication schema, llms.txt depth with entity declarations.
-4. **Retrieval & Crawl Authority** (14%) — Technical discoverability: robots.txt AI bot allowances, sitemap freshness, canonical correctness, load time, internal link quality, llms.txt crawl permissions.
-5. **Freshness & Maintenance** (11%) — Recency signals: dateModified presence, "Last updated" indicators, content update cadence. 65%+ of citations in 2026 target content under 1 year old.
-6. **External Corroboration** (10%) — External validation: link diversity, external links, publisher authority signals, Review/AggregateRating schema, E-E-A-T markers.
-7. **Interpretation Stability** (6%) — Resistance to misinterpretation: consistent title/description identity, og:type and canonical URL alignment, low-ambiguity language.
+## 10 Scoring Families — avs-v3 (weights sum to 100%)
+1. **Schema & Structured Data** (18%) — JSON-LD presence (hard blocker if absent), schema type coverage, entity references, relationship completeness, syntax validity.
+2. **Entity & Heading Signals** (14%) — Single H1 (hard blocker if absent), H2 section structure, title-to-OG semantic consistency, entity declaration clarity.
+3. **Authority & E-E-A-T** (12%) — Knowledge Graph entity record, SERP organic presence, featured snippet or knowledge panel ownership, external citations on-page.
+4. **Meta Tags & Open Graph** (10%) — Title tag (hard blocker if missing), meta description, OG title, OG description, OG image, HTML lang attribute.
+5. **Content Depth** (10%) — Word count ≥ 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence.
+6. **Crawlability & Bot Access** (8%) — robots.txt accessible, AI crawlers not blocked (hard blocker if blocked), llms.txt advisory file.
+7. **Renderability & Page Speed** (8%) — Page load under 3 s, LCP under 2500 ms, images present, image alt text coverage ≥ 80%.
+8. **Citation Signal Quality** (8%) — Meta description length 25–160 chars, meta/OG description consistency, TL;DR positioned at top.
+9. **Indexability & Link Graph** (6%) — Canonical URL set, internal links present, external links present, XML sitemap accessible.
+10. **Security & Trust Signals** (6%) — HTTPS canonical URL, language/hreflang targeting, zero evidence contradictions.
+Hard-blocker caps: 1 blocker → composite capped at 79; 3+ blockers → capped at 59.
 
 Scores use an A-F grading scale. Most sites score C or D on their first audit.
 

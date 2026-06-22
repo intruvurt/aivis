@@ -258,7 +258,7 @@ export default function AiVISTerminalPage() {
           <div className="grid md:grid-cols-3 gap-4">
             {[
               {
-                title: 'Entity Integrity',
+                title: 'Entity & Heading Signals',
                 value: '93%',
                 icon: Database,
               },

@@ -1716,7 +1716,7 @@ export default function Landing() {
                 n: 'STEP 03',
                 ico: '📊',
                 t: 'Score & Grade',
-                d: "Your CITE LEDGER composite score (0–100) and all seven dimension grades are calculated. Letter grades and a priority ranking tell you what matters most, so you don't fix the wrong thing first.",
+                d: "Your CITE LEDGER composite score (0–100) and all ten scoring family grades are calculated. Letter grades and a priority ranking tell you what matters most, so you don't fix the wrong thing first.",
               },
               {
                 n: 'STEP 04',
@@ -2013,7 +2013,7 @@ export default function Landing() {
               <span className="ac">right now.</span>
             </h2>
             <p className="cta-sub">
-              Paste your URL. Get your full CITE LEDGER score and all seven dimension grades. No
+              Paste your URL. Get your full CITE LEDGER score and all ten scoring family grades. No
               account required for your first audit, just a URL and 60 seconds.
             </p>
 

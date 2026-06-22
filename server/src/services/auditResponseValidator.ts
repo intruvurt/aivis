@@ -1,12 +1,12 @@
 /**
- * Audit Response Validator, 7-Dimension Enforcement
+ * Audit Response Validator — avs-v3 Ten-Family Enforcement
  *
  * Validates AI-generated audit responses to ensure:
- * - Exactly 7 dimensions present in cite_ledger
- * - All dimension names match canonical set exactly
- * - All weights match canonical weights exactly (20,18,15,15,12,10,10)
+ * - Exactly 10 scoring families present in cite_ledger
+ * - All family names match canonical avs-v3 set exactly
+ * - All weights match canonical weights exactly (18,14,12,10,10,8,8,8,6,6)
  * - No legacy or forbidden labels
- * - No duplicate dimensions
+ * - No duplicate families
  *
  * Use this validator before persisting any audit response to the database.
  */

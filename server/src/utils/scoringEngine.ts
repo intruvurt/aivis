@@ -2,14 +2,15 @@
  * Scoring Engine - Calculate category and overall scores based on evidence
  */
 
-// ── AiVIS Cite Ledger Canonical Seven-Dimension Scoring Framework ─────────────
-// Aligned with services/scoringEngine.ts, UI/FAQ, and masterSystemProfile:
-//   Composite = (Schema & Structured Data × 0.20) + (Content Depth × 0.18) +
-//               (Technical Trust × 0.15) + (Meta Tags & Open Graph × 0.15) +
-//               (AI Readability × 0.12) + (Heading Structure × 0.10) +
-//               (Security & Trust × 0.10)
+// ── AiVIS Cite Ledger avs-v3 Ten-Family Scoring Framework ────────────────────
+// Aligned with services/scoringEngine.ts, ruleEngine.ts, UI, and masterSystemProfile:
+//   Composite = (Schema & Structured Data × 0.18) + (Entity & Heading Signals × 0.14) +
+//               (Authority & E-E-A-T × 0.12) + (Meta Tags & Open Graph × 0.10) +
+//               (Content Depth × 0.10) + (Crawlability & Bot Access × 0.08) +
+//               (Renderability & Page Speed × 0.08) + (Citation Signal Quality × 0.08) +
+//               (Indexability & Link Graph × 0.06) + (Security & Trust Signals × 0.06)
 //
-// Hard-blocker rule: if Schema & Structured Data = 0, composite is capped at 52.
+// Hard-blocker rule: 1 blocker → composite capped at 79; 3+ blockers → capped at 59.
 //
 // Grade tiers:
 //   85–100 A, Elite   (consistently cited across answer engines)

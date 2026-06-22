@@ -76,10 +76,10 @@ const TEST_CASES = [
   },
   {
     id: 'T3',
-    query: 'What are the 7 dimensions of citation readiness?',
+    query: 'What are the ten scoring families of citation readiness?',
     targetSection: 'dimensions-section',
     expectedCitation:
-      'Citation readiness is scored across seven weighted dimensions',
+      'Citation readiness is scored across ten scoring families (avs-v3)',
   },
   {
     id: 'T4',

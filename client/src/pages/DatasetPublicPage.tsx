@@ -23,7 +23,7 @@ function buildDatasetSchema(): Record<string, unknown> {
     '@id': `${BASE_URL}/dataset#dataset`,
     name: 'AiVIS Cite Ledger Citation Readiness Benchmark Dataset',
     description:
-      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ web entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot using the seven weighted dimensions AiVIS Cite Ledger audit methodology. Includes entity clarity, schema coverage, parsability, and trust vector scores.',
+      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ web entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot using the ten-family (avs-v3) AiVIS Cite Ledger audit methodology. Includes entity clarity, schema coverage, parsability, and trust vector scores.',
     url: `${BASE_URL}/dataset`,
     creator: { '@id': ORGANIZATION_ID },
     publisher: { '@id': ORGANIZATION_ID },
@@ -76,7 +76,7 @@ export default function DatasetPublicPage() {
     <PublicPageFrame
       icon={Database}
       title="AiVIS Cite Ledger Citation Readiness Dataset"
-      subtitle="Weekly-updated AI visibility benchmark, 500+ entities × seven weighted dimensions"
+      subtitle="Weekly-updated AI visibility benchmark, 500+ entities × ten scoring families (avs-v3)"
       backTo="/"
     >
       {/* Direct answer */}
@@ -88,7 +88,7 @@ export default function DatasetPublicPage() {
           <Link to="/audit-methodology" className="text-emerald-400 hover:underline font-medium">
             AiVIS Cite Ledger AI visibility audit methodology
           </Link>
-         ,the seven weighted dimensions citation readiness framework. Each entity record includes
+         ,the ten-family (avs-v3) citation readiness framework. Each entity record includes
           entity clarity, schema coverage, parsability, trust vector, and displacement scores.
         </p>
       </section>

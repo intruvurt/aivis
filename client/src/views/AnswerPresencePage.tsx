@@ -869,8 +869,8 @@ export default function AnswerPresencePage() {
               </p>
               <p className="text-xs text-white/50 mb-3">
                 This is the Answer Presence subscore (6 citation-state dimensions). The canonical
-                platform readiness score remains the CITE LEDGER model across seven weighted
-                dimensions on Methodology.
+                platform readiness score remains the CITE LEDGER model across ten scoring families (avs-v3)
+                on Methodology.
               </p>
               <div className="space-y-3">
                 {report.dimensions.map((dimension) => (

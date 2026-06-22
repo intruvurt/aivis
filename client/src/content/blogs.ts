@@ -3722,9 +3722,9 @@ But most AEO tools stop at observation. They tell you whether your content appea
 
 Tracking whether you showed up in an answer is like tracking whether it rained. Useful to know. Does nothing to help you build a roof.
 
-**The Seven Weighted Dimensions**
+**The Ten Scoring Families (avs-v3)**
 
-AiVIS Cite Ledger audits seven weighted dimensions that determine whether AI systems will use your content:
+AiVIS Cite Ledger audits ten scoring families (avs-v3) that determine whether AI systems will use your content. The core signals are:
 
 1) Technical crawlability - can machines reach and parse your content without obstruction? Blocked resources, JavaScript-rendered content that fails to hydrate, broken canonical tags, malformed sitemaps - these prevent AI systems from ever seeing your content in the first place.
 
@@ -3740,9 +3740,9 @@ AiVIS Cite Ledger audits seven weighted dimensions that determine whether AI sys
 
 7) Operational follow-through - does the platform actually help you fix what it finds? Score Fix generates real GitHub pull requests with evidence-linked code changes. Not a checklist. Not a PDF recommendations report. Actual patches pushed to your repository with audit trail references.
 
-This model across seven weighted dimensions aligns with the platform score architecture and keeps recommendations traceable to evidence.
+This model across ten scoring families aligns with the platform score architecture and keeps recommendations traceable to evidence.
 
-No other platform audits all seven.
+No other platform audits all ten.
 
 **Triple-Check Is Not a Marketing Gimmick**
 
@@ -7353,7 +7353,7 @@ AiVIS audits eight structural dimensions across every page scan. These are the s
 
 | Dimension | What it measures |
 |---|---|
-| **Entity Integrity** | Is the entity (company, product, person) declared clearly and consistently across schema, headings, and body? |
+| **Entity & Heading Signals** | Is the entity (company, product, person) declared clearly and consistently across schema, headings, and body? |
 | **Schema Coverage** | Is structured data present, valid, and semantically appropriate for the content type? |
 | **Answer Block Density** | Does the page contain direct, extractable answers — or only narrative prose that resists compression? |
 | **Citation Signals** | Are claims corroborated by external, independent sources? |
@@ -7362,7 +7362,7 @@ AiVIS audits eight structural dimensions across every page scan. These are the s
 | **Content Freshness** | Is the content actively maintained, with clear publication and update dates? |
 | **Topical Depth** | Does the page demonstrate focused expertise on a coherent subject, or thin coverage across many topics? |
 
-Entity Integrity functions as the **foundational gate**. When entity signals are absent or ambiguous, AI systems cannot reliably assign the content to a specific node in their knowledge graph — which suppresses citation across all other dimensions regardless of how well the rest of the page scores.
+Entity & Heading Signals functions as the **foundational gate**. When entity signals are absent or ambiguous, AI systems cannot reliably assign the content to a specific node in their knowledge graph — which suppresses citation across all other families regardless of how well the rest of the page scores.
 
 For a technical breakdown of exactly how LLMs parse your content elements, see [How LLMs Parse Your Content: Technical Breakdown](/blog/technology/how-llms-parse-your-content-technical-breakdown).
 

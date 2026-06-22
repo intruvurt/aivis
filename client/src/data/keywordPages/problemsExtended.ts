@@ -77,7 +77,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Step 1: Audit your current extraction readiness",
                 content: [
-                    "Before fixing anything, you need a baseline. Run an AiVIS Cite Ledger audit to see exactly how AI models interpret your site right now. The audit scores seven weighted dimensions: schema & structured data, content depth, technical trust, meta tags & Open Graph, AI readability, heading structure, and security & trust.",
+                    "Before fixing anything, you need a baseline. Run an AiVIS Cite Ledger audit to see exactly how AI models interpret your site right now. The audit scores ten scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), and Security & Trust Signals (6%).",
                     "Each dimension targets a specific failure mode in the AI extraction pipeline. Your lowest-scoring dimensions reveal the highest-impact fixes.",
                 ],
             },
@@ -151,7 +151,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "Ensure your content is extractable",
                 content: [
                     "Even if GPTBot can access your page, it still needs to extract usable content. Client-side-only rendering produces an empty shell. Missing JSON-LD means the model cannot identify the publisher. Vague headings make it harder for the model to segment and attribute claims.",
-                    "AiVIS Cite Ledger audits all seven extraction dimensions and provides specific, code-level fix recommendations for each failure.",
+                    "AiVIS Cite Ledger audits all ten scoring families (avs-v3) and provides specific, code-level fix recommendations for each failure.",
                 ],
             },
         ],
@@ -351,7 +351,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "What an AI readiness audit measures",
                 content: [
                     "Unlike a traditional SEO audit focused on rankings and backlinks, an AI readiness audit evaluates extraction fidelity: can AI models access your page, parse the content, identify the publisher, and reproduce claims accurately?",
-                    "AiVIS Cite Ledger audits seven weighted dimensions: schema & structured data (20%), content depth (18%), technical trust (15%), meta tags & Open Graph (15%), AI readability (12%), heading structure (10%), and security & trust (10%). Each dimension targets a specific extraction failure mode.",
+                    "AiVIS Cite Ledger audits ten scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), Security & Trust Signals (6%). Each family targets a specific extraction failure mode.",
                 ],
             },
             {
@@ -364,7 +364,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Running your first audit",
                 content: [
-                    "Enter any public URL into AiVIS Cite Ledger. The system crawls the page via headless browser, extracts all structural signals, scores seven weighted dimensions, and delivers a composite score from 0 to 100 with prioritized fix recommendations.",
+                    "Enter any public URL into AiVIS Cite Ledger. The system crawls the page via headless browser, extracts all structural signals, scores ten scoring families (avs-v3), and delivers a composite score from 0 to 100 with prioritized fix recommendations.",
                     "Observer tier (free) provides the score and top blockers. Starter and above provide all recommendations with implementation code and evidence detail.",
                 ],
             },
@@ -476,7 +476,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Test with an extraction-focused audit",
                 content: [
-                    "Traditional SEO tools test for ranking signals. AiVIS Cite Ledger tests for extraction readiness, whether AI models can access, parse, and cite your content. The audit scores seven weighted dimensions and provides specific code-level fixes.",
+                    "Traditional SEO tools test for ranking signals. AiVIS Cite Ledger tests for extraction readiness, whether AI models can access, parse, and cite your content. The audit scores ten scoring families (avs-v3) and provides specific code-level fixes.",
                 ],
             },
         ],
@@ -685,7 +685,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Measuring AEO performance",
                 content: [
-                    "AiVIS Cite Ledger provides an evidence-backed AEO score across seven weighted dimensions. Unlike generic SEO scores, the AiVIS Cite Ledger score is specifically calibrated for AI extraction readiness. Each finding maps to a crawl-observable signal through the BRAG evidence protocol.",
+                    "AiVIS Cite Ledger provides an evidence-backed AEO score across ten scoring families (avs-v3). Unlike generic SEO scores, the AiVIS Cite Ledger score is specifically calibrated for AI extraction readiness. Each finding maps to a crawl-observable signal through the BRAG evidence protocol.",
                 ],
             },
         ],
@@ -769,7 +769,7 @@ export const problemExtendedPages: KeywordPage[] = [
         title: "How to Test If AI Can Extract Your Content",
         metaTitle: "Test If AI Can Extract Your Content | AiVIS Cite Ledger",
         metaDescription:
-            "Test whether AI models can extract and cite your content with an evidence-backed audit. Check rendering, schema, headings, and readability across seven weighted dimensions.",
+            "Test whether AI models can extract and cite your content with an evidence-backed audit. Check rendering, schema, headings, and readability across ten scoring families (avs-v3).",
         primaryKeyword: "test if ai can extract content",
         secondaryKeyword: "ai content extraction test",
         hook: "You think your content is visible to AI. But have you tested it? AI crawlers see a different version of your site than your browser shows you.",
@@ -790,7 +790,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 heading: "Run an extraction-focused audit",
                 content: [
-                    "Manual checks cover the basics. For a comprehensive extraction readiness assessment, run an AiVIS Cite Ledger audit. The audit crawls your page via headless browser (simulating AI crawler behavior), evaluates all seven extraction dimensions, and reports specific findings with evidence IDs.",
+                    "Manual checks cover the basics. For a comprehensive extraction readiness assessment, run an AiVIS Cite Ledger audit. The audit crawls your page via headless browser (simulating AI crawler behavior), evaluates all ten scoring families (avs-v3), and reports specific findings with evidence IDs.",
                     "Each finding tells you exactly what is missing and how to fix it, no guesswork, no generic advice.",
                 ],
             },

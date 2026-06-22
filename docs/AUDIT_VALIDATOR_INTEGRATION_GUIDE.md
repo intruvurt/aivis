@@ -38,7 +38,7 @@ router.post(
       return res.status(422).json({
         error: "Audit response failed validation",
         message: error instanceof Error ? error.message : "Unknown error",
-        hint: "Response must contain exactly seven weighted dimensions with canonical names and weights (20,18,15,15,12,10,10)",
+        hint: "Response must contain exactly ten scoring families (avs-v3) with canonical names and weights (18,14,12,10,10,8,8,8,6,6)",
       });
     }
   },
@@ -147,9 +147,9 @@ Before validator enforcement:
 
 After validator enforcement:
 
-- Response must contain exactly seven weighted dimensions.
+- Response must contain exactly ten scoring families (avs-v3).
 - Names must match canonical set.
-- Weights must match canonical contract `(20,18,15,15,12,10,10)`.
+- Weights must match canonical contract `(18,14,12,10,10,8,8,8,6,6)`.
 - Legacy labels are hard-rejected.
 
 Result: deterministic, reproducible citation-readiness audits.

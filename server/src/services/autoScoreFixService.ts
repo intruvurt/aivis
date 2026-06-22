@@ -32,6 +32,7 @@ import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
 import { uiTierFromCanonical } from '@shared/types.js';
 import type { SSFRRuleResult, SSFREvidenceItem } from '@shared/types.js';
+import type { AutofixInput } from '../types/bragContract.js';
 import { publishCCPREvent } from './citationControlPlane.js';
 import { fetchScreenshot } from './geekflareService.js';
 import { persistRemoteScreenshot } from './screenshotArtifactStore.js';
@@ -116,6 +117,12 @@ export interface AutoScoreFixJobInput {
    */
   productionOverrideToken?: string;
   screenshotMode?: ScreenshotMode;
+  /**
+   * BRAG-validated evidence bundle, produced by buildAutofixContext().
+   * When present, Autofix uses ONLY BRAG-approved findings.
+   * Takes precedence over auditEvidence for fix generation when supplied.
+   */
+  bragContext?: AutofixInput;
   auditEvidence: {
     visibility_score: number;
     recommendations: Array<{

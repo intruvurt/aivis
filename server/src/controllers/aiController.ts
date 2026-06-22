@@ -104,49 +104,70 @@ Return JSON with this strict schema (all fields required):
     "data_confidence": "high|medium|low",
     "dimensions": [
       {
-        "name": "Entity Integrity",
-        "weight": 22,
+        "name": "Schema & Structured Data",
+        "weight": 18,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Answer Readiness",
-        "weight": 20,
-        "score": <0-100>,
-        "evidence": ["..."],
-        "issues": ["..."]
-      },
-      {
-        "name": "Structured Data Quality",
-        "weight": 17,
-        "score": <0-100>,
-        "evidence": ["..."],
-        "issues": ["..."]
-      },
-      {
-        "name": "Retrieval & Crawl Authority",
+        "name": "Entity & Heading Signals",
         "weight": 14,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Freshness & Maintenance",
-        "weight": 11,
+        "name": "Authority & E-E-A-T",
+        "weight": 12,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "External Corroboration",
+        "name": "Meta Tags & Open Graph",
         "weight": 10,
         "score": <0-100>,
         "evidence": ["..."],
         "issues": ["..."]
       },
       {
-        "name": "Interpretation Stability",
+        "name": "Content Depth",
+        "weight": 10,
+        "score": <0-100>,
+        "evidence": ["..."],
+        "issues": ["..."]
+      },
+      {
+        "name": "Crawlability & Bot Access",
+        "weight": 8,
+        "score": <0-100>,
+        "evidence": ["..."],
+        "issues": ["..."]
+      },
+      {
+        "name": "Renderability & Page Speed",
+        "weight": 8,
+        "score": <0-100>,
+        "evidence": ["..."],
+        "issues": ["..."]
+      },
+      {
+        "name": "Citation Signal Quality",
+        "weight": 8,
+        "score": <0-100>,
+        "evidence": ["..."],
+        "issues": ["..."]
+      },
+      {
+        "name": "Indexability & Link Graph",
+        "weight": 6,
+        "score": <0-100>,
+        "evidence": ["..."],
+        "issues": ["..."]
+      },
+      {
+        "name": "Security & Trust Signals",
         "weight": 6,
         "score": <0-100>,
         "evidence": ["..."],

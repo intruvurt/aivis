@@ -432,7 +432,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
                 },
                 {
                     name: 'CITE LEDGER scores your page',
-                    text: 'Your page is scored across seven weighted dimensions and every finding is tied to a BRAG evidence identifier from your live page.',
+                    text: 'Your page is scored across ten scoring families (avs-v3) and every finding is tied to a BRAG evidence identifier from your live page.',
                 },
                 {
                     name: 'Review your score and fix list',

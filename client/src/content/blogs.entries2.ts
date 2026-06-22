@@ -2164,7 +2164,7 @@ AiVIS Cite Ledger uses a 5-tier model designed around usage patterns, not artifi
 Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS Cite Ledger identifies are real. The audit uses free AI models (Gemma 4 via OpenRouter) so there is no cost to AiVIS Cite Ledger per scan.
 
 **What you get:**
-- AI visibility score (0–100) across seven weighted dimensions
+- AI visibility score (0–100) across ten scoring families (avs-v3)
 - Recommendations with evidence IDs and verified evidence counts
 - Evidence benchmark score
 - Basic result sharing (redacted)
@@ -6614,7 +6614,7 @@ llms.txt is real and worth adding, just not the silver bullet it is marketed as.
     },
     content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of ten scoring families. Same page, same evidence, same score, every time. Here is each dimension, its real weight, and what passing versus failing looks like.
 
-A point up front for anyone worried this replaces SEO: it does not. Three of the seven dimensions, Technical Trust, Meta Tags & Open Graph, and Heading Structure, are traditional technical and on-page SEO, and together they make up a large share of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
+A point up front for anyone worried this replaces SEO: it does not. Several of the ten scoring families — Meta Tags & Open Graph, Crawlability & Bot Access, Renderability & Page Speed, Indexability & Link Graph — are traditional technical and on-page SEO, and together they make up a large share of the score. AiVIS analyzes technical SEO by default. Citation readiness is SEO plus the AI-specific layer, not instead of it.
 
 ## 1. Schema & Structured Data, the heaviest dimension
 
@@ -6669,13 +6669,13 @@ Source-credibility signals citation engines weigh before deciding to quote you.
 
 ## How the score comes together
 
-Each dimension grades A–F on its own evidence, then the weighted composite produces your 0–100 CITE LEDGER score. Because three of the seven dimensions (Technical Trust, Meta & OG, Heading Structure) are traditional SEO, a strong technical site already has a head start, it just needs the schema, depth, and answer-shaping that the AI layer rewards.
+Each scoring family grades A–F on its own evidence, then the weighted composite produces your 0–100 CITE LEDGER score. Several of the ten families are traditional SEO — Meta Tags & Open Graph, Crawlability & Bot Access, Renderability & Page Speed, Indexability & Link Graph — so a strong technical site already has a head start.
 
-Every finding links to a traceable evidence ID you can open and verify, then re-check after a fix. Run a free audit to see all seven dimensions on your own pages, and start with the free Robots Checker to clear Technical Trust first.`,
+Every finding links to a traceable evidence ID you can open and verify, then re-check after a fix. Run a free audit to see all ten scoring families on your own pages, and start with the free Robots Checker to fix Crawlability & Bot Access first.`,
     keyPoints: [
-      'The CITE LEDGER score is a deterministic weighted composite of seven dimensions, same evidence, same score.',
-      'Schema & Structured Data is the heaviest single dimension.',
-      'Three dimensions, Technical Trust, Meta & OG, Heading Structure, are traditional technical/on-page SEO, a large share of the score, analyzed by default.',
+      'The CITE LEDGER score is a deterministic weighted composite of ten scoring families (avs-v3), same evidence, same score.',
+      'Schema & Structured Data (18%) is the heaviest single family.',
+      'Several families — Meta Tags & Open Graph, Crawlability & Bot Access, Renderability & Page Speed, Indexability & Link Graph — are traditional technical/on-page SEO, analyzed by default.',
       'FAQPage schema pages are cited 3.1x more often in direct-answer responses.',
       'Every finding links to a traceable evidence ID you can verify and re-check after a fix.',
     ],
@@ -6736,13 +6736,13 @@ A page can be a popularity champion and fail all four.
 
 ## We can prove the decoupling, because we do not score popularity
 
-Here is the part that surprises people: the AiVIS Cite Ledger scoring engine does not use domain authority, backlinks, or keyword density at all. None of them are inputs. The seven scored dimensions are schema, content depth, technical SEO, meta and Open Graph, AI readability, heading structure, and security/trust. That is a deliberate design choice, it is what lets the score predict citation behavior that ranking tools are blind to.
+Here is the part that surprises people: the AiVIS Cite Ledger scoring engine does not use domain authority, backlinks, or keyword density at all. None of them are inputs. The ten scoring families (avs-v3) are Schema & Structured Data, Entity & Heading Signals, Authority & E-E-A-T, Meta Tags & Open Graph, Content Depth, Crawlability & Bot Access, Renderability & Page Speed, Citation Signal Quality, Indexability & Link Graph, and Security & Trust Signals. That is a deliberate design choice, it is what lets the score predict citation behavior that ranking tools are blind to.
 
 It also means a brand-new site with great schema and answer-shaped content can out-cite a 20-year-old domain that has none. We watch it happen.
 
 ## The part of SEO that still matters, a lot
 
-This is not "SEO is dead." Three of the seven citation dimensions are traditional technical and on-page SEO, Technical Trust, Meta & Open Graph, and Heading Structure, a large share of the score. Crawlability, valid canonicals, clean headings, and honest meta tags are prerequisites for citation, not relics. AiVIS analyzes all of that by default. The shift is not "replace SEO." It is "SEO gets you reachable and parseable; the AI layer gets you quotable."
+This is not "SEO is dead." Several of the ten scoring families are traditional technical and on-page SEO — Meta Tags & Open Graph, Crawlability & Bot Access, Renderability & Page Speed, and Indexability & Link Graph — a large share of the score. Crawlability, valid canonicals, clean headings, and honest meta tags are prerequisites for citation, not relics. AiVIS analyzes all of that by default. The shift is not "replace SEO." It is "SEO gets you reachable and parseable; the AI layer gets you quotable."
 
 ## What to do about it
 

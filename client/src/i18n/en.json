@@ -89,7 +89,7 @@
       "heading": "Quick answers answer engines can extract",
       "badge": "Direct answer",
       "q1": "What does AiVIS Cite Ledger measure?",
-      "a1": "AiVIS Cite Ledger scores citation readiness on a 0-100 scale using seven weighted categories: schema, content depth, technical trust, metadata, AI readability, heading structure, and security signals.",
+      "a1": "AiVIS Cite Ledger scores citation readiness on a 0-100 scale using ten scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), and Security & Trust Signals (6%).",
       "q2": "Why can a readable page still be uncited?",
       "a2": "Answer engines can parse prose but still skip citations when structure is weak. Multiple top headings, weak answer blocks, or inconsistent entity framing reduce citation confidence.",
       "q3": "How is each score explainable?",

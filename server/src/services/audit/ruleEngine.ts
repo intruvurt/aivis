@@ -129,14 +129,17 @@ export interface AVSScoreSummary {
 }
 
 const SCORE_VERSION = 'avs-v3';
-// Family weights aligned to the canonical CITE LEDGER seven-dimension model:
-//   Schema & Structured Data 20% → schema family gets highest weight
-//   Content Depth 18%            → content + entity share the content signal
-//   Technical Trust 15%          → crawlability + trust
-//   Meta Tags & Open Graph 15%   → metadata family
-//   AI Readability 12%           → renderability + citation carry AI extraction signals
-//   Heading Structure 10%        → indexability carries heading proxy
-//   Security & Trust 10%         → security posture remains distinct from crawl trust
+// Family weights aligned to the avs-v3 ten-family model:
+//   Schema & Structured Data 18% → schema family gets highest weight
+//   Entity & Heading Signals 14% → entity + heading clarity
+//   Authority & E-E-A-T 12%      → off-page authority + on-page E-E-A-T
+//   Meta Tags & Open Graph 10%   → metadata family
+//   Content Depth 10%            → extractable answer density
+//   Crawlability & Bot Access 8% → crawlability + trust
+//   Renderability & Page Speed 8%→ renderability
+//   Citation Signal Quality 8%   → citation signal density
+//   Indexability & Link Graph 6% → indexability + link graph
+//   Security & Trust Signals 6%  → security posture
 // avs-v3 (2026-06): rebalanced toward what actually drives AI citation rather
 // than basic on-page hygiene. Authority (off-page citation + on-page E-E-A-T
 // proxies) and entity clarity are now weighted; crawl/index/render/metadata

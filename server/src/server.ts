@@ -4221,7 +4221,7 @@ app.get("/.well-known/agent-card.json", (_req, res) => {
     },
     security: [{ apiKey: [] }],
     skills: [
-      { id: "visibility-audit", name: "AI Visibility Audit", description: "Audit a URL for AI citation readiness across seven weighted dimensions and return an evidence-linked score with prioritized fixes.", tags: ["ai-visibility", "audit", "citation-readiness"] },
+      { id: "visibility-audit", name: "AI Visibility Audit", description: "Audit a URL for AI citation readiness across ten scoring families (avs-v3) and return an evidence-linked score with prioritized fixes.", tags: ["ai-visibility", "audit", "citation-readiness"] },
       { id: "citation-test", name: "Citation Testing", description: "Test whether AI answer engines actually cite or mention an entity for given queries using search-grounded retrieval.", tags: ["citation", "answer-presence"] },
       { id: "competitor-comparison", name: "Competitor Comparison", description: "Compare your site against competitor URLs across visibility, entity clarity, and structured data.", tags: ["competitors", "benchmark"] },
       { id: "domain-audit", name: "Full Domain Audit", description: "Crawl and audit a whole site, returning a weighted site score, heatmap, and site-level remediation.", tags: ["domain", "site-audit"] },
@@ -23449,7 +23449,7 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     const band = score >= 80 ? "Strong" : score >= 65 ? "Good" : score >= 50 ? "Moderate" : "Needs work";
 
     const title = `${host} , CITE LEDGER ${score}/100 · AI Citation Audit`;
-    const parts = [`${host} scored ${score}/100 (${band}) on AiVIS Cite Ledger , AI citation readiness across seven dimensions.`];
+    const parts = [`${host} scored ${score}/100 (${band}) on AiVIS Cite Ledger — AI citation readiness across ten scoring families (avs-v3).`];
     if (strongest?.label) parts.push(`Strongest: ${strongest.label} (${strongest.grade}).`);
     if (weakest?.label && weakest !== strongest) parts.push(`Weakest: ${weakest.label} (${weakest.grade}).`);
     parts.push("Evidence-backed, BRAG-linked findings.");

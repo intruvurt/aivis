@@ -34,10 +34,10 @@ Without both, citations drift toward better-structured alternatives.
 ## Operators should track six diagnostics
 
 - Retrieval Authority
-- Entity Integrity
+- Entity & Heading Signals
 - Semantic Compression
 - Citation Reliability
-- Interpretation Stability
+- Citation Signal Quality
 - Competitive Substitution Risk
 
 ## FAQ

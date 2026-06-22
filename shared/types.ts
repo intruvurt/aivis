@@ -1375,6 +1375,12 @@ export interface AnalysisResponse {
   scrape_info?: BragScrapeInfo;
   /** BRAG validation gate result , cite ledger + validated findings */
   brag_validation?: BragValidationResult;
+  /**
+   * Pre-audit screenshot of the target URL (Signal+ tier only, 1 per audit).
+   * Captured before scoring begins so users see the page state that was audited.
+   * Stored in S3 with 30-day expiry via screenshotArtifactStore.
+   */
+  screenshot_url?: string;
   /** Pipeline execution state , ordered stages and score derivation source */
   pipeline_state?: PipelineState;
   /** User-supplied findability goal strings */

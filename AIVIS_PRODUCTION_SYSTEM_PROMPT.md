@@ -427,7 +427,7 @@ Corrected to match code:
 - Em-dashes removed throughout so the document obeys its own formatting rule.
 
 Open code follow-ups required for true zero-drift:
-1. Hard-blocker: this spec states a cap of 40 with three triggers (crawler rejection, absent Organization schema, no crawlable body). The engine (scoringEngine.ts) currently caps at 52 and only when the Schema dimension scores 0. To honor this spec, update WHITEPAPER_SCHEMA_ZERO_CAP and the trigger set, and reconcile the changelog (which states 30/35). Until then the model must report the cap carried by the evidence, not a fixed number.
+1. Hard-blocker (RESOLVED avs-v3): scoringEngine.ts now implements avs-v3 caps — 1 blocker caps composite at 79, 3+ blockers cap at 59. Four hard blockers: entity_integrity=0 (no identity schema), ai_crawler_access missing, title_tag missing, h1_heading missing. The old 30/35/40/50/52 caps are fully retired.
 2. Grade-band consistency: server.ts:8925 and freeToolsRoutes.ts use A>=90 / C>=65, which disagree with the canonical A>=85 / C>=50 in utils/scoringEngine.ts. Align all grade functions to one scale so a user sees the same grade on every surface.
 
 Updated 2026-06-13 (code changes, not spec changes):

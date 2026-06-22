@@ -1354,59 +1354,83 @@ const executors: Record<string, ToolExecutor> = {
           grades: { A: '90-100', B: '75-89', C: '60-74', D: '40-59', F: '0-39' },
         },
         {
-          key: 'entity_integrity',
-          label: 'Entity Integrity',
-          weight: 0.22,
+          key: 'schema_structured_data',
+          label: 'Schema & Structured Data',
+          weight: 0.18,
           description:
-            'Canonical identity signals: Organization/Person schema, sameAs links, author markup, schema @id depth. Models must resolve who/what this entity is before citing. Hard-blocker: zero score caps composite at 50.',
+            'JSON-LD presence (hard blocker if absent), schema type coverage, entity references, relationship completeness, syntax validity. Hard-blocker: 1 blocker caps composite at 79; 3+ at 59.',
           grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
         {
-          key: 'answer_readiness',
-          label: 'Answer Readiness',
-          weight: 0.20,
-          description:
-            'Direct extractable answers: answer-first paragraphs, TL;DR blocks, question-format headings, self-contained chunks, clean heading hierarchy. #1 predictor of inclusion in generated answers.',
-          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
-        },
-        {
-          key: 'structured_data_quality',
-          label: 'Structured Data Quality',
-          weight: 0.17,
-          description:
-            'Valid JSON-LD, high-value schema types (FAQPage, HowTo, Article, SoftwareApplication), llms.txt depth, agent routing. Machine-readable ground truth models cross-reference against text.',
-          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
-        },
-        {
-          key: 'retrieval_crawl_authority',
-          label: 'Retrieval & Crawl Authority',
+          key: 'entity_heading_signals',
+          label: 'Entity & Heading Signals',
           weight: 0.14,
           description:
-            'robots.txt AI bot allowances, sitemap freshness, canonical correctness, load time, internal link quality, Cloudflare Markdown for Agents. Poor signals = page never retrieved.',
+            'Single H1 (hard blocker if absent), H2 section structure, title-to-OG semantic consistency, entity declaration clarity.',
           grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
         {
-          key: 'freshness_maintenance',
-          label: 'Freshness & Maintenance',
-          weight: 0.11,
+          key: 'authority_eeat',
+          label: 'Authority & E-E-A-T',
+          weight: 0.12,
           description:
-            'dateModified presence, content update cadence. 65%+ of 2026 citations target content under 1 year old — recency is a primary citation selection factor.',
+            'Knowledge Graph entity record, SERP organic presence, featured snippet or knowledge panel ownership, external citations on-page.',
           grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
         {
-          key: 'external_corroboration',
-          label: 'External Corroboration',
+          key: 'meta_tags_open_graph',
+          label: 'Meta Tags & Open Graph',
           weight: 0.10,
           description:
-            'Link diversity, publisher authority signals, Review/AggregateRating schema, E-E-A-T markers, Open Graph completeness. Models increasingly cross-check claims externally.',
+            'Title tag (hard blocker if missing), meta description, OG title, OG description, OG image, HTML lang attribute.',
           grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
         {
-          key: 'interpretation_stability',
-          label: 'Interpretation Stability',
+          key: 'content_depth',
+          label: 'Content Depth',
+          weight: 0.10,
+          description:
+            'Word count ≥ 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'crawlability_bot_access',
+          label: 'Crawlability & Bot Access',
+          weight: 0.08,
+          description:
+            'robots.txt accessible, AI crawlers not blocked (hard blocker if blocked), llms.txt advisory file.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'renderability_page_speed',
+          label: 'Renderability & Page Speed',
+          weight: 0.08,
+          description:
+            'Page load under 3 s, LCP under 2500 ms, images present, image alt text coverage ≥ 80%.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'citation_signal_quality',
+          label: 'Citation Signal Quality',
+          weight: 0.08,
+          description:
+            'Meta description length 25–160 chars, meta/OG description consistency, TL;DR positioned at top.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'indexability_link_graph',
+          label: 'Indexability & Link Graph',
           weight: 0.06,
           description:
-            'Consistent title/description identity, og:type and canonical alignment, lang attribute. Prevents models from substituting competitors or hallucinating entity variations.',
+            'Canonical URL set, internal links present, external links present, XML sitemap accessible.',
+          grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
+        },
+        {
+          key: 'security_trust_signals',
+          label: 'Security & Trust Signals',
+          weight: 0.06,
+          description:
+            'HTTPS canonical URL, language/hreflang targeting, zero evidence contradictions.',
           grades: { A: '85-100', B: '70-84', C: '50-69', D: '30-49', F: '0-29' },
         },
       ],

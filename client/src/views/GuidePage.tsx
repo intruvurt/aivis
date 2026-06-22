@@ -185,7 +185,7 @@ const PLATFORM_CAPABILITY_COVERAGE = [
   {
     title: 'Audit and scoring core',
     detail:
-      'Run baseline and retest cycles with deterministic scoring across seven weighted dimensions and evidence-linked findings.',
+      'Run baseline and retest cycles with deterministic scoring across ten scoring families (avs-v3) and evidence-linked findings.',
     links: [
       { label: 'Run audit', to: '/app/analyze' },
       { label: 'Methodology', to: '/methodology' },

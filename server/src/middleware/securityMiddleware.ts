@@ -215,7 +215,7 @@ const _softBlock = {
   "url": BASE_URL,
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web",
-  "description": "Evidence-backed AI citation readiness audit. Measures schema, content depth, technical trust, meta tags, AI readability, heading structure, and security across seven weighted dimensions.",
+  "description": "Evidence-backed AI citation readiness audit. Scores citation readiness across ten scoring families (avs-v3): Schema & Structured Data, Entity & Heading Signals, Authority & E-E-A-T, Meta Tags & Open Graph, Content Depth, Crawlability & Bot Access, Renderability & Page Speed, Citation Signal Quality, Indexability & Link Graph, Security & Trust Signals.",
   "publisher": { "@id": ORG_ID },
   "offers": {
     "@type": "AggregateOffer",
@@ -235,7 +235,7 @@ const MARKETING_PAGE_SCHEMA: Record<string, object[]> = {
       "@type": "TechArticle",
       "name": "AiVIS Cite Ledger Scoring Methodology",
       "url": `${BASE_URL}/methodology`,
-      "description": "Seven-dimension weighted scoring framework used by AiVIS Cite Ledger to measure AI citation readiness. Dimensions: Schema & Structured Data (20%), Content Depth (18%), Technical Trust (15%), Meta Tags & Open Graph (15%), AI Readability (12%), Heading Structure (10%), Security & Trust (10%).",
+      "description": "Ten-family (avs-v3) scoring framework used by AiVIS Cite Ledger to measure AI citation readiness. Families: Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), Security & Trust Signals (6%).",
       "publisher": { "@id": ORG_ID },
       "about": { "@id": SOFT_ID },
     },

@@ -96,7 +96,7 @@ function buildDatasetSchema(study: FixOutcomeStudy | null, benchmarks: Benchmark
       'days to verified result',
       'score distribution across audited sites',
     ],
-    measurementTechnique: 'Deterministic evidence-based scoring across seven weighted dimensions applied to live page DOM.',
+    measurementTechnique: 'Deterministic evidence-based scoring across ten scoring families (avs-v3) applied to live page DOM.',
     ...(benchmarks ? { size: `${benchmarks.total_audits} audited sites` } : {}),
     ...(study?.latest_job_at ? { dateModified: study.latest_job_at } : {}),
     distribution: [

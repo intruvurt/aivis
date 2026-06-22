@@ -26,7 +26,8 @@ import {
 import { markQueueHeartbeat, observeQueueDepth } from '../services/queueObservability.js';
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
-import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, isGeekflareAvailable } from '../services/geekflareService.js';
+import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreenshot, isGeekflareAvailable } from '../services/geekflareService.js';
+import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import type { RuleResult, ScoreSnapshot } from '../services/audit/ruleEngine.js';
 import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
@@ -1424,6 +1425,23 @@ async function runSingleJobInner(
       ? fetchGeekflareMetaSignals(job.payload.url).catch(() => null)
       : Promise.resolve(null);
 
+    // Screenshot: Signal+ tier only, 1 shot per audit, non-blocking.
+    const isSignalPlusTier = auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix';
+    const screenshotPromise: Promise<string | null> = isSignalPlusTier && isGeekflareAvailable()
+      ? fetchScreenshot(job.payload.url)
+          .then(async (shot) => {
+            if (!shot?.screenshot_url) return null;
+            const stored = await persistRemoteScreenshot({
+              jobId: job.id,
+              remoteUrl: shot.screenshot_url,
+              stage: 'before',
+              targetUrl: job.payload.url,
+            }).catch(() => null);
+            return stored?.url ?? null;
+          })
+          .catch(() => null)
+      : Promise.resolve(null);
+
     const scraped = await Promise.race([
       scrapeWebsite(job.payload.url, { tier: auditTier }),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
@@ -2193,12 +2211,19 @@ async function runSingleJobInner(
           implementation: r.remediationKey || '',
         }));
 
+      // Settle screenshot (Signal+ tier only; has been running in parallel since before Playwright).
+      const auditScreenshotUrl: string | null = await Promise.race([
+        screenshotPromise,
+        new Promise<null>((r) => setTimeout(() => r(null), 3_000)),
+      ]);
+
       finalResult = {
         success: true,
         audit_id: auditRunId,
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
+        ...(auditScreenshotUrl ? { screenshot_url: auditScreenshotUrl } : {}),
         // Law 1: forensic provenance built from the real audit bundle. If any
         // required component is absent the stamp becomes NON_FORENSIC and is
         // flagged not-suitable-for-scoring. Additive/informational here;

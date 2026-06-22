@@ -14,7 +14,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Activity, Shield, AlertTriangle, FileText, Info } from 'lucide-react';
+import { Activity, Shield, AlertTriangle, FileText, Info } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame';
 import { DiagnosticGraph } from '../components/scan/DiagnosticGraph';
 import { DiagnosticRadar } from '../components/scan/DiagnosticRadar';

@@ -41,6 +41,7 @@ const NicheDiscoveryPage = React.lazy(() => import('./views/NicheDiscoveryPage')
 const CitationsPage = React.lazy(() => import('./views/CitationsPage'));
 const ReportsPage = React.lazy(() => import('./views/ReportsPage'));
 const GraphProvenancePage = React.lazy(() => import('./pages/GraphProvenancePage'));
+const InterpretationLedgerPage = React.lazy(() => import('./pages/InterpretationLedgerPage'));
 const PublicScanPage = React.lazy(() => import('./pages/PublicScanPage'));
 const GuidePage = React.lazy(() => import('./views/GuidePage'));
 const ReverseEngineerPage = React.lazy(() => import('./views/ReverseEngineerPage'));
@@ -816,6 +817,7 @@ export default function App() {
             <Route path="citations" element={<CitationsPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="graph/:auditId" element={<GraphProvenancePage />} />
+            <Route path="interpretation-ledger/:auditId" element={<InterpretationLedgerPage />} />
             <Route path="reverse-engineer" element={<ReverseEngineerPage />} />
             <Route path="prompt-intelligence" element={<PromptIntelligencePage />} />
             <Route path="answer-presence" element={<AnswerPresencePage />} />

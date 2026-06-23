@@ -368,12 +368,12 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
         </p>
       </div>
 
-      {/* Dimension grades */}
+      {/* Dimension grades — show 2 visible, lock the rest behind signup */}
       {dims.length > 0 && (
         <div className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/40">All 7 dimension grades</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/40">Dimension preview</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {dims.map((d, i) => (
+            {dims.slice(0, 2).map((d, i) => (
               <div key={i} className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
                 d.score < 50 ? 'border-red-500/20 bg-red-500/5' : 'border-white/8 bg-white/[0.02]'
               }`}>
@@ -387,6 +387,27 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
               </div>
             ))}
           </div>
+          {dims.length > 2 && (
+            <div className="relative mt-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 blur-[4px] pointer-events-none select-none opacity-60">
+                {dims.slice(2).map((d, i) => (
+                  <div key={i} className="flex items-center justify-between rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2">
+                    <span className="min-w-0 truncate text-sm text-white/75">{d.label}</span>
+                    <span className="rounded px-1.5 py-0.5 text-xs font-bold w-6 text-center" style={{ color: gradeColor(d.grade), background: `${gradeColor(d.grade)}1a` }}>{d.grade}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                <Link
+                  to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
+                  className="flex items-center gap-2 rounded-lg bg-[#22ff6e] px-4 py-2 text-sm font-bold text-black hover:bg-[#1ae060] transition-colors shadow-lg"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  See all {dims.length} dimensions — free
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

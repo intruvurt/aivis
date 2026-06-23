@@ -14,6 +14,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
@@ -29,7 +30,8 @@ import {
   Zap,
   Info,
 } from 'lucide-react';
-import type { AnalysisResponse, AuditEvidenceRecord, AuditResult, AVSPillarScore } from '@shared/types';
+import type { AnalysisResponse, AuditEvidenceRecord, AuditResult, AVSPillarScore, CanonicalTier } from '@shared/types';
+import { meetsMinimumTier } from '@shared/types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -59,6 +61,9 @@ interface EvidenceFirstReportCardProps {
 
   /** Hide action buttons */
   hideActions?: boolean;
+
+  /** Authenticated user's tier — controls which sections are visible */
+  userTier?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -781,7 +786,10 @@ export function EvidenceFirstReportCard({
   className = '',
   hideHero = false,
   hideActions = false,
+  userTier = 'observer',
 }: EvidenceFirstReportCardProps) {
+  const isPaid = meetsMinimumTier(userTier as CanonicalTier, 'alignment');
+
   return (
     <div
       className={`rounded-lg border border-slate-700/30 overflow-hidden shadow-lg bg-slate-900/40 backdrop-blur ${className}`}
@@ -795,11 +803,43 @@ export function EvidenceFirstReportCard({
       {/* Component 3: Summary metrics */}
       <EvidenceSummaryRow result={result} />
 
-      {/* Component 4: Evidence preview */}
-      <EvidencePreview result={result} />
+      {/* Component 4: Evidence preview — alignment+ only */}
+      {isPaid ? (
+        <EvidencePreview result={result} />
+      ) : (
+        <div className="border-t border-slate-700/30 p-4 sm:p-6">
+          <div className="relative rounded-xl border border-white/10 bg-slate-900/50 overflow-hidden">
+            <div className="blur-[3px] pointer-events-none select-none p-4 space-y-2">
+              <div className="h-3 w-3/4 rounded bg-white/10" />
+              <div className="h-3 w-1/2 rounded bg-white/10" />
+              <div className="h-3 w-2/3 rounded bg-white/10" />
+            </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-slate-900/60">
+              <p className="text-xs font-semibold text-white/70">Evidence detail — Alignment tier</p>
+              <Link
+                to="/pricing"
+                className="rounded-lg bg-[#22ff6e] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#1ae060] transition-colors"
+              >
+                Upgrade to see evidence
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
-      {/* Component 5: Drift insight */}
-      <DriftInsight result={result} />
+      {/* Component 5: Drift insight — alignment+ only */}
+      {isPaid ? (
+        <DriftInsight result={result} />
+      ) : (
+        <div className="border-t border-slate-700/30 px-4 py-3 sm:px-6">
+          <div className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
+            <p className="text-xs text-amber-200/80">Drift signals &amp; attribution risks are visible on Alignment plan</p>
+            <Link to="/pricing" className="shrink-0 ml-3 rounded bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors">
+              Upgrade
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Component 6: Actions */}
       {!hideActions && (

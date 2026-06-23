@@ -8,8 +8,8 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Loader2, Lock, RotateCcw, Download, Share2 } from 'lucide-react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, Loader2, Lock, RotateCcw, Download, Share2, FileText, Code2 } from 'lucide-react';
 import type { AnalysisResponse, AuditResult } from '@shared/types';
 
 import { API_URL } from '../config';
@@ -38,7 +38,9 @@ export default function AuditResultPage() {
   const [error, setError] = useState<string | null>(null);
   const [audit, setAudit] = useState<AuditResponse | null>(null);
   const [reanalyzing, setReanalyzing] = useState(false);
+  const [viewMode, setViewMode] = useState<'summary' | 'technical'>('summary');
   const userTier = String(useAuthStore((s) => s.user?.tier || 'observer')).toLowerCase();
+  const isPaid = userTier === 'alignment' || userTier === 'signal' || userTier === 'agency';
 
   const provenance = useMemo(() => {
     if (!audit?.result) return null;
@@ -356,7 +358,32 @@ export default function AuditResultPage() {
         {/* Audit result - COMPLETED */}
         {audit && audit.status === 'completed' && audit.result && (
           <>
-            {/* Evidence-first report card */}
+            {/* View mode toggle */}
+            <div className="mb-6 flex items-center gap-1 rounded-xl border border-white/10 bg-slate-900/50 p-1 w-fit">
+              <button
+                onClick={() => setViewMode('summary')}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  viewMode === 'summary'
+                    ? 'bg-[#22ff6e]/15 text-[#22ff6e]'
+                    : 'text-white/50 hover:text-white/80'
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" /> Summary
+              </button>
+              <button
+                onClick={() => setViewMode('technical')}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  viewMode === 'technical'
+                    ? 'bg-cyan-500/15 text-cyan-300'
+                    : 'text-white/50 hover:text-white/80'
+                }`}
+              >
+                <Code2 className="h-3.5 w-3.5" /> Technical
+                {!isPaid && <Lock className="h-3 w-3 ml-0.5 opacity-70" />}
+              </button>
+            </div>
+
+            {/* Evidence-first report card (always visible, tier-gated internally) */}
             <EvidenceFirstReportCard
               result={audit.result}
               auditId={audit.id}
@@ -365,105 +392,128 @@ export default function AuditResultPage() {
               onCompare={handleCompare}
               className="mb-8"
               hideActions={reanalyzing}
+              userTier={userTier}
             />
 
-            <section className="mb-8 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
-                    AiVIS Cite Ledger v0.1
-                  </p>
-                  <p className="text-sm font-semibold text-emerald-100/90">
-                    Verification chain for bot input, processing, and output attribution
-                  </p>
-                </div>
-                {(userTier === 'observer' || userTier === 'starter') && (
-                  <button
-                    onClick={() => navigate('/pricing')}
-                    className="rounded-lg border border-amber-300/40 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/20"
+            {/* Technical breakdown — alignment+ only */}
+            {viewMode === 'technical' && !isPaid && (
+              <div className="mb-8 rounded-xl border border-amber-400/25 bg-gradient-to-br from-amber-500/[0.08] to-orange-500/[0.04] p-6 text-center">
+                <Lock className="mx-auto mb-3 h-8 w-8 text-amber-400/80" />
+                <p className="text-base font-semibold text-white">Technical breakdown is an Alignment feature</p>
+                <p className="mt-1.5 text-sm text-white/60">
+                  Get full provenance chains, JavaScript detection details, claim conflict panels,
+                  and specific fix implementations.
+                </p>
+                <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
+                  <Link
+                    to="/pricing"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-black hover:bg-amber-400 transition-colors"
                   >
-                    Upgrade to monthly Alignment
+                    Upgrade to Alignment
+                  </Link>
+                  <button
+                    onClick={() => setViewMode('summary')}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-5 py-2.5 text-sm font-medium text-white/70 hover:text-white hover:border-white/30 transition-colors"
+                  >
+                    Back to Summary
                   </button>
-                )}
-              </div>
-
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-                <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
-                  <p className="uppercase tracking-wide text-slate-400">Input</p>
-                  <p className="mt-1 text-slate-200">
-                    Render fingerprint from audited URL and timestamped crawl context.
-                  </p>
-                </div>
-                <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
-                  <p className="uppercase tracking-wide text-slate-400">Processing</p>
-                  <p className="mt-1 text-slate-200">
-                    Extraction graph and interpretation pass with evidence-linked issue modeling.
-                  </p>
-                </div>
-                <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
-                  <p className="uppercase tracking-wide text-slate-400">Output</p>
-                  <p className="mt-1 text-slate-200">
-                    Citation probability profile, competitor displacement map, and deterministic fix
-                    path.
-                  </p>
                 </div>
               </div>
-            </section>
-
-            {javascriptDetection && javascriptRemediation && (
-              <section className="mb-8 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.05] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-cyan-300/80">
-                      JavaScript Detection Layer
-                    </p>
-                    <p className="text-sm font-semibold text-cyan-100/90">
-                      {javascriptDetection.classification.replace(/_/g, ' ')} • risk{' '}
-                      {javascriptDetection.js_risk_score}/100
-                    </p>
-                    <p className="mt-1 max-w-2xl text-xs text-cyan-100/75">
-                      This score is not a quality grade. It measures one thing only: how likely AI
-                      crawlers are to miss your real content because it depends on JavaScript
-                      execution.
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-white/15 bg-slate-900/45 px-3 py-2 text-xs text-slate-200">
-                    Crawl loss: {javascriptDetection.crawl_simulation_js.lost_content_percentage}%
-                  </div>
-                </div>
-
-                <div className="mt-3 rounded-lg border border-white/10 bg-slate-900/45 p-3 text-xs text-slate-200">
-                  <p className="font-semibold text-slate-100">Why this is on every audit</p>
-                  <p className="mt-1 text-slate-300">
-                    Every audit can look good on surface SEO but still fail AI retrieval if key
-                    answers load too late. We include this check every time so scores are comparable
-                    across scans and so invisible rendering blockers are caught early.
-                  </p>
-                </div>
-
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-                  <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
-                    <p className="uppercase tracking-wide text-slate-400">Gap</p>
-                    <p className="mt-1 text-slate-200">{javascriptRemediation.gap}</p>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
-                    <p className="uppercase tracking-wide text-slate-400">Evidence</p>
-                    <p className="mt-1 text-slate-200">{javascriptRemediation.evidence}</p>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
-                    <p className="uppercase tracking-wide text-slate-400">Fix</p>
-                    <p className="mt-1 text-slate-200">{javascriptRemediation.fix}</p>
-                  </div>
-                </div>
-              </section>
             )}
 
-            {/* Claim conflict panel, only rendered when scan_id is available */}
-            {'visibility_score' in audit.result && (
-              <GraphConflictPanel
-                result={audit.result as import('@shared/types').AnalysisResponse}
-                className="mb-8"
-              />
+            {viewMode === 'technical' && isPaid && (
+              <>
+                <section className="mb-8 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
+                        AiVIS Cite Ledger v0.1
+                      </p>
+                      <p className="text-sm font-semibold text-emerald-100/90">
+                        Verification chain for bot input, processing, and output attribution
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+                    <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                      <p className="uppercase tracking-wide text-slate-400">Input</p>
+                      <p className="mt-1 text-slate-200">
+                        Render fingerprint from audited URL and timestamped crawl context.
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                      <p className="uppercase tracking-wide text-slate-400">Processing</p>
+                      <p className="mt-1 text-slate-200">
+                        Extraction graph and interpretation pass with evidence-linked issue modeling.
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                      <p className="uppercase tracking-wide text-slate-400">Output</p>
+                      <p className="mt-1 text-slate-200">
+                        Citation probability profile, competitor displacement map, and deterministic fix
+                        path.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+
+                {javascriptDetection && javascriptRemediation && (
+                  <section className="mb-8 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.05] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-cyan-300/80">
+                          JavaScript Detection Layer
+                        </p>
+                        <p className="text-sm font-semibold text-cyan-100/90">
+                          {javascriptDetection.classification.replace(/_/g, ' ')} • risk{' '}
+                          {javascriptDetection.js_risk_score}/100
+                        </p>
+                        <p className="mt-1 max-w-2xl text-xs text-cyan-100/75">
+                          This score is not a quality grade. It measures one thing only: how likely AI
+                          crawlers are to miss your real content because it depends on JavaScript
+                          execution.
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-white/15 bg-slate-900/45 px-3 py-2 text-xs text-slate-200">
+                        Crawl loss: {javascriptDetection.crawl_simulation_js.lost_content_percentage}%
+                      </div>
+                    </div>
+
+                    <div className="mt-3 rounded-lg border border-white/10 bg-slate-900/45 p-3 text-xs text-slate-200">
+                      <p className="font-semibold text-slate-100">Why this is on every audit</p>
+                      <p className="mt-1 text-slate-300">
+                        Every audit can look good on surface SEO but still fail AI retrieval if key
+                        answers load too late. We include this check every time so scores are comparable
+                        across scans and so invisible rendering blockers are caught early.
+                      </p>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+                      <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                        <p className="uppercase tracking-wide text-slate-400">Gap</p>
+                        <p className="mt-1 text-slate-200">{javascriptRemediation.gap}</p>
+                      </div>
+                      <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                        <p className="uppercase tracking-wide text-slate-400">Evidence</p>
+                        <p className="mt-1 text-slate-200">{javascriptRemediation.evidence}</p>
+                      </div>
+                      <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
+                        <p className="uppercase tracking-wide text-slate-400">Fix</p>
+                        <p className="mt-1 text-slate-200">{javascriptRemediation.fix}</p>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {/* Claim conflict panel */}
+                {'visibility_score' in audit.result && (
+                  <GraphConflictPanel
+                    result={audit.result as import('@shared/types').AnalysisResponse}
+                    className="mb-8"
+                  />
+                )}
+              </>
             )}
 
             {/* Additional actions */}

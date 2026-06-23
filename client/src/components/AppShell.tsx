@@ -297,8 +297,8 @@ export default function AppShell() {
               <NavPill to="/app/score-fix">Fixes</NavPill>
               <NavPill to="/app/competitors">Competitors</NavPill>
               <NavPill to="/app/tam">TAM</NavPill>
-              <NavPill to="/app/prompt-intelligence">Prompts</NavPill>
-              <NavPill to="/app/pipeline">Pipeline</NavPill>
+              <NavPill to="/app/gsc">GSC</NavPill>
+              <NavPill to="/app/drift-agent">Drift</NavPill>
             </nav>
 
             {/* Right, utility pills — LanguageSwitcher always visible regardless of nav mode */}

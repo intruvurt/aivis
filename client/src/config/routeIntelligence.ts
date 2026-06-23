@@ -46,62 +46,62 @@ export interface NavGroup {
 }
 
 export const APP_NAV_GROUPS: NavGroup[] = [
-    // ── 1. AUDIT & INSIGHTS: core workflows ────────────────────────────────
+    // ── 1. VISIBILITY: find visibility problems ────────────────────────────
     {
-        key: "audit",
-        titleKey: "sidebar.auditInsights",
+        key: "visibility",
+        titleKey: "sidebar.visibility",
         iconClass: "text-[#22ff6e]",
         iconBg: "bg-[#22ff6e]/10",
         items: [
             { to: "/app/home", labelKey: "sidebar.dashboard", iconName: "LayoutDashboard" },
             { to: "/app/scan", labelKey: "sidebar.newAudit", iconName: "Search" },
             { to: "/app/reports", labelKey: "sidebar.auditHistory", iconName: "FileText" },
-            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3", minTier: "observer" },
-        ],
-    },
-    // ── 2. CITATION INTELLIGENCE: AI model testing & tracking ───────────────
-    {
-        key: "citation",
-        titleKey: "sidebar.citationIntelligence",
-        iconClass: "text-[#ffb830]",
-        iconBg: "bg-[#ffb830]/10",
-        items: [
-            { to: "/app/prompt-intelligence", labelKey: "sidebar.promptIntelligence", iconName: "Brain", minTier: "alignment" },
-            { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", minTier: "alignment" },
-            { to: "/app/citations", labelKey: "sidebar.citations", iconName: "FlaskConical", minTier: "alignment" },
-            { to: "/app/llm-tracker", labelKey: "sidebar.llmTracker", iconName: "Activity", minTier: "alignment" },
             { to: "/app/competitors", labelKey: "sidebar.competitors", iconName: "Users", minTier: "alignment" },
+            { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", minTier: "alignment" },
+            { to: "/app/seo-audit", labelKey: "sidebar.seoInsights", iconName: "FileSearch", minTier: "alignment" },
+            { to: "/app/drift-agent", labelKey: "sidebar.driftSignals", iconName: "Activity", minTier: "alignment" },
         ],
     },
-    // ── 3. REMEDIATION & OPTIMIZATION: fixes and improvements ───────────────
+    // ── 2. GROWTH: find growth opportunities ──────────────────────────────
     {
-        key: "remediation",
-        titleKey: "sidebar.fixAndOptimize",
+        key: "growth",
+        titleKey: "sidebar.growth",
+        iconClass: "text-[#60a5fa]",
+        iconBg: "bg-[#60a5fa]/10",
+        items: [
+            { to: "/app/tam", labelKey: "sidebar.tamOpportunities", iconName: "TrendingUp", minTier: "alignment" },
+            { to: "/app/gsc", labelKey: "sidebar.gscConsole", iconName: "BarChart3", minTier: "alignment" },
+            { to: "/app/niche-discovery", labelKey: "sidebar.nicheDiscovery", iconName: "Globe", minTier: "alignment" },
+            { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
+            { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
+        ],
+    },
+    // ── 3. OPTIMIZATION: fix visibility problems ───────────────────────────
+    {
+        key: "optimization",
+        titleKey: "sidebar.optimization",
         iconClass: "text-[#ff5757]",
         iconBg: "bg-[#ff5757]/10",
         items: [
             { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap", minTier: "starter" },
-            { to: "/app/aloe/gaps", labelKey: "sidebar.gapAnalysis", iconName: "Brain", minTier: "alignment" },
+            { to: "/app/aloe/gaps", labelKey: "sidebar.gapIntelligence", iconName: "Brain", minTier: "alignment" },
             { to: "/app/aloe/auto-optimize", labelKey: "sidebar.autoOptimize", iconName: "Cpu", minTier: "signal" },
-            { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Activity", minTier: "alignment" },
+            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3" },
         ],
     },
-    // ── 4. EXPLORATION: deep analysis tools ───────────────────────────────
+    // ── 4. ADVANCED: alignment+ or feature-flagged ────────────────────────
     {
-        key: "exploration",
-        titleKey: "sidebar.exploration",
-        iconClass: "text-[#60a5fa]",
-        iconBg: "bg-[#60a5fa]/10",
+        key: "advanced",
+        titleKey: "sidebar.advanced",
+        iconClass: "text-[#ffb830]",
+        iconBg: "bg-[#ffb830]/10",
         items: [
-            { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", minTier: "alignment" },
-            { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
-            { to: "/app/niche-discovery", labelKey: "sidebar.nicheDiscovery", iconName: "TrendingUp", minTier: "alignment" },
-            { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
-            { to: "/app/site-crawl", labelKey: "sidebar.siteCrawl", iconName: "Globe" },
-            { to: "/app/domain-audit", labelKey: "sidebar.domainAudit", iconName: "BarChart3" },
+            { to: "/app/agent-crew", labelKey: "sidebar.agentCrew", iconName: "Users", minTier: "signal" },
+            { to: "/app/mcp", labelKey: "sidebar.mcpConsole", iconName: "Network", minTier: "alignment" },
+            { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Layers", minTier: "alignment" },
         ],
     },
-    // ── 5. WORKSPACE & SETTINGS: team, billing, integrations, account ──────
+    // ── 5. WORKSPACE: team, billing, integrations, account ────────────────
     {
         key: "workspace",
         titleKey: "sidebar.workspace",

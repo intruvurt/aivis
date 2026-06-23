@@ -209,3 +209,13 @@ export async function getExecutionTraceById(traceId: string): Promise<any | null
   );
   return rows[0] || null;
 }
+
+export async function pruneExecutionTraces(retentionDays = 90): Promise<number> {
+  await ensureTraceTable();
+  const pool = getPool();
+  const { rowCount } = await pool.query(
+    `DELETE FROM execution_traces WHERE created_at < NOW() - INTERVAL '1 day' * $1`,
+    [retentionDays],
+  );
+  return rowCount ?? 0;
+}

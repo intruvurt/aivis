@@ -495,7 +495,7 @@ import {
   evaluateSSFRRules,
   buildSSFRSummary,
 } from "./services/ssfrRuleEngine.js";
-import { supervisorIntercept } from "./services/executionContract.js";
+import { supervisorIntercept, pruneExecutionTraces } from "./services/executionContract.js";
 import { generateFixpacks } from "./services/fixpackGenerator.js";
 import { persistSSFRResults } from "./services/ssfrVerificationService.js";
 import {
@@ -634,16 +634,6 @@ const AUTH_CORS_ALLOWLIST = [
   "http://localhost:5173",
   "http://localhost:3000",
 ].map((origin) => String(origin).trim().replace(/\/+$/, "").toLowerCase());
-
-app.get("/api/cors-check", (req: Request, res: Response) => {
-  res.json({
-    ok: true,
-    origin: req.headers.origin || null,
-    host: req.headers.host,
-    path: req.path,
-    time: new Date().toISOString(),
-  });
-});
 
 app.get("/api/cors-check", (req: Request, res: Response) => {
   res.json({
@@ -867,15 +857,6 @@ app.get("/api/health/workers", async (_req: Request, res: Response) => {
     stuckScans,
   });
 });
-app.get("/health", (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    status: "alive",
-    ready: true,
-    timestamp: new Date().toISOString(),
-  });
-});
-
 // ── System telemetry: Graph RAG + Agent Crew health ─────────────────────────
 app.get("/api/health/graph-rag", authRequired, (_req: Request, res: Response) => {
   res.json({
@@ -2950,6 +2931,16 @@ function refreshRateLimitOwnerCache(): void {
 setTimeout(refreshRateLimitOwnerCache, 3_000);
 setInterval(refreshRateLimitOwnerCache, 5 * 60 * 1000);
 
+// Prune execution_traces rows older than 90 days — runs once per day at startup + daily thereafter
+pruneExecutionTraces(90)
+  .then(n => { if (n > 0) console.log(`[ExecutionTraces] Startup prune: deleted ${n} rows older than 90 days`); })
+  .catch(err => console.warn('[ExecutionTraces] Startup prune failed (non-fatal):', err?.message));
+setInterval(() => {
+  pruneExecutionTraces(90)
+    .then(n => { if (n > 0) console.log(`[ExecutionTraces] Daily prune: deleted ${n} rows older than 90 days`); })
+    .catch(err => console.warn('[ExecutionTraces] Daily prune failed (non-fatal):', err?.message));
+}, 24 * 60 * 60 * 1000).unref();
+
 function isRateLimitExempt(req: Request): boolean {
   if (!_rlOwnerCacheReady || _rlOwnerIds.size === 0) return false;
   const auth = String(req.get("authorization") || "").trim();
@@ -3151,16 +3142,6 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   if (STRIPE_WEBHOOK_PATHS.has(req.originalUrl)) return next();
   return URLENCODED_MW(req, res, next);
-});
-
-// Temporary CORS diagnostic endpoint for production verification.
-app.get("/api/cors-check", (req, res) => {
-  res.json({
-    ok: true,
-    origin: req.headers.origin || null,
-    host: req.headers.host || null,
-    time: new Date().toISOString(),
-  });
 });
 
 // Response timeout enforcement (55s to stay under Railway 60s proxy limit)
@@ -6596,11 +6577,6 @@ app.get(
     }
   },
 );
-
-// Compatibility alias for platforms that probe /health directly.
-app.get("/health", (_req, res) => {
-  res.redirect(307, "/api/health");
-});
 
 app.get(
   "/api/health/workers",
@@ -21488,6 +21464,7 @@ function requireAdminKey(req: Request, res: Response): boolean {
   const expected = Buffer.from(process.env.ADMIN_KEY);
   const actual = Buffer.from(adminKey);
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+    console.warn(`[Admin] Invalid key attempt from ${req.ip} on ${req.method} ${req.path}`);
     res.status(403).json({ error: "Unauthorized", code: "INVALID_ADMIN_KEY" });
     return false;
   }
@@ -21610,7 +21587,8 @@ async function getSchemaReadiness() {
   };
 }
 
-app.get("/api/admin/workers/health", adminLimiter, async (_req, res) => {
+app.get("/api/admin/workers/health", adminLimiter, async (_req: Request, res: Response) => {
+  if (!requireAdminKey(_req, res)) return;
   try {
     const runtime = buildAuditWorkerRuntimeStatus();
     const pool = getPool();

@@ -12,6 +12,8 @@ import {
   recordGrowthWorkflowEvent,
   redeemReferralBonus,
   runAutoLeadEngine,
+  TAM_NICHE_CATEGORIES,
+  TAM_NICHE_GROUPS,
 } from '../services/growthEngineService.js';
 import type { GrowthWorkflowEventType } from '../services/growthEngineService.js';
 
@@ -47,6 +49,9 @@ const ALLOWED_WORKFLOW_EVENTS = new Set<GrowthWorkflowEventType>([
   'portfolio_daily_run',
   'pipeline_fix_executed',
   'pipeline_status_viewed',
+  'tam_scan_started',
+  'tam_scan_completed',
+  'outreach_generated',
 ]);
 
 router.post('/lead-engine/run', async (req: Request, res: Response) => {
@@ -111,6 +116,11 @@ router.post('/viral/snippet', async (req: Request, res: Response) => {
   });
 });
 
+// GET /api/growth/tam/niche-categories — auth required (inherited), no tier gate (any logged-in user can load the list)
+router.get('/tam/niche-categories', (_req: Request, res: Response) => {
+  res.json({ success: true, categories: TAM_NICHE_CATEGORIES, groups: TAM_NICHE_GROUPS });
+});
+
 router.post('/tam/opportunities', async (req: Request, res: Response) => {
   if (!requireGrowthTier(req, res)) return;
   const userId = String((req as any).user?.id || '').trim();
@@ -120,15 +130,28 @@ router.post('/tam/opportunities', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'brand and domain are required' });
   }
 
+  // Resolve niche keywords: nicheId maps to preset category, or accept freeform niche string
+  let nicheKeywords: string[] | undefined;
+  const nicheId = String(req.body?.nicheId || '').trim();
+  const nicheText = String(req.body?.niche || '').trim();
+  if (nicheId) {
+    const preset = TAM_NICHE_CATEGORIES.find(c => c.id === nicheId);
+    if (preset) nicheKeywords = preset.keywords;
+  } else if (nicheText) {
+    // Freeform: treat each word/phrase as a keyword (comma-separated or single string)
+    nicheKeywords = nicheText.split(',').map(s => s.trim()).filter(Boolean);
+  }
+
   const opportunities = await getTamOpportunitiesForUser({
     userId,
     brand,
     domain,
     lookbackDays: Number(req.body?.lookbackDays || 21),
     limit: Number(req.body?.limit || 20),
+    nicheKeywords,
   });
 
-  return res.json({ success: true, count: opportunities.length, opportunities });
+  return res.json({ success: true, count: opportunities.length, opportunities, niche: nicheText || nicheId || null });
 });
 
 router.post('/tam/outreach-draft', async (req: Request, res: Response) => {

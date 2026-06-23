@@ -34,7 +34,7 @@ declare global {
     }
 }
 
-const isDev = () => typeof process !== 'undefined' && process.env.NODE_ENV === 'production';
+const isDev = () => typeof process !== 'undefined' && process.env.NODE_ENV === 'development';
 
 /**
  * INTERNAL: Base event capture

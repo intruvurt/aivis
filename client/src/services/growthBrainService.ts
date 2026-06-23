@@ -21,7 +21,10 @@ export type GrowthBrainEventType =
   | 'portfolio_task_created'
   | 'portfolio_daily_run'
   | 'pipeline_fix_executed'
-  | 'pipeline_status_viewed';
+  | 'pipeline_status_viewed'
+  | 'tam_scan_started'
+  | 'tam_scan_completed'
+  | 'outreach_generated';
 
 export type GrowthBrainSummary = {
   success: boolean;

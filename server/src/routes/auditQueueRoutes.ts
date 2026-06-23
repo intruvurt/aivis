@@ -130,6 +130,51 @@ router.post(
   },
 );
 
+// /instant is an alias for /audit — same handler, same quota/rate-limit chain
+router.post(
+  "/instant",
+  authRequired,
+  workspaceRequired,
+  tieredRateLimit("analyze"),
+  async (req: Request, res: Response) => {
+    const traceId = getOrCreateTraceId(req, res);
+    const userId = String((req as any).user?.id || "");
+    const tier = String((req as any).user?.tier || 'observer').toLowerCase();
+    const url = String(req.body?.url || "").trim();
+    if (!userId) return res.status(401).json({ success: false, error: "Unauthorized" });
+    if (!url) return res.status(400).json({ success: false, error: "url is required" });
+
+    try {
+      await enforceAuditQuotaOrThrow({ userId, traceId, tierHint: tier, actionLabel: 'instant_audit_dispatch' });
+    } catch (error: unknown) {
+      if (error instanceof QuotaEnforcementError) {
+        return res.status(403).json({ success: false, error: 'Monthly scan limit reached', code: error.code, limit: error.limit, current: error.current, traceId });
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      return res.status(503).json({ success: false, error: 'Quota enforcement unavailable', code: 'QUOTA_ENFORCEMENT_FAILED', traceId, detail: message });
+    }
+
+    const idempotencyKey = buildIdempotencyKey(userId, url);
+    if (!hasHealthyAuditQueueWorker()) {
+      return res.status(503).json({ success: false, error: 'audit_worker_unavailable', code: 'AUDIT_WORKER_UNAVAILABLE', traceId });
+    }
+
+    const job = await enqueueAuditJob({
+      url,
+      userId,
+      workspaceId: (req as any).workspace?.id,
+      priority: 'high',
+      tier,
+      pagesPerScan: (TIER_LIMITS as any)[tier]?.pagesPerScan ?? TIER_LIMITS.observer.pagesPerScan,
+      traceId,
+      idempotencyKey,
+      quotaSource: 'atomic-check',
+      quotaVerifiedAt: new Date().toISOString(),
+    });
+    return res.status(202).json({ success: true, status: 'queued', traceId, scanId: traceId, jobId: String(job), queueName: 'audit-queue' });
+  },
+);
+
 // CORS preflight
 router.options("/audit/progress/:jobId", (req: Request, res: Response) => {
   res.setHeader("Access-Control-Allow-Origin", String(req.headers.origin || "*"));

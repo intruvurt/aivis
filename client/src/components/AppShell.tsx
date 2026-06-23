@@ -296,6 +296,7 @@ export default function AppShell() {
               <NavPill to="/app/evidence">Evidence</NavPill>
               <NavPill to="/app/score-fix">Fixes</NavPill>
               <NavPill to="/app/competitors">Competitors</NavPill>
+              <NavPill to="/app/tam">TAM</NavPill>
               <NavPill to="/app/prompt-intelligence">Prompts</NavPill>
               <NavPill to="/app/pipeline">Pipeline</NavPill>
             </nav>

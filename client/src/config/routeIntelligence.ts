@@ -34,6 +34,7 @@ export interface NavItem {
     | "Languages"
     | "Database"
     | "Activity";
+    tooltipKey?: string;
     minTier?: NavTier;
 }
 
@@ -53,13 +54,13 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#22ff6e]",
         iconBg: "bg-[#22ff6e]/10",
         items: [
-            { to: "/app/home", labelKey: "sidebar.dashboard", iconName: "LayoutDashboard" },
-            { to: "/app/scan", labelKey: "sidebar.newAudit", iconName: "Search" },
-            { to: "/app/reports", labelKey: "sidebar.auditHistory", iconName: "FileText" },
-            { to: "/app/competitors", labelKey: "sidebar.competitors", iconName: "Users", minTier: "alignment" },
-            { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", minTier: "alignment" },
-            { to: "/app/seo-audit", labelKey: "sidebar.seoInsights", iconName: "FileSearch", minTier: "alignment" },
-            { to: "/app/drift-agent", labelKey: "sidebar.driftSignals", iconName: "Activity", minTier: "alignment" },
+            { to: "/app/home", labelKey: "sidebar.dashboard", iconName: "LayoutDashboard", tooltipKey: "sidebar.tip.dashboard" },
+            { to: "/app/scan", labelKey: "sidebar.newAudit", iconName: "Search", tooltipKey: "sidebar.tip.newAudit" },
+            { to: "/app/reports", labelKey: "sidebar.auditHistory", iconName: "FileText", tooltipKey: "sidebar.tip.auditHistory" },
+            { to: "/app/competitors", labelKey: "sidebar.competitors", iconName: "Users", tooltipKey: "sidebar.tip.competitors", minTier: "alignment" },
+            { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", tooltipKey: "sidebar.tip.evidenceRegistry", minTier: "alignment" },
+            { to: "/app/seo-audit", labelKey: "sidebar.seoInsights", iconName: "FileSearch", tooltipKey: "sidebar.tip.seoInsights", minTier: "alignment" },
+            { to: "/app/drift-agent", labelKey: "sidebar.driftSignals", iconName: "Activity", tooltipKey: "sidebar.tip.driftSignals", minTier: "alignment" },
         ],
     },
     // ── 2. GROWTH: find growth opportunities ──────────────────────────────
@@ -69,11 +70,11 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#60a5fa]",
         iconBg: "bg-[#60a5fa]/10",
         items: [
-            { to: "/app/tam", labelKey: "sidebar.tamOpportunities", iconName: "TrendingUp", minTier: "alignment" },
-            { to: "/app/gsc", labelKey: "sidebar.gscConsole", iconName: "BarChart3", minTier: "alignment" },
-            { to: "/app/niche-discovery", labelKey: "sidebar.nicheDiscovery", iconName: "Globe", minTier: "alignment" },
-            { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", minTier: "alignment" },
-            { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", minTier: "alignment" },
+            { to: "/app/tam", labelKey: "sidebar.tamOpportunities", iconName: "TrendingUp", tooltipKey: "sidebar.tip.tamOpportunities", minTier: "alignment" },
+            { to: "/app/gsc", labelKey: "sidebar.gscConsole", iconName: "BarChart3", tooltipKey: "sidebar.tip.gscConsole", minTier: "alignment" },
+            { to: "/app/niche-discovery", labelKey: "sidebar.nicheDiscovery", iconName: "Globe", tooltipKey: "sidebar.tip.nicheDiscovery", minTier: "alignment" },
+            { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", tooltipKey: "sidebar.tip.brandIntegrity", minTier: "alignment" },
+            { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", tooltipKey: "sidebar.tip.reverseEngineer", minTier: "alignment" },
         ],
     },
     // ── 3. OPTIMIZATION: fix visibility problems ───────────────────────────
@@ -83,10 +84,10 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#ff5757]",
         iconBg: "bg-[#ff5757]/10",
         items: [
-            { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap", minTier: "starter" },
-            { to: "/app/aloe/gaps", labelKey: "sidebar.gapIntelligence", iconName: "Brain", minTier: "alignment" },
-            { to: "/app/aloe/auto-optimize", labelKey: "sidebar.autoOptimize", iconName: "Cpu", minTier: "signal" },
-            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3" },
+            { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap", tooltipKey: "sidebar.tip.scorefix", minTier: "starter" },
+            { to: "/app/aloe/gaps", labelKey: "sidebar.gapIntelligence", iconName: "Brain", tooltipKey: "sidebar.tip.gapIntelligence", minTier: "alignment" },
+            { to: "/app/aloe/auto-optimize", labelKey: "sidebar.autoOptimize", iconName: "Cpu", tooltipKey: "sidebar.tip.autoOptimize", minTier: "signal" },
+            { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3", tooltipKey: "sidebar.tip.analytics" },
         ],
     },
     // ── 4. ADVANCED: alignment+ or feature-flagged ────────────────────────
@@ -96,9 +97,9 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#ffb830]",
         iconBg: "bg-[#ffb830]/10",
         items: [
-            { to: "/app/agent-crew", labelKey: "sidebar.agentCrew", iconName: "Users", minTier: "signal" },
-            { to: "/app/mcp", labelKey: "sidebar.mcpConsole", iconName: "Network", minTier: "alignment" },
-            { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Layers", minTier: "alignment" },
+            { to: "/app/agent-crew", labelKey: "sidebar.agentCrew", iconName: "Users", tooltipKey: "sidebar.tip.agentCrew", minTier: "signal" },
+            { to: "/app/mcp", labelKey: "sidebar.mcpConsole", iconName: "Network", tooltipKey: "sidebar.tip.mcpConsole", minTier: "alignment" },
+            { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Layers", tooltipKey: "sidebar.tip.forensicWorkbench", minTier: "alignment" },
         ],
     },
     // ── 5. WORKSPACE: team, billing, integrations, account ────────────────
@@ -108,15 +109,15 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[color:var(--text-dim)]",
         iconBg: "bg-[rgba(17,24,20,0.92)]",
         items: [
-            { to: "/app/profile", labelKey: "sidebar.profile", iconName: "Settings" },
-            { to: "/app/billing", labelKey: "sidebar.billing", iconName: "CreditCard" },
-            { to: "/app/team", labelKey: "sidebar.team", iconName: "Users" },
-            { to: "/app/settings", labelKey: "sidebar.settings", iconName: "Settings" },
-            { to: "/app/integrations", labelKey: "sidebar.integrations", iconName: "Network", minTier: "alignment" },
-            { to: "/app/agency", labelKey: "sidebar.agency", iconName: "Users", minTier: "agency" },
-            { to: "/app/compliance-dashboard", labelKey: "sidebar.compliance", iconName: "Shield", minTier: "agency" },
-            { to: "/app/api-docs", labelKey: "sidebar.apiDocs", iconName: "Code2", minTier: "signal" },
-            { to: "/app/help", labelKey: "sidebar.help", iconName: "HelpCircle" },
+            { to: "/app/profile", labelKey: "sidebar.profile", iconName: "Settings", tooltipKey: "sidebar.tip.profile" },
+            { to: "/app/billing", labelKey: "sidebar.billing", iconName: "CreditCard", tooltipKey: "sidebar.tip.billing" },
+            { to: "/app/team", labelKey: "sidebar.team", iconName: "Users", tooltipKey: "sidebar.tip.team" },
+            { to: "/app/settings", labelKey: "sidebar.settings", iconName: "Settings", tooltipKey: "sidebar.tip.settings" },
+            { to: "/app/integrations", labelKey: "sidebar.integrations", iconName: "Network", tooltipKey: "sidebar.tip.integrations", minTier: "alignment" },
+            { to: "/app/agency", labelKey: "sidebar.agency", iconName: "Users", tooltipKey: "sidebar.tip.agency", minTier: "agency" },
+            { to: "/app/compliance-dashboard", labelKey: "sidebar.compliance", iconName: "Shield", tooltipKey: "sidebar.tip.compliance", minTier: "agency" },
+            { to: "/app/api-docs", labelKey: "sidebar.apiDocs", iconName: "Code2", tooltipKey: "sidebar.tip.apiDocs", minTier: "signal" },
+            { to: "/app/help", labelKey: "sidebar.help", iconName: "HelpCircle", tooltipKey: "sidebar.tip.help" },
         ],
     },
 ];

@@ -1,5 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import AppSidebar from './AppSidebar';
 import AppTopBar from './AppTopBar';
 import GlobalCommandPalette from './GlobalCommandPalette';
@@ -7,6 +7,7 @@ import TrialBanner from './TrialBanner';
 import ScanFlowBanner from './ScanFlowBanner';
 import RouteGuideBar from './RouteGuideBar';
 import LanguageSwitcher from './LanguageSwitcher';
+import { Lock, Shield, Zap } from 'lucide-react';
 import { getRouteGuide } from '../config/routeIntelligence';
 import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery';
 import { useAuthStore } from '../stores/authStore';
@@ -26,6 +27,53 @@ import { useWorkspaceStore } from '../stores/workspaceStore';
 // ---------------------------------------------------------------------------
 
 const GuideBot = React.lazy(() => import('./GuideBot'));
+
+function AppFooter({ compact = false }: { compact?: boolean }) {
+  const year = new Date().getFullYear();
+  if (compact) {
+    return (
+      <footer className="border-t border-[color:var(--border)] px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[color:var(--text-muted)]">
+          <p>© {year} AiVIS Cite Ledger. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link to="/privacy" className="hover:text-[color:var(--text)] transition-colors">Privacy</Link>
+            <Link to="/terms" className="hover:text-[color:var(--text)] transition-colors">Terms</Link>
+            <a href="mailto:support@aivis.biz" className="hover:text-[color:var(--text)] transition-colors">Support</a>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+  return (
+    <footer className="border-t border-[color:var(--border)] bg-[rgba(8,12,10,0.6)] mt-auto">
+      <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-[color:var(--text-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <Lock className="h-3 w-3 text-[#22ff6e]/70" />
+              TLS encrypted
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Shield className="h-3 w-3 text-[#22ff6e]/55" />
+              No data resale
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Zap className="h-3 w-3 text-[#ffb830]/60" />
+              GDPR compliant
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[color:var(--text-muted)]">
+            <NavLink to="/privacy" className="hover:text-[color:var(--text)] transition-colors">Privacy Policy</NavLink>
+            <NavLink to="/terms" className="hover:text-[color:var(--text)] transition-colors">Terms of Service</NavLink>
+            <NavLink to="/app/compliance-dashboard" className="hover:text-[color:var(--text)] transition-colors">Compliance</NavLink>
+            <a href="mailto:support@aivis.biz" className="hover:text-[color:var(--text)] transition-colors">support@aivis.biz</a>
+            <span>© {year} AiVIS Cite Ledger</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
 
 function MenuIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -335,6 +383,8 @@ export default function AppShell() {
           </OutletErrorBoundary>
         </main>
 
+        <AppFooter compact />
+
         <GlobalCommandPalette />
         {guideBotReady ? (
           <Suspense fallback={null}>
@@ -460,6 +510,8 @@ export default function AppShell() {
             </Suspense>
           </OutletErrorBoundary>
         </main>
+
+        <AppFooter />
 
       </div>
 

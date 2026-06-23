@@ -108,8 +108,10 @@ function NavSection({
             end={item.to === '/app'}
             title={
               locked
-                ? `${t(item.labelKey)} (requires ${item.minTier ? formatTierGateLabel(item.minTier) : 'higher tier'})`
-                : t(item.labelKey)
+                ? `${t(item.labelKey)} — requires ${item.minTier ? formatTierGateLabel(item.minTier) : 'higher tier'}`
+                : item.tooltipKey
+                  ? t(item.tooltipKey)
+                  : t(item.labelKey)
             }
             onClick={(e) => {
               if (locked) {

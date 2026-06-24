@@ -3,17 +3,6 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
 import en from './en.json';
-import ru from './ru.json';
-import zh from './zh.json';
-import es from './es.json';
-import fr from './fr.json';
-import de from './de.json';
-import uk from './uk.json';
-import ptBR from './pt-BR.json';
-import it from './it.json';
-import nl from './nl.json';
-import ja from './ja.json';
-import ar from './ar.json';
 import {
   DEFAULT_LANGUAGE,
   SUPPORTED_LANGUAGES,
@@ -24,23 +13,35 @@ import {
 export { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, getTextDirection, normalizeLanguageCode };
 export type { SupportedLanguage, SupportedLanguageCode } from './localeConfig';
 
+const languageLoaders: Record<string, () => Promise<Record<string, unknown>>> = {
+  ru: () => import('./ru.json').then((m) => m.default),
+  zh: () => import('./zh.json').then((m) => m.default),
+  es: () => import('./es.json').then((m) => m.default),
+  fr: () => import('./fr.json').then((m) => m.default),
+  de: () => import('./de.json').then((m) => m.default),
+  uk: () => import('./uk.json').then((m) => m.default),
+  'pt-BR': () => import('./pt-BR.json').then((m) => m.default),
+  it: () => import('./it.json').then((m) => m.default),
+  nl: () => import('./nl.json').then((m) => m.default),
+  ja: () => import('./ja.json').then((m) => m.default),
+  ar: () => import('./ar.json').then((m) => m.default),
+};
+
+async function loadLanguage(lang: string): Promise<void> {
+  const normalized = normalizeLanguageCode(lang);
+  if (normalized === 'en' || i18n.hasResourceBundle(normalized, 'translation')) return;
+  const loader = languageLoaders[normalized];
+  if (!loader) return;
+  const resources = await loader();
+  i18n.addResourceBundle(normalized, 'translation', resources, true, true);
+}
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources: {
       en: { translation: en },
-      ru: { translation: ru },
-      zh: { translation: zh },
-      es: { translation: es },
-      fr: { translation: fr },
-      de: { translation: de },
-      uk: { translation: uk },
-      'pt-BR': { translation: ptBR },
-      it: { translation: it },
-      nl: { translation: nl },
-      ja: { translation: ja },
-      ar: { translation: ar },
     },
     supportedLngs: SUPPORTED_LANGUAGES.map((language) => language.code),
     nonExplicitSupportedLngs: true,
@@ -54,10 +55,18 @@ i18n
     },
   });
 
+i18n.on('initialized', () => {
+  const lang = i18n.language;
+  if (lang && lang !== 'en') {
+    void loadLanguage(lang);
+  }
+});
+
 i18n.on('languageChanged', (language) => {
   const normalized = normalizeLanguageCode(language);
   document.documentElement.lang = normalized;
   document.documentElement.dir = getTextDirection(normalized);
+  void loadLanguage(language);
 });
 
 export default i18n;

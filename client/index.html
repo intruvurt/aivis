@@ -43,6 +43,9 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/pwa-icons/icon-512.png" />
 
+    <!-- LCP image: tell the browser to fetch this before it parses the JS bundle -->
+    <link rel="preload" as="image" href="/aivis-logo.png" fetchpriority="high" />
+
     <!-- Resource hints: open the API + analytics connections early so TLS/DNS
          setup overlaps with bundle download instead of adding to first paint. -->
     <link rel="preconnect" href="https://api.aivis.biz" crossorigin />

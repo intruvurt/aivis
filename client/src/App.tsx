@@ -7,7 +7,7 @@ import { useInitializeSettings } from './hooks/useInitializeSettings';
 import { useAuthStore } from './stores/authStore';
 import { useWorkspaceStore } from './stores/workspaceStore';
 import AppBootLoader from './components/AppBootLoader';
-import { AUDIT_DIMENSIONS, AUDIT_USE_CASES } from './data/sitemapExpansions';
+import { AUDIT_DIMENSION_SLUGS, AUDIT_USE_CASE_SLUGS } from './data/sitemapSlugs';
 import { assertGeneratedRouteManifestFloor } from './config/generatedRouteManifest';
 
 import PublicLayout from './components/PublicLayout';
@@ -613,12 +613,12 @@ export default function App() {
             />
 
             {/* ── Audit-for-* pages (dimension × use-case, generated) ── */}
-            {AUDIT_DIMENSIONS.flatMap((dimension) =>
-              AUDIT_USE_CASES.map((useCase) => (
+            {AUDIT_DIMENSION_SLUGS.flatMap((dimensionSlug) =>
+              AUDIT_USE_CASE_SLUGS.map((useCaseSlug) => (
                 <Route
-                  key={`${dimension.slug}:${useCase.slug}`}
-                  path={`/${dimension.slug}-audit-for-${useCase.slug}`}
-                  element={<AuditForPage dimension={dimension.slug} useCase={useCase.slug} />}
+                  key={`${dimensionSlug}:${useCaseSlug}`}
+                  path={`/${dimensionSlug}-audit-for-${useCaseSlug}`}
+                  element={<AuditForPage dimension={dimensionSlug} useCase={useCaseSlug} />}
                 />
               ))
             )}

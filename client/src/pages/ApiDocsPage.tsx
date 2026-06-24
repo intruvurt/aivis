@@ -565,10 +565,10 @@ const API_DOCS_COPY = {
   en: {
     title: 'API Documentation',
     subtitle:
-      'Practical reference for AiVIS Cite Ledger REST, OAuth, MCP, GitHub App, and compliance endpoints',
+      'Practical reference for AiVIS Cite Ledger REST, OAuth 2.0, MCP, GitHub App, and compliance endpoints',
     h1: 'AiVIS Cite Ledger API',
     intro:
-      'Audit how AI systems understand your brand. Compare model outputs, validate citations, detect misinformation, run batch prompts, and automate monitoring through APIs and webhooks — all backed by verifiable CITE LEDGER evidence. This reference documents the public REST API, delegated OAuth flow, MCP/WebMCP integrations, GitHub App lifecycle, and compliance endpoints.',
+      'Audit how AI systems understand your brand. Compare model outputs, validate citations, detect misinformation, and automate monitoring through APIs and webhooks — all backed by verifiable CITE LEDGER evidence. This reference documents the public REST API, OAuth 2.0 Authorization Code flow, MCP/WebMCP integrations, GitHub App lifecycle, and compliance endpoints.',
     conceptsTitle: 'AiVIS Cite Ledger API concepts and usage',
     interfacesTitle: 'Interfaces',
     authTitle: 'Authentication',

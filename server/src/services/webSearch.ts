@@ -9,6 +9,7 @@ import type { SearchLocaleProfile } from './searchLocale.js';
 import { inferSearchLocaleProfile } from './searchLocale.js';
 import { textMentionsBrand, resultMatchesCompetitor } from './searchDisambiguation.js';
 import { searchGeekflare, isGeekflareAvailable } from './geekflareService.js';
+import { searchSerpApiRaw, isSERPAvailable } from './serpService.js';
 
 const BROWSER_USER_AGENTS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -322,8 +323,8 @@ export async function scrapeBingRaw(
 }
 
 /**
- * Unified raw search — You.com API primary, Geekflare secondary, Bing HTML last resort.
- * Returns {title, snippet, href}[] without brand-matching. Replaces removed scrapeDDGRaw.
+ * Unified raw search — cascades through: You.com API → Geekflare → SerpAPI (Google) → Bing HTML.
+ * Returns {title, snippet, href}[] without brand-matching.
  */
 export async function scrapeSearchRaw(
   query: string,
@@ -337,6 +338,11 @@ export async function scrapeSearchRaw(
     if (gfResults.length > 0) {
       return gfResults.map((r) => ({ title: r.title, snippet: r.description, href: r.url }));
     }
+  }
+
+  if (isSERPAvailable()) {
+    const serpResults = await searchSerpApiRaw(query, maxResults);
+    if (serpResults.length > 0) return serpResults;
   }
 
   return scrapeBingRaw(query, maxResults);

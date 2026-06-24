@@ -174,6 +174,28 @@ export async function fetchSERPSignals(
     };
 }
 
+/**
+ * Raw organic search results from SerpAPI — returns {title, snippet, href}[]
+ * compatible with scrapeSearchRaw's cascade chain. Returns [] if key missing.
+ */
+export async function searchSerpApiRaw(
+    query: string,
+    maxResults = 20,
+): Promise<Array<{ title: string; snippet: string; href: string }>> {
+    if (!isSERPAvailable()) return [];
+    const data = await fetchRawSERP({ q: query, num: String(Math.min(maxResults, 20)) });
+    if (!data) return [];
+    const organicResults: any[] = data.organic_results || [];
+    return organicResults
+        .slice(0, maxResults)
+        .filter((r: any) => r?.link && r?.title)
+        .map((r: any) => ({
+            title: String(r.title || ''),
+            snippet: String(r.snippet || r.description || ''),
+            href: String(r.link || ''),
+        }));
+}
+
 // ── Persistence ───────────────────────────────────────────────────────────────
 
 /**

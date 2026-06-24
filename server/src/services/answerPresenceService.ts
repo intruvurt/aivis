@@ -1722,9 +1722,10 @@ async function testOneQuery(
   const queryValid = query.brandScoped !== false;
 
   // ── Real AI probe path (alignment+ tiers with API key) ─────────────────────
+  // ON by default for all paid tiers. Set AUDIT_AUTO_CITATION_TEST=false to disable.
   const AI_TIERS = new Set(['alignment', 'signal', 'agency', 'scorefix']);
   const useAiProbe = !!apiKey && !!tier && AI_TIERS.has(tier) &&
-    String(process.env.AUDIT_AUTO_CITATION_TEST ?? 'false').trim().toLowerCase() === 'true';
+    String(process.env.AUDIT_AUTO_CITATION_TEST ?? 'true').trim().toLowerCase() !== 'false';
 
   if (useAiProbe) {
     try {
@@ -2341,7 +2342,7 @@ export async function runAnswerPresenceAnalysis(
     templateFallback: () => generateQueries(queryContext, $corpus('body').text()),
     queryContext: disambiguationPolicy,
   });
-  const queries = synthesisOutcome.queries;
+  let queries = synthesisOutcome.queries;
   if (synthesisOutcome.generation === 'template') {
     console.info(
       `[AnswerPresence] Query synthesis fell back to templates (${synthesisOutcome.fallback_reason})`,
@@ -2350,6 +2351,18 @@ export async function runAnswerPresenceAnalysis(
     console.info(
       `[AnswerPresence] Corpus query synthesis: ${queries.length} queries via ${synthesisOutcome.model} (prompt ${synthesisOutcome.prompt_hash})`,
     );
+  }
+
+  // Safety net: policy validation may filter all queries (e.g. domain qualifier mismatch
+  // on an emerging brand). Always run at least 2 direct probes so queries_tested is never 0.
+  if (queries.length === 0) {
+    const safetyDomain = toRootDomain(synthIdentity.domain);
+    const safetyBrand = resolvedBrand;
+    console.warn(`[AnswerPresence] 0 queries after synthesis for "${safetyBrand}" — injecting minimal fallback probes`);
+    queries = [
+      { text: `what is ${safetyBrand}`, intent: 'direct', rationale: 'Minimum fallback: identity probe', synthesis: 'template' as const },
+      { text: `${safetyBrand} ${safetyDomain}`, intent: 'direct', rationale: 'Minimum fallback: domain-qualified probe', synthesis: 'template' as const },
+    ];
   }
   const valueSignals = [
     ...identity.h1Texts,

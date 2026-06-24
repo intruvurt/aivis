@@ -383,8 +383,6 @@ export default function AppShell() {
           </OutletErrorBoundary>
         </main>
 
-        <AppFooter compact />
-
         <GlobalCommandPalette />
         {guideBotReady ? (
           <Suspense fallback={null}>

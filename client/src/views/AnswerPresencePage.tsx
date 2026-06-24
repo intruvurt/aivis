@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+const CorpusRunnerPanel = React.lazy(() => import('../components/CorpusRunnerPanel'));
 import { useAuthStore } from '../stores/authStore';
 import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAnalysisStore } from '../stores/analysisStore';
@@ -553,6 +554,7 @@ export default function AnswerPresencePage() {
 
   const userTier = (user?.tier as any) || 'observer';
   const hasAccess = meetsMinimumTier(userTier, 'starter');
+  const [mode, setMode] = useState<'existence' | 'corpus'>('existence');
 
   const pageTitleClass = isLightTheme ? 'text-slate-900' : 'text-white';
   const bodyTextClass = isLightTheme ? 'text-slate-600' : 'text-white/50';
@@ -764,6 +766,52 @@ export default function AnswerPresencePage() {
             </div>
           ))}
         </div>
+
+        {/* Mode tabs */}
+        <div className="flex gap-1 mb-8 rounded-xl border border-white/10 bg-white/[0.03] p-1 w-fit">
+          <button
+            type="button"
+            onClick={() => setMode('existence')}
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+              mode === 'existence'
+                ? 'bg-white/10 text-white shadow'
+                : 'text-white/40 hover:text-white/70'
+            }`}
+          >
+            Existence Map
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('corpus')}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+              mode === 'corpus'
+                ? 'bg-[#c8a96e]/20 text-[#c8a96e] shadow'
+                : 'text-white/40 hover:text-white/70'
+            }`}
+          >
+            Corpus Probe
+            <span className="rounded bg-[#c8a96e]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#c8a96e]">
+              300 queries
+            </span>
+          </button>
+        </div>
+
+        {/* Corpus Probe mode */}
+        {mode === 'corpus' && (
+          <React.Suspense fallback={
+            <div className="flex items-center gap-2 text-sm text-white/40 py-12 justify-center">
+              <Loader2 className="h-4 w-4 animate-spin" />Loading corpus runner…
+            </div>
+          }>
+            <CorpusRunnerPanel
+              defaultEntity={urlInput || latestResult?.url || ''}
+              userTier={userTier}
+            />
+          </React.Suspense>
+        )}
+
+        {/* Existence Map mode */}
+        {mode === 'existence' && <>
 
         {/* URL input form */}
         <form onSubmit={handleUrlSubmit} className="mb-10">
@@ -1076,6 +1124,8 @@ export default function AnswerPresencePage() {
             ))}
           </div>
         </div>
+
+        </> /* end mode === 'existence' */}
 
         {/* Cross-links */}
         <div className="mt-10">

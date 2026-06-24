@@ -5143,6 +5143,34 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 057 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 058: grant owner account signal tier ──────────────
+        try {
+          const { rows: p058 } = await client.query(
+            `SELECT 1 FROM schema_patches WHERE patch_id = '058' LIMIT 1`,
+          );
+          if (!p058.length) {
+            const ownerEmail = process.env.OWNER_EMAIL || 'dobleduche@gmail.com';
+            await client.query(
+              `UPDATE users
+               SET tier = 'signal',
+                   trial_ends_at = NOW() + INTERVAL '10 years',
+                   updated_at = NOW()
+               WHERE LOWER(email) = LOWER($1)
+                 AND tier IN ('observer', 'starter')`,
+              [ownerEmail],
+            );
+            await client.query(
+              `INSERT INTO schema_patches (patch_id, applied_at) VALUES ('058', NOW())
+               ON CONFLICT (patch_id) DO NOTHING`,
+            );
+            console.log(`[DB] Incremental patch 058 complete: owner account elevated to signal tier`);
+          } else {
+            console.log(`[DB] Incremental patch 058 skipped, already applied`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 058 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {

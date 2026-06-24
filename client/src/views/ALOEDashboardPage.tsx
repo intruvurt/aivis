@@ -27,6 +27,7 @@ import AppPageFrame from '../components/AppPageFrame';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 import { ALOE_SEED_PROMPTS, ALOE_INTENT_COLORS, ALOE_GAP_META } from '../constants/aloeSeedPrompts';
 import {
   LineChart,
@@ -277,6 +278,14 @@ export default function ALOEDashboardPage() {
   const token = useAuthStore((s) => s.token);
   const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
   const canRunAll = userTier === 'alignment' || userTier === 'scorefix' || userTier === 'enterprise';
+
+  useEffect(() => {
+    // Flush deferred signup event (email-verification path sets this in sessionStorage)
+    if (sessionStorage.getItem('aivis_pending_signup_event') === '1') {
+      sessionStorage.removeItem('aivis_pending_signup_event');
+      void emitGrowthBrainEvent({ eventType: 'signup_completed', source: 'auth_form_verify' });
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

@@ -12,6 +12,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, Lock, ArrowRight, ShieldCheck, Sparkles, ClipboardPaste, Mail, Zap, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { API_URL } from '../config';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { posthog } from '../lib/posthog';
 
 type Phase = 'idle' | 'running' | 'done' | 'error' | 'limit';
 
@@ -89,7 +90,13 @@ export default function PublicScanPage() {
         if (data.stage) setStage(String(data.stage));
         if (data.state === 'completed') {
           sessionRef.current = null;
-          stopPolling(); setProgress(100); setResult((data.result || {}) as ScanResult); setPhase('done');
+          stopPolling(); setProgress(100);
+          const scanResult = (data.result || {}) as ScanResult;
+          posthog.capture('public_scan_completed', {
+            url: scanResult.url,
+            score: scanResult.visibility_score,
+          });
+          setResult(scanResult); setPhase('done');
         } else if (data.state === 'failed') {
           sessionRef.current = null;
           stopPolling(); setPhase('error'); setError(data.error || 'The audit failed. Please try again.');
@@ -117,6 +124,8 @@ export default function PublicScanPage() {
     setStage('queued');
     setError(null);
     setResult(null);
+
+    posthog.capture('public_scan_started', { url: clean });
 
     try {
       const res = await fetch(`${base}/api/public/scan`, {
@@ -272,6 +281,10 @@ function scoreTier(s: number): 'critical' | 'weak' | 'fair' | 'good' {
 }
 
 function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionGrade[]; url: string }) {
+  useEffect(() => {
+    posthog.capture('public_scan_result_viewed', { url, score });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const tier = scoreTier(score);
   const [email, setEmail] = useState('');
   const [emailSent, setEmailSent] = useState(false);
@@ -400,6 +413,7 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
                 <Link
                   to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
+                  onClick={() => posthog.capture('public_scan_cta_clicked', { cta: 'dimensions', score, url })}
                   className="flex items-center gap-2 rounded-lg bg-[#22ff6e] px-4 py-2 text-sm font-bold text-black hover:bg-[#1ae060] transition-colors shadow-lg"
                 >
                   <Lock className="h-3.5 w-3.5" />
@@ -516,6 +530,7 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
                 </Link>
                 <Link
                   to="/auth?mode=signup"
+                  onClick={() => posthog.capture('public_scan_cta_clicked', { cta: 'free_account_scorefix', score, url })}
                   className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
                 >
                   Free account first
@@ -583,6 +598,7 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
           </ul>
           <Link
             to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
+            onClick={() => posthog.capture('public_scan_cta_clicked', { cta: 'free_account_high_score', score, url })}
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black hover:opacity-90 transition-opacity"
           >
             Create free account <ArrowRight className="h-4 w-4" />

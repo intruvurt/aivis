@@ -24,7 +24,9 @@ export type GrowthBrainEventType =
   | 'pipeline_status_viewed'
   | 'tam_scan_started'
   | 'tam_scan_completed'
-  | 'outreach_generated';
+  | 'outreach_generated'
+  | 'signup_completed'
+  | 'login_completed';
 
 export type GrowthBrainSummary = {
   success: boolean;

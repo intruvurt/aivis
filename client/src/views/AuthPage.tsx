@@ -20,6 +20,7 @@ import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 type AuthMode = 'login' | 'signup' | 'reset';
 
@@ -471,6 +472,8 @@ export default function AuthPage() {
           );
           setShowResend(true);
           setMode('login');
+          // Track signup even when email verification is required — user account exists
+          sessionStorage.setItem('aivis_pending_signup_event', '1');
           return;
         }
 
@@ -491,6 +494,12 @@ export default function AuthPage() {
             },
             payload.token
           );
+          void emitGrowthBrainEvent({
+            eventType: 'signup_completed',
+            source: 'auth_form',
+            tier: payload.user.tier || 'observer',
+            metadata: { referralCode: referralCode || undefined },
+          });
           setSuccess('Account created successfully!');
           const redirect = safeRedirect(searchParams.get('redirect'));
           window.setTimeout(() => navigate(redirect), 350);

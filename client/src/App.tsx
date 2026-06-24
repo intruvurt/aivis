@@ -273,6 +273,11 @@ function PostHogRouteSync() {
   return null;
 }
 
+function AdminGuardedRoute() {
+  const role = useAuthStore((s) => s.user?.role);
+  return role === 'admin' ? <Admin /> : <Navigate to="/app" replace />;
+}
+
 function TrailingSlashRedirect() {
   const { pathname, search, hash } = useLocation();
   if (pathname !== '/' && pathname.endsWith('/')) {
@@ -860,7 +865,7 @@ export default function App() {
             <Route path="welcome" element={<TierWelcomePage />} />
             <Route path="compliance-dashboard" element={<ComplianceDashboardPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
-            <Route path="admin" element={<Admin />} />
+            <Route path="admin" element={<AdminGuardedRoute />} />
             <Route path="team" element={<TeamPage />} />
             <Route path="agency" element={<AgencyPage />} />
             <Route path="drift-agent" element={<DriftAgentPage />} />

@@ -1822,6 +1822,20 @@ const AnalyzePage: React.FC = () => {
           visibilityScore: Number(data.visibility_score || 0),
         },
       });
+      try {
+        if (!localStorage.getItem('aivis.first_audit_fired')) {
+          localStorage.setItem('aivis.first_audit_fired', '1');
+          void emitGrowthBrainEvent({
+            eventType: 'audit_complete',
+            source: 'first_audit',
+            tier: String(user?.tier || 'observer').toLowerCase(),
+            scanId: data.timeline_scan_id || undefined,
+            value: Number(data.visibility_score || 0),
+            metadata: { url: data.url || normalizedUrl, is_first_audit: true },
+            dedupeSessionKey: 'first_audit_lifetime',
+          });
+        }
+      } catch { /**/ }
     } catch (err: any) {
       closeProgressStream();
       console.error('[AnalyzePage] Audit API call failed', err);

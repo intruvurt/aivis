@@ -904,6 +904,13 @@ export default function TopNav() {
             </div>
 
             <Link
+              to="/tools"
+              className={`px-2.5 py-1.5 rounded-lg transition-colors ${location.pathname.startsWith('/tools') ? navActiveClass : navInactiveClass}`}
+            >
+              Free Tools
+            </Link>
+
+            <Link
               to="/pricing"
               className={`px-2.5 py-1.5 rounded-lg transition-colors ${location.pathname === '/pricing' ? navActiveClass : navInactiveClass}`}
             >

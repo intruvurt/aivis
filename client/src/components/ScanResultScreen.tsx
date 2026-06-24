@@ -61,6 +61,7 @@ import PromptIntelligenceTable, {
   type ModelCitation,
 } from './PromptIntelligenceTable';
 import ProvenanceBadge, { platformBasisToProvenance } from './ui/ProvenanceBadge';
+import { emitGrowthBrainEvent } from '../services/growthBrainService';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1462,7 +1463,12 @@ export default function ScanResultScreen({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                if (tab.id === 'evidence') {
+                  void emitGrowthBrainEvent({ eventType: 'finding_viewed', source: 'evidence_tab', dedupeSessionKey: `evidence_tab_${result.id ?? result.url}` });
+                }
+              }}
               className={`relative px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'text-[#c8a96e]'

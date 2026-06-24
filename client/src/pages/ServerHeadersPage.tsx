@@ -26,6 +26,7 @@ import type { ServerHeadersCheckResult } from '@shared/types';
 import { useAnalysisStore } from '../stores/analysisStore';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import '../styles/animations.css';
+import ConversionCTA from '../components/ConversionCTA';
 
 /* ── History persistence ─────────────────────────────────────────── */
 
@@ -1016,6 +1017,10 @@ export default function ServerHeadersPage() {
             </dl>
           </div>
         </section>
+
+        <div className="px-4 sm:px-6 pb-10">
+          <ConversionCTA variant="free-tool" />
+        </div>
       </div>
     </div>
   );

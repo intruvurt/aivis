@@ -21,6 +21,7 @@ import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';
+import { posthog } from '../lib/posthog';
 
 type AuthMode = 'login' | 'signup' | 'reset';
 
@@ -422,6 +423,7 @@ export default function AuthPage() {
       setError(null);
       setSuccess(null);
       setIsLoading(true);
+      posthog.capture('signup_started', { source: 'auth_form' });
 
       if (password !== confirmPassword) {
         setError('Passwords do not match');

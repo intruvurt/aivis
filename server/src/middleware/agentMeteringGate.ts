@@ -18,7 +18,12 @@
 
 import type { Request, Response, NextFunction } from "express";
 import { createHash } from "crypto";
-import { executeTransaction } from "../services/postgresql.js";
+import { executeTransaction, getPool } from "../services/postgresql.js";
+import {
+  getCreditLedgerBalance,
+  appendCreditLedgerEvent,
+  withCreditDecisionLock,
+} from "../services/creditLedger.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Canonical agent action credit costs
@@ -162,99 +167,118 @@ export const AGENT_SUITE_PLANS: Readonly<AgentSuitePlan[]> = [
 // Usage: router.post('/analyze', agentMeteringGate('audit_trigger'), handler)
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Resolve userId from either x-aivis-agent-key header or A2A Bearer token.
+ * Returns null if neither credential is present (caller should fall through to
+ * standard session auth).
+ */
+async function resolveAgentUserId(req: Request): Promise<{ userId: string; credentialType: "api_key" | "a2a_bearer" } | null> {
+  const agentKeyHeader = req.headers["x-aivis-agent-key"];
+  if (agentKeyHeader) {
+    const agentKey = Array.isArray(agentKeyHeader) ? agentKeyHeader[0] : agentKeyHeader;
+    if (!agentKey?.trim()) return null;
+    const { rows } = await getPool().query(
+      `SELECT user_id, is_active FROM agent_api_keys WHERE key_hash = $1 LIMIT 1`,
+      [hashAgentKey(agentKey)],
+    );
+    const row = rows[0];
+    if (!row || row.is_active === false) {
+      const err = new Error("AGENT_KEY_INVALID");
+      (err as any).code = "AGENT_KEY_INVALID";
+      throw err;
+    }
+    return { userId: String(row.user_id), credentialType: "api_key" };
+  }
+
+  const authHeader = req.headers["authorization"];
+  if (authHeader?.startsWith("Bearer ")) {
+    const token = authHeader.slice(7).trim();
+    if (!token) return null;
+    const { rows } = await getPool().query(
+      `SELECT at.user_id, at.is_active, at.expires_at
+       FROM agent_tokens at
+       WHERE at.token_hash = $1
+       LIMIT 1`,
+      [createHash("sha256").update(token).digest("hex")],
+    );
+    const row = rows[0];
+    if (!row || row.is_active === false) {
+      const err = new Error("AGENT_KEY_INVALID");
+      (err as any).code = "AGENT_KEY_INVALID";
+      throw err;
+    }
+    if (row.expires_at && new Date(row.expires_at) < new Date()) {
+      const err = new Error("AGENT_KEY_INVALID");
+      (err as any).code = "AGENT_KEY_INVALID";
+      throw err;
+    }
+    return { userId: String(row.user_id), credentialType: "a2a_bearer" };
+  }
+
+  return null;
+}
+
 export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    // Only apply metering to requests that carry an agent API key header.
-    // Standard browser sessions authenticated via cookie are not metered here,
-    // they go through the existing usageGate / incrementUsage middleware chain.
-    const agentKeyHeader = req.headers["x-aivis-agent-key"];
-    if (!agentKeyHeader) {
-      // Not an agent API key request, pass through to standard auth middleware.
-      next();
-      return;
-    }
-
-    const agentKey = Array.isArray(agentKeyHeader) ? agentKeyHeader[0] : agentKeyHeader;
-    if (!agentKey || agentKey.trim().length === 0) {
-      res.status(401).json({ error: "Invalid agent API key" });
-      return;
-    }
-
     const action = AGENT_ACTION_PRICING[actionKey];
     if (!action) {
       res.status(500).json({ error: "Unknown agent action" });
       return;
     }
 
+    let resolved: { userId: string; credentialType: "api_key" | "a2a_bearer" } | null;
     try {
-      const { userId, newBalance, creditsBeforeDeduction } = await executeTransaction(async (client: any) => {
-        const { rows: keyRows } = await client.query(
-          `SELECT user_id, is_active
-           FROM agent_api_keys
-           WHERE key_hash = $1
-           LIMIT 1`,
-          [hashAgentKey(agentKey)],
-        );
+      resolved = await resolveAgentUserId(req);
+    } catch (err) {
+      if ((err as any)?.code === "AGENT_KEY_INVALID") {
+        res.status(401).json({ error: "Agent credential invalid or inactive" });
+        return;
+      }
+      console.error("[agentMeteringGate] credential resolution error:", err);
+      res.status(500).json({ error: "Agent authentication failed" });
+      return;
+    }
 
-        const keyRow = keyRows[0];
-        if (!keyRow || keyRow.is_active === false) {
-          const err = new Error("AGENT_KEY_INVALID");
-          (err as any).code = "AGENT_KEY_INVALID";
-          throw err;
-        }
+    if (!resolved) {
+      // No agent credential — pass through to standard session auth.
+      next();
+      return;
+    }
 
-        const userId = String(keyRow.user_id);
+    const { userId, credentialType } = resolved;
 
-        await client.query(
-          `INSERT INTO agent_usage (user_id, date, credits_remaining)
-           VALUES ($1, CURRENT_DATE, 0)
-           ON CONFLICT (user_id, date) DO NOTHING`,
-          [userId],
-        );
+    // Idempotency key for this request (caller-supplied or generated from body hash)
+    const requestId = String(
+      req.headers["x-request-id"] ||
+      req.headers["idempotency-key"] ||
+      `agent:${actionKey}:${userId}:${Date.now()}`
+    ).slice(0, 128);
 
-        const { rows: beforeRows } = await client.query(
-          `SELECT credits_remaining
-           FROM agent_usage
-           WHERE user_id = $1 AND date = CURRENT_DATE
-           LIMIT 1`,
-          [userId],
-        );
-
-        const creditsBeforeDeduction = Number(beforeRows[0]?.credits_remaining ?? 0);
-        if (creditsBeforeDeduction < action.credits) {
+    try {
+      const { newBalance, creditsBeforeDeduction } = await withCreditDecisionLock(userId, async () => {
+        const balance = await getCreditLedgerBalance(userId);
+        if (balance < action.credits) {
           const err = new Error("AGENT_CREDITS_INSUFFICIENT");
           (err as any).code = "AGENT_CREDITS_INSUFFICIENT";
-          (err as any).creditsRemaining = creditsBeforeDeduction;
+          (err as any).creditsRemaining = balance;
           throw err;
         }
-
-        const { rows: updateRows } = await client.query(
-          `UPDATE agent_usage
-           SET credits_remaining = credits_remaining - $2
-           WHERE user_id = $1
-             AND date = CURRENT_DATE
-             AND credits_remaining >= $2
-           RETURNING credits_remaining`,
-          [userId, action.credits],
-        );
-
-        if (!updateRows.length) {
-          const err = new Error("AGENT_CREDITS_RACE_LOST");
-          (err as any).code = "AGENT_CREDITS_RACE_LOST";
-          throw err;
-        }
-
-        return {
+        await appendCreditLedgerEvent({
           userId,
-          newBalance: Number(updateRows[0].credits_remaining),
-          creditsBeforeDeduction,
-        };
+          type: "usage",
+          delta: -action.credits,
+          source: "api",
+          requestId,
+          metadata: { actionKey, credentialType, label: action.label },
+        });
+        const newBalance = balance - action.credits;
+        return { newBalance, creditsBeforeDeduction: balance };
       });
 
-      // Attach agent context to request for downstream handlers
       (req as Request & { agentContext?: unknown }).agentContext = {
         userId,
         actionKey,
+        credentialType,
         creditsDeducted: action.credits,
         creditsRemaining: newBalance,
         creditsBeforeDeduction,
@@ -263,20 +287,17 @@ export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) 
       next();
     } catch (err) {
       const code = (err as any)?.code;
-      if (code === "AGENT_KEY_INVALID") {
-        res.status(401).json({ error: "Agent API key invalid or inactive" });
-        return;
-      }
-      if (code === "AGENT_CREDITS_INSUFFICIENT" || code === "AGENT_CREDITS_RACE_LOST") {
+      if (code === "AGENT_CREDITS_INSUFFICIENT") {
         const creditsRemaining = Number((err as any)?.creditsRemaining ?? 0);
         res.status(402).json({
           error: "Insufficient agent credits",
           action: actionKey,
           required_credits: action.credits,
           available_credits: creditsRemaining,
-          pricing_table: "https://aivis.biz/api/agent/pricing",
-          top_up_url: "https://aivis.biz/pricing",
-          message: `This action (${action.label}) costs ${action.credits} credits. You have ${creditsRemaining}. Top up at https://aivis.biz/pricing or see /api/agent/pricing for the full pricing table.`,
+          pricing_table: "https://api.aivis.biz/api/agent/pricing",
+          payment_url: "https://api.aivis.biz/api/agent/credits/checkout",
+          x402_compatible: true,
+          message: `Action '${action.label}' costs ${action.credits} credits. Balance: ${creditsRemaining}. Purchase credits at /api/agent/credits/checkout.`,
         });
         return;
       }

@@ -323,6 +323,9 @@ export default function McpConsolePage() {
   const [toolCallLoading, setToolCallLoading] = useState(false);
   const [activeToolCall, setActiveToolCall] = useState<string | null>(null);
   const [quickAuditUrl, setQuickAuditUrl] = useState('');
+  const [creditBalance, setCreditBalance] = useState<number | null>(null);
+  const [creditLoading, setCreditLoading] = useState(false);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
 
   /* ── Fetch server info + tools on mount ─────────── */
   const fetchServerData = useCallback(async () => {
@@ -364,6 +367,48 @@ export default function McpConsolePage() {
   useEffect(() => {
     fetchServerData();
   }, [fetchServerData]);
+
+  /* ── Credit balance ──────────────────────────────── */
+  const fetchCreditBalance = useCallback(async () => {
+    if (!hasAccess) return;
+    setCreditLoading(true);
+    try {
+      const res = await apiFetch(`${API_URL}/api/agent/credits/balance`);
+      if (res.ok) {
+        const data = await res.json();
+        setCreditBalance(Number(data.balance ?? 0));
+      }
+    } catch {
+      // non-blocking
+    } finally {
+      setCreditLoading(false);
+    }
+  }, [hasAccess]);
+
+  useEffect(() => {
+    fetchCreditBalance();
+  }, [fetchCreditBalance]);
+
+  const handlePurchaseCredits = useCallback(async (plan: 'starter' | 'builder' | 'pro' = 'starter') => {
+    setCheckoutLoading(true);
+    try {
+      const res = await apiFetch(`${API_URL}/api/agent/credits/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json();
+      if (res.ok && data.checkout_url) {
+        window.location.href = data.checkout_url;
+      } else {
+        toast.error(data.error || 'Failed to start checkout');
+      }
+    } catch {
+      toast.error('Could not connect to checkout');
+    } finally {
+      setCheckoutLoading(false);
+    }
+  }, []);
 
   /* ── Try a tool ─────────────────────────────────── */
   const pollRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -734,6 +779,69 @@ export default function McpConsolePage() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* ── Agent Credit Balance ──────────────────────────────────── */}
+        <div className="mb-6 rounded-2xl border border-white/10 bg-[#111827]/90 p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl flex items-center justify-center border bg-cyan-500/10 border-cyan-500/20">
+                <Zap className="h-5 w-5 text-cyan-400" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-white">Agent Credits</div>
+                <div className="text-xs text-white/40 mt-0.5">
+                  Persistent balance · $0.01 per credit · used by MCP tool calls
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                {creditLoading ? (
+                  <div className="text-lg font-bold text-white/30">—</div>
+                ) : creditBalance !== null ? (
+                  <div className="text-2xl font-bold text-cyan-300 tabular-nums">{creditBalance.toLocaleString()}</div>
+                ) : (
+                  <div className="text-lg font-bold text-white/30">—</div>
+                )}
+                <div className="text-[11px] text-white/40">credits remaining</div>
+              </div>
+              <button
+                onClick={() => handlePurchaseCredits('starter')}
+                disabled={checkoutLoading}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 px-3 py-2 text-xs font-medium text-cyan-300 hover:bg-cyan-500/20 transition disabled:opacity-40"
+              >
+                {checkoutLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
+                Top Up
+              </button>
+              <button
+                onClick={fetchCreditBalance}
+                disabled={creditLoading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-40"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${creditLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </div>
+          {/* Credit plan quick-select */}
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {([
+              { plan: 'starter' as const, label: 'Starter', credits: '500 cr', usd: '$29/mo' },
+              { plan: 'builder' as const, label: 'Builder', credits: '2,000 cr', usd: '$79/mo' },
+              { plan: 'pro' as const, label: 'Pro', credits: '8,000 cr', usd: '$199/mo' },
+            ]).map(({ plan, label, credits, usd }) => (
+              <button
+                key={plan}
+                onClick={() => handlePurchaseCredits(plan)}
+                disabled={checkoutLoading}
+                className="rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] p-3 text-left transition disabled:opacity-40"
+              >
+                <div className="text-xs font-semibold text-white">{label}</div>
+                <div className="text-[11px] text-cyan-300 mt-0.5">{credits}</div>
+                <div className="text-[10px] text-white/30 mt-0.5">{usd}</div>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* ── Setup Guide ───────────────────────────────────────────── */}

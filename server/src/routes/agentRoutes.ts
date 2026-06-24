@@ -16,6 +16,9 @@ import {
   listUserAgents,
   updateUserAgentStatus,
 } from '../services/userAgentService.js';
+import { getCreditLedgerBalance } from '../services/creditLedger.js';
+import { getStripeInstance } from '../lib/utils/stripe.js';
+import { AGENT_SUITE_PLANS } from '../middleware/agentMeteringGate.js';
 
 const VALID_TASK_TYPES: AgentTaskType[] = [
   'schedule_audits',
@@ -183,6 +186,88 @@ router.delete('/tasks/:id', authRequired, async (req: Request, res: Response) =>
     return res.json({ cancelled: true });
   } catch (err: any) {
     return res.status(500).json({ error: 'Failed to cancel task' });
+  }
+});
+
+// ── Agent credit balance ──────────────────────────────────────────────────────
+
+// GET /api/agent/credits/balance - returns persistent credit balance from creditLedger
+router.get('/credits/balance', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+    const balance = await getCreditLedgerBalance(userId);
+    return res.json({
+      balance,
+      credit_rate_usd: 0.01,
+      purchase_url: '/api/agent/credits/checkout',
+    });
+  } catch (_err: any) {
+    return res.status(500).json({ error: 'Failed to fetch credit balance' });
+  }
+});
+
+// POST /api/agent/credits/checkout - create Stripe checkout for agent credit top-up
+const checkoutSchema = z.object({
+  plan: z.enum(['starter', 'builder', 'pro']).optional().default('starter'),
+});
+
+const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
+  .split(',')[0].trim();
+
+router.post('/credits/checkout', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const userEmail = (req as any).user?.email;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+
+    const parsed = checkoutSchema.safeParse(req.body || {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid plan key' });
+
+    const planKey = parsed.data.plan;
+    const plan = AGENT_SUITE_PLANS.find((p) => p.key === planKey);
+    if (!plan) return res.status(400).json({ error: 'Unknown plan' });
+
+    if (!plan.stripe_price_id || !/^price_[A-Za-z0-9]{14,}$/.test(plan.stripe_price_id)) {
+      return res.status(500).json({
+        error: `Stripe price not configured for agent plan '${planKey}'. Set env var: ${plan.stripe_price_env}`,
+      });
+    }
+
+    const stripe = getStripeInstance();
+    const stripePrice = await stripe.prices.retrieve(plan.stripe_price_id);
+    const mode: 'subscription' | 'payment' = stripePrice.recurring ? 'subscription' : 'payment';
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      mode,
+      line_items: [{ price: plan.stripe_price_id, quantity: 1 }],
+      success_url: `${FRONTEND_URL}/app/mcp?agent_credits=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${FRONTEND_URL}/app/mcp?agent_credits=cancel`,
+      customer_email: userEmail,
+      client_reference_id: userId,
+      metadata: {
+        userId,
+        purchase_type: 'agent_suite_credits',
+        agent_suite_plan: plan.key,
+        monthly_credits: String(plan.monthly_credits),
+        tools_access: String(plan.tools_access),
+      },
+    });
+
+    return res.json({
+      checkout_url: session.url,
+      session_id: session.id,
+      plan: {
+        key: plan.key,
+        name: plan.name,
+        monthly_credits: plan.monthly_credits,
+        monthly_usd: plan.monthly_usd,
+      },
+    });
+  } catch (err: any) {
+    console.error('[agentRoutes] credits checkout error:', err?.message);
+    return res.status(500).json({ error: 'Failed to create checkout session' });
   }
 });
 

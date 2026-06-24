@@ -670,7 +670,7 @@ export default function AnswerPresencePage() {
             <h2 className={`text-lg font-bold mb-4 ${pageTitleClass}`}>
               Evidence sources monitored
             </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {AI_PLATFORMS.map((platform) => (
                 <div key={platform.name} className={`${sectionCardClass} p-4 text-center`}>
                   <p className={`font-bold text-sm ${platform.color}`}>{platform.name}</p>
@@ -754,7 +754,7 @@ export default function AnswerPresencePage() {
         </p>
 
         {/* Platform overview */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
           {AI_PLATFORMS.map((platform) => (
             <div key={platform.name} className={`${sectionCardClass} p-4`}>
               <p className={`font-bold text-sm ${platform.color}`}>{platform.name}</p>

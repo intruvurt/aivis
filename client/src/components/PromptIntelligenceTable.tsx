@@ -76,6 +76,7 @@ export type QueryIntelligenceRow = {
 interface Props {
   rows: QueryIntelligenceRow[];
   domain: string;
+  userTier?: string;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -224,6 +225,27 @@ function CitationBadge({ presence }: { presence: CitationPresence }) {
     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/[0.06] border border-white/10 text-white/35">
       <Minus className="h-2.5 w-2.5" /> NO DATA
     </span>
+  );
+}
+
+const CITATION_TIERS = new Set(['alignment', 'signal', 'agency', 'scorefix']);
+
+function hasCitationAccess(tier?: string): boolean {
+  return CITATION_TIERS.has((tier ?? '').toLowerCase());
+}
+
+function ModelMatrixLocked() {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[10px] text-white/30 italic leading-none">not available</span>
+      <a
+        href="/pricing?tier=alignment&confirm=1"
+        onClick={(e) => e.stopPropagation()}
+        className="inline-flex items-center px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-bold uppercase tracking-wide whitespace-nowrap hover:bg-red-500 transition-colors"
+      >
+        Upgrade
+      </a>
+    </div>
   );
 }
 
@@ -420,7 +442,8 @@ const FILTER_LABELS: Record<FilterKey, string> = {
   recommendation: 'Recommendations',
 };
 
-export default function PromptIntelligenceTable({ rows, domain }: Props) {
+export default function PromptIntelligenceTable({ rows, domain, userTier }: Props) {
+  const citationAccess = hasCitationAccess(userTier);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [filter, setFilter] = useState<FilterKey>('all');
 
@@ -465,28 +488,28 @@ export default function PromptIntelligenceTable({ rows, domain }: Props) {
       {/* Summary strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2.5">
-          <p className="text-[9px] uppercase tracking-widest text-emerald-400/60">Cited</p>
+          <p className="text-[10px] uppercase tracking-widest text-emerald-400/60">Cited</p>
           <p className="text-xl font-extrabold text-emerald-300 font-mono leading-none mt-0.5">
             {citedCount}
           </p>
           <p className="text-[10px] text-emerald-400/50 mt-0.5">of {rows.length} queries</p>
         </div>
         <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5">
-          <p className="text-[9px] uppercase tracking-widest text-red-400/60">Missing</p>
+          <p className="text-[10px] uppercase tracking-widest text-red-400/60">Missing</p>
           <p className="text-xl font-extrabold text-red-300 font-mono leading-none mt-0.5">
             {missingCount}
           </p>
           <p className="text-[10px] text-red-400/50 mt-0.5">no citation found</p>
         </div>
         <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
-          <p className="text-[9px] uppercase tracking-widest text-amber-400/60">Partial</p>
+          <p className="text-[10px] uppercase tracking-widest text-amber-400/60">Partial</p>
           <p className="text-xl font-extrabold text-amber-300 font-mono leading-none mt-0.5">
             {partialCount}
           </p>
           <p className="text-[10px] text-amber-400/50 mt-0.5">incomplete match</p>
         </div>
         <div className="rounded-lg border border-[#f87171]/20 bg-[#f87171]/5 px-3 py-2.5">
-          <p className="text-[9px] uppercase tracking-widest text-[#f87171]/60">High-Value Gap</p>
+          <p className="text-[10px] uppercase tracking-widest text-[#f87171]/60">High-Value Gap</p>
           <p className="text-xl font-extrabold text-[#f87171] font-mono leading-none mt-0.5">
             {highValueMissing}
           </p>
@@ -593,7 +616,7 @@ export default function PromptIntelligenceTable({ rows, domain }: Props) {
 
                 {/* Model matrix */}
                 <div>
-                  <ModelMatrix models={row.models} />
+                  {citationAccess ? <ModelMatrix models={row.models} /> : <ModelMatrixLocked />}
                 </div>
 
                 {/* Evidence ID */}

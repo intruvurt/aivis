@@ -290,7 +290,7 @@ function ImpactSummary({
 
   return (
     <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#0f1117] to-[#0a0c0f] overflow-hidden">
-      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+      <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-2">
           <Target className="h-4 w-4 text-cyan-400/70" />
           <h2 className="text-base font-semibold text-white">Interpretation Failure Profile</h2>
@@ -421,7 +421,7 @@ function EvidenceCards({
       {/* Cited evidence */}
       {cited.length > 0 && (
         <div className="rounded-3xl border border-emerald-500/15 bg-emerald-950/10 overflow-hidden">
-          <div className="flex items-center justify-between px-8 py-5 border-b border-emerald-500/10">
+          <div className="flex items-center justify-between px-4 sm:px-8 py-5 border-b border-emerald-500/10">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
               <h3 className="text-sm font-semibold text-white">{cited.length} Web Search Mentions</h3>
@@ -434,7 +434,7 @@ function EvidenceCards({
               query: string; snippet?: string; citation_strength: number; search_identifier?: string;
               source: string; position?: number; competitor_sources?: string[]; mentioned: boolean;
             }, i: number) => (
-              <div key={i} className="px-8 py-5">
+              <div key={i} className="px-4 sm:px-8 py-5">
                 <div className="flex flex-col sm:flex-row sm:items-start gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
@@ -468,7 +468,7 @@ function EvidenceCards({
             <button
               type="button"
               onClick={() => setExpandedCited((v) => !v)}
-              className="w-full px-8 py-3.5 border-t border-emerald-500/10 text-xs text-emerald-400/60 hover:text-emerald-300 transition-colors text-left"
+              className="w-full px-4 sm:px-8 py-3.5 border-t border-emerald-500/10 text-xs text-emerald-400/60 hover:text-emerald-300 transition-colors text-left"
             >
               {expandedCited ? 'Show less' : `Show ${cited.length - 3} more citations →`}
             </button>
@@ -479,7 +479,7 @@ function EvidenceCards({
       {/* Missing citations / gaps — uses quality-gated gaps array (retrieval failures excluded) */}
       {gaps && gaps.length > 0 && (
         <div className="rounded-3xl border border-red-500/15 bg-red-950/10 overflow-hidden">
-          <div className="flex items-center justify-between px-8 py-5 border-b border-red-500/10">
+          <div className="flex items-center justify-between px-4 sm:px-8 py-5 border-b border-red-500/10">
             <div className="flex items-center gap-3">
               <XCircle className="h-4 w-4 text-red-400" />
               <h3 className="text-sm font-semibold text-white">
@@ -492,7 +492,7 @@ function EvidenceCards({
             {visibleGaps.map((gap: {
               type: string; description: string; query?: string; dominant_sources?: string[]; action: string;
             }, i: number) => (
-              <div key={i} className="px-8 py-5">
+              <div key={i} className="px-4 sm:px-8 py-5">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
                     {gap.type === 'entity_clarity' ? 'Entity Visibility'
@@ -527,14 +527,14 @@ function EvidenceCards({
             <button
               type="button"
               onClick={() => setExpandedGaps((v) => !v)}
-              className="w-full px-8 py-3.5 border-t border-red-500/10 text-xs text-red-400/60 hover:text-red-300 transition-colors text-left"
+              className="w-full px-4 sm:px-8 py-3.5 border-t border-red-500/10 text-xs text-red-400/60 hover:text-red-300 transition-colors text-left"
             >
               {expandedGaps ? 'Show less' : `Show ${(gaps?.length ?? 0) - 3} more gaps →`}
             </button>
           )}
 
           {!hasLiveData && (
-            <div className="px-8 pb-6">
+            <div className="px-4 sm:px-8 pb-6">
               <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] px-4 py-3">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs text-amber-300/75 leading-relaxed">
@@ -678,7 +678,7 @@ function PhasedRoadmap({
 
   return (
     <div id="roadmap" className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
-      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+      <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-1">
           <Layers className="h-4 w-4 text-white/40" />
           <h2 className="text-base font-semibold text-white">Remediation Roadmap</h2>
@@ -687,7 +687,7 @@ function PhasedRoadmap({
         <p className="text-xs text-white/35">Ordered by impact. Each fix is tied to evidence found on your page.</p>
       </div>
 
-      <div className="p-8 space-y-8">
+      <div className="p-4 sm:p-8 space-y-8">
         {phases.map((phase) => {
           const barColor = phase.color === 'red' ? '#ef4444' : phase.color === 'amber' ? '#f59e0b' : '#64748b';
           return (
@@ -808,7 +808,7 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
 
   return (
     <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
-      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+      <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-1">
           <Server className="h-4 w-4 text-white/40" />
           <h2 className="text-base font-semibold text-white">Technical SEO Signals</h2>
@@ -823,7 +823,7 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
 
         {/* Lighthouse scores */}
         {lh && (
-          <div className="px-8 py-5">
+          <div className="px-4 sm:px-8 py-5">
             <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Lighthouse</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {([
@@ -867,9 +867,9 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
 
         {/* Load time + TLS row */}
         {(lt || tls) && (
-          <div className="px-8 py-5">
+          <div className="px-4 sm:px-8 py-5">
             <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Network &amp; Security</p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {lt && (
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-2">
@@ -907,7 +907,7 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
 
         {/* Mixed content */}
         {mc !== undefined && (
-          <div className="px-8 py-5">
+          <div className="px-4 sm:px-8 py-5">
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
@@ -934,7 +934,7 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
 
         {/* Broken links */}
         {bl !== undefined && (bl.total_checked ?? 0) > 0 && (
-          <div className="px-8 py-5">
+          <div className="px-4 sm:px-8 py-5">
             <div className="flex items-center gap-2 mb-1">
               <XCircle className="h-3.5 w-3.5 text-white/30" />
               <span className="text-xs text-white/60 font-medium">Broken links</span>
@@ -952,7 +952,7 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
 
         {/* Backlink authority */}
         {bk && (
-          <div className="px-8 py-5">
+          <div className="px-4 sm:px-8 py-5">
             <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Backlink Authority</p>
             <div className="flex flex-wrap gap-4 items-start">
               <div className="flex flex-col">
@@ -1041,7 +1041,7 @@ function ModelBreakdown({
 
   return (
     <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
-      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+      <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-1">
           <BarChart2 className="h-4 w-4 text-white/40" />
           <h2 className="text-base font-semibold text-white">
@@ -1065,7 +1065,7 @@ function ModelBreakdown({
           const trend = modelScores?.find((m) => m.model_id === key || m.model_label?.toLowerCase().includes(key));
 
           return (
-            <div key={key} className="px-8 py-5">
+            <div key={key} className="px-4 sm:px-8 py-5">
               <div className="flex items-start justify-between gap-4 mb-3">
                 <div>
                   <p className="text-sm font-semibold text-white/90">{meta.label}</p>
@@ -1090,7 +1090,7 @@ function ModelBreakdown({
       </div>
 
       {!isMeasured && (
-        <div className="px-8 pb-6">
+        <div className="px-4 sm:px-8 pb-6">
           <TierGate
             requiredTier="alignment"
             userTier={tier}
@@ -1110,7 +1110,7 @@ function HistoricalTrend({ url }: { url: string }) {
   if (!url) return null;
   return (
     <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
-      <div className="px-8 pt-7 pb-5 border-b border-white/6">
+      <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-1">
           <LineChart className="h-4 w-4 text-white/40" />
           <h2 className="text-base font-semibold text-white">Historical Citation Trend</h2>
@@ -1638,7 +1638,7 @@ export default function ScanResultScreen({
             transition={{ duration: 0.4, delay: 0.05 }}
             className="rounded-3xl border border-white/10 overflow-hidden"
           >
-            <div className="px-8 py-4 border-b border-white/6 bg-white/[0.01] flex items-center gap-3">
+            <div className="px-4 sm:px-8 py-4 border-b border-white/6 bg-white/[0.01] flex items-center gap-3">
               <ShieldCheck className="h-4 w-4 text-white/35 shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-white/85">Evidence Provenance &amp; Relevance Decay</p>
@@ -1693,7 +1693,7 @@ export default function ScanResultScreen({
               ))}
             </div>
             {(result.evidence_metrics.hallucRisk || result.evidence_metrics.chainCompleteness < 0.5) && (
-              <div className="px-8 py-3 border-t border-white/6 bg-amber-950/10 flex items-center gap-2">
+              <div className="px-4 sm:px-8 py-3 border-t border-white/6 bg-amber-950/10 flex items-center gap-2">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-500/70 shrink-0" />
                 <p className="text-[11px] text-amber-400/70">
                   {result.evidence_metrics.hallucRisk
@@ -1721,7 +1721,7 @@ export default function ScanResultScreen({
             }`}
           >
             {/* Header strip */}
-            <div className={`px-8 py-4 border-b flex items-center gap-3 ${
+            <div className={`px-4 sm:px-8 py-4 border-b flex items-center gap-3 ${
               scoreGap !== null && scoreGap >= 25
                 ? 'border-amber-500/15 bg-amber-950/15'
                 : 'border-white/6 bg-white/[0.01]'
@@ -1799,7 +1799,7 @@ export default function ScanResultScreen({
 
             {/* Gap cause attribution — only when there are diagnosed causes and a real gap */}
             {scoreGap !== null && scoreGap >= 15 && result.citation_gap?.causes && result.citation_gap.causes.length > 0 && (
-              <div className="border-t border-white/6 px-8 py-5">
+              <div className="border-t border-white/6 px-4 sm:px-8 py-5">
                 <p className="text-[10px] uppercase tracking-widest text-white/30 mb-3">Gap causes</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {result.citation_gap.causes.filter(c => c.code !== 'insufficient_data').map(cause => (
@@ -2023,7 +2023,7 @@ export default function ScanResultScreen({
             </div>
 
             {/* Three-layer breakdown */}
-            <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Web Presence</p>
                 <p className="text-2xl font-bold" style={{ color: (ap as any).web_presence_score > 50 ? '#22ff6e' : (ap as any).web_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
@@ -2163,7 +2163,7 @@ export default function ScanResultScreen({
         {promptRows.length > 0 && (
           <div className="rounded-3xl border border-white/10 bg-[#0a0c0f] overflow-hidden">
             {/* Section header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-8 pt-7 pb-5 border-b border-white/6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
               <div className="flex items-center gap-3">
                 <div className="flex items-center justify-center w-8 h-8 rounded-lg border border-white/10 bg-white/[0.04]">
                   <Terminal className="h-4 w-4 text-white/55" />
@@ -2204,7 +2204,7 @@ export default function ScanResultScreen({
             </div>
 
             {/* Evidence source banner */}
-            <div className="flex items-start gap-3 px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
+            <div className="flex items-start gap-3 px-4 sm:px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
               <Eye className="h-3.5 w-3.5 text-white/25 shrink-0 mt-px" />
               <p className="text-[11px] text-white/40 leading-relaxed">
                 {t('scanResults.webSearchSourceBanner', 'What you\'re seeing: real web search presence for {{count}} queries tested during this audit.', { count: promptRows.length })}{' '}
@@ -2221,8 +2221,8 @@ export default function ScanResultScreen({
               </p>
             </div>
 
-            <div className="p-8 pt-5">
-              <PromptIntelligenceTable rows={promptRows} domain={getDomain(result.url ?? '')} />
+            <div className="p-4 sm:p-8 pt-5">
+              <PromptIntelligenceTable rows={promptRows} domain={getDomain(result.url ?? '')} userTier={tier} />
             </div>
           </div>
         )}
@@ -2242,7 +2242,7 @@ export default function ScanResultScreen({
           {/* Score Decay & Forecast */}
           {result.url && (
             <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
-              <div className="px-8 pt-7 pb-5 border-b border-white/6">
+              <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
                 <div className="flex items-center gap-3 mb-1">
                   <Activity className="h-4 w-4 text-white/40" />
                   <h2 className="text-base font-semibold text-white">Score Decay &amp; Forecast</h2>

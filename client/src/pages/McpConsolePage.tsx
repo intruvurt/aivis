@@ -824,7 +824,7 @@ export default function McpConsolePage() {
             </div>
           </div>
           {/* Credit plan quick-select */}
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
             {([
               { plan: 'starter' as const, label: 'Starter', credits: '500 cr', usd: '$29/mo' },
               { plan: 'builder' as const, label: 'Builder', credits: '2,000 cr', usd: '$79/mo' },

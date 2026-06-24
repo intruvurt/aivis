@@ -26,7 +26,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import apiFetch from '../utils/api';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types';
 import UpgradeWall from './UpgradeWall';
 import {
   CORPUS_BUCKET_META,
@@ -39,7 +39,7 @@ import {
 interface Props {
   /** Pre-fill entity / URL */
   defaultEntity?: string;
-  userTier: string;
+  userTier: CanonicalTier | LegacyTier;
 }
 
 type RunStatus = 'idle' | 'starting' | 'polling' | 'done' | 'error';
@@ -59,7 +59,7 @@ const PLATFORM_LABELS: Record<string, string> = {
   google_ai: 'Google AI',
 };
 
-const QUERY_LIMITS = [
+const QUERY_LIMITS: { value: number; label: string; tier: CanonicalTier }[] = [
   { value: 10, label: '10 queries', tier: 'starter' },
   { value: 25, label: '25 queries', tier: 'alignment' },
   { value: 50, label: '50 queries', tier: 'signal' },

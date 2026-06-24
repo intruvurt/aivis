@@ -255,7 +255,7 @@ export function agentMeteringGate(actionKey: keyof typeof AGENT_ACTION_PRICING) 
     ).slice(0, 128);
 
     try {
-      const { newBalance, creditsBeforeDeduction } = await withCreditDecisionLock(userId, async () => {
+      const { newBalance, creditsBeforeDeduction } = await withCreditDecisionLock(userId, requestId, async () => {
         const balance = await getCreditLedgerBalance(userId);
         if (balance < action.credits) {
           const err = new Error("AGENT_CREDITS_INSUFFICIENT");

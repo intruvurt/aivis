@@ -20,7 +20,8 @@
  */
 
 import * as cheerio from 'cheerio';
-import type { AnswerPresenceResult, QueryEvidence, GapItem } from '@shared/types.js';
+import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types.js';
+import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
@@ -1527,6 +1528,15 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
     if (policy.allowBrandOnly && canonicalBrand !== name) {
       push(`what is ${name}`, 'direct', 'Bare name identity probe (fallback)', 'definition');
     }
+
+    // Disambiguated web layer: relationship + exclusion operator queries
+    // These find third-party pages that mention the brand without being on the brand's domain.
+    push(
+      `"${canonicalBrand}" AND (citation OR mention OR review OR interview OR directory)`,
+      'direct',
+      'Relationship query: third-party citations/mentions',
+      'domainQualified',
+    );
   }
 
   // ── B. Business-type-specific intent queries (using pre-qualified brand forms from context)
@@ -1811,6 +1821,15 @@ async function testOneQuery(
     let competitorCitations = 0;
     const competitorSources = new Map<string, number>();
 
+    // Track best match_confidence across all results for this query
+    let bestConfidence: MatchConfidence = 'false_positive';
+    const entityForClassify = {
+      canonicalName: brandName,
+      aliases: entityAliases ?? [],
+      domains: [domainLower],
+      categories: [],
+    };
+
     for (let i = 0; i < results.length; i++) {
       const r = results[i];
       const combined = `${r.title} ${r.url} ${r.snippet}`.toLowerCase();
@@ -1826,7 +1845,18 @@ async function testOneQuery(
       }
 
       const brandHit = brandForms.some(f => combined.includes(f));
-      if (brandHit) {
+
+      // Spec-graded confidence per result
+      const classified = auditClassifyResult(
+        { title: r.title, url: r.url, snippet: r.snippet, sourceEngine: 'web' },
+        entityForClassify,
+      );
+      const confOrder: MatchConfidence[] = ['exact', 'high', 'partial', 'ambiguous', 'false_positive', 'false_negative'];
+      if (confOrder.indexOf(classified.confidence) < confOrder.indexOf(bestConfidence)) {
+        bestConfidence = classified.confidence;
+      }
+
+      if (brandHit || classified.entityMatch) {
         brandMentionsInResults += 1;
         if (!mentioned) {
           mentioned = true;
@@ -1873,6 +1903,7 @@ async function testOneQuery(
       source: 'web_search_presence',
       search_identifier: 'web_search_presence',
       presence_layer: presenceLayer as 'web_own' | 'thirdparty' | 'web',
+      match_confidence: mentioned ? bestConfidence : (results.length > 0 ? 'false_positive' : undefined),
       mentioned,
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
@@ -2444,18 +2475,57 @@ export async function runAnswerPresenceAnalysis(
     }
   }
 
-  // Three-layer presence scores
+  // Three-layer presence scores — confidence-weighted via spec scoring
   const webOwnEvidence = evidence.filter(e => (e as any).presence_layer === 'web_own');
   const thirdPartyEvidence = evidence.filter(e => (e as any).presence_layer === 'thirdparty');
   const modelEvidence = evidence.filter(e => e.source === 'ai_simulation');
 
-  const web_presence_score = webOwnEvidence.some(e => e.mentioned) ? 100 : webOwnEvidence.length > 0 ? 20 : 0;
-  const third_party_score = thirdPartyEvidence.some(e => e.mentioned)
-    ? Math.min(100, thirdPartyEvidence.filter(e => e.mentioned).length * 25)
+  // Point-weighted confidence scoring (exact=3, high=2, partial=1, ambiguous=0, false_positive=-1)
+  const CONF_PTS: Record<string, number> = { exact: 3, high: 2, partial: 1, ambiguous: 0, false_positive: -1, false_negative: -2 };
+  function layerPoints(evArr: typeof evidence): number {
+    return evArr.reduce((sum, e) => sum + (CONF_PTS[(e as any).match_confidence ?? (e.mentioned ? 'high' : 'false_positive')] ?? 0), 0);
+  }
+
+  const webPoints = layerPoints(webOwnEvidence);
+  const webMax = webOwnEvidence.length * 3;
+  const web_presence_score = webMax > 0
+    ? Math.max(0, Math.min(100, Math.round((webPoints / webMax) * 100)))
+    : webOwnEvidence.some(e => e.mentioned) ? 100 : 0;
+
+  const tpPoints = layerPoints(thirdPartyEvidence);
+  const tpMax = thirdPartyEvidence.length * 3;
+  const third_party_score = tpMax > 0
+    ? Math.max(0, Math.min(100, Math.round((tpPoints / tpMax) * 100)))
     : 0;
+
   const model_presence_score = modelEvidence.length > 0
     ? Math.round(modelEvidence.filter(e => e.mentioned).length / modelEvidence.length * 100)
     : null;
+
+  // Debug flags from spec
+  const false_zero = web_presence_score === 0 && webOwnEvidence.some(e => e.mentioned);
+  const model_under_retrieval = modelEvidence.length > 0
+    && !modelEvidence.some(e => e.mentioned)
+    && webOwnEvidence.some(e => e.mentioned);
+  const webNonEntityResults = evidence.filter(e =>
+    ((e as any).presence_layer === 'web' || (e as any).presence_layer === 'web_own') &&
+    !e.mentioned && (e.competitor_mentions_in_results ?? 0) > 0
+  ).length;
+  const entity_collision = evidence.length > 3 && (webNonEntityResults / Math.max(evidence.length, 1)) > 0.6;
+
+  // Replayable debug trace — one entry per query
+  const debug_trace = queries.map((q, idx) => {
+    const ev = evidence[idx];
+    return {
+      queryId: `q-${idx}`,
+      query: q.text,
+      engine: ev?.source ?? 'unknown',
+      layer: (ev as any)?.presence_layer ?? 'web',
+      rawResultCount: ev?.results_inspected ?? 0,
+      matchedCount: ev?.brand_mentions_in_results ?? (ev?.mentioned ? 1 : 0),
+      topConfidence: (ev as any)?.match_confidence ?? null,
+    };
+  });
 
   // Debug: actual queries used in this audit
   const queries_debug = queries.map(q => ({ text: q.text, intent: q.intent, synthesis: (q as any).synthesis ?? 'template' }));
@@ -2480,6 +2550,10 @@ export async function runAnswerPresenceAnalysis(
     third_party_score,
     model_presence_score,
     queries_debug,
+    debug_trace,
+    false_zero,
+    model_under_retrieval,
+    entity_collision,
     // Debug: what product topics drove probe generation
     identity_debug: {
       business_category: identity.businessCategory,

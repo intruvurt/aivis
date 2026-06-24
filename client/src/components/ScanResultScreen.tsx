@@ -2047,19 +2047,59 @@ export default function ScanResultScreen({
               </div>
             </div>
 
-            {/* Why zero? / Queries debug panel */}
+            {/* Debug flags: false zero / entity collision / model under-retrieval */}
+            {((ap as any).false_zero || (ap as any).entity_collision || (ap as any).model_under_retrieval) && (
+              <div className="mt-3 space-y-2">
+                {(ap as any).false_zero && (
+                  <div className="flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2.5">
+                    <span className="text-amber-400 shrink-0 text-sm">⚠</span>
+                    <div>
+                      <p className="text-xs font-semibold text-amber-300">False Zero Detected</p>
+                      <p className="text-xs text-amber-200/60 mt-0.5">Brand matches were found but scored 0 — classification or weighting issue, not true absence.</p>
+                    </div>
+                  </div>
+                )}
+                {(ap as any).model_under_retrieval && (
+                  <div className="flex items-start gap-2 rounded-lg border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2.5">
+                    <span className="text-sky-400 shrink-0 text-sm">⚠</span>
+                    <div>
+                      <p className="text-xs font-semibold text-sky-300">Model Under-Retrieval</p>
+                      <p className="text-xs text-sky-200/60 mt-0.5">AI models returned no citations but your brand exists in web results — models are not yet indexing you.</p>
+                    </div>
+                  </div>
+                )}
+                {(ap as any).entity_collision && (
+                  <div className="flex items-start gap-2 rounded-lg border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
+                    <span className="text-red-400 shrink-0 text-sm">⚠</span>
+                    <div>
+                      <p className="text-xs font-semibold text-red-300">Entity Collision</p>
+                      <p className="text-xs text-red-200/60 mt-0.5">Competitor results dominate search — your brand is being displaced. Disambiguation and entity clarity work needed.</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Queries debug panel with per-query trace */}
             {(ap as any).queries_debug && (ap as any).queries_debug.length > 0 && (
               <details className="mt-4 rounded-lg border border-white/8 bg-white/[0.015]">
                 <summary className="px-4 py-2.5 text-xs font-semibold text-white/50 cursor-pointer hover:text-white/70 select-none">
                   {ap.queries_tested === 0 ? '⚠ Why zero? See actual queries used' : `${(ap as any).queries_debug.length} queries used in this audit`}
                 </summary>
                 <div className="px-4 pb-3 space-y-1.5">
-                  {(ap as any).queries_debug.map((q: any, i: number) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-white/50">
-                      <span className="shrink-0 rounded px-1 py-0.5 text-[10px] font-mono bg-white/5 text-white/40">{q.intent}</span>
-                      <span className="font-mono truncate">{q.text}</span>
-                    </div>
-                  ))}
+                  {(ap as any).queries_debug.map((q: any, i: number) => {
+                    const trace = (ap as any).debug_trace?.[i];
+                    const conf = trace?.topConfidence;
+                    const confColor = conf === 'exact' ? '#22ff6e' : conf === 'high' ? '#88ff99' : conf === 'partial' ? '#ffb830' : conf === 'false_positive' ? '#ff5757' : 'inherit';
+                    return (
+                      <div key={i} className="flex items-center gap-2 text-xs text-white/50">
+                        <span className="shrink-0 rounded px-1 py-0.5 text-[10px] font-mono bg-white/5 text-white/40">{q.intent}</span>
+                        <span className="font-mono truncate">{q.text}</span>
+                        {conf && <span className="shrink-0 text-[10px] font-semibold" style={{ color: confColor }}>{conf}</span>}
+                        {trace && <span className="shrink-0 text-[10px] text-white/25">{trace.matchedCount}/{trace.rawResultCount}</span>}
+                      </div>
+                    );
+                  })}
                 </div>
               </details>
             )}

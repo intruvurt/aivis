@@ -46,7 +46,7 @@ const gradeColor: Record<DimGrade, string> = {
   D: '#ef4444',
 };
 
-const DIMS = [
+const DIMS: Array<{ color: string; icon: string; wt: string; name: string; desc: string; bar: number; beta?: boolean }> = [
   {
     color: '#06b6d4',
     icon: '📡',

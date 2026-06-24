@@ -2450,6 +2450,18 @@ export interface EvidenceQualification {
   evidenceReliability: number;
 }
 
+/**
+ * Confidence of an individual result match.
+ * exact=3pts, high=2pts, partial=1pt, ambiguous=0, false_positive=-1, false_negative=-2
+ */
+export type MatchConfidence =
+  | 'exact'
+  | 'high'
+  | 'partial'
+  | 'ambiguous'
+  | 'false_positive'
+  | 'false_negative';
+
 export interface QueryEvidence {
   /** The query that was tested */
   query: string;
@@ -2459,6 +2471,8 @@ export interface QueryEvidence {
   source: string;
   /** Whether the brand/entity appeared in results */
   mentioned: boolean;
+  /** Spec-graded match confidence for the best result in this query */
+  match_confidence?: MatchConfidence;
   /** Position in result list (1-indexed), if applicable */
   position?: number;
   /** Snippet text where brand was detected */
@@ -2761,6 +2775,25 @@ export interface AnswerPresenceResult {
   model_presence_score?: number | null;
   /** Debug: all queries that ran in this audit */
   queries_debug?: Array<{ text: string; intent: string; synthesis: string }>;
+  /**
+   * Replayable per-query trace: query, engine, raw result count, entity match count, top confidence.
+   * Use to debug "0 presence" — if rawResultCount>0 but matchedCount=0, it's a classification issue.
+   */
+  debug_trace?: Array<{
+    queryId: string;
+    query: string;
+    engine: string;
+    layer: string;
+    rawResultCount: number;
+    matchedCount: number;
+    topConfidence: string | null;
+  }>;
+  /** True when web score=0 but entity matches were observed — system fault, not brand absence */
+  false_zero?: boolean;
+  /** Model returned no citations but exact brand pages exist in web layer */
+  model_under_retrieval?: boolean;
+  /** Competitor names dominate results, displacing entity */
+  entity_collision?: boolean;
   /** Debug info for query generation: what category/topic was detected */
   identity_debug?: {
     business_category: string;

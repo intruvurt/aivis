@@ -11,7 +11,9 @@ import { AUDIT_DIMENSION_SLUGS, AUDIT_USE_CASE_SLUGS } from './data/sitemapSlugs
 import { assertGeneratedRouteManifestFloor } from './config/generatedRouteManifest';
 
 import PublicLayout from './components/PublicLayout';
-import AppLayout from './components/AppLayout';
+// AppLayout (= AppShell) is only used for authenticated /app/* routes — lazy-load
+// it so AppSidebar + routeIntelligence stay out of the main bundle.
+const AppLayout = React.lazy(() => import('./components/AppLayout'));
 import GoldPageShell from './components/GoldPageShell';
 import PageLoadingSpinner from './components/PageLoadingSpinner';
 import ProtectedRoute from './components/ProtectedRoute';

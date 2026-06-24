@@ -10,6 +10,7 @@ import { inferSearchLocaleProfile } from './searchLocale.js';
 import { textMentionsBrand, resultMatchesCompetitor } from './searchDisambiguation.js';
 import { searchGeekflare, isGeekflareAvailable } from './geekflareService.js';
 import { searchSerpApiRaw, isSERPAvailable } from './serpService.js';
+import { searchExaRaw, isExaConfigured } from './exaService.js';
 
 const BROWSER_USER_AGENTS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -323,7 +324,8 @@ export async function scrapeBingRaw(
 }
 
 /**
- * Unified raw search — cascades through: You.com API → Geekflare → SerpAPI (Google) → Bing HTML.
+ * Unified raw search — cascades through:
+ * You.com API → Exa (neural) → Geekflare → SerpAPI (Google) → DataForSEO (Google) → Bing HTML.
  * Returns {title, snippet, href}[] without brand-matching.
  */
 export async function scrapeSearchRaw(
@@ -332,6 +334,12 @@ export async function scrapeSearchRaw(
 ): Promise<Array<{ title: string; snippet: string; href: string }>> {
   const youResults = await searchYouComApi(query, maxResults);
   if (youResults.length > 0) return youResults;
+
+  // Exa: neural semantic search — best for brand/entity mention discovery
+  if (isExaConfigured()) {
+    const exaResults = await searchExaRaw(query, { numResults: maxResults });
+    if (exaResults.length > 0) return exaResults.map((r) => ({ title: r.title, snippet: r.snippet, href: r.href }));
+  }
 
   if (isGeekflareAvailable()) {
     const gfResults = await searchGeekflare(query, maxResults, { source: 'web' });
@@ -345,7 +353,66 @@ export async function scrapeSearchRaw(
     if (serpResults.length > 0) return serpResults;
   }
 
+  // DataForSEO: real Google organic results — no bot detection, structured data
+  if (isDataForSEOConfigured()) {
+    const dfsResults = await searchDataForSEORaw(query, maxResults);
+    if (dfsResults.length > 0) return dfsResults;
+  }
+
   return scrapeBingRaw(query, maxResults);
+}
+
+// ── DataForSEO Organic SERP ───────────────────────────────────────────────────
+
+function isDataForSEOConfigured(): boolean {
+  return !!(process.env.DATAFORSEO_LOGIN?.trim() && process.env.DATAFORSEO_PASSWORD?.trim());
+}
+
+async function searchDataForSEORaw(
+  query: string,
+  maxResults = 20,
+): Promise<Array<{ title: string; snippet: string; href: string }>> {
+  const login = process.env.DATAFORSEO_LOGIN?.trim();
+  const password = process.env.DATAFORSEO_PASSWORD?.trim();
+  if (!login || !password) return [];
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const res = await fetch('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString('base64')}`,
+      },
+      body: JSON.stringify([{
+        keyword: query,
+        language_code: 'en',
+        location_code: 2840,
+        depth: Math.min(maxResults, 100),
+        se_domain: 'google.com',
+      }]),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const json = await res.json() as {
+      tasks?: Array<{ status_code: number; result?: Array<{ items?: Array<{ type: string; title?: string; description?: string; url?: string }> }> }>;
+    };
+    const items = json.tasks?.[0]?.result?.[0]?.items ?? [];
+    return items
+      .filter((it) => it.type === 'organic' && it.url && it.title)
+      .slice(0, maxResults)
+      .map((it) => ({
+        title: String(it.title || ''),
+        snippet: String(it.description || ''),
+        href: String(it.url || ''),
+      }));
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** @deprecated Use scrapeSearchRaw instead */

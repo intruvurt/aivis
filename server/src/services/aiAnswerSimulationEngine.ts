@@ -55,6 +55,22 @@ const OPENAI_GPT5_NANO: ProviderRef = normalizeAiProvider({
     label: 'GPT-5 Nano',
 });
 
+// Perplexity Sonar: search-grounded LLM — answers with real-time web context,
+// making it the gold standard for model presence checks (does AI search know your brand?).
+const PERPLEXITY_SONAR: ProviderRef = normalizeAiProvider({
+    provider: 'openrouter',
+    model: 'perplexity/sonar-pro',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    label: 'Perplexity Sonar Pro',
+});
+
+const PERPLEXITY_SONAR_LITE: ProviderRef = normalizeAiProvider({
+    provider: 'openrouter',
+    model: 'perplexity/sonar',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    label: 'Perplexity Sonar',
+});
+
 const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     observer: [FREE_MODEL],
     starter: [normalizeAiProvider({
@@ -63,6 +79,7 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     })],
     alignment: [
         OPENAI_GPT5_NANO,
+        PERPLEXITY_SONAR_LITE,
         normalizeAiProvider({
             provider: 'openrouter',
             model: 'mistralai/mistral-small-3.2-24b-instruct',
@@ -72,6 +89,7 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     ],
     signal: [
         OPENAI_GPT5_NANO,
+        PERPLEXITY_SONAR,
         normalizeAiProvider({ ...SIGNAL_AI2, label: 'Mistral Small 3.2' }),
         normalizeAiProvider({ ...SIGNAL_AI3, label: 'Gemini 2.5 Flash Lite' }),
     ],

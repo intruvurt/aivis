@@ -56,6 +56,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
+import { meetsMinimumTier } from '@shared/types';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 import UpgradeWall from '../components/UpgradeWall';
@@ -995,7 +996,8 @@ export default function AnalyticsPage() {
     ],
   });
 
-  const hasAccess = Boolean(token);
+  const userTier = (user?.tier as any) || 'observer';
+  const hasAccess = meetsMinimumTier(userTier, 'alignment');
 
   const [data, setData] = useState(EMPTY_ANALYTICS_DATA);
   const [platformMetrics, setPlatformMetrics] =

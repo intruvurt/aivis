@@ -1,7 +1,9 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, Suspense, lazy } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useWorkspaceStore } from '../stores/workspaceStore';
+
+const ScrollToTopButton = lazy(() => import('./ScrollToTopButton'));
 
 /* ── Nav structure ── */
 const NAV_GROUPS = [
@@ -231,6 +233,9 @@ export default function GoldPageShell() {
           </main>
         </div>
       </div>
+      <Suspense fallback={null}>
+        <ScrollToTopButton />
+      </Suspense>
     </div>
   );
 }

@@ -539,7 +539,7 @@ export default function McpConsolePage() {
           <UpgradeWall
             feature="Assistant Connection Console"
             description="Connect Claude, Cursor, or another AI work assistant to AiVIS Cite Ledger. Start scans, read evidence, and review score movement from the assistant workspace."
-            requiredTier="alignment"
+            requiredTier="starter"
             icon={<Bot className="h-6 w-6" />}
           />
         </div>

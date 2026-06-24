@@ -407,7 +407,7 @@ export default function BenchmarksPage() {
         <UpgradeWall
           feature="Cohort Benchmarking"
           description="Percentile rankings, niche cohort comparisons, and exportable reports."
-          requiredTier="alignment"
+          requiredTier="starter"
           icon={<Globe className="w-10 h-10 text-white/60" />}
           featurePreview={[
             'Percentile ranking vs. niche cohorts',

@@ -27,6 +27,7 @@ import { useWorkspaceStore } from '../stores/workspaceStore';
 // ---------------------------------------------------------------------------
 
 const GuideBot = React.lazy(() => import('./GuideBot'));
+const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton'));
 
 function AppFooter({ compact = false }: { compact?: boolean }) {
   const year = new Date().getFullYear();
@@ -519,6 +520,9 @@ export default function AppShell() {
           <GuideBot />
         </Suspense>
       ) : null}
+      <Suspense fallback={null}>
+        <ScrollToTopButton />
+      </Suspense>
     </div>
   );
 }

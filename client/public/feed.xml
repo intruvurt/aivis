@@ -5,7 +5,7 @@
     <link>https://aivis.biz/blog</link>
     <description>AI citation readiness, answer engine optimization, and evidence-backed visibility audits.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 18 Jun 2026 05:16:13 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 24 Jun 2026 06:31:00 GMT</lastBuildDate>
     <atom:link href="https://aivis.biz/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations</title>
@@ -148,7 +148,7 @@
       <link>https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy</link>
       <guid isPermaLink="true">https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy</guid>
       <pubDate>Tue, 02 Jun 2026 00:00:00 GMT</pubDate>
-      <description>AiVIS Cite Ledger scores AI citation readiness across seven weighted dimensions, including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.</description>
+      <description>AiVIS Cite Ledger scores AI citation readiness across ten weighted scoring families, including traditional technical SEO, analyzed by default. Here is each one, its weight, and a pass/fail example.</description>
       <category>aeo</category>
     </item>
     <item>

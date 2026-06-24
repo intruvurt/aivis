@@ -1,8 +1,11 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import PageLoadingSpinner from './PageLoadingSpinner';
-import { getPublicRouteGuide } from '../config/routeIntelligence';
 import { useTheme } from '../stores/settingsStore';
+
+// Lazy-load the 53KB routeIntelligence map — not needed before first paint
+type RouteGuide = import('../config/routeIntelligence').RouteGuide;
+const routeIntelligenceLoader = () => import('../config/routeIntelligence');
 
 const TopNav = React.lazy(() => import('./TopNav'));
 const Footer = React.lazy(() => import('./Footer'));
@@ -41,8 +44,14 @@ function getRouteTone(pathname: string): 'home' | 'pricing' | 'docs' | 'blog' | 
 
 export default function PublicLayout() {
   const location = useLocation();
-  const routeGuide = getPublicRouteGuide(location.pathname);
+  const [routeGuide, setRouteGuide] = useState<RouteGuide | null>(null);
   const routeTone = getRouteTone(location.pathname);
+
+  useEffect(() => {
+    void routeIntelligenceLoader().then(({ getPublicRouteGuide }) => {
+      setRouteGuide(getPublicRouteGuide(location.pathname));
+    });
+  }, [location.pathname]);
   const hidePublicShellChrome = location.pathname === '/' || location.pathname === '/landing';
   const theme = useTheme();
   // Use data-theme-init from index.html anti-flash script as the first-paint value

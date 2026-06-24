@@ -2487,6 +2487,8 @@ export interface QueryEvidence {
   accuracy_pass?: boolean;
   /** Per-finding validity metadata — must check before treating gaps as real */
   qualification?: EvidenceQualification;
+  /** Which audit layer produced this evidence */
+  presence_layer?: 'web_own' | 'thirdparty' | 'web' | 'model';
 }
 
 export interface SynthesisInclusionMetrics {
@@ -2751,6 +2753,14 @@ export interface AnswerPresenceResult {
   query_generation?: 'corpus' | 'template';
   /** Model that performed corpus synthesis, when query_generation='corpus' */
   query_generation_model?: string;
+  /** 0–100: own domain indexed in search results (100 = found, 20 = tested but absent, 0 = no site: queries run) */
+  web_presence_score?: number;
+  /** 0–100: third-party external mentions (25 pts per mention, capped at 100) */
+  third_party_score?: number;
+  /** 0–100: AI model citation coverage (null when no AI probes ran) */
+  model_presence_score?: number | null;
+  /** Debug: all queries that ran in this audit */
+  queries_debug?: Array<{ text: string; intent: string; synthesis: string }>;
   /** Debug info for query generation: what category/topic was detected */
   identity_debug?: {
     business_category: string;

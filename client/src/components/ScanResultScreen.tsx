@@ -2022,6 +2022,48 @@ export default function ScanResultScreen({
               />
             </div>
 
+            {/* Three-layer breakdown */}
+            <div className="mt-6 grid grid-cols-3 gap-3">
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Web Presence</p>
+                <p className="text-2xl font-bold" style={{ color: (ap as any).web_presence_score > 50 ? '#22ff6e' : (ap as any).web_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
+                  {(ap as any).web_presence_score ?? '—'}
+                </p>
+                <p className="text-xs text-white/40 mt-1">Own domain indexed</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">3rd-Party</p>
+                <p className="text-2xl font-bold" style={{ color: (ap as any).third_party_score > 50 ? '#22ff6e' : (ap as any).third_party_score > 0 ? '#ffb830' : '#ff5757' }}>
+                  {(ap as any).third_party_score ?? '—'}
+                </p>
+                <p className="text-xs text-white/40 mt-1">External mentions</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Model</p>
+                <p className="text-2xl font-bold" style={{ color: (ap as any).model_presence_score != null && (ap as any).model_presence_score > 50 ? '#22ff6e' : (ap as any).model_presence_score != null && (ap as any).model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
+                  {(ap as any).model_presence_score != null ? (ap as any).model_presence_score : '—'}
+                </p>
+                <p className="text-xs text-white/40 mt-1">AI citation coverage</p>
+              </div>
+            </div>
+
+            {/* Why zero? / Queries debug panel */}
+            {(ap as any).queries_debug && (ap as any).queries_debug.length > 0 && (
+              <details className="mt-4 rounded-lg border border-white/8 bg-white/[0.015]">
+                <summary className="px-4 py-2.5 text-xs font-semibold text-white/50 cursor-pointer hover:text-white/70 select-none">
+                  {ap.queries_tested === 0 ? '⚠ Why zero? See actual queries used' : `${(ap as any).queries_debug.length} queries used in this audit`}
+                </summary>
+                <div className="px-4 pb-3 space-y-1.5">
+                  {(ap as any).queries_debug.map((q: any, i: number) => (
+                    <div key={i} className="flex items-center gap-2 text-xs text-white/50">
+                      <span className="shrink-0 rounded px-1 py-0.5 text-[10px] font-mono bg-white/5 text-white/40">{q.intent}</span>
+                      <span className="font-mono truncate">{q.text}</span>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+
             {ap.gaps && ap.gaps.length > 0 && (
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">

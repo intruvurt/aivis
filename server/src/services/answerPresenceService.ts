@@ -1516,6 +1516,14 @@ export function generateQueries(context: QueryContext, bodyText = ''): Generated
   if (!policy.isCategoryMode) {
     push(`what is ${brandForDirect}`, 'direct', `[${mode}] Core identity query`, 'domainQualified');
     push(`${brandForDirect} official site`, 'direct', `[${mode}] Official site verification`, 'domainQualified');
+    // Exact-match + site operator queries — these use search operators that force accurate
+    // hits in Google/Bing regardless of entity ambiguity. Included in addition to the
+    // natural-language queries above so AI probes get the NL form while web search
+    // benefits from the operator-qualified form.
+    push(`"${canonicalBrand}" ${canonicalDomain}`, 'direct', `[${mode}] Exact-match brand + domain`, 'domainQualified');
+    push(`"${canonicalBrand}" -site:${canonicalDomain}`, 'direct', `[${mode}] Third-party mentions (off-site)`, 'domainQualified');
+    push(`site:${canonicalDomain}`, 'direct', 'Site index verification', 'domainQualified');
+    push(`"${canonicalBrand}" OR "${canonicalDomain}"`, 'direct', 'Brand OR domain presence', 'domainQualified');
     if (policy.allowBrandOnly && canonicalBrand !== name) {
       push(`what is ${name}`, 'direct', 'Bare name identity probe (fallback)', 'definition');
     }
@@ -1724,7 +1732,10 @@ async function testOneQuery(
   // ── Real AI probe path (alignment+ tiers with API key) ─────────────────────
   // ON by default for all paid tiers. Set AUDIT_AUTO_CITATION_TEST=false to disable.
   const AI_TIERS = new Set(['alignment', 'signal', 'agency', 'scorefix']);
-  const useAiProbe = !!apiKey && !!tier && AI_TIERS.has(tier) &&
+  // Skip AI probes for queries containing search operators (site:, -site:, "quoted") —
+  // these are web-search-specific and produce garbage when sent to language models.
+  const hasSearchOperators = /["-]site:|^"/.test(query.text);
+  const useAiProbe = !!apiKey && !!tier && AI_TIERS.has(tier) && !hasSearchOperators &&
     String(process.env.AUDIT_AUTO_CITATION_TEST ?? 'true').trim().toLowerCase() !== 'false';
 
   if (useAiProbe) {
@@ -1755,6 +1766,7 @@ async function testOneQuery(
         intent: query.intent,
         source: 'ai_simulation',
         search_identifier: `ai_simulation:${probe.tier}`,
+        presence_layer: 'model' as const,
         mentioned: probe.mentioned,
         ...(probe.snippet !== undefined ? { snippet: probe.snippet } : {}),
         citation_strength: citationStrength,
@@ -1854,11 +1866,13 @@ async function testOneQuery(
       : mentioned ? 0.88
       : 0.85 * entityResolutionFactor; // clean miss — damped by entity resolution quality
 
+    const presenceLayer = query.text.includes('-site:') ? 'thirdparty' : query.text.match(/^site:/) ? 'web_own' : 'web';
     return {
       query: query.text,
       intent: query.intent,
       source: 'web_search_presence',
       search_identifier: 'web_search_presence',
+      presence_layer: presenceLayer as 'web_own' | 'thirdparty' | 'web',
       mentioned,
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
@@ -1882,11 +1896,13 @@ async function testOneQuery(
       },
     };
   } catch {
+    const catchPresenceLayer = query.text.includes('-site:') ? 'thirdparty' : query.text.match(/^site:/) ? 'web_own' : 'web';
     return {
       query: query.text,
       intent: query.intent,
       source: 'web_search_presence',
       search_identifier: 'web_search_presence',
+      presence_layer: catchPresenceLayer as 'web_own' | 'thirdparty' | 'web',
       mentioned: false,
       citation_strength: 0,
       results_inspected: 0,
@@ -2428,6 +2444,22 @@ export async function runAnswerPresenceAnalysis(
     }
   }
 
+  // Three-layer presence scores
+  const webOwnEvidence = evidence.filter(e => (e as any).presence_layer === 'web_own');
+  const thirdPartyEvidence = evidence.filter(e => (e as any).presence_layer === 'thirdparty');
+  const modelEvidence = evidence.filter(e => e.source === 'ai_simulation');
+
+  const web_presence_score = webOwnEvidence.some(e => e.mentioned) ? 100 : webOwnEvidence.length > 0 ? 20 : 0;
+  const third_party_score = thirdPartyEvidence.some(e => e.mentioned)
+    ? Math.min(100, thirdPartyEvidence.filter(e => e.mentioned).length * 25)
+    : 0;
+  const model_presence_score = modelEvidence.length > 0
+    ? Math.round(modelEvidence.filter(e => e.mentioned).length / modelEvidence.length * 100)
+    : null;
+
+  // Debug: actual queries used in this audit
+  const queries_debug = queries.map(q => ({ text: q.text, intent: q.intent, synthesis: (q as any).synthesis ?? 'template' }));
+
   // Probe source summary — key for UI to label data correctly
   const aiProbeCount = evidence.filter((e) => e.source === 'ai_simulation').length;
   const webProbeCount = evidence.filter((e) => e.source === 'web_search_presence').length;
@@ -2444,6 +2476,10 @@ export async function runAnswerPresenceAnalysis(
     synthesis_inclusion: synthesis,
     query_generation: synthesisOutcome.generation,
     query_generation_model: synthesisOutcome.model,
+    web_presence_score,
+    third_party_score,
+    model_presence_score,
+    queries_debug,
     // Debug: what product topics drove probe generation
     identity_debug: {
       business_category: identity.businessCategory,

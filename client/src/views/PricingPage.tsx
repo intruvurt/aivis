@@ -1623,7 +1623,7 @@ export default function PricingPage() {
       tier: currentTier,
       metadata: {
         action: 'start_trial',
-        targetTier: 'signal',
+        targetTier: 'alignment',
       },
     });
     setIsStartingTrial(true);
@@ -1638,7 +1638,7 @@ export default function PricingPage() {
         setError(data.error || 'Failed to start trial');
         return;
       }
-      navigate('/app/welcome?tier=signal');
+      navigate('/app/welcome?tier=alignment');
     } catch (err: any) {
       console.error('[PricingPage] Start trial error:', err);
       setError('Failed to start trial. Please try again.');

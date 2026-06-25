@@ -3,7 +3,7 @@
 
 // Bump on each release that changes the asset graph: stale runtime caches from
 // a previous deploy serve dead chunk URLs and strand SPAs on "Page failed to load".
-const SW_VERSION = 'aivis-sw-v13';
+const SW_VERSION = 'aivis-sw-v14';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [

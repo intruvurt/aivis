@@ -56,6 +56,23 @@
   Content-Type: application/javascript; charset=utf-8
   Cache-Control: no-cache
 
+# ── Sitemap XML files ────────────────────────────────────────
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+/sitemap-index.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+/sitemap-core.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+/sitemap-blogs.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+/sitemap-keywords.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 # ── Special static files ─────────────────────────────────────
 /content-signals.txt
   Content-Type: text/plain; charset=utf-8

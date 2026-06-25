@@ -1029,12 +1029,11 @@ export default function Landing() {
           </h2>
           <p className="pg-sub">
             <strong>
-              AiVIS is semantic infrastructure for LLM extraction observability and interpretation failure remediation.
+              AiVIS shows you exactly why AI tools aren't citing your website — and what to fix.
             </strong>{' '}
-            It produces an 8-family layered diagnostic profile showing exactly how AI models (ChatGPT, Perplexity,
-            Claude, Gemini) interpret your entity — with immutable, hash-locked evidence records behind every
-            finding. When extraction fails, AiVIS deploys targeted semantic repairs for specific failure classes,
-            not generic "SEO fixes."
+            It runs an 8-family diagnostic across how AI models (ChatGPT, Perplexity, Claude, Gemini) read and
+            interpret your content, with a traceable evidence record behind every finding. When something fails,
+            AiVIS identifies the specific cause — not a generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}

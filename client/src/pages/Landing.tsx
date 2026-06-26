@@ -532,6 +532,12 @@ export default function Landing() {
     .hero-url-input{flex:1 1 220px;min-width:0;padding:12px 16px;background:rgba(255,255,255,0.055);border:1px solid rgba(6,182,212,0.28);border-radius:var(--r);color:var(--text);font-size:14px;font-family:var(--fm);outline:none;transition:border-color .2s,background .2s}
     .hero-url-input::placeholder{color:var(--text-dim)}
     .hero-url-input:focus{border-color:rgba(6,182,212,.6);background:rgba(255,255,255,0.08)}
+    @media(max-width:540px){
+      .hero-actions{flex-direction:column;gap:10px}
+      .hero-url-input{flex:none;width:100%;font-size:16px;padding:14px 16px}
+      .hero-actions .btn-p{width:100%;justify-content:center;font-size:15px;padding:14px 20px}
+      .hero-actions .btn-g{width:100%;justify-content:center;font-size:14px;padding:12px 20px}
+    }
     .hero-chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;animation:slideUp .6s .32s ease both}
     .e-chip{font-family:var(--fm);font-size:9.5px;font-weight:500;padding:3px 9px;border-radius:4px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface)}
     .hero-note{font-size:11.5px;color:var(--text-dim);margin-left:4px}
@@ -690,11 +696,16 @@ export default function Landing() {
     .cta-h2 .ac{color:var(--cyan)}
     .cta-sub{font-size:15.5px;color:var(--text-muted);line-height:1.68;margin-bottom:32px}
     .cta-form{display:flex;gap:0;border:1px solid var(--border-cyan);border-radius:var(--r);overflow:hidden;max-width:500px;margin:0 auto 11px;background:var(--surface-2);box-shadow:0 0 0 4px rgba(6,182,212,.07)}
-    .cta-input{flex:1;background:transparent;border:none;outline:none;padding:13px 15px;font-family:var(--fm);font-size:12.5px;color:var(--text)}
+    .cta-input{flex:1;min-width:0;background:transparent;border:none;outline:none;padding:13px 15px;font-family:var(--fm);font-size:12.5px;color:var(--text)}
     .cta-input::placeholder{color:var(--text-dim)}
-    .cta-submit{padding:13px 20px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap}
+    .cta-submit{padding:13px 20px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap;flex-shrink:0}
     .cta-submit:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(6,182,212,.4)}
     .cta-submit:active{transform:translateY(0)}
+    @media(max-width:540px){
+      .cta-form{flex-direction:column;border-radius:var(--r);overflow:visible;background:transparent;border:none;box-shadow:none;gap:10px}
+      .cta-input{border:1px solid var(--border-cyan);border-radius:var(--r);background:var(--surface-2);padding:14px 16px;font-size:16px;width:100%;box-sizing:border-box}
+      .cta-submit{border-radius:var(--r);padding:15px 20px;font-size:15px;width:100%;box-sizing:border-box}
+    }
     .cta-note{font-family:var(--fm);font-size:10.5px;color:var(--text-dim)}
 
     /* Subtle, themed tooltip, fade + rise on hover/focus. Applied via [data-tip]. */
@@ -1025,15 +1036,15 @@ export default function Landing() {
         <div className="pg-con">
           <div className="pg-tag">TL;DR</div>
           <h2 className="pg-h2" id="homepage-summary-h2">
-            What is AiVIS?
+            What is AiVIS Cite Ledger?
           </h2>
           <p className="pg-sub">
             <strong>
-              AiVIS shows you exactly why AI tools aren't citing your website — and what to fix.
+              AiVIS.biz shows you exactly why AI tools aren't citing your website — and what to fix.
             </strong>{' '}
-            It runs an 8-family diagnostic across how AI models (ChatGPT, Perplexity, Claude, Gemini) read and
+            AiVIS Cite Ledger (AVCL) runs an 8-family diagnostic across how AI models (ChatGPT, Perplexity, Claude, Gemini) read and
             interpret your content, with a traceable evidence record behind every finding. When something fails,
-            AiVIS identifies the specific cause — not a generic list of SEO suggestions.
+            AiVIS Cite Ledger identifies the specific cause — not a generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}

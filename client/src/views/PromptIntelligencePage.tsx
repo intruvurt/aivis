@@ -31,7 +31,6 @@ import { normalizePublicUrlInput } from '../utils/targetKey';
 import apiFetch from '../utils/api';
 import { API_URL } from '../config';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
-import { COMPETITOR_PROMPT_MAP } from '../content/competitorPromptMap';
 import SemanticQueryPanel from '../components/SemanticQueryPanel';
 
 interface PromptMappingHint {
@@ -252,6 +251,15 @@ export default function PromptIntelligencePage() {
   const [promptReportOrigin, setPromptReportOrigin] = useState<EvidenceOrigin>('ai');
   const [promptReportOriginDetail, setPromptReportOriginDetail] = useState<string | undefined>();
   const [hasFastPassReport, setHasFastPassReport] = useState(false);
+
+  const [userCompetitors, setUserCompetitors] = useState<Array<{ id: string; domain: string; label?: string; latest_score?: number }>>([]);
+  React.useEffect(() => {
+    if (!token) return;
+    apiFetch(`${API_URL}/api/competitors`)
+      .then(r => r.json())
+      .then(d => { if (d?.competitors) setUserCompetitors(d.competitors); })
+      .catch(() => undefined);
+  }, [token]);
 
   const promptEvidenceOrigin: EvidenceOrigin = isFallback ? 'deterministic' : 'ai';
   const reportEvidenceOrigin: EvidenceOrigin = promptReportOrigin;
@@ -568,31 +576,50 @@ export default function PromptIntelligencePage() {
             Competitor and prompt map
           </h2>
           <p className="text-sm text-white/55 mb-4">
-            Run targeted prompt families against direct competitors to expose displacement patterns
+            Run targeted prompt families against your tracked competitors to expose displacement patterns
             and recover citation share with answer-first content changes.
           </p>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs sm:text-sm text-white/75">
-              <thead className="text-left text-white/55 border-b border-slate-700">
-                <tr>
-                  <th className="py-2 pr-4">Competitor</th>
-                  <th className="py-2 pr-4">Strongest on</th>
-                  <th className="py-2 pr-4">Weakest on</th>
-                  <th className="py-2">Prompt families</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPETITOR_PROMPT_MAP.map((row) => (
-                  <tr key={row.competitor} className="border-b border-slate-800">
-                    <td className="py-2 pr-4 font-semibold text-white">{row.competitor}</td>
-                    <td className="py-2 pr-4">{row.strongestOn.join(', ')}</td>
-                    <td className="py-2 pr-4">{row.weakerOn.join(', ')}</td>
-                    <td className="py-2 text-cyan-200">{row.suggestedPromptFamilies.join(', ')}</td>
+          {userCompetitors.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-700 bg-slate-800/40 px-5 py-8 text-center">
+              <p className="text-sm text-white/50 mb-3">No competitors tracked yet.</p>
+              <p className="text-xs text-white/35 mb-4">Add your direct competitors to map prompt displacement patterns against your actual competitive landscape — not a generic one.</p>
+              <Link to="/app/competitors" className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 px-4 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25 transition-colors">
+                Add competitors →
+              </Link>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs sm:text-sm text-white/75">
+                <thead className="text-left text-white/55 border-b border-slate-700">
+                  <tr>
+                    <th className="py-2 pr-4">Competitor</th>
+                    <th className="py-2 pr-4">Domain</th>
+                    <th className="py-2">Citation score</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {userCompetitors.map((c) => (
+                    <tr key={c.id} className="border-b border-slate-800">
+                      <td className="py-2 pr-4 font-semibold text-white">{c.label || c.domain}</td>
+                      <td className="py-2 pr-4 text-white/55">{c.domain}</td>
+                      <td className="py-2">
+                        {typeof c.latest_score === 'number' ? (
+                          <span className={`font-semibold ${c.latest_score >= 70 ? 'text-emerald-400' : c.latest_score >= 45 ? 'text-amber-400' : 'text-rose-400'}`}>
+                            {c.latest_score}
+                          </span>
+                        ) : (
+                          <span className="text-white/30 text-xs">Not yet scanned</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-3 text-xs text-white/35">
+                <Link to="/app/competitors" className="text-cyan-400 hover:underline">Manage competitors</Link> · Run competitor scans to see citation scores and displacement gaps.
+              </p>
+            </div>
+          )}
         </section>
 
         {/* Semantic Query Operator Library — compact, entity pre-filled from latest result */}

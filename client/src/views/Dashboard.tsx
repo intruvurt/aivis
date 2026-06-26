@@ -353,6 +353,11 @@ export default function Dashboard() {
   const [tab, setTab] = useState<'overview' | 'activity'>('overview');
   const scrollRef = useScrollReveal<HTMLDivElement>();
   const animatedScore = useCountUp(primaryAudit?.overallScore ?? 0, 850);
+  const latestAnalysisResult = useAnalysisStore((s) => s.result);
+  const categoryGrades = useMemo(
+    () => (latestAnalysisResult ? deriveCategoryGrades(latestAnalysisResult) : []),
+    [latestAnalysisResult],
+  );
 
   const recentScans = useMemo(() => sortedAudits.slice(0, 8), [sortedAudits]);
 
@@ -516,10 +521,7 @@ export default function Dashboard() {
           <ConversionCTA variant="usage-nudge" scansUsed={scansUsed} scansLimit={scansLimit} />
         )}
 
-        {primaryAudit && typeof primaryAudit.overallScore === 'number' && (() => {
-          const latestResult = useAnalysisStore.getState().result;
-          const categoryGrades = latestResult ? deriveCategoryGrades(latestResult) : [];
-          return (
+        {primaryAudit && typeof primaryAudit.overallScore === 'number' && (
             <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft mb-4">
                 Latest verdict{' '}
@@ -570,8 +572,7 @@ export default function Dashboard() {
                 </Link>
               </div>
             </section>
-          );
-        })()}
+        )}
 
         {/* ── Next fix (overview tab) ──────────────────────────────────── */}
         {tab === 'overview' && priorityPages.length > 0 && (

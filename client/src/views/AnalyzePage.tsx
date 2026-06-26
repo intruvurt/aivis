@@ -343,7 +343,7 @@ const AUDIT_EXPECTATIONS: AuditExpectation[] = [
   },
 ];
 
-const QUICK_EXAMPLES = ['aivis.biz', 'openai.com', 'stripe.com', 'hubspot.com'];
+const QUICK_EXAMPLES = ['notion.so', 'openai.com', 'stripe.com', 'hubspot.com'];
 
 const TOOL_LAUNCHERS: ToolLauncher[] = [
   {

@@ -778,7 +778,7 @@ export default function ALOEDashboardPage() {
             ) : (
               <div>
                 <div className="space-y-2.5 opacity-40 pointer-events-none select-none">
-                  {CANONICAL_DIMS.map((d) => <DimBar key={d.name} name={d.name} score={Math.round(Math.random() * 30 + 40)} weight={d.weight} />)}
+                  {CANONICAL_DIMS.map((d) => <DimBar key={d.name} name={d.name} score={0} weight={d.weight} />)}
                 </div>
                 <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] p-3 text-center">
                   <p className="text-xs text-[color:var(--text-dim)] mb-2">Run an audit to see your ten scoring family scores</p>

@@ -21,9 +21,9 @@ const router = Router();
 const CITATION_ENGINES = ['chatgpt', 'perplexity', 'claude', 'google_ai'] as const;
 
 function trendDirection(delta: number): 'up' | 'down' | 'flat' {
-  if (delta > 0.5) return 'up';
-  if (delta < -0.5) return 'down';
-  return 'flat';
+    if (delta > 0.5) return 'up';
+    if (delta < -0.5) return 'down';
+    return 'flat';
 }
 
 type CorrelationPoint = {
@@ -1077,15 +1077,26 @@ router.get('/score-trends', authRequired, async (req: Request, res: Response) =>
         // Simple 30-day linear forecast
         const forecast30d = Math.max(0, Math.min(100, Math.round(latest.score - decayRatePerDay * 30)));
 
-        // Category-level trends
-        const categoryKeys = [
-            ...new Set(mapped.flatMap((r) => Object.keys(r.category_scores))),
+        const categoryKeys: string[] = [
+            ...new Set(
+                mapped.flatMap((r) => Object.keys(r.category_scores))
+            ),
         ];
-        const categoryTrends: Record<string, { first: number; latest: number; delta: number }> = {};
+
+        const categoryTrends: Record<
+            string,
+            { first: number; latest: number; delta: number }
+        > = {};
+
         for (const k of categoryKeys) {
             const firstVal = first.category_scores[k] ?? 0;
             const latestVal = latest.category_scores[k] ?? 0;
-            categoryTrends[k] = { first: firstVal, latest: latestVal, delta: latestVal - firstVal };
+
+            categoryTrends[k] = {
+                first: firstVal,
+                latest: latestVal,
+                delta: latestVal - firstVal,
+            };
         }
 
         return res.status(200).json({

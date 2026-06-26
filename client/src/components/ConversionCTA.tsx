@@ -26,7 +26,7 @@ export default function ConversionCTA({
   className = '',
 }: ConversionCTAProps) {
   const hasSession = useAuthStore((s) => s.isAuthenticated || Boolean(s.token));
-  const scanCtaDestination = hasSession ? '/app/scan' : '/auth?mode=signup';
+  const scanCtaDestination = hasSession ? '/app/scan' : '/scan';
 
   if (variant === 'usage-nudge') {
     const remaining = Math.max(0, scansLimit - scansUsed);

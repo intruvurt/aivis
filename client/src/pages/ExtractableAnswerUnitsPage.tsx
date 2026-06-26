@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
+import ConversionCTA from '../components/ConversionCTA';
 import { buildArticleSchema, buildFaqSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
 
 interface FaqItem {
@@ -492,6 +493,9 @@ export default function ExtractableAnswerUnitsPage() {
           </section>
         </article>
       </main>
+      <div className="px-4 sm:px-6 pb-10">
+        <ConversionCTA variant="free-tool" />
+      </div>
     </PublicPageFrame>
   );
 }

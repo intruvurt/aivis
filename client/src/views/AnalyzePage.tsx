@@ -1826,7 +1826,7 @@ const AnalyzePage: React.FC = () => {
         if (!localStorage.getItem('aivis.first_audit_fired')) {
           localStorage.setItem('aivis.first_audit_fired', '1');
           void emitGrowthBrainEvent({
-            eventType: 'audit_complete',
+            eventType: 'first_audit',
             source: 'first_audit',
             tier: String(user?.tier || 'observer').toLowerCase(),
             scanId: data.timeline_scan_id || undefined,

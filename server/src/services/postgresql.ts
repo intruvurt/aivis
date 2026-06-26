@@ -5143,6 +5143,14 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 057 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── schema_patches bootstrap (required by patch 058+) ───────────────────
+        await client.query(`
+          CREATE TABLE IF NOT EXISTS schema_patches (
+            patch_id   TEXT PRIMARY KEY,
+            applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `).catch(() => undefined);
+
         // ── Incremental patch 058: grant owner account signal tier ──────────────
         try {
           const { rows: p058 } = await client.query(

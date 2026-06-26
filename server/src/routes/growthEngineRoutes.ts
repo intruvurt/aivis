@@ -88,8 +88,10 @@ router.post('/outreach/preview', async (req: Request, res: Response) => {
 
 router.get('/digest/daily', async (req: Request, res: Response) => {
   if (!requireGrowthTier(req, res)) return;
+  // TENANT-SCOPED: pass userId so digest is scoped to this user's audits only
+  const userId = String((req as any).user?.id || '').trim();
   const limit = Number(req.query.limit || 10);
-  const digest = await getDailyGrowthDigest(limit);
+  const digest = await getDailyGrowthDigest(userId, limit);
   return res.json({ success: true, ...digest });
 });
 

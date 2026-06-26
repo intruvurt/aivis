@@ -5368,13 +5368,14 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         }
       }
     }
-    const allTrendDates = [
+    const allTrendDates: string[] = [
       ...new Set(
         audits.map((a) =>
-          new Date(String(a.created_at)).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-          }),
+          new Date(String((a as { created_at?: unknown }).created_at ?? ""))
+            .toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            }),
         ),
       ),
     ].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());

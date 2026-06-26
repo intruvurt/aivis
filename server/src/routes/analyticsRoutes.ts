@@ -1079,7 +1079,11 @@ router.get('/score-trends', authRequired, async (req: Request, res: Response) =>
 
         const categoryKeys: string[] = [
             ...new Set(
-                mapped.flatMap((r) => Object.keys(r.category_scores))
+                mapped.flatMap((r) =>
+                    Object.keys(
+                        (r.category_scores ?? {}) as Record<string, number>
+                    )
+                )
             ),
         ];
 

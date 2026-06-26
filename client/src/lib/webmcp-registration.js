@@ -6,9 +6,11 @@ function parseResponseJson(response) {
     .catch(() => ({}))
     .then((payload) => {
       if (!response.ok) {
-        const message = payload?.error || `Request failed with ${response.status}`;
+        const message =
+          payload?.error || `Request failed with status ${response.status}`;
         throw new Error(message);
       }
+
       return payload;
     });
 }
@@ -35,7 +37,8 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'runAivisAudit',
-    description: 'Run a full AI visibility audit and return CITE LEDGER score with BRAG findings.',
+    description:
+      'Execute a complete AI visibility audit and return the CITE LEDGER score with BRAG-based findings and recommendations.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -49,7 +52,8 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'createGithubFixPR',
-    description: 'Queue an AiVIS Cite Ledger Auto Score Fix job and create a GitHub PR from audit evidence.',
+    description:
+      'Generate an AiVIS Cite Ledger Auto Score remediation task and create a GitHub pull request using audit evidence.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -65,13 +69,18 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'listGithubIssues',
-    description: 'Read existing GitHub issues for a connected repository.',
+    description:
+      'Retrieve existing GitHub issues from a connected repository for analysis and workflow management.',
     inputSchema: {
       type: 'object',
       properties: {
         repoOwner: { type: 'string' },
         repoName: { type: 'string' },
-        state: { type: 'string', enum: ['open', 'closed', 'all'], default: 'open' },
+        state: {
+          type: 'string',
+          enum: ['open', 'closed', 'all'],
+          default: 'open',
+        },
         perPage: { type: 'number', default: 30 },
       },
       required: ['repoOwner', 'repoName'],
@@ -81,7 +90,8 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'commentGithubIssue',
-    description: 'Post a comment to an existing GitHub issue in a connected repository.',
+    description:
+      'Add a comment to an existing GitHub issue within a connected repository.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -97,11 +107,16 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'runCompetitorAnalysis',
-    description: 'Compare your site against tracked competitors. Returns category-level score deltas, gap analysis, and prioritized opportunities.',
+    description:
+      'Compare your site against tracked competitors and return category-level score deltas, gap analysis, and prioritized citation opportunities.',
     inputSchema: {
       type: 'object',
       properties: {
-        targetUrl: { type: 'string', format: 'uri', description: 'Your primary site URL' },
+        targetUrl: {
+          type: 'string',
+          format: 'uri',
+          description: 'Your primary site URL',
+        },
         competitors: {
           type: 'array',
           items: { type: 'string' },
@@ -115,11 +130,15 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'testCitationPresence',
-    description: 'Test whether your brand is cited by AI answer engines (ChatGPT, Perplexity, Claude, Gemini). Returns citation presence matrix and mention rate.',
+    description:
+      'Test whether your brand is cited by AI answer engines across ChatGPT, Perplexity, Claude, and Gemini. Returns a citation presence matrix, mention rate, and query-level evidence.',
     inputSchema: {
       type: 'object',
       properties: {
-        brandName: { type: 'string', description: 'Brand name or domain to test citation for' },
+        brandName: {
+          type: 'string',
+          description: 'Brand name or domain to test citation presence for',
+        },
         queries: {
           type: 'array',
           items: { type: 'string' },
@@ -133,32 +152,40 @@ export async function registerAivisWebMCPTools() {
 
   modelContext.registerTool({
     name: 'connectGithubRepo',
-    description: 'Initiate GitHub OAuth connection for repository reads and PR automation.',
+    description:
+      'Start GitHub OAuth authentication to enable repository access, issue management, and automated pull request creation.',
     inputSchema: {
       type: 'object',
       properties: {
-        redirect: { type: 'string', default: '/app' },
+        redirect: {
+          type: 'string',
+          default: '/app',
+        },
       },
     },
     handler: async (params) => {
       const response = await postJson('/api/webmcp/connect-github', params || {});
+
       if (response?.authorization_url) {
         window.location.assign(response.authorization_url);
       }
-      return { status: 'redirecting', authorization_url: response?.authorization_url || null };
+
+      return {
+        status: 'redirecting',
+        authorization_url: response?.authorization_url || null,
+      };
     },
   });
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    registerAivisWebMCPTools().catch((err) => {
-      console.warn('[webmcp-registration] registration failed:', err?.message || err);
-    });
-  });
-} else {
+function initializeWebMCPRegistration() {
   registerAivisWebMCPTools().catch((err) => {
-    console.warn('[webmcp-registration] registration failed:', err?.message || err);
+    console.warn('[webmcp-registration] Tool registration failed:', err?.message || err);
   });
 }
 
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeWebMCPRegistration);
+} else {
+  initializeWebMCPRegistration();
+}

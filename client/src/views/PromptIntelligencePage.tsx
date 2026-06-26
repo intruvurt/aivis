@@ -32,6 +32,7 @@ import apiFetch from '../utils/api';
 import { API_URL } from '../config';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import SemanticQueryPanel from '../components/SemanticQueryPanel';
+import { EmptyStatePromptIntelligence } from '../components/EmptyState';
 
 interface PromptMappingHint {
   prompt: string;
@@ -674,6 +675,10 @@ export default function PromptIntelligencePage() {
             <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             {error}
           </div>
+        )}
+
+        {!queryResults && !loading && !error && (
+          <EmptyStatePromptIntelligence className="mt-2" />
         )}
 
         {queryResults && queryResults.length > 0 && (

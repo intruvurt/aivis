@@ -1,5 +1,6 @@
 // client/src/views/ReportsPage.tsx
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { EmptyStateReports, EmptyStateNoResults } from '../components/EmptyState';
 import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 import { motion } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -4065,21 +4066,7 @@ export default function ReportsPage() {
               />
 
               {cursorScopedDisplayedReports.length === 0 && (
-                <div className="text-center py-16">
-                  <FileText className="w-12 h-12 text-white/70 mx-auto mb-4" />
-                  <p className="text-white/55 text-lg font-medium">No reports yet</p>
-                  <p className="text-white/60 text-sm mt-1">
-                    Reports are created from completed audits. Each report turns scan evidence into a readable summary you can revisit, share, or use as a remediation plan. Run an analysis from the{' '}
-                    <button
-                      onClick={() => navigate('/app/analyze')}
-                      className="ui-accent-text-strong hover:underline"
-                      type="button"
-                    >
-                      audit page
-                    </button>{' '}
-                    to generate your first report.
-                  </p>
-                </div>
+                <EmptyStateReports className="mt-2" />
               )}
             </div>
           </>

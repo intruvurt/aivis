@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EmptyStateDashboard, EmptyStateScanHistory } from '../components/EmptyState';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -721,11 +722,7 @@ export default function Dashboard() {
                 <Spinner className="h-5 w-5" />
               </div>
             ) : audits.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-900 px-6 py-12 text-center text-sm text-white/58">
-                {canLoadHistory
-                  ? 'No audits yet. Run your first audit to create a baseline for citation readiness, entity clarity, and source confidence.'
-                  : 'Run your first audit to see what AI can verify now. Alignment adds retained report history, evidence trails, and rescan comparison.'}
-              </div>
+              <EmptyStateScanHistory className="mt-2" />
             ) : (
               <div className="mt-6 overflow-hidden rounded-3xl border border-white/10">
                 <table className="min-w-full divide-y divide-white/10 text-left text-sm">

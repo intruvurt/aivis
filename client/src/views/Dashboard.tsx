@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { EmptyStateDashboard, EmptyStateScanHistory } from '../components/EmptyState';
+import ScoreRing from '../components/ScoreRing';
+import CategoryBreakdown, { deriveCategoryGrades } from '../components/CategoryBreakdown';
+import { useAnalysisStore } from '../stores/analysisStore';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -513,26 +516,42 @@ export default function Dashboard() {
           <ConversionCTA variant="usage-nudge" scansUsed={scansUsed} scansLimit={scansLimit} />
         )}
 
-        {primaryAudit && typeof primaryAudit.overallScore === 'number' && (
-          <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft">
-                  Latest verdict{' '}
-                  <InfoTip text="Your most recent AI visibility score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent citation." />
-                </p>
-                <div className="mt-3 flex items-end gap-4">
-                  <div className="text-5xl font-semibold tracking-tight text-white animate-score-pop">
-                    {animatedScore}
-                  </div>
-                  <div className="pb-1 text-sm ui-accent-text-faint">{primaryVerdict}</div>
+        {primaryAudit && typeof primaryAudit.overallScore === 'number' && (() => {
+          const latestResult = useAnalysisStore.getState().result;
+          const categoryGrades = latestResult ? deriveCategoryGrades(latestResult) : [];
+          return (
+            <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft mb-4">
+                Latest verdict{' '}
+                <InfoTip text="Your most recent CITE LEDGER score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent AI citation." />
+              </p>
+
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+                {/* Score ring */}
+                <ScoreRing
+                  score={primaryAudit.overallScore}
+                  size={128}
+                  sublabel={primaryAudit.url ? new URL(primaryAudit.url.startsWith('http') ? primaryAudit.url : `https://${primaryAudit.url}`).hostname : undefined}
+                  className="shrink-0 self-center sm:self-start"
+                />
+
+                {/* Category breakdown or verdict text */}
+                <div className="flex-1 min-w-0">
+                  {categoryGrades.length > 0 ? (
+                    <CategoryBreakdown grades={categoryGrades} showLift />
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold text-white/80 mb-1">{primaryVerdict}</p>
+                      <p className="text-sm text-white/50">
+                        Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove the score lift with evidence.
+                      </p>
+                    </>
+                  )}
                 </div>
-                <p className="mt-3 text-sm text-white/70">
-                  Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove the
-                  score lift with evidence.
-                </p>
               </div>
-              <div className="flex flex-wrap gap-3">
+
+              {/* Actions */}
+              <div className="flex flex-wrap gap-3 mt-5 pt-4 border-t border-white/6">
                 {primaryAudit._id && (
                   <Link
                     to={`/app/audits/${primaryAudit._id}`}
@@ -550,9 +569,9 @@ export default function Dashboard() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })()}
 
         {/* ── Next fix (overview tab) ──────────────────────────────────── */}
         {tab === 'overview' && priorityPages.length > 0 && (

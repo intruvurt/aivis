@@ -35,12 +35,11 @@ function slugify(input: string): string {
 }
 
 // ─── Entity-based slug ────────────────────────────────────────────────────────
-// Slug format: {entity}-ai-visibility-audit-citation-intelligence
-// e.g. indeed-ai-visibility-audit-citation-intelligence
-//      stripe-ai-visibility-audit-citation-intelligence
-// Falls back to hostname if no entity name is available.
+// Slug format: {entity}-visibility-audit-citation-intelligence
+// Suffix intentionally has NO leading "ai" so brands like peec.ai produce
+// peec-ai-visibility-audit-citation-intelligence (not peec-ai-ai-…)
 function buildEntitySlug(entityName?: string, targetUrl?: string): string {
-  const suffix = 'ai-visibility-audit-citation-intelligence';
+  const suffix = 'visibility-audit-citation-intelligence';
   if (entityName?.trim()) {
     return `${slugify(entityName.trim())}-${suffix}`;
   }
@@ -49,7 +48,7 @@ function buildEntitySlug(entityName?: string, targetUrl?: string): string {
     const hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
     return `${slugify(hostname)}-${suffix}`;
   } catch {
-    return `ai-citation-readiness-audit`;
+    return `citation-readiness-audit`;
   }
 }
 
@@ -289,6 +288,7 @@ export async function getShareLinkExpirationDaysPreference(userId: string): Prom
 
 // ─── Entity name normalization ────────────────────────────────────────────────
 // Strips protocol/path from URLs so "https://indeed.com/" becomes "indeed.com"
+// and "https://peec.ai/" becomes "peec.ai". TLD is preserved.
 function normalizeEntityName(raw?: string): string {
   const trimmed = String(raw || '').trim();
   if (!trimmed) return '';

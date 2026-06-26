@@ -378,6 +378,19 @@ function getPostHogApiEndpoint(): string {
     return process.env.POSTHOG_API_ENDPOINT || 'https://app.posthog.com';
 }
 
+function requireAdminEmail(req: Request, res: Response): boolean {
+    const userEmail = String((req as any).user?.email || '').toLowerCase();
+    const adminEmails = (process.env.ELEVATED_TIER_ALLOWLIST_EMAILS || '')
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+    if (!adminEmails.includes(userEmail)) {
+        res.status(403).json({ success: false, error: 'Admin access required' });
+        return false;
+    }
+    return true;
+}
+
 function parseDays(input: unknown, fallback: number): number {
     const parsed = Number.parseInt(String(input ?? fallback), 10);
     if (!Number.isFinite(parsed)) return fallback;
@@ -430,6 +443,7 @@ router.get('/health', async (req: Request, res: Response) => {
  * Count events over a time range
  */
 router.get('/events/count', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { event, days = 7 } = req.query;
 
@@ -492,6 +506,7 @@ router.get('/events/count', authRequired, async (req: Request, res: Response) =>
  * Get unique visitor count and trends
  */
 router.get('/visitors', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 7 } = req.query;
 
@@ -547,6 +562,7 @@ router.get('/visitors', authRequired, async (req: Request, res: Response) => {
  * Get engagement metrics
  */
 router.get('/engagement', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 7 } = req.query;
 
@@ -616,6 +632,7 @@ router.get('/engagement', authRequired, async (req: Request, res: Response) => {
  * Get user retention metrics
  */
 router.get('/retention', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 30 } = req.query;
 
@@ -752,6 +769,7 @@ router.get('/product-metrics', authRequired, async (req: Request, res: Response)
  * Custom analytics query endpoint
  */
 router.post('/query', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { query } = req.body;
 

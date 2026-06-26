@@ -459,10 +459,13 @@ router.post('/invites/:token/accept', async (req: Request, res: Response) => {
 
 router.get('/:workspaceId/site-profile', async (req: Request, res: Response) => {
   try {
+    // TENANT-SCOPED: use workspace.id resolved by workspaceRequired middleware (membership already verified)
+    const workspaceId = String((req as any).workspace?.id || '');
+    if (!workspaceId) return res.status(403).json({ success: false, error: 'Workspace context required' });
     const pool = getPool();
     const { rows } = await pool.query(
       `SELECT site_profile FROM workspaces WHERE id = $1`,
-      [req.params.workspaceId],
+      [workspaceId],
     );
     const profile = rows[0]?.site_profile ?? null;
     res.json({ success: true, data: profile });
@@ -494,10 +497,13 @@ router.put(
       return res.status(400).json({ success: false, errors: errors.array() });
     }
     try {
+      // TENANT-SCOPED: use workspace.id resolved by workspaceRequired middleware (membership already verified)
+      const workspaceId = String((req as any).workspace?.id || '');
+      if (!workspaceId) return res.status(403).json({ success: false, error: 'Workspace context required' });
       const pool = getPool();
       await pool.query(
         `UPDATE workspaces SET site_profile = $1::jsonb WHERE id = $2`,
-        [JSON.stringify(req.body), req.params.workspaceId],
+        [JSON.stringify(req.body), workspaceId],
       );
       res.json({ success: true });
     } catch {

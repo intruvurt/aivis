@@ -18,6 +18,7 @@ import {
   getEntityCiteLedgerSummary,
   runCiteLedgerPipeline,
 } from "../services/citeLedgerService.js";
+import { userOwnsEntity } from "../services/entityService.js";
 import { authRequired } from "../middleware/authRequired.js";
 import { getPool } from "../services/postgresql.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
@@ -241,9 +242,17 @@ citeLedgerRoutes.get(
   async (req, res) => {
     const startedMs = Date.now();
     try {
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
       const { entityId } = req.params;
       if (!entityId || typeof entityId !== "string") {
         return res.status(400).json({ error: "entityId is required" });
+      }
+      // TENANT-SCOPED: verify entity belongs to the requesting user before returning ledger data
+      if (!(await userOwnsEntity(userId, entityId))) {
+        return res.status(404).json({ error: "Not found" });
       }
       const summary = await getEntityCiteLedgerSummary(entityId);
       logRouteTiming("/api/cite-ledger/entity/:entityId/summary", startedMs, {

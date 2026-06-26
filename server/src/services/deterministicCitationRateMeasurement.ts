@@ -506,7 +506,7 @@ async function llmAnalysisPass(
   domain: string,
   apiKey: string,
   aliases?: string[],
-): Promise<{ mentioned: boolean; cited: boolean; confidence: number; excerpt: string | null }> {
+): Promise<{ mentioned: boolean; cited: boolean; confidence: number; excerpt: string | null; detectionPass?: string }> {
   const prompt = renderPrompt('existence.probe_analysis', {
     query, queryType: 'direct', queryRationale: 'citation rate measurement',
     brandName: brand, url: domain, primaryEntity: brand,

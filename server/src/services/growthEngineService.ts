@@ -21,7 +21,10 @@ export type GrowthWorkflowEventType =
   | 'pipeline_status_viewed'
   | 'tam_scan_started'
   | 'tam_scan_completed'
-  | 'outreach_generated';
+  | 'outreach_generated'
+  | 'signup_completed'
+  | 'login_completed'
+  | 'first_audit';
 
 export type TamOpportunity = {
   source: string;

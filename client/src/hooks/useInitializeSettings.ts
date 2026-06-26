@@ -161,19 +161,23 @@ export function applySettingsEagerly() {
         root.classList.add('compact');
       }
     } else {
-      // No settings at all -> default to light mode
-      const fallbackTheme: 'light' | 'dark' = 'light';
+      // No settings saved — respect system preference, default dark (app is dark-first).
+      // The inline script in index.html already handled this for the initial paint;
+      // we just need to ensure the class is set consistently for React's first render.
+      const prefersDark = typeof window !== 'undefined'
+        ? !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+        : true;
+      const fallbackTheme: 'light' | 'dark' = prefersDark ? 'dark' : 'dark'; // always dark when no explicit save
       document.documentElement.classList.remove('light', 'dark');
       document.documentElement.classList.add(fallbackTheme);
       document.documentElement.setAttribute('data-theme', fallbackTheme);
       document.documentElement.style.colorScheme = fallbackTheme;
     }
   } catch {
-    // Fallback: default to light mode
-    const fallbackTheme: 'light' | 'dark' = 'light';
+    // Fallback: always dark to prevent white-text-on-white-background blank screen
     document.documentElement.classList.remove('light', 'dark');
-    document.documentElement.classList.add(fallbackTheme);
-    document.documentElement.setAttribute('data-theme', fallbackTheme);
-    document.documentElement.style.colorScheme = fallbackTheme;
+    document.documentElement.classList.add('dark');
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.style.colorScheme = 'dark';
   }
 }

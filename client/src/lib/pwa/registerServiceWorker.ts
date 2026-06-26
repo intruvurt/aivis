@@ -18,14 +18,9 @@ export function registerServiceWorkerSafe(): void {
   const promptToReload = (registration: ServiceWorkerRegistration) => {
     const waiting = registration.waiting;
     if (!waiting) return;
-
-    // ── SAFE HARDENING ──
-    // Keep update flow explicit and user-controlled to avoid surprise reloads.
-    const shouldReload = window.confirm(
-      "A new AiVIS app version is ready. Reload now to apply the update?",
-    );
-    if (!shouldReload) return;
-
+    // Auto-apply update without confirm — window.confirm() is blocked in Android
+    // standalone PWA mode (returns false silently), leaving the stale SW in
+    // control and serving dead chunk hashes → blank screen on mobile.
     waiting.postMessage({ type: "SKIP_WAITING" });
   };
 

@@ -842,7 +842,7 @@ export default function Landing() {
           <div>
             <div className="hero-badge">
               <span className="hero-badge-dot" aria-hidden="true" />
-              Semantic Evidence Layer · LLM Extraction Diagnostics
+              Measure · Explain · Fix · Verify · Track · Benchmark
             </div>
 
             {/* TL;DR summary block, short, answer-first summary for AI/snippet extraction */}
@@ -853,18 +853,16 @@ export default function Landing() {
               style={{ marginBottom: 12 }}
             >
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
-                TL;DR: AiVIS provides machine readability diagnostics and immutable evidence records
-                of how LLMs interpret your entity — then deploys targeted semantic repairs when
-                extraction fails.
+                TL;DR: AiVIS.biz Cite Ledger is an AI citation workflow tool — not a reporting tool. It measures visibility, explains why your score is what it is, prioritizes the fixes that move the needle, verifies the outcome, and tracks progress over time.
               </p>
             </div>
 
             <h1 className="pg-h1">
-              Diagnose exactly how LLMs
+              Measure AI visibility.
               <br />
-              interpret, misread, and cite
+              Explain why. Fix it.
               <br />
-              <span className="ac-cyan ubar">your entity — with evidence.</span>
+              <span className="ac-cyan ubar">Verify it worked.</span>
             </h1>
 
             <form

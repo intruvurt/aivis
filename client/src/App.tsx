@@ -54,6 +54,8 @@ const LlmTrackerPage = React.lazy(() => import('./views/LlmTrackerPage'));
 const SemanticQueryLibraryPage = React.lazy(() => import('./views/SemanticQueryLibraryPage'));
 const BrandIntegrityPage = React.lazy(() => import('./views/BrandIntegrityPage'));
 const ScoreFixPage = React.lazy(() => import('./views/ScoreFixPage'));
+const PlaybookPage = React.lazy(() => import('./views/PlaybookPage'));
+const AgentToolsDashboard = React.lazy(() => import('./views/AgentToolsDashboard'));
 const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage'));
 const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage'));
 const PipelinePage = React.lazy(() => import('./views/PipelinePage'));
@@ -878,6 +880,8 @@ export default function App() {
             <Route path="docs" element={<Navigate to="/api-docs" replace />} />
             <Route path="integrations" element={<IntegrationsHubPage />} />
             <Route path="help" element={<HelpCenter />} />
+            <Route path="playbook" element={<PlaybookPage />} />
+            <Route path="agent-tools" element={<AgentToolsDashboard />} />
             <Route path="agent-crew" element={<AgentCrewPage />} />
             <Route path="ai-terminal" element={<AiVISTerminalPage />} />
             <Route path="debugger" element={<DebuggerPage />} />{' '}

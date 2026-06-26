@@ -45,7 +45,7 @@ const router = Router();
 
 // ── WebMCP quota controls ───────────────────────────────────────────────────
 
-type WebMcpAction = 'audit' | 'pr_creation' | 'issue_read' | 'issue_comment';
+type WebMcpAction = 'audit' | 'pr_creation' | 'issue_read' | 'issue_comment' | 'competitor_analysis' | 'citation_test';
 
 type TierQuota = { daily: number; monthly: number };
 
@@ -82,6 +82,22 @@ const WEBMCP_AGENT_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>
     agency: { daily: 50, monthly: 1500 },
     scorefix: { daily: 20, monthly: 600 },
   },
+  competitor_analysis: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 5, monthly: 50 },
+    alignment: { daily: 15, monthly: 200 },
+    signal: { daily: 50, monthly: 600 },
+    agency: { daily: 100, monthly: 2000 },
+    scorefix: { daily: 50, monthly: 600 },
+  },
+  citation_test: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 3, monthly: 30 },
+    alignment: { daily: 10, monthly: 150 },
+    signal: { daily: 30, monthly: 400 },
+    agency: { daily: 60, monthly: 1200 },
+    scorefix: { daily: 30, monthly: 400 },
+  },
 };
 
 const WEBMCP_HUMAN_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>> = {
@@ -117,6 +133,22 @@ const WEBMCP_HUMAN_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>
     agency: { daily: 80, monthly: 2400 },
     scorefix: { daily: 40, monthly: 1200 },
   },
+  competitor_analysis: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 5, monthly: 20 },
+    alignment: { daily: 20, monthly: 100 },
+    signal: { daily: 50, monthly: 300 },
+    agency: { daily: 200, monthly: 2000 },
+    scorefix: { daily: 50, monthly: 300 },
+  },
+  citation_test: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 3, monthly: 15 },
+    alignment: { daily: 15, monthly: 80 },
+    signal: { daily: 40, monthly: 200 },
+    agency: { daily: 120, monthly: 1500 },
+    scorefix: { daily: 40, monthly: 200 },
+  },
 };
 
 const WEBMCP_COST_SPIKE_THRESHOLDS: Record<WebMcpAction, number> = {
@@ -124,6 +156,8 @@ const WEBMCP_COST_SPIKE_THRESHOLDS: Record<WebMcpAction, number> = {
   pr_creation: Number(process.env.WEBMCP_AGENT_COST_SPIKE_PRS_PER_DAY || 120),
   issue_read: Number(process.env.WEBMCP_AGENT_COST_SPIKE_ISSUE_READS_PER_DAY || 10000),
   issue_comment: Number(process.env.WEBMCP_AGENT_COST_SPIKE_ISSUE_COMMENTS_PER_DAY || 800),
+  competitor_analysis: 0,
+  citation_test: 0,
 };
 
 const AGENT_DETECT_RE = /(bot|agent|automation|headless|playwright|puppeteer|webmcp|mcp-client|cursor|claude)/i;
@@ -1823,6 +1857,129 @@ router.post('/github/issues/comment', webMcpAuth, async (req: Request, res: Resp
     });
   } catch (_err: any) {
     return res.status(500).json({ error: 'Failed to post GitHub comment' });
+  }
+});
+
+router.post('/competitor-analysis', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'starter')) {
+      return res.status(403).json({
+        error: 'Competitor analysis requires Starter tier or higher.',
+        code: 'TIER_INSUFFICIENT',
+      });
+    }
+
+    const primaryUrl = String(req.body?.targetUrl || req.body?.primary_url || '').trim();
+    if (!primaryUrl) {
+      return res.status(400).json({ error: 'targetUrl is required' });
+    }
+
+    const competitorUrls: string[] | undefined = Array.isArray(req.body?.competitors)
+      ? req.body.competitors.map((c: any) => String(c).trim()).filter(Boolean)
+      : undefined;
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'competitor_analysis', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+        quota: {
+          is_agent: quota.isAgent,
+          daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+          monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+        },
+      });
+    }
+
+    const result = await executors.compare_competitors(
+      { primary_url: primaryUrl, competitor_urls: competitorUrls },
+      userId,
+      workspaceId,
+      tier,
+    );
+
+    return res.json({
+      success: true,
+      ...result,
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+    });
+  } catch (err: any) {
+    const msg = err?.message || '';
+    if (msg.includes('No audit found')) {
+      return res.status(404).json({ error: msg, code: 'NO_AUDIT_FOR_URL' });
+    }
+    console.error('[webmcp] /competitor-analysis failed:', msg);
+    return res.status(500).json({ error: 'Competitor analysis failed' });
+  }
+});
+
+router.post('/citation-test', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'starter')) {
+      return res.status(403).json({
+        error: 'Citation testing requires Starter tier or higher.',
+        code: 'TIER_INSUFFICIENT',
+      });
+    }
+
+    const brandName = String(req.body?.brandName || '').trim();
+    if (!brandName) {
+      return res.status(400).json({ error: 'brandName is required' });
+    }
+
+    const queries: string[] = Array.isArray(req.body?.queries)
+      ? req.body.queries.map((q: any) => String(q).trim()).filter(Boolean)
+      : [];
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'citation_test', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+        quota: {
+          is_agent: quota.isAgent,
+          daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+          monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+        },
+      });
+    }
+
+    // Derive a URL from brandName for the executor (it expects a URL)
+    const brandUrl = brandName.startsWith('http') ? brandName : `https://${brandName}`;
+    const result = await executors.run_citation_test(
+      { url: brandUrl, queries },
+      userId,
+      workspaceId,
+      tier,
+    );
+
+    return res.json({
+      success: true,
+      brand_name: brandName,
+      ...result,
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+    });
+  } catch (err: any) {
+    console.error('[webmcp] /citation-test failed:', err?.message || err);
+    return res.status(500).json({ error: 'Citation test failed' });
   }
 });
 

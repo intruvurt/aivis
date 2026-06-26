@@ -96,6 +96,42 @@ export async function registerAivisWebMCPTools() {
   });
 
   modelContext.registerTool({
+    name: 'runCompetitorAnalysis',
+    description: 'Compare your site against tracked competitors. Returns category-level score deltas, gap analysis, and prioritized opportunities.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        targetUrl: { type: 'string', format: 'uri', description: 'Your primary site URL' },
+        competitors: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Specific competitor URLs to include (optional — defaults to all tracked)',
+        },
+      },
+      required: ['targetUrl'],
+    },
+    handler: async (params) => postJson('/api/webmcp/competitor-analysis', params),
+  });
+
+  modelContext.registerTool({
+    name: 'testCitationPresence',
+    description: 'Test whether your brand is cited by AI answer engines (ChatGPT, Perplexity, Claude, Gemini). Returns citation presence matrix and mention rate.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        brandName: { type: 'string', description: 'Brand name or domain to test citation for' },
+        queries: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Test queries to run. If omitted, queries are generated automatically.',
+        },
+      },
+      required: ['brandName'],
+    },
+    handler: async (params) => postJson('/api/webmcp/citation-test', params),
+  });
+
+  modelContext.registerTool({
     name: 'connectGithubRepo',
     description: 'Initiate GitHub OAuth connection for repository reads and PR automation.',
     inputSchema: {

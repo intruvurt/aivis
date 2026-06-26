@@ -416,7 +416,11 @@
     "tip.agency": "Manage multiple client accounts from one workspace.",
     "tip.compliance": "Monitor compliance posture before large-scale publishing.",
     "tip.apiDocs": "Reference authenticated endpoints for audits and evidence.",
-    "tip.help": "Access implementation guides and support resources."
+    "tip.help": "Access implementation guides and support resources.",
+    "playbook": "AEO Playbook",
+    "tip.playbook": "The 6-step workflow lifecycle, who pays, 90-day glidepath, and the Tech & SaaS query library.",
+    "agentTools": "Agent Tools",
+    "tip.agentTools": "Manage browser AI agent access — connected tools, session consents, and WebMCP discovery."
   },
   "settings": {
     "title": "Settings",

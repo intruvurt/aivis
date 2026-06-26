@@ -31,9 +31,11 @@ export interface NavItem {
     | "Award"
     | "FileSearch"
     | "BookOpen"
+    | "Map"
     | "Languages"
     | "Database"
-    | "Activity";
+    | "Activity"
+    | "Bot";
     tooltipKey?: string;
     minTier?: NavTier;
 }
@@ -118,6 +120,8 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/compliance-dashboard", labelKey: "sidebar.compliance", iconName: "Shield", tooltipKey: "sidebar.tip.compliance", minTier: "agency" },
             { to: "/app/api-docs", labelKey: "sidebar.apiDocs", iconName: "Code2", tooltipKey: "sidebar.tip.apiDocs", minTier: "signal" },
             { to: "/app/help", labelKey: "sidebar.help", iconName: "HelpCircle", tooltipKey: "sidebar.tip.help" },
+            { to: "/app/playbook", labelKey: "sidebar.playbook", iconName: "BookOpen", tooltipKey: "sidebar.tip.playbook" },
+            { to: "/app/agent-tools", labelKey: "sidebar.agentTools", iconName: "Bot", tooltipKey: "sidebar.tip.agentTools" },
         ],
     },
 ];
@@ -1037,6 +1041,40 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
             nextStep: "Use this as the source of truth for implementation tickets and re-audit criteria.",
             primaryActionPath: "/app/reports",
             primaryActionLabel: "Back to Reports",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/playbook",
+        guide: {
+            title: "AEO Playbook",
+            section: "Resources",
+            summary: "The full workflow lifecycle for AI citation growth: measure, explain, fix, verify, track, and benchmark — with the 90-day Tech & SaaS glidepath.",
+            nextStep: "Start with your docs and pricing pages — highest citation leverage for Tech & SaaS.",
+            instructions: [
+                "Run CITE LEDGER audits on docs and pricing pages first.",
+                "Follow the fix prioritization list from highest lift to lowest.",
+                "Re-audit every 2 weeks and track score history.",
+            ],
+            primaryActionPath: "/app/scan",
+            primaryActionLabel: "Run Audit",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/agent-tools",
+        guide: {
+            title: "Agent Tools",
+            section: "Resources",
+            summary: "Manage browser AI agent access to your AiVIS.biz Cite Ledger workspace via WebMCP — connected tools, session consent controls, and discovery endpoints.",
+            nextStep: "Try the Competitor Analysis or Citation Test tools to verify agent connectivity.",
+            instructions: [
+                "Browser AI agents discover tools automatically via /.well-known/webmcp.json.",
+                "Use 'Try' buttons to test each tool with sample params and inspect the response.",
+                "Click 'Revoke All Session Consents' to reset agent permissions without signing out.",
+            ],
+            primaryActionPath: "/app/scan",
+            primaryActionLabel: "Run Audit",
         },
     },
     {

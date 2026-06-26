@@ -721,7 +721,7 @@ export function getAvailableProviders(): AiProviderConfig[] {
   const available: AiProviderConfig[] = [];
 
   // For OpenRouter, we'll use the auditModelChain models
-  if (process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY) {
+  if (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY) {
     for (const modelId of auditModelChain) {
       available.push(normalizeAiProvider(modelId));
     }

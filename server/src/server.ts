@@ -15084,11 +15084,19 @@ app.post(
         try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
       })();
       const publicEntityName = String(entityName || publicAuditResult?.entity_name || publicAuditResult?.primaryEntity || '').trim();
+      const publicDerivedTopGap: string | undefined = (() => {
+        const explicit = publicAuditResult?.top_gap ?? publicAuditResult?.topGap;
+        if (explicit && String(explicit).trim()) return String(explicit).trim();
+        const recs = Array.isArray(publicAuditResult?.recommendations) ? publicAuditResult.recommendations : [];
+        const firstRec = recs[0];
+        if (firstRec?.title && String(firstRec.title).trim()) return String(firstRec.title).trim().slice(0, 80);
+        return undefined;
+      })();
       const publicAuditData = {
         entityName: publicEntityName || rawUrl.trim(),
         score: Number(audit.visibility_score ?? publicAuditResult?.visibility_score ?? 0),
         citationRate: publicAuditResult?.citation_rate ?? publicAuditResult?.citationRate,
-        topGap: publicAuditResult?.top_gap ?? publicAuditResult?.topGap,
+        topGap: publicDerivedTopGap,
         topModel: publicAuditResult?.top_model ?? publicAuditResult?.topModel,
       };
 

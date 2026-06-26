@@ -35,21 +35,35 @@ function slugify(input: string): string {
 }
 
 // ─── Entity-based slug ────────────────────────────────────────────────────────
-// Slug format: {entity}-readiness-results
-// e.g. microsoft-readiness-results, stripe-ai-visibility-results
-// Falls back to site domain if no entity name is available.
+// Slug format: {entity}-ai-visibility-audit-citation-intelligence
+// e.g. indeed-ai-visibility-audit-citation-intelligence
+//      stripe-ai-visibility-audit-citation-intelligence
+// Falls back to hostname if no entity name is available.
 function buildEntitySlug(entityName?: string, targetUrl?: string): string {
+  const suffix = 'ai-visibility-audit-citation-intelligence';
   if (entityName?.trim()) {
-    return `${slugify(entityName.trim())}-readiness-results`;
+    return `${slugify(entityName.trim())}-${suffix}`;
   }
-  // Fallback: extract hostname
   try {
     const parsed = new URL(/^https?:\/\//i.test(targetUrl ?? '') ? targetUrl! : `https://${targetUrl}`);
     const hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
-    return `${slugify(hostname)}-readiness-results`;
+    return `${slugify(hostname)}-${suffix}`;
   } catch {
-    return `ai-readiness-results`;
+    return `ai-citation-readiness-audit`;
   }
+}
+
+// An "opaque" slug is one generated before the descriptive-slug system —
+// short, no hyphens, or doesn't contain any part of the entity domain.
+// We re-generate these when a better entity name is now available.
+function isOpaqueSlug(slug: string, entityHint: string): boolean {
+  if (!slug) return true;
+  if (!slug.includes('-')) return true; // random token like "y3asxglu"
+  if (slug.length < 12) return true;
+  // If the slug doesn't contain the entity name at all, it was built without one
+  const entityKey = slugify(entityHint).split('-')[0];
+  if (entityKey && entityKey.length >= 3 && !slug.includes(entityKey)) return true;
+  return false;
 }
 
 async function generateUniqueSlug(entityName?: string, targetUrl?: string): Promise<string> {
@@ -320,23 +334,22 @@ export async function createOrRefreshPublicReportLink(args: {
   const token = signPublicReportToken({ auditId: args.auditId, exp });
   const pool = getPool();
 
-  // Reuse existing slug if this audit already has a share link
+  // Reuse existing slug unless it's an old opaque token — then migrate to a descriptive slug
   const { rows: existingRows } = await pool.query(
     `SELECT slug FROM public_report_links WHERE audit_id = $1 LIMIT 1`,
     [args.auditId],
   );
-  const slug = String(
-    existingRows[0]?.slug || (await generateUniqueSlug(args.entityName, args.targetUrl)),
-  );
-
-  // Build the canonical report data for content generation
-  // normalizeEntityName strips protocol/trailing slash so raw URLs become clean hostnames
-  const entity = normalizeEntityName(args.entityName) || normalizeEntityName(args.auditData?.entityName) || (() => {
-    try {
-      if (args.targetUrl) return new URL(/^https?:\/\//i.test(args.targetUrl) ? args.targetUrl : `https://${args.targetUrl}`).hostname.replace(/^www\./, '');
-    } catch { /* ignore */ }
-    return 'This brand';
+  const existingSlug = existingRows[0]?.slug ? String(existingRows[0].slug) : null;
+  const entityHint = normalizeEntityName(args.entityName) || normalizeEntityName(args.auditData?.entityName) || (() => {
+    try { return new URL(/^https?:\/\//i.test(args.targetUrl ?? '') ? args.targetUrl! : `https://${args.targetUrl}`).hostname.replace(/^www\./, ''); } catch { return ''; }
   })();
+  const shouldMigrateSlug = existingSlug && entityHint && isOpaqueSlug(existingSlug, entityHint);
+  const slug = (!existingSlug || shouldMigrateSlug)
+    ? await generateUniqueSlug(entityHint || args.entityName, args.targetUrl)
+    : existingSlug;
+
+  // entityHint was already resolved above (clean hostname, no protocol/trailing slash)
+  const entity = entityHint || 'This brand';
   const score = args.auditData?.score ?? 0;
   const reportData: ReportAuditData = {
     entityName: entity,
@@ -363,6 +376,7 @@ export async function createOrRefreshPublicReportLink(args: {
        workspace_id     = EXCLUDED.workspace_id,
        public_token     = EXCLUDED.public_token,
        is_active        = TRUE,
+       slug             = EXCLUDED.slug,
        entity_name      = COALESCE(EXCLUDED.entity_name, public_report_links.entity_name),
        report_title     = EXCLUDED.report_title,
        report_summary   = EXCLUDED.report_summary,

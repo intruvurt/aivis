@@ -11,6 +11,19 @@ import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { queryAnalytics, getEventCounts, validateEventPayload } from '../services/analyticsGateway.js';
 import type { AnalyticsEventType } from '../config/posthogEvents.js';
 
+function requireAdminEmail(req: Request, res: Response): boolean {
+    const userEmail = String((req as any).user?.email || '').toLowerCase();
+    const adminEmails = (process.env.ELEVATED_TIER_ALLOWLIST_EMAILS || '')
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+    if (!adminEmails.includes(userEmail)) {
+        res.status(403).json({ success: false, error: 'Admin access required' });
+        return false;
+    }
+    return true;
+}
+
 const router = Router();
 
 // Scope middleware to analytics gateway paths only.
@@ -21,10 +34,12 @@ router.use('/analytics', workspaceRequired);
 
 /**
  * GET /api/analytics/events
- * 
+ *
  * Query event counts for behavior signals
  */
 router.get('/analytics/events', async (req: Request, res: Response) => {
+    // TENANT-SCOPED: platform-wide event counts are admin-only data
+    if (!requireAdminEmail(req, res)) return;
     try {
         const eventType = (req.query.event as string) || undefined;
         const rawTimeRange = req.query.timeRangeMs ?? req.query.timeRangMs;

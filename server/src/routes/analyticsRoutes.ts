@@ -339,7 +339,9 @@ function summarizeCorrelation(points: CorrelationPoint[]) {
     };
 }
 
-function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | null {
+function mapAuditRowToPoint(
+    row: Record<string, unknown>
+): CorrelationPoint | null {
     const url = String(row.url ?? '');
     const createdRaw = String(row.created_at ?? '');
     const createdAt = new Date(createdRaw);
@@ -351,26 +353,22 @@ function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | nu
     let result: Record<string, unknown> = {};
 
     if (
-        row.result !== null &&
+        row.result &&
         typeof row.result === 'object' &&
         !Array.isArray(row.result)
     ) {
-        result = row.result as Record<string, unknown>;
-
+        result = { ...(row.result as Record<string, unknown>) };
     } else if (typeof row.result === 'string') {
-
         try {
-
-            const parsed: unknown = JSON.parse(row.result);
+            const parsed = JSON.parse(row.result);
 
             if (
-                parsed !== null &&
+                parsed &&
                 typeof parsed === 'object' &&
                 !Array.isArray(parsed)
             ) {
                 result = parsed as Record<string, unknown>;
             }
-
         } catch {
             result = {};
         }
@@ -401,61 +399,20 @@ function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | nu
         pageKey: normalizePageKey(
             String(row.page_key ?? url)
         ),
-
         url,
-
         host: normalizeHost(url),
-
         visibilityScore,
-
         complianceScore: compliance.score,
-
         createdAt,
-
-        reliabilityDrift:
-            normalized.reliabilityDrift,
-
-        normalizedFromLegacy:
-            normalized.normalizedFromLegacy,
-
+        reliabilityDrift: normalized.reliabilityDrift,
+        normalizedFromLegacy: normalized.normalizedFromLegacy,
         controls: {
-            contentLength:
-                signals.contentLength,
-
-            authority:
-                signals.authority,
-
-            crawlability:
-                signals.crawlability,
+            contentLength: signals.contentLength,
+            authority: signals.authority,
+            crawlability: signals.crawlability,
         },
     };
 }
-const normalized = normalizeAuditResult(result);
-const visibilityScore = Number.isFinite(toFiniteNumber(row.visibility_score, NaN))
-    ? toFiniteNumber(row.visibility_score, NaN)
-    : normalized.visibilityScore ?? NaN;
-if (!Number.isFinite(visibilityScore)) return null;
-
-const compliance = computeGoogleSchemaComplianceFromResult(result);
-const signals = extractCorrelationSignals(result);
-
-return {
-    pageKey: normalizePageKey(String(row.page_key || url)),
-    url,
-    host: normalizeHost(url),
-    visibilityScore,
-    complianceScore: compliance.score,
-    createdAt,
-    reliabilityDrift: normalized.reliabilityDrift,
-    normalizedFromLegacy: normalized.normalizedFromLegacy,
-    controls: {
-        contentLength: signals.contentLength,
-        authority: signals.authority,
-        crawlability: signals.crawlability,
-    },
-};
-}
-
 function getPostHogApiKey(): string {
     return process.env.POSTHOG_API_KEY || process.env.POSTHOG_KEY || '';
 }

@@ -62,14 +62,28 @@ function isAivisDomain(host: string): boolean {
 }
 
 function normalizePageKey(value: string): string {
-    const raw = String(value || '').trim();
+
+    const raw = value.trim();
+
     if (!raw) return '';
+
     try {
+
         const parsed = new URL(raw);
-        return `${parsed.hostname.toLowerCase()}${parsed.pathname || '/'}`.replace(/\/+$/, '') || '/';
+
+        const path =
+            parsed.pathname === '/'
+                ? '/'
+                : parsed.pathname.replace(/\/+$/, '');
+
+        return `${parsed.hostname.toLowerCase()}${path}`;
+
     } catch {
+
         return raw.toLowerCase();
+
     }
+
 }
 
 function rank(values: number[]): number[] {
@@ -403,21 +417,41 @@ function getAuthHeader(): Record<string, string> {
 }
 
 // PostHog instance
-let posthogClient: any;
-(async () => {
+let posthogClient: any = null;
+
+async function initPostHog() {
     try {
-        const moduleRef = await import('posthog-node');
-        const PostHogCtor = (moduleRef as any).PostHog || (moduleRef as any).default;
         const apiKey = getPostHogApiKey();
-        if (PostHogCtor && apiKey) {
-            posthogClient = new PostHogCtor(apiKey, {
-                apiHost: getPostHogApiEndpoint(),
-            });
+
+        if (!apiKey) {
+            console.warn('[Analytics] Missing POSTHOG_API_KEY');
+            return;
         }
-    } catch (err) {
-        console.warn('[Analytics] PostHog client not available');
+
+        const moduleRef = await import('posthog-node');
+
+        const PostHogCtor =
+            (moduleRef as any).PostHog ??
+            (moduleRef as any).default;
+
+        if (!PostHogCtor) {
+            throw new Error('PostHog constructor unavailable');
+        }
+
+        posthogClient = new PostHogCtor(apiKey, {
+            apiHost: getPostHogApiEndpoint(),
+        });
+
+        console.log('[Analytics] PostHog initialized');
+    } catch (error) {
+        console.error(
+            '[Analytics] PostHog init failed:',
+            error
+        );
     }
-})();
+}
+
+await initPostHog();
 
 /**
  * GET /api/analytics/health
@@ -531,9 +565,24 @@ router.get('/visitors', authRequired, async (req: Request, res: Response) => {
 
         // Query for page view events to count unique visitors
         const response = await fetch(
-            `${getPostHogApiEndpoint()}/api/projects/${projectId}/events/?event=$pageview&after=${startDate.toISOString()}&limit=1`,
+            `${getPostHogApiEndpoint()}/api/projects/${projectId}/query/`,
             {
-                headers: getAuthHeader(),
+                method: 'POST',
+                headers: {
+                    ...getAuthHeader(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    query: {
+                        kind: "HogQLQuery",
+                        query: `
+      SELECT count(DISTINCT distinct_id)
+      FROM events
+      WHERE event='$pageview'
+      AND timestamp >= now() - interval ${daysCount} day
+    `
+                    }
+                })
             }
         );
 
@@ -774,13 +823,12 @@ router.post('/query', authRequired, async (req: Request, res: Response) => {
     try {
         const { query } = req.body;
 
-        if (!query) {
+        if (typeof query !== 'string' || query.length > 5000) {
             return res.status(400).json({
                 success: false,
-                error: 'query parameter is required',
+                error: 'Invalid query'
             });
         }
-
         if (!posthogClient) {
             return res.status(503).json({
                 success: false,

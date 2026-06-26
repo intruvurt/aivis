@@ -1110,10 +1110,127 @@ const GENERIC_ENGLISH_TOKENS = new Set([
 ]);
 
 /**
+ * Entity-specific mention patterns for well-known brands whose citations appear
+ * in natural language forms that string-alias matching misses entirely.
+ *
+ * Each entry maps a root domain to an array of RegExp patterns that, when matched
+ * against a combined title+url+snippet string, count as a confirmed entity mention.
+ * Patterns are applied AFTER alias matching as a fallback resolution layer.
+ *
+ * This is the TypeScript equivalent of the embedding-based MentionResolver:
+ * for high-recall entities we enumerate the mention space deterministically;
+ * for long-tail entities a future embedding endpoint will handle fuzzy resolution.
+ */
+const ENTITY_MENTION_PATTERNS: Record<string, RegExp[]> = {
+  'reddit.com': [
+    /\br\/\w+/i,                                   // r/programming, r/videos, r/AskReddit
+    /\bsubreddit\b/i,                              // subreddit discussions
+    /\breddit\s+user/i,                            // reddit users
+    /\breddit\s+thread/i,                          // reddit thread
+    /\breddit\s+post/i,                            // reddit post
+    /\breddit\s+comment/i,                         // reddit comment
+    /\baccording\s+to\s+reddit\b/i,               // according to reddit
+    /\bfound\s+on\s+reddit\b/i,                   // found on reddit
+    /\breddit\s+discussion/i,                      // reddit discussion
+    /\bposted\s+(on|to)\s+reddit\b/i,             // posted on reddit
+    /\bold\.reddit\.com/i,                         // old.reddit.com
+    /\bnp\.reddit\.com/i,                          // np.reddit.com
+    /\bm\.reddit\.com/i,                           // m.reddit.com
+  ],
+  'youtube.com': [
+    /\byoutube\s+video/i,
+    /\byoutube\s+channel/i,
+    /\byoutu\.be\b/i,
+    /\byt\s+video\b/i,
+    /\bwatch\s+on\s+youtube\b/i,
+    /\byoutube\s+creator/i,
+  ],
+  'wikipedia.org': [
+    /\bwikipedia\s+article/i,
+    /\bwikipedia\s+page/i,
+    /\baccording\s+to\s+wikipedia\b/i,
+    /\bwiki\s+article\b/i,
+    /\ben\.wikipedia/i,
+  ],
+  'twitter.com': [
+    /\btweet\b/i,
+    /\bx\.com\/\w+/i,
+    /\btwitter\s+user/i,
+    /\bposted\s+on\s+x\b/i,
+    /\bposted\s+on\s+twitter\b/i,
+  ],
+  'x.com': [
+    /\btweet\b/i,
+    /\bx\.com\/\w+/i,
+    /\bposted\s+on\s+x\b/i,
+    /\bposted\s+on\s+twitter\b/i,
+  ],
+  'linkedin.com': [
+    /\blinkedin\s+post/i,
+    /\blinkedin\s+profile/i,
+    /\blinkedin\s+article/i,
+    /\bon\s+linkedin\b/i,
+  ],
+  'github.com': [
+    /\bgithub\s+repo/i,
+    /\bgithub\s+repository/i,
+    /\bgithub\.com\/\w+/i,
+    /\bopen[\s-]source\s+(on|via)\s+github\b/i,
+    /\bpull\s+request\b/i,
+    /\bgit\s+repository\b/i,
+  ],
+};
+
+/**
+ * Test whether a combined text string (title + url + snippet) contains
+ * any entity-specific mention patterns for the given domain.
+ * Returns true if any pattern matches — a confirmed entity mention.
+ */
+function testMentionPatterns(combined: string, domain: string): boolean {
+  const rootDomain = toRootDomain(domain);
+  const patterns = ENTITY_MENTION_PATTERNS[rootDomain];
+  if (!patterns || patterns.length === 0) return false;
+  return patterns.some(p => p.test(combined));
+}
+
+/**
+ * Globally recognized brands that need no disambiguation. Querying "what is Reddit reddit.com"
+ * is strictly worse than "what is Reddit" — these entities have universal AI training coverage
+ * and should always receive Tier 5 (full-confidence) policy: no domain suffix, no restriction.
+ */
+const WELL_KNOWN_DOMAINS = new Set([
+  'reddit.com', 'google.com', 'youtube.com', 'facebook.com', 'instagram.com',
+  'x.com', 'twitter.com', 'linkedin.com', 'wikipedia.org', 'amazon.com',
+  'netflix.com', 'apple.com', 'microsoft.com', 'github.com', 'stackoverflow.com',
+  'nytimes.com', 'bbc.com', 'bbc.co.uk', 'cnn.com', 'theguardian.com',
+  'wired.com', 'techcrunch.com', 'forbes.com', 'bloomberg.com', 'wsj.com',
+  'openai.com', 'anthropic.com', 'huggingface.co', 'stripe.com', 'shopify.com',
+  'airbnb.com', 'uber.com', 'lyft.com', 'spotify.com', 'discord.com',
+  'slack.com', 'notion.so', 'figma.com', 'dropbox.com', 'zoom.us',
+]);
+
+/**
  * Build entity profile: multi-dimensional assessment of entity uncertainty.
  * Generates EntityProfile for use in policy derivation.
  */
 function profileEntity(identity: IdentityExtraction, canonicalName: string): EntityProfile {
+  // Globally recognized brands skip the ambiguity pipeline entirely.
+  // Their absence from an audit is never a "pipeline failure to recognize them" —
+  // it's a genuine citation gap worth surfacing clearly.
+  const rootDomain = toRootDomain(identity.domain);
+  if (WELL_KNOWN_DOMAINS.has(rootDomain)) {
+    return {
+      name: canonicalName,
+      ambiguityScore: 0,
+      genericnessScore: 0,
+      entityConfidence: 1.0,
+      brandRecognition: 1.0,
+      categoryConfidence: 0.9,
+      domainConfidence: 1.0,
+      schemaConfidence: 1.0,
+      aliasConfidence: 1.0,
+    };
+  }
   const { primaryEntity: name, schemaTypes, aliases, productTopics, entitySignals, entityGraph } = identity;
 
   // ─── Ambiguity Score (0 = unambiguous, 1 = highly ambiguous)
@@ -1844,7 +1961,8 @@ async function testOneQuery(
         competitorSources.set(hostRoot, (competitorSources.get(hostRoot) ?? 0) + 1);
       }
 
-      const brandHit = brandForms.some(f => combined.includes(f));
+      const brandHit = brandForms.some(f => combined.includes(f))
+        || testMentionPatterns(combined, targetDomain);
 
       // Spec-graded confidence per result
       const classified = auditClassifyResult(

@@ -143,6 +143,7 @@ const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage'));
 const AuditDetails = React.lazy(() => import('./pages/AuditDetails'));
 const AEOPlaybook2026 = React.lazy(() => import('./pages/AEOPlaybook2026'));
 const AeoGuidePage = React.lazy(() => import('./pages/AeoGuidePage'));
+const AeoSaasPlaybookPage = React.lazy(() => import('./pages/AeoSaasPlaybookPage'));
 const GeoAIRanking2026 = React.lazy(() => import('./pages/GeoAIRanking2026'));
 const AICitationStandards2026 = React.lazy(() => import('./pages/AICitationStandards2026'));
 const ConversationalQueryPlaybook2026 = React.lazy(
@@ -714,6 +715,7 @@ export default function App() {
             <Route path="/branding/linked-data" element={<BrandingLinkedDataPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
             <Route path="/aeo" element={<AeoGuidePage />} />
+            <Route path="/aeo-saas" element={<AeoSaasPlaybookPage />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />
             <Route
               path="/ai-citation-standards-2026-cite-ledger-optimization"

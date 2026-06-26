@@ -33,6 +33,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
 import FeatureInstruction from '../components/FeatureInstruction';
+import AeoContextPanel from '../components/AeoContextPanel';
 import ConversionCTA from '../components/ConversionCTA';
 import LiveAuditProgress from '../components/LiveAuditProgress';
 import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
@@ -343,7 +344,7 @@ const AUDIT_EXPECTATIONS: AuditExpectation[] = [
   },
 ];
 
-const QUICK_EXAMPLES = ['notion.so', 'openai.com', 'stripe.com', 'hubspot.com'];
+const QUICK_EXAMPLES = ['linear.app', 'vercel.com', 'stripe.com', 'supabase.com'];
 
 const TOOL_LAUNCHERS: ToolLauncher[] = [
   {
@@ -2636,8 +2637,8 @@ function _LegacyRender_UNUSED(props: {
               </h2>
             </div>
             <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
-              Enter your brand or website. You will see what AI thinks, where you are missing, and
-              the fastest fix to deploy.
+              Enter any URL — your homepage, docs page, pricing, or a competitor. You will see your
+              AEO readiness score, exact citation blockers, and the highest-impact fixes to deploy first.
             </p>
 
             <div className="mt-5 space-y-4">
@@ -2656,7 +2657,7 @@ function _LegacyRender_UNUSED(props: {
                     onChange={(e) => setUrl(e.target.value)}
                     onKeyDown={handleKeyPress}
                     enterKeyHint="go"
-                    placeholder="Enter your brand or website"
+                    placeholder="yoursite.com, docs page, pricing, or competitor URL"
                     disabled={loading}
                     style={{
                       WebkitTextFillColor: '#ffffff',
@@ -3011,6 +3012,14 @@ function _LegacyRender_UNUSED(props: {
                   </Link>
                 ))}
               </div>
+
+              {/* AEO context: tech/saas framing shown below tool launchers */}
+              <AeoContextPanel
+                variant="tech-saas"
+                collapsed
+                dismissible
+                className="mt-4"
+              />
             </div>
           </div>
         </div>

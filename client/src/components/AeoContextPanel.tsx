@@ -43,6 +43,7 @@ export type AeoContextVariant =
   | 'content'        // Content structure: extractable content strategy
   | 'authority'      // Off-site signals: third-party authority
   | 'metrics'        // Metrics education: Citation Rate / SoV / Depth
+  | 'tech-saas'      // Tech/SaaS-specific AEO framing
 
 export interface AeoContextPanelProps {
   /** Derive variant automatically from score if supplied */
@@ -222,6 +223,23 @@ const CONTENT: Record<AeoContextVariant, PanelContent> = {
     ],
     cta: { label: 'View my score history', to: '/app/audits' },
     learnMore: { label: 'Metrics guide', to: '/aeo#metrics' },
+  },
+
+  'tech-saas': {
+    icon: Code2,
+    accent: 'text-sky-400',
+    label: 'Tech & SaaS AEO',
+    heading: 'AEO for developer-first products',
+    body: 'Developers and technical buyers use AI as a primary research tool for queries like "best vector database 2026" or "self-hosted AI alternatives." Getting cited on these prompts directly impacts sign-ups and sales cycles — before a user ever visits your site.',
+    bullets: [
+      'Docs and pricing pages are your highest-leverage AEO targets — audit these first',
+      'SoftwareApplication + TechArticle schema have the highest citation lift for SaaS',
+      'Add an llms.txt pointing to changelog, comparison tables, integration guides, benchmarks',
+      'Comparison content with real benchmarks earns 3–6× more citations than feature pages',
+      'Target 30–55% Citation Share of Voice in your core category within 90 days',
+    ],
+    cta: { label: 'Tech & SaaS AEO Playbook', to: '/aeo-saas' },
+    learnMore: { label: 'Run docs + pricing audit', to: '/scan' },
   },
 };
 

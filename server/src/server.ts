@@ -5371,15 +5371,17 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
     const allTrendDates = [
       ...new Set(
         audits.map((a) =>
-          new Date(a.created_at).toLocaleDateString("en-US", {
+          new Date(String(a.created_at)).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
           }),
         ),
       ),
     ].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+
     const platformTrends = allTrendDates.map((date) => {
       const pt: Record<string, number | string | null> = { date };
+
       for (const platform of [
         "chatgpt",
         "perplexity",
@@ -5387,10 +5389,12 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         "claude",
       ] as const) {
         const vals = ptMap[platform][date] || [];
+
         pt[platform] = vals.length
           ? Math.round(vals.reduce((s, v) => s + v, 0) / vals.length)
           : null;
       }
+
       return pt;
     });
 

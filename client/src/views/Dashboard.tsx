@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { EmptyStateDashboard, EmptyStateScanHistory } from '../components/EmptyState';
+import AeoContextPanel from '../components/AeoContextPanel';
 import ScoreRing from '../components/ScoreRing';
 import CategoryBreakdown, { deriveCategoryGrades } from '../components/CategoryBreakdown';
 import { useAnalysisStore } from '../stores/analysisStore';
@@ -573,6 +574,14 @@ export default function Dashboard() {
               </div>
             </section>
         )}
+
+        {/* ── AEO context panel ────────────────────────────────────────── */}
+        <AeoContextPanel
+          score={primaryAudit?.overallScore}
+          collapsed
+          dismissible
+          className="reveal"
+        />
 
         {/* ── Next fix (overview tab) ──────────────────────────────────── */}
         {tab === 'overview' && priorityPages.length > 0 && (

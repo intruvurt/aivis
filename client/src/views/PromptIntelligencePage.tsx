@@ -29,6 +29,7 @@ import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import PromptIntelCompactMonitor from '../components/PromptIntelCompactMonitor';
 import PageQASection from '../components/PageQASection';
 import MetricsBreakdown, { adaptAnalysisToCategories, MetricsBreakdownSkeleton } from '../components/MetricsBreakdown';
+import AeoContextPanel from '../components/AeoContextPanel';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 import apiFetch from '../utils/api';
 import { API_URL } from '../config';
@@ -1023,6 +1024,9 @@ export default function PromptIntelligencePage() {
       {/* ── Results ───────────────────────────────────────────────────────── */}
       {queryResults && queryResults.length > 0 && !loading && (
         <div className="space-y-6">
+
+          {/* AEO context: prompt gap education */}
+          <AeoContextPanel variant="prompt-gap" collapsed dismissible />
 
           {/* Metadata strip */}
           {(isFallback || generatingModel) && (

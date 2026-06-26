@@ -340,48 +340,120 @@ function summarizeCorrelation(points: CorrelationPoint[]) {
 }
 
 function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | null {
-    const url = String(row.url || '');
-    const createdRaw = String(row.created_at || '');
+    const url = String(row.url ?? '');
+    const createdRaw = String(row.created_at ?? '');
     const createdAt = new Date(createdRaw);
-    if (!url || Number.isNaN(createdAt.getTime())) return null;
+
+    if (!url || Number.isNaN(createdAt.getTime())) {
+        return null;
+    }
 
     let result: Record<string, unknown> = {};
-    if (row.result && typeof row.result === 'object') {
+
+    if (
+        row.result !== null &&
+        typeof row.result === 'object' &&
+        !Array.isArray(row.result)
+    ) {
         result = row.result as Record<string, unknown>;
+
     } else if (typeof row.result === 'string') {
+
         try {
-            const parsed = JSON.parse(row.result);
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+
+            const parsed: unknown = JSON.parse(row.result);
+
+            if (
+                parsed !== null &&
+                typeof parsed === 'object' &&
+                !Array.isArray(parsed)
+            ) {
                 result = parsed as Record<string, unknown>;
             }
+
         } catch {
             result = {};
         }
     }
-    const normalized = normalizeAuditResult(result);
-    const visibilityScore = Number.isFinite(toFiniteNumber(row.visibility_score, NaN))
-        ? toFiniteNumber(row.visibility_score, NaN)
-        : normalized.visibilityScore ?? NaN;
-    if (!Number.isFinite(visibilityScore)) return null;
 
-    const compliance = computeGoogleSchemaComplianceFromResult(result);
-    const signals = extractCorrelationSignals(result);
+    const normalized = normalizeAuditResult(result);
+
+    const rawVisibility = toFiniteNumber(
+        row.visibility_score,
+        Number.NaN
+    );
+
+    const visibilityScore = Number.isFinite(rawVisibility)
+        ? rawVisibility
+        : normalized.visibilityScore ?? Number.NaN;
+
+    if (!Number.isFinite(visibilityScore)) {
+        return null;
+    }
+
+    const compliance =
+        computeGoogleSchemaComplianceFromResult(result);
+
+    const signals =
+        extractCorrelationSignals(result);
 
     return {
-        pageKey: normalizePageKey(String(row.page_key || url)),
+        pageKey: normalizePageKey(
+            String(row.page_key ?? url)
+        ),
+
         url,
+
         host: normalizeHost(url),
+
         visibilityScore,
+
         complianceScore: compliance.score,
+
         createdAt,
-        reliabilityDrift: normalized.reliabilityDrift,
-        normalizedFromLegacy: normalized.normalizedFromLegacy,
+
+        reliabilityDrift:
+            normalized.reliabilityDrift,
+
+        normalizedFromLegacy:
+            normalized.normalizedFromLegacy,
+
         controls: {
-            contentLength: signals.contentLength,
-            authority: signals.authority,
-            crawlability: signals.crawlability,
+            contentLength:
+                signals.contentLength,
+
+            authority:
+                signals.authority,
+
+            crawlability:
+                signals.crawlability,
         },
     };
+}
+const normalized = normalizeAuditResult(result);
+const visibilityScore = Number.isFinite(toFiniteNumber(row.visibility_score, NaN))
+    ? toFiniteNumber(row.visibility_score, NaN)
+    : normalized.visibilityScore ?? NaN;
+if (!Number.isFinite(visibilityScore)) return null;
+
+const compliance = computeGoogleSchemaComplianceFromResult(result);
+const signals = extractCorrelationSignals(result);
+
+return {
+    pageKey: normalizePageKey(String(row.page_key || url)),
+    url,
+    host: normalizeHost(url),
+    visibilityScore,
+    complianceScore: compliance.score,
+    createdAt,
+    reliabilityDrift: normalized.reliabilityDrift,
+    normalizedFromLegacy: normalized.normalizedFromLegacy,
+    controls: {
+        contentLength: signals.contentLength,
+        authority: signals.authority,
+        crawlability: signals.crawlability,
+    },
+};
 }
 
 function getPostHogApiKey(): string {
@@ -392,16 +464,39 @@ function getPostHogApiEndpoint(): string {
     return process.env.POSTHOG_API_ENDPOINT || 'https://app.posthog.com';
 }
 
-function requireAdminEmail(req: Request, res: Response): boolean {
-    const userEmail = String((req as any).user?.email || '').toLowerCase();
-    const adminEmails = (process.env.ELEVATED_TIER_ALLOWLIST_EMAILS || '')
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean);
-    if (!adminEmails.includes(userEmail)) {
-        res.status(403).json({ success: false, error: 'Admin access required' });
+function requireAdminEmail(req: Request, res: Response) {
+
+    const email =
+        String((req as any).user?.email || '')
+            .toLowerCase()
+            .trim();
+
+
+    const admins =
+        process.env.ELEVATED_TIER_ALLOWLIST_EMAILS
+            ?.split(',')
+            .map(x => x.trim().toLowerCase())
+            .filter(Boolean) ?? [];
+
+
+    if (!admins.length) {
+
+        return true;
+
+    }
+
+
+    if (!admins.includes(email)) {
+
+        res.status(403).json({
+            success: false,
+            error: 'Admin access required'
+        });
+
         return false;
     }
+
+
     return true;
 }
 

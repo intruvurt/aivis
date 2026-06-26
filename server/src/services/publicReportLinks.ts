@@ -162,49 +162,52 @@ export function generateShareMessage(data: ReportAuditData, slug: string): strin
   // line followed by a bare URL made the notification panel look disconnected.
   if (band === 'exceptional') {
     return [
-      `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+      `We audited ${data.entityName}'s AI citation readiness.`,
       '',
       `Score: ${data.score}/100`,
       '',
-      `${data.entityName} demonstrates exceptional AI visibility — consistently cited across major AI systems with strong authority signals.${context ? ' ' + context : ''}`,
+      `${data.entityName} is cited consistently across ChatGPT, Perplexity, Claude, and Google AI.${context ? ' ' + context : ''} Rare score in this range.`,
       '',
-      `See the full report: ${url}`,
+      `Full report: ${url}`,
     ].join('\n');
   }
 
   if (band === 'strong') {
     return [
-      `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+      `We audited ${data.entityName}'s AI citation readiness.`,
       '',
       `Score: ${data.score}/100`,
       '',
-      `Strong citation performance${data.topModel ? ` across ${data.topModel}` : ''}, with ${data.topGap ? `${data.topGap.toLowerCase()}` : 'documentation'} authority identified as the biggest growth opportunity.`,
+      `${data.entityName} is cited across major AI engines${data.topModel ? ` — strongest on ${data.topModel}` : ''}. ${data.topGap ? `${data.topGap} is the next gap to close.` : 'A few structural gaps remain before reaching top-tier coverage.'}`,
       '',
-      `See the full report: ${url}`,
+      `Full report: ${url}`,
     ].join('\n');
   }
 
   if (band === 'partial') {
     return [
-      `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+      `We audited ${data.entityName}'s AI citation readiness.`,
       '',
       `Score: ${data.score}/100`,
       '',
-      `${data.entityName} appears in AI-generated answers but significant citation opportunities remain untapped.${data.topGap ? ` Key gap: ${data.topGap}.` : ''}`,
+      `${data.entityName} shows up in some AI answers but drops out in others. ${data.topGap ? `${data.topGap} is the biggest gap holding it back.` : 'Inconsistent entity signals and citation structure are the main blockers.'}`,
       '',
-      `See the full report: ${url}`,
+      `Full report: ${url}`,
     ].join('\n');
   }
 
   // invisible
+  const invisibleGapLine = data.topGap
+    ? `Top blocker: ${data.topGap}. Fix this and the score moves.`
+    : `Missing entity signals and citation structure are the most common blockers at this score.`;
   return [
-    `We analyzed ${data.entityName}'s visibility across AI search engines.`,
+    `We audited ${data.entityName}'s AI citation readiness.`,
     '',
     `Score: ${data.score}/100`,
     '',
-    `${data.entityName} is largely invisible across AI search experiences. This report highlights the biggest authority and citation gaps impacting discoverability.${data.topGap ? ` Biggest gap: ${data.topGap}.` : ''}`,
+    `${data.entityName} is not being cited by ChatGPT, Perplexity, Claude, or Google AI — the content is present but the trust signals aren't. ${invisibleGapLine}`,
     '',
-    `See the full report: ${url}`,
+    `Full report: ${url}`,
   ].join('\n');
 }
 
@@ -270,6 +273,20 @@ export async function getShareLinkExpirationDaysPreference(userId: string): Prom
   return normalizeShareLinkExpirationDays(rows[0]?.share_link_expiration_days);
 }
 
+// ─── Entity name normalization ────────────────────────────────────────────────
+// Strips protocol/path from URLs so "https://indeed.com/" becomes "indeed.com"
+function normalizeEntityName(raw?: string): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  try {
+    if (/^https?:\/\//i.test(trimmed)) {
+      const parsed = new URL(trimmed);
+      return parsed.hostname.replace(/^www\./, '');
+    }
+  } catch { /* not a URL */ }
+  return trimmed;
+}
+
 // ─── Main entry point ─────────────────────────────────────────────────────────
 
 export async function createOrRefreshPublicReportLink(args: {
@@ -313,7 +330,13 @@ export async function createOrRefreshPublicReportLink(args: {
   );
 
   // Build the canonical report data for content generation
-  const entity = args.entityName?.trim() || args.auditData?.entityName?.trim() || 'This brand';
+  // normalizeEntityName strips protocol/trailing slash so raw URLs become clean hostnames
+  const entity = normalizeEntityName(args.entityName) || normalizeEntityName(args.auditData?.entityName) || (() => {
+    try {
+      if (args.targetUrl) return new URL(/^https?:\/\//i.test(args.targetUrl) ? args.targetUrl : `https://${args.targetUrl}`).hostname.replace(/^www\./, '');
+    } catch { /* ignore */ }
+    return 'This brand';
+  })();
   const score = args.auditData?.score ?? 0;
   const reportData: ReportAuditData = {
     entityName: entity,

@@ -14892,12 +14892,21 @@ app.post(
         try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
       })();
       const resolvedEntityName = String(entityName || auditResult?.entity_name || auditResult?.primaryEntity || '').trim();
+      // Derive top gap: explicit field first, then fall back to first recommendation title
+      const derivedTopGap: string | undefined = (() => {
+        const explicit = auditResult?.top_gap ?? auditResult?.topGap ?? auditResult?.biggest_gap;
+        if (explicit && String(explicit).trim()) return String(explicit).trim();
+        const recs = Array.isArray(auditResult?.recommendations) ? auditResult.recommendations : [];
+        const firstRec = recs[0];
+        if (firstRec?.title && String(firstRec.title).trim()) return String(firstRec.title).trim().slice(0, 80);
+        return undefined;
+      })();
       const auditData = {
         entityName: resolvedEntityName || rawUrl.trim(),
         score: Number(audit.visibility_score ?? auditResult?.visibility_score ?? auditResult?.score ?? 0),
         citationRate: auditResult?.citation_rate ?? auditResult?.citationRate ?? auditResult?.brand_mention_rate,
         authoritySources: auditResult?.authority_sources ?? auditResult?.authoritySources,
-        topGap: auditResult?.top_gap ?? auditResult?.topGap ?? auditResult?.biggest_gap,
+        topGap: derivedTopGap,
         topModel: auditResult?.top_model ?? auditResult?.topModel ?? auditResult?.best_platform,
       };
 

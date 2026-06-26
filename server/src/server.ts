@@ -5369,7 +5369,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
       }
     }
     const allTrendDates: string[] = [
-      ...new Set(
+      ...new Set<string>(
         audits.map((a) =>
           new Date(String((a as { created_at?: unknown }).created_at ?? ""))
             .toLocaleDateString("en-US", {
@@ -5378,7 +5378,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
             }),
         ),
       ),
-    ].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+    ].sort((a: string, b: string) => new Date(a).getTime() - new Date(b).getTime());
 
     const platformTrends = allTrendDates.map((date) => {
       const pt: Record<string, number | string | null> = { date };

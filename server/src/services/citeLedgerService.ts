@@ -68,7 +68,7 @@ async function getCiteLedgerColumns(): Promise<Set<string>> {
       WHERE table_schema = 'public' AND table_name = 'cite_ledger'`,
   );
 
-  const columns = new Set(rows.map((r) => String(r.column_name || '').trim()));
+  const columns = new Set<string>(rows.map((r) => String(r.column_name || '').trim()));
   cachedCiteLedgerColumns = {
     expiresAtMs: now + CITE_LEDGER_SCHEMA_CACHE_TTL_MS,
     columns,
@@ -90,7 +90,7 @@ async function getCanonicalCitationLedgerColumns(): Promise<Set<string>> {
       WHERE table_schema = 'public' AND table_name = 'citation_ledger'`,
   );
 
-  const columns = new Set(rows.map((r) => String(r.column_name || '').trim()));
+  const columns = new Set<string>(rows.map((r) => String(r.column_name || '').trim()));
   cachedCanonicalCitationLedgerColumns = {
     expiresAtMs: now + CITE_LEDGER_SCHEMA_CACHE_TTL_MS,
     columns,

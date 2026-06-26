@@ -1178,7 +1178,7 @@ router.get('/score-trends', authRequired, async (req: Request, res: Response) =>
         const forecast30d = Math.max(0, Math.min(100, Math.round(latest.score - decayRatePerDay * 30)));
 
         const categoryKeys: string[] = [
-            ...new Set(
+            ...new Set<string>(
                 mapped.flatMap((r) =>
                     Object.keys(
                         (r.category_scores ?? {}) as Record<string, number>

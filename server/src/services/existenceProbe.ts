@@ -29,7 +29,7 @@ const PROBE_TEMPERATURE = 0.2;
 // equivalent model is routed via OpenRouter so the chain still runs.
 //
 // engineLabel maps to the canonical CitationPlatform name we display in the UI.
-type ProbeEngine = 'chatgpt' | 'claude' | 'google_ai' | 'perplexity';
+type ProbeEngine = 'chatgpt' | 'claude' | 'google_ai' | 'perplexity' | 'xai' | 'glm';
 interface ProbeProviderSlot {
   engineLabel: ProbeEngine;
   /** Identifier surfaced in the ProbeAIResult.model field. */
@@ -43,9 +43,11 @@ interface ProbeProviderSlot {
 }
 const PROBE_PROVIDERS: ProbeProviderSlot[] = [
   { engineLabel: 'chatgpt',    modelId: 'openai/gpt-4o-mini-2024-07-18',       directKeyEnv: 'OPENAI_API_KEY',     openRouterModel: 'openai/gpt-4o-mini-2024-07-18',       timeoutMs: 25_000 },
-  { engineLabel: 'claude',     modelId: 'anthropic/claude-sonnet-4.5',        directKeyEnv: 'ANTHROPIC_API_KEY',  openRouterModel: 'anthropic/claude-sonnet-4.5',        timeoutMs: 25_000 },
-  { engineLabel: 'google_ai',  modelId: 'google/gemini-2.5-flash',            directKeyEnv: 'GEMINI_API_KEY',     openRouterModel: 'google/gemini-2.5-flash',            timeoutMs: 25_000 },
-  { engineLabel: 'perplexity', modelId: 'perplexity/sonar',                   directKeyEnv: null,                 openRouterModel: 'perplexity/sonar',                   timeoutMs: 30_000 },
+  { engineLabel: 'claude',     modelId: 'anthropic/claude-sonnet-4.5',         directKeyEnv: 'ANTHROPIC_API_KEY',  openRouterModel: 'anthropic/claude-sonnet-4.5',         timeoutMs: 25_000 },
+  { engineLabel: 'google_ai',  modelId: 'google/gemini-2.5-flash',             directKeyEnv: 'GEMINI_API_KEY',     openRouterModel: 'google/gemini-2.5-flash',             timeoutMs: 25_000 },
+  { engineLabel: 'perplexity', modelId: 'perplexity/sonar',                    directKeyEnv: null,                 openRouterModel: 'perplexity/sonar',                    timeoutMs: 30_000 },
+  { engineLabel: 'xai',        modelId: 'x-ai/grok-4',                         directKeyEnv: null,                 openRouterModel: 'x-ai/grok-4',                         timeoutMs: 25_000 },
+  { engineLabel: 'glm',        modelId: 'z-ai/glm-5.2',                        directKeyEnv: null,                 openRouterModel: 'z-ai/glm-5.2',                        timeoutMs: 25_000 },
 ];
 
 // ── Types ─────────────────────────────────────────────────────────────────────

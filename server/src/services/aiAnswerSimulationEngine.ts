@@ -71,6 +71,20 @@ const PERPLEXITY_SONAR_LITE: ProviderRef = normalizeAiProvider({
     label: 'Perplexity Sonar',
 });
 
+const GLM: ProviderRef = normalizeAiProvider({
+    provider: 'openrouter',
+    model: 'z-ai/glm-5.2',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    label: 'GLM-5.2',
+});
+
+const GROK: ProviderRef = normalizeAiProvider({
+    provider: 'openrouter',
+    model: 'x-ai/grok-4',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    label: 'Grok 4',
+});
+
 const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     observer: [FREE_MODEL],
     starter: [normalizeAiProvider({
@@ -80,6 +94,7 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     alignment: [
         OPENAI_GPT5_NANO,
         PERPLEXITY_SONAR_LITE,
+        GLM,
         normalizeAiProvider({
             provider: 'openrouter',
             model: 'mistralai/mistral-small-3.2-24b-instruct',
@@ -90,6 +105,8 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     signal: [
         OPENAI_GPT5_NANO,
         PERPLEXITY_SONAR,
+        GROK,
+        GLM,
         normalizeAiProvider({ ...SIGNAL_AI2, label: 'Mistral Small 3.2' }),
         normalizeAiProvider({ ...SIGNAL_AI3, label: 'Gemini 2.5 Flash Lite' }),
     ],

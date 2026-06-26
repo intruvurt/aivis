@@ -153,12 +153,19 @@ export const aiModels = {
   openrouterFallback: "mistralai/mistral-small-3.2-24b-instruct",
   // Sonnet as high-quality fallback — slower but strong citation reasoning.
   fallback: "anthropic/claude-sonnet-4.5",
+  // GLM-5.2: ZhipuAI MoE, strong multilingual + citation extraction.
+  glm: "z-ai/glm-5.2",
+  // Grok: xAI frontier model for diverse perspective in citation consensus.
+  // Note: may 404 under strict OpenRouter privacy settings; circuit-breaker handles gracefully.
+  grok: "x-ai/grok-4",
   observer: "openai/gpt-5-nano",
 } as const;
 
 export const modelWeights = {
   "google/gemini-2.5-flash": 1.05,
   "anthropic/claude-sonnet-4.5": 1.00,
+  "x-ai/grok-4": 0.98,
+  "z-ai/glm-5.2": 0.92,
   "mistralai/mistral-small-3.2-24b-instruct": 0.88,
   "google/gemini-2.5-flash-lite": 0.90,
   "openai/gpt-5-nano": 0.75,
@@ -177,6 +184,8 @@ export function isHighClassTier(tier?: string | null): boolean {
 
 export const auditModelChain = [
   aiModels.primary,
+  aiModels.grok,
+  aiModels.glm,
   aiModels.openrouterFallback,
   aiModels.gemini,
   aiModels.fallback,

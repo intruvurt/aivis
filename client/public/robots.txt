@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-24, 410 public routes
+# Auto-generated 2026-06-26, 421 public routes
 
 User-agent: *
 # Content usage preferences (https://contentsignals.org/):
@@ -12,7 +12,9 @@ Allow: /
 Allow: /about
 Allow: /about-aivis
 Allow: /acknowledgements
+Allow: /aeo
 Allow: /aeo-playbook-2026
+Allow: /aeo-saas
 Allow: /ai-citation-readiness-explained
 Allow: /ai-citation-standards-2026-cite-ledger-optimization
 Allow: /ai-content-structure-checklist
@@ -174,6 +176,8 @@ Allow: /blogs
 Allow: /blog/aeo/aeo-geo-checklist-2026-citation-ready-websites
 Allow: /blog/aeo/ai-citation-tracking-real-probabilistic-fix-2026
 Allow: /blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters
+Allow: /blog/aeo/how-to-get-ai-to-cite-your-website
+Allow: /blog/aeo/how-to-optimize-ai-citations
 Allow: /blog/aeo/mention-juice-score-source-credibility-ai-visibility-2026
 Allow: /blog/aeo/sonar-benchmark-2026-citation-velocity-across-industries
 Allow: /blog/aeo/ten-ways-to-get-cited-by-ai-systems
@@ -194,6 +198,7 @@ Allow: /blog/case-study/the-hallucination-gap-why-your-brand-isnt-being-cited
 Allow: /blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones
 Allow: /blog/comparison/hubspot-ops-to-aivis-verification-loop-migration-map
 Allow: /blog/comparison/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era
+Allow: /blog/comparison/top-multi-model-citation-readiness-platforms-2026
 Allow: /blog/eeat/building-author-authority-for-citations-e-e-a-t-in-ai-era
 Allow: /blog/eeat/eeat-blueprint-17-trust-signals-google-ai-citation
 Allow: /blog/eeat/google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that
@@ -224,12 +229,14 @@ Allow: /blog/implementation/team-workspace-aivis-the-shared-audit-layer-builders
 Allow: /blog/implementation/team-workspaces-how-aivis-handles-multi-client-agency-operations
 Allow: /blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering
 Allow: /blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved
+Allow: /blog/methodology/what-is-ai-search-visibility-audit
 Allow: /blog/playbook/authority-first-social-operating-set-for-ai-citation-teams
 Allow: /blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it
 Allow: /blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation
 Allow: /blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation
 Allow: /blog/seo/why-traditional-seo-tactics-fail-for-ai-visibility
 Allow: /blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity
+Allow: /blog/strategy/ai-domain-authority-vs-traditional-seo-authority
 Allow: /blog/strategy/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility
 Allow: /blog/strategy/ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure
 Allow: /blog/strategy/aivis-starter-tier-evidence-backed-ai-audits-from-15
@@ -243,6 +250,7 @@ Allow: /blog/strategy/competitor-tracking-find-the-structural-gaps-and-win
 Allow: /blog/strategy/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores
 Allow: /blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations
 Allow: /blog/strategy/google-business-profile-topical-authority-and-ai-answer-inclusion
+Allow: /blog/strategy/google-rank-vs-ai-citation
 Allow: /blog/strategy/google-search-console-2026-what-actually-matters-now
 Allow: /blog/strategy/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer
 Allow: /blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage
@@ -268,10 +276,13 @@ Allow: /blog/technology/how-mcp-audit-workflows-change-everything-for-dev-teams
 Allow: /blog/technology/score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility
 Allow: /blog/technology/ssfr-evidence-framework-the-scoring-engine-behind-aivis
 Allow: /blog/technology/the-visibility-ledger-every-ai-answer-is-a-data-point
+Allow: /blog/technology/truth-about-ai-training-opt-in-llm-data
 Allow: /blog/technology/webmcp-is-the-protocol-seo-aeo-geo-never-had
 Allow: /blog/technology/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine
 Allow: /blog/technology/why-every-ai-visibility-audit-needs-an-evidence-trail
 Allow: /blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later
+Allow: /blog/visibility-systems/ai-content-compression-invisible-visibility
+Allow: /blog/visibility-systems/cited-in-chatgpt-but-not-claude-perplexity-gemini
 Allow: /blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you
 Allow: /blogs/answer-engine-optimization-is-not-the-new-seoits-the-big-brother
 

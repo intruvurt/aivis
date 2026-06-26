@@ -1,6 +1,7 @@
 import { BLOG_READY_GENERATED_ENTRIES } from './blogReady.generated';
 import type { BlogCategory, BlogTag, AuthorEEAT, BlogExternalSource, BlogEntry } from './blogs.types';
 import { STATIC_BLOG_ENTRIES_PART2 } from './blogs.entries2';
+import { STATIC_BLOG_ENTRIES_PART3 } from './blogs.entries3';
 export type { BlogCategory, BlogTag, AuthorEEAT, BlogExternalSource, BlogEntry };
 export const BLOG_INDEX_PATH = '/blog';
 export const LEGACY_BLOG_INDEX_PATH = '/blogs';
@@ -7542,7 +7543,7 @@ The AiVIS Cite Ledger audit maps every structural layer AI systems evaluate — 
   },
 ];
 
-const ALL_STATIC_BLOG_ENTRIES: BlogEntry[] = [...STATIC_BLOG_ENTRIES, ...STATIC_BLOG_ENTRIES_PART2];
+const ALL_STATIC_BLOG_ENTRIES: BlogEntry[] = [...STATIC_BLOG_ENTRIES, ...STATIC_BLOG_ENTRIES_PART2, ...STATIC_BLOG_ENTRIES_PART3];
 const DEFAULT_GENERATED_AUTHOR: AuthorEEAT = {
   name: 'R. Mason / AiVIS Cite Ledger',
   title: 'AI Visibility Research',

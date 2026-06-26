@@ -692,6 +692,7 @@ router.get('/retention', authRequired, async (req: Request, res: Response) => {
  * Get core product metrics dashboard
  */
 router.get('/product-metrics', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 30 } = req.query;
 

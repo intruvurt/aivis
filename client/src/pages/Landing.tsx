@@ -2233,7 +2233,7 @@ export default function Landing() {
             <Link to="/terms" className="f-legal-link">
               Terms
             </Link>
-            <a href="/sitemap.xml" className="f-legal-link">
+            <a href="/sitemap.xml" className="f-legal-link" target="_blank" rel="noopener noreferrer">
               Sitemap
             </a>
           </div>

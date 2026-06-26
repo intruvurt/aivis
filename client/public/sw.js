@@ -3,7 +3,7 @@
 
 // Bump on each release that changes the asset graph: stale runtime caches from
 // a previous deploy serve dead chunk URLs and strand SPAs on "Page failed to load".
-const SW_VERSION = 'aivis-sw-v15';
+const SW_VERSION = 'aivis-sw-v16';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [
@@ -120,8 +120,35 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Hashed JS/CSS chunks (/assets/*.js, /assets/*.css) → network-first.
+  // The content hash guarantees uniqueness: a stale cache entry for the
+  // same URL is always the same bytes, but after a deploy the URL changes.
+  // Serving a cached *old* URL that no longer exists on the CDN causes
+  // "Failed to fetch dynamically imported module" errors. Go to the network
+  // first and only fall back to cache when offline.
+  const isHashedAsset = /\/assets\/[^/]+-[A-Za-z0-9]{8,}\.(js|css)$/.test(new URL(request.url).pathname);
+
   event.respondWith(
     (async () => {
+      if (isHashedAsset) {
+        try {
+          const response = await fetch(request);
+          if (!(response instanceof Response)) {
+            return new Response('Invalid service worker response', { status: 502 });
+          }
+          if (response.status < 400) {
+            const clone = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => undefined);
+          }
+          return response;
+        } catch {
+          const cached = await caches.match(request);
+          if (cached instanceof Response) return cached;
+          return offlineResponse();
+        }
+      }
+
+      // Images, fonts, manifests → cache-first (stable, large, rarely change)
       const cached = await caches.match(request);
 
       const fetchPromise = fetch(request)

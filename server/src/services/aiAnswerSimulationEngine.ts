@@ -16,8 +16,8 @@
  * 5. Aggregate to a SimulationRunResult with temporal drift (vs last run)
  *
  * Execution model:
- *   Signal tier  → 3 models (Claude Sonnet 4.5, Gemini 2.5 Flash Lite, Claude Haiku 4.5)
- *   Alignment    → 2 models (GPT-5 Nano + Claude Haiku 4.5)
+ *   Signal tier  → 3 models (Gemini 2.5 Flash, Mistral Small 3.2, Claude Sonnet 4.5)
+ *   Alignment    → 2 models (Gemini 2.5 Flash + Mistral Small 3.2)
  *   Starter      → 1 model  (GPT-5 Nano)
  *   Observer     → 1 model  (OpenRouter :free chain, zero cost)
  *

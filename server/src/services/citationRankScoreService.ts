@@ -71,7 +71,7 @@ interface RankModel {
 
 const RANK_MODELS_SIGNAL: RankModel[] = [
     { model: 'openai/gpt-5-nano', shortName: 'GPT-5 Nano', platform: 'chatgpt' },
-    { model: 'anthropic/claude-haiku-4.5', shortName: 'Claude Haiku 4.5', platform: 'claude' },
+    { model: 'anthropic/claude-sonnet-4.5', shortName: 'Claude Sonnet 4.5', platform: 'claude' },
     { model: 'google/gemini-2.5-flash', shortName: 'Gemini 2.5 Flash', platform: 'google_ai' },
 ];
 

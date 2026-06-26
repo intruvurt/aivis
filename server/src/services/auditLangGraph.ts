@@ -369,13 +369,13 @@ async function generateAIInsight(
     const weakest = Object.entries(dims).sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'unknown';
     const prompt = `CITE LEDGER audit for ${url}: score ${score}/100, grade ${grade}. Weakest dimension: ${weakest}. One sentence (≤20 words), primary citation risk, no filler.`;
 
-    // Use fallback chain: Haiku → Mistral (OpenRouter) → GPT-4o-mini
+    // Use fallback chain: Sonnet → Mistral (OpenRouter) → GPT-4o-mini
     type AnyLLM = { invoke(msgs: { role: string; content: string }[]): Promise<{ content: unknown }> };
 
     if (process.env.ANTHROPIC_API_KEY) {
       try {
-        const haiku: AnyLLM = new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-haiku-4-5-20251014', maxTokens: 80 });
-        const resp = await haiku.invoke([{ role: 'user', content: prompt }]);
+        const sonnet: AnyLLM = new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-sonnet-4-5-20251001', maxTokens: 80 });
+        const resp = await sonnet.invoke([{ role: 'user', content: prompt }]);
         return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
       } catch { /* fall through */ }
     }

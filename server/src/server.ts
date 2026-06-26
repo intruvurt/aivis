@@ -10650,8 +10650,8 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     },
   },
   {
-    modelId: "anthropic/claude-haiku-4.5",
-    label: "Claude Haiku 4.5",
+    modelId: "anthropic/claude-sonnet-4.5",
+    label: "Claude Sonnet 4.5",
     tierScope: "signal",
     bias: 1,
     categoryWeights: {

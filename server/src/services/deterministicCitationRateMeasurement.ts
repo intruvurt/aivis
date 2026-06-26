@@ -39,7 +39,7 @@ import { researchYouCom } from './webSearch.js';
 //   google/gemini-2.5-pro     — too expensive per token; flash-lite covers the role
 export const CITATION_PROBE_CHAIN = [
   { model: 'google/gemini-2.5-flash-lite',             role: 'ai_search',   timeoutMs: 14_000, weight: 1.20, via: 'openrouter' },
-  { model: 'anthropic/claude-haiku-4.5',               role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'openrouter' },
+  { model: 'anthropic/claude-sonnet-4.5',              role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'openrouter' },
   { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'data_parse',  timeoutMs: 20_000, weight: 0.90, via: 'openrouter' },
   { model: 'google/gemini-2.5-flash',                  role: 'authority',   timeoutMs: 18_000, weight: 1.10, via: 'openrouter' },
 ] as const satisfies ReadonlyArray<ProbeSlot>;
@@ -364,9 +364,9 @@ export function buildDeterministicQuerySet(
 function resolveDirectSlots(): ProbeSlot[] {
   const slots: ProbeSlot[] = [];
 
-  // Direct Anthropic (claude-haiku-4.5) — benchmarks against openrouter routing
+  // Direct Anthropic (claude-sonnet-4.5) — benchmarks against openrouter routing
   if (process.env.ANTHROPIC_API_KEY) {
-    slots.push({ model: 'claude-haiku-4.5', role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'direct' });
+    slots.push({ model: 'claude-sonnet-4-5-20251001', role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'direct' });
   }
 
   // Direct Google Gemini (gemini-2.5-flash) via Gemini API
@@ -407,7 +407,7 @@ async function probeModelDirect(
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-haiku-4-5-20251014',
+          model: 'claude-sonnet-4-5-20251001',
           max_tokens: 250,
           temperature: 0.2,
           messages: [{ role: 'user', content: query }],

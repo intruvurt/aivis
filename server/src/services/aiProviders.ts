@@ -157,10 +157,10 @@ export const aiModels = {
 } as const;
 
 export const modelWeights = {
-  "anthropic/claude-haiku-4.5": 1.00,
+  "google/gemini-2.5-flash": 1.05,
+  "anthropic/claude-sonnet-4.5": 1.00,
   "mistralai/mistral-small-3.2-24b-instruct": 0.88,
-  "google/gemini-2.5-flash-lite": 0.9,
-  "anthropic/claude-sonnet-4.5": 0.82,
+  "google/gemini-2.5-flash-lite": 0.90,
   "openai/gpt-5-nano": 0.75,
 } as const;
 
@@ -177,7 +177,7 @@ export function isHighClassTier(tier?: string | null): boolean {
 
 export const auditModelChain = [
   aiModels.primary,
-  aiModels.openrouterFallback,  // Quick fallback if Claude Haiku is rate-limited
+  aiModels.openrouterFallback,
   aiModels.gemini,
   aiModels.fallback,
   aiModels.observer,

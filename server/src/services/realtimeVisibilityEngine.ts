@@ -53,7 +53,7 @@ const RUN_TTL_SECONDS = 60 * 60;
 const CACHE_TTL_SECONDS = 60 * 60 * 8;
 const ALL_MODELS = [
   'openai/gpt-5-nano',
-  'anthropic/claude-haiku-4.5',
+  'anthropic/claude-sonnet-4.5',
   'mistralai/mistral-small-3.2-24b-instruct',
   'meta-llama/llama-3.3-70b-instruct',
 ];

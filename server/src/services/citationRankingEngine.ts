@@ -118,7 +118,7 @@ export function modelShortName(modelId: string): ModelShortName {
 // Synced with PROVIDERS chain in aiProviders.ts (2026-04-10)
 const RANKING_MODEL_CHAIN: Array<{ model: string; role: ModelRole }> = [
   { model: 'openai/gpt-5-nano', role: 'primary' },
-  { model: 'anthropic/claude-haiku-4.5', role: 'fallback' },
+  { model: 'anthropic/claude-sonnet-4.5', role: 'fallback' },
   { model: 'deepseek/deepseek-v3.2', role: 'fallback' },
   { model: 'google/gemini-2.5-flash', role: 'fallback' },
   { model: 'x-ai/grok-4.3', role: 'fallback' },
@@ -130,7 +130,7 @@ const RANKING_MODEL_CHAIN: Array<{ model: string; role: ModelRole }> = [
 // Synced with PROVIDERS chain in aiProviders.ts (2026-04-10)
 const CITATION_VERIFY_CHAIN: Array<{ model: string; role: ModelRole; platform: string }> = [
   { model: 'openai/gpt-5-nano', role: 'primary', platform: 'chatgpt' },
-  { model: 'anthropic/claude-haiku-4.5', role: 'primary', platform: 'claude' },
+  { model: 'anthropic/claude-sonnet-4.5', role: 'primary', platform: 'claude' },
   { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'fallback', platform: 'claude' },
   { model: 'deepseek/deepseek-v3.2', role: 'primary', platform: 'perplexity' },
   { model: 'google/gemini-2.5-flash', role: 'fallback', platform: 'google_ai' },

@@ -452,6 +452,11 @@ export default function Dashboard() {
           defaultCollapsed
         />
 
+        {/* ── First-run empty state — no audits at all ─────────────────── */}
+        {!loading && audits.length === 0 && (
+          <EmptyStateDashboard className="mb-6" />
+        )}
+
         {/* ── Tab bar ─────────────────────────────────────────────────── */}
         <div className="inline-flex rounded-2xl border border-slate-700 bg-slate-950 p-1">
           <button

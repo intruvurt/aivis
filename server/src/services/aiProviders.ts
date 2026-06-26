@@ -833,7 +833,7 @@ export async function callSignalTripleCheck(
   userPrompt: string,
 ): Promise<TripleCheckConsensus> {
   const wallStart = Date.now();
-  const providers = [SIGNAL_AI1];
+  const providers = [SIGNAL_AI1, SIGNAL_AI2, SIGNAL_AI3];
 
   const results = await Promise.all(
     providers.map(async (provider, idx): Promise<TripleCheckModelResult> => {

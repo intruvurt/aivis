@@ -52,6 +52,9 @@ const ALLOWED_WORKFLOW_EVENTS = new Set<GrowthWorkflowEventType>([
   'tam_scan_started',
   'tam_scan_completed',
   'outreach_generated',
+  'signup_completed',
+  'login_completed',
+  'first_audit',
 ]);
 
 router.post('/lead-engine/run', async (req: Request, res: Response) => {

@@ -88,7 +88,7 @@ import {
 } from '../infra/queues/citationQueue.js';
 
 function getServerApiKey(): string | null {
-  return process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || null;
+  return process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
 }
 
 const CITATION_QUERY_LIMITS: Record<string, number> = {
@@ -96,6 +96,7 @@ const CITATION_QUERY_LIMITS: Record<string, number> = {
   starter: 10,
   alignment: 50,
   signal: 200,
+  agency: 200,
   scorefix: 400,
 };
 

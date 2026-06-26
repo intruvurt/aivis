@@ -92,7 +92,7 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
   ],
   claude: [
     { provider: 'openrouter', model: 'anthropic/claude-sonnet-4-5', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'anthropic/claude-sonnet-4-5', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'anthropic/claude-haiku-4-5', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
     { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
@@ -221,7 +221,7 @@ function getOpenAIApiKey(): string | null {
 }
 
 function getAnthropicApiKey(): string | null {
-  return process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY || null;
+  return process.env.ANTHROPIC_API_KEY || null;
 }
 
 const DIRECT_API_TIMEOUT_MS = 30_000;

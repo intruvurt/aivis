@@ -335,12 +335,16 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
     setEmailSending(true);
     setEmailErr('');
     try {
-      await fetch(`${base}/api/public/scan/email-report`, {
+      const res = await fetch(`${base}/api/public/scan/email-report`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), url, score }),
       });
-      setEmailSent(true);
+      if (!res.ok) {
+        setEmailErr('Could not send — try again shortly.');
+      } else {
+        setEmailSent(true);
+      }
     } catch {
       setEmailErr('Could not send — try again shortly.');
     } finally {

@@ -526,9 +526,10 @@ async function llmAnalysisPass(
       confidence: typeof p.confidence === 'number' ? Math.max(0, Math.min(1, p.confidence)) : 0.6,
       excerpt: typeof p.excerpt === 'string' ? p.excerpt.slice(0, 400) : null,
     };
-  } catch {
+  } catch (err) {
+    console.warn('[llmAnalysisPass] LLM parse failed, falling back to heuristic:', (err as Error)?.message);
     const h = heuristicDetect(response, brand, domain, aliases);
-    return { mentioned: h.mentioned, cited: false, confidence: h.confidence * 0.7, excerpt: h.excerpt };
+    return { mentioned: h.mentioned, cited: false, confidence: h.confidence * 0.7, excerpt: h.excerpt, detectionPass: 'heuristic' as const };
   }
 }
 
@@ -1074,7 +1075,8 @@ export async function extractCrawlSignal(
       confidence,
       notes: data.notes ?? undefined,
     };
-  } catch {
+  } catch (err) {
+    console.warn('[extractCrawlSignal] failed, context will use scraped fallback:', (err as Error)?.message);
     return null;
   }
 }

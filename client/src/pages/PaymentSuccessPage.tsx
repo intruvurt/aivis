@@ -20,26 +20,24 @@ export default function PaymentSuccessPage() {
   useEffect(() => {
     restoreSession().finally(() => {
       setRefreshed(true);
-      // Redirect to tier welcome page if we stored a pending tier before checkout
-      const pendingTier = sessionStorage.getItem('aivis_pending_tier');
+      // Resolve tier from sessionStorage (normal path) OR ?tier= query param
+      // (fallback for mobile/private-browsing where sessionStorage is cleared mid-checkout)
+      const pendingTier =
+        sessionStorage.getItem('aivis_pending_tier') ||
+        new URLSearchParams(window.location.search).get('tier');
       if (pendingTier) {
         void emitGrowthBrainEvent({
           eventType: 'upgrade_converted',
           source: 'payment_success',
           tier: pendingTier,
-          metadata: {
-            sessionId,
-            pendingTier,
-          },
+          metadata: { sessionId, pendingTier },
         });
         if (pendingTier === 'scorefix') {
           void emitGrowthBrainEvent({
             eventType: 'scorefix_purchased',
             source: 'payment_success',
             tier: pendingTier,
-            metadata: {
-              sessionId,
-            },
+            metadata: { sessionId },
           });
         }
         sessionStorage.removeItem('aivis_pending_tier');
@@ -76,7 +74,7 @@ export default function PaymentSuccessPage() {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
-            to="/app/analyze"
+            to="/app/scan"
             className="px-6 py-2.5 rounded-xl bg-charcoal hover:bg-charcoal text-white text-sm font-semibold transition-colors"
           >
             Start Analyzing

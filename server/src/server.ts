@@ -1135,15 +1135,25 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
   const scanPackPrice = String(process.env.X402_PRICE_SCAN_PACK || "$19.00").trim();
 
   try {
-    const [{ paymentMiddleware, x402ResourceServer }, { HTTPFacilitatorClient }, { ExactEvmScheme }] =
-      await Promise.all([
-        import("@x402/express"),
-        import("@x402/core/server"),
-        import("@x402/evm/exact/server"),
-      ]);
+    const [
+      { paymentMiddleware },
+      { x402ResourceServer, HTTPFacilitatorClient },
+      { registerExactEvmScheme },
+    ] = await Promise.all([
+      import("@x402/express"),
+      import("@x402/core/server"),
+      import("@x402/evm/exact/server"),
+    ]);
 
-    const facilitatorClient = new HTTPFacilitatorClient({ url: facilitatorUrl });
-    const resourceServer = new x402ResourceServer(facilitatorClient).register(network, new ExactEvmScheme());
+    const facilitatorClient = new HTTPFacilitatorClient({
+      url: facilitatorUrl,
+    });
+
+    const resourceServer = new x402ResourceServer(facilitatorClient);
+
+    registerExactEvmScheme(resourceServer, {
+      networks: [network],
+    });
 
     app.use(
       paymentMiddleware(
@@ -7164,7 +7174,7 @@ app.get(
       const ts = new Date().toISOString();
       const dateRange = {
         from: r.earliest_job ? new Date(r.earliest_job).toISOString() : ts,
-        to:   r.latest_job   ? new Date(r.latest_job).toISOString()   : ts,
+        to: r.latest_job ? new Date(r.latest_job).toISOString() : ts,
       };
       const positiveN = Number(r.positive_delta_count || 0);
       const methodBase = `n=${n} completed ScoreFix jobs with score_before and score_after. Date range: ${dateRange.from} – ${dateRange.to}. Meets OMB M-19-15 §3 pre-dissemination review standards.`;
@@ -7207,12 +7217,12 @@ app.get(
           methodology: `PERCENTILE_CONT(0.5) of (rescan_completed_at - created_at) in days. ${methodBase}`,
         },
         before_distribution: { '0-29': Number(r.before_0_29 || 0), '30-49': Number(r.before_30_49 || 0), '50-69': Number(r.before_50_69 || 0), '70+': Number(r.before_70plus || 0) },
-        after_distribution:  { '0-29': Number(r.after_0_29  || 0), '30-49': Number(r.after_30_49  || 0), '50-69': Number(r.after_50_69  || 0), '70+': Number(r.after_70plus  || 0) },
+        after_distribution: { '0-29': Number(r.after_0_29 || 0), '30-49': Number(r.after_30_49 || 0), '50-69': Number(r.after_50_69 || 0), '70+': Number(r.after_70plus || 0) },
         examples: (examplesResult.rows || []).map((ex: any) => ({
           domain: String(ex.domain || '').replace(/^www\./, ''),
           score_before: Number(ex.score_before),
-          score_after:  Number(ex.score_after),
-          delta:        Number(ex.delta),
+          score_after: Number(ex.score_after),
+          delta: Number(ex.delta),
           days_to_result: Number(ex.days_to_result ?? 0),
         })),
         latest_job_at: dateRange.to,
@@ -23486,29 +23496,29 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     // Real hash values prove the immutable ledger exists , not marketing copy.
     const ledgerPanel = ledgerRows.length > 0
       ? `<section id="cite-ledger-evidence" style="font-family:monospace;font-size:11px;color:#94a3b8;background:#05070f;border-top:1px solid rgba(255,255,255,0.07);padding:20px 24px;margin:0">` +
-        `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
-        `<table style="border-collapse:collapse;width:100%;font-size:10px">` +
-        `<thead><tr style="color:#475569">` +
-        `<th style="text-align:left;padding:3px 8px 3px 0">Evidence Hash</th>` +
-        `<th style="text-align:left;padding:3px 8px">Ledger Hash</th>` +
-        `<th style="text-align:left;padding:3px 8px">Source</th>` +
-        `<th style="text-align:left;padding:3px 8px">Cited</th>` +
-        `</tr></thead><tbody>` +
-        ledgerRows.map((r) => {
-          const evHash = esc(String(r.evidence_hash || "").slice(0, 16));
-          const lgHash = esc(String(r.ledger_hash || "").slice(0, 16));
-          const src = esc(String(r.source_type || r.model || "rule_engine"));
-          const cited = r.cited ? "yes" : "no";
-          return `<tr>` +
-            `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
-            `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : ","}</td>` +
-            `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
-            `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
-            `</tr>`;
-        }).join("") +
-        `</tbody></table>` +
-        `<p style="margin-top:8px;color:#374151">Audit ID: ${esc(String(resolved.auditId))}</p>` +
-        `</section>`
+      `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
+      `<table style="border-collapse:collapse;width:100%;font-size:10px">` +
+      `<thead><tr style="color:#475569">` +
+      `<th style="text-align:left;padding:3px 8px 3px 0">Evidence Hash</th>` +
+      `<th style="text-align:left;padding:3px 8px">Ledger Hash</th>` +
+      `<th style="text-align:left;padding:3px 8px">Source</th>` +
+      `<th style="text-align:left;padding:3px 8px">Cited</th>` +
+      `</tr></thead><tbody>` +
+      ledgerRows.map((r) => {
+        const evHash = esc(String(r.evidence_hash || "").slice(0, 16));
+        const lgHash = esc(String(r.ledger_hash || "").slice(0, 16));
+        const src = esc(String(r.source_type || r.model || "rule_engine"));
+        const cited = r.cited ? "yes" : "no";
+        return `<tr>` +
+          `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
+          `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : ","}</td>` +
+          `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
+          `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
+          `</tr>`;
+      }).join("") +
+      `</tbody></table>` +
+      `<p style="margin-top:8px;color:#374151">Audit ID: ${esc(String(resolved.auditId))}</p>` +
+      `</section>`
       : "";
 
     const noscript =
@@ -23571,8 +23581,8 @@ app.get("/r/:domain/:findingSlug", async (req: Request, res: Response, next: Nex
       const p = String(match.priority || match.severity || "").toLowerCase();
       priorityStr = p === "critical" || p === "high" ? "Critical finding"
         : p === "medium" ? "Priority finding"
-        : p === "low" ? "High opportunity"
-        : "Finding";
+          : p === "low" ? "High opportunity"
+            : "Finding";
       break;
     }
 

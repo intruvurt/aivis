@@ -62,6 +62,14 @@ interface FailedAuthAttempt {
 
 const failedAuthAttempts = new Map<string, FailedAuthAttempt>();
 
+// Prune expired entries every 10 minutes to prevent unbounded growth
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, attempt] of failedAuthAttempts) {
+    if (attempt.resetAt < now) failedAuthAttempts.delete(key);
+  }
+}, 10 * 60 * 1000).unref();
+
 type McpResponseStatus = 'success' | 'failed';
 
 type McpResponseContextOptions = {

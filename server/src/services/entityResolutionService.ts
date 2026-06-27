@@ -166,10 +166,13 @@ async function resolveFuzzy(candidate: EntityCandidate): Promise<ResolutionResul
              FROM entity_registry
              WHERE entity_type = $1
              ORDER BY created_at DESC
-             LIMIT 500`,
+             LIMIT 1000`,
             [candidate.entity_type],
         );
         rows = result.rows;
+        if (rows.length === 1000) {
+            console.warn(`[entityResolution] resolveFuzzy: hit 1000-row cap for entity_type='${candidate.entity_type}' — older entities will not be matched`);
+        }
     } catch (err: any) {
         if (err?.code !== '42P01') {
             console.warn('[entityResolution] resolveFuzzy error:', err?.message ?? err);
@@ -251,6 +254,11 @@ async function resolveSemantic(candidate: EntityCandidate): Promise<ResolutionRe
                 const result = await embedText(rowText);
                 rowEmbedding = result.embedding;
                 embeddingCache.set(rowText, rowEmbedding);
+                // Evict oldest entry when cache exceeds 500 entries
+                if (embeddingCache.size > 500) {
+                    const firstKey = embeddingCache.keys().next().value;
+                    if (firstKey !== undefined) embeddingCache.delete(firstKey);
+                }
             }
         } catch {
             continue;

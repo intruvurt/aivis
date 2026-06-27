@@ -484,14 +484,21 @@ async function persistSimulationRun(
             ? Math.floor(runAt.getTime() / 60_000)
             : Math.floor(new Date().getTime() / 60_000);
 
-        await pool.query(
+        const insertResult = await pool.query(
             `INSERT INTO simulation_runs
          (id, user_id, workspace_id, url, primary_entity, scan_id,
           run_at, minute_bucket, aggregate_avp, average_overlap, avp_delta, models_used, query_count)
        VALUES
          (gen_random_uuid(), $1, $2, LOWER($3), $4, $5,
           $6, $7, $8, $9, $10, $11, $12)
-       ON CONFLICT DO NOTHING`,
+       ON CONFLICT (user_id, LOWER(url), minute_bucket) WHERE minute_bucket IS NOT NULL
+       DO UPDATE SET
+         aggregate_avp   = EXCLUDED.aggregate_avp,
+         average_overlap = EXCLUDED.average_overlap,
+         avp_delta       = EXCLUDED.avp_delta,
+         models_used     = EXCLUDED.models_used,
+         query_count     = EXCLUDED.query_count,
+         run_at          = EXCLUDED.run_at`,
             [
                 userId,
                 workspaceId,
@@ -507,9 +514,14 @@ async function persistSimulationRun(
                 result.queries.length,
             ],
         );
-    } catch {
-        // Non-fatal: simulation still returns, persistence is best-effort
-        // until the migration is applied (createSimulationRunsTable)
+        if (insertResult.rowCount === 0) {
+            console.warn('[simulation] persistSimulationRun: 0 rows affected for', result.url, '— possible conflict not matched by unique index');
+        }
+    } catch (err: any) {
+        // Non-fatal until migration applied; log non-schema errors
+        if (err?.code !== '42P01') {
+            console.warn('[simulation] persistSimulationRun failed:', err?.message ?? err);
+        }
     }
 }
 

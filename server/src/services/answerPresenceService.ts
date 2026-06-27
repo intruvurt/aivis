@@ -2799,7 +2799,7 @@ export async function runAnswerPresenceAnalysis(
         return injectFallbackQueries(resolvedBrand, domain);
       })();
 
-  const CONCURRENCY = Math.max(1, Number(process.env.ANSWER_PRESENCE_CONCURRENCY ?? 6));
+  const CONCURRENCY = Math.max(1, parseInt(process.env.ANSWER_PRESENCE_CONCURRENCY ?? '6', 10) || 6);
   const evidence: QueryEvidence[] = [];
   for (let i = 0; i < queries.length; i += CONCURRENCY) {
     const batch = queries.slice(i, i + CONCURRENCY);

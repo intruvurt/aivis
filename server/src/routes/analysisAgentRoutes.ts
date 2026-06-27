@@ -7,6 +7,7 @@
  */
 
 import { Router, type Request, type Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import { authRequired } from '../middleware/authRequired.js';
 import { AgentRegistry } from '../agents/strategy/AgentRegistry.js';
 import { extractContent } from '../agents/strategy/ContentExtractor.js';
@@ -33,13 +34,22 @@ registerAgents();
 
 const router = Router();
 
+// Rate limit all fetch+analyze endpoints — each triggers external HTTP + AI calls
+const analysisRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many analysis requests. Please wait before retrying.', code: 'RATE_LIMITED' },
+});
+
 /** List all registered agents and their metadata. */
 router.get('/agents', authRequired, (_req: Request, res: Response) => {
     res.json({ agents: AgentRegistry.list() });
 });
 
 /** Fetch a URL and run a single agent against it. */
-router.post('/agents/:agentId', authRequired, async (req: Request, res: Response) => {
+router.post('/agents/:agentId', authRequired, analysisRateLimit, async (req: Request, res: Response) => {
     const agentId = req.params['agentId'] as string;
     const { url } = req.body as { url?: string };
 
@@ -88,7 +98,7 @@ router.post('/agents/:agentId', authRequired, async (req: Request, res: Response
 });
 
 /** Fetch a URL and run ALL registered agents against it. */
-router.post('/full', authRequired, async (req: Request, res: Response) => {
+router.post('/full', authRequired, analysisRateLimit, async (req: Request, res: Response) => {
     const { url } = req.body as { url?: string };
 
     if (!url || typeof url !== 'string') {

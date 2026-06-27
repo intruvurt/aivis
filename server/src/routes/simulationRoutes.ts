@@ -191,6 +191,13 @@ router.post('/entity-graph', async (req: Request, res: Response) => {
             return;
         }
 
+        // Tier gate: buildForgeGraph triggers AI provider calls — alignment+ only
+        const userTier = (req.user?.tier || 'observer') as CanonicalTier;
+        if (!meetsMinimumTier(userTier, 'alignment')) {
+            res.status(403).json({ success: false, error: 'Entity graph extraction requires an Alignment plan or higher.', code: 'TIER_INSUFFICIENT', requiredTier: 'alignment' });
+            return;
+        }
+
         const rawPages = Array.isArray(req.body?.pages) ? req.body.pages : [];
         if (rawPages.length === 0) {
             res.status(400).json({ success: false, error: 'pages array is required' });

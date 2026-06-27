@@ -4,15 +4,6 @@
 @import './styles/cognition-replay.css';
 @import './styles/forensic-distinctive.css';
 
-/* Fonts are self-hosted via @fontsource in main.tsx (DM Sans, Space Grotesk,
-   JetBrains Mono). font-display overrides below guarantee swap regardless of
-   @fontsource internals. */
-@layer base {
-  @font-face { font-family: 'DM Sans Variable'; font-display: swap; src: local(''); }
-  @font-face { font-family: 'Space Grotesk Variable'; font-display: swap; src: local(''); }
-  @font-face { font-family: 'Syne Variable'; font-display: swap; src: local(''); }
-  @font-face { font-family: 'JetBrains Mono'; font-display: swap; src: local(''); }
-}
 
 @tailwind base;
 @tailwind components;

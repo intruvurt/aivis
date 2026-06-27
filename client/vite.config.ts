@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import viteCompression from "vite-plugin-compression";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateHomepageContract } from "./src/homepage/homepage.validate";
@@ -38,6 +39,10 @@ export default defineConfig(async ({ mode }) => ({
     jsonLdValidationPlugin(),
     queryRouteValidationPlugin(),
     react(),
+    // Gzip — served by Cloudflare Pages when the browser doesn't support brotli
+    viteCompression({ algorithm: 'gzip', ext: '.gz', deleteOriginFile: false }),
+    // Brotli — preferred by all modern browsers; ~15–25% smaller than gzip
+    viteCompression({ algorithm: 'brotliCompress', ext: '.br', deleteOriginFile: false }),
   ],
 
   server: {
@@ -74,6 +79,15 @@ export default defineConfig(async ({ mode }) => ({
     modulePreload: { polyfill: false },
     cssCodeSplit: true,
     chunkSizeWarningLimit: 400,
+    // Inline assets ≤ 4 KB as base64 data URIs — eliminates round-trips for
+    // tiny SVGs, small icons, and micro-images (favicons used inline, etc.).
+    assetsInlineLimit: 4096,
+    // Skip computing compressed sizes in the build log (pure speed-up; the
+    // actual .gz/.br files are produced by viteCompression above).
+    reportCompressedSize: false,
+    // Target modern browsers only — output is ~5–8% smaller than the ES2015
+    // default because class fields, optional chaining, etc. don't need polyfills.
+    target: 'es2020',
     rollupOptions: {
       output: {
         manualChunks(id) {

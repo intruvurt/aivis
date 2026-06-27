@@ -43,14 +43,24 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/pwa-icons/icon-512.png" />
 
-    <!-- LCP image: tell the browser to fetch this before it parses the JS bundle -->
-    <link rel="preload" as="image" href="/aivis-logo.png" fetchpriority="high" />
+    <!-- Critical CSS: paint the dark background before ANY JS or CSS bundle loads.
+         Eliminates the white flash (FCP regression) on cold loads. -->
+    <style>html,body{background:#080c0a;color-scheme:dark}#root,#boot{background:#080c0a}</style>
 
-    <!-- Resource hints: open the API + analytics connections early so TLS/DNS
-         setup overlaps with bundle download instead of adding to first paint. -->
+    <!-- LCP image: preload the webp variant (33 KB vs 234 KB PNG) -->
+    <link rel="preload" as="image" href="/aivis-logo.webp" type="image/webp" fetchpriority="high" />
+
+    <!-- Primary body font preload: DM Sans Variable latin subset (37 KB woff2).
+         Stable path in public/fonts — no content-hash drift between deploys. -->
+    <link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin="anonymous" />
+
+    <!-- Resource hints: open connections early so TLS/DNS setup overlaps with
+         bundle download instead of adding to first paint. -->
     <link rel="preconnect" href="https://api.aivis.biz" crossorigin />
     <link rel="dns-prefetch" href="https://api.aivis.biz" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="https://us.i.posthog.com" />
+    <link rel="dns-prefetch" href="https://*.sentry.io" />
 
     <!-- ── Core SEO / AI-crawler signals (served in the static shell so GPTBot,
          PerplexityBot, Google-Extended, etc. see them without executing JS) ── -->

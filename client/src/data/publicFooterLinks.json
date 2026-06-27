@@ -20,6 +20,7 @@
         { "label": "System Status", "to": "/system-status-pipeline/" },
         { "label": "FAQ", "to": "/faq/" },
         { "label": "Help Center", "to": "/help/" },
+        { "label": "How LLMs Cite Pages", "to": "/rag-internals/" },
         { "label": "Substack", "to": "https://dobleduche.substack.com/", "external": true }
       ]
     },

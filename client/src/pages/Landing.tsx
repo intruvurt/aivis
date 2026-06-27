@@ -758,7 +758,7 @@ export default function Landing() {
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
             <img
-              src="/aivis-logo.png"
+              src="/aivis-logo.webp"
               alt=""
               className="pg-logo-img"
               width={30}
@@ -2050,11 +2050,12 @@ export default function Landing() {
           <div>
             <Link to="/" className="f-brand-logo">
               <img
-                src="/aivis-logo.png"
+                src="/aivis-logo.webp"
                 alt="AiVIS"
                 className="f-brand-img"
                 width={26}
                 height={26}
+                loading="lazy"
                 loading="lazy"
                 decoding="async"
               />

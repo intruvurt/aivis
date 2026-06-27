@@ -135,6 +135,7 @@ const TeamPage = React.lazy(() => import('./pages/TeamPage'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
 const HelpCenter = React.lazy(() => import('./pages/HelpCenter'));
 const ContactPage = React.lazy(() => import('./pages/ContactPage'));
+const RagInternalsPage = React.lazy(() => import('./pages/RagInternalsPage'));
 const AgentCrewPage = React.lazy(() => import('./pages/AgentCrewPage'));
 const AiVISTerminalPage = React.lazy(() => import('./views/AiVISTerminalPage'));
 const SampleReport = React.lazy(() => import('./pages/SampleReport'));
@@ -482,6 +483,7 @@ export default function App() {
             <Route path="/docs" element={<Navigate to="/api-docs" replace />} />
             <Route path="/help" element={<HelpCenter />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/rag-internals" element={<RagInternalsPage />} />
             <Route path="/support" element={<Navigate to="/contact" replace />} />
             <Route path="/drift-agent" element={<DriftAgentPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />

@@ -1,6 +1,198 @@
 import type { BlogEntry } from './blogs.types';
 
 export const STATIC_BLOG_ENTRIES_PART3: BlogEntry[] = [
+  // ─── RAG Internals ───────────────────────────────────────────────────────
+  {
+    slug: 'rag-internals-how-llms-retrieve-and-cite-web-pages',
+    path: '/blog/technology/rag-internals-how-llms-retrieve-and-cite-web-pages',
+    title: 'RAG Internals: How LLMs Retrieve and Cite Web Pages (2026)',
+    description:
+      'A technical deep dive into Retrieval-Augmented Generation (RAG): indexing pipelines, query fan-out, prompt drift, re-ranking, advanced patterns like GraphRAG and Agentic RAG, and what each means for your AI citation readiness.',
+    excerpt:
+      'Every time ChatGPT, Perplexity, or Gemini cites a webpage, a multi-stage retrieval pipeline ran behind the scenes. Understanding the internals — chunking, embedding, hybrid search, re-ranking, query fan-out, and prompt drift — tells you exactly why your content gets cited or skipped.',
+    publishedAt: '2026-06-26',
+    readMinutes: 18,
+    category: 'technology',
+    featuredImage: {
+      url: '/full-logo-stripe.png',
+      alt: 'AiVIS Cite Ledger — RAG internals and LLM retrieval pipelines',
+      credit: 'AiVIS Cite Ledger',
+    },
+    tags: ['AI-Tech', 'Foundational', 'Strategy', 'Visibility'],
+    keywords: [
+      'RAG',
+      'retrieval-augmented generation',
+      'LLM retrieval',
+      'query fan-out',
+      'prompt drift',
+      'hybrid search',
+      're-ranking',
+      'vector database',
+      'GraphRAG',
+      'agentic RAG',
+      'AI citation',
+      'AEO',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
+      title: 'Independent Research and Systems Analysis',
+      expertise: ['RAG architecture', 'AI answer system behavior', 'AEO', 'LLM retrieval pipelines'],
+      credentials: ['Built AiVIS Cite Ledger: a multi-model AI citation readiness platform'],
+      experience:
+        'Started building on Windows 95, returned to software via AI search. Watching a local business appear inside ChatGPT before most marketers understood answer engines redirected focus toward machine readability, extractable trust signals, and AI citation behavior.',
+    },
+    content: `# RAG Internals: How LLMs Retrieve and Cite Web Pages (2026)
+
+## Why RAG Exists: The Fundamental Limitation
+
+Pure LLMs suffer from a hard set of constraints: a **knowledge cutoff** (training data ends at a fixed point), hallucinations on factual questions, inability to cite sources reliably, and staleness on current events or niche knowledge.
+
+RAG solves this by treating the LLM as a *reasoner* that receives relevant external context at inference time. The seminal paper was "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" by Lewis et al. (Meta AI, 2020).
+
+## High-Level Architecture: Two Pipelines
+
+Every production RAG system has two distinct pipelines:
+
+**A. Indexing Pipeline (Offline / Ingestion)**
+- Load documents (PDFs, HTML, Markdown, APIs, Notion, Confluence)
+- Chunk them
+- Embed the chunks
+- Store in a vector database + metadata index
+
+**B. Query Pipeline (Online / Inference-time)**
+- Embed / rewrite the user query
+- Retrieve relevant chunks
+- Re-rank them
+- Stuff into the LLM prompt
+- Generate grounded response + citations
+
+## Indexing Pipeline Internals
+
+### Document Loading & Preprocessing
+
+Modern systems use OCR + vision models or layout-aware parsers (Unstructured.io, LlamaParse, Docling) to handle tables, images (multimodal RAG), and structured data.
+
+### Chunking Strategies
+
+Naive fixed-size chunking (512 tokens with 50 overlap) is common but suboptimal. Chunk size is a key hyperparameter: too small loses context; too large dilutes relevance.
+
+Better approaches:
+
+- **Recursive Character Text Splitter** (LangChain default) — respects sentence/paragraph boundaries
+- **Semantic Chunking** — embed sentences and group when embedding similarity drops
+- **LLM-based Chunking** — use an LLM to decide optimal chunk boundaries by meaning
+- **RAPTOR-style Hierarchical Chunking** — recursive summaries at multiple levels (leaf to parent to grandparent)
+
+### Embedding Generation
+
+Bi-encoders are most common: separate encoder for query and document, fast at scale. Embeddings are high-dimensional vectors (768-3072 dims) capturing semantic meaning. Popular models in 2026: OpenAI text-embedding-3-large, Cohere embed-v4, Voyage AI, Snowflake Arctic Embed, BGE-M3.
+
+### Vector Storage & ANN Indexing
+
+Vector databases use Approximate Nearest Neighbor (ANN) algorithms: HNSW, IVF + Product Quantization, DiskANN, ScaNN. Popular stores: Pinecone, Weaviate, Qdrant, Milvus, Chroma, PGVector, Azure AI Search, Vespa, FAISS.
+
+## Query Pipeline Internals
+
+### Query Transformation / Rewriting
+
+This is where **drift** and **fan-out** originate.
+
+The LLM rewrites the query for better retrieval — adding context, expanding acronyms, generating hypothetical answers (HyDE technique). Multi-query retrieval generates 3-5 query variations and retrieves for all. Sub-question decomposition breaks complex questions into smaller ones — the core of query fan-out inside ChatGPT, Perplexity, and Gemini.
+
+**Query fan-out** is when an AI system breaks one user query into multiple parallel sub-queries (often 4-20). "Best project management software for agencies" fans out into: top-rated tools, pricing comparisons, features for client collaboration, G2/Capterra reviews, alternatives to Asana, implementation timelines. Your content does not need to rank #1 for the main query — it needs to be retrievable for the sub-queries the model actually searches.
+
+**Prompt / Query drift** occurs when the LLM rephrases or expands your query before retrieval. Common additions: "best", "top", "2026", "guide", "comparison", "for [industry]", "reviews". Optimise content for both the core query and its common drifted variants.
+
+### Retrieval Methods
+
+1. **Dense Retrieval** — Pure vector similarity (cosine, dot product, Euclidean)
+2. **Sparse Retrieval** — Keyword-based (BM25, TF-IDF) — excellent for exact terms and rare entities
+3. **Hybrid Search** (production standard) — Dense + sparse combined, fused with Reciprocal Rank Fusion
+4. **Metadata + Filter Pre-filtering** — Narrow candidate set by date, source, or permissions before vector search
+
+### Re-ranking: The Highest-Impact Upgrade
+
+Vector search (bi-encoder) is fast but semantically coarse. **Cross-encoders** (re-rankers) look at the query + document pair together and produce a much more accurate relevance score.
+
+Typical production flow: Retrieve top-50 with hybrid search, re-rank to top-5-10, send to LLM. This dramatically improves answer quality.
+
+Popular re-rankers: Cohere Rerank, BGE-Reranker, Jina Reranker, MixedBread, Voyage Rerank.
+
+## Advanced RAG Patterns (2025-2026 State of the Art)
+
+**Agentic RAG** is currently the dominant advanced paradigm — the LLM decides when and how to retrieve, rather than always retrieving on every query.
+
+Other patterns: Corrective RAG (CRAG) for noisy retrieval, Self-RAG for factuality, GraphRAG for multi-hop relational queries, RAPTOR for long documents, Modular RAG for enterprise composability.
+
+## Connection to Real-World LLM Systems
+
+Studies show strong correlation (approximately 77%) between pages that rank well in Google and those cited in ChatGPT and Perplexity. But only approximately 12% of LLM citations came from Google's top 10 in one analysis — LLMs evaluate content after retrieval for synthesis quality. EEAT acts as a second filter applied post-retrieval.
+
+## What This Means for Your AI Citation Readiness
+
+**Structure for extraction, not just reading.** Clear H2/H3 hierarchy and self-contained paragraphs make your content chunk-cleanly. Dense walls of text get split mid-thought and lose relevance.
+
+**Anticipate fan-out sub-queries.** Each sub-topic your content covers is an independent retrieval surface. Comprehensive topical depth beats keyword-stuffed brevity.
+
+**Beat drift with variant coverage.** Optimise for both the core query and its common drift variants (comparative, temporal, industry-specific modifiers).
+
+**Re-ranking rewards entity clarity.** Ambiguous entity names, missing author attribution, or conflated product names lose re-ranking battles. Named entities with clear schema annotation score better.
+
+**Traditional SEO foundation still matters.** Most major LLM interfaces pull candidates from Google/Bing indexes first. Strong domain authority gets your content into the retrieval candidate set before re-ranking even runs.
+
+RAG has evolved far beyond the simple "embed PDFs to vector DB to chat" pattern that dominated 2023-2024. Modern systems are multi-stage, reflective, and often agentic. The core principle remains durable: authority + comprehensive, well-structured, trustworthy content that matches how models actually retrieve and synthesize.
+`,
+    externalSources: [
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., Meta AI 2020)',
+        url: 'https://arxiv.org/abs/2005.11401',
+        publisher: 'arXiv / Meta AI Research',
+        publishedAt: '2020-05-22',
+      },
+      {
+        title: 'RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval',
+        url: 'https://arxiv.org/abs/2401.18059',
+        publisher: 'arXiv',
+        publishedAt: '2024-01-31',
+      },
+      {
+        title: 'From Local to Global: A Graph RAG Approach to Query-Focused Summarization',
+        url: 'https://arxiv.org/abs/2404.16130',
+        publisher: 'Microsoft Research',
+        publishedAt: '2024-04-24',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does schema markup directly cause LLMs to cite my page?',
+        answer:
+          'Schema markup is not a primary driver of LLM citations. LLMs extract meaning from well-structured plain HTML. Schema helps machines parse content efficiently and powers rich results in classic search — implement it where it reflects the page, but prioritise authoritative, clearly structured content above all.',
+      },
+      {
+        question: 'What is HyDE (Hypothetical Document Embedding)?',
+        answer:
+          "A query transformation technique where the LLM generates a hypothetical ideal answer to the user question, then embeds that hypothetical answer to use as the retrieval query. The hypothesis is semantically closer to the type of document you want, often retrieving better results than the sparse original query.",
+      },
+      {
+        question: 'How do I detect query fan-out in ChatGPT?',
+        answer:
+          'Open Chrome DevTools, Network tab, trigger a ChatGPT web search. Watch multiple API search calls fire in parallel. Each call represents a fan-out sub-query. Running the same prompt multiple times shows how non-deterministic the decomposition is.',
+      },
+      {
+        question: 'How do I measure AI referral traffic in GA4?',
+        answer:
+          "Create a Custom Channel Group called AI Traffic using regex matching chatgpt.com, perplexity.ai, claude.ai, gemini.google.com, copilot.microsoft.com. Note that some AI traffic has stripped referrers and appears as Direct. Track landing pages and conversions from these sources separately.",
+      },
+    ],
+    relatedPostSlugs: [
+      'how-to-optimize-ai-citations',
+      'eeat-blueprint-17-trust-signals-google-ai-citation',
+      'what-is-ai-search-visibility-audit',
+    ],
+    tier: 'free',
+    featured: true,
+  },
+
   // ─── 1 ───────────────────────────────────────────────────────────────────
   {
     slug: 'how-to-optimize-ai-citations',

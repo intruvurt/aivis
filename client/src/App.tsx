@@ -84,6 +84,7 @@ const FAQ = React.lazy(() => import('./pages/FAQ'));
 const KidsDictionary = React.lazy(() => import('./pages/KidsDictionary'));
 const PrivacyPage = React.lazy(() => import('./pages/PrivacyPage'));
 const TermsPage = React.lazy(() => import('./pages/TermsPage'));
+const WebMcpPolicyPage = React.lazy(() => import('./pages/WebMcpPolicyPage'));
 const DisclosuresPage = React.lazy(() => import('./pages/DisclosuresPage'));
 const VerifyEmailPage = React.lazy(() => import('./pages/VerifyEmailPage'));
 const VerifyLicensePage = React.lazy(() => import('./pages/VerifyLicensePage'));
@@ -488,6 +489,7 @@ export default function App() {
             <Route path="/drift-agent" element={<DriftAgentPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/webmcp-policy" element={<WebMcpPolicyPage />} />
             <Route path="/compliance" element={<CompliancePage />} />
             <Route path="/disclosures" element={<DisclosuresPage />} />
             <Route path="/trust" element={<TrustPage />} />

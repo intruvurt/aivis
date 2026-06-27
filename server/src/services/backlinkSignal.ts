@@ -190,15 +190,19 @@ async function fetchSearchBacklinks(domain: string): Promise<BacklinkSignal | nu
 
 /**
  * Fetch backlink authority signal for a domain.
- * Tries DataForSEO first, falls back to Geekflare search.
- * Returns null only if both tiers fail.
+ * `includePaidApi`: when true, calls DataForSEO (paid, ~$0.002/call) as the
+ * primary source. When false (default), uses the free Geekflare search fallback
+ * only. Always gate to paid subscription tiers before passing true.
  */
-export async function fetchBacklinkSignal(url: string): Promise<BacklinkSignal | null> {
+export async function fetchBacklinkSignal(
+  url: string,
+  opts?: { includePaidApi?: boolean },
+): Promise<BacklinkSignal | null> {
   const domain = normalizeTargetDomain(url);
 
-  // Run both tiers in parallel — DFS is authoritative, search is fallback
+  // Run both tiers in parallel — DFS is authoritative when enabled, search is fallback
   const [dfs, gf] = await Promise.allSettled([
-    fetchDataForSEOBacklinks(domain),
+    opts?.includePaidApi ? fetchDataForSEOBacklinks(domain) : Promise.resolve(null),
     fetchSearchBacklinks(domain),
   ]);
 

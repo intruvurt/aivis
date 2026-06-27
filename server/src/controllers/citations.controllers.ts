@@ -3377,10 +3377,11 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
     const cloudflareHistory = await listCloudflareSignalHistory(url, null, 6).catch(() => []);
 
     const normalizedUserTier = uiTierFromCanonical(String((user as any)?.tier || 'observer') as any);
-    const allowGeekflareSignalLayer = normalizedUserTier === 'observer' || normalizedUserTier === 'starter';
+    // DataForSEO backlinks are a paid API — gate to starter+ only
+    const paidBacklinks = meetsMinimumTier(normalizedUserTier as CanonicalTier, 'starter');
 
-    const geekflare = allowGeekflareSignalLayer && isGeekflareAvailable()
-      ? await fetchGeekflareEnrichment(url).catch(() => ({}))
+    const geekflare = isGeekflareAvailable()
+      ? await fetchGeekflareEnrichment(url, { paidBacklinks }).catch(() => ({}))
       : {};
 
     const identity = await resolveCitationIdentity(user.id, url, workspaceId);

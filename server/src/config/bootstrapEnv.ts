@@ -74,6 +74,12 @@ aliasEnv('REDIS_PASSWORD', 'REDISPASSWORD');
 
 // ── Optional but warn-if-absent ───────────────────────────────────────────────
 
+// DATAFORSEO_LOGIN + DATAFORSEO_PASSWORD — paid backlink authority signal for starter+ tiers.
+// Without both, DataForSEO is skipped; free Geekflare search fallback is used instead.
+if (!process.env.DATAFORSEO_LOGIN || !process.env.DATAFORSEO_PASSWORD) {
+  console.warn('[bootstrapEnv] DATAFORSEO_LOGIN/DATAFORSEO_PASSWORD not set — backlink signals will use free fallback only');
+}
+
 // GOOGLE_KG_KEY — Google Knowledge Graph entity linking in externalEntityLinkingService.ts.
 // Without it the google_kg source is silently skipped during entity linking.
 if (!process.env.GOOGLE_KG_KEY) {

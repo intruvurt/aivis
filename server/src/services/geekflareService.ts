@@ -678,14 +678,17 @@ export interface GeekflareEnrichment {
   backlinks?: BacklinkSignal;
 }
 
-export async function fetchGeekflareEnrichment(url: string): Promise<GeekflareEnrichment> {
+export async function fetchGeekflareEnrichment(
+  url: string,
+  opts?: { paidBacklinks?: boolean },
+): Promise<GeekflareEnrichment> {
   const [lh, lt, tls, bl, mc, bk] = await Promise.allSettled([
     fetchLighthouseScores(url),
     fetchLoadtime(url),
     fetchTLSScan(url),
     fetchBrokenLinks(url),
     fetchMixedContent(url),
-    fetchBacklinkSignal(url),
+    fetchBacklinkSignal(url, { includePaidApi: opts?.paidBacklinks ?? false }),
   ]);
   return {
     lighthouse:    lh.status  === 'fulfilled' ? (lh.value  ?? undefined) : undefined,

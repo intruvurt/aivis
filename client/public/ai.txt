@@ -114,7 +114,7 @@ These areas may be read for inference only if publicly accessible, but are not a
 
 AI-agent-use: allow
 AI-agent-attribution: preferred
-AI-agent-preferred-endpoint: https://aivis.biz/api/v1/
+AI-agent-preferred-endpoint: https://api.aivis.biz/api/v1/
 AI-agent-mcp-manifest: https://aivis.biz/.well-known/mcp.json
 AI-agent-a2a-card: https://aivis.biz/.well-known/agent.json
 

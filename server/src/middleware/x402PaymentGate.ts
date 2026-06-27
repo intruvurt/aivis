@@ -31,18 +31,13 @@ const x402Config: X402PaymentConfig = {
  * Returns true if payment is satisfied or not required.
  */
 function hasValidPayment(req: Request): boolean {
-  // Check for payment header from x402 facilitator or payment proof
-  const paymentHeader = req.headers["x402-payment"] || req.headers["x-payment-proof"];
-  const paymentToken = req.headers["x402-token"] || req.headers["x-payment-token"];
+  // Payment proof verified by verifyX402Payment middleware upstream
+  const verifiedPayment = !!(req as any).paymentVerification;
 
-  // Check for OAuth bearer token (authenticated users get free tier)
-  const authHeader = req.headers.authorization || "";
-  const hasBearer = authHeader.startsWith("Bearer ");
+  // Authenticated users (req.user set by authRequired middleware) get free tier
+  const isAuthenticated = !!(req as any).user?.id;
 
-  // Check for paid subscription/credit balance (would be set by auth middleware)
-  const userCredits = (req as any).user?.credits || 0;
-
-  return !!(paymentHeader || paymentToken || (hasBearer && userCredits > 0));
+  return verifiedPayment || isAuthenticated;
 }
 
 /**

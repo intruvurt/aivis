@@ -622,8 +622,8 @@ router.put('/change-password', authRequired, async (req: any, res) => {
     if (!currentPassword || !newPassword) {
       return res.status(400).json({ error: 'Current and new password are required' });
     }
-    if (typeof newPassword !== 'string' || newPassword.length < 6) {
-      return res.status(400).json({ error: 'New password must be at least 6 characters' });
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters' });
     }
     const pool = (await import('../services/postgresql.js')).getPool();
     const userRow = await pool.query('SELECT password_hash FROM users WHERE id = $1', [userId]);

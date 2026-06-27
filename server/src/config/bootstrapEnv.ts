@@ -72,4 +72,23 @@ aliasEnv('REDIS_PASSWORD', 'REDISPASSWORD');
 // You.com Search API: structured JSON results for niche discovery.
 // Set SEARCH_API_KEY on Railway to enable; Bing HTML is the last-resort fallback.
 
+// ── Optional but warn-if-absent ───────────────────────────────────────────────
+
+// GOOGLE_KG_KEY — Google Knowledge Graph entity linking in externalEntityLinkingService.ts.
+// Without it the google_kg source is silently skipped during entity linking.
+if (!process.env.GOOGLE_KG_KEY) {
+  console.warn('[bootstrapEnv] GOOGLE_KG_KEY not set — Google Knowledge Graph entity linking will be skipped');
+}
+
+// JWT_SECRET — required for self-issued A2A identity assertions (a2aOAuthRoutes.ts).
+// Without it, any /agent/identity or /oauth2/token request using HS256 throws at runtime.
+if (!process.env.JWT_SECRET) {
+  console.warn('[bootstrapEnv] JWT_SECRET not set — A2A agent identity assertions (HS256) will fail at runtime');
+}
+
+// A2A issuer/audience config — used in a2aOAuthRoutes.ts for agent JWT verification.
+if (!process.env.A2A_OWN_ISSUER) {
+  console.warn('[bootstrapEnv] A2A_OWN_ISSUER not set — A2A agent JWT issuer will fall back to hardcoded default');
+}
+
 export {};

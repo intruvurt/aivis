@@ -116,6 +116,8 @@ async function verifyAgentJwt(token: string): Promise<AgentJwtClaims> {
 // ── Identity assertion JWT signing (our own assertions) ──────────────────────
 const JWT_SECRET = process.env.JWT_SECRET || '';
 const ASSERTION_TTL_S = 24 * 60 * 60; // 24 h
+const ACCESS_TOKEN_TTL_MS  = 24 * 60 * 60 * 1000;       // 24 h
+const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;  // 30 days
 
 function signIdentityAssertion(agentId: string, agentEmail: string, registrationId: string): string {
   if (!JWT_SECRET) throw new Error('JWT_SECRET env var not set — cannot sign identity assertions');
@@ -191,6 +193,7 @@ router.get('/.well-known/oauth-authorization-server', (_req: Request, res: Respo
     grant_types_supported: [
       'urn:ietf:params:oauth:grant-type:jwt-bearer',  // RFC 7523: JWT-bearer for token exchange
       'urn:workos:agent-auth:grant-type:claim',        // auth.md: claim ceremony polling
+      'refresh_token',                                  // RFC 6749 §6: rotating refresh tokens (30-day TTL)
     ],
 
     // Agent Authentication Profile (auth.md)
@@ -405,28 +408,22 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
         [registrationId, 'anonymous', claimToken, agentId, expiresAt.toISOString()],
       );
 
-      const anonToken = generateSecureToken();
-      const tokenHash = hashToken(anonToken);
-
-      // Issue temporary anonymous token with limited scopes
-      await pool.query(
-        `INSERT INTO agent_tokens (token_hash, agent_id, scopes, expires_at)
-         VALUES ($1, $2, $3, $4)`,
-        [tokenHash, agentId, ['audit:read', 'evidence:read', 'entity:read'], expiresAt.toISOString()],
-      ).catch(() => undefined);
+      const anonScopes = ['audit:read', 'evidence:read', 'entity:read'];
+      const anonPair = await issueTokenPair(agentId, anonScopes, pool).catch(() => null);
 
       return res.json({
         registration_id: registrationId,
         registration_type: 'anonymous',
         agent_id: agentId,
-        access_token: anonToken,
+        access_token: anonPair?.access_token ?? null,
+        refresh_token: anonPair?.refresh_token ?? null,
         token_type: 'Bearer',
-        expires_in: 86400,
-        pre_claim_scopes: ['audit:read', 'evidence:read', 'entity:read'],
+        expires_in: ACCESS_TOKEN_TTL_MS / 1000,
+        pre_claim_scopes: anonScopes,
         claim_url: 'https://api.aivis.biz/agent/identity/claim',
         claim_token: claimToken,
         claim_token_expires: expiresAt.toISOString(),
-        post_claim_scopes: ['audit:read', 'audit:write', 'evidence:read', 'entity:read', 'entity:write'],
+        post_claim_scopes: FULL_SCOPES,
       });
     }
   } catch (err: any) {
@@ -496,18 +493,10 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
       });
     }
 
-    // User verified! Generate access token
+    // User verified! Issue access + refresh token pair
     const agentId = reg.agent_id || secureId('agent');
-    const accessToken = generateSecureToken();
-    const tokenHash = hashToken(accessToken);
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-    // Store token
-    await pool.query(
-      `INSERT INTO agent_tokens (token_hash, agent_id, scopes, expires_at)
-       VALUES ($1, $2, $3, $4)`,
-      [tokenHash, agentId, ['audit:read', 'audit:write', 'evidence:read', 'entity:read', 'entity:write'], expiresAt.toISOString()],
-    );
+    const tokenPair = await issueTokenPair(agentId, FULL_SCOPES, pool);
 
     // Create agent identity if not exists
     if (reg.user_email) {
@@ -526,10 +515,11 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
     );
 
     return res.json({
-      access_token: accessToken,
+      access_token: tokenPair.access_token,
+      refresh_token: tokenPair.refresh_token,
       token_type: 'Bearer',
-      expires_in: 86400, // 24 hours in seconds
-      scope: 'audit:read audit:write evidence:read entity:read entity:write',
+      expires_in: tokenPair.expires_in,
+      scope: FULL_SCOPE_STR,
       agent_id: agentId,
     });
   } catch (err: any) {
@@ -582,22 +572,18 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
     }
 
     const agentId = bearerClaims.agent_id || bearerClaims.sub;
-    const accessToken = generateSecureToken();
-    const tokenHash = hashToken(accessToken);
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
     const pool = getPool();
-    await pool.query(
-      `INSERT INTO agent_tokens (token_hash, agent_id, scopes, expires_at)
-       VALUES ($1, $2, $3, $4)`,
-      [tokenHash, agentId, ['audit:read', 'audit:write', 'evidence:read', 'entity:read', 'entity:write'], expiresAt.toISOString()],
-    ).catch(() => undefined);
+    const tokenPair = await issueTokenPair(agentId, FULL_SCOPES, pool).catch(() => null);
+    if (!tokenPair) {
+      return res.status(500).json({ error: 'server_error', error_description: 'Token issuance failed' });
+    }
 
     return res.json({
-      access_token: accessToken,
+      access_token: tokenPair.access_token,
+      refresh_token: tokenPair.refresh_token,
       token_type: 'Bearer',
-      expires_in: 86400,
-      scope: 'audit:read audit:write evidence:read entity:read entity:write',
+      expires_in: tokenPair.expires_in,
+      scope: FULL_SCOPE_STR,
       agent_id: agentId,
     });
   }
@@ -633,29 +619,86 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
         return res.status(400).json({ error: 'authorization_pending', error_description: 'User has not yet completed verification on auth.aivis.biz' });
       }
       const agentId = reg.agent_id || secureId('agent');
-      const accessToken = generateSecureToken();
-      const tokenHash = hashToken(accessToken);
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-      await pool.query(
-        `INSERT INTO agent_tokens (token_hash, agent_id, scopes, expires_at)
-         VALUES ($1, $2, $3, $4)`,
-        [tokenHash, agentId, ['audit:read', 'audit:write', 'evidence:read', 'entity:read', 'entity:write'], expiresAt.toISOString()],
-      );
+      const tokenPair = await issueTokenPair(agentId, FULL_SCOPES, pool);
       await pool.query(
         `UPDATE agent_registrations SET verified_at = $1, agent_id = $2 WHERE claim_token = $3`,
         [now.toISOString(), agentId, claimToken],
       );
       return res.json({
-        access_token: accessToken,
+        access_token: tokenPair.access_token,
+        refresh_token: tokenPair.refresh_token,
         token_type: 'Bearer',
-        expires_in: 86400,
-        scope: 'audit:read audit:write evidence:read entity:read entity:write',
+        expires_in: tokenPair.expires_in,
+        scope: FULL_SCOPE_STR,
         agent_id: agentId,
       });
     } catch (err: any) {
       console.error('[a2a] /oauth2/token claim grant error:', err);
       return res.status(500).json({ error: 'server_error', error_description: 'An internal error occurred during claim grant.' });
     }
+  }
+
+  // Refresh Token Grant (RFC 6749 §6) — rotate both tokens on use
+  if (grantType === 'refresh_token') {
+    const rawRefresh = body.refresh_token as string | undefined;
+    if (!rawRefresh) {
+      return res.status(400).json({ error: 'invalid_request', error_description: 'refresh_token is required' });
+    }
+
+    const pool = getPool();
+    const refreshHash = hashToken(rawRefresh);
+    const now = new Date();
+
+    let row: { agent_id: string; scopes: string[]; expires_at: string; revoked_at: string | null; used_at: string | null } | undefined;
+    try {
+      const { rows } = await pool.query(
+        `SELECT agent_id, scopes, expires_at, revoked_at, used_at
+           FROM agent_refresh_tokens
+          WHERE token_hash = $1`,
+        [refreshHash],
+      );
+      row = rows[0];
+    } catch (err: any) {
+      console.error('[a2a] refresh_token lookup error:', err?.message);
+      return res.status(500).json({ error: 'server_error', error_description: 'Token lookup failed' });
+    }
+
+    if (!row) {
+      return res.status(401).json({ error: 'invalid_grant', error_description: 'refresh_token not found or already rotated' });
+    }
+    if (row.revoked_at) {
+      return res.status(401).json({ error: 'invalid_grant', error_description: 'refresh_token has been revoked' });
+    }
+    if (row.used_at) {
+      // Replay detection: token already used — revoke all tokens for this agent (compromise signal)
+      await pool.query(`UPDATE agent_tokens SET revoked_at = NOW() WHERE agent_id = $1 AND revoked_at IS NULL`, [row.agent_id]).catch(() => undefined);
+      await pool.query(`UPDATE agent_refresh_tokens SET revoked_at = NOW() WHERE agent_id = $1 AND revoked_at IS NULL`, [row.agent_id]).catch(() => undefined);
+      return res.status(401).json({ error: 'invalid_grant', error_description: 'refresh_token already used — all tokens revoked (replay detected)' });
+    }
+    if (new Date(row.expires_at) < now) {
+      return res.status(401).json({ error: 'invalid_grant', error_description: 'refresh_token has expired' });
+    }
+
+    // Mark old refresh token used (rotation — one-time use)
+    await pool.query(
+      `UPDATE agent_refresh_tokens SET used_at = $1 WHERE token_hash = $2`,
+      [now.toISOString(), refreshHash],
+    );
+
+    // Issue fresh pair
+    const tokenPair = await issueTokenPair(row.agent_id, row.scopes, pool).catch(() => null);
+    if (!tokenPair) {
+      return res.status(500).json({ error: 'server_error', error_description: 'Token issuance failed' });
+    }
+
+    return res.json({
+      access_token: tokenPair.access_token,
+      refresh_token: tokenPair.refresh_token,
+      token_type: 'Bearer',
+      expires_in: tokenPair.expires_in,
+      scope: row.scopes.join(' '),
+      agent_id: row.agent_id,
+    });
   }
 
   return res.status(400).json({
@@ -685,15 +728,15 @@ router.post('/oauth2/revoke', async (req: Request, res: Response) => {
     const tokenHash = hashToken(token);
     const now = new Date();
 
-    // Mark token as revoked
-    await pool.query(
-      `UPDATE agent_tokens SET revoked_at = $1 WHERE token_hash = $2`,
-      [now.toISOString(), tokenHash],
-    );
+    // Revoke access token and any matching refresh token (RFC 7009 — always 200)
+    await Promise.all([
+      pool.query(`UPDATE agent_tokens SET revoked_at = $1 WHERE token_hash = $2 AND revoked_at IS NULL`, [now.toISOString(), tokenHash]),
+      pool.query(`UPDATE agent_refresh_tokens SET revoked_at = $1 WHERE token_hash = $2 AND revoked_at IS NULL`, [now.toISOString(), tokenHash]),
+    ]);
 
-    return res.status(200).json({}); // RFC 7009: 200 OK with empty body
-  } catch (err: any) {
-    return res.status(200).json({}); // RFC 7009: still return 200 on error
+    return res.status(200).json({});
+  } catch {
+    return res.status(200).json({});
   }
 });
 
@@ -751,12 +794,46 @@ router.post('/agent/event/notify', async (req: Request, res: Response) => {
 // ─── Helper Functions ────────────────────────────────────────────────────────
 
 function generateSecureToken(): string {
-  // Generate a 256-bit random token (43 chars in base64url)
   return randomBytes(32).toString('base64url');
 }
 
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
+}
+
+const FULL_SCOPES = ['audit:read', 'audit:write', 'evidence:read', 'entity:read', 'entity:write'];
+const FULL_SCOPE_STR = FULL_SCOPES.join(' ');
+
+/**
+ * Issue an access token + refresh token pair, persisting both to the DB.
+ * Returns the plain-text tokens for delivery to the agent.
+ * Refresh token rotates on each use — never store plain-text tokens.
+ */
+async function issueTokenPair(
+  agentId: string,
+  scopes: string[],
+  pool: import('pg').Pool,
+): Promise<{ access_token: string; refresh_token: string; expires_in: number }> {
+  const accessToken   = generateSecureToken();
+  const refreshToken  = generateSecureToken();
+  const accessHash    = hashToken(accessToken);
+  const refreshHash   = hashToken(refreshToken);
+  const accessExpires = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);
+  const refreshExpires = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+
+  await pool.query(
+    `INSERT INTO agent_tokens (token_hash, agent_id, scopes, expires_at)
+     VALUES ($1, $2, $3, $4)`,
+    [accessHash, agentId, scopes, accessExpires.toISOString()],
+  );
+
+  await pool.query(
+    `INSERT INTO agent_refresh_tokens (token_hash, agent_id, scopes, expires_at)
+     VALUES ($1, $2, $3, $4)`,
+    [refreshHash, agentId, scopes, refreshExpires.toISOString()],
+  );
+
+  return { access_token: accessToken, refresh_token: refreshToken, expires_in: ACCESS_TOKEN_TTL_MS / 1000 };
 }
 
 export default router;

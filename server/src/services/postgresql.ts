@@ -5336,6 +5336,43 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 060 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Patch 061: agent_refresh_tokens table ──────────────────────────────
+        try {
+          const inc061: string[] = [
+            `CREATE TABLE IF NOT EXISTS agent_refresh_tokens (
+              id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+              token_hash      TEXT        UNIQUE NOT NULL,
+              agent_id        TEXT        NOT NULL,
+              scopes          TEXT[]      NOT NULL DEFAULT '{}',
+              issued_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              expires_at      TIMESTAMPTZ NOT NULL,
+              revoked_at      TIMESTAMPTZ,
+              used_at         TIMESTAMPTZ
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_art_agent   ON agent_refresh_tokens(agent_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_art_expires ON agent_refresh_tokens(expires_at)`,
+          ];
+          const inc061Hash = 'inc061:agent_refresh_tokens';
+          const inc061Already = await isPatchVersionApplied(client, inc061Hash);
+          if (inc061Already) {
+            console.log(`[DB] Incremental patch 061 skipped, already applied`);
+          } else {
+            let ok061 = 0, fail061 = 0;
+            for (const stmt of inc061) {
+              try { await client.query(stmt); ok061++; }
+              catch (e: any) { console.warn(`[DB] Patch 061 stmt failed: ${e?.message}`); fail061++; }
+            }
+            if (fail061 === 0) {
+              await recordPatchVersion(client, inc061Hash);
+              console.log(`[DB] Incremental patch 061 complete: ${ok061} statements applied`);
+            } else {
+              console.error(`[DB] Patch 061 NOT recorded: ${fail061} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 061 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {

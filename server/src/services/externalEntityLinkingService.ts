@@ -9,7 +9,7 @@
  *   wikidata, wikipedia, github, npm, pypi, opencorporates, ror
  *
  * Key-gated sources (skipped if env var absent):
- *   google_kg  → GOOGLE_KG_API_KEY
+ *   google_kg  → GOOGLE_KG_KEY
  */
 
 import { getPool } from './postgresql.js';
@@ -157,7 +157,7 @@ async function searchWikipedia(name: string, entityType: string): Promise<Extern
 }
 
 async function searchGoogleKG(name: string, entityType: string): Promise<ExternalEntityLink[]> {
-    const apiKey = process.env.GOOGLE_KG_API_KEY;
+    const apiKey = process.env.GOOGLE_KG_KEY;
     if (!apiKey) return [];
     const url = new URL('https://kgsearch.googleapis.com/v1/entities:search');
     url.searchParams.set('query', name);

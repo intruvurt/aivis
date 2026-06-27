@@ -794,6 +794,24 @@ const TOOLS: MCPTool[] = [
     },
     requiredScope: 'write:audits',
   },
+  {
+    name: 'compare_audits',
+    description: 'Compare citation readiness audit results across 2–10 URLs side-by-side. Returns the most recent audit score and top issues for each URL.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        urls: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of 2–10 URLs to compare. Each must have at least one prior audit.',
+          minItems: 2,
+          maxItems: 10,
+        },
+      },
+      required: ['urls'],
+    },
+    requiredScope: 'read:audits',
+  },
 ];
 
 // ── Tool executors ───────────────────────────────────────────────────────────
@@ -1086,6 +1104,42 @@ const executors: Record<string, ToolExecutor> = {
       evidence_results: result.evidence_results,
       computed_at: result.computed_at,
     };
+  },
+
+  async compare_audits(params, userId, workspaceId) {
+    const { urls } = params;
+    if (!Array.isArray(urls) || urls.length < 2 || urls.length > 10) {
+      throw new Error('urls must be an array of 2–10 URLs');
+    }
+    const pool = getPool();
+    const results: any[] = [];
+    for (const rawUrl of urls) {
+      const normalized = normalizePublicHttpUrl(String(rawUrl));
+      if (!normalized.ok) {
+        results.push({ url: rawUrl, error: normalized.error, visibility_score: null });
+        continue;
+      }
+      const { rows } = await pool.query(
+        `SELECT url, visibility_score, result, created_at FROM audits
+         WHERE user_id = $1 AND workspace_id = $2 AND url = $3
+         ORDER BY created_at DESC LIMIT 1`,
+        [userId, workspaceId, normalized.url],
+      );
+      if (!rows.length) {
+        results.push({ url: normalized.url, error: 'No audit found for this URL', visibility_score: null });
+        continue;
+      }
+      const row = rows[0];
+      const r = row.result || {};
+      results.push({
+        url: row.url,
+        visibility_score: row.visibility_score,
+        audited_at: row.created_at,
+        top_issues: (r.categories || []).flatMap((c: any) => c.issues || []).slice(0, 3),
+        summary: r.summary || null,
+      });
+    }
+    return { compared: results.length, results };
   },
 };
 

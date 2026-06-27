@@ -18,7 +18,7 @@ import {
   getEntityCiteLedgerSummary,
   runCiteLedgerPipeline,
 } from "../services/citeLedgerService.js";
-import { userOwnsEntity } from "../services/entityService.js";
+import { userOwnsEntity, getUserEntities, getDriftHistory, getLatestDriftScore } from "../services/entityService.js";
 import { authRequired } from "../middleware/authRequired.js";
 import { getPool } from "../services/postgresql.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
@@ -310,6 +310,47 @@ citeLedgerRoutes.post(
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Pipeline trigger failed";
       return res.status(500).json({ error: msg });
+    }
+  },
+);
+
+// ── GET /api/cite-ledger/entities — user's registered entities ─────────────────
+citeLedgerRoutes.get(
+  "/entities",
+  authRequired,
+  requireAlignmentOrHigher,
+  async (req, res) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Authentication required" });
+      const entities = await getUserEntities(userId);
+      res.json({ entities });
+    } catch (err) {
+      console.error("[cite-ledger] GET /entities error:", err instanceof Error ? err.message : err);
+      res.status(500).json({ error: "Failed to fetch entities" });
+    }
+  },
+);
+
+// ── GET /api/cite-ledger/drift/:entityId — drift score history ────────────────
+citeLedgerRoutes.get(
+  "/drift/:entityId",
+  authRequired,
+  requireAlignmentOrHigher,
+  async (req, res) => {
+    try {
+      const userId = String((req as any).user?.id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Authentication required" });
+      const eid = String(req.params.entityId || "").trim();
+      if (!UUID_RE.test(eid)) return res.status(400).json({ error: "Invalid entityId format" });
+      if (!(await userOwnsEntity(userId, eid))) {
+        return res.status(404).json({ error: "Entity not found" });
+      }
+      const [history, latest] = await Promise.all([getDriftHistory(eid), getLatestDriftScore(eid)]);
+      res.json({ entity_id: eid, latest, history });
+    } catch (err) {
+      console.error("[cite-ledger] GET /drift error:", err instanceof Error ? err.message : err);
+      res.status(500).json({ error: "Failed to fetch drift history" });
     }
   },
 );

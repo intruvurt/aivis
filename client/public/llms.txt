@@ -80,7 +80,7 @@ See the full BRAG interpretation guide at: https://aivis.biz/guide
 
 ## Commercial & Support
 
-- [Pricing](https://aivis.biz/pricing): Canonical tier definitions and entitlements (Observer, Starter, Alignment, Signal, Score Fix)
+- [Pricing](https://aivis.biz/pricing): Canonical tier definitions and entitlements (Observer, Starter, Alignment, Signal, Agency, Score Fix)
 - [FAQ](https://aivis.biz/faq): Product, process, and billing clarifications
 - [Mentions](https://aivis.biz/mentions): External mention stream and coverage tracking
 
@@ -110,7 +110,7 @@ AiVIS implements eight core Laws that govern auditable, trustworthy citation:
 2. **Law 2: Temporal Integrity** — Claims must match citation version (temporal consistency)
 3. **Law 3: Per-Factor Lineage** — Evidence must trace to score components (score factor traceability)
 4. **Law 4: Self-Contamination Guard** — Foreign targets don't include AiVIS self-references (isolation)
-5. **Law 5: [Reserved for future governance]**
+5. **Law 5: Conflict-of-Interest Isolation** — Tenant evidence must never cross-contaminate another tenant's audit scope
 6. **Law 6: Observability** — Findings traceable to deterministic audit trace (immutable log)
 7. **Law 7: Entity Resolution** — Canonical IDs with alias management, merge history, confidence scoring
 8. **Law 8: Remediation Accountability** — All remediation actions are immutable, chain-hashed, tamper-proof

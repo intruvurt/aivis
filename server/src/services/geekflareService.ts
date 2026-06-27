@@ -746,13 +746,24 @@ export interface LighthouseQualityGate {
   scrape_reliability: number;
   seo_integrity: number;
   eligible: boolean;
+  /** false when Lighthouse data was unavailable — scores are neutral estimates, not measured values */
+  lighthouseAvailable: boolean;
 }
+
+/** Neutral scores returned when Lighthouse is unreachable. Treated as eligible with unknown quality. */
+const LIGHTHOUSE_UNAVAILABLE_GATE: LighthouseQualityGate = {
+  source_quality_score: 0.50,
+  structure_stability: 0.50,
+  scrape_reliability: 0.50,
+  seo_integrity: 0.50,
+  eligible: true,
+  lighthouseAvailable: false,
+};
 
 export async function assessLighthouseQuality(url: string): Promise<LighthouseQualityGate> {
   const lh = await fetchLighthouseScores(url);
-  if (!lh) {
-    return { source_quality_score: 0.45, structure_stability: 0.45, scrape_reliability: 0.45, seo_integrity: 0.45, eligible: true };
-  }
+  if (!lh) return LIGHTHOUSE_UNAVAILABLE_GATE;
+
   const seo_integrity = lh.seo / 100;
   const structure_stability = Math.max(0, Math.min(1, (lh.accessibility * 0.5 + lh.best_practices * 0.5) / 100));
   const perfPenalty = lh.total_blocking_time_ms > 600 ? 0.15 : 0;
@@ -762,5 +773,5 @@ export async function assessLighthouseQuality(url: string): Promise<LighthouseQu
   const source_quality_score = Math.max(0, Math.min(1,
     seo_integrity * 0.40 + structure_stability * 0.35 + scrape_reliability * 0.25,
   ));
-  return { source_quality_score, structure_stability, scrape_reliability, seo_integrity, eligible: source_quality_score >= 0.42 };
+  return { source_quality_score, structure_stability, scrape_reliability, seo_integrity, eligible: source_quality_score >= 0.42, lighthouseAvailable: true };
 }

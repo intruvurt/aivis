@@ -1353,6 +1353,7 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
   const rawParsed: any[] = [];
   let malformedJsonLdCount = 0;
   const typesCount: Record<string, number> = {};
+  const seenIds = new Set<string>();
 
   function collectTypes(node: any, depth = 0, visited = new WeakSet<object>()) {
     if (!node || typeof node !== 'object') return;
@@ -1361,9 +1362,7 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
     const t = node['@type'] || node['type'] || null;
     if (t) {
       if (Array.isArray(t)) {
-        t.forEach((tt: string) => {
-          typesCount[tt] = (typesCount[tt] || 0) + 1;
-        });
+        t.forEach((tt: string) => { typesCount[tt] = (typesCount[tt] || 0) + 1; });
       } else if (typeof t === 'string') {
         typesCount[t] = (typesCount[t] || 0) + 1;
       }
@@ -1375,39 +1374,39 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
     });
   }
 
+  // Expand @graph containers into flat entity list; deduplicate by @id
+  function ingestNode(node: any) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node['@graph'])) {
+      node['@graph'].forEach((n: any) => ingestNode(n));
+    } else {
+      const id = typeof node['@id'] === 'string' ? node['@id'] : null;
+      if (id && seenIds.has(id)) return;
+      if (id) seenIds.add(id);
+      rawParsed.push(node);
+      collectTypes(node);
+    }
+  }
+
+  function ingestValue(parsed: any) {
+    if (Array.isArray(parsed)) {
+      parsed.forEach(ingestValue);
+    } else if (parsed && typeof parsed === 'object') {
+      ingestNode(parsed);
+    }
+  }
+
   for (const s of raws) {
     let parsedOk = false;
     try {
-      const parsed = JSON.parse(s);
-      if (Array.isArray(parsed)) {
-        parsed.forEach((p) => {
-          rawParsed.push(p);
-          collectTypes(p);
-        });
-      } else {
-        rawParsed.push(parsed);
-        collectTypes(parsed);
-      }
+      ingestValue(JSON.parse(s));
       parsedOk = true;
     } catch {
       const objMatch = s.match(/(\{[\s\S]*\})/);
       if (objMatch) {
-        try {
-          const p2 = JSON.parse(objMatch[1]);
-          if (Array.isArray(p2)) {
-            p2.forEach((p) => {
-              rawParsed.push(p);
-              collectTypes(p);
-            });
-          } else {
-            rawParsed.push(p2);
-            collectTypes(p2);
-          }
-          parsedOk = true;
-        } catch { }
+        try { ingestValue(JSON.parse(objMatch[1])); parsedOk = true; } catch { }
       }
     }
-
     if (!parsedOk) malformedJsonLdCount += 1;
   }
 

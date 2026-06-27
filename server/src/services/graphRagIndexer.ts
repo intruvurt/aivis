@@ -103,7 +103,7 @@ async function runExtraction(prompt: string, tier?: string): Promise<string> {
   if (isHighClassTier(tier) && hasNativeAnthropic()) {
     return anthropicNativePrompt(
       prompt,
-      nativeAnthropicModelId(aiModels.fallback), // claude-haiku-4-5: fast, strict JSON
+      nativeAnthropicModelId(aiModels.fallback), // claude-sonnet-4-5: reliable JSON extraction
       4000,
       undefined,
       0.1,

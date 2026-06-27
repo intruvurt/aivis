@@ -112,7 +112,7 @@ services:
     environment:
       NODE_ENV: production
       REDIS_URL: redis://redis:6379
-      GOOGLE_KG_API_KEY: ${GOOGLE_KG_API_KEY:-}
+      GOOGLE_KG_KEY: ${GOOGLE_KG_KEY:-}
 
   worker_gap:
     build:

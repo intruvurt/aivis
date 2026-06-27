@@ -286,7 +286,7 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
       }
 
       const agentEmail = idJagClaims.email || email || `agent_${idJagClaims.sub}@idp.aivis.biz`;
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);
 
       // Check for email collision: another agent already verified with this email
       const { rows: existingRows } = await pool.query(

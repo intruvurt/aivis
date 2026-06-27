@@ -210,7 +210,7 @@ async function resolveSemantic(candidate: EntityCandidate): Promise<ResolutionRe
             const result = await embedText(queryText);
             queryEmbedding = result.embedding;
             embeddingCache.set(queryText, queryEmbedding);
-            if (embeddingCache.size > 200) {
+            if (embeddingCache.size > 500) {
                 const firstKey = embeddingCache.keys().next().value;
                 if (firstKey !== undefined) embeddingCache.delete(firstKey);
             }

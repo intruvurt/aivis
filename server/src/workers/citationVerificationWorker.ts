@@ -91,7 +91,7 @@ async function processCitationVerificationJob(
       ` support=${result.support_level ?? 'n/a'} relevance=${result.relevance_score ?? 'n/a'}`,
   );
 
-  markQueueHeartbeat('citation-verification').catch(() => {});
+  markQueueHeartbeat('citation-verification', 'cite-verify-worker');
 }
 
 // ─── Worker lifecycle ─────────────────────────────────────────────────────────

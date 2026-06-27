@@ -58,8 +58,8 @@
     "@sentry/profiling-node": "^10.61.0",
     "@solana/web3.js": "^1.98.4",
     "@types/multer": "^2.1.0",
-    "@x402/core": "^2.16.0",
-    "@x402/evm": "^2.16.0",
+    "@x402/core": "^2.17.0",
+    "@x402/evm": "^2.17.0",
     "@x402/express": "^2.2.0",
     "@x402/svm": "^2.11.0",
     "axios": "^1.15.2",
@@ -143,6 +143,7 @@
     "vitest": "^4.1.8"
   },
   "overrides": {
+    "@x402/core": "^2.17.0",
     "utf-8-validate": "6.0.6",
     "basic-ftp": "6.0.1",
     "fast-uri": "3.1.2",

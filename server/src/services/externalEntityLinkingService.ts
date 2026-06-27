@@ -206,10 +206,12 @@ async function searchGitHub(name: string, entityType: string): Promise<ExternalE
     if (orgRes.status === 429) throw new Error('github: rate limited (429)');
 
     // Fall back to user search
+    await rateWait('github');
     const searchRes = await fetch(
         `https://api.github.com/search/users?q=${encodeURIComponent(name)}+type:org&per_page=3`,
         { headers, signal: AbortSignal.timeout(8_000) },
     );
+    if (searchRes.status === 429) throw new Error('github: rate limited on search (429)');
     if (!searchRes.ok) return [];
     const data = await searchRes.json() as any;
     return (data?.items ?? []).slice(0, 2).map((item: any) => ({
@@ -312,7 +314,12 @@ const SOURCE_FNS: Record<ExternalSource, SourceFn> = {
     pypi:            searchPyPI,
     opencorporates:  searchOpenCorporates,
     ror:             searchROR,
-    schema_org:      async () => [],  // placeholder — populated from extracted JSON-LD, not searched
+    schema_org:      async (_name: string, _entityType: string) => {
+        // schema_org links are populated from extracted JSON-LD (ContentExtractor),
+        // not via search. Calling this source directly always returns empty.
+        console.warn('[externalEntityLinking] schema_org source cannot be searched — supply links from JSON-LD extraction instead');
+        return [];
+    },
 };
 
 const DEFAULT_SOURCES: ExternalSource[] = [
@@ -341,8 +348,12 @@ async function persistLinks(links: ExternalEntityLink[]): Promise<void> {
                     JSON.stringify(link.raw_response),
                 ],
             );
-        } catch {
-            // non-fatal: patch 060 may not be applied yet on first boot
+        } catch (err: any) {
+            // Silently ignore "table does not exist" (42P01) — patch 060 may not be applied yet.
+            // All other DB errors are logged so they don't hide real problems post-boot.
+            if (err?.code !== '42P01') {
+                console.error('[externalEntityLinking] persistLinks error:', err?.message ?? err);
+            }
         }
     }
 }
@@ -362,8 +373,11 @@ async function backfillJsonLdEntity(
              WHERE id = $1`,
             [jsonLdEntityId, wikidataId, wikipediaUrl],
         );
-    } catch {
-        // columns added in patch 060 — may not exist on first-boot race
+    } catch (err: any) {
+        if (err?.code !== '42P01' && err?.code !== '42703') {
+            // 42P01 = table not found, 42703 = column not found (patch 060 not yet applied)
+            console.error('[externalEntityLinking] backfillJsonLdEntity error:', err?.message ?? err);
+        }
     }
 }
 

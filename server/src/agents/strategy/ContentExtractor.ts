@@ -308,6 +308,7 @@ export function extractContent(
         } catch { /* relative or malformed href */ }
     });
 
+    // brokenCount requires live HTTP probing — not done here. Always 0; do not rely on this value.
     const links: LinkGraph = { internal, external, citedSources, brokenCount: 0 };
 
     // ── Media ──────────────────────────────────────────────────────────────

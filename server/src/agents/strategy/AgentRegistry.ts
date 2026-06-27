@@ -9,7 +9,7 @@
  */
 
 import type { AgentContext, AgentResult, FullAnalysisResult, AgentRecommendation, AgentForecast, CanonicalTier } from '@shared/types.js';
-import { meetsMinimumTier } from '@shared/types.js';
+import { meetsMinimumTier, TIER_HIERARCHY } from '@shared/types.js';
 import { StrategyAgent } from './StrategyAgent.js';
 
 const registry = new Map<string, StrategyAgent>();
@@ -40,6 +40,12 @@ export const AgentRegistry = {
     async runOne(agentId: string, context: AgentContext): Promise<AgentResult> {
         const agent = registry.get(agentId);
         if (!agent) throw new Error(`Unknown agent: ${agentId}`);
+
+        // Validate minimumTier at runtime — a misspelled tier string silently falls through
+        // meetsMinimumTier because TIER_HIERARCHY returns undefined (treated as 0 = everyone passes).
+        if (!(agent.minimumTier in TIER_HIERARCHY)) {
+            throw new Error(`Agent '${agentId}' has invalid minimumTier: '${agent.minimumTier}'. Must be a canonical tier.`);
+        }
 
         if (!meetsMinimumTier(context.tier, agent.minimumTier as CanonicalTier)) {
             return {
@@ -97,16 +103,23 @@ export const AgentRegistry = {
 
 function topoSort(ids: string[]): string[] {
     const visited = new Set<string>();
+    const inStack = new Set<string>(); // cycle detection
     const ordered: string[] = [];
 
     function visit(id: string) {
         if (visited.has(id)) return;
-        visited.add(id);
-        const agent = registry.get(id);
-        if (!agent) return;
-        for (const dep of agent.dependsOn) {
-            visit(dep);
+        if (inStack.has(id)) {
+            throw new Error(`Circular dependency detected in AgentRegistry: '${id}' is part of a cycle`);
         }
+        inStack.add(id);
+        const agent = registry.get(id);
+        if (agent) {
+            for (const dep of agent.dependsOn) {
+                visit(dep);
+            }
+        }
+        inStack.delete(id);
+        visited.add(id);
         ordered.push(id);
     }
 

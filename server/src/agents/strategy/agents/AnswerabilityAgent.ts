@@ -15,7 +15,7 @@
  */
 
 import { StrategyAgent } from '../StrategyAgent.js';
-import type { AgentContext, AgentResult, AgentFinding } from '@shared/types.js';
+import type { AgentContext, AgentResult, AgentFinding, AgentRecommendation } from '@shared/types.js';
 
 const PROMOTIONAL_PATTERNS = [
     /\b(world.class|industry.leading|cutting.edge|state.of.the.art|revolutionary|game.changing|award.winning|best.in.class|trusted by|loved by)\b/gi,
@@ -184,7 +184,7 @@ export class AnswerabilityAgent extends StrategyAgent {
         }
 
         // ── Recommendations ───────────────────────────────────────────────────
-        const recs = [];
+        const recs: AgentRecommendation[] = [];
 
         if (!hasDefinition) {
             recs.push(this.makeRecommendation(

@@ -143,8 +143,11 @@ async function resolveExact(candidate: EntityCandidate): Promise<ResolutionResul
                 matched_name: aliasRows[0].primary_name,
             };
         }
-    } catch {
-        // entity_registry may not exist on all environments — degrade gracefully
+    } catch (err: any) {
+        // 42P01 = table not found; expected on envs without entity_registry. Log anything else.
+        if (err?.code !== '42P01') {
+            console.warn('[entityResolution] resolveExact error:', err?.message ?? err);
+        }
     }
 
     return { canonical_id: null, confidence: 0, method: 'none', matched_name: null };
@@ -167,7 +170,10 @@ async function resolveFuzzy(candidate: EntityCandidate): Promise<ResolutionResul
             [candidate.entity_type],
         );
         rows = result.rows;
-    } catch {
+    } catch (err: any) {
+        if (err?.code !== '42P01') {
+            console.warn('[entityResolution] resolveFuzzy error:', err?.message ?? err);
+        }
         return { canonical_id: null, confidence: 0, method: 'none', matched_name: null };
     }
 
@@ -206,7 +212,8 @@ async function resolveSemantic(candidate: EntityCandidate): Promise<ResolutionRe
                 if (firstKey !== undefined) embeddingCache.delete(firstKey);
             }
         }
-    } catch {
+    } catch (err: any) {
+        console.warn('[entityResolution] resolveSemantic embed error:', err?.message ?? err);
         return { canonical_id: null, confidence: 0, method: 'none', matched_name: null };
     }
 
@@ -224,7 +231,10 @@ async function resolveSemantic(candidate: EntityCandidate): Promise<ResolutionRe
             [candidate.entity_type],
         );
         rows = result.rows;
-    } catch {
+    } catch (err: any) {
+        if (err?.code !== '42P01') {
+            console.warn('[entityResolution] resolveSemantic DB error:', err?.message ?? err);
+        }
         return { canonical_id: null, confidence: 0, method: 'none', matched_name: null };
     }
 

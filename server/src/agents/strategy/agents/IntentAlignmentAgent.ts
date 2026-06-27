@@ -13,7 +13,7 @@
  */
 
 import { StrategyAgent } from '../StrategyAgent.js';
-import type { AgentContext, AgentResult, AgentFinding } from '@shared/types.js';
+import type { AgentContext, AgentResult, AgentFinding, AgentRecommendation } from '@shared/types.js';
 
 type PageIntentType = 'informational' | 'commercial' | 'navigational' | 'transactional' | 'mixed';
 type QueryIntentType = 'informational' | 'commercial' | 'transactional' | 'navigational';
@@ -173,7 +173,7 @@ export class IntentAlignmentAgent extends StrategyAgent {
         }
 
         // ── Recommendations ───────────────────────────────────────────────────
-        const recs = [];
+        const recs: AgentRecommendation[] = [];
 
         if (queryIntent === 'informational' && pageIntent.type !== 'informational') {
             recs.push(this.makeRecommendation(

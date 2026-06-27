@@ -67,25 +67,38 @@ interface AgentJwtClaims {
 
 /**
  * Verifies an agent JWT (ID-JAG) from a trusted issuer.
- * Fetches the signing key from the issuer's JWKS endpoint, validates the
- * signature, and checks iss/aud/exp standard claims.
+ *
+ * Self-issued tokens (iss === OWN_ISSUER, alg === HS256): verified with JWT_SECRET.
+ * External tokens: signature verified via issuer's JWKS endpoint (RS256/ES256/EdDSA).
  */
 async function verifyAgentJwt(token: string): Promise<AgentJwtClaims> {
-  // Decode header to get kid and iss without verifying (needed to pick JWKS)
   const decoded = jwt.decode(token, { complete: true });
   if (!decoded || typeof decoded === 'string') {
     throw Object.assign(new Error('Malformed JWT — could not decode header'), { code: 'INVALID_JWT' });
   }
 
-  // Extract issuer from payload before verification so we know which JWKS to fetch
   const rawIss = (decoded.payload as Record<string, unknown>).iss as string | undefined;
   if (!rawIss || !TRUSTED_ISSUERS.has(rawIss)) {
     throw Object.assign(new Error(`Untrusted issuer: ${rawIss || '(missing)'}`), { code: 'UNTRUSTED_ISSUER' });
   }
 
+  const AUD_OPTIONS = [OWN_ISSUER, 'https://api.aivis.biz/', process.env.A2A_AUDIENCE || 'https://api.aivis.biz/'];
+
+  // Self-issued identity assertion — signed with JWT_SECRET (HS256)
+  if (rawIss === OWN_ISSUER && decoded.header.alg === 'HS256') {
+    if (!JWT_SECRET) {
+      throw Object.assign(new Error('JWT_SECRET not configured — cannot verify self-issued assertion'), { code: 'CONFIG_ERROR' });
+    }
+    return jwt.verify(token, JWT_SECRET, {
+      audience: AUD_OPTIONS,
+      issuer: OWN_ISSUER,
+      algorithms: ['HS256'],
+    }) as AgentJwtClaims;
+  }
+
+  // External issuer — fetch key from JWKS
   const kid = decoded.header.kid as string | undefined;
   const client = _getJwksClient(rawIss);
-
   const signingKey = await new Promise<string>((resolve, reject) => {
     client.getSigningKey(kid, (err, key) => {
       if (err) return reject(err);
@@ -93,14 +106,11 @@ async function verifyAgentJwt(token: string): Promise<AgentJwtClaims> {
     });
   });
 
-  // Full verification: signature + aud + exp
-  const verified = jwt.verify(token, signingKey, {
-    audience: [OWN_ISSUER, 'https://api.aivis.biz/', process.env.A2A_AUDIENCE || 'https://api.aivis.biz/'],
+  return jwt.verify(token, signingKey, {
+    audience: AUD_OPTIONS,
     issuer: [...TRUSTED_ISSUERS],
     algorithms: ['RS256', 'ES256', 'EdDSA'],
   }) as AgentJwtClaims;
-
-  return verified;
 }
 
 // ── Identity assertion JWT signing (our own assertions) ──────────────────────
@@ -412,9 +422,10 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
       });
     }
   } catch (err: any) {
+    console.error('[a2a] /agent/identity error:', err);
     return res.status(500).json({
       error: 'server_error',
-      error_description: (err as Error).message,
+      error_description: 'An internal error occurred during agent registration.',
     });
   }
 });
@@ -514,9 +525,10 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
       agent_id: agentId,
     });
   } catch (err: any) {
+    console.error('[a2a] /agent/identity/claim error:', err);
     return res.status(500).json({
       error: 'server_error',
-      error_description: (err as Error).message,
+      error_description: 'An internal error occurred during claim verification.',
     });
   }
 });

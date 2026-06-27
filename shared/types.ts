@@ -136,7 +136,7 @@ const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
   scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
 };
 
-const TIER_HIERARCHY: Readonly<Record<CanonicalTier | LegacyTier, number>> = {
+export const TIER_HIERARCHY: Readonly<Record<CanonicalTier | LegacyTier, number>> = {
   observer: 0,
   starter: 1,
   alignment: 2,

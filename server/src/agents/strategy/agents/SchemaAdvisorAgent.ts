@@ -13,7 +13,7 @@
  */
 
 import { StrategyAgent } from '../StrategyAgent.js';
-import type { AgentContext, AgentResult, AgentFinding } from '@shared/types.js';
+import type { AgentContext, AgentResult, AgentFinding, AgentRecommendation } from '@shared/types.js';
 
 // Schema types and their detection signals
 interface SchemaCandidate {
@@ -263,7 +263,7 @@ export class SchemaAdvisorAgent extends StrategyAgent {
         }
 
         // ── Recommendations ───────────────────────────────────────────────────
-        const recs = [];
+        const recs: AgentRecommendation[] = [];
 
         if (top) {
             const alreadyHas = schema.types.includes(top.type);

@@ -1,5 +1,6 @@
 import type { BlogGenerationResponse } from '@shared/types.js';
 import { ALIGNMENT_PRIMARY, callAIProvider } from './aiProviders.js';
+import { humanizeContent, auditAiPatterns } from './contentHumanizer.js';
 
 interface GenerateBlogInput {
   topic: string;
@@ -121,44 +122,34 @@ Write as if you are an expert in this specific subject matter. Your readers want
       };
     }
 
-    // Convert markdown to HTML
-    const html = markdownToHtml(parsed.markdown);
+    // ── Humanizer pass: remove AI writing patterns and inject voice ──────────
+    const toneMap: Record<string, 'technical' | 'casual' | 'professional' | 'narrative'> = {
+      technical: 'technical', casual: 'casual', professional: 'professional', narrative: 'narrative',
+    };
+    const humanizerResult = await humanizeContent(parsed.markdown, {
+      tone: toneMap[style] ?? 'professional',
+      timeoutMs: 30_000,
+    });
+    if (humanizerResult.error) {
+      console.warn('[BlogGeneration] Humanizer degraded to mechanical-only:', humanizerResult.error);
+    }
+    if (humanizerResult.mechanicalChanges.length) {
+      console.info('[BlogGeneration] Humanizer changes:', humanizerResult.mechanicalChanges.join(' | '));
+    }
+    parsed.markdown = humanizerResult.text;
 
-    // Calculate metadata with strict validation
-    const wordCount = parsed.markdown.split(/\s+/).filter((w: string) => w.length > 0).length;
-
-    // Validate word count is within acceptable range (1240-2120 words)
-    if (wordCount < 1000) {
-      return {
-        success: false,
-        error: `Content too short (${wordCount} words). Minimum 1240 words required.`,
-      };
+    // Audit residual AI patterns for observability
+    const audit = auditAiPatterns(parsed.markdown);
+    if (audit.score < 60) {
+      console.warn(`[BlogGeneration] Residual AI pattern score ${audit.score}/100 — flags: ${audit.flags.join(', ')}`);
     }
 
-    // Check for AI-typical patterns that should be avoided
-    const forbiddenPhrases = [
-      'in conclusion',
-      'to summarize',
-      'in summary',
-      'ultimately',
-      'the future of',
-      'as we\'ve explored',
-      'dive into',
-      'dive in',
-      'increasingly',
-      'driven by',
-      'comprehensive',
-      'generated',
-      'shift',
-      'implemented'
-    ];
+    // Convert markdown to HTML (after humanizer so HTML reflects final text)
+    const html = markdownToHtml(parsed.markdown);
 
-    const contentLower = parsed.markdown.toLowerCase();
-    const foundForbidden = forbiddenPhrases.filter(phrase => contentLower.includes(phrase));
-
-    if (foundForbidden.length > 0) {
-      console.warn(`[BlogGeneration] Forbidden phrases detected: ${foundForbidden.join(', ')}`);
-      // Log but don't fail - these might be legitimate in some contexts
+    const wordCount = parsed.markdown.split(/\s+/).filter((w: string) => w.length > 0).length;
+    if (wordCount < 1000) {
+      return { success: false, error: `Content too short (${wordCount} words). Minimum 1000 words required.` };
     }
 
     const estimatedReadTime = Math.ceil(wordCount / 200);
@@ -174,6 +165,9 @@ Write as if you are an expert in this specific subject matter. Your readers want
           estimatedReadTime,
           seoKeywords: parsed.seoKeywords || [],
           schema: parsed.schema,
+          humanizationScore: audit.score,
+          humanizationFlags: audit.flags,
+          humanizationChanges: humanizerResult.mechanicalChanges,
         },
         model: 'alignment-primary',
       },

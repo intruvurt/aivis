@@ -1995,6 +1995,9 @@ export interface BlogGenerationMetadata {
   estimatedReadTime: number;
   seoKeywords: string[];
   schema?: Record<string, any>;
+  humanizationScore?: number;
+  humanizationFlags?: string[];
+  humanizationChanges?: string[];
 }
 
 export interface BlogGenerationResponse {

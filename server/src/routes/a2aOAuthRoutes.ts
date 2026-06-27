@@ -250,6 +250,14 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
     });
   }
 
+  // Input length guards — prevent oversized inputs from reaching DB
+  if (idJag && idJag.length > 8192) {
+    return res.status(400).json({ error: 'invalid_request', error_description: 'id_jag exceeds maximum length' });
+  }
+  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return res.status(400).json({ error: 'invalid_request', error_description: 'email is invalid or exceeds maximum length' });
+  }
+
   const pool = getPool();
   const registrationId = secureId('reg');
 
@@ -324,7 +332,7 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
          VALUES ($1, $2, $3)
          ON CONFLICT (agent_id) DO NOTHING`,
         [agentId, agentEmail, now.toISOString()],
-      ).catch(() => undefined);
+      ).catch((err: any) => console.error('[a2a] agent_identities insert error:', err?.message ?? err));
 
       // Issue identity_assertion (real signed JWT, HS256 with JWT_SECRET)
       const identityAssertionJwt = signIdentityAssertion(agentId, agentEmail, registrationId);
@@ -594,7 +602,7 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
     });
   }
 
-  // Claim Grant (auth.md)
+  // Claim Grant (auth.md) — handle inline; 307 redirect loses POST body
   if (grantType === 'urn:workos:agent-auth:grant-type:claim') {
     const claimToken = body.claim_token as string | undefined;
     const userCode = body.user_code as string | undefined;
@@ -605,8 +613,49 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
       });
     }
 
-    // Delegate to claim ceremony endpoint
-    return res.redirect(307, `/agent/identity/claim`);
+    const pool = getPool();
+    try {
+      const { rows: regRows } = await pool.query(
+        `SELECT registration_id, agent_id, user_email, verified_at, expires_at
+           FROM agent_registrations
+          WHERE claim_token = $1 AND user_code = $2`,
+        [claimToken, userCode],
+      );
+      if (regRows.length === 0) {
+        return res.status(401).json({ error: 'invalid_grant', error_description: 'claim_token or user_code invalid or expired' });
+      }
+      const reg = regRows[0];
+      const now = new Date();
+      if (new Date(reg.expires_at as string) < now) {
+        return res.status(401).json({ error: 'expired_token', error_description: 'claim_token has expired' });
+      }
+      if (!reg.verified_at) {
+        return res.status(400).json({ error: 'authorization_pending', error_description: 'User has not yet completed verification on auth.aivis.biz' });
+      }
+      const agentId = reg.agent_id || secureId('agent');
+      const accessToken = generateSecureToken();
+      const tokenHash = hashToken(accessToken);
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      await pool.query(
+        `INSERT INTO agent_tokens (token_hash, agent_id, scopes, expires_at)
+         VALUES ($1, $2, $3, $4)`,
+        [tokenHash, agentId, ['audit:read', 'audit:write', 'evidence:read', 'entity:read', 'entity:write'], expiresAt.toISOString()],
+      );
+      await pool.query(
+        `UPDATE agent_registrations SET verified_at = $1, agent_id = $2 WHERE claim_token = $3`,
+        [now.toISOString(), agentId, claimToken],
+      );
+      return res.json({
+        access_token: accessToken,
+        token_type: 'Bearer',
+        expires_in: 86400,
+        scope: 'audit:read audit:write evidence:read entity:read entity:write',
+        agent_id: agentId,
+      });
+    } catch (err: any) {
+      console.error('[a2a] /oauth2/token claim grant error:', err);
+      return res.status(500).json({ error: 'server_error', error_description: 'An internal error occurred during claim grant.' });
+    }
   }
 
   return res.status(400).json({

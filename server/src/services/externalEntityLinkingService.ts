@@ -476,7 +476,10 @@ export async function getEntityLinks(entityName: string): Promise<ExternalEntity
             [entityName],
         );
         return rows.map(r => ({ ...r, confidence: Number(r.confidence) }));
-    } catch {
+    } catch (err: any) {
+        if (err?.code !== '42P01') {
+            console.error('[externalEntityLinking] getEntityLinks error:', err?.message ?? err);
+        }
         return [];
     }
 }

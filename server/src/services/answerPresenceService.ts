@@ -2822,8 +2822,10 @@ export async function runAnswerPresenceAnalysis(
   const finalResult = buildFinalAnswerPresenceResult({ resolvedBrand, identity, queries, evidence, gaps, scores, synthesis, spaReport, synthesisOutcome, entityProfile, tier });
 
   // Fire-and-forget external entity linking (Wikidata/Wikipedia/GitHub/npm etc.)
-  // Never blocks the response; errors are swallowed intentionally.
-  linkEntity(resolvedBrand, entityType).catch(() => {});
+  // Never blocks the response; logged on failure for observability.
+  linkEntity(resolvedBrand, entityType).catch((err: unknown) => {
+    console.warn('[AnswerPresence] linkEntity fire-and-forget failed:', (err as Error)?.message ?? err);
+  });
 
   return finalResult;
 }

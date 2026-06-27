@@ -12,6 +12,7 @@
 
 import { getPool } from './postgresql.js';
 import { testMultipleQueries, calculateCitationSummary } from './citationTester.js';
+import { enqueueCitationUrlsFromResult } from '../infra/queues/citationVerificationQueue.js';
 import { recordMentionTrendSnapshot } from './citationIntelligenceService.js';
 import {
   measureCitationRate,
@@ -253,11 +254,27 @@ export async function triggerLiveCitationMeasurement(args: {
 
     for (const tr of results) {
       for (const r of tr.results) {
-        await pool.query(
+        const { rows: citRows } = await pool.query<{ id: string }>(
           `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
           [testId, tr.query, r.platform, Boolean(r.mentioned), Number(r.position) || 0, String(r.excerpt || '').slice(0, 2000), r.citation_urls?.length ? JSON.stringify(r.citation_urls) : null],
-        ).catch(() => undefined);
+        ).catch(() => ({ rows: [] as { id: string }[] }));
+
+        // Enqueue async verification for any grounded citation URLs.
+        // Queue-based: non-blocking, retryable, deduplicated via jobId.
+        if (r.citation_urls?.length && r.excerpt) {
+          const ledgerRowId = citRows[0]?.id;
+          enqueueCitationUrlsFromResult({
+            citedUrls: r.citation_urls,
+            claim: tr.query,
+            ai_excerpt: String(r.excerpt || '').slice(0, 800),
+            audit_id: (args as any).auditId as string | undefined,
+            ledger_id: ledgerRowId,
+            user_id: args.userId,
+            source_type: r.platform,
+            query: tr.query,
+          }).catch(() => undefined);
+        }
       }
     }
 

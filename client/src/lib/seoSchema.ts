@@ -9,7 +9,7 @@ export const FOUNDER_SAME_AS = [
   'https://www.wikidata.org/wiki/Q140074864',
   'https://linkedin.com/in/web4aidev',
   'https://orcid.org/0009-0008-3844-4738',
-  'https://twitter.com/dobleduche',
+  'https://x.com/dobleduche',
   'https://www.tiktok.com/@aivis_citeledger',
   'https://www.reddit.com/user/intruvurt',
   'https://bsky.app/profile/intruvurt.bsky.social',
@@ -26,7 +26,7 @@ export const FOUNDER_SAME_AS = [
 export const ORGANIZATION_SAME_AS = [
   BASE_URL,
   'https://www.wikidata.org/wiki/Q140074484',
-  'https://twitter.com/aivis_biz',
+  'https://x.com/aivis_biz',
   'https://linkedin.com/company/aivis-cite-ledger',
   'https://github.com/dobleduche',
   'https://www.tiktok.com/@aivis_citeledger',

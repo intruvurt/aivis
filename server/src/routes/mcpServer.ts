@@ -1562,6 +1562,39 @@ router.post('/scan-url', async (req: Request, res: Response) => {
 
     const userId = (req as any).mcpUserId;
     const workspaceId = (req as any).mcpWorkspaceId;
+    const tier: CanonicalTier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const authType = String((req as any).mcpAuthType || 'unknown');
+    const apiKeyId = ((req as any).mcpApiKeyId || null) as string | null;
+    const quota = TIER_LIMITS[tier]?.maxApiRequestsPerMonth ?? 0;
+
+    // ── Quota reservation (same enforcement as /call) ─────────────────────────
+    let reservationId = '';
+    try {
+      reservationId = await reserveMcpQuotaSlot({
+        userId: String(userId),
+        workspaceId: String(workspaceId || userId),
+        authType,
+        apiKeyId: apiKeyId || '',
+        quotaLimit: quota,
+      });
+    } catch (quotaErr: any) {
+      return res.status(429).json(envFail(quotaErr?.message || 'Monthly MCP quota exceeded', {
+        code: 'MCP_QUOTA_EXCEEDED',
+        upgrade_url: 'https://aivis.biz/pricing',
+      }));
+    }
+
+    // ── Credit gate (mirrors /call enforcement) ───────────────────────────────
+    const creditGate = await checkMcpCredits({
+      userId: String(userId),
+      toolName: 'run_audit',
+      tier: String(tier),
+    });
+    if (!creditGate.allowed) {
+      await cancelMcpQuotaSlot(reservationId).catch(() => {});
+      return res.status(402).json({ ...creditGate.payload, isError: true });
+    }
+
     const auditId = crypto.randomUUID();
     const pool = getPool();
 
@@ -1579,9 +1612,13 @@ router.post('/scan-url', async (req: Request, res: Response) => {
       ).catch(() => { /* columns may not exist yet */ });
     }
 
+    // Commit quota slot now that the audit row is persisted
+    commitMcpQuotaSlot(reservationId).catch(() => {});
+
     // Fire off background processing
     processQueuedAudit(auditId, userId, workspaceId, normalized.url).catch((err) => {
       console.error(`[mcp] Background scan-url ${auditId} failed:`, err?.message);
+      cancelMcpQuotaSlot(reservationId).catch(() => {});
     });
 
     return res.json(envOk({

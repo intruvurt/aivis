@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import { callAIProvider } from './aiProviders.js';
+import { enqueueCitationUrlsFromResult } from '../infra/queues/citationVerificationQueue.js';
 import type { AICitationResult, WebSearchPresenceResult } from '@shared/types.js';
 import { modelShortName } from './citationRankingEngine.js';
 import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
@@ -1111,7 +1112,17 @@ async function testSinglePlatform(
     try {
       const direct = await directCaller();
       const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls, entityAliases);
-      if (direct.citedUrls?.length) result.citation_urls = direct.citedUrls;
+      if (direct.citedUrls?.length) {
+        result.citation_urls = direct.citedUrls;
+        // Enqueue async verification — non-blocking, retryable, deduplicated
+        enqueueCitationUrlsFromResult({
+          citedUrls: direct.citedUrls,
+          claim: query,
+          ai_excerpt: String(result.excerpt || '').slice(0, 800),
+          source_type: platform,
+          query,
+        }).catch(() => undefined);
+      }
       return result;
     } catch (error: unknown) {
       console.warn(

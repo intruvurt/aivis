@@ -5,8 +5,8 @@ import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 import { logQuotaEvent } from '../services/quotaEnforcement.js';
 
-// Tier upgrade ladder — observer → starter → alignment → signal → scorefix → agency
-const UPGRADE_LADDER: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'scorefix', 'agency'];
+// Tier upgrade ladder — ascending by TIER_HIERARCHY (agency=4 < scorefix=5)
+const UPGRADE_LADDER: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'];
 
 // Daily AI token limits per tier (protects against runaway costs)
 const DAILY_AI_TOKEN_LIMITS: Record<CanonicalTier, number> = {

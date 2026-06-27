@@ -8081,6 +8081,58 @@ export async function runMigrations(): Promise<void> {
       _q(
         `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS mention_quality_score SMALLINT`,
       );
+      // Verification status columns — stamped by citationVerificationWorker after pipeline completes
+      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ`);
+      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20)`);
+      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_score NUMERIC(4,3)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_citation_results_verified ON citation_results(verified_at) WHERE verified_at IS NOT NULL`);
+
+      // ─── Citation Verification Pipeline ────────────────────────────────
+      _q(`
+      CREATE TABLE IF NOT EXISTS citation_verification_results (
+        id UUID PRIMARY KEY,
+        claim TEXT NOT NULL,
+        cited_url TEXT NOT NULL,
+        ledger_id UUID,
+        audit_id UUID,
+        user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        trace_id TEXT,
+        exists_ok BOOLEAN NOT NULL DEFAULT FALSE,
+        http_status SMALLINT,
+        page_content_length INTEGER,
+        relevance_score NUMERIC(6,3),
+        relevance_method VARCHAR(20),
+        best_matching_chunk TEXT,
+        support_level VARCHAR(20),
+        judge_explanation TEXT,
+        key_evidence TEXT,
+        support_confidence NUMERIC(4,3),
+        faithfulness_score NUMERIC(4,3),
+        faithfulness_issues JSONB,
+        problem_type VARCHAR(30) NOT NULL DEFAULT 'none',
+        overall_verdict VARCHAR(20) NOT NULL DEFAULT 'unverified',
+        model_used VARCHAR(100),
+        provider_used VARCHAR(50),
+        levels_run JSONB NOT NULL DEFAULT '[]',
+        error TEXT,
+        verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_user_time ON citation_verification_results(user_id, verified_at DESC) WHERE user_id IS NOT NULL`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_url ON citation_verification_results(cited_url, verified_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_verdict ON citation_verification_results(overall_verdict, verified_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_ledger ON citation_verification_results(ledger_id) WHERE ledger_id IS NOT NULL`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_audit ON citation_verification_results(audit_id) WHERE audit_id IS NOT NULL`,
+      );
 
       // ─── SOC1 Compliance Tables ─────────────────────────────────────────
       _q(`

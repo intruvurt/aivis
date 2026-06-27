@@ -22,7 +22,7 @@ import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { getSimulationRunHistory, runSimulation } from '../services/aiAnswerSimulationEngine.js';
 import { getTemporalDriftWithAVP } from '../services/visibilityTimeline.js';
 import { sanitizeInput } from '../utils/sanitize.js';
-import { uiTierFromCanonical, type CanonicalTier, type UiTier } from '@shared/types.js';
+import { uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type UiTier } from '@shared/types.js';
 import { buildSimulationFallbackQueries } from '../services/systemGeneratedQueries.js';
 import { buildForgeGraph, type ForgeSourcePage } from '../services/forgeGraphService.js';
 
@@ -31,9 +31,9 @@ router.use(authRequired);
 router.use(workspaceRequired);
 
 function toSimulationTier(tier: UiTier): 'observer' | 'starter' | 'alignment' | 'signal' {
-    if (tier === 'signal' || tier === 'scorefix' || tier === 'agency') return 'signal';
-    if (tier === 'alignment') return 'alignment';
-    if (tier === 'starter') return 'starter';
+    if (meetsMinimumTier(tier as CanonicalTier, 'signal')) return 'signal';
+    if (meetsMinimumTier(tier as CanonicalTier, 'alignment')) return 'alignment';
+    if (meetsMinimumTier(tier as CanonicalTier, 'starter')) return 'starter';
     return 'observer';
 }
 

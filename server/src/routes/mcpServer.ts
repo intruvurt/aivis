@@ -1046,7 +1046,7 @@ const executors: Record<string, ToolExecutor> = {
     );
     const tier = userRows[0]?.tier || 'alignment';
     const rankTier: 'alignment' | 'signal' =
-      tier === 'signal' || tier === 'agency' || tier === 'scorefix' ? 'signal' : 'alignment';
+      meetsMinimumTier(tier as CanonicalTier, 'signal') ? 'signal' : 'alignment';
 
     const apiKey =
       process.env.OPENROUTER_API_KEY ||

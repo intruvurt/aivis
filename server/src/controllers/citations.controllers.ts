@@ -44,7 +44,7 @@ import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
-import { uiTierFromCanonical, TIER_LIMITS } from '@shared/types.js';
+import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types.js';
 
 /** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
@@ -3705,7 +3705,7 @@ export async function runCitationRankScoreHandler(req: Request, res: Response) {
 
   const tier = (user.tier || 'observer') as string;
   const rankTier: 'alignment' | 'signal' =
-    tier === 'signal' || tier === 'agency' || tier === 'scorefix' ? 'signal' : 'alignment';
+    meetsMinimumTier(tier as CanonicalTier, 'signal') ? 'signal' : 'alignment';
 
   try {
     const result = await computeCitationRankScore(

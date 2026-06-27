@@ -8,6 +8,7 @@ import { TIER_LIMITS } from "@shared/types.js";
 import { getOrCreateTraceId } from '../services/controlPlane.js';
 import { enforceAuditQuotaOrThrow, QuotaEnforcementError } from '../services/quotaEnforcement.js';
 import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
+import { queuePriorityForTier } from '../services/policyKernel.js';
 
 const router = Router();
 
@@ -60,10 +61,13 @@ router.post(
     const userId = String((req as any).user?.id || "");
     const tier = String((req as any).user?.tier || 'observer').toLowerCase();
     const url = String(req.body?.url || "").trim();
-    const priority =
-      req.body?.priority === "high" || req.body?.repeatAudit === true
-        ? "high"
-        : "normal";
+    // Queue priority derived from tier — single source of truth in policyKernel.
+    // Numeric 1-2 = high, 3-4 = normal. Re-audits bump one level for paid tiers.
+    const tierPriority = queuePriorityForTier(tier);
+    const effectivePriority = req.body?.repeatAudit === true
+      ? Math.max(1, tierPriority - 1)
+      : tierPriority;
+    const priority: 'high' | 'normal' = effectivePriority <= 2 ? 'high' : 'normal';
     if (!userId)
       return res.status(401).json({ success: false, error: "Unauthorized" });
     if (!url)

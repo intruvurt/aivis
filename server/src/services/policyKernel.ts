@@ -151,3 +151,107 @@ export function allowedCitationLevels(
 ): Array<1 | 2 | 3 | 4> {
   return requested.filter(l => canVerifyCitationAtLevel(l, ctx).allowed);
 }
+
+// ─── Unified action gate — replaces scattered tier === 'X' comparisons ────────
+//
+// Actions are the canonical verbs used across routes, workers, and the queue.
+// Each entry declares the minimum tier required. Routes call canDo() instead of
+// comparing tier strings directly.
+//
+// Extending this: add the action key and its minimum tier. Nothing else changes.
+
+export type PolicyAction =
+  | 'audit.run'
+  | 'audit.force_refresh'
+  | 'competitor.compare'
+  | 'citation.test'
+  | 'citation.verify.level_1'
+  | 'citation.verify.level_2'
+  | 'citation.verify.level_3'
+  | 'citation.verify.level_4'
+  | 'report.export'
+  | 'report.history'
+  | 'report.share'
+  | 'api.access'
+  | 'mcp.tool'
+  | 'pr.create'
+  | 'pr.autofix'
+  | 'schema.patch'
+  | 'simulation.triple_check'
+  | 'simulation.multi_model'
+  | 'agency.dashboard'
+  | 'scorefix.batch'
+  | 'scorefix.continuous';
+
+const ACTION_MINIMUM_TIER: Readonly<Record<PolicyAction, CanonicalTier>> = {
+  'audit.run':                 'observer',
+  'audit.force_refresh':       'alignment',
+  'competitor.compare':        'alignment',
+  'citation.test':             'signal',
+  'citation.verify.level_1':   'alignment',
+  'citation.verify.level_2':   'alignment',
+  'citation.verify.level_3':   'alignment',
+  'citation.verify.level_4':   'signal',
+  'report.export':             'starter',
+  'report.history':            'alignment',
+  'report.share':              'starter',
+  'api.access':                'signal',
+  'mcp.tool':                  'alignment',
+  'pr.create':                 'alignment',
+  'pr.autofix':                'agency',
+  'schema.patch':              'agency',
+  'simulation.triple_check':   'signal',
+  'simulation.multi_model':    'signal',
+  'agency.dashboard':          'agency',
+  'scorefix.batch':            'scorefix',
+  'scorefix.continuous':       'scorefix',
+};
+
+/**
+ * Universal policy gate. Routes call this instead of comparing tier strings.
+ *
+ * @example
+ *   const decision = canDo('citation.test', { tier: req.user.tier });
+ *   if (!decision.allowed) return res.status(403).json(decision);
+ */
+export function canDo(
+  action: PolicyAction,
+  ctx: Pick<PolicyContext, 'tier' | 'isAllowlisted'>,
+): PolicyDecision {
+  if (ctx.isAllowlisted) return { allowed: true };
+  const tier = normalizeTier(ctx.tier);
+  const requiredTier = ACTION_MINIMUM_TIER[action];
+  if (meetsMinimumTier(tier, requiredTier)) return { allowed: true };
+  return {
+    allowed: false,
+    code: 'FEATURE_LOCKED',
+    reason: `${action} requires the ${requiredTier} plan or above.`,
+    suggestedTier: requiredTier,
+  };
+}
+
+// ─── Queue priority — single source of truth for tier → queue priority ────────
+//
+// Workers and the queue scheduler derive priority from this table.
+// BullMQ priority: lower number = higher priority (1 = highest).
+
+export type QueuePriority = 1 | 2 | 3 | 4;
+
+const TIER_QUEUE_PRIORITY: Readonly<Record<CanonicalTier, QueuePriority>> = {
+  scorefix:  1, // highest — paid one-time commitment
+  agency:    1,
+  signal:    2,
+  alignment: 3,
+  starter:   3,
+  observer:  4, // lowest — free tier
+};
+
+/**
+ * Returns the BullMQ job priority for a given tenant tier.
+ * Use this in every enqueueAuditJob / enqueueCitationJob call.
+ * Lower number = higher priority in BullMQ.
+ */
+export function queuePriorityForTier(tier: string): QueuePriority {
+  const normalized = normalizeTier(tier);
+  return TIER_QUEUE_PRIORITY[normalized] ?? 4;
+}

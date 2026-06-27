@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebMCP Security Policy · AiVIS.biz Cite Ledger</title>
+  <meta name="description" content="AiVIS.biz WebMCP Security Policy — agent tool gating, quota enforcement, consent management, and acceptable use." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111;
+      --border: #222;
+      --fg: #f0f0f0;
+      --muted: #888;
+      --signal: #22ff6e;
+      --warn: #f4b860;
+      --danger: #f87171;
+      --max: 760px;
+    }
+    body { background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; padding: 48px 20px 96px; }
+    .wrap { max-width: var(--max); margin: 0 auto; }
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 48px; text-decoration: none; }
+    .logo-mark { width: 32px; height: 32px; background: var(--signal); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #000; }
+    .logo-text { font-size: 15px; font-weight: 600; color: var(--fg); }
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: rgba(34,255,110,.08); color: var(--signal); border: 1px solid rgba(34,255,110,.2); border-radius: 6px; padding: 4px 10px; margin-bottom: 20px; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 48px; }
+    h2 { font-size: 16px; font-weight: 700; margin: 40px 0 12px; color: var(--fg); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 14px; font-weight: 600; margin: 20px 0 8px; color: var(--fg); }
+    p { color: #ccc; margin-bottom: 12px; font-size: 14px; }
+    ul, ol { padding-left: 20px; margin-bottom: 12px; }
+    li { color: #ccc; font-size: 14px; margin-bottom: 4px; }
+    li strong { color: var(--fg); }
+    code { font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--signal); }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--surface); color: var(--muted); font-weight: 600; text-align: left; padding: 8px 12px; border: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    td { padding: 8px 12px; border: 1px solid var(--border); color: #ccc; vertical-align: top; }
+    td:first-child { color: var(--fg); font-weight: 500; }
+    .callout { border-left: 3px solid var(--signal); background: rgba(34,255,110,.04); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .callout.warn { border-color: var(--warn); background: rgba(244,184,96,.04); }
+    .callout.danger { border-color: var(--danger); background: rgba(248,113,113,.04); }
+    .callout p { margin: 0; }
+    footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--fg); }
+    a { color: var(--signal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a href="https://aivis.biz" class="logo">
+    <div class="logo-mark">A</div>
+    <span class="logo-text">AiVIS.biz Cite Ledger</span>
+  </a>
+
+  <div class="badge">Security Policy</div>
+  <h1>WebMCP Security Policy</h1>
+  <p class="meta">Effective Date: June 26, 2026 &nbsp;·&nbsp; Version: 1.0 &nbsp;·&nbsp; Applies to: <code>api.aivis.biz/api/webmcp/*</code></p>
+
+  <h2>1. Introduction</h2>
+  <p>AiVIS.biz Cite Ledger uses WebMCP (Web Model Context Protocol) to expose structured, typed tools so AI browser agents can discover and invoke AiVIS workflows without relying on DOM scraping. This policy documents the security architecture, user protections, quota system, and acceptable use guidelines governing all WebMCP tool invocations.</p>
+
+  <h2>2. Security Architecture</h2>
+  <h3>2.1 Browser Sandboxing</h3>
+  <p>All WebMCP tools execute within the browser's security context for the <code>aivis.biz</code> origin. Agents cannot read or write cross-origin data, access credentials from other origins, or invoke tools on behalf of other users.</p>
+
+  <h3>2.2 Explicit Per-Tool Consent</h3>
+  <p>Users must grant explicit consent before any tool is invoked. The <strong>Agent Tools Dashboard</strong> (<code>/app/agent-tools</code>) shows every registered tool with phase badge, description, and a per-tool "Try / Allow" flow. Session consents are cached in-memory and cleared on tab close. Users can revoke all session consents instantly.</p>
+
+  <h3>2.3 Server-Side Enforcement</h3>
+  <p>Every WebMCP endpoint runs the full auth + quota + detection stack server-side. Browser-side consent caching is a UX convenience only — it does not bypass server checks. All sensitive operations (audits, PR creation, citation tests) are proxied through <code>api.aivis.biz</code> with JWT/API-key authentication and tier-enforcement middleware.</p>
+
+  <h3>2.4 Credential Isolation</h3>
+  <p>GitHub tokens and other OAuth secrets are stored encrypted server-side (AES-256-GCM). They are never returned to the browser or exposed in tool responses. The <code>connectGithubRepo</code> tool initiates an OAuth flow — the token is captured and stored on the server; only a session context is returned to the agent.</p>
+
+  <h3>2.5 Agent Detection</h3>
+  <p>All requests are classified as <em>agent</em> or <em>human</em> by inspecting <code>x-webmcp</code>, <code>x-aivis-agent</code>, <code>x-aivis-agent-key</code>, <code>x-mcp-client</code> headers, and User-Agent patterns. Separate quota tables enforce independent daily/monthly limits for each traffic class.</p>
+
+  <h2>3. Authentication &amp; Authorization</h2>
+  <ul>
+    <li><strong>Session JWT</strong> — issued on login, short-lived, validated on every request.</li>
+    <li><strong>API key (<code>avis_*</code>)</strong> — scoped to specific capabilities, revocable from Settings → API Keys.</li>
+    <li><strong>OAuth token (<code>avist_*</code>)</strong> — issued through the OAuth 2.0 Authorization Code flow; scoped and expiring.</li>
+    <li>Actions that modify external systems (GitHub PRs, issue comments) additionally require repository access verification at the GitHub API layer before execution.</li>
+    <li>Tier-gating is enforced at the subscription level — raw plan values are resolved against current Stripe subscription state on every auth, not against cached database fields.</li>
+  </ul>
+
+  <h2>4. Quota &amp; Rate Limiting</h2>
+  <p>Two independent quota systems run in parallel: per-user tier quotas and a global agent cost-spike circuit breaker.</p>
+
+  <h3>4.1 Per-Tier Agent Quotas (selected actions)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Tier</th><th>Audits / Day (Agent)</th><th>PRs / Month (Agent)</th><th>Competitor Analysis / Month</th><th>Citation Tests / Month</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Observer</td><td>3</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>Starter</td><td>8</td><td>0</td><td>50</td><td>30</td></tr>
+        <tr><td>Alignment</td><td>10</td><td>8</td><td>200</td><td>150</td></tr>
+        <tr><td>Signal</td><td>30</td><td>40</td><td>600</td><td>400</td></tr>
+        <tr><td>Agency</td><td>50</td><td>100</td><td>2 000</td><td>1 200</td></tr>
+        <tr><td>Enterprise</td><td>Custom</td><td>Custom</td><td>Custom</td><td>Custom</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.2 Circuit Breaker</h3>
+  <p>A global daily agent request threshold per action (configurable via environment variable) triggers a <code>503 WEBMCP_CIRCUIT_OPEN</code> response across all users when crossed. This protects against cost-spike attacks from compromised agent sessions.</p>
+
+  <h3>4.3 IP Rate Limiting</h3>
+  <p>All <code>/api/webmcp/*</code> endpoints are additionally subject to IP-level rate limits: 10 req/min (strict limiter) on auth endpoints; 90 req/min (default limiter) on data endpoints. Failed auth attempts trigger exponential backoff per IP, capped at 30 seconds.</p>
+
+  <div class="callout">
+    <p>Quota exhaustion returns <code>429 WEBMCP_QUOTA_EXCEEDED</code> with structured JSON including <code>daily.used</code>, <code>daily.limit</code>, <code>monthly.used</code>, <code>monthly.limit</code> fields so agents can back off gracefully.</p>
+  </div>
+
+  <h2>5. SSRF &amp; URL Safety</h2>
+  <p>All user-supplied URLs pass through <code>normalizeAndResolvePublicHttpUrl()</code> before any network request. This function:</p>
+  <ul>
+    <li>Rejects private RFC 1918 ranges, loopback, link-local, and CGNAT addresses.</li>
+    <li>Resolves DNS with <code>{ all: true, verbatim: true }</code> and validates every resolved IP.</li>
+    <li>Catches IPv4-mapped IPv6 addresses (<code>::ffff:x.x.x.x</code>) via recursive unmapping.</li>
+    <li>All six internal probe fetch calls use <code>redirect: 'manual'</code> to prevent open-redirect SSRF chains.</li>
+  </ul>
+
+  <h2>6. Data Protection &amp; Privacy</h2>
+  <ul>
+    <li>Tool responses never include other users' data — all DB queries are scoped to <code>user_id</code> and <code>workspace_id</code> via WHERE clauses (not RLS).</li>
+    <li>All WebMCP tool invocations are logged to <code>webmcp_usage_daily</code> for billing, security audit, and cost-spike detection.</li>
+    <li>Agent detection metadata (<code>is_agent</code>, <code>reasons</code>) is included in every tool response for transparency.</li>
+    <li>Users can review full usage history and revoke agent access at any time via <a href="https://aivis.biz/app/agent-tools">Agent Tools Dashboard</a>.</li>
+  </ul>
+
+  <h2>7. Financial Safety</h2>
+  <p>The <code>getBillingStatus</code> tool returns read-only plan and quota information. The <code>requestCheckout</code> tool creates a Stripe-hosted checkout session URL — agents surface this URL; the user must complete payment themselves in their browser. No agent can initiate, authorize, or complete a financial transaction autonomously. All billing operations comply with Stripe's security requirements and PCI DSS SAQ-A scope.</p>
+
+  <div class="callout warn">
+    <p>Agents cannot transfer funds, upgrade subscriptions, or modify billing on the user's behalf. Any claim to the contrary in an agent's output should be treated as a security incident.</p>
+  </div>
+
+  <h2>8. Acceptable Use</h2>
+  <h3>Permitted</h3>
+  <ul>
+    <li>Personal and development automation workflows within quota limits.</li>
+    <li>Automated monitoring and re-auditing pipelines.</li>
+    <li>CI/CD integration via GitHub Actions using the <code>@aivis/cli</code> check action.</li>
+    <li>Agent-to-agent orchestration where the orchestrating agent is acting on behalf of an authenticated user.</li>
+  </ul>
+
+  <h3>Prohibited</h3>
+  <ul>
+    <li>Bulk scraping or data extraction beyond quota limits.</li>
+    <li>Denial-of-service or quota exhaustion attacks against other users.</li>
+    <li>Bypassing authentication, consent, or quota controls.</li>
+    <li>Using the billing tools to initiate unauthorized charges.</li>
+    <li>Industrial-scale competitive intelligence extraction.</li>
+    <li>Sharing API keys across multiple organizations or reselling access.</li>
+  </ul>
+
+  <div class="callout danger">
+    <p>Violations may result in immediate suspension of WebMCP access, account termination, and reporting to relevant authorities where applicable.</p>
+  </div>
+
+  <h2>9. User Controls</h2>
+  <ul>
+    <li><strong>Consent Management</strong> — per-tool consent with Allow Once / Remember for Session options.</li>
+    <li><strong>Session Revocation</strong> — "Revoke All Session Consents" button clears the in-memory consent cache immediately.</li>
+    <li><strong>API Key Revocation</strong> — API keys can be revoked instantly from Settings → API Keys; revocation is effective immediately on the next request.</li>
+    <li><strong>Usage Transparency</strong> — quota usage (daily/monthly, human/agent breakdown) is returned in every tool response.</li>
+    <li><strong>70% Alert</strong> — users receive an in-app alert when agent traffic reaches 70% of the daily quota for any action.</li>
+  </ul>
+
+  <h2>10. Discovery &amp; Interoperability</h2>
+  <p>AiVIS.biz publishes discovery documents for all major agent ecosystems:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Agent / Platform</th><th>Discovery Endpoint</th><th>Protocol</th></tr></thead>
+      <tbody>
+        <tr><td>Claude / Cursor</td><td><code>/.well-known/mcp.json</code></td><td>MCP (Model Context Protocol)</td></tr>
+        <tr><td>ChatGPT / OpenAI</td><td><code>/.well-known/ai-plugin.json</code></td><td>OpenAI Plugin / GPT Actions</td></tr>
+        <tr><td>Gemini / Grok</td><td><code>/api/v1/openapi.json</code></td><td>OpenAPI 3.0</td></tr>
+        <tr><td>Browser Agents</td><td><code>/.well-known/webmcp.json</code></td><td>WebMCP</td></tr>
+        <tr><td>A2A (Agent-to-Agent)</td><td><code>/.well-known/agent-card.json</code></td><td>A2A Protocol v0.3</td></tr>
+        <tr><td>Payment Agents</td><td><code>/.well-known/x402</code></td><td>x402 Universal Commerce</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>11. Changes to This Policy</h2>
+  <p>We may update this policy with reasonable notice. The version and effective date at the top of this document reflect the current revision. Continued use of WebMCP tools after a policy change constitutes acceptance of the updated terms.</p>
+  <p>Questions or security disclosures: <a href="mailto:security@aivis.biz">security@aivis.biz</a></p>
+
+  <footer>
+    <span>© 2026 AiVIS.biz · <a href="https://aivis.biz/privacy">Privacy</a> · <a href="https://aivis.biz/terms">Terms</a></span>
+    <span><a href="https://aivis.biz/app/agent-tools">Agent Tools Dashboard</a> · <a href="https://aivis.biz/api-docs">API Docs</a></span>
+  </footer>
+</div>
+</body>
+</html>

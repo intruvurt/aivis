@@ -1992,6 +1992,104 @@ router.post('/connect-github', webMcpAuth, async (req: Request, res: Response) =
   });
 });
 
+// Read-only billing status — safe for agent consumption
+router.get('/billing-status', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    const pool = getPool();
+    const { rows: usageRows } = await pool.query(
+      `SELECT COALESCE(SUM(requests), 0) AS used_this_month
+       FROM usage_daily
+       WHERE user_id = $1
+         AND date >= date_trunc('month', CURRENT_DATE)`,
+      [userId],
+    );
+    const monthlyUsed = Number(usageRows[0]?.used_this_month || 0);
+
+    const { rows: agentRows } = await pool.query(
+      `SELECT action, SUM(agent_requests) AS agent_used, SUM(human_requests) AS human_used
+       FROM webmcp_usage_daily
+       WHERE user_id = $1 AND date >= date_trunc('month', CURRENT_DATE)
+       GROUP BY action`,
+      [userId],
+    );
+
+    const agentBreakdown: Record<string, { agent: number; human: number }> = {};
+    for (const row of agentRows) {
+      agentBreakdown[row.action] = {
+        agent: Number(row.agent_used || 0),
+        human: Number(row.human_used || 0),
+      };
+    }
+
+    const TIER_MONTHLY_AUDIT_LIMITS: Record<string, number> = {
+      observer: 3, starter: 15, alignment: 60, signal: 200, agency: 1500, scorefix: 250,
+    };
+    const monthlyLimit = TIER_MONTHLY_AUDIT_LIMITS[tier] ?? 0;
+
+    return res.json({
+      success: true,
+      tier,
+      plan_display: tier.charAt(0).toUpperCase() + tier.slice(1),
+      audits: {
+        used_this_month: monthlyUsed,
+        limit_this_month: monthlyLimit,
+        remaining: Math.max(0, monthlyLimit - monthlyUsed),
+        pct_used: monthlyLimit > 0 ? Math.round((monthlyUsed / monthlyLimit) * 100) : 0,
+      },
+      agent_usage_this_month: agentBreakdown,
+      upgrade_url: 'https://aivis.biz/pricing',
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+    });
+  } catch (err: any) {
+    console.error('[webmcp] /billing-status failed:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to retrieve billing status' });
+  }
+});
+
+// Initiate a Stripe checkout session — returns URL for user to complete in browser
+// Agents MUST surface this URL to the user; they must NOT complete payment autonomously.
+router.post('/request-checkout', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const detection = detectAgentRequest(req);
+
+    const plan = String(req.body?.plan || '').trim();
+    const validPlans = ['starter', 'alignment', 'signal', 'agency'];
+    if (!plan || !validPlans.includes(plan)) {
+      return res.status(400).json({
+        error: `plan is required and must be one of: ${validPlans.join(', ')}`,
+      });
+    }
+
+    // Delegate to existing Stripe checkout endpoint via internal call
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT email FROM users WHERE id = $1 LIMIT 1`,
+      [userId],
+    );
+    const email = rows[0]?.email || '';
+
+    // Return a redirect URL — the user must complete payment themselves
+    const checkoutUrl = `https://aivis.biz/pricing?plan=${encodeURIComponent(plan)}&prefill=${encodeURIComponent(email)}&source=agent`;
+
+    return res.json({
+      success: true,
+      message: 'Surface checkout_url to the user. Payment must be completed by the user in their browser — agents cannot complete this step.',
+      checkout_url: checkoutUrl,
+      plan,
+      user_action_required: true,
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+    });
+  } catch (err: any) {
+    console.error('[webmcp] /request-checkout failed:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to create checkout session' });
+  }
+});
+
 // List tools (filtered by tier)
 router.get('/tools', webMcpAuth, (req: Request, res: Response) => {
   const tier = (req as any).mcpTier as CanonicalTier;

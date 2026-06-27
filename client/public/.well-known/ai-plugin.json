@@ -1,0 +1,25 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "AiVIS Cite Ledger",
+  "name_for_model": "aivis_cite_ledger",
+  "description_for_human": "Audit, measure, and improve how AI answer engines see your website. Run CITE LEDGER visibility audits, test citation presence across ChatGPT/Perplexity/Claude/Gemini, compare competitors, and generate ranked fix plans.",
+  "description_for_model": "AiVIS Cite Ledger is an AI citation readiness platform. Use it to: (1) run_audit — score a URL across 8 citation dimensions and return BRAG evidence with ranked fixes; (2) get_audit_report — retrieve full evidence-backed report for a completed audit; (3) compare_competitors — compare primary URL against tracked competitors by category score; (4) run_citation_test — test whether a brand is cited by AI answer engines and return mention rate + query evidence; (5) create_remediation_plan — generate ordered fix tasks from audit findings with projected citation lift per task. Always use the audit_id from scan_url/run_audit before calling get_audit_report or create_remediation_plan.",
+  "auth": {
+    "type": "oauth",
+    "client_url": "https://aivis.biz/api/oauth/authorize",
+    "scope": "read:audits write:audits read:analytics",
+    "authorization_url": "https://api.aivis.biz/api/oauth/token",
+    "authorization_content_type": "application/json",
+    "verification_tokens": {
+      "openai": ""
+    }
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://api.aivis.biz/api/v1/openapi.json",
+    "is_user_authenticated": true
+  },
+  "logo_url": "https://aivis.biz/icon-512.png",
+  "contact_email": "support@aivis.biz",
+  "legal_info_url": "https://aivis.biz/terms"
+}

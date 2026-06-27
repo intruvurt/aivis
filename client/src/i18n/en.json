@@ -420,7 +420,9 @@
     "playbook": "AEO Playbook",
     "tip.playbook": "The 6-step workflow lifecycle, who pays, 90-day glidepath, and the Tech & SaaS query library.",
     "agentTools": "Agent Tools",
-    "tip.agentTools": "Manage browser AI agent access — connected tools, session consents, and WebMCP discovery."
+    "tip.agentTools": "Manage browser AI agent access — connected tools, session consents, and WebMCP discovery.",
+    "answerSdk": "Answer SDK",
+    "tip.answerSdk": "Generate AI-optimised manifests (llms.txt, entity.json, schema.json) and get your citation readiness score."
   },
   "settings": {
     "title": "Settings",

@@ -382,6 +382,7 @@ import openApiSpec, { OPENAPI_SPEC } from "./routes/openApiSpec.js";
 import oauthRoutes from "./routes/oauthRoutes.js";
 import mcpServer from "./routes/mcpServer.js";
 import webMcpRouter from "./routes/webMcp.js";
+import knowledgeManifestRouter from "./routes/knowledgeManifest.js";
 import { enrichKeywords } from "./services/keywordEnrichment.js";
 import supportRoutes from "./routes/supportRoutes.js";
 import agentRoutes from "./routes/agentRoutes.js";
@@ -4072,6 +4073,7 @@ app.use("/api/v1", externalApiV1);
 app.use("/api/oauth", oauthRoutes);
 app.use("/api/mcp", mcpServer);
 app.use("/api/webmcp", webMcpRouter);
+app.use("/api/v1/knowledge-manifest", knowledgeManifestRouter);
 app.use("/api/support", supportRoutes);
 app.use("/api/agent", agentRoutes);
 app.use("/api/agents", agentRoutes);
@@ -4122,6 +4124,37 @@ app.get("/.well-known/webmcp.json", (_req, res) => {
     invoke_endpoint: "https://api.aivis.biz/api/webmcp/tools/{tool_name}",
     manifest_endpoint: "https://api.aivis.biz/api/webmcp/manifest",
     auth: { type: "bearer", prefix: "avis_" },
+  });
+});
+
+// ChatGPT / OpenAI Plugin & GPT Actions discovery
+app.get("/.well-known/ai-plugin.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    schema_version: "v1",
+    name_for_human: "AiVIS Cite Ledger",
+    name_for_model: "aivis_cite_ledger",
+    description_for_human:
+      "Audit, measure, and improve how AI answer engines see your website. Run CITE LEDGER visibility audits, test citation presence across ChatGPT/Perplexity/Claude/Gemini, compare competitors, and generate ranked fix plans.",
+    description_for_model:
+      "AiVIS Cite Ledger is an AI citation readiness platform. Use it to: (1) scan_url — score a URL across 8 citation dimensions and return BRAG evidence with ranked fixes; (2) get_audit_report — retrieve full evidence-backed report for a completed audit; (3) compare_competitors — compare primary URL against tracked competitors by category score; (4) run_citation_test — test whether a brand is cited by AI answer engines and return mention rate + query evidence; (5) create_remediation_plan — generate ordered fix tasks from audit findings with projected citation lift per task. Always use the audit_id from scan_url before calling get_audit_report or create_remediation_plan.",
+    auth: {
+      type: "oauth",
+      client_url: "https://aivis.biz/api/oauth/authorize",
+      scope: "read:audits write:audits read:analytics",
+      authorization_url: "https://api.aivis.biz/api/oauth/token",
+      authorization_content_type: "application/json",
+      verification_tokens: { openai: "" },
+    },
+    api: {
+      type: "openapi",
+      url: "https://api.aivis.biz/api/v1/openapi.json",
+      is_user_authenticated: true,
+    },
+    logo_url: "https://aivis.biz/icon-512.png",
+    contact_email: "support@aivis.biz",
+    legal_info_url: "https://aivis.biz/terms",
   });
 });
 

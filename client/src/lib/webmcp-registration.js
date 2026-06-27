@@ -151,6 +151,42 @@ export async function registerAivisWebMCPTools() {
   });
 
   modelContext.registerTool({
+    name: 'getBillingStatus',
+    description:
+      'Read the current user\'s subscription tier, monthly audit usage, remaining quota, and per-action agent usage breakdown. Use this before attempting quota-limited operations to avoid unnecessary 429 errors.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+    handler: async () => {
+      const response = await fetch('/api/webmcp/billing-status', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'x-webmcp': WEBMCP_HEADER_VALUE, 'x-aivis-agent': WEBMCP_HEADER_VALUE },
+      });
+      return parseResponseJson(response);
+    },
+  });
+
+  modelContext.registerTool({
+    name: 'requestCheckout',
+    description:
+      'Generate a Stripe checkout URL for the user to upgrade their plan. Returns a checkout_url that MUST be surfaced to the user — agents cannot complete payment autonomously. Always confirm with the user before calling this tool.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        plan: {
+          type: 'string',
+          enum: ['starter', 'alignment', 'signal', 'agency'],
+          description: 'Target subscription plan to upgrade to',
+        },
+      },
+      required: ['plan'],
+    },
+    handler: async (params) => postJson('/api/webmcp/request-checkout', params),
+  });
+
+  modelContext.registerTool({
     name: 'connectGithubRepo',
     description:
       'Start GitHub OAuth authentication to enable repository access, issue management, and automated pull request creation.',

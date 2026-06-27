@@ -35,7 +35,8 @@ export interface NavItem {
     | "Languages"
     | "Database"
     | "Activity"
-    | "Bot";
+    | "Bot"
+    | "Package";
     tooltipKey?: string;
     minTier?: NavTier;
 }
@@ -122,6 +123,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/help", labelKey: "sidebar.help", iconName: "HelpCircle", tooltipKey: "sidebar.tip.help" },
             { to: "/app/playbook", labelKey: "sidebar.playbook", iconName: "BookOpen", tooltipKey: "sidebar.tip.playbook" },
             { to: "/app/agent-tools", labelKey: "sidebar.agentTools", iconName: "Bot", tooltipKey: "sidebar.tip.agentTools" },
+            { to: "/app/answer-sdk", labelKey: "sidebar.answerSdk", iconName: "Package", tooltipKey: "sidebar.tip.answerSdk" },
         ],
     },
 ];
@@ -1072,6 +1074,24 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
                 "Browser AI agents discover tools automatically via /.well-known/webmcp.json.",
                 "Use 'Try' buttons to test each tool with sample params and inspect the response.",
                 "Click 'Revoke All Session Consents' to reset agent permissions without signing out.",
+            ],
+            primaryActionPath: "/app/scan",
+            primaryActionLabel: "Run Audit",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/answer-sdk",
+        guide: {
+            title: "Answer Inclusion SDK",
+            section: "Resources",
+            summary: "Generate AI-optimised entity manifests (llms.txt, entity.json, schema.json) and get a citation readiness score across 5 dimensions via the AiVIS Answer Inclusion Protocol.",
+            nextStep: "Fill in your product name, description, and documentation URL — those three fields drive 70% of the readiness score.",
+            instructions: [
+                "Fill the form and click 'Generate Manifest' to get your readiness score.",
+                "Publish generated assets at your domain root (llms.txt, /.ai/entity.json).",
+                "Run `npx @aivis/cli check --url https://yoursite.com` after publishing to verify.",
+                "Then run a full CITE LEDGER audit from /app/scan for evidence-backed findings.",
             ],
             primaryActionPath: "/app/scan",
             primaryActionLabel: "Run Audit",

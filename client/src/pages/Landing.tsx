@@ -2056,7 +2056,6 @@ export default function Landing() {
                 width={26}
                 height={26}
                 loading="lazy"
-                loading="lazy"
                 decoding="async"
               />
               <span className="f-brand-name">AiVIS Cite Ledger</span>

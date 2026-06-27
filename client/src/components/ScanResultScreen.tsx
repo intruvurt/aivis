@@ -1466,7 +1466,7 @@ export default function ScanResultScreen({
               onClick={() => {
                 setActiveTab(tab.id);
                 if (tab.id === 'evidence') {
-                  void emitGrowthBrainEvent({ eventType: 'finding_viewed', source: 'evidence_tab', dedupeSessionKey: `evidence_tab_${result.id ?? result.url}` });
+                  void emitGrowthBrainEvent({ eventType: 'finding_viewed', source: 'evidence_tab', dedupeSessionKey: `evidence_tab_${result.request_id ?? result.timeline_scan_id ?? result.url}` });
                 }
               }}
               className={`relative px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${

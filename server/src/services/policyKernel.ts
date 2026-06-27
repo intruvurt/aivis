@@ -195,7 +195,7 @@ const ACTION_MINIMUM_TIER: Readonly<Record<PolicyAction, CanonicalTier>> = {
   'report.export':             'starter',
   'report.history':            'alignment',
   'report.share':              'starter',
-  'api.access':                'signal',
+  'api.access':                'alignment', // matches TIER_LIMITS: alignment has hasApiAccess:true + maxApiRequestsPerMonth:500
   'mcp.tool':                  'alignment',
   'pr.create':                 'alignment',
   'pr.autofix':                'agency',

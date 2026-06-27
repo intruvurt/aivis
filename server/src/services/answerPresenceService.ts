@@ -20,6 +20,7 @@
  */
 
 import * as cheerio from 'cheerio';
+import Fuse from 'fuse.js';
 import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types.js';
 import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
 import type { ScrapeResult } from './scraper.js';
@@ -91,12 +92,12 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
 // horizontal diversity (vary the question shape) without vertical drift
 // (don't expand into unrelated domains).
 const INTENT_FAMILIES = {
-  definition:    { pattern: /\b(what is|what are|how does|define|explain|overview|introduction to)\b/i },
-  product:       { pattern: /\b(feature|how to|can it|does it support|tool for|platform for|use case|capability|function)\b/i },
-  comparison:    { pattern: /\b(vs\.?|versus|compare|comparison|between|against|difference between)\b/i },
-  problem:       { pattern: /\b(how to (fix|solve|prevent|avoid|detect|handle)|when to use|why|problem|issue|error|challenge|struggle)\b/i },
-  evaluation:    { pattern: /\b(best|top|review|rating|worth it|legit|legitimate|pricing|cost|free trial|alternative to|is it good)\b/i },
-  alternatives:  { pattern: /\b(alternative|instead of|replace|switch from|migrat|competitor|similar to|other option)\b/i },
+  definition: { pattern: /\b(what is|what are|how does|define|explain|overview|introduction to)\b/i },
+  product: { pattern: /\b(feature|how to|can it|does it support|tool for|platform for|use case|capability|function)\b/i },
+  comparison: { pattern: /\b(vs\.?|versus|compare|comparison|between|against|difference between)\b/i },
+  problem: { pattern: /\b(how to (fix|solve|prevent|avoid|detect|handle)|when to use|why|problem|issue|error|challenge|struggle)\b/i },
+  evaluation: { pattern: /\b(best|top|review|rating|worth it|legit|legitimate|pricing|cost|free trial|alternative to|is it good)\b/i },
+  alternatives: { pattern: /\b(alternative|instead of|replace|switch from|migrat|competitor|similar to|other option)\b/i },
 } as const;
 
 type IntentFamily = keyof typeof INTENT_FAMILIES;
@@ -359,10 +360,10 @@ function extractProductTopics(bodyText: string): string[] {
   const topAiHits = sorted.find(([label]) => AI_DOMINANT_CATEGORIES.has(label))?.[1] ?? 0;
   const afterAiSuppress = topAiHits > 0
     ? sorted.filter(([label, count]) =>
-        AI_DOMINANT_CATEGORIES.has(label) ||
-        !SEO_SUBORDINATE_CATEGORIES.has(label) ||
-        count > topAiHits,
-      )
+      AI_DOMINANT_CATEGORIES.has(label) ||
+      !SEO_SUBORDINATE_CATEGORIES.has(label) ||
+      count > topAiHits,
+    )
     : sorted;
 
   // Dominance pass 2: SEO categories suppress advertising/social categories when
@@ -371,9 +372,9 @@ function extractProductTopics(bodyText: string): string[] {
   const topSeoHits = afterAiSuppress.find(([label]) => SEO_DOMINANT_CATEGORIES.has(label))?.[1] ?? 0;
   const suppressed = topSeoHits > 0
     ? afterAiSuppress.filter(([label, count]) =>
-        !ADVERTISING_SUBORDINATE_CATEGORIES.has(label) ||
-        count > topSeoHits,
-      )
+      !ADVERTISING_SUBORDINATE_CATEGORIES.has(label) ||
+      count > topSeoHits,
+    )
     : afterAiSuppress;
 
   return suppressed
@@ -468,6 +469,15 @@ const GENERIC_HOSTS = new Set([
   'yelp.com',
   'g2.com',
   'trustpilot.com',
+  'alternativeto.net',
+  'saashub.com',
+  'peerpush.net',
+  'coderlegion.com',
+  'producthunt.com',
+  'dev.to',
+  'news.ycombinator.com',
+  'stackoverflow.com',
+  'indiehackers.com',
 ]);
 
 interface VisibilityWeights {
@@ -1287,9 +1297,9 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   // ─── Entity Confidence (composite: weighted certainty across all signals)
   const entityConfidence =
     categoryConfidence * 0.35 +
-    domainConfidence   * 0.25 +
-    schemaConfidence   * 0.25 +
-    aliasConfidence    * 0.15;
+    domainConfidence * 0.25 +
+    schemaConfidence * 0.25 +
+    aliasConfidence * 0.15;
 
   // ─── Brand Recognition (proxy for market maturity / AI model awareness)
   // Wikipedia presence elevates brand recognition significantly — if Wikipedia has an article,
@@ -1877,13 +1887,42 @@ async function testOneQuery(
       const citationStrength = probe.citation_probability;
 
       const aiRetrievalSucceeded = probe.successful_models > 0;
-      // AI probes are inherently category-matched when models respond (they answer in-domain queries)
       const aiCategoryMatched = aiRetrievalSucceeded;
-      const aiDomainMatched = probe.mentioned;
+
+      // ── Verification layer: don't trust probe.mentioned directly ─────────────
+      // probeQueryViaAI can return false positives if a model paraphrases or
+      // mentions a related entity. verifyModelMention adds word-boundary pattern
+      // matching (and a hook for LLM-as-Judge in the future).
+      let finalMentioned = false;
+      let verifyConfidence: MatchConfidence = 'false_positive';
+      let verifyMethod: QueryEvidence['match_method'] = 'pattern';
+
+      if (probe.mentioned && aiRetrievalSucceeded) {
+        const verification = await verifyModelMention(
+          probe.snippet ?? '',
+          brandName,
+          entityAliases ?? [],
+          probe.snippet ?? '',
+        );
+        finalMentioned = verification.mentioned;
+        verifyConfidence = verification.confidence;
+        verifyMethod = verification.method;
+
+        // URL-grounded sources (Perplexity, Gemini grounding) are high-signal:
+        // if the brand's domain appears in cited_sources, treat as confirmed even
+        // if the pattern match is ambiguous.
+        if (!finalMentioned && probe.cited_sources.some((u) => u.includes(targetDomain))) {
+          finalMentioned = true;
+          verifyConfidence = 'high';
+          verifyMethod = 'url';
+        }
+      }
+
+      const aiDomainMatched = finalMentioned;
       const aiEvidenceReliability = !queryValid ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
         : !aiRetrievalSucceeded ? EVIDENCE_RELIABILITY.RETRIEVAL_FAIL
-        : probe.mentioned ? EVIDENCE_RELIABILITY.QUALIFIED_HIT
-        : EVIDENCE_RELIABILITY.CLEAN_MISS_AI;
+          : finalMentioned ? EVIDENCE_RELIABILITY.QUALIFIED_HIT
+            : EVIDENCE_RELIABILITY.CLEAN_MISS_AI;
 
       return {
         query: query.text,
@@ -1891,18 +1930,20 @@ async function testOneQuery(
         source: 'ai_simulation',
         search_identifier: `ai_simulation:${probe.tier}`,
         presence_layer: 'model' as const,
-        mentioned: probe.mentioned,
+        mentioned: finalMentioned,
+        match_confidence: finalMentioned ? verifyConfidence : 'false_positive',
+        match_method: verifyMethod,
         ...(probe.snippet !== undefined ? { snippet: probe.snippet } : {}),
-        citation_strength: citationStrength,
+        citation_strength: finalMentioned ? citationStrength : 0,
         results_inspected: probe.successful_models,
-        brand_mentions_in_results: brandMentionsInResults,
+        brand_mentions_in_results: finalMentioned ? brandMentionsInResults : 0,
         competitor_mentions_in_results: 0,
         citations_owned: probe.cited_sources.filter((u) => u.includes(targetDomain)).length,
         citations_total: probe.cited_sources.length,
         competitor_sources: [],
-        contextual_hit: probe.mentioned && isContextualQuery(query),
-        sentiment: probe.mentioned ? classifySentiment(probe.snippet ?? '') : 'neutral',
-        accuracy_pass: probe.mentioned ? evaluateAccuracy(probe.snippet, valueSignals) : false,
+        contextual_hit: finalMentioned && isContextualQuery(query),
+        sentiment: finalMentioned ? classifySentiment(probe.snippet ?? '') : 'neutral',
+        accuracy_pass: finalMentioned ? evaluateAccuracy(probe.snippet, valueSignals) : false,
         qualification: {
           queryValid,
           entityResolvable: entityResolvable ?? true,
@@ -2004,12 +2045,12 @@ async function testOneQuery(
     // confidently identify the entity, its absence isn't authoritative evidence.
     const entityResolutionFactor = !(entityResolvable ?? true) ? 0.50
       : (entityConfidence ?? 1) < 0.65 ? 0.80
-      : 1.0;
+        : 1.0;
     const webEvidenceReliability = !queryValid ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
       : !webRetrievalSucceeded ? EVIDENCE_RELIABILITY.RETRIEVAL_FAIL
-      : totalRelevant === 0 ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
-      : mentioned ? EVIDENCE_RELIABILITY.WEB_HIT
-      : EVIDENCE_RELIABILITY.WEB_CLEAN_MISS * entityResolutionFactor;
+        : totalRelevant === 0 ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
+          : mentioned ? EVIDENCE_RELIABILITY.WEB_HIT
+            : EVIDENCE_RELIABILITY.WEB_CLEAN_MISS * entityResolutionFactor;
 
     const presenceLayer = query.text.includes('-site:') ? 'thirdparty' : query.text.match(/^site:/) ? 'web_own' : 'web';
     return {
@@ -2019,6 +2060,7 @@ async function testOneQuery(
       search_identifier: 'web_search_presence',
       presence_layer: presenceLayer as 'web_own' | 'thirdparty' | 'web',
       match_confidence: mentioned ? bestConfidence : (results.length > 0 ? 'false_positive' : undefined),
+      match_method: 'pattern' as const,
       mentioned,
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
@@ -2070,6 +2112,75 @@ async function testOneQuery(
       },
     };
   }
+}
+
+// ─── Verification Layer ───────────────────────────────────────────────────────
+
+/**
+ * Verifies whether an AI model response actually mentions the target brand/entity.
+ *
+ * Acts as a false-positive filter on top of probeQueryViaAI.mentioned.
+ * Uses word-boundary regex matching as the primary signal; URL-grounded source
+ * matching is handled in testOneQuery before this is called.
+ *
+ * Extensibility hook: replace the TODO block below with an LLM-as-Judge call
+ * (e.g. verifyMentionWithClaude) for even higher accuracy on ambiguous cases.
+ */
+async function verifyModelMention(
+  responseExcerpt: string,
+  brandName: string,
+  entityAliases: string[],
+  snippet: string,
+): Promise<{ mentioned: boolean; confidence: MatchConfidence; method: QueryEvidence['match_method'] }> {
+  // responseExcerpt is the best snippet from the probe; full model response is not
+  // exposed by AiProbeResult — add `response` field to AiProbeResult if LLM-judge is wired.
+  const text = `${responseExcerpt} ${snippet}`.trim();
+  if (!text || text.length < 3) {
+    return { mentioned: false, confidence: 'false_positive', method: 'pattern' };
+  }
+
+  const allForms = buildBrandMatchForms(brandName, '', entityAliases);
+
+  // ── Fuse.js fuzzy search ──────────────────────────────────────────────────
+  // Split the combined text into words and use Fuse to search for brand forms.
+  // This handles Unicode, special characters, and slight spelling variations
+  // that word-boundary regex cannot tolerate.
+  //
+  // Strategy: search the brand forms against the text words (not the other way
+  // around) so short brand tokens don't false-match long text strings.
+  const words = text.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+
+  const fuse = new Fuse(words, {
+    includeScore: true,
+    threshold: 0.25,        // 0.0 = exact only; 0.25 = tight — tuned for brand names
+    minMatchCharLength: 2,
+    ignoreLocation: true,
+  });
+
+  let bestFuseScore = Infinity;
+
+  for (const form of allForms) {
+    const results = fuse.search(form);
+    if (results.length > 0) {
+      const score = results[0].score ?? 1;
+      if (score < bestFuseScore) bestFuseScore = score;
+    }
+  }
+
+  if (bestFuseScore <= 0.25) {
+    const confidence: MatchConfidence =
+      bestFuseScore <= 0.05 ? 'exact'
+      : bestFuseScore <= 0.12 ? 'high'
+      : 'partial';
+    return { mentioned: true, confidence, method: 'pattern' };
+  }
+
+  // TODO: add LLM-as-Judge call for near-miss / paraphrase cases when
+  // full model response is available (add `response` field to AiProbeResult):
+  // const judge = await llmJudgeMention(responseExcerpt, brandName, entityAliases);
+  // if (judge.mentioned) return { mentioned: true, confidence: judge.confidence, method: 'llm-judge' };
+
+  return { mentioned: false, confidence: 'false_positive', method: 'pattern' };
 }
 
 function computeSynthesisInclusionMetrics(
@@ -2193,19 +2304,19 @@ const FINDING_RELIABILITY_THRESHOLD = 0.50;
 
 /** Named thresholds for evidence reliability — inline literals are banned. */
 const EVIDENCE_RELIABILITY = {
-  QUALIFIED_HIT:        0.92, // AI model responded and mentioned brand
-  CLEAN_MISS_AI:        0.88, // AI model responded, brand absent — reliable gap
-  WEB_HIT:              0.88, // SERP returned brand mention
-  WEB_CLEAN_MISS:       0.85, // SERP has relevant results but no brand — reliable gap (damped by entity resolution)
-  RESOLUTION_FAIL:      0.34, // no relevant results / resolution uncertainty — not a gap signal
-  RETRIEVAL_FAIL:       0.10, // network/API failure — not a gap signal
+  QUALIFIED_HIT: 0.92, // AI model responded and mentioned brand
+  CLEAN_MISS_AI: 0.88, // AI model responded, brand absent — reliable gap
+  WEB_HIT: 0.88, // SERP returned brand mention
+  WEB_CLEAN_MISS: 0.85, // SERP has relevant results but no brand — reliable gap (damped by entity resolution)
+  RESOLUTION_FAIL: 0.34, // no relevant results / resolution uncertainty — not a gap signal
+  RETRIEVAL_FAIL: 0.10, // network/API failure — not a gap signal
 } as const;
 
 /** Penalty weights per entity-clarity gap cause. */
 const ENTITY_GAP_PENALTY = {
-  true_absence:    20,
-  schema_missing:   8,
-  default:         10,
+  true_absence: 20,
+  schema_missing: 8,
+  default: 10,
 } as const;
 
 /** Schema base score: present = 75, absent = 55 (schema is required for reliable entity resolution). */
@@ -2239,9 +2350,9 @@ const EMERGING_BRAND_RECOGNITION = 0.30;
  */
 function gapReliability(cause: GapItem['cause']): number {
   switch (cause) {
-    case 'true_absence':    return 0.92;
-    case 'schema_missing':  return 0.75;
-    case 'market_absence':  return 0.45; // below FINDING_RELIABILITY_THRESHOLD → not penalised
+    case 'true_absence': return 0.92;
+    case 'schema_missing': return 0.75;
+    case 'market_absence': return 0.45; // below FINDING_RELIABILITY_THRESHOLD → not penalised
     case 'resolution_failure': return 0.34;
     default: return 0.70;
   }

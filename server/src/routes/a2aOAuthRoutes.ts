@@ -17,6 +17,12 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { randomBytes, createHash } from 'crypto';
 import { getPool } from '../services/postgresql.js';
+
+// Cryptographically secure ID generators — never use Math.random() for agent/token IDs
+const secureId = (prefix: string, byteLen = 8) =>
+  `${prefix}_${randomBytes(byteLen).toString('hex')}`;
+const secureUserCode = () =>
+  randomBytes(3).toString('hex').toUpperCase(); // 6 hex chars, safe for display
 import type { PoolClient } from 'pg';
 import jwt from 'jsonwebtoken';
 import jwksRsa from 'jwks-rsa';
@@ -214,10 +220,11 @@ router.get('/.well-known/oauth-authorization-server', (_req: Request, res: Respo
  * 2. service_auth (email-based sign-in)
  * 3. anonymous (unauth, optional later claim)
  *
- * STUB: Returns placeholder registration_id. Full implementation requires:
- * - ID-JAG JWT signature verification + trust list
- * - User JIT-provisioning or email collision detection
- * - Claim ceremony materialization (user_code, verification_uri)
+ * Implementation status:
+ * - identity_assertion: verifies ID-JAG JWT via JWKS (verifyAgentJwt); persists to DB
+ * - service_auth: email-based, issues identity assertion JWT; persists to DB
+ * - anonymous: issues claim ceremony (user_code + verification_uri); persists to DB
+ * - Missing: JIT user provisioning on identity_assertion; email collision detection
  */
 router.post('/agent/identity', async (req: Request, res: Response) => {
   const body = req.body || {};
@@ -234,7 +241,7 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
   }
 
   const pool = getPool();
-  const registrationId = `reg_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  const registrationId = secureId('reg');
 
   try {
     // ── Identity Assertion Flow (ID-JAG from upstream IdP) ──
@@ -268,8 +275,8 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
 
       if (existingRows.length > 0) {
         // Email collision: initiate claim ceremony to verify ownership
-        const claimToken = `clm_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-        const userCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+        const claimToken = secureId('clm');
+        const userCode = secureUserCode();
 
         await pool.query(
           `INSERT INTO agent_registrations (registration_id, registration_type, claim_token, user_code, agent_email, expires_at)
@@ -292,7 +299,7 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
       }
 
       // No collision: JIT-provision agent
-      const agentId = `agent_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      const agentId = secureId('agent');
       const now = new Date();
 
       await pool.query(
@@ -340,10 +347,10 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
 
       const agentId = existingRows.length > 0
         ? existingRows[0].agent_id
-        : `agent_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        : secureId('agent');
 
-      const claimToken = `clm_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      const userCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const claimToken = secureId('clm');
+      const userCode = secureUserCode();
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       await pool.query(
@@ -370,8 +377,8 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
 
     // ── Anonymous Flow (Unauthenticated, optional later claim) ──
     if (registrationType === 'anonymous') {
-      const agentId = `agent_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      const claimToken = `clm_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      const agentId = secureId('agent');
+      const claimToken = secureId('clm');
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       await pool.query(
@@ -471,7 +478,7 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
     }
 
     // User verified! Generate access token
-    const agentId = reg.agent_id || `agent_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    const agentId = reg.agent_id || secureId('agent');
     const accessToken = generateSecureToken();
     const tokenHash = hashToken(accessToken);
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours

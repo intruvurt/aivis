@@ -2524,6 +2524,8 @@ export interface QueryEvidence {
   qualification?: EvidenceQualification;
   /** Which audit layer produced this evidence */
   presence_layer?: 'web_own' | 'thirdparty' | 'web' | 'model';
+  /** How the mention was confirmed: pattern match, url match, or LLM judge */
+  match_method?: 'pattern' | 'url' | 'llm-judge';
 }
 
 export interface SynthesisInclusionMetrics {
@@ -5821,3 +5823,252 @@ export interface JsonLdEntity {
 
 /** Row shape returned by the DB INSERT for new json_ld_entities rows. */
 export type JsonLdEntityInsert = Omit<JsonLdEntity, 'id' | 'extracted_at' | 'created_at'>;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// L1 — ContentModel (canonical truth layer)
+//
+// SYSTEM CONSTRAINT: No downstream code may re-parse raw HTML.
+// Only ContentExtractor.extractContent() produces a ContentModel.
+// All intelligence layers — agents, scoring, forecasting — operate on
+// ContentModel fields. Violations create divergent semantic realities.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Entity layer ─────────────────────────────────────────────────────────────
+
+/**
+ * A single named entity detected on this page.
+ * Populated during extraction; may be enriched by EntityResolutionService post-extraction.
+ */
+export interface EntitySnapshot {
+  name: string;
+  type: 'Organization' | 'Person' | 'Product' | 'SoftwareApplication' | 'Place' | 'Unknown';
+  mentions: number;
+  confidence: number;          // 0–1
+  sameAs?: string[];           // Wikidata/Wikipedia/LinkedIn from JSON-LD sameAs
+  canonicalId?: string;        // entity_registry.canonical_id if resolved
+  source: 'json-ld' | 'heading' | 'title' | 'body' | 'og';
+}
+
+export interface EntityEdge {
+  from: string;
+  to: string;
+  relation: 'mentions' | 'sameAs' | 'partOf' | 'uses' | 'competes';
+  confidence: number;
+}
+
+/**
+ * L2 Knowledge Graph — built from ContentModel.entities by EntityGraphBuilder.
+ * Never derived from raw HTML directly.
+ */
+export interface EntityGraph {
+  nodes: EntitySnapshot[];
+  edges: EntityEdge[];
+  primaryNode: string;
+  resolvedAt?: string;
+}
+
+// ── Unified Content Model ─────────────────────────────────────────────────────
+
+export interface PageModel {
+  url: string;
+  domain: string;
+  title: string | null;
+  metaDescription: string | null;
+  canonical: string | null;
+  lang: string | null;
+  statusCode?: number;
+  contentType?: string;
+  responseTimeMs?: number;
+}
+
+export interface ExtractionModel {
+  rawHtml: string;
+  bodyText: string;
+  bodyExcerpt: string;        // first 2000 chars of clean body text
+  wordCount: number;
+  readingTimeMinutes: number;
+}
+
+export interface StructureModel {
+  h1s: string[];
+  h2s: string[];
+  h3s: string[];
+  faqs: Array<{ question: string; answer: string }>;
+  /** Estimated ratio of boilerplate (nav/footer/cookie/CTA) to total content */
+  boilerplateRatio: number;
+  /** Ratio of text that is promotional/marketing copy */
+  marketingRatio: number;
+  /** Ratio of text that is direct factual/answer content */
+  signalRatio: number;
+  hasDefinitionBlock: boolean;
+  hasTldr: boolean;
+  hasComparison: boolean;
+  hasStepList: boolean;
+  hasCodeBlock: boolean;
+}
+
+export interface SchemaGraph {
+  /** Raw extracted JSON-LD blocks */
+  jsonLd: Array<Record<string, unknown>>;
+  /** @type values found */
+  types: string[];
+  openGraph: Record<string, string>;
+  twitterCard: Record<string, string>;
+  microdata: Array<Record<string, unknown>>;
+}
+
+export interface LinkGraph {
+  internal: Array<{ href: string; text: string; rel: string[] }>;
+  external: Array<{ href: string; text: string; domain: string; rel: string[] }>;
+  citedSources: string[];    // external links that look like citations/references
+  brokenCount: number;
+}
+
+export interface MediaGraph {
+  images: Array<{ src: string; alt: string | null; width?: number; height?: number }>;
+  imagesWithoutAlt: number;
+  videos: Array<{ src: string; title: string | null }>;
+}
+
+export interface SignalGraph {
+  primaryEntity: string;
+  aliases: string[];
+  businessCategory: string;
+  productTopics: string[];
+  detectedIntents: string[];
+  entityConfidence: number;   // 0–1
+  ambiguityScore: number;     // 0–1
+  competitors: string[];
+}
+
+/**
+ * L1 canonical content object. Produced once per URL by ContentExtractor.
+ * All strategy agents, scoring engines, and forecast layers consume this —
+ * never raw HTML.
+ */
+export interface ContentModel {
+  /** Stable ID: sha256(url + fetchedAt), hex-truncated to 16 chars */
+  id: string;
+
+  source: {
+    url: string;
+    fetchedAt: string;       // ISO timestamp of the HTTP fetch
+    statusCode: number;
+    contentHash: string;     // sha256(rawHtml), detects content changes between runs
+    responseTimeMs?: number;
+    contentType?: string;
+  };
+
+  page: PageModel;
+  extraction: ExtractionModel;
+  structure: StructureModel;
+  schema: SchemaGraph;
+  links: LinkGraph;
+  media: MediaGraph;
+  signals: SignalGraph;
+
+  /** Named entities extracted from JSON-LD, headings, OG, and body. */
+  entities: EntitySnapshot[];
+
+  /** ISO timestamp marking when extraction completed. */
+  extractedAt: string;
+}
+
+// ── Agent Contracts ──────────────────────────────────────────────────────────
+
+export type AgentConfidence = number; // 0.00–1.00
+
+export interface AgentRecommendation {
+  id: string;
+  title: string;
+  description: string;
+  /** Expected absolute visibility lift (0–100) */
+  expectedImpact: number;
+  /** Effort estimate in minutes for a developer */
+  effortMinutes: number;
+  confidence: AgentConfidence;
+  evidenceSummary: string;
+  /** Priority rank within this agent's output (lower = higher priority) */
+  priority: number;
+  /** Optional code/markup implementation */
+  implementation?: string;
+  /** Which other agent IDs produce inputs that affect this recommendation */
+  dependsOn?: string[];
+}
+
+export interface AgentForecast {
+  currentScore: number;
+  projectedScore: number;
+  confidenceInterval: [number, number];
+  /** 0–1 confidence in the forecast */
+  forecastConfidence: AgentConfidence;
+  supportingPageCount?: number;
+  estimatedCitationGain?: number;
+  estimatedAnswerabilityGain?: number;
+}
+
+export interface AgentFinding {
+  type: 'opportunity' | 'gap' | 'risk' | 'strength';
+  label: string;
+  detail: string;
+  value?: number | string;
+  confidence: AgentConfidence;
+}
+
+export interface AgentResult {
+  agentId: string;
+  agentName: string;
+  url: string;
+  executedAt: string;
+  durationMs: number;
+  findings: AgentFinding[];
+  recommendations: AgentRecommendation[];
+  forecast?: AgentForecast;
+  /** Raw data the agent computed — agent-specific shape */
+  data: Record<string, unknown>;
+  /** Top-level confidence that this agent's output is reliable for this page */
+  confidence: AgentConfidence;
+  error?: string;
+}
+
+/**
+ * Snapshot of a completed analysis pipeline run.
+ * Used by L9 Memory Loop to track recommendation → outcome signals.
+ */
+export interface SimulationRun {
+  runId: string;
+  executedAt: string;
+  contentHash: string;        // ContentModel.source.contentHash at time of run
+  agentsRun: string[];
+  topScore: number;
+  results: AgentResult[];
+}
+
+/**
+ * L3 Agent execution context — everything an agent may read.
+ * Agents may not fetch URLs, re-parse HTML, or call external services
+ * directly; they transform what is already here.
+ */
+export interface AnalysisContext {
+  content: ContentModel;
+  entityGraph?: EntityGraph;         // L2 — populated after entity resolution
+  previousRuns?: SimulationRun[];    // L9 — historical runs for this URL
+  tier: CanonicalTier;
+  apiKey?: string;
+  /** Results from agents that ran earlier in this pipeline pass */
+  priorResults: Map<string, AgentResult>;
+}
+
+/** Convenience alias matching the agent spec naming convention */
+export type AgentContext = AnalysisContext;
+
+export interface FullAnalysisResult {
+  url: string;
+  executedAt: string;
+  totalDurationMs: number;
+  agentsRun: string[];
+  results: AgentResult[];
+  /** Merged top-10 recommendations across all agents, de-duped and ranked */
+  topRecommendations: AgentRecommendation[];
+  aggregateForecast?: AgentForecast;
+}

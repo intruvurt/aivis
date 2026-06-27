@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, Crawler Access Declaration
 # Canonical: https://aivis.biz/crawlers.txt
-# Updated: 2026-05-11
+# Updated: 2026-06-27
 # Publisher: AiVIS Cite Ledger
 # Contact: support@aivis.biz
 #

@@ -5276,6 +5276,66 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 059 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 060: external entity linking schema ────────────────
+        // Extends json_ld_entities with knowledge-graph anchors (Wikidata / Wikipedia)
+        // and adds entity_external_links table for cross-reference tracking.
+        try {
+          const inc060: string[] = [
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikidata_id VARCHAR(40)`,
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikipedia_url TEXT`,
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_ids JSONB`,
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_description TEXT`,
+            `CREATE TABLE IF NOT EXISTS entity_external_links (
+              id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_name     TEXT         NOT NULL,
+              entity_type     TEXT         NOT NULL DEFAULT 'Organization',
+              source          TEXT         NOT NULL
+                              CHECK (source IN (
+                                'wikidata','wikipedia','google_kg','schema_org',
+                                'github','npm','pypi','opencorporates','ror'
+                              )),
+              external_id     TEXT         NOT NULL,
+              external_url    TEXT,
+              label           TEXT,
+              description     TEXT,
+              confidence      NUMERIC(4,3) NOT NULL DEFAULT 1.000
+                              CHECK (confidence BETWEEN 0 AND 1),
+              raw_response    JSONB        NOT NULL DEFAULT '{}',
+              resolved_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+              UNIQUE (entity_name, source, external_id)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_eel_entity_name ON entity_external_links(entity_name)`,
+            `CREATE INDEX IF NOT EXISTS idx_eel_source ON entity_external_links(source)`,
+            `CREATE INDEX IF NOT EXISTS idx_eel_external_id ON entity_external_links(external_id)`,
+          ];
+          const inc060Hash = 'inc060:entity_external_links';
+          const inc060Already = await isPatchVersionApplied(client, inc060Hash);
+          if (inc060Already) {
+            console.log(`[DB] Incremental patch 060 skipped, already applied`);
+          } else {
+            let ok060 = 0, fail060 = 0;
+            for (const stmt of inc060) {
+              try {
+                await client.query(stmt);
+                ok060++;
+              } catch (e: any) {
+                console.warn(`[DB] Patch 060 stmt failed: ${e?.message}`);
+                fail060++;
+              }
+            }
+            if (fail060 === 0) {
+              await recordPatchVersion(client, inc060Hash);
+              console.log(`[DB] Incremental patch 060 complete: ${ok060} statements applied`);
+            } else {
+              console.error(
+                `[DB] Patch 060 NOT recorded: ${fail060} statement(s) failed — will retry on next boot`,
+              );
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 060 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {

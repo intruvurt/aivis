@@ -3,7 +3,7 @@
 **Status:** ✅ COMPLETE & LIVE  
 **Build:** ✅ Clean compile, zero errors  
 **DNS:** ✅ Records configured on Cloudflare  
-**Endpoints:** ✅ Both agent.json and a2a.json live  
+**Endpoints:** ✅ Both agent.json and a2a.json live
 
 ---
 
@@ -37,11 +37,13 @@ _agents.aivis.biz 3600 IN HTTPS 1 api.aivis.biz (
 ### 2. Agent Discovery Files ✅
 
 **agent.json** — MCP server capabilities
+
 - Endpoint: `https://aivis.biz/.well-known/agent.json`
 - Status: ✅ Live
 - Contains: MCP manifest, agent skills, auth instructions
 
 **a2a.json** — Agent-to-agent protocol details
+
 - Endpoint: `https://aivis.biz/.well-known/a2a.json`
 - Status: ✅ Live
 - Contains: A2A endpoints, auth methods, payment options, rate limits
@@ -49,6 +51,7 @@ _agents.aivis.biz 3600 IN HTTPS 1 api.aivis.biz (
 ### 3. Server Integration ✅
 
 **Added to server.ts:**
+
 ```typescript
 app.get("/.well-known/a2a.json", (_req, res) => {
   // Returns dynamic A2A discovery metadata
@@ -60,6 +63,7 @@ app.get("/.well-known/a2a.json", (_req, res) => {
 ### 4. Documentation ✅
 
 **New comprehensive guide:**
+
 - `docs/DNS-AID-KEY65400-INTEGRATION.md` (complete reference)
 - Explains RFC 9460 + key65400 integration
 - Implementation examples (Python agent)
@@ -100,10 +104,12 @@ Agent makes authenticated API call
 ### Efficiency Gain
 
 **Before key65400:**
+
 - 5+ HTTP requests to discover all information
 - Agents need hardcoded knowledge of .well-known paths
 
 **With key65400:**
+
 - 1 DNS query (via SVCB)
 - 1 optional HTTP request (a2a.json)
 - Complete service information in single response
@@ -159,6 +165,7 @@ nslookup -type=SVCB _index._agents.aivis.biz 8.8.8.8
 ## 📁 Files Created/Modified
 
 ### Code
+
 ```
 ✅ server/src/server.ts (MODIFIED)
    Added GET /.well-known/a2a.json endpoint
@@ -166,6 +173,7 @@ nslookup -type=SVCB _index._agents.aivis.biz 8.8.8.8
 ```
 
 ### Static Files
+
 ```
 ✅ client/public/.well-known/a2a.json (NEW)
    Agent-to-agent discovery metadata
@@ -173,6 +181,7 @@ nslookup -type=SVCB _index._agents.aivis.biz 8.8.8.8
 ```
 
 ### Documentation
+
 ```
 ✅ docs/DNS-AID-KEY65400-INTEGRATION.md (NEW)
    Complete integration guide
@@ -204,9 +213,10 @@ The a2a.json endpoint reads environment variables and inserts them:
 // From server.ts
 a2a_endpoints: [
   {
-    facilitator: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator"
-  }
-]
+    facilitator:
+      process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
+  },
+];
 ```
 
 Result: When agent fetches a2a.json, they get current facilitator and wallet info.
@@ -240,6 +250,7 @@ Result: When agent fetches a2a.json, they get current facilitator and wallet inf
 See `docs/DNS-AID-KEY65400-INTEGRATION.md` for complete examples.
 
 **Python Implementation:**
+
 ```python
 import subprocess
 import re
@@ -266,6 +277,7 @@ payment_methods = metadata['payment_methods']
 ```
 
 **Bash Implementation:**
+
 ```bash
 # Query DNS
 SVCB=$(dig _a2a._agents.aivis.biz SVCB +short)
@@ -306,11 +318,13 @@ curl "$DISCOVERY_URL" | jq '.a2a_endpoints[0].path'
 ### DNS Propagation Status
 
 **Cloudflare CDN:** Worldwide
+
 - SVCB records served from Cloudflare nameservers
 - Propagation: 5-60 minutes typically
 - TTL: 3600 seconds (1 hour)
 
 **Static Files:** Cloudflare Pages CDN
+
 - agent.json and a2a.json served globally
 - Cache: max-age=600 (10 minutes)
 - Locations: 200+ Cloudflare edge locations
@@ -362,12 +376,12 @@ Total Agent Discovery: ~55ms
 
 ## 📝 Documentation Index
 
-| Document | Purpose | Read Time |
-|----------|---------|-----------|
-| `DNS-AID-KEY65400-INTEGRATION.md` | Complete reference and examples | 15 min |
-| `DNS-AID-SETUP.md` | DNS provider configuration | 10 min |
-| `AGENT-DISCOVERY.md` | Agent developer guide | 20 min |
-| `auth.md` | User-friendly auth guide | 5 min |
+| Document                          | Purpose                         | Read Time |
+| --------------------------------- | ------------------------------- | --------- |
+| `DNS-AID-KEY65400-INTEGRATION.md` | Complete reference and examples | 15 min    |
+| `DNS-AID-SETUP.md`                | DNS provider configuration      | 10 min    |
+| `AGENT-DISCOVERY.md`              | Agent developer guide           | 20 min    |
+| `auth.md`                         | User-friendly auth guide        | 5 min     |
 
 ---
 
@@ -395,18 +409,21 @@ Total Agent Discovery: ~55ms
 ## ✨ Key Features
 
 ### RFC 9460 Compliance
+
 - ✅ Standard alpn parameter
 - ✅ Standard port parameter
 - ✅ Standard ech parameter
 - ✅ Fully backwards-compatible
 
 ### Custom key65400 Enhancement
+
 - ✅ Provides discovery URL in DNS
 - ✅ Agents fetch comprehensive metadata
 - ✅ No additional HTTP round-trips needed
 - ✅ Extensible for future parameters
 
 ### Zero-Trust Discovery
+
 - ✅ DNSSEC signing ready (when enabled)
 - ✅ Cryptographically verified service location
 - ✅ No hardcoded endpoints needed
@@ -416,18 +433,19 @@ Total Agent Discovery: ~55ms
 
 ## 🔗 Live Endpoints
 
-| Endpoint | Purpose | Status |
-|----------|---------|--------|
-| `https://aivis.biz/.well-known/agent.json` | MCP capabilities | ✅ Live |
-| `https://aivis.biz/.well-known/a2a.json` | A2A protocol | ✅ Live |
-| DNS: `_index._agents.aivis.biz SVCB` | Index discovery | ✅ Configured |
-| DNS: `_a2a._agents.aivis.biz SVCB` | A2A discovery | ✅ Configured |
+| Endpoint                                   | Purpose          | Status        |
+| ------------------------------------------ | ---------------- | ------------- |
+| `https://aivis.biz/.well-known/agent.json` | MCP capabilities | ✅ Live       |
+| `https://aivis.biz/.well-known/a2a.json`   | A2A protocol     | ✅ Live       |
+| DNS: `_index._agents.aivis.biz SVCB`       | Index discovery  | ✅ Configured |
+| DNS: `_a2a._agents.aivis.biz SVCB`         | A2A discovery    | ✅ Configured |
 
 ---
 
 ## 🎓 Next Steps for Agents
 
 1. **Query DNS:**
+
    ```bash
    dig _a2a._agents.aivis.biz SVCB +short
    ```
@@ -438,6 +456,7 @@ Total Agent Discovery: ~55ms
    - Extract key65400 URL
 
 3. **Fetch Metadata (Optional):**
+
    ```bash
    curl https://aivis.biz/.well-known/a2a.json
    ```
@@ -456,14 +475,17 @@ Total Agent Discovery: ~55ms
 ## 📞 Support
 
 **For DNS Configuration Issues:**
+
 - See: `docs/DNS-AID-SETUP.md`
 - Contact: Cloudflare support
 
 **For API Integration Questions:**
+
 - See: `docs/DNS-AID-KEY65400-INTEGRATION.md`
 - Email: support@aivis.biz
 
 **For Agent Development:**
+
 - See: `docs/AGENT-DISCOVERY.md`
 - Guide: `https://aivis.biz/auth.md`
 
@@ -471,4 +493,4 @@ Total Agent Discovery: ~55ms
 
 **Status:** ✅ COMPLETE & OPERATIONAL
 
-All DNS records are live, endpoints are responding, and agents can now discover and authenticate with AiVIS using DNS-AID + key65400 custom discovery URLs.
+All DNS records are live, endpoints are responding, and agents can now discover and authenticate with AiVIS.biz using DNS-AID + key65400 custom discovery URLs.

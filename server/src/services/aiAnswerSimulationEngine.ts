@@ -16,10 +16,9 @@
  * 5. Aggregate to a SimulationRunResult with temporal drift (vs last run)
  *
  * Execution model:
- *   Signal tier  → 3 models (Gemini 2.5 Flash, Mistral Small 3.2, Claude Sonnet 4.5)
- *   Alignment    → 2 models (Gemini 2.5 Flash + Mistral Small 3.2)
- *   Starter      → 1 model  (GPT-5 Nano)
- *   Observer     → 1 model  (OpenRouter :free chain, zero cost)
+ *   Signal/Agency/Scorefix → 6 models (GPT-5 Nano, Perplexity Sonar Pro, Grok 4, GLM-5.2, Mistral Small 3.2, Gemini 2.5 Flash Lite)
+ *   Alignment              → 4 models (GPT-5 Nano, Perplexity Sonar, GLM-5.2, Mistral Small 3.2)
+ *   Observer/Starter       → web search only (AI probing disabled; no cost)
  *
  * Security: No user-supplied strings passed to eval/exec. All entity names
  * are sanitised to printable ASCII before query construction.

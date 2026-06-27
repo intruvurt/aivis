@@ -11,6 +11,7 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 ### 1. **Core Navigation Infrastructure** (`client/src/navigation/`)
 
 ✅ **navigationOrchestrator.ts** (352 lines)
+
 - Central navigation event handling
 - Abort controller registry for AI pipeline cancellation
 - Navigation state management
@@ -18,12 +19,14 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 - Programmatic navigation API
 
 ✅ **routeRegistry.ts** (108 lines)
+
 - Route handler registry with pattern matching
 - Dynamic route support (`:param` syntax)
 - RegExp-based routing
 - Parameter extraction
 
 ✅ **routeGuards.ts** (182 lines)
+
 - Authentication gates
 - Tier-based access control (observer → scorefix)
 - Email verification enforcement
@@ -31,12 +34,14 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 - Custom guard registration
 
 ✅ **transitionManager.ts** (121 lines)
+
 - View Transitions API integration
 - Custom navigation events
 - Transition state tracking
 - Progressive enhancement fallback
 
 ✅ **navigationTelemetry.ts** (234 lines)
+
 - Event tracking (15+ event types)
 - Navigation analytics (success rate, latency, abort rate)
 - PostHog integration
@@ -45,6 +50,7 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 - Debug API for development
 
 ✅ **index.ts**
+
 - Clean public API exports
 
 ---
@@ -52,6 +58,7 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 ### 2. **Abort-Aware Data Loaders** (`client/src/loaders/`)
 
 ✅ **abortAwareLoaders.ts** (365 lines)
+
 - Generic abort-aware loader factory
 - Evidence hydration loader
 - Audit data loader
@@ -61,6 +68,7 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 - Parallel loader (multiple resources)
 
 ✅ **index.ts**
+
 - Clean public API exports
 
 ---
@@ -68,12 +76,14 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 ### 3. **React Hooks** (`client/src/hooks/`)
 
 ✅ **useNavigation.ts** (85 lines)
+
 - Navigation state hook
 - Programmatic navigation
 - Back/forward navigation
 - State management
 
 ✅ **useAbortAwareLoader.ts** (166 lines)
+
 - Abort-aware data loading hook
 - Streaming data hook
 - Automatic cleanup on unmount/navigation
@@ -105,11 +115,13 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 ## 🎯 Key Features
 
 ### ✅ Deterministic Navigation
+
 - Predictable lifecycle
 - Immutable navigation state
 - Auditable navigation chains
 
 ### ✅ AI/Evidence Pipeline Safety
+
 - **Automatic cancellation** when user navigates away
 - No memory leaks
 - No race conditions
@@ -117,6 +129,7 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 - Safe streaming (SSE/streaming JSON)
 
 ### ✅ Enterprise Observability
+
 - Route latency tracking
 - Navigation failure chains
 - User flow replay data
@@ -124,11 +137,13 @@ The **WHATWG Navigation API orchestration layer** has been successfully implemen
 - Aborted session metrics
 
 ### ✅ Progressive Enhancement
+
 - Works everywhere (Chrome, Edge, Safari, Firefox)
 - Takes advantage of modern APIs when available
 - Graceful fallback to React Router
 
 ### ✅ Security
+
 - Centralized route guards
 - Auth boundary enforcement
 - Tier-based access control
@@ -182,12 +197,12 @@ No memory leaks!
 
 ## 📊 Browser Support
 
-| Browser | Navigation API | View Transitions | Status |
-|---------|----------------|------------------|--------|
-| Chrome 102+ | ✅ | ✅ | Full Support |
-| Edge 102+ | ✅ | ✅ | Full Support |
-| Safari 17.4+ | ✅ | ❌ | Partial Support |
-| Firefox | 🚧 | ❌ | Fallback Mode |
+| Browser      | Navigation API | View Transitions | Status          |
+| ------------ | -------------- | ---------------- | --------------- |
+| Chrome 102+  | ✅             | ✅               | Full Support    |
+| Edge 102+    | ✅             | ✅               | Full Support    |
+| Safari 17.4+ | ✅             | ❌               | Partial Support |
+| Firefox      | 🚧             | ❌               | Fallback Mode   |
 
 Progressive enhancement ensures it works everywhere.
 
@@ -198,31 +213,25 @@ Progressive enhancement ensures it works everywhere.
 ### 1. Basic Navigation
 
 ```tsx
-import { useNavigation } from '../hooks/useNavigation';
+import { useNavigation } from "../hooks/useNavigation";
 
 function MyComponent() {
   const { navigate, back, forward } = useNavigation();
 
-  return (
-    <button onClick={() => navigate('/dashboard')}>
-      Dashboard
-    </button>
-  );
+  return <button onClick={() => navigate("/dashboard")}>Dashboard</button>;
 }
 ```
 
 ### 2. Abort-Aware Data Loading
 
 ```tsx
-import { useAbortAwareLoader } from '../hooks/useAbortAwareLoader';
+import { useAbortAwareLoader } from "../hooks/useAbortAwareLoader";
 
 function AuditPage({ auditId }: { auditId: string }) {
-  const { data, loading, error } = useAbortAwareLoader(
-    async (signal) => {
-      const res = await fetch(`/api/audits/${auditId}`, { signal });
-      return res.json();
-    }
-  );
+  const { data, loading, error } = useAbortAwareLoader(async (signal) => {
+    const res = await fetch(`/api/audits/${auditId}`, { signal });
+    return res.json();
+  });
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
@@ -233,16 +242,16 @@ function AuditPage({ auditId }: { auditId: string }) {
 ### 3. Register Route Handler
 
 ```tsx
-import { registerRoute } from '../navigation';
+import { registerRoute } from "../navigation";
 
-registerRoute('/audits/:id', async ({ url, signal }) => {
-  const auditId = url.pathname.split('/')[2];
+registerRoute("/audits/:id", async ({ url, signal }) => {
+  const auditId = url.pathname.split("/")[2];
 
   // Preload data with abort support
   const result = await loadAudit(auditId, { signal });
 
   if (result.aborted) {
-    console.log('Navigation cancelled');
+    console.log("Navigation cancelled");
     return;
   }
 
@@ -253,14 +262,14 @@ registerRoute('/audits/:id', async ({ url, signal }) => {
 ### 4. Custom Route Guard
 
 ```tsx
-import { registerGuard } from '../navigation';
+import { registerGuard } from "../navigation";
 
 registerGuard(async (url, context) => {
-  if (url.pathname.startsWith('/admin')) {
+  if (url.pathname.startsWith("/admin")) {
     if (!context.auth.user?.isAdmin) {
       return {
         allowed: false,
-        redirectTo: '/dashboard',
+        redirectTo: "/dashboard",
       };
     }
   }
@@ -275,7 +284,7 @@ registerGuard(async (url, context) => {
 Automatic smooth transitions on navigation (Chrome/Edge):
 
 ```tsx
-import { withViewTransition } from '../navigation';
+import { withViewTransition } from "../navigation";
 
 await withViewTransition(() => {
   // Update DOM
@@ -290,16 +299,16 @@ await withViewTransition(() => {
 ### Track Navigation Performance
 
 ```tsx
-import { getNavigationAnalytics } from '../navigation';
+import { getNavigationAnalytics } from "../navigation";
 
 const analytics = getNavigationAnalytics();
 console.log({
   totalNavigations: 142,
-  successRate: 0.94,        // 94%
-  averageLatency: 235,      // ms
-  abortRate: 0.03,          // 3%
-  errorRate: 0.03,          // 3%
-  guardBlockRate: 0.01,     // 1%
+  successRate: 0.94, // 94%
+  averageLatency: 235, // ms
+  abortRate: 0.03, // 3%
+  errorRate: 0.03, // 3%
+  guardBlockRate: 0.01, // 1%
 });
 ```
 
@@ -307,9 +316,9 @@ console.log({
 
 ```javascript
 // Development console
-window.__AIVIS_NAV_TELEMETRY.getAnalytics()
-window.__AIVIS_NAV_TELEMETRY.getEvents()
-window.__AIVIS_NAV_TELEMETRY.export()
+window.__AIVIS_NAV_TELEMETRY.getAnalytics();
+window.__AIVIS_NAV_TELEMETRY.getEvents();
+window.__AIVIS_NAV_TELEMETRY.export();
 ```
 
 ---
@@ -317,21 +326,25 @@ window.__AIVIS_NAV_TELEMETRY.export()
 ## 🔐 Route Guards (Built-in)
 
 ### Authentication
+
 - `/dashboard` - Requires auth
 - All `/api/*` routes - Requires auth
 
 ### Tier-Based Access
+
 - `/dashboard` - Requires `starter+` tier
 - `/analytics` - Requires `alignment+` tier
 - `/aloe/*` - Requires `scorefix` or `agency` tier
 - `/pipeline` - Requires `agency+` tier
 
 ### Email Verification
+
 - `/billing` - Requires verified email
 - `/aloe/*` - Requires verified email
 - `/scorefix` - Requires verified email
 
 ### Public Routes (No Auth Required)
+
 - `/`, `/pricing`, `/about`, `/faq`
 - `/auth`, `/login`, `/signup`
 - `/tools/*` (all free tools)
@@ -342,16 +355,19 @@ window.__AIVIS_NAV_TELEMETRY.export()
 ## 🛠️ Next Steps (Optional Enhancements)
 
 ### 1. Add Preloading
+
 ```tsx
-navigation.preload('/dashboard');  // Speculatively load
+navigation.preload("/dashboard"); // Speculatively load
 ```
 
 ### 2. Navigation Timing Integration
+
 ```tsx
-performance.measure('route-load', startMark, endMark);
+performance.measure("route-load", startMark, endMark);
 ```
 
 ### 3. Optimistic UI Updates
+
 ```tsx
 event.intercept({
   async handler() {
@@ -363,8 +379,9 @@ event.intercept({
 ```
 
 ### 4. Route-Specific Transitions
+
 ```tsx
-registerRoute('/dashboard', async ({ url, signal }) => {
+registerRoute("/dashboard", async ({ url, signal }) => {
   await withViewTransition(() => {
     // Custom transition for dashboard
   });
@@ -384,6 +401,7 @@ registerRoute('/dashboard', async ({ url, signal }) => {
 ## 🧪 Testing
 
 ### ✅ TypeScript Compilation
+
 ```bash
 cd client && npm run typecheck
 # ✅ No errors
@@ -443,8 +461,9 @@ cd client && npm run typecheck
 ## 🙏 Credits
 
 Implemented based on:
+
 - [WHATWG Navigation API Spec](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api)
 - [MDN Navigation API](https://developer.mozilla.org/en-US/docs/Web/API/Navigation_API)
-- AIVIS.BIZ enterprise SPA/PWA requirements
+- AiVIS.biz SPA/PWA requirements
 
 **Status:** ✅ **Production Ready**

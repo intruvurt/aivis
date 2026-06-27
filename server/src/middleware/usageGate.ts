@@ -99,6 +99,31 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     const currentUsage = await getUserUsageThisMonth(req.user.id);
     const usagePct = monthlyLimit > 0 ? currentUsage / monthlyLimit : 0;
 
+    // ── Daily AI token ceiling — checked for ALL users regardless of monthly quota status ──
+    // Isolated try/catch: if model_usage_daily is unavailable pre-migration, fail open.
+    let tokensUsedToday = 0;
+    try {
+      tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
+    } catch (tokenErr) {
+      console.warn('[usageGate] model_usage_daily unavailable, skipping token check:', (tokenErr as Error)?.message);
+    }
+    const tokenDecision = canConsumeAiTokens({ tier: normalizedTier, aiTokensToday: tokensUsedToday });
+    if (!tokenDecision.allowed) {
+      const dailyTokenLimit = TIER_LIMITS[normalizedTier as CanonicalTier].dailyAiTokenLimit;
+      const tomorrowMidnight = new Date();
+      tomorrowMidnight.setUTCDate(tomorrowMidnight.getUTCDate() + 1);
+      tomorrowMidnight.setUTCHours(0, 0, 0, 0);
+      return res.status(429).json({
+        error: 'Daily AI token limit exceeded',
+        code: 'AI_TOKEN_LIMIT_EXCEEDED',
+        tokens_limit: dailyTokenLimit,
+        tokens_used_today: tokensUsedToday,
+        reset_at: tomorrowMidnight.toISOString(),
+        requiredPlan: nextUpgradeTier(normalizedTier),
+        upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
+      });
+    }
+
     if (currentUsage < monthlyLimit) {
       req.currentUsage = currentUsage;
       req.monthlyLimit = monthlyLimit;
@@ -145,32 +170,6 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     const resetAt = new Date(nextMonthMs).toISOString();
     const reset_in_seconds = Math.max(0, Math.floor((nextMonthMs - now.getTime()) / 1000));
     const suggestedTier = nextUpgradeTier(normalizedTier);
-
-    // Check daily AI token ceiling via policyKernel. Isolated try/catch: if
-    // model_usage_daily is unavailable (pre-migration), we fail open (0 tokens)
-    // rather than converting a quota-exceeded 402 into a 500.
-    let tokensUsedToday = 0;
-    try {
-      tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
-    } catch (tokenErr) {
-      console.warn('[usageGate] model_usage_daily unavailable, skipping token check:', (tokenErr as Error)?.message);
-    }
-    const tokenDecision = canConsumeAiTokens({ tier: normalizedTier, aiTokensToday: tokensUsedToday });
-    if (!tokenDecision.allowed) {
-      const dailyTokenLimit = TIER_LIMITS[normalizedTier as CanonicalTier].dailyAiTokenLimit;
-      const tomorrowMidnight = new Date();
-      tomorrowMidnight.setUTCDate(tomorrowMidnight.getUTCDate() + 1);
-      tomorrowMidnight.setUTCHours(0, 0, 0, 0);
-      return res.status(429).json({
-        error: 'Daily AI token limit exceeded',
-        code: 'AI_TOKEN_LIMIT_EXCEEDED',
-        tokens_limit: dailyTokenLimit,
-        tokens_used_today: tokensUsedToday,
-        reset_at: tomorrowMidnight.toISOString(),
-        requiredPlan: suggestedTier,
-        upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
-      });
-    }
 
     logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'blocked', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch((e: unknown) => { console.warn('[usageGate] quota log failed:', (e as Error)?.message); });
 

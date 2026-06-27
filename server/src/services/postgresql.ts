@@ -568,6 +568,21 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
       `author_id TEXT`,
       `publisher_id TEXT`,
     ],
+    // json_ld_entities columns that may be added in future patches.
+    // PK, FK, and NOT NULL identity columns are intentionally excluded.
+    json_ld_entities: [
+      `entity_id TEXT`,
+      `entity_types TEXT[] DEFAULT '{}'`,
+      `name TEXT`,
+      `is_in_graph BOOLEAN DEFAULT FALSE`,
+      `graph_id TEXT`,
+      `extraction_method TEXT DEFAULT 'playwright+manual'`,
+      `confidence_score NUMERIC(4,3) DEFAULT 1.000`,
+      `has_valid_context BOOLEAN DEFAULT TRUE`,
+      `evidence_hash TEXT`,
+      `content_hash TEXT`,
+      `extracted_at TIMESTAMPTZ DEFAULT NOW()`,
+    ],
   };
 
   for (const [table, columns] of Object.entries(critical)) {
@@ -5177,6 +5192,88 @@ export async function runMigrations(): Promise<void> {
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 058 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Incremental patch 059: json_ld_entities — structured-data ledger ──
+        // Stores every JSON-LD entity extracted during an audit so we can track
+        // entity presence, type coverage, and content drift across runs.
+        // Schema notes vs. user DDL:
+        //   • GIN index is partial (WHERE name IS NOT NULL) — Postgres rejects
+        //     to_tsvector() on NULL and the column is optional.
+        //   • extraction_method carries a CHECK constraint to prevent free-text drift.
+        //   • confidence_score uses NUMERIC(4,3) so the full 0.000–1.000 range fits
+        //     without overflow (NUMERIC(3,2) would cap at 9.99, not 1.00).
+        try {
+          const inc059: string[] = [
+            `CREATE TABLE IF NOT EXISTS json_ld_entities (
+              id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+              audit_id          UUID        REFERENCES audits(id) ON DELETE CASCADE,
+              source_url        TEXT        NOT NULL,
+              source_host       TEXT        NOT NULL,
+              entity_id         TEXT,
+              entity_type       TEXT        NOT NULL,
+              entity_types      TEXT[]      NOT NULL DEFAULT '{}',
+              name              TEXT,
+              properties        JSONB       NOT NULL DEFAULT '{}',
+              is_in_graph       BOOLEAN     NOT NULL DEFAULT FALSE,
+              graph_id          TEXT,
+              extraction_method TEXT        NOT NULL DEFAULT 'playwright+manual'
+                                CHECK (extraction_method IN ('extruct','playwright','manual','playwright+manual')),
+              confidence_score  NUMERIC(4,3) NOT NULL DEFAULT 1.000
+                                CHECK (confidence_score BETWEEN 0 AND 1),
+              has_valid_context BOOLEAN     NOT NULL DEFAULT TRUE,
+              evidence_hash     TEXT,
+              content_hash      TEXT,
+              extracted_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_audit_id
+               ON json_ld_entities(audit_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_source_host
+               ON json_ld_entities(source_host)`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_type
+               ON json_ld_entities(entity_type)`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_id
+               ON json_ld_entities(entity_id)
+               WHERE entity_id IS NOT NULL`,
+            // Partial GIN — to_tsvector() rejects NULL; the WHERE guard keeps
+            // the index tight and prevents insertion failures on unnamed entities.
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_name_fts
+               ON json_ld_entities
+               USING gin(to_tsvector('english', name))
+               WHERE name IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_evidence_hash
+               ON json_ld_entities(evidence_hash)
+               WHERE evidence_hash IS NOT NULL`,
+          ];
+          const inc059Hash = 'inc059:json_ld_entities';
+          const inc059Already = await isPatchVersionApplied(client, inc059Hash);
+          if (inc059Already) {
+            console.log(`[DB] Incremental patch 059 skipped, already applied`);
+          } else {
+            let ok059 = 0, fail059 = 0;
+            for (const stmt of inc059) {
+              try {
+                await client.query(stmt);
+                ok059++;
+              } catch (stmtErr: any) {
+                fail059++;
+                console.warn(
+                  `[DB] Patch 059 stmt failed (non-fatal): ${stmt.replace(/\s+/g, ' ').substring(0, 100)}... | ${stmtErr?.message?.substring(0, 80)}`,
+                );
+              }
+            }
+            if (fail059 === 0) {
+              await recordPatchVersion(client, inc059Hash);
+              console.log(`[DB] Incremental patch 059 complete: ${ok059} statements applied`);
+            } else {
+              console.error(
+                `[DB] Patch 059 NOT recorded: ${fail059} statement(s) failed — will retry on next boot`,
+              );
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 059 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
         // ── Self-healing reconciler: converge critical tables to canonical

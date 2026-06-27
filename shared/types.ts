@@ -5755,3 +5755,69 @@ export interface CiteLedgerAggregate {
   /** ISO 8601 timestamp of most recent outcome probe */
   last_probed_at: string | null;
 }
+
+// ─── JSON-LD entity extraction ────────────────────────────────────────────────
+
+/** Method used to extract the JSON-LD block from the page. */
+export type JsonLdExtractionMethod = 'extruct' | 'playwright' | 'manual' | 'playwright+manual';
+
+/**
+ * A single structured-data entity extracted from a JSON-LD block.
+ *
+ * Stored in the `json_ld_entities` table; one row per entity (or graph node)
+ * found on a page. The `evidence_hash` seals the raw block at capture time so
+ * the ledger can detect drift between audit runs.
+ */
+export interface JsonLdEntity {
+  /** UUID primary key. */
+  id: string;
+
+  // ── Source tracking ──────────────────────────────────────────────────────
+  /** FK → audits.id. NULL when entity is extracted outside an audit context. */
+  audit_id: string | null;
+  /** Full URL the JSON-LD was extracted from. */
+  source_url: string;
+  /** Hostname portion of source_url (indexed for host-scoped queries). */
+  source_host: string;
+
+  // ── Entity identity ──────────────────────────────────────────────────────
+  /** The @id value from the JSON-LD block, if present. */
+  entity_id: string | null;
+  /** Primary @type value (e.g. "Organization", "FAQPage"). */
+  entity_type: string;
+  /** All @type values when the node is multi-typed. */
+  entity_types: string[];
+
+  // ── Core payload ─────────────────────────────────────────────────────────
+  /** The schema `name` property, if present. */
+  name: string | null;
+  /** All remaining schema properties keyed by their schema.org name. */
+  properties: Record<string, unknown>;
+
+  // ── Graph context ────────────────────────────────────────────────────────
+  /** True when this entity was found inside a top-level @graph array. */
+  is_in_graph: boolean;
+  /** The @id of the @graph container, if present. */
+  graph_id: string | null;
+
+  // ── Quality & verification ───────────────────────────────────────────────
+  /** How the JSON-LD block was obtained. */
+  extraction_method: JsonLdExtractionMethod;
+  /** 0.00–1.00 confidence in extraction correctness. */
+  confidence_score: number;
+  /** True when a valid @context (schema.org or equivalent) was detected. */
+  has_valid_context: boolean;
+
+  // ── Evidence hashing ─────────────────────────────────────────────────────
+  /** SHA-256 of the raw JSON-LD source block (immutable proof of capture). */
+  evidence_hash: string | null;
+  /** SHA-256 of the normalised key properties (for cross-run drift detection). */
+  content_hash: string | null;
+
+  // ── Timestamps ───────────────────────────────────────────────────────────
+  extracted_at: string;
+  created_at: string;
+}
+
+/** Row shape returned by the DB INSERT for new json_ld_entities rows. */
+export type JsonLdEntityInsert = Omit<JsonLdEntity, 'id' | 'extracted_at' | 'created_at'>;

@@ -268,13 +268,10 @@ export function validateAndRankQueries(
     : scored.filter((q) => !q._score.rejected);
 
   // Sort: composite score DESC, then intent-family priority as tie-break
-  const familyPriority: Record<IntentFamily, number> = {
-    problem: 5, product: 4, comparison: 3, alternatives: 2, evaluation: 1, definition: 0,
-  };
   passing.sort((a, b) => {
     const sd = b._score.composite - a._score.composite;
     if (Math.abs(sd) > 0.05) return sd;
-    return (familyPriority[b._score.intent_family!] ?? 0) - (familyPriority[a._score.intent_family!] ?? 0);
+    return (INTENT_FAMILY_PRIORITY[b._score.intent_family!] ?? 0) - (INTENT_FAMILY_PRIORITY[a._score.intent_family!] ?? 0);
   });
 
   // Coverage enforcement: ensure at least one query from each detected intent family.
@@ -1883,10 +1880,10 @@ async function testOneQuery(
       // AI probes are inherently category-matched when models respond (they answer in-domain queries)
       const aiCategoryMatched = aiRetrievalSucceeded;
       const aiDomainMatched = probe.mentioned;
-      const aiEvidenceReliability = !queryValid ? 0.34
-        : !aiRetrievalSucceeded ? 0.10
-        : probe.mentioned ? 0.92
-        : 0.88; // clean qualified miss = high-reliability gap
+      const aiEvidenceReliability = !queryValid ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
+        : !aiRetrievalSucceeded ? EVIDENCE_RELIABILITY.RETRIEVAL_FAIL
+        : probe.mentioned ? EVIDENCE_RELIABILITY.QUALIFIED_HIT
+        : EVIDENCE_RELIABILITY.CLEAN_MISS_AI;
 
       return {
         query: query.text,
@@ -2008,11 +2005,11 @@ async function testOneQuery(
     const entityResolutionFactor = !(entityResolvable ?? true) ? 0.50
       : (entityConfidence ?? 1) < 0.65 ? 0.80
       : 1.0;
-    const webEvidenceReliability = !queryValid ? 0.34
-      : !webRetrievalSucceeded ? 0.10
-      : totalRelevant === 0 ? 0.34   // no relevant results = resolution failure noise
-      : mentioned ? 0.88
-      : 0.85 * entityResolutionFactor; // clean miss — damped by entity resolution quality
+    const webEvidenceReliability = !queryValid ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
+      : !webRetrievalSucceeded ? EVIDENCE_RELIABILITY.RETRIEVAL_FAIL
+      : totalRelevant === 0 ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
+      : mentioned ? EVIDENCE_RELIABILITY.WEB_HIT
+      : EVIDENCE_RELIABILITY.WEB_CLEAN_MISS * entityResolutionFactor;
 
     const presenceLayer = query.text.includes('-site:') ? 'thirdparty' : query.text.match(/^site:/) ? 'web_own' : 'web';
     return {
@@ -2069,7 +2066,7 @@ async function testOneQuery(
         retrievalSucceeded: false,
         categoryMatched: false,
         domainMatched: false,
-        evidenceReliability: 0.10, // network/API failure — not a gap signal
+        evidenceReliability: EVIDENCE_RELIABILITY.RETRIEVAL_FAIL,
       },
     };
   }
@@ -2193,6 +2190,36 @@ function classifyGapCause(
  * retrieval_failure lands at 0.10 — well below.
  */
 const FINDING_RELIABILITY_THRESHOLD = 0.50;
+
+/** Named thresholds for evidence reliability — inline literals are banned. */
+const EVIDENCE_RELIABILITY = {
+  QUALIFIED_HIT:        0.92, // AI model responded and mentioned brand
+  CLEAN_MISS_AI:        0.88, // AI model responded, brand absent — reliable gap
+  WEB_HIT:              0.88, // SERP returned brand mention
+  WEB_CLEAN_MISS:       0.85, // SERP has relevant results but no brand — reliable gap (damped by entity resolution)
+  RESOLUTION_FAIL:      0.34, // no relevant results / resolution uncertainty — not a gap signal
+  RETRIEVAL_FAIL:       0.10, // network/API failure — not a gap signal
+} as const;
+
+/** Penalty weights per entity-clarity gap cause. */
+const ENTITY_GAP_PENALTY = {
+  true_absence:    20,
+  schema_missing:   8,
+  default:         10,
+} as const;
+
+/** Schema base score: present = 75, absent = 55 (schema is required for reliable entity resolution). */
+const SCHEMA_BASE = { present: 75, absent: 55 } as const;
+
+/** Confidence-point weights for match_confidence values. */
+const CONF_PTS: Record<string, number> = {
+  exact: 3, high: 2, partial: 1, ambiguous: 0, false_positive: -1, false_negative: -2,
+};
+
+/** Intent-family sort priority — higher = probed first. */
+const INTENT_FAMILY_PRIORITY: Record<string, number> = {
+  problem: 5, product: 4, comparison: 3, alternatives: 2, evaluation: 1, definition: 0,
+};
 
 /**
  * brandRecognition below this value marks an emerging/new brand whose absence from an
@@ -2388,12 +2415,11 @@ function computeScores(
   const entityPenalty = entityGaps.reduce((sum, g) => {
     const rel = g.findingReliability ?? gapReliability(g.cause);
     if (rel < FINDING_RELIABILITY_THRESHOLD) return sum;
-    const basePenalty = g.cause === 'true_absence' ? 20 : g.cause === 'schema_missing' ? 8 : 10;
+    const basePenalty = ENTITY_GAP_PENALTY[g.cause as keyof typeof ENTITY_GAP_PENALTY] ?? ENTITY_GAP_PENALTY.default;
     return sum + basePenalty * rel;
   }, 0);
 
-  // Base: 75 if schema present, 55 if not (schema is required for reliable entity resolution)
-  const schemaBase = hasSchema ? 75 : 55;
+  const schemaBase = hasSchema ? SCHEMA_BASE.present : SCHEMA_BASE.absent;
   const entity_clarity_score = Math.max(0, Math.min(100, schemaBase - entityPenalty + aliasBonus));
 
   // Authority alignment: average citation_strength of top positions
@@ -2454,32 +2480,17 @@ export async function runAnswerPresenceAnalysis(
   const identity = extractIdentity(html, domain);
   const rawBrand = brandName ? sanitizeName(brandName) : identity.primaryEntity;
 
-  // Apply the same short-brand disambiguation used in generateQueries so citation
-  // matching targets "Peec AI" not bare "Peec" — prevents peec.org false positives.
-  let resolvedBrand = rawBrand;
-  if (identity.businessCategory === 'software' && rawBrand.replace(/\s/g, '').length <= 6) {
-    const tld = domain.split('.').pop()?.toLowerCase() ?? '';
-    const tldMap: Record<string, string> = { ai: 'AI', io: 'IO', app: 'App' };
-    const tldSuffix = tldMap[tld] ?? '';
-    if (tldSuffix && !rawBrand.toLowerCase().endsWith(tldSuffix.toLowerCase())) {
-      resolvedBrand = `${rawBrand} ${tldSuffix}`;
-    } else if (!tldSuffix && identity.productTopics[0]) {
-      const firstWord = identity.productTopics[0].split(/\s+/)[0] ?? '';
-      if (firstWord.length >= 2 && !rawBrand.toLowerCase().includes(firstWord.toLowerCase())) {
-        resolvedBrand = `${rawBrand} ${firstWord}`;
-      }
-    }
-  }
-
   // STEP 2: Query generation. Preferred path: corpus-driven synthesis (one
   // LLM proposal pass + deterministic validation) so probes test queries real
   // users actually ask. Falls back to the deterministic template generator
   // when the model is unavailable/under-delivers — outcome is ALWAYS labeled
   // via query_generation so the UI can disclose which path produced the rows.
-  const synthIdentity = { ...identity, primaryEntity: resolvedBrand };
+  const synthIdentity = { ...identity, primaryEntity: rawBrand };
 
-  // CRITICAL: Apply disambiguation guard BEFORE query generation
+  // Single disambiguation pass — buildCanonicalName owns the TLD-qualifier logic;
+  // do not duplicate it inline (was double-applying TLD_QUALIFIERS before this fix).
   const canonicalName = buildCanonicalName(synthIdentity);
+  const resolvedBrand = canonicalName;
   const queryContext = applyDisambiguationGuard(synthIdentity, canonicalName);
 
   const $corpus = cheerio.load(html);
@@ -2537,8 +2548,7 @@ export async function runAnswerPresenceAnalysis(
   ].filter(Boolean);
 
   // STEP 3: Parallel answer testing, all queries in one Promise.all
-  // Cap concurrency at 6 to be respectful to search engines
-  const CONCURRENCY = 6;
+  const CONCURRENCY = Math.max(1, Number(process.env.ANSWER_PRESENCE_CONCURRENCY ?? 6));
   const evidence: QueryEvidence[] = [];
 
   // Compute entity resolution signals once — loop-invariant
@@ -2599,16 +2609,16 @@ export async function runAnswerPresenceAnalysis(
   const modelEvidence = evidence.filter(e => e.source === 'ai_simulation');
 
   // Point-weighted confidence scoring (exact=3, high=2, partial=1, ambiguous=0, false_positive=-1)
-  const CONF_PTS: Record<string, number> = { exact: 3, high: 2, partial: 1, ambiguous: 0, false_positive: -1, false_negative: -2 };
   function layerPoints(evArr: typeof evidence): number {
     return evArr.reduce((sum, e) => sum + (CONF_PTS[(e as any).match_confidence ?? (e.mentioned ? 'high' : 'false_positive')] ?? 0), 0);
   }
 
   const webPoints = layerPoints(webOwnEvidence);
   const webMax = webOwnEvidence.length * 3;
+  // When webMax === 0 there are no web_own probes so score is 0 (not 100 — empty evidence ≠ full presence).
   const web_presence_score = webMax > 0
     ? Math.max(0, Math.min(100, Math.round((webPoints / webMax) * 100)))
-    : webOwnEvidence.some(e => e.mentioned) ? 100 : 0;
+    : 0;
 
   const tpPoints = layerPoints(thirdPartyEvidence);
   const tpMax = thirdPartyEvidence.length * 3;

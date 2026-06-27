@@ -2524,8 +2524,8 @@ export interface QueryEvidence {
   qualification?: EvidenceQualification;
   /** Which audit layer produced this evidence */
   presence_layer?: 'web_own' | 'thirdparty' | 'web' | 'model';
-  /** How the mention was confirmed: pattern match, url match, or LLM judge */
-  match_method?: 'pattern' | 'url' | 'llm-judge';
+  /** How the mention was confirmed: fuzzy token match, url grounding, or LLM judge */
+  match_method?: 'fuzzy' | 'url' | 'llm-judge';
 }
 
 export interface SynthesisInclusionMetrics {

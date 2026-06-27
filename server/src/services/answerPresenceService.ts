@@ -28,6 +28,8 @@ import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
 import { scrapeSearchRaw } from './webSearch.js';
 import { probeQueryViaAI } from './aiAnswerSimulationEngine.js';
+import { resolveEntityCandidate } from './entityResolutionService.js';
+import { linkEntity } from './externalEntityLinkingService.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -452,6 +454,8 @@ interface GeneratedQuery {
   normalizedText?: string;
   /** True when the query includes the canonical (qualified) brand form rather than the raw brand name */
   brandScoped?: boolean;
+  /** Whether this query came from corpus synthesis or the deterministic template generator */
+  synthesis?: 'corpus' | 'template';
 }
 
 const GENERIC_HOSTS = new Set([
@@ -1895,22 +1899,21 @@ async function testOneQuery(
       // matching (and a hook for LLM-as-Judge in the future).
       let finalMentioned = false;
       let verifyConfidence: MatchConfidence = 'false_positive';
-      let verifyMethod: QueryEvidence['match_method'] = 'pattern';
+      let verifyMethod: QueryEvidence['match_method'] = 'fuzzy';
 
       if (probe.mentioned && aiRetrievalSucceeded) {
         const verification = await verifyModelMention(
           probe.snippet ?? '',
           brandName,
           entityAliases ?? [],
-          probe.snippet ?? '',
         );
         finalMentioned = verification.mentioned;
         verifyConfidence = verification.confidence;
         verifyMethod = verification.method;
 
-        // URL-grounded sources (Perplexity, Gemini grounding) are high-signal:
-        // if the brand's domain appears in cited_sources, treat as confirmed even
-        // if the pattern match is ambiguous.
+        // URL-grounded override: Perplexity/Gemini return cited_sources.
+        // If the brand's own domain appears there, that's higher signal than
+        // snippet fuzzy matching — treat as confirmed regardless of text match.
         if (!finalMentioned && probe.cited_sources.some((u) => u.includes(targetDomain))) {
           finalMentioned = true;
           verifyConfidence = 'high';
@@ -2060,7 +2063,7 @@ async function testOneQuery(
       search_identifier: 'web_search_presence',
       presence_layer: presenceLayer as 'web_own' | 'thirdparty' | 'web',
       match_confidence: mentioned ? bestConfidence : (results.length > 0 ? 'false_positive' : undefined),
-      match_method: 'pattern' as const,
+      match_method: 'fuzzy' as const,
       mentioned,
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
@@ -2126,61 +2129,64 @@ async function testOneQuery(
  * Extensibility hook: replace the TODO block below with an LLM-as-Judge call
  * (e.g. verifyMentionWithClaude) for even higher accuracy on ambiguous cases.
  */
+/**
+ * Verifies whether a model snippet actually mentions the target brand/entity.
+ * Uses Fuse.js fuzzy search on text word-tokens — handles Unicode, punctuation,
+ * and minor spelling variations that word-boundary regex cannot tolerate.
+ *
+ * Direction: Fuse is built from the text's word tokens (the "haystack") and
+ * queried with each brand form (the "needle"). This prevents short brand names
+ * from matching against the full long text string, which produces bad scores.
+ *
+ * LLM-as-Judge hook: add `response` field to AiProbeResult to enable full-response
+ * verification. Currently only the snippet is available.
+ */
 async function verifyModelMention(
-  responseExcerpt: string,
+  text: string,
   brandName: string,
-  entityAliases: string[],
-  snippet: string,
+  entityAliases: string[] = [],
 ): Promise<{ mentioned: boolean; confidence: MatchConfidence; method: QueryEvidence['match_method'] }> {
-  // responseExcerpt is the best snippet from the probe; full model response is not
-  // exposed by AiProbeResult — add `response` field to AiProbeResult if LLM-judge is wired.
-  const text = `${responseExcerpt} ${snippet}`.trim();
-  if (!text || text.length < 3) {
-    return { mentioned: false, confidence: 'false_positive', method: 'pattern' };
+  const normalized = text.toLowerCase().trim();
+  if (!normalized || normalized.length < 3) {
+    return { mentioned: false, confidence: 'false_positive', method: 'fuzzy' };
   }
 
   const allForms = buildBrandMatchForms(brandName, '', entityAliases);
 
-  // ── Fuse.js fuzzy search ──────────────────────────────────────────────────
-  // Split the combined text into words and use Fuse to search for brand forms.
-  // This handles Unicode, special characters, and slight spelling variations
-  // that word-boundary regex cannot tolerate.
-  //
-  // Strategy: search the brand forms against the text words (not the other way
-  // around) so short brand tokens don't false-match long text strings.
-  const words = text.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
-
-  const fuse = new Fuse(words, {
+  // Build Fuse from word tokens (haystack), search for each brand form (needle).
+  // threshold 0.25 = tight production setting: tolerates 1-2 char transpositions
+  // but rejects unrelated words. Increase to 0.35 if recall becomes too low.
+  const tokens = normalized.split(/\s+/).filter((w) => w.length > 1);
+  const fuse = new Fuse(tokens, {
     includeScore: true,
-    threshold: 0.25,        // 0.0 = exact only; 0.25 = tight — tuned for brand names
+    threshold: 0.25,
     minMatchCharLength: 2,
     ignoreLocation: true,
   });
 
-  let bestFuseScore = Infinity;
-
+  let bestScore = Infinity;
   for (const form of allForms) {
     const results = fuse.search(form);
     if (results.length > 0) {
       const score = results[0].score ?? 1;
-      if (score < bestFuseScore) bestFuseScore = score;
+      if (score < bestScore) bestScore = score;
     }
   }
 
-  if (bestFuseScore <= 0.25) {
+  if (bestScore <= 0.25) {
     const confidence: MatchConfidence =
-      bestFuseScore <= 0.05 ? 'exact'
-      : bestFuseScore <= 0.12 ? 'high'
+      bestScore <= 0.05 ? 'exact'
+      : bestScore <= 0.12 ? 'high'
       : 'partial';
-    return { mentioned: true, confidence, method: 'pattern' };
+    return { mentioned: true, confidence, method: 'fuzzy' };
   }
 
-  // TODO: add LLM-as-Judge call for near-miss / paraphrase cases when
-  // full model response is available (add `response` field to AiProbeResult):
-  // const judge = await llmJudgeMention(responseExcerpt, brandName, entityAliases);
+  // TODO: LLM-as-Judge for paraphrase / near-miss cases — wire when AiProbeResult
+  // exposes `response: string` (full model answer, not just the extracted snippet):
+  // const judge = await llmJudgeMention(text, brandName, entityAliases);
   // if (judge.mentioned) return { mentioned: true, confidence: judge.confidence, method: 'llm-judge' };
 
-  return { mentioned: false, confidence: 'false_positive', method: 'pattern' };
+  return { mentioned: false, confidence: 'false_positive', method: 'fuzzy' };
 }
 
 function computeSynthesisInclusionMetrics(
@@ -2573,203 +2579,93 @@ export interface AnswerPresenceOpts {
   apiKey?: string;
 }
 
-/**
- * Run the full answer presence pipeline.
- *
- * Deterministic: same (html, domain) always produces the same queries.
- * All evidence derived from actual search results, zero synthetic scores.
- *
- * Designed to be called fire-and-forget after the main audit pipeline
- * (attach result to response as `answer_presence`).
- */
-export async function runAnswerPresenceAnalysis(
-  opts: AnswerPresenceOpts,
-): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
-  const { url: _url, domain, html, brandName, scrapeResult, tier, apiKey } = opts;
+// ─── Orchestrator Helpers ─────────────────────────────────────────────────────
 
-  // STEP 1: Identity extraction
-  const identity = extractIdentity(html, domain);
-  const rawBrand = brandName ? sanitizeName(brandName) : identity.primaryEntity;
+function injectFallbackQueries(brand: string, domain: string): GeneratedQuery[] {
+  const root = toRootDomain(domain);
+  return [
+    { text: `what is ${brand}`, intent: 'direct', rationale: 'Fallback: identity probe', synthesis: 'template' as const },
+    { text: `${brand} ${root}`, intent: 'direct', rationale: 'Fallback: domain-qualified probe', synthesis: 'template' as const },
+  ];
+}
 
-  // STEP 2: Query generation. Preferred path: corpus-driven synthesis (one
-  // LLM proposal pass + deterministic validation) so probes test queries real
-  // users actually ask. Falls back to the deterministic template generator
-  // when the model is unavailable/under-delivers — outcome is ALWAYS labeled
-  // via query_generation so the UI can disclose which path produced the rows.
-  const synthIdentity = { ...identity, primaryEntity: rawBrand };
-
-  // Single disambiguation pass — buildCanonicalName owns the TLD-qualifier logic;
-  // do not duplicate it inline (was double-applying TLD_QUALIFIERS before this fix).
-  const canonicalName = buildCanonicalName(synthIdentity);
-  const resolvedBrand = canonicalName;
-  const queryContext = applyDisambiguationGuard(synthIdentity, canonicalName);
-
-  const $corpus = cheerio.load(html);
-  const corpus = {
-    metaDescription: $corpus('meta[name="description"]').attr('content') || undefined,
-    bodyExcerpt: $corpus('body').text().replace(/\s+/g, ' ').trim().slice(0, 1500) || undefined,
-    faqQuestions: $corpus('h2, h3, [itemprop="name"]')
-      .map((_, el) => $corpus(el).text().trim())
-      .get()
-      .filter((t) => t.length > 12 && t.length < 160 && /\?$/.test(t))
-      .slice(0, 8),
-  };
-  const disambiguationPolicy: SynthesisDisambiguationPolicy = {
-    allowBrandOnly: queryContext.policy.allowBrandOnly,
-    requireDomain: queryContext.policy.requireDomain,
-    requireCategory: queryContext.policy.requireCategory,
-    brandForDirect: queryContext.brandForDirect,
-    brandForComparison: queryContext.brandForComparison,
-    canonicalDomain: queryContext.canonicalDomain,
-    canonicalCategory: queryContext.canonicalCategory,
-  };
-  const synthesisOutcome = await synthesizeQueriesFromCorpus({
-    identity: synthIdentity,
-    corpus,
-    templateFallback: () => generateQueries(queryContext, $corpus('body').text()),
-    queryContext: disambiguationPolicy,
-  });
-  let queries = synthesisOutcome.queries;
-  if (synthesisOutcome.generation === 'template') {
+async function buildSpaVisibilityReportIfAvailable(
+  scrapeResult: ScrapeResult,
+  primaryEntity: string,
+  synthesis: AnswerPresenceResult['synthesis_inclusion'],
+): Promise<Record<string, unknown> | undefined> {
+  try {
+    const report = generateSpaVisibilityReport(scrapeResult, primaryEntity, synthesis);
     console.info(
-      `[AnswerPresence] Query synthesis fell back to templates (${synthesisOutcome.fallback_reason})`,
+      `[AnswerPresence] SPA visibility: ${report.is_spa ? 'detected' : 'not detected'}, alignment=${report.alignment_status}`,
     );
-  } else {
-    console.info(
-      `[AnswerPresence] Corpus query synthesis: ${queries.length} queries via ${synthesisOutcome.model} (prompt ${synthesisOutcome.prompt_hash})`,
-    );
+    return report as unknown as Record<string, unknown>;
+  } catch (err: any) {
+    console.warn(`[AnswerPresence] SPA visibility report failed (non-fatal): ${err?.message || err}`);
+    return undefined;
   }
+}
 
-  // Safety net: policy validation may filter all queries (e.g. domain qualifier mismatch
-  // on an emerging brand). Always run at least 2 direct probes so queries_tested is never 0.
-  if (queries.length === 0) {
-    const safetyDomain = toRootDomain(synthIdentity.domain);
-    const safetyBrand = resolvedBrand;
-    console.warn(`[AnswerPresence] 0 queries after synthesis for "${safetyBrand}" — injecting minimal fallback probes`);
-    queries = [
-      { text: `what is ${safetyBrand}`, intent: 'direct', rationale: 'Minimum fallback: identity probe', synthesis: 'template' as const },
-      { text: `${safetyBrand} ${safetyDomain}`, intent: 'direct', rationale: 'Minimum fallback: domain-qualified probe', synthesis: 'template' as const },
-    ];
-  }
-  const valueSignals = [
-    ...identity.h1Texts,
-    ...identity.repeatedPhrases,
-    ...identity.schemaTypes,
-    resolvedBrand,
-  ].filter(Boolean);
+interface FinalResultInput {
+  resolvedBrand: string;
+  identity: IdentityExtraction;
+  queries: GeneratedQuery[];
+  evidence: QueryEvidence[];
+  gaps: GapItem[];
+  scores: ReturnType<typeof computeScores>;
+  synthesis: AnswerPresenceResult['synthesis_inclusion'];
+  spaReport: Record<string, unknown> | undefined;
+  synthesisOutcome: { generation: AnswerPresenceResult['query_generation']; model?: string };
+  entityProfile: EntityProfile;
+  tier: string | undefined;
+}
 
-  // STEP 3: Parallel answer testing, all queries in one Promise.all
-  const CONCURRENCY = Math.max(1, Number(process.env.ANSWER_PRESENCE_CONCURRENCY ?? 6));
-  const evidence: QueryEvidence[] = [];
+function buildFinalAnswerPresenceResult(
+  input: FinalResultInput,
+): AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> } {
+  const { resolvedBrand, identity, queries, evidence, gaps, scores, synthesis, spaReport, synthesisOutcome, entityProfile, tier } = input;
 
-  // Compute entity resolution signals once — loop-invariant
-  const entityAliases = identity.entityGraph.aliases;
-  const entityResolvable =
-    identity.entityGraph.aliases.length > 0 ||
-    !!identity.entityGraph.wikipediaUrl ||
-    !!identity.entitySignals.ogSiteName ||
-    identity.entitySignals.alternateNames.length > 0 ||
-    identity.schemaTypes.length > 0;
-  // Entity profile computed here so entityConfidence flows into per-query evidence reliability
-  const entityProfile = profileEntity(identity, resolvedBrand);
+  const webOwnEvidence = evidence.filter((e) => e.presence_layer === 'web_own');
+  const thirdPartyEvidence = evidence.filter((e) => e.presence_layer === 'thirdparty');
+  const modelEvidence = evidence.filter((e) => e.source === 'ai_simulation');
 
-  for (let i = 0; i < queries.length; i += CONCURRENCY) {
-    const batch = queries.slice(i, i + CONCURRENCY);
-    const results = await Promise.all(
-      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases, tier, apiKey, entityResolvable, entityProfile.entityConfidence)),
-    );
-    evidence.push(...results);
-  }
+  const layerPoints = (evArr: QueryEvidence[]) =>
+    evArr.reduce((sum, e) => sum + (CONF_PTS[e.match_confidence ?? (e.mentioned ? 'high' : 'false_positive')] ?? 0), 0);
 
-  // STEP 4: Citation ledger is the evidence array itself, each entry is traceable
-
-  // STEP 5+6: Authority mapping + gap detection. brandRecognition lets gap classification
-  // separate genuine citation gaps (recognized brand absent) from market_absence (emerging
-  // brand not yet in the competitive set) so new entrants aren't penalised for market position.
-  const gaps = detectGaps(identity, queries, evidence, entityProfile.brandRecognition);
-
-  // STEP 7: Evidence-grounded scoring
-  const scores = computeScores(evidence, gaps, identity);
-  const synthesis = computeSynthesisInclusionMetrics(
-    evidence,
-    queries.length,
-    evidence.filter((e) => e.mentioned).length,
-  );
-
-  // Invisible visibility layer: Generate SPA visibility report if scrape result provided
-  let spaReport: Record<string, unknown> | undefined;
-  if (scrapeResult) {
-    try {
-      const report = generateSpaVisibilityReport(
-        scrapeResult,
-        identity.primaryEntity,
-        synthesis,
-      );
-      spaReport = report as unknown as Record<string, unknown>;
-      console.info(
-        `[AnswerPresence] SPA visibility: ${report.is_spa ? 'detected' : 'not detected'}, alignment=${report.alignment_status}`
-      );
-    } catch (err: any) {
-      console.warn(`[AnswerPresence] SPA visibility report failed (non-fatal): ${err?.message || err}`);
-    }
-  }
-
-  // Three-layer presence scores — confidence-weighted via spec scoring
-  const webOwnEvidence = evidence.filter(e => (e as any).presence_layer === 'web_own');
-  const thirdPartyEvidence = evidence.filter(e => (e as any).presence_layer === 'thirdparty');
-  const modelEvidence = evidence.filter(e => e.source === 'ai_simulation');
-
-  // Point-weighted confidence scoring (exact=3, high=2, partial=1, ambiguous=0, false_positive=-1)
-  function layerPoints(evArr: typeof evidence): number {
-    return evArr.reduce((sum, e) => sum + (CONF_PTS[(e as any).match_confidence ?? (e.mentioned ? 'high' : 'false_positive')] ?? 0), 0);
-  }
-
-  const webPoints = layerPoints(webOwnEvidence);
   const webMax = webOwnEvidence.length * 3;
-  // When webMax === 0 there are no web_own probes so score is 0 (not 100 — empty evidence ≠ full presence).
   const web_presence_score = webMax > 0
-    ? Math.max(0, Math.min(100, Math.round((webPoints / webMax) * 100)))
-    : 0;
+    ? Math.max(0, Math.min(100, Math.round((layerPoints(webOwnEvidence) / webMax) * 100))) : 0;
 
-  const tpPoints = layerPoints(thirdPartyEvidence);
   const tpMax = thirdPartyEvidence.length * 3;
   const third_party_score = tpMax > 0
-    ? Math.max(0, Math.min(100, Math.round((tpPoints / tpMax) * 100)))
-    : 0;
+    ? Math.max(0, Math.min(100, Math.round((layerPoints(thirdPartyEvidence) / tpMax) * 100))) : 0;
 
   const model_presence_score = modelEvidence.length > 0
-    ? Math.round(modelEvidence.filter(e => e.mentioned).length / modelEvidence.length * 100)
-    : null;
+    ? Math.round(modelEvidence.filter((e) => e.mentioned).length / modelEvidence.length * 100) : null;
 
-  // Debug flags from spec
-  const false_zero = web_presence_score === 0 && webOwnEvidence.some(e => e.mentioned);
+  const false_zero = web_presence_score === 0 && webOwnEvidence.some((e) => e.mentioned);
   const model_under_retrieval = modelEvidence.length > 0
-    && !modelEvidence.some(e => e.mentioned)
-    && webOwnEvidence.some(e => e.mentioned);
-  const webNonEntityResults = evidence.filter(e =>
-    ((e as any).presence_layer === 'web' || (e as any).presence_layer === 'web_own') &&
-    !e.mentioned && (e.competitor_mentions_in_results ?? 0) > 0
+    && !modelEvidence.some((e) => e.mentioned)
+    && webOwnEvidence.some((e) => e.mentioned);
+  const webNonEntityResults = evidence.filter((e) =>
+    (e.presence_layer === 'web' || e.presence_layer === 'web_own') &&
+    !e.mentioned && (e.competitor_mentions_in_results ?? 0) > 0,
   ).length;
   const entity_collision = evidence.length > 3 && (webNonEntityResults / Math.max(evidence.length, 1)) > 0.6;
 
-  // Replayable debug trace — one entry per query
   const debug_trace = queries.map((q, idx) => {
     const ev = evidence[idx];
     return {
       queryId: `q-${idx}`,
       query: q.text,
       engine: ev?.source ?? 'unknown',
-      layer: (ev as any)?.presence_layer ?? 'web',
+      layer: ev?.presence_layer ?? 'web',
       rawResultCount: ev?.results_inspected ?? 0,
       matchedCount: ev?.brand_mentions_in_results ?? (ev?.mentioned ? 1 : 0),
-      topConfidence: (ev as any)?.match_confidence ?? null,
+      topConfidence: ev?.match_confidence ?? null,
     };
   });
 
-  // Debug: actual queries used in this audit
-  const queries_debug = queries.map(q => ({ text: q.text, intent: q.intent, synthesis: (q as any).synthesis ?? 'template' }));
-
-  // Probe source summary — key for UI to label data correctly
   const aiProbeCount = evidence.filter((e) => e.source === 'ai_simulation').length;
   const webProbeCount = evidence.filter((e) => e.source === 'web_search_presence').length;
   const retrievalFailures = evidence.filter((e) => e.qualification && !e.qualification.retrievalSucceeded).length;
@@ -2788,21 +2684,15 @@ export async function runAnswerPresenceAnalysis(
     web_presence_score,
     third_party_score,
     model_presence_score,
-    queries_debug,
+    queries_debug: queries.map((q) => ({ text: q.text, intent: q.intent, synthesis: (q as any).synthesis ?? 'template' })),
     debug_trace,
     false_zero,
     model_under_retrieval,
     entity_collision,
-    // Debug: what product topics drove probe generation
     identity_debug: {
       business_category: identity.businessCategory,
       product_topics: identity.productTopics,
-      probe_summary: {
-        ai_probes: aiProbeCount,
-        web_search_probes: webProbeCount,
-        retrieval_failures: retrievalFailures,
-        probe_tier: tier ?? 'observer',
-      },
+      probe_summary: { ai_probes: aiProbeCount, web_search_probes: webProbeCount, retrieval_failures: retrievalFailures, probe_tier: tier ?? 'observer' },
       entity_confidence: {
         score: Math.round(entityProfile.entityConfidence * 100),
         ambiguity: Math.round(entityProfile.ambiguityScore * 100),
@@ -2830,9 +2720,110 @@ export async function runAnswerPresenceAnalysis(
     },
   };
 
-  if (spaReport) {
-    result.spa_visibility_report = spaReport;
+  if (spaReport) result.spa_visibility_report = spaReport;
+  return result;
+}
+
+/**
+ * Run the full answer presence pipeline.
+ *
+ * Deterministic: same (html, domain) always produces the same queries.
+ * All evidence derived from actual search results, zero synthetic scores.
+ *
+ * Designed to be called fire-and-forget after the main audit pipeline
+ * (attach result to response as `answer_presence`).
+ */
+export async function runAnswerPresenceAnalysis(
+  opts: AnswerPresenceOpts,
+): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
+  const { domain, html, brandName, scrapeResult, tier, apiKey } = opts;
+
+  // STEP 1: Identity extraction
+  const identity = extractIdentity(html, domain);
+  const rawBrand = brandName ? sanitizeName(brandName) : identity.primaryEntity;
+  const synthIdentity = { ...identity, primaryEntity: rawBrand };
+  // STEP 2: Policy + query generation
+  const canonicalName = buildCanonicalName(synthIdentity);
+  const resolvedBrand = canonicalName;
+  const queryContext = applyDisambiguationGuard(synthIdentity, canonicalName);
+
+  // Entity resolution — best-effort; degrades gracefully if registry table missing
+  const entityType = identity.schemaTypes[0] ?? 'Organization';
+  const entityResolution = await resolveEntityCandidate({ name: resolvedBrand, entity_type: entityType }).catch(() => null);
+
+  const $corpus = cheerio.load(html);
+  const corpus = {
+    metaDescription: $corpus('meta[name="description"]').attr('content') || undefined,
+    bodyExcerpt: $corpus('body').text().replace(/\s+/g, ' ').trim().slice(0, 1500) || undefined,
+    faqQuestions: $corpus('h2, h3, [itemprop="name"]')
+      .map((_, el) => $corpus(el).text().trim())
+      .get()
+      .filter((t) => t.length > 12 && t.length < 160 && /\?$/.test(t))
+      .slice(0, 8),
+  };
+  const synthesisOutcome = await synthesizeQueriesFromCorpus({
+    identity: synthIdentity,
+    corpus,
+    templateFallback: () => generateQueries(queryContext, $corpus('body').text()),
+    queryContext: {
+      allowBrandOnly: queryContext.policy.allowBrandOnly,
+      requireDomain: queryContext.policy.requireDomain,
+      requireCategory: queryContext.policy.requireCategory,
+      brandForDirect: queryContext.brandForDirect,
+      brandForComparison: queryContext.brandForComparison,
+      canonicalDomain: queryContext.canonicalDomain,
+      canonicalCategory: queryContext.canonicalCategory,
+    },
+  });
+  if (synthesisOutcome.generation === 'template') {
+    console.info(`[AnswerPresence] Query synthesis fell back to templates (${synthesisOutcome.fallback_reason})`);
+  } else {
+    console.info(`[AnswerPresence] Corpus synthesis: ${synthesisOutcome.queries.length} queries via ${synthesisOutcome.model}`);
   }
 
-  return result;
+  // STEP 3: Probe execution (batched for concurrency control)
+  const entityProfile = profileEntity(identity, resolvedBrand);
+  const entityAliases = identity.entityGraph.aliases;
+  const entityResolvable =
+    entityAliases.length > 0 ||
+    !!identity.entityGraph.wikipediaUrl ||
+    !!identity.entitySignals.ogSiteName ||
+    identity.entitySignals.alternateNames.length > 0 ||
+    identity.schemaTypes.length > 0;
+  const valueSignals = [...identity.h1Texts, ...identity.repeatedPhrases, ...identity.schemaTypes, resolvedBrand].filter(Boolean);
+
+  let queries = synthesisOutcome.queries.length > 0
+    ? synthesisOutcome.queries
+    : (() => {
+        console.warn(`[AnswerPresence] 0 queries after synthesis for "${resolvedBrand}" — injecting fallback probes`);
+        return injectFallbackQueries(resolvedBrand, domain);
+      })();
+
+  const CONCURRENCY = Math.max(1, Number(process.env.ANSWER_PRESENCE_CONCURRENCY ?? 6));
+  const evidence: QueryEvidence[] = [];
+  for (let i = 0; i < queries.length; i += CONCURRENCY) {
+    const batch = queries.slice(i, i + CONCURRENCY);
+    evidence.push(...await Promise.all(
+      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases, tier, apiKey, entityResolvable, entityProfile.entityConfidence)),
+    ));
+  }
+
+  // STEP 4+5: Gap detection + scoring
+  const gaps = detectGaps(identity, queries, evidence, entityProfile.brandRecognition);
+  const scores = computeScores(evidence, gaps, identity);
+  const synthesis = computeSynthesisInclusionMetrics(evidence, queries.length, evidence.filter((e) => e.mentioned).length);
+
+  // STEP 6: SPA visibility (optional, non-fatal)
+  const spaReport = scrapeResult
+    ? await buildSpaVisibilityReportIfAvailable(scrapeResult, identity.primaryEntity, synthesis)
+    : undefined;
+
+  // STEP 7: Assemble final result
+  const finalResult = buildFinalAnswerPresenceResult({ resolvedBrand, identity, queries, evidence, gaps, scores, synthesis, spaReport, synthesisOutcome, entityProfile, tier });
+
+  // Fire-and-forget external entity linking (Wikidata/Wikipedia/GitHub/npm etc.)
+  // Never blocks the response; errors are swallowed intentionally.
+  linkEntity(resolvedBrand, entityType).catch(() => {});
+
+  return finalResult;
 }

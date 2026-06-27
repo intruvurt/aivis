@@ -169,7 +169,8 @@ export default function ContactPage() {
       } else {
         setStatus('success');
       }
-    } catch {
+    } catch (err) {
+      console.error('[ContactPage] submit error:', err);
       setErrorMsg('Network error. Please email support@aivis.biz directly.');
       setStatus('error');
     }

@@ -7986,6 +7986,23 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_rate_limit_events_user ON rate_limit_events(user_id)`,
       );
 
+      _q(`
+      CREATE TABLE IF NOT EXISTS quota_events (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL,
+        metric VARCHAR(50) NOT NULL,
+        action VARCHAR(20) NOT NULL,
+        plan VARCHAR(30),
+        used INTEGER NOT NULL,
+        limit_val INTEGER NOT NULL,
+        pct NUMERIC(5,2),
+        endpoint VARCHAR(255),
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_user_created ON quota_events(user_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_action ON quota_events(action, created_at DESC)`);
+
       // ─── Citation Intelligence Tables ─────────────────────────────────────────
       _q(`
       CREATE TABLE IF NOT EXISTS citation_mention_trends (

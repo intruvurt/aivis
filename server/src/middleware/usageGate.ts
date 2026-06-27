@@ -3,6 +3,7 @@ import { getPool } from '../services/postgresql.js';
 import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@shared/types.js';
 import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
+import { logQuotaEvent } from '../services/quotaEnforcement.js';
 
 // Tier upgrade ladder — observer → starter → alignment → signal → scorefix → agency
 const UPGRADE_LADDER: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'scorefix', 'agency'];
@@ -108,9 +109,37 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     if (monthlyLimit < 0) return next();
 
     const currentUsage = await getUserUsageThisMonth(req.user.id);
+    const usagePct = monthlyLimit > 0 ? currentUsage / monthlyLimit : 0;
+
     if (currentUsage < monthlyLimit) {
       req.currentUsage = currentUsage;
       req.monthlyLimit = monthlyLimit;
+
+      // ── Upgrade trigger: soft warnings at 70% and 90% ───────────────────────
+      if (usagePct >= 0.9) {
+        res.locals.quotaWarning = {
+          level: 'critical',
+          message: `You've used ${currentUsage} of ${monthlyLimit} audits this month (${Math.round(usagePct * 100)}%). Upgrade now to avoid interruption.`,
+          used: currentUsage,
+          limit: monthlyLimit,
+          pct: Math.round(usagePct * 100),
+          upgrade_url: 'https://aivis.biz/pricing',
+          suggested_tier: nextUpgradeTier(normalizedTier),
+        };
+        logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_90', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
+      } else if (usagePct >= 0.7) {
+        res.locals.quotaWarning = {
+          level: 'warn',
+          message: `You're approaching your monthly limit: ${currentUsage} of ${monthlyLimit} audits used (${Math.round(usagePct * 100)}%).`,
+          used: currentUsage,
+          limit: monthlyLimit,
+          pct: Math.round(usagePct * 100),
+          upgrade_url: 'https://aivis.biz/pricing',
+          suggested_tier: nextUpgradeTier(normalizedTier),
+        };
+        logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_70', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
+      }
+
       return next();
     }
 
@@ -119,10 +148,14 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
       req.currentUsage = currentUsage;
       req.monthlyLimit = monthlyLimit;
       req.usingPackCredits = true;
+      logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'pack_credit', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
       return next();
     }
 
-    const resetAt = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString();
+    const now = new Date();
+    const nextMonthMs = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).getTime();
+    const resetAt = new Date(nextMonthMs).toISOString();
+    const reset_in_seconds = Math.max(0, Math.floor((nextMonthMs - now.getTime()) / 1000));
     const suggestedTier = nextUpgradeTier(normalizedTier);
 
     // Check daily AI token ceiling (protects against runaway costs).
@@ -146,16 +179,19 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
       }
     }
 
+    logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'blocked', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
+
     return res.status(402).json({
-      error: 'Audit quota exceeded',
+      error: 'QUOTA_EXCEEDED',
       code: 'QUOTA_EXCEEDED',
+      metric: 'audits_monthly',
       limit: monthlyLimit,
       used: currentUsage,
-      resetAt,
-      requiredPlan: suggestedTier,
-      upgradeUrl: `/pricing?tier=${suggestedTier}#plans`,
+      reset_in_seconds,
+      reset_at: resetAt,
+      plan: normalizedTier,
+      upgrade_url: `https://aivis.biz/pricing?tier=${suggestedTier}#plans`,
       upgrade_cta: buildUpgradeCta(normalizedTier, monthlyLimit, suggestedTier),
-      tier: normalizedTier,
       pack_credits_available: 0,
     });
   } catch (error) {

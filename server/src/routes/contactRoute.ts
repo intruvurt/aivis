@@ -60,8 +60,9 @@ router.post('/', contactLimiter, async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Message exceeds 4 000 character limit.' });
     }
 
-    const dept = (department || 'support') as keyof typeof DEPT_EMAILS;
-    const toEmail = DEPT_EMAILS[dept] || DEPT_EMAILS.support;
+    const VALID_DEPTS = new Set(Object.keys(DEPT_EMAILS));
+    const dept = VALID_DEPTS.has(department || '') ? (department as keyof typeof DEPT_EMAILS) : 'support';
+    const toEmail = DEPT_EMAILS[dept];
 
     const htmlBody = `
 <div style="font-family:Inter,sans-serif;max-width:600px;margin:0 auto;background:#0b100d;color:#e0e7e3;border-radius:12px;padding:32px;border:1px solid #1f2e28">
@@ -70,7 +71,7 @@ router.post('/', contactLimiter, async (req: Request, res: Response) => {
     <span style="font-size:16px;font-weight:700;margin-left:10px;vertical-align:middle;color:#fff">AiVIS <span style="color:#22ff6e">Cite Ledger</span></span>
   </div>
   <h2 style="font-size:18px;font-weight:600;color:#fff;margin:0 0 4px">New contact form submission</h2>
-  <p style="font-size:13px;color:#7d9b8a;margin:0 0 24px">Via aivis.biz/contact — department: <strong style="color:#fff">${dept}</strong></p>
+  <p style="font-size:13px;color:#7d9b8a;margin:0 0 24px">Via aivis.biz/contact — department: <strong style="color:#fff">${escHtml(dept)}</strong></p>
   <table style="width:100%;border-collapse:collapse;font-size:14px">
     <tr><td style="padding:8px 0;color:#7d9b8a;width:110px">Name</td><td style="color:#e0e7e3">${escHtml(name.trim())}</td></tr>
     <tr><td style="padding:8px 0;color:#7d9b8a">Email</td><td><a href="mailto:${escHtml(email.trim())}" style="color:#22ff6e">${escHtml(email.trim())}</a></td></tr>

@@ -80,10 +80,14 @@ router.post(
       if (error instanceof QuotaEnforcementError) {
         return res.status(403).json({
           success: false,
-          error: 'Monthly scan limit reached',
+          error: 'QUOTA_EXCEEDED',
           code: error.code,
+          metric: error.metric,
           limit: error.limit,
-          current: error.current,
+          used: error.current,
+          reset_in_seconds: error.reset_in_seconds,
+          plan: error.plan,
+          upgrade_url: error.upgrade_url,
           traceId,
         });
       }
@@ -126,6 +130,7 @@ router.post(
       scanId: traceId,
       jobId: String(job),
       queueName: 'audit-queue',
+      quota_warning: res.locals.quotaWarning ?? null,
     });
   },
 );
@@ -148,7 +153,7 @@ router.post(
       await enforceAuditQuotaOrThrow({ userId, traceId, tierHint: tier, actionLabel: 'instant_audit_dispatch' });
     } catch (error: unknown) {
       if (error instanceof QuotaEnforcementError) {
-        return res.status(403).json({ success: false, error: 'Monthly scan limit reached', code: error.code, limit: error.limit, current: error.current, traceId });
+        return res.status(403).json({ success: false, error: 'QUOTA_EXCEEDED', code: error.code, metric: error.metric, limit: error.limit, used: error.current, reset_in_seconds: error.reset_in_seconds, plan: error.plan, upgrade_url: error.upgrade_url, traceId });
       }
       const message = error instanceof Error ? error.message : String(error);
       return res.status(503).json({ success: false, error: 'Quota enforcement unavailable', code: 'QUOTA_ENFORCEMENT_FAILED', traceId, detail: message });
@@ -171,7 +176,7 @@ router.post(
       quotaSource: 'atomic-check',
       quotaVerifiedAt: new Date().toISOString(),
     });
-    return res.status(202).json({ success: true, status: 'queued', traceId, scanId: traceId, jobId: String(job), queueName: 'audit-queue' });
+    return res.status(202).json({ success: true, status: 'queued', traceId, scanId: traceId, jobId: String(job), queueName: 'audit-queue', quota_warning: res.locals.quotaWarning ?? null });
   },
 );
 

@@ -309,6 +309,8 @@ export interface TierLimits {
   maxCitationQueries: number;
   /** Max citation probe tests per calendar month (0 = no access, -1 = unlimited) */
   maxCitationTestsPerMonth: number;
+  /** Max AI tokens consumable per calendar day (protects against runaway costs; -1 = unlimited) */
+  dailyAiTokenLimit: number;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -382,6 +384,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 0,
     maxCitationQueries: 10, maxCitationTestsPerMonth: PRICING.observer.limits.citations,
+    dailyAiTokenLimit: 50_000,
   },
   starter: {
     scansPerMonth: PRICING.starter.limits.scans, pagesPerScan: 8, competitors: PRICING.starter.limits.competitors, cacheDays: 14,
@@ -398,6 +401,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 2,
     maxCitationQueries: 10, maxCitationTestsPerMonth: PRICING.starter.limits.citations,
+    dailyAiTokenLimit: 500_000,
   },
   alignment: {
     scansPerMonth: PRICING.alignment.limits.scans, pagesPerScan: 35, competitors: PRICING.alignment.limits.competitors, cacheDays: 30,
@@ -414,6 +418,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 3,
     maxCitationQueries: 50, maxCitationTestsPerMonth: PRICING.alignment.limits.citations,
+    dailyAiTokenLimit: 2_000_000,
   },
   signal: {
     scansPerMonth: PRICING.signal.limits.scans, pagesPerScan: 100, competitors: PRICING.signal.limits.competitors, cacheDays: 90,
@@ -430,6 +435,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     hasAgencyDashboard: true, hasBulkFix: true, hasOrgBranding: true,
     hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: false, maxProjects: 25,
     maxCitationQueries: 200, maxCitationTestsPerMonth: PRICING.signal.limits.citations,
+    dailyAiTokenLimit: 5_000_000,
   },
   agency: {
     scansPerMonth: PRICING.agency.limits.scans, pagesPerScan: 200, competitors: PRICING.agency.limits.competitors, cacheDays: 90,
@@ -446,6 +452,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     hasAgencyDashboard: true, hasBulkFix: true, hasOrgBranding: true,
     hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: true, maxProjects: -1,
     maxCitationQueries: 200, maxCitationTestsPerMonth: PRICING.agency.limits.citations,
+    dailyAiTokenLimit: -1,
   },
   scorefix: {
     scansPerMonth: PRICING.scorefix.limits.scans, pagesPerScan: 220, competitors: PRICING.scorefix.limits.competitors, cacheDays: 90,
@@ -462,6 +469,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     hasAgencyDashboard: false, hasBulkFix: true, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: true, hasCustomDomain: false, maxProjects: 10,
     maxCitationQueries: 400, maxCitationTestsPerMonth: PRICING.scorefix.limits.citations,
+    dailyAiTokenLimit: 15_000_000,
   },
 } as const;
 

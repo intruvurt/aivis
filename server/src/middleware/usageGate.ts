@@ -4,25 +4,13 @@ import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@shared/types.js';
 import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 import { logQuotaEvent } from '../services/quotaEnforcement.js';
+import { canConsumeAiTokens, nextTierUp } from '../services/policyKernel.js';
 
-// Tier upgrade ladder — ascending by TIER_HIERARCHY (agency=4 < scorefix=5)
-const UPGRADE_LADDER: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'];
+const PRICING_BASE_URL = process.env.PRICING_URL ?? 'https://aivis.biz/pricing';
 
-// Daily AI token limits per tier (protects against runaway costs)
-const DAILY_AI_TOKEN_LIMITS: Record<CanonicalTier, number> = {
-  observer: 50_000,        // minimal free tier
-  starter: 500_000,        // 500K tokens/day
-  alignment: 2_000_000,    // 2M tokens/day
-  signal: 5_000_000,       // 5M tokens/day
-  scorefix: 15_000_000,    // 15M tokens/day
-  agency: -1,              // unlimited
-};
-
-/** Returns the next tier up the ladder. Never falls off the end. */
+/** Returns the next tier up the ladder. Delegates to policyKernel. */
 function nextUpgradeTier(currentTier: string): CanonicalTier {
-  const idx = UPGRADE_LADDER.indexOf(currentTier.toLowerCase() as CanonicalTier);
-  if (idx >= 0 && idx < UPGRADE_LADDER.length - 1) return UPGRADE_LADDER[idx + 1];
-  return 'alignment'; // safe default for unknown/already-top tiers
+  return nextTierUp(uiTierFromCanonical(currentTier as CanonicalTier | LegacyTier));
 }
 
 /**
@@ -123,7 +111,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
           used: currentUsage,
           limit: monthlyLimit,
           pct: Math.round(usagePct * 100),
-          upgrade_url: 'https://aivis.biz/pricing',
+          upgrade_url: PRICING_BASE_URL,
           suggested_tier: nextUpgradeTier(normalizedTier),
         };
         logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_90', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
@@ -134,7 +122,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
           used: currentUsage,
           limit: monthlyLimit,
           pct: Math.round(usagePct * 100),
-          upgrade_url: 'https://aivis.biz/pricing',
+          upgrade_url: PRICING_BASE_URL,
           suggested_tier: nextUpgradeTier(normalizedTier),
         };
         logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_70', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
@@ -158,25 +146,30 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
     const reset_in_seconds = Math.max(0, Math.floor((nextMonthMs - now.getTime()) / 1000));
     const suggestedTier = nextUpgradeTier(normalizedTier);
 
-    // Check daily AI token ceiling (protects against runaway costs).
-    // Simple indexed SUM on model_usage_daily — fast, non-blocking.
-    const dailyTokenLimit = DAILY_AI_TOKEN_LIMITS[(normalizedTier as CanonicalTier)] ?? DAILY_AI_TOKEN_LIMITS.observer;
-    if (dailyTokenLimit > 0) {
-      const tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
-      if (tokensUsedToday >= dailyTokenLimit) {
-        const tomorrowMidnight = new Date();
-        tomorrowMidnight.setUTCDate(tomorrowMidnight.getUTCDate() + 1);
-        tomorrowMidnight.setUTCHours(0, 0, 0, 0);
-        return res.status(429).json({
-          error: 'Daily AI token limit exceeded',
-          code: 'AI_TOKEN_LIMIT_EXCEEDED',
-          tokens_limit: dailyTokenLimit,
-          tokens_used_today: tokensUsedToday,
-          reset_at: tomorrowMidnight.toISOString(),
-          requiredPlan: suggestedTier,
-          upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
-        });
-      }
+    // Check daily AI token ceiling via policyKernel. Isolated try/catch: if
+    // model_usage_daily is unavailable (pre-migration), we fail open (0 tokens)
+    // rather than converting a quota-exceeded 402 into a 500.
+    let tokensUsedToday = 0;
+    try {
+      tokensUsedToday = await getUserAiTokensUsedToday(req.user.id);
+    } catch (tokenErr) {
+      console.warn('[usageGate] model_usage_daily unavailable, skipping token check:', (tokenErr as Error)?.message);
+    }
+    const tokenDecision = canConsumeAiTokens({ tier: normalizedTier, aiTokensToday: tokensUsedToday });
+    if (!tokenDecision.allowed) {
+      const dailyTokenLimit = TIER_LIMITS[normalizedTier as CanonicalTier].dailyAiTokenLimit;
+      const tomorrowMidnight = new Date();
+      tomorrowMidnight.setUTCDate(tomorrowMidnight.getUTCDate() + 1);
+      tomorrowMidnight.setUTCHours(0, 0, 0, 0);
+      return res.status(429).json({
+        error: 'Daily AI token limit exceeded',
+        code: 'AI_TOKEN_LIMIT_EXCEEDED',
+        tokens_limit: dailyTokenLimit,
+        tokens_used_today: tokensUsedToday,
+        reset_at: tomorrowMidnight.toISOString(),
+        requiredPlan: suggestedTier,
+        upgrade_cta: `Your tier (${normalizedTier}) allows ${dailyTokenLimit.toLocaleString()} AI tokens/day. You've used ${tokensUsedToday.toLocaleString()} today. Upgrade to increase your limit.`,
+      });
     }
 
     logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'blocked', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
@@ -190,7 +183,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
       reset_in_seconds,
       reset_at: resetAt,
       plan: normalizedTier,
-      upgrade_url: `https://aivis.biz/pricing?tier=${suggestedTier}#plans`,
+      upgrade_url: `${PRICING_BASE_URL}?tier=${suggestedTier}#plans`,
       upgrade_cta: buildUpgradeCta(normalizedTier, monthlyLimit, suggestedTier),
       pack_credits_available: 0,
     });

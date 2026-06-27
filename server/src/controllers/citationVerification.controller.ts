@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { verifyCitation, verifyCitationBatch } from '../services/citationVerifier.js';
+import { allowedCitationLevels } from '../services/policyKernel.js';
 
 const MAX_CLAIM_LEN = 2000;
 const MAX_URL_LEN   = 2000;
@@ -35,14 +36,21 @@ export async function verifyCitationHandler(req: Request, res: Response): Promis
   const userId: string | undefined = (req as any).user?.id;
   const tier: string = (req as any).user?.tier ?? 'observer';
 
-  // Alignment+ gets levels 1-3; Signal+ gets all 4
-  const isSignal = ['signal', 'enterprise'].includes(tier);
   const requestedLevels: Array<1 | 2 | 3 | 4> = Array.isArray(levels)
     ? (levels as number[]).filter(l => [1, 2, 3, 4].includes(l)).map(l => l as 1 | 2 | 3 | 4)
-    : isSignal ? [1, 2, 3, 4] : [1, 2, 3];
+    : [1, 2, 3, 4];
+  const finalLevels = allowedCitationLevels(requestedLevels, { tier });
 
-  // Gate level 4 to Signal+
-  const finalLevels = isSignal ? requestedLevels : requestedLevels.filter(l => l !== 4) as Array<1 | 2 | 3 | 4>;
+  if (finalLevels.length === 0) {
+    res.status(403).json({
+      error: 'None of the requested verification levels are available on your plan',
+      code: 'FEATURE_LOCKED',
+      requestedLevels,
+      requiredTier: requestedLevels.some(l => l === 4) ? 'signal' : 'alignment',
+      upgradeUrl: `${process.env.PRICING_URL ?? 'https://aivis.biz/pricing'}`,
+    });
+    return;
+  }
 
   try {
     const result = await verifyCitation({
@@ -78,12 +86,22 @@ export async function verifyCitationBatchHandler(req: Request, res: Response): P
 
   const userId: string | undefined = (req as any).user?.id;
   const tier: string = (req as any).user?.tier ?? 'observer';
-  const isSignal = ['signal', 'enterprise'].includes(tier);
 
-  const defaultLevels: Array<1 | 2 | 3 | 4> = isSignal ? [1, 2, 3, 4] : [1, 2, 3];
   const requestedLevels: Array<1 | 2 | 3 | 4> = Array.isArray(levels)
     ? (levels as number[]).filter(l => [1, 2, 3, 4].includes(l)).map(l => l as 1 | 2 | 3 | 4)
-    : defaultLevels;
+    : [1, 2, 3, 4];
+  const finalLevels = allowedCitationLevels(requestedLevels, { tier });
+
+  if (finalLevels.length === 0) {
+    res.status(403).json({
+      error: 'None of the requested verification levels are available on your plan',
+      code: 'FEATURE_LOCKED',
+      requestedLevels,
+      requiredTier: requestedLevels.some(l => l === 4) ? 'signal' : 'alignment',
+      upgradeUrl: `${process.env.PRICING_URL ?? 'https://aivis.biz/pricing'}`,
+    });
+    return;
+  }
 
   // Build and validate inputs
   const inputs = [];
@@ -101,7 +119,7 @@ export async function verifyCitationBatchHandler(req: Request, res: Response): P
       claim: c.claim.trim().slice(0, MAX_CLAIM_LEN),
       cited_url: c.cited_url.trim().slice(0, MAX_URL_LEN),
       ai_excerpt: typeof c.ai_excerpt === 'string' ? c.ai_excerpt.slice(0, MAX_EXCERPT_LEN) : undefined,
-      levels: requestedLevels,
+      levels: finalLevels,
       ledger_id: typeof c.ledger_id === 'string' ? c.ledger_id : undefined,
       audit_id:  typeof c.audit_id  === 'string' ? c.audit_id  : undefined,
       user_id: userId,

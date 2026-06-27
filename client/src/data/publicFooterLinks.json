@@ -37,6 +37,7 @@
       "title": "Company",
       "links": [
         { "label": "About", "to": "/about/" },
+        { "label": "Contact Us", "to": "/contact/" },
         { "label": "Press", "to": "/press/" },
         { "label": "White Paper", "to": "/white-paper/" },
         { "label": "Trust Anchor", "to": "/trust/" },

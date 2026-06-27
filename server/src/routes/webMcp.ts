@@ -1995,6 +1995,8 @@ router.post('/connect-github', webMcpAuth, async (req: Request, res: Response) =
 // Read-only billing status — safe for agent consumption
 router.get('/billing-status', webMcpAuth, async (req: Request, res: Response) => {
   try {
+    await ensureWebMcpUsageTable();
+
     const userId = String((req as any).mcpUserId || '');
     const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
     const detection = detectAgentRequest(req);

@@ -39,7 +39,7 @@ function AppFooter({ compact = false }: { compact?: boolean }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link to="/privacy" className="hover:text-[color:var(--text)] transition-colors">Privacy</Link>
             <Link to="/terms" className="hover:text-[color:var(--text)] transition-colors">Terms</Link>
-            <a href="mailto:support@aivis.biz" className="hover:text-[color:var(--text)] transition-colors">Support</a>
+            <Link to="/contact" className="hover:text-[color:var(--text)] transition-colors">Support</Link>
           </div>
         </div>
       </footer>
@@ -67,7 +67,7 @@ function AppFooter({ compact = false }: { compact?: boolean }) {
             <NavLink to="/privacy" className="hover:text-[color:var(--text)] transition-colors">Privacy Policy</NavLink>
             <NavLink to="/terms" className="hover:text-[color:var(--text)] transition-colors">Terms of Service</NavLink>
             <NavLink to="/app/compliance-dashboard" className="hover:text-[color:var(--text)] transition-colors">Compliance</NavLink>
-            <a href="mailto:support@aivis.biz" className="hover:text-[color:var(--text)] transition-colors">support@aivis.biz</a>
+            <NavLink to="/contact" className="hover:text-[color:var(--text)] transition-colors">support@aivis.biz</NavLink>
             <span>© {year} AiVIS Cite Ledger</span>
           </div>
         </div>

@@ -121,37 +121,57 @@ const GLOSSARY_TERMS: Term[] = [
     term: 'Retrieval-Augmented Generation (RAG)',
     definition:
       "An AI architecture where a language model retrieves relevant documents from an external knowledge base before generating a response. RAG systems consist of two pipelines: an offline indexing pipeline (load → chunk → embed → store) and an online query pipeline (rewrite query → retrieve → re-rank → generate). RAG powers AI answer engines like Perplexity, ChatGPT Search, and Gemini's grounded mode. Content that is structurally extractable, entity-coherent, and well-chunked is more likely to be retrieved and cited.",
-    related: ['Query Fan-Out', 'Prompt Drift', 'Re-ranking (RAG)', 'Hybrid Search', 'Content Extractability', 'Citation Surface'],
+    related: [
+      'Query Fan-Out',
+      'Prompt Drift',
+      'Re-ranking (RAG)',
+      'Hybrid Search',
+      'Content Extractability',
+      'Citation Surface',
+    ],
   },
   {
     term: 'Query Fan-Out',
     definition:
       "The process by which an AI retrieval system decomposes one user query into multiple parallel sub-queries (typically 4–20) before retrieving content. For example, 'best project management software for agencies' fans out into sub-queries covering pricing, features, comparisons, and reviews. Fan-out means your content does not need to rank #1 for the main query — it needs to be retrievable and citable for the sub-queries the model actually searches. Building deep topical coverage across a subject area is the primary strategy for capturing fan-out retrieval surfaces.",
-    related: ['Prompt Drift', 'Retrieval-Augmented Generation (RAG)', 'Topical Authority', 'Answer Block Density'],
+    related: [
+      'Prompt Drift',
+      'Retrieval-Augmented Generation (RAG)',
+      'Topical Authority',
+      'Answer Block Density',
+    ],
   },
   {
     term: 'Prompt Drift',
     definition:
       "The modification of a user's original query by an AI retrieval system before it is used to search for documents. Common drift additions include: 'best', 'top', '2026', 'guide', 'comparison', 'for [industry]', and 'reviews'. Drift is intentional — it helps models deliver intent-aligned answers — but content optimised only for the literal query may be missed. Effective AEO requires optimising for both the core query and its predictable drifted variants.",
-    related: ['Query Fan-Out', 'Retrieval-Augmented Generation (RAG)', 'Answer Engine Optimization (AEO)'],
+    related: [
+      'Query Fan-Out',
+      'Retrieval-Augmented Generation (RAG)',
+      'Answer Engine Optimization (AEO)',
+    ],
   },
   {
     term: 'Re-ranking (RAG)',
     definition:
-      "A second-stage relevance scoring step that follows initial vector retrieval. While bi-encoder vector search retrieves a broad candidate set quickly (typically top-50 documents), cross-encoder re-rankers assess each query–document pair together for a much more precise relevance score. Standard production flow: retrieve top-50 with hybrid search → re-rank to top-5–10 → send to LLM. Content with clear entity names, accurate author attribution, and specific factual claims scores better in re-ranking because cross-encoders can directly compare them against the transformed query.",
+      'A second-stage relevance scoring step that follows initial vector retrieval. While bi-encoder vector search retrieves a broad candidate set quickly (typically top-50 documents), cross-encoder re-rankers assess each query–document pair together for a much more precise relevance score. Standard production flow: retrieve top-50 with hybrid search → re-rank to top-5–10 → send to LLM. Content with clear entity names, accurate author attribution, and specific factual claims scores better in re-ranking because cross-encoders can directly compare them against the transformed query.',
     related: ['Retrieval-Augmented Generation (RAG)', 'Hybrid Search', 'Entity Clarity'],
   },
   {
     term: 'Hybrid Search',
     definition:
-      "A retrieval method that combines dense vector search (semantic similarity via embeddings) with sparse keyword search (BM25/TF-IDF) and fuses their scores using Reciprocal Rank Fusion or weighted combination. Hybrid search is the production standard for RAG systems because dense search handles semantic meaning while sparse search handles exact terms, rare entities, and brand names. For content to perform well across hybrid retrieval, it needs both clear semantic structure and precise entity naming.",
+      'A retrieval method that combines dense vector search (semantic similarity via embeddings) with sparse keyword search (BM25/TF-IDF) and fuses their scores using Reciprocal Rank Fusion or weighted combination. Hybrid search is the production standard for RAG systems because dense search handles semantic meaning while sparse search handles exact terms, rare entities, and brand names. For content to perform well across hybrid retrieval, it needs both clear semantic structure and precise entity naming.',
     related: ['Retrieval-Augmented Generation (RAG)', 'Re-ranking (RAG)', 'Entity Clarity'],
   },
   {
     term: 'Semantic Chunking',
     definition:
-      "An advanced document chunking strategy that groups content into chunks by detecting natural semantic boundaries — embedding individual sentences and splitting when similarity drops significantly — rather than splitting at fixed token counts. Semantic chunking produces more coherent retrieval units than naive fixed-size chunking. For content creators, this means writing in clear, self-contained paragraphs that address one idea per section, which aligns with how semantic chunking identifies boundaries.",
-    related: ['Retrieval-Augmented Generation (RAG)', 'Content Extractability', 'Answer Block Density'],
+      'An advanced document chunking strategy that groups content into chunks by detecting natural semantic boundaries — embedding individual sentences and splitting when similarity drops significantly — rather than splitting at fixed token counts. Semantic chunking produces more coherent retrieval units than naive fixed-size chunking. For content creators, this means writing in clear, self-contained paragraphs that address one idea per section, which aligns with how semantic chunking identifies boundaries.',
+    related: [
+      'Retrieval-Augmented Generation (RAG)',
+      'Content Extractability',
+      'Answer Block Density',
+    ],
   },
   {
     term: 'Schema Completeness',
@@ -330,7 +350,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Knowledge Graph Coherence',
     definition:
-      "How consistently and completely a website's structured data forms an interlinked entity graph. Coherent knowledge graphs have Organisation → Person → Article → Product relationships expressed through JSON-LD with matching identifiers, sameAs cross-references, and no orphaned entities. AI answer engines use knowledge graph coherence to evaluate whether a source represents a trustworthy, well-structured information domain.",
+      "How consistently and completely a website's structured data forms an interlinked entity graph. Coherent knowledge graphs have organization → Person → Article → Product relationships expressed through JSON-LD with matching identifiers, sameAs cross-references, and no orphaned entities. AI answer engines use knowledge graph coherence to evaluate whether a source represents a trustworthy, well-structured information domain.",
     related: ['Entity Clarity', 'Schema Completeness', 'JSON-LD'],
   },
   {
@@ -378,7 +398,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Publisher Entity',
     definition:
-      'A structured representation of the organisation responsible for publishing content, expressed through Organization schema, consistent branding, and verifiable contact information. Publisher entities anchor brand integrity and trust signals for AI answer engines. A strong publisher entity, with logo, address, founding date, sameAs social links, and linked author entities, signals to AI systems that content originates from a credible, identifiable source.',
+      'A structured representation of the organization responsible for publishing content, expressed through Organization schema, consistent branding, and verifiable contact information. Publisher entities anchor brand integrity and trust signals for AI answer engines. A strong publisher entity, with logo, address, founding date, sameAs social links, and linked author entities, signals to AI systems that content originates from a credible, identifiable source.',
     related: ['Author Entity', 'Entity Clarity', 'Trust Signals'],
   },
   {

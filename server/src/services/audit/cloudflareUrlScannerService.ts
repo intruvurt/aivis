@@ -376,7 +376,7 @@ export async function analyzeWithCloudflareUrlScanner(
       instructions: [
         'Audit and defer non-critical JavaScript and CSS.',
         'Enable Cloudflare caching and compression for static assets.',
-        'Optimise images with modern formats (WebP/AVIF) and lazy loading.',
+        'optimize images with modern formats (WebP/AVIF) and lazy loading.',
         'Consider a CDN edge cache for HTML responses.',
       ],
       expectedOutcome: 'Page load time reduced, improving crawl efficiency and user experience.',

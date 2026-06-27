@@ -101,7 +101,7 @@ The LLM rewrites the query for better retrieval — adding context, expanding ac
 
 **Query fan-out** is when an AI system breaks one user query into multiple parallel sub-queries (often 4-20). "Best project management software for agencies" fans out into: top-rated tools, pricing comparisons, features for client collaboration, G2/Capterra reviews, alternatives to Asana, implementation timelines. Your content does not need to rank #1 for the main query — it needs to be retrievable for the sub-queries the model actually searches.
 
-**Prompt / Query drift** occurs when the LLM rephrases or expands your query before retrieval. Common additions: "best", "top", "2026", "guide", "comparison", "for [industry]", "reviews". Optimise content for both the core query and its common drifted variants.
+**Prompt / Query drift** occurs when the LLM rephrases or expands your query before retrieval. Common additions: "best", "top", "2026", "guide", "comparison", "for [industry]", "reviews". optimize content for both the core query and its common drifted variants.
 
 ### Retrieval Methods
 
@@ -134,7 +134,7 @@ Studies show strong correlation (approximately 77%) between pages that rank well
 
 **Anticipate fan-out sub-queries.** Each sub-topic your content covers is an independent retrieval surface. Comprehensive topical depth beats keyword-stuffed brevity.
 
-**Beat drift with variant coverage.** Optimise for both the core query and its common drift variants (comparative, temporal, industry-specific modifiers).
+**Beat drift with variant coverage.** optimize for both the core query and its common drift variants (comparative, temporal, industry-specific modifiers).
 
 **Re-ranking rewards entity clarity.** Ambiguous entity names, missing author attribution, or conflated product names lose re-ranking battles. Named entities with clear schema annotation score better.
 
@@ -453,7 +453,7 @@ Fix: Build independent authority signals — Wikipedia mentions, Wikidata entrie
 
 **Training data recency**
 
-Models with older training cutoffs have less information about recently launched sites. A site launched in 2024 may underperform in training-data-heavy retrieval paths compared to a site that has been indexed for five years.
+Models with older training cutoffs have less information about recently launched sites. A site launched in 2025 may underperform in training-data-heavy retrieval paths compared to a site that has been indexed for five years.
 
 Fix: External mentions on sources with high training data coverage. Press coverage on major tech publications. Wikipedia or Wikidata entries.
 

@@ -125,7 +125,7 @@ export const authoritySignalsPages: EvidencePage[] = [
         content: [
           "DA-thinking asks: 'How do I get more backlinks?' Entity-thinking asks: 'How do I make AI models represent my brand more accurately?'",
           "Practical shift: instead of guest posting for backlinks, pursue press coverage that includes your canonical entity description. Instead of building link velocity, build entity anchor density.",
-          "Both DA and entity trust matter, but for different channels. DA for search. Entity trust for AI. Most visibility strategies in 2024–2025 are over-indexed on DA and under-indexed on entity trust.",
+          "Both DA and entity trust matter, but for different channels. DA for search. Entity trust for AI. Most visibility strategies in 202–2025 are over-indexed on DA and under-indexed on entity trust.",
         ],
       },
     ],

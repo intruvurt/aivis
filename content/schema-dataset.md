@@ -41,7 +41,7 @@
                 "voaf:Vocabulary",
                 "owl:Ontology"
             ],
-            "schema:license": "data:text/html;charset=UTF-8,<p>GS1&reg;, under its IP Policy, seeks to avoid uncertainty regarding intellectual property claims by requiring the participants in the Work Groups that developed this vocabulary to agree to grant to GS1 members a royalty-free licence or a RAND licence to Necessary Claims, as that term is defined in the GS1 IP Policy. Furthermore, attention is drawn to the possibility that an implementation of one or more features of this vocabulary may be the subject of a patent or other intellectual property     right that does not involve a Necessary Claim. Any such patent or other intellectual property right is not subject to the licencing obligations of GS1. Moreover, the agreement to grant licences provided under the GS1 IP Policy does not include IP rights and any claims of third parties who were not participants in the Work Groups. Accordingly, GS1 recommends that any organisation developing an implementation designed to be in conformance with this vocabulary should determine whether there are any     patents that may encompass a specific implementation that the organisation is developing in compliance with the vocabulary and whether a licence under a patent or other intellectual property right is needed. Such a determination of a need for licencing should be made in view of the details of the specific system designed by the organisation in consultation with their own patent counsel. THIS DOCUMENT IS PROVIDED &quot;AS IS&quot; WITH NO WARRANTIES WHATSOEVER, INCLUDING ANY WARRANTY OF MERCHANTABILITY, NONINFRINGMENT, FITNESS FOR PARTICULAR PURPOSE, OR ANY WARRANTY OTHER WISE ARISING OUT OF THIS SPECIFICATION. GS1 disclaims all liability for any damages arising from use or misuse of this vocabulary, whether special, indirect, consequential, or compensatory damages, and including liability for infringement of any intellectual property     rights, relating to use of information in or reliance upon this document. GS1 retains the right to make changes to this vocabulary at any time, without notice. GS1 makes no warranty for the use of this vocabulary and assumes no responsibility for any errors which may appear in the vocabulary, nor does it make a commitment to update the     information contained herein. GS1 and the GS1 logo are registered trademarks of GS1 AISBL.</p><p>Copyright 2015-2019 GS1 AISBL</p><p>Licensed under the Apache License, Version 2.0 (the &quot;License&quot;); you may not use this file except in compliance with the License. You may obtain a copy of the License at <a href=&quot;http://www.apache.org/licenses/LICENSE-2.0&quot; target=&quot;blank&quot;>http://www.apache.org/licenses/LICENSE-2.0</a>.<p><p>Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</p>",
+            "schema:license": "data:text/html;charset=UTF-8,<p>GS1&reg;, under its IP Policy, seeks to avoid uncertainty regarding intellectual property claims by requiring the participants in the Work Groups that developed this vocabulary to agree to grant to GS1 members a royalty-free licence or a RAND licence to Necessary Claims, as that term is defined in the GS1 IP Policy. Furthermore, attention is drawn to the possibility that an implementation of one or more features of this vocabulary may be the subject of a patent or other intellectual property     right that does not involve a Necessary Claim. Any such patent or other intellectual property right is not subject to the licencing obligations of GS1. Moreover, the agreement to grant licences provided under the GS1 IP Policy does not include IP rights and any claims of third parties who were not participants in the Work Groups. Accordingly, GS1 recommends that any organization developing an implementation designed to be in conformance with this vocabulary should determine whether there are any     patents that may encompass a specific implementation that the organization is developing in compliance with the vocabulary and whether a licence under a patent or other intellectual property right is needed. Such a determination of a need for licencing should be made in view of the details of the specific system designed by the organization in consultation with their own patent counsel. THIS DOCUMENT IS PROVIDED &quot;AS IS&quot; WITH NO WARRANTIES WHATSOEVER, INCLUDING ANY WARRANTY OF MERCHANTABILITY, NONINFRINGMENT, FITNESS FOR PARTICULAR PURPOSE, OR ANY WARRANTY OTHER WISE ARISING OUT OF THIS SPECIFICATION. GS1 disclaims all liability for any damages arising from use or misuse of this vocabulary, whether special, indirect, consequential, or compensatory damages, and including liability for infringement of any intellectual property     rights, relating to use of information in or reliance upon this document. GS1 retains the right to make changes to this vocabulary at any time, without notice. GS1 makes no warranty for the use of this vocabulary and assumes no responsibility for any errors which may appear in the vocabulary, nor does it make a commitment to update the     information contained herein. GS1 and the GS1 logo are registered trademarks of GS1 AISBL.</p><p>Copyright 2015-2019 GS1 AISBL</p><p>Licensed under the Apache License, Version 2.0 (the &quot;License&quot;); you may not use this file except in compliance with the License. You may obtain a copy of the License at <a href=&quot;http://www.apache.org/licenses/LICENSE-2.0&quot; target=&quot;blank&quot;>http://www.apache.org/licenses/LICENSE-2.0</a>.<p><p>Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</p>",
             "dc:contributors": "Eric Kauz, Mark Harrison, Phil Archer",
             "dc:creator": {
                 "@id": "https://www.gs1.org/"
@@ -1142,7 +1142,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation ID Details"
+                "@value": "organization ID Details"
             },
             "rdfs:subClassOf": {
                 "@id": "owl:Thing"
@@ -1165,14 +1165,14 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Over the lifetime of an organisation, it may go through periods of being active and inactive. gs1:OrganizationStatusHistory allows changes in status to be communicated in advance and tracked over time."
+                "@value": "Over the lifetime of an organization, it may go through periods of being active and inactive. gs1:OrganizationStatusHistory allows changes in status to be communicated in advance and tracked over time."
             },
             "rdfs:isDefinedBy": {
                 "@id": "gs1:"
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation Status History"
+                "@value": "organization Status History"
             },
             "rdfs:subClassOf": {
                 "@id": "owl:Thing"
@@ -1946,7 +1946,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Party/organisation identifiers assigned and managed by government bodies, trade organisations, and other entities."
+                "@value": "Party/organization identifiers assigned and managed by government bodies, trade organisations, and other entities."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -2469,7 +2469,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Method for associating an organisation/party affiliated to the identified organisation e.g., when engaged in an agent relationship (insurance, shipping, etc)."
+                "@value": "Method for associating an organization/party affiliated to the identified organization e.g., when engaged in an agent relationship (insurance, shipping, etc)."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -4025,7 +4025,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A link to information about jobs, careers, or other employment opportunities associated to an organisation or location."
+                "@value": "A link to information about jobs, careers, or other employment opportunities associated to an organization or location."
             },
             "rdfs:domain": [
                 {
@@ -4093,7 +4093,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Certification information about a product, organisation or location."
+                "@value": "Certification information about a product, organization or location."
             },
             "rdfs:domain": {
                 "@id": "_:u4"
@@ -4126,7 +4126,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Name of the organisation issuing the certification standard or other requirement being met ."
+                "@value": "Name of the organization issuing the certification standard or other requirement being met ."
             },
             "rdfs:domain": {
                 "@id": "gs1:CertificationDetails"
@@ -4159,7 +4159,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "URL of the organisation issuing the certification standard or other requirement being met. e.g. https://www.msc.org, https://www.fsc.org"
+                "@value": "URL of the organization issuing the certification standard or other requirement being met. e.g. https://www.msc.org, https://www.fsc.org"
             },
             "rdfs:domain": {
                 "@id": "gs1:CertificationDetails"
@@ -4458,7 +4458,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "References the object (e.g. product, asset, container), party or location being certified. If multiple values are specified, the certification details apply to the logical conjunction (AND) of groups of different types, while a logical disjunction (OR) applies within each group of the same type. For example, two sibling organisations O1 and O2 can process products P1 and P2 at locations L1 and L2: meaning that either organisation can process either product at either location (OR); but the certificate holds for the combinations of organisation (either O1 OR O2) AND product (either P1 OR P2) AND location (either L1 OR L2)"
+                "@value": "References the object (e.g. product, asset, container), party or location being certified. If multiple values are specified, the certification details apply to the logical conjunction (AND) of groups of different types, while a logical disjunction (OR) applies within each group of the same type. For example, two sibling organisations O1 and O2 can process products P1 and P2 at locations L1 and L2: meaning that either organization can process either product at either location (OR); but the certificate holds for the combinations of organization (either O1 OR O2) AND product (either P1 OR P2) AND location (either L1 OR L2)"
             },
             "rdfs:domain": {
                 "@id": "gs1:CertificationDetails"
@@ -4998,7 +4998,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A URI value linking to information related to organisation filing details."
+                "@value": "A URI value linking to information related to organization filing details."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -6093,7 +6093,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A URI value linking to information related to social responsibility activities and associations that an organisation/party is involved with."
+                "@value": "A URI value linking to information related to social responsibility activities and associations that an organization/party is involved with."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -7870,7 +7870,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The first freeze date is applicable to products that are frozen directly after slaughtering, harvesting, catching or after initial processing of the product. Examples include fresh meat, meat products or fishery products. The first freeze date is determined by the organisation conducting the freezing."
+                "@value": "The first freeze date is applicable to products that are frozen directly after slaughtering, harvesting, catching or after initial processing of the product. Examples include fresh meat, meat products or fishery products. The first freeze date is determined by the organization conducting the freezing."
             },
             "rdfs:domain": [
                 {
@@ -8148,7 +8148,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Method for associating the franchisor organisation to the franchisee."
+                "@value": "Method for associating the franchisor organization to the franchisee."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -8173,7 +8173,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Method for associating franchisee organisation(s) to the franchisor."
+                "@value": "Method for associating franchisee organization(s) to the franchisor."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -8716,7 +8716,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The harvest date. For example, the harvest date can be the date when an animal was slaughtered or killed, a fish has been harvested, or a crop was harvested. This date  is determined by the organisation conducting the harvesting. Different organisations may use more specific terminology when referring to their specific needs and use terms such as: Date of catch or slaughter date. "
+                "@value": "The harvest date. For example, the harvest date can be the date when an animal was slaughtered or killed, a fish has been harvested, or a crop was harvested. This date  is determined by the organization conducting the harvesting. Different organisations may use more specific terminology when referring to their specific needs and use terms such as: Date of catch or slaughter date. "
             },
             "rdfs:domain": [
                 {
@@ -8763,7 +8763,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The harvest end date. For example, the harvest end date can be the date when an animal was slaughtered or killed, a fish has been harvested, or a crop was harvested. This end date is determined by the organisation conducting the harvesting. Different organisations may use more specific terminology when referring to their specific needs and use terms such as: Date of catch or slaughter date. When referring to animals the date range refers to the whole animal and all meat or fish cuts derived from this animal."
+                "@value": "The harvest end date. For example, the harvest end date can be the date when an animal was slaughtered or killed, a fish has been harvested, or a crop was harvested. This end date is determined by the organization conducting the harvesting. Different organisations may use more specific terminology when referring to their specific needs and use terms such as: Date of catch or slaughter date. When referring to animals the date range refers to the whole animal and all meat or fish cuts derived from this animal."
             },
             "rdfs:domain": [
                 {
@@ -8810,7 +8810,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The harvest start date. For example, the harvest start date can be the date when an animal was slaughtered or killed, a fish has been harvested, or a crop was harvested. This start date is determined by the organisation conducting the harvesting. Different organisations may use more specific terminology when referring to their specific needs and use terms such as: Date of catch or slaughter date. When referring to animals the date range refers to the whole animal and all meat or fish cuts derived from this animal."
+                "@value": "The harvest start date. For example, the harvest start date can be the date when an animal was slaughtered or killed, a fish has been harvested, or a crop was harvested. This start date is determined by the organization conducting the harvesting. Different organisations may use more specific terminology when referring to their specific needs and use terms such as: Date of catch or slaughter date. When referring to animals the date range refers to the whole animal and all meat or fish cuts derived from this animal."
             },
             "rdfs:domain": [
                 {
@@ -8937,7 +8937,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) that this organisation designates as their primary location(s)."
+                "@value": "Links to the place(s) that this organization designates as their primary location(s)."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -9166,7 +9166,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A link to general information about an organisation or brand. Typically the homepage of an organisation's website. It may include links to further information such as certifications, careers, payments, reservations, etc."
+                "@value": "A link to general information about an organization or brand. Typically the homepage of an organization's website. It may include links to further information such as certifications, careers, payments, reservations, etc."
             },
             "rdfs:domain": [
                 {
@@ -9175,7 +9175,7 @@
             ],
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation Information Page"
+                "@value": "organization Information Page"
             },
             "rdfs:range": {
                 "@id": "xsd:anyURI"
@@ -10795,7 +10795,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation (lessor) from which this place is leased."
+                "@value": "Links to the organization (lessor) from which this place is leased."
             },
             "rdfs:domain": {
                 "@id": "gs1:Place"
@@ -10828,7 +10828,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation(s) (lessee(s)) to which this place is leased. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
+                "@value": "Links to the organization(s) (lessee(s)) to which this place is leased. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
             },
             "rdfs:domain": {
                 "@id": "gs1:Place"
@@ -10896,7 +10896,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) for which this organisation is the lessee (i.e., this organisation leases those places from another organisation, the lessor)."
+                "@value": "Links to the place(s) for which this organization is the lessee (i.e., this organization leases those places from another organization, the lessor)."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -10929,7 +10929,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) for which this organisation is the lessor (i.e., this organisation leases those places to others)."
+                "@value": "Links to the place(s) for which this organization is the lessor (i.e., this organization leases those places to others)."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -11200,7 +11200,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Identifier value associated to a location. This value SHALL follow rules set forth by the administrating organisation designated in gs1:LocationID_Type."
+                "@value": "Identifier value associated to a location. This value SHALL follow rules set forth by the administrating organization designated in gs1:LocationID_Type."
             },
             "rdfs:domain": {
                 "@id": "gs1:LocationID_Details"
@@ -11266,7 +11266,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Organisation that administers the gs1:locationID or the name of the ID itself.  Value from gs1:LocationID_Type code list."
+                "@value": "organization that administers the gs1:locationID or the name of the ID itself.  Value from gs1:LocationID_Type code list."
             },
             "rdfs:domain": {
                 "@id": "gs1:LocationID_Details"
@@ -11636,7 +11636,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation that manages this place or organisation, as designated by the owner or another organisation."
+                "@value": "Links to the organization that manages this place or organization, as designated by the owner or another organization."
             },
             "rdfs:domain": {
                 "@id": "_:u1"
@@ -11669,7 +11669,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation(s) for whom this place is managed. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
+                "@value": "Links to the organization(s) for whom this place is managed. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
             },
             "rdfs:domain": {
                 "@id": "gs1:Place"
@@ -11702,7 +11702,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) or organisation(s) that this organisation manages, on behalf of the owner or another organisation."
+                "@value": "Links to the place(s) or organization(s) that this organization manages, on behalf of the owner or another organization."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -12286,7 +12286,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A link to menu details. This may include food menus, services, or other offerings provided by an organisation or at a location.  For details specific to allergens only, see gs1:allergenInfo .  For details specific to nutrition information only, see gs1:nutritionalInfo .  For details specific to ingredients only, see gs1:ingredientsInfo ."
+                "@value": "A link to menu details. This may include food menus, services, or other offerings provided by an organization or at a location.  For details specific to allergens only, see gs1:allergenInfo .  For details specific to nutrition information only, see gs1:nutritionalInfo .  For details specific to ingredients only, see gs1:ingredientsInfo ."
             },
             "rdfs:domain": [
                 {
@@ -13159,7 +13159,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation(s) that occupy this place. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
+                "@value": "Links to the organization(s) that occupy this place. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
             },
             "rdfs:domain": {
                 "@id": "gs1:Place"
@@ -13192,7 +13192,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) that this organisation occupies."
+                "@value": "Links to the place(s) that this organization occupies."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -13540,7 +13540,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Date in which an organisation was formed or otherwise established. Note that this is NOT the date when a GLN was allocated to identify the organisation. To designate when organisation was terminated, see gs1:organizationTerminationDate"
+                "@value": "Date in which an organization was formed or otherwise established. Note that this is NOT the date when a GLN was allocated to identify the organization. To designate when organization was terminated, see gs1:organizationTerminationDate"
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -13550,7 +13550,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation Formation Date"
+                "@value": "organization Formation Date"
             },
             "rdfs:range": {
                 "@id": "xsd:date"
@@ -13565,7 +13565,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Provides details on if and when an organisation/party is active or inactive."
+                "@value": "Provides details on if and when an organization/party is active or inactive."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -13598,7 +13598,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Identifier value associated to an organisation/party. This value SHALL follow rules set forth by the administrating organisation designated in gs1:OrganizationID_Type."
+                "@value": "Identifier value associated to an organization/party. This value SHALL follow rules set forth by the administrating organization designated in gs1:OrganizationID_Type."
             },
             "rdfs:domain": {
                 "@id": "gs1:OrganizationID_Details"
@@ -13608,7 +13608,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation ID"
+                "@value": "organization ID"
             },
             "rdfs:range": {
                 "@id": "xsd:string"
@@ -13641,7 +13641,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation ID Qualifier"
+                "@value": "organization ID Qualifier"
             },
             "rdfs:range": {
                 "@id": "xsd:string"
@@ -13664,7 +13664,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Organisation that administers the gs1:organizationID or the name of the ID itself.  Value from gs1:OrganizationID_Type code list."
+                "@value": "organization that administers the gs1:organizationID or the name of the ID itself.  Value from gs1:OrganizationID_Type code list."
             },
             "rdfs:domain": {
                 "@id": "gs1:OrganizationID_Details"
@@ -13674,7 +13674,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation ID"
+                "@value": "organization ID"
             },
             "rdfs:range": {
                 "@id": "gs1:OrganizationID_Type"
@@ -13710,7 +13710,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation ID URI"
+                "@value": "organization ID URI"
             },
             "sw:term_status": "stable",
             "owl:equivalentProperty": [
@@ -13730,7 +13730,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The legal name used by an organisation for official purposes. There may be more than one legal name, particularly in countries with more than one official language. In such cases the language of the string should be identified. To specify a general name, see gs1:organizationName. For trade name, see gs1:organizationTradingName. To specify the name of a function, see gs1:department."
+                "@value": "The legal name used by an organization for official purposes. There may be more than one legal name, particularly in countries with more than one official language. In such cases the language of the string should be identified. To specify a general name, see gs1:organizationName. For trade name, see gs1:organizationTradingName. To specify the name of a function, see gs1:department."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -13799,7 +13799,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The role and/or purpose of a party (i.e. legal entity or function).  Multiple values from gs1:OrganizationRoleType code list may be associated to a single organisation/party."
+                "@value": "The role and/or purpose of a party (i.e. legal entity or function).  Multiple values from gs1:OrganizationRoleType code list may be associated to a single organization/party."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -13832,7 +13832,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Designation of active/inactive status of an organisation/party."
+                "@value": "Designation of active/inactive status of an organization/party."
             },
             "rdfs:domain": {
                 "@id": "gs1:OrganizationStatusHistory"
@@ -13842,7 +13842,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation Status"
+                "@value": "organization Status"
             },
             "rdfs:range": {
                 "@id": "gs1:StatusType"
@@ -13865,7 +13865,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Date in which an organisation was disbanded or otherwise ended. Note that this is NOT the date when a GLN was deactivated. To designate when organisation formed, see gs1:organizationFormationDate."
+                "@value": "Date in which an organization was disbanded or otherwise ended. Note that this is NOT the date when a GLN was deactivated. To designate when organization formed, see gs1:organizationFormationDate."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -13875,7 +13875,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation Termination Date"
+                "@value": "organization Termination Date"
             },
             "rdfs:range": {
                 "@id": "xsd:date"
@@ -14089,7 +14089,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation(s) that own this place, in full or in part. This includes joint ventures. For leased locations, see gs1:lessorFor and gs1:isLeasedFrom."
+                "@value": "Links to the organization(s) that own this place, in full or in part. This includes joint ventures. For leased locations, see gs1:lessorFor and gs1:isLeasedFrom."
             },
             "rdfs:domain": {
                 "@id": "_:u1"
@@ -14122,7 +14122,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) or organisation(s) that this organisation owns."
+                "@value": "Links to the place(s) or organization(s) that this organization owns."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -14697,7 +14697,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Designates the legal entity or function directly above the organisation/party being identified in a hierarchy. This is not defaulted to the highest-level entity in the hierarchy. Only one parent organisation SHALL be associated to a single GLN. To specify other affiliated organisations, see gs1:affiliatedTo, gs1:managedBy, gs1:franchiseeOf, gs1:ownedBy. To specify an organisation/party lower in the hierarchy, see gs1:subOrganization."
+                "@value": "Designates the legal entity or function directly above the organization/party being identified in a hierarchy. This is not defaulted to the highest-level entity in the hierarchy. Only one parent organization SHALL be associated to a single GLN. To specify other affiliated organisations, see gs1:affiliatedTo, gs1:managedBy, gs1:franchiseeOf, gs1:ownedBy. To specify an organization/party lower in the hierarchy, see gs1:subOrganization."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -15522,7 +15522,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation(s) that designate this place as its/their primary location. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
+                "@value": "Links to the organization(s) that designate this place as its/their primary location. Property SHOULD be applied to a specific sub-location, rather than a main location, wherever possible."
             },
             "rdfs:domain": {
                 "@id": "gs1:Place"
@@ -16989,7 +16989,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The organisation that provided a document or dataset to a regulatory information system, repository or registry."
+                "@value": "The organization that provided a document or dataset to a regulatory information system, repository or registry."
             },
             "rdfs:domain": {
                 "@id": "gs1:RegulatoryIdentifier"
@@ -17147,7 +17147,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A link to any image that depicts or relates to the identified entity (e.g., trade item, assets, business process, patient record, location, organisation, etc.)"
+                "@value": "A link to any image that depicts or relates to the identified entity (e.g., trade item, assets, business process, patient record, location, organization, etc.)"
             },
             "rdfs:domain": [
                 {
@@ -17182,7 +17182,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The organisation(s) associated with a place."
+                "@value": "The organization(s) associated with a place."
             },
             "rdfs:domain": {
                 "@id": "gs1:Place"
@@ -17192,7 +17192,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Has Organisation"
+                "@value": "Has organization"
             },
             "rdfs:range": {
                 "@id": "gs1:Organization"
@@ -17215,7 +17215,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A link to any video, or document that has an embedded video, that describes or relates to the identified item, organisation, or location in some way."
+                "@value": "A link to any video, or document that has an embedded video, that describes or relates to the identified item, organization, or location in some way."
             },
             "rdfs:domain": [
                 {
@@ -17250,7 +17250,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the successor organisation that is used in place of a previous organisation"
+                "@value": "Links to the successor organization that is used in place of a previous organization"
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -17352,7 +17352,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the previous organisation that this organisation replaces"
+                "@value": "Links to the previous organization that this organization replaces"
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -17522,7 +17522,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) for which this organisation is responsible."
+                "@value": "Links to the place(s) for which this organization is responsible."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -17555,7 +17555,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the organisation that is directly responsible for this place."
+                "@value": "Links to the organization that is directly responsible for this place."
             },
             "rdfs:domain": {
                 "@id": "gs1:Place"
@@ -17565,7 +17565,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "Organisation responsible for the location"
+                "@value": "organization responsible for the location"
             },
             "rdfs:range": {
                 "@id": "gs1:Organization"
@@ -18835,7 +18835,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A link to information about statistics regarding an organisation, location, or other entity."
+                "@value": "A link to information about statistics regarding an organization, location, or other entity."
             },
             "rdfs:domain": [
                 {
@@ -19115,7 +19115,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Designates a legal entity or function directly below the organisation/party being identified in a hierarchy. There may be multiple sub-organisations associated to a single GLN. To specify other affiliated organisations, see gs1:manages, gs1:franchisorOf, gs1:owns. To specify a parent organisation, see gs1:parentOrganization."
+                "@value": "Designates a legal entity or function directly below the organization/party being identified in a hierarchy. There may be multiple sub-organisations associated to a single GLN. To specify other affiliated organisations, see gs1:manages, gs1:franchisorOf, gs1:owns. To specify a parent organization, see gs1:parentOrganization."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -20042,7 +20042,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Links to the place(s) that this organisation uses as a managed space."
+                "@value": "Links to the place(s) that this organization uses as a managed space."
             },
             "rdfs:domain": {
                 "@id": "gs1:Organization"
@@ -20216,7 +20216,7 @@
             ],
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "A link to a GS1 Lightweight Messaging Service for verifying the status of a product, organisation, or location and its identifier."
+                "@value": "A link to a GS1 Lightweight Messaging Service for verifying the status of a product, organization, or location and its identifier."
             },
             "rdfs:domain": [
                 {
@@ -33180,7 +33180,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The person or organisation who is authorised to act on behalf of one or more parties to sell the product or services. For example, a wine broker."
+                "@value": "The person or organization who is authorised to act on behalf of one or more parties to sell the product or services. For example, a wine broker."
             },
             "skos:prefLabel": "AGENT_CONTACT",
             "sw:term_status": "stable",
@@ -33246,7 +33246,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The organisation/party which provides product support to the end user of a trade item or a service."
+                "@value": "The organization/party which provides product support to the end user of a trade item or a service."
             },
             "skos:prefLabel": "CONSUMER_SUPPORT_CONTACT",
             "sw:term_status": "stable",
@@ -33334,7 +33334,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The organisation/party which provides product support to the trading partner party to which merchandise is sold."
+                "@value": "The organization/party which provides product support to the trading partner party to which merchandise is sold."
             },
             "skos:prefLabel": "CUSTOMER_SUPPORT_CONTACT",
             "sw:term_status": "stable",
@@ -33488,7 +33488,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Organisation/party who is to be contacted to intervene in case of emergency."
+                "@value": "organization/party who is to be contacted to intervene in case of emergency."
             },
             "skos:prefLabel": "EMERGENCY_DANGEROUS_GOODS_CONTACT",
             "sw:term_status": "stable",
@@ -33642,7 +33642,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The organisation/party having legal responsibility for the product in the target market. This organisation/party is responsible for licensing and regulations within the target market and can be the manufacturer, importer, sales agent or broker."
+                "@value": "The organization/party having legal responsibility for the product in the target market. This organization/party is responsible for licensing and regulations within the target market and can be the manufacturer, importer, sales agent or broker."
             },
             "skos:prefLabel": "LICENSEE_REGISTRAR",
             "sw:term_status": "stable",
@@ -41689,7 +41689,7 @@
             "@type": "gs1:OrganicClaimAgencyCode",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "IFOAM - The International Federation of Organic Agriculture Movements (IFOAM) is a grassroots and democratic organisation that currently unites 750 member organisations in 116 countries. Note: this value will be deleted in the future and should not be used."
+                "@value": "IFOAM - The International Federation of Organic Agriculture Movements (IFOAM) is a grassroots and democratic organization that currently unites 750 member organisations in 116 countries. Note: this value will be deleted in the future and should not be used."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -41710,7 +41710,7 @@
             "@type": "gs1:OrganicClaimAgencyCode",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Demeter International Demeter-International e. V. is a non profit organisation and its member organisations work together in the spirit of an international confederation with democratic principles. Membership requires a functioning Demeter certification programme."
+                "@value": "Demeter International Demeter-International e. V. is a non profit organization and its member organisations work together in the spirit of an international confederation with democratic principles. Membership requires a functioning Demeter certification programme."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -42235,7 +42235,7 @@
             "@type": "gs1:OrganicClaimAgencyCode",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Ecoland - Ecoland is a membership organisation whose members elect a governing Board which is responsible for the design and implementation of the organic certification system."
+                "@value": "Ecoland - Ecoland is a membership organization whose members elect a governing Board which is responsible for the design and implementation of the organic certification system."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -42352,7 +42352,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Demeter International Demeter-International e. V. is a non profit organisation and its member organisations work together in the spirit of an international confederation with democratic principles. Membership requires a functioning Demeter certification programme. Same as GS1 Code 16"
+                "@value": "Demeter International Demeter-International e. V. is a non profit organization and its member organisations work together in the spirit of an international confederation with democratic principles. Membership requires a functioning Demeter certification programme. Same as GS1 Code 16"
             },
             "rdfs:label": {
                 "@language": "en",
@@ -42376,7 +42376,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Ecoland is a membership organisation whose members elect a governing Board which is responsible for the design and implementation of the organic certification system."
+                "@value": "Ecoland is a membership organization whose members elect a governing Board which is responsible for the design and implementation of the organic certification system."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -42917,7 +42917,7 @@
             },
             "rdfs:label": {
                 "@language": "en",
-                "@value": "International Maritime Organisation (IMO) Company Number"
+                "@value": "International Maritime organization (IMO) Company Number"
             },
             "skos:prefLabel": "IMO_COMPANY_NUMBER",
             "owl:sameAs": [
@@ -42955,7 +42955,7 @@
             "@type": "gs1:OrganizationID_Type",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "When registering with the Netherlands Chamber of Commerce KVK, a business is listed in the Dutch Commercial Register or Handelsregister (HR) as it is called in the Netherlands. The businesses are then given a 8-digit KVK number. This number serves to prove an organisation is a registered business."
+                "@value": "When registering with the Netherlands Chamber of Commerce KVK, a business is listed in the Dutch Commercial Register or Handelsregister (HR) as it is called in the Netherlands. The businesses are then given a 8-digit KVK number. This number serves to prove an organization is a registered business."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -43249,7 +43249,7 @@
             "@type": "gs1:OrganizationID_Type",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Within the European Union, the phytosanitary registration number identifies an organisation responsible for introducing, or moving plants, plant products and other objects, for which a phytosanitary certificate or a plant passport is required to comply with EU regulation. A phytosanitary registration number is not the same as a phytosanitary certificate number, which identifies the certificate issued to the organisation exporting items subject to phytosanitary processes."
+                "@value": "Within the European Union, the phytosanitary registration number identifies an organization responsible for introducing, or moving plants, plant products and other objects, for which a phytosanitary certificate or a plant passport is required to comply with EU regulation. A phytosanitary registration number is not the same as a phytosanitary certificate number, which identifies the certificate issued to the organization exporting items subject to phytosanitary processes."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -43970,7 +43970,7 @@
             "@type": "gs1:OrganizationRoleType",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Organisation that needs to receive the Bill of Lading document (abbreviated as BOL or B/L). A BOL is used by many actors in the transport and supply chain sector to serve three main functions: as a conclusive receipt to acknowledge that goods have been physically loaded to a transport carrier; as evidence of the terms for the contract of carriage; and as a document of title, which may be used to claim ownership of the goods described on the BOL. Some common examples of BOL recipients include the shipper handing over goods to the transport carrier at the point of origin, or the buyer of goods who can use the BOL to claim release of the goods from the transport carrier at the destination. "
+                "@value": "organization that needs to receive the Bill of Lading document (abbreviated as BOL or B/L). A BOL is used by many actors in the transport and supply chain sector to serve three main functions: as a conclusive receipt to acknowledge that goods have been physically loaded to a transport carrier; as evidence of the terms for the contract of carriage; and as a document of title, which may be used to claim ownership of the goods described on the BOL. Some common examples of BOL recipients include the shipper handing over goods to the transport carrier at the point of origin, or the buyer of goods who can use the BOL to claim release of the goods from the transport carrier at the destination. "
             },
             "rdfs:label": {
                 "@language": "en",
@@ -45393,7 +45393,7 @@
             "@type": "gs1:OrganizationRoleType",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "To specifically identify the organisation in charge of inventory control."
+                "@value": "To specifically identify the organization in charge of inventory control."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -46218,7 +46218,7 @@
             "@type": "gs1:OrganizationRoleType",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Organisation/Location/Individual receiving Recall notifications via local Recall Service."
+                "@value": "organization/Location/Individual receiving Recall notifications via local Recall Service."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -46240,7 +46240,7 @@
             "@type": "gs1:OrganizationRoleType",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Organisation sending Recall notifications via local Recall Service."
+                "@value": "organization sending Recall notifications via local Recall Service."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -46736,7 +46736,7 @@
             },
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "An organisation that engages in the buying and selling of financial assets in any financial market, either for themself or on behalf of another person or institution. "
+                "@value": "An organization that engages in the buying and selling of financial assets in any financial market, either for themself or on behalf of another person or institution. "
             },
             "rdfs:label": {
                 "@language": "en",
@@ -49162,7 +49162,7 @@
             "@type": "gs1:PackagingMarkedLabelAccreditationCode",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Best Food Association of Estonia Food Industry http://www.toiduliit.ee/. An organisation that supports and promote Estonian food industry and economy, and contribute to a balanced and appropriate ethics to members of a favourable business environment for development."
+                "@value": "Best Food Association of Estonia Food Industry http://www.toiduliit.ee/. An organization that supports and promote Estonian food industry and economy, and contribute to a balanced and appropriate ethics to members of a favourable business environment for development."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -49461,7 +49461,7 @@
             "@type": "gs1:PackagingMarkedLabelAccreditationCode",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Allergy and Asthma Federation is a non-profit public health organisation. Our aim is to improve quality of life of the allergy and asthma patients."
+                "@value": "Allergy and Asthma Federation is a non-profit public health organization. Our aim is to improve quality of life of the allergy and asthma patients."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -49604,7 +49604,7 @@
             "@type": "gs1:PackagingMarkedLabelAccreditationCode",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "The NATRUE Label guarantees that the products that carry it are made only with natural and organic ingredients, through soft manufacturing processes and environmentally friendly practices. The NATRUE Label is awarded by NATRUE, a non-profit organisation committed to promote and protect high standards of quality and environmental integrity."
+                "@value": "The NATRUE Label guarantees that the products that carry it are made only with natural and organic ingredients, through soft manufacturing processes and environmentally friendly practices. The NATRUE Label is awarded by NATRUE, a non-profit organization committed to promote and protect high standards of quality and environmental integrity."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -49688,7 +49688,7 @@
             "@type": "gs1:PackagingMarkedLabelAccreditationCode",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Programme for Endorsement of Forest Certification (PEFCC_ is an international non-profit, non-governmental organisation dedicated to promoting Sustainable Forest Management (SFM) through independent third-party certification"
+                "@value": "Programme for Endorsement of Forest Certification (PEFCC_ is an international non-profit, non-governmental organization dedicated to promoting Sustainable Forest Management (SFM) through independent third-party certification"
             },
             "rdfs:label": {
                 "@language": "en",
@@ -60048,7 +60048,7 @@
             "@type": "gs1:StatusType",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Designation stating that an organisation/party or location is operating. Note that this is independent of whether or not the GLN is active."
+                "@value": "Designation stating that an organization/party or location is operating. Note that this is independent of whether or not the GLN is active."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -60069,7 +60069,7 @@
             "@type": "gs1:StatusType",
             "rdfs:comment": {
                 "@language": "en",
-                "@value": "Designation stating that an organisation/party or location is not operating. Note that this is independent of whether or not the GLN is inactive."
+                "@value": "Designation stating that an organization/party or location is not operating. Note that this is independent of whether or not the GLN is inactive."
             },
             "rdfs:label": {
                 "@language": "en",
@@ -60538,7 +60538,7 @@
         {
             "@id": "gs1:TransactionType-AID",
             "@type": "gs1:TransactionType",
-            "rdfs:comment": "Certificate certifying the conformity to predefined definitions. A document confirming certain characteristics of an object (e.g. product), person, or organisation, typically issued by a third party.",
+            "rdfs:comment": "Certificate certifying the conformity to predefined definitions. A document confirming certain characteristics of an object (e.g. product), person, or organization, typically issued by a third party.",
             "rdfs:isDefinedBy": "https://ref.gs1.org/voc/",
             "rdfs:label": {
                 "@language": "en",
@@ -60615,7 +60615,7 @@
         {
             "@id": "gs1:TransactionType-MH",
             "@type": "gs1:TransactionType",
-            "rdfs:comment": "Reference number assigned by manufacturer for a given production quantity of products that references an organisation-internal document or message issued by a producer that initiates a manufacturing process of goods.",
+            "rdfs:comment": "Reference number assigned by manufacturer for a given production quantity of products that references an organization-internal document or message issued by a producer that initiates a manufacturing process of goods.",
             "rdfs:isDefinedBy": "https://ref.gs1.org/voc/",
             "rdfs:label": {
                 "@language": "en",

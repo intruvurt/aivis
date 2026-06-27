@@ -448,7 +448,7 @@ export default function DomainRatingPage() {
             </p>
             <p className="text-sm text-white/70 leading-relaxed">
               A SaaS product with only a homepage and a single Twitter mention. No LinkedIn company
-              page, no GitHub organisation, no Product Hunt listing, no Crunchbase entry. AI models
+              page, no GitHub organization, no Product Hunt listing, no Crunchbase entry. AI models
               that query for this brand find insufficient cross-platform corroboration and either
               skip the citation, confuse the entity with a similarly named product, or produce a
               low-confidence answer with a disclaimer that the information could not be verified.
@@ -464,7 +464,7 @@ export default function DomainRatingPage() {
               Passing Example, A grade (8+ platforms)
             </p>
             <p className="text-sm text-white/70 leading-relaxed">
-              A SaaS product with a LinkedIn company page, GitHub organisation, Product Hunt
+              A SaaS product with a LinkedIn company page, GitHub organization, Product Hunt
               listing, Crunchbase entry, G2 reviews, a Hacker News Show HN post with engagement, a
               Dev.to presence, and a Wikipedia article or notable media coverage. AI models find
               consistent corroborating signals across professional, community, and media surfaces
@@ -507,7 +507,7 @@ export default function DomainRatingPage() {
               <dd className="text-white/60 mt-1">
                 The brand is either very new, very niche, or has not been established on third-party
                 platforms that AI training corpora rely on. Priority actions: submit a Crunchbase
-                entry, create a Product Hunt listing, establish a GitHub organisation, and publish a
+                entry, create a Product Hunt listing, establish a GitHub organization, and publish a
                 Show HN or Dev.to post to seed community corroboration.
               </dd>
             </div>

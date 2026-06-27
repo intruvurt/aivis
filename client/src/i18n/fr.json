@@ -205,7 +205,7 @@
     "saveBranding": "Enregistrer la Marque",
     "yourIdentity": "Votre identité sur la plateforme",
     "personalAvatar": "Avatar Personnel",
-    "orgLogo": "Logo Organisation",
+    "orgLogo": "Logo organization",
     "uploadAvatar": "Télécharger Avatar",
     "uploadLogo": "Télécharger Logo",
     "clearLogo": "Supprimer Logo",
@@ -308,4 +308,3 @@
     "quickAnswerBody": "Si une preuve est nécessaire pour savoir si l’IA peut citer une page, commencez avec Observer. Pour la remédiation structurée et les boucles répétables, utilisez Starter ou Alignment. Pour la validation multi-modèle, l’automatisation et les opérations de réparation continue, utilisez Signal ou Score Fix."
   }
 }
-

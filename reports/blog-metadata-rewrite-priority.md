@@ -1,4 +1,5 @@
 # Blog Metadata Rewrites, AiVIS Cite Ledger
+
 Rewritten: 2026-05-07 | Context: AI citation readiness, semantic visibility, AiVIS Cite Ledger brand
 
 ---
@@ -220,7 +221,7 @@ AI SEO vs Traditional SEO: What Actually Changed and What Still Works
 Not everything about traditional SEO is obsolete. Technical health, page speed, and authoritative backlinks still matter. But the content signals that determine AI citation are genuinely different from the ones that drive organic ranking. Here is a clear breakdown of what carried over and what did not.
 
 **Excerpt:**
-The biggest mistake teams make is treating AI visibility as an extension of SEO. It shares some foundations but the extraction layer works differently. Understanding the gap is what separates brands that adapt early from the ones that optimise for a surface that no longer controls discovery.
+The biggest mistake teams make is treating AI visibility as an extension of SEO. It shares some foundations but the extraction layer works differently. Understanding the gap is what separates brands that adapt early from the ones that optimize for a surface that no longer controls discovery.
 
 ---
 

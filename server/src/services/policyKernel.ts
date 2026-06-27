@@ -121,7 +121,7 @@ export function canConsumeAiTokens(ctx: PolicyContext): PolicyDecision {
 
 /**
  * Can the tenant access citation verification at a given level?
- * Level 4 requires signal+. Levels 1-3 require alignment+.
+ * Levels 1-4 all require alignment+. Level 4 is real AI probing.
  * The /verify route is already guarded by requireAlignmentOrHigher, so
  * levels 1-3 are defense-in-depth here. Level 4 is the primary enforcement.
  */
@@ -130,7 +130,7 @@ export function canVerifyCitationAtLevel(
   ctx: Pick<PolicyContext, 'tier'>,
 ): PolicyDecision {
   const tier = normalizeTier(ctx.tier);
-  const minimumTier: CanonicalTier = level === 4 ? 'signal' : 'alignment';
+  const minimumTier: CanonicalTier = 'alignment'; // all levels require alignment+; real AI probing included
   // tier is already CanonicalTier after normalizeTier — no re-widening cast needed
   if (meetsMinimumTier(tier, minimumTier)) return { allowed: true };
   return {
@@ -187,11 +187,11 @@ const ACTION_MINIMUM_TIER: Readonly<Record<PolicyAction, CanonicalTier>> = {
   'audit.run':                 'observer',
   'audit.force_refresh':       'alignment',
   'competitor.compare':        'alignment',
-  'citation.test':             'signal',
+  'citation.test':             'alignment',
   'citation.verify.level_1':   'alignment',
   'citation.verify.level_2':   'alignment',
   'citation.verify.level_3':   'alignment',
-  'citation.verify.level_4':   'signal',
+  'citation.verify.level_4':   'alignment',
   'report.export':             'starter',
   'report.history':            'alignment',
   'report.share':              'starter',

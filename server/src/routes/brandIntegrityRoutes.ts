@@ -18,7 +18,8 @@ import {
   triggerAutoRemediation as triggerAutoRemediationService,
 } from '../services/brandIntegrityService.js';
 import { registerCanonicalFacts, getCanonicalFacts } from '../agents/brandIntegrity/factsRegistry.js';
-import type { BrandThreat, CanonicalFact } from '@shared/types.js';
+import type { BrandThreat, CanonicalFact, CanonicalTier } from '@shared/types.js';
+import { meetsMinimumTier } from '@shared/types.js';
 
 type BrandIntegrityConfigResponse = {
   monitoringEnabled: boolean;
@@ -29,7 +30,7 @@ type BrandIntegrityConfigResponse = {
 };
 
 function isAllowedBrandIntegrityTier(tier: unknown): boolean {
-  return typeof tier === 'string' && ['alignment', 'signal', 'agency', 'scorefix'].includes(tier);
+  return typeof tier === 'string' && meetsMinimumTier(tier as CanonicalTier, 'alignment');
 }
 
 function normalizeAlertChannels(value: unknown): string[] {

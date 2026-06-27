@@ -32,6 +32,7 @@ import type {
     QuerySimulationResult,
     SimulationRunResult,
 } from '@shared/types.js';
+import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@shared/types.js';
 
 type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 
@@ -420,9 +421,7 @@ export async function probeQueryViaAI(
   tier: string,
   apiKey: string,
 ): Promise<AiProbeResult> {
-  const simTier = (tier === 'signal' || tier === 'agency' || tier === 'scorefix')
-    ? 'signal'
-    : 'alignment';
+  const simTier: 'signal' | 'alignment' = meetsMinimumTier(tier as CanonicalTier, 'signal') ? 'signal' : 'alignment';
   const providers = TIER_MODELS[simTier] ?? TIER_MODELS.alignment;
 
   const result = await simulateOneQuery(query, primaryEntity, aliases, providers, apiKey);
@@ -598,7 +597,8 @@ export async function runSimulation(args: RunSimulationArgs): Promise<Simulation
     const modelsUsed = providers.map((p) => p.label ?? p.displayName ?? p.model);
 
     // Cap queries to keep costs predictable
-    const MAX_QUERIES = tier === 'signal' ? 6 : tier === 'alignment' ? 4 : 2;
+    const MAX_QUERIES = meetsMinimumTier(tier as CanonicalTier, 'signal') ? 6
+      : meetsMinimumTier(tier as CanonicalTier, 'alignment') ? 4 : 2;
     const activeQueries = (queries.length > 0 ? queries : [`What is ${primaryEntity}?`]).slice(0, MAX_QUERIES);
 
     const queryResults = await Promise.all(

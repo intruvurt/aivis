@@ -114,7 +114,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
           upgrade_url: PRICING_BASE_URL,
           suggested_tier: nextUpgradeTier(normalizedTier),
         };
-        logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_90', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
+        logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_90', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch((e: unknown) => { console.warn('[usageGate] quota log failed:', (e as Error)?.message); });
       } else if (usagePct >= 0.7) {
         res.locals.quotaWarning = {
           level: 'warn',
@@ -125,7 +125,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
           upgrade_url: PRICING_BASE_URL,
           suggested_tier: nextUpgradeTier(normalizedTier),
         };
-        logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_70', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
+        logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'warned_70', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch((e: unknown) => { console.warn('[usageGate] quota log failed:', (e as Error)?.message); });
       }
 
       return next();
@@ -136,7 +136,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
       req.currentUsage = currentUsage;
       req.monthlyLimit = monthlyLimit;
       req.usingPackCredits = true;
-      logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'pack_credit', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
+      logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'pack_credit', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch((e: unknown) => { console.warn('[usageGate] quota log failed:', (e as Error)?.message); });
       return next();
     }
 
@@ -172,7 +172,7 @@ export async function usageGate(req: Request, res: Response, next: NextFunction)
       });
     }
 
-    logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'blocked', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch(() => {});
+    logQuotaEvent({ userId: req.user.id, metric: 'audits_monthly', action: 'blocked', plan: normalizedTier, used: currentUsage, limit: monthlyLimit, endpoint: req.path }).catch((e: unknown) => { console.warn('[usageGate] quota log failed:', (e as Error)?.message); });
 
     return res.status(402).json({
       error: 'QUOTA_EXCEEDED',

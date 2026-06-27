@@ -3826,7 +3826,7 @@ export async function runExistenceMap(req: Request, res: Response) {
     return res.status(503).json({ error: 'AI provider not configured', code: 'NO_API_KEY' });
   }
 
-  const cap = user.tier === 'signal' ? 25 : 15;
+  const cap = TIER_LIMITS[uiTierFromCanonical(user.tier as CanonicalTier)].maxCitationQueries ?? 15;
   const resolvedCount = Math.min(
     Math.max(parseInt(String(queryCount ?? cap), 10) || cap, 4),
     cap,

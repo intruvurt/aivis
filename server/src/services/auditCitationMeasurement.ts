@@ -26,7 +26,7 @@ import { getDiscoveryContext, intentToPainStatement } from './discoveryContextSt
 import { recordCitationObservations } from './citationPersistenceService.js';
 import { computeEvidenceMetrics, type EvidenceMetrics } from './audit/evidenceMetrics.js';
 import type { EvidenceLedger } from './audit/evidenceLedger.js';
-import type { CanonicalTier } from '@shared/types.js';
+import { meetsMinimumTier, type CanonicalTier } from '@shared/types.js';
 
 export { getCitationProbeChainHealth };
 export type { CitationRateMeasurement };
@@ -140,16 +140,9 @@ if (CITATION_PROBING_DISABLED) {
 
 export function isMeasurementEligible(tier: CanonicalTier): boolean {
   if (CITATION_PROBING_DISABLED) return false;
-  // Real AI probing runs on every paid tier. Spend is bounded by MAX_PROBE_QUERIES
-  // and the dedup window. Observer (free) is excluded — they get the web
-  // presence signal only.
-  return (
-    tier === 'starter' ||
-    tier === 'alignment' ||
-    tier === 'signal' ||
-    tier === 'agency' ||
-    tier === 'scorefix'
-  );
+  // Real AI probing runs on alignment+ (every paid tier except starter).
+  // Starter gets web-presence signal only. Observer (free) excluded.
+  return meetsMinimumTier(tier, 'alignment');
 }
 
 /** True when a recent test already exists, so the live trigger can dedupe. */

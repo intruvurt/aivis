@@ -582,7 +582,8 @@ export default function Landing() {
     .cs-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1}
     .cs-t{font-family:var(--fm);font-size:10.5px;padding:3px 9px;border-radius:100px;border:1px solid}
     .cs-on{border-color:rgba(6,182,212,.3);color:var(--cyan);background:var(--cyan-dim)}
-    .cs-off{border-color:var(--border);color:var(--text-dim)}
+    .cs-off{border-color:var(--border);color:var(--text-dim);text-decoration:none;cursor:pointer}
+    .cs-off:hover{border-color:rgba(6,182,212,.3);color:var(--cyan)}
     .cs-cta{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--cyan);white-space:nowrap;flex-shrink:0;text-decoration:none}
     .cs-cta:hover{text-decoration:underline}
 
@@ -1524,11 +1525,17 @@ export default function Landing() {
               <div className="cs">
                 <span className="cs-lbl">AiVIS vs.</span>
                 <div className="cs-tags">
-                  <span className="cs-t cs-on">CITE LEDGER</span>
-                  {['Semrush', 'Ahrefs', 'Clearscope'].map((t) => (
-                    <span key={t} className="cs-t cs-off">
-                      {t}
-                    </span>
+                  {([
+                    ['Profound', '/compare/aivis-vs-profound'],
+                    ['Semrush', '/compare/aivis-vs-semrush'],
+                    ['Ahrefs', '/compare/aivis-vs-ahrefs'],
+                    ['Clearscope', '/compare/aivis-vs-clearscope'],
+                    ['Peec.ai', '/compare/aivis-vs-peec-ai'],
+                    ['HubSpot', '/compare/aivis-vs-hubspot'],
+                  ] as [string, string][]).map(([label, to]) => (
+                    <Link key={label} to={to} className="cs-t cs-off">
+                      {label}
+                    </Link>
                   ))}
                 </div>
                 <Link to="/compare" className="cs-cta">

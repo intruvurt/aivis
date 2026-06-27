@@ -116,6 +116,17 @@ const CompareProfoundPage = React.lazy(() => import('./pages/CompareProfoundPage
 const CompareSemrushPage = React.lazy(() => import('./pages/CompareSemrushPage'));
 const CompareAhrefsPage = React.lazy(() => import('./pages/CompareAhrefsPage'));
 const CompareRankScalePage = React.lazy(() => import('./pages/CompareRankScalePage'));
+const CompareClearscopePage = React.lazy(() => import('./pages/CompareClearscopePage'));
+const ComparePeecAiPage = React.lazy(() => import('./pages/ComparePeecAiPage'));
+const CompareHubSpotPage = React.lazy(() => import('./pages/CompareHubSpotPage'));
+const CompareSaasHubPage = React.lazy(() => import('./pages/CompareSaasHubPage'));
+const CompareOmniaPage = React.lazy(() => import('./pages/CompareOmniaPage'));
+const CompareAthenaHQPage = React.lazy(() => import('./pages/CompareAthenaHQPage'));
+const CompareAnalyzeAiPage = React.lazy(() => import('./pages/CompareAnalyzeAiPage'));
+const CompareXSeekPage = React.lazy(() => import('./pages/CompareXSeekPage'));
+const CompareElmoPage = React.lazy(() => import('./pages/CompareElmoPage'));
+const CompareMarketMusePage = React.lazy(() => import('./pages/CompareMarketMusePage'));
+const CompareSpyFuPage = React.lazy(() => import('./pages/CompareSpyFuPage'));
 const AiVisibilityPlatformBenchmark2026Page = React.lazy(
   () => import('./pages/AiVisibilityPlatformBenchmark2026Page')
 );
@@ -687,6 +698,17 @@ export default function App() {
             <Route path="/compare/aivis-vs-semrush" element={<CompareSemrushPage />} />
             <Route path="/compare/aivis-vs-ahrefs" element={<CompareAhrefsPage />} />
             <Route path="/compare/aivis-vs-rankscale" element={<CompareRankScalePage />} />
+            <Route path="/compare/aivis-vs-clearscope" element={<CompareClearscopePage />} />
+            <Route path="/compare/aivis-vs-peec-ai" element={<ComparePeecAiPage />} />
+            <Route path="/compare/aivis-vs-hubspot" element={<CompareHubSpotPage />} />
+            <Route path="/compare/aivis-vs-saashub" element={<CompareSaasHubPage />} />
+            <Route path="/compare/aivis-vs-omnia" element={<CompareOmniaPage />} />
+            <Route path="/compare/aivis-vs-athenahq" element={<CompareAthenaHQPage />} />
+            <Route path="/compare/aivis-vs-analyze-ai" element={<CompareAnalyzeAiPage />} />
+            <Route path="/compare/aivis-vs-xseek" element={<CompareXSeekPage />} />
+            <Route path="/compare/aivis-vs-elmo" element={<CompareElmoPage />} />
+            <Route path="/compare/aivis-vs-marketmuse" element={<CompareMarketMusePage />} />
+            <Route path="/compare/aivis-vs-spyfu" element={<CompareSpyFuPage />} />
             <Route
               path="/compare/ai-visibility-platform-benchmark-2026"
               element={<AiVisibilityPlatformBenchmark2026Page />}

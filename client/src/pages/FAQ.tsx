@@ -624,7 +624,7 @@ const categories: FAQCategory[] = [
         question:
           'Does AiVIS Cite Ledger test whether my site is actually being cited in live AI answers?',
         answer: [
-          'Yes. Citation testing (Signal tier) sends real queries to AI systems for your primary use cases and records which domains appear in responses, in what position, and with what context. This is a live test of AI answer engine output, not an inference about what should appear.',
+          'Yes. Citation testing (Alignment tier and above) sends real queries to AI systems for your primary use cases and records which domains appear in responses, in what position, and with what context. This is a live test of AI answer engine output, not an inference about what should appear.',
           "A citation test might query 'best tools for auditing AI extraction readiness' and record every domain that appears in ChatGPT, Perplexity, and Google AI Overview responses. You can see whether your domain appears, where competitors appear, and how the results change after you implement fixes.",
           'Citation test results are stored in the citation_results table with the query, system, response, appearing domains, and timestamp. This longitudinal record lets you track whether extraction improvements translate into citation improvements over time.',
         ],

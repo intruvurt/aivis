@@ -1855,7 +1855,7 @@ async function testOneQuery(
 
   // ── Real AI probe path (alignment+ tiers with API key) ─────────────────────
   // ON by default for all paid tiers. Set AUDIT_AUTO_CITATION_TEST=false to disable.
-  const AI_TIERS = new Set(['alignment', 'signal', 'agency', 'scorefix']);
+  const AI_TIERS = new Set<string>(['alignment', 'signal', 'agency', 'scorefix']); // alignment+ only; starter gets web-presence signal
   // Skip AI probes for queries containing search operators (site:, -site:, "quoted") —
   // these are web-search-specific and produce garbage when sent to language models.
   const hasSearchOperators = /["-]site:|^"/.test(query.text);

@@ -38,7 +38,7 @@ export type GatedFeature =
   | 'documentUpload'    // Uploaded document/code audits (Alignment+)
   | 'reverseEngineer'   // Reverse engineer tools (Alignment+)
   | 'authorityCheck'    // BRA authority checker (Alignment+)
-  | 'citationTesting'   // Citation testing workflows (Signal+)
+  | 'citationTesting'   // Citation testing workflows (Alignment+)
   // Tier-exclusive features (only available on specific tiers, not minimum-tier gating)
   | 'mentionDigests'    // Alignment-exclusive: weekly brand mention email digests
   | 'nicheDiscovery'    // Alignment-exclusive: niche URL discovery engine
@@ -92,7 +92,7 @@ const featureToLimitKey: Partial<Record<GatedFeature, keyof TierLimits>> = {
 };
 
 const minimumTierByFeature: Partial<Record<GatedFeature, CanonicalTier>> = {
-  citationTesting: 'signal',
+  citationTesting: 'alignment',
   documentUpload: 'alignment',
   reverseEngineer: 'alignment',
   authorityCheck: 'alignment',

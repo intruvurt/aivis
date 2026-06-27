@@ -399,7 +399,7 @@ const TOOL_MIN_TIERS: Record<string, CanonicalTier> = {
   get_analytics: 'alignment',
   get_evidence: 'alignment',
   get_usage: 'alignment',
-  run_citation_test: 'signal',
+  run_citation_test: 'alignment',
   list_competitors: 'signal',
   validate_queries_evidence: 'signal',
   run_page_validation: 'scorefix',

@@ -122,7 +122,7 @@ const BRAG = [
   {
     char: 'R',
     word: 'Retrieval',
-    desc: 'The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On paid tiers, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Free audits measure structural readiness: the on-page signals that predict citation.',
+    desc: 'The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On Alignment tier and above, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Starter and free audits measure structural readiness: the on-page signals that predict citation.',
   },
   {
     char: 'A',

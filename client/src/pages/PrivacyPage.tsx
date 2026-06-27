@@ -201,7 +201,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong className="text-white">Citation test results</strong> - queries, model
-                responses, and citation verdicts from live AI citation tests (Signal tier).
+                responses, and citation verdicts from live AI citation tests (Alignment tier and above).
               </li>
               <li>
                 <strong className="text-white">Brand mention results</strong> - publicly available

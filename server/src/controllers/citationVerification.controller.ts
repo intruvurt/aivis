@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { verifyCitation, verifyCitationBatch } from '../services/citationVerifier.js';
+import { verifyCitation, verifyCitationBatch, type CitationVerificationInput } from '../services/citationVerifier.js';
 import { allowedCitationLevels } from '../services/policyKernel.js';
 
 const MAX_CLAIM_LEN = 2000;
@@ -104,7 +104,7 @@ export async function verifyCitationBatchHandler(req: Request, res: Response): P
   }
 
   // Build and validate inputs
-  const inputs = [];
+  const inputs: CitationVerificationInput[] = [];
   for (let i = 0; i < citations.length; i++) {
     const c = citations[i];
     if (typeof c?.claim !== 'string' || c.claim.trim().length < 10) {

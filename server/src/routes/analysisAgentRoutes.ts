@@ -1,7 +1,7 @@
 /**
  * Strategy Analysis Agent routes.
  *
- * POST /api/analysis/agents          — list available agents
+ * GET  /api/analysis/agents          — list available agents
  * POST /api/analysis/agents/:agentId — run one agent against a URL
  * POST /api/analysis/full            — run all agents (ordered by dependency graph)
  */

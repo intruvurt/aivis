@@ -1050,7 +1050,7 @@ const executors: Record<string, ToolExecutor> = {
 
     const apiKey =
       process.env.OPENROUTER_API_KEY ||
-      process.env.OPENROUTER_API_KEY ||
+      process.env.OPEN_ROUTER_API_KEY ||
       null;
     if (!apiKey) throw new Error('AI provider not configured on the server');
 
@@ -1392,7 +1392,15 @@ async function handleMcpCall(req: Request, res: Response) {
     execStartMs = Date.now();
     const result = await executor(args || {}, userId, workspaceId);
 
-    await commitMcpQuotaSlot(reservationId);
+    try {
+      await commitMcpQuotaSlot(reservationId);
+    } catch (commitErr: any) {
+      // Commit failure means the slot stays reserved indefinitely — log and cancel to avoid a leak.
+      console.error('[mcp] commitMcpQuotaSlot failed, attempting cancel:', commitErr?.message ?? commitErr);
+      await cancelMcpQuotaSlot(reservationId).catch((cancelErr: any) =>
+        console.error('[mcp] cancelMcpQuotaSlot also failed after commit error:', cancelErr?.message ?? cancelErr),
+      );
+    }
     reservationId = '';
 
     // ── Deduct credits post-success (non-fatal) ───────────────────────────────

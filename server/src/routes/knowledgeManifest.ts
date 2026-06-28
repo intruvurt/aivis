@@ -51,7 +51,8 @@ async function ensureSdkTables(): Promise<void> {
       version         INT         NOT NULL DEFAULT 1,
       readiness_score INT,
       created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (project_id, manifest_type)
     )
   `);
   await pool.query(`
@@ -364,7 +365,11 @@ router.post('/', authRequired, async (req: Request, res: Response) => {
     await pool.query(
       `INSERT INTO ai_manifests (project_id, manifest_type, content, version, readiness_score)
        VALUES ($1, 'full', $2, 1, $3)
-       ON CONFLICT DO NOTHING`,
+       ON CONFLICT (project_id, manifest_type) DO UPDATE
+         SET content = EXCLUDED.content,
+             readiness_score = EXCLUDED.readiness_score,
+             version = ai_manifests.version + 1,
+             updated_at = NOW()`,
       [projectId, JSON.stringify(manifestContent), readiness.total],
     );
 

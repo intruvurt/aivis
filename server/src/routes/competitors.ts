@@ -14,6 +14,11 @@ import {
   updateCompetitorMonitoring,
   autoDiscoverCompetitors,
   runLiveCompetitorComparison,
+  listChangeEvents,
+  reviewChangeEvent,
+  getChangeEventStats,
+  getAlertRules,
+  upsertAlertRules,
 } from '../controllers/competitors.controllers.js';
 
 const router = Router();
@@ -55,5 +60,14 @@ router.patch('/:id/scan', scanCompetitor);
 
 // Update monitoring settings (enable/disable autopilot + frequency)
 router.patch('/:id', updateCompetitorMonitoring);
+
+// Change event feed
+router.get('/change-events', listChangeEvents);
+router.get('/change-events/stats', getChangeEventStats);
+router.patch('/change-events/:id', reviewChangeEvent);
+
+// Alert rules
+router.get('/alert-rules', getAlertRules);
+router.put('/alert-rules', upsertAlertRules);
 
 export default router;

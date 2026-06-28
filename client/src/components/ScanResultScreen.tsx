@@ -654,10 +654,11 @@ function PhasedRoadmap({
     const high = recs.filter((r) => r.priority === 'high');
     const medium = recs.filter((r) => r.priority === 'medium');
     const low = recs.filter((r) => r.priority === 'low');
+    const total = recs.length || 1;
     return [
-      { label: 'Phase 1: Immediate (1–3 days)', color: 'red', items: high, impactPct: 70 },
-      { label: 'Phase 2: Short-term (1 week)', color: 'amber', items: medium, impactPct: 25 },
-      { label: 'Phase 3: Medium-term (2–4 weeks)', color: 'slate', items: low, impactPct: 5 },
+      { label: 'Phase 1: Immediate (1–3 days)', color: 'red', items: high, impactPct: Math.round((high.length / total) * 100) },
+      { label: 'Phase 2: Short-term (1 week)', color: 'amber', items: medium, impactPct: Math.round((medium.length / total) * 100) },
+      { label: 'Phase 3: Medium-term (2–4 weeks)', color: 'slate', items: low, impactPct: Math.round((low.length / total) * 100) },
     ].filter((p) => p.items.length > 0);
   }, [recommendations]);
 
@@ -1029,10 +1030,10 @@ function ModelBreakdown({
   tier: Tier;
 }) {
   const MODEL_META: Record<string, { label: string; share: string; desc: string }> = {
-    chatgpt: { label: 'ChatGPT', share: '65% of enterprise', desc: 'General-purpose, high query volume. Best on "best tools" and "comparison" queries.' },
-    perplexity: { label: 'Perplexity', share: '15% market', desc: 'Favors cited sources with strong backlink profiles.' },
-    claude: { label: 'Claude', share: '12% enterprise', desc: 'Technical deep-dives. Prioritizes clean schema and structured content.' },
-    google_ai: { label: 'Gemini', share: '8% AI-first', desc: 'Favors Google properties and academic sources.' },
+    chatgpt: { label: 'ChatGPT', share: 'High query volume', desc: 'General-purpose, high query volume. Best on "best tools" and "comparison" queries.' },
+    perplexity: { label: 'Perplexity', share: 'Citation-heavy', desc: 'Favors cited sources with strong backlink profiles.' },
+    claude: { label: 'Claude', share: 'Technical focus', desc: 'Technical deep-dives. Prioritizes clean schema and structured content.' },
+    google_ai: { label: 'Gemini', share: 'Google-native', desc: 'Favors Google properties and academic sources.' },
   };
 
   const hasScores = platformScores && Object.keys(platformScores).length > 0;
@@ -2039,24 +2040,24 @@ export default function ScanResultScreen({
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Your site</p>
-                <p className="text-2xl font-bold" style={{ color: (ap as any).web_presence_score > 50 ? '#22ff6e' : (ap as any).web_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
-                  {(ap as any).web_presence_score ?? '—'}
+                <p className="text-2xl font-bold" style={{ color: (ap?.web_presence_score ?? 0) > 50 ? '#22ff6e' : (ap?.web_presence_score ?? 0) > 0 ? '#ffb830' : '#ff5757' }}>
+                  {ap?.web_presence_score ?? '—'}
                 </p>
                 <p className="text-xs text-white/40 mt-1">Direct domain visibility in results</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Third-party mentions</p>
-                <p className="text-2xl font-bold" style={{ color: (ap as any).third_party_score > 50 ? '#22ff6e' : (ap as any).third_party_score > 0 ? '#ffb830' : '#ff5757' }}>
-                  {(ap as any).third_party_score ?? '—'}
+                <p className="text-2xl font-bold" style={{ color: (ap?.third_party_score ?? 0) > 50 ? '#22ff6e' : (ap?.third_party_score ?? 0) > 0 ? '#ffb830' : '#ff5757' }}>
+                  {ap?.third_party_score ?? '—'}
                 </p>
                 <p className="text-xs text-white/40 mt-1">External sites referencing this brand</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">AI citations</p>
-                {(ap as any).model_presence_score != null ? (
+                {ap?.model_presence_score != null ? (
                   <>
-                    <p className="text-2xl font-bold" style={{ color: (ap as any).model_presence_score > 50 ? '#22ff6e' : (ap as any).model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
-                      {(ap as any).model_presence_score}
+                    <p className="text-2xl font-bold" style={{ color: ap.model_presence_score > 50 ? '#22ff6e' : ap.model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
+                      {ap.model_presence_score}
                     </p>
                     <p className="text-xs text-white/40 mt-1">Rate AI models cited this brand</p>
                   </>
@@ -2070,18 +2071,10 @@ export default function ScanResultScreen({
             </div>
 
             {/* QTE: Audit Confidence Panel */}
-            {(ap as any).audit_confidence && (() => {
-              const ac = (ap as any).audit_confidence as {
-                score: number;
-                qqs_average: number;
-                ccs: number;
-                sis_average: number;
-                trusted_query_count: number;
-                rejected_query_count: number;
-                human_readable: string;
-                warnings: string[];
-              };
+            {ap?.audit_confidence && (() => {
+              const ac = ap.audit_confidence;
               const bandColor = ac.score >= 80 ? '#22ff6e' : ac.score >= 60 ? '#ffb830' : '#ff5757';
+              const totalQueries = ac.total_query_count ?? (ac.trusted_query_count + ac.rejected_query_count);
               return (
                 <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
                   <div className="flex items-center justify-between mb-3">
@@ -2105,10 +2098,10 @@ export default function ScanResultScreen({
                   </div>
                   {ac.rejected_query_count > 0 && (
                     <p className="text-[10px] text-white/30 mb-2">
-                      {ac.trusted_query_count} of {ac.trusted_query_count + ac.rejected_query_count} queries qualified — {ac.rejected_query_count} excluded as too broad
+                      {ac.trusted_query_count} of {totalQueries} queries qualified — {ac.rejected_query_count} excluded as too broad
                     </p>
                   )}
-                  {ac.warnings.map((w: string, i: number) => (
+                  {ac.warnings.map((w, i) => (
                     <div key={i} className="flex items-start gap-1.5 mt-1.5">
                       <span className="text-amber-400 text-xs shrink-0">⚠</span>
                       <p className="text-[10px] text-white/40 leading-relaxed">{w}</p>
@@ -2119,9 +2112,9 @@ export default function ScanResultScreen({
             })()}
 
             {/* Debug flags: false zero / entity collision / model under-retrieval */}
-            {((ap as any).false_zero || (ap as any).entity_collision || (ap as any).model_under_retrieval) && (
+            {(ap?.false_zero || ap?.entity_collision || ap?.model_under_retrieval) && (
               <div className="mt-3 space-y-2">
-                {(ap as any).false_zero && (
+                {ap?.false_zero && (
                   <div className="flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2.5">
                     <span className="text-amber-400 shrink-0 text-sm">⚠</span>
                     <div>
@@ -2130,7 +2123,7 @@ export default function ScanResultScreen({
                     </div>
                   </div>
                 )}
-                {(ap as any).model_under_retrieval && (
+                {ap?.model_under_retrieval && (
                   <div className="flex items-start gap-2 rounded-lg border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2.5">
                     <span className="text-sky-400 shrink-0 text-sm">⚠</span>
                     <div>
@@ -2139,7 +2132,7 @@ export default function ScanResultScreen({
                     </div>
                   </div>
                 )}
-                {(ap as any).entity_collision && (
+                {ap?.entity_collision && (
                   <div className="flex items-start gap-2 rounded-lg border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
                     <span className="text-red-400 shrink-0 text-sm">⚠</span>
                     <div>
@@ -2152,14 +2145,14 @@ export default function ScanResultScreen({
             )}
 
             {/* Queries debug panel with per-query trace */}
-            {(ap as any).queries_debug && (ap as any).queries_debug.length > 0 && (
+            {ap?.queries_debug && ap.queries_debug.length > 0 && (
               <details className="mt-4 rounded-lg border border-white/8 bg-white/[0.015]">
                 <summary className="px-4 py-2.5 text-xs font-semibold text-white/50 cursor-pointer hover:text-white/70 select-none">
-                  {ap.queries_tested === 0 ? 'No results — see which searches were run' : `See all ${(ap as any).queries_debug.length} searches run in this audit`}
+                  {ap.queries_tested === 0 ? 'No results — see which searches were run' : `See all ${ap.queries_debug.length} searches run in this audit`}
                 </summary>
                 <div className="px-4 pb-3 space-y-1.5">
-                  {(ap as any).queries_debug.map((q: any, i: number) => {
-                    const trace = (ap as any).debug_trace?.[i];
+                  {ap.queries_debug.map((q, i) => {
+                    const trace = ap.debug_trace?.[i];
                     const conf = trace?.topConfidence;
                     const confColor = conf === 'exact' ? '#22ff6e' : conf === 'high' ? '#88ff99' : conf === 'partial' ? '#ffb830' : conf === 'false_positive' ? '#ff5757' : 'inherit';
                     return (

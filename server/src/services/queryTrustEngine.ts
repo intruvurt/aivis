@@ -21,6 +21,7 @@ import type {
   SignalIntegrityScore,
 } from '@shared/queryTrustTypes.js';
 import type { QueryEvidence } from '@shared/types.js';
+import { wordOverlap } from '../utils/similarity.js';
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
@@ -174,7 +175,7 @@ export function scoreCoverageConfidence(
   const intentTypes = new Set(['direct', 'intent', 'comparative', 'longtail', 'category']);
   const seenIntents = new Set(queries.map(q => q.intent));
   const intentCoverageRatio = seenIntents.size / intentTypes.size;
-  const intent_coverage = Math.round(intentCoverageRatio * 25);
+  const intent_coverage = Math.round(Math.min(intentCoverageRatio, 1) * 25);
 
   // ── Entity coverage (0-25) ────────────────────────────────────────────
   const queriesWithBrand = queries.filter(q =>
@@ -313,7 +314,7 @@ export function scoreSignalIntegrity(
  *
  * @param qqs  QQS per query (all queries, including rejected).
  * @param ccs  CCS for the full set.
- * @param validEvidence  SIS scores for VALID+AMBIGUOUS signals only.
+ * @param validEvidence  All SIS scores including FALSE_POSITIVE — filtered internally.
  * @param mentionsFound  Number of queries where entity was mentioned.
  * @param totalQueries  Total queries tested.
  */
@@ -331,9 +332,11 @@ export function buildAuditConfidence(
     ? 0
     : Math.round(trusted.reduce((s, q) => s + q.total, 0) / trusted.length);
 
-  const sis_average = validEvidence.length === 0
-    ? (mentionsFound === 0 ? 85 : 50) // no signals scored: infer from mentions
-    : Math.round(validEvidence.reduce((s, s2) => s + s2.total, 0) / validEvidence.length);
+  // Exclude false positives from the average — they're not real signal.
+  const nonFP = validEvidence.filter(s => s.classification !== 'FALSE_POSITIVE');
+  const sis_average = nonFP.length === 0
+    ? (mentionsFound === 0 ? 50 : 40) // no valid signals: cautious default
+    : Math.round(nonFP.reduce((s, s2) => s + s2.total, 0) / nonFP.length);
 
   const score = clamp(
     Math.round(qqs_average * 0.35 + ccs.total * 0.35 + sis_average * 0.30),
@@ -428,11 +431,12 @@ export function scoreAudit(
 
   // 4. Build composite confidence
   const mentionsFound = evidenceRows.filter(e => e.mentioned).length;
-  const validSIS = signal_integrity_scores.filter(s => s.classification !== 'FALSE_POSITIVE');
+  // Pass ALL SIS scores — buildAuditConfidence counts false positives internally for the warning,
+  // then filters them out when computing sis_average.
   const audit_confidence = buildAuditConfidence(
     query_quality_scores,
     coverage_confidence,
-    validSIS,
+    signal_integrity_scores,
     mentionsFound,
     queries.length,
   );
@@ -446,13 +450,3 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-/** Jaccard word-overlap ratio between two query strings (0–1). */
-function wordOverlap(a: string, b: string): number {
-  const setA = new Set(a.split(/\s+/).filter(w => w.length > 2));
-  const setB = new Set(b.split(/\s+/).filter(w => w.length > 2));
-  if (setA.size === 0 && setB.size === 0) return 1;
-  if (setA.size === 0 || setB.size === 0) return 0;
-  const intersection = [...setA].filter(w => setB.has(w)).length;
-  const union = new Set([...setA, ...setB]).size;
-  return intersection / union;
-}

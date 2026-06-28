@@ -17,18 +17,16 @@ function redis() {
 }
 
 function generateShareSlug(): string {
-  return randomBytes(6).toString('base64url').slice(0, 8);
+  // hex-only: lowercase [0-9a-f], safe for case-sensitive WHERE slug = $1
+  return randomBytes(5).toString('hex'); // 10 chars, 40 bits entropy
 }
 
-function generateShareMessage(url: string): string {
-  try {
-    const domain = new URL(url).hostname.replace('www.', '');
-    const adjectives = ['stunning', 'incredible', 'excellent', 'outstanding', 'impressive'];
-    const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
-    return `Check out ${domain}'s ${adj} AI visibility audit results`;
-  } catch {
-    return 'Check out this impressive AI visibility audit result';
-  }
+function buildShareMessage(url: string, score?: number): string {
+  const domain = (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } })();
+  const band = score == null ? '' : score >= 70 ? 'strong' : score >= 45 ? 'moderate' : 'early-stage';
+  return band
+    ? `${domain} has ${band} AI visibility — full audit on AiVIS.biz`
+    : `${domain}'s AI visibility audit is ready on AiVIS.biz`;
 }
 
 /**
@@ -442,7 +440,7 @@ export async function completeAuditJob(id: string, result: unknown) {
 
       // Generate a custom slug for public sharing if not already created
       const slug = generateShareSlug();
-      const message = generateShareMessage(job.payload?.url || '');
+      const message = buildShareMessage(job.payload?.url || '', typeof score === 'number' ? score : undefined);
 
       // Create public_report_link with the custom slug
       const publicToken = randomUUID();

@@ -246,10 +246,11 @@ function computeVerdict(
     // Only existence + relevance run
     return exists ? 'partial' : 'unverified';
   }
+  if (supportLevel === null) return 'unverified';
   if (supportLevel === 'full' && (faithfulnessScore === null || faithfulnessScore >= 0.7)) return 'verified';
   if (supportLevel === 'partial') return 'partial';
   if (supportLevel === 'none') return 'unverified';
-  return 'partial';
+  return 'unverified';
 }
 
 // ─── Storage ─────────────────────────────────────────────────────────────────
@@ -596,8 +597,11 @@ export async function verifyCitationBatch(
   };
 
   for (const r of results) {
-    summary[r.overall_verdict] = (summary[r.overall_verdict] as number) + 1;
-    if (r.error && r.overall_verdict === 'unverified') summary.error++;
+    if (r.error) {
+      summary.error++;
+    } else {
+      summary[r.overall_verdict] = (summary[r.overall_verdict] as number) + 1;
+    }
     summary.problem_breakdown[r.problem_type] = (summary.problem_breakdown[r.problem_type] ?? 0) + 1;
   }
 

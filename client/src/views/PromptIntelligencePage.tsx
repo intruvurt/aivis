@@ -728,7 +728,7 @@ export default function PromptIntelligencePage() {
         intent: intentData?.intent ?? null,
         evidenceId: queryEvidenceId(prompt),
         citationStatus: status ?? 'untested',
-        citationLikelihood: citationScore !== undefined ? Math.round(citationScore * (0.7 + Math.random() * 0.3)) : undefined,
+        citationLikelihood: citationScore !== undefined ? citationScore : undefined,
         recommendedBlock: mappingRow?.recommended_block,
         recommendedSchema: mappingRow?.recommended_schema,
         gapReason: mappingRow?.reason,

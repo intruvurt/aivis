@@ -7183,7 +7183,7 @@ app.get(
         `),
         pool.query(`
           SELECT
-            COALESCE(domain, REGEXP_REPLACE(target_url, '^https?://([^/]+).*', '\\1')) AS domain,
+            REGEXP_REPLACE(target_url, '^https?://([^/]+).*', '\\1') AS domain,
             score_before, score_after,
             score_delta AS delta,
             ROUND(EXTRACT(EPOCH FROM (rescan_completed_at - created_at)) / 86400)::int AS days_to_result
@@ -20217,6 +20217,7 @@ For each recommendation:
                     scrapeResult: scraped,
                     tier: userTier as 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix',
                     apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
+                    auditId: dbAuditId || undefined,
                   }));
                 })().then((result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;

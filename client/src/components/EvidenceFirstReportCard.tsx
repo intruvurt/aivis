@@ -131,7 +131,7 @@ function detectDriftSignals(result: AnalysisResponse | AuditResult): string[] {
     signals.push(`Analysis mode: ${result.analysis_integrity.mode} (not live — results may differ from a live crawl)`);
   }
   if ('analysis_integrity' in result && Array.isArray(result.analysis_integrity?.warnings)) {
-    for (const w of result.analysis_integrity!.warnings!) {
+    for (const w of result.analysis_integrity?.warnings ?? []) {
       if (w) signals.push(w);
     }
   }

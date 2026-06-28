@@ -56,6 +56,12 @@ router.post('/', contactLimiter, async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Invalid email address.' });
     }
 
+    if (name.trim().length > 200) {
+      return res.status(400).json({ error: 'Name exceeds 200 character limit.' });
+    }
+    if (subject.trim().length > 300) {
+      return res.status(400).json({ error: 'Subject exceeds 300 character limit.' });
+    }
     if (message.trim().length > 4000) {
       return res.status(400).json({ error: 'Message exceeds 4 000 character limit.' });
     }

@@ -1208,9 +1208,10 @@ const executors: Record<string, ToolExecutor> = {
     const compParams: any[] = [userId];
 
     if (params.competitor_urls?.length) {
-      const placeholders = params.competitor_urls.map((_: any, i: number) => `$${i + 2}`).join(', ');
+      const safeUrls = (params.competitor_urls as string[]).slice(0, 20);
+      const placeholders = safeUrls.map((_: any, i: number) => `$${i + 2}`).join(', ');
       compQuery += ` AND ct.competitor_url IN (${placeholders})`;
-      compParams.push(...params.competitor_urls);
+      compParams.push(...safeUrls);
     }
 
     const { rows: competitors } = await pool.query(compQuery, compParams);

@@ -315,9 +315,9 @@ export async function humanizeContent(
 
   // We don't need the most powerful model for this — any competent model works.
   // Use the provider chain in order; stop at the first success.
-  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs));
-
+  // Each provider gets its own deadline so a slow first provider doesn't starve later ones.
   for (const provider of PROVIDERS.slice(0, 4)) {
+    const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs));
     try {
       const aiResult = await Promise.race([
         callAIProvider({

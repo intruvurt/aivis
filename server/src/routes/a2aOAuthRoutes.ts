@@ -760,7 +760,7 @@ router.post('/agent/event/notify', async (req: Request, res: Response) => {
     `SELECT agent_id FROM agent_tokens WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > NOW()`,
     [callerHash],
   ).catch(() => null);
-  if (!tokenRow || tokenRow.rowCount === 0) {
+  if (!tokenRow || tokenRow.rows.length === 0) {
     return res.status(401).json({ error: 'unauthorized', error_description: 'Invalid or expired token' });
   }
   const callerAgentId = (tokenRow.rows[0] as { agent_id: string }).agent_id;

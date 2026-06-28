@@ -11,6 +11,7 @@ import rateLimit from 'express-rate-limit';
 import { authRequired } from '../middleware/authRequired.js';
 import { AgentRegistry } from '../agents/strategy/AgentRegistry.js';
 import { extractContent } from '../agents/strategy/ContentExtractor.js';
+import { isPrivateOrLocalHost } from '../lib/urlSafety.js';
 import type { AgentContext, CanonicalTier } from '@shared/types.js';
 
 // ── Agent registrations (idempotent on multi-import) ────────────────────────
@@ -61,6 +62,12 @@ router.post('/agents/:agentId', authRequired, analysisRateLimit, async (req: Req
     try { parsedUrl = new URL(url); } catch {
         return res.status(400).json({ error: 'Invalid URL' });
     }
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        return res.status(400).json({ error: 'Invalid URL' });
+    }
+    if (isPrivateOrLocalHost(parsedUrl.hostname)) {
+        return res.status(400).json({ error: 'Invalid URL' });
+    }
 
     const agent = AgentRegistry.get(agentId);
     if (!agent) {
@@ -79,8 +86,8 @@ router.post('/agents/:agentId', authRequired, analysisRateLimit, async (req: Req
         responseTimeMs = Date.now() - t0;
         statusCode = fetchRes.status;
         html = await fetchRes.text();
-    } catch (err: any) {
-        return res.status(502).json({ error: `Failed to fetch URL: ${err.message}` });
+    } catch {
+        return res.status(502).json({ error: 'Failed to fetch the requested URL' });
     }
 
     const fetchedAt = new Date().toISOString();
@@ -93,8 +100,12 @@ router.post('/agents/:agentId', authRequired, analysisRateLimit, async (req: Req
         priorResults: new Map(),
     };
 
-    const result = await AgentRegistry.runOne(agentId, context);
-    res.json(result);
+    try {
+        const result = await AgentRegistry.runOne(agentId, context);
+        res.json(result);
+    } catch (err: any) {
+        res.status(500).json({ error: 'Agent execution failed', detail: err?.message });
+    }
 });
 
 /** Fetch a URL and run ALL registered agents against it. */
@@ -107,6 +118,12 @@ router.post('/full', authRequired, analysisRateLimit, async (req: Request, res: 
 
     let parsedUrl: URL;
     try { parsedUrl = new URL(url); } catch {
+        return res.status(400).json({ error: 'Invalid URL' });
+    }
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        return res.status(400).json({ error: 'Invalid URL' });
+    }
+    if (isPrivateOrLocalHost(parsedUrl.hostname)) {
         return res.status(400).json({ error: 'Invalid URL' });
     }
 
@@ -122,8 +139,8 @@ router.post('/full', authRequired, analysisRateLimit, async (req: Request, res: 
         responseTimeMs = Date.now() - t0;
         statusCode = fetchRes.status;
         html = await fetchRes.text();
-    } catch (err: any) {
-        return res.status(502).json({ error: `Failed to fetch URL: ${err.message}` });
+    } catch {
+        return res.status(502).json({ error: 'Failed to fetch the requested URL' });
     }
 
     const fetchedAt = new Date().toISOString();
@@ -136,8 +153,12 @@ router.post('/full', authRequired, analysisRateLimit, async (req: Request, res: 
         priorResults: new Map(),
     };
 
-    const result = await AgentRegistry.runAll(context);
-    res.json(result);
+    try {
+        const result = await AgentRegistry.runAll(context);
+        res.json(result);
+    } catch (err: any) {
+        res.status(500).json({ error: 'Agent execution failed', detail: err?.message });
+    }
 });
 
 export default router;

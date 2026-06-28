@@ -187,9 +187,10 @@ function brandFromUrl(url: string): string {
  * does nothing unless the tier is eligible AND
  * no recent test exists.
  *
- * When CITATION_MULTI_MODEL=true, uses the deterministic 7-model chain
- * (perplexity/sonar, gemini-2.5-pro, haiku-4.5, gemini-flash-lite, gpt-4o-mini-2024-07-18,
- * mistral-small-3.2-24b-instruct, llama-3.3-70b-instruct). Otherwise uses the legacy single-model path.
+ * When CITATION_MULTI_MODEL=true, uses the 6-model CITATION_PROBE_CHAIN from
+ * deterministicCitationRateMeasurement.ts (gemini-2.5-flash, grok-4, glm-5.2,
+ * claude-sonnet-4.5, mistral-small-3.2-24b-instruct, gemini-2.5-flash-lite).
+ * Otherwise uses the legacy single-model path.
  *
  * Persists into citation_tests/citation_results so the next audit reads measured
  * per-engine rates via loadMeasuredPlatformScores(). Never throws to the caller.

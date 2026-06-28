@@ -48,15 +48,16 @@ async function processCitationVerificationJob(
   const { data } = job;
   const logPrefix = `[CitationVerificationWorker][${job.id}]`;
 
+  const levels = data.levels ?? [1, 2, 3, 4];
   console.log(
-    `${logPrefix} start url=${data.cited_url.slice(0, 80)} levels=${JSON.stringify(data.levels ?? [1, 2, 3])}`,
+    `${logPrefix} start url=${data.cited_url.slice(0, 80)} levels=${JSON.stringify(levels)}`,
   );
 
   const result = await verifyCitation({
     claim: data.claim,
     cited_url: data.cited_url,
     ai_excerpt: data.ai_excerpt,
-    levels: data.levels ?? [1, 2, 3],
+    levels,
     ledger_id: data.ledger_id,
     audit_id: data.audit_id,
     user_id: data.user_id,

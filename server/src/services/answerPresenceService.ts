@@ -24,6 +24,7 @@ import Fuse from 'fuse.js';
 import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types.js';
 import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
 import { scoreAudit } from './queryTrustEngine.js';
+import { getPool } from './postgresql.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
@@ -2578,6 +2579,8 @@ export interface AnswerPresenceOpts {
   tier?: 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
   /** OpenRouter API key for real AI probing. Required for tier >= alignment. */
   apiKey?: string;
+  /** Audit ID for persisting QTE scores to audit_queries / audit_signals. Optional — skipped if absent. */
+  auditId?: string;
 }
 
 // ─── Orchestrator Helpers ─────────────────────────────────────────────────────
@@ -2737,7 +2740,7 @@ function buildFinalAnswerPresenceResult(
 export async function runAnswerPresenceAnalysis(
   opts: AnswerPresenceOpts,
 ): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
-  const { domain, html, brandName, scrapeResult, tier, apiKey } = opts;
+  const { domain, html, brandName, scrapeResult, tier, apiKey, auditId } = opts;
 
   // STEP 1: Identity extraction
   const identity = extractIdentity(html, domain);
@@ -2840,6 +2843,52 @@ export async function runAnswerPresenceAnalysis(
     for (const w of qteResult.audit_confidence.warnings) {
       console.info(`[QTE] Warning: ${w}`);
     }
+  }
+
+  // Persist QTE scores to audit_queries / audit_signals (fire-and-forget, never blocks response)
+  if (auditId) {
+    void (async () => {
+      try {
+        const pool = getPool();
+        const { randomUUID } = await import('node:crypto');
+        for (let i = 0; i < queries.length; i++) {
+          const q = queries[i]!;
+          const qqs = qteResult.query_quality_scores[i];
+          const sis = qteResult.signal_integrity_scores[i];
+          if (!qqs) continue;
+          const queryRowId = randomUUID();
+          await pool.query(
+            `INSERT INTO audit_queries
+               (id, audit_id, query_text, human_score, brand_score, intent_score,
+                surface_score, duplicate_score, query_quality_score, weak_reasons, verdict)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+             ON CONFLICT (id) DO NOTHING`,
+            [
+              queryRowId, auditId, q.text,
+              qqs.human_intent, qqs.brand_specificity, qqs.intent_clarity,
+              qqs.surface_relevance, qqs.uniqueness, qqs.total,
+              qqs.weak_reasons, qqs.verdict,
+            ],
+          );
+          if (sis) {
+            await pool.query(
+              `INSERT INTO audit_signals
+                 (id, query_id, audit_id, identity_score, context_score,
+                  authority_score, citation_score, signal_integrity_score, classification, evidence_state)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+               ON CONFLICT (id) DO NOTHING`,
+              [
+                randomUUID(), queryRowId, auditId,
+                sis.identity_match, sis.context_match, sis.authority_match,
+                sis.citation_strength_score, sis.total, sis.classification, sis.evidence_state,
+              ],
+            );
+          }
+        }
+      } catch (persistErr: any) {
+        console.warn('[QTE] audit_queries/audit_signals persist failed (non-fatal):', persistErr?.message);
+      }
+    })();
   }
 
   // STEP 7: Assemble final result

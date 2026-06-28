@@ -10102,6 +10102,49 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`);
 
+      // ── Competitor Change Events ─────────────────────────────────────────────
+      _q(`
+      CREATE TABLE IF NOT EXISTS competitor_change_events (
+        id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        competitor_id   UUID        NOT NULL REFERENCES competitor_tracking(id) ON DELETE CASCADE,
+        user_id         UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workspace_id    UUID        REFERENCES workspaces(id) ON DELETE CASCADE,
+        signal_type     TEXT        NOT NULL,
+        materiality     TEXT        NOT NULL DEFAULT 'medium',
+        summary         TEXT        NOT NULL,
+        source_url      TEXT,
+        before_snapshot TEXT,
+        after_snapshot  TEXT,
+        confidence      FLOAT       NOT NULL DEFAULT 0.5,
+        reviewer_status TEXT        NOT NULL DEFAULT 'pending',
+        reviewed_by     UUID        REFERENCES users(id),
+        evidence        JSONB,
+        detected_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_competitor ON competitor_change_events(competitor_id, detected_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_user ON competitor_change_events(user_id, detected_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_workspace ON competitor_change_events(workspace_id, detected_at DESC) WHERE workspace_id IS NOT NULL`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_status ON competitor_change_events(reviewer_status) WHERE reviewer_status = 'pending'`);
+
+      // ── Competitor Alert Rules ───────────────────────────────────────────────
+      _q(`
+      CREATE TABLE IF NOT EXISTS competitor_alert_rules (
+        id                    UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id               UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workspace_id          UUID        REFERENCES workspaces(id) ON DELETE CASCADE,
+        signal_types          TEXT[]      NOT NULL DEFAULT ARRAY['pricing','feature','company'],
+        materiality_threshold TEXT        NOT NULL DEFAULT 'medium',
+        email_enabled         BOOLEAN     NOT NULL DEFAULT TRUE,
+        slack_enabled         BOOLEAN     NOT NULL DEFAULT FALSE,
+        slack_webhook_url     TEXT,
+        quiet_hours_start     INT,
+        quiet_hours_end       INT,
+        created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE(user_id)
+      )`);
+
       // ── Phase 5d: Multi-Tenant RLS Policies ─────────────────────────────────────
       // Row-Level Security for tenant isolation. Each table with tenant_id gets a policy:
       // - User can read/write rows where tenant_id matches current_setting('app.tenant_id')

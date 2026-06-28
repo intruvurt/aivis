@@ -2069,6 +2069,55 @@ export default function ScanResultScreen({
               </div>
             </div>
 
+            {/* QTE: Audit Confidence Panel */}
+            {(ap as any).audit_confidence && (() => {
+              const ac = (ap as any).audit_confidence as {
+                score: number;
+                qqs_average: number;
+                ccs: number;
+                sis_average: number;
+                trusted_query_count: number;
+                rejected_query_count: number;
+                human_readable: string;
+                warnings: string[];
+              };
+              const bandColor = ac.score >= 80 ? '#22ff6e' : ac.score >= 60 ? '#ffb830' : '#ff5757';
+              return (
+                <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/40">Audit Confidence</p>
+                    <span className="text-sm font-bold" style={{ color: bandColor }}>{ac.score}/100</span>
+                  </div>
+                  <p className="text-xs text-white/60 mb-3 leading-relaxed">{ac.human_readable}</p>
+                  <div className="grid grid-cols-3 gap-2 mb-3">
+                    <div className="text-center">
+                      <p className="text-lg font-bold" style={{ color: ac.qqs_average >= 70 ? '#22ff6e' : ac.qqs_average >= 50 ? '#ffb830' : '#ff5757' }}>{ac.qqs_average}</p>
+                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Query Quality</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-lg font-bold" style={{ color: ac.ccs >= 80 ? '#22ff6e' : ac.ccs >= 60 ? '#ffb830' : '#ff5757' }}>{ac.ccs}</p>
+                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Coverage</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-lg font-bold" style={{ color: ac.sis_average >= 70 ? '#22ff6e' : ac.sis_average >= 40 ? '#ffb830' : '#ff5757' }}>{ac.sis_average}</p>
+                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Signal Integrity</p>
+                    </div>
+                  </div>
+                  {ac.rejected_query_count > 0 && (
+                    <p className="text-[10px] text-white/30 mb-2">
+                      {ac.trusted_query_count} of {ac.trusted_query_count + ac.rejected_query_count} queries qualified — {ac.rejected_query_count} excluded as too broad
+                    </p>
+                  )}
+                  {ac.warnings.map((w: string, i: number) => (
+                    <div key={i} className="flex items-start gap-1.5 mt-1.5">
+                      <span className="text-amber-400 text-xs shrink-0">⚠</span>
+                      <p className="text-[10px] text-white/40 leading-relaxed">{w}</p>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+
             {/* Debug flags: false zero / entity collision / model under-retrieval */}
             {((ap as any).false_zero || (ap as any).entity_collision || (ap as any).model_under_retrieval) && (
               <div className="mt-3 space-y-2">

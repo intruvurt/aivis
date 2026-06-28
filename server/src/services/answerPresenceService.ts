@@ -23,6 +23,7 @@ import * as cheerio from 'cheerio';
 import Fuse from 'fuse.js';
 import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types.js';
 import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
+import { scoreAudit } from './queryTrustEngine.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
@@ -2818,8 +2819,36 @@ export async function runAnswerPresenceAnalysis(
     ? await buildSpaVisibilityReportIfAvailable(scrapeResult, identity.primaryEntity, synthesis)
     : undefined;
 
+  // STEP 6b: Query Trust Engine — pure deterministic scoring, no LLM calls
+  const brandTokens = [resolvedBrand, ...entityAliases].filter(Boolean).map(s => s.toLowerCase());
+  const categoryTokens = [
+    identity.businessCategory,
+    ...identity.schemaTypes,
+    ...(queryContext.canonicalCategory ? [queryContext.canonicalCategory] : []),
+  ].filter(Boolean).map(s => s.toLowerCase());
+  const qteQueries = queries.map(q => ({ text: q.text, intent: q.intent }));
+  const qteResult = scoreAudit(qteQueries, evidence, brandTokens, categoryTokens);
+
+  // Attach SIS to each evidence row (index-aligned)
+  for (let i = 0; i < evidence.length; i++) {
+    const sis = qteResult.signal_integrity_scores[i];
+    if (sis) (evidence[i] as QueryEvidence & { signal_integrity?: typeof sis }).signal_integrity = sis;
+  }
+
+  if (qteResult.audit_confidence.warnings.length > 0) {
+    console.info(`[QTE] Audit confidence ${qteResult.audit_confidence.score}/100 — ${qteResult.audit_confidence.human_readable}`);
+    for (const w of qteResult.audit_confidence.warnings) {
+      console.info(`[QTE] Warning: ${w}`);
+    }
+  }
+
   // STEP 7: Assemble final result
   const finalResult = buildFinalAnswerPresenceResult({ resolvedBrand, identity, queries, evidence, gaps, scores, synthesis, spaReport, synthesisOutcome, entityProfile, tier });
+
+  // Attach QTE scores to the result
+  finalResult.query_quality_scores = qteResult.query_quality_scores;
+  finalResult.coverage_confidence = qteResult.coverage_confidence;
+  finalResult.audit_confidence = qteResult.audit_confidence;
 
   // Fire-and-forget external entity linking (Wikidata/Wikipedia/GitHub/npm etc.)
   // Never blocks the response; logged on failure for observability.

@@ -5373,6 +5373,63 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 061 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Patch 062: QTE audit_queries + audit_signals tables ────────────
+        try {
+          const inc062: string[] = [
+            `CREATE TABLE IF NOT EXISTS audit_queries (
+              id                  TEXT        PRIMARY KEY,
+              audit_id            TEXT        NOT NULL,
+              query_text          TEXT        NOT NULL,
+              human_score         NUMERIC,
+              brand_score         NUMERIC,
+              intent_score        NUMERIC,
+              surface_score       NUMERIC,
+              duplicate_score     NUMERIC,
+              query_quality_score NUMERIC,
+              coverage_bucket     TEXT,
+              weak_reasons        TEXT[]      NOT NULL DEFAULT '{}',
+              verdict             TEXT,
+              created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_aq_audit_id ON audit_queries(audit_id)`,
+            `CREATE TABLE IF NOT EXISTS audit_signals (
+              id                      TEXT        PRIMARY KEY,
+              query_id                TEXT        NOT NULL,
+              audit_id                TEXT        NOT NULL,
+              mentioned_entity        TEXT,
+              identity_score          NUMERIC,
+              context_score           NUMERIC,
+              authority_score         NUMERIC,
+              citation_score          NUMERIC,
+              signal_integrity_score  NUMERIC,
+              classification          TEXT,
+              evidence_state          TEXT,
+              created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_as_query_id  ON audit_signals(query_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_as_audit_id  ON audit_signals(audit_id)`,
+          ];
+          const inc062Hash = 'inc062:audit_queries_audit_signals';
+          const inc062Already = await isPatchVersionApplied(client, inc062Hash);
+          if (inc062Already) {
+            console.log(`[DB] Incremental patch 062 skipped, already applied`);
+          } else {
+            let ok062 = 0, fail062 = 0;
+            for (const stmt of inc062) {
+              try { await client.query(stmt); ok062++; }
+              catch (e: any) { console.warn(`[DB] Patch 062 stmt failed: ${e?.message}`); fail062++; }
+            }
+            if (fail062 === 0) {
+              await recordPatchVersion(client, inc062Hash);
+              console.log(`[DB] Incremental patch 062 complete: ${ok062} statements applied`);
+            } else {
+              console.error(`[DB] Patch 062 NOT recorded: ${fail062} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 062 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {

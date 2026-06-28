@@ -2526,6 +2526,8 @@ export interface QueryEvidence {
   presence_layer?: 'web_own' | 'thirdparty' | 'web' | 'model';
   /** How the mention was confirmed: fuzzy token match, url grounding, or LLM judge */
   match_method?: 'fuzzy' | 'url' | 'llm-judge';
+  /** QTE: Signal Integrity Score for this evidence row. */
+  signal_integrity?: import('./queryTrustTypes.js').SignalIntegrityScore;
 }
 
 export interface SynthesisInclusionMetrics {
@@ -2811,6 +2813,12 @@ export interface AnswerPresenceResult {
     matchedCount: number;
     topConfidence: string | null;
   }>;
+  /** QTE: Per-query quality scores (one entry per generated query, including rejected). */
+  query_quality_scores?: import('./queryTrustTypes.js').QueryQualityScore[];
+  /** QTE: Coverage confidence over the full query set. */
+  coverage_confidence?: import('./queryTrustTypes.js').CoverageConfidenceScore;
+  /** QTE: Final composite audit confidence with human-readable conclusion. */
+  audit_confidence?: import('./queryTrustTypes.js').AuditConfidence;
   /** True when web score=0 but entity matches were observed — system fault, not brand absence */
   false_zero?: boolean;
   /** Model returned no citations but exact brand pages exist in web layer */

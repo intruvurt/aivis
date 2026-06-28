@@ -252,7 +252,7 @@ function checkAuthRateLimit(clientIp: string): { allowed: boolean; retryAfterMs:
 // ── Auth: accept both API key and OAuth token ────────────────────────────────
 
 async function mcpAuth(req: Request, res: Response, next: NextFunction) {
-  const clientIp = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown') as string;
+  const clientIp = req.ip || 'unknown';
   const rateLimitCheck = checkAuthRateLimit(clientIp);
 
   if (!rateLimitCheck.allowed) {

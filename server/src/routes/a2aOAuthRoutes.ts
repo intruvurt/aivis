@@ -748,6 +748,23 @@ router.post('/oauth2/revoke', async (req: Request, res: Response) => {
  * Returns 202 Accepted per RFC 8935.
  */
 router.post('/agent/event/notify', async (req: Request, res: Response) => {
+  // RFC 8935 push delivery requires caller to authenticate via Bearer token.
+  const authHeader = req.headers.authorization || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+  if (!bearerToken) {
+    return res.status(401).json({ error: 'unauthorized', error_description: 'Bearer token required' });
+  }
+  const callerHash = hashToken(bearerToken);
+  const pool = getPool();
+  const tokenRow = await pool.query(
+    `SELECT agent_id FROM agent_tokens WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > NOW()`,
+    [callerHash],
+  ).catch(() => null);
+  if (!tokenRow || tokenRow.rowCount === 0) {
+    return res.status(401).json({ error: 'unauthorized', error_description: 'Invalid or expired token' });
+  }
+  const callerAgentId = (tokenRow.rows[0] as { agent_id: string }).agent_id;
+
   const body = req.body || {};
 
   // RFC 8935 requires these fields
@@ -764,7 +781,10 @@ router.post('/agent/event/notify', async (req: Request, res: Response) => {
     });
   }
 
-  const pool = getPool();
+  // Agents may only post events about themselves.
+  if (sub !== callerAgentId) {
+    return res.status(403).json({ error: 'forbidden', error_description: 'sub must match authenticated agent_id' });
+  }
 
   try {
     // Store SET event

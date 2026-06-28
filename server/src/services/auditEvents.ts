@@ -11,7 +11,7 @@
  * Immutable, chain-hashed, forensic-grade audit trail.
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 export type AuditEventType =
   | 'remediation_suggested' // AI recommended a fix
@@ -137,7 +137,7 @@ export function buildAuditEvent(
     .digest('hex');
 
   return {
-    id: `ev-${auditId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+    id: `ev-${auditId}-${Date.now()}-${randomBytes(4).toString('hex')}`,
     audit_id: auditId,
     event_type: eventType,
     previous_value: opts.previousValue,

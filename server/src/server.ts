@@ -659,13 +659,13 @@ app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json(DEPLOYMENT_FINGERPRINT);
 });
 
-app.get('/ready', (_req: Request, res: Response) => {
-  // Readiness probe: just liveness, not dependency checks.
-  // In production, this gates traffic; do not block on downstream services.
-  res.status(200).json({
-    status: 'ready',
-    timestamp: new Date().toISOString(),
-  });
+app.get('/ready', async (_req: Request, res: Response) => {
+  try {
+    await getPool().query('SELECT 1');
+    res.status(200).json({ status: 'ready', timestamp: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ status: 'not_ready', reason: 'database_unavailable', timestamp: new Date().toISOString() });
+  }
 });
 
 app.get('/live', (_req: Request, res: Response) => {

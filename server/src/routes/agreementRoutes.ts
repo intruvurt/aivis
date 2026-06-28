@@ -256,7 +256,7 @@ router.post('/:slug/sign', async (req: Request, res: Response) => {
       return res.status(400).json({ error: otpCheck.error });
     }
 
-    const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+    const ip = req.ip || 'unknown';
     const ua = (req.headers['user-agent'] as string) || 'unknown';
 
     const result = await signAgreement(req.params.slug as string, party, signature, ip, ua);
@@ -411,7 +411,7 @@ router.get('/:slug/referral-stats', async (req: Request, res: Response) => {
 /* ── GET /ref/:code - canonical referral link (semantic rename of /r/:code) */
 async function _handleReferralCode(req: Request, res: Response): Promise<void> {
   try {
-    const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+    const ip = req.ip || 'unknown';
     const ua = (req.headers['user-agent'] as string) || 'unknown';
     const referrer = (req.headers['referer'] as string) || undefined;
 

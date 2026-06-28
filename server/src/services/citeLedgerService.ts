@@ -13,7 +13,7 @@
  *   4. Deterministic evidence IDs at extraction time
  */
 
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
 import { resolveEntity, recordDriftScore, upsertEntityVariant } from './entityService.js';
 import {
@@ -681,7 +681,7 @@ function cryptoRandom(): string {
   try {
     return randomUUID();
   } catch {
-    return `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    return `r-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`;
   }
 }
 

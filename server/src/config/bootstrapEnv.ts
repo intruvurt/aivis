@@ -89,6 +89,10 @@ if (!process.env.GOOGLE_KG_KEY) {
 // JWT_SECRET — required for self-issued A2A identity assertions (a2aOAuthRoutes.ts).
 // Without it, any /agent/identity or /oauth2/token request using HS256 throws at runtime.
 if (!process.env.JWT_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('[bootstrapEnv] FATAL: JWT_SECRET must be set in production');
+    process.exit(1);
+  }
   console.warn('[bootstrapEnv] JWT_SECRET not set — A2A agent identity assertions (HS256) will fail at runtime');
 }
 

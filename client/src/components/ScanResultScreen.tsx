@@ -2359,7 +2359,8 @@ export default function ScanResultScreen({
       <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#c8a96e]/15 bg-[#0f1118]/97 backdrop-blur-2xl px-4 sm:px-6 py-3 sm:py-4">
         <div className="max-w-screen-2xl mx-auto flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between sm:items-center">
           {/* Tab pills — scrollable row on mobile */}
-          <div className="flex gap-1 overflow-x-auto scrollbar-none">
+          <div className="overflow-x-auto scrollbar-none">
+          <div className="flex gap-1 min-w-max">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -2374,6 +2375,7 @@ export default function ScanResultScreen({
                 {tab.label}
               </button>
             ))}
+          </div>
           </div>
           <div className="flex gap-2 sm:gap-3">
             <motion.button

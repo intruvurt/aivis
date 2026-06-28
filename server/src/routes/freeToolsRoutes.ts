@@ -8,6 +8,7 @@
  * POST /api/tools/robots-checker         - AI crawler access audit (GPTBot, ClaudeBot, etc.)
  * POST /api/tools/content-extractability  - Content structure grading for AI answer extraction
  */
+import { randomBytes } from 'node:crypto';
 import { Router, Request, Response } from 'express';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { cleanupAIFilesJob, createAIFilesJob, getAIFilesJob, updateAIFilesJob } from '../services/aiGeneratorJobs.js';
@@ -754,7 +755,7 @@ router.post('/ai-files-generator', async (req: Request, res: Response) => {
   const check = validateToolUrl(req.body?.url);
   if (!check.valid) return res.status(400).json({ success: false, error: check.error });
 
-  const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  const jobId = `job_${Date.now()}_${randomBytes(8).toString('hex')}`;
   createAIFilesJob(jobId);
 
   void runAIFilesGenerationJob(jobId, check.url);

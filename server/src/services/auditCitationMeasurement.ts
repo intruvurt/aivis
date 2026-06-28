@@ -88,7 +88,8 @@ export async function loadMeasuredPlatformScores(
       enginesCovered: covered,
       sampleSize,
     };
-  } catch {
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] getCitationScoresForAudit failed (fail-open):', err);
     return null; // never let measurement-read failure affect the audit
   }
 }
@@ -117,7 +118,8 @@ export async function loadEvidenceMetrics(
     const em = summary?.evidence_metrics;
     if (!em || typeof em !== 'object') return null;
     return em as import('../services/audit/evidenceMetrics.js').EvidenceMetrics;
-  } catch {
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] getEvidenceMetricsForAudit failed (fail-open):', err);
     return null;
   }
 }
@@ -158,7 +160,8 @@ export async function hasRecentCitationTest(userId: string, url: string): Promis
       [userId, url, MEASURE_WINDOW_DAYS],
     );
     return Boolean(rows[0]?.exists);
-  } catch {
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] hasMeasuredRecently failed (fail-open, skipping probe):', err);
     return true; // on error, do not trigger (avoid duplicate spend)
   }
 }
@@ -473,8 +476,8 @@ async function _triggerMultiModelMeasurement(args: {
       `weaklyGrounded=${evidenceMetrics.weaklyGrounded} ` +
       `citationGapRisk=${evidenceMetrics.citationGapRisk}`,
     );
-  } catch {
-    // never blocks measurement
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] evidence metrics logging failed:', err);
   }
 
   // Build a summary compatible with the existing calculateCitationSummary shape

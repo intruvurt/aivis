@@ -34,7 +34,7 @@ function extractDomain(referer: string | undefined): string | null {
 router.get('/img', async (req: Request, res: Response) => {
   // Fire-and-forget tracking, don't block the response
   const referer = req.headers.referer || req.headers.referrer as string | undefined;
-  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '';
+  const ip = req.ip || '';
   const ua = req.headers['user-agent'] || '';
   const ownerId = typeof req.query.uid === 'string' ? req.query.uid : null;
 
@@ -68,7 +68,7 @@ router.get('/img', async (req: Request, res: Response) => {
  */
 router.get('/click', async (req: Request, res: Response) => {
   const referer = req.headers.referer || req.headers.referrer as string | undefined;
-  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '';
+  const ip = req.ip || '';
   const ua = req.headers['user-agent'] || '';
   const ownerId = typeof req.query.uid === 'string' ? req.query.uid : null;
 

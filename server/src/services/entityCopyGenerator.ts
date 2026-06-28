@@ -40,14 +40,14 @@ export function validateInput(input: EntityTemplateInput): ValidationError[] {
 
   // Required field check from schema definition
   for (const field of def.required_fields) {
-    const val = (input as Record<string, unknown>)[field];
+    const val = (input as unknown as Record<string, unknown>)[field];
     if (val === undefined || val === null || val === '') {
       errors.push({ field, message: `Required field missing: ${field}` });
     }
   }
 
   // Field-rule checks from VALIDATION_RULES
-  const b = input as Record<string, unknown>;
+  const b = input as unknown as Record<string, unknown>;
 
   if (typeof b.entity_name === 'string' && b.entity_name.trim().length < 2) {
     errors.push({ field: 'entity_name', message: 'entity_name is too short to be a real brand name.' });
@@ -174,10 +174,10 @@ export function scoreRetrievability(input: EntityTemplateInput): number {
   if (audienceText.split(/\s+/).length >= 4) score += 5;
 
   // Reward intent_type being set
-  if ((input as Record<string, unknown>).intent_type) score += 5;
+  if ((input as unknown as Record<string, unknown>).intent_type) score += 5;
 
   // Reward exclusions being set
-  if ((input as Record<string, unknown>).exclusions) score += 5;
+  if ((input as unknown as Record<string, unknown>).exclusions) score += 5;
 
   return Math.max(0, Math.min(100, score));
 }

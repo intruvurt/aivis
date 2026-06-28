@@ -40,7 +40,7 @@ npm --prefix server run worker:agency  # agency automation worker
 - **API**: Express 5 on Railway — `api.aivis.biz`  
 - **Client**: Vite + prerender on Cloudflare Pages — `aivis.biz` (apex)  
 - Static headers from `client/public/_headers`, not Express  
-- Service worker version in `client/public/sw.js` → must bump `SW_VERSION` on any sw.js or stale-deploy change; current: `aivis-sw-v14`  
+- Service worker version in `client/public/sw.js` → must bump `SW_VERSION` on any sw.js or stale-deploy change; current: `aivis-sw-v16`  
 - Railway binds on `PORT` env var; health probes at `/health`, `/ready`, `/live`
 
 ### Auth & Tiers

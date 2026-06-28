@@ -372,7 +372,7 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
 
       const claimToken = secureId('clm');
       const userCode = secureUserCode();
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);
 
       await pool.query(
         `INSERT INTO agent_registrations (registration_id, registration_type, claim_token, user_code, agent_id, agent_email, expires_at)
@@ -400,7 +400,7 @@ router.post('/agent/identity', async (req: Request, res: Response) => {
     if (registrationType === 'anonymous') {
       const agentId = secureId('agent');
       const claimToken = secureId('clm');
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);
 
       await pool.query(
         `INSERT INTO agent_registrations (registration_id, registration_type, claim_token, agent_id, expires_at)

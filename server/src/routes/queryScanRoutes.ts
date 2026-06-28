@@ -10,6 +10,7 @@ import { Router, Request, Response } from "express";
 import { authRequired } from "../middleware/authRequired.js";
 import { agentMeteringGate } from "../middleware/agentMeteringGate.js";
 import { x402Gate } from "../middleware/x402Gate.js";
+import { tieredRateLimit } from "../middleware/tieredRateLimiter.js";
 import { intelligenceAnalyzeHandler } from "../controllers/intelligenceAnalyzeController.js";
 import { getPool } from "../services/postgresql.js";
 
@@ -42,6 +43,7 @@ declare global {
 router.post(
   "/query-scan",
   authRequired,
+  tieredRateLimit("analyze"),
   // x402 agent micropayment gate, OFF unless X402_ENABLED=true. When enabled,
   // returns a spec-compliant 402 with payment requirements (payTo = your wallet).
   x402Gate("audit_trigger"),
@@ -113,7 +115,7 @@ router.post("/events/query", authRequired, async (req: Request, res: Response) =
  * GET /api/query/:queryId/insights
  * Get persisted insight state for a generated query.
  */
-router.get("/query/:queryId/insights", async (req: Request, res: Response) => {
+router.get("/query/:queryId/insights", authRequired, async (req: Request, res: Response) => {
   const queryId = String(req.params.queryId || "").trim();
 
   if (!queryId) {

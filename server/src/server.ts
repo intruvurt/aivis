@@ -88,6 +88,7 @@ import schemaGeneratorRoutes from "./routes/schemaGeneratorRoutes.js";
 import contentRoutes from "./routes/contentRoutes.js";
 import promptIntelligenceMonitorRoutes from "./routes/promptIntelligenceMonitorRoutes.js";
 import { queryScanRoutes } from "./routes/queryScanRoutes.js";
+import entityCopyRoutes from "./routes/entityCopyRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import traceRoutes from "./routes/traceRoutes.js";
 import {
@@ -3983,6 +3984,7 @@ app.use("/api/scorefix", ScoreFixRoutes);
 app.use("/api/github-app", githubAppRoutes);
 app.use("/api/reverse-engineer", reverseEngineerApi);
 app.use("/api/schema-generator", schemaGeneratorRoutes);
+app.use("/api/entity-copy", entityCopyRoutes);
 app.use("/api/content", contentRoutes);
 app.use("/api/prompt-intelligence", promptIntelligenceMonitorRoutes);
 app.post(

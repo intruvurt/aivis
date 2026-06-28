@@ -1457,8 +1457,9 @@ export default function ScanResultScreen({
           </div>
         </div>
 
-        {/* Tab bar */}
-        <div className="max-w-screen-2xl mx-auto px-6 flex border-t border-white/[0.05] overflow-x-auto scrollbar-none">
+        {/* Tab bar — horizontally scrollable on mobile */}
+        <div className="border-t border-white/[0.05] overflow-x-auto scrollbar-none">
+          <div className="flex min-w-max px-4 sm:px-6 max-w-screen-2xl mx-auto">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -1469,7 +1470,7 @@ export default function ScanResultScreen({
                   void emitGrowthBrainEvent({ eventType: 'finding_viewed', source: 'evidence_tab', dedupeSessionKey: `evidence_tab_${result.request_id ?? result.timeline_scan_id ?? result.url}` });
                 }
               }}
-              className={`relative px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
+              className={`relative px-4 sm:px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'text-[#c8a96e]'
                   : 'text-white/30 hover:text-white/60'
@@ -1481,6 +1482,7 @@ export default function ScanResultScreen({
               )}
             </button>
           ))}
+          </div>
         </div>
       </div>
 
@@ -2326,15 +2328,16 @@ export default function ScanResultScreen({
       </div>
 
       {/* Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#c8a96e]/15 bg-[#0f1118]/97 backdrop-blur-2xl px-6 py-4">
-        <div className="max-w-screen-2xl mx-auto flex flex-wrap gap-3 justify-between items-center">
-          <div className="flex gap-1">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#c8a96e]/15 bg-[#0f1118]/97 backdrop-blur-2xl px-4 sm:px-6 py-3 sm:py-4">
+        <div className="max-w-screen-2xl mx-auto flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between sm:items-center">
+          {/* Tab pills — scrollable row on mobile */}
+          <div className="flex gap-1 overflow-x-auto scrollbar-none">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-[9px] font-bold tracking-widest transition-colors ${
+                className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-[8px] sm:text-[9px] font-bold tracking-widest transition-colors ${
                   activeTab === tab.id
                     ? 'bg-[#c8a96e]/15 text-[#c8a96e]'
                     : 'text-white/25 hover:text-white/50'
@@ -2344,12 +2347,12 @@ export default function ScanResultScreen({
               </button>
             ))}
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-2 sm:gap-3">
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.985 }}
               onClick={onRerunAudit}
-              className="flex items-center gap-2 rounded-xl bg-[#c8a96e] text-black px-6 py-2.5 text-sm font-bold hover:bg-[#e0c080] transition-all"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-[#c8a96e] text-black px-4 sm:px-6 py-2.5 text-sm font-bold hover:bg-[#e0c080] transition-all"
             >
               <RefreshCcw className="h-4 w-4" />
               Re-scan
@@ -2358,7 +2361,7 @@ export default function ScanResultScreen({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.985 }}
               onClick={handleShare}
-              className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-white/70 px-5 py-2.5 text-sm font-semibold hover:bg-white/[0.08] transition-all"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-white/70 px-4 sm:px-5 py-2.5 text-sm font-semibold hover:bg-white/[0.08] transition-all"
             >
               {shareCopied ? (
                 <><Check className="h-4 w-4 text-emerald-400" /> {t('common.copied', 'Copied!')}</>

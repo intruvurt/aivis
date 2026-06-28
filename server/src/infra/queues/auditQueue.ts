@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import { getRedis } from '../redis.js';
 import { getPool } from '../../services/postgresql.js';
 import {
@@ -17,13 +17,7 @@ function redis() {
 }
 
 function generateShareSlug(): string {
-  // Generate a 8-char random slug (lowercase alphanumeric)
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let slug = '';
-  for (let i = 0; i < 8; i++) {
-    slug += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return slug;
+  return randomBytes(6).toString('base64url').slice(0, 8);
 }
 
 function generateShareMessage(url: string): string {

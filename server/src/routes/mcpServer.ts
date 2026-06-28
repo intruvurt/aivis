@@ -1214,8 +1214,7 @@ async function handleMcpCall(req: Request, res: Response) {
     const meteringApiKeyId = rawApiKeyId || MCP_METERING_SENTINELS[authType] || MCP_METERING_SENTINELS.unknown;
 
     // Audit log for MCP tool invocations
-    const xff = req.headers['x-forwarded-for'];
-    const clientIp = typeof xff === 'string' ? xff.split(',')[0]?.trim() : req.ip || '';
+    const clientIp = req.ip || '';
     console.log(`[mcp-audit] trace=${traceId} tool=${requestedName} canonical=${tool.name} uid=${userId} ws=${workspaceId} auth=${authType} ip=${clientIp} ua="${(req.headers['user-agent'] || '').slice(0, 120)}"`);
 
     // Write pending row to agent_request_log

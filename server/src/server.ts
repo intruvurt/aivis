@@ -2858,20 +2858,8 @@ app.set("trust proxy", 1);
 // ─────────────────────────────────────────────────────────────────────────────
 // Rate limiting
 // ─────────────────────────────────────────────────────────────────────────────
+// trust proxy is set above — req.ip is the verified client IP (not spoofable via XFF header)
 const getRateLimitClientIp = (req: Request): string => {
-  const xff = req.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.trim()) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
-  }
-
-  if (Array.isArray(xff) && xff.length > 0) {
-    const first = String(xff[0] || "")
-      .split(",")[0]
-      ?.trim();
-    if (first) return first;
-  }
-
   return req.ip || (req.socket?.remoteAddress ?? "");
 };
 
@@ -4735,8 +4723,6 @@ function pruneFallbackMap(map: Map<string, number>, now: number): void {
 }
 
 function getClientIpForRefresh(req: Request): string {
-  const xff = String(req.headers["x-forwarded-for"] || "").trim();
-  if (xff) return xff.split(",")[0]?.trim() || "unknown";
   return String(req.ip || req.socket.remoteAddress || "unknown");
 }
 

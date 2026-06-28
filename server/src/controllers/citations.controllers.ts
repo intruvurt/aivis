@@ -197,11 +197,14 @@ async function fetchPageBrandSignals(targetUrl: string): Promise<PageBrandSignal
           if (item['@type'] === 'WebSite' && !schemaOrgName) schemaOrgName = item.name.trim();
         }
         if (schemaOrgName) break;
-      } catch { }
+      } catch (e: any) {
+        console.warn('[PageBrand] JSON-LD block parse failed:', e?.message);
+      }
     }
 
     return { title, ogSiteName, schemaOrgName };
-  } catch {
+  } catch (e: any) {
+    console.warn('[PageBrand] extractPageBrand failed:', e?.message);
     return empty;
   }
 }

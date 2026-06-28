@@ -100,7 +100,9 @@ export function safeJsonParse<T>(raw: string): { ok: true; value: T; repaired?: 
         console.warn('[safeJsonParse] JSON was truncated - repaired successfully');
         return { ok: true, value: repaired as T, repaired: true };
       }
-    } catch { }
+    } catch (repairErr: any) {
+      console.warn('[safeJsonParse] JSON repair attempt failed:', repairErr?.message);
+    }
     try {
       const cleaned = stripMarkdownCodeFences(raw);
       const extracted = extractPartialAnalysis(cleaned);
@@ -108,7 +110,9 @@ export function safeJsonParse<T>(raw: string): { ok: true; value: T; repaired?: 
         console.warn('[safeJsonParse] JSON repair failed but extracted partial analysis via regex');
         return { ok: true, value: extracted as T, repaired: true };
       }
-    } catch { }
+    } catch (extractErr: any) {
+      console.warn('[safeJsonParse] Partial extraction failed:', extractErr?.message);
+    }
     return { ok: false, error: e.message || 'Invalid JSON' };
   }
 }
@@ -120,6 +124,8 @@ function extractPartialAnalysis(raw: string): any | null {
     if (match) {
       return JSON.parse("{" + match[1] + "}");
     }
-  } catch { }
+  } catch (e: any) {
+    console.warn('[extractPartialAnalysis] Regex extraction failed:', e?.message);
+  }
   return null;
 }

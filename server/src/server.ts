@@ -17508,7 +17508,9 @@ app.post(
 
         try {
           await AnalysisCacheService.set(cacheKey, thinResult as any);
-        } catch { }
+        } catch (cacheErr: any) {
+          console.warn(`[${requestId}] Thin audit cache write failed (non-fatal):`, cacheErr?.message);
+        }
 
         try {
           const userId = (req as any).user?.id || (req as any).userId;
@@ -21667,7 +21669,9 @@ app.get("/api/admin/workers/health", adminLimiter, async (_req: Request, res: Re
     try {
       await pool.query("SELECT 1");
       dbConnected = true;
-    } catch { }
+    } catch (dbErr: any) {
+      console.error('[WorkerStatus] DB connectivity check failed:', dbErr?.message);
+    }
 
     const redis = getRedis();
     const redisConnected = Boolean(redis);

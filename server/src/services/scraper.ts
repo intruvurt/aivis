@@ -1404,7 +1404,7 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
     } catch {
       const objMatch = s.match(/(\{[\s\S]*\})/);
       if (objMatch) {
-        try { ingestValue(JSON.parse(objMatch[1])); parsedOk = true; } catch { }
+        try { ingestValue(JSON.parse(objMatch[1])); parsedOk = true; } catch (e: any) { /* JSON-LD object extraction partial failure — expected for malformed blocks */ }
       }
     }
     if (!parsedOk) malformedJsonLdCount += 1;
@@ -1759,7 +1759,9 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
         }
         data.aiCrawlerAccess = access;
       }
-    } catch { }
+    } catch (e: any) {
+      console.warn('[Scraper] robots.txt / AI crawler access evaluation failed:', e?.message);
+    }
 
     return { url, data };
   } finally {
@@ -2131,10 +2133,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
                   (window as any).__aivis_lcp = Math.max((window as any).__aivis_lcp || 0, v);
                 }
               }
-            } catch { }
+            } catch { /* PerformanceObserver entry processing — expected in sandboxed contexts */ }
           });
           po.observe({ type: 'largest-contentful-paint', buffered: true } as any);
-        } catch { }
+        } catch { /* PerformanceObserver not available in this page context */ }
       });
 
       page.setDefaultNavigationTimeout(playwrightBudgetMs);
@@ -2364,7 +2366,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       try {
         const lcpMs = await withTimeout(page.evaluate(() => (window as any).__aivis_lcp || 0), 800, 'LCP eval');
         data.lcpMs = typeof lcpMs === 'number' ? Math.round(lcpMs) : 0;
-      } catch { }
+      } catch (e: any) {
+        console.warn('[Scraper] LCP measurement failed (non-fatal):', e?.message);
+      }
 
       try {
         if (Array.isArray(data.ldJson) && data.ldJson.length > 0) {
@@ -2393,7 +2397,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
           data.tldrText = tldrText || undefined;
           data.tldrPosition = tldrText ? 'top' : 'none';
         }
-      } catch { }
+      } catch (e: any) {
+        console.warn('[Scraper] TLDR extraction failed (non-fatal):', e?.message);
+      }
 
       await enrichParsedData(data as unknown as ScrapeResult['data']);
 
@@ -2444,12 +2450,12 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       if (page) {
         try {
           await withTimeout(page.close(), 800, 'Playwright close page');
-        } catch { }
+        } catch (e: any) { console.warn('[Scraper] Page close failed (possible leak):', e?.message); }
       }
       if (context) {
         try {
           await withTimeout(context.close(), 800, 'Playwright close context');
-        } catch { }
+        } catch (e: any) { console.warn('[Scraper] Context close failed (possible leak):', e?.message); }
       }
     }
   };

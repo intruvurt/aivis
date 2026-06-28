@@ -436,7 +436,7 @@ function withTimeout<T>(p: Promise<T>, timeoutMs: number, label: string, ac?: Ab
   const timeout = new Promise<never>((_, reject) => {
     t = setTimeout(() => {
       // Abort the HTTP request so the connection is actually freed
-      if (ac) try { ac.abort(); } catch { }
+      if (ac) try { ac.abort(); } catch (abortErr: any) { console.warn('[aiProviders] AbortController.abort() failed:', abortErr?.message); }
       reject(new Error(`${label} timed out after ${timeoutMs}ms`));
     }, timeoutMs);
   });

@@ -427,7 +427,7 @@ export async function renderPdfFromHtml(html: string): Promise<Buffer> {
     return Buffer.from(pdf);
   } catch (error) {
     if (browser) {
-      try { await browser.close(); } catch { }
+      try { await browser.close(); } catch (closeErr: any) { console.warn('[PDF] Browser close failed (possible leak):', closeErr?.message); }
     }
     throw error;
   }

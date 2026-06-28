@@ -45,7 +45,6 @@ export async function runAuditPipeline(
 ): Promise<RunAuditPipelineOutput> {
   const modules = await orchestrateAudit({ scrapeResult: input.scrapeResult });
   const report = composeAuditReport(modules, input.tier);
-  const isObserverStarterTier = input.tier === 'observer' || input.tier === 'starter';
   // DataForSEO backlinks are a paid API (~$0.002/call) — only enable for paying subscribers
   const isPaidTier = meetsMinimumTier(input.tier as CanonicalTier, 'starter');
 

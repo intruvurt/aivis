@@ -2005,20 +2005,20 @@ export default function ScanResultScreen({
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
             <SectionHead
               icon={Eye}
-              title={t('scanResults.webSearchPresence', 'Web Search Presence')}
-              sub={t('scanResults.webSearchPresenceSub', '{{count}} real queries run for "{{entity}}". This is search presence, not AI model answers.', { count: ap.queries_tested, entity: ap.primary_entity })}
+              title={t('scanResults.webSearchPresence', 'Search Visibility Check')}
+              sub={t('scanResults.webSearchPresenceSub', 'We ran {{count}} real web searches and checked whether this brand appeared in the results. These are web search results — not AI model answers.', { count: ap.queries_tested })}
               badge={<ProvenanceBadge source="observed" />}
             />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <StatTile label={t('scanResults.queriesTestd', 'Queries tested')} value={ap.queries_tested} />
+              <StatTile label={t('scanResults.queriesTestd', 'Searches run')} value={ap.queries_tested} />
               <StatTile
-                label={t('scanResults.mentionsFound', 'You appeared in')}
+                label={t('scanResults.mentionsFound', 'Brand appeared in')}
                 value={ap.mentions_found}
                 suffix={`of ${ap.queries_tested}`}
                 tone={ap.mentions_found === 0 ? 'bad' : ap.mentions_found >= ap.queries_tested / 2 ? 'good' : 'default'}
               />
               <StatTile
-                label={t('scanResults.citationCoverageScore', 'Citation readiness')}
+                label={t('scanResults.citationCoverageScore', 'Audit completeness')}
                 value={Math.round(ap.citation_coverage_score)}
                 suffix="/100"
                 tone={ap.citation_coverage_score <= 25 ? 'bad' : ap.citation_coverage_score >= 60 ? 'good' : 'default'}
@@ -2029,29 +2029,43 @@ export default function ScanResultScreen({
                 suffix="%"
               />
             </div>
+            {ap.citation_coverage_score >= 80 && ap.mentions_found === 0 && (
+              <p className="text-[11px] text-white/40 leading-relaxed mb-4 px-1">
+                {t('scanResults.coverageVsVisibilityNote', 'Audit completeness is high — your page has enough structure to analyze. But the brand did not appear in the searches we ran, which means it has low search visibility for these queries.')}
+              </p>
+            )}
 
             {/* Three-layer breakdown */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Web Presence</p>
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Your site</p>
                 <p className="text-2xl font-bold" style={{ color: (ap as any).web_presence_score > 50 ? '#22ff6e' : (ap as any).web_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
                   {(ap as any).web_presence_score ?? '—'}
                 </p>
-                <p className="text-xs text-white/40 mt-1">Own domain indexed</p>
+                <p className="text-xs text-white/40 mt-1">Direct domain visibility in results</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">3rd-Party</p>
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Third-party mentions</p>
                 <p className="text-2xl font-bold" style={{ color: (ap as any).third_party_score > 50 ? '#22ff6e' : (ap as any).third_party_score > 0 ? '#ffb830' : '#ff5757' }}>
                   {(ap as any).third_party_score ?? '—'}
                 </p>
-                <p className="text-xs text-white/40 mt-1">External mentions</p>
+                <p className="text-xs text-white/40 mt-1">External sites referencing this brand</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Model</p>
-                <p className="text-2xl font-bold" style={{ color: (ap as any).model_presence_score != null && (ap as any).model_presence_score > 50 ? '#22ff6e' : (ap as any).model_presence_score != null && (ap as any).model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
-                  {(ap as any).model_presence_score != null ? (ap as any).model_presence_score : '—'}
-                </p>
-                <p className="text-xs text-white/40 mt-1">AI citation coverage</p>
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">AI citations</p>
+                {(ap as any).model_presence_score != null ? (
+                  <>
+                    <p className="text-2xl font-bold" style={{ color: (ap as any).model_presence_score > 50 ? '#22ff6e' : (ap as any).model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
+                      {(ap as any).model_presence_score}
+                    </p>
+                    <p className="text-xs text-white/40 mt-1">Rate AI models cited this brand</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-white/20">—</p>
+                    <p className="text-xs text-white/30 mt-1">Requires Alignment to measure</p>
+                  </>
+                )}
               </div>
             </div>
 
@@ -2092,7 +2106,7 @@ export default function ScanResultScreen({
             {(ap as any).queries_debug && (ap as any).queries_debug.length > 0 && (
               <details className="mt-4 rounded-lg border border-white/8 bg-white/[0.015]">
                 <summary className="px-4 py-2.5 text-xs font-semibold text-white/50 cursor-pointer hover:text-white/70 select-none">
-                  {ap.queries_tested === 0 ? '⚠ Why zero? See actual queries used' : `${(ap as any).queries_debug.length} queries used in this audit`}
+                  {ap.queries_tested === 0 ? 'No results — see which searches were run' : `See all ${(ap as any).queries_debug.length} searches run in this audit`}
                 </summary>
                 <div className="px-4 pb-3 space-y-1.5">
                   {(ap as any).queries_debug.map((q: any, i: number) => {
@@ -2112,47 +2126,59 @@ export default function ScanResultScreen({
               </details>
             )}
 
-            {ap.gaps && ap.gaps.length > 0 && (
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
-                  {t('scanResults.gapsFoundTitle', 'Gaps found — and what to do about each')}
-                </p>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                  {ap.gaps.map((gap, i) => (
-                    <div key={i} className="rounded-2xl border border-red-500/15 bg-red-500/[0.03] p-4">
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <AlertTriangle className="h-3.5 w-3.5 text-red-400/70 shrink-0" />
-                        <span className="text-[9px] font-bold uppercase tracking-widest text-red-300/70">
-                          {gap.type === 'entity_clarity' ? 'Entity Visibility'
-                            : gap.type === 'citation' ? 'Citation Gap'
-                            : gap.type === 'authority' ? 'Authority Gap'
-                            : 'Content Gap'}
-                        </span>
-                      </div>
-                      <p className="text-sm text-white/80 leading-relaxed">{gap.description}</p>
-                      {gap.query && (
-                        <p className="text-xs font-mono text-white/45 mt-2">
-                          {t('scanResults.revealedBy', 'Revealed by:')} &ldquo;{gap.query}&rdquo;
-                        </p>
-                      )}
-                      {gap.dominant_sources && gap.dominant_sources.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {gap.dominant_sources.map((src) => (
-                            <span key={src} className="px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-[10px] text-white/55">
-                              {src}
-                            </span>
-                          ))}
+            {ap.gaps && ap.gaps.length > 0 && (() => {
+              // Deduplicate gaps by type — show one card per gap type, keep the first occurrence
+              const seenTypes = new Set<string>();
+              const deduped = ap.gaps.filter(g => {
+                if (seenTypes.has(g.type)) return false;
+                seenTypes.add(g.type);
+                return true;
+              });
+              const gapLabel = (type: string) =>
+                type === 'entity_clarity' ? 'Entity identity is incomplete'
+                : type === 'citation'     ? 'Missing from search results'
+                : type === 'authority'    ? 'Low third-party authority'
+                : 'Content gap detected';
+              return (
+                <div className="mt-2">
+                  <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
+                    {t('scanResults.gapsFoundTitle', 'What to fix')}
+                  </p>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    {deduped.map((gap, i) => (
+                      <div key={i} className="rounded-2xl border border-red-500/15 bg-red-500/[0.03] p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <AlertTriangle className="h-3.5 w-3.5 text-red-400/70 shrink-0" />
+                          <span className="text-[11px] font-semibold text-red-300/80">
+                            {gapLabel(gap.type)}
+                          </span>
                         </div>
-                      )}
-                      <p className="text-xs text-emerald-300/80 mt-2.5 leading-relaxed">
-                        <span className="uppercase tracking-wider text-[9px] text-emerald-400/60 mr-1.5">{t('scanResults.action', 'Action')}</span>
-                        {gap.action}
-                      </p>
-                    </div>
-                  ))}
+                        <p className="text-sm text-white/75 leading-relaxed">{gap.description}</p>
+                        {gap.dominant_sources && gap.dominant_sources.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2.5">
+                            <span className="text-[10px] text-white/30 mr-1">Currently winning:</span>
+                            {gap.dominant_sources.map((src) => (
+                              <span key={src} className="px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-[10px] text-white/55">
+                                {src}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <p className="text-xs text-emerald-300/85 mt-3 leading-relaxed border-t border-white/6 pt-2.5">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-500/60 mr-1.5">Fix this first:</span>
+                          {gap.action}
+                        </p>
+                        {gap.query && (
+                          <p className="text-[10px] font-mono text-white/25 mt-1.5">
+                            Found via: &ldquo;{gap.query}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         )}
 
@@ -2179,12 +2205,12 @@ export default function ScanResultScreen({
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-base font-semibold tracking-tight text-white">
-                      {t('scanResults.queryIntelligenceTitle', 'Query intelligence')}
+                      {t('scanResults.queryIntelligenceTitle', 'Queries tested in this audit')}
                     </h2>
                     <ProvenanceBadge source="observed" />
                   </div>
                   <p className="text-xs text-white/35 mt-0.5">
-                    {t('scanResults.queryIntelligenceSub', '{{count}} web searches run · per-query evidence · expand any row', { count: promptRows.length })}
+                    {t('scanResults.queryIntelligenceSub', '{{count}} real searches run · expand any row to see what appeared', { count: promptRows.length })}
                   </p>
                 </div>
               </div>
@@ -2215,15 +2241,17 @@ export default function ScanResultScreen({
             <div className="flex items-start gap-3 px-4 sm:px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
               <Eye className="h-3.5 w-3.5 text-white/25 shrink-0 mt-px" />
               <p className="text-[11px] text-white/40 leading-relaxed">
-                {t('scanResults.webSearchSourceBanner', 'What you\'re seeing: real web search presence for {{count}} queries tested during this audit.', { count: promptRows.length })}{' '}
+                Each row below shows whether this brand appeared in a real web search.{' '}
+                The GPT / Perplexity / Claude / Gemini columns show{' '}
                 {tierHasAccess(tier, 'alignment') ? (
-                  t('scanResults.modelColumnsRequire', 'The four AI model columns require Alignment — they show real per-model citation rates only when live citation testing is run for this domain. We never fill model columns with guesses.')
+                  'live citation rates from actual AI model probes run for this domain.'
                 ) : (
                   <>
-                    {t('scanResults.modelColumnsRequire', 'The four AI model columns require Alignment — they show real per-model citation rates only when live citation testing is run for this domain. We never fill model columns with guesses.')}{' '}
+                    whether an AI model cited this brand — available on the{' '}
                     <a href="/pricing" className="text-amber-400/70 hover:text-amber-300 font-medium underline underline-offset-2">
-                      {t('tierGate.alignmentPlan', 'Alignment plan')}
+                      Alignment plan
                     </a>
+                    . We never fill these with guesses.
                   </>
                 )}
               </p>

@@ -72,6 +72,8 @@ const SEOAuditPage = React.lazy(() => import('./views/SEOAuditPage'));
 const CrossPageVisibilityForgePage = React.lazy(
   () => import('./views/CrossPageVisibilityForgePage')
 );
+const BenchmarksLivePage = React.lazy(() => import('./views/BenchmarksPage'));
+const CohortsPage = React.lazy(() => import('./views/CohortsPage'));
 
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 const Profile = React.lazy(() => import('./pages/Profile'));
@@ -914,7 +916,9 @@ export default function App() {
             <Route path="answer-sdk" element={<AnswerSdkPage />} />
             <Route path="agent-crew" element={<AgentCrewPage />} />
             <Route path="ai-terminal" element={<AiVISTerminalPage />} />
-            <Route path="debugger" element={<DebuggerPage />} />{' '}
+            <Route path="debugger" element={<DebuggerPage />} />
+            <Route path="benchmarks-live" element={<BenchmarksLivePage />} />
+            <Route path="cohorts" element={<CohortsPage />} />{' '}
             {/* In-shell 404: unknown /app/* paths keep the workspace sidebar shell
                 instead of flipping the user out to the public layout. */}
             <Route path="*" element={<NotFound />} />

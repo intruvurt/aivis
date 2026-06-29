@@ -322,7 +322,7 @@ export default function AgencyPage() {
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // ── Gate: agency or enterprise only ───────────────────────────────────────
+  // ── Gate: agency tier minimum ─────────────────────────────────────────────
 
   if (!meetsMinimumTier(tier, 'agency')) {
     return (

@@ -20,6 +20,38 @@ const pricingTemplatePath = path.resolve(
   'pricing-static.html'
 );
 
+const canonicalUtilsSourcePath = path.resolve(process.cwd(), 'src', 'lib', 'canonical.ts');
+
+async function loadCanonicalUtils() {
+  if (!fs.existsSync(canonicalUtilsSourcePath)) {
+    throw new Error(`[prerender] canonical source not found at ${canonicalUtilsSourcePath}`);
+  }
+
+  const result = await build({
+    entryPoints: [canonicalUtilsSourcePath],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+
+  const tmpFile = path.join(os.tmpdir(), `aivis-canonical-utils-${process.pid}-${Date.now()}.mjs`);
+  fs.writeFileSync(tmpFile, result.outputFiles[0].text, 'utf8');
+
+  try {
+    const mod = await import(pathToFileURL(tmpFile).href);
+    if (!mod?.buildCanonicalUrl) {
+      throw new Error('[prerender] buildCanonicalUrl export not found in canonical utils bundle');
+    }
+    return mod;
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+}
+
+const { buildCanonicalUrl } = await loadCanonicalUtils();
+
 // ── Blog content loader ──────────────────────────────────────────────
 // Loads the REAL merged blog corpus the app ships so each blog prerenders
 // with the exact article content the React app renders.
@@ -1377,8 +1409,7 @@ const routes = [
   },
   {
     path: '/why-aivis-exists',
-    title:
-      'Why AiVIS Cite Ledger Exists, The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
+    title: 'Why AiVIS Cite Ledger Exists, The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
     description:
       'AI answer engines hallucinate citations, merge distinct entities, and assign scores without traceable evidence. AiVIS Cite Ledger exists to make AI visibility measurable, reproducible, and auditable.',
   },
@@ -2054,7 +2085,9 @@ function buildRouteIdentitySchemas() {
     ],
   };
 
-  return [organizationSchema, websiteSchema, founderSchema].map((schema) => jsonLdScript(schema)).join('\n');
+  return [organizationSchema, websiteSchema, founderSchema]
+    .map((schema) => jsonLdScript(schema))
+    .join('\n');
 }
 
 function removeJsonLdByType(html, schemaType) {
@@ -3388,13 +3421,8 @@ function renderRouteBody(route, canonicalUrl) {
 // Screaming Frog crawl. Normalize every non-home canonical to trailing-slash
 // so canonical == served URL exactly. Home stays as 'https://aivis.biz/'.
 function toCanonicalUrl(pathOrAlias) {
-  if (!pathOrAlias || pathOrAlias === '/') return 'https://aivis.biz/';
-  const trimmed = pathOrAlias.startsWith('/') ? pathOrAlias : `/${pathOrAlias}`;
-  // Don't add trailing slash to paths that already have one, or to paths
-  // ending in a file extension (preserve .pdf/.xml/.json/.html targets).
-  if (trimmed.endsWith('/')) return `https://aivis.biz${trimmed}`;
-  if (/\.[a-z0-9]{2,5}$/i.test(trimmed)) return `https://aivis.biz${trimmed}`;
-  return `https://aivis.biz${trimmed}/`;
+  const canonical = buildCanonicalUrl(pathOrAlias || '/');
+  return canonical;
 }
 
 function prerenderHtml(route) {
@@ -3963,9 +3991,7 @@ for (const route of routes) {
       description: route.description,
     });
     const markdownPath =
-      route.path === '/'
-        ? path.join(distDir, 'index.md')
-        : path.join(targetDir, 'index.md');
+      route.path === '/' ? path.join(distDir, 'index.md') : path.join(targetDir, 'index.md');
     fs.writeFileSync(markdownPath, markdown, 'utf8');
 
     console.log(
@@ -4336,8 +4362,14 @@ const robotsLines = [
   '# ── Core pages ──',
   // `/` is already covered by `Allow: /` under `User-agent: *` above; exclude it
   // here so robots.txt does not emit a duplicate `Allow: /` line.
-  ...core.sort().filter((p) => p !== '/').map((p) => `Allow: ${p}`),
-  ...other.sort().filter((p) => p !== '/').map((p) => `Allow: ${p}`),
+  ...core
+    .sort()
+    .filter((p) => p !== '/')
+    .map((p) => `Allow: ${p}`),
+  ...other
+    .sort()
+    .filter((p) => p !== '/')
+    .map((p) => `Allow: ${p}`),
   '',
   '# ── Indexed static assets ──',
   ...indexedAssetRoutes.map((p) => `Allow: ${p}`),

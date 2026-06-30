@@ -45,14 +45,30 @@
 
     <!-- Critical CSS: paint the dark background before ANY JS or CSS bundle loads.
          Eliminates the white flash (FCP regression) on cold loads. -->
-    <style>html,body{background:#080c0a;color-scheme:dark}#root,#boot{background:#080c0a}</style>
+    <style>
+      html,
+      body {
+        background: #080c0a;
+        color-scheme: dark;
+      }
+      #root,
+      #boot {
+        background: #080c0a;
+      }
+    </style>
 
     <!-- LCP image: preload the webp variant (33 KB vs 234 KB PNG) -->
     <link rel="preload" as="image" href="/aivis-logo.webp" type="image/webp" fetchpriority="high" />
 
     <!-- Primary body font preload: DM Sans Variable latin subset (37 KB woff2).
          Stable path in public/fonts — no content-hash drift between deploys. -->
-    <link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin="anonymous" />
+    <link
+      rel="preload"
+      as="font"
+      href="/fonts/dm-sans-latin-wght-normal.woff2"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
 
     <!-- Resource hints: open connections early so TLS/DNS setup overlaps with
          bundle download instead of adding to first paint. -->
@@ -64,10 +80,10 @@
 
     <!-- ── Core SEO / AI-crawler signals (served in the static shell so GPTBot,
          PerplexityBot, Google-Extended, etc. see them without executing JS) ── -->
-    <title>AiVIS Cite Ledger, See If AI Actually Cites Your Site</title>
+    <title>AiVIS Cite Ledger: AI Citation Audit Tool for Websites</title>
     <meta
       name="description"
-      content="Most websites are invisible to AI. AiVIS shows you why — with scored audits for how AI tools read, trust, and cite your content."
+      content="AiVIS shows whether ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you exactly what to fix, why it matters, and where to start."
     />
     <meta
       name="keywords"
@@ -89,13 +105,13 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AiVIS Cite Ledger" />
-    <meta property="og:title" content="AiVIS Cite Ledger, See If AI Actually Cites Your Site" />
+    <meta property="og:title" content="AiVIS Cite Ledger: AI Citation Audit Tool" />
     <meta
       property="og:description"
-      content="Most websites are invisible to AI. AiVIS shows you why — with scored audits for how AI tools read, trust, and cite your content."
+      content="Audit whether ChatGPT, Perplexity, Claude, and Google AI can cite your website. Get a score and exact fixes to improve your AI visibility."
     />
     <meta property="og:url" content="https://aivis.biz/" />
-    <meta property="og:image" content="https://aivis.biz/full-logo.png" />
+    <meta property="og:image" content="https://aivis.biz/og-image2.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1254" />
     <meta property="og:image:height" content="1254" />
@@ -104,12 +120,12 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AiVIS Cite Ledger, See If AI Actually Cites Your Site" />
+    <meta name="twitter:title" content="AiVIS Cite Ledger: AI Citation Audit Tool" />
     <meta
       name="twitter:description"
-      content="Most websites are invisible to AI. AiVIS shows you why — with scored audits for how AI tools read, trust, and cite your content."
+      content="Audit whether ChatGPT, Perplexity, Claude, and Google AI can cite your website. Get a score and exact fixes to improve your AI visibility."
     />
-    <meta name="twitter:image" content="https://aivis.biz/full-logo.png" />
+    <meta name="twitter:image" content="https://aivis.biz/og-image2.png" />
     <meta name="twitter:site" content="@aivis_biz" />
     <meta name="twitter:creator" content="@aivis_biz" />
 
@@ -319,15 +335,15 @@
             "@id": "https://aivis.biz/#dimensions",
             "name": "AiVIS Cite Ledger avs-v3 Ten Scoring Families",
             "itemListElement": [
-              { "@type": "ListItem", "position": 1,  "name": "Schema & Structured Data (18%)" },
-              { "@type": "ListItem", "position": 2,  "name": "Entity & Heading Signals (14%)" },
-              { "@type": "ListItem", "position": 3,  "name": "Authority & E-E-A-T (12%)" },
-              { "@type": "ListItem", "position": 4,  "name": "Meta Tags & Open Graph (10%)" },
-              { "@type": "ListItem", "position": 5,  "name": "Content Depth (10%)" },
-              { "@type": "ListItem", "position": 6,  "name": "Crawlability & Bot Access (8%)" },
-              { "@type": "ListItem", "position": 7,  "name": "Renderability & Page Speed (8%)" },
-              { "@type": "ListItem", "position": 8,  "name": "Citation Signal Quality (8%)" },
-              { "@type": "ListItem", "position": 9,  "name": "Indexability & Link Graph (6%)" },
+              { "@type": "ListItem", "position": 1, "name": "Schema & Structured Data (18%)" },
+              { "@type": "ListItem", "position": 2, "name": "Entity & Heading Signals (14%)" },
+              { "@type": "ListItem", "position": 3, "name": "Authority & E-E-A-T (12%)" },
+              { "@type": "ListItem", "position": 4, "name": "Meta Tags & Open Graph (10%)" },
+              { "@type": "ListItem", "position": 5, "name": "Content Depth (10%)" },
+              { "@type": "ListItem", "position": 6, "name": "Crawlability & Bot Access (8%)" },
+              { "@type": "ListItem", "position": 7, "name": "Renderability & Page Speed (8%)" },
+              { "@type": "ListItem", "position": 8, "name": "Citation Signal Quality (8%)" },
+              { "@type": "ListItem", "position": 9, "name": "Indexability & Link Graph (6%)" },
               { "@type": "ListItem", "position": 10, "name": "Security & Trust Signals (6%)" }
             ]
           },
@@ -542,9 +558,9 @@
           </p>
           <h3>Meta Tags &amp; Open Graph — 10%</h3>
           <p>
-            Metadata completeness for AI extraction and social graph parsing. Checks title tag
-            (hard blocker if absent), meta description, OG title, OG description, OG image, and
-            HTML lang attribute.
+            Metadata completeness for AI extraction and social graph parsing. Checks title tag (hard
+            blocker if absent), meta description, OG title, OG description, OG image, and HTML lang
+            attribute.
           </p>
           <h3>Content Depth — 10%</h3>
           <p>
@@ -554,19 +570,20 @@
           </p>
           <h3>Crawlability &amp; Bot Access — 8%</h3>
           <p>
-            Whether AI crawlers can access and retrieve this page. Checks robots.txt policy,
-            AI crawler permissions (hard blocker if blocked), and llms.txt advisory file presence.
+            Whether AI crawlers can access and retrieve this page. Checks robots.txt policy, AI
+            crawler permissions (hard blocker if blocked), and llms.txt advisory file presence.
           </p>
           <h3>Renderability &amp; Page Speed — 8%</h3>
           <p>
             Technical rendering signals that affect AI retrieval reliability. Checks page load under
-            3 seconds, LCP under 2500 ms, image presence, and image alt text coverage of at least 80%.
+            3 seconds, LCP under 2500 ms, image presence, and image alt text coverage of at least
+            80%.
           </p>
           <h3>Citation Signal Quality — 8%</h3>
           <p>
             Signals that make the page easier for AI systems to quote and attribute. Checks meta
-            description length (25–160 chars), meta/OG description consistency, and TL;DR
-            positioned near the top of the page.
+            description length (25–160 chars), meta/OG description consistency, and TL;DR positioned
+            near the top of the page.
           </p>
           <h3>Indexability &amp; Link Graph — 6%</h3>
           <p>

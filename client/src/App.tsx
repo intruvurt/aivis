@@ -301,8 +301,9 @@ function AdminGuardedRoute() {
 
 function TrailingSlashRedirect() {
   const { pathname, search, hash } = useLocation();
-  if (pathname !== '/' && pathname.endsWith('/')) {
-    return <Navigate to={`${pathname.replace(/\/+$/, '')}${search}${hash}`} replace />;
+  const normalized = pathname === '/' ? '/' : `/${pathname.replace(/^\/|\/+$/g, '')}`;
+  if (pathname !== normalized) {
+    return <Navigate to={`${normalized}${search}${hash}`} replace />;
   }
   return null;
 }
@@ -467,7 +468,6 @@ export default function App() {
           <Route element={<GoldPageShell />}>
             <Route path="/white-paper" element={<WhitePaperPage />} />
           </Route>
-
 
           {/* ═══ Public Marketing Shell ═══ */}
           <Route element={<PublicLayout />}>
@@ -715,7 +715,10 @@ export default function App() {
               path="/compare/ai-visibility-platform-benchmark-2026"
               element={<AiVisibilityPlatformBenchmark2026Page />}
             />
-            <Route path="/compare/methodology-benchmark-2026" element={<MethodologyBenchmark2026Page />} />
+            <Route
+              path="/compare/methodology-benchmark-2026"
+              element={<MethodologyBenchmark2026Page />}
+            />
             <Route path="/competitive-landscape" element={<CompetitiveLandscapePage />} />
             <Route
               path="/research/ai-citation-patterns-2026"

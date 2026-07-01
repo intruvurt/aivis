@@ -13,7 +13,7 @@
 
 import { type Plugin } from 'vite';
 import * as fs from 'fs';
-import * as path from 'path';
+import path from "node:path";
 
 export interface ValidationViolation {
     type:

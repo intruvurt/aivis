@@ -14,6 +14,8 @@
 import { type Plugin } from 'vite';
 import * as fs from 'fs';
 import path from "node:path";
+import { fileURLToPath } from 'node:url';
+
 
 export interface ValidationViolation {
     type:
@@ -26,7 +28,9 @@ export interface ValidationViolation {
     message: string;
     details?: Record<string, unknown>;
 }
-
+// Polyfill __dirname and __filename for ES Modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 /**
  * Extract queries from generated queries.json
  */

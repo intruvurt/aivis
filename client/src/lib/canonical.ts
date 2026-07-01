@@ -1,7 +1,7 @@
 export const BASE_URL = 'https://aivis.biz';
 
 export function buildCanonicalUrl(path?: string): string {
-    const normalizedPath = !path || path === '/' ? '/' : `/${path.replace(/^\/++|\/++$/g, '')}`;
+    const normalizedPath = !path || path === '/' ? '/' : `/${path.replace(/^\/\+|\/\+$/g, '')}`;
 
     if (normalizedPath === '/') {
         return `${BASE_URL}/`;

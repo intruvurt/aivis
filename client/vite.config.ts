@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import viteCompression from "vite-plugin-compression";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateHomepageContract } from "./src/homepage/homepage.validate";
+import { validateHomepageContract } from "./src/homepage/homepage.validate.node";
 import { queryRouteValidationPlugin } from "./src/build/queryRouteValidation";
 
 const __filename = fileURLToPath(import.meta.url);

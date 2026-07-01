@@ -23,26 +23,70 @@ import type {
 import type { QueryEvidence } from '@shared/types.js';
 import { wordOverlap } from '../utils/similarity.js';
 
+const DEFAULT_QUERY_QUALITY_THRESHOLD = 70;
+const DEFAULT_QUERY_WARNING_THRESHOLD = 50;
+const DEFAULT_SIS_VALID_THRESHOLD = 70;
+const DEFAULT_SIS_AMBIGUOUS_THRESHOLD = 40;
+const BRAND_ALIAS_BOUNDARY = /[^\p{L}\p{N}]+/u;
+const NEGATIVE_CONTEXT_TERMS = ['not recommend', 'avoid', 'worse than', 'fails to', 'poor', 'do not recommend', 'bad fit', 'avoid using'];
+const POSITIVE_CONTEXT_TERMS = ['recommend', 'best', 'top', 'leading', 'ideal', 'trusted', 'strong', 'excellent', 'great'];
+
 // ─── Constants ─────────────────────────────────────────────────────────────
 
-const QQS_THRESHOLD_TRUSTED = 70;
-const QQS_THRESHOLD_WARNING = 50;
+const QQS_THRESHOLD_TRUSTED = DEFAULT_QUERY_QUALITY_THRESHOLD;
+const QQS_THRESHOLD_WARNING = DEFAULT_QUERY_WARNING_THRESHOLD;
 
-const SIS_THRESHOLD_VALID = 70;
-const SIS_THRESHOLD_AMBIGUOUS = 40;
+const SIS_THRESHOLD_VALID = DEFAULT_SIS_VALID_THRESHOLD;
+const SIS_THRESHOLD_AMBIGUOUS = DEFAULT_SIS_AMBIGUOUS_THRESHOLD;
 
 const INTENT_SIGNALS: Record<string, string[]> = {
-  definition:  ['what is', 'what are', 'define', 'meaning of', 'explain'],
-  comparison:  ['vs', 'versus', 'compare', 'alternatives to', 'vs.', 'or '],
-  how_to:      ['how to', 'how do i', 'how can i', 'steps to', 'guide to', 'tutorial'],
-  evaluation:  ['review', 'best', 'top', 'rated', 'recommend', 'worth it', 'pros cons'],
-  trust:       ['legit', 'safe', 'scam', 'reliable', 'trustworthy', 'support', 'pricing'],
-  discovery:   ['tools for', 'software for', 'platform for', 'solution for', 'services for'],
+  definition: ['what is', 'what are', 'define', 'meaning of', 'explain'],
+  comparison: ['vs', 'versus', 'compare', 'alternatives to', 'vs.', 'or '],
+  how_to: ['how to', 'how do i', 'how can i', 'steps to', 'guide to', 'tutorial'],
+  evaluation: ['review', 'best', 'top', 'rated', 'recommend', 'worth it', 'pros cons'],
+  trust: ['legit', 'safe', 'scam', 'reliable', 'trustworthy', 'support', 'pricing'],
+  discovery: ['tools for', 'software for', 'platform for', 'solution for', 'services for'],
 };
 
 const QUESTION_WORDS = ['how', 'what', 'why', 'which', 'when', 'where', 'who', 'can', 'does', 'is', 'are'];
 const NATURAL_MODIFIERS = ['best', 'top', 'vs', 'compare', 'alternatives', 'reviews', 'guide', 'help', 'list'];
 const GENERIC_CATEGORY_PATTERNS = /^(ai|seo|marketing|software|saas|tools?|platform|service|app|website)s?$/i;
+
+export function containsBrandAlias(text: string, brandName: string): boolean {
+  const normalizedText = text.toLowerCase();
+  const normalizedBrand = brandName.toLowerCase().trim();
+  if (!normalizedText || !normalizedBrand) return false;
+
+  const brandTokens = normalizedBrand.split(BRAND_ALIAS_BOUNDARY).filter(Boolean);
+  if (brandTokens.length === 0) return false;
+
+  const escapedBrand = escapeRegExp(normalizedBrand);
+  const boundaryPattern = new RegExp(`(^|[^\\p{L}\p{N}])${escapedBrand}([^\\p{L}\p{N}]|$)`, 'iu');
+  if (boundaryPattern.test(normalizedText)) return true;
+
+  return brandTokens.every(token => normalizedText.includes(token));
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function analyzeContextSentiment(context: string): 'positive' | 'negative' | 'neutral' {
+  const lower = context.toLowerCase();
+  const hasNegative = NEGATIVE_CONTEXT_TERMS.some(term => lower.includes(term));
+  const hasPositive = POSITIVE_CONTEXT_TERMS.some(term => lower.includes(term));
+  if (hasNegative) return 'negative';
+  if (hasPositive) return 'positive';
+  return 'neutral';
+}
+
+function buildContextWindow(text: string, needle: string): string {
+  const idx = text.toLowerCase().indexOf(needle.toLowerCase());
+  if (idx === -1) return text;
+  const start = Math.max(0, idx - 40);
+  const end = Math.min(text.length, idx + needle.length + 40);
+  return text.slice(start, end);
+}
 
 // ─── 1. Query Quality Score (QQS) ─────────────────────────────────────────
 
@@ -74,7 +118,7 @@ export function scoreQueryQuality(
 
   // ── Brand specificity (0-100) ─────────────────────────────────────────
   let brand_specificity = 0;
-  const hasBrand = brandTokens.some(b => b && q.includes(b.toLowerCase()));
+  const hasBrand = brandTokens.some(b => b && containsBrandAlias(q, b));
   if (hasBrand) brand_specificity += 60;
   if (categoryTokens.some(c => c && q.includes(c.toLowerCase()))) brand_specificity += 25;
   if (words.length >= 3 && hasBrand) brand_specificity += 15; // specific phrase, not bare brand
@@ -105,11 +149,11 @@ export function scoreQueryQuality(
 
   // ── Weighted composite ────────────────────────────────────────────────
   const raw =
-    human_intent    * 0.25 +
+    human_intent * 0.25 +
     brand_specificity * 0.25 +
-    intent_clarity  * 0.20 +
+    intent_clarity * 0.20 +
     surface_relevance * 0.20 +
-    uniqueness      * 0.10;
+    uniqueness * 0.10;
 
   // ── Weak query penalty ────────────────────────────────────────────────
   const weak_reasons: string[] = [];
@@ -179,7 +223,7 @@ export function scoreCoverageConfidence(
 
   // ── Entity coverage (0-25) ────────────────────────────────────────────
   const queriesWithBrand = queries.filter(q =>
-    brandTokens.some(b => b && q.text.toLowerCase().includes(b.toLowerCase()))
+    brandTokens.some(b => b && containsBrandAlias(q.text, b))
   ).length;
   const entityCoverageRatio = n === 0 ? 0 : queriesWithBrand / n;
   const entity_coverage = Math.round(Math.min(entityCoverageRatio, 1) * 25);
@@ -241,13 +285,14 @@ export function scoreSignalIntegrity(
   brandTokens: string[],
   queryText: string,
 ): SignalIntegrityScore {
-  const snippet = (ev.snippet ?? '').toLowerCase();
+  const snippet = ev.snippet ?? '';
   const query = queryText.toLowerCase();
+  const snippetLower = snippet.toLowerCase();
 
   // ── Identity match (0-25) ─────────────────────────────────────────────
   let identity_raw = 0;
   if (ev.mentioned) {
-    const exact = brandTokens.some(b => b && snippet.includes(b.toLowerCase()));
+    const exact = brandTokens.some(b => b && containsBrandAlias(snippet, b));
     if (exact) identity_raw = 100;
     else if (ev.match_confidence === 'high' || ev.match_confidence === 'partial') identity_raw = 60;
     else if (ev.match_confidence === 'ambiguous') identity_raw = 30;
@@ -257,9 +302,8 @@ export function scoreSignalIntegrity(
   const identity_match = Math.round(identity_raw * 0.25);
 
   // ── Context match (0-25) ──────────────────────────────────────────────
-  // Does the snippet contain terms from the query?
   const queryWords = new Set(query.split(/\s+/).filter(w => w.length > 3));
-  const snippetWords = new Set(snippet.split(/\s+/));
+  const snippetWords = new Set(snippetLower.split(/\s+/));
   const overlap = [...queryWords].filter(w => snippetWords.has(w)).length;
   const contextRatio = queryWords.size === 0 ? 0 : overlap / queryWords.size;
   const context_match = Math.round(Math.min(contextRatio, 1) * 25);
@@ -270,7 +314,6 @@ export function scoreSignalIntegrity(
     authority_raw += 40;
     if ((ev.citations_owned ?? 0) > 0) authority_raw += 30;
     if ((ev.citations_total ?? 0) > 0 && (ev.citations_owned ?? 0) > 0) authority_raw += 30;
-    // Penalise if competitor sources dominate
     const compCount = ev.competitor_mentions_in_results ?? 0;
     const ownCount = ev.brand_mentions_in_results ?? 0;
     if (compCount > 0 && ownCount === 0) authority_raw = Math.round(authority_raw * 0.5);
@@ -280,9 +323,16 @@ export function scoreSignalIntegrity(
   // ── Citation strength (0-25) ──────────────────────────────────────────
   const citation_strength_score = Math.round((ev.citation_strength ?? 0) * 25);
 
+  const matchedBrand = brandTokens.find(b => b && containsBrandAlias(snippet, b)) ?? '';
+  const sentiment = analyzeContextSentiment(buildContextWindow(snippet, matchedBrand));
+  let sentimentPenalty = 0;
+  if (sentiment === 'negative') sentimentPenalty = 65;
+  else if (sentiment === 'neutral') sentimentPenalty = 10;
+
   const total = clamp(
-    identity_match + context_match + authority_match + citation_strength_score,
-    0, 100
+    identity_match + context_match + authority_match + citation_strength_score - sentimentPenalty,
+    0,
+    100,
   );
 
   let classification: SignalClassification;
@@ -343,6 +393,17 @@ export function buildAuditConfidence(
     0, 100
   );
 
+  const competitorSurfaceRate = validEvidence.length === 0
+    ? 0
+    : validEvidence.reduce((sum, row) => {
+      const totalSignals = (row.citation_strength ?? 0) > 0 ? 1 : 0;
+      return sum + (totalSignals === 0 ? 0 : ((row.authority_match ?? 0) > 0 ? 0 : 0));
+    }, 0) / validEvidence.length;
+  const competitorBaseline = {
+    avgCompetitorSurfaceRate: Number(competitorSurfaceRate.toFixed(3)),
+    brandRelativeVisibility: mentionsFound === 0 ? 0 : Number((score / Math.max(1, 100 - (competitorSurfaceRate * 100))).toFixed(3)),
+  };
+
   // Build warnings
   const warnings: string[] = [];
   if (rejected.length > 0) {
@@ -365,8 +426,8 @@ export function buildAuditConfidence(
   const bandLabel = ccs.confidence_band === 'high' || ccs.confidence_band === 'strong'
     ? 'High confidence'
     : ccs.confidence_band === 'moderate'
-    ? 'Moderate confidence'
-    : 'Limited confidence';
+      ? 'Moderate confidence'
+      : 'Limited confidence';
 
   const qualifiedCount = trusted.length;
   let human_readable: string;
@@ -387,6 +448,7 @@ export function buildAuditConfidence(
     rejected_query_count: rejected.length,
     human_readable,
     warnings,
+    competitorBaseline,
   };
 }
 

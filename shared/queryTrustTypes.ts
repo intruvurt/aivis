@@ -121,4 +121,9 @@ export interface AuditConfidence {
    * e.g. "4 of 20 queries were excluded — too broad or entity-ambiguous."
    */
   warnings: string[];
+  /** Relative competitor context for interpreting a brand's visibility score. */
+  competitorBaseline?: {
+    avgCompetitorSurfaceRate: number;
+    brandRelativeVisibility: number;
+  };
 }

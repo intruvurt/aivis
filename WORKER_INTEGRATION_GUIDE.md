@@ -302,7 +302,7 @@ npm run dev  # starts Redis + server + workers
 
 ### Step 2: Create audit (via API)
 ```bash
-curl -X POST http://localhost:3000/api/analyze \
+curl -X POST https://api.aivis.biz/api/analyze \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com"}'
 ```
@@ -316,7 +316,7 @@ redis-cli KEYS "audit:*:trace"
 redis-cli XRANGE audit:12345:trace - +
 
 # Or via API:
-curl http://localhost:3000/api/audits/12345/trace
+curl https://api.aivis.biz/api/audits/12345/trace
 ```
 
 ### Step 4: Verify service tracking
@@ -331,7 +331,7 @@ redis-cli HGETALL audit:12345:services
 
 ### Step 5: Check degradation state in audit response
 ```bash
-curl http://localhost:3000/api/audits/12345 | jq '.degradation_state'
+curl https://api.aivis.biz/api/audits/12345 | jq '.degradation_state'
 ```
 
 ---

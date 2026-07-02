@@ -41,6 +41,29 @@
  * These are the source-of-truth strings used across marketing, API responses,
  * and system prompts. Do not duplicate or redefine elsewhere.
  */
+export * from "./aiResponse";
+export * from "./analytics";
+export * from "../auditDegradation";
+export * from "./citeLedger";
+export * from "./error";
+export * from "./googleAuth";
+export * from "./integration";
+export * from "./oauth";
+export * from "./organization";
+export * from "./policy";
+export * from "./report";
+export * from "./session";
+export * from "./user";
+export * from "../domain";
+export * from "../entitlements";
+export * from "../entityTemplates";
+export * from "../extension";
+export * from "../queryTrustTypes";
+export { Evidence } from "./evidence";
+export { AuditFinding } from "./audit";
+export { ObservabilityEvent } from "../auditObservability";
+export { RedisClient as CacheRedisClient } from "../serviceAvailability";
+
 export const AIVIS_POSITIONING = {
   core_statement: 'AIVIS is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',
   tagline: 'Not where you rank. Whether AI will quote you at all.',
@@ -2527,7 +2550,7 @@ export interface QueryEvidence {
   /** How the mention was confirmed: fuzzy token match, url grounding, or LLM judge */
   match_method?: 'fuzzy' | 'url' | 'llm-judge';
   /** QTE: Signal Integrity Score for this evidence row. */
-  signal_integrity?: import('./queryTrustTypes.js').SignalIntegrityScore;
+  signal_integrity?: import('../queryTrustTypes.ts').SignalIntegrityScore;
 }
 
 export interface SynthesisInclusionMetrics {
@@ -2814,11 +2837,11 @@ export interface AnswerPresenceResult {
     topConfidence: string | null;
   }>;
   /** QTE: Per-query quality scores (one entry per generated query, including rejected). */
-  query_quality_scores?: import('./queryTrustTypes.js').QueryQualityScore[];
+  query_quality_scores?: import('../queryTrustTypes.js').QueryQualityScore[];
   /** QTE: Coverage confidence over the full query set. */
-  coverage_confidence?: import('./queryTrustTypes.js').CoverageConfidenceScore;
+  coverage_confidence?: import('../queryTrustTypes.js').CoverageConfidenceScore;
   /** QTE: Final composite audit confidence with human-readable conclusion. */
-  audit_confidence?: import('./queryTrustTypes.js').AuditConfidence;
+  audit_confidence?: import('../queryTrustTypes.js').AuditConfidence;
   /** True when web score=0 but entity matches were observed — system fault, not brand absence */
   false_zero?: boolean;
   /** Model returned no citations but exact brand pages exist in web layer */
@@ -4526,7 +4549,79 @@ export interface CitationFilterResult {
     final: number;
   };
 }
+/* ========================= Supervisor Audit Trail (Immutable) ========================= */
 
+/**
+ * Supervisor event types for the immutable audit trail.
+ * These represent significant decisions or state changes made by the LAMs Supervisor.
+ */
+export type SupervisorAuditEventType =
+  | 'SCAN_STARTED'
+  | 'SCAN_COMPLETED'
+  | 'SCAN_FAILED'
+  | 'BRAG_VALIDATION_PASSED'
+  | 'BRAG_VALIDATION_FAILED'
+  | 'LEDGER_COMMIT'
+  | 'RECOMMENDATION_GENERATED'
+  | 'AUTO_FIX_APPLIED'
+  | 'DRIFT_DETECTED'
+  | 'SUPERVISOR_DECISION'
+  | 'PIPELINE_STAGE_TRANSITION'
+  | 'EVIDENCE_ANCHOR_CREATED';
+
+/**
+ * Immutable supervisor audit trail entry.
+ * Written to `supervisor_audit_log` table.
+ * Never updated or deleted — the hash chain is the proof.
+ */
+export interface SupervisorAuditEntry {
+  /** UUID primary key */
+  id: string;
+
+  /** Links this event to a specific audit/scan */
+  scan_id: string;
+
+  /** User who triggered the action (or system if automated) */
+  user_id: string;
+
+  /** Type of supervisor event */
+  event_type: SupervisorAuditEventType;
+
+  /** The actual event payload (structured data) */
+  payload: Record<string, unknown>;
+
+  /** SHA-256 hash of the serialized payload (integrity) */
+  payload_hash: string;
+
+  /** SHA-256 of the previous entry's full record (hash chain).
+   *  Genesis entry uses 64 zeros: "0000000000000000000000000000000000000000000000000000000000000000"
+   */
+  previous_hash: string;
+
+  /** Full chain hash = SHA-256(previous_hash + payload_hash) */
+  chain_hash: string;
+
+  /** ISO 8601 timestamp when the entry was created */
+  created_at: string;
+
+  /** Optional: which agent / supervisor component emitted this */
+  source_component?: string;
+
+  /** Optional: human-readable note for investigation */
+  note?: string;
+}
+
+/** Lightweight version for reads / API responses (excludes large payload) */
+export interface SupervisorAuditEntrySummary {
+  id: string;
+  scan_id: string;
+  user_id: string;
+  event_type: SupervisorAuditEventType;
+  created_at: string;
+  source_component?: string;
+  note?: string;
+  has_payload: boolean;
+}
 /** A named entity reference streamed during entity extraction */
 export interface EntityRef {
   name: string;
@@ -5724,7 +5819,7 @@ export interface UrlRiskAssessment {
       listed: boolean;
       skipped?: boolean | string;
       threats?: string[];
-      matches?: Array<{ threatType: string; platformType?: string; [key: string]: unknown }>;
+      matches?: Array<{ threatType: string; platformType?: string;[key: string]: unknown }>;
       error?: string;
     };
     [key: string]: unknown;
@@ -6080,4 +6175,3 @@ export interface FullAnalysisResult {
   topRecommendations: AgentRecommendation[];
   aggregateForecast?: AgentForecast;
 }
-export * from "../types";

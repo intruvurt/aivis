@@ -2,7 +2,7 @@
  * User-related types
  */
 
-import type { CanonicalTier } from '../types';
+import type { CanonicalTier } from './index';
 
 export interface User {
   id: string;
@@ -38,3 +38,4 @@ export interface UpdateUserRequest {
   website?: string;
   avatar_url?: string;
 }
+

@@ -77,8 +77,8 @@ export default defineConfig(({ mode }) => ({
       "@types": path.resolve(__dirname, "./src/types"),
 
       // ✅ FIXED SHARED ALIAS (THIS IS THE IMPORTANT PART)
-      "@shared": path.resolve(__dirname, "../shared"),
-      "@shared/": path.resolve(__dirname, "../shared/"),
+      "@shared": path.resolve(__dirname, "../shared/types/index.ts"),
+      "@shared/*": path.resolve(__dirname, "../shared/types/*"),
     },
   },
   preserveSymlinks: false,

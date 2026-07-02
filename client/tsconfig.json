@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "bundler",
 
@@ -10,7 +10,7 @@
     "useDefineForClassFields": false,
     "experimentalDecorators": true,
 
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
 
     "skipLibCheck": true,
     "isolatedModules": true,
@@ -22,8 +22,10 @@
 
     "paths": {
       "@/*": ["src/*"],
-      "@shared/*": ["../shared/types/index.ts"],
-      "@shared": ["../shared"]
+
+      // Shared types (single source of truth)
+      "@aivis/shared-types": ["../shared/types/index.ts"],
+      "@aivis/shared-types/*": ["../shared/types/*"]
     }
   },
 
@@ -38,8 +40,8 @@
     "middleware/**/*",
     "routes/**/*",
     "api/**/*",
-    "types/**/*",
-    "types.ts",
+    "shared/types/**/*",
+    "shared/types/index.ts",
     "vite.config.ts",
     "vite-env.d.ts"
   ],

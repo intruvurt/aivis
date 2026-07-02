@@ -20,6 +20,38 @@ const pricingTemplatePath = path.resolve(
   'pricing-static.html'
 );
 
+const canonicalUtilsSourcePath = path.resolve(process.cwd(), 'src', 'lib', 'canonical.ts');
+
+async function loadCanonicalUtils() {
+  if (!fs.existsSync(canonicalUtilsSourcePath)) {
+    throw new Error(`[prerender] canonical source not found at ${canonicalUtilsSourcePath}`);
+  }
+
+  const result = await build({
+    entryPoints: [canonicalUtilsSourcePath],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+
+  const tmpFile = path.join(os.tmpdir(), `aivis-canonical-utils-${process.pid}-${Date.now()}.mjs`);
+  fs.writeFileSync(tmpFile, result.outputFiles[0].text, 'utf8');
+
+  try {
+    const mod = await import(pathToFileURL(tmpFile).href);
+    if (!mod?.buildCanonicalUrl) {
+      throw new Error('[prerender] buildCanonicalUrl export not found in canonical utils bundle');
+    }
+    return mod;
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+}
+
+const { buildCanonicalUrl } = await loadCanonicalUtils();
+
 // ── Blog content loader ──────────────────────────────────────────────
 // Loads the REAL merged blog corpus the app ships so each blog prerenders
 // with the exact article content the React app renders.
@@ -1377,8 +1409,7 @@ const routes = [
   },
   {
     path: '/why-aivis-exists',
-    title:
-      'Why AiVIS Cite Ledger Exists, The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
+    title: 'Why AiVIS Cite Ledger Exists, The Problem AiVIS Cite Ledger Solves | AiVIS Cite Ledger',
     description:
       'AI answer engines hallucinate citations, merge distinct entities, and assign scores without traceable evidence. AiVIS Cite Ledger exists to make AI visibility measurable, reproducible, and auditable.',
   },
@@ -1613,6 +1644,7 @@ const SPA_ONLY_PATTERNS = [
   '/privacy',
   '/disclosures',
   '/trust',
+  '/webmcp-policy',
 ];
 
 function isGeneratedRoutePath(pathname) {
@@ -2053,7 +2085,9 @@ function buildRouteIdentitySchemas() {
     ],
   };
 
-  return [organizationSchema, websiteSchema, founderSchema].map((schema) => jsonLdScript(schema)).join('\n');
+  return [organizationSchema, websiteSchema, founderSchema]
+    .map((schema) => jsonLdScript(schema))
+    .join('\n');
 }
 
 function removeJsonLdByType(html, schemaType) {
@@ -2866,6 +2900,42 @@ const routeSpecificEnrichment = {
     },
   },
 
+  '/webmcp-policy': {
+    tldr: 'The AiVIS.biz WebMCP Agent Policy defines the security architecture, quota limits, authentication requirements, data protection rules, and acceptable use boundaries for AI agents interacting with AiVIS.biz via WebMCP (Web Model Context Protocol).',
+    sections: [
+      {
+        heading: 'What WebMCP is and why this policy exists',
+        paragraphs: [
+          'WebMCP (Web Model Context Protocol) is the structured interface that allows AI agents to interact with AiVIS.biz in an authorized, sandboxed way. This policy defines the controls that prevent abuse, protect user data, and ensure agent actions stay within consented boundaries.',
+          'All WebMCP tool calls run inside the browser security context for the aivis.biz origin. Sensitive actions such as audits or GitHub PR creation are routed through the backend with authentication and quota enforcement. No raw credentials are ever exposed to the browser or agents.',
+        ],
+      },
+      {
+        heading: 'Authentication and per-tier quotas',
+        paragraphs: [
+          'Most tools require a logged-in AiVIS Cite Ledger account. Actions that change external systems require explicit user authorization. Session tokens are short-lived and scoped to prevent lateral movement.',
+          'Quota limits enforce fair usage across tiers. Observer users receive a limited baseline. Starter, Alignment, and Signal tiers receive progressively higher limits for audits, auto-fix PRs, competitor analysis, and citation tests. Enterprise and Agency plans are negotiated via sales.',
+        ],
+        listItems: [
+          'Additional per-IP and per-session rate limiting applies.',
+          'Violations surface as clear error messages with upgrade CTAs.',
+          'Allowlisted accounts bypass quota limits for internal and partner use.',
+        ],
+      },
+      {
+        heading: 'User consent and revocation',
+        paragraphs: [
+          'Consent is granular and per-tool with Allow Once, Session, and Always options. Users can revoke all agent permissions instantly from account settings. Full usage history is visible in the Agent Tools Dashboard so users always know what agents did on their behalf.',
+        ],
+        listItems: [
+          'No agent action proceeds without prior user approval.',
+          'Tool invocations are logged for security and billing audits.',
+          'No sensitive user data is returned in tool responses unless explicitly authorized.',
+        ],
+      },
+    ],
+  },
+
   '/terms': {
     tldr: 'The Terms of Service govern the contractual relationship between users and AiVIS Cite Ledger, covering acceptable use, subscription billing, AI output disclaimers, intellectual property, and account termination conditions.',
     sections: [
@@ -3351,13 +3421,8 @@ function renderRouteBody(route, canonicalUrl) {
 // Screaming Frog crawl. Normalize every non-home canonical to trailing-slash
 // so canonical == served URL exactly. Home stays as 'https://aivis.biz/'.
 function toCanonicalUrl(pathOrAlias) {
-  if (!pathOrAlias || pathOrAlias === '/') return 'https://aivis.biz/';
-  const trimmed = pathOrAlias.startsWith('/') ? pathOrAlias : `/${pathOrAlias}`;
-  // Don't add trailing slash to paths that already have one, or to paths
-  // ending in a file extension (preserve .pdf/.xml/.json/.html targets).
-  if (trimmed.endsWith('/')) return `https://aivis.biz${trimmed}`;
-  if (/\.[a-z0-9]{2,5}$/i.test(trimmed)) return `https://aivis.biz${trimmed}`;
-  return `https://aivis.biz${trimmed}/`;
+  const canonical = buildCanonicalUrl(pathOrAlias || '/');
+  return canonical;
 }
 
 function prerenderHtml(route) {
@@ -3926,9 +3991,7 @@ for (const route of routes) {
       description: route.description,
     });
     const markdownPath =
-      route.path === '/'
-        ? path.join(distDir, 'index.md')
-        : path.join(targetDir, 'index.md');
+      route.path === '/' ? path.join(distDir, 'index.md') : path.join(targetDir, 'index.md');
     fs.writeFileSync(markdownPath, markdown, 'utf8');
 
     console.log(
@@ -4299,8 +4362,14 @@ const robotsLines = [
   '# ── Core pages ──',
   // `/` is already covered by `Allow: /` under `User-agent: *` above; exclude it
   // here so robots.txt does not emit a duplicate `Allow: /` line.
-  ...core.sort().filter((p) => p !== '/').map((p) => `Allow: ${p}`),
-  ...other.sort().filter((p) => p !== '/').map((p) => `Allow: ${p}`),
+  ...core
+    .sort()
+    .filter((p) => p !== '/')
+    .map((p) => `Allow: ${p}`),
+  ...other
+    .sort()
+    .filter((p) => p !== '/')
+    .map((p) => `Allow: ${p}`),
   '',
   '# ── Indexed static assets ──',
   ...indexedAssetRoutes.map((p) => `Allow: ${p}`),

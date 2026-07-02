@@ -195,19 +195,21 @@ async function resolveAgentUserId(req: Request): Promise<{ userId: string; crede
     const token = authHeader.slice(7).trim();
     if (!token) return null;
     const { rows } = await getPool().query(
-      `SELECT at.user_id, at.is_active, at.expires_at
+      `SELECT u.id AS user_id, at.expires_at, at.revoked_at
        FROM agent_tokens at
+       JOIN agent_identities ai ON ai.agent_id = at.agent_id
+       JOIN users u ON u.email = ai.email
        WHERE at.token_hash = $1
        LIMIT 1`,
       [createHash("sha256").update(token).digest("hex")],
     );
     const row = rows[0];
-    if (!row || row.is_active === false) {
+    if (!row) {
       const err = new Error("AGENT_KEY_INVALID");
       (err as any).code = "AGENT_KEY_INVALID";
       throw err;
     }
-    if (row.expires_at && new Date(row.expires_at) < new Date()) {
+    if (row.revoked_at || (row.expires_at && new Date(row.expires_at) < new Date())) {
       const err = new Error("AGENT_KEY_INVALID");
       (err as any).code = "AGENT_KEY_INVALID";
       throw err;

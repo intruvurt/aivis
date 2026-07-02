@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { enqueueRawDocument, type RawDocumentEvent } from '../infra/queues/rawDocumentQueue.js';
 import { normalizeUrl } from './urlNormalizer.js';
-import type { IngestionSourceRecord } from './types.js';
+import type { IngestionSourceRecord } from './types';
 
 function stripHtml(html: string): string {
     return html

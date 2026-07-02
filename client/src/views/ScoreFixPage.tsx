@@ -36,6 +36,8 @@ const blockerRows = [
       'AI systems cannot confidently resolve what the business is, who it serves, or what exact service the page represents.',
     fix: 'Automated PR: rewrites hero, H1, intro copy, and service framing with exact category language and audience definition.',
     lift: 'Higher extraction confidence and better citation eligibility',
+    liftPct: 28,
+    rank: 1,
   },
   {
     blocker: 'Thin answer blocks',
@@ -43,6 +45,16 @@ const blockerRows = [
       'Critical buyer questions are buried in long-form copy instead of concise retrieval-friendly sections.',
     fix: 'Automated PR: adds direct answers, structured FAQs, comparison blocks, and concise extraction sections.',
     lift: 'Better answer-engine summarization and snippet reuse',
+    liftPct: 24,
+    rank: 2,
+  },
+  {
+    blocker: 'Schema-content mismatch',
+    evidence: 'Structured data is absent, incomplete, or disconnected from visible page content.',
+    fix: 'Automated PR: deploys aligned JSON-LD for Organization, WebSite, WebPage, Service, BreadcrumbList, FAQPage.',
+    lift: 'More reliable machine-readable interpretation',
+    liftPct: 18,
+    rank: 3,
   },
   {
     blocker: 'Missing proof layer',
@@ -50,12 +62,8 @@ const blockerRows = [
       'Claims exist without enough visible evidence such as examples, diff notes, validation, or remediation detail.',
     fix: 'Automated PR: adds proof strips, issue-level notes, remediation details, and before/after examples.',
     lift: 'Stronger trust signals and claim credibility',
-  },
-  {
-    blocker: 'Schema-content mismatch',
-    evidence: 'Structured data is absent, incomplete, or disconnected from visible page content.',
-    fix: 'Automated PR: deploys aligned JSON-LD for Organization, WebSite, WebPage, Service, BreadcrumbList, FAQPage.',
-    lift: 'More reliable machine-readable interpretation',
+    liftPct: 14,
+    rank: 4,
   },
   {
     blocker: 'Weak topical reinforcement',
@@ -63,6 +71,8 @@ const blockerRows = [
       'The page is not sufficiently supported by internal links to related entities, methods, pricing, or proof pages.',
     fix: 'Automated PR: adds internal links to pricing, audits, reports, FAQ, methodology using exact topical anchors.',
     lift: 'Stronger topic graph and contextual support',
+    liftPct: 10,
+    rank: 5,
   },
   {
     blocker: 'No freshness signal',
@@ -70,6 +80,8 @@ const blockerRows = [
       'There is no visible recency marker, update signal, or change log to reinforce active maintenance.',
     fix: 'Automated PR: adds last-updated notes, validation timestamps, and optional revision history.',
     lift: 'Improved trust and temporal relevance',
+    liftPct: 6,
+    rank: 6,
   },
 ];
 
@@ -778,17 +790,21 @@ export default function ScoreFixPage() {
               </p>
 
               <div className="mt-6 hidden overflow-hidden rounded-[24px] border border-white/10 lg:block">
-                <div className="grid grid-cols-[1fr_1.1fr_1.1fr_0.9fr] bg-white/5 text-sm font-medium text-slate-200">
+                <div className="grid grid-cols-[36px_1fr_1.1fr_1.1fr_140px] bg-white/5 text-sm font-medium text-slate-200">
+                  <div className="border-r border-white/10 p-3 text-center">#</div>
                   <div className="border-r border-white/10 p-3">Blocker</div>
                   <div className="border-r border-white/10 p-3">Evidence</div>
                   <div className="border-r border-white/10 p-3">Fix</div>
-                  <div className="p-3">Expected lift</div>
+                  <div className="p-3">Est. citation lift</div>
                 </div>
                 {blockerRows.map((row, idx) => (
                   <div
                     key={row.blocker}
-                    className={`grid grid-cols-[1fr_1.1fr_1.1fr_0.9fr] ${idx !== blockerRows.length - 1 ? 'border-t border-white/10' : ''}`}
+                    className={`grid grid-cols-[36px_1fr_1.1fr_1.1fr_140px] ${idx !== blockerRows.length - 1 ? 'border-t border-white/10' : ''}`}
                   >
+                    <div className="border-r border-white/10 bg-slate-950/55 p-3 text-center text-xs font-semibold text-slate-400">
+                      {row.rank}
+                    </div>
                     <div className="border-r border-white/10 bg-slate-950/55 p-3 text-sm font-medium text-white">
                       {row.blocker}
                     </div>
@@ -798,8 +814,17 @@ export default function ScoreFixPage() {
                     <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
                       {row.fix}
                     </div>
-                    <div className="bg-slate-950/35 p-3 text-sm leading-6 text-slate-200">
-                      {row.lift}
+                    <div className="bg-slate-950/35 p-3">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm font-semibold ui-accent-text">+{row.liftPct}%</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div
+                          className="h-1.5 rounded-full"
+                          style={{ width: `${(row.liftPct / 30) * 100}%`, background: 'var(--signal, #22ff6e)' }}
+                        />
+                      </div>
+                      <p className="text-[11px] leading-4 text-slate-400 mt-1">{row.lift}</p>
                     </div>
                   </div>
                 ))}
@@ -811,8 +836,20 @@ export default function ScoreFixPage() {
                     key={row.blocker}
                     className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
                   >
-                    <h3 className="text-lg font-semibold">{row.blocker}</h3>
-                    <div className="mt-4 space-y-3 text-sm leading-6">
+                    <div className="flex items-center gap-3 mb-3">
+                      <span className="text-xs font-semibold text-slate-500 w-5">#{row.rank}</span>
+                      <h3 className="text-base font-semibold text-white flex-1">{row.blocker}</h3>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-semibold ui-accent-text">+{row.liftPct}%</span>
+                        <div className="w-16 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className="h-1.5 rounded-full"
+                            style={{ width: `${(row.liftPct / 30) * 100}%`, background: 'var(--signal, #22ff6e)' }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-3 text-sm leading-6">
                       <p>
                         <span className="font-medium text-white">Evidence:</span>{' '}
                         <span className="text-slate-300">{row.evidence}</span>

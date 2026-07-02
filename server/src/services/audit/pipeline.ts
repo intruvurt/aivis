@@ -13,6 +13,8 @@ import type { SerpEvidenceInput, KgEvidenceInput } from './evidenceLedger.js';
 import { isSERPAvailable, fetchSERPSignals } from '../serpService.js';
 import { searchKnowledgeGraph } from '../googleKnowledgeGraph.js';
 import { isGeekflareAvailable, fetchGeekflareEnrichment, type GeekflareEnrichment } from '../geekflareService.js';
+import { meetsMinimumTier } from '@shared/types.js';
+import type { CanonicalTier } from '@shared/types.js';
 import { getUserKgApiKey } from '../userKgKeyService.js';
 
 export interface RunAuditPipelineInput {
@@ -43,7 +45,8 @@ export async function runAuditPipeline(
 ): Promise<RunAuditPipelineOutput> {
   const modules = await orchestrateAudit({ scrapeResult: input.scrapeResult });
   const report = composeAuditReport(modules, input.tier);
-  const isObserverStarterTier = input.tier === 'observer' || input.tier === 'starter';
+  // DataForSEO backlinks are a paid API (~$0.002/call) — only enable for paying subscribers
+  const isPaidTier = meetsMinimumTier(input.tier as CanonicalTier, 'starter');
 
   let deterministic: DeterministicResult | null = null;
   const shouldRunDeterministic = input.includeDeterministic !== false;
@@ -71,8 +74,8 @@ export async function runAuditPipeline(
       userKgApiKey && brand
         ? searchKnowledgeGraph(brand, { limit: 3, apiKey: userKgApiKey })
         : Promise.resolve(null),
-      isObserverStarterTier && isGeekflareAvailable() && targetUrl
-        ? fetchGeekflareEnrichment(targetUrl)
+      isGeekflareAvailable() && targetUrl
+        ? fetchGeekflareEnrichment(targetUrl, { paidBacklinks: isPaidTier })
         : Promise.resolve(null),
     ]);
 

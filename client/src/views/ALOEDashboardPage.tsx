@@ -277,7 +277,7 @@ export default function ALOEDashboardPage() {
   const [dims, setDims] = useState<DimRow[]>([]);
   const token = useAuthStore((s) => s.token);
   const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
-  const canRunAll = userTier === 'alignment' || userTier === 'scorefix' || userTier === 'enterprise';
+  const canRunAll = userTier === 'alignment' || userTier === 'scorefix' || userTier === 'agency';
 
   useEffect(() => {
     // Flush deferred signup event (email-verification path sets this in sessionStorage)

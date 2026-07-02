@@ -7,11 +7,13 @@ All notable changes to this project will be documented in this file.
 ### ✨ Added
 
 #### avs-v3: Ten-Family Scoring Engine
+
 - **Security & Trust Signals family**, at 6% weight, evaluating HTTPS enforcement, hreflang targeting, and zero evidence contradictions
 - **Hard-blocker caps (avs-v3)**, 1 hard blocker → composite capped at 79; 3+ hard blockers → capped at 59. Hard blockers: AI crawlers blocked in robots.txt, missing JSON-LD, missing title tag, missing H1
 - **Fix class taxonomy**, evidence keys map to nine fix classes: CONTENT_REWRITE, HEADING_RESTRUCTURE, SCHEMA_INSERT, SCHEMA_REPAIR, META_REWRITE, CRAWLABILITY_REPAIR, TECHNICAL_CONFIG_PATCH, INTERNAL_LINK_PATCH, LLMS_TXT_CREATE
 
 #### Platform Capabilities Documented in llms.txt
+
 - **Site crawl**, multi-page domain audit at `/app/site-crawl` with per-page SEO diagnostics (2–220 pages by tier, max depth 4)
 - **MCP and WebMCP server**, JSON-RPC 2.0 with 15+ tools at `/.well-known/mcp.json` and `/.well-known/webmcp.json` (Alignment+)
 - **OAuth 2.0 and External API v1**, RFC 6749 auth flow, API key (`avis_*`) and token (`avist_*`) authentication, three scopes (Alignment+)
@@ -27,6 +29,7 @@ All notable changes to this project will be documented in this file.
 - **Multi-workspace and organizations**, RBAC (member/admin/owner), invitations, activity logs (Starter+)
 
 ### 🔄 Changed
+
 - **llms.txt**, comprehensive update adding 15 feature sections, expanded pricing details, new FAQ entries for deterministic scoring, MCP server, self-healing, and site crawl
 - **Scoring dimension count**, updated from six to seven across all documentation (llms.txt, FAQ, citation context)
 - **Pricing section**, enriched with per-tier crawl limits, feature access, and export formats
@@ -40,6 +43,7 @@ All notable changes to this project will be documented in this file.
 ### ✨ Added
 
 #### Starter Tier ($15/mo)
+
 - **New paid tier** between Observer (free) and Alignment ($49/mo), 15 scans/month, paid AI model (GPT-5 Nano), all recommendations with implementation code, content highlights, PDF export, shareable links, force-refresh, 30-day report history, 25 stored audits, 14-day cache
 - **Annual billing** at $140/yr (~22% discount)
 - **Stripe integration** for Starter monthly and yearly subscriptions via lookup keys
@@ -47,6 +51,7 @@ All notable changes to this project will be documented in this file.
 - **5-tier model**, observer (free) → starter ($15) → alignment ($49) → signal ($149) → scorefix ($299 one-time)
 
 #### UI Updates
+
 - **Starter pricing card** on Landing page with teal-400 theme and 7 feature highlights
 - **PricingPage** updated with Starter positioning, audience copy, enriched feature list, and tier comparison FAQ
 - **Profile page** with teal-themed Starter tier colors
@@ -54,16 +59,19 @@ All notable changes to this project will be documented in this file.
 - **Brand palette** with teal/emerald gradient for Starter tier
 
 #### Evidence Trail Fix
+
 - **BRAG evidence preservation**, `stripObserverResult()` and `stripAlignmentResult()` now preserve `evidence_ids`, `verified_evidence_count`, `total_evidence_refs`, and `evidence_benchmark` fields on recommendations
 - **Evidence manifest** retained for all paid tiers including Starter
 
 #### Content
+
 - 3 new blog posts: Starter tier announcement, evidence trail deep-dive, and plan comparison guide
 - Updated structured data (JSON-LD) with Starter in ItemList, SoftwareApplication, and Product schemas
 
 ### 🔄 Changed
+
 - **Tier hierarchy renumbered**, observer=0, starter=1, alignment=2, signal=3, scorefix=4. Legacy aliases preserved (free=0, core=2, premium=3)
-- **CanonicalTier type** expanded in `shared/types.ts`, `server/src/types.ts`, 'starter' added to union
+- **CanonicalTier type** expanded in `@shared/types`, `server/src/types.ts`, 'starter' added to union
 - **TIER_LIMITS, PRICING, CANONICAL_TIER_PRICING**, all include Starter with appropriate limits
 - **Model routing**, Starter uses same paid model allocation as Alignment (GPT-5 Nano primary)
 - **Admin tools**, set-tier and email preview support all 5 tiers
@@ -77,16 +85,19 @@ All notable changes to this project will be documented in this file.
 ### ✨ Added
 
 #### Audit Progress UX
+
 - **Smooth progress bar animation**, added CSS transitions (`duration-700 ease-out`) so the bar animates fluidly between SSE progress ticks instead of jumping
 - **Enhanced pipeline step indicators**, active step now shows cyan glow border, subtle scale, staggered entry delays, and a "running" label with pulse animation
 - **Soft browsing prompt**, floating notification appears during audits ("Feel free to continue browsing, you'll be notified when it's complete"), auto-dismisses after 10 seconds or on click outside, uses slide-in animation
 
 #### Notifications
+
 - **`audit_completed` event type**, formally added to notification type system and category map for proper preference filtering
 - **Notification destination routing**, all notification links now navigate directly to the correct `/app/*` routes, preventing query-param loss through redirect chains
 - **Audit context linking**, clicking an audit-completed notification (dropdown or notifications page) navigates directly to the specific audit report
 
 ### 🐛 Fixed
+
 - Progress bar had no CSS transition, causing it to snap between percentage values
 - Notification destinations used relative paths (`/reports`) instead of full app paths (`/app/reports`), causing query parameters like `?audit=<id>` to be dropped during redirect
 
@@ -101,6 +112,7 @@ This release transforms the application from a prototype to a production-ready s
 ### ✨ Added
 
 #### Security
+
 - Backend API server with Express.ts to protect API keys
 - Rate limiting (10 requests/minute per IP)
 - Input validation and sanitization with validator.ts
@@ -111,6 +123,7 @@ This release transforms the application from a prototype to a production-ready s
 - Environment variable validation on startup
 
 #### Features
+
 - **Real web scraping** with Cheerio (replaces simulation)
 - Comprehensive HTML parsing and analysis
 - OpenGraph and Twitter Card extraction
@@ -122,6 +135,7 @@ This release transforms the application from a prototype to a production-ready s
 - Detailed error messages with error codes
 
 #### Developer Experience
+
 - **Testing infrastructure** with Vitest
 - Unit tests for validation utilities
 - **ESLint** configuration with TypeScript support
@@ -132,6 +146,7 @@ This release transforms the application from a prototype to a production-ready s
 - Pre-commit hooks for quality checks
 
 #### Performance
+
 - Proper Tailwind CSS build process (no CDN)
 - Code splitting with vendor chunks
 - Bundle size optimization
@@ -139,6 +154,7 @@ This release transforms the application from a prototype to a production-ready s
 - PostCSS with Autoprefixer
 
 #### Documentation
+
 - Comprehensive README with examples
 - QUICKSTART guide for rapid setup
 - DEPLOYMENT guide for production
@@ -150,11 +166,13 @@ This release transforms the application from a prototype to a production-ready s
 ### 🔄 Changed
 
 #### Breaking Changes
+
 - **API endpoint migration**: Frontend now calls `/api/analyze` instead of direct Gemini API
 - **Environment variables**: Renamed and reorganized (see .env.example)
 - **Build process**: Now uses proper Tailwind build instead of CDN
 
 #### Improvements
+
 - Gemini AI now analyzes **real scraped data** instead of simulations
 - Enhanced error handling with specific error codes
 - Better loading states with progress indicators
@@ -183,6 +201,7 @@ This release transforms the application from a prototype to a production-ready s
 ### 📦 Dependencies
 
 #### Added
+
 - express: ^4.21.2
 - cors: ^2.8.5
 - helmet: ^8.0.0
@@ -215,15 +234,15 @@ This release transforms the application from a prototype to a production-ready s
 
 ### 🎯 Production Readiness
 
-| Category | Status |
-|----------|--------|
-| Security | ✅ Production Ready |
-| Performance | ✅ Optimized |
-| Testing | ✅ Comprehensive |
-| Documentation | ✅ Complete |
-| CI/CD | ✅ Configured |
-| Error Tracking | ✅ Integrated |
-| Monitoring | ✅ Ready |
+| Category       | Status              |
+| -------------- | ------------------- |
+| Security       | ✅ Production Ready |
+| Performance    | ✅ Optimized        |
+| Testing        | ✅ Comprehensive    |
+| Documentation  | ✅ Complete         |
+| CI/CD          | ✅ Configured       |
+| Error Tracking | ✅ Integrated       |
+| Monitoring     | ✅ Ready            |
 
 **Overall Status: PRODUCTION READY** 🚀
 
@@ -232,12 +251,14 @@ This release transforms the application from a prototype to a production-ready s
 If upgrading from prototype version:
 
 1. **Install new dependencies:**
+
    ```bash
    rm -rf node_modules package-lock.json
    npm install
    ```
 
 2. **Update environment files:**
+
    ```bash
    cp .env.example .env.local
    cp .env.client.example .env
@@ -246,6 +267,7 @@ If upgrading from prototype version:
 3. **Add API keys to `.env.local`**
 
 4. **Start both servers:**
+
    ```bash
    npm run dev
    ```
@@ -266,6 +288,7 @@ If upgrading from prototype version:
 ### 🙏 Credits
 
 Built with:
+
 - React 19
 - TypeScript 5.8
 - Express 4
@@ -278,6 +301,7 @@ Built with:
 ## [0.0.0] - 2025-11-19
 
 ### Initial Prototype
+
 - Basic React frontend
 - Simulated analysis results
 - Client-side Gemini API calls

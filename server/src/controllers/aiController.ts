@@ -221,6 +221,7 @@ Do NOT change canonical weights.`;
            processing_time = $6,
            updated_at = NOW()
        WHERE id = $7
+         AND user_id = $8
        RETURNING *`,
       [
         analysisData.overallScore,
@@ -230,6 +231,7 @@ Do NOT change canonical weights.`;
         aiResponse.provider ?? null,
         processingTime,
         auditId,
+        userId,
       ],
     );
 

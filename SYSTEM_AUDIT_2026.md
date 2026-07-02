@@ -44,7 +44,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ## PART 2: FEATURE IMPLEMENTATION STATUS
 
-### Declared Features (from TIER_LIMITS in shared/types.ts)
+### Declared Features (from TIER_LIMITS in @shared/types)
 
 #### **OBSERVER (Free, 3 scans/month)**
 
@@ -81,20 +81,20 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 #### **ALIGNMENT (60 scans/month, $49/mo)**
 
-| Feature           | Gate                        | Implemented         | Notes                                                                                     |
-| ----------------- | --------------------------- | ------------------- | ----------------------------------------------------------------------------------------- |
-| 60 scans/month    | scansPerMonth: 60           | ✅ YES              | Enforced via usageGate                                                                    |
-| 35 pages per scan | pagesPerScan: 35            | ✅ YES              | Enforced via checkLimit                                                                   |
-| 1 API key         | maxApiKeys: 1               | ✅ YES              | `/api/features/api-keys` create/list/revoke                                               |
-| 500 API req/month | maxApiRequestsPerMonth: 500 | ✅ YES              | MCP quota enforced at `POST /api/mcp/call` (line ~1850)                                   |
-| 1 competitor      | competitors: 1              | ✅ YES              | `/api/competitors` gate requires alignment+                                               |
+| Feature           | Gate                        | Implemented         | Notes                                                                                    |
+| ----------------- | --------------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| 60 scans/month    | scansPerMonth: 60           | ✅ YES              | Enforced via usageGate                                                                   |
+| 35 pages per scan | pagesPerScan: 35            | ✅ YES              | Enforced via checkLimit                                                                  |
+| 1 API key         | maxApiKeys: 1               | ✅ YES              | `/api/features/api-keys` create/list/revoke                                              |
+| 500 API req/month | maxApiRequestsPerMonth: 500 | ✅ YES              | MCP quota enforced at `POST /api/mcp/call` (line ~1850)                                  |
+| 1 competitor      | competitors: 1              | ✅ YES              | `/api/competitors` gate requires alignment+                                              |
 | Auto PR fixes     | hasAutoFixPR: true          | ⚠️ **ASPIRATIONAL** | **No MCP flow implemented**, scorefix owns this, not alignment                           |
 | Mention digests   | hasMentionDigests: true     | ⚠️ **ASPIRATIONAL** | **No email delivery service**, `mentionTracker.ts` collects data but no digest scheduler |
-| Niche discovery   | hasNicheDiscovery: true     | ⚠️ **ASPIRATIONAL** | Gate declared; service stub exists but **no real discovery algorithm**                    |
-| Scheduled rescans | hasScheduledRescans: true   | ⚠️ **ASPIRATIONAL** | Service declared (`scheduledRescanService.ts`); **no cron/queue implementation**          |
-| Team workspaces   | hasTeamWorkspaces: true     | ⚠️ **ASPIRATIONAL** | Workspace concept exists; **no team member management**                                   |
-| 30-day cache      | cacheDays: 30               | ✅ YES              | Redis TTL enforced                                                                        |
-| 50 audit history  | maxStoredAudits: 50         | ✅ YES              | Enforced in DB queries                                                                    |
+| Niche discovery   | hasNicheDiscovery: true     | ⚠️ **ASPIRATIONAL** | Gate declared; service stub exists but **no real discovery algorithm**                   |
+| Scheduled rescans | hasScheduledRescans: true   | ⚠️ **ASPIRATIONAL** | Service declared (`scheduledRescanService.ts`); **no cron/queue implementation**         |
+| Team workspaces   | hasTeamWorkspaces: true     | ⚠️ **ASPIRATIONAL** | Workspace concept exists; **no team member management**                                  |
+| 30-day cache      | cacheDays: 30               | ✅ YES              | Redis TTL enforced                                                                       |
+| 50 audit history  | maxStoredAudits: 50         | ✅ YES              | Enforced in DB queries                                                                   |
 
 **Status**: ⚠️ **MOSTLY ASPIRATIONAL**, Only API access, multi-page, competitor tracking are real. Auto PR, digests, niche discovery, scheduled rescans, team workspaces are declared but unimplemented.
 
@@ -471,4 +471,3 @@ scorefix ($299)  [one-time, credits-based]
 **User's quote**: "What should be honestly gated and what should be changed to a different tier immediately?"
 
 **Answer**: Demote everything currently aspirational by 1-2 tiers, add Q1/Q2 shipping badges, ship Phase 1 features in 2 weeks, then market at full price.
-

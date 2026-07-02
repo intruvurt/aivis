@@ -30,6 +30,7 @@ import {
   simulateEntityHandler,
   publishEntityHandler,
 } from '../controllers/entity.controllers.js';
+import { getEntityLinks, linkEntity } from '../services/externalEntityLinkingService.js';
 
 const router = Router();
 
@@ -69,6 +70,28 @@ router.post('/accept-blocklist', requireAlignmentOrHigher, acceptBlocklistSugges
 // ── Anchor score & audit runs ────────────────────────────────────────────────
 router.get('/anchor-score', requireAlignmentOrHigher, getAnchorScoreHandler);
 router.get('/audit-runs', requireAlignmentOrHigher, getAuditRunsHandler);
+
+// ── External entity links ────────────────────────────────────────────────────
+router.get('/external-links/:entityName', requireAlignmentOrHigher, async (req: Request, res: Response) => {
+  const entityName = Array.isArray(req.params.entityName) ? req.params.entityName[0] : req.params.entityName;
+  try {
+    const links = await getEntityLinks(decodeURIComponent(entityName));
+    res.json({ entity_name: entityName, links });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to retrieve entity links' });
+  }
+});
+
+router.post('/external-links/:entityName/refresh', requireAlignmentOrHigher, async (req: Request, res: Response) => {
+  const entityName = Array.isArray(req.params.entityName) ? req.params.entityName[0] : req.params.entityName;
+  const entityType: string = req.body?.entity_type ?? 'Organization';
+  try {
+    const result = await linkEntity(decodeURIComponent(entityName), entityType);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'Entity linking failed' });
+  }
+});
 
 // ── Entity OS surface ────────────────────────────────────────────────────────
 router.post('/ingest', requireAlignmentOrHigher, ingestEntityHandler);

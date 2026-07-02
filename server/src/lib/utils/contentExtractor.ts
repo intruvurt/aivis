@@ -115,33 +115,43 @@ export const extractContent = (html: string, url: string) => {
       );
     }
 
-    // JSON-LD
+    // JSON-LD — flatten @graph containers and deduplicate by @id
+    const _seenLdIds = new Set<string>();
+    function _pushLdEntity(node: any) {
+      const id = typeof node['@id'] === 'string' ? node['@id'] : null;
+      if (id) { if (_seenLdIds.has(id)) return; _seenLdIds.add(id); }
+      extractedData.jsonLd.push(node);
+    }
+    function _ingestLd(parsed: unknown) {
+      if (Array.isArray(parsed)) { parsed.forEach(_ingestLd); return; }
+      if (!parsed || typeof parsed !== 'object') return;
+      const obj = parsed as Record<string, unknown>;
+      if (Array.isArray(obj['@graph'])) { (obj['@graph'] as unknown[]).forEach(_ingestLd); }
+      else { _pushLdEntity(obj); }
+    }
+
     $('script[type="application/ld+json"]').each((_i, elem) => {
-      const raw = $(elem).html();
+      const raw = ($(elem).html() || '').trim();
       if (!raw) return;
-
       try {
-        const parsed = JSON.parse(raw);
-
-        // Sometimes JSON-LD is an array, sometimes single object
-        if (Array.isArray(parsed)) extractedData.jsonLd.push(...parsed);
-        else extractedData.jsonLd.push(parsed);
+        _ingestLd(JSON.parse(raw));
       } catch {
-        // skip invalid JSON-LD
+        const objMatch = raw.match(/(\{[\s\S]*\})/);
+        if (objMatch) { try { _ingestLd(JSON.parse(objMatch[1])); } catch { /* skip */ } }
       }
     });
 
     if (extractedData.jsonLd.length > 0) {
       const schemaTypes = extractedData.jsonLd
-        .map((ld) => (ld && typeof ld === 'object' ? ld['@type'] : null))
-        .map((t) => (t ? String(t) : 'Unknown'));
+        .map((ld) => (ld && typeof ld === 'object' ? String(ld['@type'] || '') : ''))
+        .filter(Boolean);
 
       evidence.push(
         buildEvidence({
-          proof: `${extractedData.jsonLd.length} JSON-LD block(s) found`,
+          proof: `${extractedData.jsonLd.length} JSON-LD entity/entities found`,
           source: url,
           verifiedBy: 'JSON Parser',
-          description: `Schema types: ${schemaTypes.join(', ')}`,
+          description: `Schema types: ${schemaTypes.join(', ') || 'unknown'}`,
         })
       );
     } else {

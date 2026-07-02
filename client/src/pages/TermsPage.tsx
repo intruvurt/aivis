@@ -463,6 +463,58 @@ export default function TermsPage() {
             </p>
           </section>
 
+          {/* ── 10a Agent & Autonomous Access (A2A / MCP) ── */}
+          <section>
+            <h2 className="text-xl font-semibold text-white mb-3">
+              10a. Autonomous Agent and A2A Access (MCP)
+            </h2>
+            <p>
+              AiVIS Cite Ledger exposes a Model Context Protocol (MCP) interface that permits
+              autonomous AI agents ("agents") to call Service tools on your behalf. The following
+              terms govern agent access:
+            </p>
+            <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
+              <li>
+                <strong className="text-white">Authorization:</strong> Agents must authenticate
+                using a valid API key or OAuth token issued to a human subscriber. Agent access
+                inherits the subscriber's tier, quota, and feature entitlements.
+              </li>
+              <li>
+                <strong className="text-white">Quota and billing:</strong> Each tool call by an
+                agent counts against the subscriber's monthly MCP quota. Credits are consumed the
+                same way as human-initiated calls. Exceeding quota returns HTTP 429 / 402 and does
+                not complete the action.
+              </li>
+              <li>
+                <strong className="text-white">Payment:</strong> Agents may not complete purchases
+                or upgrade subscriptions autonomously. Any checkout or upgrade flow surfaces a URL
+                to the human subscriber for explicit approval. No financial transaction is initiated
+                without direct human action.
+              </li>
+              <li>
+                <strong className="text-white">Rate limits:</strong> Agents are subject to the same
+                per-IP and per-key rate limits as human callers. Burst protection applies. Agents
+                that exceed sustained rate limits may have API keys suspended.
+              </li>
+              <li>
+                <strong className="text-white">Idempotency:</strong> Agent callers on the primary
+                MCP call endpoint must supply an <code>idempotency_key</code>. This prevents
+                duplicate tool calls from consuming duplicate quota.
+              </li>
+              <li>
+                <strong className="text-white">Liability:</strong> You are responsible for actions
+                taken by agents operating under your credentials. AiVIS Cite Ledger is not liable
+                for unintended actions caused by autonomous agent behavior, misconfiguration, or
+                prompt injection attacks against agents you deploy.
+              </li>
+              <li>
+                <strong className="text-white">Prohibited agent behavior:</strong> Agents may not
+                attempt to bypass quotas, impersonate users, scrape endpoints outside the documented
+                MCP tool catalog, or perform actions prohibited for human users under these Terms.
+              </li>
+            </ul>
+          </section>
+
           {/* ── 11 Warranty Disclaimer ── */}
           <section>
             <h2 className="text-xl font-semibold text-white mb-3">11. Disclaimer of Warranties</h2>

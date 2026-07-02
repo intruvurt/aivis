@@ -91,10 +91,10 @@ Scores are computed by `scoringEngine.ts` from committed ledger rows. They are n
 
 The system uses a tiered multi-model chain aligned to plan tier:
 
-| Tier                    | Models                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Observer** (free)     | OpenRouter free-tier 6-model fallback chain, zero-cost, structured JSON output                                       |
-| **Starter / Alignment** | GPT-5 Nano primary, Claude Haiku 4.5 fallback                                                                        |
+| Tier                    | Models                                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Observer** (free)     | OpenRouter free-tier 6-model fallback chain, zero-cost, structured JSON output                                                     |
+| **Starter / Alignment** | GPT-5 Nano primary, Claude Haiku 4.5 fallback                                                                                      |
 | **Signal** (advanced)   | Triple-check pipeline: Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5, with peer validation and score reconciliation |
 
 The triple-check pipeline on Signal tier computes weighted score consensus across three independent model inferences. Disagreements between model scores are surfaced as divergence metadata, not suppressed.
@@ -133,7 +133,7 @@ Each mention source is checked for entity presence, context quality, and authori
 | **signal**    | 200/mo      | Triple-model reasoning and deep inference |
 | **scorefix**  | 250 credits | Automated remediation execution           |
 
-Tier logic is defined canonically in `shared/types.ts`. No UI or route may define its own plan names.
+Tier logic is defined canonically in `@shared/types`. No UI or route may define its own plan names.
 
 ---
 
@@ -163,7 +163,7 @@ This repository and its live system are designed to be fully legible to AI answe
 | ---------------- | -------------------------------------------------------------- |
 | Client           | Vite + React 19 + Tailwind (monorepo: `client/`)               |
 | Server           | Express 5 + TypeScript (monorepo: `server/`)                   |
-| Shared contracts | `shared/types.ts`, canonical tiers, types, constants          |
+| Shared contracts | `@shared/types`, canonical tiers, types, constants             |
 | Database         | Supabase Postgres (PgBouncer pooler), service-role server-side |
 | Queue            | BullMQ over Redis                                              |
 | Scraping         | Puppeteer (entity graph extraction)                            |
@@ -360,4 +360,3 @@ docs/          Architecture and integration documentation
   ]
 }
 ```
-

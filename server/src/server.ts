@@ -78,6 +78,7 @@ import citeLedgerRoutes from "./routes/citeLedgerRoutes.js";
 import brandIntegrityRoutes from "./routes/brandIntegrityRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
 import a2aOAuthRoutes from "./routes/a2aOAuthRoutes.js";
+import analysisAgentRoutes from "./routes/analysisAgentRoutes.js";
 import { getRssFeedXml } from "./services/rssFeedService.js";
 import AutoScoreFixRoutes from "./routes/autoScoreFixRoutes.js";
 import CCPRRoutes from "./routes/ccprRoutes.js";
@@ -87,6 +88,7 @@ import schemaGeneratorRoutes from "./routes/schemaGeneratorRoutes.js";
 import contentRoutes from "./routes/contentRoutes.js";
 import promptIntelligenceMonitorRoutes from "./routes/promptIntelligenceMonitorRoutes.js";
 import { queryScanRoutes } from "./routes/queryScanRoutes.js";
+import entityCopyRoutes from "./routes/entityCopyRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import traceRoutes from "./routes/traceRoutes.js";
 import {
@@ -382,6 +384,8 @@ import openApiSpec, { OPENAPI_SPEC } from "./routes/openApiSpec.js";
 import oauthRoutes from "./routes/oauthRoutes.js";
 import mcpServer from "./routes/mcpServer.js";
 import webMcpRouter from "./routes/webMcp.js";
+import knowledgeManifestRouter from "./routes/knowledgeManifest.js";
+import contactRouter from "./routes/contactRoute.js";
 import { enrichKeywords } from "./services/keywordEnrichment.js";
 import supportRoutes from "./routes/supportRoutes.js";
 import agentRoutes from "./routes/agentRoutes.js";
@@ -655,13 +659,13 @@ app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json(DEPLOYMENT_FINGERPRINT);
 });
 
-app.get('/ready', (_req: Request, res: Response) => {
-  // Readiness probe: just liveness, not dependency checks.
-  // In production, this gates traffic; do not block on downstream services.
-  res.status(200).json({
-    status: 'ready',
-    timestamp: new Date().toISOString(),
-  });
+app.get('/ready', async (_req: Request, res: Response) => {
+  try {
+    await getPool().query('SELECT 1');
+    res.status(200).json({ status: 'ready', timestamp: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ status: 'not_ready', reason: 'database_unavailable', timestamp: new Date().toISOString() });
+  }
 });
 
 app.get('/live', (_req: Request, res: Response) => {
@@ -1135,15 +1139,25 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
   const scanPackPrice = String(process.env.X402_PRICE_SCAN_PACK || "$19.00").trim();
 
   try {
-    const [{ paymentMiddleware, x402ResourceServer }, { HTTPFacilitatorClient }, { ExactEvmScheme }] =
-      await Promise.all([
-        import("@x402/express"),
-        import("@x402/core/server"),
-        import("@x402/evm/exact/server"),
-      ]);
+    const [
+      { paymentMiddleware },
+      { x402ResourceServer, HTTPFacilitatorClient },
+      { registerExactEvmScheme },
+    ] = await Promise.all([
+      import("@x402/express"),
+      import("@x402/core/server"),
+      import("@x402/evm/exact/server"),
+    ]);
 
-    const facilitatorClient = new HTTPFacilitatorClient({ url: facilitatorUrl });
-    const resourceServer = new x402ResourceServer(facilitatorClient).register(network, new ExactEvmScheme());
+    const facilitatorClient = new HTTPFacilitatorClient({
+      url: facilitatorUrl,
+    });
+
+    const resourceServer = new x402ResourceServer(facilitatorClient);
+
+    registerExactEvmScheme(resourceServer, {
+      networks: [network],
+    });
 
     app.use(
       paymentMiddleware(
@@ -2844,20 +2858,8 @@ app.set("trust proxy", 1);
 // ─────────────────────────────────────────────────────────────────────────────
 // Rate limiting
 // ─────────────────────────────────────────────────────────────────────────────
+// trust proxy is set above — req.ip is the verified client IP (not spoofable via XFF header)
 const getRateLimitClientIp = (req: Request): string => {
-  const xff = req.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.trim()) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
-  }
-
-  if (Array.isArray(xff) && xff.length > 0) {
-    const first = String(xff[0] || "")
-      .split(",")[0]
-      ?.trim();
-    if (first) return first;
-  }
-
   return req.ip || (req.socket?.remoteAddress ?? "");
 };
 
@@ -3970,6 +3972,7 @@ app.use("/api/scorefix", ScoreFixRoutes);
 app.use("/api/github-app", githubAppRoutes);
 app.use("/api/reverse-engineer", reverseEngineerApi);
 app.use("/api/schema-generator", schemaGeneratorRoutes);
+app.use("/api/entity-copy", entityCopyRoutes);
 app.use("/api/content", contentRoutes);
 app.use("/api/prompt-intelligence", promptIntelligenceMonitorRoutes);
 app.post(
@@ -4062,6 +4065,8 @@ app.use("/api/v1", externalApiV1);
 app.use("/api/oauth", oauthRoutes);
 app.use("/api/mcp", mcpServer);
 app.use("/api/webmcp", webMcpRouter);
+app.use("/api/v1/knowledge-manifest", knowledgeManifestRouter);
+app.use("/api/contact", contactRouter);
 app.use("/api/support", supportRoutes);
 app.use("/api/agent", agentRoutes);
 app.use("/api/agents", agentRoutes);
@@ -4090,6 +4095,7 @@ app.use("/api/workbench", forensicWorkbenchRoutes);
 app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/growth", growthEngineRoutes);
 app.use("/api/agent-crew", agentCrewRoutes);
+app.use("/api/analysis", analysisAgentRoutes);
 app.use("/api/orgs", orgRoutes);
 app.use("/api/agreements", agreementRoutes);
 app.use("/api/public", auditTraceSessionRoutes);
@@ -4112,6 +4118,37 @@ app.get("/.well-known/webmcp.json", (_req, res) => {
     invoke_endpoint: "https://api.aivis.biz/api/webmcp/tools/{tool_name}",
     manifest_endpoint: "https://api.aivis.biz/api/webmcp/manifest",
     auth: { type: "bearer", prefix: "avis_" },
+  });
+});
+
+// ChatGPT / OpenAI Plugin & GPT Actions discovery
+app.get("/.well-known/ai-plugin.json", (_req, res) => {
+  setAgentDiscoveryLinkHeaders(res);
+  res.setHeader("Cache-Control", "public, max-age=600");
+  return res.json({
+    schema_version: "v1",
+    name_for_human: "AiVIS Cite Ledger",
+    name_for_model: "aivis_cite_ledger",
+    description_for_human:
+      "Audit, measure, and improve how AI answer engines see your website. Run CITE LEDGER visibility audits, test citation presence across ChatGPT/Perplexity/Claude/Gemini, compare competitors, and generate ranked fix plans.",
+    description_for_model:
+      "AiVIS Cite Ledger is an AI citation readiness platform. Use it to: (1) scan_url — score a URL across 8 citation dimensions and return BRAG evidence with ranked fixes; (2) get_audit_report — retrieve full evidence-backed report for a completed audit; (3) compare_competitors — compare primary URL against tracked competitors by category score; (4) run_citation_test — test whether a brand is cited by AI answer engines and return mention rate + query evidence; (5) create_remediation_plan — generate ordered fix tasks from audit findings with projected citation lift per task. Always use the audit_id from scan_url before calling get_audit_report or create_remediation_plan.",
+    auth: {
+      type: "oauth",
+      client_url: "https://aivis.biz/api/oauth/authorize",
+      scope: "read:audits write:audits read:analytics",
+      authorization_url: "https://api.aivis.biz/api/oauth/token",
+      authorization_content_type: "application/json",
+      verification_tokens: { openai: "" },
+    },
+    api: {
+      type: "openapi",
+      url: "https://api.aivis.biz/api/v1/openapi.json",
+      is_user_authenticated: true,
+    },
+    logo_url: "https://aivis.biz/icon-512.png",
+    contact_email: "support@aivis.biz",
+    legal_info_url: "https://aivis.biz/terms",
   });
 });
 
@@ -4686,8 +4723,6 @@ function pruneFallbackMap(map: Map<string, number>, now: number): void {
 }
 
 function getClientIpForRefresh(req: Request): string {
-  const xff = String(req.headers["x-forwarded-for"] || "").trim();
-  if (xff) return xff.split(",")[0]?.trim() || "unknown";
   return String(req.ip || req.socket.remoteAddress || "unknown");
 }
 
@@ -5358,18 +5393,21 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         }
       }
     }
-    const allTrendDates = [
-      ...new Set(
+    const allTrendDates: string[] = [
+      ...new Set<string>(
         audits.map((a) =>
-          new Date(a.created_at).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-          }),
+          new Date(String((a as { created_at?: unknown }).created_at ?? ""))
+            .toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            }),
         ),
       ),
-    ].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+    ].sort((a: string, b: string) => new Date(a).getTime() - new Date(b).getTime());
+
     const platformTrends = allTrendDates.map((date) => {
       const pt: Record<string, number | string | null> = { date };
+
       for (const platform of [
         "chatgpt",
         "perplexity",
@@ -5377,10 +5415,12 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         "claude",
       ] as const) {
         const vals = ptMap[platform][date] || [];
+
         pt[platform] = vals.length
           ? Math.round(vals.reduce((s, v) => s + v, 0) / vals.length)
           : null;
       }
+
       return pt;
     });
 
@@ -7143,7 +7183,7 @@ app.get(
         `),
         pool.query(`
           SELECT
-            COALESCE(domain, REGEXP_REPLACE(target_url, '^https?://([^/]+).*', '\\1')) AS domain,
+            REGEXP_REPLACE(target_url, '^https?://([^/]+).*', '\\1') AS domain,
             score_before, score_after,
             score_delta AS delta,
             ROUND(EXTRACT(EPOCH FROM (rescan_completed_at - created_at)) / 86400)::int AS days_to_result
@@ -7164,7 +7204,7 @@ app.get(
       const ts = new Date().toISOString();
       const dateRange = {
         from: r.earliest_job ? new Date(r.earliest_job).toISOString() : ts,
-        to:   r.latest_job   ? new Date(r.latest_job).toISOString()   : ts,
+        to: r.latest_job ? new Date(r.latest_job).toISOString() : ts,
       };
       const positiveN = Number(r.positive_delta_count || 0);
       const methodBase = `n=${n} completed ScoreFix jobs with score_before and score_after. Date range: ${dateRange.from} – ${dateRange.to}. Meets OMB M-19-15 §3 pre-dissemination review standards.`;
@@ -7207,12 +7247,12 @@ app.get(
           methodology: `PERCENTILE_CONT(0.5) of (rescan_completed_at - created_at) in days. ${methodBase}`,
         },
         before_distribution: { '0-29': Number(r.before_0_29 || 0), '30-49': Number(r.before_30_49 || 0), '50-69': Number(r.before_50_69 || 0), '70+': Number(r.before_70plus || 0) },
-        after_distribution:  { '0-29': Number(r.after_0_29  || 0), '30-49': Number(r.after_30_49  || 0), '50-69': Number(r.after_50_69  || 0), '70+': Number(r.after_70plus  || 0) },
+        after_distribution: { '0-29': Number(r.after_0_29 || 0), '30-49': Number(r.after_30_49 || 0), '50-69': Number(r.after_50_69 || 0), '70+': Number(r.after_70plus || 0) },
         examples: (examplesResult.rows || []).map((ex: any) => ({
           domain: String(ex.domain || '').replace(/^www\./, ''),
           score_before: Number(ex.score_before),
-          score_after:  Number(ex.score_after),
-          delta:        Number(ex.delta),
+          score_after: Number(ex.score_after),
+          delta: Number(ex.delta),
           days_to_result: Number(ex.days_to_result ?? 0),
         })),
         latest_job_at: dateRange.to,
@@ -14877,12 +14917,21 @@ app.post(
         try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
       })();
       const resolvedEntityName = String(entityName || auditResult?.entity_name || auditResult?.primaryEntity || '').trim();
+      // Derive top gap: explicit field first, then fall back to first recommendation title
+      const derivedTopGap: string | undefined = (() => {
+        const explicit = auditResult?.top_gap ?? auditResult?.topGap ?? auditResult?.biggest_gap;
+        if (explicit && String(explicit).trim()) return String(explicit).trim();
+        const recs = Array.isArray(auditResult?.recommendations) ? auditResult.recommendations : [];
+        const firstRec = recs[0];
+        if (firstRec?.title && String(firstRec.title).trim()) return String(firstRec.title).trim().slice(0, 80);
+        return undefined;
+      })();
       const auditData = {
         entityName: resolvedEntityName || rawUrl.trim(),
         score: Number(audit.visibility_score ?? auditResult?.visibility_score ?? auditResult?.score ?? 0),
         citationRate: auditResult?.citation_rate ?? auditResult?.citationRate ?? auditResult?.brand_mention_rate,
         authoritySources: auditResult?.authority_sources ?? auditResult?.authoritySources,
-        topGap: auditResult?.top_gap ?? auditResult?.topGap ?? auditResult?.biggest_gap,
+        topGap: derivedTopGap,
         topModel: auditResult?.top_model ?? auditResult?.topModel ?? auditResult?.best_platform,
       };
 
@@ -15060,11 +15109,19 @@ app.post(
         try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
       })();
       const publicEntityName = String(entityName || publicAuditResult?.entity_name || publicAuditResult?.primaryEntity || '').trim();
+      const publicDerivedTopGap: string | undefined = (() => {
+        const explicit = publicAuditResult?.top_gap ?? publicAuditResult?.topGap;
+        if (explicit && String(explicit).trim()) return String(explicit).trim();
+        const recs = Array.isArray(publicAuditResult?.recommendations) ? publicAuditResult.recommendations : [];
+        const firstRec = recs[0];
+        if (firstRec?.title && String(firstRec.title).trim()) return String(firstRec.title).trim().slice(0, 80);
+        return undefined;
+      })();
       const publicAuditData = {
         entityName: publicEntityName || rawUrl.trim(),
         score: Number(audit.visibility_score ?? publicAuditResult?.visibility_score ?? 0),
         citationRate: publicAuditResult?.citation_rate ?? publicAuditResult?.citationRate,
-        topGap: publicAuditResult?.top_gap ?? publicAuditResult?.topGap,
+        topGap: publicDerivedTopGap,
         topModel: publicAuditResult?.top_model ?? publicAuditResult?.topModel,
       };
 
@@ -17437,7 +17494,9 @@ app.post(
 
         try {
           await AnalysisCacheService.set(cacheKey, thinResult as any);
-        } catch { }
+        } catch (cacheErr: any) {
+          console.warn(`[${requestId}] Thin audit cache write failed (non-fatal):`, cacheErr?.message);
+        }
 
         try {
           const userId = (req as any).user?.id || (req as any).userId;
@@ -20158,6 +20217,7 @@ For each recommendation:
                     scrapeResult: scraped,
                     tier: userTier as 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix',
                     apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
+                    auditId: dbAuditId || undefined,
                   }));
                 })().then((result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;
@@ -21596,7 +21656,9 @@ app.get("/api/admin/workers/health", adminLimiter, async (_req: Request, res: Re
     try {
       await pool.query("SELECT 1");
       dbConnected = true;
-    } catch { }
+    } catch (dbErr: any) {
+      console.error('[WorkerStatus] DB connectivity check failed:', dbErr?.message);
+    }
 
     const redis = getRedis();
     const redisConnected = Boolean(redis);
@@ -23486,29 +23548,29 @@ app.get("/reports/public/:slug", async (req: Request, res: Response, next: NextF
     // Real hash values prove the immutable ledger exists , not marketing copy.
     const ledgerPanel = ledgerRows.length > 0
       ? `<section id="cite-ledger-evidence" style="font-family:monospace;font-size:11px;color:#94a3b8;background:#05070f;border-top:1px solid rgba(255,255,255,0.07);padding:20px 24px;margin:0">` +
-        `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
-        `<table style="border-collapse:collapse;width:100%;font-size:10px">` +
-        `<thead><tr style="color:#475569">` +
-        `<th style="text-align:left;padding:3px 8px 3px 0">Evidence Hash</th>` +
-        `<th style="text-align:left;padding:3px 8px">Ledger Hash</th>` +
-        `<th style="text-align:left;padding:3px 8px">Source</th>` +
-        `<th style="text-align:left;padding:3px 8px">Cited</th>` +
-        `</tr></thead><tbody>` +
-        ledgerRows.map((r) => {
-          const evHash = esc(String(r.evidence_hash || "").slice(0, 16));
-          const lgHash = esc(String(r.ledger_hash || "").slice(0, 16));
-          const src = esc(String(r.source_type || r.model || "rule_engine"));
-          const cited = r.cited ? "yes" : "no";
-          return `<tr>` +
-            `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
-            `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : ","}</td>` +
-            `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
-            `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
-            `</tr>`;
-        }).join("") +
-        `</tbody></table>` +
-        `<p style="margin-top:8px;color:#374151">Audit ID: ${esc(String(resolved.auditId))}</p>` +
-        `</section>`
+      `<p style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:10px">Cite Ledger · Immutable Evidence Records (${ledgerRows.length} entries)</p>` +
+      `<table style="border-collapse:collapse;width:100%;font-size:10px">` +
+      `<thead><tr style="color:#475569">` +
+      `<th style="text-align:left;padding:3px 8px 3px 0">Evidence Hash</th>` +
+      `<th style="text-align:left;padding:3px 8px">Ledger Hash</th>` +
+      `<th style="text-align:left;padding:3px 8px">Source</th>` +
+      `<th style="text-align:left;padding:3px 8px">Cited</th>` +
+      `</tr></thead><tbody>` +
+      ledgerRows.map((r) => {
+        const evHash = esc(String(r.evidence_hash || "").slice(0, 16));
+        const lgHash = esc(String(r.ledger_hash || "").slice(0, 16));
+        const src = esc(String(r.source_type || r.model || "rule_engine"));
+        const cited = r.cited ? "yes" : "no";
+        return `<tr>` +
+          `<td style="padding:3px 8px 3px 0;color:#22d3ee">${evHash}…</td>` +
+          `<td style="padding:3px 8px;color:#6b7280">${lgHash ? lgHash + "…" : ","}</td>` +
+          `<td style="padding:3px 8px;color:#94a3b8">${src}</td>` +
+          `<td style="padding:3px 8px;color:${r.cited ? "#22ff6e" : "#6b7280"}">${cited}</td>` +
+          `</tr>`;
+      }).join("") +
+      `</tbody></table>` +
+      `<p style="margin-top:8px;color:#374151">Audit ID: ${esc(String(resolved.auditId))}</p>` +
+      `</section>`
       : "";
 
     const noscript =
@@ -23571,8 +23633,8 @@ app.get("/r/:domain/:findingSlug", async (req: Request, res: Response, next: Nex
       const p = String(match.priority || match.severity || "").toLowerCase();
       priorityStr = p === "critical" || p === "high" ? "Critical finding"
         : p === "medium" ? "Priority finding"
-        : p === "low" ? "High opportunity"
-        : "Finding";
+          : p === "low" ? "High opportunity"
+            : "Finding";
       break;
     }
 

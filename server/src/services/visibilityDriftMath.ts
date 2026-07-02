@@ -1,3 +1,5 @@
+import { clamp } from '../utils/math.js';
+
 export type VisibilityDriftMetrics = {
   latest_score: number;
   previous_score: number;
@@ -7,10 +9,6 @@ export type VisibilityDriftMetrics = {
   z_score: number;
   drift_risk: number;
 };
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
 
 function mean(values: number[]): number {
   if (values.length === 0) return 0;

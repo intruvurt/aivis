@@ -5,7 +5,6 @@
  */
 import { Router, Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { validateApiKey } from '../services/apiKeyService.js';
 import { getPool } from '../services/postgresql.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
@@ -22,6 +21,7 @@ import {
 } from '../services/visibilityCompilerService.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
 import { assertFeature, getWorkspaceEntitlements } from '../services/entitlements.js';
+import { tieredRateLimit } from '../middleware/tieredRateLimiter.js';
 
 const router = Router();
 
@@ -155,24 +155,19 @@ function requireScope(scope: string) {
 
 router.use(apiKeyAuth);
 
-const apiKeyRateLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 120,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: (req: Request) => {
-    const apiKeyId = String((req as any).apiKeyId || '').trim();
-    if (apiKeyId) return `api_key:${apiKeyId}`;
-    const fallbackIp = req.ip || (req.socket?.remoteAddress ?? '');
-    return `ip:${ipKeyGenerator(fallbackIp)}`;
-  },
-  message: {
-    error: 'Too many API requests for this key. Please retry shortly.',
-    code: 'RATE_LIMITED',
-  },
-});
+// Bridge apiTier → req.user so tieredRateLimit can enforce the same per-tier
+// caps that human users on the analyze route face. Agents must not exceed humans.
+function bridgeApiTierToUser(req: Request, _res: Response, next: NextFunction) {
+  const tier = (req as any).apiTier;
+  const userId = (req as any).apiUserId;
+  if (tier && userId) {
+    (req as any).user = { id: userId, tier };
+  }
+  next();
+}
 
-router.use(apiKeyRateLimiter);
+router.use(bridgeApiTierToUser);
+router.use(tieredRateLimit('analyze'));
 
 // ── Monthly API Quota Enforcement ─────────────────────────────────────────────
 async function enforceMonthlyQuota(req: Request, res: Response, next: NextFunction) {

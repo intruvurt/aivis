@@ -224,11 +224,11 @@ const NICHE_CONTENT_POOL: NicheBlock[] = [
     topic: 'Schema & structured data',
     insights: [
       'JSON-LD is the only schema format consumed by all 4 major AI answer engines (ChatGPT, Claude, Perplexity, Google AI Overviews).',
-      'Websites with Organisation + Person + Article schema see 2-3× higher citation rates in LLM-generated answers.',
+      'Websites with organization + Person + Article schema see 2-3× higher citation rates in LLM-generated answers.',
       'Microdata and RDFa are parsed inconsistently by LLMs, migrate to JSON-LD for reliable extraction.',
     ],
     tips: [
-      'Every page should have at minimum: Organisation, WebSite, and the primary content schema (Article, Product, FAQPage, etc.).',
+      'Every page should have at minimum: organization, WebSite, and the primary content schema (Article, Product, FAQPage, etc.).',
       'Validate your JSON-LD with Google\'s Rich Results Test and check AiVIS Cite Ledger schema category score for AI-specific gaps.',
       'Add author schema (Person with sameAs links) to every article, this directly impacts E-E-A-T scoring in AI systems.',
     ],

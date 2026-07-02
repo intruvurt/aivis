@@ -73,7 +73,7 @@ Crawled page context
   -> workers/entity-worker/index.ts
   -> server/src/services/entityFingerprint.ts
   -> server/src/services/googleKnowledgeGraph.ts
-  -> shared/types.ts EntityFingerprint contracts
+  -> @shared/types EntityFingerprint contracts
   -> client/src/lib/seoSchema.ts and client/src/seo/schemaRegistry.ts
   -> citation / evidence / score surfaces
 ```
@@ -97,7 +97,7 @@ Use these files as the real control surface for this skill in the current repo:
 - `server/src/services/entityClarity.ts` -> entity confidence / clarity logic
 - `server/src/routes/entity.ts` -> authenticated entity operations
 - `server/src/controllers/entity.controllers.ts` -> ingestion / diagnose / reinforce / publish surface
-- `shared/types.ts` -> `EntityFingerprint`, collisions, blocklists, run records
+- `@shared/types` -> `EntityFingerprint`, collisions, blocklists, run records
 - `shared/types/citeLedger.ts` -> entity IDs in ledger records
 - `client/src/lib/seoSchema.ts` -> runtime schema builders and `sameAs` emission
 - `client/src/seo/schemaRegistry.ts` -> canonical public schema registry values
@@ -201,7 +201,7 @@ Everything must normalize first.
 
 ## Canonical Fingerprint Contract
 
-AiVIS Cite Ledger already has a persisted `EntityFingerprint` contract in `shared/types.ts`.
+AiVIS Cite Ledger already has a persisted `EntityFingerprint` contract in `@shared/types`.
 Any richer internal fingerprint can extend it, but must not contradict it.
 
 Minimum persisted AiVIS Cite Ledger fields today:
@@ -577,7 +577,7 @@ When modifying the current repo, prefer this sequence:
 2. update KG lookup or normalization in `server/src/services/googleKnowledgeGraph.ts` if needed
 3. update stream enrichment in `workers/entity-worker/index.ts`
 4. update graph attachment logic in `server/src/services/entityGraphBuilder.ts`
-5. reflect contracts in `shared/types.ts`
+5. reflect contracts in `@shared/types`
 6. only then update `client/src/components/EntityFingerprintPanel.tsx` or schema emitters
 
 Never invert this sequence by changing the UI first and hoping the backend catches up.

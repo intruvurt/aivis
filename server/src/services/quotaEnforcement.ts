@@ -1,4 +1,4 @@
-import { executeTransaction } from './postgresql.js';
+import { executeTransaction, getPool } from './postgresql.js';
 import { getAvailablePackCredits, consumePackCredits } from './scanPackCredits.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
 import type { CanonicalTier, LegacyTier } from '@shared/types.js';
@@ -9,6 +9,10 @@ export class QuotaEnforcementError extends Error {
   readonly userId: string;
   readonly limit: number;
   readonly current: number;
+  readonly metric: string;
+  readonly reset_in_seconds: number;
+  readonly upgrade_url: string;
+  readonly plan: string;
 
   constructor(message: string, args: {
     code: string;
@@ -16,6 +20,10 @@ export class QuotaEnforcementError extends Error {
     userId: string;
     limit: number;
     current: number;
+    metric?: string;
+    reset_in_seconds?: number;
+    upgrade_url?: string;
+    plan?: string;
   }) {
     super(message);
     this.name = 'QuotaEnforcementError';
@@ -24,6 +32,38 @@ export class QuotaEnforcementError extends Error {
     this.userId = args.userId;
     this.limit = args.limit;
     this.current = args.current;
+    this.metric = args.metric ?? 'audits_monthly';
+    this.reset_in_seconds = args.reset_in_seconds ?? secondsUntilMonthReset();
+    this.upgrade_url = args.upgrade_url ?? 'https://aivis.biz/pricing';
+    this.plan = args.plan ?? 'unknown';
+  }
+}
+
+function secondsUntilMonthReset(): number {
+  const now = new Date();
+  const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  return Math.max(0, Math.floor((nextMonth.getTime() - now.getTime()) / 1000));
+}
+
+/** Log quota events for analytics (upgrade conversion, churn, abuse). Best-effort. */
+export async function logQuotaEvent(args: {
+  userId: string;
+  metric: string;
+  action: 'allowed' | 'warned_70' | 'warned_90' | 'blocked' | 'pack_credit';
+  plan: string;
+  used: number;
+  limit: number;
+  endpoint?: string;
+}): Promise<void> {
+  try {
+    const pct = args.limit > 0 ? Math.round((args.used / args.limit) * 10000) / 100 : 0;
+    await getPool().query(
+      `INSERT INTO quota_events (user_id, metric, action, plan, used, limit_val, pct, endpoint)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [args.userId, args.metric, args.action, args.plan, args.used, args.limit, pct, args.endpoint ?? null],
+    );
+  } catch {
+    // Non-fatal — never let observability break the hot path
   }
 }
 
@@ -130,11 +170,28 @@ export async function enforceAuditQuotaOrThrow(args: {
     }
   }
 
-  throw new QuotaEnforcementError('Quota exceeded', {
+  const dbTierForError = (await getPool().query('SELECT tier FROM users WHERE id = $1 LIMIT 1', [userId])).rows[0]?.tier ?? 'observer';
+  const planLabel = toCanonicalTier(dbTierForError);
+
+  logQuotaEvent({
+    userId,
+    metric: 'audits_monthly',
+    action: 'blocked',
+    plan: planLabel,
+    used: gate.currentUsage,
+    limit: gate.limit,
+    endpoint: args.actionLabel,
+  }).catch(() => {});
+
+  throw new QuotaEnforcementError('Monthly audit quota exceeded', {
     code: 'USAGE_LIMIT_REACHED',
     traceId: args.traceId,
     userId,
     limit: gate.limit,
     current: gate.currentUsage,
+    metric: 'audits_monthly',
+    reset_in_seconds: secondsUntilMonthReset(),
+    upgrade_url: 'https://aivis.biz/pricing',
+    plan: planLabel,
   });
 }

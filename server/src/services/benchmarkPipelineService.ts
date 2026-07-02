@@ -262,7 +262,7 @@ async function autoDiscoverCompetitors(targetDomain: string): Promise<string[]> 
     const discovered = rows
         .map((r) => domainFromUrl(String(r.competitor_url || '')))
         .filter((domain) => domain && domain !== targetDomain);
-    return Array.from(new Set(discovered)).slice(0, 10);
+    return Array.from(new Set<string>(discovered.filter((d): d is string => !!d))).slice(0, 10);
 }
 
 export async function initBenchmarkScan(params: {
@@ -441,11 +441,11 @@ export async function getBenchmarkAttributionInsights(
             `SELECT domain FROM benchmark_competitors WHERE benchmark_scan_id = $1`,
             [scanId],
         );
-        const trackedDomains = Array.from(
-            new Set(
+        const trackedDomains: string[] = Array.from(
+            new Set<string>(
                 competitorRes.rows
                     .map((r: any) => String(r.domain || '').toLowerCase())
-                    .filter(Boolean),
+                    .filter((d): d is string => Boolean(d)),
             ),
         );
 

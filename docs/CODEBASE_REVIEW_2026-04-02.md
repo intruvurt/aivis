@@ -16,7 +16,7 @@ Commands run:
 
 And focused source inspection of key cross-layer files:
 
-- `shared/types.ts`
+- `@shared/types`
 - `server/src/server.ts`
 - `server/src/middleware/securityMiddleware.ts`
 - `server/src/services/aiProviders.ts`
@@ -43,7 +43,7 @@ The codebase is feature-rich and clearly oriented around a strong server-authori
 
 ### 1) Shared-contract-first tier model is well established
 
-`shared/types.ts` provides canonical tier definitions, legacy alias mapping, hierarchy ordering, and entitlement-like limits in one place. This is the right monorepo pattern and prevents client/server drift when followed consistently.
+`@shared/types` provides canonical tier definitions, legacy alias mapping, hierarchy ordering, and entitlement-like limits in one place. This is the right monorepo pattern and prevents client/server drift when followed consistently.
 
 ### 2) Server truth boundary is explicit
 

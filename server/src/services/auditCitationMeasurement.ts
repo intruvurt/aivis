@@ -12,6 +12,7 @@
 
 import { getPool } from './postgresql.js';
 import { testMultipleQueries, calculateCitationSummary } from './citationTester.js';
+import { enqueueCitationUrlsFromResult } from '../infra/queues/citationVerificationQueue.js';
 import { recordMentionTrendSnapshot } from './citationIntelligenceService.js';
 import {
   measureCitationRate,
@@ -25,7 +26,7 @@ import { getDiscoveryContext, intentToPainStatement } from './discoveryContextSt
 import { recordCitationObservations } from './citationPersistenceService.js';
 import { computeEvidenceMetrics, type EvidenceMetrics } from './audit/evidenceMetrics.js';
 import type { EvidenceLedger } from './audit/evidenceLedger.js';
-import type { CanonicalTier } from '@shared/types.js';
+import { meetsMinimumTier, type CanonicalTier } from '@shared/types.js';
 
 export { getCitationProbeChainHealth };
 export type { CitationRateMeasurement };
@@ -87,7 +88,8 @@ export async function loadMeasuredPlatformScores(
       enginesCovered: covered,
       sampleSize,
     };
-  } catch {
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] getCitationScoresForAudit failed (fail-open):', err);
     return null; // never let measurement-read failure affect the audit
   }
 }
@@ -116,7 +118,8 @@ export async function loadEvidenceMetrics(
     const em = summary?.evidence_metrics;
     if (!em || typeof em !== 'object') return null;
     return em as import('../services/audit/evidenceMetrics.js').EvidenceMetrics;
-  } catch {
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] getEvidenceMetricsForAudit failed (fail-open):', err);
     return null;
   }
 }
@@ -139,16 +142,9 @@ if (CITATION_PROBING_DISABLED) {
 
 export function isMeasurementEligible(tier: CanonicalTier): boolean {
   if (CITATION_PROBING_DISABLED) return false;
-  // Real AI probing runs on every paid tier. Spend is bounded by MAX_PROBE_QUERIES
-  // and the dedup window. Observer (free) is excluded — they get the web
-  // presence signal only.
-  return (
-    tier === 'starter' ||
-    tier === 'alignment' ||
-    tier === 'signal' ||
-    tier === 'agency' ||
-    tier === 'scorefix'
-  );
+  // Real AI probing runs on alignment+ (every paid tier except starter).
+  // Starter gets web-presence signal only. Observer (free) excluded.
+  return meetsMinimumTier(tier, 'alignment');
 }
 
 /** True when a recent test already exists, so the live trigger can dedupe. */
@@ -164,7 +160,8 @@ export async function hasRecentCitationTest(userId: string, url: string): Promis
       [userId, url, MEASURE_WINDOW_DAYS],
     );
     return Boolean(rows[0]?.exists);
-  } catch {
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] hasMeasuredRecently failed (fail-open, skipping probe):', err);
     return true; // on error, do not trigger (avoid duplicate spend)
   }
 }
@@ -190,9 +187,10 @@ function brandFromUrl(url: string): string {
  * does nothing unless the tier is eligible AND
  * no recent test exists.
  *
- * When CITATION_MULTI_MODEL=true, uses the deterministic 7-model chain
- * (perplexity/sonar, gemini-2.5-pro, haiku-4.5, gemini-flash-lite, gpt-4o-mini-2024-07-18,
- * mistral-small-3.2-24b-instruct, llama-3.3-70b-instruct). Otherwise uses the legacy single-model path.
+ * When CITATION_MULTI_MODEL=true, uses the 6-model CITATION_PROBE_CHAIN from
+ * deterministicCitationRateMeasurement.ts (gemini-2.5-flash, grok-4, glm-5.2,
+ * claude-sonnet-4.5, mistral-small-3.2-24b-instruct, gemini-2.5-flash-lite).
+ * Otherwise uses the legacy single-model path.
  *
  * Persists into citation_tests/citation_results so the next audit reads measured
  * per-engine rates via loadMeasuredPlatformScores(). Never throws to the caller.
@@ -253,11 +251,27 @@ export async function triggerLiveCitationMeasurement(args: {
 
     for (const tr of results) {
       for (const r of tr.results) {
-        await pool.query(
+        const { rows: citRows } = await pool.query<{ id: string }>(
           `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
           [testId, tr.query, r.platform, Boolean(r.mentioned), Number(r.position) || 0, String(r.excerpt || '').slice(0, 2000), r.citation_urls?.length ? JSON.stringify(r.citation_urls) : null],
-        ).catch(() => undefined);
+        ).catch(() => ({ rows: [] as { id: string }[] }));
+
+        // Enqueue async verification for any grounded citation URLs.
+        // Queue-based: non-blocking, retryable, deduplicated via jobId.
+        if (r.citation_urls?.length && r.excerpt) {
+          const ledgerRowId = citRows[0]?.id;
+          enqueueCitationUrlsFromResult({
+            citedUrls: r.citation_urls,
+            claim: tr.query,
+            ai_excerpt: String(r.excerpt || '').slice(0, 800),
+            audit_id: (args as any).auditId as string | undefined,
+            ledger_id: ledgerRowId,
+            user_id: args.userId,
+            source_type: r.platform,
+            query: tr.query,
+          }).catch(() => undefined);
+        }
       }
     }
 
@@ -463,8 +477,8 @@ async function _triggerMultiModelMeasurement(args: {
       `weaklyGrounded=${evidenceMetrics.weaklyGrounded} ` +
       `citationGapRisk=${evidenceMetrics.citationGapRisk}`,
     );
-  } catch {
-    // never blocks measurement
+  } catch (err) {
+    console.warn('[auditCitationMeasurement] evidence metrics logging failed:', err);
   }
 
   // Build a summary compatible with the existing calculateCitationSummary shape

@@ -2405,6 +2405,7 @@ async function runSingleJobInner(
             scrapeResult: scraped,
             tier: auditTier as 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix',
             apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
+            auditId: auditRunId,
           }),
           new Promise<null>((resolve) => setTimeout(() => resolve(null), 18_000)),
         ]);

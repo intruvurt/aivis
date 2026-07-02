@@ -108,8 +108,8 @@ async function dbProgress(auditRunId: string, stage: string, pct: number): Promi
        WHERE id = $1`,
       [auditRunId, stage, pct],
     ).catch(() => undefined);
-  } catch {
-    /* non-fatal */
+  } catch (err) {
+    console.warn('[AuditGraph] updateAuditProgress failed (non-fatal):', err);
   }
 }
 
@@ -398,7 +398,8 @@ async function generateAIInsight(
     const gpt: AnyLLM = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini-2024-07-18', maxTokens: 80 });
     const resp = await gpt.invoke([{ role: 'user', content: prompt }]);
     return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
-  } catch {
+  } catch (err) {
+    console.warn('[AuditGraph] generateAiInsight all models failed:', err);
     return '';
   }
 }

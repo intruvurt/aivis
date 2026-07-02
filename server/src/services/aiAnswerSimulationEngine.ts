@@ -16,10 +16,9 @@
  * 5. Aggregate to a SimulationRunResult with temporal drift (vs last run)
  *
  * Execution model:
- *   Signal tier  → 3 models (Gemini 2.5 Flash, Mistral Small 3.2, Claude Sonnet 4.5)
- *   Alignment    → 2 models (Gemini 2.5 Flash + Mistral Small 3.2)
- *   Starter      → 1 model  (GPT-5 Nano)
- *   Observer     → 1 model  (OpenRouter :free chain, zero cost)
+ *   Signal/Agency/Scorefix → 6 models (GPT-5 Nano, Perplexity Sonar Pro, Grok 4, GLM-5.2, Mistral Small 3.2, Gemini 2.5 Flash Lite)
+ *   Alignment              → 4 models (GPT-5 Nano, Perplexity Sonar, GLM-5.2, Mistral Small 3.2)
+ *   Observer/Starter       → web search only (AI probing disabled; no cost)
  *
  * Security: No user-supplied strings passed to eval/exec. All entity names
  * are sanitised to printable ASCII before query construction.
@@ -32,6 +31,7 @@ import type {
     QuerySimulationResult,
     SimulationRunResult,
 } from '@shared/types.js';
+import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@shared/types.js';
 
 type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 
@@ -420,9 +420,7 @@ export async function probeQueryViaAI(
   tier: string,
   apiKey: string,
 ): Promise<AiProbeResult> {
-  const simTier = (tier === 'signal' || tier === 'agency' || tier === 'scorefix')
-    ? 'signal'
-    : 'alignment';
+  const simTier: 'signal' | 'alignment' = meetsMinimumTier(tier as CanonicalTier, 'signal') ? 'signal' : 'alignment';
   const providers = TIER_MODELS[simTier] ?? TIER_MODELS.alignment;
 
   const result = await simulateOneQuery(query, primaryEntity, aliases, providers, apiKey);
@@ -486,14 +484,21 @@ async function persistSimulationRun(
             ? Math.floor(runAt.getTime() / 60_000)
             : Math.floor(new Date().getTime() / 60_000);
 
-        await pool.query(
+        const insertResult = await pool.query(
             `INSERT INTO simulation_runs
          (id, user_id, workspace_id, url, primary_entity, scan_id,
           run_at, minute_bucket, aggregate_avp, average_overlap, avp_delta, models_used, query_count)
        VALUES
          (gen_random_uuid(), $1, $2, LOWER($3), $4, $5,
           $6, $7, $8, $9, $10, $11, $12)
-       ON CONFLICT DO NOTHING`,
+       ON CONFLICT (user_id, LOWER(url), minute_bucket) WHERE minute_bucket IS NOT NULL
+       DO UPDATE SET
+         aggregate_avp   = EXCLUDED.aggregate_avp,
+         average_overlap = EXCLUDED.average_overlap,
+         avp_delta       = EXCLUDED.avp_delta,
+         models_used     = EXCLUDED.models_used,
+         query_count     = EXCLUDED.query_count,
+         run_at          = EXCLUDED.run_at`,
             [
                 userId,
                 workspaceId,
@@ -509,9 +514,14 @@ async function persistSimulationRun(
                 result.queries.length,
             ],
         );
-    } catch {
-        // Non-fatal: simulation still returns, persistence is best-effort
-        // until the migration is applied (createSimulationRunsTable)
+        if (insertResult.rowCount === 0) {
+            console.warn('[simulation] persistSimulationRun: 0 rows affected for', result.url, '— possible conflict not matched by unique index');
+        }
+    } catch (err: any) {
+        // Non-fatal until migration applied; log non-schema errors
+        if (err?.code !== '42P01') {
+            console.warn('[simulation] persistSimulationRun failed:', err?.message ?? err);
+        }
     }
 }
 
@@ -598,7 +608,8 @@ export async function runSimulation(args: RunSimulationArgs): Promise<Simulation
     const modelsUsed = providers.map((p) => p.label ?? p.displayName ?? p.model);
 
     // Cap queries to keep costs predictable
-    const MAX_QUERIES = tier === 'signal' ? 6 : tier === 'alignment' ? 4 : 2;
+    const MAX_QUERIES = meetsMinimumTier(tier as CanonicalTier, 'signal') ? 6
+      : meetsMinimumTier(tier as CanonicalTier, 'alignment') ? 4 : 2;
     const activeQueries = (queries.length > 0 ? queries : [`What is ${primaryEntity}?`]).slice(0, MAX_QUERIES);
 
     const queryResults = await Promise.all(

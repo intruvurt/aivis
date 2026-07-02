@@ -8,7 +8,7 @@
  * Supports reproducibility audit: "Can I re-verify using the same evidence?"
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 export type ArtifactType =
   | 'raw_html' // Raw page HTML
@@ -68,7 +68,7 @@ export function buildEvidenceArtifact(
   const sha256 = createHash('sha256').update(buffer).digest('hex');
 
   return {
-    id: `EA-${auditId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: `EA-${auditId}-${Date.now()}-${randomBytes(4).toString('hex')}`,
     audit_id: auditId,
     artifact_type: artifactType,
     source_url: opts.sourceUrl,

@@ -51,8 +51,8 @@ import type {
   SupervisorConfig,
   ScoreSnapshot,
   ConsistencyReport,
-} from './types.js';
-import { DEFAULT_SUPERVISOR_CONFIG } from './types.js';
+} from './types';
+import { DEFAULT_SUPERVISOR_CONFIG } from './types';
 
 export { DEFAULT_SUPERVISOR_CONFIG };
 export type { InterceptionContext, SupervisorResult, SupervisorConfig, ScoreSnapshot };
@@ -144,17 +144,17 @@ export async function intercept(
   // ── Stage 5: Remediation ───────────────────────────────────────────────
   const { sanitizedOutput, remediationActions, correctedScores } = config.enableRemediationEngine
     ? await applyRemediations({
-        scanId,
-        llmOutput: rawLlmOutput,
-        flags: hallucinationFlags,
-        claims,
-        validationResults,
-        autoRemediationEnabled: config.autoRemediationEnabled,
-      }).catch(() => ({
-        sanitizedOutput: rawLlmOutput,
-        remediationActions: [],
-        correctedScores: null,
-      }))
+      scanId,
+      llmOutput: rawLlmOutput,
+      flags: hallucinationFlags,
+      claims,
+      validationResults,
+      autoRemediationEnabled: config.autoRemediationEnabled,
+    }).catch(() => ({
+      sanitizedOutput: rawLlmOutput,
+      remediationActions: [],
+      correctedScores: null,
+    }))
     : { sanitizedOutput: rawLlmOutput, remediationActions: [], correctedScores: null };
 
   if (remediationActions.length > 0) {

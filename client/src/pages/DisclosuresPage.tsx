@@ -327,7 +327,7 @@ export default function DisclosuresPage() {
               6. Citation Testing Disclosures
             </h2>
             <p>
-              Citation testing (Signal tier) sends queries to live AI models to determine whether
+              Citation testing (Alignment tier and above) sends queries to live AI models to determine whether
               they reference your site in their responses. Each test captures a point-in-time
               snapshot.
             </p>

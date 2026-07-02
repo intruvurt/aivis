@@ -8,7 +8,7 @@
  * This file is the canonical artifact. The build will fail if anything drifts.
  */
 
-import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS } from '../../../shared/types';
+import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS } from '@shared/types';
 import { getLongTailKeywordString } from '../lib/longTailQueries';
 
 /* ── Brand identity ─────────────────────────────────────────────────────── */
@@ -80,7 +80,7 @@ export const META = {
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
-    canonical: BRAND.domain,
+    canonical: `${BRAND.domain}/`,
     evidence: {
         titleChars: META_TAG_CHAR_REQUIREMENTS.title,
         descriptionChars: META_TAG_CHAR_REQUIREMENTS.description,
@@ -95,7 +95,7 @@ export const OG = {
     // OG title aligned with META title for consistency across channels
     title: 'AiVIS Cite Ledger: AI Citation Audit Tool',
     description: 'Audit whether ChatGPT, Perplexity, Claude, and Google AI can cite your website. Get a score and exact fixes to improve your AI visibility.',
-    url: BRAND.domain,
+    url: `${BRAND.domain}/`,
     locale: 'en_US',
     image: {
         url: `${BRAND.domain}/og-image2.png`,
@@ -114,7 +114,7 @@ export const TWITTER = {
     creator: BRAND.author.twitter,
     // Twitter cards = social context, match OG for share consistency.
     title: OG.title,
-    description: 'Most websites are invisible to AI answer engines. Run a free audit and see exactly what AI understands, cites, and confuses about your brand.',
+    description: 'Audit whether ChatGPT, Perplexity, Claude, and Google AI can cite your website. Get a score and exact fixes to improve your AI visibility.',
     image: OG.image.url,
     imageAlt: OG.image.alt,
 } as const;

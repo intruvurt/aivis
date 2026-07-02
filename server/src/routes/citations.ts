@@ -23,6 +23,7 @@ import {
   getRevCiteSuggestions,
   listCitationPromptLedger,
 } from '../controllers/citations.controllers.js';
+import { verifyCitationHandler, verifyCitationBatchHandler } from '../controllers/citationVerification.controller.js';
 import {
   runNicheRankingHandler,
   getNicheRankingHandler,
@@ -201,6 +202,17 @@ router.get('/rank-score/history', requireSignal, getCitationRankHistoryHandler);
 
 // Full existence test: identity extract → typed queries → AI probes → ledger → score → actions
 router.post('/existence', requireAlignmentOrHigher, usageGate, incrementUsage, runExistenceMap);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CITATION VERIFICATION PIPELINE (Alignment+ / Signal)
+// Levels: 1=Existence, 2=Relevance(embedding), 3=Support(LLM-judge), 4=Faithfulness
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Verify a single claim+URL pair (alignment+: levels 1–3; signal+: all 4 levels)
+router.post('/verify', requireAlignmentOrHigher, usageGate, incrementUsage, verifyCitationHandler);
+
+// Batch verify up to 10 claim+URL pairs (signal+ only, parallel 3-way)
+router.post('/verify-batch', requireSignal, usageGate, incrementUsage, verifyCitationBatchHandler);
 
 export { router as citationRoutes };
 export default router;

@@ -41,6 +41,29 @@
  * These are the source-of-truth strings used across marketing, API responses,
  * and system prompts. Do not duplicate or redefine elsewhere.
  */
+export * from "./aiResponse";
+export * from "./analytics";
+export * from "../auditDegradation";
+export * from "./citeLedger";
+export * from "./error";
+export * from "./googleAuth";
+export * from "./integration";
+export * from "./oauth";
+export * from "./organization";
+export * from "./policy";
+export * from "./report";
+export * from "./session";
+export * from "./user";
+export * from "../domain";
+export * from "../entitlements";
+export * from "../entityTemplates";
+export * from "../extension";
+export * from "../queryTrustTypes";
+export { Evidence } from "./evidence";
+export { AuditFinding } from "./audit";
+export { ObservabilityEvent } from "../auditObservability";
+export { RedisClient as CacheRedisClient } from "../serviceAvailability";
+
 export const AIVIS_POSITIONING = {
   core_statement: 'AIVIS is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',
   tagline: 'Not where you rank. Whether AI will quote you at all.',
@@ -136,7 +159,7 @@ const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
   scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
 };
 
-const TIER_HIERARCHY: Readonly<Record<CanonicalTier | LegacyTier, number>> = {
+export const TIER_HIERARCHY: Readonly<Record<CanonicalTier | LegacyTier, number>> = {
   observer: 0,
   starter: 1,
   alignment: 2,
@@ -242,7 +265,7 @@ export const CLIENT_TIER_LIMITS: Readonly<Record<UiTier, TierLimitView>> = {
   alignment: { label: 'Alignment', auditsPerMonth: 100, reports: 100, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'guided' },
   signal: { label: 'Signal', auditsPerMonth: 400, reports: 400, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
   agency: { label: 'Agency', auditsPerMonth: 'custom', reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'advanced' },
-  scorefix: { label: 'ScoreFix', auditsPerMonth: 1, reports: 'custom', scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
+  scorefix: { label: 'ScoreFix', auditsPerMonth: 250, reports: 250, scoreHistory: true, publicShareReports: true, tamAgent: 'advanced', remediation: 'done-with-you' },
 };
 
 export function getClientTierLimits(tier: CanonicalTier | LegacyTier | string | null | undefined): TierLimitView {
@@ -305,6 +328,12 @@ export interface TierLimits {
   hasCustomDomain: boolean;
   /** -1 = unlimited */
   maxProjects: number;
+  /** Max query suggestions surfaced / stored per citation bundle (0 = observer default) */
+  maxCitationQueries: number;
+  /** Max citation probe tests per calendar month (0 = no access, -1 = unlimited) */
+  maxCitationTestsPerMonth: number;
+  /** Max AI tokens consumable per calendar day (protects against runaway costs; -1 = unlimited) */
+  dailyAiTokenLimit: number;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -377,6 +406,8 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     maxApiRequestsPerMonth: 0,
     hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 0,
+    maxCitationQueries: 10, maxCitationTestsPerMonth: PRICING.observer.limits.citations,
+    dailyAiTokenLimit: 50_000,
   },
   starter: {
     scansPerMonth: PRICING.starter.limits.scans, pagesPerScan: 8, competitors: PRICING.starter.limits.competitors, cacheDays: 14,
@@ -392,6 +423,8 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     maxApiRequestsPerMonth: 0,
     hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 2,
+    maxCitationQueries: 10, maxCitationTestsPerMonth: PRICING.starter.limits.citations,
+    dailyAiTokenLimit: 500_000,
   },
   alignment: {
     scansPerMonth: PRICING.alignment.limits.scans, pagesPerScan: 35, competitors: PRICING.alignment.limits.competitors, cacheDays: 30,
@@ -407,6 +440,8 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     maxApiRequestsPerMonth: 500,
     hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 3,
+    maxCitationQueries: 50, maxCitationTestsPerMonth: PRICING.alignment.limits.citations,
+    dailyAiTokenLimit: 2_000_000,
   },
   signal: {
     scansPerMonth: PRICING.signal.limits.scans, pagesPerScan: 100, competitors: PRICING.signal.limits.competitors, cacheDays: 90,
@@ -422,6 +457,8 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     maxApiRequestsPerMonth: 5000,
     hasAgencyDashboard: true, hasBulkFix: true, hasOrgBranding: true,
     hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: false, maxProjects: 25,
+    maxCitationQueries: 200, maxCitationTestsPerMonth: PRICING.signal.limits.citations,
+    dailyAiTokenLimit: 5_000_000,
   },
   agency: {
     scansPerMonth: PRICING.agency.limits.scans, pagesPerScan: 200, competitors: PRICING.agency.limits.competitors, cacheDays: 90,
@@ -437,6 +474,8 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     maxApiRequestsPerMonth: 20000,
     hasAgencyDashboard: true, hasBulkFix: true, hasOrgBranding: true,
     hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: true, maxProjects: -1,
+    maxCitationQueries: 200, maxCitationTestsPerMonth: PRICING.agency.limits.citations,
+    dailyAiTokenLimit: -1,
   },
   scorefix: {
     scansPerMonth: PRICING.scorefix.limits.scans, pagesPerScan: 220, competitors: PRICING.scorefix.limits.competitors, cacheDays: 90,
@@ -452,6 +491,8 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     maxApiRequestsPerMonth: 5000,
     hasAgencyDashboard: false, hasBulkFix: true, hasOrgBranding: false,
     hasEmbedWidgets: false, hasIndustryBenchmarks: true, hasCustomDomain: false, maxProjects: 10,
+    maxCitationQueries: 400, maxCitationTestsPerMonth: PRICING.scorefix.limits.citations,
+    dailyAiTokenLimit: 15_000_000,
   },
 } as const;
 
@@ -1995,6 +2036,9 @@ export interface BlogGenerationMetadata {
   estimatedReadTime: number;
   seoKeywords: string[];
   schema?: Record<string, any>;
+  humanizationScore?: number;
+  humanizationFlags?: string[];
+  humanizationChanges?: string[];
 }
 
 export interface BlogGenerationResponse {
@@ -2503,6 +2547,10 @@ export interface QueryEvidence {
   qualification?: EvidenceQualification;
   /** Which audit layer produced this evidence */
   presence_layer?: 'web_own' | 'thirdparty' | 'web' | 'model';
+  /** How the mention was confirmed: fuzzy token match, url grounding, or LLM judge */
+  match_method?: 'fuzzy' | 'url' | 'llm-judge';
+  /** QTE: Signal Integrity Score for this evidence row. */
+  signal_integrity?: import('../queryTrustTypes.ts').SignalIntegrityScore;
 }
 
 export interface SynthesisInclusionMetrics {
@@ -2788,6 +2836,12 @@ export interface AnswerPresenceResult {
     matchedCount: number;
     topConfidence: string | null;
   }>;
+  /** QTE: Per-query quality scores (one entry per generated query, including rejected). */
+  query_quality_scores?: import('../queryTrustTypes.js').QueryQualityScore[];
+  /** QTE: Coverage confidence over the full query set. */
+  coverage_confidence?: import('../queryTrustTypes.js').CoverageConfidenceScore;
+  /** QTE: Final composite audit confidence with human-readable conclusion. */
+  audit_confidence?: import('../queryTrustTypes.js').AuditConfidence;
   /** True when web score=0 but entity matches were observed — system fault, not brand absence */
   false_zero?: boolean;
   /** Model returned no citations but exact brand pages exist in web layer */
@@ -4495,7 +4549,79 @@ export interface CitationFilterResult {
     final: number;
   };
 }
+/* ========================= Supervisor Audit Trail (Immutable) ========================= */
 
+/**
+ * Supervisor event types for the immutable audit trail.
+ * These represent significant decisions or state changes made by the LAMs Supervisor.
+ */
+export type SupervisorAuditEventType =
+  | 'SCAN_STARTED'
+  | 'SCAN_COMPLETED'
+  | 'SCAN_FAILED'
+  | 'BRAG_VALIDATION_PASSED'
+  | 'BRAG_VALIDATION_FAILED'
+  | 'LEDGER_COMMIT'
+  | 'RECOMMENDATION_GENERATED'
+  | 'AUTO_FIX_APPLIED'
+  | 'DRIFT_DETECTED'
+  | 'SUPERVISOR_DECISION'
+  | 'PIPELINE_STAGE_TRANSITION'
+  | 'EVIDENCE_ANCHOR_CREATED';
+
+/**
+ * Immutable supervisor audit trail entry.
+ * Written to `supervisor_audit_log` table.
+ * Never updated or deleted — the hash chain is the proof.
+ */
+export interface SupervisorAuditEntry {
+  /** UUID primary key */
+  id: string;
+
+  /** Links this event to a specific audit/scan */
+  scan_id: string;
+
+  /** User who triggered the action (or system if automated) */
+  user_id: string;
+
+  /** Type of supervisor event */
+  event_type: SupervisorAuditEventType;
+
+  /** The actual event payload (structured data) */
+  payload: Record<string, unknown>;
+
+  /** SHA-256 hash of the serialized payload (integrity) */
+  payload_hash: string;
+
+  /** SHA-256 of the previous entry's full record (hash chain).
+   *  Genesis entry uses 64 zeros: "0000000000000000000000000000000000000000000000000000000000000000"
+   */
+  previous_hash: string;
+
+  /** Full chain hash = SHA-256(previous_hash + payload_hash) */
+  chain_hash: string;
+
+  /** ISO 8601 timestamp when the entry was created */
+  created_at: string;
+
+  /** Optional: which agent / supervisor component emitted this */
+  source_component?: string;
+
+  /** Optional: human-readable note for investigation */
+  note?: string;
+}
+
+/** Lightweight version for reads / API responses (excludes large payload) */
+export interface SupervisorAuditEntrySummary {
+  id: string;
+  scan_id: string;
+  user_id: string;
+  event_type: SupervisorAuditEventType;
+  created_at: string;
+  source_component?: string;
+  note?: string;
+  has_payload: boolean;
+}
 /** A named entity reference streamed during entity extraction */
 export interface EntityRef {
   name: string;
@@ -5693,7 +5819,7 @@ export interface UrlRiskAssessment {
       listed: boolean;
       skipped?: boolean | string;
       threats?: string[];
-      matches?: Array<{ threatType: string; platformType?: string; [key: string]: unknown }>;
+      matches?: Array<{ threatType: string; platformType?: string;[key: string]: unknown }>;
       error?: string;
     };
     [key: string]: unknown;
@@ -5733,4 +5859,319 @@ export interface CiteLedgerAggregate {
   avg_retrieval_similarity: number;
   /** ISO 8601 timestamp of most recent outcome probe */
   last_probed_at: string | null;
+}
+
+// ─── JSON-LD entity extraction ────────────────────────────────────────────────
+
+/** Method used to extract the JSON-LD block from the page. */
+export type JsonLdExtractionMethod = 'extruct' | 'playwright' | 'manual' | 'playwright+manual';
+
+/**
+ * A single structured-data entity extracted from a JSON-LD block.
+ *
+ * Stored in the `json_ld_entities` table; one row per entity (or graph node)
+ * found on a page. The `evidence_hash` seals the raw block at capture time so
+ * the ledger can detect drift between audit runs.
+ */
+export interface JsonLdEntity {
+  /** UUID primary key. */
+  id: string;
+
+  // ── Source tracking ──────────────────────────────────────────────────────
+  /** FK → audits.id. NULL when entity is extracted outside an audit context. */
+  audit_id: string | null;
+  /** Full URL the JSON-LD was extracted from. */
+  source_url: string;
+  /** Hostname portion of source_url (indexed for host-scoped queries). */
+  source_host: string;
+
+  // ── Entity identity ──────────────────────────────────────────────────────
+  /** The @id value from the JSON-LD block, if present. */
+  entity_id: string | null;
+  /** Primary @type value (e.g. "Organization", "FAQPage"). */
+  entity_type: string;
+  /** All @type values when the node is multi-typed. */
+  entity_types: string[];
+
+  // ── Core payload ─────────────────────────────────────────────────────────
+  /** The schema `name` property, if present. */
+  name: string | null;
+  /** All remaining schema properties keyed by their schema.org name. */
+  properties: Record<string, unknown>;
+
+  // ── Graph context ────────────────────────────────────────────────────────
+  /** True when this entity was found inside a top-level @graph array. */
+  is_in_graph: boolean;
+  /** The @id of the @graph container, if present. */
+  graph_id: string | null;
+
+  // ── Quality & verification ───────────────────────────────────────────────
+  /** How the JSON-LD block was obtained. */
+  extraction_method: JsonLdExtractionMethod;
+  /** 0.00–1.00 confidence in extraction correctness. */
+  confidence_score: number;
+  /** True when a valid @context (schema.org or equivalent) was detected. */
+  has_valid_context: boolean;
+
+  // ── Evidence hashing ─────────────────────────────────────────────────────
+  /** SHA-256 of the raw JSON-LD source block (immutable proof of capture). */
+  evidence_hash: string | null;
+  /** SHA-256 of the normalised key properties (for cross-run drift detection). */
+  content_hash: string | null;
+
+  // ── Timestamps ───────────────────────────────────────────────────────────
+  extracted_at: string;
+  created_at: string;
+}
+
+/** Row shape returned by the DB INSERT for new json_ld_entities rows. */
+export type JsonLdEntityInsert = Omit<JsonLdEntity, 'id' | 'extracted_at' | 'created_at'>;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// L1 — ContentModel (canonical truth layer)
+//
+// SYSTEM CONSTRAINT: No downstream code may re-parse raw HTML.
+// Only ContentExtractor.extractContent() produces a ContentModel.
+// All intelligence layers — agents, scoring, forecasting — operate on
+// ContentModel fields. Violations create divergent semantic realities.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Entity layer ─────────────────────────────────────────────────────────────
+
+/**
+ * A single named entity detected on this page.
+ * Populated during extraction; may be enriched by EntityResolutionService post-extraction.
+ */
+export interface EntitySnapshot {
+  name: string;
+  type: 'Organization' | 'Person' | 'Product' | 'SoftwareApplication' | 'Place' | 'Unknown';
+  mentions: number;
+  confidence: number;          // 0–1
+  sameAs?: string[];           // Wikidata/Wikipedia/LinkedIn from JSON-LD sameAs
+  canonicalId?: string;        // entity_registry.canonical_id if resolved
+  source: 'json-ld' | 'heading' | 'title' | 'body' | 'og';
+}
+
+export interface EntityEdge {
+  from: string;
+  to: string;
+  relation: 'mentions' | 'sameAs' | 'partOf' | 'uses' | 'competes';
+  confidence: number;
+}
+
+/**
+ * L2 Knowledge Graph — built from ContentModel.entities by EntityGraphBuilder.
+ * Never derived from raw HTML directly.
+ */
+export interface EntityGraph {
+  nodes: EntitySnapshot[];
+  edges: EntityEdge[];
+  primaryNode: string;
+  resolvedAt?: string;
+}
+
+// ── Unified Content Model ─────────────────────────────────────────────────────
+
+export interface PageModel {
+  url: string;
+  domain: string;
+  title: string | null;
+  metaDescription: string | null;
+  canonical: string | null;
+  lang: string | null;
+  statusCode?: number;
+  contentType?: string;
+  responseTimeMs?: number;
+}
+
+export interface ExtractionModel {
+  rawHtml: string;
+  bodyText: string;
+  bodyExcerpt: string;        // first 2000 chars of clean body text
+  wordCount: number;
+  readingTimeMinutes: number;
+}
+
+export interface StructureModel {
+  h1s: string[];
+  h2s: string[];
+  h3s: string[];
+  faqs: Array<{ question: string; answer: string }>;
+  /** Estimated ratio of boilerplate (nav/footer/cookie/CTA) to total content */
+  boilerplateRatio: number;
+  /** Ratio of text that is promotional/marketing copy */
+  marketingRatio: number;
+  /** Ratio of text that is direct factual/answer content */
+  signalRatio: number;
+  hasDefinitionBlock: boolean;
+  hasTldr: boolean;
+  hasComparison: boolean;
+  hasStepList: boolean;
+  hasCodeBlock: boolean;
+}
+
+export interface SchemaGraph {
+  /** Raw extracted JSON-LD blocks */
+  jsonLd: Array<Record<string, unknown>>;
+  /** @type values found */
+  types: string[];
+  openGraph: Record<string, string>;
+  twitterCard: Record<string, string>;
+  microdata: Array<Record<string, unknown>>;
+}
+
+export interface LinkGraph {
+  internal: Array<{ href: string; text: string; rel: string[] }>;
+  external: Array<{ href: string; text: string; domain: string; rel: string[] }>;
+  citedSources: string[];    // external links that look like citations/references
+  brokenCount: number;
+}
+
+export interface MediaGraph {
+  images: Array<{ src: string; alt: string | null; width?: number; height?: number }>;
+  imagesWithoutAlt: number;
+  videos: Array<{ src: string; title: string | null }>;
+}
+
+export interface SignalGraph {
+  primaryEntity: string;
+  aliases: string[];
+  businessCategory: string;
+  productTopics: string[];
+  detectedIntents: string[];
+  entityConfidence: number;   // 0–1
+  ambiguityScore: number;     // 0–1
+  competitors: string[];
+}
+
+/**
+ * L1 canonical content object. Produced once per URL by ContentExtractor.
+ * All strategy agents, scoring engines, and forecast layers consume this —
+ * never raw HTML.
+ */
+export interface ContentModel {
+  /** Stable ID: sha256(url + fetchedAt), hex-truncated to 16 chars */
+  id: string;
+
+  source: {
+    url: string;
+    fetchedAt: string;       // ISO timestamp of the HTTP fetch
+    statusCode: number;
+    contentHash: string;     // sha256(rawHtml), detects content changes between runs
+    responseTimeMs?: number;
+    contentType?: string;
+  };
+
+  page: PageModel;
+  extraction: ExtractionModel;
+  structure: StructureModel;
+  schema: SchemaGraph;
+  links: LinkGraph;
+  media: MediaGraph;
+  signals: SignalGraph;
+
+  /** Named entities extracted from JSON-LD, headings, OG, and body. */
+  entities: EntitySnapshot[];
+
+  /** ISO timestamp marking when extraction completed. */
+  extractedAt: string;
+}
+
+// ── Agent Contracts ──────────────────────────────────────────────────────────
+
+export type AgentConfidence = number; // 0.00–1.00
+
+export interface AgentRecommendation {
+  id: string;
+  title: string;
+  description: string;
+  /** Expected absolute visibility lift (0–100) */
+  expectedImpact: number;
+  /** Effort estimate in minutes for a developer */
+  effortMinutes: number;
+  confidence: AgentConfidence;
+  evidenceSummary: string;
+  /** Priority rank within this agent's output (lower = higher priority) */
+  priority: number;
+  /** Optional code/markup implementation */
+  implementation?: string;
+  /** Which other agent IDs produce inputs that affect this recommendation */
+  dependsOn?: string[];
+}
+
+export interface AgentForecast {
+  currentScore: number;
+  projectedScore: number;
+  confidenceInterval: [number, number];
+  /** 0–1 confidence in the forecast */
+  forecastConfidence: AgentConfidence;
+  supportingPageCount?: number;
+  estimatedCitationGain?: number;
+  estimatedAnswerabilityGain?: number;
+}
+
+export interface AgentFinding {
+  type: 'opportunity' | 'gap' | 'risk' | 'strength';
+  label: string;
+  detail: string;
+  value?: number | string;
+  confidence: AgentConfidence;
+}
+
+export interface AgentResult {
+  agentId: string;
+  agentName: string;
+  url: string;
+  executedAt: string;
+  durationMs: number;
+  findings: AgentFinding[];
+  recommendations: AgentRecommendation[];
+  forecast?: AgentForecast;
+  /** Raw data the agent computed — agent-specific shape */
+  data: Record<string, unknown>;
+  /** Top-level confidence that this agent's output is reliable for this page */
+  confidence: AgentConfidence;
+  error?: string;
+}
+
+/**
+ * Snapshot of a completed analysis pipeline run.
+ * Used by L9 Memory Loop to track recommendation → outcome signals.
+ */
+export interface SimulationRun {
+  runId: string;
+  executedAt: string;
+  contentHash: string;        // ContentModel.source.contentHash at time of run
+  agentsRun: string[];
+  topScore: number;
+  results: AgentResult[];
+}
+
+/**
+ * L3 Agent execution context — everything an agent may read.
+ * Agents may not fetch URLs, re-parse HTML, or call external services
+ * directly; they transform what is already here.
+ */
+export interface AnalysisContext {
+  content: ContentModel;
+  entityGraph?: EntityGraph;         // L2 — populated after entity resolution
+  previousRuns?: SimulationRun[];    // L9 — historical runs for this URL
+  tier: CanonicalTier;
+  apiKey?: string;
+  /** Results from agents that ran earlier in this pipeline pass */
+  priorResults: Map<string, AgentResult>;
+}
+
+/** Convenience alias matching the agent spec naming convention */
+export type AgentContext = AnalysisContext;
+
+export interface FullAnalysisResult {
+  url: string;
+  executedAt: string;
+  totalDurationMs: number;
+  agentsRun: string[];
+  results: AgentResult[];
+  /** Merged top-10 recommendations across all agents, de-duped and ranked */
+  topRecommendations: AgentRecommendation[];
+  aggregateForecast?: AgentForecast;
 }

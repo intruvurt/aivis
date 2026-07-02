@@ -14,6 +14,7 @@ import './index.css';
 import './i18n'; // Initialize i18n before rendering
 
 import AppErrorBoundary from './components/AppErrorBoundary';
+import { WebMcpProvider } from './components/WebMCPProvider';
 import {
   isRecoverableChunkError,
   markChunkBootSuccess,
@@ -24,7 +25,7 @@ import { useAuthStore } from './stores/authStore';
 import { flushQueuedConsentWrites } from './lib/consentRetryQueue';
 import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener';
 import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker';
-import './lib/webmcp-registration.js';
+import './lib/webmcp-registration.ts';
 import { initializeNavigation } from './navigation';
 
 initClusterLinkTelemetryListener();
@@ -41,7 +42,11 @@ function scheduleTelemetryBootstrap() {
   };
 
   if ('requestIdleCallback' in window) {
-    (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback?.(run, { timeout: 2500 });
+    (
+      window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void;
+      }
+    ).requestIdleCallback?.(run, { timeout: 2500 });
     return;
   }
   globalThis.setTimeout(run, 1200);
@@ -107,9 +112,11 @@ const boot = document.getElementById('boot');
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <AppErrorBoundary>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <WebMcpProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </WebMcpProvider>
     </AppErrorBoundary>
   </React.StrictMode>
 );

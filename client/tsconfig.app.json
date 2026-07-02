@@ -21,10 +21,10 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@shared/*": ["../shared/*"]
+      "@shared/*": ["@shared/types"]
     }
   },
-  "include": ["src", "../shared"],
+  "include": ["src", "../shared", "@shared/types"],
   "exclude": [
     "node_modules",
     "dist",

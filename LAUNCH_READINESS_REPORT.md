@@ -1,4 +1,5 @@
 # AiVIS Launch Readiness Report
+
 **Date**: 2026-06-18 | **Status**: IN PROGRESS (Items 2-5 Complete, Item 1 Remaining)
 
 ---
@@ -9,13 +10,13 @@ The comprehensive readiness audit identified 5 critical work items. This report 
 
 ### Status Overview
 
-| Item | Title | Status | Impact |
-|------|-------|--------|--------|
-| 1 | End-to-end integration tests | ⏳ Not Started | **BLOCKING** |
-| 2 | Client extraction/build verification | ✅ Complete | Build OK, 538 source files, all compiles |
-| 3 | Fallback hardening & visibility | ✅ Complete | 33 services audited, degradation tracking added |
-| 4 | Ledger proof & audit observability | ✅ Complete | Trace logging, metrics collection framework |
-| 5 | Operational monitoring | ✅ Complete | System health checks, per-audit statistics |
+| Item | Title                                | Status         | Impact                                          |
+| ---- | ------------------------------------ | -------------- | ----------------------------------------------- |
+| 1    | End-to-end integration tests         | ⏳ Not Started | **BLOCKING**                                    |
+| 2    | Client extraction/build verification | ✅ Complete    | Build OK, 538 source files, all compiles        |
+| 3    | Fallback hardening & visibility      | ✅ Complete    | 33 services audited, degradation tracking added |
+| 4    | Ledger proof & audit observability   | ✅ Complete    | Trace logging, metrics collection framework     |
+| 5    | Operational monitoring               | ✅ Complete    | System health checks, per-audit statistics      |
 
 ---
 
@@ -60,20 +61,23 @@ The comprehensive readiness audit identified 5 critical work items. This report 
 Identified **33 external services** with fallback behavior:
 
 #### High-Impact Services (Block Audits if Missing)
-| Service | Fallback | Silent? | Impact |
-|---------|----------|--------|--------|
-| **OpenRouter LM** | Template FAQ generation | ⚠️ Yes | Content quality degrades to generic answers |
-| **Cloudflare Browser Run** | Playwright → HTTP fetch | ⚠️ Yes | JS-heavy sites get thin HTML |
-| **SERP API** | Returns null | ⚠️ Yes | No search visibility data |
-| **Web Search (You.com)** | Geekflare search → empty | ⚠️ Yes | False "not found" results |
-| **Playwright Scraper** | HTTP fallback | ⚠️ Yes | Static content only |
+
+| Service                    | Fallback                 | Silent? | Impact                                      |
+| -------------------------- | ------------------------ | ------- | ------------------------------------------- |
+| **OpenRouter LM**          | Template FAQ generation  | ⚠️ Yes  | Content quality degrades to generic answers |
+| **Cloudflare Browser Run** | Playwright → HTTP fetch  | ⚠️ Yes  | JS-heavy sites get thin HTML                |
+| **SERP API**               | Returns null             | ⚠️ Yes  | No search visibility data                   |
+| **Web Search (You.com)**   | Geekflare search → empty | ⚠️ Yes  | False "not found" results                   |
+| **Playwright Scraper**     | HTTP fallback            | ⚠️ Yes  | Static content only                         |
 
 #### Medium-Impact Services
+
 - Geekflare metrics (all 8 functions silently return null)
 - DataForSEO backlinks → Geekflare search
 - Email service (Resend) → console logging
 
 #### Low-Impact Services
+
 - EXA search, Knowledge Graph, Anthropic native
 
 ### Degradation Tracking Infrastructure Created
@@ -107,10 +111,10 @@ SERVICE_IMPACT: {
 ```typescript
 // Audit-scoped Redis-backed tracker
 class ServiceAvailabilityTracker {
-  async recordAvailable(service: ServiceName): Promise<void>
-  async recordUnavailable(service: ServiceName, reason?: string): Promise<void>
-  async recordDegraded(service: ServiceName, fallback: string): Promise<void>
-  async getAll(): Promise<Record<ServiceName, string>>
+  async recordAvailable(service: ServiceName): Promise<void>;
+  async recordUnavailable(service: ServiceName, reason?: string): Promise<void>;
+  async recordDegraded(service: ServiceName, fallback: string): Promise<void>;
+  async getAll(): Promise<Record<ServiceName, string>>;
 }
 
 // Startup validation
@@ -118,10 +122,10 @@ function checkCriticalServiceConfiguration(): {
   ok: boolean;
   available: string[];
   missing: string[];
-}
+};
 
 // Runtime health summary
-function getServiceHealthSummary(): { services, summary }
+function getServiceHealthSummary(): { services; summary };
 ```
 
 ### How It Works
@@ -173,7 +177,7 @@ class AuditObserver {
   async recordServiceCall(service, method, status, duration, stage, error?, fallback?): Promise<void>
   async recordError(stage, message, context): Promise<void>
   async recordWarning(stage, message, context): Promise<void>
-  
+
   // Retrieve and analyze
   async getTrace(): Promise<AuditEvent[]>
   async getSummary(): Promise<{ totalStages, successfulStages, failedStages, ledgerWrites, serviceErrors, ... }>
@@ -187,9 +191,15 @@ interface AuditEvent {
   auditId: string;
   timestamp: string;
   stage: string;
-  eventType: 'stage_start' | 'stage_end' | 'ledger_write' | 'service_call' | 'error' | 'warning';
+  eventType:
+    | "stage_start"
+    | "stage_end"
+    | "ledger_write"
+    | "service_call"
+    | "error"
+    | "warning";
   duration?: number;
-  status?: 'ok' | 'partial' | 'failed';
+  status?: "ok" | "partial" | "failed";
   details: Record<string, unknown>;
 }
 
@@ -222,10 +232,10 @@ interface LedgerWriteEvent extends AuditEvent {
 ```typescript
 // In audit completion:
 const trace = await observer.getTrace();
-const ledgerWrites = trace.filter(e => e.eventType === 'ledger_write');
+const ledgerWrites = trace.filter((e) => e.eventType === "ledger_write");
 
 for (const write of ledgerWrites) {
-  const details = write.details as LedgerWriteEvent['details'];
+  const details = write.details as LedgerWriteEvent["details"];
   // Verify hash: sha256(ledger) == details.hash
   // Verify row count matches database
   // Verify stage order is canonical
@@ -252,20 +262,23 @@ for (const write of ledgerWrites) {
 ```typescript
 interface SystemMetrics {
   timestamp: string;
-  period: 'last_hour' | 'last_24h';
+  period: "last_hour" | "last_24h";
   audits: {
     total: number;
     successful: number;
     failed: number;
     avgDuration: number;
   };
-  services: Record<string, {
-    calls: number;
-    errors: number;
-    timeouts: number;
-    avgDuration: number;
-    errorRate: number;
-  }>;
+  services: Record<
+    string,
+    {
+      calls: number;
+      errors: number;
+      timeouts: number;
+      avgDuration: number;
+      errorRate: number;
+    }
+  >;
   queue: {
     pending: number;
     processing: number;
@@ -281,22 +294,22 @@ interface SystemMetrics {
 
 async function collectSystemMetrics(
   redis: Redis,
-  period: 'last_hour' | 'last_24h'
-): Promise<SystemMetrics>
+  period: "last_hour" | "last_24h",
+): Promise<SystemMetrics>;
 ```
 
 #### What It Tracks
 
-| Metric | Purpose | Alert Threshold |
-|--------|---------|-----------------|
-| **Audit success rate** | Overall pipeline health | < 95% |
-| **Service error rate** | Individual API reliability | > 5% |
-| **Service timeout rate** | External API latency | > 10% |
-| **Avg audit duration** | Performance tracking | > 120s |
-| **Ledger write count** | Evidence capture throughput | Monitor |
-| **Avg rows per write** | Ledger data density | Monitor |
-| **Queue backlog** | Task processor capacity | > 1000 pending |
-| **DLQ count** | Error handling effectiveness | Monitor |
+| Metric                   | Purpose                      | Alert Threshold |
+| ------------------------ | ---------------------------- | --------------- |
+| **Audit success rate**   | Overall pipeline health      | < 95%           |
+| **Service error rate**   | Individual API reliability   | > 5%            |
+| **Service timeout rate** | External API latency         | > 10%           |
+| **Avg audit duration**   | Performance tracking         | > 120s          |
+| **Ledger write count**   | Evidence capture throughput  | Monitor         |
+| **Avg rows per write**   | Ledger data density          | Monitor         |
+| **Queue backlog**        | Task processor capacity      | > 1000 pending  |
+| **DLQ count**            | Error handling effectiveness | Monitor         |
 
 #### Health Check Endpoints
 
@@ -350,12 +363,14 @@ ORDER BY error_rate DESC;
 ### Why This Blocks Launch
 
 Current state:
+
 - ✅ Workers have logic (scan, gap, page, etc.)
 - ✅ API routes exist
 - ✅ Database migrations are in place
 - ❌ **NO verified E2E flow from URL input → audit result → ledger writes**
 
 Without E2E tests:
+
 - Cannot verify fallback paths don't pollute results
 - Cannot confirm ledger writes are immutable
 - Cannot prove audit reproducibility
@@ -364,6 +379,7 @@ Without E2E tests:
 ### Recommended E2E Test Plan
 
 #### Test Suite 1: Happy Path
+
 ```
 1. Start fresh (mock Redis/DB)
 2. POST /api/analyze { url: "https://example.com" }
@@ -378,6 +394,7 @@ Without E2E tests:
 ```
 
 #### Test Suite 2: Missing Services
+
 ```
 1. Start with OPENROUTER_API_KEY=unset
 2. Run audit
@@ -389,6 +406,7 @@ Without E2E tests:
 ```
 
 #### Test Suite 3: Tier Gating
+
 ```
 1. Observer tier → limited workers (no OpenRouter)
 2. Starter tier → full audit
@@ -400,6 +418,7 @@ Without E2E tests:
 ```
 
 #### Test Suite 4: Ledger Immutability
+
 ```
 1. Create audit
 2. Read ledger hashes from trace
@@ -411,6 +430,7 @@ Without E2E tests:
 ### Tool Choice
 
 Recommend **Playwright** (already in package.json):
+
 ```bash
 npm --prefix server run test:e2e
 # or via: npx playwright test
@@ -421,17 +441,20 @@ npm --prefix server run test:e2e
 ## Summary of Completed Work
 
 ### Files Added
+
 1. `shared/auditDegradation.ts` — Degradation state tracking (120 lines)
 2. `shared/serviceAvailability.ts` — Service registry & health checks (160 lines)
 3. `shared/auditObservability.ts` — Audit tracing & system metrics (280 lines)
 
 ### Files Modified
-1. `shared/types.ts` — Added `degradation_state` field to AnalysisResponse
+
+1. `@shared/types` — Added `degradation_state` field to AnalysisResponse
 2. `client/src/lib/queryCache.ts` — Updated Query type to include new fields
 3. `client/src/pages/QueryHub.tsx` — Updated QueryNode type
 4. `client/src/pages/QueryPage.tsx` — Updated QueryNode type
 
 ### Commits
+
 - `b7e32ab9` — Add audit degradation tracking and operational observability
 - `b1f4cc11` — Fix query generation: add canonical URLs and stabilize deduplication
 
@@ -440,29 +463,34 @@ npm --prefix server run test:e2e
 ## Integration Checklist (For Implementation)
 
 ### Phase 1: Wire Tracking Into Workers (2-3 sprints)
+
 - [ ] Pass `serviceAvailabilityTracker` to each worker (scan, gap, page, publish, etc.)
 - [ ] Call `tracker.recordAvailable/Unavailable` as services complete
 - [ ] Embed `degradation_state` in final audit response
 
 ### Phase 2: Wire Observability Into Pipeline (1-2 sprints)
+
 - [ ] Instantiate `AuditObserver` at audit start
 - [ ] Call `recordStageStart/End` for each worker stage
 - [ ] Call `recordServiceCall` for each API invocation
 - [ ] Call `recordLedgerWrite` when commits succeed
 
 ### Phase 3: Expose Data to Frontend (1 sprint)
+
 - [ ] API endpoint: `GET /api/audits/{id}/degradation` → degradation_state
 - [ ] API endpoint: `GET /api/audits/{id}/trace` → full audit trace (Auth: owner only)
 - [ ] UI component: AuditQualityBadge (shows warnings if degradation)
 - [ ] UI component: AuditTraceTimeline (shows stage transitions)
 
 ### Phase 4: Operational Dashboards (1-2 sprints)
+
 - [ ] Cron job: `collectSystemMetrics()` every 5 minutes
 - [ ] Redis HASH: `metrics:system:{period}` → SystemMetrics JSON
 - [ ] Grafana dashboard: Service health, audit success rate, queue depth
 - [ ] Alert rules: error_rate > 5%, timeout_rate > 10%, queue > 1000
 
 ### Phase 5: E2E Integration Tests (2-3 sprints) **⚠️ BLOCKING LAUNCH**
+
 - [ ] Happy path test suite
 - [ ] Missing services test suite
 - [ ] Tier gating test suite
@@ -493,18 +521,19 @@ npm --prefix server run test:e2e
 
 ### Residual Risks (Post-Implementation)
 
-| Risk | Probability | Impact | Mitigation |
-|------|-------------|--------|-----------|
-| API quota exhaustion | Medium | High | Implement rate limiting, circuit breaker |
-| Ledger corruption | Low | Critical | Regular hash validation, backups |
-| Silent service failures | Medium | High | Dashboard alerts on error_rate spikes |
-| Tier boundary violations | Low | Medium | Automated tier gating tests |
+| Risk                     | Probability | Impact   | Mitigation                               |
+| ------------------------ | ----------- | -------- | ---------------------------------------- |
+| API quota exhaustion     | Medium      | High     | Implement rate limiting, circuit breaker |
+| Ledger corruption        | Low         | Critical | Regular hash validation, backups         |
+| Silent service failures  | Medium      | High     | Dashboard alerts on error_rate spikes    |
+| Tier boundary violations | Low         | Medium   | Automated tier gating tests              |
 
 ---
 
 ## Recommendations for Launch
 
 ### Before Any Paying Customers
+
 1. ✅ **Items 2-5 completed** — infrastructure in place
 2. ⏳ **Item 1 required** — E2E tests to verify all paths work
 3. Implement Phase 1-2 integration (wiring tracking into workers)
@@ -513,12 +542,14 @@ npm --prefix server run test:e2e
 6. Load test: 100 concurrent audits, verify system metrics correct
 
 ### For Limited Release (10-50 users)
+
 - Run E2E test suite against staging
 - Monitor service error rates, audit success rate
 - Verify ledger writes are happening
 - Verify quality warnings surface correctly
 
 ### For General Availability
+
 - All items complete + integration wired
 - System metrics dashboards operational
 - On-call runbook for service failures
@@ -531,7 +562,7 @@ npm --prefix server run test:e2e
 - **Fallback Audit**: see `/shared/auditDegradation.ts` for service impact matrix
 - **Observability**: see `/shared/auditObservability.ts` for tracing patterns
 - **Health Checks**: see `/shared/serviceAvailability.ts` for critical service list
-- **Types**: see `/shared/types.ts:1587` for degradation_state field
+- **Types**: see `/@shared/types:1587` for degradation_state field
 - **Commit History**: `git log --oneline | head -5`
 
 ---

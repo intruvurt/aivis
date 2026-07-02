@@ -54,11 +54,27 @@ export function recoverFromChunkError(): boolean {
   sessionStorage.setItem(RECOVERY_FLAG, '1');
   currentUrl.searchParams.set(RECOVERY_QUERY, '1');
   currentUrl.searchParams.set('_v', new Date().getTime().toString());
-  try {
-    window.location.replace(currentUrl.toString());
-  } catch {
-    return false;
+
+  const doReload = () => {
+    try {
+      window.location.replace(currentUrl.toString());
+    } catch {
+      // ignore
+    }
+  };
+
+  // Purge ALL SW caches before reloading so the stale index.html that
+  // references dead chunk hashes is evicted. Without this, the SW serves
+  // the same broken index.html on the next load and the user loops forever.
+  if ('caches' in window) {
+    caches.keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .catch(() => undefined)
+      .finally(doReload);
+  } else {
+    doReload();
   }
+
   return true;
 }
 

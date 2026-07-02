@@ -17,7 +17,7 @@
  * Compliance-ready: supports audit, dispute resolution, ROI tracking.
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 export type RemediationActionType =
   | 'fix_applied' // User clicked "apply fix" or "open PR"
@@ -129,7 +129,7 @@ export function buildRemediationAuditEntry(
     .digest('hex');
 
   return {
-    id: `audit-${auditId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+    id: `audit-${auditId}-${Date.now()}-${randomBytes(4).toString('hex')}`,
     audit_id: auditId,
     recommendation_id: recommendationId,
     action_type: actionType,

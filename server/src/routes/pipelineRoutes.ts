@@ -143,9 +143,10 @@ router.post('/:id/approve', async (req: Request, res: Response) => {
     // Approval is a terminal state for this pipeline path.
     // Do not report an "applying" phase unless an actual apply executor runs.
     const { getPool } = await import('../services/postgresql.js');
+    // TENANT-SCOPED: AND user_id = $2 prevents cross-user approval of another tenant's run
     await getPool().query(
-      `UPDATE pipeline_runs SET status = 'completed', updated_at = NOW() WHERE id = $1`,
-      [runId],
+      `UPDATE pipeline_runs SET status = 'completed', updated_at = NOW() WHERE id = $1 AND user_id = $2`,
+      [runId, userId],
     );
 
     return res.json({ success: true, status: 'completed' });

@@ -47,7 +47,7 @@ Each failed check emits a `missing_data_flag` in the extraction contract and red
 
 ### Gap
 
-Spam policy violations are commonly misunderstood as affecting only obviously bad actors. In reality, scaled auto-generated content without original evidence, cloaking (serving different content to crawlers than to users), deceptive redirects, and hidden text all reduce machine-readable trust signals, even when the intent was to optimise rather than to deceive. AI extraction systems trained on quality corpora will deprioritise sources exhibiting these patterns because they correlate with low evidence reliability.
+Spam policy violations are commonly misunderstood as affecting only obviously bad actors. In reality, scaled auto-generated content without original evidence, cloaking (serving different content to crawlers than to users), deceptive redirects, and hidden text all reduce machine-readable trust signals, even when the intent was to optimize rather than to deceive. AI extraction systems trained on quality corpora will deprioritise sources exhibiting these patterns because they correlate with low evidence reliability.
 
 ### Evidence
 
@@ -93,7 +93,7 @@ Convert each practice to a weighted scoring rubric:
 | Signal | Check | Weight | Citation Impact |
 |--------|-------|--------|----------------|
 | query_language_alignment | entity name appears in ≥2 question-phrased sentences | 0.25 | direct citation eligible |
-| structured_data_present | JSON-LD with Organisation or FAQ type is parseable | 0.20 | entity clarity +0.2 |
+| structured_data_present | JSON-LD with organization or FAQ type is parseable | 0.20 | entity clarity +0.2 |
 | descriptive_metadata | title, description, at least one H1 all contain entity name | 0.18 | extraction confidence +0.15 |
 | crawlable_link_graph | ≥1 outbound link to cited authority domain | 0.12 | authority score +0.1 |
 | content_depth | word count ≥ 800, coverage_density ≥ 0.30 | 0.15 | full citation eligible |

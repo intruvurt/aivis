@@ -568,6 +568,21 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
       `author_id TEXT`,
       `publisher_id TEXT`,
     ],
+    // json_ld_entities columns that may be added in future patches.
+    // PK, FK, and NOT NULL identity columns are intentionally excluded.
+    json_ld_entities: [
+      `entity_id TEXT`,
+      `entity_types TEXT[] DEFAULT '{}'`,
+      `name TEXT`,
+      `is_in_graph BOOLEAN DEFAULT FALSE`,
+      `graph_id TEXT`,
+      `extraction_method TEXT DEFAULT 'playwright+manual'`,
+      `confidence_score NUMERIC(4,3) DEFAULT 1.000`,
+      `has_valid_context BOOLEAN DEFAULT TRUE`,
+      `evidence_hash TEXT`,
+      `content_hash TEXT`,
+      `extracted_at TIMESTAMPTZ DEFAULT NOW()`,
+    ],
   };
 
   for (const [table, columns] of Object.entries(critical)) {
@@ -5179,6 +5194,242 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 058 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 059: json_ld_entities — structured-data ledger ──
+        // Stores every JSON-LD entity extracted during an audit so we can track
+        // entity presence, type coverage, and content drift across runs.
+        // Schema notes vs. user DDL:
+        //   • GIN index is partial (WHERE name IS NOT NULL) — Postgres rejects
+        //     to_tsvector() on NULL and the column is optional.
+        //   • extraction_method carries a CHECK constraint to prevent free-text drift.
+        //   • confidence_score uses NUMERIC(4,3) so the full 0.000–1.000 range fits
+        //     without overflow (NUMERIC(3,2) would cap at 9.99, not 1.00).
+        try {
+          const inc059: string[] = [
+            `CREATE TABLE IF NOT EXISTS json_ld_entities (
+              id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+              audit_id          UUID        REFERENCES audits(id) ON DELETE CASCADE,
+              source_url        TEXT        NOT NULL,
+              source_host       TEXT        NOT NULL,
+              entity_id         TEXT,
+              entity_type       TEXT        NOT NULL,
+              entity_types      TEXT[]      NOT NULL DEFAULT '{}',
+              name              TEXT,
+              properties        JSONB       NOT NULL DEFAULT '{}',
+              is_in_graph       BOOLEAN     NOT NULL DEFAULT FALSE,
+              graph_id          TEXT,
+              extraction_method TEXT        NOT NULL DEFAULT 'playwright+manual'
+                                CHECK (extraction_method IN ('extruct','playwright','manual','playwright+manual')),
+              confidence_score  NUMERIC(4,3) NOT NULL DEFAULT 1.000
+                                CHECK (confidence_score BETWEEN 0 AND 1),
+              has_valid_context BOOLEAN     NOT NULL DEFAULT TRUE,
+              evidence_hash     TEXT,
+              content_hash      TEXT,
+              extracted_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_audit_id
+               ON json_ld_entities(audit_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_source_host
+               ON json_ld_entities(source_host)`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_type
+               ON json_ld_entities(entity_type)`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_id
+               ON json_ld_entities(entity_id)
+               WHERE entity_id IS NOT NULL`,
+            // Partial GIN — to_tsvector() rejects NULL; the WHERE guard keeps
+            // the index tight and prevents insertion failures on unnamed entities.
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_name_fts
+               ON json_ld_entities
+               USING gin(to_tsvector('english', name))
+               WHERE name IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_evidence_hash
+               ON json_ld_entities(evidence_hash)
+               WHERE evidence_hash IS NOT NULL`,
+          ];
+          const inc059Hash = 'inc059:json_ld_entities';
+          const inc059Already = await isPatchVersionApplied(client, inc059Hash);
+          if (inc059Already) {
+            console.log(`[DB] Incremental patch 059 skipped, already applied`);
+          } else {
+            let ok059 = 0, fail059 = 0;
+            for (const stmt of inc059) {
+              try {
+                await client.query(stmt);
+                ok059++;
+              } catch (stmtErr: any) {
+                fail059++;
+                console.warn(
+                  `[DB] Patch 059 stmt failed (non-fatal): ${stmt.replace(/\s+/g, ' ').substring(0, 100)}... | ${stmtErr?.message?.substring(0, 80)}`,
+                );
+              }
+            }
+            if (fail059 === 0) {
+              await recordPatchVersion(client, inc059Hash);
+              console.log(`[DB] Incremental patch 059 complete: ${ok059} statements applied`);
+            } else {
+              console.error(
+                `[DB] Patch 059 NOT recorded: ${fail059} statement(s) failed — will retry on next boot`,
+              );
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 059 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Incremental patch 060: external entity linking schema ────────────────
+        // Extends json_ld_entities with knowledge-graph anchors (Wikidata / Wikipedia)
+        // and adds entity_external_links table for cross-reference tracking.
+        try {
+          const inc060: string[] = [
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikidata_id VARCHAR(40)`,
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikipedia_url TEXT`,
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_ids JSONB`,
+            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_description TEXT`,
+            `CREATE TABLE IF NOT EXISTS entity_external_links (
+              id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+              entity_name     TEXT         NOT NULL,
+              entity_type     TEXT         NOT NULL DEFAULT 'Organization',
+              source          TEXT         NOT NULL
+                              CHECK (source IN (
+                                'wikidata','wikipedia','google_kg','schema_org',
+                                'github','npm','pypi','opencorporates','ror'
+                              )),
+              external_id     TEXT         NOT NULL,
+              external_url    TEXT,
+              label           TEXT,
+              description     TEXT,
+              confidence      NUMERIC(4,3) NOT NULL DEFAULT 1.000
+                              CHECK (confidence BETWEEN 0 AND 1),
+              raw_response    JSONB        NOT NULL DEFAULT '{}',
+              resolved_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+              UNIQUE (entity_name, source, external_id)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_eel_entity_name ON entity_external_links(entity_name)`,
+            `CREATE INDEX IF NOT EXISTS idx_eel_source ON entity_external_links(source)`,
+            `CREATE INDEX IF NOT EXISTS idx_eel_external_id ON entity_external_links(external_id)`,
+          ];
+          const inc060Hash = 'inc060:entity_external_links';
+          const inc060Already = await isPatchVersionApplied(client, inc060Hash);
+          if (inc060Already) {
+            console.log(`[DB] Incremental patch 060 skipped, already applied`);
+          } else {
+            let ok060 = 0, fail060 = 0;
+            for (const stmt of inc060) {
+              try {
+                await client.query(stmt);
+                ok060++;
+              } catch (e: any) {
+                console.warn(`[DB] Patch 060 stmt failed: ${e?.message}`);
+                fail060++;
+              }
+            }
+            if (fail060 === 0) {
+              await recordPatchVersion(client, inc060Hash);
+              console.log(`[DB] Incremental patch 060 complete: ${ok060} statements applied`);
+            } else {
+              console.error(
+                `[DB] Patch 060 NOT recorded: ${fail060} statement(s) failed — will retry on next boot`,
+              );
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 060 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Patch 061: agent_refresh_tokens table ──────────────────────────────
+        try {
+          const inc061: string[] = [
+            `CREATE TABLE IF NOT EXISTS agent_refresh_tokens (
+              id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+              token_hash      TEXT        UNIQUE NOT NULL,
+              agent_id        TEXT        NOT NULL,
+              scopes          TEXT[]      NOT NULL DEFAULT '{}',
+              issued_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              expires_at      TIMESTAMPTZ NOT NULL,
+              revoked_at      TIMESTAMPTZ,
+              used_at         TIMESTAMPTZ
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_art_agent   ON agent_refresh_tokens(agent_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_art_expires ON agent_refresh_tokens(expires_at)`,
+          ];
+          const inc061Hash = 'inc061:agent_refresh_tokens';
+          const inc061Already = await isPatchVersionApplied(client, inc061Hash);
+          if (inc061Already) {
+            console.log(`[DB] Incremental patch 061 skipped, already applied`);
+          } else {
+            let ok061 = 0, fail061 = 0;
+            for (const stmt of inc061) {
+              try { await client.query(stmt); ok061++; }
+              catch (e: any) { console.warn(`[DB] Patch 061 stmt failed: ${e?.message}`); fail061++; }
+            }
+            if (fail061 === 0) {
+              await recordPatchVersion(client, inc061Hash);
+              console.log(`[DB] Incremental patch 061 complete: ${ok061} statements applied`);
+            } else {
+              console.error(`[DB] Patch 061 NOT recorded: ${fail061} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 061 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Patch 062: QTE audit_queries + audit_signals tables ────────────
+        try {
+          const inc062: string[] = [
+            `CREATE TABLE IF NOT EXISTS audit_queries (
+              id                  TEXT        PRIMARY KEY,
+              audit_id            TEXT        NOT NULL,
+              query_text          TEXT        NOT NULL,
+              human_score         NUMERIC,
+              brand_score         NUMERIC,
+              intent_score        NUMERIC,
+              surface_score       NUMERIC,
+              duplicate_score     NUMERIC,
+              query_quality_score NUMERIC,
+              coverage_bucket     TEXT,
+              weak_reasons        TEXT[]      NOT NULL DEFAULT '{}',
+              verdict             TEXT,
+              created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_aq_audit_id ON audit_queries(audit_id)`,
+            `CREATE TABLE IF NOT EXISTS audit_signals (
+              id                      TEXT        PRIMARY KEY,
+              query_id                TEXT        NOT NULL,
+              audit_id                TEXT        NOT NULL,
+              mentioned_entity        TEXT,
+              identity_score          NUMERIC,
+              context_score           NUMERIC,
+              authority_score         NUMERIC,
+              citation_score          NUMERIC,
+              signal_integrity_score  NUMERIC,
+              classification          TEXT,
+              evidence_state          TEXT,
+              created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_as_query_id  ON audit_signals(query_id)`,
+            `CREATE INDEX IF NOT EXISTS idx_as_audit_id  ON audit_signals(audit_id)`,
+          ];
+          const inc062Hash = 'inc062:audit_queries_audit_signals';
+          const inc062Already = await isPatchVersionApplied(client, inc062Hash);
+          if (inc062Already) {
+            console.log(`[DB] Incremental patch 062 skipped, already applied`);
+          } else {
+            let ok062 = 0, fail062 = 0;
+            for (const stmt of inc062) {
+              try { await client.query(stmt); ok062++; }
+              catch (e: any) { console.warn(`[DB] Patch 062 stmt failed: ${e?.message}`); fail062++; }
+            }
+            if (fail062 === 0) {
+              await recordPatchVersion(client, inc062Hash);
+              console.log(`[DB] Incremental patch 062 complete: ${ok062} statements applied`);
+            } else {
+              console.error(`[DB] Patch 062 NOT recorded: ${fail062} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 062 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {
@@ -7986,6 +8237,23 @@ export async function runMigrations(): Promise<void> {
         `CREATE INDEX IF NOT EXISTS idx_rate_limit_events_user ON rate_limit_events(user_id)`,
       );
 
+      _q(`
+      CREATE TABLE IF NOT EXISTS quota_events (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL,
+        metric VARCHAR(50) NOT NULL,
+        action VARCHAR(20) NOT NULL,
+        plan VARCHAR(30),
+        used INTEGER NOT NULL,
+        limit_val INTEGER NOT NULL,
+        pct NUMERIC(5,2),
+        endpoint VARCHAR(255),
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+      _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_user_created ON quota_events(user_id, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_action ON quota_events(action, created_at DESC)`);
+
       // ─── Citation Intelligence Tables ─────────────────────────────────────────
       _q(`
       CREATE TABLE IF NOT EXISTS citation_mention_trends (
@@ -8063,6 +8331,58 @@ export async function runMigrations(): Promise<void> {
 
       _q(
         `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS mention_quality_score SMALLINT`,
+      );
+      // Verification status columns — stamped by citationVerificationWorker after pipeline completes
+      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ`);
+      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20)`);
+      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_score NUMERIC(4,3)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_citation_results_verified ON citation_results(verified_at) WHERE verified_at IS NOT NULL`);
+
+      // ─── Citation Verification Pipeline ────────────────────────────────
+      _q(`
+      CREATE TABLE IF NOT EXISTS citation_verification_results (
+        id UUID PRIMARY KEY,
+        claim TEXT NOT NULL,
+        cited_url TEXT NOT NULL,
+        ledger_id UUID,
+        audit_id UUID,
+        user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        trace_id TEXT,
+        exists_ok BOOLEAN NOT NULL DEFAULT FALSE,
+        http_status SMALLINT,
+        page_content_length INTEGER,
+        relevance_score NUMERIC(6,3),
+        relevance_method VARCHAR(20),
+        best_matching_chunk TEXT,
+        support_level VARCHAR(20),
+        judge_explanation TEXT,
+        key_evidence TEXT,
+        support_confidence NUMERIC(4,3),
+        faithfulness_score NUMERIC(4,3),
+        faithfulness_issues JSONB,
+        problem_type VARCHAR(30) NOT NULL DEFAULT 'none',
+        overall_verdict VARCHAR(20) NOT NULL DEFAULT 'unverified',
+        model_used VARCHAR(100),
+        provider_used VARCHAR(50),
+        levels_run JSONB NOT NULL DEFAULT '[]',
+        error TEXT,
+        verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_user_time ON citation_verification_results(user_id, verified_at DESC) WHERE user_id IS NOT NULL`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_url ON citation_verification_results(cited_url, verified_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_verdict ON citation_verification_results(overall_verdict, verified_at DESC)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_ledger ON citation_verification_results(ledger_id) WHERE ledger_id IS NOT NULL`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_cite_verify_audit ON citation_verification_results(audit_id) WHERE audit_id IS NOT NULL`,
       );
 
       // ─── SOC1 Compliance Tables ─────────────────────────────────────────
@@ -9781,6 +10101,49 @@ export async function runMigrations(): Promise<void> {
       )`);
       _q(`CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`);
+
+      // ── Competitor Change Events ─────────────────────────────────────────────
+      _q(`
+      CREATE TABLE IF NOT EXISTS competitor_change_events (
+        id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        competitor_id   UUID        NOT NULL REFERENCES competitor_tracking(id) ON DELETE CASCADE,
+        user_id         UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workspace_id    UUID        REFERENCES workspaces(id) ON DELETE CASCADE,
+        signal_type     TEXT        NOT NULL,
+        materiality     TEXT        NOT NULL DEFAULT 'medium',
+        summary         TEXT        NOT NULL,
+        source_url      TEXT,
+        before_snapshot TEXT,
+        after_snapshot  TEXT,
+        confidence      FLOAT       NOT NULL DEFAULT 0.5,
+        reviewer_status TEXT        NOT NULL DEFAULT 'pending',
+        reviewed_by     UUID        REFERENCES users(id),
+        evidence        JSONB,
+        detected_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_competitor ON competitor_change_events(competitor_id, detected_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_user ON competitor_change_events(user_id, detected_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_workspace ON competitor_change_events(workspace_id, detected_at DESC) WHERE workspace_id IS NOT NULL`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_cce_status ON competitor_change_events(reviewer_status) WHERE reviewer_status = 'pending'`);
+
+      // ── Competitor Alert Rules ───────────────────────────────────────────────
+      _q(`
+      CREATE TABLE IF NOT EXISTS competitor_alert_rules (
+        id                    UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id               UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workspace_id          UUID        REFERENCES workspaces(id) ON DELETE CASCADE,
+        signal_types          TEXT[]      NOT NULL DEFAULT ARRAY['pricing','feature','company'],
+        materiality_threshold TEXT        NOT NULL DEFAULT 'medium',
+        email_enabled         BOOLEAN     NOT NULL DEFAULT TRUE,
+        slack_enabled         BOOLEAN     NOT NULL DEFAULT FALSE,
+        slack_webhook_url     TEXT,
+        quiet_hours_start     INT,
+        quiet_hours_end       INT,
+        created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE(user_id)
+      )`);
 
       // ── Phase 5d: Multi-Tenant RLS Policies ─────────────────────────────────────
       // Row-Level Security for tenant isolation. Each table with tenant_id gets a policy:

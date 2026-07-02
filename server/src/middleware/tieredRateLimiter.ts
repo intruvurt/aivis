@@ -36,10 +36,12 @@ const TIER_RATE_LIMITS: Record<RouteKey, Record<CanonicalTier, { maxRequests: nu
   },
 };
 
-const IP_RATE_CONFIG = {
-  maxRequests: 60,
-  windowMs: 60_000,
-};
+// Anon / free IP: 60 req per 10 min window (spec Layer B)
+const IP_RATE_FREE = { maxRequests: 60, windowMs: 10 * 60_000 };
+// Authenticated paid IP: 200 req per 10 min window
+const IP_RATE_PAID = { maxRequests: 200, windowMs: 10 * 60_000 };
+// Burst guard: max 20 req in any 10-second window regardless of tier
+const IP_BURST = { maxRequests: 20, windowMs: 10_000 };
 
 // ─── In-memory token bucket ───────────────────────────────────────────────────
 
@@ -197,20 +199,42 @@ export function tieredRateLimit(route: RouteKey = 'api_default') {
 
 /**
  * IP-based rate limiter for anonymous / public routes.
+ * Applies two layers: a sustained window limit and a short burst guard.
+ * Paid authenticated users get a higher sustained limit (200/10min vs 60/10min).
  */
 export function ipRateLimit(opts?: { maxRequests?: number; windowMs?: number }) {
-  const maxRequests = opts?.maxRequests ?? IP_RATE_CONFIG.maxRequests;
-  const windowMs = opts?.windowMs ?? IP_RATE_CONFIG.windowMs;
-
   return (req: Request, res: Response, next: NextFunction): void => {
     if (isOwnerExempt(req)) { next(); return; }
-    const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    // Bucket by endpoint to prevent one noisy public route from throttling all others.
-    const routeScope = `${req.method}:${req.baseUrl || ''}${req.path || ''}`;
-    const key = `ip:${ip}:${routeScope}`;
-    const result = consumeToken(key, maxRequests, windowMs);
 
-    res.setHeader('X-RateLimit-Limit', maxRequests);
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const routeScope = `${req.method}:${req.baseUrl || ''}${req.path || ''}`;
+
+    // Paid authenticated users get the higher sustained window
+    const isPaid = !!(req as any).user?.id && (req as any).user?.tier !== 'observer';
+    const sustained = opts
+      ? { maxRequests: opts.maxRequests ?? IP_RATE_FREE.maxRequests, windowMs: opts.windowMs ?? IP_RATE_FREE.windowMs }
+      : (isPaid ? IP_RATE_PAID : IP_RATE_FREE);
+
+    // Burst guard runs first — stops sudden spikes before the sustained window check
+    const burstKey = `burst:${ip}:${routeScope}`;
+    const burstResult = consumeToken(burstKey, IP_BURST.maxRequests, IP_BURST.windowMs);
+    if (!burstResult.allowed) {
+      res.setHeader('Retry-After', Math.ceil(burstResult.retryAfterMs / 1000));
+      res.setHeader('X-RateLimit-Limit', IP_BURST.maxRequests);
+      res.setHeader('X-RateLimit-Remaining', 0);
+      logRateLimitEvent(null, ip, req.path, 'burst', true).catch(() => { });
+      res.status(429).json({
+        error: 'Burst limit exceeded. Please slow down.',
+        code: 'RATE_LIMIT_EXCEEDED',
+        retry_after_ms: burstResult.retryAfterMs,
+      });
+      return;
+    }
+
+    const key = `ip:${ip}:${routeScope}`;
+    const result = consumeToken(key, sustained.maxRequests, sustained.windowMs);
+
+    res.setHeader('X-RateLimit-Limit', sustained.maxRequests);
     res.setHeader('X-RateLimit-Remaining', result.remaining);
 
     if (!result.allowed) {

@@ -86,7 +86,7 @@ export default function QueryResultsLogPage() {
           <div className="p-4 rounded-lg border border-white/10">
             <h3 className="text-white font-semibold text-sm mb-2">AI Answer Traces</h3>
             <p className="text-slate-400 text-xs leading-relaxed">
-              Captured during citation testing (Signal tier). Three AI engines are queried in parallel.
+              Captured during citation testing (Alignment tier and above). Three AI engines are queried in parallel.
               Each response is recorded verbatim with entity-match scoring. Results are stored in the{" "}
               <code className="text-cyan-400">citation_results</code> table.
             </p>

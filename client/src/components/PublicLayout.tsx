@@ -2,6 +2,7 @@ import React, { Suspense, useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import PageLoadingSpinner from './PageLoadingSpinner';
 import { useTheme } from '../stores/settingsStore';
+import { buildCanonicalUrl } from '../lib/canonical';
 
 // Lazy-load the 53KB routeIntelligence map — not needed before first paint
 type RouteGuide = import('../config/routeIntelligence').RouteGuide;
@@ -11,8 +12,6 @@ const TopNav = React.lazy(() => import('./TopNav'));
 const Footer = React.lazy(() => import('./Footer'));
 const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton'));
 const RouteGuideBar = React.lazy(() => import('./RouteGuideBar'));
-
-const BASE_URL = 'https://aivis.biz';
 
 function buildFallbackHeading(pathname: string): string {
   if (pathname === '/') return 'AiVIS Cite Ledger Home';
@@ -68,12 +67,7 @@ export default function PublicLayout() {
   }, [location.pathname]);
 
   React.useEffect(() => {
-    const normalizedPath =
-      location.pathname && location.pathname !== '/'
-        ? location.pathname.replace(/\/+$/, '')
-        : location.pathname;
-    const canonicalUrl =
-      !normalizedPath || normalizedPath === '/' ? BASE_URL : `${BASE_URL}${normalizedPath}`;
+    const canonicalUrl = buildCanonicalUrl(location.pathname);
 
     // Canonical safety net: only apply when a page did not set canonical.
     const canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;

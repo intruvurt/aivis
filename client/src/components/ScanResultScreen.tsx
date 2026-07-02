@@ -654,10 +654,11 @@ function PhasedRoadmap({
     const high = recs.filter((r) => r.priority === 'high');
     const medium = recs.filter((r) => r.priority === 'medium');
     const low = recs.filter((r) => r.priority === 'low');
+    const total = recs.length || 1;
     return [
-      { label: 'Phase 1: Immediate (1–3 days)', color: 'red', items: high, impactPct: 70 },
-      { label: 'Phase 2: Short-term (1 week)', color: 'amber', items: medium, impactPct: 25 },
-      { label: 'Phase 3: Medium-term (2–4 weeks)', color: 'slate', items: low, impactPct: 5 },
+      { label: 'Phase 1: Immediate (1–3 days)', color: 'red', items: high, impactPct: Math.round((high.length / total) * 100) },
+      { label: 'Phase 2: Short-term (1 week)', color: 'amber', items: medium, impactPct: Math.round((medium.length / total) * 100) },
+      { label: 'Phase 3: Medium-term (2–4 weeks)', color: 'slate', items: low, impactPct: Math.round((low.length / total) * 100) },
     ].filter((p) => p.items.length > 0);
   }, [recommendations]);
 
@@ -1029,10 +1030,10 @@ function ModelBreakdown({
   tier: Tier;
 }) {
   const MODEL_META: Record<string, { label: string; share: string; desc: string }> = {
-    chatgpt: { label: 'ChatGPT', share: '65% of enterprise', desc: 'General-purpose, high query volume. Best on "best tools" and "comparison" queries.' },
-    perplexity: { label: 'Perplexity', share: '15% market', desc: 'Favors cited sources with strong backlink profiles.' },
-    claude: { label: 'Claude', share: '12% enterprise', desc: 'Technical deep-dives. Prioritizes clean schema and structured content.' },
-    google_ai: { label: 'Gemini', share: '8% AI-first', desc: 'Favors Google properties and academic sources.' },
+    chatgpt: { label: 'ChatGPT', share: 'High query volume', desc: 'General-purpose, high query volume. Best on "best tools" and "comparison" queries.' },
+    perplexity: { label: 'Perplexity', share: 'Citation-heavy', desc: 'Favors cited sources with strong backlink profiles.' },
+    claude: { label: 'Claude', share: 'Technical focus', desc: 'Technical deep-dives. Prioritizes clean schema and structured content.' },
+    google_ai: { label: 'Gemini', share: 'Google-native', desc: 'Favors Google properties and academic sources.' },
   };
 
   const hasScores = platformScores && Object.keys(platformScores).length > 0;
@@ -1457,8 +1458,9 @@ export default function ScanResultScreen({
           </div>
         </div>
 
-        {/* Tab bar */}
-        <div className="max-w-screen-2xl mx-auto px-6 flex border-t border-white/[0.05] overflow-x-auto scrollbar-none">
+        {/* Tab bar — horizontally scrollable on mobile */}
+        <div className="border-t border-white/[0.05] overflow-x-auto scrollbar-none">
+          <div className="flex min-w-max px-4 sm:px-6 max-w-screen-2xl mx-auto">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -1466,10 +1468,10 @@ export default function ScanResultScreen({
               onClick={() => {
                 setActiveTab(tab.id);
                 if (tab.id === 'evidence') {
-                  void emitGrowthBrainEvent({ eventType: 'finding_viewed', source: 'evidence_tab', dedupeSessionKey: `evidence_tab_${result.id ?? result.url}` });
+                  void emitGrowthBrainEvent({ eventType: 'finding_viewed', source: 'evidence_tab', dedupeSessionKey: `evidence_tab_${result.request_id ?? result.timeline_scan_id ?? result.url}` });
                 }
               }}
-              className={`relative px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
+              className={`relative px-4 sm:px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'text-[#c8a96e]'
                   : 'text-white/30 hover:text-white/60'
@@ -1481,6 +1483,7 @@ export default function ScanResultScreen({
               )}
             </button>
           ))}
+          </div>
         </div>
       </div>
 
@@ -2003,20 +2006,20 @@ export default function ScanResultScreen({
           <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
             <SectionHead
               icon={Eye}
-              title={t('scanResults.webSearchPresence', 'Web Search Presence')}
-              sub={t('scanResults.webSearchPresenceSub', '{{count}} real queries run for "{{entity}}". This is search presence, not AI model answers.', { count: ap.queries_tested, entity: ap.primary_entity })}
+              title={t('scanResults.webSearchPresence', 'Search Visibility Check')}
+              sub={t('scanResults.webSearchPresenceSub', 'We ran {{count}} real web searches and checked whether this brand appeared in the results. These are web search results — not AI model answers.', { count: ap.queries_tested })}
               badge={<ProvenanceBadge source="observed" />}
             />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <StatTile label={t('scanResults.queriesTestd', 'Queries tested')} value={ap.queries_tested} />
+              <StatTile label={t('scanResults.queriesTestd', 'Searches run')} value={ap.queries_tested} />
               <StatTile
-                label={t('scanResults.mentionsFound', 'You appeared in')}
+                label={t('scanResults.mentionsFound', 'Brand appeared in')}
                 value={ap.mentions_found}
                 suffix={`of ${ap.queries_tested}`}
                 tone={ap.mentions_found === 0 ? 'bad' : ap.mentions_found >= ap.queries_tested / 2 ? 'good' : 'default'}
               />
               <StatTile
-                label={t('scanResults.citationCoverageScore', 'Citation readiness')}
+                label={t('scanResults.citationCoverageScore', 'Audit completeness')}
                 value={Math.round(ap.citation_coverage_score)}
                 suffix="/100"
                 tone={ap.citation_coverage_score <= 25 ? 'bad' : ap.citation_coverage_score >= 60 ? 'good' : 'default'}
@@ -2027,36 +2030,91 @@ export default function ScanResultScreen({
                 suffix="%"
               />
             </div>
+            {ap.citation_coverage_score >= 80 && ap.mentions_found === 0 && (
+              <p className="text-[11px] text-white/40 leading-relaxed mb-4 px-1">
+                {t('scanResults.coverageVsVisibilityNote', 'Audit completeness is high — your page has enough structure to analyze. But the brand did not appear in the searches we ran, which means it has low search visibility for these queries.')}
+              </p>
+            )}
 
             {/* Three-layer breakdown */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Web Presence</p>
-                <p className="text-2xl font-bold" style={{ color: (ap as any).web_presence_score > 50 ? '#22ff6e' : (ap as any).web_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
-                  {(ap as any).web_presence_score ?? '—'}
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Your site</p>
+                <p className="text-2xl font-bold" style={{ color: (ap?.web_presence_score ?? 0) > 50 ? '#22ff6e' : (ap?.web_presence_score ?? 0) > 0 ? '#ffb830' : '#ff5757' }}>
+                  {ap?.web_presence_score ?? '—'}
                 </p>
-                <p className="text-xs text-white/40 mt-1">Own domain indexed</p>
+                <p className="text-xs text-white/40 mt-1">Direct domain visibility in results</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">3rd-Party</p>
-                <p className="text-2xl font-bold" style={{ color: (ap as any).third_party_score > 50 ? '#22ff6e' : (ap as any).third_party_score > 0 ? '#ffb830' : '#ff5757' }}>
-                  {(ap as any).third_party_score ?? '—'}
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Third-party mentions</p>
+                <p className="text-2xl font-bold" style={{ color: (ap?.third_party_score ?? 0) > 50 ? '#22ff6e' : (ap?.third_party_score ?? 0) > 0 ? '#ffb830' : '#ff5757' }}>
+                  {ap?.third_party_score ?? '—'}
                 </p>
-                <p className="text-xs text-white/40 mt-1">External mentions</p>
+                <p className="text-xs text-white/40 mt-1">External sites referencing this brand</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Model</p>
-                <p className="text-2xl font-bold" style={{ color: (ap as any).model_presence_score != null && (ap as any).model_presence_score > 50 ? '#22ff6e' : (ap as any).model_presence_score != null && (ap as any).model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
-                  {(ap as any).model_presence_score != null ? (ap as any).model_presence_score : '—'}
-                </p>
-                <p className="text-xs text-white/40 mt-1">AI citation coverage</p>
+                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">AI citations</p>
+                {ap?.model_presence_score != null ? (
+                  <>
+                    <p className="text-2xl font-bold" style={{ color: ap.model_presence_score > 50 ? '#22ff6e' : ap.model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
+                      {ap.model_presence_score}
+                    </p>
+                    <p className="text-xs text-white/40 mt-1">Rate AI models cited this brand</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-white/20">—</p>
+                    <p className="text-xs text-white/30 mt-1">Requires Alignment to measure</p>
+                  </>
+                )}
               </div>
             </div>
 
+            {/* QTE: Audit Confidence Panel */}
+            {ap?.audit_confidence && (() => {
+              const ac = ap.audit_confidence;
+              const bandColor = ac.score >= 80 ? '#22ff6e' : ac.score >= 60 ? '#ffb830' : '#ff5757';
+              const totalQueries = ac.total_query_count ?? (ac.trusted_query_count + ac.rejected_query_count);
+              return (
+                <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/40">Audit Confidence</p>
+                    <span className="text-sm font-bold" style={{ color: bandColor }}>{ac.score}/100</span>
+                  </div>
+                  <p className="text-xs text-white/60 mb-3 leading-relaxed">{ac.human_readable}</p>
+                  <div className="grid grid-cols-3 gap-2 mb-3">
+                    <div className="text-center">
+                      <p className="text-lg font-bold" style={{ color: ac.qqs_average >= 70 ? '#22ff6e' : ac.qqs_average >= 50 ? '#ffb830' : '#ff5757' }}>{ac.qqs_average}</p>
+                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Query Quality</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-lg font-bold" style={{ color: ac.ccs >= 80 ? '#22ff6e' : ac.ccs >= 60 ? '#ffb830' : '#ff5757' }}>{ac.ccs}</p>
+                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Coverage</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-lg font-bold" style={{ color: ac.sis_average >= 70 ? '#22ff6e' : ac.sis_average >= 40 ? '#ffb830' : '#ff5757' }}>{ac.sis_average}</p>
+                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Signal Integrity</p>
+                    </div>
+                  </div>
+                  {ac.rejected_query_count > 0 && (
+                    <p className="text-[10px] text-white/30 mb-2">
+                      {ac.trusted_query_count} of {totalQueries} queries qualified — {ac.rejected_query_count} excluded as too broad
+                    </p>
+                  )}
+                  {ac.warnings.map((w, i) => (
+                    <div key={i} className="flex items-start gap-1.5 mt-1.5">
+                      <span className="text-amber-400 text-xs shrink-0">⚠</span>
+                      <p className="text-[10px] text-white/40 leading-relaxed">{w}</p>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+
             {/* Debug flags: false zero / entity collision / model under-retrieval */}
-            {((ap as any).false_zero || (ap as any).entity_collision || (ap as any).model_under_retrieval) && (
+            {(ap?.false_zero || ap?.entity_collision || ap?.model_under_retrieval) && (
               <div className="mt-3 space-y-2">
-                {(ap as any).false_zero && (
+                {ap?.false_zero && (
                   <div className="flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2.5">
                     <span className="text-amber-400 shrink-0 text-sm">⚠</span>
                     <div>
@@ -2065,7 +2123,7 @@ export default function ScanResultScreen({
                     </div>
                   </div>
                 )}
-                {(ap as any).model_under_retrieval && (
+                {ap?.model_under_retrieval && (
                   <div className="flex items-start gap-2 rounded-lg border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2.5">
                     <span className="text-sky-400 shrink-0 text-sm">⚠</span>
                     <div>
@@ -2074,7 +2132,7 @@ export default function ScanResultScreen({
                     </div>
                   </div>
                 )}
-                {(ap as any).entity_collision && (
+                {ap?.entity_collision && (
                   <div className="flex items-start gap-2 rounded-lg border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
                     <span className="text-red-400 shrink-0 text-sm">⚠</span>
                     <div>
@@ -2087,14 +2145,14 @@ export default function ScanResultScreen({
             )}
 
             {/* Queries debug panel with per-query trace */}
-            {(ap as any).queries_debug && (ap as any).queries_debug.length > 0 && (
+            {ap?.queries_debug && ap.queries_debug.length > 0 && (
               <details className="mt-4 rounded-lg border border-white/8 bg-white/[0.015]">
                 <summary className="px-4 py-2.5 text-xs font-semibold text-white/50 cursor-pointer hover:text-white/70 select-none">
-                  {ap.queries_tested === 0 ? '⚠ Why zero? See actual queries used' : `${(ap as any).queries_debug.length} queries used in this audit`}
+                  {ap.queries_tested === 0 ? 'No results — see which searches were run' : `See all ${ap.queries_debug.length} searches run in this audit`}
                 </summary>
                 <div className="px-4 pb-3 space-y-1.5">
-                  {(ap as any).queries_debug.map((q: any, i: number) => {
-                    const trace = (ap as any).debug_trace?.[i];
+                  {ap.queries_debug.map((q, i) => {
+                    const trace = ap.debug_trace?.[i];
                     const conf = trace?.topConfidence;
                     const confColor = conf === 'exact' ? '#22ff6e' : conf === 'high' ? '#88ff99' : conf === 'partial' ? '#ffb830' : conf === 'false_positive' ? '#ff5757' : 'inherit';
                     return (
@@ -2110,47 +2168,59 @@ export default function ScanResultScreen({
               </details>
             )}
 
-            {ap.gaps && ap.gaps.length > 0 && (
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
-                  {t('scanResults.gapsFoundTitle', 'Gaps found — and what to do about each')}
-                </p>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                  {ap.gaps.map((gap, i) => (
-                    <div key={i} className="rounded-2xl border border-red-500/15 bg-red-500/[0.03] p-4">
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <AlertTriangle className="h-3.5 w-3.5 text-red-400/70 shrink-0" />
-                        <span className="text-[9px] font-bold uppercase tracking-widest text-red-300/70">
-                          {gap.type === 'entity_clarity' ? 'Entity Visibility'
-                            : gap.type === 'citation' ? 'Citation Gap'
-                            : gap.type === 'authority' ? 'Authority Gap'
-                            : 'Content Gap'}
-                        </span>
-                      </div>
-                      <p className="text-sm text-white/80 leading-relaxed">{gap.description}</p>
-                      {gap.query && (
-                        <p className="text-xs font-mono text-white/45 mt-2">
-                          {t('scanResults.revealedBy', 'Revealed by:')} &ldquo;{gap.query}&rdquo;
-                        </p>
-                      )}
-                      {gap.dominant_sources && gap.dominant_sources.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {gap.dominant_sources.map((src) => (
-                            <span key={src} className="px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-[10px] text-white/55">
-                              {src}
-                            </span>
-                          ))}
+            {ap.gaps && ap.gaps.length > 0 && (() => {
+              // Deduplicate gaps by type — show one card per gap type, keep the first occurrence
+              const seenTypes = new Set<string>();
+              const deduped = ap.gaps.filter(g => {
+                if (seenTypes.has(g.type)) return false;
+                seenTypes.add(g.type);
+                return true;
+              });
+              const gapLabel = (type: string) =>
+                type === 'entity_clarity' ? 'Entity identity is incomplete'
+                : type === 'citation'     ? 'Missing from search results'
+                : type === 'authority'    ? 'Low third-party authority'
+                : 'Content gap detected';
+              return (
+                <div className="mt-2">
+                  <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
+                    {t('scanResults.gapsFoundTitle', 'What to fix')}
+                  </p>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    {deduped.map((gap, i) => (
+                      <div key={i} className="rounded-2xl border border-red-500/15 bg-red-500/[0.03] p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <AlertTriangle className="h-3.5 w-3.5 text-red-400/70 shrink-0" />
+                          <span className="text-[11px] font-semibold text-red-300/80">
+                            {gapLabel(gap.type)}
+                          </span>
                         </div>
-                      )}
-                      <p className="text-xs text-emerald-300/80 mt-2.5 leading-relaxed">
-                        <span className="uppercase tracking-wider text-[9px] text-emerald-400/60 mr-1.5">{t('scanResults.action', 'Action')}</span>
-                        {gap.action}
-                      </p>
-                    </div>
-                  ))}
+                        <p className="text-sm text-white/75 leading-relaxed">{gap.description}</p>
+                        {gap.dominant_sources && gap.dominant_sources.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2.5">
+                            <span className="text-[10px] text-white/30 mr-1">Currently winning:</span>
+                            {gap.dominant_sources.map((src) => (
+                              <span key={src} className="px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-[10px] text-white/55">
+                                {src}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <p className="text-xs text-emerald-300/85 mt-3 leading-relaxed border-t border-white/6 pt-2.5">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-500/60 mr-1.5">Fix this first:</span>
+                          {gap.action}
+                        </p>
+                        {gap.query && (
+                          <p className="text-[10px] font-mono text-white/25 mt-1.5">
+                            Found via: &ldquo;{gap.query}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         )}
 
@@ -2177,12 +2247,12 @@ export default function ScanResultScreen({
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-base font-semibold tracking-tight text-white">
-                      {t('scanResults.queryIntelligenceTitle', 'Query intelligence')}
+                      {t('scanResults.queryIntelligenceTitle', 'Queries tested in this audit')}
                     </h2>
                     <ProvenanceBadge source="observed" />
                   </div>
                   <p className="text-xs text-white/35 mt-0.5">
-                    {t('scanResults.queryIntelligenceSub', '{{count}} web searches run · per-query evidence · expand any row', { count: promptRows.length })}
+                    {t('scanResults.queryIntelligenceSub', '{{count}} real searches run · expand any row to see what appeared', { count: promptRows.length })}
                   </p>
                 </div>
               </div>
@@ -2213,15 +2283,17 @@ export default function ScanResultScreen({
             <div className="flex items-start gap-3 px-4 sm:px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
               <Eye className="h-3.5 w-3.5 text-white/25 shrink-0 mt-px" />
               <p className="text-[11px] text-white/40 leading-relaxed">
-                {t('scanResults.webSearchSourceBanner', 'What you\'re seeing: real web search presence for {{count}} queries tested during this audit.', { count: promptRows.length })}{' '}
+                Each row below shows whether this brand appeared in a real web search.{' '}
+                The GPT / Perplexity / Claude / Gemini columns show{' '}
                 {tierHasAccess(tier, 'alignment') ? (
-                  t('scanResults.modelColumnsRequire', 'The four AI model columns require Alignment — they show real per-model citation rates only when live citation testing is run for this domain. We never fill model columns with guesses.')
+                  'live citation rates from actual AI model probes run for this domain.'
                 ) : (
                   <>
-                    {t('scanResults.modelColumnsRequire', 'The four AI model columns require Alignment — they show real per-model citation rates only when live citation testing is run for this domain. We never fill model columns with guesses.')}{' '}
+                    whether an AI model cited this brand — available on the{' '}
                     <a href="/pricing" className="text-amber-400/70 hover:text-amber-300 font-medium underline underline-offset-2">
-                      {t('tierGate.alignmentPlan', 'Alignment plan')}
+                      Alignment plan
                     </a>
+                    . We never fill these with guesses.
                   </>
                 )}
               </p>
@@ -2326,15 +2398,17 @@ export default function ScanResultScreen({
       </div>
 
       {/* Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#c8a96e]/15 bg-[#0f1118]/97 backdrop-blur-2xl px-6 py-4">
-        <div className="max-w-screen-2xl mx-auto flex flex-wrap gap-3 justify-between items-center">
-          <div className="flex gap-1">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#c8a96e]/15 bg-[#0f1118]/97 backdrop-blur-2xl px-4 sm:px-6 py-3 sm:py-4">
+        <div className="max-w-screen-2xl mx-auto flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between sm:items-center">
+          {/* Tab pills — scrollable row on mobile */}
+          <div className="overflow-x-auto scrollbar-none">
+          <div className="flex gap-1 min-w-max">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-[9px] font-bold tracking-widest transition-colors ${
+                className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-[8px] sm:text-[9px] font-bold tracking-widest transition-colors ${
                   activeTab === tab.id
                     ? 'bg-[#c8a96e]/15 text-[#c8a96e]'
                     : 'text-white/25 hover:text-white/50'
@@ -2344,12 +2418,13 @@ export default function ScanResultScreen({
               </button>
             ))}
           </div>
-          <div className="flex gap-3">
+          </div>
+          <div className="flex gap-2 sm:gap-3">
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.985 }}
               onClick={onRerunAudit}
-              className="flex items-center gap-2 rounded-xl bg-[#c8a96e] text-black px-6 py-2.5 text-sm font-bold hover:bg-[#e0c080] transition-all"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-[#c8a96e] text-black px-4 sm:px-6 py-2.5 text-sm font-bold hover:bg-[#e0c080] transition-all"
             >
               <RefreshCcw className="h-4 w-4" />
               Re-scan
@@ -2358,7 +2433,7 @@ export default function ScanResultScreen({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.985 }}
               onClick={handleShare}
-              className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-white/70 px-5 py-2.5 text-sm font-semibold hover:bg-white/[0.08] transition-all"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-white/70 px-4 sm:px-5 py-2.5 text-sm font-semibold hover:bg-white/[0.08] transition-all"
             >
               {shareCopied ? (
                 <><Check className="h-4 w-4 text-emerald-400" /> {t('common.copied', 'Copied!')}</>

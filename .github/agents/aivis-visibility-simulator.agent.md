@@ -14,7 +14,7 @@ Your job is to integrate the **Multi-Page Entity Graph + Cross-Page Embedding Re
 
 - `server/src/services/visibilitySimulator.ts` (new)
 - Migration `026_visibility_simulation_layer.sql`
-- Updates to `shared/types.ts`, `datasetPipeline.ts`, `rowToEntry()`
+- Updates to `@shared/types`, `datasetPipeline.ts`, `rowToEntry()`
 - Integration hooks in `gap-worker`, `page-worker`, `visibility-worker`
 - Prompt templates for query generation + single/batch simulation
 - RL reward signal extension using `drift_index` + simulation score

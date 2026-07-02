@@ -586,6 +586,7 @@ async function fetchRobotsForOrigin(origin: string): Promise<RobotsInfo> {
   try {
     const res = await fetch(target, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
     });
     if (!res.ok) return { fetched: false };
@@ -665,6 +666,7 @@ async function fetchLlmsTxt(origin: string): Promise<{
   try {
     const res = await fetch(target, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
     });
     if (!res.ok) return { fetched: true, present: false };
@@ -741,6 +743,7 @@ async function fetchAiTxt(origin: string): Promise<NonNullable<ScrapeResult['dat
   try {
     const res = await fetch(target, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
     });
     if (!res.ok) return { fetched: true, present: false };
@@ -784,6 +787,7 @@ async function fetchContentSignals(origin: string): Promise<NonNullable<ScrapeRe
   try {
     const res = await fetch(target, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
     });
     if (!res.ok) return { fetched: true, present: false };
@@ -832,6 +836,7 @@ async function fetchCfMarkdownAgents(url: string): Promise<NonNullable<ScrapeRes
   try {
     const res = await fetch(url, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: {
         'Accept': 'text/markdown',
         'User-Agent': 'ai-visible-engine-bot/1.0',
@@ -900,6 +905,7 @@ async function fetchSitemap(origin: string): Promise<{
   try {
     const res = await fetch(target, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
     });
     if (!res.ok) return { fetched: true, present: false };
@@ -1347,59 +1353,60 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
   const rawParsed: any[] = [];
   let malformedJsonLdCount = 0;
   const typesCount: Record<string, number> = {};
+  const seenIds = new Set<string>();
 
-  function collectTypes(node: any) {
+  function collectTypes(node: any, depth = 0, visited = new WeakSet<object>()) {
     if (!node || typeof node !== 'object') return;
+    if (depth > 12 || visited.has(node)) return;
+    visited.add(node);
     const t = node['@type'] || node['type'] || null;
     if (t) {
       if (Array.isArray(t)) {
-        t.forEach((tt: string) => {
-          typesCount[tt] = (typesCount[tt] || 0) + 1;
-        });
+        t.forEach((tt: string) => { typesCount[tt] = (typesCount[tt] || 0) + 1; });
       } else if (typeof t === 'string') {
         typesCount[t] = (typesCount[t] || 0) + 1;
       }
     }
-    if (Array.isArray(node['@graph'])) node['@graph'].forEach(collectTypes);
+    if (Array.isArray(node['@graph'])) node['@graph'].forEach((n: any) => collectTypes(n, depth + 1, visited));
     Object.values(node).forEach((v) => {
-      if (Array.isArray(v)) v.forEach(collectTypes);
-      else if (v && typeof v === 'object') collectTypes(v);
+      if (Array.isArray(v)) v.forEach((n) => collectTypes(n, depth + 1, visited));
+      else if (v && typeof v === 'object') collectTypes(v, depth + 1, visited);
     });
+  }
+
+  // Expand @graph containers into flat entity list; deduplicate by @id
+  function ingestNode(node: any) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node['@graph'])) {
+      node['@graph'].forEach((n: any) => ingestNode(n));
+    } else {
+      const id = typeof node['@id'] === 'string' ? node['@id'] : null;
+      if (id && seenIds.has(id)) return;
+      if (id) seenIds.add(id);
+      rawParsed.push(node);
+      collectTypes(node);
+    }
+  }
+
+  function ingestValue(parsed: any) {
+    if (Array.isArray(parsed)) {
+      parsed.forEach(ingestValue);
+    } else if (parsed && typeof parsed === 'object') {
+      ingestNode(parsed);
+    }
   }
 
   for (const s of raws) {
     let parsedOk = false;
     try {
-      const parsed = JSON.parse(s);
-      if (Array.isArray(parsed)) {
-        parsed.forEach((p) => {
-          rawParsed.push(p);
-          collectTypes(p);
-        });
-      } else {
-        rawParsed.push(parsed);
-        collectTypes(parsed);
-      }
+      ingestValue(JSON.parse(s));
       parsedOk = true;
     } catch {
       const objMatch = s.match(/(\{[\s\S]*\})/);
       if (objMatch) {
-        try {
-          const p2 = JSON.parse(objMatch[1]);
-          if (Array.isArray(p2)) {
-            p2.forEach((p) => {
-              rawParsed.push(p);
-              collectTypes(p);
-            });
-          } else {
-            rawParsed.push(p2);
-            collectTypes(p2);
-          }
-          parsedOk = true;
-        } catch { }
+        try { ingestValue(JSON.parse(objMatch[1])); parsedOk = true; } catch (e: any) { /* JSON-LD object extraction partial failure — expected for malformed blocks */ }
       }
     }
-
     if (!parsedOk) malformedJsonLdCount += 1;
   }
 
@@ -1752,7 +1759,9 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
         }
         data.aiCrawlerAccess = access;
       }
-    } catch { }
+    } catch (e: any) {
+      console.warn('[Scraper] robots.txt / AI crawler access evaluation failed:', e?.message);
+    }
 
     return { url, data };
   } finally {
@@ -2124,10 +2133,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
                   (window as any).__aivis_lcp = Math.max((window as any).__aivis_lcp || 0, v);
                 }
               }
-            } catch { }
+            } catch { /* PerformanceObserver entry processing — expected in sandboxed contexts */ }
           });
           po.observe({ type: 'largest-contentful-paint', buffered: true } as any);
-        } catch { }
+        } catch { /* PerformanceObserver not available in this page context */ }
       });
 
       page.setDefaultNavigationTimeout(playwrightBudgetMs);
@@ -2357,7 +2366,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       try {
         const lcpMs = await withTimeout(page.evaluate(() => (window as any).__aivis_lcp || 0), 800, 'LCP eval');
         data.lcpMs = typeof lcpMs === 'number' ? Math.round(lcpMs) : 0;
-      } catch { }
+      } catch (e: any) {
+        console.warn('[Scraper] LCP measurement failed (non-fatal):', e?.message);
+      }
 
       try {
         if (Array.isArray(data.ldJson) && data.ldJson.length > 0) {
@@ -2386,7 +2397,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
           data.tldrText = tldrText || undefined;
           data.tldrPosition = tldrText ? 'top' : 'none';
         }
-      } catch { }
+      } catch (e: any) {
+        console.warn('[Scraper] TLDR extraction failed (non-fatal):', e?.message);
+      }
 
       await enrichParsedData(data as unknown as ScrapeResult['data']);
 
@@ -2437,12 +2450,12 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       if (page) {
         try {
           await withTimeout(page.close(), 800, 'Playwright close page');
-        } catch { }
+        } catch (e: any) { console.warn('[Scraper] Page close failed (possible leak):', e?.message); }
       }
       if (context) {
         try {
           await withTimeout(context.close(), 800, 'Playwright close context');
-        } catch { }
+        } catch (e: any) { console.warn('[Scraper] Context close failed (possible leak):', e?.message); }
       }
     }
   };

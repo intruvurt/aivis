@@ -20,13 +20,18 @@
  */
 
 import * as cheerio from 'cheerio';
+import Fuse from 'fuse.js';
 import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types.js';
 import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
+import { scoreAudit } from './queryTrustEngine.js';
+import { getPool } from './postgresql.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
 import { synthesizeQueriesFromCorpus, type SynthesisDisambiguationPolicy } from './queryIntelligenceSynthesis.js';
 import { scrapeSearchRaw } from './webSearch.js';
 import { probeQueryViaAI } from './aiAnswerSimulationEngine.js';
+import { resolveEntityCandidate } from './entityResolutionService.js';
+import { linkEntity } from './externalEntityLinkingService.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -91,12 +96,12 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
 // horizontal diversity (vary the question shape) without vertical drift
 // (don't expand into unrelated domains).
 const INTENT_FAMILIES = {
-  definition:    { pattern: /\b(what is|what are|how does|define|explain|overview|introduction to)\b/i },
-  product:       { pattern: /\b(feature|how to|can it|does it support|tool for|platform for|use case|capability|function)\b/i },
-  comparison:    { pattern: /\b(vs\.?|versus|compare|comparison|between|against|difference between)\b/i },
-  problem:       { pattern: /\b(how to (fix|solve|prevent|avoid|detect|handle)|when to use|why|problem|issue|error|challenge|struggle)\b/i },
-  evaluation:    { pattern: /\b(best|top|review|rating|worth it|legit|legitimate|pricing|cost|free trial|alternative to|is it good)\b/i },
-  alternatives:  { pattern: /\b(alternative|instead of|replace|switch from|migrat|competitor|similar to|other option)\b/i },
+  definition: { pattern: /\b(what is|what are|how does|define|explain|overview|introduction to)\b/i },
+  product: { pattern: /\b(feature|how to|can it|does it support|tool for|platform for|use case|capability|function)\b/i },
+  comparison: { pattern: /\b(vs\.?|versus|compare|comparison|between|against|difference between)\b/i },
+  problem: { pattern: /\b(how to (fix|solve|prevent|avoid|detect|handle)|when to use|why|problem|issue|error|challenge|struggle)\b/i },
+  evaluation: { pattern: /\b(best|top|review|rating|worth it|legit|legitimate|pricing|cost|free trial|alternative to|is it good)\b/i },
+  alternatives: { pattern: /\b(alternative|instead of|replace|switch from|migrat|competitor|similar to|other option)\b/i },
 } as const;
 
 type IntentFamily = keyof typeof INTENT_FAMILIES;
@@ -268,13 +273,10 @@ export function validateAndRankQueries(
     : scored.filter((q) => !q._score.rejected);
 
   // Sort: composite score DESC, then intent-family priority as tie-break
-  const familyPriority: Record<IntentFamily, number> = {
-    problem: 5, product: 4, comparison: 3, alternatives: 2, evaluation: 1, definition: 0,
-  };
   passing.sort((a, b) => {
     const sd = b._score.composite - a._score.composite;
     if (Math.abs(sd) > 0.05) return sd;
-    return (familyPriority[b._score.intent_family!] ?? 0) - (familyPriority[a._score.intent_family!] ?? 0);
+    return (INTENT_FAMILY_PRIORITY[b._score.intent_family!] ?? 0) - (INTENT_FAMILY_PRIORITY[a._score.intent_family!] ?? 0);
   });
 
   // Coverage enforcement: ensure at least one query from each detected intent family.
@@ -362,10 +364,10 @@ function extractProductTopics(bodyText: string): string[] {
   const topAiHits = sorted.find(([label]) => AI_DOMINANT_CATEGORIES.has(label))?.[1] ?? 0;
   const afterAiSuppress = topAiHits > 0
     ? sorted.filter(([label, count]) =>
-        AI_DOMINANT_CATEGORIES.has(label) ||
-        !SEO_SUBORDINATE_CATEGORIES.has(label) ||
-        count > topAiHits,
-      )
+      AI_DOMINANT_CATEGORIES.has(label) ||
+      !SEO_SUBORDINATE_CATEGORIES.has(label) ||
+      count > topAiHits,
+    )
     : sorted;
 
   // Dominance pass 2: SEO categories suppress advertising/social categories when
@@ -374,9 +376,9 @@ function extractProductTopics(bodyText: string): string[] {
   const topSeoHits = afterAiSuppress.find(([label]) => SEO_DOMINANT_CATEGORIES.has(label))?.[1] ?? 0;
   const suppressed = topSeoHits > 0
     ? afterAiSuppress.filter(([label, count]) =>
-        !ADVERTISING_SUBORDINATE_CATEGORIES.has(label) ||
-        count > topSeoHits,
-      )
+      !ADVERTISING_SUBORDINATE_CATEGORIES.has(label) ||
+      count > topSeoHits,
+    )
     : afterAiSuppress;
 
   return suppressed
@@ -454,6 +456,8 @@ interface GeneratedQuery {
   normalizedText?: string;
   /** True when the query includes the canonical (qualified) brand form rather than the raw brand name */
   brandScoped?: boolean;
+  /** Whether this query came from corpus synthesis or the deterministic template generator */
+  synthesis?: 'corpus' | 'template';
 }
 
 const GENERIC_HOSTS = new Set([
@@ -471,6 +475,15 @@ const GENERIC_HOSTS = new Set([
   'yelp.com',
   'g2.com',
   'trustpilot.com',
+  'alternativeto.net',
+  'saashub.com',
+  'peerpush.net',
+  'coderlegion.com',
+  'producthunt.com',
+  'dev.to',
+  'news.ycombinator.com',
+  'stackoverflow.com',
+  'indiehackers.com',
 ]);
 
 interface VisibilityWeights {
@@ -1290,9 +1303,9 @@ function profileEntity(identity: IdentityExtraction, canonicalName: string): Ent
   // ─── Entity Confidence (composite: weighted certainty across all signals)
   const entityConfidence =
     categoryConfidence * 0.35 +
-    domainConfidence   * 0.25 +
-    schemaConfidence   * 0.25 +
-    aliasConfidence    * 0.15;
+    domainConfidence * 0.25 +
+    schemaConfidence * 0.25 +
+    aliasConfidence * 0.15;
 
   // ─── Brand Recognition (proxy for market maturity / AI model awareness)
   // Wikipedia presence elevates brand recognition significantly — if Wikipedia has an article,
@@ -1858,7 +1871,7 @@ async function testOneQuery(
 
   // ── Real AI probe path (alignment+ tiers with API key) ─────────────────────
   // ON by default for all paid tiers. Set AUDIT_AUTO_CITATION_TEST=false to disable.
-  const AI_TIERS = new Set(['alignment', 'signal', 'agency', 'scorefix']);
+  const AI_TIERS = new Set<string>(['alignment', 'signal', 'agency', 'scorefix']); // alignment+ only; starter gets web-presence signal
   // Skip AI probes for queries containing search operators (site:, -site:, "quoted") —
   // these are web-search-specific and produce garbage when sent to language models.
   const hasSearchOperators = /["-]site:|^"/.test(query.text);
@@ -1880,13 +1893,41 @@ async function testOneQuery(
       const citationStrength = probe.citation_probability;
 
       const aiRetrievalSucceeded = probe.successful_models > 0;
-      // AI probes are inherently category-matched when models respond (they answer in-domain queries)
       const aiCategoryMatched = aiRetrievalSucceeded;
-      const aiDomainMatched = probe.mentioned;
-      const aiEvidenceReliability = !queryValid ? 0.34
-        : !aiRetrievalSucceeded ? 0.10
-        : probe.mentioned ? 0.92
-        : 0.88; // clean qualified miss = high-reliability gap
+
+      // ── Verification layer: don't trust probe.mentioned directly ─────────────
+      // probeQueryViaAI can return false positives if a model paraphrases or
+      // mentions a related entity. verifyModelMention adds word-boundary pattern
+      // matching (and a hook for LLM-as-Judge in the future).
+      let finalMentioned = false;
+      let verifyConfidence: MatchConfidence = 'false_positive';
+      let verifyMethod: QueryEvidence['match_method'] = 'fuzzy';
+
+      if (probe.mentioned && aiRetrievalSucceeded) {
+        const verification = await verifyModelMention(
+          probe.snippet ?? '',
+          brandName,
+          entityAliases ?? [],
+        );
+        finalMentioned = verification.mentioned;
+        verifyConfidence = verification.confidence;
+        verifyMethod = verification.method;
+
+        // URL-grounded override: Perplexity/Gemini return cited_sources.
+        // If the brand's own domain appears there, that's higher signal than
+        // snippet fuzzy matching — treat as confirmed regardless of text match.
+        if (!finalMentioned && probe.cited_sources.some((u) => u.includes(targetDomain))) {
+          finalMentioned = true;
+          verifyConfidence = 'high';
+          verifyMethod = 'url';
+        }
+      }
+
+      const aiDomainMatched = finalMentioned;
+      const aiEvidenceReliability = !queryValid ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
+        : !aiRetrievalSucceeded ? EVIDENCE_RELIABILITY.RETRIEVAL_FAIL
+          : finalMentioned ? EVIDENCE_RELIABILITY.QUALIFIED_HIT
+            : EVIDENCE_RELIABILITY.CLEAN_MISS_AI;
 
       return {
         query: query.text,
@@ -1894,18 +1935,20 @@ async function testOneQuery(
         source: 'ai_simulation',
         search_identifier: `ai_simulation:${probe.tier}`,
         presence_layer: 'model' as const,
-        mentioned: probe.mentioned,
+        mentioned: finalMentioned,
+        match_confidence: finalMentioned ? verifyConfidence : 'false_positive',
+        match_method: verifyMethod,
         ...(probe.snippet !== undefined ? { snippet: probe.snippet } : {}),
-        citation_strength: citationStrength,
+        citation_strength: finalMentioned ? citationStrength : 0,
         results_inspected: probe.successful_models,
-        brand_mentions_in_results: brandMentionsInResults,
+        brand_mentions_in_results: finalMentioned ? brandMentionsInResults : 0,
         competitor_mentions_in_results: 0,
         citations_owned: probe.cited_sources.filter((u) => u.includes(targetDomain)).length,
         citations_total: probe.cited_sources.length,
         competitor_sources: [],
-        contextual_hit: probe.mentioned && isContextualQuery(query),
-        sentiment: probe.mentioned ? classifySentiment(probe.snippet ?? '') : 'neutral',
-        accuracy_pass: probe.mentioned ? evaluateAccuracy(probe.snippet, valueSignals) : false,
+        contextual_hit: finalMentioned && isContextualQuery(query),
+        sentiment: finalMentioned ? classifySentiment(probe.snippet ?? '') : 'neutral',
+        accuracy_pass: finalMentioned ? evaluateAccuracy(probe.snippet, valueSignals) : false,
         qualification: {
           queryValid,
           entityResolvable: entityResolvable ?? true,
@@ -2007,12 +2050,12 @@ async function testOneQuery(
     // confidently identify the entity, its absence isn't authoritative evidence.
     const entityResolutionFactor = !(entityResolvable ?? true) ? 0.50
       : (entityConfidence ?? 1) < 0.65 ? 0.80
-      : 1.0;
-    const webEvidenceReliability = !queryValid ? 0.34
-      : !webRetrievalSucceeded ? 0.10
-      : totalRelevant === 0 ? 0.34   // no relevant results = resolution failure noise
-      : mentioned ? 0.88
-      : 0.85 * entityResolutionFactor; // clean miss — damped by entity resolution quality
+        : 1.0;
+    const webEvidenceReliability = !queryValid ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
+      : !webRetrievalSucceeded ? EVIDENCE_RELIABILITY.RETRIEVAL_FAIL
+        : totalRelevant === 0 ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
+          : mentioned ? EVIDENCE_RELIABILITY.WEB_HIT
+            : EVIDENCE_RELIABILITY.WEB_CLEAN_MISS * entityResolutionFactor;
 
     const presenceLayer = query.text.includes('-site:') ? 'thirdparty' : query.text.match(/^site:/) ? 'web_own' : 'web';
     return {
@@ -2022,6 +2065,7 @@ async function testOneQuery(
       search_identifier: 'web_search_presence',
       presence_layer: presenceLayer as 'web_own' | 'thirdparty' | 'web',
       match_confidence: mentioned ? bestConfidence : (results.length > 0 ? 'false_positive' : undefined),
+      match_method: 'fuzzy' as const,
       mentioned,
       ...(position !== undefined ? { position } : {}),
       ...(snippet !== undefined ? { snippet } : {}),
@@ -2069,10 +2113,82 @@ async function testOneQuery(
         retrievalSucceeded: false,
         categoryMatched: false,
         domainMatched: false,
-        evidenceReliability: 0.10, // network/API failure — not a gap signal
+        evidenceReliability: EVIDENCE_RELIABILITY.RETRIEVAL_FAIL,
       },
     };
   }
+}
+
+// ─── Verification Layer ───────────────────────────────────────────────────────
+
+/**
+ * Verifies whether an AI model response actually mentions the target brand/entity.
+ *
+ * Acts as a false-positive filter on top of probeQueryViaAI.mentioned.
+ * Uses word-boundary regex matching as the primary signal; URL-grounded source
+ * matching is handled in testOneQuery before this is called.
+ *
+ * Extensibility hook: replace the TODO block below with an LLM-as-Judge call
+ * (e.g. verifyMentionWithClaude) for even higher accuracy on ambiguous cases.
+ */
+/**
+ * Verifies whether a model snippet actually mentions the target brand/entity.
+ * Uses Fuse.js fuzzy search on text word-tokens — handles Unicode, punctuation,
+ * and minor spelling variations that word-boundary regex cannot tolerate.
+ *
+ * Direction: Fuse is built from the text's word tokens (the "haystack") and
+ * queried with each brand form (the "needle"). This prevents short brand names
+ * from matching against the full long text string, which produces bad scores.
+ *
+ * LLM-as-Judge hook: add `response` field to AiProbeResult to enable full-response
+ * verification. Currently only the snippet is available.
+ */
+async function verifyModelMention(
+  text: string,
+  brandName: string,
+  entityAliases: string[] = [],
+): Promise<{ mentioned: boolean; confidence: MatchConfidence; method: QueryEvidence['match_method'] }> {
+  const normalized = text.toLowerCase().trim();
+  if (!normalized || normalized.length < 3) {
+    return { mentioned: false, confidence: 'false_positive', method: 'fuzzy' };
+  }
+
+  const allForms = buildBrandMatchForms(brandName, '', entityAliases);
+
+  // Build Fuse from word tokens (haystack), search for each brand form (needle).
+  // threshold 0.25 = tight production setting: tolerates 1-2 char transpositions
+  // but rejects unrelated words. Increase to 0.35 if recall becomes too low.
+  const tokens = normalized.split(/\s+/).filter((w) => w.length > 1);
+  const fuse = new Fuse(tokens, {
+    includeScore: true,
+    threshold: 0.25,
+    minMatchCharLength: 2,
+    ignoreLocation: true,
+  });
+
+  let bestScore = Infinity;
+  for (const form of allForms) {
+    const results = fuse.search(form);
+    if (results.length > 0) {
+      const score = results[0].score ?? 1;
+      if (score < bestScore) bestScore = score;
+    }
+  }
+
+  if (bestScore <= 0.25) {
+    const confidence: MatchConfidence =
+      bestScore <= 0.05 ? 'exact'
+      : bestScore <= 0.12 ? 'high'
+      : 'partial';
+    return { mentioned: true, confidence, method: 'fuzzy' };
+  }
+
+  // TODO: LLM-as-Judge for paraphrase / near-miss cases — wire when AiProbeResult
+  // exposes `response: string` (full model answer, not just the extracted snippet):
+  // const judge = await llmJudgeMention(text, brandName, entityAliases);
+  // if (judge.mentioned) return { mentioned: true, confidence: judge.confidence, method: 'llm-judge' };
+
+  return { mentioned: false, confidence: 'false_positive', method: 'fuzzy' };
 }
 
 function computeSynthesisInclusionMetrics(
@@ -2194,6 +2310,36 @@ function classifyGapCause(
  */
 const FINDING_RELIABILITY_THRESHOLD = 0.50;
 
+/** Named thresholds for evidence reliability — inline literals are banned. */
+const EVIDENCE_RELIABILITY = {
+  QUALIFIED_HIT: 0.92, // AI model responded and mentioned brand
+  CLEAN_MISS_AI: 0.88, // AI model responded, brand absent — reliable gap
+  WEB_HIT: 0.88, // SERP returned brand mention
+  WEB_CLEAN_MISS: 0.85, // SERP has relevant results but no brand — reliable gap (damped by entity resolution)
+  RESOLUTION_FAIL: 0.34, // no relevant results / resolution uncertainty — not a gap signal
+  RETRIEVAL_FAIL: 0.10, // network/API failure — not a gap signal
+} as const;
+
+/** Penalty weights per entity-clarity gap cause. */
+const ENTITY_GAP_PENALTY = {
+  true_absence: 20,
+  schema_missing: 8,
+  default: 10,
+} as const;
+
+/** Schema base score: present = 75, absent = 55 (schema is required for reliable entity resolution). */
+const SCHEMA_BASE = { present: 75, absent: 55 } as const;
+
+/** Confidence-point weights for match_confidence values. */
+const CONF_PTS: Record<string, number> = {
+  exact: 3, high: 2, partial: 1, ambiguous: 0, false_positive: -1, false_negative: -2,
+};
+
+/** Intent-family sort priority — higher = probed first. */
+const INTENT_FAMILY_PRIORITY: Record<string, number> = {
+  problem: 5, product: 4, comparison: 3, alternatives: 2, evaluation: 1, definition: 0,
+};
+
 /**
  * brandRecognition below this value marks an emerging/new brand whose absence from an
  * established competitive SERP is expected market position, not a fixable citation gap.
@@ -2212,9 +2358,9 @@ const EMERGING_BRAND_RECOGNITION = 0.30;
  */
 function gapReliability(cause: GapItem['cause']): number {
   switch (cause) {
-    case 'true_absence':    return 0.92;
-    case 'schema_missing':  return 0.75;
-    case 'market_absence':  return 0.45; // below FINDING_RELIABILITY_THRESHOLD → not penalised
+    case 'true_absence': return 0.92;
+    case 'schema_missing': return 0.75;
+    case 'market_absence': return 0.45; // below FINDING_RELIABILITY_THRESHOLD → not penalised
     case 'resolution_failure': return 0.34;
     default: return 0.70;
   }
@@ -2388,12 +2534,11 @@ function computeScores(
   const entityPenalty = entityGaps.reduce((sum, g) => {
     const rel = g.findingReliability ?? gapReliability(g.cause);
     if (rel < FINDING_RELIABILITY_THRESHOLD) return sum;
-    const basePenalty = g.cause === 'true_absence' ? 20 : g.cause === 'schema_missing' ? 8 : 10;
+    const basePenalty = ENTITY_GAP_PENALTY[g.cause as keyof typeof ENTITY_GAP_PENALTY] ?? ENTITY_GAP_PENALTY.default;
     return sum + basePenalty * rel;
   }, 0);
 
-  // Base: 75 if schema present, 55 if not (schema is required for reliable entity resolution)
-  const schemaBase = hasSchema ? 75 : 55;
+  const schemaBase = hasSchema ? SCHEMA_BASE.present : SCHEMA_BASE.absent;
   const entity_clarity_score = Math.max(0, Math.min(100, schemaBase - entityPenalty + aliasBonus));
 
   // Authority alignment: average citation_strength of top positions
@@ -2434,221 +2579,97 @@ export interface AnswerPresenceOpts {
   tier?: 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
   /** OpenRouter API key for real AI probing. Required for tier >= alignment. */
   apiKey?: string;
+  /** Audit ID for persisting QTE scores to audit_queries / audit_signals. Optional — skipped if absent. */
+  auditId?: string;
 }
 
-/**
- * Run the full answer presence pipeline.
- *
- * Deterministic: same (html, domain) always produces the same queries.
- * All evidence derived from actual search results, zero synthetic scores.
- *
- * Designed to be called fire-and-forget after the main audit pipeline
- * (attach result to response as `answer_presence`).
- */
-export async function runAnswerPresenceAnalysis(
-  opts: AnswerPresenceOpts,
-): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
-  const { url: _url, domain, html, brandName, scrapeResult, tier, apiKey } = opts;
+// ─── Orchestrator Helpers ─────────────────────────────────────────────────────
 
-  // STEP 1: Identity extraction
-  const identity = extractIdentity(html, domain);
-  const rawBrand = brandName ? sanitizeName(brandName) : identity.primaryEntity;
+function injectFallbackQueries(brand: string, domain: string): GeneratedQuery[] {
+  const root = toRootDomain(domain);
+  return [
+    { text: `what is ${brand}`, intent: 'direct', rationale: 'Fallback: identity probe', synthesis: 'template' as const },
+    { text: `${brand} ${root}`, intent: 'direct', rationale: 'Fallback: domain-qualified probe', synthesis: 'template' as const },
+  ];
+}
 
-  // Apply the same short-brand disambiguation used in generateQueries so citation
-  // matching targets "Peec AI" not bare "Peec" — prevents peec.org false positives.
-  let resolvedBrand = rawBrand;
-  if (identity.businessCategory === 'software' && rawBrand.replace(/\s/g, '').length <= 6) {
-    const tld = domain.split('.').pop()?.toLowerCase() ?? '';
-    const tldMap: Record<string, string> = { ai: 'AI', io: 'IO', app: 'App' };
-    const tldSuffix = tldMap[tld] ?? '';
-    if (tldSuffix && !rawBrand.toLowerCase().endsWith(tldSuffix.toLowerCase())) {
-      resolvedBrand = `${rawBrand} ${tldSuffix}`;
-    } else if (!tldSuffix && identity.productTopics[0]) {
-      const firstWord = identity.productTopics[0].split(/\s+/)[0] ?? '';
-      if (firstWord.length >= 2 && !rawBrand.toLowerCase().includes(firstWord.toLowerCase())) {
-        resolvedBrand = `${rawBrand} ${firstWord}`;
-      }
-    }
-  }
-
-  // STEP 2: Query generation. Preferred path: corpus-driven synthesis (one
-  // LLM proposal pass + deterministic validation) so probes test queries real
-  // users actually ask. Falls back to the deterministic template generator
-  // when the model is unavailable/under-delivers — outcome is ALWAYS labeled
-  // via query_generation so the UI can disclose which path produced the rows.
-  const synthIdentity = { ...identity, primaryEntity: resolvedBrand };
-
-  // CRITICAL: Apply disambiguation guard BEFORE query generation
-  const canonicalName = buildCanonicalName(synthIdentity);
-  const queryContext = applyDisambiguationGuard(synthIdentity, canonicalName);
-
-  const $corpus = cheerio.load(html);
-  const corpus = {
-    metaDescription: $corpus('meta[name="description"]').attr('content') || undefined,
-    bodyExcerpt: $corpus('body').text().replace(/\s+/g, ' ').trim().slice(0, 1500) || undefined,
-    faqQuestions: $corpus('h2, h3, [itemprop="name"]')
-      .map((_, el) => $corpus(el).text().trim())
-      .get()
-      .filter((t) => t.length > 12 && t.length < 160 && /\?$/.test(t))
-      .slice(0, 8),
-  };
-  const disambiguationPolicy: SynthesisDisambiguationPolicy = {
-    allowBrandOnly: queryContext.policy.allowBrandOnly,
-    requireDomain: queryContext.policy.requireDomain,
-    requireCategory: queryContext.policy.requireCategory,
-    brandForDirect: queryContext.brandForDirect,
-    brandForComparison: queryContext.brandForComparison,
-    canonicalDomain: queryContext.canonicalDomain,
-    canonicalCategory: queryContext.canonicalCategory,
-  };
-  const synthesisOutcome = await synthesizeQueriesFromCorpus({
-    identity: synthIdentity,
-    corpus,
-    templateFallback: () => generateQueries(queryContext, $corpus('body').text()),
-    queryContext: disambiguationPolicy,
-  });
-  let queries = synthesisOutcome.queries;
-  if (synthesisOutcome.generation === 'template') {
+async function buildSpaVisibilityReportIfAvailable(
+  scrapeResult: ScrapeResult,
+  primaryEntity: string,
+  synthesis: AnswerPresenceResult['synthesis_inclusion'],
+): Promise<Record<string, unknown> | undefined> {
+  try {
+    const report = generateSpaVisibilityReport(scrapeResult, primaryEntity, synthesis);
     console.info(
-      `[AnswerPresence] Query synthesis fell back to templates (${synthesisOutcome.fallback_reason})`,
+      `[AnswerPresence] SPA visibility: ${report.is_spa ? 'detected' : 'not detected'}, alignment=${report.alignment_status}`,
     );
-  } else {
-    console.info(
-      `[AnswerPresence] Corpus query synthesis: ${queries.length} queries via ${synthesisOutcome.model} (prompt ${synthesisOutcome.prompt_hash})`,
-    );
+    return report as unknown as Record<string, unknown>;
+  } catch (err: any) {
+    console.warn(`[AnswerPresence] SPA visibility report failed (non-fatal): ${err?.message || err}`);
+    return undefined;
   }
+}
 
-  // Safety net: policy validation may filter all queries (e.g. domain qualifier mismatch
-  // on an emerging brand). Always run at least 2 direct probes so queries_tested is never 0.
-  if (queries.length === 0) {
-    const safetyDomain = toRootDomain(synthIdentity.domain);
-    const safetyBrand = resolvedBrand;
-    console.warn(`[AnswerPresence] 0 queries after synthesis for "${safetyBrand}" — injecting minimal fallback probes`);
-    queries = [
-      { text: `what is ${safetyBrand}`, intent: 'direct', rationale: 'Minimum fallback: identity probe', synthesis: 'template' as const },
-      { text: `${safetyBrand} ${safetyDomain}`, intent: 'direct', rationale: 'Minimum fallback: domain-qualified probe', synthesis: 'template' as const },
-    ];
-  }
-  const valueSignals = [
-    ...identity.h1Texts,
-    ...identity.repeatedPhrases,
-    ...identity.schemaTypes,
-    resolvedBrand,
-  ].filter(Boolean);
+interface FinalResultInput {
+  resolvedBrand: string;
+  identity: IdentityExtraction;
+  queries: GeneratedQuery[];
+  evidence: QueryEvidence[];
+  gaps: GapItem[];
+  scores: ReturnType<typeof computeScores>;
+  synthesis: AnswerPresenceResult['synthesis_inclusion'];
+  spaReport: Record<string, unknown> | undefined;
+  synthesisOutcome: { generation: AnswerPresenceResult['query_generation']; model?: string };
+  entityProfile: EntityProfile;
+  tier: string | undefined;
+}
 
-  // STEP 3: Parallel answer testing, all queries in one Promise.all
-  // Cap concurrency at 6 to be respectful to search engines
-  const CONCURRENCY = 6;
-  const evidence: QueryEvidence[] = [];
+function buildFinalAnswerPresenceResult(
+  input: FinalResultInput,
+): AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> } {
+  const { resolvedBrand, identity, queries, evidence, gaps, scores, synthesis, spaReport, synthesisOutcome, entityProfile, tier } = input;
 
-  // Compute entity resolution signals once — loop-invariant
-  const entityAliases = identity.entityGraph.aliases;
-  const entityResolvable =
-    identity.entityGraph.aliases.length > 0 ||
-    !!identity.entityGraph.wikipediaUrl ||
-    !!identity.entitySignals.ogSiteName ||
-    identity.entitySignals.alternateNames.length > 0 ||
-    identity.schemaTypes.length > 0;
-  // Entity profile computed here so entityConfidence flows into per-query evidence reliability
-  const entityProfile = profileEntity(identity, resolvedBrand);
+  const webOwnEvidence = evidence.filter((e) => e.presence_layer === 'web_own');
+  const thirdPartyEvidence = evidence.filter((e) => e.presence_layer === 'thirdparty');
+  const modelEvidence = evidence.filter((e) => e.source === 'ai_simulation');
 
-  for (let i = 0; i < queries.length; i += CONCURRENCY) {
-    const batch = queries.slice(i, i + CONCURRENCY);
-    const results = await Promise.all(
-      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases, tier, apiKey, entityResolvable, entityProfile.entityConfidence)),
-    );
-    evidence.push(...results);
-  }
+  const layerPoints = (evArr: QueryEvidence[]) =>
+    evArr.reduce((sum, e) => sum + (CONF_PTS[e.match_confidence ?? (e.mentioned ? 'high' : 'false_positive')] ?? 0), 0);
 
-  // STEP 4: Citation ledger is the evidence array itself, each entry is traceable
-
-  // STEP 5+6: Authority mapping + gap detection. brandRecognition lets gap classification
-  // separate genuine citation gaps (recognized brand absent) from market_absence (emerging
-  // brand not yet in the competitive set) so new entrants aren't penalised for market position.
-  const gaps = detectGaps(identity, queries, evidence, entityProfile.brandRecognition);
-
-  // STEP 7: Evidence-grounded scoring
-  const scores = computeScores(evidence, gaps, identity);
-  const synthesis = computeSynthesisInclusionMetrics(
-    evidence,
-    queries.length,
-    evidence.filter((e) => e.mentioned).length,
-  );
-
-  // Invisible visibility layer: Generate SPA visibility report if scrape result provided
-  let spaReport: Record<string, unknown> | undefined;
-  if (scrapeResult) {
-    try {
-      const report = generateSpaVisibilityReport(
-        scrapeResult,
-        identity.primaryEntity,
-        synthesis,
-      );
-      spaReport = report as unknown as Record<string, unknown>;
-      console.info(
-        `[AnswerPresence] SPA visibility: ${report.is_spa ? 'detected' : 'not detected'}, alignment=${report.alignment_status}`
-      );
-    } catch (err: any) {
-      console.warn(`[AnswerPresence] SPA visibility report failed (non-fatal): ${err?.message || err}`);
-    }
-  }
-
-  // Three-layer presence scores — confidence-weighted via spec scoring
-  const webOwnEvidence = evidence.filter(e => (e as any).presence_layer === 'web_own');
-  const thirdPartyEvidence = evidence.filter(e => (e as any).presence_layer === 'thirdparty');
-  const modelEvidence = evidence.filter(e => e.source === 'ai_simulation');
-
-  // Point-weighted confidence scoring (exact=3, high=2, partial=1, ambiguous=0, false_positive=-1)
-  const CONF_PTS: Record<string, number> = { exact: 3, high: 2, partial: 1, ambiguous: 0, false_positive: -1, false_negative: -2 };
-  function layerPoints(evArr: typeof evidence): number {
-    return evArr.reduce((sum, e) => sum + (CONF_PTS[(e as any).match_confidence ?? (e.mentioned ? 'high' : 'false_positive')] ?? 0), 0);
-  }
-
-  const webPoints = layerPoints(webOwnEvidence);
   const webMax = webOwnEvidence.length * 3;
   const web_presence_score = webMax > 0
-    ? Math.max(0, Math.min(100, Math.round((webPoints / webMax) * 100)))
-    : webOwnEvidence.some(e => e.mentioned) ? 100 : 0;
+    ? Math.max(0, Math.min(100, Math.round((layerPoints(webOwnEvidence) / webMax) * 100))) : 0;
 
-  const tpPoints = layerPoints(thirdPartyEvidence);
   const tpMax = thirdPartyEvidence.length * 3;
   const third_party_score = tpMax > 0
-    ? Math.max(0, Math.min(100, Math.round((tpPoints / tpMax) * 100)))
-    : 0;
+    ? Math.max(0, Math.min(100, Math.round((layerPoints(thirdPartyEvidence) / tpMax) * 100))) : 0;
 
   const model_presence_score = modelEvidence.length > 0
-    ? Math.round(modelEvidence.filter(e => e.mentioned).length / modelEvidence.length * 100)
-    : null;
+    ? Math.round(modelEvidence.filter((e) => e.mentioned).length / modelEvidence.length * 100) : null;
 
-  // Debug flags from spec
-  const false_zero = web_presence_score === 0 && webOwnEvidence.some(e => e.mentioned);
+  const false_zero = web_presence_score === 0 && webOwnEvidence.some((e) => e.mentioned);
   const model_under_retrieval = modelEvidence.length > 0
-    && !modelEvidence.some(e => e.mentioned)
-    && webOwnEvidence.some(e => e.mentioned);
-  const webNonEntityResults = evidence.filter(e =>
-    ((e as any).presence_layer === 'web' || (e as any).presence_layer === 'web_own') &&
-    !e.mentioned && (e.competitor_mentions_in_results ?? 0) > 0
+    && !modelEvidence.some((e) => e.mentioned)
+    && webOwnEvidence.some((e) => e.mentioned);
+  const webNonEntityResults = evidence.filter((e) =>
+    (e.presence_layer === 'web' || e.presence_layer === 'web_own') &&
+    !e.mentioned && (e.competitor_mentions_in_results ?? 0) > 0,
   ).length;
   const entity_collision = evidence.length > 3 && (webNonEntityResults / Math.max(evidence.length, 1)) > 0.6;
 
-  // Replayable debug trace — one entry per query
   const debug_trace = queries.map((q, idx) => {
     const ev = evidence[idx];
     return {
       queryId: `q-${idx}`,
       query: q.text,
       engine: ev?.source ?? 'unknown',
-      layer: (ev as any)?.presence_layer ?? 'web',
+      layer: ev?.presence_layer ?? 'web',
       rawResultCount: ev?.results_inspected ?? 0,
       matchedCount: ev?.brand_mentions_in_results ?? (ev?.mentioned ? 1 : 0),
-      topConfidence: (ev as any)?.match_confidence ?? null,
+      topConfidence: ev?.match_confidence ?? null,
     };
   });
 
-  // Debug: actual queries used in this audit
-  const queries_debug = queries.map(q => ({ text: q.text, intent: q.intent, synthesis: (q as any).synthesis ?? 'template' }));
-
-  // Probe source summary — key for UI to label data correctly
   const aiProbeCount = evidence.filter((e) => e.source === 'ai_simulation').length;
   const webProbeCount = evidence.filter((e) => e.source === 'web_search_presence').length;
   const retrievalFailures = evidence.filter((e) => e.qualification && !e.qualification.retrievalSucceeded).length;
@@ -2667,21 +2688,15 @@ export async function runAnswerPresenceAnalysis(
     web_presence_score,
     third_party_score,
     model_presence_score,
-    queries_debug,
+    queries_debug: queries.map((q) => ({ text: q.text, intent: q.intent, synthesis: (q as any).synthesis ?? 'template' })),
     debug_trace,
     false_zero,
     model_under_retrieval,
     entity_collision,
-    // Debug: what product topics drove probe generation
     identity_debug: {
       business_category: identity.businessCategory,
       product_topics: identity.productTopics,
-      probe_summary: {
-        ai_probes: aiProbeCount,
-        web_search_probes: webProbeCount,
-        retrieval_failures: retrievalFailures,
-        probe_tier: tier ?? 'observer',
-      },
+      probe_summary: { ai_probes: aiProbeCount, web_search_probes: webProbeCount, retrieval_failures: retrievalFailures, probe_tier: tier ?? 'observer' },
       entity_confidence: {
         score: Math.round(entityProfile.entityConfidence * 100),
         ambiguity: Math.round(entityProfile.ambiguityScore * 100),
@@ -2709,9 +2724,186 @@ export async function runAnswerPresenceAnalysis(
     },
   };
 
-  if (spaReport) {
-    result.spa_visibility_report = spaReport;
+  if (spaReport) result.spa_visibility_report = spaReport;
+  return result;
+}
+
+/**
+ * Run the full answer presence pipeline.
+ *
+ * Deterministic: same (html, domain) always produces the same queries.
+ * All evidence derived from actual search results, zero synthetic scores.
+ *
+ * Designed to be called fire-and-forget after the main audit pipeline
+ * (attach result to response as `answer_presence`).
+ */
+export async function runAnswerPresenceAnalysis(
+  opts: AnswerPresenceOpts,
+): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
+  const { domain, html, brandName, scrapeResult, tier, apiKey, auditId } = opts;
+
+  // STEP 1: Identity extraction
+  const identity = extractIdentity(html, domain);
+  const rawBrand = brandName ? sanitizeName(brandName) : identity.primaryEntity;
+  const synthIdentity = { ...identity, primaryEntity: rawBrand };
+  // STEP 2: Policy + query generation
+  const canonicalName = buildCanonicalName(synthIdentity);
+  const resolvedBrand = canonicalName;
+  const queryContext = applyDisambiguationGuard(synthIdentity, canonicalName);
+
+  // Entity resolution — best-effort; degrades gracefully if registry table missing
+  const entityType = identity.schemaTypes[0] ?? 'Organization';
+  const entityResolution = await resolveEntityCandidate({ name: resolvedBrand, entity_type: entityType }).catch(() => null);
+
+  const $corpus = cheerio.load(html);
+  const corpus = {
+    metaDescription: $corpus('meta[name="description"]').attr('content') || undefined,
+    bodyExcerpt: $corpus('body').text().replace(/\s+/g, ' ').trim().slice(0, 1500) || undefined,
+    faqQuestions: $corpus('h2, h3, [itemprop="name"]')
+      .map((_, el) => $corpus(el).text().trim())
+      .get()
+      .filter((t) => t.length > 12 && t.length < 160 && /\?$/.test(t))
+      .slice(0, 8),
+  };
+  const synthesisOutcome = await synthesizeQueriesFromCorpus({
+    identity: synthIdentity,
+    corpus,
+    templateFallback: () => generateQueries(queryContext, $corpus('body').text()),
+    queryContext: {
+      allowBrandOnly: queryContext.policy.allowBrandOnly,
+      requireDomain: queryContext.policy.requireDomain,
+      requireCategory: queryContext.policy.requireCategory,
+      brandForDirect: queryContext.brandForDirect,
+      brandForComparison: queryContext.brandForComparison,
+      canonicalDomain: queryContext.canonicalDomain,
+      canonicalCategory: queryContext.canonicalCategory,
+    },
+  });
+  if (synthesisOutcome.generation === 'template') {
+    console.info(`[AnswerPresence] Query synthesis fell back to templates (${synthesisOutcome.fallback_reason})`);
+  } else {
+    console.info(`[AnswerPresence] Corpus synthesis: ${synthesisOutcome.queries.length} queries via ${synthesisOutcome.model}`);
   }
 
-  return result;
+  // STEP 3: Probe execution (batched for concurrency control)
+  const entityProfile = profileEntity(identity, resolvedBrand);
+  const entityAliases = identity.entityGraph.aliases;
+  const entityResolvable =
+    entityAliases.length > 0 ||
+    !!identity.entityGraph.wikipediaUrl ||
+    !!identity.entitySignals.ogSiteName ||
+    identity.entitySignals.alternateNames.length > 0 ||
+    identity.schemaTypes.length > 0;
+  const valueSignals = [...identity.h1Texts, ...identity.repeatedPhrases, ...identity.schemaTypes, resolvedBrand].filter(Boolean);
+
+  let queries = synthesisOutcome.queries.length > 0
+    ? synthesisOutcome.queries
+    : (() => {
+        console.warn(`[AnswerPresence] 0 queries after synthesis for "${resolvedBrand}" — injecting fallback probes`);
+        return injectFallbackQueries(resolvedBrand, domain);
+      })();
+
+  const CONCURRENCY = Math.max(1, parseInt(process.env.ANSWER_PRESENCE_CONCURRENCY ?? '6', 10) || 6);
+  const evidence: QueryEvidence[] = [];
+  for (let i = 0; i < queries.length; i += CONCURRENCY) {
+    const batch = queries.slice(i, i + CONCURRENCY);
+    evidence.push(...await Promise.all(
+      batch.map((q) => testOneQuery(q, resolvedBrand, domain, valueSignals, entityAliases, tier, apiKey, entityResolvable, entityProfile.entityConfidence)),
+    ));
+  }
+
+  // STEP 4+5: Gap detection + scoring
+  const gaps = detectGaps(identity, queries, evidence, entityProfile.brandRecognition);
+  const scores = computeScores(evidence, gaps, identity);
+  const synthesis = computeSynthesisInclusionMetrics(evidence, queries.length, evidence.filter((e) => e.mentioned).length);
+
+  // STEP 6: SPA visibility (optional, non-fatal)
+  const spaReport = scrapeResult
+    ? await buildSpaVisibilityReportIfAvailable(scrapeResult, identity.primaryEntity, synthesis)
+    : undefined;
+
+  // STEP 6b: Query Trust Engine — pure deterministic scoring, no LLM calls
+  const brandTokens = [resolvedBrand, ...entityAliases].filter(Boolean).map(s => s.toLowerCase());
+  const categoryTokens = [
+    identity.businessCategory,
+    ...identity.schemaTypes,
+    ...(queryContext.canonicalCategory ? [queryContext.canonicalCategory] : []),
+  ].filter(Boolean).map(s => s.toLowerCase());
+  const qteQueries = queries.map(q => ({ text: q.text, intent: q.intent }));
+  const qteResult = scoreAudit(qteQueries, evidence, brandTokens, categoryTokens);
+
+  // Attach SIS to each evidence row (index-aligned)
+  for (let i = 0; i < evidence.length; i++) {
+    const sis = qteResult.signal_integrity_scores[i];
+    if (sis) (evidence[i] as QueryEvidence & { signal_integrity?: typeof sis }).signal_integrity = sis;
+  }
+
+  if (qteResult.audit_confidence.warnings.length > 0) {
+    console.info(`[QTE] Audit confidence ${qteResult.audit_confidence.score}/100 — ${qteResult.audit_confidence.human_readable}`);
+    for (const w of qteResult.audit_confidence.warnings) {
+      console.info(`[QTE] Warning: ${w}`);
+    }
+  }
+
+  // Persist QTE scores to audit_queries / audit_signals (fire-and-forget, never blocks response)
+  if (auditId) {
+    void (async () => {
+      try {
+        const pool = getPool();
+        const { randomUUID } = await import('node:crypto');
+        for (let i = 0; i < queries.length; i++) {
+          const q = queries[i]!;
+          const qqs = qteResult.query_quality_scores[i];
+          const sis = qteResult.signal_integrity_scores[i];
+          if (!qqs) continue;
+          const queryRowId = randomUUID();
+          await pool.query(
+            `INSERT INTO audit_queries
+               (id, audit_id, query_text, human_score, brand_score, intent_score,
+                surface_score, duplicate_score, query_quality_score, weak_reasons, verdict)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+             ON CONFLICT (id) DO NOTHING`,
+            [
+              queryRowId, auditId, q.text,
+              qqs.human_intent, qqs.brand_specificity, qqs.intent_clarity,
+              qqs.surface_relevance, qqs.uniqueness, qqs.total,
+              qqs.weak_reasons, qqs.verdict,
+            ],
+          );
+          if (sis) {
+            await pool.query(
+              `INSERT INTO audit_signals
+                 (id, query_id, audit_id, identity_score, context_score,
+                  authority_score, citation_score, signal_integrity_score, classification, evidence_state)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+               ON CONFLICT (id) DO NOTHING`,
+              [
+                randomUUID(), queryRowId, auditId,
+                sis.identity_match, sis.context_match, sis.authority_match,
+                sis.citation_strength_score, sis.total, sis.classification, sis.evidence_state,
+              ],
+            );
+          }
+        }
+      } catch (persistErr: any) {
+        console.warn('[QTE] audit_queries/audit_signals persist failed (non-fatal):', persistErr?.message);
+      }
+    })();
+  }
+
+  // STEP 7: Assemble final result
+  const finalResult = buildFinalAnswerPresenceResult({ resolvedBrand, identity, queries, evidence, gaps, scores, synthesis, spaReport, synthesisOutcome, entityProfile, tier });
+
+  // Attach QTE scores to the result
+  finalResult.query_quality_scores = qteResult.query_quality_scores;
+  finalResult.coverage_confidence = qteResult.coverage_confidence;
+  finalResult.audit_confidence = qteResult.audit_confidence;
+
+  // Fire-and-forget external entity linking (Wikidata/Wikipedia/GitHub/npm etc.)
+  // Never blocks the response; logged on failure for observability.
+  linkEntity(resolvedBrand, entityType).catch((err: unknown) => {
+    console.warn('[AnswerPresence] linkEntity fire-and-forget failed:', (err as Error)?.message ?? err);
+  });
+
+  return finalResult;
 }

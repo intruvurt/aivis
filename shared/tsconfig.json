@@ -1,25 +1,11 @@
 {
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2024",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "lib": ["ES2024"],
-    "types": ["node"],
-    "strict": true,
-
-    "outDir": "./dist",
-    "rootDir": "./src",
-
-    "sourceMap": true,
-    "isolatedModules": true,
-
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true
+    "composite": true,
+    "noEmit": true, // Recommended for now (shared is mostly types)
+    "rootDir": ".",
+    "declaration": true
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": ["*.ts", "types/**/*.ts", "types/**/*.d.ts", "billing/**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }

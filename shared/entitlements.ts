@@ -4,7 +4,7 @@ import {
   uiTierFromCanonical,
   type CanonicalTier,
   type LegacyTier,
-} from @shared / types;
+} from '@aivis/shared-types';
 
 export type Plan = CanonicalTier;
 export type AccessLevel = boolean | "limited";

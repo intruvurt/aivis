@@ -1,4 +1,4 @@
-import type { AnalysisResponse, EvidenceDrivenFixIssue } from @shared / types;
+import type { AnalysisResponse, EvidenceDrivenFixIssue } from '@aivis/shared-types';
 
 export type AuditStatus = "queued" | "running" | "complete" | "failed";
 export type Severity = "low" | "medium" | "high";

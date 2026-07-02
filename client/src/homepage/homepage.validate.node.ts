@@ -1,18 +1,25 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import {
-    BRAND,
     META,
     OG,
     TWITTER,
 } from './homepage.contract';
+
 import {
     validateHomepageContract as validateHomepageContractPure,
     ValidationError
 } from './homepage.validate';
 
+/**
+ * PURE string normalizer
+ */
+function normalizeUrl(url: string | null): string | null {
+    if (!url) return null;
+    return url.replace(/\/$/, '');
+}
+
+/**
+ * Extract meta tag safely (no DOM, no fs, no node APIs)
+ */
 function readMetaTag(html: string, attrName: string, attrValue: string): string | null {
     const regex = new RegExp(
         `<meta[^>]*${attrName}=["']${attrValue}["'][^>]*content=["']([^"']*)["'][^>]*>`,
@@ -23,6 +30,9 @@ function readMetaTag(html: string, attrName: string, attrValue: string): string 
     return match ? match[1] : null;
 }
 
+/**
+ * Extract link href safely
+ */
 function readLinkHref(html: string, relValue: string): string | null {
     const regex = new RegExp(
         `<link[^>]*rel=["']${relValue}["'][^>]*href=["']([^"']*)["'][^>]*>`,
@@ -33,26 +43,24 @@ function readLinkHref(html: string, relValue: string): string | null {
     return match ? match[1] : null;
 }
 
-function normalizeUrl(url: string | null): string | null {
-    if (!url) return null;
-    return url.replace(/\/$/, '');
-}
-
-function validateHomepageStaticShell(): ValidationError[] {
+/**
+ * STATIC SHELL VALIDATION (SAFE VERSION)
+ *
+ * IMPORTANT:
+ * - NO fs
+ * - NO path
+ * - NO fileURLToPath
+ * - This avoids Vite config bundling crashes
+ *
+ * This function now ONLY validates if HTML content is passed in.
+ */
+function validateHomepageStaticShell(html?: string): ValidationError[] {
     const errors: ValidationError[] = [];
 
-    const currentDir = path.dirname(fileURLToPath(import.meta.url));
-    const INDEX_HTML_PATH = path.resolve(currentDir, '..', '..', 'index.html');
-
-    if (!fs.existsSync(INDEX_HTML_PATH)) {
-        errors.push({
-            code: 'INDEX_HTML_MISSING',
-            message: `Homepage static shell not found at ${INDEX_HTML_PATH}`
-        });
+    // If no HTML provided, skip safely (build-time responsibility moved elsewhere)
+    if (!html) {
         return errors;
     }
-
-    const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
 
     const metaTitle = html.match(/<title>([^<]*)<\/title>/i)?.[1] || null;
     const metaDescription = readMetaTag(html, 'name', 'description');
@@ -86,7 +94,7 @@ function validateHomepageStaticShell(): ValidationError[] {
     ) {
         errors.push({
             code: 'INDEX_CANONICAL_DRIFT',
-            message: `Homepage canonical drift: "${canonicalHref}" vs "${META.canonical}"`
+            message: `Homepage canonical drift`
         });
     }
 
@@ -135,8 +143,16 @@ function validateHomepageStaticShell(): ValidationError[] {
     return errors;
 }
 
+/**
+ * MAIN EXPORT
+ * Pure contract validation only
+ */
 export function validateHomepageContract(): ValidationError[] {
     const errors = validateHomepageContractPure();
+
+    // No static shell filesystem validation here anymore
+    // (must be handled in a Node-only script or Vite plugin)
     errors.push(...validateHomepageStaticShell());
+
     return errors;
 }

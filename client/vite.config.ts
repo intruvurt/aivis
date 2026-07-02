@@ -65,6 +65,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+
       "@components": path.resolve(__dirname, "./src/components"),
       "@context": path.resolve(__dirname, "./src/context"),
       "@constants": path.resolve(__dirname, "./src/constants"),
@@ -73,10 +74,11 @@ export default defineConfig(({ mode }) => ({
       "@hooks": path.resolve(__dirname, "./src/hooks"),
       "@utils": path.resolve(__dirname, "./src/utils"),
       "@stores": path.resolve(__dirname, "./src/stores"),
-      "@types": path.resolve(__dirname, "./shared/types"),
+      "@types": path.resolve(__dirname, "./src/types"),
 
-      // ✅ FIXED shared alias (this is the important one)
+      // ✅ FIXED SHARED ALIAS (THIS IS THE IMPORTANT PART)
       "@shared": path.resolve(__dirname, "../shared"),
+      "@shared/": path.resolve(__dirname, "../shared/"),
     },
   },
   preserveSymlinks: false,
